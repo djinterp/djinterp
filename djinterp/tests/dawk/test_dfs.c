@@ -12,13 +12,13 @@
 * path:      /tests/dawk/test_dfs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
-#include "../../inc/djinterp/tools/dawk/dfs.h"    // d_fs_kind_of, d_fs_names
+#include "../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_kind_of, d_fs_names
 // std
-#include <stdio.h>                                // printf
-#include <stdlib.h>                               // free, qsort
-#include <string.h>                               // strcmp, strlen, strchr
+#include <stdio.h>   // printf
+#include <stdlib.h>  // free, qsort
+#include <string.h>  // strcmp, strlen, strchr
 // djinterp
 #include "../../inc/djinterp/tools/dawk/dtree.h"  // d_awk_source_tree_init
 
@@ -27,9 +27,9 @@
 //   constant: the tree the checks read, from the repository's root.
 static const char* const ROOT = "tests/dawk/fs/root";
 
-// failures
+// dj_internal_failures
 //   variable: how many checks have not held.
-static int failures = 0;
+static int dj_internal_failures = 0;
 
 /**
  * @brief Counts a check that did not hold, and says which.
@@ -49,7 +49,7 @@ d_internal_check(
     {
         (void)printf("  FAIL %s\n",
                      _what);
-        ++failures;
+        ++dj_internal_failures;
     }
 
     return;
@@ -120,8 +120,10 @@ d_internal_holds(
     bool same = (count == _expected_count);
 
     // name by name, while they agree
-    for (size_t at = 0u; ( (same)       &&
-                           (at < count) ); ++at)
+    for (size_t at = 0u;
+         ( (same)       &&
+           (at < count) );
+         ++at)
     {
         same = (strcmp(names[at],
                        _expected[at]) == 0);
@@ -414,10 +416,10 @@ main(void)
     d_internal_walk();
 
     // any check that failed
-    if (failures != 0)
+    if (dj_internal_failures != 0)
     {
         (void)printf("%d check(s) failed\n",
-                     failures);
+                     dj_internal_failures);
 
         return 1;
     }

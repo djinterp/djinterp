@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/parse/c/machine.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/machine.h"  // corresponding header
 // std
@@ -191,6 +191,28 @@ d_parse_op_set_internal_grow(
     return 0;
 }
 
+#else
+
+/**
+ * @brief Refuses to grow the table: without the registry's heap, a registry
+ *        holds what its caller's table holds.
+ *
+ * @param[in] _set       the registry.
+ * @param[in] _required  the number of slots the table would have to hold.
+ * @return -1.
+ */
+static int
+d_parse_op_set_internal_grow(
+    struct dj_parse_op_set* _set,
+    uint32_t                _required
+)
+{
+    (void)_set;
+    (void)_required;
+
+    return -1;
+}
+
 #endif  // D_INTERNAL_PARSE_OP_SET_HEAP
 
 /*
@@ -251,15 +273,12 @@ d_parse_op_set_def(
     // grow, or refuse, when the opcode lies past the table
     if (slot >= _set->capacity)
     {
-#if (D_INTERNAL_PARSE_OP_SET_HEAP == 1)
+        // a build without the registry's heap refuses here
         if (d_parse_op_set_internal_grow(_set,
                                          slot + 1u) != 0)
         {
             return -1;
         }
-#else
-        return -1;
-#endif  // D_INTERNAL_PARSE_OP_SET_HEAP
     }
 
     _set->ops[slot].fn   = _fn;

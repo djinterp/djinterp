@@ -75,9 +75,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"             // framework root
-#include "../../dstring.h"              // dj_string
-#include "./document_attributes.h"      // dj_doc_attributes
+#include "../../djinterp.h"         // framework root
+#include "../../dstring.h"          // dj_string
+#include "./document_attributes.h"  // dj_doc_attributes
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 

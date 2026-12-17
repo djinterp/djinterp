@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_memo.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -79,9 +79,9 @@ struct outcome
 {
     bool                          ok       = false;
     std::size_t                   consumed = 0u;
-    std::vector<vp::peg::capture> caps;
+    std::vector<vp::peg::DCapture> caps;
     long                          steps    = 0;
-    vp::peg::profile              counts;
+    vp::peg::DProfile              counts;
     std::vector<std::string>      trace;
 };
 
@@ -104,16 +104,16 @@ struct line
  * @return the generator's program for it; empty where the text is not a
  *         grammar.
  */
-vp::peg::program program_of(
+vp::peg::DProgram program_of(
     const char* _text
 )
 {
     bool                read    = false;
-    const vp::ruleset   grammar = vp::notation::parse_grammar(_text,
+    const vp::DRuleset   grammar = vp::notation::parse_grammar(_text,
                                                               &read);
 
     return read ? vp::gen::compile(grammar)
-                : vp::peg::program();
+                : vp::peg::DProgram();
 }
 
 /**
@@ -126,26 +126,26 @@ vp::peg::program program_of(
  * @return what the run gave.
  */
 outcome counted(
-    const vp::peg::program& _program,
+    const vp::peg::DProgram& _program,
     const std::string&      _input,
     bool                    _traced = false
 )
 {
     outcome               out;
-    pr::parse_state<char> state(_input.data(),
+    pr::DParseState<char> state(_input.data(),
                                 _input.size(),
                                 0);
-    vp::machine           machine;
-    vp::peg::sinks        sinks;
+    vp::DMachine           machine;
+    vp::peg::DSinks        sinks;
 
-    machine.step_limit = 100000000L;
-    sinks.captures     = &out.caps;
-    sinks.counts       = &out.counts;
+    machine.m_step_limit = 100000000L;
+    sinks.m_captures     = &out.caps;
+    sinks.m_counts       = &out.counts;
 
     // a line a dispatch, where the trace is wanted
     if (_traced)
     {
-        machine.trace = &out.trace;
+        machine.m_trace = &out.trace;
     }
 
     out.ok       = vp::peg::run(machine,
@@ -153,9 +153,9 @@ outcome counted(
                                 _program,
                                 peg_ops(),
                                 sinks);
-    out.consumed = out.ok ? state.offset
+    out.consumed = out.ok ? state.m_offset
                           : 0u;
-    out.steps    = machine.steps;
+    out.steps    = machine.m_steps;
 
     return out;
 }
@@ -275,9 +275,9 @@ bool alike(
     for (std::size_t at = 0u; at < _one.caps.size(); at++)
     {
         // a capture that differs in its tag or its span
-        if ( (_one.caps[at].tag != _other.caps[at].tag)      ||
-             (_one.caps[at].start != _other.caps[at].start)  ||
-             (_one.caps[at].end != _other.caps[at].end) )
+        if ( (_one.caps[at].m_tag != _other.caps[at].m_tag)      ||
+             (_one.caps[at].m_start != _other.caps[at].m_start)  ||
+             (_one.caps[at].m_end != _other.caps[at].m_end) )
         {
             return false;
         }
@@ -298,12 +298,12 @@ bool alike(
  */
 bool agrees_with_trace(
     const outcome&          _run,
-    const vp::peg::program& _program
+    const vp::peg::DProgram& _program
 )
 {
-    const vp::peg::layout   where = vp::peg::layout_of(_program);
-    const vp::peg::profile& p     = _run.counts;
-    const std::size_t       rules = where.starts.size();
+    const vp::peg::DLayout   where = vp::peg::layout_of(_program);
+    const vp::peg::DProfile& p     = _run.counts;
+    const std::size_t       rules = where.m_starts.size();
 
     const std::vector<std::size_t>  none(rules,
                                          0u);
@@ -312,7 +312,7 @@ bool agrees_with_trace(
     std::vector<std::size_t>        revisits = none;
     std::vector<std::size_t>        calls    = none;
     std::vector<std::size_t>        repeats  = none;
-    std::vector<std::size_t>        by_position(p.revisits_at.size(),
+    std::vector<std::size_t>        by_position(p.m_revisits_at.size(),
                                                 0u);
     std::set<std::pair<int, int> >  cells;
     std::set<std::pair<int, int> >  called;
@@ -320,30 +320,30 @@ bool agrees_with_trace(
     int                             last_rule = -1;
     int                             last_off  = -1;
 
-    std::size_t rule_steps = p.gate_steps;
+    std::size_t rule_steps = p.m_gate_steps;
     std::size_t rule_sum   = 0u;
     std::size_t place_sum  = 0u;
 
     // the rules' steps and revisits, summed
-    for (const vp::peg::profile::DRuleCounts& each : p.rules)
+    for (const vp::peg::DProfile::DRuleCounts& each : p.m_rules)
     {
-        rule_steps += each.steps;
-        rule_sum   += each.revisits;
+        rule_steps += each.m_steps;
+        rule_sum   += each.m_revisits;
     }
 
     // and the revisits by position
-    for (const std::size_t each : p.revisits_at)
+    for (const std::size_t each : p.m_revisits_at)
     {
         place_sum += each;
     }
 
     // a line a step; the rules' steps and the gate's make them all, and the
     // revisits by rule and by position each make the run's
-    if ( (p.steps != _run.trace.size())  ||
-         (rule_steps != p.steps)         ||
-         (rule_sum != p.revisits)        ||
-         (place_sum != p.revisits)       ||
-         (p.rules.size() != rules) )
+    if ( (p.m_steps != _run.trace.size())  ||
+         (rule_steps != p.m_steps)         ||
+         (rule_sum != p.m_revisits)        ||
+         (place_sum != p.m_revisits)       ||
+         (p.m_rules.size() != rules) )
     {
         return false;
     }
@@ -359,7 +359,7 @@ bool agrees_with_trace(
             return false;
         }
 
-        const int rule = where.owner[static_cast<std::size_t>(now.ip)];
+        const int rule = where.m_owner[static_cast<std::size_t>(now.ip)];
 
         peak.calls = std::max(peak.calls,
                               now.calls);
@@ -399,10 +399,10 @@ bool agrees_with_trace(
         const vp::peg::DInstr& ins = _program[static_cast<std::size_t>(now.ip)];
 
         // a call, and whether its rule was called at this position before
-        if ( (ins.op == vp::peg::CALL) ||
-             (ins.op == vp::peg::MEMO) )
+        if ( (ins.m_op == vp::peg::CALL) ||
+             (ins.m_op == vp::peg::MEMO) )
         {
-            const int callee = where.owner[static_cast<std::size_t>(ins.arg)];
+            const int callee = where.m_owner[static_cast<std::size_t>(ins.m_arg)];
 
             // a call of a rule
             if (callee >= 0)
@@ -422,26 +422,26 @@ bool agrees_with_trace(
     // rule by rule
     for (std::size_t index = 0u; index < rules; index++)
     {
-        const vp::peg::profile::DRuleCounts& each = p.rules[index];
+        const vp::peg::DProfile::DRuleCounts& each = p.m_rules[index];
 
         // a count the trace does not give
-        if ( (each.start != where.starts[index])  ||
-             (each.steps != steps[index])         ||
-             (each.arrivals != arrivals[index])   ||
-             (each.revisits != revisits[index])   ||
-             (each.calls != calls[index])         ||
-             (each.repeats != repeats[index]) )
+        if ( (each.m_start != where.m_starts[index])  ||
+             (each.m_steps != steps[index])         ||
+             (each.m_arrivals != arrivals[index])   ||
+             (each.m_revisits != revisits[index])   ||
+             (each.m_calls != calls[index])         ||
+             (each.m_repeats != repeats[index]) )
         {
             return false;
         }
     }
 
-    return ( (by_position == p.revisits_at)                               &&
-             (p.touched == cells.size())                                  &&
-             (p.peak_calls == static_cast<std::size_t>(peak.calls))       &&
-             (p.peak_back == static_cast<std::size_t>(peak.back))         &&
-             (p.peak_marks == static_cast<std::size_t>(peak.marks))       &&
-             (p.peak_caps == static_cast<std::size_t>(peak.caps)) );
+    return ( (by_position == p.m_revisits_at)                               &&
+             (p.m_touched == cells.size())                                  &&
+             (p.m_peak_calls == static_cast<std::size_t>(peak.calls))       &&
+             (p.m_peak_back == static_cast<std::size_t>(peak.back))         &&
+             (p.m_peak_marks == static_cast<std::size_t>(peak.marks))       &&
+             (p.m_peak_caps == static_cast<std::size_t>(peak.caps)) );
 }
 
 }  // anonymous namespace
@@ -461,14 +461,14 @@ bool tests_memo_layout()
 {
     using namespace vp::peg;
 
-    const program nested = program_of(NESTED);
-    const layout  where  = layout_of(nested);
+    const DProgram nested = program_of(NESTED);
+    const DLayout  where  = layout_of(nested);
 
     // five rules after the gate, each address its rule's
-    if ( (!where.regular)                  ||
-         (where.starts.size() != 5u)       ||
-         (where.starts[0] != GATE)         ||
-         (where.owner.size() != nested.size()) )
+    if ( (!where.m_regular)                  ||
+         (where.m_starts.size() != 5u)       ||
+         (where.m_starts[0] != GATE)         ||
+         (where.m_owner.size() != nested.size()) )
     {
         return false;
     }
@@ -477,13 +477,13 @@ bool tests_memo_layout()
     for (std::size_t at = 0u; at < nested.size(); at++)
     {
         const int expected = static_cast<int>(
-            std::upper_bound(where.starts.begin(),
-                             where.starts.end(),
+            std::upper_bound(where.m_starts.begin(),
+                             where.m_starts.end(),
                              static_cast<int>(at)) -
-            where.starts.begin()) - 1;
+            where.m_starts.begin()) - 1;
 
         // an address given to a rule that does not start at or before it
-        if (where.owner[at] != expected)
+        if (where.m_owner[at] != expected)
         {
             return false;
         }
@@ -491,24 +491,24 @@ bool tests_memo_layout()
 
     // after a gate of two, a rule from 2 to its RETURN: a call to 2 lands on
     // its start, and a call to 3 inside it
-    const program fits   = { ins(CALL, 2), ins(MATCH), ins(CHAR, -1, 'a'),
+    const DProgram fits   = { ins(CALL, 2), ins(MATCH), ins(CHAR, -1, 'a'),
                              ins(CHAR, -1, 'b'), ins(RETURN) };
-    const program inside = { ins(CALL, 2), ins(MATCH), ins(CALL, 3),
+    const DProgram inside = { ins(CALL, 2), ins(MATCH), ins(CALL, 3),
                              ins(CHAR, -1, 'b'), ins(RETURN) };
-    const layout  split  = layout_of(inside);
+    const DLayout  split  = layout_of(inside);
 
     // read by its RETURNs, and by where its calls land
-    if ( (!layout_of(fits).regular)                ||
-         (split.regular)                           ||
-         (split.starts != std::vector<int>{ 2, 3 }) ||
-         (split.owner[2] != 0)                     ||
-         (split.owner[4] != 1) )
+    if ( (!layout_of(fits).m_regular)                ||
+         (split.m_regular)                           ||
+         (split.m_starts != std::vector<int>{ 2, 3 }) ||
+         (split.m_owner[2] != 0)                     ||
+         (split.m_owner[4] != 1) )
     {
         return false;
     }
 
-    const std::vector<int> chosen = { where.starts[1], where.starts[2] };
-    const program          memo   = memoized(nested,
+    const std::vector<int> chosen = { where.m_starts[1], where.m_starts[2] };
+    const DProgram          memo   = memoized(nested,
                                              chosen);
 
     // the same size: nothing moved
@@ -520,15 +520,15 @@ bool tests_memo_layout()
     // the same program, but for the calls to the chosen rules
     for (std::size_t at = 0u; at < nested.size(); at++)
     {
-        const bool to_chosen = ( (nested[at].op == CALL) &&
+        const bool to_chosen = ( (nested[at].m_op == CALL) &&
                                  (std::find(chosen.begin(),
                                             chosen.end(),
-                                            nested[at].arg) != chosen.end()) );
+                                            nested[at].m_arg) != chosen.end()) );
 
         // a MEMO where a chosen call was, and the instruction elsewhere
-        if ( (memo[at].op != (to_chosen ? static_cast<int>(MEMO)
-                                        : nested[at].op))  ||
-             (memo[at].arg != nested[at].arg) )
+        if ( (memo[at].m_op != (to_chosen ? static_cast<int>(MEMO)
+                                        : nested[at].m_op))  ||
+             (memo[at].m_arg != nested[at].m_arg) )
         {
             return false;
         }
@@ -553,11 +553,11 @@ way.
 */
 bool tests_memo_profile()
 {
-    const vp::peg::program nested  = program_of(NESTED);
-    const vp::peg::layout  where   = vp::peg::layout_of(nested);
-    const vp::peg::program memo    = vp::peg::memoized(nested,
-                                                       where.starts);
-    const vp::peg::program grammar = vp::gen::compile(
+    const vp::peg::DProgram nested  = program_of(NESTED);
+    const vp::peg::DLayout  where   = vp::peg::layout_of(nested);
+    const vp::peg::DProgram memo    = vp::peg::memoized(nested,
+                                                       where.m_starts);
+    const vp::peg::DProgram grammar = vp::gen::compile(
                                          vp::notation::meta_grammar());
 
     // each run, held to its trace
@@ -595,22 +595,22 @@ bool tests_memo_profile()
 
     const std::string     empty;
     const std::string     input = nest(2);
-    pr::parse_state<char> first(empty.data(),
+    pr::DParseState<char> first(empty.data(),
                                 empty.size(),
                                 0);
-    vp::machine           machine;
-    vp::peg::sinks        sinks;
-    vp::peg::profile      counts;
+    vp::DMachine           machine;
+    vp::peg::DSinks        sinks;
+    vp::peg::DProfile      counts;
 
     // one profile, counted for two runs, one after the other
-    sinks.counts = &counts;
+    sinks.m_counts = &counts;
     (void)vp::peg::run(machine,
                        first,
                        nested,
                        peg_ops(),
                        sinks);
 
-    pr::parse_state<char> second(input.data(),
+    pr::DParseState<char> second(input.data(),
                                  input.size(),
                                  0);
 
@@ -623,8 +623,8 @@ bool tests_memo_profile()
     const outcome alone = counted(nested,
                                   input);
 
-    return ( (counts.steps == alone.counts.steps)                &&
-             (counts.revisits_at.size() == (input.size() + 1u)) );
+    return ( (counts.m_steps == alone.counts.m_steps)                &&
+             (counts.m_revisits_at.size() == (input.size() + 1u)) );
 }
 
 /*
@@ -643,26 +643,26 @@ make again.
 bool tests_memo_replay()
 {
     // S = A 'b' | A 'c' | A 'd' ;  A = 'a'#3 'a'*
-    vp::ruleset g;
+    vp::DRuleset g;
 
-    g.rules.push_back(vp::rule{ "S",
+    g.m_rules.push_back(vp::DRule{ "S",
         { { vp::ref("A"), vp::lit('b') },
           { vp::ref("A"), vp::lit('c') },
           { vp::ref("A"), vp::lit('d') } } });
-    g.rules.push_back(vp::rule{ "A",
+    g.m_rules.push_back(vp::DRule{ "A",
         { { vp::lit('a', 3), vp::cls("a", true) } } });
 
-    const vp::peg::program plain = vp::gen::compile(g);
-    const vp::peg::layout  where = vp::peg::layout_of(plain);
+    const vp::peg::DProgram plain = vp::gen::compile(g);
+    const vp::peg::DLayout  where = vp::peg::layout_of(plain);
 
     // two rules, the second the one to memoize
-    if (where.starts.size() != 2u)
+    if (where.m_starts.size() != 2u)
     {
         return false;
     }
 
-    const vp::peg::program memo = vp::peg::memoized(plain,
-                                                    { where.starts[1] });
+    const vp::peg::DProgram memo = vp::peg::memoized(plain,
+                                                    { where.m_starts[1] });
 
     const outcome third  = counted(plain,
                                    "aaad");
@@ -679,23 +679,23 @@ bool tests_memo_replay()
                     thrice))                                &&
              (thrice.ok)                                    &&
              (thrice.caps.size() == 1u)                     &&
-             (thrice.caps[0].tag == 3)                      &&
-             (thrice.caps[0].start == 0)                    &&
-             (thrice.caps[0].end == 1)                      &&
-             (thrice.counts.memo_misses == 1u)              &&
-             (thrice.counts.memo_hits == 2u)                &&
-             (thrice.counts.memo_entries == 1u)             &&
-             (thrice.counts.rules[1].hits == 2u)            &&
-             (thrice.counts.peak_caps == 1u)                &&
+             (thrice.caps[0].m_tag == 3)                      &&
+             (thrice.caps[0].m_start == 0)                    &&
+             (thrice.caps[0].m_end == 1)                      &&
+             (thrice.counts.m_memo_misses == 1u)              &&
+             (thrice.counts.m_memo_hits == 2u)                &&
+             (thrice.counts.m_memo_entries == 1u)             &&
+             (thrice.counts.m_rules[1].m_hits == 2u)            &&
+             (thrice.counts.m_peak_caps == 1u)                &&
              (thrice.steps < third.steps)                   &&
              (alike(none,
                     failed))                                &&
              (!failed.ok)                                   &&
-             (failed.counts.memo_hits == 2u)                &&
-             (failed.counts.memo_entries == 1u)             &&
+             (failed.counts.m_memo_hits == 2u)                &&
+             (failed.counts.m_memo_entries == 1u)             &&
              (first.ok)                                     &&
-             (first.counts.memo_hits == 0u)                 &&
-             (first.counts.memo_misses == 1u) );
+             (first.counts.m_memo_hits == 0u)                 &&
+             (first.counts.m_memo_misses == 1u) );
 }
 
 /*
@@ -710,18 +710,18 @@ tests_memo_language
 */
 bool tests_memo_language()
 {
-    const vp::peg::program nested  = program_of(NESTED);
-    const vp::peg::layout  where   = vp::peg::layout_of(nested);
-    const vp::peg::program all     = vp::peg::memoized(nested,
-                                                       where.starts);
-    const vp::peg::program two     = vp::peg::memoized(nested,
-                                                       { where.starts[1],
-                                                         where.starts[2] });
-    const vp::peg::program grammar = vp::gen::compile(
+    const vp::peg::DProgram nested  = program_of(NESTED);
+    const vp::peg::DLayout  where   = vp::peg::layout_of(nested);
+    const vp::peg::DProgram all     = vp::peg::memoized(nested,
+                                                       where.m_starts);
+    const vp::peg::DProgram two     = vp::peg::memoized(nested,
+                                                       { where.m_starts[1],
+                                                         where.m_starts[2] });
+    const vp::peg::DProgram grammar = vp::gen::compile(
                                          vp::notation::meta_grammar());
-    const vp::peg::program reader  = vp::peg::memoized(
+    const vp::peg::DProgram reader  = vp::peg::memoized(
                                          grammar,
-                                         vp::peg::layout_of(grammar).starts);
+                                         vp::peg::layout_of(grammar).m_starts);
 
     // inputs the grammar derives, and inputs it does not
     for (const char* input : { "1", "(1)", "1+2*3", "((1+2)*3)/4-5", "12",
@@ -780,11 +780,11 @@ linear with Sum and Prod memoized.
 */
 bool tests_memo_nesting()
 {
-    const vp::peg::program nested = program_of(NESTED);
-    const vp::peg::layout  where  = vp::peg::layout_of(nested);
-    const vp::peg::program memo   = vp::peg::memoized(nested,
-                                                      { where.starts[1],
-                                                        where.starts[2] });
+    const vp::peg::DProgram nested = program_of(NESTED);
+    const vp::peg::DLayout  where  = vp::peg::layout_of(nested);
+    const vp::peg::DProgram memo   = vp::peg::memoized(nested,
+                                                      { where.m_starts[1],
+                                                        where.m_starts[2] });
 
     // without the memo, nine times a level
     for (std::size_t depth = 1u; depth <= 4u; depth++)
@@ -807,8 +807,8 @@ bool tests_memo_nesting()
     const outcome one  = counted(memo,
                                  nest(1u));
     const long    step = one.steps - zero.steps;
-    const long    kept = static_cast<long>(one.counts.memo_entries) -
-                         static_cast<long>(zero.counts.memo_entries);
+    const long    kept = static_cast<long>(one.counts.m_memo_entries) -
+                         static_cast<long>(zero.counts.m_memo_entries);
 
     // with it, the same few steps a level, and the same few results
     for (std::size_t depth = 1u; depth <= 12u; depth++)
@@ -817,8 +817,8 @@ bool tests_memo_nesting()
                                       nest(depth - 1u));
         const outcome outer = counted(memo,
                                       nest(depth));
-        const long    more  = static_cast<long>(outer.counts.memo_entries) -
-                              static_cast<long>(inner.counts.memo_entries);
+        const long    more  = static_cast<long>(outer.counts.m_memo_entries) -
+                              static_cast<long>(inner.counts.m_memo_entries);
 
         // a level that cost otherwise, or that did not match
         if ( (!outer.ok)                          ||
@@ -853,15 +853,15 @@ tests_memo_choice
 */
 bool tests_memo_choice()
 {
-    const vp::peg::program nested   = program_of(NESTED);
-    const vp::peg::layout  where    = vp::peg::layout_of(nested);
+    const vp::peg::DProgram nested   = program_of(NESTED);
+    const vp::peg::DLayout  where    = vp::peg::layout_of(nested);
     const outcome          deep     = counted(nested,
                                               nest(3u));
     const std::vector<int> chosen   = vp::peg::worth_memoizing(deep.counts);
-    const std::vector<int> expected = { where.starts[1],
-                                        where.starts[2],
-                                        where.starts[3] };
-    const vp::peg::program factored = program_of(FACTORED);
+    const std::vector<int> expected = { where.m_starts[1],
+                                        where.m_starts[2],
+                                        where.m_starts[3] };
+    const vp::peg::DProgram factored = program_of(FACTORED);
     const outcome          flat     = counted(factored,
                                               "((1+2)*3)/4-5");
 
@@ -872,7 +872,7 @@ bool tests_memo_choice()
         return false;
     }
 
-    const vp::peg::program memo  = vp::peg::memoized(nested,
+    const vp::peg::DProgram memo  = vp::peg::memoized(nested,
                                                      chosen);
     const outcome          four  = counted(memo,
                                            nest(4u));
@@ -893,7 +893,7 @@ bool tests_memo_choice()
                                      nest(1u));
     const outcome    two   = counted(nested,
                                      "1+2*3");
-    vp::peg::profile total;
+    vp::peg::DProfile total;
 
     vp::peg::accumulate(total,
                         one.counts);
@@ -901,33 +901,33 @@ bool tests_memo_choice()
                         two.counts);
 
     // rule by rule, the two runs' sums
-    for (std::size_t index = 0u; index < total.rules.size(); index++)
+    for (std::size_t index = 0u; index < total.m_rules.size(); index++)
     {
-        const vp::peg::profile::DRuleCounts& sum = total.rules[index];
-        const vp::peg::profile::DRuleCounts& a   = one.counts.rules[index];
-        const vp::peg::profile::DRuleCounts& b   = two.counts.rules[index];
+        const vp::peg::DProfile::DRuleCounts& sum = total.m_rules[index];
+        const vp::peg::DProfile::DRuleCounts& a   = one.counts.m_rules[index];
+        const vp::peg::DProfile::DRuleCounts& b   = two.counts.m_rules[index];
 
         // a count that is not the sum
-        if ( (sum.start != a.start)                       ||
-             (sum.steps != (a.steps + b.steps))           ||
-             (sum.calls != (a.calls + b.calls))           ||
-             (sum.repeats != (a.repeats + b.repeats))     ||
-             (sum.revisits != (a.revisits + b.revisits)) )
+        if ( (sum.m_start != a.m_start)                       ||
+             (sum.m_steps != (a.m_steps + b.m_steps))           ||
+             (sum.m_calls != (a.m_calls + b.m_calls))           ||
+             (sum.m_repeats != (a.m_repeats + b.m_repeats))     ||
+             (sum.m_revisits != (a.m_revisits + b.m_revisits)) )
         {
             return false;
         }
     }
 
-    return ( (total.rules.size() == where.starts.size())               &&
-             (total.steps == (one.counts.steps + two.counts.steps))    &&
-             (total.revisits == (one.counts.revisits +
-                                 two.counts.revisits))                 &&
-             (total.peak_calls == std::max(one.counts.peak_calls,
-                                           two.counts.peak_calls))     &&
-             (total.revisits_at.size() == 6u)                          &&
-             (total.revisits_at[0] == (one.counts.revisits_at[0] +
-                                       two.counts.revisits_at[0]))     &&
-             (total.revisits_at[5] == two.counts.revisits_at[5]) );
+    return ( (total.m_rules.size() == where.m_starts.size())               &&
+             (total.m_steps == (one.counts.m_steps + two.counts.m_steps))    &&
+             (total.m_revisits == (one.counts.m_revisits +
+                                 two.counts.m_revisits))                 &&
+             (total.m_peak_calls == std::max(one.counts.m_peak_calls,
+                                           two.counts.m_peak_calls))     &&
+             (total.m_revisits_at.size() == 6u)                          &&
+             (total.m_revisits_at[0] == (one.counts.m_revisits_at[0] +
+                                       two.counts.m_revisits_at[0]))     &&
+             (total.m_revisits_at[5] == two.counts.m_revisits_at[5]) );
 }
 
 }  // namespace testing

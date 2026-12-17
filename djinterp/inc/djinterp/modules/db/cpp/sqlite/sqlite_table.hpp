@@ -13,6 +13,27 @@
 * them, unless the table is STRICT; the layer declares each column as
 * sqlite_schema.h tabulates, and a value is read back as stored.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/sqlite/sqlite_table.hpp"
+*     using namespace djinterp::db;
+*     sqlite::sqlite_table<> people(db, "people");
+*     people.set_strict(true);
+*     people.refresh();
+*     people.update_cell(0, 1, value(std::string("Ada")));
+*     people.commit();
+*     people.analyze_table();
+*
+* OPTIONS
+* -------
+*   set_attach_alias names the attached database the table lives in; set_strict
+* and set_without_rowid shape the table create_table makes. database_table's
+* own: its filter, order, limit and sync_config.
+*
+* CONFIGURATION
+* -------------
+*   C++17, and the connection's own; the table has no knob of its own.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/sqlite/sqlite_table.hpp
 * link(s):   TBA
@@ -32,8 +53,8 @@ TABLE OF CONTENTS
          1.  sqlite_table
 */
 
-#ifndef DJINTERP_DB_SQLITE_SQLITE_TABLE_HPP
-#define DJINTERP_DB_SQLITE_SQLITE_TABLE_HPP 1
+#ifndef DJINTERP_DB_SQLITE_TABLE_HPP
+#define DJINTERP_DB_SQLITE_TABLE_HPP 1
 
 // djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
@@ -44,10 +65,11 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <utility>  // std::move
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
-#include "../database_table.hpp"  // database_table, table_schema, sync_config
-#include "./sqlite.hpp"           // sqlite_connection, D_SQLITE_STRICT,
-                                  // D_SQLITE_WITHOUT_ROWID
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../database_table.hpp"         // database_table, table_schema,
+                                         // sync_config
+#include "./sqlite.hpp"                  // sqlite_connection, D_SQLITE_STRICT,
+                                         // D_SQLITE_WITHOUT_ROWID
 
 
 NS_DJINTERP
@@ -314,4 +336,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_SQLITE_SQLITE_TABLE_HPP
+#endif  // DJINTERP_DB_SQLITE_TABLE_HPP

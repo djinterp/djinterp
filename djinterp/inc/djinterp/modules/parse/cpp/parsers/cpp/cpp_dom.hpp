@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.16
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_DOM_HPP
@@ -76,7 +76,7 @@ NS_DJINTERP
 // I.   dom_tree_base
 // =============================================================================
 
-// dom_tree_base
+// DDomTreeBase
 //   class: generic DOM tree template over any dom_node-derived
 // payload.  Provides string interning, payload accessors,
 // source location helpers, and kind-filtered queries.
@@ -94,7 +94,7 @@ template<typename DomNode,
          typename LinkPolicy = full_nary_link_policy,
          typename Allocator   = std::allocator<
              arena_node<DomNode, LinkPolicy>>>
-class dom_tree_base : public arena_tree<DomNode,
+class DDomTreeBase : public arena_tree<DomNode,
                                          LinkPolicy,
                                          Allocator>
 {
@@ -110,14 +110,14 @@ public:
     //  constructors
     // =================================================================
 
-    dom_tree_base()
+    DDomTreeBase()
         : base_type()
         , m_strings()
     {
     }
 
     explicit
-    dom_tree_base(size_type _reserve)
+    DDomTreeBase(size_type _reserve)
         : base_type(_reserve)
         , m_strings()
     {
@@ -129,13 +129,13 @@ public:
 
     // strings
     //   method: returns the string interning table.
-    dom_string_table&
+    DDomStringTable&
     strings()
     {
         return m_strings;
     }
 
-    const dom_string_table&
+    const DDomStringTable&
     strings() const
     {
         return m_strings;
@@ -143,7 +143,7 @@ public:
 
     // intern
     //   method: convenience wrapper for string interning.
-    dom_string_id
+    DDomStringId
     intern(const std::string& _str)
     {
         return m_strings.intern(_str);
@@ -152,7 +152,7 @@ public:
     // resolve
     //   method: convenience wrapper for string lookup.
     const std::string&
-    resolve(dom_string_id _id) const
+    resolve(DDomStringId _id) const
     {
         return m_strings.resolve(_id);
     }
@@ -184,7 +184,7 @@ public:
     const std::string&
     name_of(node_id _id) const
     {
-        return m_strings.resolve(payload(_id).name);
+        return m_strings.resolve(payload(_id).m_name);
     }
 
     // type_of
@@ -251,7 +251,7 @@ public:
     add_qualifier(node_id       _id,
                   re_std::uint64_t _flag)
     {
-        payload(_id).qualifiers |= _flag;
+        payload(_id).m_qualifiers |= _flag;
 
         return;
     }
@@ -287,15 +287,15 @@ public:
     find_by_name(const std::string& _name) const
     {
         std::vector<node_id> result;
-        dom_string_id        target;
+        DDomStringId        target;
 
         target = m_strings.resolve(D_DOM_NULL_STRING) == _name
                ? D_DOM_NULL_STRING
                : D_DOM_NULL_STRING;
 
         // search through the interned table first
-        for (dom_string_id i = 1;
-             i < static_cast<dom_string_id>(m_strings.size());
+        for (DDomStringId i = 1;
+             i < static_cast<DDomStringId>(m_strings.size());
              ++i)
         {
             if (m_strings.resolve(i) == _name)
@@ -343,7 +343,7 @@ public:
                 [this, _kind, &result]
                 (node_id _nid, std::size_t)
                 {
-                    if (this->payload(_nid).kind == _kind)
+                    if (this->payload(_nid).m_kind == _kind)
                     {
                         result.push_back(_nid);
                     }
@@ -394,7 +394,7 @@ public:
 
         for (node_id cid : all_children)
         {
-            if (payload(cid).kind == _kind)
+            if (payload(cid).m_kind == _kind)
             {
                 result.push_back(cid);
             }
@@ -419,14 +419,14 @@ public:
     }
 
 private:
-    dom_string_table m_strings;
+    DDomStringTable m_strings;
 };
 
 // =============================================================================
 // II.  cpp_dom
 // =============================================================================
 
-// cpp_dom
+// DCppDom
 //   class: concrete DOM tree for parsed C++ source code.
 // Payload is cpp_dom_node.  Provides language-aware building
 // methods that construct properly-typed nodes and maintain the
@@ -436,10 +436,10 @@ private:
 // all dom_tree_base operations (find_by_name, set_location,
 // etc.) are inherited and available.
 
-class cpp_dom : public dom_tree_base<cpp_dom_node>
+class DCppDom : public DDomTreeBase<DCppDomNode>
 {
 private:
-    using base_type = dom_tree_base<cpp_dom_node>;
+    using base_type = DDomTreeBase<DCppDomNode>;
 
 public:
     using base_type::base_type;  // inherit constructors
@@ -454,7 +454,7 @@ public:
         node_id _id
     ) const
     {
-        dom_string_id qn = payload(_id).qualified_name;
+        DDomStringId qn = payload(_id).m_qualified_name;
 
         if (qn != D_DOM_NULL_STRING)
         {
@@ -470,7 +470,7 @@ public:
         node_id _id
     ) const
     {
-        return resolve(payload(_id).return_type);
+        return resolve(payload(_id).m_return_type);
     }
 
     // signature_of
@@ -479,7 +479,7 @@ public:
         node_id _id
     ) const
     {
-        return resolve(payload(_id).signature);
+        return resolve(payload(_id).m_signature);
     }
 
     // underlying_type_of
@@ -488,7 +488,7 @@ public:
         node_id _id
     ) const
     {
-        return resolve(payload(_id).underlying_type);
+        return resolve(payload(_id).m_underlying_type);
     }
 
     // =================================================================
@@ -502,7 +502,7 @@ public:
         const std::string& _qname
     )
     {
-        payload(_id).qualified_name = intern(_qname);
+        payload(_id).m_qualified_name = intern(_qname);
 
         return;
     }
@@ -514,7 +514,7 @@ public:
         const std::string& _type
     )
     {
-        payload(_id).return_type = intern(_type);
+        payload(_id).m_return_type = intern(_type);
 
         return;
     }
@@ -526,7 +526,7 @@ public:
         const std::string& _sig
     )
     {
-        payload(_id).signature = intern(_sig);
+        payload(_id).m_signature = intern(_sig);
 
         return;
     }
@@ -538,7 +538,7 @@ public:
         const std::string& _mangled
     )
     {
-        payload(_id).mangled_name = intern(_mangled);
+        payload(_id).m_mangled_name = intern(_mangled);
 
         return;
     }
@@ -551,7 +551,7 @@ public:
         const std::string& _type
     )
     {
-        payload(_id).underlying_type = intern(_type);
+        payload(_id).m_underlying_type = intern(_type);
 
         return;
     }
@@ -599,10 +599,10 @@ public:
         const std::string& _filename
     )
     {
-        cpp_dom_node nd(symbol_kind::translation_unit,
+        DCppDomNode nd(symbol_kind::translation_unit,
                         intern(_filename));
-        nd.file          = nd.name;
-        nd.is_definition = true;
+        nd.m_file          = nd.m_name;
+        nd.m_is_definition = true;
 
         return base_type::create_root(nd);
     }
@@ -619,9 +619,9 @@ public:
         const std::string& _name
     )
     {
-        cpp_dom_node nd(symbol_kind::namespace_decl,
+        DCppDomNode nd(symbol_kind::namespace_decl,
                         intern(_name));
-        nd.is_definition = true;
+        nd.m_is_definition = true;
 
         return base_type::add_child(_parent, nd);
     }
@@ -635,10 +635,10 @@ public:
         re_std::uint8_t    _access = access_specifier::unspecified
     )
     {
-        cpp_dom_node nd(symbol_kind::class_decl,
+        DCppDomNode nd(symbol_kind::class_decl,
                         intern(_name));
-        nd.qualifiers = _quals;
-        nd.access     = _access;
+        nd.m_qualifiers = _quals;
+        nd.m_access     = _access;
 
         node_id id = base_type::add_child(_parent, nd);
         m_bump_member_count(_parent);
@@ -655,10 +655,10 @@ public:
         re_std::uint8_t    _access = access_specifier::unspecified
     )
     {
-        cpp_dom_node nd(symbol_kind::struct_decl,
+        DCppDomNode nd(symbol_kind::struct_decl,
                         intern(_name));
-        nd.qualifiers = _quals;
-        nd.access     = _access;
+        nd.m_qualifiers = _quals;
+        nd.m_access     = _access;
 
         node_id id = base_type::add_child(_parent, nd);
         m_bump_member_count(_parent);
@@ -674,9 +674,9 @@ public:
         re_std::uint8_t    _access = access_specifier::unspecified
     )
     {
-        cpp_dom_node nd(symbol_kind::enum_decl,
+        DCppDomNode nd(symbol_kind::enum_decl,
                         intern(_name));
-        nd.access = _access;
+        nd.m_access = _access;
 
         node_id id = base_type::add_child(_parent, nd);
         m_bump_member_count(_parent);
@@ -697,10 +697,10 @@ public:
         re_std::uint64_t   _quals = qualifier::none
     )
     {
-        cpp_dom_node nd(symbol_kind::function_decl,
+        DCppDomNode nd(symbol_kind::function_decl,
                         intern(_name));
-        nd.return_type = intern(_return_type);
-        nd.qualifiers  = _quals;
+        nd.m_return_type = intern(_return_type);
+        nd.m_qualifiers  = _quals;
 
         return base_type::add_child(_parent, nd);
     }
@@ -715,11 +715,11 @@ public:
         re_std::uint8_t    _access = access_specifier::public_
     )
     {
-        cpp_dom_node nd(symbol_kind::method_decl,
+        DCppDomNode nd(symbol_kind::method_decl,
                         intern(_name));
-        nd.return_type = intern(_return_type);
-        nd.qualifiers  = _quals;
-        nd.access      = _access;
+        nd.m_return_type = intern(_return_type);
+        nd.m_qualifiers  = _quals;
+        nd.m_access      = _access;
 
         node_id id = base_type::add_child(_parent, nd);
         m_bump_member_count(_parent);
@@ -736,12 +736,12 @@ public:
     )
     {
         // use the parent's name as the constructor name
-        dom_string_id ctor_name = payload(_parent).name;
+        DDomStringId ctor_name = payload(_parent).m_name;
 
-        cpp_dom_node nd(symbol_kind::constructor_decl,
+        DCppDomNode nd(symbol_kind::constructor_decl,
                         ctor_name);
-        nd.qualifiers = _quals;
-        nd.access     = _access;
+        nd.m_qualifiers = _quals;
+        nd.m_access     = _access;
 
         node_id id = base_type::add_child(_parent, nd);
         m_bump_member_count(_parent);
@@ -759,12 +759,12 @@ public:
     {
         // prefix the parent's name with ~
         std::string dtor_name =
-            "~" + resolve(payload(_parent).name);
+            "~" + resolve(payload(_parent).m_name);
 
-        cpp_dom_node nd(symbol_kind::destructor_decl,
+        DCppDomNode nd(symbol_kind::destructor_decl,
                         intern(dtor_name));
-        nd.qualifiers = _quals;
-        nd.access     = _access;
+        nd.m_qualifiers = _quals;
+        nd.m_access     = _access;
 
         node_id id = base_type::add_child(_parent, nd);
         m_bump_member_count(_parent);
@@ -786,11 +786,11 @@ public:
         re_std::uint8_t    _access = access_specifier::private_
     )
     {
-        cpp_dom_node nd(symbol_kind::field_decl,
+        DCppDomNode nd(symbol_kind::field_decl,
                         intern(_name));
-        nd.type_spelling = intern(_type);
-        nd.qualifiers    = _quals;
-        nd.access        = _access;
+        nd.m_type_spelling = intern(_type);
+        nd.m_qualifiers    = _quals;
+        nd.m_access        = _access;
 
         node_id id = base_type::add_child(_parent, nd);
         m_bump_member_count(_parent);
@@ -808,10 +808,10 @@ public:
         re_std::uint64_t   _quals = qualifier::none
     )
     {
-        cpp_dom_node nd(symbol_kind::variable_decl,
+        DCppDomNode nd(symbol_kind::variable_decl,
                         intern(_name));
-        nd.type_spelling = intern(_type);
-        nd.qualifiers    = _quals;
+        nd.m_type_spelling = intern(_type);
+        nd.m_qualifiers    = _quals;
 
         return base_type::add_child(_parent, nd);
     }
@@ -823,7 +823,7 @@ public:
         const std::string& _name
     )
     {
-        cpp_dom_node nd(symbol_kind::enum_constant,
+        DCppDomNode nd(symbol_kind::enum_constant,
                         intern(_name));
 
         return base_type::add_child(_parent, nd);
@@ -842,12 +842,12 @@ public:
         const std::string& _type
     )
     {
-        cpp_dom_node nd(symbol_kind::parameter_decl,
+        DCppDomNode nd(symbol_kind::parameter_decl,
                         intern(_name));
-        nd.type_spelling = intern(_type);
+        nd.m_type_spelling = intern(_type);
 
         node_id id = base_type::add_child(_parent, nd);
-        payload(_parent).param_count++;
+        payload(_parent).m_param_count++;
 
         return id;
     }
@@ -861,12 +861,12 @@ public:
         const std::string& _type = "typename"
     )
     {
-        cpp_dom_node nd(symbol_kind::template_param,
+        DCppDomNode nd(symbol_kind::template_param,
                         intern(_name));
-        nd.type_spelling = intern(_type);
+        nd.m_type_spelling = intern(_type);
 
         node_id id = base_type::add_child(_parent, nd);
-        payload(_parent).template_param_count++;
+        payload(_parent).m_template_param_count++;
         add_qualifier(_parent, qualifier::template_);
 
         return id;
@@ -882,17 +882,17 @@ public:
         bool               _is_virtual = false
     )
     {
-        cpp_dom_node nd(symbol_kind::base_specifier,
+        DCppDomNode nd(symbol_kind::base_specifier,
                         intern(_base_name));
-        nd.access = _access;
+        nd.m_access = _access;
 
         if (_is_virtual)
         {
-            nd.qualifiers |= qualifier::virtual_;
+            nd.m_qualifiers |= qualifier::virtual_;
         }
 
         node_id id = base_type::add_child(_parent, nd);
-        payload(_parent).base_count++;
+        payload(_parent).m_base_count++;
 
         return id;
     }
@@ -910,10 +910,10 @@ public:
         re_std::uint8_t    _access = access_specifier::unspecified
     )
     {
-        cpp_dom_node nd(symbol_kind::typedef_decl,
+        DCppDomNode nd(symbol_kind::typedef_decl,
                         intern(_name));
-        nd.underlying_type = intern(_underlying);
-        nd.access          = _access;
+        nd.m_underlying_type = intern(_underlying);
+        nd.m_access          = _access;
 
         node_id id = base_type::add_child(_parent, nd);
         m_bump_member_count(_parent);
@@ -930,10 +930,10 @@ public:
         re_std::uint8_t    _access = access_specifier::unspecified
     )
     {
-        cpp_dom_node nd(symbol_kind::type_alias_decl,
+        DCppDomNode nd(symbol_kind::type_alias_decl,
                         intern(_name));
-        nd.underlying_type = intern(_underlying);
-        nd.access          = _access;
+        nd.m_underlying_type = intern(_underlying);
+        nd.m_access          = _access;
 
         node_id id = base_type::add_child(_parent, nd);
         m_bump_member_count(_parent);
@@ -948,7 +948,7 @@ public:
         const std::string& _name
     )
     {
-        cpp_dom_node nd(symbol_kind::friend_decl,
+        DCppDomNode nd(symbol_kind::friend_decl,
                         intern(_name));
 
         return base_type::add_child(_parent, nd);
@@ -979,7 +979,7 @@ public:
                 (node_id _nid, std::size_t)
                 {
                     if (is_class_like_kind(
-                            this->payload(_nid).kind))
+                            this->payload(_nid).m_kind))
                     {
                         result.push_back(_nid);
                     }
@@ -1010,7 +1010,7 @@ public:
 
         for (node_id cid : all_children)
         {
-            if (is_method_kind(payload(cid).kind))
+            if (is_method_kind(payload(cid).m_kind))
             {
                 result.push_back(cid);
             }
@@ -1084,10 +1084,10 @@ public:
 
         // intern won't modify the table since we're const,
         // so we search the string table manually.
-        dom_string_id target = D_DOM_NULL_STRING;
+        DDomStringId target = D_DOM_NULL_STRING;
 
-        for (dom_string_id i = 1;
-             i < static_cast<dom_string_id>(strings().size());
+        for (DDomStringId i = 1;
+             i < static_cast<DDomStringId>(strings().size());
              ++i)
         {
             if (strings().resolve(i) == _qname)
@@ -1111,7 +1111,7 @@ public:
                 {
                     if ( (found == null_node) &&
                          (this->payload(_nid)
-                              .qualified_name == target) )
+                              .m_qualified_name == target) )
                     {
                         found = _nid;
                     }
@@ -1136,7 +1136,7 @@ public:
                 (node_id _nid, std::size_t)
                 {
                     if (is_callable_kind(
-                            this->payload(_nid).kind))
+                            this->payload(_nid).m_kind))
                     {
                         result.push_back(_nid);
                     }
@@ -1162,7 +1162,7 @@ public:
 
         for (node_id cid : all_children)
         {
-            re_std::uint16_t k = payload(cid).kind;
+            re_std::uint16_t k = payload(cid).m_kind;
 
             // exclude subordinate kinds
             if ( (k != symbol_kind::parameter_decl)  &&
@@ -1185,9 +1185,9 @@ private:
         node_id _parent
     )
     {
-        if (is_class_like_kind(payload(_parent).kind))
+        if (is_class_like_kind(payload(_parent).m_kind))
         {
-            payload(_parent).member_count++;
+            payload(_parent).m_member_count++;
         }
 
         return;

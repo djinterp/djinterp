@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_config.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.10.17
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -43,7 +43,7 @@ TABLE OF CONTENTS
 2.  FORMATS
     -------
     1.  The format
-         1.  config_format
+         1.  DConfigFormat
          2.  DConfigToml
     2.  INI
          1.  DConfigIni
@@ -59,7 +59,7 @@ TABLE OF CONTENTS
     2.  DConfigItem
     3.  DConfigItems
     4.  DConfigItemList
-    5.  config_format
+    5.  DConfigFormat
     6.  DConfigIni
     7.  Internals
 */
@@ -75,10 +75,10 @@ TABLE OF CONTENTS
 #include "../../../../../c/util/sink_common.h"  // dj_pack_text
 #include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
 #include "../../../../../env/env.h"             // language levels
-#include "./arg_command.hpp"              // command, raise_out_of_memory
-#include "./arg_common.hpp"               // status, text, lists, buffer,
-                                          // guard, scratch
-#include "./arg_type.hpp"                 // conversion_failure
+#include "./arg_command.hpp"              // DCommand, raise_out_of_memory
+#include "./arg_common.hpp"               // DStatus, DText, lists, DBuffer,
+                                          // guard, DScratch
+#include "./arg_type.hpp"                 // DConversionFailure
 #include "../../../c/cli/arg_parser/arg_config.h"                                   // dj_arg_config_format,
                                           // dj_arg_config_item
 // re_std
@@ -118,7 +118,7 @@ public:
     // the item, as CLI11's fields read it, and CLI11's fullname(): the
     // sections and the name joined by `.`
     DTextList parents() const D_NOEXCEPT;
-    text name() const D_NOEXCEPT;
+    DText name() const D_NOEXCEPT;
     DTextList inputs() const D_NOEXCEPT;
     bool multiline() const D_NOEXCEPT;
     std::string fullname() const;
@@ -141,14 +141,14 @@ public:
     DConfigItem() D_NOEXCEPT;
     ~DConfigItem();
 
-    status set_name(
-        const text& _name
+    DStatus set_name(
+        const DText& _name
     ) D_NOEXCEPT;
-    status add_parent(
-        const text& _section
+    DStatus add_parent(
+        const DText& _section
     ) D_NOEXCEPT;
-    status add_input(
-        const text& _value
+    DStatus add_input(
+        const DText& _value
     ) D_NOEXCEPT;
     void set_multiline(
         bool _value = true
@@ -185,7 +185,7 @@ public:
 
     // appending: the list takes everything the item holds, leaving it
     // empty; status_code::ok, or out_of_memory with both as they were
-    status adopt(
+    DStatus adopt(
         DConfigItem& _item
     ) D_NOEXCEPT;
 
@@ -228,7 +228,7 @@ private:
 // 2.1    The format
 //------------------------------------------------------------------------------
 // 2.1.1
-// config_format
+// DConfigFormat
 //   class: CLI11's ConfigBase, as ConfigTOML makes it, over a
 // dj_arg_config_format made by its constructor and released by its
 // destructor, whose table calls the virtual operations with the object as
@@ -237,51 +237,51 @@ private:
 // copying throws std::bad_alloc, as CLI11's std::string section does, when
 // the section cannot be copied. A member function hides the field of its
 // name.
-class config_format : public ::dj_arg_config_format
+class DConfigFormat : public ::dj_arg_config_format
 {
 public:
     // making, copying and releasing
-    config_format() D_NOEXCEPT;
-    config_format(
-        const config_format& _other
+    DConfigFormat() D_NOEXCEPT;
+    DConfigFormat(
+        const DConfigFormat& _other
     );
-    config_format& operator=(
-        const config_format& _other
+    DConfigFormat& operator=(
+        const DConfigFormat& _other
     );
     virtual
-    ~config_format();
+    ~DConfigFormat();
 
     // settings: CLI11's comment, arrayBounds, arraySeparator,
     // valueSeparator, quoteCharacter, maxLayers (0 to 255), parentSeparator,
     // commentDefaults and allowDuplicateFields; '\0' disables what a
     // character marks
-    config_format& comment(
+    DConfigFormat& comment(
         char _character
     ) D_NOEXCEPT;
-    config_format& array_bounds(
+    DConfigFormat& array_bounds(
         char _start,
         char _end
     ) D_NOEXCEPT;
-    config_format& array_separator(
+    DConfigFormat& array_separator(
         char _character
     ) D_NOEXCEPT;
-    config_format& value_separator(
+    DConfigFormat& value_separator(
         char _character
     ) D_NOEXCEPT;
-    config_format& quote_character(
+    DConfigFormat& quote_character(
         char _string_quote,
         char _literal_quote
     ) D_NOEXCEPT;
-    config_format& max_layers(
+    DConfigFormat& max_layers(
         int _layers
     ) D_NOEXCEPT;
-    config_format& parent_separator(
+    DConfigFormat& parent_separator(
         char _character
     ) D_NOEXCEPT;
-    config_format& comment_defaults(
+    DConfigFormat& comment_defaults(
         bool _value = true
     ) D_NOEXCEPT;
-    config_format& allow_duplicate_fields(
+    DConfigFormat& allow_duplicate_fields(
         bool _value = true
     ) D_NOEXCEPT;
 
@@ -299,10 +299,10 @@ public:
     // section that cannot be copied is not set, and std::bad_alloc is
     // thrown, as by CLI11's std::string; none - or "" - reads them all,
     // and an index of -1 every occurrence
-    config_format& section(
+    DConfigFormat& section(
         DCString _section
     );
-    config_format& index(
+    DConfigFormat& index(
         int _index
     ) D_NOEXCEPT;
     const char* get_section() const D_NOEXCEPT;
@@ -316,35 +316,35 @@ public:
     // description to `_error` - and returning status_code::ok or the status
     // that stopped it. The defaults are the C library's (arg_config.h).
     virtual
-    cli::status from_config(
-        const text&   _input,
+    cli::DStatus from_config(
+        const DText&   _input,
         DConfigItems& _out,
-        buffer&       _error
+        DBuffer&       _error
     ) const;
     virtual
-    cli::status to_config(
-        const cli::command&       _command,
-        config_output_mode::value _mode,
+    cli::DStatus to_config(
+        const cli::DCommand&       _command,
+        DConfigOutputMode::value _mode,
         bool                      _write_description,
-        const text&               _prefix,
-        buffer&                   _out
+        const DText&               _prefix,
+        DBuffer&                   _out
     ) const;
     virtual
-    cli::status to_flag(
+    cli::DStatus to_flag(
         const DConfigEntry& _item,
-        buffer&             _out
+        DBuffer&             _out
     ) const;
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
     // reading directly: CLI11's from_config(std::istream&) and
     // from_file(name), through this format's operations, the items
     // appended to `_out` and a failure's description to `_error`
-    cli::status from_text(
-        const text&      _input,
+    cli::DStatus from_text(
+        const DText&      _input,
         DConfigItemList& _out,
         std::string&     _error
     ) const;
-    cli::status from_file(
+    cli::DStatus from_file(
         DCString         _path,
         DConfigItemList& _out,
         std::string&     _error
@@ -360,7 +360,7 @@ protected:
 // 2.1.2
 // DConfigToml
 //   type: CLI11's ConfigTOML, which config_format is.
-typedef config_format DConfigToml;
+typedef DConfigFormat DConfigToml;
 
 // 2.2    INI
 //------------------------------------------------------------------------------
@@ -368,7 +368,7 @@ typedef config_format DConfigToml;
 // DConfigIni
 //   class: CLI11's ConfigINI: config_format with INI's characters - `;`
 // comments, no array brackets, values separated by spaces.
-class DConfigIni : public config_format
+class DConfigIni : public DConfigFormat
 {
 public:
     DConfigIni() D_NOEXCEPT;
@@ -394,19 +394,19 @@ NS_INTERNAL
         typedef int result_type;
 
         DFromConfigCall(
-            const config_format& _self,
-            const text&          _input,
+            const DConfigFormat& _self,
+            const DText&          _input,
             DConfigItems&        _out,
-            buffer&              _error
+            DBuffer&              _error
         ) D_NOEXCEPT;
 
         int operator()() const;
 
     private:
-        const config_format& m_self;
-        const text&          m_input;
+        const DConfigFormat& m_self;
+        const DText&          m_input;
         DConfigItems&        m_out;
-        buffer&              m_error;
+        DBuffer&              m_error;
     };
 
     class DToConfigCall
@@ -415,23 +415,23 @@ NS_INTERNAL
         typedef int result_type;
 
         DToConfigCall(
-            const config_format&      _self,
-            const cli::command&       _command,
-            config_output_mode::value _mode,
+            const DConfigFormat&      _self,
+            const cli::DCommand&       _command,
+            DConfigOutputMode::value _mode,
             bool                      _write_description,
-            const text&               _prefix,
-            buffer&                   _out
+            const DText&               _prefix,
+            DBuffer&                   _out
         ) D_NOEXCEPT;
 
         int operator()() const;
 
     private:
-        const config_format&      m_self;
-        const cli::command&       m_command;
-        config_output_mode::value m_mode;
+        const DConfigFormat&      m_self;
+        const cli::DCommand&       m_command;
+        DConfigOutputMode::value m_mode;
         bool                      m_write_description;
-        const text&               m_prefix;
-        buffer&                   m_out;
+        const DText&               m_prefix;
+        DBuffer&                   m_out;
     };
 
     class DToFlagCall
@@ -440,17 +440,17 @@ NS_INTERNAL
         typedef int result_type;
 
         DToFlagCall(
-            const config_format& _self,
+            const DConfigFormat& _self,
             const DConfigEntry&  _item,
-            buffer&              _out
+            DBuffer&              _out
         ) D_NOEXCEPT;
 
         int operator()() const;
 
     private:
-        const config_format& m_self;
+        const DConfigFormat& m_self;
         const DConfigEntry&  m_item;
-        buffer&              m_out;
+        DBuffer&              m_out;
     };
 
     // 3.1.2
@@ -530,9 +530,9 @@ DTextList DConfigEntry::parents() const D_NOEXCEPT
 }
 
 inline
-text DConfigEntry::name() const D_NOEXCEPT
+DText DConfigEntry::name() const D_NOEXCEPT
 {
-    return (m_item != D_NULLPTR) ? text(m_item->name) : text();
+    return (m_item != D_NULLPTR) ? DText(m_item->name) : DText();
 }
 
 inline
@@ -554,7 +554,7 @@ bool DConfigEntry::multiline() const D_NOEXCEPT
 inline
 std::string DConfigEntry::fullname() const
 {
-    internal::scratch written;
+    internal::DScratch written;
     const int         result = d_arg_config_item_fullname(m_item,
                                                           written.get());
 
@@ -582,29 +582,29 @@ DConfigItem::~DConfigItem()
 }
 
 inline
-status DConfigItem::set_name(
-    const text& _name
+DStatus DConfigItem::set_name(
+    const DText& _name
 ) D_NOEXCEPT
 {
-    return status(d_arg_config_item_set_name(this,
+    return DStatus(d_arg_config_item_set_name(this,
                                              _name));
 }
 
 inline
-status DConfigItem::add_parent(
-    const text& _section
+DStatus DConfigItem::add_parent(
+    const DText& _section
 ) D_NOEXCEPT
 {
-    return status(d_arg_config_item_add_parent(this,
+    return DStatus(d_arg_config_item_add_parent(this,
                                                _section));
 }
 
 inline
-status DConfigItem::add_input(
-    const text& _value
+DStatus DConfigItem::add_input(
+    const DText& _value
 ) D_NOEXCEPT
 {
-    return status(d_arg_config_item_add_input(this,
+    return DStatus(d_arg_config_item_add_input(this,
                                               _value));
 }
 
@@ -656,11 +656,11 @@ DConfigEntry DConfigItems::operator[](
 }
 
 inline
-status DConfigItems::adopt(
+DStatus DConfigItems::adopt(
     DConfigItem& _item
 ) D_NOEXCEPT
 {
-    return status(d_arg_config_item_list_adopt(m_list,
+    return DStatus(d_arg_config_item_list_adopt(m_list,
                                                &_item));
 }
 
@@ -731,15 +731,15 @@ void DConfigItemList::clear() D_NOEXCEPT
 // a copy's fields copied, its section through the setter, whose failure is
 // std::bad_alloc; d_arg_config_format_release.
 inline
-config_format::config_format() D_NOEXCEPT
+DConfigFormat::DConfigFormat() D_NOEXCEPT
 {
     d_arg_config_format_init(this);
     own_table();
 }
 
 inline
-config_format::config_format(
-    const config_format& _other
+DConfigFormat::DConfigFormat(
+    const DConfigFormat& _other
 )
     : ::dj_arg_config_format()
 {
@@ -748,9 +748,9 @@ config_format::config_format(
     (void)operator=(_other);
 }
 
-inline config_format&
-config_format::operator=(
-    const config_format& _other
+inline DConfigFormat&
+DConfigFormat::operator=(
+    const DConfigFormat& _other
 )
 {
     // a format given itself is left as it is
@@ -786,13 +786,13 @@ config_format::operator=(
 }
 
 inline
-config_format::~config_format()
+DConfigFormat::~DConfigFormat()
 {
     d_arg_config_format_release(this);
 }
 
 inline
-void config_format::own_table() D_NOEXCEPT
+void DConfigFormat::own_table() D_NOEXCEPT
 {
     this->dj_arg_config_format::vtable  = &internal::config_table();
     this->dj_arg_config_format::context = this;
@@ -804,7 +804,7 @@ void config_format::own_table() D_NOEXCEPT
 //   The characters written to their fields, which the format reads as it
 // reads them; the layers, index and switches through the C settings.
 inline
-config_format& config_format::comment(
+DConfigFormat& DConfigFormat::comment(
     char _character
 ) D_NOEXCEPT
 {
@@ -814,7 +814,7 @@ config_format& config_format::comment(
 }
 
 inline
-config_format& config_format::array_bounds(
+DConfigFormat& DConfigFormat::array_bounds(
     char _start,
     char _end
 ) D_NOEXCEPT
@@ -826,7 +826,7 @@ config_format& config_format::array_bounds(
 }
 
 inline
-config_format& config_format::array_separator(
+DConfigFormat& DConfigFormat::array_separator(
     char _character
 ) D_NOEXCEPT
 {
@@ -836,7 +836,7 @@ config_format& config_format::array_separator(
 }
 
 inline
-config_format& config_format::value_separator(
+DConfigFormat& DConfigFormat::value_separator(
     char _character
 ) D_NOEXCEPT
 {
@@ -846,7 +846,7 @@ config_format& config_format::value_separator(
 }
 
 inline
-config_format& config_format::quote_character(
+DConfigFormat& DConfigFormat::quote_character(
     char _string_quote,
     char _literal_quote
 ) D_NOEXCEPT
@@ -858,7 +858,7 @@ config_format& config_format::quote_character(
 }
 
 inline
-config_format& config_format::max_layers(
+DConfigFormat& DConfigFormat::max_layers(
     int _layers
 ) D_NOEXCEPT
 {
@@ -869,7 +869,7 @@ config_format& config_format::max_layers(
 }
 
 inline
-config_format& config_format::parent_separator(
+DConfigFormat& DConfigFormat::parent_separator(
     char _character
 ) D_NOEXCEPT
 {
@@ -879,7 +879,7 @@ config_format& config_format::parent_separator(
 }
 
 inline
-config_format& config_format::comment_defaults(
+DConfigFormat& DConfigFormat::comment_defaults(
     bool _value
 ) D_NOEXCEPT
 {
@@ -891,7 +891,7 @@ config_format& config_format::comment_defaults(
 }
 
 inline
-config_format& config_format::allow_duplicate_fields(
+DConfigFormat& DConfigFormat::allow_duplicate_fields(
     bool _value
 ) D_NOEXCEPT
 {
@@ -905,49 +905,49 @@ config_format& config_format::allow_duplicate_fields(
 // config_format::get_comment and kin
 //   The characters' fields, read.
 inline
-char config_format::get_comment() const D_NOEXCEPT
+char DConfigFormat::get_comment() const D_NOEXCEPT
 {
     return this->dj_arg_config_format::comment;
 }
 
 inline
-char config_format::get_array_start() const D_NOEXCEPT
+char DConfigFormat::get_array_start() const D_NOEXCEPT
 {
     return this->dj_arg_config_format::array_start;
 }
 
 inline
-char config_format::get_array_end() const D_NOEXCEPT
+char DConfigFormat::get_array_end() const D_NOEXCEPT
 {
     return this->dj_arg_config_format::array_end;
 }
 
 inline
-char config_format::get_array_separator() const D_NOEXCEPT
+char DConfigFormat::get_array_separator() const D_NOEXCEPT
 {
     return this->dj_arg_config_format::array_separator;
 }
 
 inline
-char config_format::get_value_separator() const D_NOEXCEPT
+char DConfigFormat::get_value_separator() const D_NOEXCEPT
 {
     return this->dj_arg_config_format::value_delimiter;
 }
 
 inline
-char config_format::get_string_quote() const D_NOEXCEPT
+char DConfigFormat::get_string_quote() const D_NOEXCEPT
 {
     return this->dj_arg_config_format::string_quote;
 }
 
 inline
-char config_format::get_literal_quote() const D_NOEXCEPT
+char DConfigFormat::get_literal_quote() const D_NOEXCEPT
 {
     return this->dj_arg_config_format::literal_quote;
 }
 
 inline
-char config_format::get_parent_separator() const D_NOEXCEPT
+char DConfigFormat::get_parent_separator() const D_NOEXCEPT
 {
     return this->dj_arg_config_format::parent_separator;
 }
@@ -955,7 +955,7 @@ char config_format::get_parent_separator() const D_NOEXCEPT
 // config_format::section / index / get_section and kin
 //   The C settings; the fields, read, the section "" when none is set.
 inline
-config_format& config_format::section(
+DConfigFormat& DConfigFormat::section(
     DCString _section
 )
 {
@@ -967,7 +967,7 @@ config_format& config_format::section(
 }
 
 inline
-config_format& config_format::index(
+DConfigFormat& DConfigFormat::index(
     int _index
 ) D_NOEXCEPT
 {
@@ -978,7 +978,7 @@ config_format& config_format::index(
 }
 
 inline
-const char* config_format::get_section() const D_NOEXCEPT
+const char* DConfigFormat::get_section() const D_NOEXCEPT
 {
     return (this->dj_arg_config_format::section != D_NULLPTR)
            ? this->dj_arg_config_format::section
@@ -986,26 +986,26 @@ const char* config_format::get_section() const D_NOEXCEPT
 }
 
 inline
-int config_format::get_index() const D_NOEXCEPT
+int DConfigFormat::get_index() const D_NOEXCEPT
 {
     return this->dj_arg_config_format::index;
 }
 
 inline
-int config_format::get_max_layers() const D_NOEXCEPT
+int DConfigFormat::get_max_layers() const D_NOEXCEPT
 {
     return this->dj_arg_config_format::max_layers;
 }
 
 inline
-bool config_format::get_comment_defaults() const D_NOEXCEPT
+bool DConfigFormat::get_comment_defaults() const D_NOEXCEPT
 {
     return ((this->dj_arg_config_format::flags &
              D_ARG_CONFIG_COMMENT_DEFAULTS) != 0u);
 }
 
 inline
-bool config_format::get_allow_duplicate_fields() const D_NOEXCEPT
+bool DConfigFormat::get_allow_duplicate_fields() const D_NOEXCEPT
 {
     return ((this->dj_arg_config_format::flags &
              D_ARG_CONFIG_ALLOW_DUPLICATE_FIELDS) != 0u);
@@ -1018,28 +1018,28 @@ bool config_format::get_allow_duplicate_fields() const D_NOEXCEPT
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
 inline
-cli::status config_format::from_config(
-    const text&   _input,
+cli::DStatus DConfigFormat::from_config(
+    const DText&   _input,
     DConfigItems& _out,
-    buffer&       _error
+    DBuffer&       _error
 ) const
 {
-    return cli::status(d_arg_config_from_text_default(this,
+    return cli::DStatus(d_arg_config_from_text_default(this,
                                                       _input,
                                                       &_out.get(),
                                                       &_error.get()));
 }
 
 inline
-cli::status config_format::to_config(
-    const cli::command&       _command,
-    config_output_mode::value _mode,
+cli::DStatus DConfigFormat::to_config(
+    const cli::DCommand&       _command,
+    DConfigOutputMode::value _mode,
     bool                      _write_description,
-    const text&               _prefix,
-    buffer&                   _out
+    const DText&               _prefix,
+    DBuffer&                   _out
 ) const
 {
-    return cli::status(d_arg_config_to_text_default(this,
+    return cli::DStatus(d_arg_config_to_text_default(this,
                                                     _command.get(),
                                                     static_cast<int>(_mode),
                                                     _write_description,
@@ -1086,12 +1086,12 @@ cli::status config_format::to_config(
 // config_format::to_flag
 //   The C library's, with this format.
 inline
-cli::status config_format::to_flag(
+cli::DStatus DConfigFormat::to_flag(
     const DConfigEntry& _item,
-    buffer&             _out
+    DBuffer&             _out
 ) const
 {
-    return cli::status(d_arg_config_to_flag_default(this,
+    return cli::DStatus(d_arg_config_to_flag_default(this,
                                                     _item.get(),
                                                     &_out.get()));
 }
@@ -1102,14 +1102,14 @@ cli::status config_format::to_flag(
 //   The C dispatchers, through this format's table, the description built
 // in a scratch buffer and appended.
 inline
-cli::status config_format::from_text(
-    const text&      _input,
+cli::DStatus DConfigFormat::from_text(
+    const DText&      _input,
     DConfigItemList& _out,
     std::string&     _error
 ) const
 {
-    internal::scratch described;
-    const cli::status result(d_arg_config_from_text(this,
+    internal::DScratch described;
+    const cli::DStatus result(d_arg_config_from_text(this,
                                                     _input,
                                                     &_out,
                                                     described.get()));
@@ -1120,14 +1120,14 @@ cli::status config_format::from_text(
 }
 
 inline
-cli::status config_format::from_file(
+cli::DStatus DConfigFormat::from_file(
     DCString         _path,
     DConfigItemList& _out,
     std::string&     _error
 ) const
 {
-    internal::scratch described;
-    const cli::status result(d_arg_config_from_file(this,
+    internal::DScratch described;
+    const cli::DStatus result(d_arg_config_from_file(this,
                                                     _path.get(),
                                                     &_out,
                                                     described.get()));
@@ -1146,7 +1146,7 @@ cli::status config_format::from_file(
 // init leaves without a table; the table taken back.
 inline
 DConfigIni::DConfigIni() D_NOEXCEPT
-    : config_format()
+    : DConfigFormat()
 {
     d_arg_config_format_init_ini(this);
     own_table();
@@ -1159,10 +1159,10 @@ DConfigIni::DConfigIni() D_NOEXCEPT
 // locals - and the virtual function called.
 inline
 internal::DFromConfigCall::DFromConfigCall(
-    const config_format& _self,
-    const text&          _input,
+    const DConfigFormat& _self,
+    const DText&          _input,
     DConfigItems&        _out,
-    buffer&              _error
+    DBuffer&              _error
 ) D_NOEXCEPT
     : m_self(_self),
       m_input(_input),
@@ -1180,12 +1180,12 @@ int internal::DFromConfigCall::operator()() const
 
 inline
 internal::DToConfigCall::DToConfigCall(
-    const config_format&      _self,
-    const cli::command&       _command,
-    config_output_mode::value _mode,
+    const DConfigFormat&      _self,
+    const cli::DCommand&       _command,
+    DConfigOutputMode::value _mode,
     bool                      _write_description,
-    const text&               _prefix,
-    buffer&                   _out
+    const DText&               _prefix,
+    DBuffer&                   _out
 ) D_NOEXCEPT
     : m_self(_self),
       m_command(_command),
@@ -1207,9 +1207,9 @@ int internal::DToConfigCall::operator()() const
 
 inline
 internal::DToFlagCall::DToFlagCall(
-    const config_format& _self,
+    const DConfigFormat& _self,
     const DConfigEntry&  _item,
-    buffer&              _out
+    DBuffer&              _out
 ) D_NOEXCEPT
     : m_self(_self),
       m_item(_item),
@@ -1249,17 +1249,17 @@ int internal::operation_from_config(
     ::dj_arg_buffer*              _error
 )
 {
-    const config_format& self = *static_cast<const config_format*>(
+    const DConfigFormat& self = *static_cast<const DConfigFormat*>(
                                     _format->context);
-    const text           input(_input);
+    const DText           input(_input);
     DConfigItems         out(*_out);
-    buffer               error(*_error);
+    DBuffer               error(*_error);
 
     return internal::guard(internal::DFromConfigCall(self,
                                                       input,
                                                       out,
                                                       error),
-                           internal::conversion_failure(D_NULLPTR));
+                           internal::DConversionFailure(D_NULLPTR));
 }
 
 inline
@@ -1272,20 +1272,20 @@ int internal::operation_to_config(
     ::dj_arg_buffer*              _out
 )
 {
-    const config_format& self = *static_cast<const config_format*>(
+    const DConfigFormat& self = *static_cast<const DConfigFormat*>(
                                     _format->context);
-    const cli::command   subject(const_cast< ::dj_arg_command*>(_command));
-    const text           prefix(_prefix);
-    buffer               out(*_out);
+    const cli::DCommand   subject(const_cast< ::dj_arg_command*>(_command));
+    const DText           prefix(_prefix);
+    DBuffer               out(*_out);
 
     return internal::guard(internal::DToConfigCall(
                                self,
                                subject,
-                               static_cast<config_output_mode::value>(_mode),
+                               static_cast<DConfigOutputMode::value>(_mode),
                                _write_description,
                                prefix,
                                out),
-                           internal::conversion_failure(D_NULLPTR));
+                           internal::DConversionFailure(D_NULLPTR));
 }
 
 inline
@@ -1295,15 +1295,15 @@ int internal::operation_to_flag(
     ::dj_arg_buffer*              _out
 )
 {
-    const config_format& self = *static_cast<const config_format*>(
+    const DConfigFormat& self = *static_cast<const DConfigFormat*>(
                                     _format->context);
     const DConfigEntry   item(_item);
-    buffer               out(*_out);
+    DBuffer               out(*_out);
 
     return internal::guard(internal::DToFlagCall(self,
                                                   item,
                                                   out),
-                           internal::conversion_failure(D_NULLPTR));
+                           internal::DConversionFailure(D_NULLPTR));
 }
 
 }  // namespace cli

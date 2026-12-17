@@ -21,7 +21,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_object.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header: dj_git_repo layout
 // std
@@ -30,11 +30,14 @@
 #include <string.h>  // memchr, memcmp, memcpy, memmove, memset, strchr,
                      // strcmp, strlen, strncmp
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"                // d_fs_names
+#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_repo.h"  // dj_git_object
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
-                                                     // uint64_t, int64_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
+                                                             // uint32_t,
+                                                             // uint64_t,
+                                                             // int64_t
+
 
 // D_INTERNAL_ALTERNATE_DEPTH
 //   constant: how deep alternates of alternates go, as git allows them.
@@ -59,9 +62,9 @@
 // 1.  TYPES
 //==============================================================================
 
-// d_internal_type_names
+// dj_internal_type_names
 //   constant: the types' names, by git's numbers.
-static const char* const d_internal_type_names[5] =
+static const char* const dj_internal_type_names[5] =
 {
     "", "commit", "tree", "blob", "tag"
 };
@@ -77,7 +80,7 @@ d_git_object_type_name(
 {
     return ( (_type >= D_GIT_OBJECT_COMMIT) &&
              (_type <= D_GIT_OBJECT_TAG) )
-           ? d_internal_type_names[_type]
+           ? dj_internal_type_names[_type]
            : "";
 }
 
@@ -96,7 +99,7 @@ d_git_object_type_named(
         // the name, whole
         if ( (_name) &&
              (strcmp(_name,
-                     d_internal_type_names[at]) == 0) )
+                     dj_internal_type_names[at]) == 0) )
         {
             return (enum dj_git_object_type)at;
         }
@@ -306,6 +309,16 @@ d_internal_resolve_path(
                            _path);
 }
 
+// dj_internal_raw_object
+//   struct: an object's type and bytes, allocated.
+struct dj_internal_raw_object
+{
+    enum dj_git_object_type type;
+    uint8_t*                data;
+    size_t                  size;
+};
+
+// forward declarations
 /**
  * @brief Adds the stores an objects directory's info/alternates names, and
  *        theirs, no deeper than git goes.
@@ -322,6 +335,45 @@ d_internal_alternates(
     struct dj_git_repo* _repo,
     const char*         _objects,
     unsigned            _depth
+);
+
+/**
+ * @brief An object, by name, from the first store that has it: loose there,
+ *        then in each of its packs.
+ *
+ * @param[in,out] _repo  the repository.
+ * @param[in]     _oid   the object's name.
+ * @param[out]    _out   receives the object.
+ * @return true when read; false when no store has it, or it is unsound, the
+ *         repository saying why.
+ */
+static
+bool
+d_internal_read_any(
+    struct dj_git_repo*            _repo,
+    const struct dj_git_oid*       _oid,
+    struct dj_internal_raw_object* _out
+);
+
+/**
+ * @brief The object at a place in a pack: its deltas walked back, place by
+ *        place, to a base, then applied outward.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _store   the store's index.
+ * @param[in]     _pack    the pack's index in its store.
+ * @param[in]     _offset  the object's place in the pack.
+ * @param[out]    _out     receives the object.
+ * @return true when read; false otherwise, the repository saying why.
+ */
+static
+bool
+d_internal_packed_at(
+    struct dj_git_repo*            _repo,
+    size_t                         _store,
+    size_t                         _pack,
+    uint64_t                       _offset,
+    struct dj_internal_raw_object* _out
 );
 
 /**
@@ -423,9 +475,10 @@ d_internal_alternates(
     free(path);
 
     // each line
-    for (size_t at = 0u; ( (text)        &&
-                           (added)       &&
-                           (at < length) );)
+    for (size_t at = 0u;
+         ( (text)        &&
+           (added)       &&
+           (at < length) );)
     {
         const char* const end  = memchr(&text[at],
                                         '\n',
@@ -861,8 +914,10 @@ d_internal_packs(
     }
 
     // each index
-    for (size_t at = 0u; ( (loaded)     &&
-                           (at < count) ); ++at)
+    for (size_t at = 0u;
+         ( (loaded)     &&
+           (at < count) );
+         ++at)
     {
         const size_t length = strlen(names[at]);
 
@@ -1114,15 +1169,6 @@ struct dj_internal_entry
     uint64_t          end;
     uint64_t          base_offset;
     struct dj_git_oid base_oid;
-};
-
-// dj_internal_raw_object
-//   struct: an object's type and bytes, allocated.
-struct dj_internal_raw_object
-{
-    enum dj_git_object_type type;
-    uint8_t*                data;
-    size_t                  size;
 };
 
 /**
@@ -1648,45 +1694,6 @@ d_internal_cache_keep(
 
     return;
 }
-
-/**
- * @brief An object, by name, from the first store that has it: loose there,
- *        then in each of its packs.
- *
- * @param[in,out] _repo  the repository.
- * @param[in]     _oid   the object's name.
- * @param[out]    _out   receives the object.
- * @return true when read; false when no store has it, or it is unsound, the
- *         repository saying why.
- */
-static
-bool
-d_internal_read_any(
-    struct dj_git_repo*            _repo,
-    const struct dj_git_oid*       _oid,
-    struct dj_internal_raw_object* _out
-);
-
-/**
- * @brief The object at a place in a pack: its deltas walked back, place by
- *        place, to a base, then applied outward.
- *
- * @param[in,out] _repo    the repository.
- * @param[in]     _store   the store's index.
- * @param[in]     _pack    the pack's index in its store.
- * @param[in]     _offset  the object's place in the pack.
- * @param[out]    _out     receives the object.
- * @return true when read; false otherwise, the repository saying why.
- */
-static
-bool
-d_internal_packed_at(
-    struct dj_git_repo*            _repo,
-    size_t                         _store,
-    size_t                         _pack,
-    uint64_t                       _offset,
-    struct dj_internal_raw_object* _out
-);
 
 /**
  * @brief The base a delta needs: back along its pack, or named anywhere.
@@ -2337,10 +2344,10 @@ d_git_repo_has(
     // each store, loose then packed
     for (size_t store = 0u; store < _repo->store_count; ++store)
     {
-        char* const             path  = d_internal_loose_path(
-                                            _repo,
-                                            _repo->stores[store].path,
-                                            _oid);
+        char* const             path  =
+            d_internal_loose_path(_repo,
+                                  _repo->stores[store].path,
+                                  _oid);
         struct dj_git_file_info info  = {0};
         const bool              loose = ( (path)                   &&
                                           (d_git_file_info(path,
@@ -3099,8 +3106,10 @@ d_internal_prefix_loose(
     }
 
     // each a name in hex, the rest of an object's
-    for (size_t at = 0u; ( (_prefix->found < 2u) &&
-                           (at < count) ); ++at)
+    for (size_t at = 0u;
+         ( (_prefix->found < 2u) &&
+           (at < count) );
+         ++at)
     {
         char              hex[(2u * D_GIT_OID_MOST) + 1u] = {0};
         struct dj_git_oid oid                             = {0};
@@ -3461,8 +3470,9 @@ d_internal_midx_chain(
     size_t      layers    = 0u;
 
     // each layer's name, a line each
-    for (char* line = text; ( (line)          &&
-                              (*line != '\0') ); )
+    for (char* line = text;
+         ( (line)          &&
+           (*line != '\0') );)
     {
         char* const end  = strchr(line,
                                   '\n');

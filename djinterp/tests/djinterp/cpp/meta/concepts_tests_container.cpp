@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                                   concepts_tests_container.cpp
 *
-*   Tests for concepts.hpp section II.6: container and allocator
+*   Tests for concepts.hpp section 3.6: container and allocator
 * concepts.  Covers: has_value_type, has_size_type, has_iterator,
 * has_const_iterator, sizeable, has_max_size_c, bounded_c, allocator_c.
 *
@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_container.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // std

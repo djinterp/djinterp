@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/c/container/stack/min_stack.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.04.26
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -36,16 +36,15 @@ TABLE OF CONTENTS
     1.  Types
          1.  dj_min_stack
     2.  Creation and initialization
-    3.  Creation and initialization
          1.  d_min_stack_new
-    4.  Element access
+    3.  Element access
          1.  d_min_stack_peek
-    5.  Insertion and removal
+    4.  Insertion and removal
          1.  d_min_stack_pop
          2.  d_min_stack_push
-    6.  Mutation and reordering
+    5.  Mutation and reordering
          1.  d_min_stack_clear
-    7.  Destruction
+    6.  Destruction
          1.  d_min_stack_free
 */
 
@@ -80,10 +79,7 @@ struct dj_min_stack
 
 // 1.2    Creation and initialization
 //------------------------------------------------------------------------------
-
-// 1.3    Creation and initialization
-//------------------------------------------------------------------------------
-// 1.3.1
+// 1.2.1
 /**
  * @brief Allocates and initializes a new (empty) `dj_min_stack`. A min-stack
  *        (minimal stack) is a LIFO (last in, first out) stack data structure
@@ -98,9 +94,9 @@ d_min_stack_new(
     struct dj_min_stack** _out
 );
 
-// 1.4    Element access
+// 1.3    Element access
 //------------------------------------------------------------------------------
-// 1.4.1
+// 1.3.1
 /**
  * @brief Views the top element on a stack without removing it. The counterpart
  *        to the pop operation is push; push will insert an element at the top
@@ -119,9 +115,9 @@ d_min_stack_peek(
     void**               _out
 );
 
-// 1.5    Insertion and removal
+// 1.4    Insertion and removal
 //------------------------------------------------------------------------------
-// 1.5.1
+// 1.4.1
 /**
  * @brief Removes the element at top of the given `dj_min_stack` and returns its
  *        value.
@@ -139,7 +135,7 @@ d_min_stack_pop(
     void**               _out
 );
 
-// 1.5.2
+// 1.4.2
 /**
  * @brief Adds an element to the top of the given `dj_min_stack`.
  *
@@ -158,9 +154,9 @@ d_min_stack_push(
     void**               _out
 );
 
-// 1.6    Mutation and reordering
+// 1.5    Mutation and reordering
 //------------------------------------------------------------------------------
-// 1.6.1
+// 1.5.1
 /**
  * @brief Removes all elements from the stack, freeing all associated nodes.
  *        After this operation, the stack will be empty but still valid for use.
@@ -172,9 +168,9 @@ d_min_stack_clear(
     struct dj_min_stack* _min_stack
 );
 
-// 1.7    Destruction
+// 1.6    Destruction
 //------------------------------------------------------------------------------
-// 1.7.1
+// 1.6.1
 /**
  * @brief Frees the space allocated to the `dj_min_stack` and all of the
  *        `dj_linked_node`(s) associated with it.

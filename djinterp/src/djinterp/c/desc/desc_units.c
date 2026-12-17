@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/desc/desc_units.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_units.h"  // corresponding header
 
@@ -514,6 +514,7 @@ d_internal_desc_unit(
         {
             text = op->text;
         }
+        // a field's value, written
         else if (op->kind == D_DESC_OP_FIELD)
         {
             value = d_internal_desc_read(_run,
@@ -522,10 +523,12 @@ d_internal_desc_unit(
             d_internal_desc_value(_run,
                                   &value);
         }
+        // an s after any number but one
         else if (op->kind == D_DESC_OP_PLURAL)
         {
             text = (_run->last_one == 0u) ? "s" : NULL;
         }
+        // one word for one, another for any other number
         else if (op->kind == D_DESC_OP_WORDS)
         {
             text = (_run->last_one != 0u) ? op->text : op->other;
@@ -571,16 +574,19 @@ d_internal_desc_separator(
         return (_place > 0u) ? ", " : ((_run->written != 0u) ? " " : NULL);
     }
 
+    // the noun follows what came before it with a space
     if (_slot == D_DESC_SLOT_NOUN)
     {
         return (_run->written != 0u) ? " " : NULL;
     }
 
+    // the first complement follows a space, the rest a comma
     if (_slot == D_DESC_SLOT_COMPLEMENT)
     {
         return (_place > 0u) ? ", " : " ";
     }
 
+    // "with" units are listed, the last after "and"
     if (_slot == D_DESC_SLOT_WITH)
     {
         // after the first: a comma, and "and" before the last

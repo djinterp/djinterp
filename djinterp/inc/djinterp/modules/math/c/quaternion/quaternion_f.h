@@ -59,8 +59,8 @@ TABLE OF CONTENTS
 #include "../real/exponential/exponential.h"  // d_internal_math_infinity_*
 #include "../core/float_order.h"              // d_internal_math_pow2_*
 #include "../linear_algebra/matrix/matrix.h"  // d_matrix_identity_*
-#include "../core/math_common.h"              // D_MATH_FN, D_MATH_FN_KERNEL,
-                                              // D_MATH_FN_RT
+#include "../core/math_common.h"              // D_CONSTEXPR_CPP14_INLINE,
+                                              // D_MATH_FN_KERNEL, D_INLINE
 #include "../real/power.h"                    // d_internal_math_pair_sum_ldbl,
                                               // _pair_product_ldbl
 #include "../real/trigonometric/tangent.h"    // d_math_atan2_* and ours
@@ -97,7 +97,7 @@ TABLE OF CONTENTS
 
 // d_internal_quaternion_widen_f
 //   _out = _v's _n parts as long doubles, exactly.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_widen_f(
     long double* _out,
     const float* _v,
@@ -118,7 +118,7 @@ d_internal_quaternion_widen_f(
 // d_internal_quaternion_narrow_f
 //   _out = each of _p's _n pairs rounded once to the family
 // (d_internal_math_round_pair_f).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_narrow_f(
     float*                                   _out,
     const struct dj_internal_math_pair_ldbl* _p,
@@ -138,7 +138,7 @@ d_internal_quaternion_narrow_f(
 
 // d_internal_quaternion_all_finite_f
 //   whether each of _v's _n parts is finite.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_quaternion_all_finite_f(
     const float* _v,
     size_t       _n
@@ -161,7 +161,7 @@ d_internal_quaternion_all_finite_f(
 
 // d_internal_quaternion_all_zero_f
 //   whether each of _v's _n parts is 0, of either sign.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_quaternion_all_zero_f(
     const float* _v,
     size_t       _n
@@ -184,7 +184,7 @@ d_internal_quaternion_all_zero_f(
 #if !D_MATH_DBL_EVAL_WIDE
 // d_internal_quaternion_widen_d2_f
 //   _out = _v's _n parts as doubles, exactly.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_widen_d2_f(
     double*      _out,
     const float* _v,
@@ -208,7 +208,7 @@ d_internal_quaternion_widen_d2_f(
 // and where it lands on a midpoint between two floats the low part's sign;
 // a finite sum past float's range an infinity, but for the midpoint above
 // the largest finite float with the sum below it.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_narrow_d2_f(
     float*                                  _out,
     const struct dj_internal_math_pair_dbl* _p,
@@ -277,7 +277,7 @@ d_internal_quaternion_narrow_d2_f(
 
 // d_internal_quaternion_nans_f
 //   _out = _n NaNs.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_nans_f(
     float* _out,
     size_t _n
@@ -296,7 +296,7 @@ d_internal_quaternion_nans_f(
 
 // d_internal_quaternion_any_nan_f
 //   whether any of _v's _n parts is a NaN.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_quaternion_any_nan_f(
     const float* _v,
     size_t       _n
@@ -319,7 +319,7 @@ d_internal_quaternion_any_nan_f(
 // d_internal_quaternion_part_along_f
 //   _u _s, a zero where _u is 0, its sign _u's times _s's
 // (d_internal_quaternion_along_ldbl).
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_quaternion_part_along_f(
     float _u,
     float _s
@@ -353,7 +353,7 @@ struct dj_internal_quaternion_plain_plane_f
 //   _q's plane, its vector part not 0 and no part a NaN: r = |v| by vector.h's
 // scaled norm, u = v / r; a part of v infinite, r +inf and u the direction of
 // v's infinities (d_internal_quaternion_direction_ldbl).
-D_MATH_FN_RT struct dj_internal_quaternion_plain_plane_f
+D_INLINE struct dj_internal_quaternion_plain_plane_f
 d_internal_quaternion_plain_plane_of_f(
     const float* _q
 )
@@ -405,7 +405,7 @@ d_internal_quaternion_plain_plane_of_f(
 //   _out = _a _b by the formula, x = w x' + x w' + y z' - z y' and so on, 16
 // products and 12 sums in the family's type, in order: for a renderer's inner
 // loops, each part's error unbounded where its products cancel.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quaternion_multiply_fast_f(
     float*       _out,
     const float* _a,
@@ -457,7 +457,7 @@ d_quaternion_multiply_fast_f(
 // pairs where double is evaluated in its own type (section 1.3), long
 // double's otherwise (section 1.2); where an operand has an infinite or NaN
 // part, the formula as written (d_quaternion_multiply_fast_f).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quaternion_multiply_f(
     float*       _out,
     const float* _a,
@@ -506,7 +506,7 @@ d_quaternion_multiply_f(
 
 // d_quaternion_conjugate_f
 //   _out = (-x, -y, -z, w): the inverse of a unit quaternion.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quaternion_conjugate_f(
     float*       _out,
     const float* _q
@@ -525,7 +525,7 @@ d_quaternion_conjugate_f(
 // is NULL, both finite and q not 0: each part the kernel's pair rounded
 // once, in double's pairs or long double's as d_quaternion_multiply_f takes
 // them.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_quotient_f(
     float*       _out,
     const float* _p,
@@ -585,7 +585,7 @@ d_internal_quaternion_quotient_f(
 // (d_internal_quaternion_quotient_f). q = 0: a NaN in each part, the formula's
 // 0 / 0; a NaN part: NaNs; an infinite part, none a NaN: the zeros of q*'s
 // parts' signs, as 1 / inf is 0.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quaternion_inverse_f(
     float*       _out,
     const float* _q
@@ -629,7 +629,7 @@ d_quaternion_inverse_f(
 // (d_internal_quaternion_quotient_f). Where an operand has an infinite or NaN
 // part, or b is 0, a times b's inverse (d_quaternion_inverse_f), the product as
 // written.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quaternion_divide_f(
     float*       _out,
     const float* _a,
@@ -662,7 +662,7 @@ d_quaternion_divide_f(
 //   _out = _a \ _b = a^-1 b, the quotient on the left: a* b / |a|^2, as
 // d_quaternion_divide_f computes its own; where an operand has an infinite or
 // NaN part, or a is 0, a's inverse times b, the product as written.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quaternion_left_divide_f(
     float*       _out,
     const float* _a,
@@ -700,7 +700,7 @@ d_quaternion_left_divide_f(
 // scaled, so that it overflows only where |q| does; +inf where a part is
 // infinite, NaN where one is a NaN. The pure body a constant expression from
 // C++14, the library one on the C library's square root, the same value.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_quaternion_norm_pure_f(
     const float* _q
 )
@@ -714,7 +714,7 @@ d_internal_quaternion_norm_pure_f(
     return d_internal_math_round_pair_f(n.high, n.low);
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_quaternion_norm_lib_f(
     const float* _q
 )
@@ -757,7 +757,7 @@ d_quaternion_norm_f(
 // gives NaNs, an infinite one the direction of q's infinities. The pure body a
 // constant expression from C++14, the library one on the C library's square
 // root, the same value.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_normalize_pure_f(
     float*       _out,
     const float* _q
@@ -774,7 +774,7 @@ d_internal_quaternion_normalize_pure_f(
     return;
 }
 
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_quaternion_normalize_lib_f(
     float*       _out,
     const float* _q
@@ -821,7 +821,7 @@ d_quaternion_normalize_f(
 //   _out = _q times 1 / sqrt(x^2 + y^2 + z^2 + w^2), the reciprocal square
 // root a renderer's normalization takes, in the family's type and unscaled:
 // for |q|^2 within the type's range. A zero q is left as it is.
-D_MATH_FN_RT void
+D_INLINE void
 d_quaternion_normalize_fast_f(
     float*       _out,
     const float* _q
@@ -870,7 +870,7 @@ d_quaternion_normalize_fast_f(
 //   _out = _v rotated by the unit quaternion _q, v + w t + u x t with u the
 // vector part and t = 2 (u x v), in the family's type, without building a
 // matrix.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quaternion_rotate_fast_f(
     float*       _out,
     const float* _q,
@@ -896,7 +896,7 @@ d_quaternion_rotate_fast_f(
 // q not 0: each part the kernel's pair rounded once
 // (d_internal_quaternion_rotate_ldbl). v = 0 is left as it is; q = 0, or a NaN
 // or infinite part, gives a NaN in each part.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quaternion_rotate_f(
     float*       _out,
     const float* _q,
@@ -942,7 +942,7 @@ d_quaternion_rotate_f(
 // d_quaternion_to_matrix3_fast_f
 //   _out (3 x 3, by rows) = the rotation matrix of the unit quaternion _q, 1
 // - 2 (y^2 + z^2) and so on, in the family's type.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quaternion_to_matrix3_fast_f(
     float*       _out,
     const float* _q
@@ -992,7 +992,7 @@ d_quaternion_to_matrix3_fast_f(
 //   _out (3 x 3, by rows) = the rotation matrix of _q, any q not 0, each
 // entry the kernel's pair rounded once (d_internal_quaternion_to_matrix3_ldbl).
 // q = 0, or a NaN or infinite part, gives NaN entries.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quaternion_to_matrix3_f(
     float*       _out,
     const float* _q
@@ -1026,7 +1026,7 @@ d_quaternion_to_matrix3_f(
 //   _out (4 x 4, by rows) = the homogeneous rotation matrix: the 3 x 3 of
 // d_quaternion_to_matrix3_fast_f or d_quaternion_to_matrix3_f in its upper
 // left, the identity's last row and column.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quaternion_to_matrix4_fast_f(
     float*       _out,
     const float* _q
@@ -1054,7 +1054,7 @@ d_quaternion_to_matrix4_fast_f(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_quaternion_to_matrix4_f(
     float*       _out,
     const float* _q
@@ -1089,7 +1089,7 @@ d_quaternion_to_matrix4_f(
 // once: to_matrix3's inverse, q or -q. A NaN or infinite entry gives NaNs. The
 // pure body a constant expression from C++14, the library one on the C
 // library's square root, the same value.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_from_matrix3_pure_f(
     float*       _out,
     const float* _m
@@ -1107,7 +1107,7 @@ d_internal_quaternion_from_matrix3_pure_f(
     return;
 }
 
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_quaternion_from_matrix3_lib_f(
     float*       _out,
     const float* _m
@@ -1155,7 +1155,7 @@ d_quaternion_from_matrix3_f(
 // d_internal_quaternion_from_matrix4_pure_f, d_quaternion_from_matrix4_f
 //   _out = the unit quaternion of the 4 x 4 matrix _m's upper-left 3 x 3
 // (d_internal_quaternion_from_matrix3_pure_f).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_from_matrix4_pure_f(
     float*       _out,
     const float* _m
@@ -1170,7 +1170,7 @@ d_internal_quaternion_from_matrix4_pure_f(
     return;
 }
 
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_quaternion_from_matrix4_lib_f(
     float*       _out,
     const float* _m
@@ -1221,7 +1221,7 @@ d_quaternion_from_matrix4_f(
 // vector, the identity; a NaN or infinite part, NaNs. The pure body a constant
 // expression from C++14, the library one on the C library's square root, the
 // same value.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_from_two_vectors_pure_f(
     float*       _out,
     const float* _a,
@@ -1241,7 +1241,7 @@ d_internal_quaternion_from_two_vectors_pure_f(
     return;
 }
 
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_quaternion_from_two_vectors_lib_f(
     float*       _out,
     const float* _a,
@@ -1299,7 +1299,7 @@ d_quaternion_from_two_vectors_f(
 //   _out = the rotation of _angle radians about _axis, which need not be a
 // unit vector: (axis sin(a/2) / |axis|, cos(a/2)). A zero axis names no
 // rotation: the identity.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_from_axis_angle_pure_f(
     float*       _out,
     const float* _axis,
@@ -1334,7 +1334,7 @@ d_internal_quaternion_from_axis_angle_pure_f(
 // d_internal_quaternion_from_unit_axis_angle_pure_f
 //   _out = (axis sin(a/2), cos(a/2)) for an axis the caller normalized (a
 // zero one gives (0, 0, 0, cos(a/2))).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_from_unit_axis_angle_pure_f(
     float*       _out,
     const float* _axis,
@@ -1356,7 +1356,7 @@ d_internal_quaternion_from_unit_axis_angle_pure_f(
 //   _out = the rotation of _angle radians about _axis, which need not be a
 // unit vector: (axis sin(a/2) / |axis|, cos(a/2)). A zero axis names no
 // rotation: the identity.
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_quaternion_from_axis_angle_lib_f(
     float*       _out,
     const float* _axis,
@@ -1419,7 +1419,7 @@ d_quaternion_from_axis_angle_f(
 // d_internal_quaternion_from_unit_axis_angle_lib_f
 //   _out = (axis sin(a/2), cos(a/2)) for an axis the caller normalized (a
 // zero one gives (0, 0, 0, cos(a/2))).
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_quaternion_from_unit_axis_angle_lib_f(
     float*       _out,
     const float* _axis,
@@ -1472,7 +1472,7 @@ d_quaternion_from_unit_axis_angle_f(
 // the cheap curve between two rotations, whose speed varies along it. A NaN
 // or infinite part, of t too, gives NaNs. The pure body a constant expression
 // from C++14, the library one on the C library's square root, the same value.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_nlerp_pure_f(
     float*       _out,
     const float* _a,
@@ -1493,7 +1493,7 @@ d_internal_quaternion_nlerp_pure_f(
     return;
 }
 
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_quaternion_nlerp_lib_f(
     float*       _out,
     const float* _a,
@@ -1548,7 +1548,7 @@ d_quaternion_nlerp_f(
 // (d_internal_quaternion_slerp_ldbl), each part rounded once: the angle from
 // atan2 of the chords, accurate near 0, and a at t = 0, b or -b at t = 1,
 // exactly. A NaN or infinite part, of t too, gives NaNs.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_slerp_pure_f(
     float*       _out,
     const float* _a,
@@ -1574,7 +1574,7 @@ d_internal_quaternion_slerp_pure_f(
 // atan2(|a - b|, |a + b|) by vector.h's scaled norms, the sines the library's,
 // each part the sum of the two products; NaNs where the arithmetic gives
 // them.
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_quaternion_slerp_lib_f(
     float*       _out,
     const float* _a,
@@ -1669,7 +1669,7 @@ d_quaternion_slerp_f(
 
 // d_internal_quaternion_exp_pure_f, d_quaternion_exp_f
 //   _out = e^q = e^w (cos |v| + u sin |v|), u = v / |v|.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_exp_pure_f(
     float*       _out,
     const float* _q
@@ -1710,7 +1710,7 @@ d_internal_quaternion_exp_pure_f(
     return;
 }
 
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_quaternion_exp_lib_f(
     float*       _out,
     const float* _q
@@ -1795,7 +1795,7 @@ d_quaternion_exp_f(
 // d_internal_quaternion_log_pure_f, d_quaternion_log_f
 //   _out = log q = log |q| + u atan2(|v|, w), the principal logarithm,
 // u = im where v is 0, so that log(-1) is pi im (S275).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_log_pure_f(
     float*       _out,
     const float* _q
@@ -1836,7 +1836,7 @@ d_internal_quaternion_log_pure_f(
     return;
 }
 
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_quaternion_log_lib_f(
     float*       _out,
     const float* _q
@@ -1936,7 +1936,7 @@ d_quaternion_log_f(
 // d_internal_quaternion_sqrt_pure_f, d_quaternion_sqrt_f
 //   _out = sqrt q, the principal square root, its real part >= 0: the
 // complex root of w + |v| i, its imaginary part along u.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_sqrt_pure_f(
     float*       _out,
     const float* _q
@@ -1977,7 +1977,7 @@ d_internal_quaternion_sqrt_pure_f(
     return;
 }
 
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_quaternion_sqrt_lib_f(
     float*       _out,
     const float* _q
@@ -2077,7 +2077,7 @@ d_quaternion_sqrt_f(
 // d_internal_quaternion_pow_pure_f, d_quaternion_pow_f
 //   _out = q^_p = exp(p log q) for a real p, the principal power: the
 // complex one of w + |v| i, its imaginary part along u.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_pow_pure_f(
     float*       _out,
     const float* _q,
@@ -2121,7 +2121,7 @@ d_internal_quaternion_pow_pure_f(
     return;
 }
 
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_quaternion_pow_lib_f(
     float*       _out,
     const float* _q,

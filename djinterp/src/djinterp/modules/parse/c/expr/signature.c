@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/signature.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/signature.h"  // corresponding header
 // std
@@ -119,6 +119,67 @@ d_parse_expr_signature_release(
     return;
 }
 
+#if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
+
+/**
+ * @brief Grows one of a signature's arrays by the foundation's policy.
+ *
+ * @param[in]     _data      the array.
+ * @param[in,out] _capacity  its room, raised on success.
+ * @param[in]     _required  how many elements it must hold.
+ * @param[in]     _stride    an element's size.
+ * @param[in]     _owned     whether the signature allocated it.
+ * @return the array's new address, or NULL when it could not grow.
+ */
+static void*
+d_internal_expr_sig_grow(
+    void*     _data,
+    uint32_t* _capacity,
+    uint32_t  _required,
+    size_t    _stride,
+    bool      _owned
+)
+{
+    return d_parse_grow(_data,
+                        _capacity,
+                        _required,
+                        (uint32_t)_stride,
+                        (_owned) ? 1 : 0);
+}
+
+#else
+
+/**
+ * @brief Refuses to grow one of a signature's arrays: without the heap, a
+ *        signature holds what its caller's storage holds.
+ *
+ * @param[in]     _data      the array.
+ * @param[in,out] _capacity  its room, left as it is.
+ * @param[in]     _required  how many elements it would have to hold.
+ * @param[in]     _stride    an element's size.
+ * @param[in]     _owned     whether the signature allocated it.
+ * @return NULL.
+ */
+static void*
+d_internal_expr_sig_grow(
+    void*     _data,
+    uint32_t* _capacity,
+    uint32_t  _required,
+    size_t    _stride,
+    bool      _owned
+)
+{
+    (void)_data;
+    (void)_capacity;
+    (void)_required;
+    (void)_stride;
+    (void)_owned;
+
+    return NULL;
+}
+
+#endif  // D_INTERNAL_PARSE_EXPR_HEAP
+
 /**
  * @brief Makes room for one more element of a signature's array.
  *
@@ -150,12 +211,12 @@ d_internal_expr_sig_room(
         return true;
     }
 
-#if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
-    void* grown = d_parse_grow(*_data,
-                               _capacity,
-                               _count + 1u,
-                               (uint32_t)_stride,
-                               (_owned) ? 1 : 0);
+    // grow, where the signature owns the array and the build has the heap
+    void* const grown = d_internal_expr_sig_grow(*_data,
+                                                 _capacity,
+                                                 _count + 1u,
+                                                 _stride,
+                                                 _owned);
 
     // check if the growth was possible
     if (!grown)
@@ -166,13 +227,6 @@ d_internal_expr_sig_room(
     *_data = grown;
 
     return true;
-#else
-    (void)_data;
-    (void)_stride;
-    (void)_owned;
-
-    return false;
-#endif  // D_INTERNAL_PARSE_EXPR_HEAP
 }
 
 /*

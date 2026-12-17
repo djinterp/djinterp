@@ -34,10 +34,12 @@
     #endif  // D_INTERNAL_MARIADB_ASYNC
 #endif
 // djinterp
-#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*, the lists
+#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*,
+                                                                    // the lists
 #include "../db_internal.h"  // buffers, builders, formatting, numbers
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX, int64_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX,
+                                                             // int64_t
 
 #if (D_INTERNAL_MARIADB == 1)
 
@@ -1188,6 +1190,167 @@ int d_internal_mariadb_answer(
 }
 
 /*
+d_internal_mariadb_start_statement
+  A statement's step's _start, for d_internal_mariadb_step; -1 for a step
+that is not a statement's.
+*/
+static
+int d_internal_mariadb_start_statement(
+    struct dj_internal_mariadb_async* _async,
+    enum dj_internal_mariadb_step     _step
+)
+{
+    int status = -1;
+
+    switch (_step)
+    {
+        case D_INTERNAL_MARIADB_STEP_PREPARE:
+            status = mysql_stmt_prepare_start(&_async->ret,
+                                              _async->stmt,
+                                              _async->text,
+                                              _async->length);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_EXECUTE:
+            status = mysql_stmt_execute_start(&_async->ret, _async->stmt);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_STMT_STORE:
+            status = mysql_stmt_store_result_start(&_async->ret, _async->stmt);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_STMT_NEXT:
+            status = mysql_stmt_next_result_start(&_async->ret, _async->stmt);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_STMT_FREE:
+            status = mysql_stmt_free_result_start(&_async->flag, _async->stmt);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_FETCH:
+            status = mysql_stmt_fetch_start(&_async->ret, _async->stmt);
+
+            break;
+
+        default:
+            break;
+    }
+
+    return status;
+}
+
+/*
+d_internal_mariadb_start_connection
+  A connection's step's _start, for d_internal_mariadb_step; -1, the step
+forgotten, for a step it does not know.
+*/
+static
+int d_internal_mariadb_start_connection(
+    struct dj_internal_mariadb_async* _async,
+    MYSQL*                            _native,
+    enum dj_internal_mariadb_step     _step
+)
+{
+    int status = 0;
+
+    switch (_step)
+    {
+        case D_INTERNAL_MARIADB_STEP_CONNECT:
+            status = mysql_real_connect_start(&_async->made,
+                                              _native,
+                                              _async->host,
+                                              _async->user,
+                                              _async->password,
+                                              _async->database,
+                                              _async->port,
+                                              _async->socket,
+                                              _async->flags);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_QUERY:
+            status = mysql_real_query_start(&_async->ret,
+                                            _native,
+                                            _async->text,
+                                            _async->length);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_SEND:
+            status = mysql_send_query_start(&_async->ret,
+                                            _native,
+                                            _async->text,
+                                            _async->length);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_READ:
+            status = mysql_read_query_result_start(&_async->flag, _native);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_STORE:
+            status = mysql_store_result_start(&_async->result, _native);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_NEXT:
+            status = mysql_next_result_start(&_async->ret, _native);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_OPTION:
+            status = mysql_set_server_option_start(
+                         &_async->ret,
+                         _native,
+                         MYSQL_OPTION_MULTI_STATEMENTS_OFF);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_PING:
+            status = mysql_ping_start(&_async->ret, _native);
+
+            break;
+
+#if (D_INTERNAL_MARIADB_RESET == 1)
+        case D_INTERNAL_MARIADB_STEP_RESET:
+            status = mysql_reset_connection_start(&_async->ret, _native);
+
+            break;
+#endif  // D_INTERNAL_MARIADB_RESET
+
+        case D_INTERNAL_MARIADB_STEP_USER:
+            status = mysql_change_user_start(&_async->flag,
+                                             _native,
+                                             _async->user,
+                                             _async->password,
+                                             _async->database);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_CHARSET:
+            status = mysql_set_character_set_start(&_async->ret,
+                                                   _native,
+                                                   _async->charset);
+
+            break;
+
+        default:
+            _async->step = D_INTERNAL_MARIADB_STEP_NONE;
+            status      = -1;
+
+            break;
+    }
+
+    return status;
+}
+
+/*
 d_internal_mariadb_step
   Each step's _start, its answer in the record; the client copies nothing
 it reads while it waits, so the record keeps what it was given.
@@ -1209,126 +1372,11 @@ d_internal_mariadb_step(
     const int turned = d_internal_mariadb_socket_on(native);
 #endif  // !_WIN32
 
-    switch (_step)
+    status = d_internal_mariadb_start_statement(async, _step);
+
+    if (status < 0)
     {
-        case D_INTERNAL_MARIADB_STEP_CONNECT:
-            status = mysql_real_connect_start(&async->made,
-                                              native,
-                                              async->host,
-                                              async->user,
-                                              async->password,
-                                              async->database,
-                                              async->port,
-                                              async->socket,
-                                              async->flags);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_QUERY:
-            status = mysql_real_query_start(&async->ret,
-                                            native,
-                                            async->text,
-                                            async->length);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_SEND:
-            status = mysql_send_query_start(&async->ret,
-                                            native,
-                                            async->text,
-                                            async->length);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_READ:
-            status = mysql_read_query_result_start(&async->flag, native);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_STORE:
-            status = mysql_store_result_start(&async->result, native);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_NEXT:
-            status = mysql_next_result_start(&async->ret, native);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_OPTION:
-            status = mysql_set_server_option_start(
-                         &async->ret,
-                         native,
-                         MYSQL_OPTION_MULTI_STATEMENTS_OFF);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_PING:
-            status = mysql_ping_start(&async->ret, native);
-
-            break;
-
-#if (D_INTERNAL_MARIADB_RESET == 1)
-        case D_INTERNAL_MARIADB_STEP_RESET:
-            status = mysql_reset_connection_start(&async->ret, native);
-
-            break;
-#endif  // D_INTERNAL_MARIADB_RESET
-
-        case D_INTERNAL_MARIADB_STEP_USER:
-            status = mysql_change_user_start(&async->flag,
-                                             native,
-                                             async->user,
-                                             async->password,
-                                             async->database);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_CHARSET:
-            status = mysql_set_character_set_start(&async->ret,
-                                                   native,
-                                                   async->charset);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_PREPARE:
-            status = mysql_stmt_prepare_start(&async->ret,
-                                              async->stmt,
-                                              async->text,
-                                              async->length);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_EXECUTE:
-            status = mysql_stmt_execute_start(&async->ret, async->stmt);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_STMT_STORE:
-            status = mysql_stmt_store_result_start(&async->ret, async->stmt);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_STMT_NEXT:
-            status = mysql_stmt_next_result_start(&async->ret, async->stmt);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_STMT_FREE:
-            status = mysql_stmt_free_result_start(&async->flag, async->stmt);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_FETCH:
-            status = mysql_stmt_fetch_start(&async->ret, async->stmt);
-
-            break;
-
-        default:
-            async->step = D_INTERNAL_MARIADB_STEP_NONE;
-            status      = -1;
-
-            break;
+        status = d_internal_mariadb_start_connection(async, native, _step);
     }
 
 #if !defined(_WIN32)
@@ -1342,6 +1390,156 @@ d_internal_mariadb_step(
     }
 
     return d_internal_mariadb_answer(_db, status, _pending);
+}
+
+/*
+d_internal_mariadb_continue_statement
+  A statement's step's _cont, for d_internal_mariadb_step_continue; -1 for a
+step that is not a statement's.
+*/
+static
+int d_internal_mariadb_continue_statement(
+    struct dj_internal_mariadb_async* _async,
+    int                               _ready
+)
+{
+    int status = -1;
+
+    switch (_async->step)
+    {
+        case D_INTERNAL_MARIADB_STEP_PREPARE:
+            status = mysql_stmt_prepare_cont(&_async->ret,
+                                             _async->stmt,
+                                             _ready);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_EXECUTE:
+            status = mysql_stmt_execute_cont(&_async->ret,
+                                             _async->stmt,
+                                             _ready);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_STMT_STORE:
+            status = mysql_stmt_store_result_cont(&_async->ret,
+                                                  _async->stmt,
+                                                  _ready);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_STMT_NEXT:
+            status = mysql_stmt_next_result_cont(&_async->ret,
+                                                 _async->stmt,
+                                                 _ready);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_STMT_FREE:
+            status = mysql_stmt_free_result_cont(&_async->flag,
+                                                 _async->stmt,
+                                                 _ready);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_FETCH:
+            status = mysql_stmt_fetch_cont(&_async->ret, _async->stmt, _ready);
+
+            break;
+
+        default:
+            break;
+    }
+
+    return status;
+}
+
+/*
+d_internal_mariadb_continue_connection
+  A connection's step's _cont, for d_internal_mariadb_step_continue; a step
+it does not know is forgotten.
+*/
+static
+int d_internal_mariadb_continue_connection(
+    struct dj_internal_mariadb_async* _async,
+    MYSQL*                            _native,
+    int                               _ready
+)
+{
+    int status = 0;
+
+    switch (_async->step)
+    {
+        case D_INTERNAL_MARIADB_STEP_CONNECT:
+            status = mysql_real_connect_cont(&_async->made, _native, _ready);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_QUERY:
+            status = mysql_real_query_cont(&_async->ret, _native, _ready);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_SEND:
+            status = mysql_send_query_cont(&_async->ret, _native, _ready);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_READ:
+            status = mysql_read_query_result_cont(&_async->flag,
+                                                  _native,
+                                                  _ready);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_STORE:
+            status = mysql_store_result_cont(&_async->result, _native, _ready);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_NEXT:
+            status = mysql_next_result_cont(&_async->ret, _native, _ready);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_OPTION:
+            status = mysql_set_server_option_cont(&_async->ret,
+                                                  _native,
+                                                  _ready);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_PING:
+            status = mysql_ping_cont(&_async->ret, _native, _ready);
+
+            break;
+
+#if (D_INTERNAL_MARIADB_RESET == 1)
+        case D_INTERNAL_MARIADB_STEP_RESET:
+            status = mysql_reset_connection_cont(&_async->ret, _native, _ready);
+
+            break;
+#endif  // D_INTERNAL_MARIADB_RESET
+
+        case D_INTERNAL_MARIADB_STEP_USER:
+            status = mysql_change_user_cont(&_async->flag, _native, _ready);
+
+            break;
+
+        case D_INTERNAL_MARIADB_STEP_CHARSET:
+            status = mysql_set_character_set_cont(&_async->ret,
+                                                  _native,
+                                                  _ready);
+
+            break;
+
+        default:
+            _async->step = D_INTERNAL_MARIADB_STEP_NONE;
+
+            break;
+    }
+
+    return status;
 }
 
 /*
@@ -1367,105 +1565,11 @@ int d_internal_mariadb_step_continue(
     const int turned = d_internal_mariadb_socket_on(native);
 #endif  // !_WIN32
 
-    switch (async->step)
+    status = d_internal_mariadb_continue_statement(async, ready);
+
+    if (status < 0)
     {
-        case D_INTERNAL_MARIADB_STEP_CONNECT:
-            status = mysql_real_connect_cont(&async->made, native, ready);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_QUERY:
-            status = mysql_real_query_cont(&async->ret, native, ready);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_SEND:
-            status = mysql_send_query_cont(&async->ret, native, ready);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_READ:
-            status = mysql_read_query_result_cont(&async->flag, native, ready);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_STORE:
-            status = mysql_store_result_cont(&async->result, native, ready);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_NEXT:
-            status = mysql_next_result_cont(&async->ret, native, ready);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_OPTION:
-            status = mysql_set_server_option_cont(&async->ret, native, ready);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_PING:
-            status = mysql_ping_cont(&async->ret, native, ready);
-
-            break;
-
-#if (D_INTERNAL_MARIADB_RESET == 1)
-        case D_INTERNAL_MARIADB_STEP_RESET:
-            status = mysql_reset_connection_cont(&async->ret, native, ready);
-
-            break;
-#endif  // D_INTERNAL_MARIADB_RESET
-
-        case D_INTERNAL_MARIADB_STEP_USER:
-            status = mysql_change_user_cont(&async->flag, native, ready);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_CHARSET:
-            status = mysql_set_character_set_cont(&async->ret, native, ready);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_PREPARE:
-            status = mysql_stmt_prepare_cont(&async->ret, async->stmt, ready);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_EXECUTE:
-            status = mysql_stmt_execute_cont(&async->ret, async->stmt, ready);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_STMT_STORE:
-            status = mysql_stmt_store_result_cont(&async->ret,
-                                                  async->stmt,
-                                                  ready);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_STMT_NEXT:
-            status = mysql_stmt_next_result_cont(&async->ret,
-                                                 async->stmt,
-                                                 ready);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_STMT_FREE:
-            status = mysql_stmt_free_result_cont(&async->flag,
-                                                 async->stmt,
-                                                 ready);
-
-            break;
-
-        case D_INTERNAL_MARIADB_STEP_FETCH:
-            status = mysql_stmt_fetch_cont(&async->ret, async->stmt, ready);
-
-            break;
-
-        default:
-            async->step = D_INTERNAL_MARIADB_STEP_NONE;
-
-            break;
+        status = d_internal_mariadb_continue_connection(async, native, ready);
     }
 
 #if !defined(_WIN32)
@@ -1708,6 +1812,52 @@ int d_internal_mariadb_drive(
 }
 
 /*
+d_internal_mariadb_run_stored
+  Stage 3 of d_internal_mariadb_run_async: the rows stored, freed; 0, or the
+failure to store them.
+*/
+static
+int d_internal_mariadb_run_stored(
+    struct dj_mariadb* _db
+)
+{
+    struct dj_internal_mariadb_async* const async  = _db->async;
+    const int                              result =
+        (async->result) ? 0 : d_internal_mariadb_refused_by(_db->native);
+
+    if (async->result)
+    {
+        mysql_free_result(async->result);
+        async->result = NULL;
+    }
+
+    return result;
+}
+
+/*
+d_internal_mariadb_run_step
+  A stage's step for d_internal_mariadb_run_async, finished at once or
+waiting; a failure records a reply that carried no changes.
+*/
+static
+int d_internal_mariadb_run_step(
+    struct dj_mariadb*            _db,
+    enum dj_internal_mariadb_step _step,
+    struct dj_db_pending*         _pending
+)
+{
+    const int result = d_internal_mariadb_step(_db, _step, _pending);
+
+    if ( (result != 0) &&
+         (result != D_DB_WAIT) )
+    {
+        d_internal_mariadb_replied(_db, false);
+    }
+
+    return result;
+}
+
+/*
 d_internal_mariadb_run_async
   Its stages, in the record's `sub`: 0 the query begun; 1 its answer; 2 its
 current result's rows stored, if it has rows; 3 the stored rows freed; 4 the
@@ -1757,15 +1907,7 @@ int d_internal_mariadb_run_async(
                 break;
 
             case 3:
-                result = (async->result) ? 0
-                                         : d_internal_mariadb_refused_by(
-                                               native);
-
-                if (async->result)
-                {
-                    mysql_free_result(async->result);
-                    async->result = NULL;
-                }
+                result = d_internal_mariadb_run_stored(_db);
 
                 break;
 
@@ -1819,15 +1961,10 @@ int d_internal_mariadb_run_async(
 
         // the stage's step, finished at once or waiting
         ++async->sub;
-        result = d_internal_mariadb_step(_db, step, _pending);
+        result = d_internal_mariadb_run_step(_db, step, _pending);
 
         if (result != 0)
         {
-            if (result != D_DB_WAIT)
-            {
-                d_internal_mariadb_replied(_db, false);
-            }
-
             return result;
         }
     }
@@ -2456,6 +2593,70 @@ d_internal_mariadb_field_type(
 }
 
 /*
+d_internal_mariadb_text_type_name
+  The name of a CHAR, a VARCHAR, a BLOB or a TEXT, as
+d_internal_mariadb_field_type_name tells them apart.
+*/
+static const char*
+d_internal_mariadb_text_type_name(
+    const MYSQL_FIELD* _field,
+    bool               _binary
+)
+{
+    switch ((int)_field->type)
+    {
+        case MYSQL_TYPE_STRING:
+            if ((_field->flags & ENUM_FLAG) != 0u)
+            {
+                return "ENUM";
+            }
+
+            if ((_field->flags & SET_FLAG) != 0u)
+            {
+                return "SET";
+            }
+
+            return (_binary) ? "BINARY" : "CHAR";
+
+        case MYSQL_TYPE_VARCHAR:
+        case MYSQL_TYPE_VAR_STRING:
+            return (_binary) ? "VARBINARY" : "VARCHAR";
+
+        case MYSQL_TYPE_TINY_BLOB:
+            return (_binary) ? "TINYBLOB" : "TINYTEXT";
+
+        case MYSQL_TYPE_MEDIUM_BLOB:
+            return (_binary) ? "MEDIUMBLOB" : "MEDIUMTEXT";
+
+        case MYSQL_TYPE_LONG_BLOB:
+            return (_binary) ? "LONGBLOB" : "LONGTEXT";
+
+        case MYSQL_TYPE_BLOB:
+            if (_field->length <= (255ul * 4ul))
+            {
+                return (_binary) ? "TINYBLOB" : "TINYTEXT";
+            }
+
+            if (_field->length <= (65535ul * 4ul))
+            {
+                return (_binary) ? "BLOB" : "TEXT";
+            }
+
+            if (_field->length <= (16777215ul * 4ul))
+            {
+                return (_binary) ? "MEDIUMBLOB" : "MEDIUMTEXT";
+            }
+
+            return (_binary) ? "LONGBLOB" : "LONGTEXT";
+
+        default:
+            break;
+    }
+
+    return "";
+}
+
+/*
 d_internal_mariadb_field_type_name
   Names as DDL writes them. A CHAR's ENUM and SET flags say which of the
 three it is; a BLOB's character set whether it is a BLOB or a TEXT. The
@@ -2531,48 +2732,13 @@ const char* d_internal_mariadb_field_type_name(
             return "SET";
 
         case MYSQL_TYPE_STRING:
-            if ((_field->flags & ENUM_FLAG) != 0u)
-            {
-                return "ENUM";
-            }
-
-            if ((_field->flags & SET_FLAG) != 0u)
-            {
-                return "SET";
-            }
-
-            return (binary) ? "BINARY" : "CHAR";
-
         case MYSQL_TYPE_VARCHAR:
         case MYSQL_TYPE_VAR_STRING:
-            return (binary) ? "VARBINARY" : "VARCHAR";
-
         case MYSQL_TYPE_TINY_BLOB:
-            return (binary) ? "TINYBLOB" : "TINYTEXT";
-
         case MYSQL_TYPE_MEDIUM_BLOB:
-            return (binary) ? "MEDIUMBLOB" : "MEDIUMTEXT";
-
         case MYSQL_TYPE_LONG_BLOB:
-            return (binary) ? "LONGBLOB" : "LONGTEXT";
-
         case MYSQL_TYPE_BLOB:
-            if (_field->length <= (255ul * 4ul))
-            {
-                return (binary) ? "TINYBLOB" : "TINYTEXT";
-            }
-
-            if (_field->length <= (65535ul * 4ul))
-            {
-                return (binary) ? "BLOB" : "TEXT";
-            }
-
-            if (_field->length <= (16777215ul * 4ul))
-            {
-                return (binary) ? "MEDIUMBLOB" : "MEDIUMTEXT";
-            }
-
-            return (binary) ? "LONGBLOB" : "LONGTEXT";
+            return d_internal_mariadb_text_type_name(_field, binary);
 
         case MYSQL_TYPE_GEOMETRY:
             return "GEOMETRY";

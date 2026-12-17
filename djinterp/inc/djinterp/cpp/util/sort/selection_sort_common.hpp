@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/util/sort/selection_sort_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -151,20 +151,17 @@ NS_INTERNAL
         Comparator     _comparator
     )
     {
-        Difference winner;
-        Difference index;
-
         // an empty run has no minimum to report
         if (_end <= _begin)
         {
             return _begin;
         }
 
-        winner = _begin;
+        Difference winner = _begin;
 
         // only a STRICT precedence displaces the incumbent, so the earliest
         // of several equal elements is the one that wins
-        for (index = _begin + 1; index < _end; ++index)
+        for (Difference index = _begin + 1; index < _end; ++index)
         {
             if (_comparator(_first[index],
                             _first[winner]))
@@ -208,9 +205,6 @@ NS_INTERNAL
         Comparator     _comparator
     )
     {
-        Difference position;
-        Difference winner;
-
         // a run of 0 or 1 elements is already sorted
         if ((_end - _begin) < 2)
         {
@@ -218,12 +212,12 @@ NS_INTERNAL
         }
 
         // the last position takes whatever is left, so it needs no scan
-        for (position = _begin; position < (_end - 1); ++position)
+        for (Difference position = _begin; position < (_end - 1); ++position)
         {
-            winner = selection_min_index(_first,
-                                         position,
-                                         _end,
-                                         _comparator);
+            Difference winner = selection_min_index(_first,
+                                                    position,
+                                                    _end,
+                                                    _comparator);
 
             // skipping a self-exchange is what keeps the count at n-1
             if (winner != position)

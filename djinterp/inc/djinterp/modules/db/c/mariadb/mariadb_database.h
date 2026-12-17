@@ -11,6 +11,24 @@
 *   A database the layer creates takes the layer's character set,
 * D_CFG_MARIADB_CHARSET (utf8mb4 unless the build says otherwise).
 *
+* HOW TO USE
+* ----------
+*     d_mariadb_create_database(db, "shop", D_DB_IF_NOT_EXISTS);
+*     d_mariadb_use_database(db, "shop");
+*     if (d_mariadb_has_database(db, "archive"))
+*         ...
+*
+* OPTIONS
+* -------
+*   D_DB_IF_NOT_EXISTS and D_DB_IF_EXISTS make a create or a drop idempotent.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mariadb_common.h's D_CFG_MARIADB_CHARSET, "utf8mb4" by default, is each
+* database's character set. cfg_mariadb_common.h's D_CFG_MARIADB builds the
+* layer over a MySQL-protocol client (1) or as stubs that answer
+* D_DB_UNSUPPORTED (0), by default whether the client's mysql.h can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_database.h
 * link(s):   TBA
@@ -31,13 +49,13 @@ TABLE OF CONTENTS
     1.  Choosing and asking
 */
 
-#ifndef DJINTERP_C_DB_MARIADB_MARIADB_DATABASE_H
-#define DJINTERP_C_DB_MARIADB_MARIADB_DATABASE_H 1
+#ifndef DJINTERP_C_DB_MARIADB_DATABASE_H
+#define DJINTERP_C_DB_MARIADB_DATABASE_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../db_common.h"      // dj_db_name_list, D_DB_IF_*
-#include "./mariadb_common.h"  // dj_mariadb, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "../db_common.h"            // dj_db_name_list, D_DB_IF_*
+#include "./mariadb_common.h"        // dj_mariadb, the layer's results
 
 
 D_EXTERN_C_BEGIN
@@ -139,4 +157,4 @@ int d_mariadb_current_database(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_MARIADB_MARIADB_DATABASE_H
+#endif  // DJINTERP_C_DB_MARIADB_DATABASE_H

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                              maybe_tests_combinators.cpp
 *
-* Combinator-factory / pipeline tests for maybe.hpp section IV:
+* Combinator-factory / pipeline tests for maybe.hpp section 4:
 *   test_combinators - or_else_with, unwrap_or_with, filter_with, expect_with,
 *                       all driven through operator| against a maybe.
 *
@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/functional/maybe_tests_combinators.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.01
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // std

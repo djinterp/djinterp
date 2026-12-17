@@ -1,40 +1,49 @@
 /*******************************************************************************
 * djinterp [container]                                           fixed_table.hpp
 *
-*   fixed_table - the fixed-shape mutable grid of the table trio.  A rank-2,
-* rectangular, cell-homogeneous table whose two extents R and C are fixed by
-* the type, held in inline storage, whose cells may be overwritten but whose
-* shape never changes.  It is the table analogue of `std::array` lifted to two
+* DFixedTable: an R x C table of writable cells in inline storage.
+*   fixed_table - the fixed-shape mutable grid of the table trio. A rank-2,
+* rectangular, cell-homogeneous table whose two extents R and C are fixed by the
+* type, held in inline storage, whose cells may be overwritten but whose shape
+* never changes. It is the table analogue of `std::array` lifted to two
 * coordinates: value-mutable, no growth.
-*
-*   ITS PLACE ON THE FIRST FEW AXES (Part I, in order):
-*   - Lifetime  : mutable_storage  - an ordinary runtime object.
-*   - Storage   : static_storage   - an inline std::array, no allocation; the
-*                                     compile-time bounds are exactly what an
-*                                     inline table requires.
-*   - Mutability: element_mutable  - a cell value v_i may be overwritten with
-*                                     I_T left fixed, but no row or column may
-*                                   be
-*                                     added or removed (structural mutation
-*                                   would
-*                                     change I_T and needs dynamic storage).
+*   Its place on the first few axes (Part I, in order):
+*     - Lifetime  : mutable_storage  - an ordinary runtime object.
+*     - Storage   : static_storage   - an inline std::array, no allocation; the
+*                                       compile-time bounds are exactly what an
+*                                       inline table requires.
+*     - Mutability: element_mutable  - a cell value v_i may be overwritten with
+*                                       I_T left fixed, but no row or column may
+*                                       be added or removed (structural mutation
+*                                       would change I_T and needs dynamic
+*                                       storage).
 *   It is ordered, bounded (|T| = R*C, a compile-time constant), and iterable.
+*   Relation to the siblings. static_table freezes Mutability to immutable (a
+* compile-time constant); table relaxes Storage to dynamic and Mutability to
+* fully_mutable (rows and columns may be added and removed). The read-only
+* surface is inherited from table_base; this class adds the writable half -
+* non-const cell, row, and column access, non-const cell and row iteration,
+* whole-grid fill, and swap.
+*   Portability. C++14 baseline (relaxed constexpr for the mutating accessors).
 *
-*   RELATION TO THE SIBLINGS:
-*   static_table freezes Mutability to immutable (a compile-time constant);
-* table relaxes Storage to dynamic and Mutability to fully_mutable (rows and
-* columns may be added and removed).  The read-only surface is inherited from
-* table_base; this class adds the writable half - non-const cell, row, and
-* column access, non-const cell and row iteration, whole-grid fill, and swap.
+* HOW TO USE
+* ----------
+*   Include it and declare a DFixedTable<T, R, C>; overwrite cells, rows and
+* columns, fill it or swap it, but its shape never changes.
 *
-*   PORTABILITY:
-*   C++14 baseline (relaxed constexpr for the mutating accessors).
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/table/fixed_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -44,7 +53,9 @@ TABLE OF CONTENTS
     --------------------------------
 2.  fixed_table (class)
     -------------------
-3.  make_fixed_table / equality / swap
+3.  AXIS CONFORMANCE
+    ----------------
+4.  make_fixed_table / EQUALITY / SWAP
     ----------------------------------
 */
 
@@ -58,18 +69,23 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <algorithm>
-#include <array>
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <algorithm>    // std::stable_sort
+#include <array>        // std::array
+#include <cstddef>      // std::size_t, std::ptrdiff_t
+#include <type_traits>  // std::enable_if, std::false_type, std::true_type
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"                     // NS_*, D_CONSTEXPR, clean_t
-#include "./table_base.hpp"                        // table_base, row/column views
+#include "../../djinterp.hpp"                      // framework root
+#include "../container_failure.hpp"                // internal::container_fail
+#include "./table_base.hpp"                        // table_base, row/column
+                                                   // views
 #include "../container_options.hpp"                // axis enums, options base
 #include "../traits/mutable_container_traits.hpp"  // mutability grade
-#include "../../binary/encode_options.hpp"             // enc_tau<E>, put_length<L,E>, serial enums
-#include "../../binary/decode_options.hpp"             // dec_tau<E>, get_length<L,E>
+#include "../../binary/encode_options.hpp"         // enc_tau<E>,
+                                                   // put_length<L,E>, serial
+                                                   // enums
+#include "../../binary/decode_options.hpp"         // dec_tau<E>,
+                                                   // get_length<L,E>
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
@@ -149,9 +165,9 @@ template<typename    Type,
          std::size_t Rows,
          std::size_t Cols,
          typename    DifferenceType = std::ptrdiff_t,
-         typename    SizeType        = std::size_t,
-         typename    Iterator        = Type*,
-         typename    ConstIterator   = const Type*,
+         typename    SizeType       = std::size_t,
+         typename    Iterator       = Type*,
+         typename    ConstIterator  = const Type*,
          typename... Options>
 class DFixedTable
     : public DTableBase<DFixedTable<Type,
@@ -205,7 +221,7 @@ public:
 
     static constexpr DContainerLifetime      lifetime      =
         DContainerLifetime::mutable_storage;
-    static constexpr DContainerStorageKind  storage_kind  =
+    static constexpr DContainerStorageKind   storage_kind  =
         DContainerStorageKind::static_storage;
     static constexpr DMutability              mutability_grade =
         DMutability::element_mutable;
@@ -216,12 +232,13 @@ public:
     static constexpr DContainerIterability   iterability   =
         DContainerIterability::iterable;
     static constexpr DContainerMultiplicity  multiplicity_grade =
-        DContainerMultiplicity::multi;   // m = infinity; cells keyed by position
+        DContainerMultiplicity::multi;   // m = infinity; cells keyed by
+                                         // position
     static constexpr DContainerStructure     structure     =
-        DContainerStructure::hierarchical;  // uniformly nested; depth = rank = 2
+        DContainerStructure::hierarchical;  // uniformly nested; depth = rank =
+                                            // 2
 
-    // Iterability stage sub-axis: structure is compile-time-expressible but
-    // the
+    // Iterability stage sub-axis: structure is compile-time-expressible but the
     // contents are filled at runtime, so the cursor is statically evaluable
     // while the values are not (the "fixed array, runtime fill" row).
     static constexpr bool compile_time_iterable = true;
@@ -238,7 +255,8 @@ public:
     // --- construction ---
 
     // default: value-initializes every cell to Type{}.
-    constexpr DFixedTable()
+    constexpr
+    DFixedTable()
         : m_cells{}
     {}
 
@@ -248,24 +266,47 @@ public:
              typename = typename std::enable_if<
                  ( (sizeof...(Cells) == (Rows * Cols)) &&
                    (sizeof...(Cells) >= 2) )>::type>
-    constexpr DFixedTable(Cells&&... _cells)
+    constexpr
+    DFixedTable(
+        Cells&&... _cells
+    )
         : m_cells{ { static_cast<Type>(static_cast<Cells&&>(_cells))... } }
     {}
 
     // from a flat, row-major std::array of the exact cell count.
-    explicit constexpr DFixedTable(const storage_type& _cells)
+    explicit constexpr
+    DFixedTable(
+        const storage_type& _cells
+    )
         : m_cells(_cells)
     {}
 
-    constexpr DFixedTable(const DFixedTable&)   = default;
-    constexpr DFixedTable(DFixedTable&&)        = default;
-    DFixedTable& operator=(const DFixedTable&)  = default;
-    DFixedTable& operator=(DFixedTable&&)       = default;
-    ~DFixedTable()                              = default;
+    constexpr
+    DFixedTable(
+        const DFixedTable&
+    ) = default;
+
+    constexpr
+    DFixedTable(
+        DFixedTable&&
+    ) = default;
+
+    DFixedTable& operator=(
+        const DFixedTable&
+    ) = default;
+
+    DFixedTable& operator=(
+        DFixedTable&&
+    ) = default;
+
+    ~DFixedTable() = default;
 
     // filled
     //   factory: a table with every cell equal to _value.
-    static DJINTERP_TABLE_MUT_CONSTEXPR DFixedTable filled(const Type& _value)
+    static
+    DJINTERP_TABLE_MUT_CONSTEXPR DFixedTable filled(
+        const Type& _value
+    )
     {
         DFixedTable t;
         t.fill(_value);
@@ -275,40 +316,47 @@ public:
 
     // --- table_base hooks (contiguous row-major buffer + the two extents) ---
 
-    D_NODISCARD DJINTERP_TABLE_MUT_CONSTEXPR pointer data() noexcept
+    D_NODISCARD
+    DJINTERP_TABLE_MUT_CONSTEXPR pointer data() noexcept
     {
         return m_cells.data();
     }
 
-    D_NODISCARD constexpr const_pointer data() const noexcept
+    D_NODISCARD constexpr
+    const_pointer data() const noexcept
     {
         return m_cells.data();
     }
 
-    D_NODISCARD static constexpr size_type rows() noexcept
+    D_NODISCARD static constexpr
+    size_type rows() noexcept
     {
         return row_extent;
     }
 
-    D_NODISCARD static constexpr size_type cols() noexcept
+    D_NODISCARD static constexpr
+    size_type cols() noexcept
     {
         return column_extent;
     }
 
     // --- boundedness accessors (fixed capacity kappa = R*C) ---
 
-    D_NODISCARD static constexpr size_type capacity() noexcept
+    D_NODISCARD static constexpr
+    size_type capacity() noexcept
     {
         return extent;
     }
 
-    D_NODISCARD static constexpr size_type max_size() noexcept
+    D_NODISCARD static constexpr
+    size_type max_size() noexcept
     {
         return extent;
     }
 
     // full - a fixed-shape table is always exactly full (size == capacity).
-    D_NODISCARD constexpr bool full() const noexcept
+    D_NODISCARD constexpr
+    bool full() const noexcept
     {
         return true;
     }
@@ -337,7 +385,8 @@ public:
     }
 
     // at - checked writable cell; throws std::out_of_range off the domain.
-    D_NODISCARD DJINTERP_TABLE_MUT_CONSTEXPR reference at(
+    D_NODISCARD
+    DJINTERP_TABLE_MUT_CONSTEXPR reference at(
         size_type _r,
         size_type _c
     )
@@ -345,7 +394,7 @@ public:
         // reject an index outside the rectangular domain I_T
         if (!this->contains(_r, _c))
         {
-            throw std::out_of_range("fixed_table::at");
+            internal::container_fail<std::out_of_range>("fixed_table::at");
         }
 
         return m_cells[(_r * Cols) + _c];
@@ -354,18 +403,27 @@ public:
     // --- writable subtable and projection ---
 
     // row / operator[] - the writable rank-1 subtable T[r].
-    D_NODISCARD DJINTERP_TABLE_MUT_CONSTEXPR row_type row(size_type _r)
+    D_NODISCARD
+    DJINTERP_TABLE_MUT_CONSTEXPR row_type row(
+        size_type _r
+    )
     {
         return row_type(m_cells.data() + (_r * Cols), Cols);
     }
 
-    D_NODISCARD DJINTERP_TABLE_MUT_CONSTEXPR row_type operator[](size_type _r)
+    D_NODISCARD
+    DJINTERP_TABLE_MUT_CONSTEXPR row_type operator[](
+        size_type _r
+    )
     {
         return row(_r);
     }
 
     // column - the writable projection T[*,c] (strided).
-    D_NODISCARD DJINTERP_TABLE_MUT_CONSTEXPR column_type column(size_type _c)
+    D_NODISCARD
+    DJINTERP_TABLE_MUT_CONSTEXPR column_type column(
+        size_type _c
+    )
     {
         return column_type(m_cells.data() + _c,
                            Rows,
@@ -374,22 +432,26 @@ public:
 
     // --- writable cell and row iteration ---
 
-    D_NODISCARD DJINTERP_TABLE_MUT_CONSTEXPR iterator begin() noexcept
+    D_NODISCARD
+    DJINTERP_TABLE_MUT_CONSTEXPR iterator begin() noexcept
     {
         return m_cells.data();
     }
 
-    D_NODISCARD DJINTERP_TABLE_MUT_CONSTEXPR iterator end() noexcept
+    D_NODISCARD
+    DJINTERP_TABLE_MUT_CONSTEXPR iterator end() noexcept
     {
         return m_cells.data() + (Rows * Cols);
     }
 
-    D_NODISCARD DJINTERP_TABLE_MUT_CONSTEXPR row_iterator row_begin() noexcept
+    D_NODISCARD
+    DJINTERP_TABLE_MUT_CONSTEXPR row_iterator row_begin() noexcept
     {
         return row_iterator(m_cells.data(), 0, Cols);
     }
 
-    D_NODISCARD DJINTERP_TABLE_MUT_CONSTEXPR row_iterator row_end() noexcept
+    D_NODISCARD
+    DJINTERP_TABLE_MUT_CONSTEXPR row_iterator row_end() noexcept
     {
         return row_iterator(m_cells.data(),
                             static_cast<difference_type>(Rows),
@@ -400,7 +462,9 @@ public:
 
     // fill
     //   writes _value into every cell, leaving I_T fixed.
-    DJINTERP_TABLE_MUT_CONSTEXPR void fill(const Type& _value)
+    DJINTERP_TABLE_MUT_CONSTEXPR void fill(
+        const Type& _value
+    )
     {
         // overwrite every cell in row-major order
         for (std::size_t i = 0; i < (Rows * Cols); ++i)
@@ -413,7 +477,9 @@ public:
 
     // swap
     //   exchanges the cells of two same-shape tables.
-    DJINTERP_TABLE_MUT_CONSTEXPR void swap(DFixedTable& _other) noexcept
+    DJINTERP_TABLE_MUT_CONSTEXPR void swap(
+        DFixedTable& _other
+    ) noexcept
     {
         m_cells.swap(_other.m_cells);
 
@@ -430,7 +496,9 @@ public:
     // existing positions and leaves I_T (the R x C shape) fixed, so it is pure
     // element mutation, within reach of an element-mutable table.
     template<typename RowCompare>
-    void sort_rows(RowCompare _cmp)
+    void sort_rows(
+        RowCompare _cmp
+    )
     {
         // a table with no rows or a single row is trivially in order
         if (Rows < 2)
@@ -481,10 +549,15 @@ public:
     // when the element type changes (its fixed inline store cannot hold a
     // re-typed image in place), so the retyped result is built fresh here.
     template<typename Fn>
-    D_NODISCARD constexpr
-    DFixedTable<clean_t<decltype(std::declval<Fn&>()(std::declval<const Type&>()))>,
-                Rows, Cols>
-    map(Fn _fn) const
+    D_NODISCARD
+    constexpr
+    DFixedTable<
+        clean_t<decltype(std::declval<Fn&>()(std::declval<const Type&>()))>,
+        Rows,
+        Cols>
+    map(
+        Fn _fn
+    ) const
     {
         using mapped_cell =
             clean_t<decltype(std::declval<Fn&>()(std::declval<const Type&>()))>;
@@ -506,7 +579,9 @@ public:
     // without building a new container; only the values change, so I_T stays
     // fixed.
     template<typename Fn>
-    DJINTERP_TABLE_MUT_CONSTEXPR void map_inplace(Fn _fn)
+    DJINTERP_TABLE_MUT_CONSTEXPR void map_inplace(
+        Fn _fn
+    )
     {
         // the rewrite must be closed on the element type (result assignable to
         // tau)
@@ -527,9 +602,11 @@ public:
     // enc_tau<E>). This is where the container-serial options reach a table's
     // own bytes.
     template<DSerialEndian E,
-             DSerialLength  L,
-             typename       Sink>
-    void encode_into_e(Sink& _sink) const
+             DSerialLength L,
+             typename      Sink>
+    void encode_into_e(
+        Sink& _sink
+    ) const
     {
         internal::put_length<L, E>(_sink,
                                    static_cast<re_std::uint64_t>(rows()));
@@ -545,8 +622,11 @@ public:
     }
 
     template<DSerialEndian E,
-             DSerialLength  L>
-    static DDecodeResult<DFixedTable> decode_e(DByteReader& _reader)
+             DSerialLength L>
+    static
+    DDecodeResult<DFixedTable> decode_e(
+        DByteReader& _reader
+    )
     {
         re_std::uint64_t _r = 0;
         re_std::uint64_t _c = 0;
@@ -585,7 +665,9 @@ public:
     // front ends observe; call encode_into_e<E,L> directly for another
     // (endian, length).
     template<typename Sink>
-    void encode_into(Sink& _sink) const
+    void encode_into(
+        Sink& _sink
+    ) const
     {
         this->template encode_into_e<DSerialEndian::big,
                                      DSerialLength::u64>(_sink);
@@ -593,7 +675,10 @@ public:
         return;
     }
 
-    static DDecodeResult<DFixedTable> decode(DByteReader& _reader)
+    static
+    DDecodeResult<DFixedTable> decode(
+        DByteReader& _reader
+    )
     {
         return decode_e<DSerialEndian::big, DSerialLength::u64>(_reader);
     }
@@ -607,16 +692,21 @@ template<typename    Type,
          std::size_t Rows,
          std::size_t Cols,
          typename    DifferenceType = std::ptrdiff_t,
-         typename    SizeType        = std::size_t,
-         typename    Iterator        = Type*,
-         typename    ConstIterator   = const Type*,
+         typename    SizeType       = std::size_t,
+         typename    Iterator       = Type*,
+         typename    ConstIterator  = const Type*,
          typename... Options>
-using fixed_table = DFixedTable<Type, Rows, Cols, DifferenceType, SizeType, Iterator, ConstIterator, Options...>;
+using fixed_table =
+    DFixedTable<Type, Rows, Cols, DifferenceType, SizeType, Iterator,
+                ConstIterator, Options...>;
 
-// ---------------------------------------------------------------------------
-// axis conformance - the framework's classifiers must agree with the declared
-// positions (representative instantiation).
-// ---------------------------------------------------------------------------
+
+//==============================================================================
+// 3.  AXIS CONFORMANCE
+//==============================================================================
+// The framework's classifiers must agree with the declared positions
+// (representative instantiation).
+
 namespace table_axis_conformance
 {
     using DFixedTableProbe = DFixedTable<int, 2, 3>;
@@ -653,7 +743,8 @@ namespace table_axis_conformance
 
     // Structure: uniformly nested (rank-2) -> hierarchical.
     static_assert(is_hierarchical_container_v<DFixedTableProbe>,
-                  "fixed_table must classify as hierarchical (uniformly nested).");
+                  "fixed_table must classify as hierarchical (uniformly "
+                  "nested).");
     static_assert(!is_flat_container_v<DFixedTableProbe>,
                   "fixed_table must not classify as flat.");
     static_assert(structure_kind_of<DFixedTableProbe>::value
@@ -669,7 +760,7 @@ namespace table_axis_conformance
 
 
 //==============================================================================
-// 3.  make_fixed_table / equality / swap
+// 4.  make_fixed_table / EQUALITY / SWAP
 //==============================================================================
 
 // make_fixed_table
@@ -681,7 +772,10 @@ template<std::size_t Rows,
          typename... Rest>
 D_NODISCARD constexpr
 DFixedTable<clean_t<First>, Rows, Cols>
-make_fixed_table(First&& _first, Rest&&... _rest)
+make_fixed_table(
+    First&&   _first,
+    Rest&&... _rest
+)
 {
     static_assert(((1 + sizeof...(Rest)) == (Rows * Cols)),
                   "make_fixed_table: the number of cell values must equal "
@@ -702,7 +796,10 @@ template<typename    Type,
          typename    I,
          typename    CI,
          typename... O>
-D_NODISCARD constexpr bool operator==(
+D_NODISCARD
+constexpr
+bool
+operator==(
     const DFixedTable<Type, Rows, Cols, D, S, I, CI, O...>& _a,
     const DFixedTable<Type, Rows, Cols, D, S, I, CI, O...>& _b
 )
@@ -718,7 +815,10 @@ template<typename    Type,
          typename    I,
          typename    CI,
          typename... O>
-D_NODISCARD constexpr bool operator!=(
+D_NODISCARD
+constexpr
+bool
+operator!=(
     const DFixedTable<Type, Rows, Cols, D, S, I, CI, O...>& _a,
     const DFixedTable<Type, Rows, Cols, D, S, I, CI, O...>& _b
 )
@@ -736,8 +836,8 @@ template<typename    Type,
          typename    I,
          typename    CI,
          typename... O>
-DJINTERP_TABLE_MUT_CONSTEXPR
-void swap(
+DJINTERP_TABLE_MUT_CONSTEXPR void
+swap(
     DFixedTable<Type, Rows, Cols, D, S, I, CI, O...>& _a,
     DFixedTable<Type, Rows, Cols, D, S, I, CI, O...>& _b
 ) noexcept

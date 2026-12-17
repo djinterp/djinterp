@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/cpp/lmtp/lmtp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp"  // corresponding header
 
@@ -32,6 +32,7 @@ NS_INTERNAL
      * @return the copy, its dialect LMTP.
      */
     template<typename Options>
+    static
     Options
     held(
         const Options& _options
@@ -87,8 +88,7 @@ DVoidResult DClient::open(
     const DClientOptions& _options
 )
 {
-    return smtp::DClient::open(
-               internal::held<smtp::DClientOptions>(_options));
+    return smtp::DClient::open(internal::held<smtp::DClientOptions>(_options));
 }
 
 /*
@@ -100,9 +100,8 @@ DVoidResult DClient::open(
     const DAttachOptions& _options
 )
 {
-    return smtp::DClient::open(
-               _connection,
-               internal::held<smtp::DAttachOptions>(_options));
+    return smtp::DClient::open(_connection,
+                               internal::held<smtp::DAttachOptions>(_options));
 }
 
 #if (D_MOVE_ENABLED == 1)

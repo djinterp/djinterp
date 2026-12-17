@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/markdown_document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -84,9 +84,10 @@ TABLE OF CONTENTS
 #include <string>   // std::string, std::to_string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
-#include "./document_attributes.hpp"  // DDocAttributes, attr_*, DTextAlignment
-#include "./document_renderer.hpp"  // DDocumentRenderer, D_OVERRIDE
+#include "../../../djinterp.hpp"           // framework root
+#include "./document_attributes.hpp"       // DDocAttributes, attr_*,
+                                           // DTextAlignment
+#include "./document_renderer.hpp"         // DDocumentRenderer, D_OVERRIDE
 #include "../../output/output_stream.hpp"  // DOutputStream: write_to
 
 
@@ -508,7 +509,7 @@ private:
     // k_list_indent
     //   the spaces one list level indents by - two, which every Markdown
     // implementation reads as nesting for both bullet and ordered lists.
-    static constexpr size_type k_list_indent = size_type(2);
+    static D_CONSTEXPR_VAR size_type k_list_indent = size_type(2);
 
     // escaping
 

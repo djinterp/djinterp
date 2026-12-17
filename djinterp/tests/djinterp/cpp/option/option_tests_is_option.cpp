@@ -20,15 +20,14 @@
 * path:      /tests/djinterp/cpp/option/option_tests_is_option.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::is_base_of, std::true_type, std::false_type
 // djinterp
-#include "option_tests.hpp"
+#include "option_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -64,7 +63,8 @@ bool isopt_false_nonoptions()
         !is_option<opt_key>::value                      &&
         !is_option<std::tuple<int, char>>::value        &&
         !is_option<DArgNotFound>::value                &&
-        !is_option<DOption<opt_key::alpha>*>::value      &&   // pointer-to-option is not an option
+        // pointer-to-option is not an option
+        !is_option<DOption<opt_key::alpha>*>::value      &&
         !is_option_v<int>                               &&
         !is_option_v<void>                              &&
         !is_option_v<std::tuple<DArgA>>;
@@ -132,9 +132,11 @@ bool isopt_decoy_rejected()
 bool isopt_trait_shape()
 {
     constexpr bool ok =
-        std::is_base_of<std::true_type,  is_option<DOption<opt_key::alpha>>>::value  &&
-        std::is_base_of<std::false_type, is_option<int>>::value                     &&
-        std::is_same<is_option<DOption<opt_key::alpha>>::value_type, bool>::value    &&
+        std::is_base_of<std::true_type,
+                        is_option<DOption<opt_key::alpha>>>::value &&
+        std::is_base_of<std::false_type, is_option<int>>::value &&
+        std::is_same<is_option<DOption<opt_key::alpha>>::value_type,
+                     bool>::value &&
         std::is_same<is_option<int>::value_type, bool>::value;
 
     static_assert(ok, "is_option is a bool integral_constant");
@@ -148,7 +150,8 @@ bool isopt_trait_shape()
 {
     ::djinterp::test::DBlockSpec b;
     b.name       = "is_option";
-    b.descriptor = "is_option / is_option_v detection of option<> specializations";
+    b.descriptor =
+        "is_option / is_option_v detection of option<> specializations";
     b.tests      = {
         { "isopt_true_forms",
           "is_option true for the unary form and args forms of any arity",

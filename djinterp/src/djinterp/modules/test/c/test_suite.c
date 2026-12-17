@@ -31,7 +31,7 @@
 * path:      /src/djinterp/modules/test/c/test_suite.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // corresponding header
 // std
@@ -61,7 +61,7 @@
     #include "../../../../../inc/djinterp/c/option/option_common.h"  // d_option_fail
     #include "../../../../../inc/djinterp/c/option/option_env.h"  // dj_option_env
     #include "../../../../../inc/djinterp/c/option/option_env_registry.h"  // the registry
-    #include "../../../../../inc/djinterp/modules/test/c/test_counter.h"  // the counters' rows
+    #include "../../../../../inc/djinterp/modules/test/c/util/counter/test_counter.h"  // the counters' rows
 #endif
 #if D_TEST_SUITE_HAS_WATCHDOG
     // std
@@ -2167,7 +2167,8 @@ d_internal_test_suite_out_open(
     _out->time_unit = _options->time_unit;
     _out->now_ns    = 0;
 
-    // an output by name: nowhere, or a file the run opens
+    // an output by name: nowhere, or a file the run opens, in binary mode,
+    // so each line ends "\n" on Windows too
     if (_options->output)
     {
         // no report at all
@@ -2178,7 +2179,7 @@ d_internal_test_suite_out_open(
         }
 
         _out->opened = d_internal_test_suite_fopen(_options->output,
-                                                   "w");
+                                                   "wb");
         _out->file   = _out->opened;
         _out->color  = ( (_out->opened) &&
                          (d_test_suite_color_on(_options->color,
@@ -2502,6 +2503,9 @@ d_test_suite_options_init(
     _options->paused_tests    = D_INTERNAL_TEST_SUITE_PAUSED_TESTS;
     _options->array_diffs     = (size_t)D_INTERNAL_TEST_SUITE_ARRAY_DIFFS;
     _options->report_junit    = NULL;
+    _options->document        = (int)D_DOC_FORMAT_TEXT;
+    _options->split           = D_TEST_SUITE_SPLIT_WHOLE_RUN;
+    _options->output_file     = NULL;
 
     return;
 }
@@ -2528,7 +2532,8 @@ d_internal_test_suite_usage(
         "          [--update] [--timeout-ms=N] [--timeout-mode=MODE]\n"
         "          [--no-listeners] [--hook-failure=WHAT]\n"
         "          [--paused-tests=WHAT] [--array-diffs=N]\n"
-        "          [--report-junit=PATH] [--help]\n"
+        "          [--report-junit=PATH] [--document=FORMAT]\n"
+        "          [--split=HOW] [--output-file=PATH] [--help]\n"
         "  --failures          list only failing and skipped tests\n"
         "  --tests             list every test (the default)\n"
         "  --checks            list every check as well\n"
@@ -2556,7 +2561,12 @@ d_internal_test_suite_usage(
         "  --paused-tests=WHAT report (the default) or omit\n"
         "  --array-diffs=N     differences an arrays-equal failure lists,\n"
         "                      1 to 64\n"
-        "  --report-junit=PATH write a JUnit report there, or - for stdout\n",
+        "  --report-junit=PATH write a JUnit report there, or - for stdout\n"
+        "  --document=FORMAT   a report builder's document: text (the\n"
+        "                      default, none), pdf, html, markdown, tex,\n"
+        "                      wiki or xml; a builder writes PDF\n"
+        "  --split=HOW         whole-run (the default) or per-module\n"
+        "  --output-file=PATH  the document's path, or its container's\n",
         (_program) ? _program : "tests");
 
     return;
@@ -2998,6 +3008,77 @@ d_internal_test_suite_parse_report_setting(
 }
 
 /**
+ * @brief Reads one of a report builder's settings: the document it writes,
+ *        one for the run or one a module, and its path.
+ *
+ * @param[in,out] _options  the options.
+ * @param[in]     _arg      the argument.
+ * @return 1 when the argument was such a setting and its value was good, 0
+ *         for a bad value, and -1 for any other argument.
+ *
+ * The formats are named in enum dj_doc_format's order, so a name's index is
+ * its value; the static assertion below says when the enum grows.
+ */
+static
+int
+d_internal_test_suite_parse_document_setting(
+    struct dj_test_suite_options* _options,
+    const char*                   _arg
+)
+{
+    // the value words, each list in its constants' order
+    static const char* const FORMATS[] = { "html", "markdown", "pdf", "tex",
+                                           "text", "wiki", "xml", NULL };
+    static const char* const SPLITS[]  = { "whole-run", "per-module", NULL };
+
+    D_STATIC_ASSERT( (D_DOC_FORMAT_COUNT == 7) &&
+                     (D_DOC_FORMAT_PDF == 2) &&
+                     (D_DOC_FORMAT_XML == 6),
+                     "--document's words follow enum dj_doc_format");
+
+    if (strncmp(_arg,
+                "--document=",
+                11) == 0)
+    {
+        const bool good =
+            d_internal_test_suite_parse_word(_arg + 11,
+                                             FORMATS,
+                                             &_options->document);
+
+        return (good) ? 1 : 0;
+    }
+
+    if (strncmp(_arg,
+                "--split=",
+                8) == 0)
+    {
+        const bool good =
+            d_internal_test_suite_parse_word(_arg + 8,
+                                             SPLITS,
+                                             &_options->split);
+
+        return (good) ? 1 : 0;
+    }
+
+    if (strncmp(_arg,
+                "--output-file=",
+                14) == 0)
+    {
+        // an empty path is no path
+        if (_arg[14] == '\0')
+        {
+            return 0;
+        }
+
+        _options->output_file = _arg + 14;
+
+        return 1;
+    }
+
+    return -1;
+}
+
+/**
  * @brief Reads one of the run's settings from the command line: colour,
  *        timing, stopping early, repeating, updating.
  *
@@ -3029,6 +3110,16 @@ d_internal_test_suite_parse_setting(
     if (run >= 0)
     {
         return (run == 1);
+    }
+
+    const int document =
+        d_internal_test_suite_parse_document_setting(_options,
+                                                     _arg);
+
+    // a report builder's setting, good or bad
+    if (document >= 0)
+    {
+        return (document == 1);
     }
 
     return (d_internal_test_suite_parse_report_setting(_options,
@@ -6848,7 +6939,7 @@ d_internal_test_suite_junit_finish(
     FILE*      file      = (to_stdout)
                                ? stdout
                                : d_internal_test_suite_fopen(_junit->path,
-                                                             "w");
+                                                             "wb");
 
     // the file could not be opened
     if (!file)

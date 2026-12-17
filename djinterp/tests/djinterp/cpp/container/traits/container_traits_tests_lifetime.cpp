@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                       container_traits_tests_lifetime.cpp
 *
-*   Section V - lifetime classification.  is_compile_time_container is this
+*   Section 5 - lifetime classification.  is_compile_time_container is this
 * header's own narrow notion: an EMPTY, stateless type with a constexpr size()
 * and NO allocator (a type that carries no runtime state).  is_not_compile_time_
 * container is its negation.  The empty constexpr-sized fixtures qualify; a real
@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_lifetime.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

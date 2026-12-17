@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp]                                                 sqlite_face.hpp
+* djinterp [db]                                                  sqlite_face.hpp
 *
 * The C++ face of djinterp's SQLite layer.
 *   face::sqlite owns a connection, sqlite3*, and closes it when it goes;
@@ -15,8 +15,8 @@
 *         work.commit();
 *     }
 * Results are the layer's: SQLITE_OK (0), SQLite's result code, or a
-* negative D_DB_*. Functions that need no connection -- versions, features,
-* database files, quoting -- are static. db_face.hpp describes what the
+* negative D_DB_*. Functions that need no connection - versions, features,
+* database files, quoting - are static. db_face.hpp describes what the
 * face adds, how strings, lists and text cross it, and what each language
 * level adds beside the exact forms: from C++17 std::optional text, from
 * C++20 formats checked at compile time and std::span columns, from C++23
@@ -41,9 +41,35 @@
 *   The members that forward are generated, by scripts/gen_db_face.py from the
 * layer's prototypes and scripts/db_face/sqlite_face.hpp.in, and keep the C
 * functions' contracts, in the headers each part names; those written by
-* hand in the template -- the ones that open, close or hand over the
-* connection or the statement -- carry their own. Edit the template, not
+* hand in the template - the ones that open, close or hand over the
+* connection or the statement - carry their own. Edit the template, not
 * this file.
+*
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/sqlite/sqlite_face.hpp"
+*     using namespace djinterp::db;
+*     face::name_list names;
+*     db.list_tables(0, names);
+*     for (std::size_t i = 0; i < names.size(); ++i)
+*         std::puts(names[i]);
+*
+*   The example above opens a connection; the face releases the list, as it does
+* every list, row set, text and statement, when it goes.
+*
+* OPTIONS
+* -------
+*   The layer's own, passed as they are: its flags, enums and option structs.
+* face::runtime_format leaves a format built at run time unchecked, call by
+* call.
+*
+* CONFIGURATION
+* -------------
+*   cfg_db_face.h's D_CFG_DB_FACE_FORMAT_CHECK, 1 by default, checks a literal
+* format against its arguments at compile time, from C++20.
+* cfg_sqlite_common.h's D_CFG_SQLITE builds the layer over SQLite or as stubs;
+* the face is the same either way. C++98 and up; std::span and std::expected
+* forms where the level has them.
 *
 *
 * path:      /inc/djinterp/modules/db/cpp/sqlite/sqlite_face.hpp
@@ -79,18 +105,20 @@ TABLE OF CONTENTS
     1.  Sizes and moves
 */
 
-#ifndef DJINTERP_DB_SQLITE_SQLITE_FACE_HPP
-#define DJINTERP_DB_SQLITE_SQLITE_FACE_HPP 1
+#ifndef DJINTERP_DB_SQLITE_FACE_HPP
+#define DJINTERP_DB_SQLITE_FACE_HPP 1
 
 // std
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../db_face.hpp"  // string_arg, text, the lists, the levels
-#include "../../../../modules/db/c/sqlite/sqlite.h"  // the layer
+#include "../db_face.hpp"           // string_arg, text, the lists, the levels
+#include "../../c/sqlite/sqlite.h"  // the layer
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t, INT64_MAX
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
+                                                          // INT64_MAX
+
 
 // std, by level: what the forms each level adds take and return
 // (db_face.hpp, 1)
@@ -111,7 +139,6 @@ TABLE OF CONTENTS
 // compiles to nothing, as db_face.hpp does.
 #if defined(INT64_MAX)
 
-
 namespace djinterp
 {
 namespace db
@@ -123,7 +150,6 @@ namespace face
 //==============================================================================
 // 1.  FACE
 //==============================================================================
-
 
 // 1.1    The statement
 //------------------------------------------------------------------------------
@@ -167,7 +193,7 @@ public:
     }
 
 #if D_MOVE_ENABLED
-    // moving -- the statement passes to the object moved to, which
+    // moving - the statement passes to the object moved to, which
     // finalizes what it held; the object moved from holds none
     sqlite_statement(
         sqlite_statement&& _other
@@ -186,7 +212,7 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
-    // the handle -- the statement, for the layer's or SQLite's own calls,
+    // the handle - the statement, for the layer's or SQLite's own calls,
     // NULL when there is none; and whether there is one
     D_NODISCARD struct sqlite3_stmt*
     handle() const D_NOEXCEPT
@@ -280,7 +306,7 @@ public:
         return &m_statement;
     }
 
-    // swap -- the two objects trade statements
+    // swap - the two objects trade statements
     void
     swap(
         sqlite_statement& _other
@@ -361,7 +387,7 @@ public:
     }
 
 #if D_MOVE_ENABLED
-    // moving -- the connection passes to the face moved to, which closes
+    // moving - the connection passes to the face moved to, which closes
     // what it held; the face moved from holds none
     sqlite(
         sqlite&& _other
@@ -380,7 +406,7 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
-    // the handle -- the connection, for the layer's or SQLite's own calls,
+    // the handle - the connection, for the layer's or SQLite's own calls,
     // NULL when there is none; and whether there is one
     D_NODISCARD struct sqlite3*
     handle() const D_NOEXCEPT
@@ -446,7 +472,7 @@ public:
         return;
     }
 
-    // swap -- the two faces trade connections
+    // swap - the two faces trade connections
     void
     swap(
         sqlite& _other
@@ -460,7 +486,7 @@ public:
         return;
     }
 
-    // default_transaction_mode -- how face::transaction begins when told
+    // default_transaction_mode - how face::transaction begins when told
     // nothing: DEFERRED
     D_NODISCARD static D_CONSTEXPR transaction_mode
     default_transaction_mode() D_NOEXCEPT
@@ -647,7 +673,7 @@ private:
     D_DELETED_FN_MSG(sqlite& operator=(const sqlite&),
                      "a face owns its connection; move it")
 
-    // m_take -- an open's result; the connection it made replaces the
+    // m_take - an open's result; the connection it made replaces the
     // face's when it succeeded. Each open calls the layer first, in a
     // statement of its own, since the order a call's arguments are
     // evaluated in is the compiler's.
@@ -671,7 +697,7 @@ private:
 
 // 1.3    Swapping
 //------------------------------------------------------------------------------
-// swapping -- the two connections, or statements, trade places, as std::swap
+// swapping - the two connections, or statements, trade places, as std::swap
 // would have them, for code that swaps unqualified
 inline void
 swap(
@@ -700,7 +726,6 @@ swap(
 // 2.  COST
 //==============================================================================
 
-
 // 2.1    Sizes and moves
 //------------------------------------------------------------------------------
 // the face is its connection, and a statement its handle, and from C++11
@@ -719,12 +744,10 @@ D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<sqlite>::value) &&
                  "face::sqlite moves without throwing");
 #endif  // D_MOVE_ENABLED
 
-
 }  // namespace face
 }  // namespace db
 }  // namespace djinterp
 
-
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_DB_SQLITE_SQLITE_FACE_HPP
+#endif  // DJINTERP_DB_SQLITE_FACE_HPP

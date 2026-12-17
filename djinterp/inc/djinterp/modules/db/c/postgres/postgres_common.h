@@ -53,6 +53,35 @@
 *   BUILDS. Without libpq the layer builds as stubs that report
 * D_DB_UNSUPPORTED (cfg_postgres_common.h, D_CFG_POSTGRES).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/c/postgres/postgres_common.h"
+*     char code[6];
+*     if (rc == D_POSTGRES_SQLSTATE_UNIQUE_VIOLATION)
+*         ...
+*     d_postgres_result_sqlstate(rc, code);
+*     printf("%s: %s\n", code, d_postgres_error_message(db));
+*
+*   Every module includes it; include it alone for the codes, the versions and
+* the features.
+*
+* OPTIONS
+* -------
+*   d_postgres_supports asks the server for a feature by its enum
+* dj_postgres_feature, and d_postgres_client_supports libpq by its enum
+* dj_postgres_client_feature. d_postgres_kind_set replaces, for the whole
+* process, the function that sorts a result into db_common.h's vendor kinds; set
+* it once, before the first connection. d_postgres_kind_default is the layer's
+* own. The layer's own flags, D_POSTGRES_CASCADE, _CONCURRENTLY, _FORCE,
+* _REPLACE, _FULL and _ANALYZE, are declared here.
+*
+* CONFIGURATION
+* -------------
+*   cfg_postgres_common.h's D_CFG_POSTGRES builds the layer over libpq (1) or as
+* stubs that answer D_DB_UNSUPPORTED (0), by default whether libpq-fe.h can be
+* found. The floors, D_POSTGRES_FLOOR_*, are a client and a server of version
+* 10.
+*
 *
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_common.h
 * link(s):   TBA
@@ -102,13 +131,14 @@ TABLE OF CONTENTS
     1.  Errors
 */
 
-#ifndef DJINTERP_C_DB_POSTGRES_POSTGRES_COMMON_H
-#define DJINTERP_C_DB_POSTGRES_POSTGRES_COMMON_H 1
+#ifndef DJINTERP_C_DB_POSTGRES_COMMON_H
+#define DJINTERP_C_DB_POSTGRES_COMMON_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../db_common.h"    // the vocabulary
-#include "../../config/c/postgres/cfg_postgres_common.h"                   // layer config
+#include "../../../../c/djinterp.h"                       // framework root
+#include "../db_common.h"                                 // the vocabulary
+#include "./postgres_common_codes.h"                      // its enums' values
+#include "../../config/c/postgres/cfg_postgres_common.h"  // layer config
 
 
 D_EXTERN_C_BEGIN
@@ -270,112 +300,81 @@ enum dj_postgres_client_feature
 // PostgreSQL manual's appendix A names its condition. Any other code the
 // server sends arrives packed the same way, and D_POSTGRES_SQLSTATE builds
 // its constant. The functions return int, so that every code fits.
+// Values: postgres_common_codes.h, 1.
 enum dj_postgres_sqlstate
 {
-    // class 08: connection exception - three of the five codes the layer
-    // gives itself (53200, out of memory, and 58030, a client's file, are
-    // the others), and the server's 08P01
     D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION =
-        D_POSTGRES_SQLSTATE('0', '8', '0', '0', '0'),  // a connection that
-                                                       // cannot run a
-                                                       // statement
+        D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION_V,
     D_POSTGRES_SQLSTATE_CANNOT_CONNECT =
-        D_POSTGRES_SQLSTATE('0', '8', '0', '0', '1'),  // no connection could
-                                                       // be made
+        D_POSTGRES_SQLSTATE_CANNOT_CONNECT_V,
     D_POSTGRES_SQLSTATE_CONNECTION_FAILURE =
-        D_POSTGRES_SQLSTATE('0', '8', '0', '0', '6'),  // the connection was
-                                                       // lost
+        D_POSTGRES_SQLSTATE_CONNECTION_FAILURE_V,
     D_POSTGRES_SQLSTATE_PROTOCOL_VIOLATION =
-        D_POSTGRES_SQLSTATE('0', '8', 'P', '0', '1'),  // values for a
-                                                       // statement's
-                                                       // parameters that it
-                                                       // does not have
-    // class 0A, 22, 23: what a statement or its data cannot do
+        D_POSTGRES_SQLSTATE_PROTOCOL_VIOLATION_V,
     D_POSTGRES_SQLSTATE_FEATURE_NOT_SUPPORTED =
-        D_POSTGRES_SQLSTATE('0', 'A', '0', '0', '0'),
+        D_POSTGRES_SQLSTATE_FEATURE_NOT_SUPPORTED_V,
     D_POSTGRES_SQLSTATE_INVALID_PARAMETER_VALUE =
-        D_POSTGRES_SQLSTATE('2', '2', '0', '2', '3'),
+        D_POSTGRES_SQLSTATE_INVALID_PARAMETER_VALUE_V,
     D_POSTGRES_SQLSTATE_INVALID_TEXT_REPRESENTATION =
-        D_POSTGRES_SQLSTATE('2', '2', 'P', '0', '2'),  // text a type cannot
-                                                       // read
+        D_POSTGRES_SQLSTATE_INVALID_TEXT_REPRESENTATION_V,
     D_POSTGRES_SQLSTATE_UNIQUE_VIOLATION =
-        D_POSTGRES_SQLSTATE('2', '3', '5', '0', '5'),
-    // class 25: invalid transaction state
+        D_POSTGRES_SQLSTATE_UNIQUE_VIOLATION_V,
     D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION =
-        D_POSTGRES_SQLSTATE('2', '5', '0', '0', '1'),  // not inside a
-                                                       // transaction
+        D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION_V,
     D_POSTGRES_SQLSTATE_NO_ACTIVE_SQL_TRANSACTION =
-        D_POSTGRES_SQLSTATE('2', '5', 'P', '0', '1'),  // only inside one
+        D_POSTGRES_SQLSTATE_NO_ACTIVE_SQL_TRANSACTION_V,
     D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION =
-        D_POSTGRES_SQLSTATE('2', '5', 'P', '0', '2'),  // the transaction
-                                                       // failed
-    // class 2B, 3B, 3D, 3F: dependents, savepoints, databases, schemas
+        D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION_V,
     D_POSTGRES_SQLSTATE_DEPENDENT_OBJECTS_STILL_EXIST =
-        D_POSTGRES_SQLSTATE('2', 'B', 'P', '0', '1'),
+        D_POSTGRES_SQLSTATE_DEPENDENT_OBJECTS_STILL_EXIST_V,
     D_POSTGRES_SQLSTATE_INVALID_SAVEPOINT_SPECIFICATION =
-        D_POSTGRES_SQLSTATE('3', 'B', '0', '0', '1'),
+        D_POSTGRES_SQLSTATE_INVALID_SAVEPOINT_SPECIFICATION_V,
     D_POSTGRES_SQLSTATE_INVALID_CATALOG_NAME =
-        D_POSTGRES_SQLSTATE('3', 'D', '0', '0', '0'),  // no such database
+        D_POSTGRES_SQLSTATE_INVALID_CATALOG_NAME_V,
     D_POSTGRES_SQLSTATE_INVALID_SCHEMA_NAME =
-        D_POSTGRES_SQLSTATE('3', 'F', '0', '0', '0'),  // no such schema, or
-                                                       // no current one
-    // class 40: transaction rollback
+        D_POSTGRES_SQLSTATE_INVALID_SCHEMA_NAME_V,
     D_POSTGRES_SQLSTATE_SERIALIZATION_FAILURE =
-        D_POSTGRES_SQLSTATE('4', '0', '0', '0', '1'),
+        D_POSTGRES_SQLSTATE_SERIALIZATION_FAILURE_V,
     D_POSTGRES_SQLSTATE_DEADLOCK_DETECTED =
-        D_POSTGRES_SQLSTATE('4', '0', 'P', '0', '1'),
-    // class 42: syntax error or access rule violation
+        D_POSTGRES_SQLSTATE_DEADLOCK_DETECTED_V,
     D_POSTGRES_SQLSTATE_INSUFFICIENT_PRIVILEGE =
-        D_POSTGRES_SQLSTATE('4', '2', '5', '0', '1'),
+        D_POSTGRES_SQLSTATE_INSUFFICIENT_PRIVILEGE_V,
     D_POSTGRES_SQLSTATE_SYNTAX_ERROR =
-        D_POSTGRES_SQLSTATE('4', '2', '6', '0', '1'),
+        D_POSTGRES_SQLSTATE_SYNTAX_ERROR_V,
     D_POSTGRES_SQLSTATE_DUPLICATE_COLUMN =
-        D_POSTGRES_SQLSTATE('4', '2', '7', '0', '1'),
+        D_POSTGRES_SQLSTATE_DUPLICATE_COLUMN_V,
     D_POSTGRES_SQLSTATE_UNDEFINED_COLUMN =
-        D_POSTGRES_SQLSTATE('4', '2', '7', '0', '3'),
+        D_POSTGRES_SQLSTATE_UNDEFINED_COLUMN_V,
     D_POSTGRES_SQLSTATE_UNDEFINED_OBJECT =
-        D_POSTGRES_SQLSTATE('4', '2', '7', '0', '4'),  // no such index,
-                                                       // trigger, extension
-                                                       // or parameter
+        D_POSTGRES_SQLSTATE_UNDEFINED_OBJECT_V,
     D_POSTGRES_SQLSTATE_DUPLICATE_OBJECT =
-        D_POSTGRES_SQLSTATE('4', '2', '7', '1', '0'),  // a trigger or
-                                                       // extension of that
-                                                       // name
+        D_POSTGRES_SQLSTATE_DUPLICATE_OBJECT_V,
     D_POSTGRES_SQLSTATE_UNDEFINED_FUNCTION =
-        D_POSTGRES_SQLSTATE('4', '2', '8', '8', '3'),
+        D_POSTGRES_SQLSTATE_UNDEFINED_FUNCTION_V,
     D_POSTGRES_SQLSTATE_UNDEFINED_TABLE =
-        D_POSTGRES_SQLSTATE('4', '2', 'P', '0', '1'),  // no such table, view
-                                                       // or sequence
+        D_POSTGRES_SQLSTATE_UNDEFINED_TABLE_V,
     D_POSTGRES_SQLSTATE_UNDEFINED_PARAMETER =
-        D_POSTGRES_SQLSTATE('4', '2', 'P', '0', '2'),  // no parameter of
-                                                       // that number
+        D_POSTGRES_SQLSTATE_UNDEFINED_PARAMETER_V,
     D_POSTGRES_SQLSTATE_DUPLICATE_DATABASE =
-        D_POSTGRES_SQLSTATE('4', '2', 'P', '0', '4'),
+        D_POSTGRES_SQLSTATE_DUPLICATE_DATABASE_V,
     D_POSTGRES_SQLSTATE_DUPLICATE_PREPARED_STATEMENT =
-        D_POSTGRES_SQLSTATE('4', '2', 'P', '0', '5'),
+        D_POSTGRES_SQLSTATE_DUPLICATE_PREPARED_STATEMENT_V,
     D_POSTGRES_SQLSTATE_DUPLICATE_SCHEMA =
-        D_POSTGRES_SQLSTATE('4', '2', 'P', '0', '6'),
+        D_POSTGRES_SQLSTATE_DUPLICATE_SCHEMA_V,
     D_POSTGRES_SQLSTATE_DUPLICATE_TABLE =
-        D_POSTGRES_SQLSTATE('4', '2', 'P', '0', '7'),  // a relation - table,
-                                                       // view, index,
-                                                       // sequence - of that
-                                                       // name
-    // class 53, 55, 57, 58, XX: resources, state, intervention, the system,
-    // the server itself
+        D_POSTGRES_SQLSTATE_DUPLICATE_TABLE_V,
     D_POSTGRES_SQLSTATE_OUT_OF_MEMORY =
-        D_POSTGRES_SQLSTATE('5', '3', '2', '0', '0'),
+        D_POSTGRES_SQLSTATE_OUT_OF_MEMORY_V,
     D_POSTGRES_SQLSTATE_OBJECT_IN_USE =
-        D_POSTGRES_SQLSTATE('5', '5', '0', '0', '6'),
+        D_POSTGRES_SQLSTATE_OBJECT_IN_USE_V,
     D_POSTGRES_SQLSTATE_LOCK_NOT_AVAILABLE =
-        D_POSTGRES_SQLSTATE('5', '5', 'P', '0', '3'),
+        D_POSTGRES_SQLSTATE_LOCK_NOT_AVAILABLE_V,
     D_POSTGRES_SQLSTATE_QUERY_CANCELED =
-        D_POSTGRES_SQLSTATE('5', '7', '0', '1', '4'),
+        D_POSTGRES_SQLSTATE_QUERY_CANCELED_V,
     D_POSTGRES_SQLSTATE_IO_ERROR =
-        D_POSTGRES_SQLSTATE('5', '8', '0', '3', '0'),  // a file that could
-                                                       // not be read or
-                                                       // written
+        D_POSTGRES_SQLSTATE_IO_ERROR_V,
     D_POSTGRES_SQLSTATE_INTERNAL_ERROR =
-        D_POSTGRES_SQLSTATE('X', 'X', '0', '0', '0')
+        D_POSTGRES_SQLSTATE_INTERNAL_ERROR_V
 };
 
 // 3.3    Reading results
@@ -544,4 +543,4 @@ bool d_postgres_result_is_own(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_COMMON_H
+#endif  // DJINTERP_C_DB_POSTGRES_COMMON_H

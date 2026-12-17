@@ -1,108 +1,106 @@
 /*******************************************************************************
 * djinterp [container]                                         tree_iterator.hpp
 *
-*   The foundational TREE iterator: a traversal of the DESCENT relation of a
+* Tree iterators: children of a node, and its subtree in three orders.
+*   The foundational tree iterator: a traversal of the descent relation of a
 * node-linked container. Where the flat iterator visits a flat container's own
-* positions, and the hierarchical iterator flattens one level of NESTED VALUES
+* positions, and the hierarchical iterator flattens one level of nested values
 * (the vector-of-vectors regime, F[F[tau]]), this walks the general composite
-* structure T = tau + F[T] as it is actually realised in memory: nodes joined
-* by
+* structure T = tau + F[T] as it is actually realised in memory: nodes joined by
 * parent / first-child / next-sibling links, an arena or a linked tree, whose
-* depth is a property of the VALUE and is not recoverable from the type.
-*
+* depth is a property of the value and is not recoverable from the type.
 *   The three iterators are therefore complementary, not competing:
-*
 *     flat_iterator          positions of a flat container      (depth 1)
-*     hierarchical_iterator leaves beneath nested VALUES (uniform nesting)
-*     tree_iterator          nodes of a LINKED tree, via policy (general case)
-*
-*   NAVIGATION IS BY POLICY.  This header takes the same accessor policy that
+*     hierarchical_iterator  leaves beneath nested values (uniform nesting)
+*     tree_iterator          nodes of a linked tree, via policy (general case)
+*   Navigation is by policy. This header takes the same accessor policy that
 * container_path.hpp defines, and requires nothing beyond it:
-*
 *     container_type / index_type / component_type
 *     null_index()  is_null(i)  parent(c,i)  first_child(c,i)
 *     next_sibling(c,i)         component(c,i)
-*
 * so a tree_iterator navigates any container - arena, vector of records, flat
-* array of links - that an accessor policy can present as a hierarchy.  The
-* policy is held BY VALUE and must therefore be cheap to copy.
-*
-*   THE SPEC (Structure, Addressability).  A container is a finite tree of
+* array of links - that an accessor policy can present as a hierarchy. The
+* policy is held by value and must therefore be cheap to copy.
+*   The spec (Structure, Addressability). A container is a finite tree of
 * components rooted at c, and n |> n' ("n' is a child of n") is its descent
-* relation.  This header realises that relation and the traversals of it:
-*
+* relation. This header realises that relation and the traversals of it:
 *     tree_child_iterator    the descent relation itself, one level: the
 *                            children of a node, in sibling order. This is the
-*                            SCANNING strategy of the Addressability axis, and
+*                            scanning strategy of the Addressability axis, and
 *                            the primitive on which resolution is built.
-*     tree_iterator          a traversal of the whole subtree beneath a node,
-*                            in pre-order, post-order, or leaf (frontier)
-*                          order.
-*
-* The ASCENT direction - the unique path root |> ... |> n, the ancestor
-* chain,
-* the level and the address - is the business of path_iterator.hpp, which
-* reads
-* the same policy in the opposite direction.  Between them the two exhaust |>.
-*
-*   The level reported by an iterator is measured from the traversal's OWN
-* root,
+*     tree_iterator          a traversal of the whole subtree beneath a node, in
+*                            pre-order, post-order, or leaf (frontier) order.
+*   The ascent direction - the unique path root |> ... |> n, the ancestor chain,
+* the level and the address - is the business of path_iterator.hpp, which reads
+* the same policy in the opposite direction. Between them the two exhaust |>.
+*   The level reported by an iterator is measured from the traversal's own root,
 * not from the container's; a traversal rooted at n reports n at level 0. This
 * is the spec's reading exactly: an address is relative to a designated root.
-*
-*   ITERABILITY (the spec, Iterability).
-*     STAGE. Observation and comparison are D_CONSTEXPR. Advancing must climb
+*   Iterability (the spec, Iterability):
+*     Stage.   Observation and comparison are D_CONSTEXPR. Advancing must climb
 *              and descend - a loop - so traversal is constexpr from C++14
 *              (relaxed constexpr) and a runtime operation before that, as in
 *              the hierarchical iterator, and for the same reason.
-*     MODE. The traversal observes STRUCTURE and yields node handles; it is a
-*              structural const traversal.  Values are reached through the
-*              container by the handle, and their mutability is the
-*            container's
-*              affair, not the iterator's.  Structural mutation (insertion,
+*     Mode.    The traversal observes structure and yields node handles; it is a
+*              structural const traversal. Values are reached through the
+*              container by the handle, and their mutability is the container's
+*              affair, not the iterator's. Structural mutation (insertion,
 *              erasure) invalidates any iterator over the affected subtree.
+*   Category. Forward. A step back would need a previous-sibling link, which the
+* policy does not require; scanning for one from first_child would cost O(k) in
+* the branching factor, so no operator-- is offered rather than a dishonest one.
+* Should a policy grow prev_sibling, a bidirectional refinement is a strict
+* addition to this file and breaks nothing in it.
+*   Portability. C++11 baseline. Observation and comparison are constexpr
+* throughout; construction and traversal are constexpr from C++14.
 *
-*   CATEGORY.  Forward.  A step back would need a previous-sibling link, which
-* the policy does not require; scanning for one from first_child would cost
-* O(k)
-* in the branching factor, so no operator-- is offered rather than a dishonest
-* one.  Should a policy grow prev_sibling, a bidirectional refinement is a
-* strict addition to this file and breaks nothing in it.
+* HOW TO USE
+* ----------
+*   Include it and, with an accessor policy, walk a node's children with
+* make_child_view, or its subtree with make_preorder_view, make_postorder_view
+* or make_leaf_view (make_tree_view takes the DTreeOrder).
 *
-*   PORTABILITY:
-*   C++11 baseline.  Observation and comparison are constexpr throughout;
-* construction and traversal are constexpr from C++14.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/iterator/tree/tree_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Traversal Orders
-      ----------------
-
-II.   Descent Primitives            (leaf, child count, leftmost leaf,
-      ----------------------------------------------------------------
-
-      find-child, separation)
-
-III.  Child Iterator                (the descent relation, one level)
-      ---------------------------------------------------------------
-
-IV.   Subtree Iterator              (pre-order / post-order / leaf order)
-      -------------------------------------------------------------------
-
-V.    Views and Factories
-      -------------------
+1.  TRAVERSAL ORDERS
+    ----------------
+2.  DESCENT PRIMITIVES
+    ------------------
+3.  CHILD ITERATOR
+    --------------
+    1.  Construction
+    2.  Access (observing)
+    3.  Traversal
+    4.  Comparison
+4.  SUBTREE ITERATOR
+    ----------------
+    1.  Construction
+    2.  Access (observing)
+    3.  Traversal
+    4.  Comparison
+    5.  Descent helpers
+5.  VIEWS AND FACTORIES
+    -------------------
 */
 
-#ifndef DJINTERP_CONTAINER_ITERATOR_TREE_TREE_ITERATOR_HPP
-#define DJINTERP_CONTAINER_ITERATOR_TREE_TREE_ITERATOR_HPP 1
+#ifndef DJINTERP_CONTAINER_ITERATOR_TREE_ITERATOR_HPP
+#define DJINTERP_CONTAINER_ITERATOR_TREE_ITERATOR_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -111,17 +109,18 @@ V.    Views and Factories
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <iterator>
+#include <cstddef>   // std::size_t, std::ptrdiff_t
+#include <iterator>  // std::forward_iterator_tag
 // djinterp
-#include "../../../djinterp.hpp"
+#include "../../../djinterp.hpp"  // framework root
 
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    TRAVERSAL ORDERS                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  TRAVERSAL ORDERS
+//==============================================================================
 
 // DTreeOrder
 //   enum: the order in which a subtree traversal visits its nodes.
@@ -139,9 +138,10 @@ enum class DTreeOrder
     leaf
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   DESCENT PRIMITIVES                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  DESCENT PRIMITIVES
+//==============================================================================
 //   The free operations on a policy from which every traversal below is built.
 // Each takes the policy first, as container_path.hpp's operations do, and
 // every template argument is deducible from the call.
@@ -153,7 +153,8 @@ template<typename Policy,
          typename Container,
          typename Index>
 D_CONSTEXPR
-bool tree_is_leaf(
+bool
+tree_is_leaf(
     const Policy&    _policy,
     const Container& _container,
     Index            _node
@@ -169,7 +170,8 @@ template<typename Policy,
          typename Container,
          typename Index>
 D_CONSTEXPR_CPP14
-std::size_t tree_child_count(
+std::size_t
+tree_child_count(
     const Policy&    _policy,
     const Container& _container,
     Index            _node
@@ -197,7 +199,8 @@ template<typename Policy,
          typename Container,
          typename Index>
 D_CONSTEXPR_CPP14
-Index tree_leftmost_leaf(
+Index
+tree_leftmost_leaf(
     const Policy&    _policy,
     const Container& _container,
     Index            _node
@@ -222,8 +225,7 @@ Index tree_leftmost_leaf(
 //
 //   This is THE DESCENT STEP: one step of resolution, and the whole of what
 // the scanning strategy of the Addressability axis does. Resolving an address
-// is
-// this function folded along the address, and container_path_resolve is
+// is this function folded along the address, and container_path_resolve is
 // exactly that fold. The step is O(k) in the branching factor; a node holding
 // its children as a map from label to child would make it O(1), and a node
 // holding them sorted by label O(log k) - the native and ordered strategies.
@@ -238,7 +240,8 @@ template<typename Policy,
          typename Index,
          typename Label>
 D_CONSTEXPR_CPP14
-Index tree_find_child(
+Index
+tree_find_child(
     const Policy&    _policy,
     const Container& _container,
     Index            _parent,
@@ -282,7 +285,8 @@ template<typename Policy,
          typename Container,
          typename Index>
 D_CONSTEXPR_CPP14
-bool tree_children_separating(
+bool
+tree_children_separating(
     const Policy&    _policy,
     const Container& _container,
     Index            _parent
@@ -318,9 +322,10 @@ bool tree_children_separating(
     return true;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  CHILD ITERATOR                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  CHILD ITERATOR
+//==============================================================================
 
 // tree_child_iterator_end_tag
 //   struct: disambiguates the past-the-end constructor of tree_child_iterator.
@@ -352,10 +357,8 @@ public:
     using difference_type   = std::ptrdiff_t;
     using iterator_category = std::forward_iterator_tag;
 
-    // ------------------------------------------------------------------
-    //  construction
-    // ------------------------------------------------------------------
-
+    // 3.1    Construction
+    //--------------------------------------------------------------------------
     // tree_child_iterator (default)
     //   a singular iterator addressing nothing. It compares equal only to
     // another singular iterator, never to a traversal's end.
@@ -391,10 +394,8 @@ public:
           m_node(_policy.null_index())
     {}
 
-    // ------------------------------------------------------------------
-    //  access (observing)
-    // ------------------------------------------------------------------
-
+    // 3.2    Access (observing)
+    //--------------------------------------------------------------------------
     // operator*
     //   the index of the child at the current position.
     D_CONSTEXPR
@@ -434,10 +435,8 @@ public:
         return tree_is_leaf(m_policy, *m_container, m_node);
     }
 
-    // ------------------------------------------------------------------
-    //  traversal
-    // ------------------------------------------------------------------
-
+    // 3.3    Traversal
+    //--------------------------------------------------------------------------
     // operator++ (pre)
     //   advances to the next sibling.
     D_CONSTEXPR_CPP14
@@ -461,10 +460,8 @@ public:
         return tmp;
     }
 
-    // ------------------------------------------------------------------
-    //  comparison
-    // ------------------------------------------------------------------
-
+    // 3.4    Comparison
+    //--------------------------------------------------------------------------
     // operator==
     //   two iterators are equal when they rest on the same node of the same
     // container. Comparing the container as well is what keeps a singular
@@ -498,9 +495,10 @@ template<typename Policy,
          typename Container>
 using tree_child_iterator = DTreeChildIterator<Policy, Container>;
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   SUBTREE ITERATOR                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  SUBTREE ITERATOR
+//==============================================================================
 
 // tree_iterator_end_tag
 //   struct: disambiguates the past-the-end constructor of tree_iterator.
@@ -546,16 +544,13 @@ public:
     // member of class type needs an out-of-line definition before C++17 if it
     // is ever odr-used, and this must not force one on the caller.
     static D_CONSTEXPR
-    DTreeOrder
-    order()
+    DTreeOrder order()
     {
         return Order;
     }
 
-    // ------------------------------------------------------------------
-    //  construction
-    // ------------------------------------------------------------------
-
+    // 4.1    Construction
+    //--------------------------------------------------------------------------
     // tree_iterator (default)
     //   a singular iterator addressing nothing. It compares equal only to
     // another singular iterator, never to a traversal's end.
@@ -602,15 +597,12 @@ public:
           m_level(0)
     {}
 
-    // ------------------------------------------------------------------
-    //  access (observing)
-    // ------------------------------------------------------------------
-
+    // 4.2    Access (observing)
+    //--------------------------------------------------------------------------
     // operator*
     //   the index of the node at the current position.
     D_CONSTEXPR
-    reference
-    operator*() const
+    reference operator*() const
     {
         return m_node;
     }
@@ -618,8 +610,7 @@ public:
     // operator->
     //   a pointer to the index of the node at the current position.
     D_CONSTEXPR
-    pointer
-    operator->() const
+    pointer operator->() const
     {
         return &m_node;
     }
@@ -627,8 +618,7 @@ public:
     // node
     //   the index of the node at the current position, by value.
     D_CONSTEXPR
-    index_type
-    node() const
+    index_type node() const
     {
         return m_node;
     }
@@ -636,8 +626,7 @@ public:
     // root
     //   the node the traversal is rooted at, and which bounds it.
     D_CONSTEXPR
-    index_type
-    root() const
+    index_type root() const
     {
         return m_root;
     }
@@ -646,8 +635,7 @@ public:
     //   the level of the current node, measured from the traversal's root: the
     // number of descents taken to reach it, and the length of its address.
     D_CONSTEXPR
-    std::size_t
-    level() const
+    std::size_t level() const
     {
         return m_level;
     }
@@ -656,29 +644,24 @@ public:
     //   the component (the label) of the node at the current position. The
     // root of a traversal carries a component like any other node, but it
     // contributes NO label to an address - addressing starts from it.
-    component_type
-    component() const
+    component_type component() const
     {
         return m_policy.component(*m_container, m_node);
     }
 
     // is_leaf
     //   true if the node at the current position has no children.
-    bool
-    is_leaf() const
+    bool is_leaf() const
     {
         return tree_is_leaf(m_policy, *m_container, m_node);
     }
 
-    // ------------------------------------------------------------------
-    //  traversal
-    // ------------------------------------------------------------------
-
+    // 4.3    Traversal
+    //--------------------------------------------------------------------------
     // operator++ (pre)
     //   advances to the next node of the order.
     D_CONSTEXPR_CPP14
-    DTreeIterator&
-    operator++()
+    DTreeIterator& operator++()
     {
         m_advance();
 
@@ -687,8 +670,9 @@ public:
 
     // operator++ (post)
     D_CONSTEXPR_CPP14
-    DTreeIterator
-    operator++(int)
+    DTreeIterator operator++(
+        int
+    )
     {
         DTreeIterator tmp(*this);
 
@@ -697,16 +681,15 @@ public:
         return tmp;
     }
 
-    // ------------------------------------------------------------------
-    //  comparison
-    // ------------------------------------------------------------------
-
+    // 4.4    Comparison
+    //--------------------------------------------------------------------------
     // operator==
     //   two iterators are equal when they rest on the same node of the same
     // container. The level is a function of the node and so is not compared.
     D_CONSTEXPR
-    bool
-    operator==(const DTreeIterator& _other) const
+    bool operator==(
+        const DTreeIterator& _other
+    ) const
     {
         return ( (m_container == _other.m_container) &&
                  (m_node      == _other.m_node) );
@@ -714,22 +697,21 @@ public:
 
     // operator!=
     D_CONSTEXPR
-    bool
-    operator!=(const DTreeIterator& _other) const
+    bool operator!=(
+        const DTreeIterator& _other
+    ) const
     {
         return !(*this == _other);
     }
 
 private:
-    // ------------------------------------------------------------------
-    //  descent helpers
-    // ------------------------------------------------------------------
 
+    // 4.5    Descent helpers
+    //--------------------------------------------------------------------------
     // mark_end
     //   places the iterator past the last node of the traversal.
     D_CONSTEXPR_CPP14
-    void
-    m_mark_end()
+    void m_mark_end()
     {
         m_node  = m_policy.null_index();
         m_level = 0;
@@ -741,8 +723,7 @@ private:
     //   descends from the current node by first children while any remain,
     // maintaining the level. Lands on the leftmost leaf beneath it.
     D_CONSTEXPR_CPP14
-    void
-    m_descend_leftmost()
+    void m_descend_leftmost()
     {
         index_type child = m_policy.first_child(*m_container, m_node);
 
@@ -763,8 +744,7 @@ private:
     // order: the root in pre-order, the leftmost leaf in post-order and leaf
     // order (which open at the same node, the deepest-first of the subtree).
     D_CONSTEXPR_CPP14
-    void
-    m_settle_begin()
+    void m_settle_begin()
     {
         // a null-rooted traversal is empty and already at its end
         if (m_policy.is_null(m_node))
@@ -788,8 +768,7 @@ private:
     // otherwise the next sibling of the nearest ancestor that has one, the
     // climb stopping at the root that bounds the traversal.
     D_CONSTEXPR_CPP14
-    void
-    m_advance_pre()
+    void m_advance_pre()
     {
         index_type child = m_policy.first_child(*m_container, m_node);
 
@@ -839,8 +818,7 @@ private:
     // leftmost leaf of the next sibling, or - there being no next sibling -
     // the parent, whose children are now complete.
     D_CONSTEXPR_CPP14
-    void
-    m_advance_post()
+    void m_advance_post()
     {
         // the root is the last node a post-order walk visits
         if (m_node == m_root)
@@ -884,8 +862,7 @@ private:
     // next leaf - so the leaf order is the pre-order step composed with a
     // descent, and it visits the frontier of the container exactly.
     D_CONSTEXPR_CPP14
-    void
-    m_advance_leaf()
+    void m_advance_leaf()
     {
         m_advance_pre();
 
@@ -902,8 +879,7 @@ private:
     //   steps to the next node of the traversal. Order is a template
     // constant, so the branch below folds and costs nothing at runtime.
     D_CONSTEXPR_CPP14
-    void
-    m_advance()
+    void m_advance()
     {
         // an iterator already at its end does not advance
         if (m_policy.is_null(m_node))
@@ -940,9 +916,10 @@ template<typename   Policy,
          DTreeOrder Order = DTreeOrder::pre>
 using tree_iterator = DTreeIterator<Policy, Container, Order>;
 
-///////////////////////////////////////////////////////////////////////////////
-///             V.    VIEWS AND FACTORIES                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  VIEWS AND FACTORIES
+//==============================================================================
 
 // DTreeChildView
 //   class: a range over the children of one node, so the descent relation may
@@ -1027,8 +1004,7 @@ public:
     // order
     //   the traversal order of this view, as a compile-time constant.
     static D_CONSTEXPR
-    DTreeOrder
-    order()
+    DTreeOrder order()
     {
         return Order;
     }
@@ -1048,8 +1024,7 @@ public:
     // begin
     //   an iterator at the first node of the order.
     D_CONSTEXPR_CPP14
-    iterator
-    begin() const
+    iterator begin() const
     {
         return iterator(m_policy, *m_container, m_root);
     }
@@ -1057,8 +1032,7 @@ public:
     // end
     //   the past-the-end iterator.
     D_CONSTEXPR_CPP14
-    iterator
-    end() const
+    iterator end() const
     {
         return iterator(m_policy,
                         *m_container,
@@ -1069,8 +1043,7 @@ public:
     // empty
     //   true if the traversal visits no node - that is, if the root is null.
     // A non-null root always yields at least itself, in every order.
-    bool
-    empty() const
+    bool empty() const
     {
         return m_policy.is_null(m_root);
     }
@@ -1098,7 +1071,8 @@ template<DTreeOrder Order,
          typename   Container,
          typename   Index>
 D_CONSTEXPR_CPP14
-DTreeIterator<Policy, Container, Order> make_tree_iterator(
+DTreeIterator<Policy, Container, Order>
+make_tree_iterator(
     Policy           _policy,
     const Container& _container,
     Index            _root
@@ -1122,7 +1096,8 @@ template<DTreeOrder Order,
          typename   Policy,
          typename   Container,
          typename   Index>
-DTreeView<Policy, Container, Order> make_tree_view(
+DTreeView<Policy, Container, Order>
+make_tree_view(
     Policy           _policy,
     const Container& _container,
     Index            _root
@@ -1140,7 +1115,8 @@ DTreeView<Policy, Container, Order> make_tree_view(
 template<typename Policy,
          typename Container,
          typename Index>
-DTreeView<Policy, Container, DTreeOrder::pre> make_preorder_view(
+DTreeView<Policy, Container, DTreeOrder::pre>
+make_preorder_view(
     Policy           _policy,
     const Container& _container,
     Index            _root
@@ -1158,7 +1134,8 @@ DTreeView<Policy, Container, DTreeOrder::pre> make_preorder_view(
 template<typename Policy,
          typename Container,
          typename Index>
-DTreeView<Policy, Container, DTreeOrder::post> make_postorder_view(
+DTreeView<Policy, Container, DTreeOrder::post>
+make_postorder_view(
     Policy           _policy,
     const Container& _container,
     Index            _root
@@ -1177,7 +1154,8 @@ DTreeView<Policy, Container, DTreeOrder::post> make_postorder_view(
 template<typename Policy,
          typename Container,
          typename Index>
-DTreeView<Policy, Container, DTreeOrder::leaf> make_leaf_view(
+DTreeView<Policy, Container, DTreeOrder::leaf>
+make_leaf_view(
     Policy           _policy,
     const Container& _container,
     Index            _root
@@ -1195,7 +1173,8 @@ DTreeView<Policy, Container, DTreeOrder::leaf> make_leaf_view(
 template<typename Policy,
          typename Container,
          typename Index>
-DTreeChildView<Policy, Container> make_child_view(
+DTreeChildView<Policy, Container>
+make_child_view(
     Policy           _policy,
     const Container& _container,
     Index            _parent
@@ -1211,4 +1190,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_ITERATOR_TREE_TREE_ITERATOR_HPP
+#endif  // DJINTERP_CONTAINER_ITERATOR_TREE_ITERATOR_HPP

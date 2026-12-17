@@ -1,75 +1,71 @@
 /*******************************************************************************
 * djinterp [container]                                        table_metadata.hpp
 *
+* A table's metadata: headers that conform to its dimensions.
 *   The table's metadata, derived from DContainerMetadata. A table carries the
 * same open key-value metadata any container may (title, name, description,
-* date,
-* provenance - inherited wholesale from DContainerMetadata), and, in
-* addition,
-* two things a flat collection has no notion of: COLUMN HEADERS and ROW
-* HEADERS.
-*
-*   HEADERS CONFORM TO THE DIMENSIONS. Unlike a free key-value pair, a header
-* set
-* must line up with the table: the column headers span the columns, the row
-* headers span the rows.  This module makes that conformance CHECKABLE without
-* dictating how a header set is stored.
-*
-*   MULTIPLE, POSSIBLY GROUPED, HEADERS. A table may carry more than one level
-* of
-* header on a dimension - a stack of header rows above the columns, or header
-* columns beside the rows - and a level may GROUP finer ones:
-*
+* date, provenance - inherited wholesale from DContainerMetadata), and, in
+* addition, two things a flat collection has no notion of: column headers and
+* row headers.
+*   Headers conform to the dimensions. Unlike a free key-value pair, a
+* header set must line up with the table: the column headers span the columns,
+* the row headers span the rows. This module makes that conformance checkable
+* without dictating how a header set is stored.
+*   Multiple, possibly grouped, headers. A table may carry more than one level
+* of header on a dimension - a stack of header rows above the columns, or header
+* columns beside the rows - and a level may group finer ones:
 *         ... |    coordinate    | ...        (an outer level: one label,
 *         --------------------------              spanning three columns)
 *         ... |  x  |  y  |  z   | ...        (the finer level: three labels)
+*   The grouping is a span: an outer label covers several finer positions.
+*   Abstract by construction. A header set may be stored in any conceivable way,
+* so table_metadata takes the column-header and row-header types as open
+* template parameters - it never inspects their internals. Conformance is a
+* customization point: a header type opts in by providing header_extent(h) (how
+* many table positions it spans); table_metadata then verifies that against the
+* table's dimension, and simply cannot-and-won't object when a header type does
+* not opt in. A versatile default representation (header_stack: a stack of
+* levels, each a run of labelled, spannable cells) is provided as a convenience
+* and models the grouped example above - but it is only a default; any type
+* serves.
+*   Portability. C++11 baseline, as DContainerMetadata.
 *
-*   The grouping is a SPAN: an outer label covers several finer positions.
+* HOW TO USE
+* ----------
+*   Include it and give a table a DTableMetadata, naming its column and row
+* header types (DHeaderStack by default); any header type that provides
+* header_extent(h) is checked against the table.
 *
-*   ABSTRACT BY CONSTRUCTION. A header set may be stored in any conceivable
-* way,
-* so table_metadata takes the column-header and row-header types as OPEN
-* template
-* parameters - it never inspects their internals. Conformance is a
-* CUSTOMIZATION
-* POINT: a header type opts in by providing header_extent(h) (how many table
-* positions it spans); table_metadata then verifies that against the table's
-* dimension, and simply cannot-and-won't object when a header type does not
-* opt
-* in. A versatile DEFAULT representation (header_stack: a stack of levels,
-* each a
-* run of labelled, spannable cells) is provided as a convenience and models
-* the
-* grouped example above - but it is only a default; any type serves.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   PORTABILITY:
-*   C++11 baseline, as DContainerMetadata.
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/table/table_metadata.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Default header representation   (header_cell / header_level / header_stack)
-      ---------------------------------------------------------------------------
-
-II.   header_extent                   (the conformance customization point)
-      ---------------------------------------------------------------------
-
-III.  table_metadata (class)
-      ----------------------
-
-IV.   is_table_metadata (detection trait)
-      -----------------------------------
+1.  DEFAULT HEADER REPRESENTATION
+    -----------------------------
+2.  header_extent (the conformance customization point)
+    ---------------------------------------------------
+3.  table_metadata (class)
+    ----------------------
+4.  is_table_metadata (detection trait)
+    -----------------------------------
 */
 
-#ifndef DJINTERP_CONTAINER_TABLE_TABLE_METADATA_HPP
-#define DJINTERP_CONTAINER_TABLE_TABLE_METADATA_HPP 1
+#ifndef DJINTERP_CONTAINER_TABLE_METADATA_HPP
+#define DJINTERP_CONTAINER_TABLE_METADATA_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -78,28 +74,29 @@ IV.   is_table_metadata (detection trait)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <type_traits>  // std::false_type, std::true_type
+#include <utility>      // std::pair, std::declval
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"           // NS_*, D_NODISCARD, clean_t, void_t
-#include "../container_metadata.hpp"      // DContainerMetadata (base) + DMetadataCarrier
+#include "../../djinterp.hpp"         // framework root
+#include "../container_metadata.hpp"  // DContainerMetadata (base) +
+                                      // DMetadataCarrier
 
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   Default header representation
-// ===========================================================================
+
+//==============================================================================
+// 1.  DEFAULT HEADER REPRESENTATION
+//==============================================================================
 //   A convenient, versatile default a caller MAY use for header sets - not a
 // requirement. A header is a STACK of LEVELS (outermost first); a level is a
-// run
-// of CELLS; a cell is a label plus a SPAN, the number of finer positions it
+// run of CELLS; a cell is a label plus a SPAN, the number of finer positions it
 // covers. A simple single-row header is one level of unit-span cells; a grouped
 // header (the "coordinate" over x, y, z example) is an outer level whose cell
-// spans the finer level beneath it.  The label type is open.
+// spans the finer level beneath it. The label type is open.
 
 // DHeaderCell
 //   struct: one header label and the number of table positions it spans (1 for
@@ -115,7 +112,11 @@ struct DHeaderCell
           m_span(1)
     {}
 
-    explicit DHeaderCell(Label _label, std::size_t _span = 1)
+    explicit
+    DHeaderCell(
+        Label       _label,
+        std::size_t _span = 1
+    )
         : m_label(static_cast<Label&&>(_label)),
           m_span(_span)
     {}
@@ -150,7 +151,9 @@ using header_stack = DHeaderStack<Label>;
 //   function: a single level of unit-span cells from a list of labels - the
 // common simple (ungrouped) header.
 template<typename Label>
-D_NODISCARD DHeaderLevel<Label> make_header_level(
+D_NODISCARD
+DHeaderLevel<Label>
+make_header_level(
     std::initializer_list<Label> _labels
 )
 {
@@ -165,22 +168,23 @@ D_NODISCARD DHeaderLevel<Label> make_header_level(
     return _level;
 }
 
-// ===========================================================================
-// II.  header_extent (the conformance customization point)
-// ===========================================================================
+
+//==============================================================================
+// 2.  header_extent (the conformance customization point)
+//==============================================================================
 //   header_extent(h) reports how many table positions a header set h spans, so
 // table_metadata can check it against the table's dimension. A header type opts
 // into conformance checking by making header_extent(h) well-formed - either
 // through one of the default overloads below (for the default representation)
-// or
-// through its own overload found by ADL. A type that provides none is treated
-// as
-// opaque: its conformance simply is not checked.
+// or through its own overload found by ADL. A type that provides none is
+// treated as opaque: its conformance simply is not checked.
 
 // header_extent (a level)
 //   the positions a single level covers: the sum of its cells' spans.
 template<typename Label>
-D_NODISCARD std::size_t header_extent(
+D_NODISCARD
+std::size_t
+header_extent(
     const DHeaderLevel<Label>& _level
 )
 {
@@ -199,7 +203,9 @@ D_NODISCARD std::size_t header_extent(
 // level, which addresses the dimension one-to-one; an empty stack spans
 // nothing.
 template<typename Label>
-D_NODISCARD std::size_t header_extent(
+D_NODISCARD
+std::size_t
+header_extent(
     const DHeaderStack<Label>& _stack
 )
 {
@@ -233,20 +239,21 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// ===========================================================================
-// III. table_metadata (class)
-// ===========================================================================
+
+//==============================================================================
+// 3.  table_metadata (class)
+//==============================================================================
 
 // DTableMetadata
 //   class: a table's metadata - DContainerMetadata's open key-value entries
 // plus a column-header set and a row-header set of OPEN types. It exposes,
 // sets, and checks the conformance of the headers without inspecting their
 // internals.
-template<typename Key            = std::string,
-         typename Value          = std::string,
+template<typename Key           = std::string,
+         typename Value         = std::string,
          typename ColumnHeaders = DHeaderStack<std::string>,
-         typename RowHeaders     = DHeaderStack<std::string>,
-         typename Store          = std::vector<std::pair<Key, Value>>>
+         typename RowHeaders    = DHeaderStack<std::string>,
+         typename Store         = std::vector<std::pair<Key, Value>> >
 class DTableMetadata
     : public DContainerMetadata<Key, Value, Store>
 {
@@ -267,23 +274,28 @@ public:
 
     // --- column headers ---
 
-    D_NODISCARD bool has_column_headers() const noexcept
+    D_NODISCARD
+    bool has_column_headers() const noexcept
     {
         return m_has_column_headers;
     }
 
-    D_NODISCARD const ColumnHeaders& column_headers() const noexcept
+    D_NODISCARD
+    const ColumnHeaders& column_headers() const noexcept
     {
         return m_column_headers;
     }
 
-    D_NODISCARD ColumnHeaders& column_headers() noexcept
+    D_NODISCARD
+    ColumnHeaders& column_headers() noexcept
     {
         return m_column_headers;
     }
 
     // set_column_headers - adopt a column-header set (of any type).
-    void set_column_headers(ColumnHeaders _headers)
+    void set_column_headers(
+        ColumnHeaders _headers
+    )
     {
         m_column_headers     = static_cast<ColumnHeaders&&>(_headers);
         m_has_column_headers = true;
@@ -301,23 +313,28 @@ public:
 
     // --- row headers ---
 
-    D_NODISCARD bool has_row_headers() const noexcept
+    D_NODISCARD
+    bool has_row_headers() const noexcept
     {
         return m_has_row_headers;
     }
 
-    D_NODISCARD const RowHeaders& row_headers() const noexcept
+    D_NODISCARD
+    const RowHeaders& row_headers() const noexcept
     {
         return m_row_headers;
     }
 
-    D_NODISCARD RowHeaders& row_headers() noexcept
+    D_NODISCARD
+    RowHeaders& row_headers() noexcept
     {
         return m_row_headers;
     }
 
     // set_row_headers - adopt a row-header set (of any type).
-    void set_row_headers(RowHeaders _headers)
+    void set_row_headers(
+        RowHeaders _headers
+    )
     {
         m_row_headers     = static_cast<RowHeaders&&>(_headers);
         m_has_row_headers = true;
@@ -341,7 +358,10 @@ public:
     // true when no column headers are set, or when the header type is opaque
     // (it does not opt into header_extent); otherwise the spanned extent must
     // equal the column count.
-    D_NODISCARD bool conforms_columns(std::size_t _column_count) const
+    D_NODISCARD
+    bool conforms_columns(
+        std::size_t _column_count
+    ) const
     {
         return m_conforms_dimension<ColumnHeaders>(
             m_column_headers, m_has_column_headers, _column_count);
@@ -349,7 +369,10 @@ public:
 
     // conforms_rows
     //   the row-dimension counterpart of conforms_columns.
-    D_NODISCARD bool conforms_rows(std::size_t _row_count) const
+    D_NODISCARD
+    bool conforms_rows(
+        std::size_t _row_count
+    ) const
     {
         return m_conforms_dimension<RowHeaders>(
             m_row_headers, m_has_row_headers, _row_count);
@@ -358,10 +381,12 @@ public:
     // conforms_to
     //   whether both header sets conform to a table's dimensions, read through
     // its column_count() / row_count() accessors. Decoupled from any concrete
-    // table
-    //   type: any type exposing those two accessors works.
+    //   table type: any type exposing those two accessors works.
     template<typename Table>
-    D_NODISCARD bool conforms_to(const Table& _table) const
+    D_NODISCARD
+    bool conforms_to(
+        const Table& _table
+    ) const
     {
         return ( conforms_columns(
                      static_cast<std::size_t>(_table.column_count())) &&
@@ -373,10 +398,12 @@ private:
     // conforms_dimension - dispatch on whether the header type opts into the
     // header_extent customization point.
     template<typename Headers>
-    static bool m_conforms_dimension(
+    static
+    bool m_conforms_dimension(
         const Headers& _headers,
-        bool            _present,
-        std::size_t     _dimension)
+        bool           _present,
+        std::size_t    _dimension
+    )
     {
         // an unset header set trivially conforms
         if (!_present)
@@ -391,10 +418,12 @@ private:
     // conforms_extent (checkable) - the spanned extent must equal the
     // dimension.
     template<typename Headers>
-    static bool m_conforms_extent(
+    static
+    bool m_conforms_extent(
         const Headers& _headers,
-        std::size_t     _dimension,
-        std::true_type  /*has_extent*/)
+        std::size_t    _dimension,
+        std::true_type /*has_extent*/
+    )
     {
         return (header_extent(_headers) == _dimension);
     }
@@ -402,10 +431,12 @@ private:
     // conforms_extent (opaque) - no extent to read, so conformance is not
     // checked here; it is the header type's own contract.
     template<typename Headers>
-    static bool m_conforms_extent(
-        const Headers& /*_headers*/,
+    static
+    bool m_conforms_extent(
+        const Headers&  /*_headers*/,
         std::size_t     /*_dimension*/,
-        std::false_type /*no_extent*/)
+        std::false_type /*no_extent*/
+    )
     {
         return true;
     }
@@ -417,16 +448,18 @@ private:
 };
 
 // old name, until 0.9.0-rc.1
-template<typename Key            = std::string,
-         typename Value          = std::string,
+template<typename Key           = std::string,
+         typename Value         = std::string,
          typename ColumnHeaders = DHeaderStack<std::string>,
-         typename RowHeaders     = DHeaderStack<std::string>,
-         typename Store          = std::vector<std::pair<Key, Value>>>
-using table_metadata = DTableMetadata<Key, Value, ColumnHeaders, RowHeaders, Store>;
+         typename RowHeaders    = DHeaderStack<std::string>,
+         typename Store         = std::vector<std::pair<Key, Value>> >
+using table_metadata =
+    DTableMetadata<Key, Value, ColumnHeaders, RowHeaders, Store>;
 
-// ===========================================================================
-// IV.  is_table_metadata (detection trait)
-// ===========================================================================
+
+//==============================================================================
+// 4.  is_table_metadata (detection trait)
+//==============================================================================
 
 // is_table_metadata
 //   trait: true when Type (after stripping cv/ref) is a specialization of
@@ -463,4 +496,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TABLE_TABLE_METADATA_HPP
+#endif  // DJINTERP_CONTAINER_TABLE_METADATA_HPP

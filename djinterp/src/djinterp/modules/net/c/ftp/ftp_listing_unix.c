@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_listing_unix.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // corresponding header
 // std
@@ -25,9 +25,12 @@
 #include "./ftp_internal.h"                                     // text helpers
 #include "./ftp_listing_internal.h"  // listing helpers
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint8_t,
-                                                     // uint16_t, uint32_t,
-                                                     // uint64_t, UINT64_MAX
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
+                                                             // uint8_t,
+                                                             // uint16_t,
+                                                             // uint32_t,
+                                                             // uint64_t,
+                                                             // UINT64_MAX
 
 
 //==============================================================================
@@ -304,9 +307,9 @@ d_ftp_internal_unix_calendar(
 {
     const struct dj_ftp_time  empty     = { 0u, 0u, 0u, 0u, 0u, 0u, 0u };
     const unsigned            month     = d_ftp_internal_month(_first);
-    const size_t              third     = d_ftp_internal_skip_blanks(
-                                              _line,
-                                              _second_end);
+    const size_t              third     =
+        d_ftp_internal_skip_blanks(_line,
+                                   _second_end);
     const size_t              third_end = d_ftp_internal_token_end(_line,
                                                                    third);
     const struct dj_pack_text last      = d_ftp_internal_span_at(_line,
@@ -361,14 +364,12 @@ d_ftp_internal_place_year(
     struct dj_ftp_time*       _time
 )
 {
-    const int64_t today = d_ftp_internal_days_from_civil(
-                              (int64_t)_now->year,
-                              _now->month,
-                              _now->day);
-    const int64_t then  = d_ftp_internal_days_from_civil(
-                              (int64_t)_now->year,
-                              _time->month,
-                              _time->day);
+    const int64_t today = d_ftp_internal_days_from_civil((int64_t)_now->year,
+                                                         _now->month,
+                                                         _now->day);
+    const int64_t then  = d_ftp_internal_days_from_civil((int64_t)_now->year,
+                                                         _time->month,
+                                                         _time->day);
 
     _time->year = (uint16_t)((then > (today + 1)) ? (_now->year - 1u)
                                                   : _now->year);

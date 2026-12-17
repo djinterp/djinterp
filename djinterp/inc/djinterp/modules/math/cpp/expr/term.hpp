@@ -210,7 +210,7 @@ operator!=(
 // operation changes; every rewrite makes a term of its own. A term made by
 // default is empty, as mu's is: it has no root, and no observer may ask it;
 // the constructors below make every other.
-typedef expression<expr_op, expr_atom> expr_term;
+typedef DExpression<expr_op, expr_atom> expr_term;
 
 // 2.2    Constructors
 //------------------------------------------------------------------------------

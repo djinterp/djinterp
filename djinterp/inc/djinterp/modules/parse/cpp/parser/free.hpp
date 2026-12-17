@@ -60,15 +60,15 @@
 * path:      /inc/djinterp/modules/parse/cpp/parser/free.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  parser_layer
+1.  DParserLayer
     ------------
-2.  parsing_program
+2.  DParsingProgram
     ---------------
 3.  construction / interpretation
     -----------------------------
@@ -117,7 +117,7 @@ NS_PARSE
 // 1.  parser_layer
 //==============================================================================
 
-// parser_layer
+// DParserLayer
 //   meta: namespace holding the single-template-arg functor used
 // as the F parameter to functional::free for parsing programs.
 //   parser_layer<E>::template at<X> aliases to parser<X, E> — the
@@ -127,14 +127,14 @@ NS_PARSE
 // F-layer is one atomic parser action.
 //
 //   The E template parameter is held in the enclosing struct so
-// that `parser_layer<E>::template at` is itself a single-argument
+// that `DParserLayer<E>::template at` is itself a single-argument
 // template-template parameter — exactly what functional::free
 // requires.
 template<typename E>
-struct parser_layer
+struct DParserLayer
 {
     template<typename X>
-    using at = parser<X, E>;
+    using at = DParser<X, E>;
 };
 
 
@@ -142,7 +142,7 @@ struct parser_layer
 // 2.  parsing_program
 //==============================================================================
 
-// parsing_program
+// DParsingProgram
 //   alias: the formal free monad over the parser_layer functor.
 // A value of this type is a tree of atomic parser actions (Roll
 // nodes) ending in Pure leaves of type R; it can be inspected,
@@ -158,8 +158,8 @@ struct parser_layer
 // on a parsing_program directly.
 template<typename R,
          typename E = char>
-using parsing_program =
-    ::djinterp::free<parser_layer<E>::template at, R>;
+using DParsingProgram =
+    ::djinterp::free<DParserLayer<E>::template at, R>;
 
 
 //==============================================================================
@@ -179,7 +179,7 @@ template<typename Parser>
 D_NODISCARD
 auto lift_to_program(
     Parser _p
-) -> parsing_program<typename clean_t<Parser>::result_type, typename clean_t<Parser>::input_type>
+) -> DParsingProgram<typename clean_t<Parser>::result_type, typename clean_t<Parser>::input_type>
 {
     static_assert(is_parser<Parser>::value,
                   "lift_to_program: argument must be a parser");
@@ -189,11 +189,11 @@ auto lift_to_program(
 
     // Erase to the handle so the layer's F-type matches
     // parser_layer<element_t>::template at<result_t>.
-    parser<result_t, element_t> handle(
+    DParser<result_t, element_t> handle(
         static_cast<Parser&&>(_p));
 
     return ::djinterp::lift_free<
-        parser_layer<element_t>::template at,
+        DParserLayer<element_t>::template at,
         result_t>(handle);
 }
 
@@ -220,17 +220,17 @@ auto lift_to_program(
 template<typename R,
          typename E>
 D_NODISCARD
-parser<R, E> to_parser(
-    const parsing_program<R, E>& _program
+DParser<R, E> to_parser(
+    const DParsingProgram<R, E>& _program
 )
 {
-    using state_type  = parse_state<E>;
-    using output_type = parse_result<R>;
-    using node_type   = parsing_program<R, E>;
+    using state_type  = DParseState<E>;
+    using output_type = DParseResult<R>;
+    using node_type   = DParsingProgram<R, E>;
     using child_ptr   = std::shared_ptr<node_type>;
     using layer_t     = typename node_type::layer_type;
 
-    return parser<R, E>(
+    return DParser<R, E>(
         [_program](state_type& _state) -> output_type
         {
             // First step: the program is held by the closure as a
@@ -244,7 +244,7 @@ parser<R, E> to_parser(
 
             const layer_t& root_layer = _program.layer();
 
-            parse_result<child_ptr> first =
+            DParseResult<child_ptr> first =
                 root_layer.parse(_state);
 
             if (!first.ok())
@@ -261,7 +261,7 @@ parser<R, E> to_parser(
                     return output_type(current->pure_value());
                 }
 
-                parse_result<child_ptr> step =
+                DParseResult<child_ptr> step =
                     current->layer().parse(_state);
 
                 if (!step.ok())
@@ -280,14 +280,14 @@ parser<R, E> to_parser(
 
 // to_parser (deduced)
 //   function: as above, its element type E deduced from the program's
-// functor, which the alias above cannot give: `parser_layer<E>::at` is a
+// functor, which the alias above cannot give: `DParserLayer<E>::at` is a
 // non-deduced context, so `to_parser(program)` finds E as the input type
 // of the layer's parser, `F<R>`.
 template<template<typename> class F,
          typename R,
          typename E = typename F<R>::input_type>
 D_NODISCARD
-parser<R, E> to_parser(
+DParser<R, E> to_parser(
     const ::djinterp::free<F, R>& _program
 )
 {
@@ -299,7 +299,7 @@ parser<R, E> to_parser(
 // 4.  free_parser  —  monadic stratum
 //==============================================================================
 
-// free_parser
+// DFreeParser
 //   class: the monadic stratum's DParserExpr face.  Carries a
 // parsing_program (the formal free-monad construction) for
 // inspection and a cached parser<R, E> (its canonical
@@ -313,31 +313,31 @@ parser<R, E> to_parser(
 // algebra can be run over program() directly.
 template<typename R,
          typename E = char>
-class free_parser
-    : public DParserExpr<free_parser<R, E>>
+class DFreeParser
+    : public DParserExpr<DFreeParser<R, E>>
 {
 public:
     using input_type   = E;
     using element_type = E;
     using result_type  = R;
     using value_type   = R;
-    using state_type   = parse_state<E>;
-    using output_type  = parse_result<R>;
-    using program_type = parsing_program<R, E>;
+    using state_type   = DParseState<E>;
+    using output_type  = DParseResult<R>;
+    using program_type = DParsingProgram<R, E>;
 
     // free_parser (default)
     //   constructor: an uninitialised free_parser whose program
     // always fails when interpreted.  Does not require R to be
     // default-constructible — the underlying fail parser never
     // produces an R value.
-    free_parser()
+    DFreeParser()
         : m_program(m_make_fail_program()),
           m_parser ()
     {
         m_parser = to_parser(m_program);
     }
 
-    explicit free_parser(
+    explicit DFreeParser(
         program_type _program
     )
         : m_program(static_cast<program_type&&>(_program)),
@@ -369,7 +369,7 @@ public:
     // Provided for symmetry with the applicative / selective
     // wrappers' inner().
     D_NODISCARD
-    const parser<R, E>&
+    const DParser<R, E>&
     inner() const D_NOEXCEPT
     {
         return m_parser;
@@ -384,25 +384,25 @@ private:
     static program_type
     m_make_fail_program()
     {
-        using state_type  = parse_state<E>;
-        using output_type = parse_result<R>;
+        using state_type  = DParseState<E>;
+        using output_type = DParseResult<R>;
 
-        parser<R, E> fail_p(
+        DParser<R, E> fail_p(
             [](state_type& _state) -> output_type
             {
                 return output_type::make_error(
                     DParseStatusFailure,
-                    _state.offset,
+                    _state.m_offset,
                     "free_parser: uninitialised");
             });
 
         return ::djinterp::lift_free<
-            parser_layer<E>::template at,
+            DParserLayer<E>::template at,
             R>(fail_p);
     }
 
     program_type   m_program;
-    parser<R, E> m_parser;
+    DParser<R, E> m_parser;
 };
 
 // free_pure
@@ -411,12 +411,12 @@ private:
 template<typename R,
          typename E = char>
 D_NODISCARD
-free_parser<R, E> free_pure(
+DFreeParser<R, E> free_pure(
     R _value
 )
 {
-    return free_parser<R, E>(
-        parsing_program<R, E>::pure(
+    return DFreeParser<R, E>(
+        DParsingProgram<R, E>::pure(
             static_cast<R&&>(_value)));
 }
 
@@ -428,12 +428,12 @@ template<typename Parser>
 D_NODISCARD
 auto free_lift(
     Parser _p
-) -> free_parser<typename clean_t<Parser>::result_type, typename clean_t<Parser>::input_type>
+) -> DFreeParser<typename clean_t<Parser>::result_type, typename clean_t<Parser>::input_type>
 {
     using result_t  = typename clean_t<Parser>::result_type;
     using element_t = typename clean_t<Parser>::input_type;
 
-    return free_parser<result_t, element_t>(
+    return DFreeParser<result_t, element_t>(
         lift_to_program(static_cast<Parser&&>(_p)));
 }
 
@@ -448,9 +448,9 @@ template<typename R,
          typename F>
 D_NODISCARD
 auto free_bind(
-    const free_parser<R, E>& _p,
+    const DFreeParser<R, E>& _p,
     F                        _f
-) -> free_parser< typename std::decay<decltype( _f(std::declval<R>()))>::type::result_type, E>
+) -> DFreeParser< typename std::decay<decltype( _f(std::declval<R>()))>::type::result_type, E>
 {
     using next_parser_t =
         typename std::decay<decltype(
@@ -460,17 +460,17 @@ auto free_bind(
 
     // Build the continuation on the program side: A → program<U, E>.
     auto program_cont = [_f](const R& _v)
-        -> parsing_program<next_result_t, E>
+        -> DParsingProgram<next_result_t, E>
     {
         next_parser_t inner = _f(_v);
         return inner.program();
     };
 
-    parsing_program<next_result_t, E> next_program =
+    DParsingProgram<next_result_t, E> next_program =
         ::djinterp::monad_bind(_p.program(), program_cont);
 
-    return free_parser<next_result_t, E>(
-        static_cast<parsing_program<next_result_t, E>&&>(
+    return DFreeParser<next_result_t, E>(
+        static_cast<DParsingProgram<next_result_t, E>&&>(
             next_program));
 }
 
@@ -484,19 +484,19 @@ template<typename R,
          typename F>
 D_NODISCARD
 auto free_map(
-    const free_parser<R, E>& _p,
+    const DFreeParser<R, E>& _p,
     F                        _f
-) -> free_parser< typename std::decay<decltype( _f(std::declval<R>()))>::type, E>
+) -> DFreeParser< typename std::decay<decltype( _f(std::declval<R>()))>::type, E>
 {
     using out_t =
         typename std::decay<decltype(
             _f(std::declval<R>()))>::type;
 
-    parsing_program<out_t, E> mapped =
+    DParsingProgram<out_t, E> mapped =
         ::djinterp::monad_map(_p.program(), _f);
 
-    return free_parser<out_t, E>(
-        static_cast<parsing_program<out_t, E>&&>(mapped));
+    return DFreeParser<out_t, E>(
+        static_cast<DParsingProgram<out_t, E>&&>(mapped));
 }
 
 
@@ -509,30 +509,30 @@ auto free_map(
 // the same way free_parser wraps functional::free.  The combinator
 // surface here matches what free_applicative would expose.
 
-// free_ap_parser
+// DFreeApParser
 //   class: the applicative-only stratum.  Holds an underlying
 // parser<R, E>; the restriction is on the combinator surface.
 template<typename R,
          typename E = char>
-class free_ap_parser
-    : public DParserExpr<free_ap_parser<R, E>>
+class DFreeApParser
+    : public DParserExpr<DFreeApParser<R, E>>
 {
 public:
     using input_type   = E;
     using element_type = E;
     using result_type  = R;
     using value_type   = R;
-    using state_type   = parse_state<E>;
-    using output_type  = parse_result<R>;
+    using state_type   = DParseState<E>;
+    using output_type  = DParseResult<R>;
 
-    free_ap_parser()
+    DFreeApParser()
         : m_inner()
     {}
 
-    explicit free_ap_parser(
-        parser<R, E> _inner
+    explicit DFreeApParser(
+        DParser<R, E> _inner
     )
-        : m_inner(static_cast<parser<R, E>&&>(_inner))
+        : m_inner(static_cast<DParser<R, E>&&>(_inner))
     {}
 
     output_type
@@ -544,14 +544,14 @@ public:
     }
 
     D_NODISCARD
-    const parser<R, E>&
+    const DParser<R, E>&
     inner() const D_NOEXCEPT
     {
         return m_inner;
     }
 
 private:
-    parser<R, E> m_inner;
+    DParser<R, E> m_inner;
 };
 
 // ap_pure
@@ -559,21 +559,21 @@ private:
 template<typename R,
          typename E = char>
 D_NODISCARD
-free_ap_parser<R, E> ap_pure(
+DFreeApParser<R, E> ap_pure(
     R _value
 )
 {
-    using state_type  = parse_state<E>;
-    using output_type = parse_result<R>;
+    using state_type  = DParseState<E>;
+    using output_type = DParseResult<R>;
 
-    parser<R, E> inner(
+    DParser<R, E> inner(
         [_value](state_type& /*_state*/) -> output_type
         {
             return output_type(_value);
         });
 
-    return free_ap_parser<R, E>(
-        static_cast<parser<R, E>&&>(inner));
+    return DFreeApParser<R, E>(
+        static_cast<DParser<R, E>&&>(inner));
 }
 
 // ap_lift
@@ -581,7 +581,7 @@ free_ap_parser<R, E> ap_pure(
 // stratum.
 template<typename Atom>
 D_NODISCARD
-free_ap_parser<
+DFreeApParser<
     typename clean_t<Atom>::result_type,
     typename clean_t<Atom>::input_type>
 ap_lift(
@@ -594,8 +594,8 @@ ap_lift(
     using result_t  = typename clean_t<Atom>::result_type;
     using element_t = typename clean_t<Atom>::input_type;
 
-    return free_ap_parser<result_t, element_t>(
-        parser<result_t, element_t>(static_cast<Atom&&>(_atom)));
+    return DFreeApParser<result_t, element_t>(
+        DParser<result_t, element_t>(static_cast<Atom&&>(_atom)));
 }
 
 // ap_apply
@@ -608,7 +608,7 @@ D_NODISCARD
 auto ap_apply(
     Pf _pf,
     Pa _pa
-) -> free_ap_parser< typename std::decay<decltype( std::declval<typename Pf::result_type>()( std::declval<typename Pa::result_type>()))>::type, typename Pf::input_type>
+) -> DFreeApParser< typename std::decay<decltype( std::declval<typename Pf::result_type>()( std::declval<typename Pa::result_type>()))>::type, typename Pf::input_type>
 {
     using fn_t      = typename Pf::result_type;
     using arg_t     = typename Pa::result_type;
@@ -617,25 +617,25 @@ auto ap_apply(
             std::declval<fn_t>()(
                 std::declval<arg_t>()))>::type;
     using element_t = typename Pf::input_type;
-    using state_type  = parse_state<element_t>;
-    using output_type = parse_result<out_t>;
+    using state_type  = DParseState<element_t>;
+    using output_type = DParseResult<out_t>;
 
     static_assert(
         std::is_same<typename Pf::input_type,
                      typename Pa::input_type>::value,
         "ap_apply: branches must share input_type");
 
-    parser<out_t, element_t> inner(
+    DParser<out_t, element_t> inner(
         [_pf, _pa](state_type& _state) -> output_type
         {
-            parse_result<fn_t> rf = _pf.parse(_state);
+            DParseResult<fn_t> rf = _pf.parse(_state);
 
             if (!rf.ok())
             {
                 return output_type(rf.error());
             }
 
-            parse_result<arg_t> ra = _pa.parse(_state);
+            DParseResult<arg_t> ra = _pa.parse(_state);
 
             if (!ra.ok())
             {
@@ -645,8 +645,8 @@ auto ap_apply(
             return output_type(rf.value()(ra.value()));
         });
 
-    return free_ap_parser<out_t, element_t>(
-        static_cast<parser<out_t, element_t>&&>(inner));
+    return DFreeApParser<out_t, element_t>(
+        static_cast<DParser<out_t, element_t>&&>(inner));
 }
 
 // ap_map
@@ -658,20 +658,20 @@ D_NODISCARD
 auto ap_map(
     Pa _pa,
     F  _f
-) -> free_ap_parser< typename std::decay<decltype( _f(std::declval<typename Pa::result_type>()))>::type, typename Pa::input_type>
+) -> DFreeApParser< typename std::decay<decltype( _f(std::declval<typename Pa::result_type>()))>::type, typename Pa::input_type>
 {
     using arg_t     = typename Pa::result_type;
     using out_t     =
         typename std::decay<decltype(
             _f(std::declval<arg_t>()))>::type;
     using element_t = typename Pa::input_type;
-    using state_type  = parse_state<element_t>;
-    using output_type = parse_result<out_t>;
+    using state_type  = DParseState<element_t>;
+    using output_type = DParseResult<out_t>;
 
-    parser<out_t, element_t> inner(
+    DParser<out_t, element_t> inner(
         [_pa, _f](state_type& _state) -> output_type
         {
-            parse_result<arg_t> r = _pa.parse(_state);
+            DParseResult<arg_t> r = _pa.parse(_state);
 
             if (!r.ok())
             {
@@ -681,8 +681,8 @@ auto ap_map(
             return output_type(_f(r.value()));
         });
 
-    return free_ap_parser<out_t, element_t>(
-        static_cast<parser<out_t, element_t>&&>(inner));
+    return DFreeApParser<out_t, element_t>(
+        static_cast<DParser<out_t, element_t>&&>(inner));
 }
 
 
@@ -709,33 +709,33 @@ auto ap_map(
 // protocol vocabulary slots straight in.
 template<typename L,
          typename R>
-using sel_either_t = ::djinterp::either<L, R>;
+using sel_either_t = ::djinterp::DEither<L, R>;
 
-// free_sel_parser
+// DFreeSelParser
 //   class: the selective stratum.  Adds `select` to the
 // applicative vocabulary; branches whose discriminant is a parsed
 // value, but where the branches themselves are static.
 template<typename R,
          typename E = char>
-class free_sel_parser
-    : public DParserExpr<free_sel_parser<R, E>>
+class DFreeSelParser
+    : public DParserExpr<DFreeSelParser<R, E>>
 {
 public:
     using input_type   = E;
     using element_type = E;
     using result_type  = R;
     using value_type   = R;
-    using state_type   = parse_state<E>;
-    using output_type  = parse_result<R>;
+    using state_type   = DParseState<E>;
+    using output_type  = DParseResult<R>;
 
-    free_sel_parser()
+    DFreeSelParser()
         : m_inner()
     {}
 
-    explicit free_sel_parser(
-        parser<R, E> _inner
+    explicit DFreeSelParser(
+        DParser<R, E> _inner
     )
-        : m_inner(static_cast<parser<R, E>&&>(_inner))
+        : m_inner(static_cast<DParser<R, E>&&>(_inner))
     {}
 
     output_type
@@ -747,14 +747,14 @@ public:
     }
 
     D_NODISCARD
-    const parser<R, E>&
+    const DParser<R, E>&
     inner() const D_NOEXCEPT
     {
         return m_inner;
     }
 
 private:
-    parser<R, E> m_inner;
+    DParser<R, E> m_inner;
 };
 
 // sel_pure
@@ -762,28 +762,28 @@ private:
 template<typename R,
          typename E = char>
 D_NODISCARD
-free_sel_parser<R, E> sel_pure(
+DFreeSelParser<R, E> sel_pure(
     R _value
 )
 {
-    using state_type  = parse_state<E>;
-    using output_type = parse_result<R>;
+    using state_type  = DParseState<E>;
+    using output_type = DParseResult<R>;
 
-    parser<R, E> inner(
+    DParser<R, E> inner(
         [_value](state_type& /*_state*/) -> output_type
         {
             return output_type(_value);
         });
 
-    return free_sel_parser<R, E>(
-        static_cast<parser<R, E>&&>(inner));
+    return DFreeSelParser<R, E>(
+        static_cast<DParser<R, E>&&>(inner));
 }
 
 // sel_lift
 //   factory: lifts any DParserExpr into the selective stratum.
 template<typename Atom>
 D_NODISCARD
-free_sel_parser<
+DFreeSelParser<
     typename clean_t<Atom>::result_type,
     typename clean_t<Atom>::input_type>
 sel_lift(
@@ -796,8 +796,8 @@ sel_lift(
     using result_t  = typename clean_t<Atom>::result_type;
     using element_t = typename clean_t<Atom>::input_type;
 
-    return free_sel_parser<result_t, element_t>(
-        parser<result_t, element_t>(static_cast<Atom&&>(_atom)));
+    return DFreeSelParser<result_t, element_t>(
+        DParser<result_t, element_t>(static_cast<Atom&&>(_atom)));
 }
 
 // sel_select
@@ -812,7 +812,7 @@ template<typename L,
          typename PEither,
          typename PHandler>
 D_NODISCARD
-free_sel_parser<R, E> sel_select(
+DFreeSelParser<R, E> sel_select(
     PEither  _p_either,
     PHandler _p_handler
 )
@@ -826,14 +826,14 @@ free_sel_parser<R, E> sel_select(
     // Erase the inputs to the handle types the selective protocol
     // expects.  parser<either_t, E> is the discriminant; parser<
     // std::function<R(L)>, E> is the handler.
-    parser<either_t, E>                       disc(_p_either);
-    parser<std::function<R(L)>, E>          handler(_p_handler);
+    DParser<either_t, E>                       disc(_p_either);
+    DParser<std::function<R(L)>, E>          handler(_p_handler);
 
-    parser<R, E> inner =
+    DParser<R, E> inner =
         ::djinterp::selective_select(disc, handler);
 
-    return free_sel_parser<R, E>(
-        static_cast<parser<R, E>&&>(inner));
+    return DFreeSelParser<R, E>(
+        static_cast<DParser<R, E>&&>(inner));
 }
 
 // sel_branch
@@ -848,7 +848,7 @@ template<typename L,
          typename PLeft,
          typename PRight>
 D_NODISCARD
-free_sel_parser<Out, E> sel_branch(
+DFreeSelParser<Out, E> sel_branch(
     PEither _p_either,
     PLeft   _p_left,
     PRight  _p_right
@@ -861,15 +861,15 @@ free_sel_parser<Out, E> sel_branch(
 
     using either_t = sel_either_t<L, R>;
 
-    parser<either_t, E>                        disc(_p_either);
-    parser<std::function<Out(L)>, E>         fl(_p_left);
-    parser<std::function<Out(R)>, E>         fr(_p_right);
+    DParser<either_t, E>                        disc(_p_either);
+    DParser<std::function<Out(L)>, E>         fl(_p_left);
+    DParser<std::function<Out(R)>, E>         fr(_p_right);
 
-    parser<Out, E> inner =
+    DParser<Out, E> inner =
         ::djinterp::selective_branch(disc, fl, fr);
 
-    return free_sel_parser<Out, E>(
-        static_cast<parser<Out, E>&&>(inner));
+    return DFreeSelParser<Out, E>(
+        static_cast<DParser<Out, E>&&>(inner));
 }
 
 
@@ -895,11 +895,11 @@ free_sel_parser<Out, E> sel_branch(
 template<typename R,
          typename E>
 D_NODISCARD
-free_sel_parser<R, E> ap_to_sel(
-    const free_ap_parser<R, E>& _p
+DFreeSelParser<R, E> ap_to_sel(
+    const DFreeApParser<R, E>& _p
 )
 {
-    return free_sel_parser<R, E>(_p.inner());
+    return DFreeSelParser<R, E>(_p.inner());
 }
 
 // sel_to_monad
@@ -909,11 +909,11 @@ free_sel_parser<R, E> ap_to_sel(
 template<typename R,
          typename E>
 D_NODISCARD
-free_parser<R, E> sel_to_monad(
-    const free_sel_parser<R, E>& _p
+DFreeParser<R, E> sel_to_monad(
+    const DFreeSelParser<R, E>& _p
 )
 {
-    return free_parser<R, E>(
+    return DFreeParser<R, E>(
         lift_to_program(_p.inner()));
 }
 
@@ -923,11 +923,11 @@ free_parser<R, E> sel_to_monad(
 template<typename R,
          typename E>
 D_NODISCARD
-free_parser<R, E> ap_to_monad(
-    const free_ap_parser<R, E>& _p
+DFreeParser<R, E> ap_to_monad(
+    const DFreeApParser<R, E>& _p
 )
 {
-    return free_parser<R, E>(
+    return DFreeParser<R, E>(
         lift_to_program(_p.inner()));
 }
 

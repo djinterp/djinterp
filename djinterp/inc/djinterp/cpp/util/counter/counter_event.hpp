@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/util/counter/counter_event.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -107,7 +107,6 @@ NS_INTERNAL
 
     // 2.1    The amount of an add
     //--------------------------------------------------------------------------
-
     /**
      * @brief The amount an `add` binding moves by, for an occurrence with no
      *        payload: zero.
@@ -116,9 +115,9 @@ NS_INTERNAL
      * @return `ValueType{0}`.
      */
     template<typename ValueType>
-    constexpr
+    D_CONSTEXPR
     ValueType
-    counter_event_payload_amount() noexcept
+    counter_event_payload_amount() D_NOEXCEPT
     {
         return ValueType{0};
     }
@@ -136,12 +135,12 @@ NS_INTERNAL
     template<typename    ValueType,
              typename    First,
              typename... Rest>
-    constexpr
+    D_CONSTEXPR_CPP17
     ValueType
     counter_event_payload_amount(
         const First& _first,
         const Rest&...
-    ) noexcept
+    ) D_NOEXCEPT
     {
         // only a value that converts can be added
         if constexpr (std::is_convertible_v<const First&, ValueType>)
@@ -158,7 +157,6 @@ NS_INTERNAL
 
     // 2.2    apply_counter_event
     //--------------------------------------------------------------------------
-
     /**
      * @brief Applies `_op` to `_counter` once, for one occurrence.
      *
@@ -264,7 +262,7 @@ public:
         Counter&        _counter,
         DCounterEventOp _op     = DCounterEventOp::increment,
         value_type      _amount = value_type{1}
-    ) noexcept
+    ) D_NOEXCEPT
         : m_counter(&_counter),
           m_op(_op),
           m_amount(_amount)
@@ -295,7 +293,7 @@ public:
      *
      * @return the counter.
      */
-    Counter& target() const noexcept
+    Counter& target() const D_NOEXCEPT
     {
         return *m_counter;
     }
@@ -305,7 +303,7 @@ public:
      *
      * @return the operation.
      */
-    DCounterEventOp op() const noexcept
+    DCounterEventOp op() const D_NOEXCEPT
     {
         return m_op;
     }
@@ -315,7 +313,7 @@ public:
      *
      * @return the amount.
      */
-    value_type amount() const noexcept
+    value_type amount() const D_NOEXCEPT
     {
         return m_amount;
     }
@@ -328,7 +326,6 @@ private:
 
 // 3.2    make_counter_handler
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes the handler that applies `_op` to `_counter` per call, to bind
  *        to an event.
@@ -345,7 +342,7 @@ make_counter_handler(
     Counter&                     _counter,
     DCounterEventOp              _op     = DCounterEventOp::increment,
     typename Counter::value_type _amount = typename Counter::value_type{1}
-) noexcept
+) D_NOEXCEPT
 {
     return DCounterHandler<Counter>(_counter,
                                     _op,

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]               container_traits_tests_constexpr_traits.cpp
 *
-*   Section III - the constexpr-evaluated shape traits: has_constexpr_size /
+*   Section 3 - the constexpr-evaluated shape traits: has_constexpr_size /
 * _max_size / _min_size (is `T{}.size()` etc. a constant expression?),
 * has_fixed_size (size()==max_size()), has_bounded_capacity (max_size() <
 * SIZE_MAX/2), has_bounded_minimum (min_size() > 0), and the interval-validity
@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_constexpr_traits.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

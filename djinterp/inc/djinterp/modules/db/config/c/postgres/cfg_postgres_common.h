@@ -31,6 +31,24 @@
 *             D_INTERNAL_POSTGRES, D_POSTGRES_FLOOR_*
 *   requires: cfg_common.h, cfg_env_postgres.h
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: postgres_common.h includes it, as do the layer's
+* sources and dconfig.h. Set a knob before the first of them, with -D, in
+* cfg_custom.h or in the including file.
+*
+* OPTIONS
+* -------
+*   None: whether the layer is built over libpq is fixed by the build: built as
+* stubs, each call answers D_DB_UNSUPPORTED.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_POSTGRES: 1 builds the layer over libpq, which stops a build without
+* it with an #error, 0 as stubs that answer D_DB_UNSUPPORTED; by default,
+* whether libpq-fe.h can be found. The floors, D_POSTGRES_FLOOR_*, are a client
+* and a server of version 10.
+*
 *
 * path:      /inc/djinterp/modules/db/config/c/postgres/cfg_postgres_common.h
 * link(s):   TBA
@@ -67,7 +85,8 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_DB_POSTGRES_CFG_POSTGRES_COMMON_H 1
 
 // djinterp
-#include "../../../../../config/cfg_common.h" // D_CFG_IS_ON, D_CFG_IS_BOOL, user overrides
+#include "../../../../../config/cfg_common.h"  // D_CFG_IS_ON, D_CFG_IS_BOOL,
+                                               // user overrides
 
 
 //==============================================================================
@@ -129,7 +148,7 @@ TABLE OF CONTENTS
 #endif
 
 // djinterp
-#include "../../env/postgres/cfg_env_postgres.h"           // env's knobs
+#include "../../env/postgres/cfg_env_postgres.h"  // env's knobs
 
 
 //==============================================================================

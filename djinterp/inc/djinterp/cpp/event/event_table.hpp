@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/event/event_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -286,6 +286,7 @@ public:
         DHandlerId _id
     )
     {
+        // search every event type's entries for the handler
         for (auto& kv : m_table)
         {
             auto& entries = kv.second;
@@ -296,6 +297,7 @@ public:
             {
                 if (it->m_id == _id)
                 {
+                    // an enabled entry leaves the enabled count with it
                     if (it->m_enabled)
                     {
                         --m_enabled_count;
@@ -327,6 +329,7 @@ public:
     {
         entry_type* entry = m_find_entry(_id);
 
+        // an unknown handler, or one already enabled, is not changed
         if ( (!entry) ||
              (entry->m_enabled) )
         {
@@ -353,6 +356,7 @@ public:
     {
         entry_type* entry = m_find_entry(_id);
 
+        // an unknown handler, or one already disabled, is not changed
         if ( (!entry) ||
              (!entry->m_enabled) )
         {
@@ -416,6 +420,7 @@ public:
     {
         auto it = m_table.find(_type_key);
 
+        // no entries are bound for this event type
         if (it == m_table.end())
         {
             return nullptr;
@@ -437,6 +442,7 @@ public:
     {
         auto it = m_table.find(_type_key);
 
+        // no entries are bound for this event type
         if (it == m_table.end())
         {
             return nullptr;
@@ -473,6 +479,7 @@ public:
     {
         auto it = m_table.find(_type_key);
 
+        // no entries are bound for this event type
         if (it == m_table.end())
         {
             return 0;
@@ -494,6 +501,7 @@ public:
         Callable&& _fn
     ) const
     {
+        // every entry, event type by event type
         for (const auto& kv : m_table)
         {
             for (const auto& entry : kv.second)
@@ -521,6 +529,7 @@ public:
     {
         auto it = m_table.find(_type_key);
 
+        // only the event type's own entries, if it has any
         if (it != m_table.end())
         {
             for (const auto& entry : it->second)
@@ -583,6 +592,7 @@ public:
     {
         std::size_t merged = 0;
 
+        // copy each event type's entries in, under new ids
         for (const auto& kv : _other.m_table)
         {
             auto& dst = m_table[kv.first];
@@ -600,6 +610,7 @@ public:
 
                 ++m_total_count;
 
+                // a copied enabled entry counts as enabled here too
                 if (was_enabled)
                 {
                     ++m_enabled_count;
@@ -634,6 +645,7 @@ public:
         // not to be confused with our event type buckets)
         for (std::size_t i = 0; i < m_table.bucket_count(); ++i)
         {
+            // a bucket holding any entry is in use
             if (m_table.bucket_size(i) > 0)
             {
                 ++stats.m_used_buckets;
@@ -645,6 +657,7 @@ public:
         {
             std::size_t sz = kv.second.size();
 
+            // keep the largest entry count of any event type
             if (sz > stats.m_max_entries_per_type)
             {
                 stats.m_max_entries_per_type = sz;
@@ -723,6 +736,7 @@ private:
         DHandlerId _id
     )
     {
+        // search every event type's entries for the id
         for (auto& kv : m_table)
         {
             for (auto& entry : kv.second)
@@ -1125,8 +1139,7 @@ NS_INTERNAL
     template<typename Table>
     struct has_table_clear_for<Table,
         decltype(static_cast<void>(
-            std::declval<Table&>().clear_for(
-                                       std::declval<std::size_t>())
+            std::declval<Table&>().clear_for(std::declval<std::size_t>())
         ))>
     {
         static constexpr bool value = true;

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/text/text_source_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -151,9 +151,10 @@ d_tests_text_source_write_fails(void);
 // 2.1    The provider
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
-// d_tests_text_source_lifecycle_rows
+// dj_internal_tests_text_source_lifecycle_rows
 //   constant: the lifecycle block's rows.
-static const struct dj_test_case_spec d_tests_text_source_lifecycle_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_text_source_lifecycle_rows[] =
 {
     D_TEST_CASE(d_tests_text_source_new,
                 "new copies the text, terminated; the caller's may change"),
@@ -163,9 +164,10 @@ static const struct dj_test_case_spec d_tests_text_source_lifecycle_rows[] =
                 "NULL text with a length is refused; NULL is taken elsewhere")
 };
 
-// d_tests_text_source_line_rows
+// dj_internal_tests_text_source_line_rows
 //   constant: the lines block's rows.
-static const struct dj_test_case_spec d_tests_text_source_line_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_text_source_line_rows[] =
 {
     D_TEST_CASE(d_tests_text_source_line_count,
                 "lines run to a newline or the end; no empty line after "
@@ -177,9 +179,10 @@ static const struct dj_test_case_spec d_tests_text_source_line_rows[] =
                 "a CR before a newline stays in the line")
 };
 
-// d_tests_text_source_locate_rows
+// dj_internal_tests_text_source_locate_rows
 //   constant: the locating block's rows.
-static const struct dj_test_case_spec d_tests_text_source_locate_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_text_source_locate_rows[] =
 {
     D_TEST_CASE(d_tests_text_source_locate,
                 "every offset is its line and byte column, from 1"),
@@ -187,9 +190,10 @@ static const struct dj_test_case_spec d_tests_text_source_locate_rows[] =
                 "the end is after the last byte, or opens the next line")
 };
 
-// d_tests_text_source_file_rows
+// dj_internal_tests_text_source_file_rows
 //   constant: the files block's rows.
-static const struct dj_test_case_spec d_tests_text_source_file_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_text_source_file_rows[] =
 {
     D_TEST_CASE(d_tests_text_source_write_read,
                 "a written file reads back byte for byte, CR and NUL kept"),
@@ -201,40 +205,41 @@ static const struct dj_test_case_spec d_tests_text_source_file_rows[] =
                 "a write that cannot be made says why and leaves nothing")
 };
 
-// d_tests_text_source_blocks
+// dj_internal_tests_text_source_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_text_source_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_text_source_blocks[] =
 {
     { "lifecycle",
       "making and freeing a source",
-      d_tests_text_source_lifecycle_rows,
-      sizeof(d_tests_text_source_lifecycle_rows) /
-          sizeof(d_tests_text_source_lifecycle_rows[0]) },
+      dj_internal_tests_text_source_lifecycle_rows,
+      sizeof(dj_internal_tests_text_source_lifecycle_rows) /
+          sizeof(dj_internal_tests_text_source_lifecycle_rows[0]) },
     { "line",
       "a source's lines and their spans",
-      d_tests_text_source_line_rows,
-      sizeof(d_tests_text_source_line_rows) /
-          sizeof(d_tests_text_source_line_rows[0]) },
+      dj_internal_tests_text_source_line_rows,
+      sizeof(dj_internal_tests_text_source_line_rows) /
+          sizeof(dj_internal_tests_text_source_line_rows[0]) },
     { "locate",
       "an offset told as a line and column",
-      d_tests_text_source_locate_rows,
-      sizeof(d_tests_text_source_locate_rows) /
-          sizeof(d_tests_text_source_locate_rows[0]) },
+      dj_internal_tests_text_source_locate_rows,
+      sizeof(dj_internal_tests_text_source_locate_rows) /
+          sizeof(dj_internal_tests_text_source_locate_rows[0]) },
     { "file",
       "reading and writing whole files",
-      d_tests_text_source_file_rows,
-      sizeof(d_tests_text_source_file_rows) /
-          sizeof(d_tests_text_source_file_rows[0]) }
+      dj_internal_tests_text_source_file_rows,
+      sizeof(dj_internal_tests_text_source_file_rows) /
+          sizeof(dj_internal_tests_text_source_file_rows[0]) }
 };
 
-// d_tests_text_source_module
+// dj_internal_tests_text_source_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_text_source_module =
+static const struct dj_test_module_spec dj_internal_tests_text_source_module =
 {
     "text_source",
     "c/text: a text as read, by offset and by line, and whole files",
-    d_tests_text_source_blocks,
-    sizeof(d_tests_text_source_blocks) / sizeof(d_tests_text_source_blocks[0])
+    dj_internal_tests_text_source_blocks,
+    sizeof(dj_internal_tests_text_source_blocks) /
+    sizeof(dj_internal_tests_text_source_blocks[0])
 };
 
 /**
@@ -246,7 +251,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_text_source_spec(void)
 {
-    return &d_tests_text_source_module;
+    return &dj_internal_tests_text_source_module;
 }
 
 #endif  // DTEST_SPEC_MODE

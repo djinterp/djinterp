@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/net_url_scheme.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std
@@ -65,7 +65,7 @@ static const struct dj_net_url_scheme_entry SCHEMES[] =
  */
 static
 const struct dj_net_url_scheme_entry*
-d_net_url_scheme_entry_of(
+d_internal_url_scheme_entry_of(
     struct dj_pack_text _scheme
 )
 {
@@ -105,7 +105,7 @@ d_net_url_internal_is_web_scheme(
 )
 {
     const struct dj_net_url_scheme_entry* entry =
-        d_net_url_scheme_entry_of(_scheme);
+        d_internal_url_scheme_entry_of(_scheme);
 
     return ( (entry) &&
              (entry->web) );
@@ -121,7 +121,7 @@ d_net_url_default_port(
 )
 {
     const struct dj_net_url_scheme_entry* entry =
-        d_net_url_scheme_entry_of(_scheme);
+        d_internal_url_scheme_entry_of(_scheme);
 
     return (entry) ? entry->port
                    : 0u;
@@ -137,7 +137,7 @@ d_net_url_scheme_is_tls(
 )
 {
     const struct dj_net_url_scheme_entry* entry =
-        d_net_url_scheme_entry_of(_scheme);
+        d_internal_url_scheme_entry_of(_scheme);
 
     return ( (entry) &&
              (entry->tls) );

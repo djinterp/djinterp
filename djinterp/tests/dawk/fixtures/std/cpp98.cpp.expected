@@ -13,4 +13,4 @@ tests/dawk/fixtures/std/cpp98.cpp:19:1: a keyword newer than C++98, in code no c
 tests/dawk/fixtures/std/cpp98.cpp:23:20: a range-based for, which C++98 does not have
 tests/dawk/fixtures/std/cpp98.cpp:28:27: a lambda, which C++98 does not have
 tests/dawk/fixtures/std/cpp98.cpp:29:10: a C++11 library name, which C++98 does not have
-tests/dawk/fixtures/std/cpp98.cpp:32:1: a D_CONSTEXPR function that loops, which C++11 cannot be constant: D_CONSTEXPR_CPP14
+tests/dawk/fixtures/std/cpp98.cpp:32:1: a constexpr function of C++11's rules that loops, which C++11 cannot make constant: D_CONSTEXPR_CPP14

@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/log/log_writers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
 
@@ -66,6 +66,7 @@ d_internal_log_digits(
     char     digits[20] = { 0 };
     uint32_t at = _width;
 
+    // the digits from the right, padded with zeros to the width
     while (at > 0u)
     {
         digits[--at] = (char)('0' + (int)(_number % 10u));
@@ -148,6 +149,7 @@ d_internal_log_member(
     int                _first
 )
 {
+    // members after the first are separated
     if (_first == 0)
     {
         (void)d_ostream_write_char(_os,
@@ -178,7 +180,7 @@ static
 void
 d_internal_log_code(
     struct dj_ostream*        _os,
-    const struct dj_log_code* _code,
+    const struct dj_msg_code* _code,
     uint32_t                  _style
 )
 {
@@ -188,6 +190,7 @@ d_internal_log_code(
     (void)d_ostream_write_cstr(_os,
                                _code->module->name);
 
+    // a code without a name, or styled by number, is written as its number
     if ( (_code->name == NULL) ||
          (_style == 1u) )
     {
@@ -205,6 +208,7 @@ d_internal_log_code(
     (void)d_ostream_write_cstr(_os,
                                _code->name);
 
+    // the second style adds the number after the name, in parentheses
     if (_style == 2u)
     {
         (void)d_ostream_write_char(_os,
@@ -232,7 +236,7 @@ d_internal_log_code(
 static
 const char*
 d_internal_log_code_text(
-    const struct dj_log_code* _code,
+    const struct dj_msg_code* _code,
     uint32_t                  _style,
     char*                     _buffer,
     size_t                    _capacity
@@ -351,6 +355,7 @@ d_internal_log_offset(
                       &local) != NULL) ? 1 : 0;
 #endif
 
+    // no local time could be had: the offset is zero
     if (ok == 0)
     {
         return 0;
@@ -423,6 +428,7 @@ d_log_write_time(
                           (uint64_t)(second % 60),
                           2u);
 
+    // the fraction cut to the digits asked for
     if (digits != 0u)
     {
         for (uint32_t cut = digits; cut < 9u; ++cut)
@@ -437,6 +443,7 @@ d_log_write_time(
                               digits);
     }
 
+    // the forms before the fourth are UTC, marked Z
     if (_how < 4u)
     {
         (void)d_ostream_write_char(_os,
@@ -501,6 +508,7 @@ d_internal_log_text_record(
                         _entry->code,
                         _entry->settings->code_style);
 
+    // a record with a body writes it after its code
     if (_entry->body_size != 0u)
     {
         (void)d_ostream_write(_os,
@@ -511,6 +519,7 @@ d_internal_log_text_record(
                               _entry->body_size);
     }
 
+    // the facts follow, when there are any
     if (_entry->facts->count != 0u)
     {
         (void)d_ostream_write_char(_os,
@@ -525,6 +534,7 @@ d_internal_log_text_record(
         d_desc_text_machine()->end(&line);
     }
 
+    // the dropped count, where the settings ask and facts were dropped
     if ( (_entry->settings->dropped_count != 0u) &&
          (_entry->dropped != 0u) )
     {
@@ -612,6 +622,7 @@ d_internal_log_dotted_fact(
                                sizeof(key),
                                1);
 
+    // one path part a level, as deep as the path keeps
     for (uint32_t level = 0u;
          ( (level < _fact->depth) &&
            (level <= (uint32_t)D_CFG_LOG_DEPTH_MAX) );
@@ -658,6 +669,7 @@ d_internal_log_dotted_enter(
 
     (void)_label;
 
+    // a level no deeper than the path keeps puts its key there
     if (_depth <= (uint32_t)D_CFG_LOG_DEPTH_MAX)
     {
         dotted->path[_depth] = _key;
@@ -722,6 +734,7 @@ d_internal_log_json_attributes(
     (void)d_desc_json_machine()->begin(&json);
     json.empty = 0u;  // code and module came first
 
+    // dotted nesting flattens nested facts into dotted keys
     if (_entry->settings->nesting != 0u)
     {
         dotted.json = &json;
@@ -821,6 +834,7 @@ d_internal_log_json_record(
     (void)d_ostream_write_char(_os,
                                '"');
 
+    // the observed time, where the settings ask for it
     if (settings->observed_time != 0u)
     {
         d_internal_log_member(_os,
@@ -842,6 +856,7 @@ d_internal_log_json_record(
                           _entry->level,
                           strlen(_entry->level));
 
+    // the severity's number, where the settings ask for it
     if (settings->severity_number != 0u)
     {
         const struct dj_ostream_value number = d_ostream_value_ulong(
@@ -864,6 +879,7 @@ d_internal_log_json_record(
     d_internal_log_json_attributes(_os,
                                    _entry);
 
+    // the dropped count, where the settings ask and facts were dropped
     if ( (settings->dropped_count != 0u) &&
          (_entry->dropped != 0u) )
     {
@@ -944,7 +960,7 @@ struct dj_internal_log_otlp
     uint32_t                    depth;
     uint64_t                    empty;   // bit per level: 1 while nothing is
                                          // in it
-    const struct dj_log_module* module;  // the record's
+    const struct dj_msg_module* module;  // the record's
     uint32_t                    names;   // D_LOG_OTLP_NAMES_*
 };
 
@@ -997,11 +1013,13 @@ d_internal_log_otlp_any(
                                   "{\"doubleValue\":",
                                   15u);
 
+            // a NaN, which JSON cannot hold, is written as a string
             if (_value->real != _value->real)
             {
                 (void)d_ostream_write_cstr(_os,
                                            "\"NaN\"");
             }
+            // nor infinities: written as strings too
             else if ( (_value->real > 1.7976931348623157e308) ||
                       (_value->real < -1.7976931348623157e308) )
             {

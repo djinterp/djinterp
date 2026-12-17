@@ -4,8 +4,8 @@ One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
 from .common import (banner)
 from .exp_d import (EXP_D_P1, EXP_D_P2, EXP_D_SECTION, EXP_D_SECTION_3,
-                    exp_d_constants, exp_d_digits_literal, exp_d_hex_literal,
-                    exp_d_phase3_digits, exp_d_table_macro)
+                    exp2_d_section, exp_d_constants, exp_d_digits_literal,
+                    exp_d_hex_literal, exp_d_phase3_digits, exp_d_table_macro)
 
 
 # -----------------------------------------------------------------------------
@@ -28,7 +28,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "./dd.h"            // d_math_dd_two_product, d_math_dd_two_sum
 #include "./exponential.h"   // d_math_exp_c_dbl, d_math_log_c_dbl
-#include "./math_common.h"   // D_MATH_FN_RT
+#include "./math_common.h"   // D_INLINE
 """
 
 SELF_TEST_BODY = r"""
@@ -57,7 +57,7 @@ SELF_TEST_BODY = r"""
 // products' do not. gcc fuses so in its GNU modes where the target has the
 // instruction; clang, told not to by the headers' pragma, only under
 // -ffp-contract=fast (math_common.h, section 5).
-D_MATH_FN_RT bool
+D_INLINE bool
 d_math_formulas_fuse(void)
 {
     // (1 + 2^-30)(1 - 2^-30) is 1 - 2^-60, which rounds to 1: less 1, 0, or,
@@ -96,7 +96,7 @@ d_math_formulas_fuse(void)
 // are volatile, so that each is computed at run time. Where double is
 // evaluated wider than double, a 32-bit x87, it refuses to compile, as the
 // functions it tests do.
-D_MATH_FN_RT unsigned
+D_INLINE unsigned
 d_math_self_test(void)
 {
     // a b = high + low, each exact as written
@@ -269,6 +269,13 @@ def exp_d_section():
                 lines.append(line)
         third = third.replace(key, "\n".join(lines))
     return text + third
+
+
+def exp2_d_swap(text):
+    """the double family's text with its base-2 exponential replaced (S616)."""
+    a = text.index("// 3.4    Base-2 exponential\n")
+    b = text.index("// 3.5    Base-2 and base-10 logarithms\n")
+    return text[:a] + exp2_d_section() + "\n" + text[b:]
 
 
 def exp_d_swap(text):

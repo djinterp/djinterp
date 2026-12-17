@@ -70,7 +70,7 @@ TABLE OF CONTENTS
 #include <stdarg.h>  // va_list
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"      // framework root
+#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/modules/db/c/db_common.h"  // the list types
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t

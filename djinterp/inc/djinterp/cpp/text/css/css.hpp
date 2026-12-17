@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/text/css/css.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -952,8 +952,7 @@ css_internal_streq(
  * @param[in] _c  the byte.
  * @return the byte.
  */
-D_CONSTEXPR
-inline
+D_CONSTEXPR_INLINE
 char
 css_internal_lower(
     char _c
@@ -1127,7 +1126,7 @@ is_custom_property_name(
     const char* _name
 )
 {
-    return ( (_name != nullptr) &&
+    return ( (_name != D_NULLPTR) &&
              (_name[0] == '-')  &&
              (_name[1] == '-')  &&
              (_name[2] != '\0') );
@@ -1185,7 +1184,7 @@ NS_INTERNAL
              typename = void>
     struct has_css_backend_tag_helper
     {
-        D_STATIC_CONSTEXPR bool value = false;
+        static D_CONSTEXPR_VAR bool value = false;
     };
 
     // has_css_backend_tag_helper (specialization)
@@ -1196,7 +1195,7 @@ NS_INTERNAL
         void_t<typename Type::css_backend_tag>
     >
     {
-        D_STATIC_CONSTEXPR bool value = true;
+        static D_CONSTEXPR_VAR bool value = true;
     };
 
 NS_END  // internal
@@ -1208,16 +1207,16 @@ namespace css {
 template<typename    Type>
 struct is_css_backend
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ::djinterp::internal::has_css_backend_tag_helper<
-            clean_t<Type>>::value;
+                clean_t<Type>>::value;
 };
 
 // is_css_backend_v
 //   constant: convenience accessor.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
-    D_STATIC_CONSTEXPR bool is_css_backend_v =
+    static D_CONSTEXPR_VAR bool is_css_backend_v =
         is_css_backend<Type>::value;
 #endif
 
@@ -1270,8 +1269,9 @@ struct has_get_rule_kind_method<Type, void_t<
 template<typename Type>
 struct has_rule_kind_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_rule_kind_method<Type>::value) ||
-                                      (has_get_rule_kind_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_rule_kind_method<Type>::value) ||
+          (has_get_rule_kind_method<Type>::value) );
 };
 
 // 15.2   At-rule accessor detection
@@ -1302,9 +1302,9 @@ struct has_get_at_rule_kind_method<Type, void_t<
 template<typename Type>
 struct has_at_rule_kind_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_at_rule_kind_method<Type>::value) ||
-          (has_get_at_rule_kind_method<Type>::value) );
+              (has_get_at_rule_kind_method<Type>::value) );
 };
 
 // has_at_keyword_method / has_get_at_keyword_method
@@ -1333,9 +1333,9 @@ struct has_get_at_keyword_method<Type, void_t<
 template<typename Type>
 struct has_at_keyword_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_at_keyword_method<Type>::value) ||
-          (has_get_at_keyword_method<Type>::value) );
+              (has_get_at_keyword_method<Type>::value) );
 };
 
 // has_prelude_method / has_get_prelude_method
@@ -1364,8 +1364,9 @@ struct has_get_prelude_method<Type, void_t<
 template<typename Type>
 struct has_prelude_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_prelude_method<Type>::value) ||
-                                      (has_get_prelude_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_prelude_method<Type>::value) ||
+          (has_get_prelude_method<Type>::value) );
 };
 
 // 15.3   Selector accessor detection
@@ -1396,8 +1397,9 @@ struct has_get_selector_method<Type, void_t<
 template<typename Type>
 struct has_selector_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_selector_method<Type>::value) ||
-                                      (has_get_selector_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_selector_method<Type>::value) ||
+          (has_get_selector_method<Type>::value) );
 };
 
 // has_selectors_method
@@ -1455,8 +1457,9 @@ struct has_get_property_method<Type, void_t<
 template<typename Type>
 struct has_property_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_property_method<Type>::value) ||
-                                      (has_get_property_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_property_method<Type>::value) ||
+          (has_get_property_method<Type>::value) );
 };
 
 // has_value_method / has_get_value_method
@@ -1485,8 +1488,8 @@ struct has_get_value_method<Type, void_t<
 template<typename Type>
 struct has_value_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_value_method<Type>::value) ||
-                                      (has_get_value_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value = ( (has_value_method<Type>::value) ||
+                                          (has_get_value_method<Type>::value) );
 };
 
 // has_importance_method / has_is_important_method
@@ -1515,8 +1518,9 @@ struct has_is_important_method<Type, void_t<
 template<typename Type>
 struct has_importance_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_importance_method<Type>::value) ||
-                                      (has_is_important_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_importance_method<Type>::value) ||
+          (has_is_important_method<Type>::value) );
 };
 
 // has_origin_method
@@ -1584,9 +1588,9 @@ struct has_get_declarations_method<Type, void_t<
 template<typename Type>
 struct has_declarations_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_declarations_method<Type>::value) ||
-          (has_get_declarations_method<Type>::value) );
+              (has_get_declarations_method<Type>::value) );
 };
 
 // has_declaration_count_method
@@ -1657,8 +1661,8 @@ struct has_get_rules_method<Type, void_t<
 template<typename Type>
 struct has_rules_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_rules_method<Type>::value) ||
-                                      (has_get_rules_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value = ( (has_rules_method<Type>::value) ||
+                                          (has_get_rules_method<Type>::value) );
 };
 
 // has_rule_count_method
@@ -1713,8 +1717,9 @@ struct has_get_css_level_method<Type, void_t<
 template<typename Type>
 struct has_css_level_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_css_level_method<Type>::value) ||
-                                      (has_get_css_level_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_css_level_method<Type>::value) ||
+          (has_get_css_level_method<Type>::value) );
 };
 
 // has_syntax_mode_method
@@ -1743,9 +1748,9 @@ struct has_get_syntax_mode_method<Type, void_t<
 template<typename Type>
 struct has_syntax_mode_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_syntax_mode_method<Type>::value) ||
-          (has_get_syntax_mode_method<Type>::value) );
+              (has_get_syntax_mode_method<Type>::value) );
 };
 
 // 15.8   Render method detection
@@ -1792,10 +1797,10 @@ struct has_render_to_scss_method<Type, void_t<
 template<typename Type>
 struct has_any_render_method
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_render_to_css_method<Type>::value) ||
-          (has_render_to_minified_css_method<Type>::value) ||
-          (has_render_to_scss_method<Type>::value) );
+              (has_render_to_minified_css_method<Type>::value) ||
+              (has_render_to_scss_method<Type>::value) );
 };
 
 // 15.9   Composite classifiers
@@ -1806,8 +1811,8 @@ struct has_any_render_method
 template<typename Type>
 struct is_css_declaration
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_property_access<Type>::value) &&
-                                      (has_value_access<Type>::value) );
+    static D_CONSTEXPR_VAR bool value = ( (has_property_access<Type>::value) &&
+                                          (has_value_access<Type>::value) );
 };
 
 // is_css_declaration_loose
@@ -1815,7 +1820,7 @@ struct is_css_declaration
 template<typename Type>
 struct is_css_declaration_loose
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         has_property_access<Type>::value;
 };
 
@@ -1826,12 +1831,12 @@ struct is_css_declaration_loose
 template<typename Type>
 struct is_css_rule
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_rule_kind_access<Type>::value) &&
-          ( (has_selector_access<Type>::value) ||
-            (has_at_keyword_access<Type>::value) ||
-            (has_declarations_access<Type>::value) ||
-            (has_rules_access<Type>::value) ) );
+              ( (has_selector_access<Type>::value) ||
+                (has_at_keyword_access<Type>::value) ||
+                (has_declarations_access<Type>::value) ||
+                (has_rules_access<Type>::value) ) );
 };
 
 // is_css_rule_loose
@@ -1839,7 +1844,7 @@ struct is_css_rule
 template<typename Type>
 struct is_css_rule_loose
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         has_rule_kind_access<Type>::value;
 };
 
@@ -1849,8 +1854,9 @@ struct is_css_rule_loose
 template<typename Type>
 struct is_css_style_rule
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_selector_access<Type>::value) &&
-                                      (has_declarations_access<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_selector_access<Type>::value) &&
+          (has_declarations_access<Type>::value) );
 };
 
 // is_css_at_rule
@@ -1859,7 +1865,7 @@ struct is_css_style_rule
 template<typename Type>
 struct is_css_at_rule
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         has_at_keyword_access<Type>::value;
 };
 
@@ -1869,10 +1875,10 @@ struct is_css_at_rule
 template<typename Type>
 struct is_css_stylesheet
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( ( (has_css_level_access<Type>::value) ||
-            (has_syntax_mode_access<Type>::value) ) &&
-          (has_rules_access<Type>::value) );
+                (has_syntax_mode_access<Type>::value) ) &&
+              (has_rules_access<Type>::value) );
 };
 
 // is_css_stylesheet_loose
@@ -1880,7 +1886,7 @@ struct is_css_stylesheet
 template<typename Type>
 struct is_css_stylesheet_loose
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         has_rules_access<Type>::value;
 };
 
@@ -1892,19 +1898,19 @@ struct is_css_stylesheet_loose
 template<typename Type>
 struct DCssDeclarationClass
 {
-    D_STATIC_CONSTEXPR bool is_decl         =
+    static D_CONSTEXPR_VAR bool is_decl         =
         is_css_declaration<Type>::value;
-    D_STATIC_CONSTEXPR bool has_property    =
+    static D_CONSTEXPR_VAR bool has_property    =
         has_property_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_value       =
+    static D_CONSTEXPR_VAR bool has_value       =
         has_value_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_importance  =
+    static D_CONSTEXPR_VAR bool has_importance  =
         has_importance_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_origin      =
+    static D_CONSTEXPR_VAR bool has_origin      =
         has_origin_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_set_property =
+    static D_CONSTEXPR_VAR bool has_set_property =
         has_set_property_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_set_value   =
+    static D_CONSTEXPR_VAR bool has_set_value   =
         has_set_value_method<Type>::value;
 };
 
@@ -1914,31 +1920,31 @@ struct DCssDeclarationClass
 template<typename Type>
 struct DCssRuleClass
 {
-    D_STATIC_CONSTEXPR bool is_rule          =
+    static D_CONSTEXPR_VAR bool is_rule          =
         is_css_rule<Type>::value;
-    D_STATIC_CONSTEXPR bool is_style_rule    =
+    static D_CONSTEXPR_VAR bool is_style_rule    =
         is_css_style_rule<Type>::value;
-    D_STATIC_CONSTEXPR bool is_at_rule       =
+    static D_CONSTEXPR_VAR bool is_at_rule       =
         is_css_at_rule<Type>::value;
-    D_STATIC_CONSTEXPR bool has_kind         =
+    static D_CONSTEXPR_VAR bool has_kind         =
         has_rule_kind_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_at_kind      =
+    static D_CONSTEXPR_VAR bool has_at_kind      =
         has_at_rule_kind_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_at_keyword   =
+    static D_CONSTEXPR_VAR bool has_at_keyword   =
         has_at_keyword_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_prelude      =
+    static D_CONSTEXPR_VAR bool has_prelude      =
         has_prelude_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_selector     =
+    static D_CONSTEXPR_VAR bool has_selector     =
         has_selector_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_selectors    =
+    static D_CONSTEXPR_VAR bool has_selectors    =
         has_selectors_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_declarations =
+    static D_CONSTEXPR_VAR bool has_declarations =
         has_declarations_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_rules        =
+    static D_CONSTEXPR_VAR bool has_rules        =
         has_rules_access<Type>::value;
-    D_STATIC_CONSTEXPR bool can_find_decl    =
+    static D_CONSTEXPR_VAR bool can_find_decl    =
         has_find_declaration_method<Type>::value;
-    D_STATIC_CONSTEXPR bool can_add_decl     =
+    static D_CONSTEXPR_VAR bool can_add_decl     =
         has_add_declaration_method<Type>::value;
 };
 
@@ -1948,19 +1954,19 @@ struct DCssRuleClass
 template<typename Type>
 struct DCssStylesheetClass
 {
-    D_STATIC_CONSTEXPR bool is_sheet         =
+    static D_CONSTEXPR_VAR bool is_sheet         =
         is_css_stylesheet<Type>::value;
-    D_STATIC_CONSTEXPR bool has_level        =
+    static D_CONSTEXPR_VAR bool has_level        =
         has_css_level_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_syntax       =
+    static D_CONSTEXPR_VAR bool has_syntax       =
         has_syntax_mode_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_rules        =
+    static D_CONSTEXPR_VAR bool has_rules        =
         has_rules_access<Type>::value;
-    D_STATIC_CONSTEXPR bool can_render_css   =
+    static D_CONSTEXPR_VAR bool can_render_css   =
         has_render_to_css_method<Type>::value;
-    D_STATIC_CONSTEXPR bool can_render_min   =
+    static D_CONSTEXPR_VAR bool can_render_min   =
         has_render_to_minified_css_method<Type>::value;
-    D_STATIC_CONSTEXPR bool can_render_scss  =
+    static D_CONSTEXPR_VAR bool can_render_scss  =
         has_render_to_scss_method<Type>::value;
 };
 
@@ -2019,10 +2025,10 @@ struct has_make_stylesheet_method<Type, void_t<
 template<typename Type>
 struct is_css_backend_complete
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_rule_type_alias<Type>::value) &&
-          (has_declaration_type_alias<Type>::value) &&
-          (has_stylesheet_type_alias<Type>::value) );
+              (has_declaration_type_alias<Type>::value) &&
+              (has_stylesheet_type_alias<Type>::value) );
 };
 
 // 15.12  Variable templates
@@ -2030,71 +2036,71 @@ struct is_css_backend_complete
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
     template<typename Type>
-    D_CONSTEXPR bool has_rule_kind_access_v =
+    D_CONSTEXPR_VAR bool has_rule_kind_access_v =
         has_rule_kind_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_property_access_v =
+    D_CONSTEXPR_VAR bool has_property_access_v =
         has_property_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_value_access_v =
+    D_CONSTEXPR_VAR bool has_value_access_v =
         has_value_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_importance_access_v =
+    D_CONSTEXPR_VAR bool has_importance_access_v =
         has_importance_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_selector_access_v =
+    D_CONSTEXPR_VAR bool has_selector_access_v =
         has_selector_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_declarations_access_v =
+    D_CONSTEXPR_VAR bool has_declarations_access_v =
         has_declarations_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_rules_access_v =
+    D_CONSTEXPR_VAR bool has_rules_access_v =
         has_rules_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_at_keyword_access_v =
+    D_CONSTEXPR_VAR bool has_at_keyword_access_v =
         has_at_keyword_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_any_render_method_v =
+    D_CONSTEXPR_VAR bool has_any_render_method_v =
         has_any_render_method<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_css_declaration_v =
+    D_CONSTEXPR_VAR bool is_css_declaration_v =
         is_css_declaration<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_css_rule_v =
+    D_CONSTEXPR_VAR bool is_css_rule_v =
         is_css_rule<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_css_rule_loose_v =
+    D_CONSTEXPR_VAR bool is_css_rule_loose_v =
         is_css_rule_loose<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_css_style_rule_v =
+    D_CONSTEXPR_VAR bool is_css_style_rule_v =
         is_css_style_rule<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_css_at_rule_v =
+    D_CONSTEXPR_VAR bool is_css_at_rule_v =
         is_css_at_rule<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_css_stylesheet_v =
+    D_CONSTEXPR_VAR bool is_css_stylesheet_v =
         is_css_stylesheet<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_css_stylesheet_loose_v =
+    D_CONSTEXPR_VAR bool is_css_stylesheet_loose_v =
         is_css_stylesheet_loose<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_css_backend_complete_v =
+    D_CONSTEXPR_VAR bool is_css_backend_complete_v =
         is_css_backend_complete<Type>::value;
 
 #endif  // variable templates
@@ -2323,7 +2329,7 @@ to_css_color(
     const ::djinterp::DRgb& _c
 )
 {
-    char buf[8];
+    char buf[8];  // filled before it is read
     std::snprintf(buf,
                   sizeof(buf),
                   "#%02x%02x%02x",
@@ -2404,7 +2410,7 @@ inline
 const char*
 css_font_size_unit(
     ::djinterp::DFontSizeUnit _unit
-) noexcept
+) D_NOEXCEPT
 {
     switch (_unit)
     {

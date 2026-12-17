@@ -1,40 +1,51 @@
 /*******************************************************************************
 * djinterp [meta]                                                cpp_named98.hpp
 *
-* C++98 named requirement type traits:
+* The C++98 named-requirement traits, by sizeof-based SFINAE.
 *   Provides compile-time detection of fundamental named requirements using
 * C++98-compatible sizeof-based SFINAE techniques. These traits predate
 * <type_traits> and rely on overload resolution with sized return types.
+*   Supported requirements:
+*     - DefaultConstructible  (is_default_constructible)
+*     - CopyConstructible     (is_copy_constructible)
+*     - CopyAssignable        (is_copy_assignable)
+*     - Destructible          (is_destructible)
+*     - ScalarType            (is_scalar, limited - see note)
+*   Limitations:
+*     - MoveConstructible and MoveAssignable are not available (no rvalue
+*       references in C++98).
+*     - sizeof-based SFINAE cannot detect private/deleted constructors on all
+*       compilers. Traits default to true for non-class types and may require
+*       manual specialization for complex user-defined types.
+*     - Expression SFINAE is not fully supported in C++98; these traits use
+*       function-signature SFINAE which is more portable but less precise.
+*     - is_scalar uses explicit specializations and cannot detect enumeration
+*       types without compiler intrinsics. Enums will report false.
+*   Naming conventions:
+*     djinterp::re_std::is_default_constructible<T>::value
+*     djinterp::re_std::is_copy_constructible<T>::value
+*     djinterp::re_std::is_copy_assignable<T>::value
+*     djinterp::re_std::is_destructible<T>::value
 *
-* SUPPORTED REQUIREMENTS:
-*   - DefaultConstructible  (is_default_constructible)
-*   - CopyConstructible     (is_copy_constructible)
-*   - CopyAssignable        (is_copy_assignable)
-*   - Destructible          (is_destructible)
-*   - ScalarType            (is_scalar, limited - see note)
+* HOW TO USE
+* ----------
+*   Include it, or the layer for your standard, and read
+* re_std::is_default_constructible<T>::value and the rest.
 *
-* LIMITATIONS:
-*   - MoveConstructible and MoveAssignable are NOT available (no rvalue
-*     references in C++98).
-*   - sizeof-based SFINAE cannot detect private/deleted constructors on all
-*     compilers. Traits default to true for non-class types and may require
-*     manual specialization for complex user-defined types.
-*   - Expression SFINAE is not fully supported in C++98; these traits use
-*     function-signature SFINAE which is more portable but less precise.
-*   - is_scalar uses explicit specializations and cannot detect enumeration
-*     types without compiler intrinsics. Enums will report false.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-* NAMING CONVENTIONS:
-*   djinterp::re_std::is_default_constructible<T>::value
-*   djinterp::re_std::is_copy_constructible<T>::value
-*   djinterp::re_std::is_copy_assignable<T>::value
-*   djinterp::re_std::is_destructible<T>::value
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; from C++11 it is empty, and cpp_named11.hpp
+* takes its place.
 *
 *
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named98.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -61,14 +72,13 @@ TABLE OF CONTENTS
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "cpp_named98.hpp can only be used in C++ compilation mode"
-#endif
+#endif  // __cplusplus
 
 // C++98 SFINAE-based implementations are only active when <type_traits>
 // is not available; C++11 supersedes these with compiler-intrinsic traits.
 #if !D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
 
 NS_DJINTERP
 D_NAMESPACE(stl)
@@ -143,6 +153,7 @@ NS_INTERNAL
     private:
         static
         T& m_make_lref();
+
         static
         const T& m_make_cref();
 
@@ -245,10 +256,29 @@ NS_INTERNAL
 
     // remove_cv_98
     //   trait: strips top-level const and volatile qualifiers (C++98).
-    template<typename T> struct remove_cv_98                      { typedef T type; };
-    template<typename T> struct remove_cv_98<const T>            { typedef T type; };
-    template<typename T> struct remove_cv_98<volatile T>         { typedef T type; };
-    template<typename T> struct remove_cv_98<const volatile T>   { typedef T type; };
+    template<typename T>
+    struct remove_cv_98
+    {
+        typedef T type;
+    };
+
+    template<typename T>
+    struct remove_cv_98<const T>
+    {
+        typedef T type;
+    };
+
+    template<typename T>
+    struct remove_cv_98<volatile T>
+    {
+        typedef T type;
+    };
+
+    template<typename T>
+    struct remove_cv_98<const volatile T>
+    {
+        typedef T type;
+    };
 
     // is_scalar_helper
     //   trait: primary template; defaults to non-scalar.
@@ -260,27 +290,105 @@ NS_INTERNAL
 
     // is_scalar_helper specializations
     //   trait: explicit specializations for arithmetic types.
-    template<> struct is_scalar_helper<bool>               { static const bool value = true; };
-    template<> struct is_scalar_helper<char>               { static const bool value = true; };
-    template<> struct is_scalar_helper<signed char>        { static const bool value = true; };
-    template<> struct is_scalar_helper<unsigned char>      { static const bool value = true; };
-    template<> struct is_scalar_helper<wchar_t>            { static const bool value = true; };
-    template<> struct is_scalar_helper<short>              { static const bool value = true; };
-    template<> struct is_scalar_helper<unsigned short>     { static const bool value = true; };
-    template<> struct is_scalar_helper<int>                { static const bool value = true; };
-    template<> struct is_scalar_helper<unsigned int>       { static const bool value = true; };
-    template<> struct is_scalar_helper<long>               { static const bool value = true; };
-    template<> struct is_scalar_helper<unsigned long>      { static const bool value = true; };
-    template<> struct is_scalar_helper<float>              { static const bool value = true; };
-    template<> struct is_scalar_helper<double>             { static const bool value = true; };
-    template<> struct is_scalar_helper<long double>        { static const bool value = true; };
+    template<>
+    struct is_scalar_helper<bool>
+    {
+        static const bool value = true;
+    };
+
+    template<>
+    struct is_scalar_helper<char>
+    {
+        static const bool value = true;
+    };
+
+    template<>
+    struct is_scalar_helper<signed char>
+    {
+        static const bool value = true;
+    };
+
+    template<>
+    struct is_scalar_helper<unsigned char>
+    {
+        static const bool value = true;
+    };
+
+    template<>
+    struct is_scalar_helper<wchar_t>
+    {
+        static const bool value = true;
+    };
+
+    template<>
+    struct is_scalar_helper<short>
+    {
+        static const bool value = true;
+    };
+
+    template<>
+    struct is_scalar_helper<unsigned short>
+    {
+        static const bool value = true;
+    };
+
+    template<>
+    struct is_scalar_helper<int>
+    {
+        static const bool value = true;
+    };
+
+    template<>
+    struct is_scalar_helper<unsigned int>
+    {
+        static const bool value = true;
+    };
+
+    template<>
+    struct is_scalar_helper<long>
+    {
+        static const bool value = true;
+    };
+
+    template<>
+    struct is_scalar_helper<unsigned long>
+    {
+        static const bool value = true;
+    };
+
+    template<>
+    struct is_scalar_helper<float>
+    {
+        static const bool value = true;
+    };
+
+    template<>
+    struct is_scalar_helper<double>
+    {
+        static const bool value = true;
+    };
+
+    template<>
+    struct is_scalar_helper<long double>
+    {
+        static const bool value = true;
+    };
 
     //   long long, where the build has it (an extension below C++11, absent
     // in ISO strict C++98), with its diagnostic bracketed (decision 4.6)
 #if D_ENV_HAS_LONG_LONG
     D_LONG_LONG_DIAG_PUSH
-    template<> struct is_scalar_helper<long long>          { static const bool value = true; };
-    template<> struct is_scalar_helper<unsigned long long> { static const bool value = true; };
+    template<>
+    struct is_scalar_helper<long long>
+    {
+        static const bool value = true;
+    };
+
+    template<>
+    struct is_scalar_helper<unsigned long long>
+    {
+        static const bool value = true;
+    };
     D_LONG_LONG_DIAG_POP
 #endif  // D_ENV_HAS_LONG_LONG
 

@@ -1,76 +1,77 @@
 /*******************************************************************************
 * djinterp [container]                                            table_base.hpp
 *
+* The read-only core of the rank-2 tables: views, cursors and a CRTP base.
 *   Shared support for the rank-2 table containers of Part II (static_table,
-* fixed_table, table).  A table is a container whose positions are addressed
-* by multi-indices of fixed rank - a tuple presented as a container - with
-*   Pos(T) = I_T subset N^k,   val_T : Pos(T) -> cell type,   |T| = |I_T|.
-* This header fixes the leading case: k = 2 (the row-and-column table), a
-* rectangular box domain I_T = {0..R-1} x {0..C-1}, and one cell type for
-* every cell (cell-homogeneous).  Cells are laid out row-major and contiguous,
-* so the atomic order is the lexicographic order on multi-indices the axis of
+* fixed_table, table). A table is a container whose positions are addressed by
+* multi-indices of fixed rank - a tuple presented as a container - with
+*     Pos(T) = I_T subset N^k,   val_T : Pos(T) -> cell type,   |T| = |I_T|.
+*   This header fixes the leading case: k = 2 (the row-and-column table), a
+* rectangular box domain I_T = {0..R-1} x {0..C-1}, and one cell type for every
+* cell (cell-homogeneous). Cells are laid out row-major and contiguous, so the
+* atomic order is the lexicographic order on multi-indices the axis of
 * Sortedness assigns a table.
-*
-*   THREE PIECES:
-*   1. basic_row_view / basic_column_view - the subtable and projection of
-* the
-*      formal definition.  A row is the rank-1 subtable T[r]; a column is the
-*      projection T[*,c] (strided). Each is a non-owning window, const when
-*    its
-*      cell parameter is const-qualified.
-*   2. row_cursor / column_cursor - proxy iterators that sweep rows and
-* columns;
-*      dereferencing yields a view by value (a cursor, not a handle onto a
-*      stored reference).
-*   3. table_base<Derived, ...> - a CRTP mixin supplying every read-only
-*      operation a rank-2 table has, written once against a contiguous cell
-*      buffer.  The derived container supplies exactly three hooks - data(),
-*      rows(), cols() - and inherits rank/shape/size, checked and unchecked
-*      cell access, row (subtable) and column (projection) access, and the
-*    cell
-*      and row const-iteration surfaces.  The base never owns or allocates.
-*
-*   AXES CARRIED HERE (shared by all three tables):
-*   Beyond the read-only cell/subtable/projection surface, this base supplies
-* the shared face of several Part I axes: Structure (element_type, node_type,
-* the hierarchical structure_category tag, and depth = rank - a rank-k table
-* is
-* the uniformly-nested F_1[..F_k[tau]..]), Iterability (the cell, row, and
-* column cursors), Multiplicity (count, the per-class occurrence count #_E
-* under
+*   Three pieces:
+*     1. basic_row_view / basic_column_view - the subtable and projection of
+*        the formal definition. A row is the rank-1 subtable T[r]; a column is
+*        the projection T[*,c] (strided). Each is a non-owning window, const
+*        when its cell parameter is const-qualified.
+*     2. row_cursor / column_cursor - proxy iterators that sweep rows and
+*        columns; dereferencing yields a view by value (a cursor, not a handle
+*        onto a stored reference).
+*     3. table_base<Derived, ...> - a CRTP mixin supplying every read-only
+*        operation a rank-2 table has, written once against a contiguous cell
+*        buffer. The derived container supplies exactly three hooks - data(),
+*        rows(), cols() - and inherits rank/shape/size, checked and unchecked
+*        cell access, row (subtable) and column (projection) access, and the
+*        cell and row const-iteration surfaces. The base never owns or
+*        allocates.
+*   Axes carried here (shared by all three tables). Beyond the read-only
+* cell/subtable/projection surface, this base supplies the shared face of
+* several Part I axes: Structure (element_type, node_type, the hierarchical
+* structure_category tag, and depth = rank - a rank-k table is the
+* uniformly-nested F_1[..F_k[tau]..]), Iterability (the cell, row, and column
+* cursors), Multiplicity (count, the per-class occurrence count #_E under
 * identity equivalence), and Sortedness (is_sorted / is_row_sorted, the
-* checkable "sits in comparator order" predicates).  Boundedness and the
+* checkable "sits in comparator order" predicates). Boundedness and the
 * structural side of Sortedness (sort_rows) differ per concrete table and live
-* there. The three axes that separate the concrete tables - Lifetime,
-* Storage,
-* Mutability (Part I, in order) - also live in the derived classes; this base
-* is the material they share.
+* there. The three axes that separate the concrete tables - Lifetime, Storage,
+* Mutability (Part I, in order) - also live in the derived classes; this base is
+* the material they share.
+*   Portability. C++14 baseline (relaxed constexpr for the checked accessors).
 *
-*   PORTABILITY:
-*   C++14 baseline (relaxed constexpr for the checked accessors).
+* HOW TO USE
+* ----------
+*   Include it and derive a table from DTableBase<Derived, ...>, supplying
+* data(), rows() and cols(); row and column views, the cursors and every
+* read-only operation come with it.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/table/table_base.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Internal Views and Cursors
+1.  INTERNAL VIEWS AND CURSORS
     --------------------------
-    1.    basic_row_view        (rank-1 subtable T[r])
-    2.    column_cursor         (strided iterator over a column)
-    3.    basic_column_view     (projection T[*,c])
-    4.    row_cursor            (iterator over rows)
 2.  table_base (CRTP read-only rank-2 surface)
     ------------------------------------------
 */
 
-#ifndef DJINTERP_CONTAINER_TABLE_TABLE_BASE_HPP
-#define DJINTERP_CONTAINER_TABLE_TABLE_BASE_HPP 1
+#ifndef DJINTERP_CONTAINER_TABLE_BASE_HPP
+#define DJINTERP_CONTAINER_TABLE_BASE_HPP 1
 
 // FLOOR, FOR NOW: below C++14 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -79,35 +80,41 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <iterator>
-#include <stdexcept>
-#include <type_traits>
+#include <cstddef>      // std::ptrdiff_t, std::size_t
+#include <functional>   // std::less
+#include <iterator>     // std::random_access_iterator_tag
+#include <stdexcept>    // std::out_of_range
+#include <type_traits>  // std::remove_const
 // djinterp
-#include "../../djinterp.hpp"   // framework root
+#include "../../djinterp.hpp"        // framework root
+#include "../container_failure.hpp"  // internal::container_fail
 // djinterp - axis detection traits (the classifiers the tables answer to)
-#include "../traits/iterable_container_traits.hpp"       // Iterability
-#include "../iterator/iterator_category_traits.hpp"        // iterator-category (needed below)
-#include "../traits/bounded_container_traits.hpp"        // Boundedness
-#include "../traits/container_multiplicity_traits.hpp"   // Multiplicity
-#include "../traits/ordered_container_traits.hpp"        // Ordering  (needs iterator-category)
-#include "../traits/sorted_container_traits.hpp"         // Sortedness (includes ordered)
-#include "../traits/flat_container_traits.hpp"           // Structure  (flat/hierarchical + tags)
+#include "../traits/iterable_container_traits.hpp"      // Iterability
+#include "../iterator/iterator_category_traits.hpp"     // iterator-category
+                                                        // (needed below)
+#include "../traits/bounded_container_traits.hpp"       // Boundedness
+#include "../traits/container_multiplicity_traits.hpp"  // Multiplicity
+#include "../traits/ordered_container_traits.hpp"       // Ordering (needs
+                                                        // iterator-category)
+#include "../traits/sorted_container_traits.hpp"        // Sortedness (includes
+                                                        // ordered)
+#include "../traits/flat_container_traits.hpp"          // Structure
+                                                        // (flat/hierarchical +
+                                                        // tags)
 // NOTE: the composite axes Filterability (container_filter_traits.hpp) and
 // Transformability (container_transform_traits.hpp) are DETECTION-ONLY and are
 // deliberately NOT pulled in here. They are derived (read + build), and the
 // filter cluster's constexpr chain requires C++17. The umbrella
-// container_traits.hpp likewise includes neither. The tables' filter/transform CLASSIFICATION is
-// documented per axis below and verified out-of-band against those
-// classifiers; the OPERATIONS (map / map_inplace / filter_rows / select_rows)
-// are unaffected.
+// container_traits.hpp likewise includes neither. The tables' filter/transform
+// CLASSIFICATION is documented per axis below and verified out-of-band against
+// those classifiers; the OPERATIONS (map / map_inplace / filter_rows /
+// select_rows) are unaffected.
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Internal Views and Cursors
+// 1.  INTERNAL VIEWS AND CURSORS
 //==============================================================================
 
 NS_INTERNAL
@@ -129,13 +136,15 @@ NS_INTERNAL
         using const_iterator  = const value_type*;
 
         // default: an empty row (null window).
-        D_CONSTEXPR basic_row_view() D_NOEXCEPT
+        D_CONSTEXPR
+        basic_row_view() D_NOEXCEPT
             : m_data(nullptr),
               m_size(0)
         {}
 
         // window: a row of _size cells beginning at _data.
-        D_CONSTEXPR basic_row_view(
+        D_CONSTEXPR
+        basic_row_view(
             pointer   _data,
             size_type _size
         ) D_NOEXCEPT
@@ -143,23 +152,28 @@ NS_INTERNAL
               m_size(_size)
         {}
 
-        D_NODISCARD D_CONSTEXPR size_type size() const D_NOEXCEPT
+        D_NODISCARD D_CONSTEXPR
+        size_type size() const D_NOEXCEPT
         {
             return m_size;
         }
 
-        D_NODISCARD D_CONSTEXPR bool empty() const D_NOEXCEPT
+        D_NODISCARD D_CONSTEXPR
+        bool empty() const D_NOEXCEPT
         {
             return (m_size == 0);
         }
 
-        D_NODISCARD D_CONSTEXPR pointer data() const D_NOEXCEPT
+        D_NODISCARD D_CONSTEXPR
+        pointer data() const D_NOEXCEPT
         {
             return m_data;
         }
 
         // unchecked cell access by column index within the row.
-        D_NODISCARD D_CONSTEXPR reference operator[](
+        D_NODISCARD
+        D_CONSTEXPR
+        reference operator[](
             size_type _c
         ) const
         {
@@ -167,35 +181,41 @@ NS_INTERNAL
         }
 
         // checked cell access; throws std::out_of_range past the row width.
-        D_NODISCARD D_CONSTEXPR_CPP14 reference at(
+        D_NODISCARD D_CONSTEXPR_CPP14
+        reference at(
             size_type _c
         ) const
         {
             // reject a column index outside this row
             if (_c >= m_size)
             {
-                throw std::out_of_range("basic_row_view::at");
+                internal::container_fail<std::out_of_range>(
+                    "basic_row_view::at");
             }
 
             return m_data[_c];
         }
 
-        D_NODISCARD D_CONSTEXPR reference front() const
+        D_NODISCARD D_CONSTEXPR
+        reference front() const
         {
             return m_data[0];
         }
 
-        D_NODISCARD D_CONSTEXPR reference back() const
+        D_NODISCARD D_CONSTEXPR
+        reference back() const
         {
             return m_data[m_size - 1];
         }
 
-        D_NODISCARD D_CONSTEXPR iterator begin() const D_NOEXCEPT
+        D_NODISCARD D_CONSTEXPR
+        iterator begin() const D_NOEXCEPT
         {
             return m_data;
         }
 
-        D_NODISCARD D_CONSTEXPR iterator end() const D_NOEXCEPT
+        D_NODISCARD D_CONSTEXPR
+        iterator end() const D_NOEXCEPT
         {
             return m_data + m_size;
         }
@@ -219,12 +239,14 @@ NS_INTERNAL
         using reference         = Cell&;
         using iterator_category = std::random_access_iterator_tag;
 
-        D_CONSTEXPR column_cursor() D_NOEXCEPT
+        D_CONSTEXPR
+        column_cursor() D_NOEXCEPT
             : m_ptr(nullptr),
               m_stride(1)
         {}
 
-        D_CONSTEXPR column_cursor(
+        D_CONSTEXPR
+        column_cursor(
             pointer         _ptr,
             difference_type _stride
         ) D_NOEXCEPT
@@ -232,17 +254,23 @@ NS_INTERNAL
               m_stride(_stride)
         {}
 
-        D_NODISCARD D_CONSTEXPR reference operator*() const D_NOEXCEPT
+        D_NODISCARD
+        D_CONSTEXPR
+        reference operator*() const D_NOEXCEPT
         {
             return *m_ptr;
         }
 
-        D_NODISCARD D_CONSTEXPR pointer operator->() const D_NOEXCEPT
+        D_NODISCARD
+        D_CONSTEXPR
+        pointer operator->() const D_NOEXCEPT
         {
             return m_ptr;
         }
 
-        D_NODISCARD D_CONSTEXPR reference operator[](
+        D_NODISCARD
+        D_CONSTEXPR
+        reference operator[](
             difference_type _n
         ) const D_NOEXCEPT
         {
@@ -307,7 +335,10 @@ NS_INTERNAL
             return *this;
         }
 
-        D_NODISCARD friend D_CONSTEXPR column_cursor operator+(
+        D_NODISCARD
+        friend
+        D_CONSTEXPR
+        column_cursor operator+(
             column_cursor   _it,
             difference_type _n
         ) D_NOEXCEPT
@@ -317,7 +348,10 @@ NS_INTERNAL
             return _it;
         }
 
-        D_NODISCARD friend D_CONSTEXPR column_cursor operator-(
+        D_NODISCARD
+        friend
+        D_CONSTEXPR
+        column_cursor operator-(
             column_cursor   _it,
             difference_type _n
         ) D_NOEXCEPT
@@ -327,7 +361,10 @@ NS_INTERNAL
             return _it;
         }
 
-        D_NODISCARD friend D_CONSTEXPR difference_type operator-(
+        D_NODISCARD
+        friend
+        D_CONSTEXPR
+        difference_type operator-(
             const column_cursor& _a,
             const column_cursor& _b
         ) D_NOEXCEPT
@@ -335,7 +372,10 @@ NS_INTERNAL
             return (_a.m_ptr - _b.m_ptr) / _a.m_stride;
         }
 
-        D_NODISCARD friend D_CONSTEXPR bool operator==(
+        D_NODISCARD
+        friend
+        D_CONSTEXPR
+        bool operator==(
             const column_cursor& _a,
             const column_cursor& _b
         ) D_NOEXCEPT
@@ -343,7 +383,10 @@ NS_INTERNAL
             return (_a.m_ptr == _b.m_ptr);
         }
 
-        D_NODISCARD friend D_CONSTEXPR bool operator!=(
+        D_NODISCARD
+        friend
+        D_CONSTEXPR
+        bool operator!=(
             const column_cursor& _a,
             const column_cursor& _b
         ) D_NOEXCEPT
@@ -359,7 +402,10 @@ NS_INTERNAL
             return (_a.m_ptr < _b.m_ptr);
         }
 
-        D_NODISCARD friend D_CONSTEXPR bool operator>(
+        D_NODISCARD
+        friend
+        D_CONSTEXPR
+        bool operator>(
             const column_cursor& _a,
             const column_cursor& _b
         ) D_NOEXCEPT
@@ -375,7 +421,10 @@ NS_INTERNAL
             return (_a.m_ptr <= _b.m_ptr);
         }
 
-        D_NODISCARD friend D_CONSTEXPR bool operator>=(
+        D_NODISCARD
+        friend
+        D_CONSTEXPR
+        bool operator>=(
             const column_cursor& _a,
             const column_cursor& _b
         ) D_NOEXCEPT
@@ -402,14 +451,16 @@ NS_INTERNAL
         using reference       = Cell&;
         using iterator        = column_cursor<Cell>;
 
-        D_CONSTEXPR basic_column_view() D_NOEXCEPT
+        D_CONSTEXPR
+        basic_column_view() D_NOEXCEPT
             : m_data(nullptr),
               m_count(0),
               m_stride(1)
         {}
 
         // window: _count cells beginning at _data, one every _stride cells.
-        D_CONSTEXPR basic_column_view(
+        D_CONSTEXPR
+        basic_column_view(
             pointer         _data,
             size_type       _count,
             difference_type _stride
@@ -419,18 +470,22 @@ NS_INTERNAL
               m_stride(_stride)
         {}
 
-        D_NODISCARD D_CONSTEXPR size_type size() const D_NOEXCEPT
+        D_NODISCARD D_CONSTEXPR
+        size_type size() const D_NOEXCEPT
         {
             return m_count;
         }
 
-        D_NODISCARD D_CONSTEXPR bool empty() const D_NOEXCEPT
+        D_NODISCARD D_CONSTEXPR
+        bool empty() const D_NOEXCEPT
         {
             return (m_count == 0);
         }
 
         // unchecked cell access by row index within the column.
-        D_NODISCARD D_CONSTEXPR reference operator[](
+        D_NODISCARD
+        D_CONSTEXPR
+        reference operator[](
             size_type _r
         ) const
         {
@@ -438,28 +493,33 @@ NS_INTERNAL
         }
 
         // checked cell access; throws std::out_of_range past the column height.
-        D_NODISCARD D_CONSTEXPR_CPP14 reference at(
+        D_NODISCARD D_CONSTEXPR_CPP14
+        reference at(
             size_type _r
         ) const
         {
             // reject a row index outside this column
             if (_r >= m_count)
             {
-                throw std::out_of_range("basic_column_view::at");
+                internal::container_fail<std::out_of_range>(
+                    "basic_column_view::at");
             }
 
             return (*this)[_r];
         }
 
-        D_NODISCARD D_CONSTEXPR iterator begin() const D_NOEXCEPT
+        D_NODISCARD D_CONSTEXPR
+        iterator begin() const D_NOEXCEPT
         {
             return iterator(m_data, m_stride);
         }
 
-        D_NODISCARD D_CONSTEXPR iterator end() const D_NOEXCEPT
+        D_NODISCARD D_CONSTEXPR
+        iterator end() const D_NOEXCEPT
         {
-            return iterator(m_data + (static_cast<difference_type>(m_count) * m_stride),
-                            m_stride);
+            return iterator(
+                m_data + (static_cast<difference_type>(m_count) * m_stride),
+                m_stride);
         }
 
     private:
@@ -497,14 +557,16 @@ NS_INTERNAL
         using pointer           = row_arrow<basic_row_view<Cell>>;
         using iterator_category = std::random_access_iterator_tag;
 
-        D_CONSTEXPR row_cursor() D_NOEXCEPT
+        D_CONSTEXPR
+        row_cursor() D_NOEXCEPT
             : m_base(nullptr),
               m_row(0),
               m_cols(0)
         {}
 
-        D_CONSTEXPR row_cursor(
-            Cell*          _base,
+        D_CONSTEXPR
+        row_cursor(
+            Cell*           _base,
             difference_type _row,
             std::size_t     _cols
         ) D_NOEXCEPT
@@ -513,23 +575,32 @@ NS_INTERNAL
               m_cols(_cols)
         {}
 
-        D_NODISCARD D_CONSTEXPR reference operator*() const D_NOEXCEPT
+        D_NODISCARD
+        D_CONSTEXPR
+        reference operator*() const D_NOEXCEPT
         {
-            return reference(m_base + (m_row * static_cast<difference_type>(m_cols)),
-                             m_cols);
+            return reference(
+                m_base + (m_row * static_cast<difference_type>(m_cols)),
+                m_cols);
         }
 
-        D_NODISCARD D_CONSTEXPR pointer operator->() const D_NOEXCEPT
+        D_NODISCARD
+        D_CONSTEXPR
+        pointer operator->() const D_NOEXCEPT
         {
             return pointer{ **this };
         }
 
-        D_NODISCARD D_CONSTEXPR reference operator[](
+        D_NODISCARD
+        D_CONSTEXPR
+        reference operator[](
             difference_type _n
         ) const D_NOEXCEPT
         {
-            return reference(m_base + ((m_row + _n) * static_cast<difference_type>(m_cols)),
-                             m_cols);
+            return reference(
+                m_base +
+                    ((m_row + _n) * static_cast<difference_type>(m_cols)),
+                m_cols);
         }
 
         D_CONSTEXPR_CPP14
@@ -590,7 +661,10 @@ NS_INTERNAL
             return *this;
         }
 
-        D_NODISCARD friend D_CONSTEXPR row_cursor operator+(
+        D_NODISCARD
+        friend
+        D_CONSTEXPR
+        row_cursor operator+(
             row_cursor      _it,
             difference_type _n
         ) D_NOEXCEPT
@@ -600,7 +674,10 @@ NS_INTERNAL
             return _it;
         }
 
-        D_NODISCARD friend D_CONSTEXPR row_cursor operator-(
+        D_NODISCARD
+        friend
+        D_CONSTEXPR
+        row_cursor operator-(
             row_cursor      _it,
             difference_type _n
         ) D_NOEXCEPT
@@ -610,7 +687,10 @@ NS_INTERNAL
             return _it;
         }
 
-        D_NODISCARD friend D_CONSTEXPR difference_type operator-(
+        D_NODISCARD
+        friend
+        D_CONSTEXPR
+        difference_type operator-(
             const row_cursor& _a,
             const row_cursor& _b
         ) D_NOEXCEPT
@@ -618,7 +698,10 @@ NS_INTERNAL
             return (_a.m_row - _b.m_row);
         }
 
-        D_NODISCARD friend D_CONSTEXPR bool operator==(
+        D_NODISCARD
+        friend
+        D_CONSTEXPR
+        bool operator==(
             const row_cursor& _a,
             const row_cursor& _b
         ) D_NOEXCEPT
@@ -627,7 +710,10 @@ NS_INTERNAL
                      (_a.m_row  == _b.m_row) );
         }
 
-        D_NODISCARD friend D_CONSTEXPR bool operator!=(
+        D_NODISCARD
+        friend
+        D_CONSTEXPR
+        bool operator!=(
             const row_cursor& _a,
             const row_cursor& _b
         ) D_NOEXCEPT
@@ -643,7 +729,10 @@ NS_INTERNAL
             return (_a.m_row < _b.m_row);
         }
 
-        D_NODISCARD friend D_CONSTEXPR bool operator>(
+        D_NODISCARD
+        friend
+        D_CONSTEXPR
+        bool operator>(
             const row_cursor& _a,
             const row_cursor& _b
         ) D_NOEXCEPT
@@ -659,7 +748,10 @@ NS_INTERNAL
             return (_a.m_row <= _b.m_row);
         }
 
-        D_NODISCARD friend D_CONSTEXPR bool operator>=(
+        D_NODISCARD
+        friend
+        D_CONSTEXPR
+        bool operator>=(
             const row_cursor& _a,
             const row_cursor& _b
         ) D_NOEXCEPT
@@ -764,6 +856,7 @@ public:
 protected:
     // only derived tables construct or destroy the mixin.
     DTableBase() = default;
+
     ~DTableBase() = default;
 
 private:
@@ -779,30 +872,35 @@ public:
     // rank_of
     //   returns the table's dimension k (always 2 here); the runtime companion
     // to the static `rank` constant.
-    D_NODISCARD D_CONSTEXPR size_type rank_of() const D_NOEXCEPT
+    D_NODISCARD D_CONSTEXPR
+    size_type rank_of() const D_NOEXCEPT
     {
         return rank;
     }
 
     // row_count / column_count - the two extents (m_1 + 1, m_2 + 1).
-    D_NODISCARD D_CONSTEXPR size_type row_count() const D_NOEXCEPT
+    D_NODISCARD D_CONSTEXPR
+    size_type row_count() const D_NOEXCEPT
     {
         return m_self().rows();
     }
 
-    D_NODISCARD D_CONSTEXPR size_type column_count() const D_NOEXCEPT
+    D_NODISCARD D_CONSTEXPR
+    size_type column_count() const D_NOEXCEPT
     {
         return m_self().cols();
     }
 
     // size
     //   |T| = |I_T| = rows * columns, the number of atomic cells.
-    D_NODISCARD D_CONSTEXPR size_type size() const D_NOEXCEPT
+    D_NODISCARD D_CONSTEXPR
+    size_type size() const D_NOEXCEPT
     {
         return (m_self().rows() * m_self().cols());
     }
 
-    D_NODISCARD D_CONSTEXPR bool empty() const D_NOEXCEPT
+    D_NODISCARD D_CONSTEXPR
+    bool empty() const D_NOEXCEPT
     {
         return (size() == 0);
     }
@@ -810,7 +908,8 @@ public:
     // contains
     //   true when (_r, _c) is a valid index of I_T. For a rectangular table
     // this is exactly the conjunction of the two range checks.
-    D_NODISCARD D_CONSTEXPR bool contains(
+    D_NODISCARD D_CONSTEXPR
+    bool contains(
         size_type _r,
         size_type _c
     ) const D_NOEXCEPT
@@ -832,7 +931,8 @@ public:
 
     // at - checked cell value; throws std::out_of_range off the domain, since
     // an out-of-domain index is undefined, not blank.
-    D_NODISCARD D_CONSTEXPR_CPP14 const_reference at(
+    D_NODISCARD D_CONSTEXPR_CPP14
+    const_reference at(
         size_type _r,
         size_type _c
     ) const
@@ -840,7 +940,7 @@ public:
         // reject an index outside the rectangular domain I_T
         if (!contains(_r, _c))
         {
-            throw std::out_of_range("table_base::at");
+            internal::container_fail<std::out_of_range>("table_base::at");
         }
 
         return m_self().data()[(_r * m_self().cols()) + _c];
@@ -850,7 +950,8 @@ public:
 
     // row / operator[] - the rank-1 subtable T[r], a read-only window onto
     // one row. operator[] spells the prefix-bracketing T[r] of the definition.
-    D_NODISCARD D_CONSTEXPR const_row_type row(
+    D_NODISCARD D_CONSTEXPR
+    const_row_type row(
         size_type _r
     ) const
     {
@@ -858,7 +959,9 @@ public:
                               m_self().cols());
     }
 
-    D_NODISCARD D_CONSTEXPR const_row_type operator[](
+    D_NODISCARD
+    D_CONSTEXPR
+    const_row_type operator[](
         size_type _r
     ) const
     {
@@ -866,14 +969,15 @@ public:
     }
 
     // checked subtable access; throws std::out_of_range past the last row.
-    D_NODISCARD D_CONSTEXPR_CPP14 const_row_type row_at(
+    D_NODISCARD D_CONSTEXPR_CPP14
+    const_row_type row_at(
         size_type _r
     ) const
     {
         // reject a row index outside the table
         if (_r >= m_self().rows())
         {
-            throw std::out_of_range("table_base::row_at");
+            internal::container_fail<std::out_of_range>("table_base::row_at");
         }
 
         return row(_r);
@@ -881,7 +985,8 @@ public:
 
     // column - the projection T[*,c], a read-only strided window onto one
     // column.
-    D_NODISCARD D_CONSTEXPR const_column_type column(
+    D_NODISCARD D_CONSTEXPR
+    const_column_type column(
         size_type _c
     ) const
     {
@@ -891,14 +996,16 @@ public:
             static_cast<difference_type>(m_self().cols()));
     }
 
-    D_NODISCARD D_CONSTEXPR_CPP14 const_column_type column_at(
+    D_NODISCARD D_CONSTEXPR_CPP14
+    const_column_type column_at(
         size_type _c
     ) const
     {
         // reject a column index outside the table
         if (_c >= m_self().cols())
         {
-            throw std::out_of_range("table_base::column_at");
+            internal::container_fail<std::out_of_range>(
+                "table_base::column_at");
         }
 
         return column(_c);
@@ -906,54 +1013,64 @@ public:
 
     // --- cell const-iteration (row-major = lexicographic on multi-indices) ---
 
-    D_NODISCARD D_CONSTEXPR const_iterator begin() const D_NOEXCEPT
+    D_NODISCARD D_CONSTEXPR
+    const_iterator begin() const D_NOEXCEPT
     {
         return m_self().data();
     }
 
-    D_NODISCARD D_CONSTEXPR const_iterator end() const D_NOEXCEPT
+    D_NODISCARD D_CONSTEXPR
+    const_iterator end() const D_NOEXCEPT
     {
         return m_self().data() + size();
     }
 
-    D_NODISCARD D_CONSTEXPR const_iterator cbegin() const D_NOEXCEPT
+    D_NODISCARD D_CONSTEXPR
+    const_iterator cbegin() const D_NOEXCEPT
     {
         return begin();
     }
 
-    D_NODISCARD D_CONSTEXPR const_iterator cend() const D_NOEXCEPT
+    D_NODISCARD D_CONSTEXPR
+    const_iterator cend() const D_NOEXCEPT
     {
         return end();
     }
 
-    D_NODISCARD const_reverse_iterator rbegin() const D_NOEXCEPT
+    D_NODISCARD
+    const_reverse_iterator rbegin() const D_NOEXCEPT
     {
         return const_reverse_iterator(end());
     }
 
-    D_NODISCARD const_reverse_iterator rend() const D_NOEXCEPT
+    D_NODISCARD
+    const_reverse_iterator rend() const D_NOEXCEPT
     {
         return const_reverse_iterator(begin());
     }
 
-    D_NODISCARD const_reverse_iterator crbegin() const D_NOEXCEPT
+    D_NODISCARD
+    const_reverse_iterator crbegin() const D_NOEXCEPT
     {
         return rbegin();
     }
 
-    D_NODISCARD const_reverse_iterator crend() const D_NOEXCEPT
+    D_NODISCARD
+    const_reverse_iterator crend() const D_NOEXCEPT
     {
         return rend();
     }
 
     // --- row const-iteration (sweep the rank-1 subtables in order) ---
 
-    D_NODISCARD D_CONSTEXPR const_row_iterator row_begin() const D_NOEXCEPT
+    D_NODISCARD D_CONSTEXPR
+    const_row_iterator row_begin() const D_NOEXCEPT
     {
         return const_row_iterator(m_self().data(), 0, m_self().cols());
     }
 
-    D_NODISCARD D_CONSTEXPR const_row_iterator row_end() const D_NOEXCEPT
+    D_NODISCARD D_CONSTEXPR
+    const_row_iterator row_end() const D_NOEXCEPT
     {
         return const_row_iterator(
             m_self().data(),
@@ -968,7 +1085,8 @@ public:
     // equivalence: how many cells hold a value equal to _value. A table caps
     // this at nothing (m = infinity) - equal values may recur at any indices,
     // since a cell is identified by its position, not its value.
-    D_NODISCARD D_CONSTEXPR_CPP14 size_type count(
+    D_NODISCARD D_CONSTEXPR_CPP14
+    size_type count(
         const value_type& _value
     ) const
     {
@@ -996,7 +1114,8 @@ public:
     // not sorted in itself; this reports whether a given instance happens to
     // sit in comparator order (the checkable face of the sorted overlay).
     template<typename Compare>
-    D_NODISCARD D_CONSTEXPR_CPP14 bool is_sorted(
+    D_NODISCARD D_CONSTEXPR_CPP14
+    bool is_sorted(
         Compare _cmp
     ) const
     {
@@ -1016,7 +1135,8 @@ public:
 
     // is_sorted ()
     //   the default-comparator form: non-decreasing under operator<.
-    D_NODISCARD D_CONSTEXPR bool is_sorted() const
+    D_NODISCARD D_CONSTEXPR
+    bool is_sorted() const
     {
         return is_sorted(std::less<value_type>());
     }
@@ -1026,7 +1146,8 @@ public:
     // _cmp(const_row_type a, const_row_type b) - the row-dimension reading of
     // sortedness (relational ORDER BY as a checkable property).
     template<typename RowCompare>
-    D_NODISCARD D_CONSTEXPR_CPP14 bool is_row_sorted(
+    D_NODISCARD D_CONSTEXPR_CPP14
+    bool is_row_sorted(
         RowCompare _cmp
     ) const
     {
@@ -1051,7 +1172,8 @@ public:
     // index. A table's identity is positional: cell (_r,_c) of one is compared
     // to cell (_r,_c) of the other.
     template<typename Other>
-    D_NODISCARD D_CONSTEXPR_CPP14 bool content_equals(
+    D_NODISCARD D_CONSTEXPR_CPP14
+    bool content_equals(
         const Other& _rhs
     ) const
     {
@@ -1088,4 +1210,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TABLE_TABLE_BASE_HPP
+#endif  // DJINTERP_CONTAINER_TABLE_BASE_HPP

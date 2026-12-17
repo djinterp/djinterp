@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_libssh2.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_libssh2.h"  // corresponding header
 // std
@@ -293,12 +293,12 @@ d_ssh_internal_libssh2_prefer(
                                                      code);
 }
 
-// d_ssh_internal_libssh2_markers
+// dj_ssh_internal_libssh2_markers
 //   the pseudo-algorithms libssh2 adds to its own KEX list, which a list set
 // in their place would lose: the request for the server's extensions (RFC
 // 8308), and OpenSSH's strict key exchange marker, the Terrapin
 // countermeasure. A release that implements neither drops the names.
-D_STATIC const char* const d_ssh_internal_libssh2_markers[2] =
+D_STATIC const char* const dj_ssh_internal_libssh2_markers[2] =
 {
     "ext-info-c",
     "kex-strict-c-v00@openssh.com"
@@ -344,7 +344,7 @@ d_ssh_internal_libssh2_prefer_kex(
     // room for each marker the list does not name already
     for (size_t i = 0; i < 2; i++)
     {
-        const char* const marker = d_ssh_internal_libssh2_markers[i];
+        const char* const marker = dj_ssh_internal_libssh2_markers[i];
 
         // a marker the list already names takes no room
         if (!d_ssh_name_list_contains(_list,
@@ -370,7 +370,7 @@ d_ssh_internal_libssh2_prefer_kex(
 
     for (size_t i = 0; i < 2; i++)
     {
-        const char* const marker = d_ssh_internal_libssh2_markers[i];
+        const char* const marker = dj_ssh_internal_libssh2_markers[i];
         const size_t      size   = strlen(marker);
 
         // nor is it named twice
@@ -426,8 +426,10 @@ d_ssh_internal_libssh2_prefer_all(
                                           _algorithms->kex);
 
     // one preference at a time, until one is refused
-    for (size_t i = 0; ( (i < 5)              &&
-                         (status == D_SSH_OK) ); i++)
+    for (size_t i = 0;
+         ( (i < 5)              &&
+           (status == D_SSH_OK) );
+         i++)
     {
         status = d_ssh_internal_libssh2_prefer(_engine,
                                                methods[i],
@@ -1473,9 +1475,9 @@ d_ssh_internal_libssh2_destroy(
     return;
 }
 
-// d_ssh_internal_libssh2_vtable
+// dj_ssh_internal_libssh2_vtable
 //   the libssh2 engine's operations.
-D_STATIC const struct dj_ssh_engine_vtable d_ssh_internal_libssh2_vtable =
+D_STATIC const struct dj_ssh_engine_vtable dj_ssh_internal_libssh2_vtable =
 {
     .name             = "libssh2",
     .create           = d_ssh_internal_libssh2_create,
@@ -1529,7 +1531,7 @@ d_ssh_engine_libssh2
 const struct dj_ssh_engine_vtable*
 d_ssh_engine_libssh2(void)
 {
-    return &d_ssh_internal_libssh2_vtable;
+    return &dj_ssh_internal_libssh2_vtable;
 }
 
 #else

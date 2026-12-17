@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_concurrent_tests_concurrent_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // std
@@ -305,7 +305,9 @@ bool tests_crunner_run_partial_failure_counts()
 bool tests_crunner_run_timeout_outcome()
 {
     // the worker outlasts the join window by an order of magnitude, so the
-    // timed_out verdict is deterministic; the group destructor then joins.
+    // timed_out verdict is deterministic; run returns then, and the workers
+    // sleep on alone, on their own copy of the worker, which holds only its
+    // duration.
     dt::DConcurrentRunner runner(2);
     runner.set_worker(hc_sleeper(hc_long_ms()));
     runner.set_join_timeout(hc_short());

@@ -14,8 +14,28 @@
 * the SDK version from D_ENV_DYNAMODB_DETECTED_SDK_VERSION. Capabilities that
 * depend on the region, the account or a table's settings are declared with
 * env_dynamodb.h's D_ENV_DYNAMODB_NO_* opt-outs, not by version.
-*   targets:  env/db/dynamodb/env_dynamodb.h -> D_CFG_ENV_*
+*   targets:  modules/db/env/dynamodb/env_dynamodb.h -> D_CFG_ENV_*
 *   requires: cfg_common.h (D_CFG_IS_BOOL, user overrides, testing preset)
+*
+* HOW TO USE
+* ----------
+*   Not included by a caller: env_dynamodb.h includes it, and so does dconfig.h.
+* Set a knob before the first of them, with -D, in cfg_custom.h or in the
+* including file.
+*
+* OPTIONS
+* -------
+*   None: detection is fixed when the build compiles.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_USING_DYNAMODB: 0, the default, includes no vendor header, and the
+* client reads as absent; 1 includes the SDK header named by
+* D_CFG_ENV_DYNAMODB_CPP_PATH (<aws/dynamodb/DynamoDBClient.h>), C++ only.
+* D_CFG_ENV_DYNAMODB_CUSTOM: 0 detects the version from the vendor's macros; 1
+* takes pre-defined results; 0 is the default. D_CFG_ENV_DYNAMODB_TARGET is
+* D_CFG_ENV_DYNAMODB_TARGET_CLOUD or _LOCAL: the cloud service unless
+* D_ENV_DYNAMODB_DETECTED_LOCAL is defined.
 *
 *
 * path:      /inc/djinterp/modules/db/config/env/dynamodb/cfg_env_dynamodb.h
@@ -47,7 +67,8 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_ENV_DB_DYNAMODB_CFG_ENV_DYNAMODB_H 1
 
 // djinterp
-#include "../../../../../config/cfg_common.h" // D_CFG_IS_BOOL, overrides, testing preset
+#include "../../../../../config/cfg_common.h"  // D_CFG_IS_BOOL, overrides,
+                                               // testing preset
 
 
 //==============================================================================

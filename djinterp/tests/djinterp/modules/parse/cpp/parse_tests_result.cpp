@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests_result.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // std
 #include <stdexcept>
@@ -32,7 +32,7 @@ bool tests_parse_result_value_construction()
     const int source = 42;
 
     // an lvalue binds the const-reference constructor
-    dp::parse_result<int> from_lvalue(source);
+    dp::DParseResult<int> from_lvalue(source);
 
     D_PA_CHECK(from_lvalue.ok());
     D_PA_CHECK(from_lvalue.value() == 42);
@@ -40,19 +40,19 @@ bool tests_parse_result_value_construction()
     D_PA_CHECK(!from_lvalue.is_err());
 
     // an rvalue binds the rvalue-reference constructor
-    dp::parse_result<int> from_rvalue(7 + 1);
+    dp::DParseResult<int> from_rvalue(7 + 1);
 
     D_PA_CHECK(from_rvalue.ok());
     D_PA_CHECK(from_rvalue.value() == 8);
 
     // the construction is implicit, so a bare return statement works
-    dp::parse_result<int> implicit = 99;
+    dp::DParseResult<int> implicit = 99;
 
     D_PA_CHECK(implicit.ok());
     D_PA_CHECK(implicit.value() == 99);
 
     // a payload with a non-trivial destructor takes the same path
-    dp::parse_result<std::string> text(std::string("parsed"));
+    dp::DParseResult<std::string> text(std::string("parsed"));
 
     D_PA_CHECK(text.ok());
     D_PA_CHECK(text.value() == std::string("parsed"));
@@ -72,10 +72,10 @@ branch, so a parser body can simply `return error;`.
 */
 bool tests_parse_result_error_construction()
 {
-    const dp::parse_error source(dp::DParseStatusMalformed, 3u, "bad");
+    const dp::DParseError source(dp::DParseStatusMalformed, 3u, "bad");
 
     // an lvalue error binds the const-reference constructor
-    dp::parse_result<int> from_lvalue(source);
+    dp::DParseResult<int> from_lvalue(source);
 
     D_PA_CHECK(!from_lvalue.ok());
     D_PA_CHECK(from_lvalue.is_err());
@@ -88,15 +88,15 @@ bool tests_parse_result_error_construction()
     D_PA_CHECK(from_lvalue.error().message() == std::string("bad"));
 
     // an rvalue error binds the rvalue-reference constructor
-    dp::parse_result<int> from_rvalue(
-        dp::parse_error(dp::DParseStatusOverflow, 8u, "too big"));
+    dp::DParseResult<int> from_rvalue(
+        dp::DParseError(dp::DParseStatusOverflow, 8u, "too big"));
 
     D_PA_CHECK(!from_rvalue.ok());
     D_PA_CHECK(from_rvalue.error().status() == dp::DParseStatusOverflow);
     D_PA_CHECK(from_rvalue.error().offset() == 8u);
 
     // the construction is implicit here too
-    dp::parse_result<std::string> implicit = source;
+    dp::DParseResult<std::string> implicit = source;
 
     D_PA_CHECK(!implicit.ok());
     D_PA_CHECK(implicit.error() == source);
@@ -116,35 +116,35 @@ let a combinator's base-typed output flow back into the parse vocabulary.
 */
 bool tests_parse_result_base_construction()
 {
-    using base_type = pa_fn::result<int, dp::parse_error>;
+    using base_type = pa_fn::result<int, dp::DParseError>;
 
     // a base success converts through the const-reference overload
-    const base_type base_ok = pa_fn::ok<int, dp::parse_error>(21);
-    dp::parse_result<int> converted_ok(base_ok);
+    const base_type base_ok = pa_fn::ok<int, dp::DParseError>(21);
+    dp::DParseResult<int> converted_ok(base_ok);
 
     D_PA_CHECK(converted_ok.ok());
     D_PA_CHECK(converted_ok.value() == 21);
 
     // a base failure converts and keeps its descriptor intact
     const base_type base_err =
-        pa_fn::err<int, dp::parse_error>(
-            dp::parse_error(dp::DParseStatusEndOfInput, 4u, "eoi"));
-    dp::parse_result<int> converted_err(base_err);
+        pa_fn::err<int, dp::DParseError>(
+            dp::DParseError(dp::DParseStatusEndOfInput, 4u, "eoi"));
+    dp::DParseResult<int> converted_err(base_err);
 
     D_PA_CHECK(!converted_err.ok());
     D_PA_CHECK(converted_err.error().status() == dp::DParseStatusEndOfInput);
     D_PA_CHECK(converted_err.error().offset() == 4u);
 
     // the rvalue overload is reachable from a temporary
-    dp::parse_result<int> moved_in(
-        pa_fn::ok<int, dp::parse_error>(55));
+    dp::DParseResult<int> moved_in(
+        pa_fn::ok<int, dp::DParseError>(55));
 
     D_PA_CHECK(moved_in.ok());
     D_PA_CHECK(moved_in.value() == 55);
 
     // and from an explicitly moved named base
-    base_type movable = pa_fn::ok<int, dp::parse_error>(66);
-    dp::parse_result<int> moved_named(std::move(movable));
+    base_type movable = pa_fn::ok<int, dp::DParseError>(66);
+    dp::DParseResult<int> moved_named(std::move(movable));
 
     D_PA_CHECK(moved_named.ok());
     D_PA_CHECK(moved_named.value() == 66);
@@ -166,13 +166,13 @@ tests_parse_result_type_surface
 */
 bool tests_parse_result_type_surface()
 {
-    using result_type = dp::parse_result<int>;
-    using base_type   = pa_fn::result<int, dp::parse_error>;
+    using result_type = dp::DParseResult<int>;
+    using base_type   = pa_fn::result<int, dp::DParseError>;
 
     // the published aliases
     D_PA_CHECK((std::is_same<result_type::value_type, int>::value));
     D_PA_CHECK((std::is_same<result_type::error_type,
-                             dp::parse_error>::value));
+                             dp::DParseError>::value));
 
     // the refinement really is an IS-A relationship, publicly
     D_PA_CHECK((std::is_base_of<base_type, result_type>::value));
@@ -205,8 +205,8 @@ performs so that call sites read as the formal definition does.
 */
 bool tests_parse_result_ok_shadowing()
 {
-    using result_type = dp::parse_result<int>;
-    using base_type   = pa_fn::result<int, dp::parse_error>;
+    using result_type = dp::DParseResult<int>;
+    using base_type   = pa_fn::result<int, dp::DParseError>;
 
     // the derived ok() is the boolean predicate the parse vocabulary wants
     D_PA_CHECK((std::is_same<
@@ -219,7 +219,7 @@ bool tests_parse_result_ok_shadowing()
 
     // and the predicate agrees with the inherited discriminator
     result_type success(1);
-    result_type failure(dp::parse_error(dp::DParseStatusFailure, 0u));
+    result_type failure(dp::DParseError(dp::DParseStatusFailure, 0u));
 
     D_PA_CHECK(success.ok() == success.is_ok());
     D_PA_CHECK(success.ok() == (!success.is_err()));
@@ -244,10 +244,10 @@ overload a parser needs when it fixes up a partially built aggregate.
 */
 bool tests_parse_result_value_accessors()
 {
-    dp::parse_result<int> mutable_result(10);
+    dp::DParseResult<int> mutable_result(10);
 
     // the const overload hands back a reference to the stored object
-    const dp::parse_result<int>& as_const = mutable_result;
+    const dp::DParseResult<int>& as_const = mutable_result;
 
     D_PA_CHECK((std::is_same<decltype(as_const.value()),
                              const int&>::value));
@@ -267,11 +267,11 @@ bool tests_parse_result_value_accessors()
     D_PA_CHECK(&mutable_result.value() == &as_const.value());
 
     // error() exposes the descriptor by const reference on the other branch
-    dp::parse_result<int> failure(
-        dp::parse_error(dp::DParseStatusMalformed, 2u, "nope"));
+    dp::DParseResult<int> failure(
+        dp::DParseError(dp::DParseStatusMalformed, 2u, "nope"));
 
     D_PA_CHECK((std::is_same<decltype(failure.error()),
-                             const dp::parse_error&>::value));
+                             const dp::DParseError&>::value));
     D_PA_CHECK(failure.error().offset() == 2u);
 
     return true;
@@ -289,7 +289,7 @@ either spelling may be used at a call site.
 */
 bool tests_parse_result_factories()
 {
-    using result_type = dp::parse_result<int>;
+    using result_type = dp::DParseResult<int>;
 
     // make_ok and the value constructor agree
     result_type built  = result_type::make_ok(5);
@@ -330,7 +330,7 @@ bool tests_parse_result_factories()
 
     // and a factory-built failure equals a constructor-built one
     D_PA_CHECK(from_literal ==
-               result_type(dp::parse_error(dp::DParseStatusEndOfInput,
+               result_type(dp::DParseError(dp::DParseStatusEndOfInput,
                                            1u,
                                            "eoi")));
 
@@ -350,25 +350,25 @@ an assignment switches branch.
 */
 bool tests_parse_result_copy_and_move()
 {
-    dp::parse_result<std::string> original(std::string("value"));
+    dp::DParseResult<std::string> original(std::string("value"));
 
     // copy construction
-    dp::parse_result<std::string> copied(original);
+    dp::DParseResult<std::string> copied(original);
 
     D_PA_CHECK(copied.ok());
     D_PA_CHECK(copied.value() == std::string("value"));
     D_PA_CHECK(original.value() == std::string("value"));
 
     // copy assignment within the same branch
-    dp::parse_result<std::string> assigned(std::string("other"));
+    dp::DParseResult<std::string> assigned(std::string("other"));
     assigned = original;
 
     D_PA_CHECK(assigned.ok());
     D_PA_CHECK(assigned.value() == std::string("value"));
 
     // assignment that switches branch: success becomes failure
-    dp::parse_result<std::string> failure(
-        dp::parse_error(dp::DParseStatusMalformed, 6u, "switch"));
+    dp::DParseResult<std::string> failure(
+        dp::DParseError(dp::DParseStatusMalformed, 6u, "switch"));
 
     assigned = failure;
 
@@ -383,24 +383,24 @@ bool tests_parse_result_copy_and_move()
     D_PA_CHECK(assigned.value() == std::string("value"));
 
     // move construction carries the payload across
-    dp::parse_result<std::string> source(std::string("moved"));
-    dp::parse_result<std::string> moved(std::move(source));
+    dp::DParseResult<std::string> source(std::string("moved"));
+    dp::DParseResult<std::string> moved(std::move(source));
 
     D_PA_CHECK(moved.ok());
     D_PA_CHECK(moved.value() == std::string("moved"));
 
     // move assignment, including across a branch switch
-    dp::parse_result<std::string> target(
-        dp::parse_error(dp::DParseStatusFailure, 0u));
+    dp::DParseResult<std::string> target(
+        dp::DParseError(dp::DParseStatusFailure, 0u));
 
-    target = dp::parse_result<std::string>(std::string("assigned"));
+    target = dp::DParseResult<std::string>(std::string("assigned"));
 
     D_PA_CHECK(target.ok());
     D_PA_CHECK(target.value() == std::string("assigned"));
 
     // self-assignment must not destroy the payload; the pointer indirection
     // keeps the compiler's self-assignment diagnostic quiet
-    const dp::parse_result<std::string>* self = &target;
+    const dp::DParseResult<std::string>* self = &target;
     target = *self;
 
     D_PA_CHECK(target.ok());
@@ -422,7 +422,7 @@ bool tests_parse_result_move_forwards_value_category()
 {
     // an rvalue takes the move constructor all the way to the storage
     DPaMoveProbe movable(7);
-    dp::parse_result<DPaMoveProbe> moved(std::move(movable));
+    dp::DParseResult<DPaMoveProbe> moved(std::move(movable));
 
     D_PA_CHECK(moved.ok());
     D_PA_CHECK(moved.value().value  == 7);
@@ -431,7 +431,7 @@ bool tests_parse_result_move_forwards_value_category()
 
     // an lvalue takes the copy constructor
     DPaMoveProbe copyable(9);
-    dp::parse_result<DPaMoveProbe> copied(copyable);
+    dp::DParseResult<DPaMoveProbe> copied(copyable);
 
     D_PA_CHECK(copied.ok());
     D_PA_CHECK(copied.value().value  == 9);
@@ -457,21 +457,21 @@ argument deduction, so two outcomes can be compared directly.
 */
 bool tests_parse_result_equality()
 {
-    dp::parse_result<int> ok_a(4);
-    dp::parse_result<int> ok_b(4);
-    dp::parse_result<int> ok_c(5);
+    dp::DParseResult<int> ok_a(4);
+    dp::DParseResult<int> ok_b(4);
+    dp::DParseResult<int> ok_c(5);
 
     // the success branch compares values
     D_PA_CHECK(ok_a == ok_b);
     D_PA_CHECK(!(ok_a == ok_c));
     D_PA_CHECK(ok_a != ok_c);
 
-    dp::parse_result<int> err_a(
-        dp::parse_error(dp::DParseStatusMalformed, 1u, "m"));
-    dp::parse_result<int> err_b(
-        dp::parse_error(dp::DParseStatusMalformed, 1u, "m"));
-    dp::parse_result<int> err_c(
-        dp::parse_error(dp::DParseStatusMalformed, 2u, "m"));
+    dp::DParseResult<int> err_a(
+        dp::DParseError(dp::DParseStatusMalformed, 1u, "m"));
+    dp::DParseResult<int> err_b(
+        dp::DParseError(dp::DParseStatusMalformed, 1u, "m"));
+    dp::DParseResult<int> err_c(
+        dp::DParseError(dp::DParseStatusMalformed, 2u, "m"));
 
     // the failure branch compares descriptors, field by field
     D_PA_CHECK(err_a == err_b);
@@ -503,9 +503,9 @@ leaves the result world with or without a failure path.
 */
 bool tests_parse_result_value_or_and_unwrap()
 {
-    dp::parse_result<int> success(31);
-    dp::parse_result<int> failure(
-        dp::parse_error(dp::DParseStatusOverflow, 5u, "overflowed"));
+    dp::DParseResult<int> success(31);
+    dp::DParseResult<int> failure(
+        dp::DParseError(dp::DParseStatusOverflow, 5u, "overflowed"));
 
     // value_or substitutes only on the failure branch
     D_PA_CHECK(success.value_or(-1) == 31);
@@ -552,14 +552,14 @@ tests_parse_result_inherited_map
 */
 bool tests_parse_result_inherited_map()
 {
-    dp::parse_result<int> success(6);
-    dp::parse_result<int> failure(
-        dp::parse_error(dp::DParseStatusMalformed, 3u, "bad"));
+    dp::DParseResult<int> success(6);
+    dp::DParseResult<int> failure(
+        dp::DParseError(dp::DParseStatusMalformed, 3u, "bad"));
 
     int calls = 0;
 
     // the success branch is transformed
-    pa_fn::result<int, dp::parse_error> doubled =
+    pa_fn::result<int, dp::DParseError> doubled =
         success.map([&calls](const int& _v) { ++calls; return _v * 2; });
 
     D_PA_CHECK(doubled.is_ok());
@@ -567,7 +567,7 @@ bool tests_parse_result_inherited_map()
     D_PA_CHECK(calls == 1);
 
     // the failure branch propagates untouched, and the function is not run
-    pa_fn::result<int, dp::parse_error> propagated =
+    pa_fn::result<int, dp::DParseError> propagated =
         failure.map([&calls](const int& _v) { ++calls; return _v * 2; });
 
     D_PA_CHECK(propagated.is_err());
@@ -577,7 +577,7 @@ bool tests_parse_result_inherited_map()
     D_PA_CHECK(propagated.error().message() == std::string("bad"));
 
     // the mapped type may differ from the source type
-    pa_fn::result<std::string, dp::parse_error> rendered =
+    pa_fn::result<std::string, dp::DParseError> rendered =
         success.map(
             [](const int& _v)
             {
@@ -591,10 +591,10 @@ bool tests_parse_result_inherited_map()
     // expression is the base, not parse_result
     D_PA_CHECK((std::is_same<
         decltype(success.map(std::declval<int (*)(const int&)>())),
-        pa_fn::result<int, dp::parse_error> >::value));
+        pa_fn::result<int, dp::DParseError> >::value));
     D_PA_CHECK(!(std::is_same<
         decltype(success.map(std::declval<int (*)(const int&)>())),
-        dp::parse_result<int> >::value));
+        dp::DParseResult<int> >::value));
 
     return true;
 }
@@ -611,15 +611,15 @@ is lifted into a caller's own error vocabulary.
 */
 bool tests_parse_result_inherited_map_err()
 {
-    dp::parse_result<int> success(3);
-    dp::parse_result<int> failure(
-        dp::parse_error(dp::DParseStatusOverflow, 12u, "overflow"));
+    dp::DParseResult<int> success(3);
+    dp::DParseResult<int> failure(
+        dp::DParseError(dp::DParseStatusOverflow, 12u, "overflow"));
 
     int calls = 0;
 
     // the failure branch is transformed into a plain status code
     pa_fn::result<int, dp::DParseStatus> mapped =
-        failure.map_err([&calls](const dp::parse_error& _e)
+        failure.map_err([&calls](const dp::DParseError& _e)
                         { ++calls; return _e.status(); });
 
     D_PA_CHECK(mapped.is_err());
@@ -628,7 +628,7 @@ bool tests_parse_result_inherited_map_err()
 
     // the success branch passes through untouched, function not invoked
     pa_fn::result<int, dp::DParseStatus> untouched =
-        success.map_err([&calls](const dp::parse_error& _e)
+        success.map_err([&calls](const dp::DParseError& _e)
                         { ++calls; return _e.status(); });
 
     D_PA_CHECK(untouched.is_ok());
@@ -637,7 +637,7 @@ bool tests_parse_result_inherited_map_err()
 
     // the error side may become any type, including a string
     pa_fn::result<int, std::string> described =
-        failure.map_err([](const dp::parse_error& _e)
+        failure.map_err([](const dp::DParseError& _e)
                         { return _e.message(); });
 
     D_PA_CHECK(described.is_err());
@@ -660,18 +660,18 @@ returning callable does not compile.
 */
 bool tests_parse_result_inherited_and_then()
 {
-    dp::parse_result<int> success(4);
-    dp::parse_result<int> failure(
-        dp::parse_error(dp::DParseStatusMalformed, 2u, "stop"));
+    dp::DParseResult<int> success(4);
+    dp::DParseResult<int> failure(
+        dp::DParseError(dp::DParseStatusMalformed, 2u, "stop"));
 
     int calls = 0;
 
     // the success branch runs the callable and adopts its outcome
-    pa_fn::result<int, dp::parse_error> chained =
+    pa_fn::result<int, dp::DParseError> chained =
         success.and_then([&calls](const int& _v)
                          {
                              ++calls;
-                             return pa_fn::ok<int, dp::parse_error>(_v + 1);
+                             return pa_fn::ok<int, dp::DParseError>(_v + 1);
                          });
 
     D_PA_CHECK(chained.is_ok());
@@ -679,11 +679,11 @@ bool tests_parse_result_inherited_and_then()
     D_PA_CHECK(calls == 1);
 
     // the failure branch short-circuits without invoking the callable
-    pa_fn::result<int, dp::parse_error> short_circuit =
+    pa_fn::result<int, dp::DParseError> short_circuit =
         failure.and_then([&calls](const int& _v)
                          {
                              ++calls;
-                             return pa_fn::ok<int, dp::parse_error>(_v + 1);
+                             return pa_fn::ok<int, dp::DParseError>(_v + 1);
                          });
 
     D_PA_CHECK(short_circuit.is_err());
@@ -693,11 +693,11 @@ bool tests_parse_result_inherited_and_then()
     D_PA_CHECK(short_circuit.error().message() == std::string("stop"));
 
     // a callable may also introduce a failure of its own
-    pa_fn::result<int, dp::parse_error> rejected =
+    pa_fn::result<int, dp::DParseError> rejected =
         success.and_then([](const int&)
                          {
-                             return pa_fn::err<int, dp::parse_error>(
-                                 dp::parse_error(dp::DParseStatusOverflow,
+                             return pa_fn::err<int, dp::DParseError>(
+                                 dp::DParseError(dp::DParseStatusOverflow,
                                                  9u,
                                                  "rejected"));
                          });
@@ -707,12 +707,12 @@ bool tests_parse_result_inherited_and_then()
     D_PA_CHECK(rejected.error().offset() == 9u);
 
     // binds compose left to right
-    pa_fn::result<int, dp::parse_error> composed =
+    pa_fn::result<int, dp::DParseError> composed =
         success
             .and_then([](const int& _v)
-                      { return pa_fn::ok<int, dp::parse_error>(_v * 2); })
+                      { return pa_fn::ok<int, dp::DParseError>(_v * 2); })
             .and_then([](const int& _v)
-                      { return pa_fn::ok<int, dp::parse_error>(_v + 3); });
+                      { return pa_fn::ok<int, dp::DParseError>(_v + 3); });
 
     D_PA_CHECK(composed.is_ok());
     D_PA_CHECK(composed.value() == 11);
@@ -732,18 +732,18 @@ recovery callable must return the BASE result.
 */
 bool tests_parse_result_inherited_or_else()
 {
-    dp::parse_result<int> success(8);
-    dp::parse_result<int> failure(
-        dp::parse_error(dp::DParseStatusEndOfInput, 6u, "eoi"));
+    dp::DParseResult<int> success(8);
+    dp::DParseResult<int> failure(
+        dp::DParseError(dp::DParseStatusEndOfInput, 6u, "eoi"));
 
     int calls = 0;
 
     // the failure branch is recovered, using information from the error
-    pa_fn::result<int, dp::parse_error> recovered =
-        failure.or_else([&calls](const dp::parse_error& _e)
+    pa_fn::result<int, dp::DParseError> recovered =
+        failure.or_else([&calls](const dp::DParseError& _e)
                         {
                             ++calls;
-                            return pa_fn::ok<int, dp::parse_error>(
+                            return pa_fn::ok<int, dp::DParseError>(
                                 static_cast<int>(_e.offset()));
                         });
 
@@ -752,11 +752,11 @@ bool tests_parse_result_inherited_or_else()
     D_PA_CHECK(calls == 1);
 
     // the success branch passes through without invoking the callable
-    pa_fn::result<int, dp::parse_error> untouched =
-        success.or_else([&calls](const dp::parse_error& _e)
+    pa_fn::result<int, dp::DParseError> untouched =
+        success.or_else([&calls](const dp::DParseError& _e)
                         {
                             ++calls;
-                            return pa_fn::ok<int, dp::parse_error>(
+                            return pa_fn::ok<int, dp::DParseError>(
                                 static_cast<int>(_e.offset()));
                         });
 
@@ -765,11 +765,11 @@ bool tests_parse_result_inherited_or_else()
     D_PA_CHECK(calls == 1);
 
     // recovery may decide the failure is not recoverable and re-fail
-    pa_fn::result<int, dp::parse_error> re_failed =
-        failure.or_else([](const dp::parse_error& _e)
+    pa_fn::result<int, dp::DParseError> re_failed =
+        failure.or_else([](const dp::DParseError& _e)
                         {
-                            return pa_fn::err<int, dp::parse_error>(
-                                dp::parse_error(dp::DParseStatusFailure,
+                            return pa_fn::err<int, dp::DParseError>(
+                                dp::DParseError(dp::DParseStatusFailure,
                                                 _e.offset(),
                                                 "unrecoverable"));
                         });
@@ -794,9 +794,9 @@ parse outcome without a branch predicate at the call site.
 */
 bool tests_parse_result_inherited_match()
 {
-    dp::parse_result<int> success(12);
-    dp::parse_result<int> failure(
-        dp::parse_error(dp::DParseStatusMalformed, 4u, "malformed"));
+    dp::DParseResult<int> success(12);
+    dp::DParseResult<int> failure(
+        dp::DParseError(dp::DParseStatusMalformed, 4u, "malformed"));
 
     int ok_calls  = 0;
     int err_calls = 0;
@@ -808,7 +808,7 @@ bool tests_parse_result_inherited_match()
             ++ok_calls;
             return std::string("ok:") + std::to_string(_v);
         },
-        [&err_calls](const dp::parse_error& _e)
+        [&err_calls](const dp::DParseError& _e)
         {
             ++err_calls;
             return std::string("err:") + _e.message();
@@ -825,7 +825,7 @@ bool tests_parse_result_inherited_match()
             ++ok_calls;
             return std::string("ok:") + std::to_string(_v);
         },
-        [&err_calls](const dp::parse_error& _e)
+        [&err_calls](const dp::DParseError& _e)
         {
             ++err_calls;
             return std::string("err:") + _e.message();
@@ -838,7 +838,7 @@ bool tests_parse_result_inherited_match()
     // the err arm sees the whole descriptor, not just the message
     std::size_t reported = failure.match(
         [](const int&) { return static_cast<std::size_t>(0); },
-        [](const dp::parse_error& _e) { return _e.offset(); });
+        [](const dp::DParseError& _e) { return _e.offset(); });
 
     D_PA_CHECK(reported == 4u);
 
@@ -857,9 +857,9 @@ tests_parse_result_operator_bool
 */
 bool tests_parse_result_operator_bool()
 {
-    dp::parse_result<int> success(1);
-    dp::parse_result<int> failure(
-        dp::parse_error(dp::DParseStatusFailure, 0u));
+    dp::DParseResult<int> success(1);
+    dp::DParseResult<int> failure(
+        dp::DParseError(dp::DParseStatusFailure, 0u));
 
     // the conversion tracks the branch
     D_PA_CHECK(static_cast<bool>(success));
@@ -882,9 +882,9 @@ bool tests_parse_result_operator_bool()
     // but it is explicit: direct-initialisation works, copy-initialisation
     // and implicit widening to an arithmetic type do not
     D_PA_CHECK((std::is_constructible<bool,
-                                      dp::parse_result<int> >::value));
-    D_PA_CHECK(!(std::is_convertible<dp::parse_result<int>, bool>::value));
-    D_PA_CHECK(!(std::is_convertible<dp::parse_result<int>, int>::value));
+                                      dp::DParseResult<int> >::value));
+    D_PA_CHECK(!(std::is_convertible<dp::DParseResult<int>, bool>::value));
+    D_PA_CHECK(!(std::is_convertible<dp::DParseResult<int>, int>::value));
 
     return true;
 }
@@ -902,9 +902,9 @@ the caller the combinator vocabulary.
 */
 bool tests_parse_result_pipeline_combinators()
 {
-    dp::parse_result<int> success(17);
-    dp::parse_result<int> failure(
-        dp::parse_error(dp::DParseStatusOverflow, 3u, "over"));
+    dp::DParseResult<int> success(17);
+    dp::DParseResult<int> failure(
+        dp::DParseError(dp::DParseStatusOverflow, 3u, "over"));
 
     // or_value_with: extraction with a default, on both branches
     D_PA_CHECK((success | pa_fn::or_value_with(-1)) == 17);
@@ -912,7 +912,7 @@ bool tests_parse_result_pipeline_combinators()
 
     // map_err_with: the error side is transformed, the branch preserved
     pa_fn::result<int, dp::DParseStatus> mapped =
-        failure | pa_fn::map_err_with([](const dp::parse_error& _e)
+        failure | pa_fn::map_err_with([](const dp::DParseError& _e)
                                       { return _e.status(); });
 
     D_PA_CHECK(mapped.is_err());
@@ -920,7 +920,7 @@ bool tests_parse_result_pipeline_combinators()
 
     // a success passes through map_err_with untouched
     pa_fn::result<int, dp::DParseStatus> passed =
-        success | pa_fn::map_err_with([](const dp::parse_error& _e)
+        success | pa_fn::map_err_with([](const dp::DParseError& _e)
                                       { return _e.status(); });
 
     D_PA_CHECK(passed.is_ok());
@@ -965,8 +965,8 @@ instead, which is the property that would have to change to fix it.
 */
 bool tests_parse_result_tagged_constructors_absent()
 {
-    using base_type   = pa_fn::result<int, dp::parse_error>;
-    using result_type = dp::parse_result<int>;
+    using base_type   = pa_fn::result<int, dp::DParseError>;
+    using result_type = dp::DParseResult<int>;
     using ok_tag_t    = pa_fn::internal::DOkTag;
     using err_tag_t   = pa_fn::internal::DErrTag;
 
@@ -974,24 +974,24 @@ bool tests_parse_result_tagged_constructors_absent()
     D_PA_CHECK((std::is_constructible<base_type, ok_tag_t, int>::value));
     D_PA_CHECK((std::is_constructible<base_type,
                                       err_tag_t,
-                                      dp::parse_error>::value));
+                                      dp::DParseError>::value));
 
     // PINNED: the refinement does not inherit them, which is precisely why
     // and_then / or_else cannot round-trip through parse_result
     D_PA_CHECK(!(std::is_constructible<result_type, ok_tag_t, int>::value));
     D_PA_CHECK(!(std::is_constructible<result_type,
                                        err_tag_t,
-                                       dp::parse_error>::value));
+                                       dp::DParseError>::value));
 
     // the constructors it does declare are all usable
     D_PA_CHECK((std::is_constructible<result_type, int>::value));
     D_PA_CHECK((std::is_constructible<result_type,
-                                      dp::parse_error>::value));
+                                      dp::DParseError>::value));
     D_PA_CHECK((std::is_constructible<result_type, base_type>::value));
 
     // and they are implicit, so a parser body can return a bare value
     D_PA_CHECK((std::is_convertible<int, result_type>::value));
-    D_PA_CHECK((std::is_convertible<dp::parse_error, result_type>::value));
+    D_PA_CHECK((std::is_convertible<dp::DParseError, result_type>::value));
     D_PA_CHECK((std::is_convertible<base_type, result_type>::value));
 
     return true;
@@ -1012,7 +1012,7 @@ bool tests_parse_result_non_trivial_payload()
     const std::string large(2048u, 'q');
 
     // a large non-trivial payload survives construction
-    dp::parse_result<std::string> held(large);
+    dp::DParseResult<std::string> held(large);
 
     D_PA_CHECK(held.ok());
     D_PA_CHECK(held.value().size() == 2048u);
@@ -1024,8 +1024,8 @@ bool tests_parse_result_non_trivial_payload()
     // sides of the discriminated storage
     for (i = 0; i < 32u; ++i)
     {
-        held = dp::parse_result<std::string>(
-            dp::parse_error(dp::DParseStatusMalformed,
+        held = dp::DParseResult<std::string>(
+            dp::DParseError(dp::DParseStatusMalformed,
                             i,
                             std::string(i + 1u, 'e')));
 
@@ -1033,7 +1033,7 @@ bool tests_parse_result_non_trivial_payload()
         D_PA_CHECK(held.error().offset() == i);
         D_PA_CHECK(held.error().message().size() == (i + 1u));
 
-        held = dp::parse_result<std::string>(std::string(i + 1u, 'v'));
+        held = dp::DParseResult<std::string>(std::string(i + 1u, 'v'));
 
         D_PA_CHECK(held.ok());
         D_PA_CHECK(held.value().size() == (i + 1u));
@@ -1053,7 +1053,7 @@ bool tests_parse_result_non_trivial_payload()
     // rather than instantiating parse_result<parse_error>, which would not
     // compile.  Expected to invert if the error constructors are ever
     // disambiguated (e.g. via a tag) so a parse_error payload is allowed.
-    D_PA_CHECK(pa_result_error_payload_collides<dp::parse_error>::value);
+    D_PA_CHECK(pa_result_error_payload_collides<dp::DParseError>::value);
     D_PA_CHECK(!pa_result_error_payload_collides<int>::value);
     D_PA_CHECK(!pa_result_error_payload_collides<std::string>::value);
 

@@ -39,8 +39,34 @@
 *
 *   DETECTION:
 *   Also carries this database's capability-detection traits and C++20 concepts
-* (trailing sections), folded in from redis_traits.hpp and the matching *_concepts.hpp;
-* detection now lives with the connection. Concepts gated on concept support.
+* (trailing sections), folded in from redis_traits.hpp and the matching
+* *_concepts.hpp; detection now lives with the connection. Concepts gated on
+* concept support.
+*
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/redis/redis.hpp"
+*     using namespace djinterp::db;
+*     field_type t = redis::redis_type_to_field_type(
+*         redis::redis_type::hash);
+*     static_assert(!redis::is_redis_connection<int>::value, "");
+*
+*   A preview: redis_connection and its configuration are declared, and no
+* source defines the connection's operations yet, so a program uses the type
+* mapping, the traits and the C++20 concepts.
+*
+* OPTIONS
+* -------
+*   redis_connect_config, which a connection will take: the database number, the
+* mode (redis_connection_mode), Sentinel's master and hosts, cluster seed nodes,
+* the ACL user, the RESP version (redis_resp_version), client tracking, TLS and
+* its files, the timeouts and modules.
+*
+* CONFIGURATION
+* -------------
+*   C++17. Its capabilities read env_redis.h, whose detection a program asks for
+* with D_CFG_ENV_USING_REDIS and D_CFG_ENV_REDIS_SERVER_VERSION
+* (cfg_env_redis.h); the sections it gates are left out without it.
 *
 *
 * path:      /inc/djinterp/modules/db/cpp/redis/redis.hpp
@@ -49,30 +75,34 @@
 *                                                            revised: 2026.10.02
 *******************************************************************************/
 
-#ifndef DJINTERP_DB_REDIS_REDIS_HPP
-#define DJINTERP_DB_REDIS_REDIS_HPP
+#ifndef DJINTERP_DB_REDIS_HPP
+#define DJINTERP_DB_REDIS_HPP 1
 
 // djinterp
-#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <chrono>
-#include <map>
-#include <memory>
-#include <optional>
-#include <string>
-#include <vector>
+#include <chrono>    // std::chrono::seconds, std::chrono::milliseconds
+#include <map>       // std::map
+#include <memory>    // std::unique_ptr
+#include <optional>  // std::optional
+#include <string>    // std::string
+#include <vector>    // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp"
-#include "../../../../cpp/meta/type_utility.hpp" // clean_t, self
-#include "../../env/redis/env_redis.h"
-#include "../database_connection.hpp"
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
+#include "../../env/redis/env_redis.h"            // D_ENV_REDIS_*
+#include "../database_connection.hpp"             // database_connection,
+                                                  // connection_config,
+                                                  // database_type
+#include "./redis_codes.hpp"                      // its enums' values
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
-                                                   // uint32_t, uint8_t,
-                                                   // int64_t
+                                                          // uint32_t, uint8_t,
+                                                          // int64_t
+
 
 NS_DJINTERP
 NS_DB
@@ -633,11 +663,12 @@ enum class redis_connection_mode : re_std::uint8_t
 
 // redis_resp_version
 //   enumeration: wire protocol version to negotiate via HELLO.
+// Values: redis_codes.hpp, 1.
 enum class redis_resp_version : re_std::uint8_t
 {
-    auto_negotiate = 0,     // let the client decide
-    resp2          = 2,     // legacy RESP2
-    resp3          = 3      // RESP3 (Redis 6+)
+    auto_negotiate = D_REDIS_RESP_VERSION_AUTO_NEGOTIATE_V,
+    resp2          = D_REDIS_RESP_VERSION_RESP2_V,
+    resp3          = D_REDIS_RESP_VERSION_RESP3_V
 };
 
 // redis_tls_mode
@@ -1552,7 +1583,8 @@ public:
     auto execute_command_impl(
         const std::string& _command
     ) -> std::unique_ptr< result_set<struct redis_result_set_impl>>;
-    auto get_reply_impl() -> std::unique_ptr< result_set<struct redis_result_set_impl>>;
+    auto get_reply_impl()
+        -> std::unique_ptr<result_set<struct redis_result_set_impl>>;
 
     // PUB/SUB
     void subscribe_impl(
@@ -1575,7 +1607,8 @@ public:
 
     // transactions
     void multi_impl();
-    auto exec_impl() -> std::unique_ptr< result_set<struct redis_result_set_impl>>;
+    auto exec_impl()
+        -> std::unique_ptr<result_set<struct redis_result_set_impl>>;
     void discard_impl();
     void watch_impl(
         const std::string& _key
@@ -1712,7 +1745,9 @@ public:
         const std::string& _key,
         const std::string& _last_id,
         re_std::int64_t    _count
-    ) const -> std::vector<std::pair< std::string, std::map<std::string, std::string>>>;
+    ) const
+        -> std::vector<
+               std::pair<std::string, std::map<std::string, std::string>>>;
 
     // diagnostics
     std::string info_impl() const;
@@ -3428,4 +3463,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_REDIS_REDIS_HPP
+#endif  // DJINTERP_DB_REDIS_HPP

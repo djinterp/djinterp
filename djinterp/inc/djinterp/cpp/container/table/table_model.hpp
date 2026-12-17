@@ -1,93 +1,86 @@
 /*******************************************************************************
 * djinterp [container]                                           table_model.hpp
 *
-*   THE MEETING POINT. A table has two declaration front ends - table_builder
+* The table model both front ends produce, and render, its compose leg.
+*   The meeting point. A table has two declaration front ends - table_builder
 * (C++ types) and table_parser (text) - and the requirement that anything
-* expressible in one be expressible in the other, identically.  That is not a
-* convention to be maintained by hand: parse and compose are OPPOSITE LEGS OF
-* ONE
-* PRISM (ch-parsing.tex), and a prism needs a carrier both legs speak about.
-* This
-* header is that carrier. Both front ends produce a table_model; neither knows
-* the other exists.
-*
+* expressible in one be expressible in the other, identically. That is not a
+* convention to be maintained by hand: parse and compose are opposite legs of
+* one prism (ch-parsing.tex), and a prism needs a carrier both legs speak about.
+* This header is that carrier. Both front ends produce a table_model;
+* neither knows the other exists.
 *                 types  --fold-->  [ table_model ]  <--parse--  text
 *                                      |      |
 *                             realize  |      |  render (compose)
 *                                      v      v
 *                                 container   text
-*
-*   THE MODEL IS THE FORMAL TRIPLE T = (T_, I_T, Gamma) (containers.tex), in
-* two
+*   The model is the formal triple T = (T_, I_T, Gamma) (containers.tex), in two
 * incarnations that answer the same questions:
-*     - table_model<...> a TYPE: the shape (I_T + the cell types) and the
-*                              layout (Gamma) the builder folds, plus the
-*                            option
-*                              packs.  Pure compile time; no storage.
-*     - table_model_value<...> a VALUE: the same three layers as data -
-*   cells,
-*                              a runtime_layout, and the headers / open
-*                            key-value
-*                              metadata of table_metadata. What the parser
-*                            fills.
-*
-*   RENDER IS THE COMPOSE LEG, and it is here rather than in the parser
-* because it
-* is a property of the MODEL: a table knows how to write itself down. With
-* parse
-* as its inverse, the round-trip laws (parse . render = id; render . parse =
-* id on
-* the language) are statable, and the two front ends are provably the same
-* DSL.
-*
-*   ALIGNMENT CARRIES THE SPANS. In the text surface a merged cell is not
-* marked;
-* it is SEEN - its span is read from where the delimiters fall:
-*
+*     - table_model<...>        a type: the shape (I_T + the cell types) and
+*                               the layout (Gamma) the builder folds, plus the
+*                               option packs. Pure compile time; no storage.
+*     - table_model_value<...>  a value: the same three layers as data -
+*                               cells, a runtime_layout, and the headers / open
+*                               key-value metadata of table_metadata. What the
+*                               parser fills.
+*   Render is the compose leg, and it is here rather than in the parser because
+* it is a property of the model: a table knows how to write itself down. With
+* parse as its inverse, the round-trip laws (parse . render = id; render . parse
+* = id on the language) are statable, and the two front ends are provably the
+* same DSL.
+*   Alignment carries the spans. In the text surface a merged cell is not
+* marked; it is seen - its span is read from where the delimiters fall:
 *         |     |   something   |  something else |     <- 3 cells
 *         | foo | bar  | alpha  | beta  | gamma   |     <- 5 cells
-*
-* "something" spans bar and alpha because it covers their columns.  Render is
+*   "something" spans bar and alpha because it covers their columns. Render is
 * therefore column-aligned by construction: it computes a width per column and
 * gives a merged cell the exact width its span would have occupied, so the
 * delimiters line up and the span survives the round trip.
+*   Portability. C++11 for the type-level model; the value model and render use
+* std::string / std::vector (runtime). The option surface is C++17 (as
+* DTableOptions).
 *
-*   PORTABILITY:
-*   C++11 for the type-level model; the value model and render use std::string
-* /
-* std::vector (runtime).  The option surface is C++17 (as DTableOptions).
+* HOW TO USE
+* ----------
+*   Include it and read a table_builder's DTableModel at compile time, or fill a
+* DTableModelValue at run time; render it to text with DRenderOptions.
+*
+* OPTIONS
+* -------
+*   DRenderOptions chooses the delimiter, padding, separator fill, whether a
+* separator is written, and the least column width.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_TABLE_RENDER (cfg_table.h) compiles the render leg, and the delimiter,
+* pad and separator characters come from there too; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/table/table_model.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    table_model                (the compile-time model)
-      ---------------------------------------------------
-
-II.   model_of                   (table_builder -> table_model)
-      ---------------------------------------------------------
-
-III.  table_model_value          (the runtime model)
-      ----------------------------------------------
-
-IV.   render                     (the compose leg: model -> canonical text)
-      ---------------------------------------------------------------------
-
-V.    detection traits
-      ----------------
-
-VI.   concepts                   (C++20 analogs)
-      ------------------------------------------
+1.  table_model
+    -----------
+2.  model_of
+    --------
+3.  table_model_value
+    -----------------
+4.  RENDER
+    ------
+5.  DETECTION TRAITS
+    ----------------
+6.  CONCEPTS (C++20 analogs)
+    ------------------------
 */
 
-#ifndef DJINTERP_CONTAINER_TABLE_TABLE_MODEL_HPP
-#define DJINTERP_CONTAINER_TABLE_TABLE_MODEL_HPP 1
+#ifndef DJINTERP_CONTAINER_TABLE_MODEL_HPP
+#define DJINTERP_CONTAINER_TABLE_MODEL_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -96,24 +89,27 @@ VI.   concepts                   (C++20 analogs)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <type_traits>  // std::false_type, std::true_type
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"                    // NS_*, D_CONSTEXPR, clean_t, D_ENV_*
-#include "./table_shape.hpp"                      // table_shape, realization_of
-#include "./table_layout.hpp"                     // layout, runtime_layout, region_value
-#include "./table_options.hpp"                    // the policy vocabulary (+ surface)
-#include "table_metadata.hpp"         // table_metadata: headers + metadata
-#include "../../../config/cpp/container/table/cfg_table.h"   // the dialect + gates
+#include "../../djinterp.hpp"   // framework root
+#include "./table_shape.hpp"    // table_shape, realization_of
+#include "./table_layout.hpp"   // layout, runtime_layout, region_value
+#include "./table_options.hpp"  // the policy vocabulary (+ surface)
+#include "table_metadata.hpp"   // table_metadata: headers + metadata
+// config
+#include "../../../config/cpp/container/table/cfg_table.h"  // the dialect +
+                                                            // gates
 
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   table_model
-// ===========================================================================
+
+//==============================================================================
+// 1.  table_model
+//==============================================================================
 
 // DTableModel
 //   type: the compile-time model - the shape (the domain I_T and the cell
@@ -124,12 +120,12 @@ NS_DJINTERP
 //
 //   Shape : a table_shape<Height, Cols...>
 //   Layout : a layout<Regions...> (trivial_layout = the ordinary table)
-//   TableOpts : the table policy set (an option_set; C++17)
-//   AxisOpts : the container axis set (an option_set; C++17)
+//   TableOpts : the table policy set (an DOptionSet; C++17)
+//   AxisOpts : the container axis set (an DOptionSet; C++17)
 template<typename Shape,
-         typename Layout     = DTrivialLayout,
+         typename Layout    = DTrivialLayout,
          typename TableOpts = void,
-         typename AxisOpts   = void>
+         typename AxisOpts  = void>
 struct DTableModel
 {
     static_assert(is_table_shape<Shape>::value,
@@ -196,14 +192,15 @@ struct DTableModel
 
 // old name, until 0.9.0-rc.1
 template<typename Shape,
-         typename Layout     = DTrivialLayout,
+         typename Layout    = DTrivialLayout,
          typename TableOpts = void,
-         typename AxisOpts   = void>
+         typename AxisOpts  = void>
 using table_model = DTableModel<Shape, Layout, TableOpts, AxisOpts>;
 
-// ===========================================================================
-// II.  model_of
-// ===========================================================================
+
+//==============================================================================
+// 2.  model_of
+//==============================================================================
 
 // model_of
 //   trait: the table_model a table_builder folds to. The builder's declarator
@@ -255,9 +252,10 @@ struct model_of<Builder, void_t<typename Builder::shape_type>>
 template<typename Builder>
 using model_of_t = typename model_of<Builder>::type;
 
-// ===========================================================================
-// III. table_model_value
-// ===========================================================================
+
+//==============================================================================
+// 3.  table_model_value
+//==============================================================================
 
 // DTableModelValue
 //   class: the runtime model - the same three layers as VALUES. The atomic
@@ -273,7 +271,7 @@ using model_of_t = typename model_of<Builder>::type;
 //   Cell : the cell type (std::string for the text surface - the parser's
 //               natural output before any typing).
 //   Metadata : the metadata / header carrier (a table_metadata).
-template<typename Cell      = std::string,
+template<typename Cell     = std::string,
          typename Metadata = DTableMetadata<>>
 class DTableModelValue
 {
@@ -309,39 +307,46 @@ public:
 
     // --- the domain I_T ---
 
-    D_NODISCARD size_type rows() const D_NOEXCEPT
+    D_NODISCARD
+    size_type rows() const D_NOEXCEPT
     {
         return m_rows;
     }
 
-    D_NODISCARD size_type cols() const D_NOEXCEPT
+    D_NODISCARD
+    size_type cols() const D_NOEXCEPT
     {
         return m_cols;
     }
 
     // row_count / column_count - the names table_metadata::conforms_to reads.
-    D_NODISCARD size_type row_count() const D_NOEXCEPT
+    D_NODISCARD
+    size_type row_count() const D_NOEXCEPT
     {
         return m_rows;
     }
 
-    D_NODISCARD size_type column_count() const D_NOEXCEPT
+    D_NODISCARD
+    size_type column_count() const D_NOEXCEPT
     {
         return m_cols;
     }
 
-    D_NODISCARD size_type size() const D_NOEXCEPT
+    D_NODISCARD
+    size_type size() const D_NOEXCEPT
     {
         return m_cells.size();
     }
 
-    D_NODISCARD bool empty() const D_NOEXCEPT
+    D_NODISCARD
+    bool empty() const D_NOEXCEPT
     {
         return m_cells.empty();
     }
 
     // rank - 2 for this rectangular row/column model.
-    D_NODISCARD static D_CONSTEXPR size_type rank() D_NOEXCEPT
+    D_NODISCARD static D_CONSTEXPR
+    size_type rank() D_NOEXCEPT
     {
         return 2;
     }
@@ -363,7 +368,8 @@ public:
 
     // at - the value at (_r, _c), read through the overlay: a position a
     // merge covers reports the merge's value, held at its anchor.
-    D_NODISCARD const Cell& at(
+    D_NODISCARD
+    const Cell& at(
         size_type _r,
         size_type _c
     ) const
@@ -374,7 +380,8 @@ public:
     }
 
     // raw_at - the atomic store, past the overlay.
-    D_NODISCARD const Cell& raw_at(
+    D_NODISCARD
+    const Cell& raw_at(
         size_type _r,
         size_type _c
     ) const
@@ -382,7 +389,8 @@ public:
         return m_cells[m_index_of(_r, _c)];
     }
 
-    D_NODISCARD Cell& raw_at(
+    D_NODISCARD
+    Cell& raw_at(
         size_type _r,
         size_type _c
     )
@@ -420,29 +428,34 @@ public:
         return;
     }
 
-    D_NODISCARD const DRuntimeLayout& layout() const D_NOEXCEPT
+    D_NODISCARD
+    const DRuntimeLayout& layout() const D_NOEXCEPT
     {
         return m_layout;
     }
 
-    D_NODISCARD DRuntimeLayout& layout() D_NOEXCEPT
+    D_NODISCARD
+    DRuntimeLayout& layout() D_NOEXCEPT
     {
         return m_layout;
     }
 
-    D_NODISCARD bool has_merges() const D_NOEXCEPT
+    D_NODISCARD
+    bool has_merges() const D_NOEXCEPT
     {
         return m_layout.has_merges();
     }
 
     // --- headers / metadata ---
 
-    D_NODISCARD const Metadata& metadata() const D_NOEXCEPT
+    D_NODISCARD
+    const Metadata& metadata() const D_NOEXCEPT
     {
         return m_metadata;
     }
 
-    D_NODISCARD Metadata& metadata() D_NOEXCEPT
+    D_NODISCARD
+    Metadata& metadata() D_NOEXCEPT
     {
         return m_metadata;
     }
@@ -452,7 +465,8 @@ public:
     // conforms - the cover is valid for the domain AND the headers span the
     // dimensions (table_metadata's own check, read through row_count /
     // column_count).
-    D_NODISCARD bool conforms() const
+    D_NODISCARD
+    bool conforms() const
     {
         return ( m_layout.valid(m_rows, m_cols) &&
                  m_metadata.conforms_to(*this) );
@@ -460,7 +474,8 @@ public:
 
 private:
     // index_of - row-major flattening of the atomic domain.
-    D_NODISCARD size_type m_index_of(
+    D_NODISCARD
+    size_type m_index_of(
         size_type _r,
         size_type _c
     ) const D_NOEXCEPT
@@ -476,7 +491,7 @@ private:
 };
 
 // old name, until 0.9.0-rc.1
-template<typename Cell      = std::string,
+template<typename Cell     = std::string,
          typename Metadata = DTableMetadata<>>
 using table_model_value = DTableModelValue<Cell, Metadata>;
 
@@ -484,29 +499,28 @@ using table_model_value = DTableModelValue<Cell, Metadata>;
 // need it, so cfg_table.h turns it on wherever the parser is on.
 #if D_INTERNAL_TABLE_RENDER
 
-// ===========================================================================
-// IV.  render
-// ===========================================================================
+
+//==============================================================================
+// 4.  RENDER
+//==============================================================================
 //   The COMPOSE leg: a model, written down.  Alignment is the point - a merged
 // cell is recognised in text by covering its columns' delimiters, so render
-// gives
-// each column a width and a merged cell exactly the width its span occupied.
+// gives each column a width and a merged cell exactly the width its span
+// occupied.
 // The
 // delimiters then line up and a parser can read the spans straight back off
 // them.
 //
 //   A singleton in column c renders as "| " + pad(text, w[c]) + " ", so it
-// costs
-// w[c] + 3 characters including its left delimiter.  A cell spanning n columns
-// from c0 must cost the same as the n singletons it replaces:
+// costs w[c] + 3 characters including its left delimiter. A cell spanning n
+// columns from c0 must cost the same as the n singletons it replaces:
 //
 //       W + 3  =  sum(w[c0..c0+n-1]) + 3n     =>    W = sum(w) + 3(n-1)
 //
 // which is merged_width below.  That identity is what keeps the grid square.
 
 // DRenderOptions
-//   struct: the knobs of the text surface. Defaults match the sketch's
-// dialect:
+//   struct: the knobs of the text surface. Defaults match the sketch's dialect:
 // a pipe delimiter, a space of padding either side, a dashed separator under
 // the header block.
 struct DRenderOptions
@@ -518,8 +532,7 @@ struct DRenderOptions
     std::size_t m_min_width;       // the least width any column may render at
 
     //   The characters come from cfg_table.h, not from a literal here: render
-    // and
-    // parse must agree on them or the round trip cannot close, so they are
+    // and parse must agree on them or the round trip cannot close, so they are
     // configured ONCE and read by both.
     DRenderOptions()
         : m_delimiter(D_INTERNAL_TABLE_DELIMITER),
@@ -540,7 +553,8 @@ NS_INTERNAL
     // cell type opts in by being convertible to one (the text surface's cells
     // are strings by construction, so this is the identity in practice).
     inline
-    const std::string& cell_text(
+    const std::string&
+    cell_text(
         const std::string& _c
     )
     {
@@ -551,7 +565,8 @@ NS_INTERNAL
     //   function: _text padded to _width with _fill (never truncated: a cell
     // wider than its column widens the column instead, see column_widths).
     inline
-    std::string pad_to(
+    std::string
+    pad_to(
         const std::string& _text,
         std::size_t        _width,
         char               _fill
@@ -572,7 +587,8 @@ NS_INTERNAL
     //   function: the field width a cell spanning _span columns from _c0 must
     // render at to occupy exactly what the singletons it replaces would have.
     inline
-    std::size_t merged_width(
+    std::size_t
+    merged_width(
         const std::vector<std::size_t>& _w,
         std::size_t                     _c0,
         std::size_t                     _span
@@ -596,11 +612,10 @@ NS_END  // internal
 // ships, with TEXT labels (a stack of levels of labelled, spannable cells).
 // Header types are OPEN there - a caller may store a header set any way at
 // all, under any label type - so render, which must read labels and spans to
-// place
-// them on the grid, can only lay out a representation it understands: a stack,
-// whose labels are already text. This is the same stance table_metadata takes
-// with header_extent: a type that does not opt in is treated as opaque, and is
-// simply not rendered rather than being second-guessed.
+// place them on the grid, can only lay out a representation it understands: a
+// stack, whose labels are already text. This is the same stance table_metadata
+// takes with header_extent: a type that does not opt in is treated as opaque,
+// and is simply not rendered rather than being second-guessed.
 //
 //   Narrow on purpose. A header_stack<some_other_label> IS a stack, but render
 // has no way to turn its labels into text, so admitting it here would trade a
@@ -624,13 +639,13 @@ NS_INTERNAL
 
     // apply_header_widths (a readable stack)
     //   function: let the header labels claim their columns. A header level is
-    // a
-    // row of the grid, so its labels constrain the column widths exactly as
-    // body cells do - a unit-span label widens its own column, and an
-    // over-long spanning label widens the last column of its span.
+    // a row of the grid, so its labels constrain the column widths exactly as
+    // body cells do - a unit-span label widens its own column, and an over-long
+    // spanning label widens the last column of its span.
     template<typename Stack>
     inline
-    void apply_header_widths(
+    void
+    apply_header_widths(
         const Stack&              _stack,
         std::vector<std::size_t>& _w,
         std::true_type
@@ -663,8 +678,7 @@ NS_INTERNAL
         }
 
         // 2. spanning labels must fit the span they cover; the deficit widens
-        // the
-        //    span's last column, as for a merged body cell
+        //    the span's last column, as for a merged body cell
         for (std::size_t _l = 0; _l < _stack.size(); ++_l)
         {
             std::size_t _c = 0;
@@ -703,9 +717,10 @@ NS_INTERNAL
     template<typename Stack>
     inline void
     apply_header_widths(
-        const Stack&             /*_stack*/,
+        const Stack&              /*_stack*/,
         std::vector<std::size_t>& /*_w*/,
-        std::false_type)
+        std::false_type
+    )
     {
         return;
     }
@@ -715,15 +730,16 @@ NS_END  // internal
 // column_widths
 //   function: the render width of each column - the widest SINGLETON cell in
 // it (a merged cell constrains no single column), floored at _opts.m_min_width,
-// then
-// widened where a merged cell or a header label would otherwise overflow the
-// span it covers. The widening lands on the span's last column, which is
+// then widened where a merged cell or a header label would otherwise overflow
+// the span it covers. The widening lands on the span's last column, which is
 // deterministic and keeps every earlier column at its natural width.
 template<typename Cell,
          typename Metadata>
-D_NODISCARD std::vector<std::size_t> column_widths(
+D_NODISCARD
+std::vector<std::size_t>
+column_widths(
     const DTableModelValue<Cell, Metadata>& _model,
-    const DRenderOptions&                    _opts = DRenderOptions()
+    const DRenderOptions&                   _opts = DRenderOptions()
 )
 {
     const std::size_t _rows = _model.rows();
@@ -754,10 +770,8 @@ D_NODISCARD std::vector<std::size_t> column_widths(
         }
     }
 
-    // 2. the headers are rows of the grid too, so their labels claim columns
-    // on
-    //    the same terms (when the header representation is one render can
-    // read)
+    // 2. the headers are rows of the grid too, so their labels claim columns on
+    //    the same terms (when the header representation is one render can read)
     if (_model.metadata().has_column_headers())
     {
         using headers_t = typename Metadata::column_headers_type;
@@ -768,8 +782,7 @@ D_NODISCARD std::vector<std::size_t> column_widths(
     }
 
     // 3. a merged cell must fit the span it covers; the deficit widens the
-    // span's
-    //    last column, so the identity W = sum(w) + 3(n-1) still holds
+    //    span's last column, so the identity W = sum(w) + 3(n-1) still holds
     const DRuntimeLayout::merge_store& _merges = _model.layout().merges();
 
     for (std::size_t _i = 0; _i < _merges.size(); ++_i)
@@ -805,11 +818,12 @@ NS_INTERNAL
     template<typename Cell,
              typename Metadata>
     inline
-    std::string render_row(
+    std::string
+    render_row(
         const DTableModelValue<Cell, Metadata>& _model,
-        const std::vector<std::size_t>&          _w,
-        std::size_t                              _r,
-        const DRenderOptions&                    _opts
+        const std::vector<std::size_t>&         _w,
+        std::size_t                             _r,
+        const DRenderOptions&                   _opts
     )
     {
         std::string _line;
@@ -830,7 +844,8 @@ NS_INTERNAL
             const std::string _text =
                 _at_anchor
                     ? internal::cell_text(
-                          _model.raw_at(_owner.anchor_row(), _owner.anchor_col()))
+                          _model.raw_at(_owner.anchor_row(),
+                                        _owner.anchor_col()))
                     : std::string();
 
             _line.push_back(_opts.m_delimiter);
@@ -851,7 +866,8 @@ NS_INTERNAL
     // above are headers". Spans the full grid width so it cannot be mistaken
     // for a row.
     inline
-    std::string render_separator(
+    std::string
+    render_separator(
         const std::vector<std::size_t>& _w,
         const DRenderOptions&           _opts
     )
@@ -877,13 +893,13 @@ NS_INTERNAL
     }
 
     // render_header_level
-    //   function: one level of a header stack, rendered as a row. A header
-    // cell
+    //   function: one level of a header stack, rendered as a row. A header cell
     // carries its own span, so it lands on the grid exactly as a merged body
     // cell does - the same alignment identity, the same readability back.
     template<typename Label>
     inline
-    std::string render_header_level(
+    std::string
+    render_header_level(
         const DHeaderLevel<Label>&      _level,
         const std::vector<std::size_t>& _w,
         const DRenderOptions&           _opts
@@ -926,7 +942,8 @@ NS_INTERNAL
     // row.
     template<typename Stack>
     inline
-    std::string render_header_levels(
+    std::string
+    render_header_levels(
         const Stack&                    _stack,
         const std::vector<std::size_t>& _w,
         const DRenderOptions&           _opts,
@@ -957,10 +974,11 @@ NS_INTERNAL
     template<typename Stack>
     inline std::string
     render_header_levels(
-        const Stack&                   /*_stack*/,
+        const Stack&                    /*_stack*/,
         const std::vector<std::size_t>& /*_w*/,
         const DRenderOptions&           /*_opts*/,
-        std::false_type)
+        std::false_type
+    )
     {
         return std::string();
     }
@@ -970,18 +988,19 @@ NS_END  // internal
 // render
 //   function: the model as canonical text - the compose leg of the prism.  The
 // column headers stack above a separator, the body follows, and every cell
-// falls
-// at the column its span covers, so parse can read the shape, the contents, and
-// the cover straight back off the delimiters.
+// falls at the column its span covers, so parse can read the shape, the
+// contents, and the cover straight back off the delimiters.
 //
 // Example (a 3-column table whose first row merges columns 1-2):
 //   | a | bc     |
 //   | d | e | f  |
 template<typename Cell,
          typename Metadata>
-D_NODISCARD std::string render(
+D_NODISCARD
+std::string
+render(
     const DTableModelValue<Cell, Metadata>& _model,
-    const DRenderOptions&                    _opts = DRenderOptions()
+    const DRenderOptions&                   _opts = DRenderOptions()
 )
 {
     const std::vector<std::size_t> _w = column_widths(_model, _opts);
@@ -1010,9 +1029,10 @@ D_NODISCARD std::string render(
 
 #endif  // D_INTERNAL_TABLE_RENDER
 
-// ===========================================================================
-// V.   detection traits
-// ===========================================================================
+
+//==============================================================================
+// 5.  DETECTION TRAITS
+//==============================================================================
 
 NS_INTERNAL
 
@@ -1059,9 +1079,10 @@ template<typename Type>
 D_CONSTEXPR bool is_table_model_value_v = is_table_model_value<Type>::value;
 #endif
 
-// ===========================================================================
-// VI.  concepts   (C++20 analogs)
-// ===========================================================================
+
+//==============================================================================
+// 6.  CONCEPTS (C++20 analogs)
+//==============================================================================
 
 #if D_INTERNAL_TABLE_CONCEPTS
 
@@ -1081,4 +1102,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TABLE_TABLE_MODEL_HPP
+#endif  // DJINTERP_CONTAINER_TABLE_MODEL_HPP

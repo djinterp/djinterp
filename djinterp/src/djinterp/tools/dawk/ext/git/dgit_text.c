@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_text.h"  // corresponding header
 // std
@@ -25,8 +25,10 @@
 #include <stdlib.h>  // malloc, realloc, free, qsort
 #include <string.h>  // memchr, memcmp, memcpy, memset, strlen
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
-                                                     // INT64_MAX
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
+                                                             // uint64_t,
+                                                             // INT64_MAX
+
 
 // D_INTERNAL_BOM
 //   constant: UTF-8's byte-order mark, which git reads past.
@@ -390,9 +392,9 @@ struct dj_internal_kind_name
     enum dj_git_text_kind kind;
 };
 
-// d_internal_file_names
+// dj_internal_file_names
 //   constant: the names a file's kind is known by.
-static const struct dj_internal_kind_name d_internal_file_names[] =
+static const struct dj_internal_kind_name dj_internal_file_names[] =
 {
     { ".gitignore",      D_GIT_TEXT_IGNORE     },
     { "exclude",         D_GIT_TEXT_IGNORE     },
@@ -407,9 +409,9 @@ static const struct dj_internal_kind_name d_internal_file_names[] =
     { ".lfsconfig",      D_GIT_TEXT_CONFIG     }
 };
 
-// d_internal_kind_words
+// dj_internal_kind_words
 //   constant: the names a program gives a kind, besides a file's.
-static const struct dj_internal_kind_name d_internal_kind_words[] =
+static const struct dj_internal_kind_name dj_internal_kind_words[] =
 {
     { "gitignore",     D_GIT_TEXT_IGNORE     },
     { "gitattributes", D_GIT_TEXT_ATTRIBUTES },
@@ -432,8 +434,10 @@ d_internal_same_folded(
 )
 {
     // compared byte by byte, letters folded
-    for (; ( (*_left)  &&
-             (*_right) ); ++_left, ++_right)
+    for (;
+         ( (*_left)  &&
+           (*_right) );
+         ++_left, ++_right)
     {
         const unsigned char left        = (unsigned char)*_left;
         const unsigned char right       = (unsigned char)*_right;
@@ -515,9 +519,9 @@ d_git_text_kind_of(
         }
     }
 
-    return d_internal_kind_in(d_internal_file_names,
-                              sizeof(d_internal_file_names)
-                                  / sizeof(d_internal_file_names[0]),
+    return d_internal_kind_in(dj_internal_file_names,
+                              sizeof(dj_internal_file_names)
+                                  / sizeof(dj_internal_file_names[0]),
                               name);
 }
 
@@ -537,9 +541,9 @@ d_git_text_kind_named(
     }
 
     const enum dj_git_text_kind word =
-        d_internal_kind_in(d_internal_kind_words,
-                           sizeof(d_internal_kind_words)
-                               / sizeof(d_internal_kind_words[0]),
+        d_internal_kind_in(dj_internal_kind_words,
+                           sizeof(dj_internal_kind_words)
+                               / sizeof(dj_internal_kind_words[0]),
                            _name);
 
     // a program's word for a kind, or a file's name
@@ -2687,8 +2691,10 @@ d_git_text_read(
     else if (read)
     {
         // each line, as its kind reads it
-        for (size_t line = 0u; ( (read)                    &&
-                                 (line < _out->line_count) ); ++line)
+        for (size_t line = 0u;
+             ( (read)                    &&
+               (line < _out->line_count) );
+             ++line)
         {
             read = (_kind == D_GIT_TEXT_IGNORE)
                    ? d_internal_read_ignore_line(_out,
@@ -3100,10 +3106,10 @@ d_internal_class_xdigit(
                (_c <= 'F') ) );
 }
 
-// d_internal_classes
+// dj_internal_classes
 //   constant: the classes wildmatch knows, but upper and lower, which
 //   case folding changes.
-static const struct dj_internal_class d_internal_classes[] =
+static const struct dj_internal_class dj_internal_classes[] =
 {
     { "alnum",  d_internal_class_alnum  },
     { "alpha",  d_internal_class_alpha  },
@@ -3122,6 +3128,7 @@ static const struct dj_internal_class d_internal_classes[] =
 //   past it, the pattern and text moved.
 #define D_INTERNAL_GO_ON 2
 
+// forward declarations
 /**
  * @brief Git's dowild, from the pattern at `_p` and the text at `_t`.
  *
@@ -3182,10 +3189,10 @@ d_internal_named_class(
 
     // the rest, by name
     for (size_t at = 0u;
-         at < (sizeof(d_internal_classes) / sizeof(d_internal_classes[0]));
+         at < (sizeof(dj_internal_classes) / sizeof(dj_internal_classes[0]));
          ++at)
     {
-        const char* const name = d_internal_classes[at].name;
+        const char* const name = dj_internal_classes[at].name;
 
         // the name, whole
         if ( (strlen(name) == _length) &&
@@ -3193,7 +3200,7 @@ d_internal_named_class(
                      name,
                      _length) == 0) )
         {
-            return (d_internal_classes[at].holds(_tc)) ? 1 : 0;
+            return (dj_internal_classes[at].holds(_tc)) ? 1 : 0;
         }
     }
 
@@ -3725,8 +3732,10 @@ d_internal_wild_match(
     const bool pathname = ((_wild->flags & D_GIT_TEXT_PATHNAME) != 0u);
 
     // a pattern byte at a time
-    for (; d_internal_at(_p,
-                         _wild->pattern_end) != 0u; ++_p, ++_t)
+    for (;
+         d_internal_at(_p,
+                       _wild->pattern_end) != 0u;
+         ++_p, ++_t)
     {
         unsigned char pc = *_p;
         unsigned char tc = d_internal_at(_t,

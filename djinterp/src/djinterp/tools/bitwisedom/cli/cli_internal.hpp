@@ -175,7 +175,7 @@ struct DDestination
 void
 add_destination(
     kit::DProgram& _program,
-    kit::command   _command,
+    kit::DCommand   _command,
     DDestination&  _destination
 );
 
@@ -194,7 +194,7 @@ add_destination(
 void
 add_sheet(
     kit::DProgram& _program,
-    kit::command   _command,
+    kit::DCommand   _command,
     DDestination&  _destination,
     std::string&   _sheet
 );
@@ -262,7 +262,7 @@ D_NODISCARD
 int
 store(
     kit::DProgram&      _program,
-    kit::command        _command,
+    kit::DCommand        _command,
     const DSource&      _source,
     const DDestination& _destination,
     const std::string&  _change,
@@ -294,7 +294,7 @@ D_NODISCARD
 int
 row_named(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const DResolution& _resolution,
     const std::string& _name,
     const std::string& _option
@@ -419,7 +419,7 @@ D_NODISCARD
 int
 bad_word(
     kit::DProgram&                  _program,
-    kit::command                    _command,
+    kit::DCommand                    _command,
     const std::string&              _option,
     const std::string&              _word,
     const std::vector<std::string>& _words
@@ -452,7 +452,7 @@ level_words();
 D_NODISCARD
 bool
 given(
-    kit::command       _command,
+    kit::DCommand       _command,
     const std::string& _option
 );
 
@@ -534,7 +534,7 @@ plural(
  */
 void
 add_format(
-    kit::command _command,
+    kit::DCommand _command,
     std::string& _format
 );
 
@@ -552,7 +552,7 @@ D_NODISCARD
 bool
 json_wanted(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const std::string& _format,
     bool&              _ok
 );
@@ -681,7 +681,7 @@ struct DGenRequest
  */
 void
 add_gen_options(
-    kit::command _command,
+    kit::DCommand _command,
     DGenRequest& _request
 );
 
@@ -700,7 +700,7 @@ D_NODISCARD
 int
 run_gen(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const DGenRequest& _request
 );
 

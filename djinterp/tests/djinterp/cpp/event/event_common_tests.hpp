@@ -28,23 +28,24 @@
 * path:      /tests/djinterp/cpp/event/event_common_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef DJINTERP_EVENT_COMMON_TESTS_
 #define DJINTERP_EVENT_COMMON_TESTS_ 1
 
 // std
-#include <array>
-#include <cstddef>
-#include <cstdio>
-#include <cstring>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <array>        // std::array, for the sections
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::printf
+#include <cstring>      // std::strcmp, for the sections
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::is_same, std::is_enum, std::is_convertible,
+                        // for the sections
+#include <utility>      // std::pair, for the sections
 // djinterp
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/event/event_common.hpp>
+#include <djinterp/cpp/event/event_common.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"   // spec mode: enriched authoring surface + run_module / run_suite
@@ -54,7 +55,8 @@
 NS_DJINTERP
 NS_TESTING
 
-#ifndef DTEST_SPEC_MODE  // fixtures + check helper: normal (section-file) mode only
+// fixtures + check helper: normal (section-file) mode only
+#ifndef DTEST_SPEC_MODE
 
 // =========================================================================
 //  shared check helper
@@ -72,6 +74,7 @@ bool event_common_check(
     int         _line
 )
 {
+    // a failed check names its file, line and expression
     if (!_condition)
     {
         std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);

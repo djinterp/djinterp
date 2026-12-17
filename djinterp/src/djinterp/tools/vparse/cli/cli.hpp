@@ -35,7 +35,7 @@
 * path:      /src/djinterp/tools/vparse/cli/cli.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.26
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -43,8 +43,8 @@ TABLE OF CONTENTS
 =================
 1.  VOCABULARY
     ----------
-    1.  exit_status
-    2.  context
+    1.  DExitStatus
+    2.  DContext
 2.  THE PROGRAM
     -----------
     1.  run
@@ -83,7 +83,7 @@ namespace cli
 // 1.1    exit_status
 //------------------------------------------------------------------------------
 // 1.1.1
-// exit_status
+// DExitStatus
 //   struct: the statuses a run of the command line ends with, as constants:
 // the kit's three (GRAMMAR.html, section 8), as vparse's commands answer.
 // NO_MATCH and NOT_ACCEPTED are the kit's no, each the answer of the
@@ -92,7 +92,7 @@ namespace cli
 // command line the parser refuses is, or a file that cannot be read or
 // written; every one of them is said on the error stream. Help, a version
 // and a completion script end with PASSED.
-struct exit_status
+struct DExitStatus
 {
     enum value
     {
@@ -108,18 +108,18 @@ struct exit_status
 // 1.2    context
 //------------------------------------------------------------------------------
 // 1.2.1
-// context
+// DContext
 //   struct: what a run of the command line reads and writes besides the files
 // it is given: the stream `-` reads, the sink results go to, and the sink
-// diagnostics go to. `program` is the kit's program the run is, which says
+// diagnostics go to. `DProgram` is the kit's program the run is, which says
 // every diagnostic and knows whether `-q` was given: run() sets it in the
 // context its commands are handed, and a caller's is not read.
-struct context
+struct DContext
 {
-    std::FILE*                  in      = nullptr;
-    struct dj_pack_sink          out     = { nullptr, nullptr };
-    struct dj_pack_sink          err     = { nullptr, nullptr };
-    const struct dj_cli_program* program = nullptr;
+    std::FILE*                  m_in      = nullptr;
+    struct dj_pack_sink          m_out     = { nullptr, nullptr };
+    struct dj_pack_sink          m_err     = { nullptr, nullptr };
+    const struct dj_cli_program* m_program = nullptr;
 };
 
 
@@ -145,7 +145,7 @@ struct context
  *
  * @param[in] _argc     the argument count, the program's name included.
  * @param[in] _argv     the arguments; `_argv[0]` is the program's name.
- * @param[in] _context  what the run reads and writes; its `program` is not
+ * @param[in] _context  what the run reads and writes; its `DProgram` is not
  *                      read.
  * @return the exit status, an exit_status value; std::bad_alloc, when the
  *         command line cannot be made - the work of a command, once it
@@ -154,7 +154,7 @@ struct context
 int run(
     int                _argc,
     const char* const* _argv,
-    const context&     _context
+    const DContext&     _context
 );
 
 // 2.2    version

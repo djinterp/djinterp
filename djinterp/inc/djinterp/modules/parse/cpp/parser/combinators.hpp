@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parser/combinators.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSER_COMBINATORS_HPP
@@ -125,14 +125,14 @@ NS_END  // internal
 // 1.  Functor / post-processing
 //==============================================================================
 
-// map_parser
+// DMapParser
 //   class: applies a pure function to the result of an inner parser.
 // Equivalent to the Functor map; named locally so it composes
 // statically.
 template<typename P,
          typename F>
-class map_parser
-    : public DParserExpr<map_parser<P, F>>
+class DMapParser
+    : public DParserExpr<DMapParser<P, F>>
 {
 public:
     using input_type   = internal::child_input<P>;
@@ -140,10 +140,10 @@ public:
     using result_type  =
         internal::call_result_of<F, internal::child_result<P>>;
     using value_type   = result_type;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<result_type>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<result_type>;
 
-    map_parser(
+    DMapParser(
         P _p,
         F _f
     )
@@ -155,7 +155,7 @@ public:
         state_type& _state
     ) const
     {
-        parse_result<internal::child_result<P>> r = m_p.parse(_state);
+        DParseResult<internal::child_result<P>> r = m_p.parse(_state);
 
         if (!r.ok())
         {
@@ -175,7 +175,7 @@ private:
 template<typename P,
          typename F>
 D_NODISCARD
-map_parser<P, F> map(
+DMapParser<P, F> map(
     P _p,
     F _f
 )
@@ -183,7 +183,7 @@ map_parser<P, F> map(
     static_assert(is_parser<P>::value,
                   "map: P must be a parser expression");
 
-    return map_parser<P, F>(
+    return DMapParser<P, F>(
         static_cast<P&&>(_p),
         static_cast<F&&>(_f));
 }
@@ -193,15 +193,15 @@ map_parser<P, F> map(
 // 2.  Monad
 //==============================================================================
 
-// bind_parser
+// DBindParser
 //   class: monadic bind.  Runs _p; on success applies _f to its
 // value to obtain a second parser; runs that parser at the state
 // _p left behind.  The result_type is whatever _f's returned
 // parser produces.
 template<typename P,
          typename F>
-class bind_parser
-    : public DParserExpr<bind_parser<P, F>>
+class DBindParser
+    : public DParserExpr<DBindParser<P, F>>
 {
 public:
     using input_type   = internal::child_input<P>;
@@ -211,10 +211,10 @@ public:
     using result_type  =
         typename next_parser_type::result_type;
     using value_type   = result_type;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<result_type>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<result_type>;
 
-    bind_parser(
+    DBindParser(
         P _p,
         F _f
     )
@@ -226,7 +226,7 @@ public:
         state_type& _state
     ) const
     {
-        parse_result<internal::child_result<P>> r = m_p.parse(_state);
+        DParseResult<internal::child_result<P>> r = m_p.parse(_state);
 
         if (!r.ok())
         {
@@ -248,7 +248,7 @@ private:
 template<typename P,
          typename F>
 D_NODISCARD
-bind_parser<P, F> bind(
+DBindParser<P, F> bind(
     P _p,
     F _f
 )
@@ -256,7 +256,7 @@ bind_parser<P, F> bind(
     static_assert(is_parser<P>::value,
                   "bind: P must be a parser expression");
 
-    return bind_parser<P, F>(
+    return DBindParser<P, F>(
         static_cast<P&&>(_p),
         static_cast<F&&>(_f));
 }
@@ -266,14 +266,14 @@ bind_parser<P, F> bind(
 // 3.  Sequencing
 //==============================================================================
 
-// seq_parser
+// DSeqParser
 //   class: run _p then _q; both must succeed; return the pair.  The
 // basic concatenation at the parser layer — the operational dual of
 // the grammar's × product.
 template<typename P,
          typename Q>
-class seq_parser
-    : public DParserExpr<seq_parser<P, Q>>
+class DSeqParser
+    : public DParserExpr<DSeqParser<P, Q>>
 {
 public:
     using input_type   = internal::child_input<P>;
@@ -282,15 +282,15 @@ public:
         internal::child_result<P>,
         internal::child_result<Q>>;
     using value_type   = result_type;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<result_type>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<result_type>;
 
     static_assert(
         std::is_same<internal::child_input<P>,
                      internal::child_input<Q>>::value,
         "seq_parser: branches must share input_type");
 
-    seq_parser(
+    DSeqParser(
         P _p,
         Q _q
     )
@@ -302,14 +302,14 @@ public:
         state_type& _state
     ) const
     {
-        parse_result<internal::child_result<P>> r1 = m_p.parse(_state);
+        DParseResult<internal::child_result<P>> r1 = m_p.parse(_state);
 
         if (!r1.ok())
         {
             return output_type(r1.error());
         }
 
-        parse_result<internal::child_result<Q>> r2 = m_q.parse(_state);
+        DParseResult<internal::child_result<Q>> r2 = m_q.parse(_state);
 
         if (!r2.ok())
         {
@@ -330,7 +330,7 @@ private:
 template<typename P,
          typename Q>
 D_NODISCARD
-seq_parser<P, Q> seq(
+DSeqParser<P, Q> seq(
     P _p,
     Q _q
 )
@@ -338,33 +338,33 @@ seq_parser<P, Q> seq(
     static_assert(is_parser<P>::value && is_parser<Q>::value,
                   "seq: both arguments must be parser expressions");
 
-    return seq_parser<P, Q>(
+    return DSeqParser<P, Q>(
         static_cast<P&&>(_p),
         static_cast<Q&&>(_q));
 }
 
-// seq_l_parser
+// DSeqLParser
 //   class: run _p then _q; both must succeed; return _p's result
 // (keep left).
 template<typename P,
          typename Q>
-class seq_l_parser
-    : public DParserExpr<seq_l_parser<P, Q>>
+class DSeqLParser
+    : public DParserExpr<DSeqLParser<P, Q>>
 {
 public:
     using input_type   = internal::child_input<P>;
     using element_type = input_type;
     using result_type  = internal::child_result<P>;
     using value_type   = result_type;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<result_type>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<result_type>;
 
     static_assert(
         std::is_same<internal::child_input<P>,
                      internal::child_input<Q>>::value,
         "seq_l_parser: branches must share input_type");
 
-    seq_l_parser(
+    DSeqLParser(
         P _p,
         Q _q
     )
@@ -383,7 +383,7 @@ public:
             return r1;
         }
 
-        parse_result<internal::child_result<Q>> r2 = m_q.parse(_state);
+        DParseResult<internal::child_result<Q>> r2 = m_q.parse(_state);
 
         if (!r2.ok())
         {
@@ -403,7 +403,7 @@ private:
 template<typename P,
          typename Q>
 D_NODISCARD
-seq_l_parser<P, Q> seq_l(
+DSeqLParser<P, Q> seq_l(
     P _p,
     Q _q
 )
@@ -411,33 +411,33 @@ seq_l_parser<P, Q> seq_l(
     static_assert(is_parser<P>::value && is_parser<Q>::value,
                   "seq_l: both arguments must be parser expressions");
 
-    return seq_l_parser<P, Q>(
+    return DSeqLParser<P, Q>(
         static_cast<P&&>(_p),
         static_cast<Q&&>(_q));
 }
 
-// seq_r_parser
+// DSeqRParser
 //   class: run _p then _q; both must succeed; return _q's result
 // (keep right).
 template<typename P,
          typename Q>
-class seq_r_parser
-    : public DParserExpr<seq_r_parser<P, Q>>
+class DSeqRParser
+    : public DParserExpr<DSeqRParser<P, Q>>
 {
 public:
     using input_type   = internal::child_input<P>;
     using element_type = input_type;
     using result_type  = internal::child_result<Q>;
     using value_type   = result_type;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<result_type>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<result_type>;
 
     static_assert(
         std::is_same<internal::child_input<P>,
                      internal::child_input<Q>>::value,
         "seq_r_parser: branches must share input_type");
 
-    seq_r_parser(
+    DSeqRParser(
         P _p,
         Q _q
     )
@@ -449,7 +449,7 @@ public:
         state_type& _state
     ) const
     {
-        parse_result<internal::child_result<P>> r1 = m_p.parse(_state);
+        DParseResult<internal::child_result<P>> r1 = m_p.parse(_state);
 
         if (!r1.ok())
         {
@@ -469,7 +469,7 @@ private:
 template<typename P,
          typename Q>
 D_NODISCARD
-seq_r_parser<P, Q> seq_r(
+DSeqRParser<P, Q> seq_r(
     P _p,
     Q _q
 )
@@ -477,19 +477,19 @@ seq_r_parser<P, Q> seq_r(
     static_assert(is_parser<P>::value && is_parser<Q>::value,
                   "seq_r: both arguments must be parser expressions");
 
-    return seq_r_parser<P, Q>(
+    return DSeqRParser<P, Q>(
         static_cast<P&&>(_p),
         static_cast<Q&&>(_q));
 }
 
-// ap_parser
+// DApParser
 //   class: applicative apply.  Pf is a parser producing a callable;
 // Pa is a parser producing that callable's argument.  Runs in
 // sequence, applies, threads the residual.
 template<typename Pf,
          typename Pa>
-class ap_parser
-    : public DParserExpr<ap_parser<Pf, Pa>>
+class DApParser
+    : public DParserExpr<DApParser<Pf, Pa>>
 {
 public:
     using input_type   = internal::child_input<Pf>;
@@ -499,15 +499,15 @@ public:
     using result_type  =
         internal::call_result_of<fn_type, arg_type>;
     using value_type   = result_type;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<result_type>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<result_type>;
 
     static_assert(
         std::is_same<internal::child_input<Pf>,
                      internal::child_input<Pa>>::value,
         "ap_parser: branches must share input_type");
 
-    ap_parser(
+    DApParser(
         Pf _pf,
         Pa _pa
     )
@@ -519,14 +519,14 @@ public:
         state_type& _state
     ) const
     {
-        parse_result<fn_type> rf = m_pf.parse(_state);
+        DParseResult<fn_type> rf = m_pf.parse(_state);
 
         if (!rf.ok())
         {
             return output_type(rf.error());
         }
 
-        parse_result<arg_type> ra = m_pa.parse(_state);
+        DParseResult<arg_type> ra = m_pa.parse(_state);
 
         if (!ra.ok())
         {
@@ -546,7 +546,7 @@ private:
 template<typename Pf,
          typename Pa>
 D_NODISCARD
-ap_parser<Pf, Pa> ap(
+DApParser<Pf, Pa> ap(
     Pf _pf,
     Pa _pa
 )
@@ -554,7 +554,7 @@ ap_parser<Pf, Pa> ap(
     static_assert(is_parser<Pf>::value && is_parser<Pa>::value,
                   "ap: both arguments must be parser expressions");
 
-    return ap_parser<Pf, Pa>(
+    return DApParser<Pf, Pa>(
         static_cast<Pf&&>(_pf),
         static_cast<Pa&&>(_pa));
 }
@@ -564,22 +564,22 @@ ap_parser<Pf, Pa> ap(
 // 4.  Choice
 //==============================================================================
 
-// alt_parser
+// DAltParser
 //   class: PEG ordered choice.  Run _p; on success commit; on
 // failure restore the input offset and run _q.  Left-biased and
 // leftmost-wins, exactly as ch-parsing prescribes.
 template<typename P,
          typename Q>
-class alt_parser
-    : public DParserExpr<alt_parser<P, Q>>
+class DAltParser
+    : public DParserExpr<DAltParser<P, Q>>
 {
 public:
     using input_type   = internal::child_input<P>;
     using element_type = input_type;
     using result_type  = internal::child_result<P>;
     using value_type   = result_type;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<result_type>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<result_type>;
 
     static_assert(
         std::is_same<internal::child_input<P>,
@@ -590,7 +590,7 @@ public:
                      internal::child_result<Q>>::value,
         "alt_parser: branches must share result_type");
 
-    alt_parser(
+    DAltParser(
         P _p,
         Q _q
     )
@@ -602,7 +602,7 @@ public:
         state_type& _state
     ) const
     {
-        std::size_t saved = _state.offset;
+        std::size_t saved = _state.m_offset;
 
         output_type r = m_p.parse(_state);
 
@@ -611,7 +611,7 @@ public:
             return r;
         }
 
-        _state.offset = saved;
+        _state.m_offset = saved;
 
         return m_q.parse(_state);
     }
@@ -627,7 +627,7 @@ private:
 template<typename P,
          typename Q>
 D_NODISCARD
-alt_parser<P, Q> or_(
+DAltParser<P, Q> or_(
     P _p,
     Q _q
 )
@@ -635,7 +635,7 @@ alt_parser<P, Q> or_(
     static_assert(is_parser<P>::value && is_parser<Q>::value,
                   "or_: both arguments must be parser expressions");
 
-    return alt_parser<P, Q>(
+    return DAltParser<P, Q>(
         static_cast<P&&>(_p),
         static_cast<Q&&>(_q));
 }
@@ -645,13 +645,13 @@ alt_parser<P, Q> or_(
 // 5.  Repetition
 //==============================================================================
 
-// many_parser
+// DManyParser
 //   class: zero or more applications of an inner parser, collected
 // into a vector.  Never fails.  Stops on the first failing iteration
 // (offset restored before stopping) or on a zero-width match.
 template<typename P>
-class many_parser
-    : public DParserExpr<many_parser<P>>
+class DManyParser
+    : public DParserExpr<DManyParser<P>>
 {
 public:
     using input_type   = internal::child_input<P>;
@@ -659,10 +659,10 @@ public:
     using inner_result = internal::child_result<P>;
     using result_type  = std::vector<inner_result>;
     using value_type   = result_type;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<result_type>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<result_type>;
 
-    explicit many_parser(
+    explicit DManyParser(
         P _p
     )
         : m_p(static_cast<P&&>(_p))
@@ -677,20 +677,20 @@ public:
 
         while (true)
         {
-            saved = _state.offset;
+            saved = _state.m_offset;
 
-            parse_result<inner_result> r = m_p.parse(_state);
+            DParseResult<inner_result> r = m_p.parse(_state);
 
             if (!r.ok())
             {
-                _state.offset = saved;
+                _state.m_offset = saved;
                 break;
             }
 
             // guard against zero-width matches to avoid infinite
             // looping when the inner parser succeeds without
             // consuming input.
-            if (_state.offset == saved)
+            if (_state.m_offset == saved)
             {
                 acc.push_back(r.value());
                 break;
@@ -710,22 +710,22 @@ private:
 //   factory: zero or more applications, collected into a vector.
 template<typename P>
 D_NODISCARD
-many_parser<P> many(
+DManyParser<P> many(
     P _p
 )
 {
     static_assert(is_parser<P>::value,
                   "many: argument must be a parser expression");
 
-    return many_parser<P>(static_cast<P&&>(_p));
+    return DManyParser<P>(static_cast<P&&>(_p));
 }
 
-// many1_parser
+// DMany1Parser
 //   class: one or more applications.  Fails iff the first iteration
 // fails.
 template<typename P>
-class many1_parser
-    : public DParserExpr<many1_parser<P>>
+class DMany1Parser
+    : public DParserExpr<DMany1Parser<P>>
 {
 public:
     using input_type   = internal::child_input<P>;
@@ -733,10 +733,10 @@ public:
     using inner_result = internal::child_result<P>;
     using result_type  = std::vector<inner_result>;
     using value_type   = result_type;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<result_type>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<result_type>;
 
-    explicit many1_parser(
+    explicit DMany1Parser(
         P _p
     )
         : m_p(static_cast<P&&>(_p))
@@ -749,7 +749,7 @@ public:
         result_type acc;
         std::size_t saved;
 
-        parse_result<inner_result> first = m_p.parse(_state);
+        DParseResult<inner_result> first = m_p.parse(_state);
 
         if (!first.ok())
         {
@@ -762,7 +762,7 @@ public:
         {
             saved = _state.offset;
 
-            parse_result<inner_result> r = m_p.parse(_state);
+            DParseResult<inner_result> r = m_p.parse(_state);
 
             if (!r.ok())
             {
@@ -790,21 +790,21 @@ private:
 //   factory: one or more applications.
 template<typename P>
 D_NODISCARD
-many1_parser<P> many1(
+DMany1Parser<P> many1(
     P _p
 )
 {
     static_assert(is_parser<P>::value,
                   "many1: argument must be a parser expression");
 
-    return many1_parser<P>(static_cast<P&&>(_p));
+    return DMany1Parser<P>(static_cast<P&&>(_p));
 }
 
-// skip_many_parser
+// DSkipManyParser
 //   class: zero or more applications, results discarded.
 template<typename P>
-class skip_many_parser
-    : public DParserExpr<skip_many_parser<P>>
+class DSkipManyParser
+    : public DParserExpr<DSkipManyParser<P>>
 {
 public:
     using input_type   = internal::child_input<P>;
@@ -812,10 +812,10 @@ public:
     using inner_result = internal::child_result<P>;
     using result_type  = bool;
     using value_type   = bool;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<bool>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<bool>;
 
-    explicit skip_many_parser(
+    explicit DSkipManyParser(
         P _p
     )
         : m_p(static_cast<P&&>(_p))
@@ -831,7 +831,7 @@ public:
         {
             saved = _state.offset;
 
-            parse_result<inner_result> r = m_p.parse(_state);
+            DParseResult<inner_result> r = m_p.parse(_state);
 
             if (!r.ok())
             {
@@ -856,21 +856,21 @@ private:
 //   factory: zero or more, results discarded.
 template<typename P>
 D_NODISCARD
-skip_many_parser<P> skip_many(
+DSkipManyParser<P> skip_many(
     P _p
 )
 {
     static_assert(is_parser<P>::value,
                   "skip_many: argument must be a parser expression");
 
-    return skip_many_parser<P>(static_cast<P&&>(_p));
+    return DSkipManyParser<P>(static_cast<P&&>(_p));
 }
 
-// skip_many1_parser
+// DSkipMany1Parser
 //   class: one or more applications, results discarded.
 template<typename P>
-class skip_many1_parser
-    : public DParserExpr<skip_many1_parser<P>>
+class DSkipMany1Parser
+    : public DParserExpr<DSkipMany1Parser<P>>
 {
 public:
     using input_type   = internal::child_input<P>;
@@ -878,10 +878,10 @@ public:
     using inner_result = internal::child_result<P>;
     using result_type  = bool;
     using value_type   = bool;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<bool>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<bool>;
 
-    explicit skip_many1_parser(
+    explicit DSkipMany1Parser(
         P _p
     )
         : m_p(static_cast<P&&>(_p))
@@ -893,7 +893,7 @@ public:
     {
         std::size_t saved;
 
-        parse_result<inner_result> first = m_p.parse(_state);
+        DParseResult<inner_result> first = m_p.parse(_state);
 
         if (!first.ok())
         {
@@ -904,7 +904,7 @@ public:
         {
             saved = _state.offset;
 
-            parse_result<inner_result> r = m_p.parse(_state);
+            DParseResult<inner_result> r = m_p.parse(_state);
 
             if (!r.ok())
             {
@@ -929,21 +929,21 @@ private:
 //   factory: one or more, results discarded.
 template<typename P>
 D_NODISCARD
-skip_many1_parser<P> skip_many1(
+DSkipMany1Parser<P> skip_many1(
     P _p
 )
 {
     static_assert(is_parser<P>::value,
                   "skip_many1: argument must be a parser expression");
 
-    return skip_many1_parser<P>(static_cast<P&&>(_p));
+    return DSkipMany1Parser<P>(static_cast<P&&>(_p));
 }
 
-// count_parser
+// DCountParser
 //   class: exactly _n applications; fails on any iteration failure.
 template<typename P>
-class count_parser
-    : public DParserExpr<count_parser<P>>
+class DCountParser
+    : public DParserExpr<DCountParser<P>>
 {
 public:
     using input_type   = internal::child_input<P>;
@@ -951,10 +951,10 @@ public:
     using inner_result = internal::child_result<P>;
     using result_type  = std::vector<inner_result>;
     using value_type   = result_type;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<result_type>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<result_type>;
 
-    count_parser(
+    DCountParser(
         std::size_t _n,
         P           _p
     )
@@ -973,7 +973,7 @@ public:
 
         for (i = 0; i < m_n; ++i)
         {
-            parse_result<inner_result> r = m_p.parse(_state);
+            DParseResult<inner_result> r = m_p.parse(_state);
 
             if (!r.ok())
             {
@@ -995,7 +995,7 @@ private:
 //   factory: exactly _n applications.
 template<typename P>
 D_NODISCARD
-count_parser<P> count(
+DCountParser<P> count(
     std::size_t _n,
     P           _p
 )
@@ -1003,7 +1003,7 @@ count_parser<P> count(
     static_assert(is_parser<P>::value,
                   "count: argument must be a parser expression");
 
-    return count_parser<P>(_n, static_cast<P&&>(_p));
+    return DCountParser<P>(_n, static_cast<P&&>(_p));
 }
 
 
@@ -1011,12 +1011,12 @@ count_parser<P> count(
 // 6.  Grouping
 //==============================================================================
 
-// optional_parser
+// DOptionalParser
 //   class: zero or one application of an inner parser; result is a
 // maybe.  Never fails.
 template<typename P>
-class optional_parser
-    : public DParserExpr<optional_parser<P>>
+class DOptionalParser
+    : public DParserExpr<DOptionalParser<P>>
 {
 public:
     using input_type   = internal::child_input<P>;
@@ -1024,10 +1024,10 @@ public:
     using inner_result = internal::child_result<P>;
     using result_type  = functional::maybe<inner_result>;
     using value_type   = result_type;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<result_type>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<result_type>;
 
-    explicit optional_parser(
+    explicit DOptionalParser(
         P _p
     )
         : m_p(static_cast<P&&>(_p))
@@ -1039,7 +1039,7 @@ public:
     {
         std::size_t saved = _state.offset;
 
-        parse_result<inner_result> r = m_p.parse(_state);
+        DParseResult<inner_result> r = m_p.parse(_state);
 
         if (r.ok())
         {
@@ -1059,23 +1059,23 @@ private:
 //   factory: zero or one application; returns a maybe.
 template<typename P>
 D_NODISCARD
-optional_parser<P> optional(
+DOptionalParser<P> optional(
     P _p
 )
 {
     static_assert(is_parser<P>::value,
                   "optional: argument must be a parser expression");
 
-    return optional_parser<P>(static_cast<P&&>(_p));
+    return DOptionalParser<P>(static_cast<P&&>(_p));
 }
 
-// sep_by1_parser
+// DSepBy1Parser
 //   class: one or more applications of _p separated by _sep, i.e.
 // p (sep p)*.  Returns the collected values.
 template<typename P,
          typename Sep>
-class sep_by1_parser
-    : public DParserExpr<sep_by1_parser<P, Sep>>
+class DSepBy1Parser
+    : public DParserExpr<DSepBy1Parser<P, Sep>>
 {
 public:
     using input_type   = internal::child_input<P>;
@@ -1084,15 +1084,15 @@ public:
     using sep_result   = internal::child_result<Sep>;
     using result_type  = std::vector<inner_result>;
     using value_type   = result_type;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<result_type>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<result_type>;
 
     static_assert(
         std::is_same<internal::child_input<P>,
                      internal::child_input<Sep>>::value,
         "sep_by1_parser: branches must share input_type");
 
-    sep_by1_parser(
+    DSepBy1Parser(
         P    _p,
         Sep _sep
     )
@@ -1107,7 +1107,7 @@ public:
         result_type acc;
         std::size_t saved;
 
-        parse_result<inner_result> first = m_p.parse(_state);
+        DParseResult<inner_result> first = m_p.parse(_state);
 
         if (!first.ok())
         {
@@ -1118,23 +1118,23 @@ public:
 
         while (true)
         {
-            saved = _state.offset;
+            saved = _state.m_offset;
 
-            parse_result<sep_result> sr = m_sep.parse(_state);
+            DParseResult<sep_result> sr = m_sep.parse(_state);
 
             if (!sr.ok())
             {
-                _state.offset = saved;
+                _state.m_offset = saved;
                 break;
             }
 
-            parse_result<inner_result> r = m_p.parse(_state);
+            DParseResult<inner_result> r = m_p.parse(_state);
 
             if (!r.ok())
             {
                 // sep matched but no element followed: restore to
                 // before the sep so the consumed sep doesn't leak.
-                _state.offset = saved;
+                _state.m_offset = saved;
                 break;
             }
 
@@ -1154,7 +1154,7 @@ private:
 template<typename P,
          typename Sep>
 D_NODISCARD
-sep_by1_parser<P, Sep> sep_by1(
+DSepBy1Parser<P, Sep> sep_by1(
     P   _p,
     Sep _sep
 )
@@ -1162,18 +1162,18 @@ sep_by1_parser<P, Sep> sep_by1(
     static_assert(is_parser<P>::value && is_parser<Sep>::value,
                   "sep_by1: both arguments must be parser expressions");
 
-    return sep_by1_parser<P, Sep>(
+    return DSepBy1Parser<P, Sep>(
         static_cast<P&&>(_p),
         static_cast<Sep&&>(_sep));
 }
 
-// sep_by_parser
+// DSepByParser
 //   class: zero or more _p separated by _sep.  Always succeeds;
 // empty input yields an empty vector.
 template<typename P,
          typename Sep>
-class sep_by_parser
-    : public DParserExpr<sep_by_parser<P, Sep>>
+class DSepByParser
+    : public DParserExpr<DSepByParser<P, Sep>>
 {
 public:
     using input_type   = internal::child_input<P>;
@@ -1182,15 +1182,15 @@ public:
     using sep_result   = internal::child_result<Sep>;
     using result_type  = std::vector<inner_result>;
     using value_type   = result_type;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<result_type>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<result_type>;
 
     static_assert(
         std::is_same<internal::child_input<P>,
                      internal::child_input<Sep>>::value,
         "sep_by_parser: branches must share input_type");
 
-    sep_by_parser(
+    DSepByParser(
         P    _p,
         Sep _sep
     )
@@ -1217,7 +1217,7 @@ public:
     }
 
 private:
-    sep_by1_parser<P, Sep> m_inner;
+    DSepBy1Parser<P, Sep> m_inner;
 };
 
 // sep_by
@@ -1225,7 +1225,7 @@ private:
 template<typename P,
          typename Sep>
 D_NODISCARD
-sep_by_parser<P, Sep> sep_by(
+DSepByParser<P, Sep> sep_by(
     P   _p,
     Sep _sep
 )
@@ -1233,18 +1233,18 @@ sep_by_parser<P, Sep> sep_by(
     static_assert(is_parser<P>::value && is_parser<Sep>::value,
                   "sep_by: both arguments must be parser expressions");
 
-    return sep_by_parser<P, Sep>(
+    return DSepByParser<P, Sep>(
         static_cast<P&&>(_p),
         static_cast<Sep&&>(_sep));
 }
 
-// end_by_parser
+// DEndByParser
 //   class: zero or more applications of _p followed by _sep:
 // (p sep)*.  Each element is required to have a trailing sep.
 template<typename P,
          typename Sep>
-class end_by_parser
-    : public DParserExpr<end_by_parser<P, Sep>>
+class DEndByParser
+    : public DParserExpr<DEndByParser<P, Sep>>
 {
 public:
     using input_type   = internal::child_input<P>;
@@ -1252,19 +1252,19 @@ public:
     using inner_result = internal::child_result<P>;
     using result_type  = std::vector<inner_result>;
     using value_type   = result_type;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<result_type>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<result_type>;
 
     static_assert(
         std::is_same<internal::child_input<P>,
                      internal::child_input<Sep>>::value,
         "end_by_parser: branches must share input_type");
 
-    end_by_parser(
+    DEndByParser(
         P    _p,
         Sep _sep
     )
-        : m_inner(seq_l_parser<P, Sep>(
+        : m_inner(DSeqLParser<P, Sep>(
               static_cast<P&&>(_p),
               static_cast<Sep&&>(_sep)))
     {}
@@ -1277,7 +1277,7 @@ public:
     }
 
 private:
-    many_parser<seq_l_parser<P, Sep>> m_inner;
+    DManyParser<DSeqLParser<P, Sep>> m_inner;
 };
 
 // end_by
@@ -1285,7 +1285,7 @@ private:
 template<typename P,
          typename Sep>
 D_NODISCARD
-end_by_parser<P, Sep> end_by(
+DEndByParser<P, Sep> end_by(
     P   _p,
     Sep _sep
 )
@@ -1293,27 +1293,27 @@ end_by_parser<P, Sep> end_by(
     static_assert(is_parser<P>::value && is_parser<Sep>::value,
                   "end_by: both arguments must be parser expressions");
 
-    return end_by_parser<P, Sep>(
+    return DEndByParser<P, Sep>(
         static_cast<P&&>(_p),
         static_cast<Sep&&>(_sep));
 }
 
-// between_parser
+// DBetweenParser
 //   class: open _p close — succeeds iff all three succeed; returns
 // _p's result.  The bracketing combinator.
 template<typename Open,
          typename P,
          typename Close>
-class between_parser
-    : public DParserExpr<between_parser<Open, P, Close>>
+class DBetweenParser
+    : public DParserExpr<DBetweenParser<Open, P, Close>>
 {
 public:
     using input_type   = internal::child_input<P>;
     using element_type = input_type;
     using result_type  = internal::child_result<P>;
     using value_type   = result_type;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<result_type>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<result_type>;
 
     static_assert(
         std::is_same<internal::child_input<Open>,
@@ -1322,7 +1322,7 @@ public:
                      internal::child_input<Close>>::value,
         "between_parser: branches must share input_type");
 
-    between_parser(
+    DBetweenParser(
         Open   _open,
         P      _p,
         Close _close
@@ -1336,7 +1336,7 @@ public:
         state_type& _state
     ) const
     {
-        parse_result<internal::child_result<Open>>
+        DParseResult<internal::child_result<Open>>
             ro = m_open.parse(_state);
 
         if (!ro.ok())
@@ -1351,7 +1351,7 @@ public:
             return r;
         }
 
-        parse_result<internal::child_result<Close>>
+        DParseResult<internal::child_result<Close>>
             rc = m_close.parse(_state);
 
         if (!rc.ok())
@@ -1374,7 +1374,7 @@ template<typename Open,
          typename P,
          typename Close>
 D_NODISCARD
-between_parser<Open, P, Close> between(
+DBetweenParser<Open, P, Close> between(
     Open  _open,
     P     _p,
     Close _close
@@ -1386,7 +1386,7 @@ between_parser<Open, P, Close> between(
           is_parser<Close>::value ),
         "between: all three arguments must be parser expressions");
 
-    return between_parser<Open, P, Close>(
+    return DBetweenParser<Open, P, Close>(
         static_cast<Open&&>(_open),
         static_cast<P&&>(_p),
         static_cast<Close&&>(_close));
@@ -1397,22 +1397,22 @@ between_parser<Open, P, Close> between(
 // 7.  Look-ahead and commit
 //==============================================================================
 
-// look_ahead_parser
+// DLookAheadParser
 //   class: runs _p, restores the input offset (success or failure),
 // returns _p's result.  The peek combinator.
 template<typename P>
-class look_ahead_parser
-    : public DParserExpr<look_ahead_parser<P>>
+class DLookAheadParser
+    : public DParserExpr<DLookAheadParser<P>>
 {
 public:
     using input_type   = internal::child_input<P>;
     using element_type = input_type;
     using result_type  = internal::child_result<P>;
     using value_type   = result_type;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<result_type>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<result_type>;
 
-    explicit look_ahead_parser(
+    explicit DLookAheadParser(
         P _p
     )
         : m_p(static_cast<P&&>(_p))
@@ -1439,22 +1439,22 @@ private:
 //   factory: peek — run, then restore.
 template<typename P>
 D_NODISCARD
-look_ahead_parser<P> look_ahead(
+DLookAheadParser<P> look_ahead(
     P _p
 )
 {
     static_assert(is_parser<P>::value,
                   "look_ahead: argument must be a parser expression");
 
-    return look_ahead_parser<P>(static_cast<P&&>(_p));
+    return DLookAheadParser<P>(static_cast<P&&>(_p));
 }
 
-// not_followed_by_parser
+// DNotFollowedByParser
 //   class: succeeds with `true` iff _p would fail at the current
 // offset; never consumes input.  PEG's negative look-ahead.
 template<typename P>
-class not_followed_by_parser
-    : public DParserExpr<not_followed_by_parser<P>>
+class DNotFollowedByParser
+    : public DParserExpr<DNotFollowedByParser<P>>
 {
 public:
     using input_type   = internal::child_input<P>;
@@ -1462,10 +1462,10 @@ public:
     using inner_result = internal::child_result<P>;
     using result_type  = bool;
     using value_type   = bool;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<bool>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<bool>;
 
-    explicit not_followed_by_parser(
+    explicit DNotFollowedByParser(
         P _p
     )
         : m_p(static_cast<P&&>(_p))
@@ -1477,7 +1477,7 @@ public:
     {
         std::size_t saved = _state.offset;
 
-        parse_result<inner_result> r = m_p.parse(_state);
+        DParseResult<inner_result> r = m_p.parse(_state);
 
         _state.offset = saved;
 
@@ -1500,33 +1500,33 @@ private:
 //   factory: PEG negative look-ahead.
 template<typename P>
 D_NODISCARD
-not_followed_by_parser<P> not_followed_by(
+DNotFollowedByParser<P> not_followed_by(
     P _p
 )
 {
     static_assert(is_parser<P>::value,
                   "not_followed_by: argument must be a parser expression");
 
-    return not_followed_by_parser<P>(static_cast<P&&>(_p));
+    return DNotFollowedByParser<P>(static_cast<P&&>(_p));
 }
 
-// try_parser
+// DTryParser
 //   class: runs _p; on failure restores the input offset.  Ordered
 // choice already does this between branches; try_parser is the named
 // no-op for documenting intent where backtracking is structural.
 template<typename P>
-class try_parser
-    : public DParserExpr<try_parser<P>>
+class DTryParser
+    : public DParserExpr<DTryParser<P>>
 {
 public:
     using input_type   = internal::child_input<P>;
     using element_type = input_type;
     using result_type  = internal::child_result<P>;
     using value_type   = result_type;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<result_type>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<result_type>;
 
-    explicit try_parser(
+    explicit DTryParser(
         P _p
     )
         : m_p(static_cast<P&&>(_p))
@@ -1557,14 +1557,14 @@ private:
 // C++ `try` keyword.
 template<typename P>
 D_NODISCARD
-try_parser<P> try_(
+DTryParser<P> try_(
     P _p
 )
 {
     static_assert(is_parser<P>::value,
                   "try_: argument must be a parser expression");
 
-    return try_parser<P>(static_cast<P&&>(_p));
+    return DTryParser<P>(static_cast<P&&>(_p));
 }
 
 
@@ -1572,23 +1572,23 @@ try_parser<P> try_(
 // 8.  Diagnostic
 //==============================================================================
 
-// label_parser
+// DLabelParser
 //   class: replaces the error message on failure; passes through on
 // success.  Used at grammar rule boundaries so diagnostics reflect
 // the rule that failed rather than its deepest atomic mismatch.
 template<typename P>
-class label_parser
-    : public DParserExpr<label_parser<P>>
+class DLabelParser
+    : public DParserExpr<DLabelParser<P>>
 {
 public:
     using input_type   = internal::child_input<P>;
     using element_type = input_type;
     using result_type  = internal::child_result<P>;
     using value_type   = result_type;
-    using state_type   = parse_state<input_type>;
-    using output_type  = parse_result<result_type>;
+    using state_type   = DParseState<input_type>;
+    using output_type  = DParseResult<result_type>;
 
-    label_parser(
+    DLabelParser(
         P                  _p,
         const std::string& _message
     )
@@ -1624,7 +1624,7 @@ private:
 //   factory: relabels the failure message of an inner parser.
 template<typename P>
 D_NODISCARD
-label_parser<P> label(
+DLabelParser<P> label(
     P                  _p,
     const std::string& _message
 )
@@ -1632,7 +1632,7 @@ label_parser<P> label(
     static_assert(is_parser<P>::value,
                   "label: argument must be a parser expression");
 
-    return label_parser<P>(static_cast<P&&>(_p), _message);
+    return DLabelParser<P>(static_cast<P&&>(_p), _message);
 }
 
 NS_END  // parse

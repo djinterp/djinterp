@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/parsegen_analysis_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./parsegen_analysis_tests.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -21,11 +21,11 @@
 // std
 #include <cstring>  // std::strcmp, std::strstr
 // djinterp
-#include "../../../../../inc/djinterp/modules/parse/cpp/charset.hpp"      // charset
-#include "../../../../../inc/djinterp/modules/parse/cpp/diagnostic.hpp"   // fixed_diagnostics
-#include "../../../../../inc/djinterp/modules/parsegen/cpp/analysis.hpp"  // facts, DFixedFacts
+#include "../../../../../inc/djinterp/modules/parse/cpp/charset.hpp"      // DCharset
+#include "../../../../../inc/djinterp/modules/parse/cpp/diagnostic.hpp"   // DFixedDiagnostics
+#include "../../../../../inc/djinterp/modules/parsegen/cpp/analysis.hpp"  // DFacts, DFixedFacts
 #include "../../../../../inc/djinterp/modules/parsegen/cpp/grammar.hpp"   // the grammar's face
-#include "../../../../../inc/djinterp/modules/parsegen/cpp/registry.hpp"  // fixed_registry
+#include "../../../../../inc/djinterp/modules/parsegen/cpp/registry.hpp"  // DFixedRegistry
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t, uint32_t
 
@@ -33,10 +33,10 @@
 namespace
 {
 
-using djinterp::parse::charset;
-using djinterp::parse::diagnostics;
-using djinterp::parse::fixed_diagnostics;
-using djinterp::parse::severity;
+using djinterp::parse::DCharset;
+using djinterp::parse::DDiagnostics;
+using djinterp::parse::DFixedDiagnostics;
+using djinterp::parse::DSeverity;
 using namespace djinterp::parsegen;
 
 #if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
@@ -44,8 +44,8 @@ using namespace djinterp::parsegen;
 //   type: the grammar these sections build into and the facts analysis fills
 // for it. With an allocator both grow on demand; without one each carries its
 // own storage.
-using scratch       = grammar;
-using scratch_facts = facts;
+using scratch       = DGrammar;
+using scratch_facts = DFacts;
 
 // ready
 //   function: gives a scratch grammar its storage.
@@ -96,7 +96,7 @@ bool sized(
 bool settle(
     scratch&       _grammar,
     scratch_facts& _facts,
-    diagnostics*   _diag
+    DDiagnostics*   _diag
 )
 {
     return ( (_grammar.resolve(_diag))   &&
@@ -131,8 +131,8 @@ bool prepare(
         return false;
     }
 
-    _t.digit = _t.g.klass(charset::of("0-9"));
-    _t.alpha = _t.g.klass(charset::of("a-z"));
+    _t.digit = _t.g.klass(DCharset::of("0-9"));
+    _t.alpha = _t.g.klass(DCharset::of("a-z"));
     _t.star  = _t.g.star(_t.digit);
     _t.plus  = _t.g.plus(_t.alpha);
 
@@ -162,7 +162,7 @@ bool define_sum(
         _grammar.ref("T") });
 
     return ( (_grammar.define("E", body))                                    &&
-             (_grammar.define("T", _grammar.klass(charset::of("0-9"))))     );
+             (_grammar.define("T", _grammar.klass(DCharset::of("0-9"))))     );
 }
 
 /*
@@ -181,7 +181,7 @@ bool d_tests_parsegen_analysis_terminals(void)
         return false;
     }
 
-    const charset first = *t.f.first(t.digit);
+    const DCharset first = *t.f.first(t.digit);
 
     return ( (!t.f.nullable(t.digit))   &&
              (first.test('0'))          &&
@@ -222,7 +222,7 @@ bool d_tests_parsegen_analysis_sequence(void)
         return false;
     }
 
-    const charset head = *t.f.first(t.both);
+    const DCharset head = *t.f.first(t.both);
 
     return ( (head.test('5'))           &&
              (head.test('q'))           &&
@@ -247,7 +247,7 @@ bool d_tests_parsegen_analysis_predicate(void)
         return false;
     }
 
-    const charset after = *t.f.first(t.guarded);
+    const DCharset after = *t.f.first(t.guarded);
 
     return ( (after.test('q'))          &&
              (!after.test('_'))         &&
@@ -280,7 +280,7 @@ d_tests_parsegen_analysis_left_direct
 */
 bool d_tests_parsegen_analysis_left_direct(void)
 {
-    fixed_diagnostics<32u, 2048u> diag;
+    DFixedDiagnostics<32u, 2048u> diag;
     scratch                       g;
     scratch_facts                 f;
 
@@ -304,10 +304,10 @@ bool d_tests_parsegen_analysis_left_direct(void)
     return ( (!diag.failed())                                           &&
              (diag[0].is(D_PARSEGEN_DIAG_DOMAIN_ANALYSIS,
                          D_PARSEGEN_DIAG_ANALYSIS_LEFT_RECURSIVE))      &&
-             (diag[0].level() == severity::note)                        &&
+             (diag[0].level() == DSeverity::note)                        &&
              (std::strstr(diag[0].text(), "'E'") != nullptr)            &&
-             (f.derived().any(feature::left_recursion))                 &&
-             (g.uses().any(feature::left_recursion))                    );
+             (f.derived().any(DFeature::left_recursion))                 &&
+             (g.uses().any(DFeature::left_recursion))                    );
 }
 
 /*
@@ -322,7 +322,7 @@ d_tests_parsegen_analysis_left_indirect
 */
 bool d_tests_parsegen_analysis_left_indirect(void)
 {
-    fixed_diagnostics<32u, 2048u> diag;
+    DFixedDiagnostics<32u, 2048u> diag;
     scratch                       g;
     scratch_facts                 f;
 
@@ -414,7 +414,7 @@ bool d_tests_parsegen_analysis_left_consuming_prefix(void)
              (settle(g, f, nullptr))                        &&
              (f.analyze(g, nullptr))                        &&
              (!f.left_recursive(g.index_of("C")))           &&
-             (!g.uses().any(feature::left_recursion))       );
+             (!g.uses().any(DFeature::left_recursion))       );
 }
 
 /*
@@ -428,14 +428,14 @@ d_tests_parsegen_analysis_unreachable
 */
 bool d_tests_parsegen_analysis_unreachable(void)
 {
-    fixed_diagnostics<32u, 2048u> diag;
+    DFixedDiagnostics<32u, 2048u> diag;
     scratch                       g;
     scratch_facts                 f;
 
     if ( (!ready(g))                                                    ||
          (!g.define("Start", g.sequence({ g.literal("a"),
                                           g.ref("Used") })))            ||
-         (!g.define("Used", g.klass(charset::of("0-9"))))               ||
+         (!g.define("Used", g.klass(DCharset::of("0-9"))))               ||
          (!g.define("Orphan", g.literal("never")))                      ||
          (!settle(g, f, &diag))                                         ||
          (!f.analyze(g, &diag))                                         )
@@ -451,7 +451,7 @@ bool d_tests_parsegen_analysis_unreachable(void)
     }
 
     return ( (!diag.failed())                                       &&
-             (diag.tally_of(severity::warning) == 1u)               &&
+             (diag.tally_of(DSeverity::warning) == 1u)               &&
              (diag[0].is(D_PARSEGEN_DIAG_DOMAIN_ANALYSIS,
                          D_PARSEGEN_DIAG_ANALYSIS_UNREACHABLE))     &&
              (std::strstr(diag[0].text(), "Orphan") != nullptr)     );
@@ -467,10 +467,10 @@ d_tests_parsegen_analysis_unproductive
 */
 bool d_tests_parsegen_analysis_unproductive(void)
 {
-    fixed_diagnostics<32u, 2048u> diag;
+    DFixedDiagnostics<32u, 2048u> diag;
     scratch                       g;
     scratch_facts                 f;
-    const charset                 nothing;
+    const DCharset                 nothing;
 
     // an empty class accepts no symbol at all
     if ( (!ready(g))                            ||
@@ -510,16 +510,16 @@ bool d_tests_parsegen_analysis_disjoint(void)
     }
 
     const re_std::int32_t clean = g.ordered({
-        g.klass(charset::of("0-9")),
-        g.klass(charset::of("a-z")) });
+        g.klass(DCharset::of("0-9")),
+        g.klass(DCharset::of("a-z")) });
 
     const re_std::int32_t overlapping = g.ordered({
-        g.klass(charset::of("0-9")),
-        g.klass(charset::of("5-9A-F")) });
+        g.klass(DCharset::of("0-9")),
+        g.klass(DCharset::of("5-9A-F")) });
 
     const re_std::int32_t nullable_alt = g.ordered({
-        g.star(g.klass(charset::of("0-9"))),
-        g.klass(charset::of("a-z")) });
+        g.star(g.klass(DCharset::of("0-9"))),
+        g.klass(DCharset::of("a-z")) });
 
     if ( (!g.define("S", g.sequence({ clean, overlapping, nullable_alt })))  ||
          (!settle(g, f, nullptr))                                            ||
@@ -546,22 +546,22 @@ d_tests_parsegen_analysis_routing
 */
 bool d_tests_parsegen_analysis_routing(void)
 {
-    fixed_registry<4u> reg;
+    DFixedRegistry<4u> reg;
     scratch            g;
     scratch_facts      f;
-    stage              peg = {};
-    stage              lr  = {};
+    DStage              peg = {};
+    DStage              lr  = {};
 
     peg.name    = "peg";
     peg.kind    = static_cast<re_std::uint32_t>(DStageKind::family);
-    peg.rejects = feature::left_recursion | feature::unordered_choice;
+    peg.rejects = DFeature::left_recursion | DFeature::unordered_choice;
 
     // a single capability needs the set spelling: `feature` is a scoped enum
     // precisely so that it cannot drift into an integer field by accident
     lr.name     = "lr";
     lr.kind     = static_cast<re_std::uint32_t>(DStageKind::family);
-    lr.provides = DFeatureSet(feature::left_recursion);
-    lr.rejects  = DFeatureSet(feature::syntactic_predicate);
+    lr.provides = DFeatureSet(DFeature::left_recursion);
+    lr.rejects  = DFeatureSet(DFeature::syntactic_predicate);
 
     if ( (!ready(g))                ||
          (!define_sum(g))           ||
@@ -572,7 +572,7 @@ bool d_tests_parsegen_analysis_routing(void)
         return false;
     }
 
-    const stage* const before = reg.select(DStageKind::family,
+    const DStage* const before = reg.select(DStageKind::family,
                                            g.uses(),
                                            nullptr);
 
@@ -584,7 +584,7 @@ bool d_tests_parsegen_analysis_routing(void)
         return false;
     }
 
-    const stage* const after = reg.select(DStageKind::family,
+    const DStage* const after = reg.select(DStageKind::family,
                                           g.uses(),
                                           nullptr);
 

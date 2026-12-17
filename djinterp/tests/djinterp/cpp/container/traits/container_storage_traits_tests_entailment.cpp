@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]             container_storage_traits_tests_entailment.cpp
 *
-*   Section IV - static_storage_implies_constexpr_size, the per-type form of the
+*   Section 4 - static_storage_implies_constexpr_size, the per-type form of the
 * formal entailment site(c) = stat => stage(|c|) = c: an inline (static) footprint
 * forces a compile-time-expressible SIZE.  It holds iff the siting has no static
 * component OR the size is compile-time - so it is vacuously true for dynamic /
@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_storage_traits_tests_entailment.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

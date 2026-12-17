@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/ext/check/dext_cmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dext_cmake.h"  // corresponding header
 // std
@@ -22,7 +22,7 @@
 #include <string.h>  // memset, strcmp, strlen, strrchr
 // djinterp
 #include "../../../../../../inc/djinterp/tools/dawk/ext/cmake/dcmake.h"  // d_cmake_read
-#include "../../../../../../inc/djinterp/tools/dawk/dss.h"               // D_DSS_NO_INDEX
+#include "../../../../../../inc/djinterp/tools/dawk/dss.h"  // D_DSS_NO_INDEX
 
 
 // dj_internal_build

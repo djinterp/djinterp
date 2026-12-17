@@ -60,7 +60,7 @@
 * path:      /tests/djinterp/modules/test/cpp/output/test_report_runner_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.22
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -92,6 +92,12 @@ VIII. CONVENIENCE      (test_report_runner_tests_convenience.cpp)
 
 IX.   COMPRESS         (test_report_runner_tests_compress.cpp)
       --------------------------------------------------------
+
+X.    PARITY           (test_report_runner_tests_parity.cpp)
+      ------------------------------------------------------
+
+XI.   DOCUMENTS' PARITY (test_report_runner_tests_parity_documents.cpp)
+      ----------------------------------------------------------------
 */
 
 #ifndef DJINTERP_TESTS_TEST_REPORT_RUNNER_TESTS_
@@ -836,6 +842,26 @@ bool tests_report_runner_compress_store_is_loose();
 
 #endif  // D_TEST_REPORT_ENABLE_ARCHIVE
 
+// X.    PARITY   (test_report_runner_tests_parity.cpp)
+bool tests_report_runner_parity_console();
+
+bool tests_report_runner_parity_table();
+
+bool tests_report_runner_parity_values();
+
+// XI.   DOCUMENTS' PARITY   (test_report_runner_tests_parity_documents.cpp)
+bool tests_report_runner_parity_content();
+
+bool tests_report_runner_parity_design();
+
+bool tests_report_runner_parity_pdf();
+
+bool tests_report_runner_parity_layout();
+
+bool tests_report_runner_parity_packing();
+
+bool tests_report_runner_parity_finish();
+
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
 
@@ -1238,6 +1264,58 @@ dt::DModuleSpec report_runner_spec()
                       "any other type is rendered through its stream "
                       "insertion operator",
                       &tests_report_runner_to_report_string_generic },
+                }
+            },
+            dt::DBlockSpec{
+                "parity",
+                "Parity with the C builder, test_report_runner.h: the same "
+                "calls to a builder in each tier print the same console, "
+                "byte for byte, and finish with the same exit code.",
+                {
+                    { "tests_report_runner_parity_console",
+                      "300 random runs of every call, in colour and not, in "
+                      "every unit of time: one console, one exit code",
+                      &tests_report_runner_parity_console },
+                    { "tests_report_runner_parity_table",
+                      "the table runner in each tier, passing, failing and "
+                      "empty, prints and answers alike",
+                      &tests_report_runner_parity_table },
+                    { "tests_report_runner_parity_values",
+                      "D_CHECK_EQ and the C checks of a value show the same "
+                      "values, integers to their extremes",
+                      &tests_report_runner_parity_values },
+                }
+            },
+            dt::DBlockSpec{
+                "documents' parity",
+                "Parity with C's documents: the same random reports, in "
+                "each tier, render the same bytes through every renderer, "
+                "pack the same, and finish writing the same files.",
+                {
+                    { "tests_report_runner_parity_content",
+                      "200 reports: every key and its near misses bind "
+                      "alike; each key's content, plain and Markdown",
+                      &tests_report_runner_parity_content },
+                    { "tests_report_runner_parity_design",
+                      "200 reports and options: the page design through "
+                      "plain, Markdown, HTML and XML",
+                      &tests_report_runner_parity_design },
+                    { "tests_report_runner_parity_pdf",
+                      "60 reports and options through each canvas "
+                      "renderer, raw: one file, the date masked",
+                      &tests_report_runner_parity_pdf },
+                    { "tests_report_runner_parity_layout",
+                      "the layout module's example; 200 reports through "
+                      "the interpreter, in all four renderers",
+                      &tests_report_runner_parity_layout },
+                    { "tests_report_runner_parity_packing",
+                      "120 sets of documents, loose, compressed and in "
+                      "containers: one answer, one payload",
+                      &tests_report_runner_parity_packing },
+                    { "tests_report_runner_parity_finish",
+                      "60 runs writing PDFs, split and not, named three "
+                      "ways, packed three ways: one console",
+                      &tests_report_runner_parity_finish },
                 }
             },
         }

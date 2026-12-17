@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/cpp/text/text_pattern.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -465,7 +465,7 @@ public:
             {
                 const std::string* v = _captures.find(seg.text);
 
-                if (v != nullptr)
+                if (v != D_NULLPTR)
                 {
                     out.append(*v);
                 }

@@ -12,6 +12,28 @@
 * sources against SQLite 3.7.17 or later, and link SQLite - or, where there
 * is none, as stubs that report D_DB_UNSUPPORTED (D_CFG_SQLITE).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/c/sqlite/sqlite.h"
+*     struct sqlite3* db;
+*     int64_t         n;
+*     d_sqlite_open("app.db", &db);
+*     d_sqlite_exec(db, "CREATE TABLE IF NOT EXISTS t (x INTEGER)");
+*     d_sqlite_query_int64(db, &n, "SELECT count(*) FROM t");
+*     d_sqlite_close(db);
+*
+*   Each call returns 0 or the SQLite result code of its failure.
+*
+* OPTIONS
+* -------
+*   Those of its modules: each module header lists its own.
+*
+* CONFIGURATION
+* -------------
+*   cfg_sqlite_common.h's D_CFG_SQLITE builds the layer over SQLite (1) or as
+* stubs that answer D_DB_UNSUPPORTED (0), by default whether sqlite3.h can be
+* found. cfg_sqlite_connection.h sets up the connections the layer opens.
+*
 *
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite.h
 * link(s):   TBA
@@ -19,8 +41,8 @@
 *                                                            revised: 2026.10.15
 *******************************************************************************/
 
-#ifndef DJINTERP_C_DB_SQLITE_SQLITE_H
-#define DJINTERP_C_DB_SQLITE_SQLITE_H 1
+#ifndef DJINTERP_C_DB_SQLITE_H
+#define DJINTERP_C_DB_SQLITE_H 1
 
 // djinterp
 #include "./sqlite_common.h"       // foundation: versions, features, results
@@ -33,4 +55,4 @@
 #include "./sqlite_settings.h"     // foreign keys, journal, versions, pragmas
 #include "./sqlite_maintenance.h"  // vacuum, analyze, checks, backups
 
-#endif  // DJINTERP_C_DB_SQLITE_SQLITE_H
+#endif  // DJINTERP_C_DB_SQLITE_H

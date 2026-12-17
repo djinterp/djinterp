@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_stream.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./net_tests.h"  // corresponding header
 // djinterp
@@ -193,18 +193,16 @@ d_tests_net_dispatch_edges(
                                 0u,
                                 D_NET_ERROR_INVALID_ARGUMENT)) &&
                            (!d_net_connection_is_open(&empty)) );
-    const bool nothing = ( (d_tests_net_result_is(
-                                d_net_connection_read(&liar,
-                                                      NULL,
-                                                      0u),
-                                0u,
-                                D_NET_OK)) &&
-                           (d_tests_net_result_is(
-                                d_net_connection_write(&liar,
-                                                       NULL,
-                                                       0u),
-                                0u,
-                                D_NET_OK)) );
+    const bool nothing = ( (d_tests_net_result_is(d_net_connection_read(&liar,
+                                                                        NULL,
+                                                                        0u),
+                                                  0u,
+                                                  D_NET_OK)) &&
+                           (d_tests_net_result_is(d_net_connection_write(&liar,
+                                                                         NULL,
+                                                                         0u),
+                                                  0u,
+                                                  D_NET_OK)) );
 
     result = D_TESTS_NET_ASSERT(refused,
                                 TEST,
@@ -244,18 +242,16 @@ d_tests_net_dispatch(
                         (empty.vtable == NULL)                        &&
                         (!d_net_connection_init(NULL,
                                                 &LIAR_OPERATIONS)) );
-    const bool held = ( (d_tests_net_result_is(
-                             d_net_connection_read(&liar,
-                                                   &octet,
-                                                   1u),
-                             0u,
-                             D_NET_ERROR_UNKNOWN)) &&
-                        (d_tests_net_result_is(
-                             d_net_connection_write(&liar,
-                                                    &octet,
-                                                    1u),
-                             0u,
-                             D_NET_ERROR_UNKNOWN)) );
+    const bool held = ( (d_tests_net_result_is(d_net_connection_read(&liar,
+                                                                     &octet,
+                                                                     1u),
+                                               0u,
+                                               D_NET_ERROR_UNKNOWN)) &&
+                        (d_tests_net_result_is(d_net_connection_write(&liar,
+                                                                      &octet,
+                                                                      1u),
+                                               0u,
+                                               D_NET_ERROR_UNKNOWN)) );
 
     result = D_TESTS_NET_ASSERT(init,
                                 TEST,

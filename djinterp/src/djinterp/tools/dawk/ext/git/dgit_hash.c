@@ -14,19 +14,21 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_hash.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header
 // std
 #include <string.h>  // memcpy, memmove, memset
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
-                                                     // uint64_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
+                                                             // uint32_t,
+                                                             // uint64_t
 
-// d_internal_sha256_k
+
+// dj_internal_sha256_k
 //   constant: SHA-256's round constants, the first 32 bits of the
 //   fractional parts of the cube roots of the first 64 primes.
-static const uint32_t d_internal_sha256_k[64] =
+static const uint32_t dj_internal_sha256_k[64] =
 {
     0x428a2f98u, 0x71374491u, 0xb5c0fbcfu, 0xe9b5dba5u,
     0x3956c25bu, 0x59f111f1u, 0x923f82a4u, 0xab1c5ed5u,
@@ -251,7 +253,7 @@ d_internal_sha256_block(
                             ^ d_internal_rotr(v[4],
                                               25u);
         const uint32_t ch = (v[4] & v[5]) ^ (~v[4] & v[6]);
-        const uint32_t t1 = v[7] + s1 + ch + d_internal_sha256_k[at] + w[at];
+        const uint32_t t1 = v[7] + s1 + ch + dj_internal_sha256_k[at] + w[at];
         const uint32_t s0 = d_internal_rotr(v[0],
                                             2u)
                             ^ d_internal_rotr(v[0],

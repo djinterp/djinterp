@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_strings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -1086,8 +1086,10 @@ d_tests_imap_refusal_check(
                   (whole.length > 0u) );
 
     // every length short of the whole
-    for (size_t limit = 0u; ( (held)                 &&
-                              (limit < whole.length) ); ++limit)
+    for (size_t limit = 0u;
+         ( (held)                 &&
+           (limit < whole.length) );
+         ++limit)
     {
         d_tests_imap_capture_init(&part,
                                   limit);

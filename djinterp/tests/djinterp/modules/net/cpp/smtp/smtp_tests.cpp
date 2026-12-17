@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/modules/net/cpp/smtp/smtp_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./smtp_tests.hpp"  // corresponding header
 
@@ -1265,9 +1265,8 @@ tests_smtp_attached_tls(
     const bool               secure    = session.is_secure();
     const smtp::DReplyResult signed_in = session.authenticate(
                                                      internal::alice());
-    const smtp::DReportResult sent     = session.send(
-                                                     internal::letter(false),
-                                                     internal::BODY);
+    const smtp::DReportResult sent     = session.send(internal::letter(false),
+                                                      internal::BODY);
 
     (void)session.quit();
 
@@ -1432,15 +1431,14 @@ tests_smtp_tls_paths()
                                              implicit,
                                              internal::tls_server(files,
                                                                   true));
-    const smtp::DReportResult sent     = smtp::send(
-                                             internal::tls_client(
-                                                 implicit,
-                                                 files,
-                                                 smtp::DSecurity::tls,
-                                                 ""),
-                                             internal::alice(),
-                                             internal::letter(false),
-                                             internal::BODY);
+    const smtp::DReportResult sent     = smtp::send(internal::tls_client(
+                                                        implicit,
+                                                        files,
+                                                        smtp::DSecurity::tls,
+                                                        ""),
+                                                    internal::alice(),
+                                                    internal::letter(false),
+                                                    internal::BODY);
 
     internal::finish(implicit);
     result = D_TESTS_NET_CHECK( (started2)             &&

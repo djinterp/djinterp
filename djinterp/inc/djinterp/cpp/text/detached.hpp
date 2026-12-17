@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/text/detached.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -79,11 +79,13 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
+// forward declarations
 template<typename Facade>
 class DDetached;
 
 NS_INTERNAL
 
+    // forward declarations
     struct detached_access;
 
 NS_END  // internal
@@ -146,7 +148,7 @@ public:
     /**
      * @brief Constructs an empty handle, owning nothing.
      */
-    DDetached() noexcept
+    DDetached() D_NOEXCEPT
     :   m_node()
     {}
 
@@ -158,7 +160,7 @@ public:
      */
     DDetached(
         DDetached&& _other
-    ) noexcept
+    ) D_NOEXCEPT
     :   m_node(std::move(_other.m_node))
     {}
 
@@ -176,19 +178,11 @@ public:
                    (is_detached_convertible<Other, Facade>::value) )>::type>
     DDetached(
         DDetached<Other>&& _other
-    ) noexcept
+    ) D_NOEXCEPT
     :   m_node(std::move(_other.m_node))
     {
         return;
     }
-
-    DDetached(
-        const DDetached&
-    ) = delete;
-
-    DDetached& operator=(
-        const DDetached&
-    ) = delete;
 
     /**
      * @brief Frees this handle's node, if any, then takes another's.
@@ -198,7 +192,7 @@ public:
      */
     DDetached& operator=(
         DDetached&& _other
-    ) noexcept
+    ) D_NOEXCEPT
     {
         m_node = std::move(_other.m_node);
 
@@ -233,7 +227,7 @@ public:
     /**
      * @brief Frees the node now, leaving the handle empty.
      */
-    void reset() noexcept
+    void reset() D_NOEXCEPT
     {
         m_node.reset();
 
@@ -247,7 +241,7 @@ public:
      *
      * @return true while it does.
      */
-    bool valid() const noexcept
+    bool valid() const D_NOEXCEPT
     {
         return static_cast<bool>(m_node);
     }
@@ -258,7 +252,7 @@ public:
      * @return true while it does.
      */
     explicit
-    operator bool() const noexcept
+    operator bool() const D_NOEXCEPT
     {
         return static_cast<bool>(m_node);
     }
@@ -324,12 +318,16 @@ public:
      *
      * @return the node, or NULL.
      */
-    node_type* backend_handle() const noexcept
+    node_type* backend_handle() const D_NOEXCEPT
     {
         return m_node.get();
     }
 
 private:
+    D_DELETED_FN(DDetached(const DDetached&))
+
+    D_DELETED_FN(DDetached& operator=(const DDetached&))
+
     template<typename>
     friend class DDetached;
 
@@ -372,24 +370,24 @@ NS_INTERNAL
             DDetached<Facade>& _child
         )
         {
-            static_assert(std::is_same<Node, typename Facade::node_type>::value,
-                          "a node adopts only a node of its own type");
+            D_STATIC_ASSERT(
+                (std::is_same<Node, typename Facade::node_type>::value),
+                "a node adopts only a node of its own type");
 
-            Node*       node = _child.m_node.get();
-            const Node* above;
+            Node* node = _child.m_node.get();
 
             if ( (!_parent) ||
                  (!node) )
             {
-                return nullptr;
+                return D_NULLPTR;
             }
 
             // the node would own itself, and never be freed
-            for (above = _parent; above; above = above->parent)
+            for (const Node* above = _parent; above; above = above->parent)
             {
                 if (above == node)
                 {
-                    return nullptr;
+                    return D_NULLPTR;
                 }
             }
 

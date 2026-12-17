@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_builtin_backend.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -56,10 +56,12 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "./pdf_backend.hpp"  // DPdfBackend, DPdfCompression
-#include "../../../c/util/compress/compress.h"  // d_compress, D_CODEC_ID_ZLIB
-#include "../../../c/util/ostream/ostream.h"  // d_ostream_init_fixed
-#include "../../../c/text/ostream_format.h"  // d_ostream_write_double
+#include "./pdf_backend.hpp"                       // DPdfBackend,
+                                                   // DPdfCompression
+#include "../../../c/util/compress/compress.h"     // d_compress,
+                                                   // D_CODEC_ID_ZLIB
+#include "../../../c/util/ostream/ostream.h"       // d_ostream_init_fixed
+#include "../../../c/text/ostream_format.h"        // d_ostream_write_double
 #include "../../../config/cpp/util/pdf/cfg_pdf.h"  // D_INTERNAL_PDF_COMPRESS
 
 
@@ -111,7 +113,7 @@ NS_INTERNAL
                 continue;
             }
 
-            char buf[8];
+            char buf[8];  // filled before it is read
 
             std::snprintf(buf,
                           sizeof(buf),
@@ -141,9 +143,9 @@ NS_INTERNAL
         double _v
     )
     {
-        char              buf[64];
-        dj_ostream        os;
-        dj_ostream_fixed  fixed;
+        dj_ostream       os;       // filled before it is read
+        dj_ostream_fixed fixed;    // filled before it is read
+        char             buf[64];  // filled before it is read
 
         (void)d_ostream_init_fixed(&os,
                                    &fixed,
@@ -193,33 +195,130 @@ NS_INTERNAL
         }
     }
 
+#if D_INTERNAL_PDF_OS_WINDOWS
+
+    /**
+     * @brief Breaks a time down into local time, with localtime_s.
+     *
+     * @param[in]  _time   the time.
+     * @param[out] _parts  receives its parts.
+     * @return true if the C library could break it down.
+     */
+    inline
+    bool
+    pdf_local_time(
+        const std::time_t& _time,
+        std::tm&           _parts
+    )
+    {
+        return (::localtime_s(&_parts,
+                              &_time) == 0);
+    }
+
+#else  // !D_INTERNAL_PDF_OS_WINDOWS
+
+    /**
+     * @brief Breaks a time down into local time, with std::localtime.
+     *
+     * @param[in]  _time   the time.
+     * @param[out] _parts  receives its parts.
+     * @return true if the C library could break it down.
+     */
+    inline
+    bool
+    pdf_local_time(
+        const std::time_t& _time,
+        std::tm&           _parts
+    )
+    {
+        const std::tm* const local = std::localtime(&_time);
+
+        if (local == D_NULLPTR)
+        {
+            return false;
+        }
+
+        _parts = *local;
+
+        return true;
+    }
+
+#endif  // D_INTERNAL_PDF_OS_WINDOWS
+
     /**
      * @brief Gives the local time now as a PDF date string, "D:YYYYMMDDHHmmSS".
      *
-     * @return the date string.
+     * @return the date string; empty where the C library cannot break the time
+     *         down or it does not take those 16 characters, as the C writer's
+     *         d_pdf_creation_date.
      */
     inline
     std::string
     pdf_creation_date()
     {
-        std::time_t now = std::time(nullptr);
-        std::tm     tmv;
-        char        buf[32];
+        const std::time_t now   = std::time(D_NULLPTR);
+        std::tm           parts = std::tm();
+        char              buf[32];  // filled before it is read
 
-    #if D_INTERNAL_PDF_OS_WINDOWS
-        ::localtime_s(&tmv,
-                      &now);
-    #else
-        tmv = *std::localtime(&now);
-    #endif
-
-        std::strftime(buf,
-                      sizeof(buf),
-                      "D:%Y%m%d%H%M%S",
-                      &tmv);
+        if ( (!pdf_local_time(now,
+                              parts)) ||
+             (std::strftime(buf,
+                            sizeof(buf),
+                            "D:%Y%m%d%H%M%S",
+                            &parts) != 16u) )
+        {
+            return std::string();
+        }
 
         return std::string(buf);
     }
+
+#if D_ENV_COMPILER_MSVC_FAMILY
+
+    /**
+     * @brief Opens a file to write in binary, with fopen_s: the Microsoft
+     *        runtime deprecates fopen (an error under /sdl).
+     *
+     * @param[in] _path  the file's path; not null.
+     * @return the file, or nullptr if it will not open.
+     */
+    inline
+    std::FILE*
+    pdf_open_write(
+        const char* _path
+    )
+    {
+        std::FILE* fp = D_NULLPTR;
+
+        if (::fopen_s(&fp,
+                      _path,
+                      "wb") != 0)
+        {
+            return D_NULLPTR;
+        }
+
+        return fp;
+    }
+
+#else  // !D_ENV_COMPILER_MSVC_FAMILY
+
+    /**
+     * @brief Opens a file to write in binary, with std::fopen.
+     *
+     * @param[in] _path  the file's path; not null.
+     * @return the file, or nullptr if it will not open.
+     */
+    inline
+    std::FILE*
+    pdf_open_write(
+        const char* _path
+    )
+    {
+        return std::fopen(_path,
+                          "wb");
+    }
+
+#endif  // D_ENV_COMPILER_MSVC_FAMILY
 
     /**
      * @brief Records where an object starts and writes its "N 0 obj" marker.
@@ -236,10 +335,9 @@ NS_INTERNAL
         int                       _obj_num
     )
     {
-        char buf[32];
-
         _offsets[static_cast<std::size_t>(_obj_num)] = _out.size();
 
+        char buf[32];  // filled before it is read
         std::snprintf(buf,
                       sizeof(buf),
                       "%d 0 obj\n",
@@ -364,11 +462,10 @@ NS_INTERNAL
 
         for (std::size_t i = 0; i < _length; ++i)
         {
-            const unsigned a = (i >= _bpp) ? _row[i - _bpp] : 0u;
-            const unsigned b = _above[i];
-            const unsigned c = (i >= _bpp) ? _above[i - _bpp] : 0u;
+            const unsigned a         = (i >= _bpp) ? _row[i - _bpp] : 0u;
+            const unsigned b         = _above[i];
+            const unsigned c         = (i >= _bpp) ? _above[i - _bpp] : 0u;
             unsigned       predicted = 0u;
-            unsigned char  value;
 
             switch (_filter)
             {
@@ -381,7 +478,8 @@ NS_INTERNAL
                 default: predicted = 0u;                          break;
             }
 
-            value   = static_cast<unsigned char>((_row[i] - predicted) & 0xffu);
+            unsigned char value =
+                static_cast<unsigned char>((_row[i] - predicted) & 0xffu);
             _out[i] = value;
             sum    += (value < 128u) ? value : (256u - value);
         }
@@ -1001,20 +1099,7 @@ public:
             return false;
         }
 
-    #if D_ENV_COMPILER_MSVC_FAMILY
-        // the Microsoft runtime deprecates fopen (an error under /sdl)
-        std::FILE* fp = nullptr;
-
-        if (::fopen_s(&fp,
-                      _path,
-                      "wb") != 0)
-        {
-            fp = nullptr;
-        }
-    #else
-        std::FILE* fp = std::fopen(_path,
-                                   "wb");
-    #endif
+        std::FILE* const fp = internal::pdf_open_write(_path);
 
         if (!fp)
         {
@@ -1511,7 +1596,6 @@ private:
         int                       _level
     )
     {
-        char        buf[160];
         std::size_t colors = 3;
         const char* cs     = "/DeviceRGB";
         std::string data   = image_samples(_img,
@@ -1531,6 +1615,7 @@ private:
                                    _offsets,
                                    _obj_num);
         _out += "<< /Type /XObject /Subtype /Image";
+        char buf[160];  // filled before it is read
         std::snprintf(buf,
                       sizeof(buf),
                       " /Width %zu /Height %zu",
@@ -1594,7 +1679,6 @@ private:
         int                       _level
     )
     {
-        char        buf[64];
         std::string packed;
 
         _flate = ( (_flate) &&
@@ -1606,6 +1690,7 @@ private:
                                    _offsets,
                                    _obj_num);
         _out += "<< /Length ";
+        char buf[64];  // filled before it is read
         std::snprintf(buf,
                       sizeof(buf),
                       "%zu",
@@ -1656,8 +1741,7 @@ private:
         const std::vector<std::string>& _fonts
     ) const
     {
-        DLayout layout;
-        char    buf[64];
+        DLayout layout = DLayout();
 
         layout.font_count      = _fonts.size();
         layout.image_count     = m_images.size();
@@ -1670,6 +1754,7 @@ private:
         layout.total_objs = 3 + layout.font_count + layout.image_count +
                             (2 * layout.page_count);
 
+        char buf[64];  // filled before it is read
         for (std::size_t f = 0; f < layout.font_count; ++f)
         {
             std::snprintf(buf,
@@ -1709,7 +1794,6 @@ private:
     )
     {
         std::string kids;
-        char        buf[64];
 
         internal::pdf_begin_object(_out,
                                    _offsets,
@@ -1717,6 +1801,7 @@ private:
         _out += "<< /Type /Catalog /Pages 2 0 R >>\n";
         _out += "endobj\n";
 
+        char buf[64];  // filled before it is read
         for (std::size_t p = 0; p < _layout.page_count; ++p)
         {
             std::snprintf(buf,
@@ -1842,7 +1927,6 @@ private:
                                       ? DPdfSize(612.0, 792.0)
                                       : m_pages[_p].size;
         std::string content;
-        char        buf[64];
 
         if (!_layout.synth_page)
         {
@@ -1868,6 +1952,7 @@ private:
         }
 
         _out += " >> /Contents ";
+        char buf[64];  // filled before it is read
         std::snprintf(buf,
                       sizeof(buf),
                       "%d 0 R",
@@ -1903,9 +1988,9 @@ private:
     )
     {
         const std::size_t xref_offset = _out.size();
-        char              buf[64];
 
         _out += "xref\n";
+        char buf[64];  // filled before it is read
         std::snprintf(buf,
                       sizeof(buf),
                       "0 %zu\n",

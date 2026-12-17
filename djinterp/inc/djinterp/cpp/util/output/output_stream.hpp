@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/cpp/util/output/output_stream.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -106,13 +106,14 @@ TABLE OF CONTENTS
 #include <functional>  // std::less: the move's pointer test
 #include <iterator>    // std::output_iterator_tag
 // djinterp
-#include "../../djinterp.hpp"  // framework root
-#include "../../../c/util/ostream/ostream.h"  // struct dj_ostream
+#include "../../djinterp.hpp"                         // framework root
+#include "../../../c/util/ostream/ostream.h"          // struct dj_ostream
 #include "../../../c/util/ostream/ostream_console.h"  // d_ostream_init_console
-#include "../../../c/util/ostream/ostream_file.h"  // d_ostream_open_file
+#include "../../../c/util/ostream/ostream_file.h"     // d_ostream_open_file
 #include "../../../config/c/util/ostream/cfg_ostream.h"  // D_CFG_OSTREAM_BUFFER_SIZE
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // int32_t, INT64_MAX
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // int32_t,
+                                                       // RE_STD_HAS_INT64
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std
@@ -311,10 +312,7 @@ private:
     static
     struct dj_ostream_cursor empty() D_NOEXCEPT
     {
-        struct dj_ostream_cursor cursor;
-
-        cursor.cur = D_NULLPTR;
-        cursor.end = D_NULLPTR;
+        struct dj_ostream_cursor cursor = { D_NULLPTR, D_NULLPTR };
 
         return cursor;
     }
@@ -744,7 +742,7 @@ public:
     }
 
 #if ( (D_ENV_HAS_LONG_LONG) &&                                                 \
-      (defined(INT64_MAX)) )
+      (RE_STD_HAS_INT64) )
     /**
      * @brief Writes a long long in decimal, converted in place, with no locale.
      *
@@ -906,7 +904,7 @@ public:
     }
 
 #if ( (D_ENV_HAS_LONG_LONG) &&                                                 \
-      (defined(INT64_MAX)) )
+      (RE_STD_HAS_INT64) )
     /**
      * @brief Writes a long long in decimal, as print does.
      *
@@ -1326,10 +1324,7 @@ private:
      */
     void reset() D_NOEXCEPT
     {
-        struct dj_pack_sink none;
-
-        none.write   = D_NULLPTR;
-        none.context = D_NULLPTR;
+        struct dj_pack_sink none = { D_NULLPTR, D_NULLPTR };
 
         (void)d_ostream_init(&m_stream,
                              none,

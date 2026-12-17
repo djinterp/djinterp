@@ -51,7 +51,8 @@ TABLE OF CONTENTS
 #include "../../precision/fixed_point.h"     // d_internal_math_exp_fixed_*_dbl,
                                              // d_internal_math_exp_pow2_dbl
 #include "../../core/float_order.h"          // d_internal_math_binade_of_dbl
-#include "../../core/math_common.h"          // D_MATH_FN, D_MATH_DBL_EVAL_WIDE
+#include "../../core/math_common.h"          // D_CONSTEXPR_CPP14_INLINE,
+                                             // D_MATH_DBL_EVAL_WIDE
 // d_internal_math_remainder_pure_dbl, d_internal_math_fmod_pure_dbl
 #include "../../core/remainder.h"
 // the parts before this one whose names it uses
@@ -77,7 +78,7 @@ TABLE OF CONTENTS
 // shares, the kernel's own without its family; elementary.h and
 // tangent.h give the float and long double ones (S519).
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_sin_pure(
     double _x
 )
@@ -93,7 +94,7 @@ d_math_sin(
     return d_math_sin_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_cos_pure(
     double _x
 )
@@ -109,7 +110,7 @@ d_math_cos(
     return d_math_cos_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_tan_pure(
     double _x
 )

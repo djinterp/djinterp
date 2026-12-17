@@ -80,7 +80,7 @@ struct DFrontRequest
 int
 front_job(
     kit::DProgram&       _program,
-    kit::command         _command,
+    kit::DCommand         _command,
     const DFrontRequest& _request,
     int&                 _job
 )
@@ -140,7 +140,7 @@ front_job(
 int
 run_front(
     kit::DProgram&       _program,
-    kit::command         _command,
+    kit::DCommand         _command,
     const DFrontRequest& _request
 )
 {
@@ -250,7 +250,7 @@ run_gen_front(
                           "write a sheet's header, in C or C++: bitwisedom "
                           "gen, as build scripts have always called it");
     const auto   request = std::make_shared<DFrontRequest>();
-    kit::command root(program);
+    kit::DCommand root(program);
 
     root.add_option("SHEET",
                     request->gen.sheet,
@@ -274,7 +274,7 @@ run_gen_front(
         .expected(2)
         .group("Examples");
     program.set_main(
-        [request](kit::DProgram& _p, kit::command _c)
+        [request](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_front(_p,
                              _c,

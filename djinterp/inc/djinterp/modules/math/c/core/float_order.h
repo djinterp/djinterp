@@ -66,7 +66,8 @@ TABLE OF CONTENTS
 #include <float.h>           // FLT_MANT_DIG ... LDBL_EPSILON
 #include <math.h>            // HUGE_VAL
 // djinterp
-#include "./math_common.h"   // D_MATH_FN, dj_math_umax, D_MATH_UMAX_MAX
+#include "./math_common.h"   // D_CONSTEXPR_CPP14_INLINE, dj_math_umax,
+                             // D_MATH_UMAX_MAX
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -100,7 +101,7 @@ struct dj_internal_math_binade_f
 // least first, each square 2^(2^k) formed only while a bit above k remains,
 // so that none passes 2^|_exponent|; for a negative exponent, then, its
 // reciprocal, one exact division.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_pow2_f(
     int _exponent
 )
@@ -132,7 +133,7 @@ d_internal_math_pow2_f(
 // splits a value into halves whose products are exact (Dekker's product):
 // written out for the precisions there are - 24, 53, 64 and 113 bits - so
 // that no call builds it, and built for any other.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_veltkamp_f(void)
 {
 #if (FLT_MANT_DIG == 24)
@@ -154,7 +155,7 @@ d_internal_math_veltkamp_f(void)
 // itself up toward 1 and dividing once at the end; no value it forms leaves
 // the normal range, so every step is exact and, from C++14, a constant
 // expression.
-D_MATH_FN struct dj_internal_math_binade_f
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_binade_f
 d_internal_math_binade_of_f(
     float _x
 )
@@ -218,7 +219,7 @@ d_internal_math_binade_of_f(
 // d_internal_math_true_min_f
 //   the least positive float: the subnormal spacing,
 // FLT_MIN * FLT_EPSILON.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_true_min_f(void)
 {
     return (FLT_MIN * FLT_EPSILON);
@@ -235,7 +236,7 @@ struct dj_internal_math_place_f
     float offset;  // O
 };
 
-D_MATH_FN struct dj_internal_math_place_f
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_place_f
 d_internal_math_place_of_f(
     float _x
 )
@@ -272,7 +273,7 @@ d_internal_math_place_of_f(
 
 // d_internal_math_value_of_f
 //   the inverse of place_of: the value at binade _binade, offset _offset.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_value_of_f(
     int   _binade,
     float _offset
@@ -294,7 +295,7 @@ d_internal_math_value_of_f(
 
 // d_internal_math_umax_bits_f
 //   the bits of dj_math_umax, assuming none is padding.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_math_umax_bits_f(void)
 {
     return (int)(sizeof(dj_math_umax) * 8u);
@@ -304,7 +305,7 @@ d_internal_math_umax_bits_f(void)
 //   2^(P-1), the count of one binade, as dj_math_umax: asked for only where it
 // fits, and the shift clamped so the expression is well-formed where it does
 // not (a 32-bit dj_math_umax and a double's 52).
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_internal_math_full_f(void)
 {
     return ((dj_math_umax)1)
@@ -318,7 +319,7 @@ d_internal_math_full_f(void)
 // them: from their places, so the count is exact wherever it fits
 // dj_math_umax, however far from zero the two lie; it saturates at
 // D_MATH_UMAX_MAX.
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_internal_math_steps_up_f(
     float _from,
     float _to
@@ -368,7 +369,7 @@ d_internal_math_steps_up_f(
 // d_internal_math_climb_f
 //   the value _steps above a non-negative finite _from; +inf past the
 // largest finite value.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_climb_f(
     float        _from,
     dj_math_umax _steps
@@ -430,7 +431,7 @@ d_internal_math_climb_f(
 //   the value _steps below a positive _from, +inf among them; _steps must be
 // fewer than the values in [0, _from), and from +inf at least one - its
 // place lies past the last binade, which value_of does not build.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_descend_f(
     float        _from,
     dj_math_umax _steps
@@ -490,7 +491,7 @@ d_internal_math_descend_f(
 // one value, so next_up(-least) is 0. NaN stays NaN; next_up(+inf) is +inf
 // and next_up(-inf) the most negative finite value.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_next_up_f(
     float _x
 )
@@ -546,7 +547,7 @@ d_math_next_up_f(
     }
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_next_down_f(
     float _x
 )
@@ -565,7 +566,7 @@ d_math_next_down_f(
 // give. So advance(a, steps(a, b)) == b wherever steps(a, b) does not
 // saturate.
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_math_steps_f(
     float _from,
     float _to
@@ -602,7 +603,7 @@ d_math_steps_f(
     }
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_advance_f(
     float        _from,
     dj_math_umax _steps
@@ -666,7 +667,7 @@ struct dj_internal_math_binade_dbl
 // least first, each square 2^(2^k) formed only while a bit above k remains,
 // so that none passes 2^|_exponent|; for a negative exponent, then, its
 // reciprocal, one exact division.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_pow2_dbl(
     int _exponent
 )
@@ -698,7 +699,7 @@ d_internal_math_pow2_dbl(
 // splits a value into halves whose products are exact (Dekker's product):
 // written out for the precisions there are - 24, 53, 64 and 113 bits - so
 // that no call builds it, and built for any other.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_veltkamp_dbl(void)
 {
 #if (DBL_MANT_DIG == 24)
@@ -720,7 +721,7 @@ d_internal_math_veltkamp_dbl(void)
 // itself up toward 1 and dividing once at the end; no value it forms leaves
 // the normal range, so every step is exact and, from C++14, a constant
 // expression.
-D_MATH_FN struct dj_internal_math_binade_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_binade_dbl
 d_internal_math_binade_of_dbl(
     double _x
 )
@@ -784,7 +785,7 @@ d_internal_math_binade_of_dbl(
 // d_internal_math_true_min_dbl
 //   the least positive double: the subnormal spacing,
 // DBL_MIN * DBL_EPSILON.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_true_min_dbl(void)
 {
     return (DBL_MIN * DBL_EPSILON);
@@ -801,7 +802,7 @@ struct dj_internal_math_place_dbl
     double offset;  // O
 };
 
-D_MATH_FN struct dj_internal_math_place_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_place_dbl
 d_internal_math_place_of_dbl(
     double _x
 )
@@ -838,7 +839,7 @@ d_internal_math_place_of_dbl(
 
 // d_internal_math_value_of_dbl
 //   the inverse of place_of: the value at binade _binade, offset _offset.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_value_of_dbl(
     int    _binade,
     double _offset
@@ -860,7 +861,7 @@ d_internal_math_value_of_dbl(
 
 // d_internal_math_umax_bits_dbl
 //   the bits of dj_math_umax, assuming none is padding.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_math_umax_bits_dbl(void)
 {
     return (int)(sizeof(dj_math_umax) * 8u);
@@ -870,7 +871,7 @@ d_internal_math_umax_bits_dbl(void)
 //   2^(P-1), the count of one binade, as dj_math_umax: asked for only where it
 // fits, and the shift clamped so the expression is well-formed where it does
 // not (a 32-bit dj_math_umax and a double's 52).
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_internal_math_full_dbl(void)
 {
     return ((dj_math_umax)1)
@@ -884,7 +885,7 @@ d_internal_math_full_dbl(void)
 // them: from their places, so the count is exact wherever it fits
 // dj_math_umax, however far from zero the two lie; it saturates at
 // D_MATH_UMAX_MAX.
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_internal_math_steps_up_dbl(
     double _from,
     double _to
@@ -934,7 +935,7 @@ d_internal_math_steps_up_dbl(
 // d_internal_math_climb_dbl
 //   the value _steps above a non-negative finite _from; +inf past the
 // largest finite value.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_climb_dbl(
     double       _from,
     dj_math_umax _steps
@@ -996,7 +997,7 @@ d_internal_math_climb_dbl(
 //   the value _steps below a positive _from, +inf among them; _steps must be
 // fewer than the values in [0, _from), and from +inf at least one - its
 // place lies past the last binade, which value_of does not build.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_descend_dbl(
     double       _from,
     dj_math_umax _steps
@@ -1056,7 +1057,7 @@ d_internal_math_descend_dbl(
 // one value, so next_up(-least) is 0. NaN stays NaN; next_up(+inf) is +inf
 // and next_up(-inf) the most negative finite value.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_next_up_dbl(
     double _x
 )
@@ -1112,7 +1113,7 @@ d_math_next_up_dbl(
     }
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_next_down_dbl(
     double _x
 )
@@ -1131,7 +1132,7 @@ d_math_next_down_dbl(
 // give. So advance(a, steps(a, b)) == b wherever steps(a, b) does not
 // saturate.
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_math_steps_dbl(
     double _from,
     double _to
@@ -1168,7 +1169,7 @@ d_math_steps_dbl(
     }
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_advance_dbl(
     double       _from,
     dj_math_umax _steps
@@ -1232,7 +1233,7 @@ struct dj_internal_math_binade_ldbl
 // least first, each square 2^(2^k) formed only while a bit above k remains,
 // so that none passes 2^|_exponent|; for a negative exponent, then, its
 // reciprocal, one exact division.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_pow2_ldbl(
     int _exponent
 )
@@ -1264,7 +1265,7 @@ d_internal_math_pow2_ldbl(
 // splits a value into halves whose products are exact (Dekker's product):
 // written out for the precisions there are - 24, 53, 64 and 113 bits - so
 // that no call builds it, and built for any other.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_veltkamp_ldbl(void)
 {
 #if (LDBL_MANT_DIG == 24)
@@ -1286,7 +1287,7 @@ d_internal_math_veltkamp_ldbl(void)
 // itself up toward 1 and dividing once at the end; no value it forms leaves
 // the normal range, so every step is exact and, from C++14, a constant
 // expression.
-D_MATH_FN struct dj_internal_math_binade_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_binade_ldbl
 d_internal_math_binade_of_ldbl(
     long double _x
 )
@@ -1350,7 +1351,7 @@ d_internal_math_binade_of_ldbl(
 // d_internal_math_true_min_ldbl
 //   the least positive long double: the subnormal spacing,
 // LDBL_MIN * LDBL_EPSILON.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_true_min_ldbl(void)
 {
     return (LDBL_MIN * LDBL_EPSILON);
@@ -1367,7 +1368,7 @@ struct dj_internal_math_place_ldbl
     long double offset;  // O
 };
 
-D_MATH_FN struct dj_internal_math_place_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_place_ldbl
 d_internal_math_place_of_ldbl(
     long double _x
 )
@@ -1404,7 +1405,7 @@ d_internal_math_place_of_ldbl(
 
 // d_internal_math_value_of_ldbl
 //   the inverse of place_of: the value at binade _binade, offset _offset.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_value_of_ldbl(
     int         _binade,
     long double _offset
@@ -1426,7 +1427,7 @@ d_internal_math_value_of_ldbl(
 
 // d_internal_math_umax_bits_ldbl
 //   the bits of dj_math_umax, assuming none is padding.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_math_umax_bits_ldbl(void)
 {
     return (int)(sizeof(dj_math_umax) * 8u);
@@ -1436,7 +1437,7 @@ d_internal_math_umax_bits_ldbl(void)
 //   2^(P-1), the count of one binade, as dj_math_umax: asked for only where it
 // fits, and the shift clamped so the expression is well-formed where it does
 // not (a 32-bit dj_math_umax and a double's 52).
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_internal_math_full_ldbl(void)
 {
     return ((dj_math_umax)1)
@@ -1450,7 +1451,7 @@ d_internal_math_full_ldbl(void)
 // them: from their places, so the count is exact wherever it fits
 // dj_math_umax, however far from zero the two lie; it saturates at
 // D_MATH_UMAX_MAX.
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_internal_math_steps_up_ldbl(
     long double _from,
     long double _to
@@ -1500,7 +1501,7 @@ d_internal_math_steps_up_ldbl(
 // d_internal_math_climb_ldbl
 //   the value _steps above a non-negative finite _from; +inf past the
 // largest finite value.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_climb_ldbl(
     long double  _from,
     dj_math_umax _steps
@@ -1562,7 +1563,7 @@ d_internal_math_climb_ldbl(
 //   the value _steps below a positive _from, +inf among them; _steps must be
 // fewer than the values in [0, _from), and from +inf at least one - its
 // place lies past the last binade, which value_of does not build.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_descend_ldbl(
     long double  _from,
     dj_math_umax _steps
@@ -1623,7 +1624,7 @@ d_internal_math_descend_ldbl(
 // one value, so next_up(-least) is 0. NaN stays NaN; next_up(+inf) is +inf
 // and next_up(-inf) the most negative finite value.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_next_up_ldbl(
     long double _x
 )
@@ -1679,7 +1680,7 @@ d_math_next_up_ldbl(
     }
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_next_down_ldbl(
     long double _x
 )
@@ -1698,7 +1699,7 @@ d_math_next_down_ldbl(
 // give. So advance(a, steps(a, b)) == b wherever steps(a, b) does not
 // saturate.
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_math_steps_ldbl(
     long double _from,
     long double _to
@@ -1735,7 +1736,7 @@ d_math_steps_ldbl(
     }
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_advance_ldbl(
     long double  _from,
     dj_math_umax _steps
@@ -1786,7 +1787,7 @@ d_math_advance_ldbl(
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_next_up(
     float _x
 )
@@ -1794,7 +1795,7 @@ d_math_next_up(
     return d_math_next_up_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_next_down(
     float _x
 )
@@ -1802,7 +1803,7 @@ d_math_next_down(
     return d_math_next_down_f(_x);
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_math_steps(
     float _from,
     float _to
@@ -1811,7 +1812,7 @@ d_math_steps(
     return d_math_steps_f(_from, _to);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_math_advance(
     float        _from,
     dj_math_umax _steps
@@ -1820,7 +1821,7 @@ d_math_advance(
     return d_math_advance_f(_from, _steps);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_next_up(
     double _x
 )
@@ -1828,7 +1829,7 @@ d_math_next_up(
     return d_math_next_up_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_next_down(
     double _x
 )
@@ -1836,7 +1837,7 @@ d_math_next_down(
     return d_math_next_down_dbl(_x);
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_math_steps(
     double _from,
     double _to
@@ -1845,7 +1846,7 @@ d_math_steps(
     return d_math_steps_dbl(_from, _to);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_advance(
     double       _from,
     dj_math_umax _steps
@@ -1854,7 +1855,7 @@ d_math_advance(
     return d_math_advance_dbl(_from, _steps);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_next_up(
     long double _x
 )
@@ -1862,7 +1863,7 @@ d_math_next_up(
     return d_math_next_up_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_next_down(
     long double _x
 )
@@ -1870,7 +1871,7 @@ d_math_next_down(
     return d_math_next_down_ldbl(_x);
 }
 
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_math_steps(
     long double _from,
     long double _to
@@ -1879,7 +1880,7 @@ d_math_steps(
     return d_math_steps_ldbl(_from, _to);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_math_advance(
     long double  _from,
     dj_math_umax _steps

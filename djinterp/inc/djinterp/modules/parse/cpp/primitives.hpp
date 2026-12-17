@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/primitives.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -80,24 +80,24 @@ NS_PARSE
 // 1.  nullary success / failure
 //==============================================================================
 
-// succeed_parser
+// DSucceedParser
 //   class: a parser that always succeeds with a stored value and
 // consumes no input.  The CRTP form of monad_traits::unit /
 // applicative pure for the parser carrier.
 template<typename Result,
          typename Element = char>
-class succeed_parser
-    : public DParserExpr<succeed_parser<Result, Element>>
+class DSucceedParser
+    : public DParserExpr<DSucceedParser<Result, Element>>
 {
 public:
     using input_type   = Element;
     using element_type = Element;
     using result_type  = Result;
     using value_type   = Result;
-    using state_type   = parse_state<Element>;
-    using output_type  = parse_result<Result>;
+    using state_type   = DParseState<Element>;
+    using output_type  = DParseResult<Result>;
 
-    explicit succeed_parser(
+    explicit DSucceedParser(
         Result _value
     )
         : m_value(static_cast<Result&&>(_value))
@@ -122,32 +122,32 @@ private:
 template<typename Result,
          typename Element = char>
 D_NODISCARD
-succeed_parser<Result, Element> succeed(
+DSucceedParser<Result, Element> succeed(
     Result _value
 )
 {
-    return succeed_parser<Result, Element>(
+    return DSucceedParser<Result, Element>(
         static_cast<Result&&>(_value));
 }
 
-// fail_parser
+// DFailParser
 //   class: a parser that always fails with a stored message and
 // status code.  alternative_traits::empty is the no-message form;
 // fail labels the failure explicitly.
 template<typename Result,
          typename Element = char>
-class fail_parser
-    : public DParserExpr<fail_parser<Result, Element>>
+class DFailParser
+    : public DParserExpr<DFailParser<Result, Element>>
 {
 public:
     using input_type   = Element;
     using element_type = Element;
     using result_type  = Result;
     using value_type   = Result;
-    using state_type   = parse_state<Element>;
-    using output_type  = parse_result<Result>;
+    using state_type   = DParseState<Element>;
+    using output_type  = DParseResult<Result>;
 
-    fail_parser(
+    DFailParser(
         const std::string& _message,
         DParseStatus       _status
     )
@@ -177,12 +177,12 @@ private:
 template<typename Result,
          typename Element = char>
 D_NODISCARD
-fail_parser<Result, Element> fail(
+DFailParser<Result, Element> fail(
     const std::string& _message = std::string("fail"),
     DParseStatus       _status = DParseStatusFailure
 )
 {
-    return fail_parser<Result, Element>(_message, _status);
+    return DFailParser<Result, Element>(_message, _status);
 }
 
 
@@ -190,23 +190,23 @@ fail_parser<Result, Element> fail(
 // 2.  input-position observers
 //==============================================================================
 
-// eof_parser
+// DEofParser
 //   class: succeeds with `true` iff the state is at end of input.
 // The natural terminator for a grammar that must consume its whole
 // input.
 template<typename Element = char>
-class eof_parser
-    : public DParserExpr<eof_parser<Element>>
+class DEofParser
+    : public DParserExpr<DEofParser<Element>>
 {
 public:
     using input_type   = Element;
     using element_type = Element;
     using result_type  = bool;
     using value_type   = bool;
-    using state_type   = parse_state<Element>;
-    using output_type  = parse_result<bool>;
+    using state_type   = DParseState<Element>;
+    using output_type  = DParseResult<bool>;
 
-    eof_parser() = default;
+    DEofParser() = default;
 
     output_type
     parse_impl(
@@ -220,7 +220,7 @@ public:
 
         return output_type::make_error(
             DParseStatusFailure,
-            _state.offset,
+            _state.m_offset,
             "eof: input remaining");
     }
 };
@@ -229,26 +229,26 @@ public:
 //   factory: builds an eof_parser.
 template<typename Element = char>
 D_NODISCARD
-eof_parser<Element> eof()
+DEofParser<Element> eof()
 {
-    return eof_parser<Element>();
+    return DEofParser<Element>();
 }
 
-// position_parser
+// DPositionParser
 //   class: succeeds with the current offset, consuming nothing.
 template<typename Element = char>
-class position_parser
-    : public DParserExpr<position_parser<Element>>
+class DPositionParser
+    : public DParserExpr<DPositionParser<Element>>
 {
 public:
     using input_type   = Element;
     using element_type = Element;
     using result_type  = std::size_t;
     using value_type   = std::size_t;
-    using state_type   = parse_state<Element>;
-    using output_type  = parse_result<std::size_t>;
+    using state_type   = DParseState<Element>;
+    using output_type  = DParseResult<std::size_t>;
 
-    position_parser() = default;
+    DPositionParser() = default;
 
     output_type
     parse_impl(
@@ -263,26 +263,26 @@ public:
 //   factory: builds a position_parser.
 template<typename Element = char>
 D_NODISCARD
-position_parser<Element> position()
+DPositionParser<Element> position()
 {
-    return position_parser<Element>();
+    return DPositionParser<Element>();
 }
 
-// remaining_parser
+// DRemainingParser
 //   class: succeeds with the count of unconsumed elements.
 template<typename Element = char>
-class remaining_parser
-    : public DParserExpr<remaining_parser<Element>>
+class DRemainingParser
+    : public DParserExpr<DRemainingParser<Element>>
 {
 public:
     using input_type   = Element;
     using element_type = Element;
     using result_type  = std::size_t;
     using value_type   = std::size_t;
-    using state_type   = parse_state<Element>;
-    using output_type  = parse_result<std::size_t>;
+    using state_type   = DParseState<Element>;
+    using output_type  = DParseResult<std::size_t>;
 
-    remaining_parser() = default;
+    DRemainingParser() = default;
 
     output_type
     parse_impl(
@@ -297,9 +297,9 @@ public:
 //   factory: builds a remaining_parser.
 template<typename Element = char>
 D_NODISCARD
-remaining_parser<Element> remaining()
+DRemainingParser<Element> remaining()
 {
-    return remaining_parser<Element>();
+    return DRemainingParser<Element>();
 }
 
 
@@ -307,22 +307,22 @@ remaining_parser<Element> remaining()
 // 3.  single-element consumers
 //==============================================================================
 
-// any_parser
+// DAnyParser
 //   class: consumes one element and returns it.  Fails at end of
 // input.
 template<typename Element = char>
-class any_parser
-    : public DParserExpr<any_parser<Element>>
+class DAnyParser
+    : public DParserExpr<DAnyParser<Element>>
 {
 public:
     using input_type   = Element;
     using element_type = Element;
     using result_type  = Element;
     using value_type   = Element;
-    using state_type   = parse_state<Element>;
-    using output_type  = parse_result<Element>;
+    using state_type   = DParseState<Element>;
+    using output_type  = DParseResult<Element>;
 
-    any_parser() = default;
+    DAnyParser() = default;
 
     output_type
     parse_impl(
@@ -350,30 +350,30 @@ public:
 //   factory: builds an any_parser.
 template<typename Element = char>
 D_NODISCARD
-any_parser<Element> any()
+DAnyParser<Element> any()
 {
-    return any_parser<Element>();
+    return DAnyParser<Element>();
 }
 
-// satisfy_parser
+// DSatisfyParser
 //   class: consumes one element passing a stored predicate; fails
 // otherwise (and on end of input).  The atomic conditional
 // consumer — every text-class shorthand below is satisfy with a
 // different predicate.
 template<typename Predicate,
          typename Element = char>
-class satisfy_parser
-    : public DParserExpr<satisfy_parser<Predicate, Element>>
+class DSatisfyParser
+    : public DParserExpr<DSatisfyParser<Predicate, Element>>
 {
 public:
     using input_type   = Element;
     using element_type = Element;
     using result_type  = Element;
     using value_type   = Element;
-    using state_type   = parse_state<Element>;
-    using output_type  = parse_result<Element>;
+    using state_type   = DParseState<Element>;
+    using output_type  = DParseResult<Element>;
 
-    satisfy_parser(
+    DSatisfyParser(
         Predicate          _predicate,
         const std::string& _label
     )
@@ -392,7 +392,7 @@ public:
         {
             return output_type::make_error(
                 DParseStatusEndOfInput,
-                _state.offset,
+                _state.m_offset,
                 m_label + ": unexpected end of input");
         }
 
@@ -402,7 +402,7 @@ public:
         {
             return output_type::make_error(
                 DParseStatusFailure,
-                _state.offset,
+                _state.m_offset,
                 m_label + ": predicate failed");
         }
 
@@ -421,34 +421,34 @@ private:
 template<typename Predicate,
          typename Element = char>
 D_NODISCARD
-satisfy_parser<Predicate, Element> satisfy(
+DSatisfyParser<Predicate, Element> satisfy(
     Predicate          _predicate,
     const std::string& _label = std::string("satisfy")
 )
 {
-    return satisfy_parser<Predicate, Element>(
+    return DSatisfyParser<Predicate, Element>(
         static_cast<Predicate&&>(_predicate),
         _label);
 }
 
-// one_of_set_parser
+// DOneOfSetParser
 //   class: consumes one element if it appears in a stored set;
 // fails otherwise.  Named with `_set_` to disambiguate from the
 // combinator `one_of_parser` factory (n-ary ordered choice) in
 // combinators.hpp.
 template<typename Element = char>
-class one_of_set_parser
-    : public DParserExpr<one_of_set_parser<Element>>
+class DOneOfSetParser
+    : public DParserExpr<DOneOfSetParser<Element>>
 {
 public:
     using input_type   = Element;
     using element_type = Element;
     using result_type  = Element;
     using value_type   = Element;
-    using state_type   = parse_state<Element>;
-    using output_type  = parse_result<Element>;
+    using state_type   = DParseState<Element>;
+    using output_type  = DParseResult<Element>;
 
-    explicit one_of_set_parser(
+    explicit DOneOfSetParser(
         std::vector<Element> _set
     )
         : m_set(static_cast<std::vector<Element>&&>(_set))
@@ -495,30 +495,30 @@ private:
 //   factory: builds a one_of_set_parser from an initializer list.
 template<typename Element = char>
 D_NODISCARD
-one_of_set_parser<Element> one_of(
+DOneOfSetParser<Element> one_of(
     std::initializer_list<Element> _set
 )
 {
-    return one_of_set_parser<Element>(
+    return DOneOfSetParser<Element>(
         std::vector<Element>(_set.begin(), _set.end()));
 }
 
-// none_of_set_parser
+// DNoneOfSetParser
 //   class: consumes one element NOT in a stored set; fails on a
 // member of the set and on end of input.
 template<typename Element = char>
-class none_of_set_parser
-    : public DParserExpr<none_of_set_parser<Element>>
+class DNoneOfSetParser
+    : public DParserExpr<DNoneOfSetParser<Element>>
 {
 public:
     using input_type   = Element;
     using element_type = Element;
     using result_type  = Element;
     using value_type   = Element;
-    using state_type   = parse_state<Element>;
-    using output_type  = parse_result<Element>;
+    using state_type   = DParseState<Element>;
+    using output_type  = DParseResult<Element>;
 
-    explicit none_of_set_parser(
+    explicit DNoneOfSetParser(
         std::vector<Element> _set
     )
         : m_set(static_cast<std::vector<Element>&&>(_set))
@@ -566,11 +566,11 @@ private:
 //   factory: builds a none_of_set_parser.
 template<typename Element = char>
 D_NODISCARD
-none_of_set_parser<Element> none_of(
+DNoneOfSetParser<Element> none_of(
     std::initializer_list<Element> _set
 )
 {
-    return none_of_set_parser<Element>(
+    return DNoneOfSetParser<Element>(
         std::vector<Element>(_set.begin(), _set.end()));
 }
 
@@ -579,21 +579,21 @@ none_of_set_parser<Element> none_of(
 // 4.  text-specific shorthands  (E == char)
 //==============================================================================
 
-// literal_parser
+// DLiteralParser
 //   class: matches exactly a stored character, returning it.  The
 // text-parser analogue of `satisfy(== c)`.
-class literal_parser
-    : public DParserExpr<literal_parser>
+class DLiteralParser
+    : public DParserExpr<DLiteralParser>
 {
 public:
     using input_type   = char;
     using element_type = char;
     using result_type  = char;
     using value_type   = char;
-    using state_type   = parse_state<char>;
-    using output_type  = parse_result<char>;
+    using state_type   = DParseState<char>;
+    using output_type  = DParseResult<char>;
 
-    explicit literal_parser(
+    explicit DLiteralParser(
         char _c
     )
         : m_c(_c)
@@ -609,7 +609,7 @@ public:
         {
             return output_type::make_error(
                 DParseStatusEndOfInput,
-                _state.offset,
+                _state.m_offset,
                 "literal: unexpected end of input");
         }
 
@@ -619,7 +619,7 @@ public:
         {
             return output_type::make_error(
                 DParseStatusFailure,
-                _state.offset,
+                _state.m_offset,
                 "literal: character mismatch");
         }
 
@@ -636,11 +636,11 @@ private:
 //   factory: builds a literal_parser.
 D_NODISCARD
 inline
-literal_parser literal(
+DLiteralParser literal(
     char _c
 )
 {
-    return literal_parser(_c);
+    return DLiteralParser(_c);
 }
 
 // Text-class shorthands.  Each is a satisfy_parser with a lambda
@@ -648,11 +648,11 @@ literal_parser literal(
 // returned types differ per call site but all derive from
 // DParserExpr so they participate in CRTP composition.
 
-// digit_predicate
+// DDigitPredicate
 //   internal: ASCII decimal-digit test.
 NS_INTERNAL
 
-    struct digit_predicate
+    struct DDigitPredicate
     {
         bool operator()(
             char _c
@@ -662,7 +662,7 @@ NS_INTERNAL
         }
     };
 
-    struct alpha_predicate
+    struct DAlphaPredicate
     {
         bool operator()(
             char _c
@@ -673,7 +673,7 @@ NS_INTERNAL
         }
     };
 
-    struct alnum_predicate
+    struct DAlnumPredicate
     {
         bool operator()(
             char _c
@@ -685,7 +685,7 @@ NS_INTERNAL
         }
     };
 
-    struct space_predicate
+    struct DSpacePredicate
     {
         bool operator()(
             char _c
@@ -702,10 +702,10 @@ NS_END  // internal
 //   factory: matches an ASCII decimal digit.
 D_NODISCARD
 inline
-satisfy_parser<internal::digit_predicate, char> digit()
+DSatisfyParser<internal::DDigitPredicate, char> digit()
 {
-    return satisfy_parser<internal::digit_predicate, char>(
-        internal::digit_predicate(),
+    return DSatisfyParser<internal::DDigitPredicate, char>(
+        internal::DDigitPredicate(),
         "digit");
 }
 
@@ -713,10 +713,10 @@ satisfy_parser<internal::digit_predicate, char> digit()
 //   factory: matches an ASCII letter.
 D_NODISCARD
 inline
-satisfy_parser<internal::alpha_predicate, char> alpha()
+DSatisfyParser<internal::DAlphaPredicate, char> alpha()
 {
-    return satisfy_parser<internal::alpha_predicate, char>(
-        internal::alpha_predicate(),
+    return DSatisfyParser<internal::DAlphaPredicate, char>(
+        internal::DAlphaPredicate(),
         "alpha");
 }
 
@@ -724,10 +724,10 @@ satisfy_parser<internal::alpha_predicate, char> alpha()
 //   factory: matches an ASCII letter or decimal digit.
 D_NODISCARD
 inline
-satisfy_parser<internal::alnum_predicate, char> alnum()
+DSatisfyParser<internal::DAlnumPredicate, char> alnum()
 {
-    return satisfy_parser<internal::alnum_predicate, char>(
-        internal::alnum_predicate(),
+    return DSatisfyParser<internal::DAlnumPredicate, char>(
+        internal::DAlnumPredicate(),
         "alnum");
 }
 
@@ -735,10 +735,10 @@ satisfy_parser<internal::alnum_predicate, char> alnum()
 //   factory: matches an ASCII whitespace character.
 D_NODISCARD
 inline
-satisfy_parser<internal::space_predicate, char> space()
+DSatisfyParser<internal::DSpacePredicate, char> space()
 {
-    return satisfy_parser<internal::space_predicate, char>(
-        internal::space_predicate(),
+    return DSatisfyParser<internal::DSpacePredicate, char>(
+        internal::DSpacePredicate(),
         "space");
 }
 

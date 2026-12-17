@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/container/table/table_carrier.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.02
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/table/table_carrier.h"  // corresponding header
 // std
@@ -28,8 +28,8 @@
  * @param[in]  _cell_size  the width of one cell in bytes.
  * @param[out] _out        receives the byte count when the product is
  *                         representable.
- * @return An integer value corresponding to either: - 1, if the product is
- *         representable in a size_t, or - 0, if the product would overflow.
+ * @return `1` if the product is representable in a size_t; `0` if the product
+ *         would overflow.
  */
 static
 int
@@ -80,12 +80,12 @@ d_table_internal_bytes_for(
  * @param[in,out] _table   the table whose buffer may grow.
  * @param[in]     _needed  the byte count the buffer must reach.
  * @param[in]     _alloc   the caller's storage strategy; may allocate nothing.
- * @return A dj_table_status value corresponding to either: - D_TABLE_STATUS_OK,
- *         if the buffer already held _needed bytes or was grown, or -
- *         D_TABLE_STATUS_CAPACITY, if the buffer was too small and the strategy
- *         could not grow it, or - D_TABLE_STATUS_NO_MEMORY, if the strategy
- *         refused, or - D_TABLE_STATUS_OVERFLOW, if the grown size would
- *         overflow.
+ * @retval D_TABLE_STATUS_OK         the buffer already held _needed bytes or
+ *                                   was grown.
+ * @retval D_TABLE_STATUS_CAPACITY   the buffer was too small and the strategy
+ *                                   could not grow it.
+ * @retval D_TABLE_STATUS_NO_MEMORY  the strategy refused.
+ * @retval D_TABLE_STATUS_OVERFLOW   the grown size would overflow.
  */
 static
 enum dj_table_status

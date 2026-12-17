@@ -1,102 +1,92 @@
 /*******************************************************************************
 * djinterp [container]                                      container_traits.hpp
 *
-*  djinterp container compile-time classification traits
+* Structural detection and classification of container properties.
 *   SFINAE-based detection and classification of container properties,
 * including:
-*   - lifetime (constexpr/immutable/mutable),
-*   - iteration (constexpr_iterator/const_iterator/iterator),
-*   - bounds (via interval types or legacy min/max accessors),
-*   - storage (static/dynamic)
-*   - capabilities
-*   - ordering, sorted invariants, structural depth
-*     (flat/hierarchical), element multiplicity, underlying container
-*     relationships, and reverse iteration support.
-*   All detection is purely structural: no tag types are required.
-* Containers declare properties through their public interface and type
-* aliases.  A type with the interval protocol's shape (math::interval, or
-* closed_bounds; interval_protocol.hpp) expresses bounded ranges for size,
-* depth, and multiplicity when available.
-*   All traits operate on the `clean_t` (cv-ref stripped) form of the
-* type and produce `static constexpr bool` values.  C++17 `_v` variable
-* templates are provided for every public trait.
-*
-* CONTAINER PROTOCOL (optional members detected):
-*   size bounds:         using size_interval = interval<...>;
-*                     or min_size() / max_size() / size() / capacity()
-*   depth bounds:        using depth_interval = interval<...>;
-*                     or depth_type / max_depth() / min_depth()
-*   multiplicity:        using multiplicity_interval = interval<...>;
-*                     or multiplicity_min() / multiplicity_max()
-*   sorted invariant:    key_compare member alias
-*   hierarchical:        parent() / children() / root() / node_type
-*   underlying:          underlying_container_type member alias
-*
-* THREAD SAFETY:
-*   Thread-safe container traits are defined separately in
+*     - lifetime (constexpr/immutable/mutable),
+*     - iteration (constexpr_iterator/const_iterator/iterator),
+*     - bounds (via interval types or legacy min/max accessors),
+*     - storage (static/dynamic)
+*     - capabilities
+*     - ordering, sorted invariants, structural depth
+*       (flat/hierarchical), element multiplicity, underlying container
+*       relationships, and reverse iteration support.
+*   All detection is purely structural: no tag types are required. Containers
+* declare properties through their public interface and type aliases. A type
+* with the interval protocol's shape (math::interval, or closed_bounds;
+* interval_protocol.hpp) expresses bounded ranges for size, depth, and
+* multiplicity when available.
+*   All traits operate on the `clean_t` (cv-ref stripped) form of the type and
+* produce `static constexpr bool` values. C++17 `_v` variable templates are
+* provided for every public trait.
+*   Container protocol (optional members detected):
+*     size bounds:         using size_interval = interval<...>;
+*                          or min_size() / max_size() / size() / capacity()
+*     depth bounds:        using depth_interval = interval<...>;
+*                          or depth_type / max_depth() / min_depth()
+*     multiplicity:        using multiplicity_interval = interval<...>;
+*                          or multiplicity_min() / multiplicity_max()
+*     sorted invariant:    key_compare member alias
+*     hierarchical:        parent() / children() / root() / node_type
+*     underlying:          underlying_container_type member alias
+*   Thread safety. Thread-safe container traits are defined separately in
 * `threadsafe_container_traits.hpp`.
+*
+* HOW TO USE
+* ----------
+*   Include it and ask is_compile_time_container, has_fixed_size,
+* is_interval_bounded, allows_duplicates, underlying_container_type_of,
+* size_interval_of and the rest, or read DContainerClass<T>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.    method detection
-      ----------------
-
-2.    constexpr detection (internal)
-      ------------------------------
-
-3.    public constexpr traits
-      -----------------------
-
-4.    array detection
-      ---------------
-
-5.    lifetime classification
-      -----------------------
-
-6.    bounds classification (interval-aware)
-      --------------------------------------
-
-7.    storage classification
-      ----------------------
-
-8.    iteration classification
-      ------------------------
-
-9.    ordering classification
-      -----------------------
-
-10.   sorted classification
-      ---------------------
-
-12.   reverse iteration classification
-      --------------------------------
-
-13.   uniqueness and multiplicity classification
-      ------------------------------------------
-
-14.   structure classification (flat / hierarchical)
-      ----------------------------------------------
-
-15.   underlying container classification
-      -----------------------------------
-
-16.   interval extraction
-      -------------------
-
-17.   combined classification
-      -----------------------
+1.  METHOD DETECTION
+    ----------------
+2.  CONSTEXPR DETECTION (internal)
+    ------------------------------
+3.  PUBLIC CONSTEXPR TRAITS
+    -----------------------
+4.  ARRAY DETECTION
+    ---------------
+5.  LIFETIME CLASSIFICATION
+    -----------------------
+6.  BOUNDS CLASSIFICATION (interval-aware)
+    --------------------------------------
+7.  STORAGE CLASSIFICATION
+    ----------------------
+8.  ORDERING CLASSIFICATION
+    -----------------------
+9.  SORTED CLASSIFICATION
+    ---------------------
+10. REVERSE ITERATION CLASSIFICATION
+    --------------------------------
+11. UNIQUENESS AND MULTIPLICITY CLASSIFICATION
+    ------------------------------------------
+12. INTERVAL EXTRACTION
+    -------------------
+13. COMBINED CLASSIFICATION
+    -----------------------
 */
 
-#ifndef DJINTERP_CONTAINER_TRAITS_CONTAINER_TRAITS_HPP
-#define DJINTERP_CONTAINER_TRAITS_CONTAINER_TRAITS_HPP 1
+#ifndef DJINTERP_CONTAINER_TRAITS_HPP
+#define DJINTERP_CONTAINER_TRAITS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -105,34 +95,41 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <limits>
-#include <memory>
-#include <type_traits>
-#include <utility>
+#include <limits>       // std::numeric_limits
+#include <type_traits>  // std::bool_constant, std::false_type, std::enable_if
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/trait_detect.hpp"
-#include "./node_probes.hpp"  // has_version_method
-#include "../../meta/type_traits.hpp"
-#include "../../meta/member_types.hpp"
-#include "./interval_protocol.hpp"  // is_interval_protocol
-#include "../iterator/iterator_traits.hpp"
-#include "./container_storage_traits.hpp"  // is_static_storage_container
-#include "./bounded_container_traits.hpp"
-#include "./iterable_container_traits.hpp"
-#include "./mutable_container_traits.hpp"
-#include "./constexpr_container_traits.hpp"
-#include "./runtime_container_traits.hpp"
-#include "./sorted_container_traits.hpp"
-#include "./node_container_traits.hpp"
-#include "./container_overlay_traits.hpp"
+#include "../../djinterp.hpp"                // framework root
+#include "../../meta/trait_detect.hpp"       // D_TYPE_TRAIT_*
+#include "./node_probes.hpp"                 // has_version_method
+#include "../../meta/type_traits.hpp"        // is_bounded
+#include "../../meta/member_types.hpp"       // D_TYPE_TRAIT_*, through
+                                             // trait_detect.hpp
+#include "./interval_protocol.hpp"           // is_interval_protocol
+#include "../iterator/iterator_traits.hpp"   // has_reverse_iteration
+#include "./container_storage_traits.hpp"    // is_static_storage_container
+#include "./bounded_container_traits.hpp"    // D_TYPE_TRAIT_*, through
+                                             // trait_detect.hpp
+#include "./iterable_container_traits.hpp"   // D_TYPE_TRAIT_*, through
+                                             // trait_detect.hpp
+#include "./mutable_container_traits.hpp"    // D_TYPE_TRAIT_*, through
+                                             // trait_detect.hpp
+#include "./constexpr_container_traits.hpp"  // D_TYPE_TRAIT_*, through
+                                             // trait_detect.hpp
+#include "./runtime_container_traits.hpp"    // D_TYPE_TRAIT_*, through
+                                             // trait_detect.hpp
+#include "./sorted_container_traits.hpp"     // D_TYPE_TRAIT_*, through
+                                             // trait_detect.hpp
+#include "./node_container_traits.hpp"       // has_root_method, unique
+#include "./container_overlay_traits.hpp"    // capacity
 
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   Method Detection
-// ===========================================================================
+
+//==============================================================================
+// 1.  METHOD DETECTION
+//==============================================================================
 
 // --- size and capacity ---
 // has_data_method
@@ -315,9 +312,10 @@ D_TYPE_TRAIT_TRUE(has_key_comp_method,
 //   has_value_type is owned by meta/member_types.hpp (included above); the
 // local duplicate was removed. See the type-members note above.
 
-// ===========================================================================
-// II.  Constexpr Detection (internal)
-// ===========================================================================
+
+//==============================================================================
+// 2.  CONSTEXPR DETECTION (internal)
+//==============================================================================
 
 NS_INTERNAL
 
@@ -333,7 +331,10 @@ NS_INTERNAL
     {
     private:
         template<typename U>
-        static constexpr auto m_test(int)
+        static constexpr
+        auto m_test(
+            int
+        )
             -> std::bool_constant<(static_cast<void>(U{}.size()), true)>
         {
             return {};
@@ -365,7 +366,10 @@ NS_INTERNAL
     {
     private:
         template<typename U>
-        static constexpr auto m_test(int)
+        static constexpr
+        auto m_test(
+            int
+        )
             -> std::bool_constant<
                    (static_cast<void>(U{}.max_size()), true)>
         {
@@ -400,7 +404,10 @@ NS_INTERNAL
     {
     private:
         template<typename U>
-        static constexpr auto m_test(int)
+        static constexpr
+        auto m_test(
+            int
+        )
             -> std::bool_constant<
                    (U{}.min_size(), true)>
         {
@@ -505,9 +512,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// ===========================================================================
-// III. Public Constexpr Traits
-// ===========================================================================
+
+//==============================================================================
+// 3.  PUBLIC CONSTEXPR TRAITS
+//==============================================================================
 
 // --- size ---
 
@@ -630,15 +638,18 @@ inline constexpr bool has_valid_multiplicity_interval_v =
     has_valid_multiplicity_interval<Type>::value;
 
 #endif
-// ===========================================================================
-// IV.  Array Detection
-// ===========================================================================
+
+
+//==============================================================================
+// 4.  ARRAY DETECTION
+//==============================================================================
 
 template<typename Type>
 struct is_c_array : std::false_type
 {};
 
-template<typename Type, std::size_t N>
+template<typename    Type,
+         std::size_t N>
 struct is_c_array<Type[N]> : std::true_type
 {};
 
@@ -652,7 +663,8 @@ template<typename Type>
 struct is_std_array : std::false_type
 {};
 
-template<typename Type, std::size_t N>
+template<typename    Type,
+         std::size_t N>
 struct is_std_array<std::array<Type, N>> : std::true_type
 {};
 
@@ -662,9 +674,11 @@ inline constexpr bool is_std_array_v =
     is_std_array<Type>::value;
 
 #endif
-// ===========================================================================
-// V.   Lifetime Classification
-// ===========================================================================
+
+
+//==============================================================================
+// 5.  LIFETIME CLASSIFICATION
+//==============================================================================
 
 // is_compile_time_container
 //   type trait: true if container exists only at compile time
@@ -723,9 +737,11 @@ inline constexpr bool is_not_compile_time_container_v =
     is_not_compile_time_container<Type>::value;
 
 #endif
-// ===========================================================================
-// VI.  Bounds Classification (interval-aware)
-// ===========================================================================
+
+
+//==============================================================================
+// 6.  BOUNDS CLASSIFICATION (interval-aware)
+//==============================================================================
 // Boundedness is determined in order of priority:
 //   1. Interval protocol: if container exposes a size_interval
 //      type with the interval protocol's shape, the interval's
@@ -823,9 +839,11 @@ struct is_interval_bounded
         is_interval_bounded<Type>::value;
 
 #endif
-// ===========================================================================
-// VII. Storage Classification
-// ===========================================================================
+
+
+//==============================================================================
+// 7.  STORAGE CLASSIFICATION
+//==============================================================================
 
 // is_static_storage / is_dynamic_storage
 //   DELETED - they SHADOWED the predicate they were meant to agree with.
@@ -841,9 +859,10 @@ struct is_interval_bounded
 // suffixes its type-level form _type and container_storage_traits.hpp suffixes
 // its _container; this header carried neither. Use those.
 
-// ===========================================================================
-// IX.  Ordering Classification
-// ===========================================================================
+
+//==============================================================================
+// 8.  ORDERING CLASSIFICATION
+//==============================================================================
 
 // is_ordered_container, is_unordered_container (with ordering_kind_of and
 // sequential_layout_of)
@@ -855,9 +874,11 @@ struct is_interval_bounded
 // definitions classify on the full Order axis (positional identity) rather than
 // this header's old iterator-shape heuristic, so they agree on canonical STL
 // types and are strictly more precise for user-defined ones.
-// ===========================================================================
-// X.   Sorted Classification
-// ===========================================================================
+
+
+//==============================================================================
+// 9.  SORTED CLASSIFICATION
+//==============================================================================
 // A sorted container maintains a sorted invariant over its
 // elements.  Detection is purely structural:
 //   1. Presence of key_compare member alias indicates the
@@ -876,21 +897,23 @@ struct is_interval_bounded
 // so callers see the same answer for canonical STL types and strictly more
 // answers for user-defined ones.
 
-// ===========================================================================
-// XI.  Reverse Iteration Classification
-// ===========================================================================
+
+//==============================================================================
+// 10.  REVERSE ITERATION CLASSIFICATION
+//==============================================================================
 //
 //   The canonical `has_reverse_iteration` / `has_reverse_iteration_v`
 // trait lives in iterator_traits.hpp (which this header includes
 // transitively).  An earlier revision of this header carried a
 // duplicate definition here; it has been removed to eliminate the
 // resulting one-definition-rule conflict.  Use the iterator_traits.hpp
-// version directly - the snapshot in section XVII below references it
+// version directly - the snapshot in section 13 below references it
 // by its public name, no aliasing or forwarding required.
 
-// ===========================================================================
-// XII. Uniqueness and Multiplicity Classification
-// ===========================================================================
+
+//==============================================================================
+// 11.  UNIQUENESS AND MULTIPLICITY CLASSIFICATION
+//==============================================================================
 // Multiplicity describes how many copies of an equivalent
 // element a container allows.
 //
@@ -1019,9 +1042,10 @@ template<typename Type>
 using underlying_container_type_of_t =
     typename underlying_container_type_of<Type>::type;
 
-// ===========================================================================
-// XV.  Interval Extraction
-// ===========================================================================
+
+//==============================================================================
+// 12.  INTERVAL EXTRACTION
+//==============================================================================
 // Type aliases that extract the interval types from containers
 // that declare them, yielding void when absent.
 
@@ -1100,7 +1124,8 @@ using size_interval_of_t =
 template<typename Type>
 struct depth_interval_of
 {
-    using type = typename internal::depth_interval_of_helper<clean_t<Type>>::type;
+    using type =
+        typename internal::depth_interval_of_helper<clean_t<Type>>::type;
 };
 
 // depth_interval_of_t
@@ -1128,9 +1153,10 @@ template<typename Type>
 using multiplicity_interval_of_t =
     typename multiplicity_interval_of<Type>::type;
 
-// ===========================================================================
-// XVI. Combined Classification
-// ===========================================================================
+
+//==============================================================================
+// 13.  COMBINED CLASSIFICATION
+//==============================================================================
 
 // DContainerClass
 //   struct: complete classification of a container type. All classification is
@@ -1139,8 +1165,10 @@ template<typename Type>
 struct DContainerClass
 {
     // lifetime classification
-    static constexpr bool is_compile_time       = is_compile_time_container_v<Type>;
-    static constexpr bool is_immutable          = is_immutable_container_v<Type>;
+    static constexpr bool is_compile_time       =
+        is_compile_time_container_v<Type>;
+    static constexpr bool is_immutable          =
+        is_immutable_container_v<Type>;
     static constexpr bool is_mutable            = is_mutable_container_v<Type>;
     static constexpr bool is_runtime            = is_runtime_container_v<Type>;
     // bounds classification
@@ -1148,33 +1176,41 @@ struct DContainerClass
     static constexpr bool is_lower_bounded      = is_lower_bounded_v<Type>;
     static constexpr bool is_upper_bounded      = is_upper_bounded_v<Type>;
     static constexpr bool is_bounded            = is_interval_bounded_v<Type>;
-    static constexpr bool has_size_interval     = has_valid_size_interval_v<Type>;
+    static constexpr bool has_size_interval     =
+        has_valid_size_interval_v<Type>;
     // storage classification
-    static constexpr bool is_static_storage     = is_static_storage_container_v<Type>;
-    static constexpr bool is_dynamic_storage    = is_dynamic_storage_container_v<Type>;
+    static constexpr bool is_static_storage     =
+        is_static_storage_container_v<Type>;
+    static constexpr bool is_dynamic_storage    =
+        is_dynamic_storage_container_v<Type>;
     // iteration classification
     static constexpr bool is_iterable           = is_iterable_container_v<Type>;
-    static constexpr bool is_const_iterable     = is_const_iterable_container_v<Type>;
-    static constexpr bool is_non_iterable       = is_non_iterable_container_v<Type>;
+    static constexpr bool is_const_iterable     =
+        is_const_iterable_container_v<Type>;
+    static constexpr bool is_non_iterable       =
+        is_non_iterable_container_v<Type>;
     static constexpr bool has_reverse_iteration = has_reverse_iteration_v<Type>;
     // ordering classification
     static constexpr bool is_ordered            = is_ordered_container_v<Type>;
-    static constexpr bool is_unordered          = is_unordered_container_v<Type>;
+    static constexpr bool is_unordered          =
+        is_unordered_container_v<Type>;
     // sorted classification
     static constexpr bool is_sorted             = is_sorted_container_v<Type>;
     static constexpr bool is_unsorted           = is_unsorted_container_v<Type>;
     // uniqueness and multiplicity
     static constexpr bool enforces_uniqueness   = enforces_uniqueness_v<Type>;
     static constexpr bool allows_duplicates     = allows_duplicates_v<Type>;
-    static constexpr bool has_bounded_multiplicity  = has_bounded_multiplicity_v<Type>;
-    static constexpr bool has_multiplicity_interval = has_valid_multiplicity_interval_v<Type>;
+    static constexpr bool has_bounded_multiplicity =
+        has_bounded_multiplicity_v<Type>;
+    static constexpr bool has_multiplicity_interval =
+        has_valid_multiplicity_interval_v<Type>;
     // underlying container classification
-    static constexpr bool is_underlying         = is_underlying_container_v<Type>;
-    static constexpr bool is_fundamental        = is_fundamental_container_v<Type>;
+    static constexpr bool is_underlying  = is_underlying_container_v<Type>;
+    static constexpr bool is_fundamental = is_fundamental_container_v<Type>;
 };
 
 NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TRAITS_CONTAINER_TRAITS_HPP
+#endif  // DJINTERP_CONTAINER_TRAITS_HPP

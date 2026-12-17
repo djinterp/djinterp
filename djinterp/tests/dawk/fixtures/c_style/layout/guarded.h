@@ -6,17 +6,17 @@
 extern "C" {
 #endif  // __cplusplus
 
-// d_guarded
+// dj_guarded
 //   struct: positive -- a member out of its column, under the guard alone.
-struct d_guarded
+struct dj_guarded
 {
       int member;
 };
 
 #if D_LAYOUT_SOMETHING
-// d_conditional
+// dj_conditional
 //   struct: negative -- the same member, inside a conditional.
-struct d_conditional
+struct dj_conditional
 {
       int member;
 };

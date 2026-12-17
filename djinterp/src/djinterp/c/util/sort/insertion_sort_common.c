@@ -7,14 +7,14 @@
 * path:      /src/djinterp/c/util/sort/insertion_sort_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.10
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/sort/insertion_sort_common.h"  // corresponding header
 // std
 #include <string.h>  // memcpy, memmove
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/util/swap.h"  // d_memswap
+#include "../../../../../inc/djinterp/c/util/swap.h"              // d_memswap
 #include "../../../../../inc/djinterp/c/util/sort/sort_common.h"  // d_sort_at
 
 
@@ -43,9 +43,6 @@ d_internal_insertion_shift(
     size_t _elem_size
 )
 {
-    char   hold[D_INSERTION_HOLD_SIZE];
-    size_t index;
-
     // an element already at its destination has nowhere to go
     if (_position >= _index)
     {
@@ -55,7 +52,7 @@ d_internal_insertion_shift(
     // wide elements: no room to lift, so walk it down by exchanges
     if (_elem_size > D_INSERTION_HOLD_SIZE)
     {
-        for (index = _index; index > _position; --index)
+        for (size_t index = _index; index > _position; --index)
         {
             d_memswap(d_sort_at(_base,
                                 index - 1,
@@ -69,6 +66,7 @@ d_internal_insertion_shift(
         return;
     }
 
+    char hold[D_INSERTION_HOLD_SIZE];  // filled before it is read
     // lift, slide the run over the vacated slot, put the element back
     memcpy(hold,
            d_sort_at(_base,
@@ -116,22 +114,18 @@ d_insertion_place(
     enum dj_sort_order               _order
 )
 {
-    size_t position;
-    void*  candidate;
-    void*  preceding;
-
     // the run's first element has nothing behind it to be placed among
     if (_index <= _lower)
     {
         return _index;
     }
 
-    candidate = d_sort_at(_base,
-                          _index,
-                          _elem_size);
-    preceding = d_sort_at(_base,
-                          _index - 1,
-                          _elem_size);
+    void* candidate = d_sort_at(_base,
+                                _index,
+                                _elem_size);
+    void* preceding = d_sort_at(_base,
+                                _index - 1,
+                                _elem_size);
 
     // already in order relative to its predecessor: the O(n) best case, and
     // the reason ordered input is never written to
@@ -143,7 +137,7 @@ d_insertion_place(
         return _index;
     }
 
-    position = _index;
+    size_t position = _index;
 
     // walk back over everything the candidate strictly precedes
     while (position > _lower)
@@ -190,8 +184,6 @@ d_insertion_pass(
     enum dj_sort_order               _order
 )
 {
-    size_t index;
-
     // a run of 0 or 1 elements is already sorted
     if ( (_end <= _begin) ||
          ((_end - _begin) < 2) )
@@ -200,7 +192,7 @@ d_insertion_pass(
     }
 
     // the run's first element is the ordered prefix; place each of the rest
-    for (index = _begin + 1; index < _end; ++index)
+    for (size_t index = _begin + 1; index < _end; ++index)
     {
         (void)d_insertion_place(_base,
                                 _begin,

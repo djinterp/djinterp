@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]              container_filter_traits_tests_capability.cpp
 *
-*   Section I - capability detection: the READ capability (is_filter_source: an
+*   Section 1 - capability detection: the READ capability (is_filter_source: an
 * iterable, typed container), the READ+BUILD capability (is_container_filterable:
 * a source that can also gather survivors, by push_back or a single-argument
 * insert), the source-without-build case (is_filter_input_only), and the
@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests_capability.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

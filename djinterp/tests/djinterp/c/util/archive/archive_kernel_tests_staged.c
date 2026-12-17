@@ -12,9 +12,9 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_staged.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.26
+*                                                            revised: 2026.12.15
 *******************************************************************************/
-#include "./archive_kernel_tests.h"  // the suite's helpers
+#include "./archive_kernel_tests.h"  // corresponding header
 // std
 #include <stdlib.h>  // free, malloc
 #include <string.h>  // memcmp, memset
@@ -26,10 +26,11 @@
 
 
 // the members every test here archives: a file, a directory, a file in it
-static const char d_tests_ak_body[] = "a payload long enough to compress, "
-                                      "a payload long enough to compress";
+static const char dj_internal_tests_ak_body[] =
+    "a payload long enough to compress, "
+    "a payload long enough to compress";
 
-static struct dj_archive_entry d_tests_ak_list[3];
+static struct dj_archive_entry dj_internal_tests_ak_list[3];
 
 /**
  * @brief A sink write that accepts and drops everything.
@@ -60,16 +61,19 @@ static
 void
 d_tests_ak_list_init(void)
 {
-    d_tests_ak_list[0] = d_tests_ak_file("notes.txt",
-                                         d_tests_ak_body,
-                                         sizeof(d_tests_ak_body) - 1u);
-    d_tests_ak_list[1] = d_tests_ak_file("dir/",
-                                         NULL,
-                                         0u);
-    d_tests_ak_list[1].is_directory = 1;
-    d_tests_ak_list[2] = d_tests_ak_file("dir/inner",
-                                         "xyz",
-                                         3u);
+    dj_internal_tests_ak_list[0] =
+        d_tests_ak_file("notes.txt",
+                        dj_internal_tests_ak_body,
+                        sizeof(dj_internal_tests_ak_body) - 1u);
+    dj_internal_tests_ak_list[1] =
+        d_tests_ak_file("dir/",
+                        NULL,
+                        0u);
+    dj_internal_tests_ak_list[1].is_directory = 1;
+    dj_internal_tests_ak_list[2] =
+        d_tests_ak_file("dir/inner",
+                        "xyz",
+                        3u);
 
     return;
 }
@@ -105,16 +109,16 @@ d_tests_ak_staged_macros(void)
         return;
     }
 
-    D_TESTS_AK_CHECK(D_ARCHIVE_MEASURE_TAR_GZ(d_tests_ak_list,
+    D_TESTS_AK_CHECK(D_ARCHIVE_MEASURE_TAR_GZ(dj_internal_tests_ak_list,
                                               &measured) ==
                      D_PACK_STATUS_OK);
     D_TESTS_AK_CHECK(D_ARCHIVE_MEASURE(D_FORMAT_ID_TAR,
-                                       d_tests_ak_list,
+                                       dj_internal_tests_ak_list,
                                        3u,
                                        &tar_size) == D_PACK_STATUS_OK);
     D_TESTS_AK_CHECK( (measured == tar_size) &&
                       (measured <= sizeof(stage)) );
-    D_TESTS_AK_CHECK(D_ARCHIVE_CREATE_TAR_GZ(d_tests_ak_list,
+    D_TESTS_AK_CHECK(D_ARCHIVE_CREATE_TAR_GZ(dj_internal_tests_ak_list,
                                              stage,
                                              out,
                                              &written) == D_PACK_STATUS_OK);
@@ -129,19 +133,21 @@ d_tests_ak_staged_macros(void)
                                      &layout,
                                      &status));
     D_TESTS_AK_CHECK(layout.entry_count == 3u);
-    D_TESTS_AK_CHECK( (got != NULL)                                  &&
-                      (d_tests_ak_has(got,
-                                      layout.entry_count,
-                                      "notes.txt",
-                                      9u,
-                                      d_tests_ak_body,
-                                      sizeof(d_tests_ak_body) - 1u)) &&
-                      (d_tests_ak_has(got,
-                                      layout.entry_count,
-                                      "dir/inner",
-                                      9u,
-                                      "xyz",
-                                      3u)) );
+    D_TESTS_AK_CHECK( (got != NULL)                                 &&
+                      (d_tests_ak_has(
+                           got,
+                           layout.entry_count,
+                           "notes.txt",
+                           9u,
+                           dj_internal_tests_ak_body,
+                           sizeof(dj_internal_tests_ak_body) - 1u)) &&
+                      (d_tests_ak_has(
+                           got,
+                           layout.entry_count,
+                           "dir/inner",
+                           9u,
+                           "xyz",
+                           3u)) );
 
     free(got);
 
@@ -183,14 +189,14 @@ d_tests_ak_staged_regions(void)
     // the stage's size needs no codec, and the short stage and the null one
     // are malformed on every build; a build without gzip says so after
     D_TESTS_AK_CHECK( (d_archive_stage_size(D_FORMAT_ID_TAR_GZ,
-                                            d_tests_ak_list,
+                                            dj_internal_tests_ak_list,
                                             3u,
                                             NULL,
                                             &need) == built) &&
                       (need > 0u)                            &&
                       (need <= sizeof(stage)) );
     D_TESTS_AK_CHECK(d_archive_create_staged(D_FORMAT_ID_TAR_GZ,
-                                             d_tests_ak_list,
+                                             dj_internal_tests_ak_list,
                                              3u,
                                              NULL,
                                              stage,
@@ -200,7 +206,7 @@ d_tests_ak_staged_regions(void)
                                              &size) ==
                      D_PACK_STATUS_INVALID_ARGUMENT);
     D_TESTS_AK_CHECK(d_archive_create_staged(D_FORMAT_ID_TAR_GZ,
-                                             d_tests_ak_list,
+                                             dj_internal_tests_ak_list,
                                              3u,
                                              NULL,
                                              NULL,
@@ -214,7 +220,7 @@ d_tests_ak_staged_regions(void)
                              "short"))
     {
         D_TESTS_AK_CHECK(d_archive_create_staged(D_FORMAT_ID_TAR_GZ,
-                                                 d_tests_ak_list,
+                                                 dj_internal_tests_ak_list,
                                                  3u,
                                                  NULL,
                                                  stage,
@@ -224,7 +230,7 @@ d_tests_ak_staged_regions(void)
                                                  &full) ==
                          D_PACK_STATUS_OK);
         D_TESTS_AK_CHECK(d_archive_create_staged(D_FORMAT_ID_TAR_GZ,
-                                                 d_tests_ak_list,
+                                                 dj_internal_tests_ak_list,
                                                  3u,
                                                  NULL,
                                                  stage,
@@ -241,7 +247,7 @@ d_tests_ak_staged_regions(void)
     none.write   = &d_tests_ak_discard;
     none.context = NULL;
     D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_TAR_GZ,
-                                      d_tests_ak_list,
+                                      dj_internal_tests_ak_list,
                                       3u,
                                       NULL,
                                       NULL,
@@ -249,7 +255,7 @@ d_tests_ak_staged_regions(void)
                                       &size) ==
                      D_PACK_STATUS_UNSUPPORTED);
     D_TESTS_AK_CHECK(d_archive_create_to_sink(D_FORMAT_ID_TAR_GZ,
-                                              d_tests_ak_list,
+                                              dj_internal_tests_ak_list,
                                               3u,
                                               NULL,
                                               none,
@@ -258,19 +264,19 @@ d_tests_ak_staged_regions(void)
 
     // formats with no stage
     D_TESTS_AK_CHECK( (d_archive_stage_size(D_FORMAT_ID_TAR,
-                                            d_tests_ak_list,
+                                            dj_internal_tests_ak_list,
                                             3u,
                                             NULL,
                                             &need) == D_PACK_STATUS_OK) &&
                       (need == 0u) );
     D_TESTS_AK_CHECK( (d_archive_stage_size(D_FORMAT_ID_GZ,
-                                            d_tests_ak_list,
+                                            dj_internal_tests_ak_list,
                                             1u,
                                             NULL,
                                             &need) == built) &&
                       (need == 0u) );
     D_TESTS_AK_CHECK(d_archive_create_staged(D_FORMAT_ID_TAR,
-                                             d_tests_ak_list,
+                                             dj_internal_tests_ak_list,
                                              3u,
                                              NULL,
                                              NULL,
@@ -305,21 +311,21 @@ d_tests_ak_staged_zip(void)
                     "a ZIP through a stage is the same ZIP");
 
     D_TESTS_AK_CHECK( (d_archive_stage_size(D_FORMAT_ID_ZIP,
-                                            d_tests_ak_list,
+                                            dj_internal_tests_ak_list,
                                             3u,
                                             NULL,
                                             &need) == D_PACK_STATUS_OK) &&
                       (need >= 3u * sizeof(size_t)) );
 
     staged = d_tests_ak_create(D_FORMAT_ID_ZIP,
-                               d_tests_ak_list,
+                               dj_internal_tests_ak_list,
                                3u,
                                NULL,
                                &staged_size,
                                &status);
 
     D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_ZIP,
-                                      d_tests_ak_list,
+                                      dj_internal_tests_ak_list,
                                       3u,
                                       NULL,
                                       NULL,
@@ -330,7 +336,7 @@ d_tests_ak_staged_zip(void)
     plain = (unsigned char*)malloc(plain_size);
 
     D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_ZIP,
-                                      d_tests_ak_list,
+                                      dj_internal_tests_ak_list,
                                       3u,
                                       NULL,
                                       plain,
@@ -381,7 +387,7 @@ d_tests_ak_tar_gz_read(void)
     }
 
     gz = d_tests_ak_create(D_FORMAT_ID_TAR_GZ,
-                           d_tests_ak_list,
+                           dj_internal_tests_ak_list,
                            3u,
                            NULL,
                            &size,

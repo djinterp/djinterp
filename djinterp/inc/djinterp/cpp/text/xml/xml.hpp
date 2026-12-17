@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/cpp/text/xml/xml.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -305,7 +305,7 @@ NS_INTERNAL
              typename = void>
     struct has_backend_tag_helper
     {
-        D_STATIC_CONSTEXPR bool value = false;
+        static D_CONSTEXPR_VAR bool value = false;
     };
 
     // has_backend_tag_helper (specialization)
@@ -314,7 +314,7 @@ NS_INTERNAL
     struct has_backend_tag_helper<Type,
                                   void_t<typename Type::backend_tag>>
     {
-        D_STATIC_CONSTEXPR bool value = true;
+        static D_CONSTEXPR_VAR bool value = true;
     };
 
 NS_END  // internal
@@ -325,7 +325,7 @@ NS_END  // internal
 template<typename Type>
 struct is_xml_backend
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         internal::has_backend_tag_helper<clean_t<Type>>::value;
 };
 
@@ -334,7 +334,7 @@ struct is_xml_backend
 // is_xml_backend<Type>::value.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
-    D_STATIC_CONSTEXPR bool is_xml_backend_v =
+    static D_CONSTEXPR_VAR bool is_xml_backend_v =
         is_xml_backend<Type>::value;
 #endif
 
@@ -378,8 +378,8 @@ struct has_get_name_method<Type, void_t<
 template<typename Type>
 struct has_name_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_name_method<Type>::value) ||
-                                      (has_get_name_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value = ( (has_name_method<Type>::value) ||
+                                          (has_get_name_method<Type>::value) );
 };
 
 // 5.2    Value accessor
@@ -415,8 +415,8 @@ struct has_get_value_method<Type, void_t<
 template<typename Type>
 struct has_value_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_value_method<Type>::value) ||
-                                      (has_get_value_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value = ( (has_value_method<Type>::value) ||
+                                          (has_get_value_method<Type>::value) );
 };
 
 // 5.3    Kind accessor
@@ -481,8 +481,8 @@ struct has_get_kind_method
 template<typename Type>
 struct has_kind_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_kind_method<Type>::value) ||
-                                      (has_get_kind_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value = ( (has_kind_method<Type>::value) ||
+                                          (has_get_kind_method<Type>::value) );
 };
 
 
@@ -581,8 +581,8 @@ struct has_attribute_count_method<Type, void_t<
 template<typename Type>
 struct is_xml_attribute
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_name_access<Type>::value) &&
-                                      (has_value_access<Type>::value) );
+    static D_CONSTEXPR_VAR bool value = ( (has_name_access<Type>::value) &&
+                                          (has_value_access<Type>::value) );
 };
 
 
@@ -667,9 +667,10 @@ using ::djinterp::has_child_count_method;
 template<typename Type>
 struct has_traversal
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_children_method<Type>::value)     ||
-                                      (has_get_children_method<Type>::value) ||
-                                      (has_first_child_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_children_method<Type>::value)     ||
+          (has_get_children_method<Type>::value) ||
+          (has_first_child_method<Type>::value) );
 };
 
 
@@ -723,8 +724,8 @@ struct has_set_text_method<Type, void_t<
 template<typename Type>
 struct has_text_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_text_method<Type>::value) ||
-                                      (has_get_text_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value = ( (has_text_method<Type>::value) ||
+                                          (has_get_text_method<Type>::value) );
 };
 
 
@@ -739,8 +740,8 @@ struct has_text_access
 template<typename Type>
 struct is_xml_node
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_name_access<Type>::value) &&
-                                      (has_traversal<Type>::value) );
+    static D_CONSTEXPR_VAR bool value = ( (has_name_access<Type>::value) &&
+                                          (has_traversal<Type>::value) );
 };
 
 // is_xml_element
@@ -750,10 +751,10 @@ struct is_xml_node
 template<typename Type>
 struct is_xml_element
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (is_xml_node<Type>::value) &&
-          ( (has_attributes_method<Type>::value) ||
-            (has_get_attributes_method<Type>::value) ) );
+              ( (has_attributes_method<Type>::value) ||
+                (has_get_attributes_method<Type>::value) ) );
 };
 
 // DXmlNodeClass
@@ -764,51 +765,51 @@ template<typename Type>
 struct DXmlNodeClass
 {
     // identity
-    D_STATIC_CONSTEXPR bool is_node       =
+    static D_CONSTEXPR_VAR bool is_node       =
         is_xml_node<Type>::value;
-    D_STATIC_CONSTEXPR bool is_element    =
+    static D_CONSTEXPR_VAR bool is_element    =
         is_xml_element<Type>::value;
 
     // accessors
-    D_STATIC_CONSTEXPR bool has_name      =
+    static D_CONSTEXPR_VAR bool has_name      =
         has_name_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_value     =
+    static D_CONSTEXPR_VAR bool has_value     =
         has_value_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_kind      =
+    static D_CONSTEXPR_VAR bool has_kind      =
         has_kind_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_text      =
+    static D_CONSTEXPR_VAR bool has_text      =
         has_text_access<Type>::value;
 
     // attributes
-    D_STATIC_CONSTEXPR bool has_attrs =
+    static D_CONSTEXPR_VAR bool has_attrs =
         ( (has_attributes_method<Type>::value) ||
-          (has_get_attributes_method<Type>::value) );
-    D_STATIC_CONSTEXPR bool has_find_attr =
+              (has_get_attributes_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool has_find_attr =
         has_find_attribute_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_set_attr  =
+    static D_CONSTEXPR_VAR bool has_set_attr  =
         has_set_attribute_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_attr_count =
+    static D_CONSTEXPR_VAR bool has_attr_count =
         has_attribute_count_method<Type>::value;
 
     // traversal
-    D_STATIC_CONSTEXPR bool has_kids      =
+    static D_CONSTEXPR_VAR bool has_kids      =
         has_traversal<Type>::value;
-    D_STATIC_CONSTEXPR bool has_first_kid =
+    static D_CONSTEXPR_VAR bool has_first_kid =
         has_first_child_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_find_kid  =
+    static D_CONSTEXPR_VAR bool has_find_kid  =
         has_find_child_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_add_kid   =
+    static D_CONSTEXPR_VAR bool has_add_kid   =
         has_add_child_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_kid_count =
+    static D_CONSTEXPR_VAR bool has_kid_count =
         has_child_count_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_parent    =
+    static D_CONSTEXPR_VAR bool has_parent    =
         has_parent_method<Type>::value;
 
     // mutability
-    D_STATIC_CONSTEXPR bool is_mutable =
+    static D_CONSTEXPR_VAR bool is_mutable =
         ( (has_set_attr) ||
-          (has_add_kid)  ||
-          (has_set_text_method<Type>::value) );
+              (has_add_kid)  ||
+              (has_set_text_method<Type>::value) );
 };
 
 
@@ -848,9 +849,9 @@ struct has_document_element_method<Type, void_t<
 template<typename Type>
 struct has_root_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_root_element_method<Type>::value) ||
-          (has_document_element_method<Type>::value) );
+              (has_document_element_method<Type>::value) );
 };
 
 // has_version_method
@@ -934,7 +935,7 @@ struct has_save_method<Type, void_t<
 template<typename Type>
 struct is_xml_document
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         has_root_access<Type>::value;
 };
 
@@ -945,27 +946,27 @@ template<typename Type>
 struct DXmlDocumentClass
 {
     // identity
-    D_STATIC_CONSTEXPR bool is_document    =
+    static D_CONSTEXPR_VAR bool is_document    =
         is_xml_document<Type>::value;
 
     // root access
-    D_STATIC_CONSTEXPR bool has_root       =
+    static D_CONSTEXPR_VAR bool has_root       =
         has_root_access<Type>::value;
 
     // prolog accessors
-    D_STATIC_CONSTEXPR bool has_version    =
+    static D_CONSTEXPR_VAR bool has_version    =
         has_version_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_encoding   =
+    static D_CONSTEXPR_VAR bool has_encoding   =
         has_encoding_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_standalone =
+    static D_CONSTEXPR_VAR bool has_standalone =
         has_standalone_method<Type>::value;
 
     // I/O
-    D_STATIC_CONSTEXPR bool can_parse      =
+    static D_CONSTEXPR_VAR bool can_parse      =
         has_parse_method<Type>::value;
-    D_STATIC_CONSTEXPR bool can_write      =
+    static D_CONSTEXPR_VAR bool can_write      =
         has_write_method<Type>::value;
-    D_STATIC_CONSTEXPR bool can_save       =
+    static D_CONSTEXPR_VAR bool can_save       =
         has_save_method<Type>::value;
 };
 
@@ -1029,9 +1030,10 @@ struct has_make_document_method<Type, void_t<
 template<typename Type>
 struct is_xml_backend_complete
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_node_type_alias<Type>::value)      &&
-                                      (has_attribute_type_alias<Type>::value) &&
-                                      (has_document_type_alias<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_node_type_alias<Type>::value)      &&
+          (has_attribute_type_alias<Type>::value) &&
+          (has_document_type_alias<Type>::value) );
 };
 
 
@@ -1042,47 +1044,47 @@ struct is_xml_backend_complete
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
     template<typename Type>
-    D_CONSTEXPR bool has_name_access_v =
+    D_CONSTEXPR_VAR bool has_name_access_v =
         has_name_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_value_access_v =
+    D_CONSTEXPR_VAR bool has_value_access_v =
         has_value_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_kind_access_v =
+    D_CONSTEXPR_VAR bool has_kind_access_v =
         has_kind_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_text_access_v =
+    D_CONSTEXPR_VAR bool has_text_access_v =
         has_text_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_traversal_v =
+    D_CONSTEXPR_VAR bool has_traversal_v =
         has_traversal<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_root_access_v =
+    D_CONSTEXPR_VAR bool has_root_access_v =
         has_root_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_xml_attribute_v =
+    D_CONSTEXPR_VAR bool is_xml_attribute_v =
         is_xml_attribute<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_xml_node_v =
+    D_CONSTEXPR_VAR bool is_xml_node_v =
         is_xml_node<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_xml_element_v =
+    D_CONSTEXPR_VAR bool is_xml_element_v =
         is_xml_element<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_xml_document_v =
+    D_CONSTEXPR_VAR bool is_xml_document_v =
         is_xml_document<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_xml_backend_complete_v =
+    D_CONSTEXPR_VAR bool is_xml_backend_complete_v =
         is_xml_backend_complete<Type>::value;
 
 #endif  // variable templates

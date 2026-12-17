@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_common_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./arg_common_tests.hpp"  // corresponding header
 // std
@@ -220,25 +220,25 @@ void exit_codes_each(
 {
     std::ostringstream line;
 
-    line << "success=" << cli::exit_code::success
+    line << "success=" << cli::DExitCode::success
          << " incorrect_construction="
-         << cli::exit_code::incorrect_construction
-         << " bad_name_string=" << cli::exit_code::bad_name_string
-         << " option_already_added=" << cli::exit_code::option_already_added
-         << " file_error=" << cli::exit_code::file_error
-         << " conversion_error=" << cli::exit_code::conversion_error
-         << " validation_error=" << cli::exit_code::validation_error
-         << " required_error=" << cli::exit_code::required_error
-         << " requires_error=" << cli::exit_code::requires_error
-         << " excludes_error=" << cli::exit_code::excludes_error
-         << " extras_error=" << cli::exit_code::extras_error
-         << " config_error=" << cli::exit_code::config_error
-         << " invalid_error=" << cli::exit_code::invalid_error
-         << " horrible_error=" << cli::exit_code::horrible_error
-         << " option_not_found=" << cli::exit_code::option_not_found
-         << " argument_mismatch=" << cli::exit_code::argument_mismatch
-         << " setting_error=" << cli::exit_code::setting_error
-         << " base_class=" << cli::exit_code::base_class;
+         << cli::DExitCode::incorrect_construction
+         << " bad_name_string=" << cli::DExitCode::bad_name_string
+         << " option_already_added=" << cli::DExitCode::option_already_added
+         << " file_error=" << cli::DExitCode::file_error
+         << " conversion_error=" << cli::DExitCode::conversion_error
+         << " validation_error=" << cli::DExitCode::validation_error
+         << " required_error=" << cli::DExitCode::required_error
+         << " requires_error=" << cli::DExitCode::requires_error
+         << " excludes_error=" << cli::DExitCode::excludes_error
+         << " extras_error=" << cli::DExitCode::extras_error
+         << " config_error=" << cli::DExitCode::config_error
+         << " invalid_error=" << cli::DExitCode::invalid_error
+         << " horrible_error=" << cli::DExitCode::horrible_error
+         << " option_not_found=" << cli::DExitCode::option_not_found
+         << " argument_mismatch=" << cli::DExitCode::argument_mismatch
+         << " setting_error=" << cli::DExitCode::setting_error
+         << " base_class=" << cli::DExitCode::base_class;
     _run.note(line.str());
 
     return;
@@ -287,191 +287,191 @@ struct DVocabularyRow
 // value it is defined as.
 const DVocabularyRow VOCABULARY_ROWS[] =
 {
-    { "status_code::ok", cli::status_code::ok, D_ARG_OK },
+    { "status_code::ok", cli::DStatusCode::ok, D_ARG_OK },
     { "status_code::call_for_help",
-      cli::status_code::call_for_help, D_ARG_CALL_FOR_HELP },
+      cli::DStatusCode::call_for_help, D_ARG_CALL_FOR_HELP },
     { "status_code::call_for_all_help",
-      cli::status_code::call_for_all_help, D_ARG_CALL_FOR_ALL_HELP },
+      cli::DStatusCode::call_for_all_help, D_ARG_CALL_FOR_ALL_HELP },
     { "status_code::call_for_version",
-      cli::status_code::call_for_version, D_ARG_CALL_FOR_VERSION },
+      cli::DStatusCode::call_for_version, D_ARG_CALL_FOR_VERSION },
     { "status_code::call_for_completion",
-      cli::status_code::call_for_completion, D_ARG_CALL_FOR_COMPLETION },
-    { "status_code::success", cli::status_code::success, D_ARG_SUCCESS },
+      cli::DStatusCode::call_for_completion, D_ARG_CALL_FOR_COMPLETION },
+    { "status_code::success", cli::DStatusCode::success, D_ARG_SUCCESS },
     { "status_code::runtime_error",
-      cli::status_code::runtime_error, D_ARG_RUNTIME_ERROR },
+      cli::DStatusCode::runtime_error, D_ARG_RUNTIME_ERROR },
     { "status_code::incorrect_construction",
-      cli::status_code::incorrect_construction,
+      cli::DStatusCode::incorrect_construction,
       D_ARG_ERROR_INCORRECT_CONSTRUCTION },
     { "status_code::bad_name_string",
-      cli::status_code::bad_name_string, D_ARG_ERROR_BAD_NAME },
+      cli::DStatusCode::bad_name_string, D_ARG_ERROR_BAD_NAME },
     { "status_code::option_already_added",
-      cli::status_code::option_already_added,
+      cli::DStatusCode::option_already_added,
       D_ARG_ERROR_OPTION_ALREADY_ADDED },
     { "status_code::file_error",
-      cli::status_code::file_error, D_ARG_ERROR_FILE },
+      cli::DStatusCode::file_error, D_ARG_ERROR_FILE },
     { "status_code::conversion_error",
-      cli::status_code::conversion_error, D_ARG_ERROR_CONVERSION },
+      cli::DStatusCode::conversion_error, D_ARG_ERROR_CONVERSION },
     { "status_code::validation_error",
-      cli::status_code::validation_error, D_ARG_ERROR_VALIDATION },
+      cli::DStatusCode::validation_error, D_ARG_ERROR_VALIDATION },
     { "status_code::required_error",
-      cli::status_code::required_error, D_ARG_ERROR_REQUIRED },
+      cli::DStatusCode::required_error, D_ARG_ERROR_REQUIRED },
     { "status_code::requires_error",
-      cli::status_code::requires_error, D_ARG_ERROR_REQUIRES },
+      cli::DStatusCode::requires_error, D_ARG_ERROR_REQUIRES },
     { "status_code::excludes_error",
-      cli::status_code::excludes_error, D_ARG_ERROR_EXCLUDES },
+      cli::DStatusCode::excludes_error, D_ARG_ERROR_EXCLUDES },
     { "status_code::extras_error",
-      cli::status_code::extras_error, D_ARG_ERROR_EXTRAS },
+      cli::DStatusCode::extras_error, D_ARG_ERROR_EXTRAS },
     { "status_code::config_error",
-      cli::status_code::config_error, D_ARG_ERROR_CONFIG },
+      cli::DStatusCode::config_error, D_ARG_ERROR_CONFIG },
     { "status_code::invalid_error",
-      cli::status_code::invalid_error, D_ARG_ERROR_INVALID },
+      cli::DStatusCode::invalid_error, D_ARG_ERROR_INVALID },
     { "status_code::horrible_error",
-      cli::status_code::horrible_error, D_ARG_ERROR_HORRIBLE },
+      cli::DStatusCode::horrible_error, D_ARG_ERROR_HORRIBLE },
     { "status_code::option_not_found",
-      cli::status_code::option_not_found, D_ARG_ERROR_OPTION_NOT_FOUND },
+      cli::DStatusCode::option_not_found, D_ARG_ERROR_OPTION_NOT_FOUND },
     { "status_code::argument_mismatch",
-      cli::status_code::argument_mismatch, D_ARG_ERROR_ARGUMENT_MISMATCH },
+      cli::DStatusCode::argument_mismatch, D_ARG_ERROR_ARGUMENT_MISMATCH },
     { "status_code::parse_error",
-      cli::status_code::parse_error, D_ARG_ERROR_PARSE },
+      cli::DStatusCode::parse_error, D_ARG_ERROR_PARSE },
     { "status_code::out_of_memory",
-      cli::status_code::out_of_memory, D_ARG_ERROR_OUT_OF_MEMORY },
+      cli::DStatusCode::out_of_memory, D_ARG_ERROR_OUT_OF_MEMORY },
     { "status_code::bad_argument",
-      cli::status_code::bad_argument, D_ARG_ERROR_BAD_ARGUMENT },
+      cli::DStatusCode::bad_argument, D_ARG_ERROR_BAD_ARGUMENT },
     { "status_code::unsupported",
-      cli::status_code::unsupported, D_ARG_ERROR_UNSUPPORTED },
+      cli::DStatusCode::unsupported, D_ARG_ERROR_UNSUPPORTED },
     { "status_code::too_deep",
-      cli::status_code::too_deep, D_ARG_ERROR_TOO_DEEP },
+      cli::DStatusCode::too_deep, D_ARG_ERROR_TOO_DEEP },
     { "status_code::setting_error",
-      cli::status_code::setting_error, D_ARG_ERROR_SETTING },
-    { "exit_code::success", cli::exit_code::success, D_ARG_EXIT_SUCCESS },
+      cli::DStatusCode::setting_error, D_ARG_ERROR_SETTING },
+    { "exit_code::success", cli::DExitCode::success, D_ARG_EXIT_SUCCESS },
     { "exit_code::incorrect_construction",
-      cli::exit_code::incorrect_construction,
+      cli::DExitCode::incorrect_construction,
       D_ARG_EXIT_INCORRECT_CONSTRUCTION },
     { "exit_code::bad_name_string",
-      cli::exit_code::bad_name_string, D_ARG_EXIT_BAD_NAME_STRING },
+      cli::DExitCode::bad_name_string, D_ARG_EXIT_BAD_NAME_STRING },
     { "exit_code::option_already_added",
-      cli::exit_code::option_already_added,
+      cli::DExitCode::option_already_added,
       D_ARG_EXIT_OPTION_ALREADY_ADDED },
     { "exit_code::file_error",
-      cli::exit_code::file_error, D_ARG_EXIT_FILE_ERROR },
+      cli::DExitCode::file_error, D_ARG_EXIT_FILE_ERROR },
     { "exit_code::conversion_error",
-      cli::exit_code::conversion_error, D_ARG_EXIT_CONVERSION_ERROR },
+      cli::DExitCode::conversion_error, D_ARG_EXIT_CONVERSION_ERROR },
     { "exit_code::validation_error",
-      cli::exit_code::validation_error, D_ARG_EXIT_VALIDATION_ERROR },
+      cli::DExitCode::validation_error, D_ARG_EXIT_VALIDATION_ERROR },
     { "exit_code::required_error",
-      cli::exit_code::required_error, D_ARG_EXIT_REQUIRED_ERROR },
+      cli::DExitCode::required_error, D_ARG_EXIT_REQUIRED_ERROR },
     { "exit_code::requires_error",
-      cli::exit_code::requires_error, D_ARG_EXIT_REQUIRES_ERROR },
+      cli::DExitCode::requires_error, D_ARG_EXIT_REQUIRES_ERROR },
     { "exit_code::excludes_error",
-      cli::exit_code::excludes_error, D_ARG_EXIT_EXCLUDES_ERROR },
+      cli::DExitCode::excludes_error, D_ARG_EXIT_EXCLUDES_ERROR },
     { "exit_code::extras_error",
-      cli::exit_code::extras_error, D_ARG_EXIT_EXTRAS_ERROR },
+      cli::DExitCode::extras_error, D_ARG_EXIT_EXTRAS_ERROR },
     { "exit_code::config_error",
-      cli::exit_code::config_error, D_ARG_EXIT_CONFIG_ERROR },
+      cli::DExitCode::config_error, D_ARG_EXIT_CONFIG_ERROR },
     { "exit_code::invalid_error",
-      cli::exit_code::invalid_error, D_ARG_EXIT_INVALID_ERROR },
+      cli::DExitCode::invalid_error, D_ARG_EXIT_INVALID_ERROR },
     { "exit_code::horrible_error",
-      cli::exit_code::horrible_error, D_ARG_EXIT_HORRIBLE_ERROR },
+      cli::DExitCode::horrible_error, D_ARG_EXIT_HORRIBLE_ERROR },
     { "exit_code::option_not_found",
-      cli::exit_code::option_not_found, D_ARG_EXIT_OPTION_NOT_FOUND },
+      cli::DExitCode::option_not_found, D_ARG_EXIT_OPTION_NOT_FOUND },
     { "exit_code::argument_mismatch",
-      cli::exit_code::argument_mismatch, D_ARG_EXIT_ARGUMENT_MISMATCH },
+      cli::DExitCode::argument_mismatch, D_ARG_EXIT_ARGUMENT_MISMATCH },
     { "exit_code::setting_error",
-      cli::exit_code::setting_error, D_ARG_EXIT_SETTING_ERROR },
+      cli::DExitCode::setting_error, D_ARG_EXIT_SETTING_ERROR },
     { "exit_code::base_class",
-      cli::exit_code::base_class, D_ARG_EXIT_BASE_CLASS },
+      cli::DExitCode::base_class, D_ARG_EXIT_BASE_CLASS },
     { "multi_option_policy::throw_error",
-      cli::multi_option_policy::throw_error, D_ARG_MULTI_THROW },
+      cli::DMultiOptionPolicy::throw_error, D_ARG_MULTI_THROW },
     { "multi_option_policy::take_last",
-      cli::multi_option_policy::take_last, D_ARG_MULTI_TAKE_LAST },
+      cli::DMultiOptionPolicy::take_last, D_ARG_MULTI_TAKE_LAST },
     { "multi_option_policy::take_first",
-      cli::multi_option_policy::take_first, D_ARG_MULTI_TAKE_FIRST },
+      cli::DMultiOptionPolicy::take_first, D_ARG_MULTI_TAKE_FIRST },
     { "multi_option_policy::join",
-      cli::multi_option_policy::join, D_ARG_MULTI_JOIN },
+      cli::DMultiOptionPolicy::join, D_ARG_MULTI_JOIN },
     { "multi_option_policy::take_all",
-      cli::multi_option_policy::take_all, D_ARG_MULTI_TAKE_ALL },
+      cli::DMultiOptionPolicy::take_all, D_ARG_MULTI_TAKE_ALL },
     { "multi_option_policy::sum",
-      cli::multi_option_policy::sum, D_ARG_MULTI_SUM },
+      cli::DMultiOptionPolicy::sum, D_ARG_MULTI_SUM },
     { "multi_option_policy::reverse",
-      cli::multi_option_policy::reverse, D_ARG_MULTI_REVERSE },
+      cli::DMultiOptionPolicy::reverse, D_ARG_MULTI_REVERSE },
     { "callback_priority::first_pre_help",
-      cli::callback_priority::first_pre_help,
+      cli::DCallbackPriority::first_pre_help,
       D_ARG_PRIORITY_FIRST_PRE_HELP },
     { "callback_priority::first",
-      cli::callback_priority::first, D_ARG_PRIORITY_FIRST },
+      cli::DCallbackPriority::first, D_ARG_PRIORITY_FIRST },
     { "callback_priority::pre_requirements_pre_help",
-      cli::callback_priority::pre_requirements_pre_help,
+      cli::DCallbackPriority::pre_requirements_pre_help,
       D_ARG_PRIORITY_PRE_REQUIREMENTS_PRE_HELP },
     { "callback_priority::pre_requirements",
-      cli::callback_priority::pre_requirements,
+      cli::DCallbackPriority::pre_requirements,
       D_ARG_PRIORITY_PRE_REQUIREMENTS },
     { "callback_priority::normal_pre_help",
-      cli::callback_priority::normal_pre_help,
+      cli::DCallbackPriority::normal_pre_help,
       D_ARG_PRIORITY_NORMAL_PRE_HELP },
     { "callback_priority::normal",
-      cli::callback_priority::normal, D_ARG_PRIORITY_NORMAL },
+      cli::DCallbackPriority::normal, D_ARG_PRIORITY_NORMAL },
     { "callback_priority::last_pre_help",
-      cli::callback_priority::last_pre_help, D_ARG_PRIORITY_LAST_PRE_HELP },
+      cli::DCallbackPriority::last_pre_help, D_ARG_PRIORITY_LAST_PRE_HELP },
     { "callback_priority::last",
-      cli::callback_priority::last, D_ARG_PRIORITY_LAST },
+      cli::DCallbackPriority::last, D_ARG_PRIORITY_LAST },
     { "integer_rule::decimal",
-      cli::integer_rule::decimal, D_ARG_INTEGER_DECIMAL },
-    { "integer_rule::c", cli::integer_rule::c, D_ARG_INTEGER_C },
-    { "extras_mode::error", cli::extras_mode::error, D_ARG_EXTRAS_ERROR },
+      cli::DIntegerRule::decimal, D_ARG_INTEGER_DECIMAL },
+    { "integer_rule::c", cli::DIntegerRule::c, D_ARG_INTEGER_C },
+    { "extras_mode::error", cli::DExtrasMode::error, D_ARG_EXTRAS_ERROR },
     { "extras_mode::error_immediately",
-      cli::extras_mode::error_immediately, D_ARG_EXTRAS_ERROR_IMMEDIATELY },
-    { "extras_mode::ignore", cli::extras_mode::ignore, D_ARG_EXTRAS_IGNORE },
+      cli::DExtrasMode::error_immediately, D_ARG_EXTRAS_ERROR_IMMEDIATELY },
+    { "extras_mode::ignore", cli::DExtrasMode::ignore, D_ARG_EXTRAS_IGNORE },
     { "extras_mode::assume_single",
-      cli::extras_mode::assume_single, D_ARG_EXTRAS_ASSUME_SINGLE },
+      cli::DExtrasMode::assume_single, D_ARG_EXTRAS_ASSUME_SINGLE },
     { "extras_mode::assume_multiple",
-      cli::extras_mode::assume_multiple, D_ARG_EXTRAS_ASSUME_MULTIPLE },
+      cli::DExtrasMode::assume_multiple, D_ARG_EXTRAS_ASSUME_MULTIPLE },
     { "extras_mode::capture",
-      cli::extras_mode::capture, D_ARG_EXTRAS_CAPTURE },
+      cli::DExtrasMode::capture, D_ARG_EXTRAS_CAPTURE },
     { "config_extras_mode::error",
-      cli::config_extras_mode::error, D_ARG_CONFIG_EXTRAS_ERROR },
+      cli::DConfigExtrasMode::error, D_ARG_CONFIG_EXTRAS_ERROR },
     { "config_extras_mode::ignore",
-      cli::config_extras_mode::ignore, D_ARG_CONFIG_EXTRAS_IGNORE },
+      cli::DConfigExtrasMode::ignore, D_ARG_CONFIG_EXTRAS_IGNORE },
     { "config_extras_mode::ignore_all",
-      cli::config_extras_mode::ignore_all, D_ARG_CONFIG_EXTRAS_IGNORE_ALL },
+      cli::DConfigExtrasMode::ignore_all, D_ARG_CONFIG_EXTRAS_IGNORE_ALL },
     { "config_extras_mode::capture",
-      cli::config_extras_mode::capture, D_ARG_CONFIG_EXTRAS_CAPTURE },
-    { "prefix_mode::off", cli::prefix_mode::off, D_ARG_PREFIX_OFF },
+      cli::DConfigExtrasMode::capture, D_ARG_CONFIG_EXTRAS_CAPTURE },
+    { "prefix_mode::off", cli::DPrefixMode::off, D_ARG_PREFIX_OFF },
     { "prefix_mode::separator_only",
-      cli::prefix_mode::separator_only, D_ARG_PREFIX_SEPARATOR_ONLY },
-    { "prefix_mode::on", cli::prefix_mode::on, D_ARG_PREFIX_ON },
+      cli::DPrefixMode::separator_only, D_ARG_PREFIX_SEPARATOR_ONLY },
+    { "prefix_mode::on", cli::DPrefixMode::on, D_ARG_PREFIX_ON },
     { "prefix_mode::positional_only",
-      cli::prefix_mode::positional_only, D_ARG_PREFIX_POSITIONAL_ONLY },
-    { "help_mode::normal", cli::help_mode::normal, D_ARG_HELP_NORMAL },
-    { "help_mode::all", cli::help_mode::all, D_ARG_HELP_ALL },
-    { "help_mode::sub", cli::help_mode::sub, D_ARG_HELP_SUB },
+      cli::DPrefixMode::positional_only, D_ARG_PREFIX_POSITIONAL_ONLY },
+    { "help_mode::normal", cli::DHelpMode::normal, D_ARG_HELP_NORMAL },
+    { "help_mode::all", cli::DHelpMode::all, D_ARG_HELP_ALL },
+    { "help_mode::sub", cli::DHelpMode::sub, D_ARG_HELP_SUB },
     { "config_output_mode::active",
-      cli::config_output_mode::active, D_ARG_CONFIG_OUTPUT_ACTIVE },
+      cli::DConfigOutputMode::active, D_ARG_CONFIG_OUTPUT_ACTIVE },
     { "config_output_mode::all_defaults",
-      cli::config_output_mode::all_defaults,
+      cli::DConfigOutputMode::all_defaults,
       D_ARG_CONFIG_OUTPUT_ALL_DEFAULTS },
     { "config_output_mode::active_subcommand_defaults",
-      cli::config_output_mode::active_subcommand_defaults,
+      cli::DConfigOutputMode::active_subcommand_defaults,
       D_ARG_CONFIG_OUTPUT_ACTIVE_SUBCOMMAND_DEFAULTS },
-    { "classifier::none", cli::classifier::none, D_ARG_CLASS_NONE },
+    { "classifier::none", cli::DClassifier::none, D_ARG_CLASS_NONE },
     { "classifier::positional_mark",
-      cli::classifier::positional_mark, D_ARG_CLASS_POSITIONAL_MARK },
+      cli::DClassifier::positional_mark, D_ARG_CLASS_POSITIONAL_MARK },
     { "classifier::short_name",
-      cli::classifier::short_name, D_ARG_CLASS_SHORT },
-    { "classifier::long_name", cli::classifier::long_name, D_ARG_CLASS_LONG },
+      cli::DClassifier::short_name, D_ARG_CLASS_SHORT },
+    { "classifier::long_name", cli::DClassifier::long_name, D_ARG_CLASS_LONG },
     { "classifier::windows_style",
-      cli::classifier::windows_style, D_ARG_CLASS_WINDOWS_STYLE },
+      cli::DClassifier::windows_style, D_ARG_CLASS_WINDOWS_STYLE },
     { "classifier::subcommand",
-      cli::classifier::subcommand, D_ARG_CLASS_SUBCOMMAND },
+      cli::DClassifier::subcommand, D_ARG_CLASS_SUBCOMMAND },
     { "classifier::subcommand_terminator",
-      cli::classifier::subcommand_terminator,
+      cli::DClassifier::subcommand_terminator,
       D_ARG_CLASS_SUBCOMMAND_TERMINATOR },
-    { "quoting::posix", cli::quoting::posix, D_ARG_QUOTING_POSIX },
-    { "quoting::windows", cli::quoting::windows, D_ARG_QUOTING_WINDOWS },
-    { "quoting::cli11", cli::quoting::cli11, D_ARG_QUOTING_CLI11 },
-    { "quoting::gnu", cli::quoting::gnu, D_ARG_QUOTING_GNU },
-    { "quoting::native", cli::quoting::native, D_ARG_QUOTING_NATIVE },
+    { "quoting::posix", cli::DQuoting::posix, D_ARG_QUOTING_POSIX },
+    { "quoting::windows", cli::DQuoting::windows, D_ARG_QUOTING_WINDOWS },
+    { "quoting::cli11", cli::DQuoting::cli11, D_ARG_QUOTING_CLI11 },
+    { "quoting::gnu", cli::DQuoting::gnu, D_ARG_QUOTING_GNU },
+    { "quoting::native", cli::DQuoting::native, D_ARG_QUOTING_NATIVE },
     { "quoting::native_response",
-      cli::quoting::native_response, D_ARG_QUOTING_NATIVE_RESPONSE }
+      cli::DQuoting::native_response, D_ARG_QUOTING_NATIVE_RESPONSE }
 };
 
 // VOCABULARY_ROW_COUNT
@@ -537,7 +537,7 @@ const std::size_t VOCABULARY_COUNT =
  */
 void write_status(
     run&               _run,
-    const cli::status& _status
+    const cli::DStatus& _status
 )
 {
     std::ostringstream line;
@@ -566,13 +566,13 @@ void statuses_each(
     for (int code = 0; code < D_ARG_STATUS_COUNT; ++code)
     {
         write_status(_run,
-                     cli::status(code));
+                     cli::DStatus(code));
     }
 
     write_status(_run,
-                 cli::status(-1));
+                 cli::DStatus(-1));
     write_status(_run,
-                 cli::status(D_ARG_STATUS_COUNT));
+                 cli::DStatus(D_ARG_STATUS_COUNT));
 
     return;
 }
@@ -587,18 +587,18 @@ void statuses_compared(
     run& _run
 )
 {
-    const cli::status  made;
-    const cli::status  coded = cli::status_code::validation_error;
-    const cli::status  raw(D_ARG_ERROR_VALIDATION);
+    const cli::DStatus  made;
+    const cli::DStatus  coded = cli::DStatusCode::validation_error;
+    const cli::DStatus  raw(D_ARG_ERROR_VALIDATION);
     std::ostringstream line;
 
     line << "made=" << made.get_name()
          << " coded==raw=" << (coded == raw)
          << " coded!=made=" << (coded != made)
-         << " coded==code=" << (coded == cli::status_code::validation_error)
-         << " code==coded=" << (cli::status_code::validation_error == coded)
-         << " code!=made=" << (cli::status_code::conversion_error != made)
-         << " made==ok=" << (made == cli::status_code::ok);
+         << " coded==code=" << (coded == cli::DStatusCode::validation_error)
+         << " code==coded=" << (cli::DStatusCode::validation_error == coded)
+         << " code!=made=" << (cli::DStatusCode::conversion_error != made)
+         << " made==ok=" << (made == cli::DStatusCode::ok);
     _run.note(line.str());
 
     return;
@@ -629,9 +629,9 @@ void statuses_truth(
     run& _run
 )
 {
-    const cli::status  ok;
-    const cli::status  help = cli::status_code::call_for_help;
-    const cli::status  failed = cli::status_code::conversion_error;
+    const cli::DStatus  ok;
+    const cli::DStatus  help = cli::DStatusCode::call_for_help;
+    const cli::DStatus  failed = cli::DStatusCode::conversion_error;
     std::ostringstream line;
 
     line << "ok=" << static_cast<bool>(ok)
@@ -696,7 +696,7 @@ int sign_of(
 void write_text(
     run&             _run,
     const char*      _label,
-    const cli::text& _text
+    const cli::DText& _text
 )
 {
     std::string by_index;
@@ -709,7 +709,7 @@ void write_text(
     }
 
     // each byte by an iterator
-    for (cli::text::const_iterator at = _text.begin();
+    for (cli::DText::const_iterator at = _text.begin();
          at != _text.end();
          ++at)
     {
@@ -750,23 +750,23 @@ void text_made(
 
     write_text(_run,
                "empty",
-               cli::text());
+               cli::DText());
     write_text(_run,
                "C string",
-               cli::text("abc"));
+               cli::DText("abc"));
     write_text(_run,
                "NULL",
-               cli::text(absent));
+               cli::DText(absent));
     write_text(_run,
                "span",
-               cli::text("a\0b",
+               cli::DText("a\0b",
                          3u));
     write_text(_run,
                "std::string",
-               cli::text(held));
+               cli::DText(held));
     write_text(_run,
                "C span",
-               cli::text(span));
+               cli::DText(span));
 
     return;
 }
@@ -780,8 +780,8 @@ void text_made(
  */
 void write_order(
     run&             _run,
-    const cli::text& _first,
-    const cli::text& _second
+    const cli::DText& _first,
+    const cli::DText& _second
 )
 {
     std::ostringstream line;
@@ -814,27 +814,27 @@ void text_compared(
     std::ostringstream line;
 
     write_order(_run,
-                cli::text("abc"),
-                cli::text("abc"));
+                cli::DText("abc"),
+                cli::DText("abc"));
     write_order(_run,
-                cli::text("ab"),
-                cli::text("abc"));
+                cli::DText("ab"),
+                cli::DText("abc"));
     write_order(_run,
-                cli::text("abd"),
-                cli::text("abc"));
+                cli::DText("abd"),
+                cli::DText("abc"));
     write_order(_run,
-                cli::text("a\0b",
+                cli::DText("a\0b",
                           3u),
-                cli::text("a"));
+                cli::DText("a"));
     write_order(_run,
-                cli::text(),
-                cli::text("a"));
-    line << "with C strings: " << (cli::text("abc") == "abc")
-         << (cli::text("abc") < "abd")
-         << ("abd" > cli::text("abc"))
-         << " with std::strings: " << (cli::text("abc") == word)
-         << (word == cli::text("abc"))
-         << (cli::text("abb") < word);
+                cli::DText(),
+                cli::DText("a"));
+    line << "with C strings: " << (cli::DText("abc") == "abc")
+         << (cli::DText("abc") < "abd")
+         << ("abd" > cli::DText("abc"))
+         << " with std::strings: " << (cli::DText("abc") == word)
+         << (word == cli::DText("abc"))
+         << (cli::DText("abb") < word);
     _run.note(line.str());
 
     return;
@@ -851,7 +851,7 @@ void text_streamed(
 {
     std::ostringstream out;
 
-    out << "<" << cli::text("a\0b",
+    out << "<" << cli::DText("a\0b",
                             3u) << ">";
     _run.note("streamed: [" + escape(out.str()) + "] size=" +
               number(static_cast<unsigned long>(out.str().size())));
@@ -886,7 +886,7 @@ void text_viewed(
 {
     const std::string_view given("v\0w",
                                  3u);
-    const cli::text        made(given);
+    const cli::DText        made(given);
     const std::string_view back = made;
 
     write_text(_run,
@@ -966,7 +966,7 @@ const std::size_t C_STRING_COUNT =
 void write_error(
     run&              _run,
     const char*       _label,
-    const cli::error& _error
+    const cli::DError& _error
 )
 {
     std::ostringstream line;
@@ -992,7 +992,7 @@ void errors_viewed(
 )
 {
     ::dj_arg_error    report = ::dj_arg_error();
-    const cli::error view(report);
+    const cli::DError view(report);
 
     d_arg_error_init(&report);
     write_error(_run,
@@ -1126,7 +1126,7 @@ void lists_read(
     static char* const         NAMES[]  = { NAME_X, NAME_Y };
     const cli::DTextList       spans(SPANS,
                                      3u);
-    const cli::name_list       names(NAMES,
+    const cli::DNameList       names(NAMES,
                                      2u);
     const cli::DTextList       none;
 
@@ -1200,8 +1200,8 @@ void lists_handles(
     run& _run
 )
 {
-    cli::option          first   = _run.app().add_option("--first");
-    cli::option          second  = _run.app().add_option("--second");
+    cli::DOption          first   = _run.app().add_option("--first");
+    cli::DOption          second  = _run.app().add_option("--second");
     ::dj_arg_option*      items[] = { first.get(), second.get() };
     const cli::DOptionList
                          handles(items,
@@ -1216,7 +1216,7 @@ void lists_handles(
         forward += "[" + std::string((*at)->get_name()) + "]";
     }
 
-    const std::vector<cli::option> copied = handles.to_vector();
+    const std::vector<cli::DOption> copied = handles.to_vector();
 
     _run.note("handles: size=" +
               number(static_cast<unsigned long>(handles.size())) +
@@ -1251,7 +1251,7 @@ const std::size_t LISTS_COUNT = sizeof(LISTS_STEPS) / sizeof(LISTS_STEPS[0]);
 void write_buffer(
     run&               _run,
     const char*        _label,
-    const cli::buffer& _buffer
+    const cli::DBuffer& _buffer
 )
 {
     _run.note(std::string(_label) +
@@ -1275,14 +1275,14 @@ void buffers_appended(
 )
 {
     ::dj_arg_buffer    raw  = ::dj_arg_buffer();
-    cli::buffer       text(raw);
+    cli::DBuffer       text(raw);
 
     write_buffer(_run,
                  "new",
                  text);
 
-    const cli::status first  = text.append(cli::text("abc"));
-    const cli::status second = text.append('d');
+    const cli::DStatus first  = text.append(cli::DText("abc"));
+    const cli::DStatus second = text.append('d');
 
     write_buffer(_run,
                  "appended",
@@ -1293,7 +1293,7 @@ void buffers_appended(
                  text);
     raw.failed = 1;
 
-    const cli::status refused = text.append(cli::text("x"));
+    const cli::DStatus refused = text.append(cli::DText("x"));
 
     write_buffer(_run,
                  "refused",
@@ -1349,10 +1349,10 @@ void sinks_written(
 
     _run.note("text=[" + escape(text) + "] stream=[" +
               escape(stream.str()) + "] statuses: " +
-              cli::status(first).get_name() + " " +
-              cli::status(second).get_name() + " " +
-              cli::status(streamed).get_name() + " " +
-              cli::status(refused).get_name());
+              cli::DStatus(first).get_name() + " " +
+              cli::DStatus(second).get_name() + " " +
+              cli::DStatus(streamed).get_name() + " " +
+              cli::DStatus(refused).get_name());
 
     return;
 }

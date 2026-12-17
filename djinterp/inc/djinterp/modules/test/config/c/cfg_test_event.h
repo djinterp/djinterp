@@ -30,14 +30,14 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_TEST_EVENT_ID_TYPE (uint64_t) and D_CFG_TEST_EVENT_MAX_LISTENERS
-* (64).
+*   D_CFG_TEST_EVENT_ID_TYPE (uint64_t; uint32_t in a unit with no 64-bit
+* integer) and D_CFG_TEST_EVENT_MAX_LISTENERS (64).
 *
 *
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.11
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -70,8 +70,14 @@ TABLE OF CONTENTS
 // must agree on byte for byte. uint64_t keeps the common case identical and
 // makes the 32-bit case a stated choice rather than a compiler property.
 //   On a 32-bit target this widens the type; set uint32_t for the old size.
+//   A unit with no 64-bit integer (ISO strict C++98 on MinGW-w64, where
+// RE_STD_HAS_INT64 is 0) has no uint64_t, so there the default is uint32_t:
+// D_INTERNAL_TEST_EVENT_ID_DEFAULT, which test_event.h settles once it knows
+// the unit's integers. Every unit of one program must agree on the width, so
+// a program that mixes such units with others sets this knob to uint32_t in
+// all of them.
 #ifndef D_CFG_TEST_EVENT_ID_TYPE
-    #define D_CFG_TEST_EVENT_ID_TYPE uint64_t
+    #define D_CFG_TEST_EVENT_ID_TYPE D_INTERNAL_TEST_EVENT_ID_DEFAULT
 #endif  // D_CFG_TEST_EVENT_ID_TYPE
 
 //   D_CFG_TEST_EVENT_VALIDATE_PAYLOAD is gone, deleted rather than left. It

@@ -2,7 +2,7 @@
 * djinterp [parse]                                                      pool.hpp
 *
 *   The C++ face of the intern pool declared in pool.h.
-*   `pool` derives from dj_parse_pool, adds no data member, and is asserted
+*   `DPool` derives from dj_parse_pool, adds no data member, and is asserted
 * layout-identical - so a C stage interns into a C++ pool by taking its
 * address.  What the C++ side adds is lifetime and the two typed spellings of
 * an intern, since a blob and a string differ only in whether the terminator
@@ -15,7 +15,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/pool.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_POOL_HPP
@@ -40,23 +40,23 @@
 NS_DJINTERP
 NS_PARSE
 
-// pool
+// DPool
 //   class: the blob store and its table, with lifetime.  Move-only: two owners
 // of one blob store is not a thing worth supporting, and every index handed
 // out refers into exactly one pool.
-class pool : public dj_parse_pool
+class DPool : public dj_parse_pool
 {
 public:
-    // pool
+    // DPool
     //   constructor: an empty pool owning nothing, which interns nothing.
-    pool() noexcept
+    DPool() noexcept
     {
         d_parse_pool_init(this, nullptr, 0u, nullptr, 0u);
     }
 
-    // pool
+    // DPool
     //   constructor: a pool over caller-supplied storage.
-    pool(
+    DPool(
         char*                _bytes,
         re_std::uint32_t     _byte_capacity,
         dj_parse_pool_entry* _entries,
@@ -70,17 +70,17 @@ public:
                           _entry_capacity);
     }
 
-    pool(
-        const pool&
+    DPool(
+        const DPool&
     ) = delete;
-    pool& operator=(
-        const pool&
+    DPool& operator=(
+        const DPool&
     ) = delete;
 
-    // pool
+    // DPool
     //   constructor: takes over another pool's storage and ownership.
-    pool(
-        pool&& _other
+    DPool(
+        DPool&& _other
     ) noexcept
         : dj_parse_pool(_other)
     {
@@ -89,9 +89,9 @@ public:
 
     // operator=
     //   function: releases this pool, then takes over another's.
-    pool&
+    DPool&
     operator=(
-        pool&& _other
+        DPool&& _other
     ) noexcept
     {
         // guard against self-move, which would release the storage being taken
@@ -109,7 +109,7 @@ public:
 
     // ~pool
     //   destructor: releases any storage this pool owns.
-    ~pool() noexcept
+    ~DPool() noexcept
     {
         d_parse_pool_release(this);
     }
@@ -241,7 +241,7 @@ public:
 // members; it converts through its base as any derived class does.
 template<re_std::uint32_t Bytes,
          re_std::uint32_t Entries>
-class DFixedPool : public pool
+class DFixedPool : public DPool
 {
 public:
     // DFixedPool
@@ -257,11 +257,11 @@ private:
 };
 
 //   The claim this header makes is that its type costs nothing over the C one.
-static_assert(sizeof(pool) == sizeof(dj_parse_pool),
+static_assert(sizeof(DPool) == sizeof(dj_parse_pool),
               "parse::pool must add no data member");
-static_assert(alignof(pool) == alignof(dj_parse_pool),
+static_assert(alignof(DPool) == alignof(dj_parse_pool),
               "parse::pool must add no data member");
-static_assert(std::is_standard_layout<pool>::value,
+static_assert(std::is_standard_layout<DPool>::value,
               "parse::pool must remain standard-layout");
 
 NS_END  // parse

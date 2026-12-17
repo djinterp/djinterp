@@ -1,33 +1,52 @@
 /*******************************************************************************
 * djinterp [container]                                       file_tree_posix.hpp
 *
-* POSIX file tree scanner (portable baseline):
-*   Defines posix_scanner, the portable directory-walk backend used by
-* every Unix-like target unless a more specialized header overrides it.
-* It opens each directory once with opendir, then resolves child
-* metadata relative to the directory fd with fstatat - avoiding the
-* repeated full-path string construction and root-relative path walks
-* that a plain lstat(full_path) incurs on deep trees.
-*
-*   Type and size come from a single fstatat per entry; the size is a
-* regular file's, and 0 for anything else, as in every scanner.  Where the
-* platform populates dirent::d_type, bsd_scanner (file_tree_bsd.hpp)
-* specializes this to skip the stat for non-size queries; this baseline
-* stays correct everywhere by always stat-ing.
-*
+* DPosixScanner: the portable Unix backend, opendir and fstatat.
+*   Defines posix_scanner, the portable directory-walk backend used by every
+* Unix-like target unless a more specialized header overrides it. It opens each
+* directory once with opendir, then resolves child metadata relative to the
+* directory fd with fstatat - avoiding the repeated full-path string
+* construction and root-relative path walks that a plain lstat(full_path) incurs
+* on deep trees.
+*   Type and size come from a single fstatat per entry; the size is a regular
+* file's, and 0 for anything else, as in every scanner. Where the platform
+* populates dirent::d_type, bsd_scanner (file_tree_bsd.hpp) specializes this to
+* skip the stat for non-size queries; this baseline stays correct everywhere by
+* always stat-ing.
 *   This header is self-contained: it pulls in <dirent.h>, <fcntl.h>,
-* <sys/stat.h>, and <unistd.h> directly.  It is safe to include on any
+* <sys/stat.h>, and <unistd.h> directly. It is safe to include on any
 * POSIX.1-2008 host (Linux, the BSDs, macOS, Solaris, illumos).
+*
+* HOW TO USE
+* ----------
+*   Used by file_tree.hpp on a Unix-like host without a more specific backend;
+* name it with DFileTree<DOperatingSystem::posix>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_FILESYS_ALLOW_POSIX (cfg_filesys.h) enables this backend on a foreign
+* host; the native backend is always on. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_posix.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
-#ifndef DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_POSIX_HPP
-#define DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_POSIX_HPP 1
+/*
+TABLE OF CONTENTS
+=================
+1.  posix_scanner
+    -------------
+*/
+
+#ifndef DJINTERP_CONTAINER_TREE_FILE_TREE_POSIX_HPP
+#define DJINTERP_CONTAINER_TREE_FILE_TREE_POSIX_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -36,26 +55,26 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "./file_tree_common.hpp"
+#include "./file_tree_common.hpp"  // DFileNodeId, DFileType
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
 #if D_FILESYS_ENABLE_POSIX
 
 // POSIX headers
-#include <dirent.h>
-#include <fcntl.h>
-#include <sys/stat.h>
-#include <unistd.h>
-#include <cstring>
-#include <string>
+#include <dirent.h>    // opendir, readdir, closedir
+#include <fcntl.h>     // AT_SYMLINK_NOFOLLOW
+#include <sys/stat.h>  // fstatat, S_ISDIR, S_ISREG, S_ISLNK
+#include <cstring>     // std::strlen
+#include <string>      // std::string
 
 
 NS_DJINTERP
 
-// ================================================================
-//  posix_scanner
-// ================================================================
+
+//==============================================================================
+// 1.  posix_scanner
+//==============================================================================
 
 // DPosixScanner
 //   policy: portable POSIX directory walk. Uses a per-directory fd plus
@@ -182,4 +201,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_POSIX_HPP
+#endif  // DJINTERP_CONTAINER_TREE_FILE_TREE_POSIX_HPP

@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_option_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./arg_option_tests.hpp"  // corresponding header
 // std
@@ -607,25 +607,25 @@ const char DEPARTED[] =
  * @return the name; "?" for a value that is none.
  */
 const char* policy_name(
-    cli::multi_option_policy::value _policy
+    cli::DMultiOptionPolicy::value _policy
 )
 {
     // each policy CLI11 has
     switch (_policy)
     {
-        case cli::multi_option_policy::throw_error:
+        case cli::DMultiOptionPolicy::throw_error:
             return "Throw";
-        case cli::multi_option_policy::take_last:
+        case cli::DMultiOptionPolicy::take_last:
             return "TakeLast";
-        case cli::multi_option_policy::take_first:
+        case cli::DMultiOptionPolicy::take_first:
             return "TakeFirst";
-        case cli::multi_option_policy::join:
+        case cli::DMultiOptionPolicy::join:
             return "Join";
-        case cli::multi_option_policy::take_all:
+        case cli::DMultiOptionPolicy::take_all:
             return "TakeAll";
-        case cli::multi_option_policy::sum:
+        case cli::DMultiOptionPolicy::sum:
             return "Sum";
-        case cli::multi_option_policy::reverse:
+        case cli::DMultiOptionPolicy::reverse:
             return "Reverse";
         default:
             return "?";
@@ -639,27 +639,27 @@ const char* policy_name(
  * @return the name; "?" for a value that is none.
  */
 const char* priority_name(
-    cli::callback_priority::value _priority
+    cli::DCallbackPriority::value _priority
 )
 {
     // each priority CLI11 has
     switch (_priority)
     {
-        case cli::callback_priority::first_pre_help:
+        case cli::DCallbackPriority::first_pre_help:
             return "FirstPreHelp";
-        case cli::callback_priority::first:
+        case cli::DCallbackPriority::first:
             return "First";
-        case cli::callback_priority::pre_requirements_pre_help:
+        case cli::DCallbackPriority::pre_requirements_pre_help:
             return "PreRequirementsCheckPreHelp";
-        case cli::callback_priority::pre_requirements:
+        case cli::DCallbackPriority::pre_requirements:
             return "PreRequirementsCheck";
-        case cli::callback_priority::normal_pre_help:
+        case cli::DCallbackPriority::normal_pre_help:
             return "NormalPreHelp";
-        case cli::callback_priority::normal:
+        case cli::DCallbackPriority::normal:
             return "Normal";
-        case cli::callback_priority::last_pre_help:
+        case cli::DCallbackPriority::last_pre_help:
             return "LastPreHelp";
-        case cli::callback_priority::last:
+        case cli::DCallbackPriority::last:
             return "Last";
         default:
             return "?";
@@ -702,7 +702,7 @@ std::string joined(
 void write_settings(
     run&               _run,
     const char*        _label,
-    const cli::option& _option
+    const cli::DOption& _option
 )
 {
     std::ostringstream switches;
@@ -762,7 +762,7 @@ void write_settings(
  */
 void write_names(
     run&               _run,
-    const cli::option& _option
+    const cli::DOption& _option
 )
 {
     const std::vector<std::string> lnames = _option->get_lnames();
@@ -804,7 +804,7 @@ void write_names(
 void write_values(
     run&               _run,
     const char*        _label,
-    const cli::option& _option
+    const cli::DOption& _option
 )
 {
     const std::vector<std::string> results = _option->results();
@@ -864,7 +864,7 @@ std::vector<std::string> names_of(
 void write_relations(
     run&               _run,
     const char*        _label,
-    const cli::option& _option
+    const cli::DOption& _option
 )
 {
     _run.note(std::string(_label) +
@@ -908,7 +908,7 @@ void settings_switches(
     run& _run
 )
 {
-    cli::option option = _run.app().add_option("-n,--number");
+    cli::DOption option = _run.app().add_option("-n,--number");
 
     option->required()
           ->configurable(false)
@@ -956,7 +956,7 @@ void settings_policies(
     run& _run
 )
 {
-    cli::option option = _run.app().add_option("--values");
+    cli::DOption option = _run.app().add_option("--values");
 
     option->take_last();
     write_settings(_run,
@@ -978,12 +978,12 @@ void settings_policies(
     write_settings(_run,
                    "join_semicolon",
                    option);
-    option->multi_option_policy(cli::multi_option_policy::sum)
+    option->multi_option_policy(cli::DMultiOptionPolicy::sum)
           ->delimiter(',');
     write_settings(_run,
                    "sum",
                    option);
-    option->multi_option_policy(cli::multi_option_policy::reverse)
+    option->multi_option_policy(cli::DMultiOptionPolicy::reverse)
           ->delimiter();
     write_settings(_run,
                    "reverse",
@@ -992,15 +992,15 @@ void settings_policies(
     write_settings(_run,
                    "throw",
                    option);
-    option->callback_priority(cli::callback_priority::first_pre_help);
+    option->callback_priority(cli::DCallbackPriority::first_pre_help);
     write_settings(_run,
                    "first_pre_help",
                    option);
-    option->callback_priority(cli::callback_priority::pre_requirements);
+    option->callback_priority(cli::DCallbackPriority::pre_requirements);
     write_settings(_run,
                    "pre_requirements",
                    option);
-    option->callback_priority(cli::callback_priority::last);
+    option->callback_priority(cli::DCallbackPriority::last);
     write_settings(_run,
                    "last",
                    option);
@@ -1022,7 +1022,7 @@ void settings_counts(
     run& _run
 )
 {
-    cli::option option = _run.app().add_option("--values");
+    cli::DOption option = _run.app().add_option("--values");
 
     option->expected(3);
     write_settings(_run,
@@ -1065,7 +1065,7 @@ void settings_text(
     run& _run
 )
 {
-    cli::option option = _run.app().add_option("--values",
+    cli::DOption option = _run.app().add_option("--values",
                                                "first description");
 
     write_settings(_run,
@@ -1115,8 +1115,8 @@ void settings_type_names(
 )
 {
     static int  count = 0;
-    cli::option made  = _run.app().add_option("--made");
-    cli::option bound = _run.app().add_option("--bound",
+    cli::DOption made  = _run.app().add_option("--made");
+    cli::DOption bound = _run.app().add_option("--bound",
                                               count,
                                               "bound");
 
@@ -1180,7 +1180,7 @@ void names_written(
          index < (sizeof(DEFINITIONS) / sizeof(DEFINITIONS[0]));
          ++index)
     {
-        cli::command sub = _run.app().add_subcommand(number(
+        cli::DCommand sub = _run.app().add_subcommand(number(
             static_cast<unsigned long>(index)));
 
         _run.note(std::string("[") + DEFINITIONS[index] + "]");
@@ -1216,7 +1216,7 @@ void names_flags(
          index < (sizeof(DEFINITIONS) / sizeof(DEFINITIONS[0]));
          ++index)
     {
-        cli::command sub = _run.app().add_subcommand(number(
+        cli::DCommand sub = _run.app().add_subcommand(number(
             static_cast<unsigned long>(index)));
 
         _run.note(std::string("[") + DEFINITIONS[index] + "]");
@@ -1260,7 +1260,7 @@ const std::size_t CANDIDATE_COUNT = sizeof(CANDIDATES) / sizeof(CANDIDATES[0]);
 void write_matches(
     run&               _run,
     int                _setting,
-    const cli::option& _option
+    const cli::DOption& _option
 )
 {
     std::ostringstream line;
@@ -1293,8 +1293,8 @@ void names_matched(
     run& _run
 )
 {
-    cli::command flags      = _run.app().add_subcommand("flags");
-    cli::option  options[2] =
+    cli::DCommand flags      = _run.app().add_subcommand("flags");
+    cli::DOption  options[2] =
     {
         _run.app().add_option("-a,--alpha_beta,pos"),
         flags->add_flag("-a,--alpha_beta,!--no-x")
@@ -1303,7 +1303,7 @@ void names_matched(
     // each option under each setting
     for (int setting = 0; setting < 6; ++setting)
     {
-        cli::option option = options[setting / 3];
+        cli::DOption option = options[setting / 3];
 
         // case ignored from the second setting
         if ((setting % 3) > 0)
@@ -1373,14 +1373,14 @@ void defaults_given(
     static std::string      name;
     static std::vector<int> values;
     std::vector<int>        listed;
-    cli::option             text   = _run.app().add_option("--text");
-    cli::option             number = _run.app().add_option("--count",
+    cli::DOption             text   = _run.app().add_option("--text");
+    cli::DOption             number = _run.app().add_option("--count",
                                                            count);
-    cli::option             real   = _run.app().add_option("--ratio",
+    cli::DOption             real   = _run.app().add_option("--ratio",
                                                            ratio);
-    cli::option             named  = _run.app().add_option("--name",
+    cli::DOption             named  = _run.app().add_option("--name",
                                                            name);
-    cli::option             list   = _run.app().add_option("--values",
+    cli::DOption             list   = _run.app().add_option("--values",
                                                            values);
 
     listed.push_back(1);
@@ -1433,9 +1433,9 @@ void defaults_captured(
     static int         before = 3;
     static int         after  = 4;
     static std::string text   = "word";
-    cli::option        first  = _run.app().add_option("--before",
+    cli::DOption        first  = _run.app().add_option("--before",
                                                       before);
-    cli::option        made   = _run.app().add_option("--made");
+    cli::DOption        made   = _run.app().add_option("--made");
 
     first->capture_default_str();
     made->default_function(DDefaultMaker());
@@ -1451,9 +1451,9 @@ void defaults_captured(
                    made);
     _run.app().option_defaults()->always_capture_default();
 
-    cli::option second = _run.app().add_option("--after",
+    cli::DOption second = _run.app().add_option("--after",
                                                after);
-    cli::option third  = _run.app().add_option("--text",
+    cli::DOption third  = _run.app().add_option("--text",
                                                text);
 
     write_settings(_run,
@@ -1476,7 +1476,7 @@ void defaults_refused(
     run& _run
 )
 {
-    cli::option checked = _run.app().add_option("--checked");
+    cli::DOption checked = _run.app().add_option("--checked");
 
     checked->check(cli::range(1,
                               10))
@@ -1519,11 +1519,11 @@ void relations_linked(
     static const char* const NEEDING[]   = { "--first", "1" };
     static const char* const BOTH[]      = { "--first", "1", "--second", "2" };
     static const char* const EXCLUDING[] = { "--first", "1", "--third", "3" };
-    cli::option first  = _run.watch("first",
+    cli::DOption first  = _run.watch("first",
                                     _run.app().add_option("--first"));
-    cli::option second = _run.watch("second",
+    cli::DOption second = _run.watch("second",
                                     _run.app().add_option("--second"));
-    cli::option third  = _run.watch("third",
+    cli::DOption third  = _run.watch("third",
                                     _run.app().add_option("--third"));
 
     first->needs(second)
@@ -1558,11 +1558,11 @@ void relations_removed(
 )
 {
     static const char* const BOTH[] = { "--first", "1", "--third", "3" };
-    cli::option first  = _run.watch("first",
+    cli::DOption first  = _run.watch("first",
                                     _run.app().add_option("--first"));
-    cli::option second = _run.watch("second",
+    cli::DOption second = _run.watch("second",
                                     _run.app().add_option("--second"));
-    cli::option third  = _run.watch("third",
+    cli::DOption third  = _run.watch("third",
                                     _run.app().add_option("--third"));
 
     first->needs("--second")
@@ -1607,11 +1607,11 @@ void relations_several(
     run& _run
 )
 {
-    cli::option first  = _run.app().add_option("--first");
-    cli::option second = _run.app().add_option("--second");
-    cli::option third  = _run.app().add_option("--third");
-    cli::option fourth = _run.app().add_option("--fourth");
-    cli::option fifth  = _run.app().add_option("--fifth");
+    cli::DOption first  = _run.app().add_option("--first");
+    cli::DOption second = _run.app().add_option("--second");
+    cli::DOption third  = _run.app().add_option("--third");
+    cli::DOption fourth = _run.app().add_option("--fourth");
+    cli::DOption fifth  = _run.app().add_option("--fifth");
 
     (void)third;
     fourth->needs(first,
@@ -1736,7 +1736,7 @@ void validators_held(
 {
     static const char* const INSIDE[]  = { "--number", "5" };
     static const char* const OUTSIDE[] = { "--number", "11" };
-    cli::option number = _run.watch("number",
+    cli::DOption number = _run.watch("number",
                                     _run.app().add_option("--number"));
 
     number->check(cli::range(1,
@@ -1774,10 +1774,10 @@ void validators_functions(
 {
     static const char* const EVEN[] = { "--word", "ab", "--plain", "cd" };
     static const char* const ODD[]  = { "--word", "abc", "--plain", "cde" };
-    cli::option              word   = _run.watch(
+    cli::DOption              word   = _run.watch(
                                           "word",
                                           _run.app().add_option("--word"));
-    cli::option              plain  = _run.watch(
+    cli::DOption              plain  = _run.watch(
                                           "plain",
                                           _run.app().add_option("--plain"));
 
@@ -1817,7 +1817,7 @@ void validators_mapped(
     mapping["one"] = "1";
     mapping["two"] = "2";
 
-    cli::option mapped = _run.watch("mapped",
+    cli::DOption mapped = _run.watch("mapped",
                                     _run.app().add_option("--mapped"));
 
     mapped->transform(cli::transformer(mapping),
@@ -1899,14 +1899,14 @@ void each_values(
                                            "--joined", "p", "--joined", "q" };
     static const char* const REFUSED[] = { "--checked", "7" };
     const DEachRecorder recorder = { &_run };
-    cli::option         list     = _run.watch("list",
+    cli::DOption         list     = _run.watch("list",
                                               _run.app().add_option("--list"));
-    cli::option         one      = _run.watch("one",
+    cli::DOption         one      = _run.watch("one",
                                               _run.app().add_option("--one"));
-    cli::option         joined   = _run.watch("joined",
+    cli::DOption         joined   = _run.watch("joined",
                                               _run.app().add_option(
                                                   "--joined"));
-    cli::option         checked  = _run.watch("checked",
+    cli::DOption         checked  = _run.watch("checked",
                                               _run.app().add_option(
                                                   "--checked"));
 
@@ -1961,19 +1961,19 @@ void results_policies(
         "--sum", "9", "--sum", "10",
         "--reversed", "11", "--reversed", "12"
     };
-    cli::option last     = _run.app().add_option("--last");
-    cli::option first    = _run.app().add_option("--first");
-    cli::option all      = _run.app().add_option("--all");
-    cli::option joined   = _run.app().add_option("--joined");
-    cli::option summed   = _run.app().add_option("--sum");
-    cli::option reversed = _run.app().add_option("--reversed");
+    cli::DOption last     = _run.app().add_option("--last");
+    cli::DOption first    = _run.app().add_option("--first");
+    cli::DOption all      = _run.app().add_option("--all");
+    cli::DOption joined   = _run.app().add_option("--joined");
+    cli::DOption summed   = _run.app().add_option("--sum");
+    cli::DOption reversed = _run.app().add_option("--reversed");
 
     last->take_last();
     first->take_first();
     all->take_all();
     joined->join();
-    summed->multi_option_policy(cli::multi_option_policy::sum);
-    reversed->multi_option_policy(cli::multi_option_policy::reverse);
+    summed->multi_option_policy(cli::DMultiOptionPolicy::sum);
+    reversed->multi_option_policy(cli::DMultiOptionPolicy::reverse);
     (void)_run.parse_quiet(GIVEN,
                            24u);
     write_values(_run,
@@ -2023,7 +2023,7 @@ void results_added(
     int                      added  = 0;
     int                      single = 0;
     std::vector<double>      reals;
-    cli::option              option = _run.app().add_option("--values");
+    cli::DOption              option = _run.app().add_option("--values");
 
     more.push_back("4.5");
     more.push_back("5");
@@ -2068,10 +2068,10 @@ void results_given(
 {
     static const char* const GIVEN[] = { "--given", "1" };
     static int               bound   = 0;
-    cli::option              given   = _run.app().add_option("--given",
+    cli::DOption              given   = _run.app().add_option("--given",
                                                              bound);
-    cli::option              absent  = _run.app().add_option("--absent");
-    cli::option              forced  = _run.app().add_option("--forced");
+    cli::DOption              absent  = _run.app().add_option("--absent");
+    cli::DOption              forced  = _run.app().add_option("--forced");
 
     given->take_last();
     forced->force_callback();
@@ -2209,7 +2209,7 @@ void handle_none(
     run& _run
 )
 {
-    cli::option none;
+    cli::DOption none;
 
     none.description("x")
         ->group("G")
@@ -2225,7 +2225,7 @@ void handle_none(
     write_names(_run,
                 none);
 
-    const cli::status  added = none.add_result(cli::text("1"));
+    const cli::DStatus  added = none.add_result(cli::DText("1"));
     std::ostringstream line;
 
     line << "none: valid=" << none.valid()
@@ -2235,8 +2235,8 @@ void handle_none(
          << " as=" << none.as<int>()
          << " added=" << added.get_name()
          << " validator=" << none.get_validator().valid()
-         << " equal=" << (none == cli::option())
-         << " unequal=" << (none != cli::option());
+         << " equal=" << (none == cli::DOption())
+         << " unequal=" << (none != cli::DOption());
     _run.note(line.str());
 
     return;
@@ -2253,9 +2253,9 @@ void handle_records(
     run& _run
 )
 {
-    cli::option       made   = _run.app().add_option("-n,--number");
-    cli::option       copy   = made;
-    cli::option       from_c = cli::option(
+    cli::DOption       made   = _run.app().add_option("-n,--number");
+    cli::DOption       copy   = made;
+    cli::DOption       from_c = cli::DOption(
         d_arg_command_add_option(&_run.app().command,
                                  "--from-c",
                                  "made by C"));
@@ -2289,7 +2289,7 @@ void handle_records(
 }
 
 // the handle is one pointer, as CLI11's Option* is
-D_STATIC_ASSERT( (sizeof(cli::option) == sizeof(::dj_arg_option*)),
+D_STATIC_ASSERT( (sizeof(cli::DOption) == sizeof(::dj_arg_option*)),
                  "an option handle is one pointer" );
 
 // HANDLE_STEPS
@@ -2342,7 +2342,7 @@ struct DValuesCounter
 struct DValuesJudge
 {
     run*         m_run;
-    cli::option* m_option;
+    cli::DOption* m_option;
 
     /**
      * @brief Judges the values given.
@@ -2350,7 +2350,7 @@ struct DValuesJudge
      * @param[in] _values  the values.
      * @return ok, or the failure the option records.
      */
-    cli::status operator()(
+    cli::DStatus operator()(
         const std::vector<std::string>& _values
     ) const
     {
@@ -2358,9 +2358,9 @@ struct DValuesJudge
                     number(static_cast<unsigned long>(_values.size())));
 
         return (_values.size() > 2u)
-               ? m_option->fail(cli::status_code::validation_error,
+               ? m_option->fail(cli::DStatusCode::validation_error,
                                 "too many values")
-               : cli::status();
+               : cli::DStatus();
     }
 };
 
@@ -2442,10 +2442,10 @@ void callbacks_kinds(
     static const char* const TOO_MANY[] = { "--judged", "1", "2", "3" };
     static const char* const REFUSED[]  = { "--truth", "x" };
     static int               bound      = 0;
-    cli::option              counted    = _run.app().add_option("--counted");
-    cli::option              judged     = _run.app().add_option("--judged");
-    cli::option              truth      = _run.app().add_option("--truth");
-    cli::option              read       = _run.app().add_option("--bound",
+    cli::DOption              counted    = _run.app().add_option("--counted");
+    cli::DOption              judged     = _run.app().add_option("--judged");
+    cli::DOption              truth      = _run.app().add_option("--truth");
+    cli::DOption              read       = _run.app().add_option("--bound",
                                                                 bound);
     const DValuesCounter     counter    = { &_run };
     const DValuesJudge       judge      = { &_run, &judged };
@@ -2485,10 +2485,10 @@ void callbacks_when(
 {
     static const char* const LATER[] = { "--later", "1" };
     const DValuesCounter     counter = { &_run };
-    cli::option              forced  = _run.app().add_option("--forced");
-    cli::option              by_def  = _run.app().add_option("--default");
-    cli::option              at_once = _run.app().add_option("--at-once");
-    cli::option              later   = _run.app().add_option("--later");
+    cli::DOption              forced  = _run.app().add_option("--forced");
+    cli::DOption              by_def  = _run.app().add_option("--default");
+    cli::DOption              at_once = _run.app().add_option("--at-once");
+    cli::DOption              later   = _run.app().add_option("--later");
 
     forced.force_callback()
           .callback(counter);
@@ -2503,8 +2503,8 @@ void callbacks_when(
     _run.parse(LATER,
                2u);
 
-    const cli::status added = later.add_result(cli::text("2"));
-    const cli::status ran   = later.run_callback();
+    const cli::DStatus added = later.add_result(cli::DText("2"));
+    const cli::DStatus ran   = later.run_callback();
 
     _run.note(std::string("by hand: ") + added.get_name() + " " +
               ran.get_name());
@@ -2543,16 +2543,16 @@ void departed_values(
     int                      kept    = 7;
     int                      late    = 0;
     int                      whole   = 3;
-    cli::option              word    = _run.app().add_option("--word");
-    cli::option              bound   = _run.app().add_option("--late");
-    cli::option              refused = _run.app().add_option("--whole",
+    cli::DOption              word    = _run.app().add_option("--word");
+    cli::DOption              bound   = _run.app().add_option("--late");
+    cli::DOption              refused = _run.app().add_option("--whole",
                                                              whole);
 
     bound.bind(late);
     (void)_run.parse_quiet(GIVEN,
                            4u);
 
-    const cli::status converted = word.results(kept);
+    const cli::DStatus converted = word.results(kept);
 
     _run.note(std::string("as<int>: ") +
               number(static_cast<long>(word.as<int>())));
@@ -2560,7 +2560,7 @@ void departed_values(
               " kept=" + number(static_cast<long>(kept)) +
               " message=" + escape(_run.app().get_error().what()));
 
-    const cli::status added = word.add_result(cli::text("ghi"));
+    const cli::DStatus added = word.add_result(cli::DText("ghi"));
 
     _run.note(std::string("add_result: ") + added.get_name() +
               " count=" + number(static_cast<unsigned long>(word.count())));

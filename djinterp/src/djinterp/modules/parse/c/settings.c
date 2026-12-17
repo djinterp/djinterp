@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/parse/c/settings.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/settings.h"  // corresponding header
 
@@ -41,16 +41,16 @@
 //   constant: the djin's text arena; its rows hold no text of their own.
 #define D_INTERNAL_PARSE_SETTINGS_TEXT      64u
 
-// D_PARSE_EXPR_DEPTHS
+// dj_internal_expr_depths
 //   constant: the depth guard's named value.
-static const struct dj_option_env_name D_PARSE_EXPR_DEPTHS[] =
+static const struct dj_option_env_name dj_internal_expr_depths[] =
 {
     { "unbounded", (int64_t)D_PARSE_EXPR_DEPTH_UNBOUNDED }
 };
 
-// D_PARSE_EXPR_ORDERS
+// dj_internal_expr_orders
 //   constant: the error order's names, the values cfg_parse.h gives the knob.
-static const struct dj_option_env_name D_PARSE_EXPR_ORDERS[] =
+static const struct dj_option_env_name dj_internal_expr_orders[] =
 {
     { "leftmost",        (int64_t)D_PARSE_EXPR_ORDER_LEFTMOST        },
     { "structure_first", (int64_t)D_PARSE_EXPR_ORDER_STRUCTURE_FIRST }
@@ -64,7 +64,7 @@ static const struct dj_option_env_var SCHEMA[D_PARSE_SETTINGS] =
                                       D_CFG_PARSE_EXPR_MAX_DEPTH,
                                       1,
                                       65535,
-                                      D_PARSE_EXPR_DEPTHS,
+                                      dj_internal_expr_depths,
                                       "the depth guard: 1 to 65535, or "
                                       "unbounded"),
     D_OPTION_ENV_INT_RANGE_KNOB("expr_max_errors",
@@ -73,7 +73,7 @@ static const struct dj_option_env_var SCHEMA[D_PARSE_SETTINGS] =
                                 65535,
                                 "errors before a parse stops: 1 to 65535"),
     D_OPTION_ENV_CHOICE_KNOB("expr_error_order",
-                             D_PARSE_EXPR_ORDERS,
+                             dj_internal_expr_orders,
                              D_CFG_PARSE_EXPR_ERROR_ORDER,
                              "which error is the error: leftmost or "
                              "structure_first"),
@@ -105,11 +105,11 @@ D_OPTION_ENV_DECLARE(dj_internal_parse_djin_storage,
                      D_PARSE_SETTINGS,
                      D_INTERNAL_PARSE_SETTINGS_TEXT);
 
-// dj_internal_parse_djin
+// dj_internal_parse_djin_state
 //   struct: the djin: its frame, the storage the frame points into, whether
 // the frame is made, its first row's id as the frame stands, the registry
 // it is in, and a cache per row.
-struct dj_internal_parse_djin
+struct dj_internal_parse_djin_state
 {
     struct dj_option_env                  frame;
     struct dj_internal_parse_djin_storage storage;
@@ -121,7 +121,7 @@ struct dj_internal_parse_djin
 
 // dj_internal_parse_djin
 //   variable: the djin `parse`.
-static struct dj_internal_parse_djin dj_internal_parse_djin;
+static struct dj_internal_parse_djin_state dj_internal_parse_djin;
 
 /**
  * @brief The first row's id, found by name: a frame's ids change with its
@@ -152,7 +152,7 @@ d_internal_parse_base(void)
 static struct dj_option_result
 d_internal_parse_make(void)
 {
-    struct dj_internal_parse_djin* const d = &dj_internal_parse_djin;
+    struct dj_internal_parse_djin_state* const d = &dj_internal_parse_djin;
 
     // made once
     if (d->made)
@@ -194,8 +194,8 @@ d_internal_parse_read(
     struct dj_parse_expr_settings* _settings
 )
 {
-    struct dj_internal_parse_djin* const d    = &dj_internal_parse_djin;
-    const uint32_t                       base = d->base;
+    struct dj_internal_parse_djin_state* const d    = &dj_internal_parse_djin;
+    const uint32_t                             base = d->base;
 
     // not registered: the reader leaves the knobs' values
     if (base == D_OPTION_ENV_NONE)
@@ -231,8 +231,8 @@ d_internal_parse_read(
  */
 static uint8_t
 d_internal_parse_switch(
-    struct dj_internal_parse_djin* _d,
-    uint32_t                       _row
+    struct dj_internal_parse_djin_state* _d,
+    uint32_t                             _row
 )
 {
     return (uint8_t)(d_option_env_cached(&_d->frame,
@@ -253,8 +253,8 @@ d_internal_parse_read_diag(
     struct dj_parse_diag_settings* _settings
 )
 {
-    struct dj_internal_parse_djin* const d    = &dj_internal_parse_djin;
-    const uint32_t                       base = d->base;
+    struct dj_internal_parse_djin_state* const d    = &dj_internal_parse_djin;
+    const uint32_t                             base = d->base;
 
     // not registered: the reader leaves the knobs' values
     if (base == D_OPTION_ENV_NONE)
@@ -286,10 +286,12 @@ d_parse_register(
     struct dj_option_env_registry* _registry
 )
 {
-    struct dj_internal_parse_djin* const d        = &dj_internal_parse_djin;
-    struct dj_option_env_registry* const registry =
+    struct dj_internal_parse_djin_state* const d        =
+        &dj_internal_parse_djin;
+    struct dj_option_env_registry* const       registry =
         (_registry) ? _registry : d_option_env_registry();
-    struct dj_option_result              r        = d_internal_parse_make();
+    struct dj_option_result                    r        =
+        d_internal_parse_make();
 
     // the frame could not be made
     if (!r.is_ok)
@@ -322,7 +324,7 @@ d_parse_unregister
 struct dj_option_result
 d_parse_unregister(void)
 {
-    struct dj_internal_parse_djin* const d = &dj_internal_parse_djin;
+    struct dj_internal_parse_djin_state* const d = &dj_internal_parse_djin;
 
     // nothing registered to take off
     if (!d->registry)

@@ -1,23 +1,37 @@
 /*******************************************************************************
 * djinterp [meta]                                               type_utility.hpp
 *
-* The framework's foundational C++ type utilities: the void_t detection sink,
-* compile-time absolute value, type cleaning, a constexpr swap, type
-* repetition, and self-reference resolution. They lived in the C++ root,
-* djinterp.hpp, until decision 4.4 moved them here: the root is the macro kit,
-* and these are metaprogramming.
+* The framework's foundational C++ type utilities.
+*   The void_t detection sink, compile-time absolute value, type cleaning, a
+* constexpr swap, type repetition, and self-reference resolution. They lived in
+* the C++ root, djinterp.hpp, until decision 4.4 moved them here: the root is
+* the macro kit, and these are metaprogramming.
 *   Each is present from the language level that can express it and absent
 * below, never an error: abs_value, clean, self and resolve_self (with its raw
 * pointer form) from C++98; void_t, clean_t, constexpr_swap, repeat_type,
-* is_self, resolve_self_t, and resolve_self's smart-pointer and variadic
-* forms from C++11; the variable templates from C++14. A utility present at
-* several levels has one implementation for all of them.
+* is_self, resolve_self_t, and resolve_self's smart-pointer and variadic forms
+* from C++11; the variable templates from C++14. A utility present at several
+* levels has one implementation for all of them.
+*
+* HOW TO USE
+* ----------
+*   Include it and use void_t, clean_t, abs_value, constexpr_swap, repeat_type
+* or resolve_self; each is there from the level that can express it.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it. Each utility is present from the level that
+* can express it, as the description lists.
 *
 *
 * path:      /inc/djinterp/cpp/meta/type_utility.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -28,7 +42,7 @@ TABLE OF CONTENTS
     1.  Detection idiom
          1.  void_t
     2.  Absolute value
-         1.  abs_value
+         1.  DAbsValue
          2.  abs_value_v
          3.  abs_value_to_size_t
     3.  Type cleaning
@@ -56,15 +70,14 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.hpp"  // framework root
 // std
-#include <cstddef>             // std::size_t
-#include <limits>              // std::numeric_limits
+#include <cstddef>  // std::size_t
+#include <limits>   // std::numeric_limits
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    #include <memory>          // std::unique_ptr, std::shared_ptr,
-                               // std::weak_ptr
-    #include <tuple>           // std::tuple
-    #include <type_traits>     // std::conditional, std::integral_constant,
-                               // std::is_nothrow_move_*
-    #include <utility>         // std::swap
+    #include <memory>       // std::unique_ptr, std::shared_ptr, std::weak_ptr
+    #include <tuple>        // std::tuple
+    #include <type_traits>  // std::conditional, std::integral_constant,
+                            // std::is_nothrow_move_*
+    #include <utility>      // std::swap
 #endif
 
 
@@ -91,7 +104,7 @@ NS_DJINTERP
 // 1.2    Absolute value
 //------------------------------------------------------------------------------
 // 1.2.1
-// abs_value
+// DAbsValue
 //   trait: computes the absolute value of a compile-time integral constant.
 // std::numeric_limits, not std::is_integral, checks the type: the two agree
 // on every type a template parameter can have, and <limits> is C++98.
@@ -254,10 +267,12 @@ struct clean
      */
     template<typename Type>
     D_CONSTEXPR_INLINE
-    void constexpr_swap(
+    void
+    constexpr_swap(
         Type& _a,
         Type& _b
-    ) noexcept( std::is_nothrow_move_constructible<Type>::value && std::is_nothrow_move_assignable<Type>::value )
+    ) noexcept( (std::is_nothrow_move_constructible<Type>::value) &&
+                (std::is_nothrow_move_assignable<Type>::value) )
     {
         std::swap(_a,
                   _b);
@@ -276,10 +291,12 @@ struct clean
      */
     template<typename Type>
     D_CONSTEXPR_INLINE
-    void constexpr_swap(
+    void
+    constexpr_swap(
         Type& _a,
         Type& _b
-    ) noexcept( std::is_nothrow_move_constructible<Type>::value && std::is_nothrow_move_assignable<Type>::value )
+    ) noexcept( (std::is_nothrow_move_constructible<Type>::value) &&
+                (std::is_nothrow_move_assignable<Type>::value) )
     {
         Type temp = static_cast<Type&&>(_a);
         _a        = static_cast<Type&&>(_b);
@@ -299,10 +316,12 @@ struct clean
      */
     template<typename Type>
     D_INLINE
-    void constexpr_swap(
+    void
+    constexpr_swap(
         Type& _a,
         Type& _b
-    ) noexcept( std::is_nothrow_move_constructible<Type>::value && std::is_nothrow_move_assignable<Type>::value )
+    ) noexcept( (std::is_nothrow_move_constructible<Type>::value) &&
+                (std::is_nothrow_move_assignable<Type>::value) )
     {
         Type temp = static_cast<Type&&>(_a);
         _a        = static_cast<Type&&>(_b);
@@ -323,8 +342,7 @@ struct clean
 NS_INTERNAL
 
     // repeat_type_helper
-    //   trait: internal recursive builder for repeat_type<>
-    // (general case).
+    //   trait: internal recursive builder for repeat_type<> (general case).
     template<typename    Type,
              std::size_t N,
              typename... Types>
@@ -337,8 +355,7 @@ NS_INTERNAL
     };
 
     // repeat_type_helper<Type, 0, Types...>
-    //   trait: base case specialization producing the final
-    // tuple.
+    //   trait: base case specialization producing the final tuple.
     template<typename    Type,
              typename... Types>
     struct repeat_type_helper<Type, 0, Types...>
@@ -358,8 +375,7 @@ NS_END  // internal
 // and a class template and a function template of one name in one
 // namespace is ill-formed - a class NAME may be hidden by a function
 // name, a class TEMPLATE name may not.  This trait is the type-level
-// one, so it takes the qualified spelling and the factory keeps the
-// bare verb.
+// one, so it takes the qualified spelling and the factory keeps the bare verb.
 template<typename    Type,
          std::size_t NumTimes>
 struct repeat_type

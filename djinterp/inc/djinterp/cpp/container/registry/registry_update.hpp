@@ -1,81 +1,78 @@
 /*******************************************************************************
 * djinterp [container]                                       registry_update.hpp
 *
-*   The COMMON FUNCTIONAL CORE shared by every registry flavour - the single
-* body through which a value edit passes, and the two strategies that plug
-* into
-* its one variation point. A registry is a `map`/`multimap` overlay (keyed
-* eta,
-* unique/multi key-multiplicity mu on E_key, sorted varsigma) whose KEY COLUMN
+* The edit fold every registry shares, and its two rekey strategies.
+*   The common functional core shared by every registry flavour - the single
+* body through which a value edit passes, and the two strategies that plug into
+* its one variation point. A registry is a `map`/`multimap` overlay (keyed eta,
+* unique/multi key-multiplicity mu on E_key, sorted varsigma) whose key column
 * is immutable (the Mutability axis's key-const access restriction). Editing a
 * value can, in the whole-record flavour, move the projected key; every other
-* flavour carves the key OUT of the value region, so it cannot. Both cases are
-* the SAME fold:
-*
+* flavour carves the key out of the value region, so it cannot. Both cases are
+* the same fold:
 *     1. read  k_old = key(record)
-*     2. hand the caller a mutable handle onto the VALUE region; let them
-*   mutate
+*     2. hand the caller a mutable handle onto the value region; let them
+*        mutate
 *     3. read  k_new = key(record)
 *     4. k_old ~ k_new  : commit in place        (varsigma and mu still hold)
-*     5. otherwise       : invoke the rekey strategy
-*
+*     5. otherwise      : invoke the rekey strategy
 *   Only two knobs vary across the trichotomy (DKvPair rows / projected-key
-* records / whole-record value): the VALUE PROJECTION (which sub-region the
-* mutable handle exposes) and the REKEY STRATEGY (step 5).  When the value
-* region is disjoint from the key, step 5 is DEAD CODE and the recompute is
-* skipped entirely - a static short-circuit, not a runtime branch.
-*
-*   THE TWO STRATEGIES (step 5):
-*     reject_rekey      guarded  - a key change is refused; the entry is left
-*                                   exactly as it was (the mutation is
-*                                 performed
-*                                   on a copy, so "reject" truly un-rings it).
-*     reposition_rekey  relaxed  - the stale slot is erased and the mutated
-*                                   record reinserted at its new key's sorted
-*                                   position (a re-sort + mu re-validation,
-*                                   composed from the erase/insert
-*                                 primitives).
-*
-*   REUSE.  key equivalence is `equal_under` (comparator.hpp): a ~ b iff
+* records / whole-record value): the value projection (which sub-region the
+* mutable handle exposes) and the rekey strategy (step 5). When the value region
+* is disjoint from the key, step 5 is dead code and the recompute is skipped
+* entirely - a static short-circuit, not a runtime branch.
+*   The two strategies (step 5):
+*     reject_rekey      guarded - a key change is refused; the entry is left
+*                       exactly as it was (the mutation is performed on a copy,
+*                       so "reject" truly un-rings it).
+*     reposition_rekey  relaxed - the stale slot is erased and the mutated
+*                       record reinserted at its new key's sorted position (a
+*                       re-sort + mu re-validation, composed from the
+*                       erase/insert primitives).
+*   Reuse. Key equivalence is `equal_under` (comparator.hpp): a ~ b iff
 * !cmp(a,b) && !cmp(b,a) - the E_key of the vocabulary, not a re-rolled test.
-* The sorted-key kernel (lower/upper bound, find, ordered insert) is the
-* runtime
+* The sorted-key kernel (lower/upper bound, find, ordered insert) is the runtime
 * counterpart of the sorted invariant and is the only search a registry needs.
+*   Portability. C++17 (std::invoke for projection by functor or
+* pointer-to-member; the `if constexpr` static short-circuit).
 *
-*   PORTABILITY:
-*   C++17 (std::invoke for projection by functor OR pointer-to-member; the
-* `if constexpr` static short-circuit).
+* HOW TO USE
+* ----------
+*   Used by registry.hpp; name a registry's rekey policy as DRejectRekey or
+* DRepositionRekey, and its value projection as DTupleAt<J> or whole_record.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/registry/registry_update.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    value / key projections     (tuple_at, whole_record - convenience)
-      -------------------------------------------------------------------
-
-II.   key_equivalent              (E_key, over equal_under)
-      -----------------------------------------------------
-
-III.  sorted-key kernel           (reg_lower_bound / _upper_bound / _find /
-      ---------------------------------------------------------------------
-
-      _insert / _erase_at - runtime, internal)
-
-IV.   rekey vocabulary            (update_status / update_result / strategies)
-      ------------------------------------------------------------------------
-
-V.    update_at                   (the single shared fold)
-      ----------------------------------------------------
+1.  VALUE / KEY PROJECTIONS (convenience)
+    -------------------------------------
+2.  key_equivalent
+    --------------
+3.  SORTED-KEY KERNEL (runtime, internal)
+    -------------------------------------
+4.  REKEY VOCABULARY
+    ----------------
+5.  update_at (the single shared fold)
+    ----------------------------------
 */
 
-#ifndef DJINTERP_CONTAINER_REGISTRY_REGISTRY_UPDATE_HPP
-#define DJINTERP_CONTAINER_REGISTRY_REGISTRY_UPDATE_HPP 1
+#ifndef DJINTERP_CONTAINER_REGISTRY_UPDATE_HPP
+#define DJINTERP_CONTAINER_REGISTRY_UPDATE_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -84,22 +81,20 @@ V.    update_at                   (the single shared fold)
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>   // std::invoke
-#include <tuple>        // std::get (tuple_at projection)
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>     // std::size_t, std::ptrdiff_t
+#include <functional>  // std::invoke
+#include <tuple>       // std::get (tuple_at projection)
 // djinterp
-#include "../../djinterp.hpp"                   // NS_*, D_NODISCARD, D_CONSTEXPR, clean_t
-#include "../../functional/comparator.hpp"      // equal_under (E_key), by_key
+#include "../../djinterp.hpp"               // framework root
+#include "../../functional/comparator.hpp"  // equal_under (E_key), by_key
 
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   value / key projections   (convenience)
-// ===========================================================================
+
+//==============================================================================
+// 1.  VALUE / KEY PROJECTIONS (convenience)
+//==============================================================================
 //   A projection is any callable usable through std::invoke that yields a
 // CONST-CORRECT reference into a record: applied to a `record&` it returns a
 // mutable reference, applied to a `const record&` a const one.  Pointers-to-
@@ -130,9 +125,8 @@ using tuple_at = DTupleAt<I>;
 // DWholeRecord
 //   projection: the identity value projection - the value region IS the
 // entire record. This is trichotomy option (C); paired with a key projection
-// whose
-// coordinate lies inside the record, it is the flavour in which a value edit
-// can move the key, so it must be used with KeyDisjoint == false.
+// whose coordinate lies inside the record, it is the flavour in which a value
+// edit can move the key, so it must be used with KeyDisjoint == false.
 struct DWholeRecord
 {
     template<typename Record>
@@ -157,9 +151,10 @@ struct DWholeRecord
 // old name, until 0.9.0-rc.1
 using whole_record = DWholeRecord;
 
-// ===========================================================================
-// II.  key_equivalent
-// ===========================================================================
+
+//==============================================================================
+// 2.  key_equivalent
+//==============================================================================
 
 // key_equivalent
 //   function: the key-equivalence E_key derived from a key comparator, i.e.
@@ -168,7 +163,8 @@ using whole_record = DWholeRecord;
 // no new logic over comparator.hpp's derived predicate.
 template<typename KeyCompare>
 D_NODISCARD D_CONSTEXPR
-auto key_equivalent(
+auto
+key_equivalent(
     const KeyCompare& _cmp
 )
 -> decltype(equal_under(_cmp))
@@ -176,9 +172,10 @@ auto key_equivalent(
     return equal_under(_cmp);
 }
 
-// ===========================================================================
-// III. sorted-key kernel   (runtime, internal)
-// ===========================================================================
+
+//==============================================================================
+// 3.  SORTED-KEY KERNEL (runtime, internal)
+//==============================================================================
 //   The runtime realisation of the sorted invariant: a binary search over a
 // contiguous record store keyed by a projection.  Shared by the registry's
 // lookup surface AND by reposition_rekey, so ordered insert / erase are written
@@ -194,7 +191,9 @@ NS_INTERNAL
              typename Key,
              typename KeyProj,
              typename Cmp>
-    D_NODISCARD std::size_t reg_lower_bound(
+    D_NODISCARD
+    std::size_t
+    reg_lower_bound(
         const Vec&     _v,
         const Key&     _k,
         const KeyProj& _proj,
@@ -228,7 +227,9 @@ NS_INTERNAL
              typename Key,
              typename KeyProj,
              typename Cmp>
-    D_NODISCARD std::size_t reg_upper_bound(
+    D_NODISCARD
+    std::size_t
+    reg_upper_bound(
         const Vec&     _v,
         const Key&     _k,
         const KeyProj& _proj,
@@ -263,7 +264,9 @@ NS_INTERNAL
              typename Key,
              typename KeyProj,
              typename Cmp>
-    D_NODISCARD std::size_t reg_find(
+    D_NODISCARD
+    std::size_t
+    reg_find(
         const Vec&     _v,
         const Key&     _k,
         const KeyProj& _proj,
@@ -293,7 +296,8 @@ NS_INTERNAL
              typename Rec,
              typename KeyProj,
              typename Cmp>
-    std::size_t reg_insert(
+    std::size_t
+    reg_insert(
         Vec&           _v,
         Rec&&          _rec,
         const KeyProj& _proj,
@@ -337,7 +341,8 @@ NS_INTERNAL
     // reg_erase_at
     //   remove the record at position _pos (leaves the rest sorted).
     template<typename Vec>
-    void reg_erase_at(
+    void
+    reg_erase_at(
         Vec&        _v,
         std::size_t _pos
     )
@@ -349,14 +354,14 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// ===========================================================================
-// IV.  rekey vocabulary
-// ===========================================================================
+
+//==============================================================================
+// 4.  REKEY VOCABULARY
+//==============================================================================
 
 // DUpdateStatus
 //   enum: how an update_at resolved.
-//     committed - the value was written (key unchanged, or provably
-// immovable).
+//     committed - the value was written (key unchanged, or provably immovable).
 //     rejected - a key change was refused (reject_rekey); store untouched.
 //     moved - a key change was honoured (reposition_rekey); entry relocated.
 enum class DUpdateStatus
@@ -452,9 +457,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// ===========================================================================
-// V.   update_at   (the single shared fold)
-// ===========================================================================
+
+//==============================================================================
+// 5.  update_at (the single shared fold)
+//==============================================================================
 
 // update_at
 //   the one body every value edit passes through. _mutate receives a mutable
@@ -465,8 +471,7 @@ NS_END  // internal
 //                               edit is applied IN PLACE and the recompute /
 //                               strategy branch is elided (a compile-time
 //                               short-circuit: models A/B pay nothing extra).
-//     KeyDisjoint == false - the edit is applied to a COPY (strong
-// guarantee);
+//     KeyDisjoint == false - the edit is applied to a COPY (strong guarantee);
 //                               if the projected key is unchanged the copy is
 //                               committed, otherwise Strategy decides (reject
 //                               or reposition). This is trichotomy option (C).
@@ -481,7 +486,8 @@ template<typename Strategy,
          typename KeyProj,
          typename Cmp,
          typename Mutate>
-DUpdateResult update_at(
+DUpdateResult
+update_at(
     Vec&             _v,
     std::size_t      _pos,
     const ValueProj& _vproj,
@@ -528,4 +534,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_REGISTRY_REGISTRY_UPDATE_HPP
+#endif  // DJINTERP_CONTAINER_REGISTRY_UPDATE_HPP

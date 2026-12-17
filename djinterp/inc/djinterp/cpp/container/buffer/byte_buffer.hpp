@@ -1,101 +1,103 @@
 /*******************************************************************************
 * djinterp [container]                                           byte_buffer.hpp
 *
-* Concrete byte buffer for the djinterp container framework.
-*   A byte buffer is a growable, staged accumulator for raw binary data -
-* the exact counterpart of text_buffer.hpp on the binary side.  Where a
-* text buffer bridges DBufferBase to the TEXT layer (to_text, c_str,
-* ostream), a byte buffer bridges DBufferBase to the SERIALIZATION layer
-* (encode.hpp / decode.hpp).
-*
+* DByteBuffer: a growable byte buffer that is an encode sink.
+*   A byte buffer is a growable, staged accumulator for raw binary data - the
+* exact counterpart of text_buffer.hpp on the binary side. Where a text buffer
+* bridges DBufferBase to the text layer (to_text, c_str, ostream), a byte buffer
+* bridges DBufferBase to the serialization layer (encode.hpp / decode.hpp).
 *   Two identities, held at once (containers.tex, Serialization):
-*
-*     A CONTAINER OF BYTES.  Its value type is `byte`, and it satisfies
-*       the intrinsic container axes - a runtime-lived, dynamically-stored,
-*       read-write SEQUENCE (positions matter, duplicates allowed) whose
-*       element is a flat leaf.  It exposes the full structural protocol:
-*       begin/end, value_type, data, size, capacity, operator[], at,
-*       front/back, iterators.
-*
-*     THE MEDIUM B*.  A byte buffer IS the "flat run of bits ... grouped
-*       into bytes" a value is folded into and later read back from.  It is
-*       therefore a valid ENCODE SINK (it exposes `push_back(byte)`, the sole
-*       requirement encode.hpp places on a sink), so `encode_into(buf, v)`
-*       and `encode_container_into(buf, c)` append directly into it; and it
-*       yields a DByteReader (`reader()`) that drives the DECODER.
-*
-*   The buffer keeps NO null terminator (unlike text_buffer): binary data is
+*     A container of bytes. Its value type is `byte`, and it satisfies the
+*       intrinsic container axes - a runtime-lived, dynamically-stored,
+*       read-write sequence (positions matter, duplicates allowed) whose element
+*       is a flat leaf. It exposes the full structural protocol: begin/end,
+*       value_type, data, size, capacity, operator[], at, front/back, iterators.
+*     The medium B*. A byte buffer is the "flat run of bits ... grouped into
+*       bytes" a value is folded into and later read back from. It is therefore
+*       a valid encode sink (it exposes `push_back(byte)`, the sole requirement
+*       encode.hpp places on a sink), so `encode_into(buf, v)` and
+*       `encode_container_into(buf, c)` append directly into it; and it yields a
+*       DByteReader (`reader()`) that drives the decoder.
+*   The buffer keeps no null terminator (unlike text_buffer): binary data is
 * opaque and self-measured by size(), so raw capacity and usable capacity
-* coincide.  This keeps grow() and the accessors simpler than the text case.
-*
+* coincide. This keeps grow() and the accessors simpler than the text case.
 *   Growth and cursor policies are inherited from buffer.hpp via DBufferBase.
-* The default configuration is exponential growth with a WRITE-ONLY cursor -
-* the "encode, then hand off / extract" workflow, matching text_buffer's
-* default.  A producer/consumer configuration (encode in, decode out) is the
-* `DByteStream` alias below, or any instantiation with dual_cursor_policy;
-* the read-cursor operations (get<T>, advance, ...) light up only then.
+* The default configuration is exponential growth with a write-only cursor - the
+* "encode, then hand off / extract" workflow, matching text_buffer's default. A
+* producer/consumer configuration (encode in, decode out) is the `DByteStream`
+* alias below, or any instantiation with dual_cursor_policy; the read-cursor
+* operations (get<T>, advance, ...) light up only then.
+*   Serialization contract:
+*     put<T>(v)             - encode a leaf value into the buffer (this is a
+*                             sink, so `encode_into(*this, v)` appends it).
+*                             Transparently lifts to whole-container encoding
+*                             when container_encode.hpp is also in scope, since
+*                             it is a template call on `encode_into`.
+*     get<T>()              - decode a leaf value from the read cursor,
+*                             advancing it on success (dual-cursor only).
+*     reader()              - a detached DByteReader over the readable region;
+*                             the general decode entry (pair with the container
+*                             decoder for nested shapes).
+*     to_byte_string()      - the readable region as a byte_string (the model's
+*                             B* as a value); `bytes()` is an alias.
+*     stream_to(buf, cap)   - copy up to `cap` bytes out without consuming.
+*     take()                - to_byte_string() followed by reset() (a drain).
+*   Trait satisfaction:
+*     is_iterable_container_v      -  yes (begin/end, value_type)
+*     has_data_accessor_v          -  yes (data)
+*     has_size_accessor_v          -  yes (size)
+*     has_capacity_accessor_v      -  yes (capacity)
+*     has_push_back_v              -  yes (push_back)
+*     has_clear_v                  -  yes (clear)
+*     is_ostream_insertable_v      -  yes (operator<<, raw bytes)
+*     value is a leaf: is_leaf_encodable_v<byte>       -> true
+*                      is_leaf_decodable_v<byte>       -> true
+*     whole buffer:    is_encodable_container_v        -> true
+*                        (iterable container of a leaf; encodes as a
+*                         length prefix followed by its bytes, exactly as a
+*                         std::vector<byte> does - container_encode.hpp)
+*   Dependencies:
+*     djinterp.hpp    - namespace macros, clean_t, feature macros
+*     buffer.hpp      - DBufferBase (CRTP), growth/cursor policies
+*     encode.hpp      - byte, byte_string, encode_into (sink), enc length type
+*     decode.hpp      - DByteReader, DDecodeResult, decode<T>
 *
-* SERIALIZATION CONTRACT:
-*   put<T>(v)             - encode a leaf value into the buffer (this is a
-*                           sink, so `encode_into(*this, v)` appends it).
-*                           Transparently lifts to whole-container encoding
-*                           when container_encode.hpp is also in scope, since
-*                           it is a template call on `encode_into`.
-*   get<T>()              - decode a leaf value from the read cursor,
-*                           advancing it on success (dual-cursor only).
-*   reader()              - a detached DByteReader over the readable region;
-*                           the general decode entry (pair with the container
-*                           decoder for nested shapes).
-*   to_byte_string()      - the readable region as a byte_string (the model's
-*                           B* as a value); `bytes()` is an alias.
-*   stream_to(buf, cap)   - copy up to `cap` bytes out without consuming.
-*   take()                - to_byte_string() followed by reset() (a drain).
+* HOW TO USE
+* ----------
+*   Include it and put<T>(v) leaf values in (or encode_into it), read them back
+* with get<T>() on a DByteStream, hand reader() to the decoder, and take the
+* bytes with to_byte_string() or take().
 *
-* TRAIT SATISFACTION:
-*   is_iterable_container_v      -  yes (begin/end, value_type)
-*   has_data_accessor_v          -  yes (data)
-*   has_size_accessor_v          -  yes (size)
-*   has_capacity_accessor_v      -  yes (capacity)
-*   has_push_back_v              -  yes (push_back)
-*   has_clear_v                  -  yes (clear)
-*   is_ostream_insertable_v      -  yes (operator<<, raw bytes)
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   value is a leaf: is_leaf_encodable_v<byte>       -> true
-*                    is_leaf_decodable_v<byte>       -> true
-*   whole buffer:    is_encodable_container_v        -> true
-*                      (iterable container of a leaf; encodes as a
-*                       length prefix followed by its bytes, exactly as a
-*                       std::vector<byte> does - container_encode.hpp)
-*
-* DEPENDENCIES:
-*   djinterp.hpp    - namespace macros, clean_t, feature macros
-*   buffer.hpp      - DBufferBase (CRTP), growth/cursor policies
-*   encode.hpp      - byte, byte_string, encode_into (sink), enc length type
-*   decode.hpp      - DByteReader, DDecodeResult, decode<T>
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/buffer/byte_buffer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    byte_buffer Class
-      -----------------
-      a. Type Aliases and CRTP Contract
-      b. Construction and Destruction
-      c.    Move and Copy
-            d. Byte Append Operations
-            e. Serialization Contract (put / get / reader)
-            f. Byte Extraction
-            g. Container Protocol
-            h. Ostream Integration
-
-II.   Factory Functions and Aliases
-      -----------------------------
+1.  byte_buffer CLASS
+    -----------------
+    1.  Type Aliases and CRTP Contract
+    2.  Construction and Destruction
+    3.  Move and Copy
+    4.  Byte Append Operations
+    5.  Serialization Contract (put / get / reader)
+    6.  Byte Extraction
+    7.  Container Protocol
+    8.  Ostream Integration
+2.  FACTORY FUNCTIONS AND ALIASES
+    -----------------------------
 */
 
 #ifndef DJINTERP_CONTAINER_BUFFER_BYTE_BUFFER_HPP
@@ -104,34 +106,36 @@ II.   Factory Functions and Aliases
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
-#include "../../../env/env.h"  // D_ENV_LANG_*
+#include "../../../env/env.h"            // D_ENV_LANG_*
 #include "../../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>
-#include <cstddef>
-#include <cstring>
-#include <iterator>
-#include <limits>
-#include <new>
-#include <ostream>
-#include <cstdlib>  // std::abort
-#include <stdexcept>
-#include <type_traits>
-#include <utility>
+#include <algorithm>    // std::min
+#include <cstddef>      // std::size_t, std::ptrdiff_t
+#include <cstring>      // std::memcpy, std::memset
+#include <iterator>     // std::reverse_iterator
+#include <limits>       // std::numeric_limits
+#include <new>          // std::nothrow
+#include <ostream>      // std::ostream
+#include <cstdlib>      // std::abort
+#include <stdexcept>    // std::out_of_range
+#include <type_traits>  // std::enable_if, std::enable_if_t
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../binary/encode.hpp"   // byte, byte_string, encode_into, encode_length_type
-#include "../../binary/decode.hpp"   // DByteReader, DDecodeResult, decode<T>
-#include "./buffer.hpp"
+#include "../../djinterp.hpp"       // framework root
+#include "../../binary/encode.hpp"  // byte, byte_string, encode_into,
+                                    // encode_length_type
+#include "../../binary/decode.hpp"  // DByteReader, DDecodeResult, decode<T>
+#include "./buffer.hpp"             // DDefaultGrowthPolicy, DBufferBase
 
 
 NS_DJINTERP
 
-// =============================================================================
-// I.   byte_buffer Class
-// =============================================================================
+
+//==============================================================================
+// 1.  byte_buffer CLASS
+//==============================================================================
+
 template<typename GrowthPolicy = DDefaultGrowthPolicy,
          typename CursorPolicy = DWriteOnlyCursorPolicy>
 class DByteBuffer : public DBufferBase<DByteBuffer<GrowthPolicy,
@@ -148,9 +152,9 @@ private:
     friend base_type;
 
 public:
-    // =========================================================================
-    // I.a  Type Aliases and CRTP Contract
-    // =========================================================================
+
+    // 1.1    Type Aliases and CRTP Contract
+    //--------------------------------------------------------------------------
     // The element is `byte` (encode.hpp's octet, an unsigned char); storage
     // beneath is char (DBufferBase's medium), reinterpreted at the boundary -
     // char and unsigned char alias each other, so this is well-defined.
@@ -167,10 +171,8 @@ public:
     using reverse_iterator       = std::reverse_iterator<iterator>;
     using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 
-    // =========================================================================
-    // I.b  Construction and Destruction
-    // =========================================================================
-
+    // 1.2    Construction and Destruction
+    //--------------------------------------------------------------------------
     // default constructor
     //   creates an empty byte buffer with no allocation. The first append
     // triggers the growth policy.
@@ -240,10 +242,8 @@ public:
         }
     }
 
-    // =========================================================================
-    // I.c  Move and Copy
-    // =========================================================================
-
+    // 1.3    Move and Copy
+    //--------------------------------------------------------------------------
     // move constructor
     DByteBuffer(
         DByteBuffer&& _other
@@ -257,7 +257,9 @@ public:
     }
 
     // move assignment
-    DByteBuffer& operator=(DByteBuffer&& _other) noexcept
+    DByteBuffer& operator=(
+        DByteBuffer&& _other
+    ) noexcept
     {
         if (this != &_other)
         {
@@ -286,7 +288,9 @@ public:
     //   deep-copies the readable region of _other to the front of fresh
     // storage (a copy compacts, dropping any already-consumed prefix in
     // dual-cursor mode).
-    DByteBuffer(const DByteBuffer& _other)
+    DByteBuffer(
+        const DByteBuffer& _other
+    )
         : base_type(),
           m_data(nullptr),
           m_capacity(0)
@@ -306,7 +310,9 @@ public:
     }
 
     // copy assignment
-    DByteBuffer& operator=(const DByteBuffer& _other)
+    DByteBuffer& operator=(
+        const DByteBuffer& _other
+    )
     {
         if (this != &_other)
         {
@@ -331,18 +337,18 @@ public:
         return *this;
     }
 
-    // =========================================================================
-    // I.d  Byte Append Operations
-    // =========================================================================
+    // 1.4    Byte Append Operations
+    //--------------------------------------------------------------------------
     // All appends grow the buffer if necessary and permitted,
     // and return the number of bytes actually appended (which
     // may be short of the request on a fixed, full buffer).
 
     // append (raw range)
     //   appends _len bytes from _data.
-    size_type
-    append(const DByte* _data,
-           size_type   _len) noexcept
+    size_type append(
+        const DByte* _data,
+        size_type    _len
+    ) noexcept
     {
         if ( (!_data) || (_len == 0) )
         {
@@ -369,16 +375,18 @@ public:
 
     // append (byte_string)
     //   appends the contents of a byte_string.
-    size_type
-    append(const DByteString& _bytes) noexcept
+    size_type append(
+        const DByteString& _bytes
+    ) noexcept
     {
         return append(_bytes.data(), _bytes.size());
     }
 
     // append (single byte)
     //   appends one byte. Returns 1 on success, 0 on failure.
-    size_type
-    append(DByte _b) noexcept
+    size_type append(
+        DByte _b
+    ) noexcept
     {
         return append(&_b, 1);
     }
@@ -386,8 +394,9 @@ public:
     // append (another byte_buffer)
     //   appends the readable region of _other. Safe against self-append (a
     // snapshot is taken when _other is *this).
-    size_type
-    append(const DByteBuffer& _other)
+    size_type append(
+        const DByteBuffer& _other
+    )
     {
         if (&_other == this)
         {
@@ -402,9 +411,10 @@ public:
     // append_fill
     //   appends _count copies of _b. Returns the number of bytes actually
     // appended.
-    size_type
-    append_fill(DByte      _b,
-                size_type _count) noexcept
+    size_type append_fill(
+        DByte     _b,
+        size_type _count
+    ) noexcept
     {
         if (_count == 0)
         {
@@ -434,16 +444,17 @@ public:
     //   appends one byte. This is the customization point encode.hpp's sink
     // probe looks for (has_push_back_byte), so a byte_buffer is a valid ENCODE
     // SINK.
-    void push_back(DByte _b) noexcept
+    void push_back(
+        DByte _b
+    ) noexcept
     {
         append(&_b, 1);
 
         return;
     }
 
-    // =========================================================================
-    // I.e  Serialization Contract (put / get / reader)
-    // =========================================================================
+    // 1.5    Serialization Contract (put / get / reader)
+    //--------------------------------------------------------------------------
     // The bridge to the binary layer.  put<T>/get<T> are the
     // convenience for LEAF values (the built-in scalar leaves
     // and any type with a member encode_into / static decode);
@@ -457,8 +468,9 @@ public:
     // container_encode.hpp is in scope, since the call resolves encode_into
     // anew at instantiation.
     template<typename Type>
-    DByteBuffer&
-    put(const Type& _value)
+    DByteBuffer& put(
+        const Type& _value
+    )
     {
         encode_into(*this, _value);
 
@@ -484,9 +496,7 @@ public:
     // (dual_cursor_policy).
     template<typename Type,
              typename CP = CursorPolicy>
-    std::enable_if_t<CP::has_read_cursor,
-                     DDecodeResult<clean_t<Type>>>
-    get()
+    std::enable_if_t<CP::has_read_cursor, DDecodeResult<clean_t<Type>>> get()
     {
         DByteReader _rd(this->data(), this->size());
 
@@ -505,10 +515,8 @@ public:
         return _result;
     }
 
-    // =========================================================================
-    // I.f  Byte Extraction
-    // =========================================================================
-
+    // 1.6    Byte Extraction
+    //--------------------------------------------------------------------------
     // to_byte_string
     //   returns the readable region as a byte_string - the model's medium B*
     // materialized as a value.
@@ -534,9 +542,10 @@ public:
     // stream_to
     //   copies as many bytes as fit into _buf (up to _cap bytes) and returns
     // the number copied. Does not advance any cursor.
-    std::size_t
-    stream_to(DByte*       _buf,
-              std::size_t _cap) const noexcept
+    std::size_t stream_to(
+        DByte*      _buf,
+        std::size_t _cap
+    ) const noexcept
     {
         if ( (!_buf) || (_cap == 0) )
         {
@@ -565,9 +574,8 @@ public:
         return _out;
     }
 
-    // =========================================================================
-    // I.g  Container Protocol
-    // =========================================================================
+    // 1.7    Container Protocol
+    //--------------------------------------------------------------------------
     // The structural interface detected by container_traits.hpp:
     // iterators, positional access, size, capacity, data.  All
     // accessors operate over the readable content region, which
@@ -647,18 +655,23 @@ public:
     // readable region (operator[](0) is the first unconsumed byte in dual
     // mode).
 
-    reference operator[](size_type _pos) noexcept
+    reference operator[](
+        size_type _pos
+    ) noexcept
     {
         return m_content_begin_mut()[_pos];
     }
 
-    const_reference
-    operator[](size_type _pos) const noexcept
+    const_reference operator[](
+        size_type _pos
+    ) const noexcept
     {
         return m_content_begin()[_pos];
     }
 
-    reference at(size_type _pos)
+    reference at(
+        size_type _pos
+    )
     {
         if (_pos >= this->size())
         {
@@ -668,7 +681,9 @@ public:
         return m_content_begin_mut()[_pos];
     }
 
-    const_reference at(size_type _pos) const
+    const_reference at(
+        size_type _pos
+    ) const
     {
         if (_pos >= this->size())
         {
@@ -738,7 +753,9 @@ public:
 
     // swap
     //   exchanges contents with another byte_buffer.
-    void swap(DByteBuffer& _other) noexcept
+    void swap(
+        DByteBuffer& _other
+    ) noexcept
     {
         if (this == &_other)
         {
@@ -763,9 +780,8 @@ public:
         return;
     }
 
-    // =========================================================================
-    // I.h  Ostream Integration
-    // =========================================================================
+    // 1.8    Ostream Integration
+    //--------------------------------------------------------------------------
     // Satisfies is_ostream_insertable_v via a friend operator<<.
     // The readable region is written as RAW BYTES; intended for
     // binary ostreams (a text stream will see arbitrary octets).
@@ -835,12 +851,18 @@ private:
     // rejects a throw without exceptions even in a template no one
     // instantiates (decision 136 of the register).
 #if (D_ENV_CPP98_HAS_EXCEPTION == 1)
-    [[noreturn]] static void m_out_of_range(const char* _what)
+    [[noreturn]] static
+    void m_out_of_range(
+        const char* _what
+    )
     {
         throw std::out_of_range(_what);
     }
 #else
-    [[noreturn]] static void m_out_of_range(const char*)
+    [[noreturn]] static
+    void m_out_of_range(
+        const char*
+    )
     {
         std::abort();
     }
@@ -851,7 +873,9 @@ private:
     // No terminator is reserved (binary data is self-measured), so the
     // allocation is exactly _new_capacity. Preserves the written region [0,
     // write_pos) so both cursors remain valid. Returns true on success.
-    bool grow(size_type _new_capacity) noexcept
+    bool grow(
+        size_type _new_capacity
+    ) noexcept
     {
         // already have enough
         if (_new_capacity <= m_capacity)
@@ -919,9 +943,10 @@ std::ostream& operator<<(
     return _os;
 }
 
-// =============================================================================
-// II.  Factory Functions and Aliases
-// =============================================================================
+
+//==============================================================================
+// 2.  FACTORY FUNCTIONS AND ALIASES
+//==============================================================================
 
 // DByteStream
 //   alias: a byte_buffer configured for the producer/consumer (encode-in,
@@ -937,7 +962,8 @@ using byte_stream = DByteStream;
 //   creates a byte_buffer with default policies and the specified initial
 // capacity.
 inline
-DByteBuffer<> make_byte_buffer(
+DByteBuffer<>
+make_byte_buffer(
     std::size_t _capacity = 0
 )
 {
@@ -947,7 +973,8 @@ DByteBuffer<> make_byte_buffer(
 // make_byte_buffer (from a byte_string)
 //   creates a byte_buffer initialized with a copy of _bytes.
 inline
-DByteBuffer<> make_byte_buffer(
+DByteBuffer<>
+make_byte_buffer(
     const DByteString& _bytes
 )
 {
@@ -957,9 +984,10 @@ DByteBuffer<> make_byte_buffer(
 // make_byte_buffer (from a raw range)
 //   creates a byte_buffer initialized with _len bytes from _data.
 inline
-DByteBuffer<> make_byte_buffer(
+DByteBuffer<>
+make_byte_buffer(
     const DByte* _data,
-    std::size_t _len
+    std::size_t  _len
 )
 {
     return DByteBuffer<>(_data, _len);
@@ -969,7 +997,8 @@ DByteBuffer<> make_byte_buffer(
 //   creates a byte_buffer with fixed (non-growable) storage of the specified
 // capacity.
 inline
-DByteBuffer<DFixedGrowthPolicy> make_fixed_byte_buffer(
+DByteBuffer<DFixedGrowthPolicy>
+make_fixed_byte_buffer(
     std::size_t _capacity
 )
 {

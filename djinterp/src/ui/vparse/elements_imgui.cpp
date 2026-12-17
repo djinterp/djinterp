@@ -40,7 +40,7 @@
 #include "uxoxo/platform/imgui_platform.hpp"  // imgui_platform, imgui_frame
 #include "uxoxo/realize.hpp"                  // set_renderer
 // vparse
-#include "../../../inc/djinterp/tools/vparse/heat.hpp"  // heat_space,
+#include "../../../inc/djinterp/tools/vparse/heat.hpp"  // DHeatSpace,
                                                               // heat_scene,
                                                               // heat_overlay
 
@@ -207,15 +207,15 @@ diff_flags diff_keys(
 // cached_diff
 //   the diff of one part between two runs, computed once.
 const diff_flags& cached_diff(
-    const run_record&  _a,
-    const run_record&  _b,
+    const DRunRecord&  _a,
+    const DRunRecord&  _b,
     const std::string& _part
 )
 {
     static std::map<std::string, diff_flags> cache;
 
-    const std::string key = std::to_string(_a.id) + "/" +
-                            std::to_string(_b.id) + "/" + _part;
+    const std::string key = std::to_string(_a.m_id) + "/" +
+                            std::to_string(_b.m_id) + "/" + _part;
     const auto        hit = cache.find(key);
 
     if (hit != cache.end())
@@ -223,10 +223,10 @@ const diff_flags& cached_diff(
         return hit->second;
     }
 
-    const listing left  = part_listing(_a, _part);
-    const listing right = part_listing(_b, _part);
+    const DListing left  = part_listing(_a, _part);
+    const DListing right = part_listing(_b, _part);
 
-    return cache[key] = diff_keys(left.keys, right.keys);
+    return cache[key] = diff_keys(left.m_keys, right.m_keys);
 }
 
 //------------------------------------------------------------------ listings
@@ -243,7 +243,7 @@ bool is_trace(
 //   one listing as a scrolling green-bar table of _size.
 void draw_table(
     const char*              _id,
-    const run_record&        _run,
+    const DRunRecord&        _run,
     const std::string&       _part,
     long                     _highlight,
     const std::vector<char>* _flags,
@@ -253,25 +253,25 @@ void draw_table(
 )
 {
     const bool     trace = is_trace(_part);
-    const auto     hit   = _run.parts.find(_part);
-    const listing  none;
-    const listing& shown = ( (trace) ||
-                             (hit == _run.parts.end()) ) ? none
+    const auto     hit   = _run.m_parts.find(_part);
+    const DListing  none;
+    const DListing& shown = ( (trace) ||
+                             (hit == _run.m_parts.end()) ) ? none
                                                          : hit->second;
 
     static const std::vector<std::string> trace_columns = {
         "step", "ip", "instruction", "at", "next", "calls", "back", "caps" };
 
     const std::vector<std::string>& columns =
-        trace ? trace_columns : shown.columns;
+        trace ? trace_columns : shown.m_columns;
     const std::size_t count = trace ? trace_rows(_run, _part)
-                                    : shown.rows.size();
+                                    : shown.m_rows.size();
 
     // an empty listing explains itself instead of drawing a bare header
     if (count == 0)
     {
         const std::string note =
-            trace ? part_listing(_run, _part).note : shown.note;
+            trace ? part_listing(_run, _part).m_note : shown.m_note;
 
         ImGui::PushStyleColor(ImGuiCol_Text, vec(PENCIL));
         ImGui::TextWrapped("%s", note.empty() ? "Nothing here."
@@ -341,9 +341,9 @@ void draw_table(
         {
             const std::size_t row = static_cast<std::size_t>(r);
             const std::vector<std::string> cells =
-                trace ? trace_row(_run, _part, row) : shown.rows[row];
-            const int mark = ( (!trace) && (row < shown.marks.size()) )
-                                 ? shown.marks[row] : 0;
+                trace ? trace_row(_run, _part, row) : shown.m_rows[row];
+            const int mark = ( (!trace) && (row < shown.m_marks.size()) )
+                                 ? shown.m_marks[row] : 0;
 
             ImGui::TableNextRow();
             ImGui::TableSetBgColor(ImGuiTableBgTarget_RowBg0,
@@ -455,9 +455,9 @@ imgui_blueprint render_listing(
         const std::string part   = attrs.as_string("part", "summary");
         const std::string action = attrs.as_string("action", "");
         const long        row    = attrs.as_long("row", -1);
-        const run_record* run    = finder()(
+        const DRunRecord* run    = finder()(
             static_cast<int>(attrs.as_long("run", -1)));
-        const run_record* other  = finder()(
+        const DRunRecord* other  = finder()(
             static_cast<int>(attrs.as_long("other", -1)));
 
         if (!run)
@@ -485,7 +485,7 @@ imgui_blueprint render_listing(
         const float half =
             (avail.x - ImGui::GetStyle().ItemSpacing.x) * 0.5f;
 
-        const auto side = [&](const run_record&        _side,
+        const auto side = [&](const DRunRecord&        _side,
                               const std::vector<char>* _marks,
                               const char*              _id,
                               long                     _row,
@@ -502,7 +502,7 @@ imgui_blueprint render_listing(
             }
 
             ImGui::BeginGroup();
-            ImGui::Text("Run %d", _side.id);
+            ImGui::Text("Run %d", _side.m_id);
 
             if (_marks)
             {
@@ -604,9 +604,9 @@ void glyph(
 //   step controls over a trace: back, a slider, forward, and what the step
 // is. Returns the step drawn (clamped), or -1 when there is no trace.
 long scrubber(
-    const run_record&       _run,
-    const parse_pass&       _pass,
-    const vp::peg::program& _program,
+    const DRunRecord&       _run,
+    const DParsePass&       _pass,
+    const vp::peg::DProgram& _program,
     const std::string&      _text,
     long                    _step,
     const std::string&      _action,
@@ -614,16 +614,16 @@ long scrubber(
     imgui_frame&            _frame
 )
 {
-    const long count = static_cast<long>(_pass.trace.size());
+    const long count = static_cast<long>(_pass.m_trace.size());
 
     if (count == 0)
     {
         const char* why =
-            !_run.request.trace
+            !_run.m_request.m_trace
                 ? "The trace was not recorded for this run, so there is no "
                   "cursor to move."
             : ( (_grammar) &&
-                (_run.request.frontend == "ebnf") )
+                (_run.m_request.m_frontend == "ebnf") )
                 ? "EBNF is read by a hand-written parser rather than the "
                   "machine, so its reading has no trace."
                 : "The program did not run.";
@@ -670,12 +670,12 @@ long scrubber(
     }
 
     const std::size_t         index = static_cast<std::size_t>(step);
-    const trace_step&         at    = _pass.trace[index];
-    const std::pair<int, int> where = line_col(_text, at.off);
+    const DTraceStep&         at    = _pass.m_trace[index];
+    const std::pair<int, int> where = line_col(_text, at.m_off);
     const std::string         instruction =
-        ( (at.ip >= 0) &&
-          (static_cast<std::size_t>(at.ip) < _program.size()) )
-            ? disassemble(_program[static_cast<std::size_t>(at.ip)])
+        ( (at.m_ip >= 0) &&
+          (static_cast<std::size_t>(at.m_ip) < _program.size()) )
+            ? disassemble(_program[static_cast<std::size_t>(at.m_ip)])
             : "?";
 
     ImGui::SameLine();
@@ -683,7 +683,7 @@ long scrubber(
     ImGui::Text("of %ld", count - 1);
     ImGui::PopStyleColor();
     ImGui::SameLine();
-    ImGui::Text("ip %d  %s  at %d:%d", at.ip, instruction.c_str(),
+    ImGui::Text("ip %d  %s  at %d:%d", at.m_ip, instruction.c_str(),
                 where.first, where.second);
 
     return step;
@@ -692,7 +692,7 @@ long scrubber(
 // draw_tape
 //   the text as cells, spans beneath, cursor and frontier marked.
 void draw_tape(
-    const run_record&  _run,
+    const DRunRecord&  _run,
     bool               _grammar,
     long               _step,
     const std::string& _action,
@@ -702,11 +702,11 @@ void draw_tape(
     static const char* const tags[] = { "", "NAME", "SETBODY", "REF", "STAR",
                                         "PLUS", "LITCH", "BAR" };
 
-    const std::string&      text    = _grammar ? _run.request.grammar
-                                               : _run.request.input;
-    const parse_pass&       pass    = _grammar ? _run.reading
-                                               : _run.recognition;
-    const vp::peg::program& program = _grammar ? _run.reader : _run.program;
+    const std::string&      text    = _grammar ? _run.m_request.m_grammar
+                                               : _run.m_request.m_input;
+    const DParsePass&       pass    = _grammar ? _run.m_reading
+                                               : _run.m_recognition;
+    const vp::peg::DProgram& program = _grammar ? _run.m_reader : _run.m_program;
 
     ImGui::PushID(_grammar ? "grammar_tape" : "input_tape");
 
@@ -715,41 +715,41 @@ void draw_tape(
 
     // the grammar shows what each piece was read as, coloured by kind; the
     // input shows the rules, coloured by depth
-    std::vector<span> spans;
+    std::vector<DSpan> spans;
     std::vector<int>  hues;
 
     if (_grammar)
     {
-        for (const vp::peg::capture& c : pass.captures)
+        for (const vp::peg::DCapture& c : pass.m_captures)
         {
-            spans.push_back(span{ ( (c.tag >= 1) && (c.tag <= 7) )
-                                      ? tags[c.tag] : "#",
-                                  c.start, c.end, 0 });
-            hues.push_back(c.tag);
+            spans.push_back(DSpan{ ( (c.m_tag >= 1) && (c.m_tag <= 7) )
+                                      ? tags[c.m_tag] : "#",
+                                  c.m_start, c.m_end, 0 });
+            hues.push_back(c.m_tag);
         }
     }
     else
     {
-        spans = pass.matches;
+        spans = pass.m_matches;
         int deepest = -1;
 
-        for (const span& s : spans)
+        for (const DSpan& s : spans)
         {
-            deepest = std::max(deepest, s.depth);
+            deepest = std::max(deepest, s.m_depth);
         }
 
-        for (const vp::peg::capture& c : pass.captures)
+        for (const vp::peg::DCapture& c : pass.m_captures)
         {
-            spans.push_back(span{ "#" + std::to_string(c.tag),
-                                  c.start, c.end, deepest + 1 });
+            spans.push_back(DSpan{ "#" + std::to_string(c.m_tag),
+                                  c.m_start, c.m_end, deepest + 1 });
         }
     }
 
     int layers = 0;
 
-    for (const span& s : spans)
+    for (const DSpan& s : spans)
     {
-        layers = std::max(layers, s.depth + 1);
+        layers = std::max(layers, s.m_depth + 1);
     }
 
     // geometry: a cell per character plus one for the end of the text. A
@@ -830,10 +830,10 @@ void draw_tape(
     const bool hovered = ImGui::IsItemHovered();
     const bool clicked = ImGui::IsItemClicked();
 
-    const int far    = ( (pass.ran) && (!pass.matched) ) ? pass.far.offset
+    const int far    = ( (pass.m_ran) && (!pass.m_matched) ) ? pass.m_far.m_offset
                                                          : -1;
     const int cursor = (step >= 0)
-                           ? pass.trace[static_cast<std::size_t>(step)].off
+                           ? pass.m_trace[static_cast<std::size_t>(step)].m_off
                            : -1;
     int       under  = -1;
 
@@ -892,33 +892,33 @@ void draw_tape(
 
     for (std::size_t n = 0; n < spans.size(); ++n)
     {
-        const span&       s    = spans[n];
+        const DSpan&       s    = spans[n];
         const std::size_t hue  = static_cast<std::size_t>(
-            (n < hues.size()) ? hues[n] : s.depth) % 6;
+            (n < hues.size()) ? hues[n] : s.m_depth) % 6;
         const unsigned    fill = SPAN_FILL[hue];
         const unsigned    edge = SPAN_EDGE[hue];
         const float    dy   = cell_h + 3.0f +
-                              (static_cast<float>(s.depth) * layer_h);
+                              (static_cast<float>(s.m_depth) * layer_h);
 
         // an empty match is a tick where it happened
-        if (s.end <= s.start)
+        if (s.m_end <= s.m_start)
         {
             const ImVec2 lo = cell_min(static_cast<std::size_t>(
-                std::min<int>(s.start, static_cast<int>(length))));
+                std::min<int>(s.m_start, static_cast<int>(length))));
             draw->AddLine(ImVec2(lo.x, lo.y + dy),
                           ImVec2(lo.x, lo.y + dy + layer_h - 3.0f),
                           col(edge), 2.0f);
             continue;
         }
 
-        int first = s.start;
+        int first = s.m_start;
 
-        while (first < s.end)
+        while (first < s.m_end)
         {
             int last = first;
 
             // extend the segment while it stays on one row
-            while ( ((last + 1) < s.end) &&
+            while ( ((last + 1) < s.m_end) &&
                     (place[static_cast<std::size_t>(last + 1)].second ==
                      place[static_cast<std::size_t>(first)].second) )
             {
@@ -938,7 +938,7 @@ void draw_tape(
                 const ImVec4 clip(lo.x + 2.0f, lo.y, hi.x - 2.0f, hi.y);
                 draw->AddText(ImGui::GetFont(), label_size,
                               ImVec2(lo.x + 4.0f, lo.y + 1.0f), col(INK),
-                              s.rule.c_str(), nullptr, 0.0f, &clip);
+                              s.m_rule.c_str(), nullptr, 0.0f, &clip);
             }
 
             first = last + 1;
@@ -952,12 +952,12 @@ void draw_tape(
         const std::pair<int, int> where = line_col(text, under);
         std::string inner;
 
-        for (const span& s : spans)
+        for (const DSpan& s : spans)
         {
-            if ( (s.start <= under) &&
-                 (under < s.end) )
+            if ( (s.m_start <= under) &&
+                 (under < s.m_end) )
             {
-                inner = s.rule;
+                inner = s.m_rule;
             }
         }
 
@@ -967,9 +967,9 @@ void draw_tape(
 
         if (clicked)
         {
-            for (std::size_t k = 0; k < pass.trace.size(); ++k)
+            for (std::size_t k = 0; k < pass.m_trace.size(); ++k)
             {
-                if (pass.trace[k].off >= under)
+                if (pass.m_trace[k].m_off >= under)
                 {
                     option_set payload;
                     payload.set("value", static_cast<long>(k));
@@ -994,7 +994,7 @@ void draw_tape(
         {
             option_set payload;
             payload.set("value", std::max(0L, std::min(
-                to, static_cast<long>(pass.trace.size()) - 1)));
+                to, static_cast<long>(pass.m_trace.size()) - 1)));
             _frame.post(_action, payload);
         }
     }
@@ -1012,7 +1012,7 @@ imgui_blueprint render_tape(
 
     const auto draw = [attrs](imgui_frame& _frame)
     {
-        const run_record* run = finder()(
+        const DRunRecord* run = finder()(
             static_cast<int>(attrs.as_long("run", -1)));
 
         if (!run)
@@ -1061,14 +1061,14 @@ struct heat_click
 //   one run's heat map as of _step, filling the space left, on a colour
 // scale topping out at _high. Returns the cell clicked, if one was.
 heat_click draw_heat(
-    const run_record& _run,
+    const DRunRecord& _run,
     long              _step,
     bool              _arrivals,
     double            _high
 )
 {
-    const heat_space& space = *_run.heat;
-    const std::size_t count = _run.recognition.trace.size();
+    const DHeatSpace& space = *_run.m_heat;
+    const std::size_t count = _run.m_recognition.m_trace.size();
     const std::size_t step  = std::min<std::size_t>(
         static_cast<std::size_t>(std::max(0L, _step)),
         (count > 0) ? (count - 1) : 0);
@@ -1101,31 +1101,31 @@ heat_click draw_heat(
 
     const ui::DFieldCell           cell = hit.hovered.value();
     const std::vector<std::size_t> at   = { cell.col, cell.row };
-    const std::size_t from = static_cast<std::size_t>(cell.col) * space.bucket;
+    const std::size_t from = static_cast<std::size_t>(cell.col) * space.m_bucket;
     std::string       place;
 
     // one character per column: where it is; otherwise the range
-    if (space.bucket == 1)
+    if (space.m_bucket == 1)
     {
         const std::pair<int, int> lc =
-            line_col(_run.request.input, static_cast<int>(from));
+            line_col(_run.m_request.m_input, static_cast<int>(from));
 
-        place = "'" + space.columns[cell.col] + "' at " +
+        place = "'" + space.m_columns[cell.col] + "' at " +
                 std::to_string(lc.first) + ":" + std::to_string(lc.second);
     }
     else
     {
-        place = "characters " + space.columns[cell.col];
+        place = "characters " + space.m_columns[cell.col];
     }
 
-    const std::size_t arrived = space.entries.total(at);
+    const std::size_t arrived = space.m_entries.total(at);
 
     ImGui::BeginTooltip();
-    ImGui::Text("%s, %s", space.rows[cell.row].c_str(), place.c_str());
+    ImGui::Text("%s, %s", space.m_rows[cell.row].c_str(), place.c_str());
     ImGui::Text("arrivals  %zu by step %zu, %zu in the whole run",
-                space.entries.count(at, step), step, arrived);
+                space.m_entries.count(at, step), step, arrived);
     ImGui::Text("steps     %zu by step %zu, %zu in the whole run",
-                space.steps.count(at, step), step, space.steps.total(at));
+                space.m_steps.count(at, step), step, space.m_steps.total(at));
     ImGui::PushStyleColor(ImGuiCol_Text, vec(PENCIL));
     ImGui::TextUnformatted((arrived > 0) ? "click to go to the first step here"
                                          : "the parser never came here");
@@ -1136,13 +1136,13 @@ heat_click draw_heat(
 
     if (hit.clicked)
     {
-        const auto first = space.steps.first_visit(at);
+        const auto first = space.m_steps.first_visit(at);
 
         click.step   = first.has_value() ? static_cast<long>(first.value())
                                          : -1L;
         click.column = static_cast<long>(cell.col);
         click.row    = static_cast<long>(cell.row);
-        click.rule   = space.rows[cell.row];
+        click.rule   = space.m_rows[cell.row];
     }
 
     return click;
@@ -1156,9 +1156,9 @@ imgui_blueprint render_heat(
 
     const auto draw = [attrs](imgui_frame& _frame)
     {
-        const run_record* run   = finder()(
+        const DRunRecord* run   = finder()(
             static_cast<int>(attrs.as_long("run", -1)));
-        const run_record* other = finder()(
+        const DRunRecord* other = finder()(
             static_cast<int>(attrs.as_long("other", -1)));
         const bool        arrivals = attrs.as_bool("arrivals", true);
         const long        step     = attrs.as_long("step", 0);
@@ -1172,7 +1172,7 @@ imgui_blueprint render_heat(
         }
 
         // no trace, no map
-        if (!run->heat)
+        if (!run->m_heat)
         {
             ImGui::PushStyleColor(ImGuiCol_Text, vec(PENCIL));
             ImGui::TextWrapped("%s",
@@ -1184,14 +1184,14 @@ imgui_blueprint render_heat(
 
         // the step as shown: the model's, within this run's trace
         const long last  = static_cast<long>(
-            run->recognition.trace.size()) - 1;
+            run->m_recognition.m_trace.size()) - 1;
         const long shown = std::max(0L, std::min(step, last));
 
-        const auto high = [arrivals](const run_record& _r)
+        const auto high = [arrivals](const DRunRecord& _r)
         {
-            return !_r.heat ? 1.0
-                 : static_cast<double>(arrivals ? _r.heat->max_entries
-                                                : _r.heat->max_steps);
+            return !_r.m_heat ? 1.0
+                 : static_cast<double>(arrivals ? _r.m_heat->max_entries
+                                                : _r.m_heat->max_steps);
         };
 
         // a click on a cell that something reached moves the step there
@@ -1214,7 +1214,7 @@ imgui_blueprint render_heat(
         // one run: the map fills the space under a caption
         if ( (!other) ||
              (other == run) ||
-             (!other->heat) )
+             (!other->m_heat) )
         {
             ImGui::PushStyleColor(ImGuiCol_Text, vec(PENCIL));
             ImGui::TextWrapped(
@@ -1222,7 +1222,7 @@ imgui_blueprint render_heat(
                 "to step %ld. The blue trail is the call stack; the dark "
                 "box is where the machine is. Revisits: %s.",
                 arrivals ? "Arrivals" : "Steps spent", shown,
-                heat_summary(*run->heat).c_str());
+                heat_summary(*run->m_heat).c_str());
             ImGui::PopStyleColor();
             go(draw_heat(*run, shown, arrivals, high(*run)));
 
@@ -1234,15 +1234,15 @@ imgui_blueprint render_heat(
         const float  half   = (ImGui::GetContentRegionAvail().x -
                                ImGui::GetStyle().ItemSpacing.x) * 0.5f;
         const long   end    = static_cast<long>(
-            other->recognition.trace.size()) - 1;
+            other->m_recognition.m_trace.size()) - 1;
 
         ImGui::BeginChild("##heat_left", ImVec2(half, 0.0f));
-        ImGui::Text("Run %d, step %ld", run->id, shown);
+        ImGui::Text("Run %d, step %ld", run->m_id, shown);
         go(draw_heat(*run, shown, arrivals, shared));
         ImGui::EndChild();
         ImGui::SameLine();
         ImGui::BeginChild("##heat_right", ImVec2(0.0f, 0.0f));
-        ImGui::Text("Run %d, whole run", other->id);
+        ImGui::Text("Run %d, whole run", other->m_id);
         (void)draw_heat(*other, end, arrivals, shared);
         ImGui::EndChild();
 

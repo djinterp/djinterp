@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/util/metadata/metadata_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -128,7 +128,7 @@ struct has_metadata
     // has_metadata_v
     //   value: has_metadata's value, as a variable template.
     template<typename Type>
-    inline constexpr bool has_metadata_v = has_metadata<Type>::value;
+    D_CONSTEXPR_INLINE_VAR bool has_metadata_v = has_metadata<Type>::value;
 #endif  // D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
 
 
@@ -172,7 +172,7 @@ struct has_metadata_type
     // has_metadata_type_v
     //   value: has_metadata_type's value, as a variable template.
     template<typename Type>
-    inline constexpr bool has_metadata_type_v =
+    D_CONSTEXPR_INLINE_VAR bool has_metadata_type_v =
         has_metadata_type<Type>::value;
 #endif  // D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
 
@@ -217,7 +217,7 @@ struct has_metadata_container_type
     // has_metadata_container_type_v
     //   value: has_metadata_container_type's value, as a variable template.
     template<typename Type>
-    inline constexpr bool has_metadata_container_type_v =
+    D_CONSTEXPR_INLINE_VAR bool has_metadata_container_type_v =
         has_metadata_container_type<Type>::value;
 #endif  // D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
 

@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/ext/ninja/dninja_eval.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja_eval.h"  // corresponding header
 // std
@@ -1399,6 +1399,7 @@ d_internal_path_list(
     return !_out->failed;
 }
 
+// forward declarations
 /**
  * @brief EdgeEnv's LookupVariable: $in, $in_newline and $out from the edge's
  *        paths; any other name its rule's binding, evaluated in the edge's
@@ -1420,6 +1421,30 @@ d_internal_edge_lookup(
     const char*                  _name,
     size_t                       _length,
     struct dj_internal_buffer*   _out
+);
+
+/**
+ * @brief Takes a file, statement by statement, in a scope; the file is kept,
+ *        its text taken.
+ *
+ * @note A refusal the reader made is reported once what came before it has been
+ *       taken.
+ *
+ * @param[in,out] _graph   the build being loaded.
+ * @param[in]     _path    the file's path.
+ * @param[in,out] _text    its text, taken.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @param[in]     _env     the scope's index.
+ * @return true when taken; false otherwise, the build failed.
+ */
+static
+bool
+d_internal_load_file(
+    struct dj_ninja_graph* _graph,
+    const char*            _path,
+    char*                  _text,
+    size_t                 _length,
+    size_t                 _env
 );
 
 /**
@@ -1446,8 +1471,10 @@ d_internal_edge_evaluate(
     const struct dj_ninja_value* const value = &ninja->values[_value];
 
     // each piece: text, or a variable looked up in the edge's sense
-    for (size_t at = 0; ( (!_env->failed)           &&
-                          (at < value->piece_count) ); ++at)
+    for (size_t at = 0;
+         ( (!_env->failed)           &&
+           (at < value->piece_count) );
+         ++at)
     {
         const struct dj_ninja_piece* const piece =
             &ninja->pieces[value->first_piece + at];
@@ -1516,8 +1543,9 @@ d_internal_cycle(
                                    "cycle in rule variables: ");
 
     // each name from it, then the name again
-    for (size_t at = from; ( (at < _env->depth)             &&
-                             (used < sizeof(_env->problem)) );
+    for (size_t at = from;
+         ( (at < _env->depth)             &&
+           (used < sizeof(_env->problem)) );
          ++at)
     {
         used += (size_t)snprintf(&_env->problem[used],
@@ -1950,30 +1978,6 @@ d_internal_depth(
 //==============================================================================
 // 7.  STATEMENTS
 //==============================================================================
-
-/**
- * @brief Takes a file, statement by statement, in a scope; the file is kept,
- *        its text taken.
- *
- * @note A refusal the reader made is reported once what came before it has been
- *       taken.
- *
- * @param[in,out] _graph   the build being loaded.
- * @param[in]     _path    the file's path.
- * @param[in,out] _text    its text, taken.
- * @param[in]     _length  the length of `_text`, in bytes.
- * @param[in]     _env     the scope's index.
- * @return true when taken; false otherwise, the build failed.
- */
-static
-bool
-d_internal_load_file(
-    struct dj_ninja_graph* _graph,
-    const char*            _path,
-    char*                  _text,
-    size_t                 _length,
-    size_t                 _env
-);
 
 /**
  * @brief A path evaluated and made canonical; NULL, the build failed, for one
@@ -2415,10 +2419,10 @@ d_internal_include(
 {
     const struct dj_ninja* const ninja        = &_graph->files[_file].records;
     const size_t                 value        = _statement->value;
-    const size_t                 line         = d_ninja_line_of(
-                                                    ninja,
-                                                    ninja->values[value]
-                                                        .end);
+    const size_t                 line         =
+        d_ninja_line_of(ninja,
+                        ninja->values[value]
+                            .end);
     char* const                  path         = d_internal_evaluate(_graph,
                                                                     _file,
                                                                     value,

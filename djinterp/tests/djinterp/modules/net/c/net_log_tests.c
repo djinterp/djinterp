@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/net_log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./net_log_tests.h"  // corresponding header
 // std
@@ -25,7 +25,8 @@
 //==============================================================================
 
 // D_TESTS_NET_LOG_CHECK
-//   macro: records one check against the open test.
+//   macro: records one check against the open test.  A macro, so that
+// D_TEST_CHECK takes the caller's condition and line.
 #define D_TESTS_NET_LOG_CHECK(_cond)  D_TEST_CHECK(g_suite, _cond)
 
 // g_suite
@@ -38,7 +39,7 @@ static struct dj_test_suite* g_suite = NULL;
 struct dj_tests_net_log_row
 {
     int32_t                   number;
-    const struct dj_log_code* code;
+    const struct dj_msg_code* code;
     uint16_t                  class_id;
     uint16_t                  grade;
 };
@@ -55,7 +56,7 @@ struct dj_tests_net_log_row
 static
 void
 d_tests_net_log_rows(
-    const struct dj_log_module*        _module,
+    const struct dj_msg_module*        _module,
     const struct dj_tests_net_log_row* _rows,
     size_t                             _count
 )
@@ -65,7 +66,7 @@ d_tests_net_log_rows(
     // each row against the table's entry for its code
     for (size_t i = 0u; i < _count; ++i)
     {
-        const struct dj_log_code* code = _rows[i].code;
+        const struct dj_msg_code* code = _rows[i].code;
 
         D_TESTS_NET_LOG_CHECK( (code->number == _rows[i].number)     &&
                                (code->module == _module)             &&
@@ -91,10 +92,10 @@ d_tests_net_log_rows(
 static
 void
 d_tests_net_log_templates(
-    const struct dj_log_module* _module
+    const struct dj_msg_module* _module
 )
 {
-    const struct dj_log_code*        bad   = NULL;
+    const struct dj_msg_code*        bad   = NULL;
     struct dj_ostream_template_error error = {0};
 
     D_TESTS_NET_LOG_CHECK(d_log_module_check(_module,
@@ -127,47 +128,47 @@ d_tests_net_log_table(void)
     static const struct dj_tests_net_log_row rows[] =
     {
         { D_NET_ERROR_CLOSED, &dj_log_code_net_closed,
-          D_LOG_CLASS_FORMAT_TRUNCATED, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_FORMAT_TRUNCATED, D_MSG_GRADE_FAILED },
         { D_NET_ERROR_WOULD_BLOCK, &dj_log_code_net_would_block,
-          D_LOG_CLASS_IO_WOULD_BLOCK, D_LOG_GRADE_SOFT },
+          D_MSG_CLASS_IO_WOULD_BLOCK, D_MSG_GRADE_SOFT },
         { D_NET_ERROR_TIMED_OUT, &dj_log_code_net_timed_out,
-          D_LOG_CLASS_IO_TIMED_OUT, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_IO_TIMED_OUT, D_MSG_GRADE_FAILED },
         { D_NET_ERROR_INTERRUPTED, &dj_log_code_net_interrupted,
-          D_LOG_CLASS_IO_INTERRUPTED, D_LOG_GRADE_SOFT },
+          D_MSG_CLASS_IO_INTERRUPTED, D_MSG_GRADE_SOFT },
         { D_NET_ERROR_CONNECTION_RESET, &dj_log_code_net_connection_reset,
-          D_LOG_CLASS_IO_RESET, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_IO_RESET, D_MSG_GRADE_FAILED },
         { D_NET_ERROR_CONNECTION_REFUSED, &dj_log_code_net_connection_refused,
-          D_LOG_CLASS_IO_REFUSED, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_IO_REFUSED, D_MSG_GRADE_FAILED },
         { D_NET_ERROR_CONNECTION_ABORTED, &dj_log_code_net_connection_aborted,
-          D_LOG_CLASS_IO_FAILED, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_IO_FAILED, D_MSG_GRADE_FAILED },
         { D_NET_ERROR_ADDRESS_IN_USE, &dj_log_code_net_address_in_use,
-          D_LOG_CLASS_RESOURCE_IN_USE, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_RESOURCE_IN_USE, D_MSG_GRADE_FAILED },
         { D_NET_ERROR_ADDRESS_INVALID, &dj_log_code_net_address_invalid,
-          D_LOG_CLASS_FORMAT_MALFORMED, D_LOG_GRADE_REJECTED },
+          D_MSG_CLASS_FORMAT_MALFORMED, D_MSG_GRADE_REJECTED },
         { D_NET_ERROR_HOST_UNREACHABLE, &dj_log_code_net_host_unreachable,
-          D_LOG_CLASS_IO_UNREACHABLE, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_IO_UNREACHABLE, D_MSG_GRADE_FAILED },
         { D_NET_ERROR_NETWORK_DOWN, &dj_log_code_net_network_down,
-          D_LOG_CLASS_IO_UNREACHABLE, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_IO_UNREACHABLE, D_MSG_GRADE_FAILED },
         { D_NET_ERROR_ACCESS_DENIED, &dj_log_code_net_access_denied,
-          D_LOG_CLASS_ACCESS_DENIED, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_ACCESS_DENIED, D_MSG_GRADE_FAILED },
         { D_NET_ERROR_INVALID_ARGUMENT, &dj_log_code_net_invalid_argument,
-          D_LOG_CLASS_ARGUMENT_INVALID, D_LOG_GRADE_REJECTED },
+          D_MSG_CLASS_ARGUMENT_INVALID, D_MSG_GRADE_REJECTED },
         { D_NET_ERROR_MESSAGE_TOO_LARGE, &dj_log_code_net_message_too_large,
-          D_LOG_CLASS_QUANTITY_SIZE, D_LOG_GRADE_REJECTED },
+          D_MSG_CLASS_QUANTITY_SIZE, D_MSG_GRADE_REJECTED },
         { D_NET_ERROR_TOO_MANY_OPEN_FILES, &dj_log_code_net_too_many_open_files,
-          D_LOG_CLASS_RESOURCE_BUDGET, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_RESOURCE_BUDGET, D_MSG_GRADE_FAILED },
         { D_NET_ERROR_OUT_OF_MEMORY, &dj_log_code_net_out_of_memory,
-          D_LOG_CLASS_RESOURCE_MEMORY, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_RESOURCE_MEMORY, D_MSG_GRADE_FAILED },
         { D_NET_ERROR_UNKNOWN, &dj_log_code_net_unknown,
-          D_LOG_CLASS_GENERIC_CALLEE, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_GENERIC_CALLEE, D_MSG_GRADE_FAILED },
         { D_NET_ERROR_PROTOCOL, &dj_log_code_net_protocol,
-          D_LOG_CLASS_FORMAT_MALFORMED, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_FORMAT_MALFORMED, D_MSG_GRADE_FAILED },
         { D_NET_ERROR_UNSUPPORTED, &dj_log_code_net_unsupported,
-          D_LOG_CLASS_OPERATION_UNSUPPORTED, D_LOG_GRADE_REJECTED },
+          D_MSG_CLASS_OPERATION_UNSUPPORTED, D_MSG_GRADE_REJECTED },
         { D_NET_ERROR_ADDRESS_UNAVAILABLE, &dj_log_code_net_address_unavailable,
-          D_LOG_CLASS_LOOKUP_NOT_FOUND, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_LOOKUP_NOT_FOUND, D_MSG_GRADE_FAILED },
         { D_NET_ERROR_HOST_NOT_FOUND, &dj_log_code_net_host_not_found,
-          D_LOG_CLASS_LOOKUP_NOT_FOUND, D_LOG_GRADE_FAILED }
+          D_MSG_CLASS_LOOKUP_NOT_FOUND, D_MSG_GRADE_FAILED }
     };
 
     (void)d_test_suite_block(g_suite,
@@ -206,15 +207,13 @@ d_tests_net_log_add(void)
                         3u,
                         (int32_t)D_NET_ERROR_HOST_NOT_FOUND) ==
         &dj_log_code_net_host_not_found);
-    D_TESTS_NET_LOG_CHECK(
-        d_log_code_find("net",
-                        3u,
-                        (int32_t)D_NET_ERROR_CLOSED) ==
-        &dj_log_code_net_closed);
-    D_TESTS_NET_LOG_CHECK(
-        d_log_code_find("net",
-                        3u,
-                        (int32_t)D_NET_OK) == NULL);
+    D_TESTS_NET_LOG_CHECK(d_log_code_find("net",
+                                          3u,
+                                          (int32_t)D_NET_ERROR_CLOSED) ==
+                          &dj_log_code_net_closed);
+    D_TESTS_NET_LOG_CHECK(d_log_code_find("net",
+                                          3u,
+                                          (int32_t)D_NET_OK) == NULL);
 
     return;
 }

@@ -1,112 +1,137 @@
 /*******************************************************************************
 * djinterp [container]                                        container_path.hpp
 *
-* Path resolution over indexed containers:
+* Path resolution over any container an accessor policy presents.
 *   This header provides templated path traversal and construction for any
 * container that supports indexed access to elements which have a hierarchical
-* (parent/child) relationship.  The container itself need not be a tree - it
+* (parent/child) relationship. The container itself need not be a tree - it
 * could be a flat array, a vector, or an arena - as long as an accessor policy
 * can extract parent, first_child, next_sibling, and component from each
 * element.
-*
-*   The accessor policy is an object with const member functions. All
-* functions
+*   The accessor policy is an object with const member functions. All functions
 * accept the policy as their first parameter; template arguments are fully
 * deducible from the call site.
-*
-* THE SPEC (Addressability). Two objects are in play here and they are NOT the
+*   The spec (Addressability). Two objects are in play here and they are not the
 * same object; the whole of what follows turns on keeping them apart.
-*
-*     PATH      path(n) = ( c |> n_1 |> ... |> n_N ),   a chain of COMPONENTS.
-*               It NAMES N + 1 components - the root among them.
-*     ADDRESS   addr(n) = < gamma(n_1), ..., gamma(n_N) >,  a word of LABELS.
-*               It carries N labels.  THE ROOT CONTRIBUTES NONE: addressing
+*     path      path(n) = ( c |> n_1 |> ... |> n_N ),   a chain of components.
+*               It names N + 1 components - the root among them.
+*     address   addr(n) = < gamma(n_1), ..., gamma(n_N) >,  a word of labels.
+*               It carries N labels.  The root contributes none: addressing
 *               starts from the root, it is not a step taken.
-*
-* So |addr(n)| == level(n), and an address is exactly one label SHORTER than
-* its
-* path is long.  Resolution descends by consuming labels, one per CHILD step:
-*
+*   So |addr(n)| == level(n), and an address is exactly one label shorter than
+* its path is long. Resolution descends by consuming labels, one per child step:
 *     resolve(root, addr(n)) == n        and       addr(resolve(root, w)) == w
-*
 * and this round trip is the contract every function below is written to keep.
 * container_path_round_trips will assert it over a whole subtree.
-*
-* SEPARATION IS A PRECONDITION, NOT A NICETY. The round trip holds if and only
-* if the labelling SEPARATES - the children of every node bear distinct
-* components.  That is the multiplicity restriction mu_1 read sibling-wise:
-* under
-* it a node's children are a MAP from label to child.  Without it, one address
-* names two components, resolve returns whichever it scanned first, and NO
-* implementation of resolve can invert addr.  container_path_is_separating and
+*   Separation is a precondition, not a nicety. The round trip holds if and only
+* if the labelling separates - the children of every node bear distinct
+* components. That is the multiplicity restriction mu_1 read sibling-wise: under
+* it a node's children are a map from label to child. Without it, one address
+* names two components, resolve returns whichever it scanned first, and no
+* implementation of resolve can invert addr. container_path_is_separating and
 * container_path_is_separating_subtree decide it; resolve does not check,
-* because
-* checking on the resolution path would cost O(k) per step for a property of
-* the
-* TREE, not of the query.
-*
-* LEVEL IS NOT DEPTH.  container_path_level counts parent links UPWARD, to the
-* root; that is the spec's lambda, and it is the length of an address.  The
-* spec's depth is a node's HEIGHT, counted DOWNWARD to its deepest leaf.  They
-* are different numbers on the same node. container_path_depth is retained as
-* a
+* because checking on the resolution path would cost O(k) per step for a
+* property of the tree, not of the query.
+*   Level is not depth. container_path_level counts parent links upward, to the
+* root; that is the spec's lambda, and it is the length of an address. The
+* spec's depth is a node's height, counted downward to its deepest leaf. They
+* are different numbers on the same node. container_path_depth is retained as a
 * spelling of level(), because that is what it always computed.
-*
-* WHAT CHANGED, AND WHY IT MATTERS:
-*   - collect() used to include the ROOT's own component, so it returned
-*     level(n) + 1 components where resolve consumes level(n).  build(n)
-* produced
-*     "root/a/b" and resolve(root, build(n)) != n. It now stops at the anchor,
-*     exclusive.  (Two neighbours already had this right:
-* container_path_relative
-*     stops at the lca, and path_split("/a/b") yields ["a","b"].)
-*   - relative() returned {0, {}} when the lca was null - the same value it
-*     returns for relative(a, a).  path_address now carries `valid`.
-*   - The sibling scan was open-coded twice here and once more in the iterator
-*     header. Resolution now folds tree_find_child, which is the descent step.
-*   - component_view::operator== called memcmp(null, null, 0) on two empty
-* views.
-*
-* Contents:
-*   Types:
+*   What changed, and why it matters:
+*     - collect() used to include the root's own component, so it returned
+*       level(n) + 1 components where resolve consumes level(n). build(n)
+*       produced "root/a/b" and resolve(root, build(n)) != n. It now stops at
+*       the anchor, exclusive. (Two neighbours already had this right:
+*       container_path_relative stops at the lca, and path_split("/a/b") yields
+*       ["a","b"].)
+*     - relative() returned {0, {}} when the lca was null - the same value it
+*       returns for relative(a, a). path_address now carries `valid`.
+*     - The sibling scan was open-coded twice here and once more in the iterator
+*       header. Resolution now folds tree_find_child, which is the descent step.
+*     - component_view::operator== called memcmp(null, null, 0) on two empty
+*       views.
+*   Contents. Types:
 *     - component_view                  non-owning view for string components
 *     - path_address                    relative address: up_count + labels
-*
 *   Generic operations:
 *     - container_path_resolve          resolve a label word to a component
-*     - container_path_address          the LABEL WORD root-->node (root
-* excluded)
+*     - container_path_address          the label word root-->node (root
+*                                       excluded)
 *     - container_path_collect          alias of address (compatibility
-* spelling)
+*                                       spelling)
 *     - container_path_level            lambda: parent links to the root
 *     - container_path_depth            retained spelling of level()
 *     - container_path_root             the null-parented ancestor
 *     - container_path_ancestors        parent-->root chain
 *     - container_path_ancestor_chain   root-->node chain
-*     - container_path_lca              the MEET in the prefix order
+*     - container_path_lca              the meet in the prefix order
 *     - container_path_relative         relative address between two nodes
 *     - container_path_is_ancestor      strict ancestry (the prefix order)
 *     - container_path_is_ancestor_or_self
 *     - container_path_is_separating    mu_1 at one node
 *     - container_path_is_separating_subtree
 *     - container_path_round_trips      the Proposition, executable
-*
 *   String convenience:
 *     - container_path_resolve          (const char* / std::string overloads)
-*     - container_path_build construct a string path with separators
-*     - container_path_build_from the same, anchored at a chosen ancestor
-*     - container_path_build_is_faithful   no label may contain the separator
+*     - container_path_build            construct a string path with separators
+*     - container_path_build_from       the same, anchored at a chosen ancestor
+*     - container_path_build_is_faithful
+*                                       no label may contain the separator
 *     - container_path_relative_string  relative address as a ".." string
+*
+* HOW TO USE
+* ----------
+*   Include it, write an accessor policy (parent, first_child, next_sibling,
+* component), and call container_path_resolve, container_path_address,
+* container_path_lca, container_path_relative and the rest with the policy
+* first.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++20 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/container_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.02
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
-#ifndef DJINTERP_CONTAINER_CONTAINER_PATH_HPP
-#define DJINTERP_CONTAINER_CONTAINER_PATH_HPP 1
+/*
+TABLE OF CONTENTS
+=================
+1.  container_path_policy CONCEPT
+    -----------------------------
+2.  component_view
+    --------------
+3.  path_address
+    ------------
+4.  container_path_resolve (generic)
+    --------------------------------
+5.  container_path_root / container_path_level
+    ------------------------------------------
+6.  container_path_address / container_path_collect
+    -----------------------------------------------
+7.  container_path_ancestors
+    ------------------------
+8.  container_path_lca
+    ------------------
+9.  container_path_relative
+    -----------------------
+10. container_path_is_ancestor
+    --------------------------
+11. SEPARATION
+    ----------
+12. STRING CONVENIENCE
+    ------------------
+*/
+
+#ifndef DJINTERP_CONTAINER_PATH_HPP
+#define DJINTERP_CONTAINER_PATH_HPP 1
 
 // FLOOR, FOR NOW: below C++20 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -115,22 +140,23 @@
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <cstring>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <cstring>  // std::memcmp
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include "../djinterp.hpp"
-#include "../paradigm/path/path.hpp"
-#include "./iterator/tree/tree_iterator.hpp"
-#include "./iterator/path_iterator.hpp"
+#include "../djinterp.hpp"                    // framework root
+#include "../paradigm/path/path.hpp"          // path_separator, DPathComponent
+#include "./iterator/tree/tree_iterator.hpp"  // DTreeOrder, pre, DTreeIterator
+#include "./iterator/path_iterator.hpp"       // path_level, path_reaches
 
 
 NS_DJINTERP
 
-// ================================================================
-//  container_path_policy concept
-// ================================================================
+
+//==============================================================================
+// 1.  container_path_policy CONCEPT
+//==============================================================================
 //
 // A valid policy object _policy for container Container, index type Index,
 // and component type Component must provide these type aliases:
@@ -158,9 +184,10 @@ NS_DJINTERP
 // MULTI-addressable: a label names a SET of children, and no resolve inverts
 // addressing.
 
-// ================================================================
-//  component_view
-// ================================================================
+
+//==============================================================================
+// 2.  component_view
+//==============================================================================
 
 // DComponentView
 //   struct: a lightweight, non-owning view into a character buffer. Used as
@@ -174,8 +201,7 @@ struct DComponentView
     // operator==
     //   compares two views for byte-wise equality. The zero-length case is
     // short-circuited: memcmp with a null pointer is undefined even for a
-    // count of zero, and two empty views are equal without inspecting any
-    // byte.
+    // count of zero, and two empty views are equal without inspecting any byte.
     bool operator==(
         const DComponentView& _other
     ) const
@@ -206,9 +232,10 @@ struct DComponentView
 // old name, until 0.9.0-rc.1
 using component_view = DComponentView;
 
-// ================================================================
-//  path_address
-// ================================================================
+
+//==============================================================================
+// 3.  path_address
+//==============================================================================
 
 // DPathAddress
 //   struct: a RELATIVE address - the (k, v) pair of the spec. k ascents from
@@ -217,10 +244,9 @@ using component_view = DComponentView;
 //
 //   valid = false, up_count = 0, components empty --> NO relative address
 //                                                      exists: the two nodes
-// lie
-//                                                      in different trees and
-//                                                      their addresses have no
-//                                                      meet.
+//                                                      lie in different trees
+//                                                      and their addresses have
+//                                                      no meet.
 //   valid = true, up_count = 0, components empty --> the same node.
 //   valid = true, up_count = 2, components = {e,f} --> ../../e/f
 //
@@ -252,9 +278,10 @@ struct DPathAddress
 template<typename Component>
 using path_address = DPathAddress<Component>;
 
-// ================================================================
-//  container_path_resolve (generic)
-// ================================================================
+
+//==============================================================================
+// 4.  container_path_resolve (generic)
+//==============================================================================
 
 // container_path_resolve
 //   function: descends from _root, consuming one label per CHILD step, and
@@ -272,7 +299,8 @@ template<typename Policy,
          typename Container,
          typename Index,
          typename Iter>
-Index container_path_resolve(
+Index
+container_path_resolve(
     const Policy&    _policy,
     const Container& _container,
     Index            _root,
@@ -302,7 +330,8 @@ template<typename Policy,
          typename Container,
          typename Index,
          typename Component>
-Index container_path_resolve(
+Index
+container_path_resolve(
     const Policy&    _policy,
     const Container& _container,
     Index            _root,
@@ -324,7 +353,8 @@ template<typename Policy,
          typename Container,
          typename Index,
          typename Component>
-Index container_path_resolve(
+Index
+container_path_resolve(
     const Policy&                 _policy,
     const Container&              _container,
     Index                         _root,
@@ -339,9 +369,10 @@ Index container_path_resolve(
         _components.size());
 }
 
-// ================================================================
-//  container_path_root / container_path_level
-// ================================================================
+
+//==============================================================================
+// 5.  container_path_root / container_path_level
+//==============================================================================
 
 // container_path_root
 //   function: the root of _id's tree - the ancestor with no parent. Returns
@@ -350,7 +381,8 @@ Index container_path_resolve(
 template<typename Policy,
          typename Container,
          typename Index>
-Index container_path_root(
+Index
+container_path_root(
     const Policy&    _policy,
     const Container& _container,
     Index            _id
@@ -383,7 +415,8 @@ Index container_path_root(
 template<typename Policy,
          typename Container,
          typename Index>
-std::size_t container_path_level(
+std::size_t
+container_path_level(
     const Policy&    _policy,
     const Container& _container,
     Index            _id
@@ -411,7 +444,8 @@ std::size_t container_path_level(
 template<typename Policy,
          typename Container,
          typename Index>
-std::size_t container_path_level(
+std::size_t
+container_path_level(
     const Policy&    _policy,
     const Container& _container,
     Index            _id,
@@ -428,7 +462,8 @@ std::size_t container_path_level(
 template<typename Policy,
          typename Container,
          typename Index>
-std::size_t container_path_depth(
+std::size_t
+container_path_depth(
     const Policy&    _policy,
     const Container& _container,
     Index            _id
@@ -437,9 +472,10 @@ std::size_t container_path_depth(
     return container_path_level(_policy, _container, _id);
 }
 
-// ================================================================
-//  container_path_address / container_path_collect
-// ================================================================
+
+//==============================================================================
+// 6.  container_path_address / container_path_collect
+//==============================================================================
 
 // container_path_address
 //   function: the ADDRESS of _id relative to _anchor - the word of labels
@@ -456,7 +492,8 @@ std::size_t container_path_depth(
 template<typename Policy,
          typename Container,
          typename Index>
-std::vector<typename Policy::component_type> container_path_address(
+std::vector<typename Policy::component_type>
+container_path_address(
     const Policy&    _policy,
     const Container& _container,
     Index            _anchor,
@@ -516,7 +553,8 @@ std::vector<typename Policy::component_type> container_path_address(
 template<typename Policy,
          typename Container,
          typename Index>
-std::vector<typename Policy::component_type> container_path_collect(
+std::vector<typename Policy::component_type>
+container_path_collect(
     const Policy&    _policy,
     const Container& _container,
     Index            _id
@@ -535,7 +573,8 @@ std::vector<typename Policy::component_type> container_path_collect(
 template<typename Policy,
          typename Container,
          typename Index>
-std::vector<typename Policy::component_type> container_path_collect(
+std::vector<typename Policy::component_type>
+container_path_collect(
     const Policy&    _policy,
     const Container& _container,
     Index            _anchor,
@@ -545,9 +584,10 @@ std::vector<typename Policy::component_type> container_path_collect(
     return container_path_address(_policy, _container, _anchor, _id);
 }
 
-// ================================================================
-//  container_path_ancestors
-// ================================================================
+
+//==============================================================================
+// 7.  container_path_ancestors
+//==============================================================================
 
 // container_path_ancestors
 //   function: all ancestors of _id (NOT including _id), from the immediate
@@ -561,7 +601,8 @@ std::vector<typename Policy::component_type> container_path_collect(
 template<typename Policy,
          typename Container,
          typename Index>
-std::vector<Index> container_path_ancestors(
+std::vector<Index>
+container_path_ancestors(
     const Policy&    _policy,
     const Container& _container,
     Index            _id
@@ -588,7 +629,8 @@ std::vector<Index> container_path_ancestors(
 template<typename Policy,
          typename Container,
          typename Index>
-std::vector<Index> container_path_ancestor_chain(
+std::vector<Index>
+container_path_ancestor_chain(
     const Policy&    _policy,
     const Container& _container,
     Index            _id
@@ -623,13 +665,13 @@ std::vector<Index> container_path_ancestor_chain(
     return chain;
 }
 
-// ================================================================
-//  container_path_lca
-// ================================================================
+
+//==============================================================================
+// 8.  container_path_lca
+//==============================================================================
 
 // container_path_lca
-//   function: the lowest common ancestor of _a and _b - which the spec reads
-// as
+//   function: the lowest common ancestor of _a and _b - which the spec reads as
 // the MEET of their addresses in the prefix order,
 //
 //       lca(a, b) = resolve( addr(a) /\ addr(b) ), the longest common prefix
@@ -640,7 +682,8 @@ std::vector<Index> container_path_ancestor_chain(
 template<typename Policy,
          typename Container,
          typename Index>
-Index container_path_lca(
+Index
+container_path_lca(
     const Policy&    _policy,
     const Container& _container,
     Index            _a,
@@ -684,9 +727,10 @@ Index container_path_lca(
     return ca;
 }
 
-// ================================================================
-//  container_path_relative
-// ================================================================
+
+//==============================================================================
+// 9.  container_path_relative
+//==============================================================================
 
 // container_path_relative
 //   function: the relative address of _to as seen from _from - the (k, v)
@@ -700,7 +744,8 @@ Index container_path_lca(
 template<typename Policy,
          typename Container,
          typename Index>
-DPathAddress<typename Policy::component_type> container_path_relative(
+DPathAddress<typename Policy::component_type>
+container_path_relative(
     const Policy&    _policy,
     const Container& _container,
     Index            _from,
@@ -739,9 +784,10 @@ DPathAddress<typename Policy::component_type> container_path_relative(
     return result;
 }
 
-// ================================================================
-//  container_path_is_ancestor
-// ================================================================
+
+//==============================================================================
+// 10.  container_path_is_ancestor
+//==============================================================================
 
 // container_path_is_ancestor_or_self
 //   function: true if _ancestor lies on the parent chain of _descendant,
@@ -750,7 +796,8 @@ DPathAddress<typename Policy::component_type> container_path_relative(
 template<typename Policy,
          typename Container,
          typename Index>
-bool container_path_is_ancestor_or_self(
+bool
+container_path_is_ancestor_or_self(
     const Policy&    _policy,
     const Container& _container,
     Index            _ancestor,
@@ -766,7 +813,8 @@ bool container_path_is_ancestor_or_self(
 template<typename Policy,
          typename Container,
          typename Index>
-bool container_path_is_ancestor(
+bool
+container_path_is_ancestor(
     const Policy&    _policy,
     const Container& _container,
     Index            _ancestor,
@@ -785,9 +833,10 @@ bool container_path_is_ancestor(
         _descendant);
 }
 
-// ================================================================
-//  Separation
-// ================================================================
+
+//==============================================================================
+// 11.  SEPARATION
+//==============================================================================
 
 // container_path_is_separating
 //   function: true if the children of _node bear pairwise distinct components
@@ -799,7 +848,8 @@ bool container_path_is_ancestor(
 template<typename Policy,
          typename Container,
          typename Index>
-bool container_path_is_separating(
+bool
+container_path_is_separating(
     const Policy&    _policy,
     const Container& _container,
     Index            _node
@@ -809,14 +859,14 @@ bool container_path_is_separating(
 }
 
 // container_path_is_separating_subtree
-//   function: true if EVERY node of the subtree rooted at _root separates -
-// the
+//   function: true if EVERY node of the subtree rooted at _root separates - the
 // condition under which the whole subtree is ADDRESSABLE, and under which the
 // round trip below is guaranteed.
 template<typename Policy,
          typename Container,
          typename Index>
-bool container_path_is_separating_subtree(
+bool
+container_path_is_separating_subtree(
     const Policy&    _policy,
     const Container& _container,
     Index            _root
@@ -850,7 +900,8 @@ bool container_path_is_separating_subtree(
 template<typename Policy,
          typename Container,
          typename Index>
-bool container_path_round_trips(
+bool
+container_path_round_trips(
     const Policy&    _policy,
     const Container& _container,
     Index            _root
@@ -882,9 +933,10 @@ bool container_path_round_trips(
     return true;
 }
 
-// ================================================================
-//  String Convenience
-// ================================================================
+
+//==============================================================================
+// 12.  STRING CONVENIENCE
+//==============================================================================
 //
 // The following are convenience wrappers for policies whose component_type is
 // component_view.  They render an address into a separated string and parse one
@@ -892,8 +944,7 @@ bool container_path_round_trips(
 // restricted to addresses.
 //
 // FAITHFULNESS.  A textual address re-parses to the address it came from if,
-// and
-// only if, the label rendering is injective AND NO LABEL CONTAINS THE
+// and only if, the label rendering is injective AND NO LABEL CONTAINS THE
 // SEPARATOR.
 // A label that does contain it is silently torn into two on the way back, and
 // the round trip fails.  container_path_build_is_faithful decides this; nothing
@@ -902,12 +953,12 @@ bool container_path_round_trips(
 // container_path_resolve (string overload)
 //   function: splits a path string into labels and resolves it. path_split
 //   drops leading and repeated separators and emits NO label for the root,
-// which
-//   is exactly the convention container_path_address renders to.
+//   which is exactly the convention container_path_address renders to.
 template<typename Policy,
          typename Container,
          typename Index>
-Index container_path_resolve(
+Index
+container_path_resolve(
     const Policy&    _policy,
     const Container& _container,
     Index            _root,
@@ -943,7 +994,8 @@ Index container_path_resolve(
 template<typename Policy,
          typename Container,
          typename Index>
-Index container_path_resolve(
+Index
+container_path_resolve(
     const Policy&      _policy,
     const Container&   _container,
     Index              _root,
@@ -966,7 +1018,8 @@ Index container_path_resolve(
 template<typename Policy,
          typename Container,
          typename Index>
-std::string container_path_build_from(
+std::string
+container_path_build_from(
     const Policy&    _policy,
     const Container& _container,
     Index            _anchor,
@@ -1004,7 +1057,8 @@ std::string container_path_build_from(
 template<typename Policy,
          typename Container,
          typename Index>
-std::string container_path_build(
+std::string
+container_path_build(
     const Policy&    _policy,
     const Container& _container,
     Index            _id,
@@ -1030,7 +1084,8 @@ std::string container_path_build(
 template<typename Policy,
          typename Container,
          typename Index>
-bool container_path_build_is_faithful(
+bool
+container_path_build_is_faithful(
     const Policy&    _policy,
     const Container& _container,
     Index            _id,
@@ -1067,14 +1122,14 @@ bool container_path_build_is_faithful(
 //   function: renders the relative address from _from to _to as a string with
 // ".." segments.
 //
-//   Returns "." for the same node - the (0, <>) address - and the EMPTY
-// string
+//   Returns "." for the same node - the (0, <>) address - and the EMPTY string
 // when no relative address exists at all, the two nodes lying in different
 // trees. Those are different answers and are now spelled differently.
 template<typename Policy,
          typename Container,
          typename Index>
-std::string container_path_relative_string(
+std::string
+container_path_relative_string(
     const Policy&    _policy,
     const Container& _container,
     Index            _from,
@@ -1132,4 +1187,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_CONTAINER_PATH_HPP
+#endif  // DJINTERP_CONTAINER_PATH_HPP

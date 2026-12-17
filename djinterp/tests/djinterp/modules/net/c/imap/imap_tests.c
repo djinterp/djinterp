@@ -8,9 +8,9 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.14
 *******************************************************************************/
-#include "./imap_tests.h"  // the suite
+#include "./imap_tests.h"  // corresponding header
 // djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 

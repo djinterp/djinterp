@@ -1,5 +1,5 @@
 ########################################################################
-#  text.dss -- the style guide's Line Length and Whitespace sections.
+#  text.dss - the style guide's Line Length and Whitespace sections.
 #
 #  Both guides carry these two sections word for word, so the sheet is
 #  scoped to no language: it judges whatever files the driver walks.
@@ -47,8 +47,8 @@ text:not([generated]) > line:is([wide], [zero-width], [control]) {
     severity:  error;
 }
 
-#  The limit is "a target rather than an absolute": indivisible text --
-#  a long path, URL or string literal -- may run past it.  An #include
+#  The limit is "a target rather than an absolute": indivisible text -
+#  a long path, URL or string literal - may run past it.  An #include
 #  is the case a line's facts can decide: `directive-length` measures it
 #  to the end of its header's name, and `summary` holds the comment after
 #  it.  Its line may run long when the path alone passes the limit, or

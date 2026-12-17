@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/modules/net/c/tls/tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -190,9 +190,12 @@ TABLE OF CONTENTS
 #include "../../config/c/tls/cfg_tls.h"      // D_INTERNAL_TLS_*
 #include "../net_common.h"                   // dj_net_error
 #include "../../config/c/cfg_net.h"          // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "./tls_codes.h"                     // its enums' values
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t, uint16_t,
-                                              // uint32_t, uint64_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t,
+                                                      // uint16_t, uint32_t,
+                                                      // uint64_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
 // nothing where the build has none - ISO strict C++98 wherever int64_t is
@@ -211,7 +214,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  PROTOCOL CONSTANTS
 //==============================================================================
-// numbers the specifications fix - RFC 8446 (TLS 1.3), RFC 5246 (TLS 1.2),
+// numbers the specifications fix - RFC 9846 (TLS 1.3), RFC 5246 (TLS 1.2),
 // RFC 1035 (host names), RFC 7301 (ALPN) - and the two sizes cfg_tls.h
 // chooses. None depends on a TLS library.
 
@@ -224,7 +227,7 @@ D_EXTERN_C_BEGIN
 
 // 1.1.2
 // D_TLS_RECORD_PLAINTEXT_MAX
-//   constant: the most plaintext one record carries, 2^14 (RFC 8446 section
+//   constant: the most plaintext one record carries, 2^14 (RFC 9846 section
 // 5.1).
 #define D_TLS_RECORD_PLAINTEXT_MAX    16384
 
@@ -434,15 +437,15 @@ d_tls_error_to_net(
 // dj_tls_version
 //   enum: a protocol version, valued by its wire code point. SSL 3.0 is named
 // so it can be reported and refused; it is never negotiated (RFC 7568), and
-// SSL 2.0 is not named at all.
+// SSL 2.0 is not named at all. Values: tls_codes.h, 1.
 enum dj_tls_version
 {
-    D_TLS_VERSION_NONE   = 0,
-    D_TLS_VERSION_SSL3   = 0x0300,
-    D_TLS_VERSION_TLS1_0 = 0x0301,
-    D_TLS_VERSION_TLS1_1 = 0x0302,
-    D_TLS_VERSION_TLS1_2 = 0x0303,
-    D_TLS_VERSION_TLS1_3 = 0x0304
+    D_TLS_VERSION_NONE   = D_TLS_VERSION_NONE_V,
+    D_TLS_VERSION_SSL3   = D_TLS_VERSION_SSL3_V,
+    D_TLS_VERSION_TLS1_0 = D_TLS_VERSION_TLS1_0_V,
+    D_TLS_VERSION_TLS1_1 = D_TLS_VERSION_TLS1_1_V,
+    D_TLS_VERSION_TLS1_2 = D_TLS_VERSION_TLS1_2_V,
+    D_TLS_VERSION_TLS1_3 = D_TLS_VERSION_TLS1_3_V
 };
 
 // 3.1.2
@@ -490,56 +493,63 @@ enum dj_tls_backend
 //------------------------------------------------------------------------------
 // 3.3.1
 // dj_tls_content_type
-//   enum: the content type in a record header (RFC 8446 section 5.1).
+//   enum: the content type in a record header (RFC 9846 section 5.1).
+// Values: tls_codes.h, 2.
 enum dj_tls_content_type
 {
-    D_TLS_CONTENT_CHANGE_CIPHER_SPEC = 20,
-    D_TLS_CONTENT_ALERT              = 21,
-    D_TLS_CONTENT_HANDSHAKE          = 22,
-    D_TLS_CONTENT_APPLICATION_DATA   = 23,
-    D_TLS_CONTENT_HEARTBEAT          = 24
+    D_TLS_CONTENT_CHANGE_CIPHER_SPEC = D_TLS_CONTENT_CHANGE_CIPHER_SPEC_V,
+    D_TLS_CONTENT_ALERT              = D_TLS_CONTENT_ALERT_V,
+    D_TLS_CONTENT_HANDSHAKE          = D_TLS_CONTENT_HANDSHAKE_V,
+    D_TLS_CONTENT_APPLICATION_DATA   = D_TLS_CONTENT_APPLICATION_DATA_V,
+    D_TLS_CONTENT_HEARTBEAT          = D_TLS_CONTENT_HEARTBEAT_V
 };
 
 // 3.3.2
 // dj_tls_alert
-//   enum: alert descriptions (RFC 8446 section 6). Values retired by TLS 1.3
+//   enum: alert descriptions (RFC 9846 section 6). Values retired by TLS 1.3
 // are kept, since a TLS 1.2 peer may still send them; they are marked below.
+// Values: tls_codes.h, 3.
 enum dj_tls_alert
 {
-    D_TLS_ALERT_CLOSE_NOTIFY                    = 0,
-    D_TLS_ALERT_UNEXPECTED_MESSAGE              = 10,
-    D_TLS_ALERT_BAD_RECORD_MAC                  = 20,
-    D_TLS_ALERT_DECRYPTION_FAILED               = 21,   // retired
-    D_TLS_ALERT_RECORD_OVERFLOW                 = 22,
-    D_TLS_ALERT_DECOMPRESSION_FAILURE           = 30,   // retired
-    D_TLS_ALERT_HANDSHAKE_FAILURE               = 40,
-    D_TLS_ALERT_NO_CERTIFICATE                  = 41,   // retired
-    D_TLS_ALERT_BAD_CERTIFICATE                 = 42,
-    D_TLS_ALERT_UNSUPPORTED_CERTIFICATE         = 43,
-    D_TLS_ALERT_CERTIFICATE_REVOKED             = 44,
-    D_TLS_ALERT_CERTIFICATE_EXPIRED             = 45,
-    D_TLS_ALERT_CERTIFICATE_UNKNOWN             = 46,
-    D_TLS_ALERT_ILLEGAL_PARAMETER               = 47,
-    D_TLS_ALERT_UNKNOWN_CA                      = 48,
-    D_TLS_ALERT_ACCESS_DENIED                   = 49,
-    D_TLS_ALERT_DECODE_ERROR                    = 50,
-    D_TLS_ALERT_DECRYPT_ERROR                   = 51,
-    D_TLS_ALERT_EXPORT_RESTRICTION              = 60,   // retired
-    D_TLS_ALERT_PROTOCOL_VERSION                = 70,
-    D_TLS_ALERT_INSUFFICIENT_SECURITY           = 71,
-    D_TLS_ALERT_INTERNAL_ERROR                  = 80,
-    D_TLS_ALERT_INAPPROPRIATE_FALLBACK          = 86,
-    D_TLS_ALERT_USER_CANCELED                   = 90,
-    D_TLS_ALERT_NO_RENEGOTIATION                = 100,  // retired
-    D_TLS_ALERT_MISSING_EXTENSION               = 109,
-    D_TLS_ALERT_UNSUPPORTED_EXTENSION           = 110,
-    D_TLS_ALERT_CERTIFICATE_UNOBTAINABLE        = 111,  // retired
-    D_TLS_ALERT_UNRECOGNIZED_NAME               = 112,
-    D_TLS_ALERT_BAD_CERTIFICATE_STATUS_RESPONSE = 113,
-    D_TLS_ALERT_BAD_CERTIFICATE_HASH_VALUE      = 114,  // retired
-    D_TLS_ALERT_UNKNOWN_PSK_IDENTITY            = 115,
-    D_TLS_ALERT_CERTIFICATE_REQUIRED            = 116,
-    D_TLS_ALERT_NO_APPLICATION_PROTOCOL         = 120
+    D_TLS_ALERT_CLOSE_NOTIFY             = D_TLS_ALERT_CLOSE_NOTIFY_V,
+    D_TLS_ALERT_UNEXPECTED_MESSAGE       = D_TLS_ALERT_UNEXPECTED_MESSAGE_V,
+    D_TLS_ALERT_BAD_RECORD_MAC           = D_TLS_ALERT_BAD_RECORD_MAC_V,
+    D_TLS_ALERT_DECRYPTION_FAILED        = D_TLS_ALERT_DECRYPTION_FAILED_V,
+    D_TLS_ALERT_RECORD_OVERFLOW          = D_TLS_ALERT_RECORD_OVERFLOW_V,
+    D_TLS_ALERT_DECOMPRESSION_FAILURE    = D_TLS_ALERT_DECOMPRESSION_FAILURE_V,
+    D_TLS_ALERT_HANDSHAKE_FAILURE        = D_TLS_ALERT_HANDSHAKE_FAILURE_V,
+    D_TLS_ALERT_NO_CERTIFICATE           = D_TLS_ALERT_NO_CERTIFICATE_V,
+    D_TLS_ALERT_BAD_CERTIFICATE          = D_TLS_ALERT_BAD_CERTIFICATE_V,
+    D_TLS_ALERT_UNSUPPORTED_CERTIFICATE =
+        D_TLS_ALERT_UNSUPPORTED_CERTIFICATE_V,
+    D_TLS_ALERT_CERTIFICATE_REVOKED      = D_TLS_ALERT_CERTIFICATE_REVOKED_V,
+    D_TLS_ALERT_CERTIFICATE_EXPIRED      = D_TLS_ALERT_CERTIFICATE_EXPIRED_V,
+    D_TLS_ALERT_CERTIFICATE_UNKNOWN      = D_TLS_ALERT_CERTIFICATE_UNKNOWN_V,
+    D_TLS_ALERT_ILLEGAL_PARAMETER        = D_TLS_ALERT_ILLEGAL_PARAMETER_V,
+    D_TLS_ALERT_UNKNOWN_CA               = D_TLS_ALERT_UNKNOWN_CA_V,
+    D_TLS_ALERT_ACCESS_DENIED            = D_TLS_ALERT_ACCESS_DENIED_V,
+    D_TLS_ALERT_DECODE_ERROR             = D_TLS_ALERT_DECODE_ERROR_V,
+    D_TLS_ALERT_DECRYPT_ERROR            = D_TLS_ALERT_DECRYPT_ERROR_V,
+    D_TLS_ALERT_EXPORT_RESTRICTION       = D_TLS_ALERT_EXPORT_RESTRICTION_V,
+    D_TLS_ALERT_PROTOCOL_VERSION         = D_TLS_ALERT_PROTOCOL_VERSION_V,
+    D_TLS_ALERT_INSUFFICIENT_SECURITY    = D_TLS_ALERT_INSUFFICIENT_SECURITY_V,
+    D_TLS_ALERT_INTERNAL_ERROR           = D_TLS_ALERT_INTERNAL_ERROR_V,
+    D_TLS_ALERT_INAPPROPRIATE_FALLBACK   = D_TLS_ALERT_INAPPROPRIATE_FALLBACK_V,
+    D_TLS_ALERT_USER_CANCELED            = D_TLS_ALERT_USER_CANCELED_V,
+    D_TLS_ALERT_NO_RENEGOTIATION         = D_TLS_ALERT_NO_RENEGOTIATION_V,
+    D_TLS_ALERT_MISSING_EXTENSION        = D_TLS_ALERT_MISSING_EXTENSION_V,
+    D_TLS_ALERT_UNSUPPORTED_EXTENSION    = D_TLS_ALERT_UNSUPPORTED_EXTENSION_V,
+    D_TLS_ALERT_CERTIFICATE_UNOBTAINABLE =
+        D_TLS_ALERT_CERTIFICATE_UNOBTAINABLE_V,
+    D_TLS_ALERT_UNRECOGNIZED_NAME        = D_TLS_ALERT_UNRECOGNIZED_NAME_V,
+    D_TLS_ALERT_BAD_CERTIFICATE_STATUS_RESPONSE =
+        D_TLS_ALERT_BAD_CERTIFICATE_STATUS_RESPONSE_V,
+    D_TLS_ALERT_BAD_CERTIFICATE_HASH_VALUE =
+        D_TLS_ALERT_BAD_CERTIFICATE_HASH_VALUE_V,
+    D_TLS_ALERT_UNKNOWN_PSK_IDENTITY     = D_TLS_ALERT_UNKNOWN_PSK_IDENTITY_V,
+    D_TLS_ALERT_CERTIFICATE_REQUIRED     = D_TLS_ALERT_CERTIFICATE_REQUIRED_V,
+    D_TLS_ALERT_GENERAL_ERROR            = D_TLS_ALERT_GENERAL_ERROR_V,
+    D_TLS_ALERT_NO_APPLICATION_PROTOCOL  = D_TLS_ALERT_NO_APPLICATION_PROTOCOL_V
 };
 
 // 3.3.3
@@ -2121,7 +2131,7 @@ d_tls_session_flush(
 /**
  * @brief Closes this end of a session: queues close_notify and flushes it.
  *
- * @note It does not wait for the peer's close_notify, which RFC 8446 section
+ * @note It does not wait for the peer's close_notify, which RFC 9846 section
  *       6.1 does not require, but reads remain possible until it arrives;
  *       the session is CLOSED once both have been seen. A session not yet
  *       established is simply marked CLOSED, sending nothing.

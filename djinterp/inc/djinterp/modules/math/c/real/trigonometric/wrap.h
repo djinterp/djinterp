@@ -54,7 +54,8 @@ TABLE OF CONTENTS
 #include "../../precision/fixed_point.h"     // d_internal_math_exp_fixed_*_dbl,
                                              // d_internal_math_exp_pow2_dbl
 #include "../../core/float_order.h"          // d_internal_math_binade_of_dbl
-#include "../../core/math_common.h"          // D_MATH_FN, D_MATH_DBL_EVAL_WIDE
+#include "../../core/math_common.h"          // D_CONSTEXPR_CPP14_INLINE,
+                                             // D_MATH_DBL_EVAL_WIDE
 // d_internal_math_remainder_pure_dbl, d_internal_math_fmod_pure_dbl
 #include "../../core/remainder.h"
 // the parts before this one whose names it uses
@@ -102,7 +103,7 @@ TABLE OF CONTENTS
 // d_internal_math_wrap_fixed_dbl
 //   _x's angle by the fixed path: in [-pi, pi] (_upper false) or [0, 2 pi)
 // (_upper true), rounded once.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_wrap_fixed_dbl(
     double _x,
     bool   _upper
@@ -174,7 +175,7 @@ struct dj_internal_math_wrap_result_dbl
 //   _x's angle from its reduction as a pair, by the path the knobs name: c
 // pi/2 + r within 2^-100 of it, relatively, whichever path gave r, rounded
 // where both ends of that interval round alike.
-D_MATH_FN struct dj_internal_math_wrap_result_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_wrap_result_dbl
 d_internal_math_wrap_pair_dbl(
     double _x,
     bool   _upper
@@ -230,7 +231,7 @@ d_internal_math_wrap_pair_dbl(
 //   _x's angle, in [-pi, pi] or [0, 2 pi), _x finite and outside its turn:
 // by the pair first, but where the knobs name the fixed path, which then
 // gives every angle itself.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_wrap_dbl(
     double _x,
     bool   _upper
@@ -250,7 +251,7 @@ d_internal_math_wrap_dbl(
     return d_internal_math_wrap_fixed_dbl(_x, _upper);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_wrap_pi_dbl(
     double _x
 )
@@ -271,7 +272,7 @@ d_math_wrap_pi_dbl(
     return d_internal_math_wrap_dbl(_x, false);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_wrap_two_pi_dbl(
     double _x
 )
@@ -309,7 +310,7 @@ d_math_wrap_two_pi_dbl(
 // same angle as 0, and is +0. NaN and the infinities give NaN (S514). Each
 // a constant expression from C++14.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_wrap_180_dbl(
     double _x
 )
@@ -319,7 +320,7 @@ d_math_wrap_180_dbl(
     return (r == -180.0) ? 180.0 : r;
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_wrap_360_dbl(
     double _x
 )

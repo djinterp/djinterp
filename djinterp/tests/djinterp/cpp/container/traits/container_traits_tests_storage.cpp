@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                        container_traits_tests_storage.cpp
 *
-*   Section VII - this header's legacy storage classification (distinct from the
+*   Section 7 - this header's legacy storage classification (distinct from the
 * container_storage_traits.hpp axis).  is_static_storage = a C/std array OR a
 * fixed size OR a bounded capacity WITHOUT an allocator; is_dynamic_storage = a
 * type WITH size() that is not static AND either has an allocator or an unbounded
@@ -11,13 +11,13 @@
 * an allocator, so the `!has_allocator_type` guard makes it dynamic, not static;
 * and std::forward_list has no size() at all, so it is NEITHER static nor dynamic
 * (the dynamic predicate requires a size accessor).  DEmptyCt shows the axes are
-* independent - it is a compile-time container (Section V) yet dynamic storage.
+* independent - it is a compile-time container (Section 5) yet dynamic storage.
 *
 *
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_storage.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

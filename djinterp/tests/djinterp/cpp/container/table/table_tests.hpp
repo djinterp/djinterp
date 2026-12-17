@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #ifndef DJINTERP_CONTAINER_TABLE_TESTS_
 #define DJINTERP_CONTAINER_TABLE_TESTS_ 1
@@ -111,6 +111,42 @@ bool tbl_throws(Fn _fn)
     }
 
     return false;
+}
+
+// tbl_ok
+//   function: whether a mutator's result, a re_std::expected, is a success.
+template<typename Result>
+bool tbl_ok(const Result& _result)
+{
+    return static_cast<bool>(_result);
+}
+
+// tbl_fails
+//   function: whether a mutator's result, a re_std::expected, is a failure,
+// and one with _status.
+template<typename Result,
+         typename Status>
+bool tbl_fails(
+    const Result& _result,
+    Status        _status
+)
+{
+    return ( (!_result) &&
+             (_result.error() == _status) );
+}
+
+// tbl_took
+//   function: whether a mutator's result, a re_std::expected, is a success
+// holding _value.
+template<typename Result,
+         typename Value>
+bool tbl_took(
+    const Result& _result,
+    const Value&  _value
+)
+{
+    return ( (static_cast<bool>(_result)) &&
+             (*_result == _value) );
 }
 
 #endif  // !DTEST_SPEC_MODE

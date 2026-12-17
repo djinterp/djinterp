@@ -1,28 +1,44 @@
 /*******************************************************************************
 * djinterp [container]                               node_container_concepts.hpp
 *
-* C++20 concepts for the NODE CONTAINERS axis - the `requires`-facing view of
-* node_container_traits.hpp.
+* C++20 concepts for the node containers.
+*   The concepts add no policy. Each is exactly its trait, spelled so it can
+* constrain a template instead of gating one through enable_if. The trait stays
+* the single source of truth.
+*   Names. Where the obvious name is taken by a container class in this
+* namespace, the concept takes an adjective form instead. A concept and a class
+* of the same name in one namespace is a hard redeclaration, and this framework
+* has already been bitten by that three times.
+*   Portability. Gated on C++20 + concepts. Below that the header is empty and
+* callers use the `::value` / `_v` forms directly.
 *
-*   THE CONCEPTS ADD NO POLICY.
-*   Each is exactly its trait, spelled so it can constrain a template instead
-* of gating one through enable_if. The trait stays the single source of truth.
+* HOW TO USE
+* ----------
+*   Include it and constrain a template with NodeContainer, RootedNodeContainer,
+* DeclaresOwnershipPolicy and the rest; each is exactly its trait in
+* node_container_traits.hpp, whose ::value and _v forms serve below C++20.
 *
-*   NAMES.
-*   Where the obvious name is taken by a CONTAINER CLASS in this namespace,
-* the concept takes an adjective form instead. A concept and a class of the
-* same name in one namespace is a hard redeclaration, and this framework has
-* already been bitten by that three times.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   PORTABILITY:
-*   Gated on C++20 + concepts.
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++20 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/concepts/node_container_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  NODE SHAPE
+    ----------
+*/
 
 #ifndef DJINTERP_CONTAINER_CONCEPTS_NODE_CONTAINER_CONCEPTS_HPP
 #define DJINTERP_CONTAINER_CONCEPTS_NODE_CONTAINER_CONCEPTS_HPP 1
@@ -34,17 +50,20 @@
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // djinterp
-#include "../../djinterp.hpp"
-#include "../traits/node_container_traits.hpp"
+#include "../../djinterp.hpp"                   // framework root
+#include "../traits/node_container_traits.hpp"  // has_entry_point_method,
+                                                // has_head_method,
+                                                // has_ownership_policy
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
 NS_DJINTERP
 
-// ==========================================================================
-//  NODE SHAPE
-// ==========================================================================
+
+//==============================================================================
+// 1.  NODE SHAPE
+//==============================================================================
 
 // NodeContainer
 //   concept: exposes a node_type. Named `declares_` because `DNodeContainer`
@@ -71,8 +90,7 @@ template<typename Type>
 concept LinkedNodeContainer = has_head_method_v<Type>;
 
 // DeclaresOwnershipPolicy
-//   concept: states who owns its nodes. Ownership is a policy, not a shape,
-// and
+//   concept: states who owns its nodes. Ownership is a policy, not a shape, and
 // it is the difference between a pointer that stays valid and one that does
 // not.
 template<typename Type>

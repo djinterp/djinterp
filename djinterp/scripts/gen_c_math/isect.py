@@ -27,7 +27,7 @@ ISECT_TEMPLATE = r"""
 // *_t_near and *_t_far are where it enters and leaves (an origin inside the
 // box enters behind it). A direction component within 1e-12 of zero is
 // parallel to its slab, which the origin must then lie between.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_isect_@S@_ray_aabb(
     const @T@* _origin,
     const @T@* _dir,
@@ -110,7 +110,7 @@ d_isect_@S@_ray_aabb(
 // _v2) at a parameter above _epsilon, by Moller and Trumbore's method; if
 // so, *_t_out is the parameter. A ray within _epsilon of the triangle's
 // plane misses it.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_isect_@S@_ray_triangle(
     const @T@* _origin,
     const @T@* _dir,
@@ -205,7 +205,7 @@ TABLE OF CONTENTS
 #include <stddef.h>          // size_t
 // djinterp
 #include "./exponential.h"   // d_internal_math_infinity_*
-#include "./math_common.h"   // D_MATH_FN
+#include "./math_common.h"   // D_CONSTEXPR_CPP14_INLINE
 #include "./vector.h"        // d_vector_sub_*, _cross_*, _dot_*
 """
 
@@ -216,8 +216,8 @@ ISECT_TAIL = r"""
 
 _IC = lambda n: ("const @T@*", n)
 ISECT_OVERLOADS = [
-    ("D_MATH_FN", "bool", "d_isect_ray_aabb_dbl", [_IC("_origin"), _IC("_dir"), _IC("_box_min"), _IC("_box_max"), ("@T@*", "_t_near"), ("@T@*", "_t_far")]),
-    ("D_MATH_FN", "bool", "d_isect_ray_triangle_dbl", [_IC("_origin"), _IC("_dir"), _IC("_v0"), _IC("_v1"), _IC("_v2"), ("@T@", "_epsilon"), ("@T@*", "_t_out")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "bool", "d_isect_ray_aabb_dbl", [_IC("_origin"), _IC("_dir"), _IC("_box_min"), _IC("_box_max"), ("@T@*", "_t_near"), ("@T@*", "_t_far")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "bool", "d_isect_ray_triangle_dbl", [_IC("_origin"), _IC("_dir"), _IC("_v0"), _IC("_v1"), _IC("_v2"), ("@T@", "_epsilon"), ("@T@*", "_t_out")]),
 ]
 
 

@@ -1,45 +1,75 @@
 /*******************************************************************************
 * djinterp [meta]                                                cpp_named26.hpp
 *
-* C++26 named requirement type traits:
+* The C++26 named-requirement traits: trivial relocatability.
 *   Extends the C++23 named requirement traits with C++26 additions:
-*   - Trivial relocatability detection (P1144/P2786)
-*   - Contract-annotated constraint wrappers
-*   - Relocatable compound concepts
+*     - Trivial relocatability detection (P1144/P2786)
+*     - Contract-annotated constraint wrappers
+*     - Relocatable compound concepts
+*   Additions over C++23:
+*     - is_trivially_relocatable<T>                     (trait)
+*     - is_trivially_relocatable_v<T>                   (value)
+*     - concepts::trivially_relocatable                  (concept)
+*     - concepts::relocatable                            (concept)
+*     - concepts::nothrow_relocatable                    (concept)
+*     - concepts::trivial_value_type                     (concept)
+*     - concepts::memcpy_safe                            (concept)
+*     - concepts::c_compatible                           (concept)
+*     - concepts::relocatable_value                      (concept)
+*     - concepts::implicit_lifetime_and_relocatable      (concept)
+*     - concepts::sortable_range                         (concept, ranges)
+*     - concepts::contiguous_value_range                 (concept, ranges)
+*     - concepts::relocatable_range                      (concept, ranges)
+*     - Deprecation notes for TrivialType and PODType
+*   Note on trivial relocatability. A type is trivially relocatable if moving it
+* and destroying the source can be replaced by a simple memcpy. This is critical
+* for container optimizations (realloc, vector growth). C++26 formalizes this
+* with std::is_trivially_relocatable.
+*   Feature dependencies:
+*     D_ENV_CPP_FEATURE_LANG_TRIVIAL_RELOCATABILITY  - trivial relocation
+*     D_ENV_CPP_FEATURE_LANG_CONCEPTS                - concept availability
+*     D_ENV_CPP_FEATURE_LANG_CONTRACTS               - contract annotations
 *
-* ADDITIONS OVER C++23:
-*   - is_trivially_relocatable<T>                     (trait)
-*   - is_trivially_relocatable_v<T>                   (value)
-*   - concepts::trivially_relocatable                  (concept)
-*   - concepts::relocatable                            (concept)
-*   - concepts::nothrow_relocatable                    (concept)
-*   - concepts::trivial_value_type                     (concept)
-*   - concepts::memcpy_safe                            (concept)
-*   - concepts::c_compatible                           (concept)
-*   - concepts::relocatable_value                      (concept)
-*   - concepts::implicit_lifetime_and_relocatable      (concept)
-*   - concepts::sortable_range                         (concept, ranges)
-*   - concepts::contiguous_value_range                 (concept, ranges)
-*   - concepts::relocatable_range                      (concept, ranges)
-*   - Deprecation notes for TrivialType and PODType
+* HOW TO USE
+* ----------
+*   Include it and read is_trivially_relocatable<T>, or constrain with
+* re_std::concepts::relocatable<T> and the rest.
 *
-* NOTE ON TRIVIAL RELOCATABILITY:
-*   A type is trivially relocatable if moving it and destroying the source
-*   can be replaced by a simple memcpy. This is critical for container
-*   optimizations (realloc, vector growth). C++26 formalizes this with
-*   std::is_trivially_relocatable.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-* FEATURE DEPENDENCIES:
-*   D_ENV_CPP_FEATURE_LANG_TRIVIAL_RELOCATABILITY  - trivial relocation
-*   D_ENV_CPP_FEATURE_LANG_CONCEPTS                - concept availability
-*   D_ENV_CPP_FEATURE_LANG_CONTRACTS               - contract annotations
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++26 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named26.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  TRIVIAL RELOCATABILITY TRAITS (C++26)
+    -------------------------------------
+2.  RELOCATABILITY AND COMPOUND CONCEPTS (C++26)
+    --------------------------------------------
+3.  COMPOUND VALUE-CATEGORY CONCEPTS (C++26)
+    ----------------------------------------
+4.  COMPOUND CONTAINER CONCEPTS (C++26)
+    -----------------------------------
+5.  COMPOUND RANGE CONCEPTS (C++26)
+    -------------------------------
+6.  STATIC ASSERTION DIAGNOSTIC HELPERS (C++26)
+    -------------------------------------------
+7.  TYPE CLASSIFICATION COMPOUND CONCEPTS (C++26)
+    ---------------------------------------------
+8.  DEPRECATION NOTES (C++26)
+    -------------------------
+*/
 
 #ifndef DJINTERP_META_STL_CPP_NAMED26_HPP
 #define DJINTERP_META_STL_CPP_NAMED26_HPP 1
@@ -50,30 +80,30 @@
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "cpp_named26.hpp can only be used in C++ compilation mode"
-#endif
+#endif  // __cplusplus
 
 // include C++23 layer
-#include "cpp_named23.hpp"
+#include "cpp_named23.hpp"  // the C++23 layer, which this one extends
 
 // C++26 additions are active for C++26 and all later standards
 #if D_ENV_LANG_IS_CPP26_OR_HIGHER
 
 // std
-#include <type_traits>
+#include <type_traits>  // std::is_trivially_destructible
 
 NS_DJINTERP
 D_NAMESPACE(stl)
 
-// =========================================================================
-// I.   TRIVIAL RELOCATABILITY TRAITS (C++26)
-// =========================================================================
+
+//==============================================================================
+// 1.  TRIVIAL RELOCATABILITY TRAITS (C++26)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_TRIVIAL_RELOCATABILITY
 
 // is_trivially_relocatable
 //   trait: evaluates to true if T is trivially relocatable (i.e., a
-// move-construct followed by source destruction can be replaced by
-// memcpy).
+// move-construct followed by source destruction can be replaced by memcpy).
 template<typename T>
 struct is_trivially_relocatable
 {
@@ -109,9 +139,10 @@ inline constexpr bool is_trivially_relocatable_v =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_TRIVIAL_RELOCATABILITY
 
-// =========================================================================
-// II.  RELOCATABILITY AND COMPOUND CONCEPTS (C++26)
-// =========================================================================
+
+//==============================================================================
+// 2.  RELOCATABILITY AND COMPOUND CONCEPTS (C++26)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -152,9 +183,9 @@ D_NAMESPACE(concepts)
           trivially_move_assignable<T>       &&
           trivially_destructible<T> );
 
-    // =====================================================================
-    // IV.  COMPOUND VALUE-CATEGORY CONCEPTS (C++26)
-    // =====================================================================
+    //==========================================================================
+    // 3.  COMPOUND VALUE-CATEGORY CONCEPTS (C++26)
+    //==========================================================================
 
     // hashable_key
     //   concept: constrains T to types suitable as unordered
@@ -201,9 +232,9 @@ D_NAMESPACE(concepts)
         ( value_type<T> &&
           swappable<T> );
 
-    // =====================================================================
-    // V.   COMPOUND CONTAINER CONCEPTS (C++26)
-    // =====================================================================
+    //==========================================================================
+    // 4.  COMPOUND CONTAINER CONCEPTS (C++26)
+    //==========================================================================
 
     // contiguous_sequence
     //   concept: constrains C to types satisfying both
@@ -216,8 +247,7 @@ D_NAMESPACE(concepts)
 
     // ordered_associative
     //   concept: constrains C to types satisfying both
-    // AssociativeContainer and ReversibleContainer (e.g., std::map,
-    // std::set).
+    // AssociativeContainer and ReversibleContainer (e.g., std::map, std::set).
     template<typename C>
     concept ordered_associative =
         ( associative_container<C> &&
@@ -240,9 +270,9 @@ D_NAMESPACE(concepts)
         ( container_element<T> &&
           trivially_relocatable<T> );
 
-    // =====================================================================
-    // VI.  COMPOUND RANGE CONCEPTS (C++26)
-    // =====================================================================
+    //==========================================================================
+    // 5.  COMPOUND RANGE CONCEPTS (C++26)
+    //==========================================================================
 
 #if D_ENV_CPP_FEATURE_STL_RANGES
 
@@ -277,9 +307,10 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// =========================================================================
-// III. STATIC ASSERTION DIAGNOSTIC HELPERS (C++26)
-// =========================================================================
+
+//==============================================================================
+// 6.  STATIC ASSERTION DIAGNOSTIC HELPERS (C++26)
+//==============================================================================
 
 // D_STATIC_ASSERT_TRIVIALLY_RELOCATABLE
 //   macro: static_assert that T is trivially relocatable with a
@@ -312,9 +343,10 @@ NS_END  // concepts
         std::is_trivially_destructible_v<T>,                              \
         "Type " #T " is not trivially destructible")
 
-// =========================================================================
-// IV.  TYPE CLASSIFICATION COMPOUND CONCEPTS (C++26)
-// =========================================================================
+
+//==============================================================================
+// 7.  TYPE CLASSIFICATION COMPOUND CONCEPTS (C++26)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -359,9 +391,10 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// =========================================================================
-// V.   DEPRECATION NOTES (C++26)
-// =========================================================================
+
+//==============================================================================
+// 8.  DEPRECATION NOTES (C++26)
+//==============================================================================
 
 // NOTE: TrivialType deprecation (C++26)
 //   The TrivialType named requirement is deprecated as of C++26.

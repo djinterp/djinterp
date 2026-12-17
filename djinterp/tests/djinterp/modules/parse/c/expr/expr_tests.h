@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_EXPR_TESTS_H
@@ -469,7 +469,7 @@ static const struct dj_test_case_spec d_tests_parse_expr_languages_rows[] =
       "an awk-like language's: concatenation, modes",
       d_tests_expr_awk_cases, 0 },
     { "d_tests_expr_dawk_cases",
-      "dawk's, from lane H's review of 11-05",
+      "dawk's, from its review of 11-05",
       d_tests_expr_dawk_cases, 0 }
 };
 
@@ -478,13 +478,13 @@ static const struct dj_test_case_spec d_tests_parse_expr_languages_rows[] =
 static const struct dj_test_case_spec d_tests_parse_expr_parsing_rows[] =
 {
     { "d_tests_expr_stop",
-      "the stop option and the result's next (F17)",
+      "the stop option and the result's next (decision 17)",
       d_tests_expr_stop, 0 },
     { "d_tests_expr_subparse",
-      "the sub-parse and the modes of mixfix holes (F18)",
+      "the sub-parse and the modes of mixfix holes (decision 18)",
       d_tests_expr_subparse, 0 },
     { "d_tests_expr_hooks",
-      "custom roles: peek and take in a mode (F19)",
+      "custom roles: peek and take in a mode (decision 19)",
       d_tests_expr_hooks, 0 },
     { "d_tests_expr_diagnostics",
       "each error, its span, its note, its order",

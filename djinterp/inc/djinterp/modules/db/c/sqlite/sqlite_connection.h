@@ -18,6 +18,33 @@
 * loads one through SQLite's C API alone, which it enables for that call;
 * SQL's load_extension() stays off unless the program turns it on.
 *
+* HOW TO USE
+* ----------
+*     struct sqlite3* db;
+*     if (d_sqlite_open("app.db", &db) == 0)
+*     {
+*         printf("%lld\n", (long long)d_sqlite_last_insert_id(db));
+*         d_sqlite_close(db);
+*     }
+*
+*   d_sqlite_open_readonly and d_sqlite_open_memory open the other two ways;
+* d_sqlite_apply_defaults gives a connection opened with sqlite3_open_v2 the
+* layer's set-up.
+*
+* OPTIONS
+* -------
+*   d_sqlite_open_with takes D_SQLITE_OPEN_* flags and a VFS.
+* d_sqlite_enable_load_extension turns SQL's load_extension() on or off for a
+* connection; d_sqlite_load_extension loads one through the C API either way.
+*
+* CONFIGURATION
+* -------------
+*   cfg_sqlite_connection.h's D_CFG_SQLITE_OPEN_BUSY_TIMEOUT_MS (5000),
+* D_CFG_SQLITE_OPEN_FOREIGN_KEYS (1) and D_CFG_SQLITE_OPEN_EXTENDED_CODES (0)
+* set up each connection the layer opens. cfg_sqlite_common.h's
+* D_CFG_SQLITE_LOAD_EXTENSION, 0 on Apple's platforms, answers D_DB_UNSUPPORTED
+* for extensions.
+*
 *
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_connection.h
 * link(s):   TBA
@@ -50,15 +77,16 @@ TABLE OF CONTENTS
     2.  Allowing SQL to load
 */
 
-#ifndef DJINTERP_C_DB_SQLITE_SQLITE_CONNECTION_H
-#define DJINTERP_C_DB_SQLITE_SQLITE_CONNECTION_H 1
+#ifndef DJINTERP_C_DB_SQLITE_CONNECTION_H
+#define DJINTERP_C_DB_SQLITE_CONNECTION_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./sqlite_common.h"  // sqlite3, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "./sqlite_common.h"         // sqlite3, the layer's results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's
-                                                 // floor; int64_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;
+                                                      // int64_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -353,4 +381,4 @@ D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_C_DB_SQLITE_SQLITE_CONNECTION_H
+#endif  // DJINTERP_C_DB_SQLITE_CONNECTION_H

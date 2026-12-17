@@ -1,80 +1,73 @@
 /*******************************************************************************
 * djinterp [functional]                                          accumulator.hpp
 *
-* First-class accumulators with combinable folds (C++11+).
-*   An accumulator is a (state, step, finalize) triple that consumes a
-* stream of values and yields a single output. This module makes
-* accumulators first-class values with their own combinators, most
-* importantly `combine(a, b, c, ...)`, which runs several accumulators
-* in lock-step over a single pass of the data and returns a tuple of
-* their results ("applicative folds").
+* Accumulators: (state, step, finalize) folds as first-class values.
+*   An accumulator is a (state, step, finalize) triple that consumes a stream of
+* values and yields a single output. This module makes accumulators first-class
+* values with their own combinators, most importantly `combine(a, b, c, ...)`,
+* which runs several accumulators in lock-step over a single pass of the data
+* and returns a tuple of their results ("applicative folds").
+*   Refactored 2026-05-27: the accumulator is now parameterized on the Step and
+* Final functor types instead of erasing them through std::function. This
+* removes the std::function indirection (heap allocation for non-small targets,
+* indirect call) and makes every accumulator built from constexpr-capable
+* functors usable in a constant expression from C++14 on (the step/finalize
+* bodies are multi-statement, so C++11's single-return constexpr rule does not
+* admit them; pre-built accumulators built from value-initialised state are
+* still constructed constexpr in C++11).
+*   A type-erased escape hatch remains available as `DBoxedAccumulator` for
+* callers who need a single concrete type (heterogeneous storage, returning an
+* accumulator across an ABI boundary, runtime selection).
 *
-*   REFACTORED 2026-05-27: the accumulator is now parameterized on the
-* Step and Final functor types instead of erasing them through
-* std::function. This removes the std::function indirection (heap
-* allocation for non-small targets, indirect call) and makes every
-* accumulator built from constexpr-capable functors usable in a
-* constant expression from C++14 on (the step/finalize bodies are
-* multi-statement, so C++11's single-return constexpr rule does not
-* admit them; pre-built accumulators built from value-initialised
-* state are still constructed constexpr in C++11).
+* HOW TO USE
+* ----------
+*   Include it, take a pre-built accumulator (accumulate_sum, mean,
+* accumulate_min and the rest) or make_accumulator your own, adapt it with
+* contramap or filtered, run several in one pass with combine, and run(values)
+* for the result; DBoxedAccumulator erases the type.
+*     auto stats = combine(accumulate_sum<double>(),
+*                          mean<double>(),
+*                          accumulate_min<double>(),
+*                          accumulate_max<double>()).run(values);
+*     auto total_age = contramap(accumulate_sum<int>(),
+*                                [](const Person& p){ return p.age; })
+*                      .run(people);
+*     auto m = filtered(accumulate_max<int>(),
+*                       [](int x){ return x > 0; }).run(values);
 *
-*   A type-erased escape hatch remains available as `DBoxedAccumulator`
-* for callers who need a single concrete type (heterogeneous storage,
-* returning an accumulator across an ABI boundary, runtime selection).
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-* USAGE:
-*   auto stats = combine(accumulate_sum<double>(),
-*                        mean<double>(),
-*                        accumulate_min<double>(),
-*                        accumulate_max<double>()).run(values);
-*   auto total_age = contramap(accumulate_sum<int>(),
-*                              [](const Person& p){ return p.age; })
-*                    .run(people);
-*   auto m = filtered(accumulate_max<int>(),
-*                     [](int x){ return x > 0; }).run(values);
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/accumulator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    ACCUMULATOR PRIMITIVE
-      ---------------------
-      1.    accumulator<State, Input, Output, Step, Final>
-      2.    make_accumulator
-
-      I.b   ACCUMULATOR STRUCTURAL TRAITS & CONCEPTS
-      1.    member / typedef detection (has_*)
-      2.    composite traits (has_accumulator_typedefs, is_accumulator,
-
-      is_boxed_accumulator)
-      3.    convenience aliases (*_v, accumulator_state_t, ...)
-      4.    concepts (accumulator_like, ...)               (C++20)
-
-II.   PRE-BUILT ACCUMULATORS
-      ----------------------
-      1.    accumulate_sum / accumulate_product / count / count_if
-      2.    accumulate_min / accumulate_max / min_by / max_by
-      3.    mean / variance / stddev
-      4.    first / last / nth
-      5.    joining / to_vector / to_map_by / group_by / histogram / top_k
-      6.    all_match / any_match / none_match
-
-III.  ACCUMULATOR COMBINATORS
-      -----------------------
-      1.    contramap / map_output / filtered / take
-      2.    combine                                 (variadic parallel folds)
-
-IV.   TYPE ERASURE
-      ------------
-      1.    DBoxedAccumulator<Input, Output>
-      2.    box_accumulator
+1.  ACCUMULATOR PRIMITIVE
+    ---------------------
+2.  ACCUMULATOR STRUCTURAL TRAITS & CONCEPTS
+    ----------------------------------------
+3.  PRE-BUILT ACCUMULATOR FUNCTORS
+    ------------------------------
+4.  PRE-BUILT ACCUMULATOR FACTORIES
+    -------------------------------
+5.  ACCUMULATOR COMBINATORS
+    -----------------------
+6.  COMBINE  (variadic parallel folds)
+    ----------------------------------
+7.  TYPE ERASURE  (escape hatch)
+    ----------------------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_ACCUMULATOR_HPP
@@ -87,19 +80,19 @@ IV.   TYPE ERASURE
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <map>
-#include <memory>
-#include <sstream>
-#include <string>
-#include <tuple>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <functional>   // std::function
+#include <map>          // std::map
+#include <memory>       // std::make_shared
+#include <sstream>      // std::ostringstream
+#include <string>       // std::string
+#include <tuple>        // std::tuple, std::get, std::make_tuple, std::tuple_cat
+#include <type_traits>  // std::decay, std::integral_constant, std::enable_if
+#include <utility>      // std::pair, std::declval, std::forward, std::move
+#include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"
-#include "../meta/type_traits.hpp"  // is_detected, detected_or_t, nonesuch
+#include "../djinterp.hpp"           // framework root
+#include "../meta/type_traits.hpp"   // is_detected, detected_or_t, nonesuch
 #include "../meta/type_utility.hpp"  // void_t
 #include "../meta/member_types.hpp"  // has_input_type
 
@@ -122,9 +115,10 @@ NS_DJINTERP
 // drives several accumulators in lock-step over one pass and is constexpr on
 // the same terms.
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    ACCUMULATOR PRIMITIVE                                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  ACCUMULATOR PRIMITIVE
+//==============================================================================
 
 // DAccumulator
 //   class: a (state, step, finalize) triple absorbing Input values
@@ -180,7 +174,8 @@ public:
     // finalize
     //   method: produce the output from the current state. Does not
     // modify the state; may be called multiple times.
-    D_NODISCARD D_CONSTEXPR Output finalize() const
+    D_NODISCARD D_CONSTEXPR
+    Output finalize() const
     {
         return m_finalize(m_state);
     }
@@ -188,7 +183,8 @@ public:
     // run (container)
     //   method: drive the accumulator over _container, then finalize.
     template<typename Container>
-    D_NODISCARD D_CONSTEXPR_CPP14 Output run(
+    D_NODISCARD D_CONSTEXPR_CPP14
+    Output run(
         const Container& _container
     )
     {
@@ -202,7 +198,8 @@ public:
 
     // run (iterator range)
     template<typename InputIt>
-    D_NODISCARD D_CONSTEXPR_CPP14 Output run(
+    D_NODISCARD D_CONSTEXPR_CPP14
+    Output run(
         InputIt _first,
         InputIt _last
     )
@@ -216,7 +213,8 @@ public:
     }
 
     // run (raw array)
-    D_NODISCARD D_CONSTEXPR_CPP14 Output run(
+    D_NODISCARD D_CONSTEXPR_CPP14
+    Output run(
         const Input* _data,
         std::size_t  _count
     )
@@ -232,15 +230,27 @@ public:
     // state
     //   method: const access to the live state. Used by tests and by
     // combinators that inspect intermediate state without finalizing.
-    D_NODISCARD D_CONSTEXPR_CPP14 const State& state() const { return m_state; }
+    D_NODISCARD D_CONSTEXPR_CPP14
+    const State& state() const
+    {
+        return m_state;
+    }
 
     // step_fn / finalize_fn
     //   methods: const access to the stored functors. Used by the
     // combinators (contramap / map_output / filtered / take) to
     // compose behavior without rebuilding per element.
-    D_NODISCARD D_CONSTEXPR_CPP14 const Step& step_fn() const { return m_step; }
+    D_NODISCARD D_CONSTEXPR_CPP14
+    const Step& step_fn() const
+    {
+        return m_step;
+    }
 
-    D_NODISCARD D_CONSTEXPR_CPP14 const Final& finalize_fn() const { return m_finalize; }
+    D_NODISCARD D_CONSTEXPR_CPP14
+    const Final& finalize_fn() const
+    {
+        return m_finalize;
+    }
 
 private:
     State m_state;
@@ -287,9 +297,10 @@ make_accumulator(
         std::forward<Final>(_finalize));
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.b   ACCUMULATOR STRUCTURAL TRAITS & CONCEPTS              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  ACCUMULATOR STRUCTURAL TRAITS & CONCEPTS
+//==============================================================================
 // SFINAE structural traits describing the accumulator contract: the five
 // nested typedefs (state_type, input_type, output_type, step_type,
 // final_type) and the runtime interface (step / finalize / run / state /
@@ -636,9 +647,10 @@ concept accumulator_like =
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   PRE-BUILT ACCUMULATOR FUNCTORS                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  PRE-BUILT ACCUMULATOR FUNCTORS
+//==============================================================================
 // Each pre-built accumulator is backed by named functor types rather
 // than lambdas, so that (a) the accumulator type is nameable, and
 // (b) the functors are constexpr-capable without relying on C++17
@@ -689,8 +701,12 @@ NS_INTERNAL
     class DCountIfStep
     {
     public:
-        D_CONSTEXPR
-        explicit DCountIfStep(const Predicate& _p) : m_pred(_p) {}
+        D_CONSTEXPR explicit
+        DCountIfStep(
+            const Predicate& _p
+        )
+            : m_pred(_p)
+        {}
 
         D_CONSTEXPR_CPP14
         void operator()(
@@ -756,8 +772,12 @@ NS_INTERNAL
     class DMinByStep
     {
     public:
-        D_CONSTEXPR
-        explicit DMinByStep(const Key& _k) : m_key(_k) {}
+        D_CONSTEXPR explicit
+        DMinByStep(
+            const Key& _k
+        )
+            : m_key(_k)
+        {}
 
         D_CONSTEXPR_CPP14
         void operator()(
@@ -781,8 +801,12 @@ NS_INTERNAL
     class DMaxByStep
     {
     public:
-        D_CONSTEXPR
-        explicit DMaxByStep(const Key& _k) : m_key(_k) {}
+        D_CONSTEXPR explicit
+        DMaxByStep(
+            const Key& _k
+        )
+            : m_key(_k)
+        {}
 
         D_CONSTEXPR_CPP14
         void operator()(
@@ -930,10 +954,14 @@ NS_INTERNAL
         std::size_t  m_want;
 
         D_CONSTEXPR
-        DNthState() : m_value(), m_seen(0), m_want(0) {}
+        DNthState()
+            : m_value(), m_seen(0), m_want(0)
+        {}
 
-        D_CONSTEXPR
-        explicit DNthState(std::size_t _want)
+        D_CONSTEXPR explicit
+        DNthState(
+            std::size_t _want
+        )
             : m_value(), m_seen(0), m_want(_want) {}
     };
 
@@ -968,7 +996,12 @@ NS_INTERNAL
     class DJoiningStep
     {
     public:
-        explicit DJoiningStep(std::string _sep) : m_sep(std::move(_sep)) {}
+        explicit
+        DJoiningStep(
+            std::string _sep
+        )
+            : m_sep(std::move(_sep))
+        {}
 
         void operator()(
             std::pair<std::string, bool>& _s,
@@ -1029,7 +1062,12 @@ NS_INTERNAL
     class DToMapByStep
     {
     public:
-        explicit DToMapByStep(const Key& _k) : m_key(_k) {}
+        explicit
+        DToMapByStep(
+            const Key& _k
+        )
+            : m_key(_k)
+        {}
 
         template<typename Map>
         void operator()(
@@ -1049,7 +1087,12 @@ NS_INTERNAL
     class DGroupByStep
     {
     public:
-        explicit DGroupByStep(const Key& _k) : m_key(_k) {}
+        explicit
+        DGroupByStep(
+            const Key& _k
+        )
+            : m_key(_k)
+        {}
 
         template<typename Map>
         void operator()(
@@ -1068,8 +1111,12 @@ NS_INTERNAL
     class DTopKStep
     {
     public:
-        D_CONSTEXPR
-        explicit DTopKStep(std::size_t _k) : m_k(_k) {}
+        D_CONSTEXPR explicit
+        DTopKStep(
+            std::size_t _k
+        )
+            : m_k(_k)
+        {}
 
         D_CONSTEXPR_CPP14
         void operator()(
@@ -1097,8 +1144,12 @@ NS_INTERNAL
     class DAllMatchStep
     {
     public:
-        D_CONSTEXPR
-        explicit DAllMatchStep(const Predicate& _p) : m_pred(_p) {}
+        D_CONSTEXPR explicit
+        DAllMatchStep(
+            const Predicate& _p
+        )
+            : m_pred(_p)
+        {}
 
         D_CONSTEXPR_CPP14
         void operator()(
@@ -1118,8 +1169,12 @@ NS_INTERNAL
     class DAnyMatchStep
     {
     public:
-        D_CONSTEXPR
-        explicit DAnyMatchStep(const Predicate& _p) : m_pred(_p) {}
+        D_CONSTEXPR explicit
+        DAnyMatchStep(
+            const Predicate& _p
+        )
+            : m_pred(_p)
+        {}
 
         D_CONSTEXPR_CPP14
         void operator()(
@@ -1139,8 +1194,12 @@ NS_INTERNAL
     class DNoneMatchStep
     {
     public:
-        D_CONSTEXPR
-        explicit DNoneMatchStep(const Predicate& _p) : m_pred(_p) {}
+        D_CONSTEXPR explicit
+        DNoneMatchStep(
+            const Predicate& _p
+        )
+            : m_pred(_p)
+        {}
 
         D_CONSTEXPR_CPP14
         void operator()(
@@ -1163,9 +1222,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.b  PRE-BUILT ACCUMULATOR FACTORIES                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  PRE-BUILT ACCUMULATOR FACTORIES
+//==============================================================================
 
 // accumulate_sum
 template<typename Type>
@@ -1215,11 +1275,15 @@ count()
 // count_if
 template<typename Type,
          typename Predicate>
-D_NODISCARD D_CONSTEXPR DAccumulator<std::size_t, Type, std::size_t,
+D_NODISCARD
+D_CONSTEXPR
+DAccumulator<std::size_t, Type, std::size_t,
             internal::DCountIfStep<Type,
                 typename std::decay<Predicate>::type>,
             internal::DSizeTFinal>
-count_if(Predicate _predicate)
+count_if(
+    Predicate _predicate
+)
 {
     typedef typename std::decay<Predicate>::type pred_t;
 
@@ -1264,10 +1328,14 @@ accumulate_max()
 // min_by
 template<typename Type,
          typename Key>
-D_NODISCARD D_CONSTEXPR DAccumulator<std::pair<Type, bool>, Type, Type,
+D_NODISCARD
+D_CONSTEXPR
+DAccumulator<std::pair<Type, bool>, Type, Type,
             internal::DMinByStep<Type, typename std::decay<Key>::type>,
             internal::DPairFirstFinal<Type> >
-min_by(Key _key_fn)
+min_by(
+    Key _key_fn
+)
 {
     typedef typename std::decay<Key>::type key_t;
 
@@ -1282,10 +1350,14 @@ min_by(Key _key_fn)
 // max_by
 template<typename Type,
          typename Key>
-D_NODISCARD D_CONSTEXPR DAccumulator<std::pair<Type, bool>, Type, Type,
+D_NODISCARD
+D_CONSTEXPR
+DAccumulator<std::pair<Type, bool>, Type, Type,
             internal::DMaxByStep<Type, typename std::decay<Key>::type>,
             internal::DPairFirstFinal<Type> >
-max_by(Key _key_fn)
+max_by(
+    Key _key_fn
+)
 {
     typedef typename std::decay<Key>::type key_t;
 
@@ -1299,7 +1371,8 @@ max_by(Key _key_fn)
 
 // mean
 template<typename Type>
-D_NODISCARD D_CONSTEXPR DAccumulator<std::pair<double, std::size_t>, Type, double,
+D_NODISCARD D_CONSTEXPR DAccumulator<std::pair<double,
+                                               std::size_t>, Type, double,
             internal::DMeanStep<Type>,
             internal::DMeanFinal>
 mean()
@@ -1314,7 +1387,9 @@ mean()
 
 // variance (population, Welford)
 template<typename Type>
-D_NODISCARD D_CONSTEXPR DAccumulator<std::tuple<std::size_t, double, double>, Type, double,
+D_NODISCARD D_CONSTEXPR DAccumulator<std::tuple<std::size_t,
+                                                double,
+                                                double>, Type, double,
             internal::DWelfordStep<Type>,
             internal::DVarianceFinal>
 variance()
@@ -1329,7 +1404,9 @@ variance()
 
 // stddev (population)
 template<typename Type>
-D_NODISCARD D_CONSTEXPR DAccumulator<std::tuple<std::size_t, double, double>, Type, double,
+D_NODISCARD D_CONSTEXPR DAccumulator<std::tuple<std::size_t,
+                                                double,
+                                                double>, Type, double,
             internal::DWelfordStep<Type>,
             internal::DStddevFinal>
 stddev()
@@ -1374,10 +1451,14 @@ last()
 
 // nth
 template<typename Type>
-D_NODISCARD D_CONSTEXPR DAccumulator<internal::DNthState<Type>, Type, Type,
+D_NODISCARD
+D_CONSTEXPR
+DAccumulator<internal::DNthState<Type>, Type, Type,
             internal::DNthStep<Type>,
             internal::DNthFinal<Type> >
-nth(std::size_t _n)
+nth(
+    std::size_t _n
+)
 {
     return DAccumulator<internal::DNthState<Type>, Type, Type,
                        internal::DNthStep<Type>,
@@ -1393,7 +1474,9 @@ D_NODISCARD
 DAccumulator<std::pair<std::string, bool>, Type, std::string,
             internal::DJoiningStep<Type>,
             internal::DJoiningFinal>
-joining(std::string _separator)
+joining(
+    std::string _separator
+)
 {
     return DAccumulator<std::pair<std::string, bool>, Type, std::string,
                        internal::DJoiningStep<Type>,
@@ -1452,7 +1535,9 @@ DAccumulator<std::map<typename std::decay<decltype(
             internal::DIdentityFinal<std::map<typename std::decay<decltype(
                 std::declval<Key&>()(std::declval<const Type&>()))>::type,
                 Type> > >
-to_map_by(Key _key_fn)
+to_map_by(
+    Key _key_fn
+)
 {
     typedef typename std::decay<Key>::type key_fn_t;
     typedef typename std::decay<decltype(
@@ -1482,7 +1567,9 @@ DAccumulator<std::map<typename std::decay<decltype(
             internal::DIdentityFinal<std::map<typename std::decay<decltype(
                 std::declval<Key&>()(std::declval<const Type&>()))>::type,
                 std::vector<Type> > > >
-group_by(Key _key_fn)
+group_by(
+    Key _key_fn
+)
 {
     typedef typename std::decay<Key>::type key_fn_t;
     typedef typename std::decay<decltype(
@@ -1499,10 +1586,14 @@ group_by(Key _key_fn)
 
 // top_k
 template<typename Type>
-D_NODISCARD D_CONSTEXPR DAccumulator<std::vector<Type>, Type, std::vector<Type>,
+D_NODISCARD
+D_CONSTEXPR
+DAccumulator<std::vector<Type>, Type, std::vector<Type>,
             internal::DTopKStep<Type>,
             internal::DIdentityFinal<std::vector<Type> > >
-top_k(std::size_t _k)
+top_k(
+    std::size_t _k
+)
 {
     return DAccumulator<std::vector<Type>, Type, std::vector<Type>,
                        internal::DTopKStep<Type>,
@@ -1515,11 +1606,15 @@ top_k(std::size_t _k)
 // all_match
 template<typename Type,
          typename Predicate>
-D_NODISCARD D_CONSTEXPR DAccumulator<bool, Type, bool,
+D_NODISCARD
+D_CONSTEXPR
+DAccumulator<bool, Type, bool,
             internal::DAllMatchStep<Type,
                 typename std::decay<Predicate>::type>,
             internal::bool_final>
-all_match(Predicate _predicate)
+all_match(
+    Predicate _predicate
+)
 {
     typedef typename std::decay<Predicate>::type pred_t;
 
@@ -1534,11 +1629,15 @@ all_match(Predicate _predicate)
 // any_match
 template<typename Type,
          typename Predicate>
-D_NODISCARD D_CONSTEXPR DAccumulator<bool, Type, bool,
+D_NODISCARD
+D_CONSTEXPR
+DAccumulator<bool, Type, bool,
             internal::DAnyMatchStep<Type,
                 typename std::decay<Predicate>::type>,
             internal::bool_final>
-any_match(Predicate _predicate)
+any_match(
+    Predicate _predicate
+)
 {
     typedef typename std::decay<Predicate>::type pred_t;
 
@@ -1553,11 +1652,15 @@ any_match(Predicate _predicate)
 // none_match
 template<typename Type,
          typename Predicate>
-D_NODISCARD D_CONSTEXPR DAccumulator<bool, Type, bool,
+D_NODISCARD
+D_CONSTEXPR
+DAccumulator<bool, Type, bool,
             internal::DNoneMatchStep<Type,
                 typename std::decay<Predicate>::type>,
             internal::bool_final>
-none_match(Predicate _predicate)
+none_match(
+    Predicate _predicate
+)
 {
     typedef typename std::decay<Predicate>::type pred_t;
 
@@ -1569,9 +1672,10 @@ none_match(Predicate _predicate)
         internal::bool_final());
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  ACCUMULATOR COMBINATORS                               ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  ACCUMULATOR COMBINATORS
+//==============================================================================
 
 NS_INTERNAL
 
@@ -1584,7 +1688,10 @@ NS_INTERNAL
     {
     public:
         D_CONSTEXPR
-        DContramapStep(const InnerStep& _s, const Function& _f)
+        DContramapStep(
+            const InnerStep& _s,
+            const Function&  _f
+        )
             : m_step(_s), m_fn(_f) {}
 
         template<typename State>
@@ -1610,7 +1717,10 @@ NS_INTERNAL
     {
     public:
         D_CONSTEXPR
-        DFilteredStep(const InnerStep& _s, const Predicate& _p)
+        DFilteredStep(
+            const InnerStep& _s,
+            const Predicate& _p
+        )
             : m_step(_s), m_pred(_p) {}
 
         template<typename State>
@@ -1635,14 +1745,20 @@ NS_INTERNAL
     {
     public:
         D_CONSTEXPR
-        DMapOutputFinal(const InnerFinal& _f, const Function& _fn)
+        DMapOutputFinal(
+            const InnerFinal& _f,
+            const Function&   _fn
+        )
             : m_final(_f), m_fn(_fn) {}
 
         template<typename State>
         D_CONSTEXPR
         auto operator()(
             const State& _s
-        ) const -> decltype(std::declval<const Function&>()( std::declval<const InnerFinal&>()(_s)))
+        ) const
+        -> decltype(
+            std::declval<const Function&>()(
+                std::declval<const InnerFinal&>()(_s)))
         {
             return m_fn(m_final(_s));
         }
@@ -1659,7 +1775,10 @@ NS_INTERNAL
     {
     public:
         D_CONSTEXPR
-        DTakeStep(const InnerStep& _s, std::size_t _n)
+        DTakeStep(
+            const InnerStep& _s,
+            std::size_t      _n
+        )
             : m_step(_s), m_n(_n) {}
 
         template<typename State>
@@ -1685,8 +1804,12 @@ NS_INTERNAL
     class DTakeFinal
     {
     public:
-        D_CONSTEXPR
-        explicit DTakeFinal(const InnerFinal& _f) : m_final(_f) {}
+        D_CONSTEXPR explicit
+        DTakeFinal(
+            const InnerFinal& _f
+        )
+            : m_final(_f)
+        {}
 
         template<typename Pair>
         D_CONSTEXPR
@@ -1709,14 +1832,19 @@ NS_END  // internal
 template<typename NewInput,
          typename Acc,
          typename Function>
-D_NODISCARD D_CONSTEXPR DAccumulator<typename Acc::state_type,
+D_NODISCARD
+D_CONSTEXPR
+DAccumulator<typename Acc::state_type,
             NewInput,
             typename Acc::output_type,
             internal::DContramapStep<NewInput,
                 typename Acc::step_type,
                 typename std::decay<Function>::type>,
             typename Acc::final_type>
-contramap(Acc _inner, Function _function)
+contramap(
+    Acc      _inner,
+    Function _function
+)
 {
     typedef typename std::decay<Function>::type fn_t;
     typedef internal::DContramapStep<NewInput,
@@ -1736,14 +1864,19 @@ contramap(Acc _inner, Function _function)
 //   function: post-applies _function to the inner accumulator's output.
 template<typename Acc,
          typename Function>
-D_NODISCARD D_CONSTEXPR DAccumulator<typename Acc::state_type,
+D_NODISCARD
+D_CONSTEXPR
+DAccumulator<typename Acc::state_type,
             typename Acc::input_type,
             typename std::decay<decltype(std::declval<Function&>()(
                 std::declval<typename Acc::output_type>()))>::type,
             typename Acc::step_type,
             internal::DMapOutputFinal<typename Acc::final_type,
                 typename std::decay<Function>::type> >
-map_output(Acc _inner, Function _function)
+map_output(
+    Acc      _inner,
+    Function _function
+)
 {
     typedef typename std::decay<Function>::type fn_t;
     typedef typename std::decay<decltype(std::declval<Function&>()(
@@ -1765,14 +1898,19 @@ map_output(Acc _inner, Function _function)
 //   function: gates the input of an inner accumulator with a predicate.
 template<typename Acc,
          typename Predicate>
-D_NODISCARD D_CONSTEXPR DAccumulator<typename Acc::state_type,
+D_NODISCARD
+D_CONSTEXPR
+DAccumulator<typename Acc::state_type,
             typename Acc::input_type,
             typename Acc::output_type,
             internal::DFilteredStep<typename Acc::input_type,
                 typename Acc::step_type,
                 typename std::decay<Predicate>::type>,
             typename Acc::final_type>
-filtered(Acc _inner, Predicate _predicate)
+filtered(
+    Acc       _inner,
+    Predicate _predicate
+)
 {
     typedef typename std::decay<Predicate>::type pred_t;
     typedef internal::DFilteredStep<typename Acc::input_type,
@@ -1791,13 +1929,19 @@ filtered(Acc _inner, Predicate _predicate)
 // take
 //   function: caps the number of inputs the inner accumulator sees.
 template<typename Acc>
-D_NODISCARD D_CONSTEXPR DAccumulator<std::pair<typename Acc::state_type, std::size_t>,
+D_NODISCARD
+D_CONSTEXPR
+DAccumulator<std::pair<typename Acc::state_type,
+                                               std::size_t>,
             typename Acc::input_type,
             typename Acc::output_type,
             internal::DTakeStep<typename Acc::input_type,
                 typename Acc::step_type>,
             internal::DTakeFinal<typename Acc::final_type> >
-take(Acc _inner, std::size_t _n)
+take(
+    Acc         _inner,
+    std::size_t _n
+)
 {
     typedef std::pair<typename Acc::state_type, std::size_t> wrapped_t;
     typedef internal::DTakeStep<typename Acc::input_type,
@@ -1814,9 +1958,10 @@ take(Acc _inner, std::size_t _n)
         final_t(_inner.finalize_fn()));
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.b  COMBINE  (variadic parallel folds)                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 6.  COMBINE  (variadic parallel folds)
+//==============================================================================
 
 NS_INTERNAL
 
@@ -1831,8 +1976,10 @@ NS_INTERNAL
             0, std::tuple<typename Accs::input_type...> >::type;
 
         template<typename... AccsFwd>
-        D_CONSTEXPR
-        explicit DCombineHelper(AccsFwd&&... _accs)
+        D_CONSTEXPR explicit
+        DCombineHelper(
+            AccsFwd&&... _accs
+        )
             : m_accs(std::forward<AccsFwd>(_accs)...)
         {}
 
@@ -1888,9 +2035,10 @@ NS_INTERNAL
     private:
         template<std::size_t I>
         D_CONSTEXPR_CPP14
-        typename std::enable_if<(I < sizeof...(Accs))>::type
-        m_step_helper(const input_type& _value,
-                      std::integral_constant<std::size_t, I>)
+        typename std::enable_if<(I < sizeof...(Accs))>::type m_step_helper(
+            const input_type& _value,
+            std::integral_constant<std::size_t, I>
+        )
         {
             std::get<I>(m_accs).step(_value);
             m_step_helper(_value,
@@ -1899,17 +2047,20 @@ NS_INTERNAL
 
         template<std::size_t I>
         D_CONSTEXPR_CPP14
-        typename std::enable_if<(I == sizeof...(Accs))>::type
-        m_step_helper(const input_type&,
-                      std::integral_constant<std::size_t, I>)
+        typename std::enable_if<(I == sizeof...(Accs))>::type m_step_helper(
+            const input_type&,
+            std::integral_constant<std::size_t, I>
+        )
         {}
 
-        template<std::size_t I, typename... SoFar>
+        template<std::size_t I,
+                 typename... SoFar>
         D_CONSTEXPR_CPP14
         typename std::enable_if<(I < sizeof...(Accs)),
-                                output_tuple>::type
-        m_finalize_helper(std::integral_constant<std::size_t, I>,
-                          std::tuple<SoFar...> _so_far) const
+                                output_tuple>::type m_finalize_helper(
+            std::integral_constant<std::size_t, I>,
+            std::tuple<SoFar...> _so_far
+        ) const
         {
             return m_finalize_helper(
                 std::integral_constant<std::size_t, I + 1>(),
@@ -1918,12 +2069,14 @@ NS_INTERNAL
                     std::make_tuple(std::get<I>(m_accs).finalize())));
         }
 
-        template<std::size_t I, typename... SoFar>
+        template<std::size_t I,
+                 typename... SoFar>
         D_CONSTEXPR_CPP14
         typename std::enable_if<(I == sizeof...(Accs)),
-                                output_tuple>::type
-        m_finalize_helper(std::integral_constant<std::size_t, I>,
-                          std::tuple<SoFar...> _so_far) const
+                                output_tuple>::type m_finalize_helper(
+            std::integral_constant<std::size_t, I>,
+            std::tuple<SoFar...> _so_far
+        ) const
         {
             return _so_far;
         }
@@ -1939,7 +2092,9 @@ NS_END  // internal
 // outputs, one per accumulator. All inner accumulators must accept the
 // same input type (taken from the first).
 template<typename... Accs>
-D_NODISCARD D_CONSTEXPR internal::DCombineHelper<typename std::decay<Accs>::type...> combine(
+D_NODISCARD D_CONSTEXPR
+internal::DCombineHelper<typename std::decay<Accs>::type...>
+combine(
     Accs&&... _accs
 )
 {
@@ -1947,9 +2102,10 @@ D_NODISCARD D_CONSTEXPR internal::DCombineHelper<typename std::decay<Accs>::type
         std::forward<Accs>(_accs)...);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   TYPE ERASURE  (escape hatch)                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 7.  TYPE ERASURE  (escape hatch)
+//==============================================================================
 
 // DBoxedAccumulator
 //   class: type-erased accumulator of (Input -> Output). Stores
@@ -1994,7 +2150,10 @@ public:
     }
 
     D_NODISCARD
-    Output finalize() const { return m_finalize(); }
+    Output finalize() const
+    {
+        return m_finalize();
+    }
 
     template<typename Container>
     D_NODISCARD
@@ -2019,9 +2178,10 @@ private:
 // Input and Output are taken from the accumulator's typedefs.
 template<typename Acc>
 D_NODISCARD
-DBoxedAccumulator<typename Acc::input_type,
-                  typename Acc::output_type>
-box_accumulator(Acc _inner)
+DBoxedAccumulator<typename Acc::input_type, typename Acc::output_type>
+box_accumulator(
+    Acc _inner
+)
 {
     return DBoxedAccumulator<typename Acc::input_type,
                              typename Acc::output_type>(

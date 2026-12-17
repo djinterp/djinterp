@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]              hierarchical_container_traits_tests_kind.cpp
 *
-*   Section IV - the structure-kind summary: non_container (not container-shaped),
+*   Section 4 - the structure-kind summary: non_container (not container-shaped),
 * flat (container, depth 1), or hierarchical (nests).  structure_kind_name spells
 * it; structure_kind_of classifies a type and exposes the value plus an
 * integral_constant carrier as ::type.
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/traits/hierarchical_container_traits_tests_kind.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

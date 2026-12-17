@@ -16,11 +16,11 @@
 * path:      /tests/djinterp/cpp/event/event_dispatcher_tests_dispatcher_dispatch.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "event_dispatcher_tests.hpp"
+#include "event_dispatcher_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -34,7 +34,8 @@ bool tests_dispatcher_bind_and_management()
     DEventDispatcher d;
     int sink = 0;
 
-    // bind yields a valid id and is reflected in contains / is_enabled / counts.
+    // bind yields a valid id and is reflected in contains / is_enabled /
+    // counts.
     DHandlerId a = d.bind<DEvInt>(DSumming{&sink});
     ok = D_ED_CHECK(a.is_valid()) && ok;
     ok = D_ED_CHECK(d.contains(a)) && ok;

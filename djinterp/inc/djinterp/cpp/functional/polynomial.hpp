@@ -1,62 +1,55 @@
 /*******************************************************************************
 * djinterp [functional]                                           polynomial.hpp
 *
-* Polynomial functors as first-class, foldable protocol citizens.
-*   A polynomial functor F is built from the variable position (recursion),
-* the unit, constants, sums, and products.  This header carries the
-* value-level inhabitants of F - the C++ things downstream code folds and
-* traverses - together with their Functor and Traversable instances, and the
-* type-level shapes that document F's structure without a value payload.
-*
-*   WHY IT LIVES IN functional/.  These poly_* functors are the canonical base
+* Polynomial functors: the base functors that cata folds.
+*   A polynomial functor F is built from the variable position (recursion), the
+* unit, constants, sums, and products. This header carries the value-level
+* inhabitants of F - the C++ things downstream code folds and traverses -
+* together with their Functor and Traversable instances, and the type-level
+* shapes that document F's structure without a value payload.
+*   Why it lives in functional/. These poly_* functors are the canonical base
 * functors for recursion.hpp's cata / ana / hylo: `compose = cata[phi]`,
-* `evaluate = cata[phi_eval]`, and any other interpretation are one
-* catamorphism differing only in the algebra - the structural recursion is
-* written once, in recursion.hpp, not per carrier.  They also serve as the F
-* parameter to functional::free.  Nothing here depends on a particular carrier
-* (a grammar, an expression IR, an annotated AST): the parse layer's grammar
-* headers build their productions on these, but so can any recursive datatype.
-*
+* `evaluate = cata[phi_eval]`, and any other interpretation are one catamorphism
+* differing only in the algebra - the structural recursion is written once, in
+* recursion.hpp, not per carrier. They also serve as the F parameter to
+* functional::free. Nothing here depends on a particular carrier (a grammar, an
+* expression ir, an annotated AST): the parse layer's grammar headers build
+* their productions on these, but so can any recursive datatype.
 *   The Functor instances are what cata calls to rebuild a layer at the result
 * type; the Traversable instances lift that to effectful folds (an F-algebra
-* into a monad, e.g. accumulating diagnostics).  Both are specialised at
+* into a monad, e.g. accumulating diagnostics). Both are specialised at
 * djinterp:: scope, matching the protocol primaries.
+*
+* HOW TO USE
+* ----------
+*   Include it and build layers from poly_var, poly_unit, poly_const, poly_sum
+* and poly_product; their Functor and Traversable instances let recursion.hpp
+* fold them.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/functional/polynomial.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    poly_var<X>                        the recursive position  F(X) = X
-      -------------------------------------------------------------------
-
-      poly_unit<X>                       the unit variant        F(X) = 1
-
-      poly_const<C, X>                   a constant variant      F(X) = K_C
-
-      poly_sum<L, R>                     binary sum              F    = L+R
-
-      poly_product<F, G>                 binary product          F = First x
-
-      Second
-
-II.   type-level shapes (documentation only)
-      --------------------------------------
-
-      poly_constant_t / poly_recursion_t /
-
-      poly_sum_t / poly_product_t / poly_compose_t / poly_mu_t
-
-III.  functor_traits specialisations     (djinterp:: scope)
-      -----------------------------------------------------
-
-IV.   traversable_traits specialisations  (djinterp:: scope)
-      ------------------------------------------------------
+1.  VALUE-LEVEL POLYNOMIAL-FUNCTOR VOCABULARY
+    -----------------------------------------
+2.  TYPE-LEVEL SHAPES  (documentation only)
+    ---------------------------------------
+3.  functor_traits AND traversable_traits SPECIALISATIONS
+    -----------------------------------------------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_POLYNOMIAL_HPP
@@ -69,25 +62,25 @@ IV.   traversable_traits specialisations  (djinterp:: scope)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::true_type, std::decay, std::is_same
+#include <utility>      // std::declval
 // djinterp
-#include "../djinterp.hpp"
-#include "../meta/member_traits.hpp"
-#include "./functor.hpp"
-#include "./applicative.hpp"
-#include "./monad.hpp"
-#include "./traversable.hpp"
-#include "./recursion.hpp"
+#include "../djinterp.hpp"    // framework root
+#include "./functor.hpp"      // functor_traits, functor_map
+#include "./applicative.hpp"  // applicative_value_type_t, pure
+#include "./monad.hpp"        // monad_rebind
+#include "./traversable.hpp"  // traversable_traits, traverse
+#include "./recursion.hpp"    // functor_traits, through functor.hpp
 
 
 NS_DJINTERP
 
-// ================================================================
-//  I.   value-level polynomial-functor vocabulary
-// ================================================================
+
+//==============================================================================
+// 1.  VALUE-LEVEL POLYNOMIAL-FUNCTOR VOCABULARY
+//==============================================================================
 //   F is a polynomial functor: built from the variable position
 // (recursion), the unit, constants, sums, and products.  The five
 // types below are the value-level inhabitants of those builders:
@@ -113,7 +106,8 @@ struct DPolyVar
         : m_content()
     {}
 
-    explicit DPolyVar(
+    explicit
+    DPolyVar(
         const X& _content
     )
         : m_content(_content)
@@ -159,7 +153,8 @@ struct DPolyConst
         : m_content()
     {}
 
-    explicit DPolyConst(
+    explicit
+    DPolyConst(
         const C& _content
     )
         : m_content(_content)
@@ -269,9 +264,10 @@ template<typename First,
          typename Second>
 using poly_product = DPolyProduct<First, Second>;
 
-// ================================================================
-//  II.  type-level shapes  (documentation only)
-// ================================================================
+
+//==============================================================================
+// 2.  TYPE-LEVEL SHAPES  (documentation only)
+//==============================================================================
 //   The builders below carry no value payload — they describe F's
 // shape at the type level only.  Useful when generic code wants to
 // pattern-match on F's structure (e.g. "is this a sum-of-products
@@ -332,10 +328,10 @@ struct poly_mu_t
     using functor = F;
 };
 
-// ================================================================
-//  III. functor_traits specialisations
-//  IV.  traversable_traits specialisations
-// ================================================================
+
+//==============================================================================
+// 3.  functor_traits AND traversable_traits SPECIALISATIONS
+//==============================================================================
 //   The poly_* value-level types and the functor_traits /
 // traversable_traits primary templates all live at djinterp:: scope,
 // so the specialisations below are written directly.
@@ -348,8 +344,7 @@ struct poly_mu_t
 // --- poly_var --------------------------------------------------
 
 // functor_traits<poly_var<X>>
-//   specialisation: the identity functor.  map applies f to the
-// stored value.
+//   specialisation: the identity functor.  map applies f to the stored value.
 template<typename X>
 struct functor_traits<DPolyVar<X>, void>
 {
@@ -387,7 +382,12 @@ struct traversable_traits<DPolyVar<X>, void>
     auto traverse(
         const DPolyVar<X>& _fa,
         Function           _function
-    ) -> typename monad_rebind< decltype(_function(_fa.m_content)), DPolyVar<applicative_value_type_t< decltype(_function(_fa.m_content))>> >::type
+    )
+    -> typename monad_rebind<
+        decltype(_function(_fa.m_content)),
+        DPolyVar<
+            applicative_value_type_t<decltype(_function(
+                                                  _fa.m_content))>> >::type
     {
         using effect_t =
             decltype(_function(_fa.m_content));        // F<B>
@@ -492,7 +492,9 @@ struct functor_traits<DPolyConst<C, X>, void>
     auto map(
         const DPolyConst<C, X>& _fa,
         Function                _f
-    ) -> DPolyConst<C, typename std::decay<decltype( _f(std::declval<X>()))>::type>
+    )
+    -> DPolyConst<C,
+                  typename std::decay<decltype( _f(std::declval<X>()))>::type>
     {
         using out_t =
             typename std::decay<decltype(
@@ -561,7 +563,9 @@ struct functor_traits<DPolySum<L, R>, void>
     auto map(
         const DPolySum<L, R>& _fa,
         Function              _f
-    ) -> DPolySum< decltype(functor_traits<L>::map(_fa.m_left, _f)), decltype(functor_traits<R>::map(_fa.m_right, _f))>
+    )
+    -> DPolySum<decltype(functor_traits<L>::map(_fa.m_left, _f)),
+                decltype(functor_traits<R>::map(_fa.m_right, _f))>
     {
         using new_l =
             decltype(functor_traits<L>::map(_fa.m_left,  _f));
@@ -601,7 +605,9 @@ struct functor_traits<DPolyProduct<F, G>, void>
     auto map(
         const DPolyProduct<F, G>& _fa,
         Function                  _f
-    ) -> DPolyProduct< decltype(functor_traits<F>::map(_fa.m_first, _f)), decltype(functor_traits<G>::map(_fa.m_second, _f))>
+    )
+    -> DPolyProduct<decltype(functor_traits<F>::map(_fa.m_first, _f)),
+                    decltype(functor_traits<G>::map(_fa.m_second, _f))>
     {
         using new_f =
             decltype(functor_traits<F>::map(_fa.m_first,  _f));

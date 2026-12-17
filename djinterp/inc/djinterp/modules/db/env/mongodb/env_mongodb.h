@@ -18,13 +18,31 @@
 *   D_ENV_MONGO_HAS_* are capability flags, and D_ENV_MONGO_IS_* the edition
 * and release series. Sections 5 onward exist only when a driver or a server
 * version is known.
-*   Settings live in cfg_env_mongodb.h: D_CFG_ENV_USING_MONGODB includes the
-* driver headers, and D_CFG_ENV_MONGO_CUSTOM switches the driver to manual
-* detection. This header also includes env_db.h, for the base database
-* detection.
 *   Without a driver or a server version, every macro sections 5 to 19
 * define is defined as 0 (decision 92), so that #if and code may read each
 * whatever the build.
+*
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through
+* mongodb.hpp or the MongoDB layer, which does, and read its flags with #if.
+* D_ENV_MONGO_HAS_* say what the driver and the target server can do, and
+* D_ENV_MONGO_IS_* which edition and release. env_db.h, for the base detection,
+* comes with it.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   cfg_env_mongodb.h's: D_CFG_ENV_USING_MONGODB, 0 by default, includes the
+* driver header named by D_CFG_ENV_MONGODB_C_PATH (<mongoc/mongoc.h>), and in
+* C++ the one named by D_CFG_ENV_MONGODB_CPP_PATH (<mongocxx/client.hpp>).
+* D_CFG_ENV_MONGO_CUSTOM skips driver detection for the pre-defined
+* D_ENV_MONGO_DETECTED_* results; it is 1 by default wherever one of them is
+* defined. D_CFG_ENV_MONGO_SERVER_VERSION, defined by the caller, names the
+* target server's version.
 *
 *
 * path:      /inc/djinterp/modules/db/env/mongodb/env_mongodb.h
@@ -251,7 +269,7 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_MONGODB_ENV_MONGODB_H 1
 
 // djinterp
-#include "../../config/env/mongodb/cfg_env_mongodb.h"        // config
+#include "../../config/env/mongodb/cfg_env_mongodb.h"  // config
 #include "../env_db.h"  // base database detection (D_ENV_DB_*)
 
 

@@ -6,7 +6,7 @@
 
 /*
 d_dispatch_switch_only
-  negative: one switch and nothing else, past 75 lines.
+  negative: one switch and nothing else, past 100 lines.
 */
 int
 d_dispatch_switch_only(
@@ -87,6 +87,34 @@ d_dispatch_switch_only(
             return 102;
         case 35:
             return 105;
+        case 36:
+            return 108;
+        case 37:
+            return 111;
+        case 38:
+            return 114;
+        case 39:
+            return 117;
+        case 40:
+            return 120;
+        case 41:
+            return 123;
+        case 42:
+            return 126;
+        case 43:
+            return 129;
+        case 44:
+            return 132;
+        case 45:
+            return 135;
+        case 46:
+            return 138;
+        case 47:
+            return 141;
+        case 48:
+            return 144;
+        case 49:
+            return 147;
         default:
             break;
     }
@@ -94,7 +122,7 @@ d_dispatch_switch_only(
 
 /*
 d_dispatch_switch_return
-  negative: one switch, then a return, past 75 lines.
+  negative: one switch, then a return, past 100 lines.
 */
 int
 d_dispatch_switch_return(
@@ -175,6 +203,34 @@ d_dispatch_switch_return(
             return 102;
         case 35:
             return 105;
+        case 36:
+            return 108;
+        case 37:
+            return 111;
+        case 38:
+            return 114;
+        case 39:
+            return 117;
+        case 40:
+            return 120;
+        case 41:
+            return 123;
+        case 42:
+            return 126;
+        case 43:
+            return 129;
+        case 44:
+            return 132;
+        case 45:
+            return 135;
+        case 46:
+            return 138;
+        case 47:
+            return 141;
+        case 48:
+            return 144;
+        case 49:
+            return 147;
         default:
             break;
     }
@@ -269,6 +325,34 @@ d_dispatch_declaration_first(
             return 102;
         case 35:
             return 105;
+        case 36:
+            return 108;
+        case 37:
+            return 111;
+        case 38:
+            return 114;
+        case 39:
+            return 117;
+        case 40:
+            return 120;
+        case 41:
+            return 123;
+        case 42:
+            return 126;
+        case 43:
+            return 129;
+        case 44:
+            return 132;
+        case 45:
+            return 135;
+        case 46:
+            return 138;
+        case 47:
+            return 141;
+        case 48:
+            return 144;
+        case 49:
+            return 147;
         default:
             break;
     }
@@ -357,6 +441,34 @@ d_dispatch_two_after(
             return 102;
         case 35:
             return 105;
+        case 36:
+            return 108;
+        case 37:
+            return 111;
+        case 38:
+            return 114;
+        case 39:
+            return 117;
+        case 40:
+            return 120;
+        case 41:
+            return 123;
+        case 42:
+            return 126;
+        case 43:
+            return 129;
+        case 44:
+            return 132;
+        case 45:
+            return 135;
+        case 46:
+            return 138;
+        case 47:
+            return 141;
+        case 48:
+            return 144;
+        case 49:
+            return 147;
         default:
             break;
     }
@@ -451,6 +563,34 @@ d_dispatch_conditional(
             return 102;
         case 35:
             return 105;
+        case 36:
+            return 108;
+        case 37:
+            return 111;
+        case 38:
+            return 114;
+        case 39:
+            return 117;
+        case 40:
+            return 120;
+        case 41:
+            return 123;
+        case 42:
+            return 126;
+        case 43:
+            return 129;
+        case 44:
+            return 132;
+        case 45:
+            return 135;
+        case 46:
+            return 138;
+        case 47:
+            return 141;
+        case 48:
+            return 144;
+        case 49:
+            return 147;
         default:
             break;
     }

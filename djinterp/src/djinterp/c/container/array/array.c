@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/container/array/array.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/array.h"  // corresponding header
 // djinterp
@@ -2323,9 +2323,8 @@ d_array_shift_right_circular(
  * @param[in]  _position  the position to convert.
  * @param[in]  _length    the number of elements.
  * @param[out] _out       receives the offset, from 0 to _length.
- * @return A boolean value corresponding to either: - true, if _position is one
- *         of the positions of _length elements, or - false, if it is past
- *         either end.
+ * @return `true` if _position is one of the positions of _length elements;
+ *         `false` if it is past either end.
  */
 static
 bool

@@ -3,8 +3,9 @@
 One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
 from .common import (FAMILIES, banner, instantiate, overload_section)
-from .self_test import (exp_d_swap)
-from .log_d import (log_d_swap)
+from .self_test import (exp2_d_swap, exp_d_swap)
+from .log_d import (log1p_d_swap, log2_d_swap, log_d_swap)
+from .exp_d import (expm1_d_swap)
 
 
 # -----------------------------------------------------------------------------
@@ -59,7 +60,7 @@ struct dj_internal_math_exp_split_ldbl
 // the division's residual - and the three summed exactly, so that the
 // series' rounding is confined to its fourth term on, some r^3/8 of the
 // result below its last place, and only the last sum rounds.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_expm1_series_ldbl(
     long double _r
 )
@@ -104,7 +105,7 @@ d_internal_math_expm1_series_ldbl(
 //   exp(_r.high + _r.low), |_r.high| <= ln 2 / 2 (a last place past it does
 // no harm), as high + low: high the value rounded once, low the rest. The
 // base-2 exponential's core (section 1.3) reduces its argument to the same.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_exp_reduced_ldbl(
     struct dj_internal_math_pair_ldbl _r
 )
@@ -129,7 +130,7 @@ d_internal_math_exp_reduced_ldbl(
 
 // d_internal_math_exp_split_of_ldbl
 //   exp(_x) as (y + y_lo) 2^k, for |_x| below 2^15: k fits an int.
-D_MATH_FN struct dj_internal_math_exp_split_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_split_ldbl
 d_internal_math_exp_split_of_ldbl(
     long double _x
 )
@@ -187,7 +188,7 @@ struct dj_internal_math_log_parts_ldbl
 //   log(1 + _f), 1 + _f in [1/sqrt(2), sqrt(2)], in its three parts: _f
 // itself is exact, so 1 + _f is never formed, and log1p's core (section 1.5)
 // takes it as it is given.
-D_MATH_FN struct dj_internal_math_log_parts_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_log_parts_ldbl
 d_internal_math_log1p_parts_of_ldbl(
     long double _f
 )
@@ -223,7 +224,7 @@ d_internal_math_log1p_parts_of_ldbl(
 // d_internal_math_log_parts_of_ldbl
 //   log(_m), _m in [1/sqrt(2), sqrt(2)], in its three parts: log(1 + f) of
 // f = m - 1, exact by Sterbenz's lemma.
-D_MATH_FN struct dj_internal_math_log_parts_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_log_parts_ldbl
 d_internal_math_log_parts_of_ldbl(
     long double _m
 )
@@ -234,7 +235,7 @@ d_internal_math_log_parts_of_ldbl(
 // d_internal_math_log_of_ldbl
 //   log(_m 2^_exponent), _m in [1/sqrt(2), sqrt(2)], as high + low: high the
 // value rounded once, low the rest.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_log_of_ldbl(
     int         _exponent,
     long double _m
@@ -266,7 +267,7 @@ d_internal_math_log_of_ldbl(
 
 // d_internal_math_exp2_split_of_ldbl
 //   2^_x as (y + y_lo) 2^k, for |_x| below 2^15: k fits an int.
-D_MATH_FN struct dj_internal_math_exp_split_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_split_ldbl
 d_internal_math_exp2_split_of_ldbl(
     long double _x
 )
@@ -308,7 +309,7 @@ d_internal_math_exp2_split_of_ldbl(
 
 // d_internal_math_log2_of_ldbl
 //   log2(_m 2^_exponent), _m in [1/sqrt(2), sqrt(2)], as high + low.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_log2_of_ldbl(
     int         _exponent,
     long double _m
@@ -335,7 +336,7 @@ d_internal_math_log2_of_ldbl(
 
 // d_internal_math_log10_of_ldbl
 //   log10(_m 2^_exponent), _m in [1/sqrt(2), sqrt(2)], as high + low.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_log10_of_ldbl(
     int         _exponent,
     long double _m
@@ -385,7 +386,7 @@ d_internal_math_log10_of_ldbl(
 // sqrt(2)], as the logarithm's core takes it: the long double family's
 // argument (its section 4.1) for a value that needs no lift from the
 // subnormals, which the kernels below, ahead of that family, reach.
-D_MATH_FN struct dj_internal_math_log_arg_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_log_arg_ldbl
 d_internal_math_log_arg_normal_ldbl(
     long double _v
 )
@@ -407,7 +408,7 @@ d_internal_math_log_arg_normal_ldbl(
 //   log(1 + _x), _x > -1 finite, as high + low: high the value rounded once,
 // low the rest. _x from 2^-P in magnitude, below which the family's value is
 // _x's own.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_log1p_of_ldbl(
     long double _x
 )
@@ -439,7 +440,7 @@ d_internal_math_log1p_of_ldbl(
 //   log(1 + _u.high + _u.low), _u.high > -1, as high + low: log1p's core of
 // the high part, and the low part over 1 + the high part, its own second
 // order below 2^-2P of the result.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_log1p_of_pair_ldbl(
     struct dj_internal_math_pair_ldbl _u
 )
@@ -460,7 +461,7 @@ d_internal_math_log1p_of_pair_ldbl(
 // 2^k E exact, and 2^k - 1 exact where k is within P of 0, so that the two
 // are summed exactly and nothing magnifies E's error, which e^r's would
 // carry near e^x = 1 (where 2^k e^r - 1 loses e^r's leading bits).
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_expm1_of_ldbl(
     long double _x
 )
@@ -539,7 +540,7 @@ EXPONENTIAL_TEMPLATE = r"""
 //   +inf: HUGE_VAL, which C89 and C++98 both define and which is +inf wherever
 // the type has one - a constant, so that no overflow is evaluated to make it
 // (GCC refuses one in a constant expression).
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_math_@S@_infinity(void)
 {
     return (@T@)HUGE_VAL;
@@ -549,7 +550,7 @@ d_internal_math_@S@_infinity(void)
 //   a kernel's (y + y_lo) 2^k (section 1.1 or 1.3), y within an ulp of
 // [1/sqrt(2), sqrt(2)], scaled by 2^k and rounded once to the family: +inf
 // past the largest finite value, +0 below half the least subnormal.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_math_@S@_exp_scale(
     struct dj_internal_math_exp_split_ldbl _split
 )
@@ -624,7 +625,7 @@ d_internal_math_@S@_exp_scale(
 //   a positive, finite, nonzero _x as m 2^e with m in [1/sqrt(2), sqrt(2)],
 // exactly: a subnormal first scaled into the normal range, then the binade
 // found by its search (float_order.h).
-D_MATH_FN struct dj_internal_math_log_arg_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_log_arg_ldbl
 d_internal_math_@S@_log_arg_of(
     @T@ _x
 )
@@ -654,7 +655,7 @@ d_internal_math_@S@_log_arg_of(
 // once to the family. A result past the largest finite value is +inf, one
 // below half the least subnormal +0; NaN gives NaN. exp is the C library's.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_exp_c(
     @T@ _x
 )
@@ -682,7 +683,7 @@ d_math_@S@_exp_c(
     return d_internal_math_@S@_exp_scale(d_internal_math_exp_split_of_ldbl(x));
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_exp(
     @T@ _x
 )
@@ -702,7 +703,7 @@ d_math_@S@_exp(
 // rounded once to the family. log(1) is +0, log(+-0) is -inf, +inf stays
 // +inf, and a negative value or NaN gives NaN. log is the C library's.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_log_c(
     @T@ _x
 )
@@ -736,7 +737,7 @@ d_math_@S@_log_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_log(
     @T@ _x
 )
@@ -758,7 +759,7 @@ d_math_@S@_log(
 // library's, from C++11 in C++; C++ before it has none, and there exp2 is
 // exp2_c.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_exp2_c(
     @T@ _x
 )
@@ -787,7 +788,7 @@ d_math_@S@_exp2_c(
         d_internal_math_exp2_split_of_ldbl(x));
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_exp2(
     @T@ _x
 )
@@ -812,7 +813,7 @@ d_math_@S@_exp2(
 // +inf, and a negative value or NaN gives NaN. log2 and log10 are the C
 // library's; C++ before C++11 has no log2, and there log2 is log2_c.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_log2_c(
     @T@ _x
 )
@@ -846,7 +847,7 @@ d_math_@S@_log2_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_log2(
     @T@ _x
 )
@@ -861,7 +862,7 @@ d_math_@S@_log2(
 #endif
 }
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_log10_c(
     @T@ _x
 )
@@ -895,7 +896,7 @@ d_math_@S@_log10_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_log10(
     @T@ _x
 )
@@ -916,7 +917,7 @@ d_math_@S@_log10(
 // stays +inf, -1 gives -inf, and a value below -1 or NaN gives NaN. log1p is
 // the C library's; C++ before C++11 has none, and there log1p is log1p_c.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_log1p_c(
     @T@ _x
 )
@@ -947,7 +948,7 @@ d_math_@S@_log1p_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_log1p(
     @T@ _x
 )
@@ -971,7 +972,7 @@ d_math_@S@_log1p(
 // -inf among them; NaN gives NaN. expm1 is the C library's; C++ before C++11
 // has none, and there expm1 is expm1_c.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_expm1_c(
     @T@ _x
 )
@@ -1007,7 +1008,7 @@ d_math_@S@_expm1_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_expm1(
     @T@ _x
 )
@@ -1079,7 +1080,7 @@ TABLE OF CONTENTS
 #include "./elementary.h"    // d_internal_math_two_sum_ldbl,
                              // _round_pair_*
 #include "./float_order.h"   // d_internal_math_pow2_*, _binade_of_*
-#include "./math_common.h"   // D_MATH_FN
+#include "./math_common.h"   // D_CONSTEXPR_CPP14_INLINE
 #include "../config/c/cfg_exponential.h"  // D_CFG_MATH_*_FAST
 """
 
@@ -1089,20 +1090,20 @@ EXPONENTIAL_TAIL = r"""
 """
 
 EXPONENTIAL_OVERLOADS = [
-    ("D_MATH_FN", "@T@", "d_math_exp_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_exp_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_log_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_log_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_exp2_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_exp2_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_log2_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_log2_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_log10_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_log10_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_log1p_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_log1p_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_expm1_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_expm1_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_exp_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_exp_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_log_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_log_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_exp2_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_exp2_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_log2_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_log2_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_log10_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_log10_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_log1p_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_log1p_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_expm1_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_expm1_dbl", [("@T@", "_x")]),
 ]
 
 
@@ -1117,24 +1118,27 @@ def exponential():
         "  Each function has one name and two bodies, as in elementary.h. The",
         "pure one is pure arithmetic, so the same text is a constant expression",
         "from C++14; the library one calls the C library (std:: in C++), fast at",
-        "run time. The double family's exp_c and log_c are correctly rounded, in",
-        "double arithmetic alone, by three phases each with a proven bound",
-        "(sections 3.2 and 3.3), and its library exp and log are exp_c and log_c",
-        "(ruling 12, S478, S496), but where D_CFG_MATH_LIBRARY is 1 or double is",
-        "evaluated wider than double, where they are the C library's (S479,",
-        "S497); its exp_fast and log_fast are e^x within 0.511 of an ulp and log",
-        "x within 0.53 of one, at the C library's time, for a caller who wants",
-        "that time rather than the correct rounding (S490, S500), or the C",
-        "library's exp and log, as a knob of the build or an argument at run time",
-        "chooses (S505, S506). The other pure bodies are computed once, in long",
-        "double, by kernels that carry their reduced argument and last sum as",
-        "exact pairs, and rounded once to the family: a long double result is",
-        "within an ulp of the exact one, exp's, log1p's and expm1's within 0.53",
-        "of one, a float or double result correctly rounded but where the exact",
-        "value lies within the kernel's error of a midpoint. C++ before C++11 has",
-        "no exp2, log2, log1p or expm1, and there their library bodies are the",
-        "pure ones. No overflow is evaluated, as a constant expression forbids:",
-        "an infinity is HUGE_VAL, a NaN NAN.",
+        "run time. The double family's exp_c and log_c are correctly rounded,",
+        "in double arithmetic alone, by three phases each with a proven bound",
+        "(sections 3.2 and 3.3), and so are its exp2_c and expm1_c, on exp's",
+        "phases, and log2_c, log10_c and log1p_c, on log's (sections 3.4 to",
+        "3.7, S616, S621, S626, S633); its library exp, exp2, log, log2,",
+        "log10, log1p and expm1 are those (ruling 12, S478, S496, S618, S623,",
+        "S628, S635), but where D_CFG_MATH_LIBRARY is 1 or double is evaluated",
+        "wider than double, where they are the C library's (S479, S497); its",
+        "exp_fast and log_fast are e^x within 0.511 of an ulp and log x within",
+        "0.53 of one, at the C library's time, for a caller who wants that",
+        "time rather than the correct rounding (S490, S500), or the C",
+        "library's exp and log, as a knob of the build or an argument at run",
+        "time chooses (S505, S506). The other pure bodies are computed once,",
+        "in long double, by kernels that carry their reduced argument and last",
+        "sum as exact pairs, and rounded once to the family: a long double",
+        "result is within an ulp of the exact one, exp's, log1p's and expm1's",
+        "within 0.53 of one, a float or double result correctly rounded but",
+        "where the exact value lies within the kernel's error of a midpoint.",
+        "C++ before C++11 has no exp2, log2, log1p or expm1, and there their",
+        "library bodies are the pure ones. No overflow is evaluated, as a",
+        "constant expression forbids: an infinity is HUGE_VAL, a NaN NAN.",
     ]
     text = banner("exponential.h", lines, "2026.10.08", "2026.12.03")
     text += "\n" + EXPONENTIAL_HEAD
@@ -1151,7 +1155,8 @@ def exponential():
         body = body.replace("@CEXPM1@", {"float": "expm1f", "double": "expm1", "long double": "expm1l"}[ctype])
         family = instantiate(body, suffix, ctype, prefix, prose)
         if suffix == "d":
-            family = log_d_swap(exp_d_swap(family))
+            family = expm1_d_swap(log1p_d_swap(log2_d_swap(log_d_swap(
+                exp2_d_swap(exp_d_swap(family))))))
         text += family
     text += overload_section("5.  ONE NAME FOR EVERY FAMILY (C++)", EXPONENTIAL_OVERLOADS)
     text += EXPONENTIAL_TAIL

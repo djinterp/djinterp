@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/document_attributes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -112,84 +112,63 @@ using DDocAttributes = DContainerMetadata<std::string, std::string>;
 // a closed set: any renderer may honour additional keys, and any renderer may
 // ignore any of these.  Exposed as symbols so both sides avoid stringly typos.
 
-#if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
+// doc_attr_style
+//   key: the name of a registered style the renderer resolves (e.g.
+// "title", "heading", "status.pass").  The renderer owns the registry;
+// a dialect with no styling ignores it.
+D_CONSTEXPR_INLINE_VAR const char* doc_attr_style      = "style";
 
-    // doc_attr_style
-    //   key: the name of a registered style the renderer resolves (e.g.
-    // "title", "heading", "status.pass").  The renderer owns the registry;
-    // a dialect with no styling ignores it.
-    inline constexpr const char* doc_attr_style      = "style";
+// doc_attr_align
+//   key: horizontal alignment token (see align_to_string): "left",
+// "center", "right", "justify".
+D_CONSTEXPR_INLINE_VAR const char* doc_attr_align      = "align";
 
-    // doc_attr_align
-    //   key: horizontal alignment token (see align_to_string): "left",
-    // "center", "right", "justify".
-    inline constexpr const char* doc_attr_align      = "align";
+// doc_attr_font
+//   key: a font family or face name (e.g. "Helvetica-Bold", "mono").
+D_CONSTEXPR_INLINE_VAR const char* doc_attr_font       = "font";
 
-    // doc_attr_font
-    //   key: a font family or face name (e.g. "Helvetica-Bold", "mono").
-    inline constexpr const char* doc_attr_font       = "font";
+// doc_attr_size
+//   key: a font size in points, as a decimal token (e.g. "14").
+D_CONSTEXPR_INLINE_VAR const char* doc_attr_size       = "size";
 
-    // doc_attr_size
-    //   key: a font size in points, as a decimal token (e.g. "14").
-    inline constexpr const char* doc_attr_size       = "size";
+// doc_attr_bold / doc_attr_italic
+//   key: boolean face flags (see attr_flag): "true" / "false".
+D_CONSTEXPR_INLINE_VAR const char* doc_attr_bold       = "bold";
+D_CONSTEXPR_INLINE_VAR const char* doc_attr_italic     = "italic";
 
-    // doc_attr_bold / doc_attr_italic
-    //   key: boolean face flags (see attr_flag): "true" / "false".
-    inline constexpr const char* doc_attr_bold       = "bold";
-    inline constexpr const char* doc_attr_italic     = "italic";
+// doc_attr_color / doc_attr_background
+//   key: a foreground / background colour as "#RRGGBB" or a name.
+D_CONSTEXPR_INLINE_VAR const char* doc_attr_color      = "color";
+D_CONSTEXPR_INLINE_VAR const char* doc_attr_background = "background";
 
-    // doc_attr_color / doc_attr_background
-    //   key: a foreground / background colour as "#RRGGBB" or a name.
-    inline constexpr const char* doc_attr_color      = "color";
-    inline constexpr const char* doc_attr_background = "background";
+// doc_attr_width
+//   key: a preferred extent - character cells for a text dialect, points
+// for PDF, a CSS length for HTML - interpreted by the renderer.
+D_CONSTEXPR_INLINE_VAR const char* doc_attr_width      = "width";
 
-    // doc_attr_width
-    //   key: a preferred extent - character cells for a text dialect, points
-    // for PDF, a CSS length for HTML - interpreted by the renderer.
-    inline constexpr const char* doc_attr_width      = "width";
+// doc_attr_wrap
+//   key: whether over-long content may wrap ("true") or is clipped
+// ("false"); a renderer with no wrap notion ignores it.
+D_CONSTEXPR_INLINE_VAR const char* doc_attr_wrap       = "wrap";
 
-    // doc_attr_wrap
-    //   key: whether over-long content may wrap ("true") or is clipped
-    // ("false"); a renderer with no wrap notion ignores it.
-    inline constexpr const char* doc_attr_wrap       = "wrap";
+// doc_attr_indent
+//   key: a leading indent in cells / levels, as a decimal token.
+D_CONSTEXPR_INLINE_VAR const char* doc_attr_indent     = "indent";
 
-    // doc_attr_indent
-    //   key: a leading indent in cells / levels, as a decimal token.
-    inline constexpr const char* doc_attr_indent     = "indent";
+// doc_attr_locator
+//   key: a cross-reference target - a page number, an anchor, a URL -
+// carried by an entry (used by table_of_contents leaders).
+D_CONSTEXPR_INLINE_VAR const char* doc_attr_locator    = "locator";
 
-    // doc_attr_locator
-    //   key: a cross-reference target - a page number, an anchor, a URL -
-    // carried by an entry (used by table_of_contents leaders).
-    inline constexpr const char* doc_attr_locator    = "locator";
-
-    // doc_attr_colspan / doc_attr_rowspan
-    //   key: the number of columns / rows a table cell spans, as a decimal
-    // token.  These are how a table model's MERGE COVER reaches a renderer: a
-    // layout cell covering a region emits once, at its anchor, carrying its
-    // extent here.  A dialect that can express merges (HTML colspan= /
-    // rowspan=) honours them; one that cannot ignores them, and the producer
-    // pads the covered positions instead.
-    inline constexpr const char* doc_attr_colspan    = "colspan";
-    inline constexpr const char* doc_attr_rowspan    = "rowspan";
-
-#else  // pre-C++17: internal-linkage constants, used by value, never by address
-
-    static constexpr const char* doc_attr_style      = "style";
-    static constexpr const char* doc_attr_align      = "align";
-    static constexpr const char* doc_attr_font       = "font";
-    static constexpr const char* doc_attr_size       = "size";
-    static constexpr const char* doc_attr_bold       = "bold";
-    static constexpr const char* doc_attr_italic     = "italic";
-    static constexpr const char* doc_attr_color      = "color";
-    static constexpr const char* doc_attr_background = "background";
-    static constexpr const char* doc_attr_width      = "width";
-    static constexpr const char* doc_attr_wrap       = "wrap";
-    static constexpr const char* doc_attr_indent     = "indent";
-    static constexpr const char* doc_attr_locator    = "locator";
-    static constexpr const char* doc_attr_colspan    = "colspan";
-    static constexpr const char* doc_attr_rowspan    = "rowspan";
-
-#endif  // D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
+// doc_attr_colspan / doc_attr_rowspan
+//   key: the number of columns / rows a table cell spans, as a decimal
+// token.  These are how a table model's MERGE COVER reaches a renderer: a
+// layout cell covering a region emits once, at its anchor, carrying its
+// extent here.  A dialect that can express merges (HTML colspan= /
+// rowspan=) honours them; one that cannot ignores them, and the producer
+// pads the covered positions instead.
+D_CONSTEXPR_INLINE_VAR const char* doc_attr_colspan    = "colspan";
+D_CONSTEXPR_INLINE_VAR const char* doc_attr_rowspan    = "rowspan";
 
 
 //==============================================================================
@@ -313,7 +292,7 @@ attr_or(
     const std::string* _p = _attrs.find(_key);
 
     // an absent hint yields the caller's fallback, never throws
-    if (_p == nullptr)
+    if (_p == D_NULLPTR)
     {
         return _fallback;
     }
@@ -344,7 +323,7 @@ attr_flag(
     const std::string* _p = _attrs.find(_key);
 
     // an absent flag keeps the caller's default
-    if (_p == nullptr)
+    if (_p == D_NULLPTR)
     {
         return _fallback;
     }
@@ -391,7 +370,7 @@ attr_align(
     const std::string* _p = _attrs.find(doc_attr_align);
 
     // no alignment hint: keep the caller's default
-    if (_p == nullptr)
+    if (_p == D_NULLPTR)
     {
         return _fallback;
     }

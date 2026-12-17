@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/http/http1.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/http/http1.h"  // corresponding header
 // std
@@ -20,7 +20,8 @@
 // djinterp
 #include "../../../../../../inc/djinterp/modules/net/config/c/http/cfg_http.h"  // limits
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_is_blank
-#include "../../../../../../inc/djinterp/modules/net/c/net_url.h"  // targets, Host
+#include "../../../../../../inc/djinterp/modules/net/c/net_url.h"  // targets,
+                                                                   // authority
 
 
 /**
@@ -33,7 +34,7 @@
  */
 static
 struct dj_pack_text
-d_http1_view(
+d_internal_view(
     struct dj_pack_text _text,
     size_t              _start,
     size_t              _end
@@ -55,7 +56,7 @@ d_http1_view(
  */
 static
 size_t
-d_http1_find(
+d_internal_find(
     struct dj_pack_text _text,
     size_t              _from,
     char                _c
@@ -87,7 +88,7 @@ d_http1_find(
  */
 static
 enum dj_http_error
-d_http1_too_long(
+d_internal_too_long(
     const struct dj_http1_parser* _parser,
     size_t                        _line
 )
@@ -113,7 +114,7 @@ d_http1_too_long(
  */
 static
 enum dj_http_error
-d_http1_limits_hold(
+d_internal_limits_hold(
     const struct dj_http1_parser* _parser,
     size_t                        _open,
     size_t                        _total
@@ -123,8 +124,8 @@ d_http1_limits_hold(
     if ( (!_parser->started) &&
          (_open > _parser->start_line_max + 1u) )
     {
-        return d_http1_too_long(_parser,
-                                _parser->line);
+        return d_internal_too_long(_parser,
+                                   _parser->line);
     }
 
     return (_total > _parser->head_max) ? D_HTTP_ERROR_HEAD_TOO_LARGE
@@ -151,7 +152,7 @@ d_http1_limits_hold(
  */
 static
 enum dj_http_error
-d_http1_scan_line(
+d_internal_scan_line(
     struct dj_http1_parser* _parser,
     struct dj_pack_text     _data,
     size_t                  _lf,
@@ -165,8 +166,8 @@ d_http1_scan_line(
     if ( (!_parser->started) &&
          (raw > _parser->start_line_max + 1u) )
     {
-        return d_http1_too_long(_parser,
-                                _parser->line);
+        return d_internal_too_long(_parser,
+                                   _parser->line);
     }
 
     // the head's limit passed before this line ended
@@ -226,7 +227,7 @@ d_http1_scan_line(
  */
 static
 enum dj_http_error
-d_http1_scan(
+d_internal_scan(
     struct dj_http1_parser* _parser,
     struct dj_pack_text     _data,
     bool                    _skip,
@@ -236,9 +237,9 @@ d_http1_scan(
     // each complete line from where the scan stopped
     while (_parser->line < _data.length)
     {
-        const size_t lf = d_http1_find(_data,
-                                       _parser->line,
-                                       '\n');
+        const size_t lf = d_internal_find(_data,
+                                          _parser->line,
+                                          '\n');
 
         // the line is still open
         if (lf == _data.length)
@@ -246,11 +247,11 @@ d_http1_scan(
             break;
         }
 
-        const enum dj_http_error verdict = d_http1_scan_line(_parser,
-                                                             _data,
-                                                             lf,
-                                                             _skip,
-                                                             _end);
+        const enum dj_http_error verdict = d_internal_scan_line(_parser,
+                                                                _data,
+                                                                lf,
+                                                                _skip,
+                                                                _end);
 
         // the head ended, or a line was refused
         if (verdict != D_HTTP_ERROR_INCOMPLETE)
@@ -264,9 +265,9 @@ d_http1_scan(
         _parser->line = lf + 1u;
     }
 
-    return d_http1_limits_hold(_parser,
-                               _data.length - _parser->line,
-                               _data.length);
+    return d_internal_limits_hold(_parser,
+                                  _data.length - _parser->line,
+                                  _data.length);
 }
 
 /**
@@ -281,17 +282,17 @@ d_http1_scan(
  */
 static
 struct dj_pack_text
-d_http1_next_line(
+d_internal_next_line(
     struct dj_pack_text _data,
     size_t*             _pos
 )
 {
-    const size_t              lf   = d_http1_find(_data,
-                                                  *_pos,
-                                                  '\n');
-    const struct dj_pack_text line = d_http1_view(_data,
-                                                  *_pos,
-                                                  lf - 1u);
+    const size_t              lf   = d_internal_find(_data,
+                                                     *_pos,
+                                                     '\n');
+    const struct dj_pack_text line = d_internal_view(_data,
+                                                     *_pos,
+                                                     lf - 1u);
 
     *_pos = lf + 1u;
 
@@ -313,14 +314,14 @@ d_http1_next_line(
  */
 static
 enum dj_http_error
-d_http1_parse_field(
+d_internal_parse_field(
     struct dj_pack_text    _line,
     struct dj_http1_field* _field
 )
 {
-    const size_t colon = d_http1_find(_line,
-                                      0u,
-                                      ':');
+    const size_t colon = d_internal_find(_line,
+                                         0u,
+                                         ':');
 
     // a folded line continues the one before it
     if (d_net_ascii_is_blank(_line.data[0]))
@@ -329,21 +330,21 @@ d_http1_parse_field(
     }
 
     // a CR the line's end did not claim
-    if (d_http1_find(_line,
-                     0u,
-                     '\r') < _line.length)
+    if (d_internal_find(_line,
+                        0u,
+                        '\r') < _line.length)
     {
         return D_HTTP_ERROR_LINE_ENDING;
     }
 
-    _field->name  = d_http1_view(_line,
-                                 0u,
-                                 colon);
+    _field->name  = d_internal_view(_line,
+                                    0u,
+                                    colon);
     _field->value = d_http_trim_whitespace(
-                        d_http1_view(_line,
-                                     (colon < _line.length) ? colon + 1u
-                                                            : colon,
-                                     _line.length));
+                        d_internal_view(_line,
+                                        (colon < _line.length) ? colon + 1u
+                                                               : colon,
+                                        _line.length));
 
     // no colon, or no token before it
     if ( (colon == _line.length) ||
@@ -372,15 +373,15 @@ d_http1_parse_field(
  */
 static
 enum dj_http_error
-d_http1_parse_fields(
+d_internal_parse_fields(
     struct dj_pack_text     _data,
     size_t                  _pos,
     struct dj_http1_fields* _fields
 )
 {
     size_t              pos  = _pos;
-    struct dj_pack_text line = d_http1_next_line(_data,
-                                                 &pos);
+    struct dj_pack_text line = d_internal_next_line(_data,
+                                                    &pos);
 
     _fields->count = 0u;
 
@@ -388,8 +389,8 @@ d_http1_parse_fields(
     while (line.length > 0u)
     {
         struct dj_http1_field    field  = { .name = { NULL, 0u } };
-        const enum dj_http_error parsed = d_http1_parse_field(line,
-                                                              &field);
+        const enum dj_http_error parsed = d_internal_parse_field(line,
+                                                                 &field);
 
         // a refused line, or no room for a good one
         if ( (parsed != D_HTTP_OK) ||
@@ -401,8 +402,8 @@ d_http1_parse_fields(
 
         _fields->items[_fields->count] = field;
         _fields->count                += 1u;
-        line                           = d_http1_next_line(_data,
-                                                           &pos);
+        line                           = d_internal_next_line(_data,
+                                                              &pos);
     }
 
     return D_HTTP_OK;
@@ -422,7 +423,7 @@ d_http1_parse_fields(
  */
 static
 enum dj_http_error
-d_http1_classify_target(
+d_internal_classify_target(
     struct dj_http1_request* _out
 )
 {
@@ -486,22 +487,22 @@ d_http1_classify_target(
  */
 static
 enum dj_http_error
-d_http1_parse_request_line(
+d_internal_parse_request_line(
     struct dj_pack_text      _line,
     struct dj_http1_request* _out
 )
 {
-    const size_t first  = d_http1_find(_line,
-                                       0u,
-                                       ' ');
-    const size_t second = d_http1_find(_line,
-                                       first + 1u,
-                                       ' ');
+    const size_t first  = d_internal_find(_line,
+                                          0u,
+                                          ' ');
+    const size_t second = d_internal_find(_line,
+                                          first + 1u,
+                                          ' ');
 
     // a CR the line's end did not claim
-    if (d_http1_find(_line,
-                     0u,
-                     '\r') < _line.length)
+    if (d_internal_find(_line,
+                        0u,
+                        '\r') < _line.length)
     {
         return D_HTTP_ERROR_LINE_ENDING;
     }
@@ -511,19 +512,19 @@ d_http1_parse_request_line(
          (second >= _line.length)       ||
          (second == first + 1u)         ||
          (second + 1u == _line.length)  ||
-         (d_http1_find(_line,
-                       second + 1u,
-                       ' ') < _line.length) )
+         (d_internal_find(_line,
+                          second + 1u,
+                          ' ') < _line.length) )
     {
         return D_HTTP_ERROR_START_LINE;
     }
 
-    _out->method_name = d_http1_view(_line,
-                                     0u,
-                                     first);
-    _out->target      = d_http1_view(_line,
-                                     first + 1u,
-                                     second);
+    _out->method_name = d_internal_view(_line,
+                                        0u,
+                                        first);
+    _out->target      = d_internal_view(_line,
+                                        first + 1u,
+                                        second);
 
     // the method, then the version, then the target's form
     if (d_http_method_parse(_out->method_name,
@@ -533,15 +534,15 @@ d_http1_parse_request_line(
     }
 
     // HTTP/1.x
-    if (d_http_version_parse(d_http1_view(_line,
-                                          second + 1u,
-                                          _line.length),
+    if (d_http_version_parse(d_internal_view(_line,
+                                             second + 1u,
+                                             _line.length),
                              &_out->version) != D_HTTP_OK)
     {
         return D_HTTP_ERROR_VERSION;
     }
 
-    return d_http1_classify_target(_out);
+    return d_internal_classify_target(_out);
 }
 
 /**
@@ -556,7 +557,7 @@ d_http1_parse_request_line(
  */
 static
 enum dj_http_error
-d_http1_check_host(
+d_internal_check_host(
     const struct dj_http1_request* _out
 )
 {
@@ -567,10 +568,9 @@ d_http1_check_host(
                                                             name,
                                                             0u);
     const size_t              second = (first < count)
-                                           ? d_http1_fields_index(
-                                                 &_out->fields,
-                                                 name,
-                                                 first + 1u)
+                                           ? d_http1_fields_index(&_out->fields,
+                                                                  name,
+                                                                  first + 1u)
                                            : count;
     struct dj_net_url         url    = { .port = 0u };
 
@@ -604,15 +604,15 @@ d_http1_check_host(
  */
 static
 enum dj_http_error
-d_http1_parse_status_line(
+d_internal_parse_status_line(
     struct dj_pack_text       _line,
     struct dj_http1_response* _out
 )
 {
     // a CR the line's end did not claim
-    if (d_http1_find(_line,
-                     0u,
-                     '\r') < _line.length)
+    if (d_internal_find(_line,
+                        0u,
+                        '\r') < _line.length)
     {
         return D_HTTP_ERROR_LINE_ENDING;
     }
@@ -627,27 +627,27 @@ d_http1_parse_status_line(
     }
 
     // HTTP/1.x
-    if (d_http_version_parse(d_http1_view(_line,
-                                          0u,
-                                          8u),
+    if (d_http_version_parse(d_internal_view(_line,
+                                             0u,
+                                             8u),
                              &_out->version) != D_HTTP_OK)
     {
         return D_HTTP_ERROR_VERSION;
     }
 
     // three digits, 100 to 599
-    if (d_http_status_parse(d_http1_view(_line,
-                                         9u,
-                                         12u),
+    if (d_http_status_parse(d_internal_view(_line,
+                                            9u,
+                                            12u),
                             &_out->status) != D_HTTP_OK)
     {
         return D_HTTP_ERROR_STATUS;
     }
 
-    _out->reason = d_http1_view(_line,
-                                (_line.length > 12u) ? 13u
-                                                     : 12u,
-                                _line.length);
+    _out->reason = d_internal_view(_line,
+                                   (_line.length > 12u) ? 13u
+                                                        : 12u,
+                                   _line.length);
 
     // each byte of the reason: text, a space, or a tab
     for (size_t i = 0u; i < _out->reason.length; ++i)
@@ -737,10 +737,10 @@ d_http1_parse_request(
     }
 
     size_t             end    = 0u;
-    enum dj_http_error result = d_http1_scan(_parser,
-                                             _data,
-                                             true,
-                                             &end);
+    enum dj_http_error result = d_internal_scan(_parser,
+                                                _data,
+                                                true,
+                                                &end);
     size_t             pos    = _parser->start;
 
     // not ended yet: the scan keeps its place
@@ -754,23 +754,23 @@ d_http1_parse_request(
     // the request line
     if (result == D_HTTP_OK)
     {
-        result = d_http1_parse_request_line(d_http1_next_line(_data,
-                                                              &pos),
-                                            _out);
+        result = d_internal_parse_request_line(d_internal_next_line(_data,
+                                                                    &pos),
+                                               _out);
     }
 
     // the fields
     if (result == D_HTTP_OK)
     {
-        result = d_http1_parse_fields(_data,
-                                      pos,
-                                      &_out->fields);
+        result = d_internal_parse_fields(_data,
+                                         pos,
+                                         &_out->fields);
     }
 
     // the Host rule
     if (result == D_HTTP_OK)
     {
-        result = d_http1_check_host(_out);
+        result = d_internal_check_host(_out);
     }
 
     // the head's length, for the caller to find what follows
@@ -808,10 +808,10 @@ d_http1_parse_response(
     }
 
     size_t             end    = 0u;
-    enum dj_http_error result = d_http1_scan(_parser,
-                                             _data,
-                                             false,
-                                             &end);
+    enum dj_http_error result = d_internal_scan(_parser,
+                                                _data,
+                                                false,
+                                                &end);
     size_t             pos    = _parser->start;
 
     // not ended yet: the scan keeps its place
@@ -825,17 +825,17 @@ d_http1_parse_response(
     // the status line
     if (result == D_HTTP_OK)
     {
-        result = d_http1_parse_status_line(d_http1_next_line(_data,
-                                                             &pos),
-                                           _out);
+        result = d_internal_parse_status_line(d_internal_next_line(_data,
+                                                                   &pos),
+                                              _out);
     }
 
     // the fields
     if (result == D_HTTP_OK)
     {
-        result = d_http1_parse_fields(_data,
-                                      pos,
-                                      &_out->fields);
+        result = d_internal_parse_fields(_data,
+                                         pos,
+                                         &_out->fields);
     }
 
     // the head's length, for the caller to find what follows

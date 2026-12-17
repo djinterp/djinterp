@@ -78,11 +78,26 @@ function(_private _file _text)
     endif()
 endfunction()
 
+# a file whose lines end CR LF on every platform: file(WRITE) leaves line
+# ends to the platform's C runtime, which on Windows writes each "\n" as
+# "\r\n" and so would make a CR LF a CR CR LF; configure_file sets them
+# itself. _text's lines end "\n"; nothing is substituted, as it holds no
+# @name@ and @ONLY leaves ${...} alone.
+function(_crlf _file _text)
+    file(WRITE "${WORK}/${_file}.lf" "${_text}")
+    configure_file("${WORK}/${_file}.lf" "${WORK}/${_file}"
+                   @ONLY NEWLINE_STYLE CRLF)
+    file(REMOVE "${WORK}/${_file}.lf")
+endfunction()
+
 # the module: any bytes will do, since dkey signs what it is given
 file(WRITE "${WORK}/example.so" "these bytes stand for a module\n")
 
 _private(pass.txt  "correct horse battery staple\n")
-_private(pass2.txt "another long passphrase\r\n")
+_crlf(pass2.txt "another long passphrase\n")
+if (NOT CMAKE_HOST_WIN32)
+    file(CHMOD "${WORK}/pass2.txt" PERMISSIONS OWNER_READ OWNER_WRITE)
+endif()
 _private(wrong.txt "not the passphrase\n")
 _private(short.txt "short\n")
 
@@ -190,8 +205,7 @@ string(REPLACE "version: 1.2.3" "version: 1.2.4" _changed "${_signature}")
 file(WRITE "${WORK}/example.so.djsig" "${_changed}")
 _dkey(verify public.key example.so)
 _check("signature_changed" _status EQUAL 1)
-string(REPLACE "\n" "\r\n" _changed "${_signature}")
-file(WRITE "${WORK}/example.so.djsig" "${_changed}")
+_crlf(example.so.djsig "${_signature}")
 _dkey(verify public.key example.so)
 _check("signature_respelled" _status EQUAL 1)
 file(WRITE "${WORK}/example.so.djsig" "${_signature}")
@@ -258,7 +272,7 @@ _dkey(attach public.key example.so made.hex --output attached.djsig
 file(READ "${WORK}/attached.djsig" _attached)
 _check("attach" _status EQUAL 0 AND _attached STREQUAL _signature)
 string(TOUPPER "${_made}" _upper)
-file(WRITE "${WORK}/made_upper.hex" "${_upper}\r\n")
+_crlf(made_upper.hex "${_upper}\n")
 _dkey(attach public.key example.so made_upper.hex --output upper.djsig)
 file(READ "${WORK}/upper.djsig" _upper_signature)
 _check("attach_uppercase_crlf" _status EQUAL 0 AND

@@ -41,7 +41,7 @@
 // djinterp
 #include "./float_order.h"   // d_math_next_up_*,
                              // d_internal_math_binade_of_*
-#include "./math_common.h"   // D_MATH_FN
+#include "./math_common.h"   // D_CONSTEXPR_CPP14_INLINE
 // the parts before this one whose names it uses
 #include "./exact_arithmetic.h"
 
@@ -65,7 +65,7 @@
 // it, so that it is the family's, as sqrt_pure's is. -0 stays -0, a negative or
 // NaN gives NaN, +inf stays +inf.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_sqrt_pure_f(
     float _x
 )
@@ -101,7 +101,7 @@ d_internal_math_sqrt_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_sqrt_lib_f(
     float _x
 )
@@ -158,7 +158,7 @@ d_math_sqrt_f(
 // it, so that it is the family's, as sqrt_pure's is. -0 stays -0, a negative or
 // NaN gives NaN, +inf stays +inf.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_sqrt_pure_dbl(
     double _x
 )
@@ -194,7 +194,7 @@ d_internal_math_sqrt_pure_dbl(
     }
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_sqrt_lib_dbl(
     double _x
 )
@@ -251,7 +251,7 @@ d_math_sqrt_dbl(
 // it, so that it is the family's, as sqrt_pure's is. -0 stays -0, a negative or
 // NaN gives NaN, +inf stays +inf.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_sqrt_pure_ldbl(
     long double _x
 )
@@ -287,7 +287,7 @@ d_internal_math_sqrt_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_sqrt_lib_ldbl(
     long double _x
 )

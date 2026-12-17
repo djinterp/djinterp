@@ -10,6 +10,13 @@
 * The types alias the backend's own; every operation returns a
 * dj_mutex_result_t, 0 on success and negative on failure, whichever backend
 * answered.
+*   On Windows a mutex is a small monitor from Vista on (a slim lock that
+* guards the owner's id, and a condition variable its lockers wait on), so a
+* condition variable can give it up and sleep in one step; before Vista it is
+* a Win32 mutex, and a condition variable is a queue of waiters, each woken
+* by an event of its own. A key's destructor runs through fiber-local
+* storage from Vista on. Every timed wait takes an absolute time and works
+* out what is left of it each time it wakes.
 *   Where the C library hides POSIX in a strict ISO mode, every file that
 * includes this header builds with -D_XOPEN_SOURCE=700 (the C guide's rule):
 * glibc declares pthread_rwlock_t only then.
@@ -35,7 +42,7 @@
 * path:      /inc/djinterp/c/sync/dmutex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -162,23 +169,51 @@ TABLE OF CONTENTS
 #endif  // D_MUTEX_HAS_WINDOWS_THREADS
 
 // D_MUTEX_HAS_WINDOWS_SRWLOCK
-//   feature: 1 when Windows' slim read-write locks are there (Vista and
-// later).
+//   feature: 1 when Windows' slim read-write locks serve as the read-write
+// lock: their try forms came with Windows 7, so Vista itself builds the lock
+// from a mutex and two condition variables.
 #if D_MUTEX_HAS_WINDOWS_THREADS && defined(_WIN32_WINNT) &&                  \
-    (_WIN32_WINNT >= 0x0600)
+    (_WIN32_WINNT >= 0x0601)
     #define D_MUTEX_HAS_WINDOWS_SRWLOCK 1
 #else
     #define D_MUTEX_HAS_WINDOWS_SRWLOCK 0
 #endif
 
 // D_MUTEX_HAS_WINDOWS_CONDITION_VARIABLE
-//   feature: 1 when Windows' condition variables are there (Vista and later).
+//   feature: 1 when Windows' condition variables and slim locks are there
+// (Vista and later): the mutex is then a monitor built on them.
 #if D_MUTEX_HAS_WINDOWS_THREADS && defined(_WIN32_WINNT) &&                  \
     (_WIN32_WINNT >= 0x0600)
     #define D_MUTEX_HAS_WINDOWS_CONDITION_VARIABLE 1
 #else
     #define D_MUTEX_HAS_WINDOWS_CONDITION_VARIABLE 0
 #endif
+
+// D_MUTEX_HAS_WINDOWS_FLS
+//   feature: 1 when Windows' fiber-local storage is there (Vista and later),
+// whose callback runs a key's destructor when a thread ends.
+#if D_MUTEX_HAS_WINDOWS_THREADS && defined(_WIN32_WINNT) &&                  \
+    (_WIN32_WINNT >= 0x0600)
+    #define D_MUTEX_HAS_WINDOWS_FLS 1
+#else
+    #define D_MUTEX_HAS_WINDOWS_FLS 0
+#endif
+
+// D_MUTEX_HAS_WINDOWS_INIT_ONCE
+//   feature: 1 when Windows' one-time initialization is there (Vista and
+// later); before it, d_call_once runs on an interlocked flag.
+#if D_MUTEX_HAS_WINDOWS_THREADS && defined(_WIN32_WINNT) &&                  \
+    (_WIN32_WINNT >= 0x0600)
+    #define D_MUTEX_HAS_WINDOWS_INIT_ONCE 1
+#else
+    #define D_MUTEX_HAS_WINDOWS_INIT_ONCE 0
+#endif
+
+// forward declarations
+//   the Windows backend's records that dmutex.c alone knows the fields of:
+// a condition variable's waiter before Vista, and a key from Vista on
+struct dj_cond_waiter;
+struct dj_tss_key;
 
 D_EXTERN_C_BEGIN
 
@@ -195,11 +230,19 @@ D_EXTERN_C_BEGIN
     typedef mtx_t dj_mutex_t;
 #elif D_MUTEX_HAS_PTHREAD
     typedef pthread_mutex_t dj_mutex_t;
+#elif D_MUTEX_HAS_WINDOWS_THREADS && D_MUTEX_HAS_WINDOWS_CONDITION_VARIABLE
+    typedef struct dj_mutex_t
+    {
+        SRWLOCK            guard;     // guards `owner`
+        CONDITION_VARIABLE released;  // lockers wait here for the owner
+        DWORD              owner;     // the holding thread's id; 0 for none
+    } dj_mutex_t;
 #elif D_MUTEX_HAS_WINDOWS_THREADS
     typedef struct dj_mutex_t
     {
-        HANDLE handle;
-        bool   is_recursive;
+        HANDLE handle;  // a Win32 mutex
+        DWORD  owner;   // the holding thread's id, which only that thread
+                        // tests; 0 for none
     } dj_mutex_t;
 #else
     #error "No mutex implementation available for this platform"
@@ -247,8 +290,8 @@ D_EXTERN_C_BEGIN
 // 2.3    Condition variables
 //------------------------------------------------------------------------------
 // dj_cond_t
-//   type: a condition variable. Before Vista, Windows has none, and an event
-// stands in for one.
+//   type: a condition variable. Before Vista, Windows has none, and a queue of
+// waiters stands in for one, each waiter woken by an event of its own.
 #if D_MUTEX_HAS_C11_THREADS
     typedef cnd_t dj_cond_t;
 #elif D_MUTEX_HAS_PTHREAD
@@ -258,9 +301,9 @@ D_EXTERN_C_BEGIN
 #elif D_MUTEX_HAS_WINDOWS_THREADS
     typedef struct dj_cond_t
     {
-        HANDLE event;
-        int    waiters_count;
-        CRITICAL_SECTION waiters_count_lock;
+        CRITICAL_SECTION       lock;  // guards the queue
+        struct dj_cond_waiter* head;  // the first waiter, woken first
+        struct dj_cond_waiter* tail;  // the last waiter
     } dj_cond_t;
 #else
     typedef struct dj_cond_t
@@ -277,6 +320,8 @@ D_EXTERN_C_BEGIN
     typedef tss_t dj_tss_t;
 #elif D_MUTEX_HAS_PTHREAD
     typedef pthread_key_t dj_tss_t;
+#elif D_MUTEX_HAS_WINDOWS_THREADS && D_MUTEX_HAS_WINDOWS_FLS
+    typedef struct dj_tss_key* dj_tss_t;
 #elif D_MUTEX_HAS_WINDOWS_THREADS
     typedef DWORD dj_tss_t;
 #else
@@ -295,8 +340,13 @@ typedef void (*dj_tss_dtor_t)(void*);
     typedef once_flag dj_once_flag_t;
 #elif D_MUTEX_HAS_PTHREAD
     typedef pthread_once_t dj_once_flag_t;
-#elif D_MUTEX_HAS_WINDOWS_THREADS
+#elif D_MUTEX_HAS_WINDOWS_THREADS && D_MUTEX_HAS_WINDOWS_INIT_ONCE
     typedef INIT_ONCE dj_once_flag_t;
+#elif D_MUTEX_HAS_WINDOWS_THREADS
+    typedef struct dj_once_flag_t
+    {
+        volatile LONG state;  // 0 not run, 1 running, 2 run
+    } dj_once_flag_t;
 #else
     typedef struct dj_once_flag_t
     {
@@ -314,7 +364,7 @@ typedef void (*dj_once_func_t)(void);
     #define D_ONCE_FLAG_INIT ONCE_FLAG_INIT
 #elif D_MUTEX_HAS_PTHREAD
     #define D_ONCE_FLAG_INIT PTHREAD_ONCE_INIT
-#elif D_MUTEX_HAS_WINDOWS_THREADS
+#elif D_MUTEX_HAS_WINDOWS_THREADS && D_MUTEX_HAS_WINDOWS_INIT_ONCE
     #define D_ONCE_FLAG_INIT INIT_ONCE_STATIC_INIT
 #else
     #define D_ONCE_FLAG_INIT {0}
@@ -334,7 +384,8 @@ typedef void (*dj_once_func_t)(void);
 #elif D_MUTEX_HAS_WINDOWS_THREADS && D_MUTEX_HAS_WINDOWS_SRWLOCK
     typedef struct dj_rwlock_t
     {
-        SRWLOCK srwlock;
+        SRWLOCK srwlock;    // the lock
+        bool    exclusive;  // set by its writer while it holds it
     } dj_rwlock_t;
 #else
     typedef struct dj_rwlock_t
@@ -354,7 +405,7 @@ typedef void (*dj_once_func_t)(void);
 // portable caller calls d_rwlock_init.
 #if D_MUTEX_HAS_WINDOWS_THREADS && D_MUTEX_HAS_WINDOWS_SRWLOCK &&            \
     !D_MUTEX_HAS_PTHREAD
-    #define D_RWLOCK_INIT { SRWLOCK_INIT }
+    #define D_RWLOCK_INIT { SRWLOCK_INIT, false }
 #endif  // D_RWLOCK_INIT
 
 // 2.7    Results
@@ -469,10 +520,6 @@ d_mutex_unlock(
 
 /**
  * @brief Locks a mutex, waiting for it until a time.
- *
- * @warning On Windows the backend reads `_timeout` as a duration from now, not
- *          as an absolute time: a difference from the other backends, reported
- *          to be fixed.
  *
  * @param[in,out] _mutex    the mutex.
  * @param[in]     _timeout  the time to give up at: an absolute time by the
@@ -657,9 +704,10 @@ d_thread_equal(
 /**
  * @brief Creates a key for a value each thread holds its own copy of.
  *
- * @warning On Windows the backend ignores `_dtor`: no destructor runs when a
- *          thread ends, so what a thread's value owns leaks there; reported
- *          to be fixed.
+ * @warning On Windows before Vista (no fiber-local storage) the backend
+ *          ignores `_dtor`: no destructor runs when a thread ends, so what a
+ *          thread's value owns leaks there. From Vista on it allocates a
+ *          small record for the key, and one for each thread's value.
  *
  * @param[out] _key   receives the key.
  * @param[in]  _dtor  called with a thread's non-`NULL` value when that thread
@@ -676,6 +724,8 @@ d_tss_create(
  * @brief Deletes a key; no destructor runs for the values it held.
  *
  * @param[in] _key  the key.
+ * @pre no thread that holds a value for it ends meanwhile: on Windows the
+ *      key's record goes with it, and such a thread's end would read it.
  * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
  */
 int
@@ -749,9 +799,6 @@ d_cond_signal(
 /**
  * @brief Wakes every thread waiting on a condition variable.
  *
- * @warning On the Windows backend without condition variables (before Vista) a
- *          broadcast wakes one thread, as d_cond_signal does.
- *
  * @param[in,out] _cond  the condition variable.
  * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
  */
@@ -764,13 +811,6 @@ d_cond_broadcast(
  * @brief Unlocks a mutex and waits on a condition variable, then locks the
  *        mutex again.
  *
- * @warning On Windows with condition variables (Vista and later, so every
- *          current toolchain) the backend hands SleepConditionVariableCS the
- *          mutex as though it were a critical section, which it is not: the
- *          wait fails or corrupts memory there; reported to be fixed.
- *          Before Vista the backend's condition variable is an event that
- *          nothing resets, so after the first signal every wait returns at
- *          once.
  * @note A wait may end without a signal: test the condition again, in a loop.
  *
  * @param[in,out] _cond   the condition variable.
@@ -786,10 +826,6 @@ d_cond_wait(
 
 /**
  * @brief Waits on a condition variable as d_cond_wait does, until a time.
- *
- * @warning On Windows the backend reads `_timeout` as a duration from now, not
- *          as an absolute time: a difference from the other backends, reported
- *          to be fixed. It also has d_cond_wait's fault there.
  *
  * @param[in,out] _cond     the condition variable.
  * @param[in,out] _mutex    the mutex the waiter holds.
@@ -886,10 +922,6 @@ d_rwlock_trywrlock(
  * @brief Gives back a read-write lock the calling thread holds, for reading or
  *        for writing.
  *
- * @warning On Windows the backend always releases the lock as its writer
- *          would; giving back a lock held for reading is undefined there;
- *          reported to be fixed.
- *
  * @param[in,out] _rwlock  the lock.
  * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
  */
@@ -942,10 +974,6 @@ d_rwlock_timedwrlock(
 /**
  * @brief Runs a function exactly once for a flag, however many threads call.
  *
- * @warning On Windows the backend calls InitOnceExecuteOnce, which came with
- *          Vista, so a build for an earlier Windows (_WIN32_WINNT below
- *          0x0600, which no current toolchain sets unless asked) stops here;
- *          reported to be fixed.
  * @note Where the build finds no thread API (neither C11, POSIX nor Windows),
  *       the flag is a plain one, which only one thread may use.
  *

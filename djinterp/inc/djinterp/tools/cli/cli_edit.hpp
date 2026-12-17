@@ -62,11 +62,11 @@ TABLE OF CONTENTS
 #include <string>  // std::string
 // djinterp
 #include "../../cpp/djinterp.hpp"                         // framework root
-#include "../../modules/parse/cpp/cli/arg_parser/arg_parser.hpp"  // command,
-                                                                  // option,
+#include "../../modules/parse/cpp/cli/arg_parser/arg_parser.hpp"  // DCommand,
+                                                                  // DOption,
                                                                   // DCString,
-                                                                  // text,
-                                                                  // status
+                                                                  // DText,
+                                                                  // DStatus
 #include "./c/cli_edit.h"                                 // dj_cli_edit, the C
                                                           // calls
 #include "./cli_program.hpp"                              // DProgram
@@ -132,9 +132,9 @@ public:
      * @return the operand; a NULL handle when it could not be added, the
      *         program's run then saying why.
      */
-    cli::option add_operand(
+    cli::DOption add_operand(
         DProgram&    _program,
-        cli::command _command,
+        cli::DCommand _command,
         DCString     _name,
         DCString     _what
     ) D_NOEXCEPT;
@@ -151,9 +151,9 @@ public:
      * @param[out]    _file     the string, which must outlive the parse.
      * @return the operand, or a NULL handle, as above.
      */
-    cli::option add_operand(
+    cli::DOption add_operand(
         DProgram&    _program,
-        cli::command _command,
+        cli::DCommand _command,
         DCString     _name,
         DCString     _what,
         std::string& _file
@@ -170,9 +170,9 @@ public:
      * @param[in]     _what     what the command changes, as its help names it.
      * @return the C call's status: ok; or the first failure.
      */
-    cli::status add_options(
+    cli::DStatus add_options(
         DProgram&    _program,
-        cli::command _command,
+        cli::DCommand _command,
         DCString     _what
     ) D_NOEXCEPT;
 
@@ -206,7 +206,7 @@ public:
      */
     int write(
         const DProgram& _program,
-        const text&     _data
+        const DText&     _data
     ) const D_NOEXCEPT;
 
     /**
@@ -255,14 +255,14 @@ DEdit::add_operand
   The C call, d_cli_edit_add_operand, on the program's record.
 */
 inline
-cli::option DEdit::add_operand(
+cli::DOption DEdit::add_operand(
     DProgram&    _program,
-    cli::command _command,
+    cli::DCommand _command,
     DCString     _name,
     DCString     _what
 ) D_NOEXCEPT
 {
-    return cli::option(d_cli_edit_add_operand(&_program.kit(),
+    return cli::DOption(d_cli_edit_add_operand(&_program.kit(),
                                               _command.get(),
                                               &m_edit,
                                               _name.get(),
@@ -274,15 +274,15 @@ DEdit::add_operand
   As the first, the operand then bound to the string once it is made.
 */
 inline
-cli::option DEdit::add_operand(
+cli::DOption DEdit::add_operand(
     DProgram&    _program,
-    cli::command _command,
+    cli::DCommand _command,
     DCString     _name,
     DCString     _what,
     std::string& _file
 )
 {
-    cli::option operand = add_operand(_program,
+    cli::DOption operand = add_operand(_program,
                                       _command,
                                       _name,
                                       _what);
@@ -301,13 +301,13 @@ DEdit::add_options
   The C call: d_cli_edit_add_options, on the program's record.
 */
 inline
-cli::status DEdit::add_options(
+cli::DStatus DEdit::add_options(
     DProgram&    _program,
-    cli::command _command,
+    cli::DCommand _command,
     DCString     _what
 ) D_NOEXCEPT
 {
-    return cli::status(d_cli_edit_add_options(&_program.kit(),
+    return cli::DStatus(d_cli_edit_add_options(&_program.kit(),
                                               _command.get(),
                                               &m_edit,
                                               _what.get()));
@@ -346,7 +346,7 @@ DEdit::write
 inline
 int DEdit::write(
     const DProgram& _program,
-    const text&     _data
+    const DText&     _data
 ) const D_NOEXCEPT
 {
     return d_cli_edit_write(&_program.kit(),

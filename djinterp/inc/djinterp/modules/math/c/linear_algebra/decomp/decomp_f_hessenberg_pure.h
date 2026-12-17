@@ -46,7 +46,7 @@
                                            // d_internal_math_abs_*, _nan_*
 #include "../../core/float_order.h"        // d_internal_math_binade_of_*,
                                            // _pow2_*
-#include "../../core/math_common.h"        // D_MATH_FN
+#include "../../core/math_common.h"        // D_CONSTEXPR_CPP14_INLINE
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -112,7 +112,7 @@ struct dj_internal_decomp_scaling_f
 // binade, found exactly (float_order.h), after a lift by 2^P where that
 // magnitude is subnormal. Not finite, or zero, when an entry is NaN or
 // infinite, or every entry is zero; pre and power are then 1.
-D_MATH_FN struct dj_internal_decomp_scaling_f
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_decomp_scaling_f
 d_internal_decomp_scaling_of_f(
     const float* _a,
     size_t       _count
@@ -247,7 +247,7 @@ d_decomp_balance_back_f(
 //   the swap balancing makes to isolate an eigenvalue: columns _i and _j in
 // rows 0 to _l, then rows _i and _j in columns _k to n - 1 - a similarity
 // by a permutation.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_swap_isolated_f(
     float* _a,
     size_t _n,
@@ -791,7 +791,7 @@ d_internal_decomp_small_solve_f(
 //   eigenvalue _j, _re + _im i, put where the caller asked: into _values[_j]
 // unless _values is NULL, its real part into _real[_j] unless _real is NULL,
 // and *_complex set where _im is not zero, unless _complex is NULL.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_put_f(
     struct dj_complex_f* _values,
     float*               _real,
@@ -826,7 +826,7 @@ d_internal_decomp_put_f(
 // t3 = t1 v3, to the three entries at _x, _x + _step and _x + 2 _step, or
 // with _three false the reflector of (1, v2) to the first two: each entry
 // less its share of their sum, as LAPACK's dlahqr writes it.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_reflect3_f(
     float* _x,
     size_t _step,
@@ -869,7 +869,7 @@ d_internal_decomp_reflect3_f(
 // d_internal_decomp_rotate_f
 //   the plane rotation (x, y) -> (cs x + sn y, cs y - sn x) of the _count
 // pairs _x[0], _y[0], _x[_stride], _y[_stride], ..., as BLAS's drot.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_rotate_f(
     float* _x,
     float* _y,
@@ -902,7 +902,7 @@ d_internal_decomp_rotate_f(
 // s = _y / r, formed on the pair divided by its larger magnitude, so that
 // the sum of squares neither overflows nor underflows. (1, 0, 0) for
 // (0, 0).
-D_MATH_FN struct dj_internal_decomp_rotation_f
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_decomp_rotation_f
 d_internal_decomp_rotation_of_pure_f(
     float _x,
     float _y
@@ -942,7 +942,7 @@ d_internal_decomp_rotation_of_pure_f(
 // bottom up is rotated into the one above it, the rotation applied to both
 // rows and both columns - a similarity, so the eigenvalues stay. The
 // entries below the subdiagonal end exactly zero. Q is not formed.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_hessenberg_pure_f(
     float* _h,
     size_t _n
@@ -1014,7 +1014,7 @@ d_internal_decomp_hessenberg_pure_f(
 // root of 1 and the smaller's ratio to it squared, so that nothing on the
 // way overflows or underflows; the larger magnitude itself where the
 // smaller is zero or the larger infinite; a NaN for a NaN.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_decomp_hypot_pure_f(
     float _x,
     float _y
@@ -1056,7 +1056,7 @@ d_internal_decomp_hypot_pure_f(
 // entries scaled exactly by a power of two to a largest magnitude in [1, 2),
 // scaled back (S256); with a NaN or an infinity among them, or all zero, the
 // sum's own root.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_decomp_norm_pure_f(
     const float* _x,
     size_t       _count,
@@ -1458,7 +1458,7 @@ d_internal_decomp_balance_pure_f(
 // its epsilon, the vector is lifted first and beta lowered after. *_alpha
 // becomes beta, _x becomes v's tail, and tau is returned: 0, H = I, where x
 // is zero.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_decomp_reflector_pure_f(
     float* _alpha,
     float* _x,

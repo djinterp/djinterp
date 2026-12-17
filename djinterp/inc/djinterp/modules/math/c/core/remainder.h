@@ -39,7 +39,7 @@
 * library's wherever it has the function; in C++ the pure one in a constant
 * evaluation wherever the compiler can tell one. It compiles as C, and as C++
 * from ISO strict C++98; its pure bodies and kernels are constant expressions
-* from C++14 (math_common.h's D_MATH_FN).
+* from C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/core/remainder.h
@@ -82,7 +82,7 @@ TABLE OF CONTENTS
 #include <stddef.h>          // NULL
 // djinterp
 #include "./exact_arithmetic.h"  // d_internal_math_nan_*
-#include "./math_common.h"   // D_MATH_FN
+#include "./math_common.h"   // D_CONSTEXPR_CPP14_INLINE
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -111,7 +111,7 @@ TABLE OF CONTENTS
 // gives NaN; an infinite y gives x; NaN gives NaN. fmod is the C library's,
 // exact too: the two agree bit for bit.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_fmod_pure_f(
     float _x,
     float _y
@@ -183,7 +183,7 @@ d_internal_math_fmod_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_fmod_lib_f(
     float _x,
     float _y
@@ -233,7 +233,7 @@ d_math_fmod_f(
 // agree bit for bit. C++ before C++11 has no remainder, so there it is
 // remainder_pure.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_remainder_pure_f(
     float _x,
     float _y
@@ -311,7 +311,7 @@ d_internal_math_remainder_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_remainder_lib_f(
     float _x,
     float _y
@@ -367,7 +367,7 @@ d_math_remainder_f(
 // remquo_pure gives 0. C++ before C++11 has no remquo, so there it is
 // remquo_pure.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_remquo_pure_f(
     float _x,
     float _y,
@@ -481,7 +481,7 @@ d_internal_math_remquo_pure_f(
     return result;
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_remquo_lib_f(
     float _x,
     float _y,
@@ -545,7 +545,7 @@ d_math_remquo_f(
 // gives NaN; an infinite y gives x; NaN gives NaN. fmod is the C library's,
 // exact too: the two agree bit for bit.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_fmod_pure_dbl(
     double _x,
     double _y
@@ -617,7 +617,7 @@ d_internal_math_fmod_pure_dbl(
     }
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_fmod_lib_dbl(
     double _x,
     double _y
@@ -667,7 +667,7 @@ d_math_fmod_dbl(
 // agree bit for bit. C++ before C++11 has no remainder, so there it is
 // remainder_pure.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_remainder_pure_dbl(
     double _x,
     double _y
@@ -745,7 +745,7 @@ d_internal_math_remainder_pure_dbl(
     }
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_remainder_lib_dbl(
     double _x,
     double _y
@@ -801,7 +801,7 @@ d_math_remainder_dbl(
 // remquo_pure gives 0. C++ before C++11 has no remquo, so there it is
 // remquo_pure.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_remquo_pure_dbl(
     double _x,
     double _y,
@@ -915,7 +915,7 @@ d_internal_math_remquo_pure_dbl(
     return result;
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_remquo_lib_dbl(
     double _x,
     double _y,
@@ -979,7 +979,7 @@ d_math_remquo_dbl(
 // gives NaN; an infinite y gives x; NaN gives NaN. fmod is the C library's,
 // exact too: the two agree bit for bit.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_fmod_pure_ldbl(
     long double _x,
     long double _y
@@ -1051,7 +1051,7 @@ d_internal_math_fmod_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_fmod_lib_ldbl(
     long double _x,
     long double _y
@@ -1101,7 +1101,7 @@ d_math_fmod_ldbl(
 // agree bit for bit. C++ before C++11 has no remainder, so there it is
 // remainder_pure.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_remainder_pure_ldbl(
     long double _x,
     long double _y
@@ -1179,7 +1179,7 @@ d_internal_math_remainder_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_remainder_lib_ldbl(
     long double _x,
     long double _y
@@ -1235,7 +1235,7 @@ d_math_remainder_ldbl(
 // remquo_pure gives 0. C++ before C++11 has no remquo, so there it is
 // remquo_pure.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_remquo_pure_ldbl(
     long double _x,
     long double _y,
@@ -1349,7 +1349,7 @@ d_internal_math_remquo_pure_ldbl(
     return result;
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_remquo_lib_ldbl(
     long double _x,
     long double _y,
@@ -1405,7 +1405,7 @@ d_math_remquo_ldbl(
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_fmod_pure(
     float _x,
     float _y
@@ -1414,7 +1414,7 @@ d_internal_math_fmod_pure(
     return d_internal_math_fmod_pure_f(_x, _y);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_remainder_pure(
     float _x,
     float _y
@@ -1423,7 +1423,7 @@ d_internal_math_remainder_pure(
     return d_internal_math_remainder_pure_f(_x, _y);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_remquo_pure(
     float _x,
     float _y,
@@ -1461,7 +1461,7 @@ d_math_remquo(
     return d_math_remquo_f(_x, _y, _quo);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_fmod_pure(
     double _x,
     double _y
@@ -1470,7 +1470,7 @@ d_internal_math_fmod_pure(
     return d_internal_math_fmod_pure_dbl(_x, _y);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_remainder_pure(
     double _x,
     double _y
@@ -1479,7 +1479,7 @@ d_internal_math_remainder_pure(
     return d_internal_math_remainder_pure_dbl(_x, _y);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_remquo_pure(
     double _x,
     double _y,
@@ -1517,7 +1517,7 @@ d_math_remquo(
     return d_math_remquo_dbl(_x, _y, _quo);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_fmod_pure(
     long double _x,
     long double _y
@@ -1526,7 +1526,7 @@ d_internal_math_fmod_pure(
     return d_internal_math_fmod_pure_ldbl(_x, _y);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_remainder_pure(
     long double _x,
     long double _y
@@ -1535,7 +1535,7 @@ d_internal_math_remainder_pure(
     return d_internal_math_remainder_pure_ldbl(_x, _y);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_remquo_pure(
     long double _x,
     long double _y,

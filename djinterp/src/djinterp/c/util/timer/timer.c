@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/util/timer/timer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/timer/timer.h"  // corresponding header
 // std
@@ -19,7 +19,8 @@
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // dj_counter_type
 #include "../../../../../inc/djinterp/c/dtime.h"  // d_monotonic_time_ns
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, UINT32_MAX
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t,
+                                                          // UINT32_MAX
 
 
 //==============================================================================

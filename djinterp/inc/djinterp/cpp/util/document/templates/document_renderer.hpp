@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -89,8 +89,9 @@ TABLE OF CONTENTS
 #include <string>   // std::string, std::to_string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
-#include "./document_attributes.hpp"  // DDocAttributes, attr_*, DTextAlignment
+#include "../../../djinterp.hpp"           // framework root
+#include "./document_attributes.hpp"       // DDocAttributes, attr_*,
+                                           // DTextAlignment
 #include "../../output/output_stream.hpp"  // DOutputStream: write_to
 
 
@@ -1002,16 +1003,16 @@ private:
     //   the inter-column separator and its matching run in the header rule.
     // constexpr pointers to string literals - initialised in class, so no
     // out-of-class definition and no inline-variable dependency.
-    static constexpr const char* k_col_sep   = " | ";
-    static constexpr const char* k_rule_join = "-+-";
+    static D_CONSTEXPR_VAR const char* k_col_sep   = " | ";
+    static D_CONSTEXPR_VAR const char* k_rule_join = "-+-";
 
     // k_list_indent
     //   spaces of indent per list nesting level.
-    static constexpr size_type k_list_indent = size_type(2);
+    static D_CONSTEXPR_VAR size_type k_list_indent = size_type(2);
 
     // k_default_rule_cells
     //   the width of a rule that carries no `width` hint.
-    static constexpr size_type k_default_rule_cells = size_type(64);
+    static D_CONSTEXPR_VAR size_type k_default_rule_cells = size_type(64);
 
     // storage
 

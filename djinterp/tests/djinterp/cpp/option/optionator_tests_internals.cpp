@@ -8,17 +8,18 @@
 * variadic argument into a single DOptionSet: a lone DOptionSet passes through
 * untouched, while a multi-surface pack is delegated to compose_options_t.
 * (drive_into_consumer - the loop that threads a producer through a transducer
-* into a consumer - is exercised end to end by the pipeline section.)  C++17-gated.
+* into a consumer - is exercised end to end by the pipeline section.)
+* C++17-gated.
 *
 *
 * path:      /tests/djinterp/cpp/option/optionator_tests_internals.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "./optionator_tests.hpp"
+#include "./optionator_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -41,7 +42,8 @@ NS_TESTING
         "the seed transform is a real transducer",
         []() -> bool
         {
-            constexpr bool ok = ::djinterp::is_transducer<osi::DIdentityXform>::value;
+            constexpr bool ok =
+                ::djinterp::is_transducer<osi::DIdentityXform>::value;
             static_assert(ok, "identity_xform is a transducer");
             return ok;
         } });
@@ -92,8 +94,10 @@ NS_TESTING
         "a multi-surface pack is composed, not passed through",
         []() -> bool
         {
-            using a = ::djinterp::DOptionSet< ::djinterp::DOption<cfg::count,  DEnvVal<1>> >;
-            using b = ::djinterp::DOptionSet< ::djinterp::DOption<cfg::factor, DEnvVal<2>> >;
+            using a = ::djinterp::DOptionSet< ::djinterp::DOption<cfg::count,
+                                                                  DEnvVal<1>> >;
+            using b = ::djinterp::DOptionSet< ::djinterp::DOption<cfg::factor,
+                                                                  DEnvVal<2>> >;
             // two surfaces -> the primary template -> compose_options_t
             constexpr bool ok = same_v<
                 typename osi::normalize_options<a, b>::type,

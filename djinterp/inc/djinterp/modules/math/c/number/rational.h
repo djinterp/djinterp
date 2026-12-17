@@ -24,11 +24,11 @@
 * also how the products are tested and how comparisons are made, so nothing
 * here needs a type wider than dj_math_umax.
 *
-*   ONE TEXT, BOTH LANGUAGES. As in the rest of the C core, every kernel is
-* pure arithmetic (D_MATH_FN): a header inline in C and below C++14, and a
-* constant expression from C++14 - also the ones that store their result
-* through a pointer, when it points at the evaluation's own object. A
-* kernel's arguments come by value, two words each.
+*   ONE TEXT, BOTH LANGUAGES. As in the rest of the C core, every kernel is pure
+* arithmetic (D_CONSTEXPR_CPP14_INLINE): a header inline in C and below C++14,
+* and a constant expression from C++14 - also the ones that store their result
+* through a pointer, when it points at the evaluation's own object. A kernel's
+* arguments come by value, two words each.
 *
 *   TO FLOATING POINT. d_rational_to_f, _to_d and _to_ld give the nearest
 * float, double or long double, ties to even, whatever the environment's
@@ -54,13 +54,13 @@
 * -------------
 *   None of its own: it is C, and compiles as C from C89's headers on and as
 * C++ from C++98; its kernels are constant expressions from C++14
-* (math_common.h's D_MATH_FN).
+* (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/number/rational.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -113,8 +113,9 @@ TABLE OF CONTENTS
 #include <float.h>           // FLT_MANT_DIG, DBL_MANT_DIG, LDBL_MANT_DIG
 #include <limits.h>          // CHAR_BIT
 // djinterp
-#include "../core/math_common.h"  // D_MATH_FN, dj_math_imax, dj_math_umax,
-                                  // D_MATH_IMAX_MAX, D_MATH_UMAX_MAX
+#include "../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE, dj_math_imax,
+                                  // dj_math_umax, D_MATH_IMAX_MAX,
+                                  // D_MATH_UMAX_MAX
 #include "../core/float_order.h"  // d_internal_math_pow2_f ... _ld_pow2
 
 
@@ -214,7 +215,7 @@ struct dj_internal_rational_ratio
 
 // d_internal_rational_magnitude
 //   |_x| as a dj_math_umax, exact for every value, D_MATH_IMAX_MIN included.
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_internal_rational_magnitude(
     dj_math_imax _x
 )
@@ -226,7 +227,7 @@ d_internal_rational_magnitude(
 // d_internal_rational_gcd
 //   the greatest common divisor of _a and _b: Euclid. gcd(0, _b) is _b, and
 // gcd(0, 0) is 0, which no caller divides by.
-D_MATH_FN dj_math_umax
+D_CONSTEXPR_CPP14_INLINE dj_math_umax
 d_internal_rational_gcd(
     dj_math_umax _a,
     dj_math_umax _b
@@ -251,7 +252,7 @@ d_internal_rational_gcd(
 //   the exact product _a * _b in two words: each factor split into halves,
 // the four partial products each within a word, the middle ones summed with
 // the low product's carry.
-D_MATH_FN struct dj_internal_rational_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_rational_wide
 d_internal_rational_mul_wide(
     dj_math_umax _a,
     dj_math_umax _b
@@ -279,7 +280,7 @@ d_internal_rational_mul_wide(
 
 // d_internal_rational_add_wide
 //   _a + _b, which the callers' bounds keep within two words.
-D_MATH_FN struct dj_internal_rational_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_rational_wide
 d_internal_rational_add_wide(
     struct dj_internal_rational_wide _a,
     struct dj_internal_rational_wide _b
@@ -295,7 +296,7 @@ d_internal_rational_add_wide(
 
 // d_internal_rational_sub_wide
 //   _a - _b, for _a >= _b.
-D_MATH_FN struct dj_internal_rational_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_rational_wide
 d_internal_rational_sub_wide(
     struct dj_internal_rational_wide _a,
     struct dj_internal_rational_wide _b
@@ -311,7 +312,7 @@ d_internal_rational_sub_wide(
 
 // d_internal_rational_cmp_wide
 //   -1, 0 or 1 as _a is below, equal to or above _b.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_rational_cmp_wide(
     struct dj_internal_rational_wide _a,
     struct dj_internal_rational_wide _b
@@ -339,7 +340,7 @@ d_internal_rational_cmp_wide(
 // out of the word, the true value is past _d, and the wrapped subtraction
 // gives the remainder exactly. The sums divide by a gcd of denominators,
 // below 2^(w-1), where nothing carries; the carry serves larger divisors.
-D_MATH_FN struct dj_internal_rational_divmod
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_rational_divmod
 d_internal_rational_divmod_wide(
     struct dj_internal_rational_wide _n,
     dj_math_umax                     _d
@@ -391,7 +392,7 @@ d_internal_rational_divmod_wide(
 // common factor and _d > 0. The denominator must fit a dj_math_imax, and the
 // numerator too, or be D_MATH_IMAX_MIN's magnitude where it is negative. A
 // zero numerator stores 0/1, whatever the sign.
-D_MATH_FN enum dj_rational_status
+D_CONSTEXPR_CPP14_INLINE enum dj_rational_status
 d_internal_rational_pack(
     struct dj_rational* _out,
     bool                _negative,
@@ -428,7 +429,7 @@ d_internal_rational_pack(
 // d_internal_rational_ratio_of
 //   -_n/_d where _negative, else _n/_d, as a ratio: one word each, already
 // without a common factor; 0 as 0/1, never negative.
-D_MATH_FN struct dj_internal_rational_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_rational_ratio
 d_internal_rational_ratio_of(
     bool         _negative,
     dj_math_umax _n,
@@ -454,7 +455,7 @@ d_internal_rational_ratio_of(
 // d_internal_rational_pack_ratio
 //   stores _r if it fits, as d_internal_rational_pack does; past a word, a
 // reduced ratio cannot fit.
-D_MATH_FN enum dj_rational_status
+D_CONSTEXPR_CPP14_INLINE enum dj_rational_status
 d_internal_rational_pack_ratio(
     struct dj_rational*               _out,
     struct dj_internal_rational_ratio _r
@@ -478,7 +479,7 @@ d_internal_rational_pack_ratio(
 // (each product is below 2^(2w - 2), so their sum fits two words); then with
 // g2 = gcd(t, g), the sum is (t / g2) / ((_ad / g) * (_bd / g2)), reduced
 // already.
-D_MATH_FN struct dj_internal_rational_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_rational_ratio
 d_internal_rational_sum_ratio(
     bool         _a_negative,
     dj_math_umax _an,
@@ -560,7 +561,7 @@ d_internal_rational_sum_ratio(
 // each fraction without a common factor and its denominator positive.
 // Knuth's form: with g1 = gcd(_an, _bd) and g2 = gcd(_bn, _ad), the product
 // is ((_an / g1) * (_bn / g2)) / ((_ad / g2) * (_bd / g1)), reduced already.
-D_MATH_FN struct dj_internal_rational_ratio
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_rational_ratio
 d_internal_rational_product_ratio(
     bool         _negative,
     dj_math_umax _an,
@@ -591,7 +592,7 @@ d_internal_rational_product_ratio(
 
 // d_internal_rational_sum
 //   d_internal_rational_sum_ratio's result, stored if it fits.
-D_MATH_FN enum dj_rational_status
+D_CONSTEXPR_CPP14_INLINE enum dj_rational_status
 d_internal_rational_sum(
     struct dj_rational* _out,
     bool                _a_negative,
@@ -610,7 +611,7 @@ d_internal_rational_sum(
 
 // d_internal_rational_product
 //   d_internal_rational_product_ratio's result, stored if it fits.
-D_MATH_FN enum dj_rational_status
+D_CONSTEXPR_CPP14_INLINE enum dj_rational_status
 d_internal_rational_product(
     struct dj_rational* _out,
     bool                _negative,
@@ -633,7 +634,7 @@ d_internal_rational_product(
 // 3.1    d_rational_from_int
 //------------------------------------------------------------------------------
 // the integer _n as a rational, _n/1; it always fits.
-D_MATH_FN struct dj_rational
+D_CONSTEXPR_CPP14_INLINE struct dj_rational
 d_rational_from_int(
     dj_math_imax _n
 )
@@ -651,7 +652,7 @@ d_rational_from_int(
 // sign moved to the numerator. D_RATIONAL_POLE for a nonzero _num over 0,
 // D_RATIONAL_INVALID for 0/0, and D_RATIONAL_OVERFLOW where the reduced form
 // does not fit, as for D_MATH_IMAX_MIN / -1.
-D_MATH_FN enum dj_rational_status
+D_CONSTEXPR_CPP14_INLINE enum dj_rational_status
 d_rational_make(
     struct dj_rational* _out,
     dj_math_imax        _num,
@@ -678,7 +679,7 @@ d_rational_make(
 //------------------------------------------------------------------------------
 // true when _x is in the one form: a positive denominator and no common
 // factor, so zero only as 0/1.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_rational_is_valid(
     struct dj_rational _x
 )
@@ -702,7 +703,7 @@ d_rational_is_valid(
 // D_MATH_IMAX_MIN. inv is 1/_x: a pole at 0, and an overflow where _x's
 // numerator is D_MATH_IMAX_MIN, whose magnitude no denominator can hold.
 
-D_MATH_FN enum dj_rational_status
+D_CONSTEXPR_CPP14_INLINE enum dj_rational_status
 d_rational_neg(
     struct dj_rational* _out,
     struct dj_rational  _x
@@ -714,7 +715,7 @@ d_rational_neg(
                                     (dj_math_umax)_x.den);
 }
 
-D_MATH_FN enum dj_rational_status
+D_CONSTEXPR_CPP14_INLINE enum dj_rational_status
 d_rational_abs(
     struct dj_rational* _out,
     struct dj_rational  _x
@@ -726,7 +727,7 @@ d_rational_abs(
                                     (dj_math_umax)_x.den);
 }
 
-D_MATH_FN enum dj_rational_status
+D_CONSTEXPR_CPP14_INLINE enum dj_rational_status
 d_rational_inv(
     struct dj_rational* _out,
     struct dj_rational  _x
@@ -749,7 +750,7 @@ d_rational_inv(
 // add is _a + _b, sub _a - _b: overflow only where the exact result does not
 // fit.
 
-D_MATH_FN enum dj_rational_status
+D_CONSTEXPR_CPP14_INLINE enum dj_rational_status
 d_rational_add(
     struct dj_rational* _out,
     struct dj_rational  _a,
@@ -765,7 +766,7 @@ d_rational_add(
                                    (dj_math_umax)_b.den);
 }
 
-D_MATH_FN enum dj_rational_status
+D_CONSTEXPR_CPP14_INLINE enum dj_rational_status
 d_rational_sub(
     struct dj_rational* _out,
     struct dj_rational  _a,
@@ -787,7 +788,7 @@ d_rational_sub(
 // mul is _a * _b, div _a / _b: overflow only where the exact result does not
 // fit; div by zero is a pole, or invalid for 0 / 0.
 
-D_MATH_FN enum dj_rational_status
+D_CONSTEXPR_CPP14_INLINE enum dj_rational_status
 d_rational_mul(
     struct dj_rational* _out,
     struct dj_rational  _a,
@@ -802,7 +803,7 @@ d_rational_mul(
                                        (dj_math_umax)_b.den);
 }
 
-D_MATH_FN enum dj_rational_status
+D_CONSTEXPR_CPP14_INLINE enum dj_rational_status
 d_rational_div(
     struct dj_rational* _out,
     struct dj_rational  _a,
@@ -833,7 +834,7 @@ d_rational_div(
 //------------------------------------------------------------------------------
 // sign is -1, 0 or 1; is_integer is true when the denominator is 1.
 
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_rational_sign(
     struct dj_rational _x
 )
@@ -841,7 +842,7 @@ d_rational_sign(
     return (_x.num > 0) ? 1 : ((_x.num < 0) ? -1 : 0);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_rational_is_integer(
     struct dj_rational _x
 )
@@ -855,7 +856,7 @@ d_rational_is_integer(
 // same numerator and denominator; cmp is -1, 0 or 1 as _a is below, equal to
 // or above _b, by the cross products' magnitudes in double width, exactly.
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_rational_eq(
     struct dj_rational _a,
     struct dj_rational _b
@@ -865,7 +866,7 @@ d_rational_eq(
              (_a.den == _b.den) );
 }
 
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_rational_cmp(
     struct dj_rational _a,
     struct dj_rational _b
@@ -925,7 +926,7 @@ struct dj_internal_rational_rounded
 
 // d_internal_rational_bits
 //   the bits _x needs: 0 for 0, otherwise its top bit's place plus one.
-D_MATH_FN unsigned
+D_CONSTEXPR_CPP14_INLINE unsigned
 d_internal_rational_bits(
     struct dj_internal_rational_wide _x
 )
@@ -945,7 +946,7 @@ d_internal_rational_bits(
 
 // d_internal_rational_shift_wide
 //   _x * 2^_k, for _k below 2w, the bits shifted past the two words dropped.
-D_MATH_FN struct dj_internal_rational_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_rational_wide
 d_internal_rational_shift_wide(
     struct dj_internal_rational_wide _x,
     unsigned                         _k
@@ -977,7 +978,7 @@ d_internal_rational_shift_wide(
 
 // d_internal_rational_ones
 //   2^_k - 1, the low _k bits set, for _k from 1 to 2w.
-D_MATH_FN struct dj_internal_rational_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_rational_wide
 d_internal_rational_ones(
     unsigned _k
 )
@@ -1010,7 +1011,7 @@ d_internal_rational_ones(
 // the divisor, so doubling it carries out of the two words only where the
 // true value is past the divisor, and there the wrapped subtraction gives the
 // remainder exactly, as in divmod_wide.
-D_MATH_FN struct dj_internal_rational_rounded
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_rational_rounded
 d_internal_rational_round(
     struct dj_internal_rational_wide _n,
     struct dj_internal_rational_wide _d,
@@ -1118,7 +1119,7 @@ d_internal_rational_round(
 // exactly, and so do the product and the sum; the power of two then moves it
 // to its place, exactly too.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_rational_build_f(
     bool                                _negative,
     struct dj_internal_rational_rounded _r
@@ -1135,7 +1136,7 @@ d_internal_rational_build_f(
     return _negative ? -value : value;
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_rational_build_d(
     bool                                _negative,
     struct dj_internal_rational_rounded _r
@@ -1152,7 +1153,7 @@ d_internal_rational_build_d(
     return _negative ? -value : value;
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_rational_build_ld(
     bool                                _negative,
     struct dj_internal_rational_rounded _r
@@ -1173,7 +1174,7 @@ d_internal_rational_build_ld(
 //------------------------------------------------------------------------------
 // _x as the nearest float, double or long double, ties to even; 0 is +0.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_rational_to_f(
     struct dj_rational _x
 )
@@ -1195,7 +1196,7 @@ d_rational_to_f(
         d_internal_rational_round(n, d, (unsigned)FLT_MANT_DIG));
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_rational_to_d(
     struct dj_rational _x
 )
@@ -1217,7 +1218,7 @@ d_rational_to_d(
         d_internal_rational_round(n, d, (unsigned)DBL_MANT_DIG));
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_rational_to_ld(
     struct dj_rational _x
 )
@@ -1247,7 +1248,7 @@ d_rational_to_ld(
 // ties to even; _d nonzero, and 0 is +0. The value layer keeps an exact
 // result that does not fit a rational this way, from its numerator and
 // denominator in two words each (roadmap gate G2).
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_rational_wide_to_ld(
     bool                             _negative,
     struct dj_internal_rational_wide _n,

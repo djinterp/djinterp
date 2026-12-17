@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]               element_relation_traits_tests_container.cpp
 *
-*   Section IV - the container as a whole, the observational reading.
+*   Section 4 - the container as a whole, the observational reading.
 * has_container_equality / has_container_less detect the operators the container
 * DECLARES; has_three_way_comparable_container detects <=>.  But actual
 * comparability is container_comparison_degree_of = weaker(declared degree, element
@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/container/traits/element_relation_traits_tests_container.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

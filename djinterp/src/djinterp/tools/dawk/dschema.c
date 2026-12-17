@@ -10,7 +10,7 @@
 * path:      /src/djinterp/tools/dawk/dschema.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dschema.h"  // corresponding header
 // std
@@ -40,9 +40,11 @@ d_schema_find(
 )
 {
     // the property by its name
-    for (size_t at = 0u; ( (_schema)             &&
-                           (_name)               &&
-                           (at < _schema->count) ); ++at)
+    for (size_t at = 0u;
+         ( (_schema)             &&
+           (_name)               &&
+           (at < _schema->count) );
+         ++at)
     {
         if (strcmp(_schema->properties[at].name,
                    _name) == 0)
@@ -69,9 +71,11 @@ d_schema_validate(
 )
 {
     // every rule's declarations
-    for (size_t at = 0u; ( (_schema)                       &&
-                           (_sheet)                        &&
-                           (at < d_dss_rule_count(_sheet)) ); ++at)
+    for (size_t at = 0u;
+         ( (_schema)                       &&
+           (_sheet)                        &&
+           (at < d_dss_rule_count(_sheet)) );
+         ++at)
     {
         const struct dj_dss_rule* const rule = d_dss_rule_at(_sheet,
                                                              at);

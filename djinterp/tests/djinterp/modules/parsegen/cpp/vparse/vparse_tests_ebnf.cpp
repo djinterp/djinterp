@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_ebnf.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.10.17
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -30,7 +30,7 @@ namespace
 // build
 //   function: parses and compiles grammar text, reporting whether both
 // succeeded.
-vp::peg::program build(
+vp::peg::DProgram build(
     const std::string& _text,
     bool&              _ok
 )
@@ -42,7 +42,7 @@ vp::peg::program build(
     {
         _ok = false;
 
-        return vp::peg::program();
+        return vp::peg::DProgram();
     }
 
     return vp::ebnf::compile(grammar.first, grammar.second, &_ok);
@@ -52,7 +52,7 @@ vp::peg::program build(
 //   function: whether a program accepts every input of one list and none of
 // another.
 bool agrees(
-    const vp::peg::program&            _program,
+    const vp::peg::DProgram&            _program,
     std::initializer_list<const char*> _accepted,
     std::initializer_list<const char*> _refused
 )
@@ -146,8 +146,8 @@ bool tests_ebnf_arithmetic()
     bool ok_literals = false;
     bool ok_klass    = false;
 
-    const vp::peg::program by_literals = build(literals, ok_literals);
-    const vp::peg::program by_klass    = build(klass, ok_klass);
+    const vp::peg::DProgram by_literals = build(literals, ok_literals);
+    const vp::peg::DProgram by_klass    = build(klass, ok_klass);
 
     if ( (!ok_literals)                             ||
          (!ok_klass)                                ||
@@ -179,11 +179,11 @@ bool tests_ebnf_grouping()
     bool ok_repeated = false;
     bool ok_any      = false;
 
-    const vp::peg::program optional =
+    const vp::peg::DProgram optional =
         build("S = \"a\" (\"b\" | \"c\")? \"d\" ;", ok_optional);
-    const vp::peg::program repeated =
+    const vp::peg::DProgram repeated =
         build("S = (\"ab\")+ ;", ok_repeated);
-    const vp::peg::program any =
+    const vp::peg::DProgram any =
         build("S = \"<\" . \">\" ;  # any one symbol", ok_any);
 
     if ( (!ok_optional)  ||

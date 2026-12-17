@@ -43,8 +43,33 @@
 *
 *   DETECTION:
 *   Also carries this database's capability-detection traits and C++20 concepts
-* (trailing sections), folded in from oracle_traits.hpp and the matching *_concepts.hpp;
-* detection now lives with the connection. Concepts gated on concept support.
+* (trailing sections), folded in from oracle_traits.hpp and the matching
+* *_concepts.hpp; detection now lives with the connection. Concepts gated on
+* concept support.
+*
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/oracle/oracle.hpp"
+*     using namespace djinterp::db;
+*     field_type t = oracle::oci_sqlt_to_field_type(
+*         D_OCI_SQLT_STR_V);  // oci_sqlt::sqlt_str's value
+*     static_assert(!oracle::is_oci_connection<int>::value, "");
+*
+*   A preview: oracle_connection and its configuration are declared, and no
+* source defines the connection's operations yet, so a program uses the type
+* mapping, the traits and the C++20 concepts.
+*
+* OPTIONS
+* -------
+*   ora_connect_config, which a connection will take: the service name, SID, TNS
+* descriptor or alias, the wallet, the session mode (oci_session_mode), the
+* edition, NLS_LANG, the statement cache and events.
+*
+* CONFIGURATION
+* -------------
+*   C++17. Its capabilities read env_oracle.h, whose detection a program asks
+* for with D_CFG_ENV_USING_ORACLE (cfg_env_oracle.h); the sections it gates are
+* left out without it.
 *
 *
 * path:      /inc/djinterp/modules/db/cpp/oracle/oracle.hpp
@@ -53,22 +78,26 @@
 *                                                            revised: 2026.10.02
 *******************************************************************************/
 
-#ifndef DJINTERP_DB_ORACLE_ORACLE_HPP
-#define DJINTERP_DB_ORACLE_ORACLE_HPP
+#ifndef DJINTERP_DB_ORACLE_HPP
+#define DJINTERP_DB_ORACLE_HPP 1
 
 // djinterp
-#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
-                                                   // uint32_t, int64_t,
-                                                   // uint64_t, ...
+                                                          // uint32_t, int64_t,
+                                                          // uint64_t, ...
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "../database_connection.hpp"
-#include "../../env/oracle/env_oracle.h"
-#include "../../../../cpp/meta/type_utility.hpp" // clean_t, self
+#include "../database_connection.hpp"             // database_connection,
+                                                  // connection_config,
+                                                  // database_type
+#include "./oracle_codes.hpp"                     // its enums' values
+#include "../../env/oracle/env_oracle.h"          // D_ENV_ORA_*
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
+
 
 NS_DJINTERP
 NS_DB
@@ -87,90 +116,44 @@ namespace oracle {
 
 // oci_sqlt
 //   enumeration: OCI external data type codes (SQLT_*).
+// Values: oracle_codes.hpp, 1.
 enum class oci_sqlt : re_std::uint16_t
 {
-    // -----------------------------------------------------------------
-    // character types
-    // -----------------------------------------------------------------
-    sqlt_chr           = 1,         // VARCHAR2 (variable-length)
-    sqlt_str           = 5,         // null-terminated string
-    sqlt_afc           = 96,        // CHAR (fixed-length, blank-padded)
-    sqlt_vcs           = 9,         // VARCHAR (with 2-byte length prefix)
-    sqlt_lng           = 8,         // LONG (up to 2 GB text, deprecated)
-
-    // -----------------------------------------------------------------
-    // numeric types
-    // -----------------------------------------------------------------
-    sqlt_num           = 2,         // NUMBER (Oracle internal format)
-    sqlt_int           = 3,         // native integer
-    sqlt_flt           = 4,         // native float
-    sqlt_vnu           = 6,         // VARNUM (variable-length NUMBER)
-    sqlt_pdn           = 7,         // packed decimal number
-    sqlt_bfloat        = 21,        // BINARY_FLOAT (IEEE 754 single)
-    sqlt_bdouble       = 22,        // BINARY_DOUBLE (IEEE 754 double)
-
-    // -----------------------------------------------------------------
-    // date and time types
-    // -----------------------------------------------------------------
-    sqlt_dat           = 12,        // DATE (7-byte Oracle format)
-    sqlt_timestamp     = 187,       // TIMESTAMP
-    sqlt_timestamp_tz  = 188,       // TIMESTAMP WITH TIME ZONE
-    sqlt_timestamp_ltz = 232,       // TIMESTAMP WITH LOCAL TIME ZONE
-    sqlt_interval_ym   = 189,       // INTERVAL YEAR TO MONTH
-    sqlt_interval_ds   = 190,       // INTERVAL DAY TO SECOND
-
-    // -----------------------------------------------------------------
-    // binary / raw types
-    // -----------------------------------------------------------------
-    sqlt_bin           = 23,        // RAW (variable-length binary)
-    sqlt_lbi           = 24,        // LONG RAW (deprecated)
-    sqlt_lvb           = 95,        // LONG VARRAW
-
-    // -----------------------------------------------------------------
-    // LOB types
-    // -----------------------------------------------------------------
-    sqlt_clob          = 112,       // CLOB (character large object)
-    sqlt_blob          = 113,       // BLOB (binary large object)
-    sqlt_bfile         = 114,       // BFILE (external file pointer)
-
-    // -----------------------------------------------------------------
-    // object types
-    // -----------------------------------------------------------------
-    sqlt_nty           = 108,       // named object type (user-defined)
-    sqlt_ref           = 110,       // REF (object reference)
-
-    // -----------------------------------------------------------------
-    // cursor / result set
-    // -----------------------------------------------------------------
-    sqlt_rset          = 116,       // result set (REF CURSOR)
-
-    // -----------------------------------------------------------------
-    // ROWID types
-    // -----------------------------------------------------------------
-    sqlt_rid           = 11,        // ROWID (physical)
-    sqlt_rdd           = 104,       // ROWID (descriptor form)
-
-    // -----------------------------------------------------------------
-    // national character types
-    // -----------------------------------------------------------------
-    sqlt_nchar         = 96,        // NCHAR (fixed-length, national)
-    sqlt_nvarchar      = 1,         // NVARCHAR2 (uses charset form)
-    sqlt_nclob         = 112,       // NCLOB (national CLOB)
-
-    // -----------------------------------------------------------------
-    // JSON (21c+)
-    // -----------------------------------------------------------------
-    sqlt_json          = 119,       // JSON (OSON binary format)
-
-    // -----------------------------------------------------------------
-    // boolean (23ai+)
-    // -----------------------------------------------------------------
-    sqlt_bol           = 252,       // BOOLEAN
-
-    // -----------------------------------------------------------------
-    // XML
-    // -----------------------------------------------------------------
-    sqlt_xml           = 108        // XMLType (named type)
+    sqlt_chr           = D_OCI_SQLT_CHR_V,
+    sqlt_str           = D_OCI_SQLT_STR_V,
+    sqlt_afc           = D_OCI_SQLT_AFC_V,
+    sqlt_vcs           = D_OCI_SQLT_VCS_V,
+    sqlt_lng           = D_OCI_SQLT_LNG_V,
+    sqlt_num           = D_OCI_SQLT_NUM_V,
+    sqlt_int           = D_OCI_SQLT_INT_V,
+    sqlt_flt           = D_OCI_SQLT_FLT_V,
+    sqlt_vnu           = D_OCI_SQLT_VNU_V,
+    sqlt_pdn           = D_OCI_SQLT_PDN_V,
+    sqlt_bfloat        = D_OCI_SQLT_BFLOAT_V,
+    sqlt_bdouble       = D_OCI_SQLT_BDOUBLE_V,
+    sqlt_dat           = D_OCI_SQLT_DAT_V,
+    sqlt_timestamp     = D_OCI_SQLT_TIMESTAMP_V,
+    sqlt_timestamp_tz  = D_OCI_SQLT_TIMESTAMP_TZ_V,
+    sqlt_timestamp_ltz = D_OCI_SQLT_TIMESTAMP_LTZ_V,
+    sqlt_interval_ym   = D_OCI_SQLT_INTERVAL_YM_V,
+    sqlt_interval_ds   = D_OCI_SQLT_INTERVAL_DS_V,
+    sqlt_bin           = D_OCI_SQLT_BIN_V,
+    sqlt_lbi           = D_OCI_SQLT_LBI_V,
+    sqlt_lvb           = D_OCI_SQLT_LVB_V,
+    sqlt_clob          = D_OCI_SQLT_CLOB_V,
+    sqlt_blob          = D_OCI_SQLT_BLOB_V,
+    sqlt_bfile         = D_OCI_SQLT_BFILE_V,
+    sqlt_nty           = D_OCI_SQLT_NTY_V,
+    sqlt_ref           = D_OCI_SQLT_REF_V,
+    sqlt_rset          = D_OCI_SQLT_RSET_V,
+    sqlt_rid           = D_OCI_SQLT_RID_V,
+    sqlt_rdd           = D_OCI_SQLT_RDD_V,
+    sqlt_nchar         = D_OCI_SQLT_NCHAR_V,
+    sqlt_nvarchar      = D_OCI_SQLT_NVARCHAR_V,
+    sqlt_nclob         = D_OCI_SQLT_NCLOB_V,
+    sqlt_json          = D_OCI_SQLT_JSON_V,
+    sqlt_bol           = D_OCI_SQLT_BOL_V,
+    sqlt_xml           = D_OCI_SQLT_XML_V
 };
 
 
@@ -317,17 +300,18 @@ const char* field_type_to_oracle_sql(
 
 // oci_session_mode
 //   enumeration: OCI session modes for OCISessionBegin / OCILogon2.
+// Values: oracle_codes.hpp, 2.
 enum class oci_session_mode : re_std::uint32_t
 {
-    default_mode      = 0x00000000,
-    sysdba            = 0x00000002,     // OCI_SYSDBA
-    sysoper           = 0x00000004,     // OCI_SYSOPER
-    sysasm            = 0x00008000,     // OCI_SYSASM (11gR2+)
-    sysbkp            = 0x00020000,     // OCI_SYSBKP (12.1+)
-    sysdgd            = 0x00040000,     // OCI_SYSDGD (12.1+)
-    syskmt            = 0x00080000,     // OCI_SYSKMT (12.1+)
-    sysrac            = 0x00100000,     // OCI_SYSRAC (12.1+)
-    prelim_auth       = 0x00000008      // OCI_PRELIM_AUTH
+    default_mode = D_OCI_SESSION_MODE_DEFAULT_MODE_V,
+    sysdba       = D_OCI_SESSION_MODE_SYSDBA_V,
+    sysoper      = D_OCI_SESSION_MODE_SYSOPER_V,
+    sysasm       = D_OCI_SESSION_MODE_SYSASM_V,
+    sysbkp       = D_OCI_SESSION_MODE_SYSBKP_V,
+    sysdgd       = D_OCI_SESSION_MODE_SYSDGD_V,
+    syskmt       = D_OCI_SESSION_MODE_SYSKMT_V,
+    sysrac       = D_OCI_SESSION_MODE_SYSRAC_V,
+    prelim_auth  = D_OCI_SESSION_MODE_PRELIM_AUTH_V
 };
 
 
@@ -1241,7 +1225,9 @@ public:
     // get_implicit_results
     //   function: retrieves implicit result sets from PL/SQL.
     // Available since Oracle 12.1.
-    auto get_implicit_results() -> std::vector<std::unique_ptr< result_set<struct oracle_result_set_impl>>>;
+    auto get_implicit_results()
+        -> std::vector<
+               std::unique_ptr<result_set<struct oracle_result_set_impl>>>;
     #endif
 
     #if D_ENV_ORA_HAS_OCI_CONTINUOUS_QUERY
@@ -2165,4 +2151,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_ORACLE_ORACLE_HPP
+#endif  // DJINTERP_DB_ORACLE_HPP

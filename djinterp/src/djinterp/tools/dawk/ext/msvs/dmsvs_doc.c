@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dmsvs_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs_doc.h"  // corresponding header
 // std
@@ -21,7 +21,7 @@
 #include <stdlib.h>  // malloc, realloc, free
 #include <string.h>  // memcpy, memcmp, memset, strlen, strchr
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"      // d_fs_make_parent
+#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_make_parent
 #include "../../../../../../inc/djinterp/c/text/text_source.h"  // d_text_read,
                                                                 // d_text_write
 
@@ -524,6 +524,9 @@ d_internal_same_name(
  * @param[in]     _start  the splice's start.
  * @param[in]     _end    its end.
  * @return true when carried; false when memory runs out.
+ *
+ * Long as the elements before, within and after the splice are each followed in
+ * turn.
  */
 static
 bool
@@ -573,16 +576,20 @@ d_internal_follow(
     }
 
     // an element before the splice is where it was
-    for (size_t at = 0; ( (sound)       &&
-                          (at < before) ); ++at)
+    for (size_t at = 0;
+         ( (sound)       &&
+           (at < before) );
+         ++at)
     {
         handles[at]               = _doc->handles[at];
         _doc->places[handles[at]] = at;
     }
 
     // one after it has moved by what the splice added less what it took
-    for (size_t at = 0; ( (sound)      &&
-                          (at < after) ); ++at)
+    for (size_t at = 0;
+         ( (sound)      &&
+           (at < after) );
+         ++at)
     {
         const size_t old = before + inside + at;
         const size_t now = before + added + at;
@@ -983,11 +990,11 @@ d_msvs_doc_set_attribute(
     }
 
     struct dj_internal_attribute attribute = {0};
-    const bool                   held      = d_internal_find_attribute(
-        _doc,
-        element,
-        _name,
-        &attribute);
+    const bool                   held      =
+        d_internal_find_attribute(_doc,
+                                  element,
+                                  _name,
+                                  &attribute);
     size_t                       length    = 0;
     char* const                  escaped   =
         d_internal_escaped(_value,
@@ -1285,7 +1292,8 @@ d_internal_step(
     *_out        = "  ";
     *_out_length = 2u;
 
-    for (size_t at = records->elements[0].first_child; at != D_MSVS_NONE;
+    for (size_t at = records->elements[0].first_child;
+         at != D_MSVS_NONE;
          at = records->elements[at].next_sibling)
     {
         size_t            length = 0;
@@ -1389,8 +1397,7 @@ d_internal_write_element(
                      name);
 
     // each attribute, as a name and a value in turn
-    for (size_t at = 0; (at + 1u) < (_element->attribute_count * 2u);
-         at += 2u)
+    for (size_t at = 0; (at + 1u) < (_element->attribute_count * 2u); at += 2u)
     {
         size_t      length  = 0;
         char* const escaped = d_internal_escaped(_element->attributes[at + 1u],
@@ -1480,8 +1487,10 @@ d_internal_new_element_sound(
     bool sound = d_internal_local_name(_element->name);
 
     // every attribute named soundly, with a value
-    for (size_t at = 0; ( (sound)                          &&
-                          (at < _element->attribute_count) ); ++at)
+    for (size_t at = 0;
+         ( (sound)                          &&
+           (at < _element->attribute_count) );
+         ++at)
     {
         const char* const name  = _element->attributes[at * 2u];
         const char* const value = _element->attributes[(at * 2u) + 1u];
@@ -1513,7 +1522,8 @@ d_internal_child_indent(
 
     // the indenting of the first sibling on a line of its own
     for (size_t at = records->elements[_parent].first_child;
-         at != D_MSVS_NONE; at = records->elements[at].next_sibling)
+         at != D_MSVS_NONE;
+         at = records->elements[at].next_sibling)
     {
         size_t            length = 0;
         const char* const indent = d_internal_indent(_doc,
@@ -1551,7 +1561,8 @@ d_internal_child_indent(
     }
     else
     {
-        for (size_t level = 0; level < records->elements[_parent].depth;
+        for (size_t level = 0;
+             level < records->elements[_parent].depth;
              ++level)
         {
             d_internal_write(_out,
@@ -1745,8 +1756,7 @@ d_msvs_doc_insert(
         const size_t name = parent->name_length;
 
         // content that is only space, or none, gives way to the child
-        for (size_t at = parent->content_start; at < parent->content_end;
-             ++at)
+        for (size_t at = parent->content_start; at < parent->content_end; ++at)
         {
             if (!d_internal_is_space(_doc->text[at]))
             {
@@ -1818,8 +1828,10 @@ d_msvs_doc_insert(
     free(writer.text);
 
     // the new element is the one that starts where it was written
-    for (size_t at = 0; ( (ok)                               &&
-                          (at < _doc->records.element_count) ); ++at)
+    for (size_t at = 0;
+         ( (ok)                               &&
+           (at < _doc->records.element_count) );
+         ++at)
     {
         if (_doc->records.elements[at].start == (start + offset))
         {

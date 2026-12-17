@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/tools/dawk/daudit.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -106,6 +106,17 @@ struct dj_audit_claim
 
 // 2.1    Verification
 //------------------------------------------------------------------------------
+// D_AUDIT_ENABLED
+//   constant: 1 where the repair audit runs, 0 where D_AUDIT_DISABLED
+// compiles it out, as the fault gate's unaudited checker does. A caller tests
+// it at run time, (D_AUDIT_ENABLED) && (!d_audit_verify(...)), so that its
+// code is the same, and compiles, in both builds.
+#ifndef D_AUDIT_DISABLED
+    #define D_AUDIT_ENABLED 1
+#else
+    #define D_AUDIT_ENABLED 0
+#endif  // D_AUDIT_DISABLED
+
 /**
  * @brief Checks a repair against what it claims to have done: the line before
  *        it, the line after it, and the claim must agree.

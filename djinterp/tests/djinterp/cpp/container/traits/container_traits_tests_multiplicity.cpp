@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                   container_traits_tests_multiplicity.cpp
 *
-*   Section XII - uniqueness and multiplicity.  enforces_uniqueness is the
+*   Section 11 - uniqueness and multiplicity.  enforces_uniqueness is the
 * structural set-shape test: a key_type WITHOUT a mapped_type.  allows_duplicates
 * is its negation.  has_bounded_multiplicity is a valid multiplicity_interval OR
 * a multiplicity_min()/multiplicity_max() accessor pair.
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_multiplicity.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

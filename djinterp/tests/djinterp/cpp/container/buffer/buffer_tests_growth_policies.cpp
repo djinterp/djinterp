@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                          buffer_tests_growth_policies.cpp
 *
-*   Unit tests for the four growth-policy structs (section III of buffer.hpp):
+*   Unit tests for the four growth-policy structs (section 3 of buffer.hpp):
 * fixed_growth_policy, DLinearGrowthPolicy, exponential_growth_policy, and
 * DPageGrowthPolicy.  Each policy is covered for its declared constants
 * (strategy / can_grow / additional fields) and for every branch of its
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_growth_policies.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

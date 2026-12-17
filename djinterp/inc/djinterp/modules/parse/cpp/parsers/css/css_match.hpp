@@ -3,7 +3,7 @@
 *
 * CSS selector matching:
 *   This header makes the css subsystem useful to any application - not
-* just HTML.  It defines an abstract `style_target_view` that hosts fill
+* just HTML.  It defines an abstract `DStyleTargetView` that hosts fill
 * in to expose their own objects to the matcher: a type name, an
 * optional id, a list of classes, attribute pairs, a tree position, and
 * a pseudo-state bitmask whose meaning the host registers.
@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_match.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_MATCH_HPP
@@ -72,35 +72,35 @@ NS_DJINTERP
 NS_CSS
 
 // ================================================================
-//  style_target_attribute
+//  DStyleTargetAttribute
 // ================================================================
 
-// style_target_attribute
+// DStyleTargetAttribute
 //   struct: a single name/value pair attached to a target.  Both
 // pointers are owned by the host and must remain valid for the
 // duration of any match call that observes them.
-struct style_target_attribute
+struct DStyleTargetAttribute
 {
-    const char*     name;
-    const char*     value;
+    const char*     m_name;
+    const char*     m_value;
 
-    style_target_attribute()
-        : name  (nullptr)
-        , value (nullptr)
+    DStyleTargetAttribute()
+        : m_name  (nullptr)
+        , m_value (nullptr)
     {}
 
-    style_target_attribute(const char* _name,
+    DStyleTargetAttribute(const char* _name,
                            const char* _value)
-        : name  (_name)
-        , value (_value)
+        : m_name  (_name)
+        , m_value (_value)
     {}
 };
 
 // ================================================================
-//  style_target_view
+//  DStyleTargetView
 // ================================================================
 
-// style_target_view
+// DStyleTargetView
 //   struct: a read-only view of a stylable host-application
 // object.  The host populates whichever fields are meaningful in
 // its domain; unknown / inapplicable fields can be left at their
@@ -126,45 +126,45 @@ struct style_target_attribute
 //   state_flags         host-defined pseudo-state bitmask; bits
 //                       are mapped to names by the registry in
 //                       style_match_options.
-struct style_target_view
+struct DStyleTargetView
 {
-    const char*                         type_name;
-    const char*                         id;
+    const char*                         m_type_name;
+    const char*                         m_id;
 
-    const char* const*                  classes;
-    std::size_t                         classes_count;
+    const char* const*                  m_classes;
+    std::size_t                         m_classes_count;
 
-    const style_target_attribute*       attributes;
-    std::size_t                         attributes_count;
+    const DStyleTargetAttribute*       m_attributes;
+    std::size_t                         m_attributes_count;
 
-    const style_target_view*            parent;
-    const style_target_view*            prev_sibling;
+    const DStyleTargetView*            m_parent;
+    const DStyleTargetView*            m_prev_sibling;
 
-    std::size_t                         index_in_parent;
-    std::size_t                         parent_child_count;
+    std::size_t                         m_index_in_parent;
+    std::size_t                         m_parent_child_count;
 
-    re_std::uint64_t                       state_flags;
+    re_std::uint64_t                       m_state_flags;
 
-    style_target_view()
-        : type_name           (nullptr)
-        , id                  (nullptr)
-        , classes             (nullptr)
-        , classes_count       (0u)
-        , attributes          (nullptr)
-        , attributes_count    (0u)
-        , parent              (nullptr)
-        , prev_sibling        (nullptr)
-        , index_in_parent     (0u)
-        , parent_child_count  (0u)
-        , state_flags         (0u)
+    DStyleTargetView()
+        : m_type_name           (nullptr)
+        , m_id                  (nullptr)
+        , m_classes             (nullptr)
+        , m_classes_count       (0u)
+        , m_attributes          (nullptr)
+        , m_attributes_count    (0u)
+        , m_parent              (nullptr)
+        , m_prev_sibling        (nullptr)
+        , m_index_in_parent     (0u)
+        , m_parent_child_count  (0u)
+        , m_state_flags         (0u)
     {}
 };
 
 // ================================================================
-//  style_pseudo_callback
+//  DStylePseudoCallback
 // ================================================================
 
-// style_pseudo_callback
+// DStylePseudoCallback
 //   typedef: callback signature for evaluating functional and
 // otherwise-unregistered pseudo-class selectors.  Returning true
 // means the pseudo matched the target.
@@ -173,19 +173,19 @@ struct style_target_view
 //   _arg is the raw text between the parens, or "" if argless.
 //   _target is the target being tested.
 //   _user is the opaque pointer provided in style_match_options.
-typedef bool (*style_pseudo_callback)
+typedef bool (*DStylePseudoCallback)
 (
     const char*                 _name,
     const char*                 _arg,
-    const style_target_view&    _target,
+    const DStyleTargetView&    _target,
     void*                       _user
 );
 
 // ================================================================
-//  style_match_options
+//  DStyleMatchOptions
 // ================================================================
 
-// style_match_options
+// DStyleMatchOptions
 //   struct: configuration for selector matching.  Hosts register
 // the bit position of each pseudo-state they care about (e.g.
 // "hover" -> bit 0, "focus" -> bit 1) and may install a callback
@@ -193,22 +193,22 @@ typedef bool (*style_pseudo_callback)
 //
 //   The struct is intentionally trivial - no virtual dispatch.
 // Pass it by const reference into match_* functions.
-struct style_match_options
+struct DStyleMatchOptions
 {
     // state_bits
     //   map from pseudo-class name -> bit index in
     // style_target_view::state_flags.  Linear scan; intended for
     // small (~16) registries.  Hosts with many states should
     // build their own faster lookup and bypass this struct.
-    std::vector<std::pair<std::string, unsigned> >  state_bits;
+    std::vector<std::pair<std::string, unsigned> >  m_state_bits;
 
-    style_pseudo_callback                            pseudo_callback;
-    void*                                            pseudo_user;
+    DStylePseudoCallback                            m_pseudo_callback;
+    void*                                            m_pseudo_user;
 
-    style_match_options()
-        : state_bits      ()
-        , pseudo_callback (nullptr)
-        , pseudo_user     (nullptr)
+    DStyleMatchOptions()
+        : m_state_bits      ()
+        , m_pseudo_callback (nullptr)
+        , m_pseudo_user     (nullptr)
     {}
 
     // register_state
@@ -218,7 +218,7 @@ struct style_match_options
         unsigned           _bit
     )
     {
-        state_bits.push_back(std::make_pair(_name, _bit));
+        m_state_bits.push_back(std::make_pair(_name, _bit));
 
         return;
     }
@@ -233,11 +233,11 @@ struct style_match_options
     {
         std::size_t i;
 
-        for (i = 0u; i < state_bits.size(); ++i)
+        for (i = 0u; i < m_state_bits.size(); ++i)
         {
-            if (state_bits[i].first == _name)
+            if (m_state_bits[i].first == _name)
             {
-                _out = state_bits[i].second;
+                _out = m_state_bits[i].second;
 
                 return true;
             }
@@ -324,18 +324,18 @@ NS_INTERNAL
     // one whose name equals _name (case-sensitive).  Returns null
     // if none.
     inline
-    const style_target_attribute* find_attribute(
-        const style_target_view& _t,
+    const DStyleTargetAttribute* find_attribute(
+        const DStyleTargetView& _t,
         const char*              _name
     )
     {
         std::size_t i;
 
-        for (i = 0u; i < _t.attributes_count; ++i)
+        for (i = 0u; i < _t.m_attributes_count; ++i)
         {
-            if (ascii_streq(_t.attributes[i].name, _name))
+            if (ascii_streq(_t.m_attributes[i].m_name, _name))
             {
-                return &_t.attributes[i];
+                return &_t.m_attributes[i];
             }
         }
 
@@ -653,15 +653,15 @@ NS_INTERNAL
     //   function: whether the target carries the class `_name`.
     inline
     bool has_class(
-        const style_target_view& _t,
+        const DStyleTargetView& _t,
         const char*              _name
     )
     {
         std::size_t i;
 
-        for (i = 0u; i < _t.classes_count; ++i)
+        for (i = 0u; i < _t.m_classes_count; ++i)
         {
-            if (ascii_streq(_t.classes[i], _name))
+            if (ascii_streq(_t.m_classes[i], _name))
             {
                 return true;
             }
@@ -676,56 +676,56 @@ NS_INTERNAL
     // registered, then the host's callback for everything else.
     inline
     bool match_pseudo_class(
-        const css_simple_selector& _s,
-        const style_target_view&   _t,
-        const style_match_options& _opt
+        const DCssSimpleSelector& _s,
+        const DStyleTargetView&   _t,
+        const DStyleMatchOptions& _opt
     )
     {
         unsigned bit;
 
-        if (_s.name == std::string("first-child"))
+        if (_s.m_name == std::string("first-child"))
         {
-            return (_t.index_in_parent == 0u);
+            return (_t.m_index_in_parent == 0u);
         }
 
-        if (_s.name == std::string("last-child"))
+        if (_s.m_name == std::string("last-child"))
         {
-            return ( (_t.parent_child_count > 0u) &&
-                     (_t.index_in_parent ==
-                      (_t.parent_child_count - 1u)) );
+            return ( (_t.m_parent_child_count > 0u) &&
+                     (_t.m_index_in_parent ==
+                      (_t.m_parent_child_count - 1u)) );
         }
 
-        if (_s.name == std::string("only-child"))
+        if (_s.m_name == std::string("only-child"))
         {
-            return (_t.parent_child_count == 1u);
+            return (_t.m_parent_child_count == 1u);
         }
 
-        if (_s.name == std::string("root"))
+        if (_s.m_name == std::string("root"))
         {
-            return (_t.parent == nullptr);
+            return (_t.m_parent == nullptr);
         }
 
-        if (_s.name == std::string("empty"))
+        if (_s.m_name == std::string("empty"))
         {
-            return (_t.parent_child_count == 0u);
+            return (_t.m_parent_child_count == 0u);
         }
 
         // registered state pseudo (e.g. :hover -> bit 0)
-        if (_opt.find_state_bit(_s.name, bit))
+        if (_opt.find_state_bit(_s.m_name, bit))
         {
             re_std::uint64_t mask =
                 (static_cast<re_std::uint64_t>(1u) << bit);
 
-            return ( (_t.state_flags & mask) != 0u );
+            return ( (_t.m_state_flags & mask) != 0u );
         }
 
-        if (_opt.pseudo_callback)
+        if (_opt.m_pseudo_callback)
         {
-            return _opt.pseudo_callback(
-                _s.name.c_str(),
-                _s.pseudo_arg.c_str(),
+            return _opt.m_pseudo_callback(
+                _s.m_name.c_str(),
+                _s.m_pseudo_arg.c_str(),
                 _t,
-                _opt.pseudo_user
+                _opt.m_pseudo_user
             );
         }
 
@@ -738,18 +738,18 @@ NS_INTERNAL
     // target itself, so only the host's callback can answer.
     inline
     bool match_pseudo_element(
-        const css_simple_selector& _s,
-        const style_target_view&   _t,
-        const style_match_options& _opt
+        const DCssSimpleSelector& _s,
+        const DStyleTargetView&   _t,
+        const DStyleMatchOptions& _opt
     )
     {
-        if (_opt.pseudo_callback)
+        if (_opt.m_pseudo_callback)
         {
-            return _opt.pseudo_callback(
-                _s.name.c_str(),
+            return _opt.m_pseudo_callback(
+                _s.m_name.c_str(),
                 "",
                 _t,
-                _opt.pseudo_user
+                _opt.m_pseudo_user
             );
         }
 
@@ -765,9 +765,9 @@ NS_END  // internal
 // forward decl for negation recursion
 inline
 bool match_compound(
-    const css_compound_selector& _c,
-    const style_target_view&     _t,
-    const style_match_options&   _opt
+    const DCssCompoundSelector& _c,
+    const DStyleTargetView&     _t,
+    const DStyleMatchOptions&   _opt
 );
 
 // match_simple
@@ -775,31 +775,31 @@ bool match_compound(
 // given target.  Pure - no allocation, no globals.
 inline
 bool match_simple(
-    const css_simple_selector& _s,
-    const style_target_view&   _t,
-    const style_match_options& _opt
+    const DCssSimpleSelector& _s,
+    const DStyleTargetView&   _t,
+    const DStyleMatchOptions& _opt
 )
 {
-    switch (_s.kind)
+    switch (_s.m_kind)
     {
         case DCssSimpleKindUniversal:
             return true;
 
         case DCssSimpleKindType:
-            return internal::ascii_streq(_t.type_name,
-                                         _s.name.c_str());
+            return internal::ascii_streq(_t.m_type_name,
+                                         _s.m_name.c_str());
 
         case DCssSimpleKindId:
-            return internal::ascii_streq(_t.id, _s.name.c_str());
+            return internal::ascii_streq(_t.m_id, _s.m_name.c_str());
 
         case DCssSimpleKindClass:
-            return internal::has_class(_t, _s.name.c_str());
+            return internal::has_class(_t, _s.m_name.c_str());
 
         case DCssSimpleKindAttribute:
         {
-            const style_target_attribute* a;
+            const DStyleTargetAttribute* a;
 
-            a = internal::find_attribute(_t, _s.name.c_str());
+            a = internal::find_attribute(_t, _s.m_name.c_str());
 
             if (!a)
             {
@@ -807,10 +807,10 @@ bool match_simple(
             }
 
             return internal::attr_value_compare(
-                a->value,
-                _s.attribute_op,
-                _s.attribute_value.c_str(),
-                _s.attribute_case_insensitive
+                a->m_value,
+                _s.m_attribute_op,
+                _s.m_attribute_value.c_str(),
+                _s.m_attribute_case_insensitive
             );
         }
 
@@ -822,12 +822,12 @@ bool match_simple(
 
         case DCssSimpleKindNegation:
         {
-            if (!_s.negated)
+            if (!_s.m_negated)
             {
                 return false;
             }
 
-            return (!match_compound(*_s.negated, _t, _opt));
+            return (!match_compound(*_s.m_negated, _t, _opt));
         }
     }
 
@@ -845,16 +845,16 @@ bool match_simple(
 // the natural answer for it).
 inline
 bool match_compound(
-    const css_compound_selector& _c,
-    const style_target_view&     _t,
-    const style_match_options&   _opt
+    const DCssCompoundSelector& _c,
+    const DStyleTargetView&     _t,
+    const DStyleMatchOptions&   _opt
 )
 {
     std::size_t i;
 
-    for (i = 0u; i < _c.simples.size(); ++i)
+    for (i = 0u; i < _c.m_simples.size(); ++i)
     {
-        if (!match_simple(_c.simples[i], _t, _opt))
+        if (!match_simple(_c.m_simples[i], _t, _opt))
         {
             return false;
         }
@@ -873,12 +873,12 @@ NS_INTERNAL
     //   function: the compound at position `_i` of a complex
     // selector's chain: the head at 0, then the tail's compounds.
     inline
-    const css_compound_selector& compound_at(
-        const css_complex_selector& _c,
+    const DCssCompoundSelector& compound_at(
+        const DCssComplexSelector& _c,
         std::size_t                 _i
     )
     {
-        return (_i == 0u) ? _c.head : _c.tail[_i - 1u].compound;
+        return (_i == 0u) ? _c.m_head : _c.m_tail[_i - 1u].m_compound;
     }
 
     // match_leftward
@@ -891,13 +891,13 @@ NS_INTERNAL
     // choice of targets satisfies it, as Selectors Level 4 defines.
     inline
     bool match_leftward(
-        const css_complex_selector& _c,
+        const DCssComplexSelector& _c,
         std::size_t                 _i,
-        const style_target_view&    _t,
-        const style_match_options&  _opt
+        const DStyleTargetView&    _t,
+        const DStyleMatchOptions&  _opt
     )
     {
-        const style_target_view* next = nullptr;
+        const DStyleTargetView* next = nullptr;
         bool                     up   = true;
         bool                     many = false;
 
@@ -906,24 +906,24 @@ NS_INTERNAL
             return true;
         }
 
-        switch (_c.tail[_i - 1u].combinator)
+        switch (_c.m_tail[_i - 1u].m_combinator)
         {
             case DCssCombinatorChild:
-                next = _t.parent;
+                next = _t.m_parent;
                 break;
 
             case DCssCombinatorDescendant:
-                next = _t.parent;
+                next = _t.m_parent;
                 many = true;
                 break;
 
             case DCssCombinatorAdjacentSibling:
-                next = _t.prev_sibling;
+                next = _t.m_prev_sibling;
                 up   = false;
                 break;
 
             case DCssCombinatorGeneralSibling:
-                next = _t.prev_sibling;
+                next = _t.m_prev_sibling;
                 up   = false;
                 many = true;
                 break;
@@ -942,7 +942,7 @@ NS_INTERNAL
                 break;
             }
 
-            next = (up) ? next->parent : next->prev_sibling;
+            next = (up) ? next->m_parent : next->m_prev_sibling;
         }
 
         return false;
@@ -968,12 +968,12 @@ NS_END  // internal
 // has.
 inline
 bool match_complex(
-    const css_complex_selector& _c,
-    const style_target_view&    _t,
-    const style_match_options&  _opt
+    const DCssComplexSelector& _c,
+    const DStyleTargetView&    _t,
+    const DStyleMatchOptions&  _opt
 )
 {
-    const std::size_t last = _c.tail.size();
+    const std::size_t last = _c.m_tail.size();
 
     return ( (match_compound(internal::compound_at(_c, last), _t, _opt)) &&
              (internal::match_leftward(_c, last, _t, _opt)) );
@@ -993,9 +993,9 @@ bool match_complex(
 // the pointee is left unmodified.
 inline
 bool match_selector_list(
-    const css_selector_list&   _list,
-    const style_target_view&   _t,
-    const style_match_options& _opt,
+    const DCssSelectorList&   _list,
+    const DStyleTargetView&   _t,
+    const DStyleMatchOptions& _opt,
     re_std::uint32_t*          _matched_specificity
 )
 {
@@ -1003,15 +1003,15 @@ bool match_selector_list(
     re_std::uint32_t best = 0u;
     std::size_t   i;
 
-    for (i = 0u; i < _list.selectors.size(); ++i)
+    for (i = 0u; i < _list.m_selectors.size(); ++i)
     {
-        if (match_complex(_list.selectors[i], _t, _opt))
+        if (match_complex(_list.m_selectors[i], _t, _opt))
         {
             any = true;
 
-            if (_list.selectors[i].specificity > best)
+            if (_list.m_selectors[i].m_specificity > best)
             {
-                best = _list.selectors[i].specificity;
+                best = _list.m_selectors[i].m_specificity;
             }
         }
     }

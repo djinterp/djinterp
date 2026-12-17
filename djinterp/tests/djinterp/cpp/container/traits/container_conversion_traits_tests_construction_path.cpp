@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]   container_conversion_traits_tests_construction_path.cpp
 *
-*   Section II - construction-path detection: is_range_constructible (To can be
+*   Section 2 - construction-path detection: is_range_constructible (To can be
 * built from From's iterator range), is_range_insertable (To accepts the range
 * through a two-argument insert), and their union has_constructive_path.
 *
@@ -18,14 +18,14 @@
 * well-formed at overload resolution - they do not instantiate its body - so a
 * range constructor of a container whose element is not actually convertible
 * (vector<int> -> vector<vector<int>>, vector<int> -> vector<opaque>) still
-* reports a path.  Element compatibility is a SEPARATE concern (Section III);
+* reports a path.  Element compatibility is a SEPARATE concern (Section 3);
 * the tier logic consults it first.
 *
 *
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_construction_path.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

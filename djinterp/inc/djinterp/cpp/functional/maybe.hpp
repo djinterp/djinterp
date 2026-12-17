@@ -1,86 +1,75 @@
 /*******************************************************************************
 * djinterp [functional]                                                maybe.hpp
 *
-* Maybe<T> - a monadic optional value type (C++).
-*   Represents a value that may or may not be present. Equivalent in
-* purpose to std::optional<T> (C++17) but available on C++11+, integrated
-* with the djinterp monad protocol, and with a richer fluent API for
-* functional pipelines.
+* maybe<T>: a value or nothing, inside the monad protocol.
+*   Represents a value that may or may not be present. Equivalent in purpose to
+* std::optional<T> (C++17) but available on C++11+, integrated with the djinterp
+* monad protocol, and with a richer fluent API for functional pipelines.
+*   maybe<T> is "nothing" or "just(x)". All inspection methods are explicit (no
+* implicit bool conversion that would defeat type safety), and value access on a
+* "nothing" yields default-constructed Type (use value_or, expect, or
+* pattern-match via match() for safer access).
+*   Storage uses std::aligned_storage so T need not be default-constructible.
+* Construction, copy, move, and destruction are properly managed.
 *
-*   maybe<T> is "nothing" or "just(x)". All inspection methods are
-* explicit (no implicit bool conversion that would defeat type safety),
-* and value access on a "nothing" yields default-constructed Type (use
-* value_or, expect, or pattern-match via match() for safer access).
+* HOW TO USE
+* ----------
+*   Include it, make values with just(x) and nothing<T>(), inspect them with
+* has_value, value_or, expect or match, and chain them with map, and_then and
+* the operator| combinators.
+*     maybe<int> a = just(5);
+*     maybe<int> b = nothing<int>();
 *
-*   Storage uses std::aligned_storage so T need not be default-
-* constructible.  Construction, copy, move, and destruction are
-* properly managed.
+*     if (a.has_value()) { ...use a.value()... }
+*     int x = b.value_or(0);                          // 0
 *
-* USAGE:
-*   maybe<int> a = just(5);
-*   maybe<int> b = nothing<int>();
+*     // monadic chain
+*     auto result = a
+*                 | bind_with([](int v) { return safe_div(100, v); })
+*                 | map_with([](int v) { return v * 2; })
+*                 | or_else_with(-1);
 *
-*   if (a.has_value()) { ...use a.value()... }
-*   int x = b.value_or(0);                          // 0
+*     // pattern matching
+*     auto out = a.match(
+*         [](int v) { return std::to_string(v); },
+*         []      { return std::string("none"); });
 *
-*   // monadic chain
-*   auto result = a
-*               | bind_with([](int v) { return safe_div(100, v); })
-*               | map_with([](int v) { return v * 2; })
-*               | or_else_with(-1);
+*     // conversion from pointer / std::optional-like sources
+*     maybe<int> p = from_pointer(some_int_ptr);
 *
-*   // pattern matching
-*   auto out = a.match(
-*       [](int v) { return std::to_string(v); },
-*       []      { return std::string("none"); });
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   // conversion from pointer / std::optional-like sources
-*   maybe<int> p = from_pointer(some_int_ptr);
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/maybe.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    MAYBE PRIMITIVE
-      ---------------
-      1.    maybe<T>                                (storage + interface)
-      2.    nothing_t / nothing_v                   (empty-maybe tag)
-
-II.   PREDICATE & STRUCTURAL TRAITS
-      -----------------------------
-      1.    is_maybe<T>                             (detects maybe<U>)
-      2.    is_maybe_predicate<P, T>                (P callable (const T&) -> bool)
-      3.    is_maybe_v / is_maybe_predicate_v       (variable-template shorthands)
-      4.    maybe_type / maybe_predicate_for        (C++20 concept parallels)
-
-III.  FACTORIES
-      ---------
-      1.    just(value)
-      2.    nothing<T>()
-      3.    from_pointer(ptr)
-      4.    from_predicate(value, predicate)
-
-IV.   COMBINATOR FACTORIES (pipeline form)
-      ------------------------------------
-      1.    or_else_with(default)
-      2.    filter_with(predicate)
-      3.    unwrap_or_with(default)                 (alias for or_else_with)
-      4.    expect_with(message)
-
-V.    MONAD TRAITS SPECIALIZATION
-      ---------------------------
-
-VI.   FREE-FUNCTION HELPERS
-      ---------------------
-      1.    zip_with(m1, m2, f)
-      2.    flatten(m_of_m)
-      3.    collect(container_of_maybe)             -> maybe<container>
+1.  MAYBE PRIMITIVE
+    ---------------
+2.  PREDICATE & STRUCTURAL TRAITS
+    -----------------------------
+3.  FACTORIES
+    ---------
+4.  COMBINATOR FACTORIES
+    --------------------
+5.  MONAD TRAITS SPECIALIZATION
+    ---------------------------
+6.  FREE-FUNCTION HELPERS
+    ---------------------
+7.  UNFOLD STEP RESULT  (some / none)
+    ---------------------------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_MAYBE_HPP
@@ -89,30 +78,33 @@ VI.   FREE-FUNCTION HELPERS
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
 // only where something needs it.
-#include "../../env/env.h"  // D_ENV_LANG_*
+#include "../../env/env.h"            // D_ENV_LANG_*
+#include "../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <memory>
-#include <new>
-#include <stdexcept>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstdlib>      // std::abort
+#include <memory>       // std::addressof, std::construct_at, std::destroy_at
+#include <new>          // placement new
+#include <stdexcept>    // std::runtime_error
+#include <string>       // std::string
+#include <type_traits>  // std::decay, std::true_type, std::enable_if
+#include <utility>      // std::declval, std::forward, std::move
+#include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"
-#include "../meta/kv_pair.hpp"   // DKvPair (the unfold step's (value, next) pairing)
-#include "./monad.hpp"
-#include "./foldable.hpp"
+#include "../djinterp.hpp"      // framework root
+#include "../meta/kv_pair.hpp"  // DKvPair (the unfold step's (value, next)
+                                // pairing)
+#include "./monad.hpp"          // monad_traits
+#include "./foldable.hpp"       // fold_left, foldable_traits
 
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    MAYBE PRIMITIVE                                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  MAYBE PRIMITIVE
+//==============================================================================
 
 // nothing_t
 //   struct: tag type used to construct an empty maybe. Distinct
@@ -159,7 +151,9 @@ public:
 
     // constructor (nothing tag)
     D_CONSTEXPR
-    DMaybe(nothing_t) noexcept
+    DMaybe(
+        nothing_t
+    ) noexcept
         : m_has_value(false)
     {}
 
@@ -329,7 +323,8 @@ public:
 
     // has_value
     //   method: whether this maybe contains a value.
-    D_NODISCARD D_CONSTEXPR bool has_value() const noexcept
+    D_NODISCARD D_CONSTEXPR
+    bool has_value() const noexcept
     {
         return m_has_value;
     }
@@ -337,7 +332,8 @@ public:
     // is_nothing
     //   method: the negation of has_value, for readability in
     // pattern-matching-style code.
-    D_NODISCARD D_CONSTEXPR bool is_nothing() const noexcept
+    D_NODISCARD D_CONSTEXPR
+    bool is_nothing() const noexcept
     {
         return !m_has_value;
     }
@@ -398,7 +394,12 @@ public:
     {
         if (!m_has_value)
         {
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
             throw std::runtime_error(_message);
+#else
+            static_cast<void>(_message);
+            std::abort();
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
         }
 
         return *m_pointer();
@@ -444,7 +445,10 @@ public:
     D_CONSTEXPR_CPP14
     auto map(
         Function _function
-    ) const -> DMaybe<typename std::decay<decltype( _function(std::declval<const Type&>()))>::type>
+    ) const
+    -> DMaybe<
+        typename std::decay<
+            decltype( _function(std::declval<const Type&>()))>::type>
     {
         using result_t = typename std::decay<decltype(
             _function(std::declval<const Type&>()))>::type;
@@ -466,7 +470,9 @@ public:
     D_CONSTEXPR_CPP14
     auto and_then(
         Function _function
-    ) const -> typename std::decay<decltype( _function(std::declval<const Type&>()))>::type
+    ) const
+    -> typename std::decay<
+        decltype( _function(std::declval<const Type&>()))>::type
     {
         using result_t = typename std::decay<decltype(
             _function(std::declval<const Type&>()))>::type;
@@ -529,7 +535,9 @@ public:
     auto match(
         OnJust    _on_just,
         OnNothing _on_nothing
-    ) const -> typename std::decay<decltype( _on_just(std::declval<const Type&>()))>::type
+    ) const
+    -> typename std::decay<
+        decltype( _on_just(std::declval<const Type&>()))>::type
     {
         if (m_has_value)
         {
@@ -567,11 +575,16 @@ private:
 
         // trivial ctor leaves m_empty active; maybe constructs m_value
         // on demand via construct_value().
-        D_CONSTEXPR storage_t() noexcept : m_empty() {}
+        D_CONSTEXPR
+        storage_t() noexcept
+            : m_empty()
+        {}
 
         // non-trivial members mean the union cannot auto-generate these;
         // maybe drives lifetime explicitly, so they are empty.
-        D_CONSTEXPR ~storage_t() {}
+        D_CONSTEXPR
+        ~storage_t()
+        {}
     };
 
     storage_t m_union;
@@ -677,7 +690,8 @@ using maybe = DMaybe<Type>;
 //   true if both empty, or both non-empty with equal values.
 template<typename Type>
 D_NODISCARD
-bool operator==(
+bool
+operator==(
     const DMaybe<Type>& _a,
     const DMaybe<Type>& _b
 )
@@ -697,7 +711,8 @@ bool operator==(
 
 template<typename Type>
 D_NODISCARD
-bool operator!=(
+bool
+operator!=(
     const DMaybe<Type>& _a,
     const DMaybe<Type>& _b
 )
@@ -708,7 +723,8 @@ bool operator!=(
 template<typename Type>
 D_NODISCARD
 D_CONSTEXPR
-bool operator==(
+bool
+operator==(
     const DMaybe<Type>&,
     nothing_t
 )
@@ -719,7 +735,8 @@ bool operator==(
 template<typename Type>
 D_NODISCARD
 D_CONSTEXPR
-bool operator==(
+bool
+operator==(
     nothing_t,
     const DMaybe<Type>& _m
 )
@@ -727,9 +744,10 @@ bool operator==(
     return !_m.has_value();
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   PREDICATE & STRUCTURAL TRAITS                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  PREDICATE & STRUCTURAL TRAITS
+//==============================================================================
 
 NS_INTERNAL
 
@@ -760,7 +778,10 @@ NS_INTERNAL
     private:
         template<typename P,
                  typename U>
-        static auto m_test(int)
+        static
+        auto m_test(
+            int
+        )
             -> decltype(
                 static_cast<bool>(
                     std::declval<const P&>()(
@@ -787,8 +808,7 @@ NS_END  // internal
 template<typename Type>
 struct is_maybe
     : internal::is_maybe_helper<typename std::decay<Type>::type>::type
-{
-};
+{};
 
 // is_maybe_predicate
 //   trait: true if Pred is callable as Pred(const Type&) and the
@@ -800,8 +820,7 @@ template<typename Pred,
          typename Type>
 struct is_maybe_predicate
     : internal::is_maybe_predicate_helper<Pred, Type>::type
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_maybe_v
@@ -836,17 +855,18 @@ template<typename Pred,
 concept maybe_predicate_for = is_maybe_predicate<Pred, Type>::value;
 #endif
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  FACTORIES                                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  FACTORIES
+//==============================================================================
 
 // just
 //   function: builds a maybe holding _value. Equivalent to
 // maybe<T>(value) but reads more clearly at call sites.
 template<typename Type>
-D_NODISCARD
-D_CONSTEXPR
-DMaybe<typename std::decay<Type>::type> just(
+D_NODISCARD D_CONSTEXPR
+DMaybe<typename std::decay<Type>::type>
+just(
     Type&& _value
 )
 {
@@ -858,9 +878,9 @@ DMaybe<typename std::decay<Type>::type> just(
 // must be supplied explicitly because there is no value from
 // which to deduce it.
 template<typename Type>
-D_NODISCARD
-D_CONSTEXPR
-DMaybe<Type> nothing()
+D_NODISCARD D_CONSTEXPR
+DMaybe<Type>
+nothing()
 {
     return DMaybe<Type>{};
 }
@@ -871,7 +891,8 @@ DMaybe<Type> nothing()
 // copied; the pointer itself is not stored.
 template<typename Type>
 D_NODISCARD
-DMaybe<typename std::decay<Type>::type> from_pointer(
+DMaybe<typename std::decay<Type>::type>
+from_pointer(
     const Type* _ptr
 )
 {
@@ -890,7 +911,8 @@ DMaybe<typename std::decay<Type>::type> from_pointer(
 template<typename Type,
          typename Predicate>
 D_NODISCARD
-DMaybe<typename std::decay<Type>::type> from_predicate(
+DMaybe<typename std::decay<Type>::type>
+from_predicate(
     Type&&    _value,
     Predicate _predicate
 )
@@ -905,9 +927,10 @@ DMaybe<typename std::decay<Type>::type> from_predicate(
     return DMaybe<value_t>{};
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   COMBINATOR FACTORIES                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  COMBINATOR FACTORIES
+//==============================================================================
 
 NS_INTERNAL
 
@@ -919,8 +942,8 @@ NS_INTERNAL
     {
     public:
         template<typename DFwd>
-        D_CONSTEXPR
-        explicit DOrElseCombinator(
+        D_CONSTEXPR explicit
+        DOrElseCombinator(
             DFwd&& _default
         )
             : m_default(std::forward<DFwd>(_default))
@@ -946,8 +969,8 @@ NS_INTERNAL
     {
     public:
         template<typename PFwd>
-        D_CONSTEXPR
-        explicit DFilterCombinator(
+        D_CONSTEXPR explicit
+        DFilterCombinator(
             PFwd&& _predicate
         )
             : m_predicate(std::forward<PFwd>(_predicate))
@@ -998,9 +1021,9 @@ NS_END  // internal
 // maybe, returns the contained value or _default.
 //   Usage:  m | or_else_with(42)
 template<typename Default>
-D_NODISCARD
-D_CONSTEXPR
-internal::DOrElseCombinator<typename std::decay<Default>::type> or_else_with(
+D_NODISCARD D_CONSTEXPR
+internal::DOrElseCombinator<typename std::decay<Default>::type>
+or_else_with(
     Default&& _default
 )
 {
@@ -1012,9 +1035,9 @@ internal::DOrElseCombinator<typename std::decay<Default>::type> or_else_with(
 // unwrap_or_with
 //   function: alias for or_else_with, matching Rust-style naming.
 template<typename Default>
-D_NODISCARD
-D_CONSTEXPR
-internal::DOrElseCombinator<typename std::decay<Default>::type> unwrap_or_with(
+D_NODISCARD D_CONSTEXPR
+internal::DOrElseCombinator<typename std::decay<Default>::type>
+unwrap_or_with(
     Default&& _default
 )
 {
@@ -1026,9 +1049,9 @@ internal::DOrElseCombinator<typename std::decay<Default>::type> unwrap_or_with(
 // maybe, returns it unchanged if its value satisfies _predicate,
 // otherwise nothing.
 template<typename Predicate>
-D_NODISCARD
-D_CONSTEXPR
-internal::DFilterCombinator<typename std::decay<Predicate>::type> filter_with(
+D_NODISCARD D_CONSTEXPR
+internal::DFilterCombinator<typename std::decay<Predicate>::type>
+filter_with(
     Predicate&& _predicate
 )
 {
@@ -1041,7 +1064,8 @@ internal::DFilterCombinator<typename std::decay<Predicate>::type> filter_with(
 //   function: builds a combinator that returns the contained
 // value or throws std::runtime_error(_message).
 inline
-internal::DExpectCombinator expect_with(
+internal::DExpectCombinator
+expect_with(
     std::string _message
 )
 {
@@ -1068,9 +1092,10 @@ auto operator|
     return _combinator.apply(_m);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             V.    MONAD TRAITS SPECIALIZATION                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  MONAD TRAITS SPECIALIZATION
+//==============================================================================
 
 // monad_traits<maybe<Type>>
 //   specialization: makes maybe participate in the generic monad
@@ -1105,7 +1130,9 @@ struct monad_traits<DMaybe<Type>>
     auto bind(
         const DMaybe<Type>& _m,
         Function           _function
-    ) -> typename std::decay<decltype( _function(std::declval<const Type&>()))>::type
+    )
+    -> typename std::decay<
+        decltype( _function(std::declval<const Type&>()))>::type
     {
         return _m.and_then(_function);
     }
@@ -1147,9 +1174,10 @@ struct foldable_traits<
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             VI.   FREE-FUNCTION HELPERS                                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 6.  FREE-FUNCTION HELPERS
+//==============================================================================
 
 // zip_with (maybe)
 //   function: combines two maybe values via a binary function.
@@ -1158,11 +1186,17 @@ template<typename A,
          typename B,
          typename Function>
 D_NODISCARD
-auto zip_with(
+auto
+zip_with(
     const DMaybe<A>& _ma,
     const DMaybe<B>& _mb,
-    Function        _function
-) -> DMaybe<typename std::decay<decltype( _function(std::declval<const A&>(), std::declval<const B&>()))>::type>
+    Function         _function
+)
+-> DMaybe<
+    typename std::decay<
+        decltype(
+            _function(std::declval<const A&>(),
+                      std::declval<const B&>()))>::type>
 {
     using result_t = typename std::decay<decltype(
         _function(std::declval<const A&>(),
@@ -1181,7 +1215,8 @@ auto zip_with(
 // to monad_join for maybe.
 template<typename Type>
 D_NODISCARD
-DMaybe<Type> flatten(
+DMaybe<Type>
+flatten(
     const DMaybe<DMaybe<Type>>& _outer
 )
 {
@@ -1205,7 +1240,9 @@ template<typename Container,
          typename std::enable_if<
              is_maybe<typename Container::value_type>::value,
              int>::type = 0>
-D_NODISCARD auto collect(
+D_NODISCARD
+auto
+collect(
     const Container& _container
 ) -> DMaybe<std::vector<typename Container::value_type::value_type>>
 {
@@ -1226,9 +1263,10 @@ D_NODISCARD auto collect(
     return DMaybe<std::vector<inner_t>>(std::move(result));
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             X.    UNFOLD STEP RESULT  (some / none)                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 7.  UNFOLD STEP RESULT  (some / none)
+//==============================================================================
 //   The result of one pull from a pull-based source, expressed as the pure
 // unfold step  State -> DStepResult<Value, Next>  (see the UnfoldStep concept
 // in structural_traits.hpp and ROADMAP 10.4).  A step either yields a value
@@ -1241,10 +1279,10 @@ D_NODISCARD auto collect(
 // materialized at compile time.  On the C++17 floor maybe has a non-trivial
 // destructor and is therefore NOT a literal type, so maybe (and hence some /
 // none) are runtime constructs; a C++17 compile-time unfold instead uses the
-// empty-type step form built in producer.hpp.  Value/Next are typically carriers
-// (val_t / type_t) for a compile-time unfold and ordinary objects at runtime -
-// because carriers put both a type and an NTTP in the object domain, a single
-// step may even MIX them (e.g. a DKvPair<type_t<T>, val_t<N>> state).
+// empty-type step form built in producer.hpp.  Value/Next are typically
+// carriers (val_t / type_t) for a compile-time unfold and ordinary objects at
+// runtime - because carriers put both a type and an NTTP in the object domain,
+// a single step may even MIX them (e.g. a DKvPair<type_t<T>, val_t<N>> state).
 //
 //   The driver that runs a step to a fixed point - lazily/infinitely at runtime
 // or to a finite materialization at compile time - lives with the source in
@@ -1285,9 +1323,9 @@ some
 // construct on the C++17 floor (maybe is not a literal type pre-C++20).
 template<typename Value,
          typename Next>
-D_NODISCARD
-D_CONSTEXPR
-DStepResult<Value, Next> none()
+D_NODISCARD D_CONSTEXPR
+DStepResult<Value, Next>
+none()
 {
     return nothing<DKvPair<Value, Next>>();
 }

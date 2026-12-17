@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_context.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // djinterp
@@ -21,9 +21,9 @@
 #include <stdio.h>  // snprintf
 
 
-// d_tests_tls_creates
+// dj_internal_tests_tls_creates
 //   variable: the context_create calls the counting engine has passed on.
-static int d_tests_tls_creates = 0;
+static int dj_internal_tests_tls_creates = 0;
 
 /**
  * @brief Counts the call, then passes it to the OpenSSL-family engine.
@@ -41,7 +41,7 @@ d_tests_tls_counting_create(
     void**                      _out_context
 )
 {
-    ++d_tests_tls_creates;
+    ++dj_internal_tests_tls_creates;
 
     return d_tls_engine_openssl()->context_create(_config,
                                                   _plan,
@@ -87,9 +87,9 @@ d_tests_tls_refused_as(
 )
 {
     struct dj_tls_context context = { .engine = d_tls_engine_openssl(),
-                                     .handle = &d_tests_tls_creates };
+                                     .handle = &dj_internal_tests_tls_creates };
 
-    d_tests_tls_creates = 0;
+    dj_internal_tests_tls_creates = 0;
 
     const enum dj_tls_error status = d_tls_context_init(&context,
                                                         _engine,
@@ -104,7 +104,7 @@ d_tests_tls_refused_as(
     }
 
     return ( (status == _expected)           &&
-             (d_tests_tls_creates == _asked) &&
+             (dj_internal_tests_tls_creates == _asked) &&
              (empty) );
 }
 
@@ -258,12 +258,12 @@ d_tests_tls_context_engine(
                                                    1)) );
 
     d_tests_tls_client_config(&trust);
-    d_tests_tls_creates = 0;
+    dj_internal_tests_tls_creates = 0;
 
     const bool made = ( (d_tls_context_init(&context,
                                             _counting,
                                             &trust) == D_TLS_OK) &&
-                        (d_tests_tls_creates == 1)               &&
+                        (dj_internal_tests_tls_creates == 1)               &&
                         (context.engine == _counting)            &&
                         (context.plan.verify_hostname) );
 

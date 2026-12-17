@@ -5,13 +5,13 @@
 * path:      /tests/djinterp/c/text/text_template_tests_binding.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
 #include <string.h>  // strcmp
 // djinterp
-#include "./text_template_tests.h"                               // d_tests_text_template_bind_string
+#include "./text_template_tests.h"                               // corresponding header
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 #include "../../../../inc/djinterp/c/text/text_template.h"       // dj_text_template_error
 #include "../../../../inc/djinterp/c/string_fn.h"                // d_strdup
@@ -32,7 +32,7 @@
  */
 static
 enum dj_text_template_error
-d_test_internal_dummy_template_fn(
+d_internal_dummy_template_fn(
     void*  _context,
     char** _out_result
 )
@@ -62,7 +62,7 @@ d_test_internal_dummy_template_fn(
  */
 static
 bool
-d_test_internal_dummy_list_fn(
+d_internal_dummy_list_fn(
     size_t                   _index,
     size_t                   _count,
     struct dj_text_template* _item_template,
@@ -597,7 +597,7 @@ d_tests_text_template_bind_function(
         err = d_text_template_bind_function(
                   tmpl,
                   "greeting",
-                  d_test_internal_dummy_template_fn,
+                  d_internal_dummy_template_fn,
                   &dummy_ctx);
         test_success = (err == D_TEXT_TEMPLATE_SUCCESS);
 
@@ -610,7 +610,7 @@ d_tests_text_template_bind_function(
 
         // test 4: function pointer stored
         test_fn_ptr = (tmpl->bindings[0].value.function.fn ==
-                       d_test_internal_dummy_template_fn);
+                       d_internal_dummy_template_fn);
 
         // test 5: context pointer stored
         test_ctx_ptr = (tmpl->bindings[0].value.function.context ==
@@ -621,7 +621,7 @@ d_tests_text_template_bind_function(
         err = d_text_template_bind_function(
                   tmpl,
                   "no_ctx",
-                  d_test_internal_dummy_template_fn,
+                  d_internal_dummy_template_fn,
                   NULL);
         test_null_ctx = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                           (tmpl->bindings[0].value.function.context == NULL) );
@@ -634,7 +634,7 @@ d_tests_text_template_bind_function(
         err = d_text_template_bind_function(
                   tmpl,
                   "shared",
-                  d_test_internal_dummy_template_fn,
+                  d_internal_dummy_template_fn,
                   NULL);
         test_replaces = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                           (tmpl->binding_count == 1)       &&
@@ -648,7 +648,7 @@ d_tests_text_template_bind_function(
     err = d_text_template_bind_function(
               NULL,
               "k",
-              d_test_internal_dummy_template_fn,
+              d_internal_dummy_template_fn,
               NULL);
     test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
@@ -660,7 +660,7 @@ d_tests_text_template_bind_function(
         err = d_text_template_bind_function(
                   tmpl,
                   NULL,
-                  d_test_internal_dummy_template_fn,
+                  d_internal_dummy_template_fn,
                   NULL);
         test_null_key = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
         d_text_template_free(tmpl);
@@ -792,7 +792,7 @@ d_tests_text_template_bind_list(
                   "items",
                   item_tmpl,
                   5,
-                  d_test_internal_dummy_list_fn,
+                  d_internal_dummy_list_fn,
                   &dummy_ctx,
                   NULL);
         test_success = (err == D_TEXT_TEMPLATE_SUCCESS);
@@ -812,7 +812,7 @@ d_tests_text_template_bind_list(
         // test 5: bind_fn pointer stored
         test_bind_fn =
             (tmpl->bindings[0].value.list.bind_fn ==
-             d_test_internal_dummy_list_fn);
+             d_internal_dummy_list_fn);
 
         // test 6: list count stored
         test_list_count =
@@ -844,7 +844,7 @@ d_tests_text_template_bind_list(
                   "items2",
                   item_tmpl,
                   10,
-                  d_test_internal_dummy_list_fn,
+                  d_internal_dummy_list_fn,
                   NULL,
                   &opts);
 
@@ -873,7 +873,7 @@ d_tests_text_template_bind_list(
                   "reuse",
                   item_tmpl,
                   2,
-                  d_test_internal_dummy_list_fn,
+                  d_internal_dummy_list_fn,
                   NULL,
                   NULL);
         test_replaces = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
@@ -899,7 +899,7 @@ d_tests_text_template_bind_list(
               "k",
               item_tmpl,
               1,
-              d_test_internal_dummy_list_fn,
+              d_internal_dummy_list_fn,
               NULL,
               NULL);
     test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
@@ -921,7 +921,7 @@ d_tests_text_template_bind_list(
                   NULL,
                   item_tmpl,
                   1,
-                  d_test_internal_dummy_list_fn,
+                  d_internal_dummy_list_fn,
                   NULL,
                   NULL);
         test_null_key = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
@@ -947,7 +947,7 @@ d_tests_text_template_bind_list(
                   "k",
                   NULL,
                   1,
-                  d_test_internal_dummy_list_fn,
+                  d_internal_dummy_list_fn,
                   NULL,
                   NULL);
         test_null_item =

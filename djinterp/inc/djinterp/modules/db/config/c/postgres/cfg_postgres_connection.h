@@ -26,6 +26,27 @@
 *             _CLIENT_MIN_MESSAGES
 *   requires: cfg_postgres_common.h
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: postgres_connection.c includes it, and so does
+* dconfig.h. Set a knob before the first of them, with -D, in cfg_custom.h or in
+* the including file.
+*
+* OPTIONS
+* -------
+*   Each knob is only the first value the layer gives libpq: a connection string
+* that names the same parameter wins, as do PGCONNECT_TIMEOUT, PGCLIENTENCODING
+* and PGOPTIONS, and d_postgres_set_client_encoding changes an open connection's
+* encoding.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_POSTGRES_CONNECT_TIMEOUT_S: how long, in seconds, a connection waits
+* for the server to answer; 10 by default, and 0 leaves libpq's, which waits
+* indefinitely. D_CFG_POSTGRES_CLIENT_ENCODING: "UTF8" by default; "" leaves
+* libpq's. D_CFG_POSTGRES_CLIENT_MIN_MESSAGES: "warning" by default, which keeps
+* NOTICE messages from being sent; "" leaves the server's.
+*
 *
 * path:      /inc/djinterp/modules/db/config/c/postgres/cfg_postgres_connection.h
 * link(s):   TBA
@@ -57,7 +78,8 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_DB_POSTGRES_CFG_POSTGRES_CONNECTION_H 1
 
 // djinterp
-#include "../../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
+#include "../../../../../config/cfg_common.h"  // D_CFG_* helpers,
+                                               // user overrides
 #include "./cfg_postgres_common.h"  // the layer's shared configuration
 
 

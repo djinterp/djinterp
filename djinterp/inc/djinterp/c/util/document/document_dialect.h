@@ -72,13 +72,14 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"  // framework root
-#include "../../dstring.h"  // dj_string
-#include "./document_attributes.h"  // dj_doc_attributes
-#include "./document_format.h"  // dj_doc_format
-#include "./document_renderer.h"  // dj_doc_renderer, dj_doc_plain_renderer
+#include "../../djinterp.h"                // framework root
+#include "../../dstring.h"                 // dj_string
+#include "./document_attributes.h"         // dj_doc_attributes
+#include "./document_format.h"             // dj_doc_format
+#include "./document_renderer.h"           // dj_doc_renderer,
+                                           // dj_doc_plain_renderer
 #include "./markdown_document_renderer.h"  // dj_doc_markdown_renderer
-#include "./markup_document_renderer.h"  // dj_doc_markup_renderer
+#include "./markup_document_renderer.h"    // dj_doc_markup_renderer
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 

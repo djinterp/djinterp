@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/c/functional/compose.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -145,8 +145,7 @@ TABLE OF CONTENTS
 // 1.2.1
 // D_FUNCTIONAL_MAKE_COMPOSABLE
 //   macro: wraps a user function to make it composable.
-// Usage: D_FUNCTIONAL_MAKE_COMPOSABLE(my_func, int) creates
-// d_my_func_wrapper.
+// Usage: D_FUNCTIONAL_MAKE_COMPOSABLE(my_func, int) creates d_my_func_wrapper.
 #define D_FUNCTIONAL_MAKE_COMPOSABLE(func_name,                                \
                                      type)                                     \
     D_INLINE bool                                                              \

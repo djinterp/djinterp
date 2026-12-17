@@ -1,45 +1,83 @@
 /*******************************************************************************
 * djinterp [meta]                                                type_traits.hpp
 *
-* djinterp type traits header:
+* Portable type traits: the standard ones at every level, and more.
 *   This header provides type trait utilities and extensions to the standard
 * <type_traits> library. It includes:
-*   - portable definitions for standard type traits across C++ versions
-*   - SFINAE / detection-idiom machinery and convenience macros
-*   - tuple introspection utilities
-*   - class definition rule traits (Rule of Zero/Three/Five)
-*   - container/allocator traits
-* STRUCTURE:
-*   The header is laid out in dependency order:
-*     0.  SFINAE / detection-idiom machinery (void_t, the idiom, the macros).
+*     - portable definitions for standard type traits across C++ versions
+*     - SFINAE / detection-idiom machinery and convenience macros
+*     - tuple introspection utilities
+*     - class definition rule traits (Rule of Zero/Three/Five)
+*     - container/allocator traits
+*   Structure. The header is laid out in dependency order:
+*     1.  SFINAE / detection-idiom machinery (void_t, the idiom, the macros).
 *         All trait-detection infrastructure lives here, in one place, at the
 *         very top, because the rest of the file depends on it.
-*     I.  Portable standard-library traits (logical metafunctions, callable
+*     2.  Portable standard-library traits (logical metafunctions, callable
 *         traits, C++20 / C++23 features, C++17 _v aliases).
-*    II.  Portable macro shorthands for the logical metafunctions.
-*   III.  Custom djinterp-specific traits built on top of the above.
-* PORTABILITY:
-*   This header uses env.h for C++ version detection and cpp_features.h for
-* fine-grained feature detection. It provides fallback implementations for
-* features that may be definable but not defined in older C++ versions:
-*   - bool_constant    (C++17, definable in C++11)
-*   - conjunction      (C++17, definable in C++11)
-*   - disjunction      (C++17, definable in C++11)
-*   - invoke_result    (C++17, replaces result_of in C++11)
-*   - is_bounded_array (C++20, definable in C++11)
-*   - is_invocable     (C++17, definable in C++11 with limitations)
-*   - is_scoped_enum   (C++23, definable in C++11)
-*   - negation         (C++17, definable in C++11)
-*   - remove_cvref     (C++20, definable in C++11)
-*   - type_identity    (C++20, definable in C++11)
-*   - void_t           (C++17, definable in C++11)
+*     3.  Portable macro shorthands for the logical metafunctions.
+*     4.  Custom djinterp-specific traits built on top of the above.
+*     5.  Indexed pack access, which now lives in pack_element.hpp.
+*   Portability. This header uses env.h for C++ version detection and
+* cpp_features.h for fine-grained feature detection. It provides fallback
+* implementations for features that may be definable but not defined in older
+* C++ versions:
+*     - bool_constant    (C++17, definable in C++11)
+*     - conjunction      (C++17, definable in C++11)
+*     - disjunction      (C++17, definable in C++11)
+*     - invoke_result    (C++17, replaces result_of in C++11)
+*     - is_bounded_array (C++20, definable in C++11)
+*     - is_invocable     (C++17, definable in C++11 with limitations)
+*     - is_scoped_enum   (C++23, definable in C++11)
+*     - negation         (C++17, definable in C++11)
+*     - remove_cvref     (C++20, definable in C++11)
+*     - type_identity    (C++20, definable in C++11)
+*     - void_t           (C++17, definable in C++11)
+*
+* HOW TO USE
+* ----------
+*   Include it and use the traits as the standard spells them (conjunction,
+* remove_cvref_t, is_invocable and the rest), at any level from C++11, or the
+* custom ones (is_tuple, follows_rule_of_five, is_template and the rest).
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/type_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  SFINAE / DETECTION IDIOM MACHINERY
+    ----------------------------------
+    1.  void_t (foundational SFINAE helper)
+    2.  Detection idiom (C++11+)
+    3.  Detection macros  ->  trait_detect.hpp
+    4.  HAS_METHOD_OF_TYPE family (enable_if expressions)
+2.  PORTABLE STANDARD-LIBRARY TRAITS
+    --------------------------------
+    1.  Logical metafunctions
+    2.  Callable traits (C++17, with C++11 fallbacks)
+    3.  C++20 features (with C++11 fallbacks)
+    4.  C++23 features (with C++11 fallbacks)
+    5.  C++17 _v aliases (provided for C++14 when C++17 isn't available)
+3.  PORTABLE LOGICAL METAFUNCTION MACROS
+    ------------------------------------
+4.  CUSTOM TYPE TRAITS
+    ------------------
+5.  INDEXED PACK ACCESS  (pack_element)  ->  pack_element.hpp
+    ---------------------------------------------------------
+*/
 
 #ifndef DJINTERP_META_TYPE_TRAITS_HPP
 #define DJINTERP_META_TYPE_TRAITS_HPP 1
@@ -51,33 +89,33 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <memory>
-#include <tuple>
-#include <type_traits>
+#include <tuple>        // std::tuple, std::tuple_element
+#include <type_traits>  // std::false_type, std::enable_if, std::is_same
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"     // framework root
 #include "./type_utility.hpp"  // void_t
-#include "./trait_detect.hpp"   // D_VOID_T, D_TYPE_TRAIT_* detection macros
-#include "./pack_element.hpp"   // pack_element, pack_element_t (re-exported)
+#include "./trait_detect.hpp"  // D_VOID_T, D_TYPE_TRAIT_* detection macros
+#include "./pack_element.hpp"  // pack_element, pack_element_t (re-exported)
 // re_std
 #include "../../../re_std/cpp/type_traits/conjunction.hpp"  // re_std::conjunction
 #include "../../../re_std/cpp/type_traits/disjunction.hpp"  // re_std::disjunction
-#include "../../../re_std/cpp/type_traits/negation.hpp"  // re_std::negation
+#include "../../../re_std/cpp/type_traits/negation.hpp"     // re_std::negation
 
 
 //==============================================================================
-// 0.  SFINAE / DETECTION IDIOM MACHINERY
+// 1.  SFINAE / DETECTION IDIOM MACHINERY
 //==============================================================================
 // This section is the single point of truth for trait detection in djinterp.
 // It contains:
 //
-//   0.1  void_t          : the foundational SFINAE helper. Defined first
+//   1.1  void_t          : the foundational SFINAE helper. Defined first
 //                          because both the idiom (below) and the macros
 //                          (further below) depend on it.
-//   0.2  Detection idiom : nonesuch, detector, DDetectedOr, detected_or_t,
+//   1.2  Detection idiom : nonesuch, detector, DDetectedOr, detected_or_t,
 //                          detected_t, is_detected, is_detected_convertible,
 //                          is_detected_exact (+ _v variants).
-//   0.3  Detection macros: D_VOID_T plus the D_TYPE_TRAIT_* family. These macros
+//   1.3  Detection macros: D_VOID_T plus the D_TYPE_TRAIT_* family. These
+// macros
 //                          are pure shorthand - they expand to code that
 //                          uses the idiom (via void_t), they never
 //                          reimplement the SFINAE pattern.
@@ -96,25 +134,23 @@
 
 NS_DJINTERP
 
-// -----------------------------------------------------------------------------
-// 0.1  void_t (foundational SFINAE helper)
-// -----------------------------------------------------------------------------
-// Required by the detection idiom (0.2) and the detection macros (0.3). Pulled
+// 1.1    void_t (foundational SFINAE helper)
+//------------------------------------------------------------------------------
+// Required by the detection idiom (1.2) and the detection macros (1.3). Pulled
 // in first for that reason; the rest of the portable logical metafunctions
-// live further down in section I.1.
+// live further down in section 2.1.
 
 // void_t is provided canonically by djinterp.hpp (namespace djinterp) and
 // pulled in transitively via the core include below.  This header MUST NOT
 // re-declare it: a second declaration in the same namespace (e.g.
 // `using std::void_t;`) conflicts with djinterp::void_t under clang/MSVC
 // ("target of using declaration conflicts with declaration already in
-// scope").  The detection idiom (0.2) below uses the unqualified name, which
-// resolves to djinterp::void_t.  D_VOID_T (0.3) remains available for the
+// scope").  The detection idiom (1.2) below uses the unqualified name, which
+// resolves to djinterp::void_t.  D_VOID_T (1.3) remains available for the
 // portable macro spelling.
 
-// -----------------------------------------------------------------------------
-// 0.2  Detection idiom (C++11+)
-// -----------------------------------------------------------------------------
+// 1.2    Detection idiom (C++11+)
+//------------------------------------------------------------------------------
 // djinterp-owned detection idiom support.
 //   - DDetectedOr, detected_or_t, detected_t
 //   - is_detected, is_detected_convertible, is_detected_exact
@@ -133,17 +169,20 @@ NS_DJINTERP
 struct nonesuch
 {
     nonesuch() = delete;
+
     ~nonesuch() = delete;
+
     nonesuch(
         const nonesuch&
     ) = delete;
+
     void operator=(
         const nonesuch&
     ) = delete;
 };
 
 NS_INTERNAL
-    // detector
+    // DDetector
     //   trait: primary template for detection idiom (failure case).
     // Returns false_type and Default when Op<Args...> is ill-formed.
     template<typename                       Default,
@@ -189,7 +228,8 @@ using detected_or_t = typename DDetectedOr<Default, Op, Args...>::type;
 //   alias template: yields Op<Args...> if well-formed, else nonesuch.
 template<template<typename...> class Op,
          typename...                    Args>
-using detected_t = typename internal::DDetector<nonesuch, void, Op, Args...>::type;
+using detected_t =
+    typename internal::DDetector<nonesuch, void, Op, Args...>::type;
 
 // is_detected
 //   trait: detects if Op<Args...> is well-formed.
@@ -245,19 +285,17 @@ struct is_detected_exact
 
 NS_END  // djinterp
 
-// -----------------------------------------------------------------------------
-// 0.3  Detection macros  ->  trait_detect.hpp
-// -----------------------------------------------------------------------------
+// 1.3    Detection macros  ->  trait_detect.hpp
+//------------------------------------------------------------------------------
 //   The D_VOID_T selector and the D_TYPE_TRAIT_* detection-trait macro family
 // (formerly the D_TRAIT_* macros that lived here) now live in trait_detect.hpp,
-// included above.  The detection idiom in 0.2 and the call sites in section III
+// included above.  The detection idiom in 1.2 and the call sites in section 4
 // use them from there.  Only the HAS_METHOD_OF_TYPE enable_if family - a
 // different shape (it yields enable_if expressions, not trait definitions) -
 // remains below, pending a future fold into the D_TYPE_TRAIT_* family.
 
-// -----------------------------------------------------------------------------
-// HAS_METHOD_OF_TYPE family (enable_if expressions, not trait generators)
-// -----------------------------------------------------------------------------
+// 1.4    HAS_METHOD_OF_TYPE family (enable_if expressions)
+//------------------------------------------------------------------------------
 // These are a different shape from the D_TYPE_TRAIT_* family - they expand to
 // `std::enable_if_t<...>` (or a bool value) rather than to a struct
 // definition. They are kept here for now to consolidate all SFINAE machinery
@@ -300,19 +338,16 @@ std::is_same_v<decltype(std::declval<T>().method_name()), return_type>
 
 
 //==============================================================================
-// 1.  PORTABLE STANDARD-LIBRARY TRAITS
+// 2.  PORTABLE STANDARD-LIBRARY TRAITS
 //==============================================================================
 // Portable implementations of standard type traits across supported C++
 // versions. Anything that requires only `void_t` (and not the full SFINAE
-// detection machinery in section 0) lives here.
+// detection machinery in section 1) lives here.
 
 NS_DJINTERP
 
-// -----------------------------------------------------------------------------
-// I.1  Logical metafunctions (bool_constant, conjunction, disjunction,
-//      negation)
-// -----------------------------------------------------------------------------
-
+// 2.1    Logical metafunctions
+//------------------------------------------------------------------------------
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 using std::bool_constant;
@@ -326,18 +361,10 @@ using std::negation_v;
 
 #elif D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// -------------------------------------------------------------------------
-// bool_constant
-// -------------------------------------------------------------------------
-
 // bool_constant
 //   alias template: integral_constant<bool, B> helper for boolean traits.
 template<bool Value>
 using bool_constant = std::integral_constant<bool, Value>;
-
-// -------------------------------------------------------------------------
-// conjunction
-// -------------------------------------------------------------------------
 
 // conjunction
 //   trait: logical AND of type traits. Inherits from first false trait or
@@ -350,7 +377,7 @@ template<typename B1>
 struct conjunction<B1> : B1
 {};
 
-template<typename B1,
+template<typename    B1,
          typename... Bn>
 struct conjunction<B1, Bn...>
     : std::conditional<bool(B1::value), conjunction<Bn...>, B1>::type
@@ -363,10 +390,6 @@ struct conjunction<B1, Bn...>
     constexpr bool conjunction_v = conjunction<Bn...>::value;
 #endif
 
-// -------------------------------------------------------------------------
-// disjunction
-// -------------------------------------------------------------------------
-
 // disjunction
 //   trait: logical OR of type traits. Inherits from first true trait or
 // last trait if all are false.
@@ -378,7 +401,7 @@ template<typename B1>
 struct disjunction<B1> : B1
 {};
 
-template<typename B1,
+template<typename    B1,
          typename... Bn>
 struct disjunction<B1, Bn...>
     : std::conditional<bool(B1::value), B1, disjunction<Bn...>>::type
@@ -390,10 +413,6 @@ struct disjunction<B1, Bn...>
     template<typename... Bn>
     constexpr bool disjunction_v = disjunction<Bn...>::value;
 #endif
-
-// -------------------------------------------------------------------------
-// negation
-// -------------------------------------------------------------------------
 
 // negation
 //   trait: logical NOT of a type trait.
@@ -410,9 +429,8 @@ struct negation : bool_constant<!bool(B::value)>
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER / D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// -----------------------------------------------------------------------------
-// I.2  Callable traits (C++17, with C++11 fallbacks)
-// -----------------------------------------------------------------------------
+// 2.2    Callable traits (C++17, with C++11 fallbacks)
+//------------------------------------------------------------------------------
 //   - invoke_result, invoke_result_t
 //   - is_invocable, is_invocable_r
 //   - is_nothrow_invocable, is_nothrow_invocable_r
@@ -431,39 +449,36 @@ struct negation : bool_constant<!bool(B::value)>
     using std::is_nothrow_invocable_v;
 #elif D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// -------------------------------------------------------------------------
-// invoke_result
-// -------------------------------------------------------------------------
-
 // invoke_result
 //   trait: deduces the return type of an INVOKE expression at compile time.
 // Uses result_of as fallback in C++11/14.
-template<typename Fn,
+template<typename    Fn,
          typename... Args>
 struct invoke_result : std::result_of<Fn(Args...)>
 {};
 
 // invoke_result_t
 //   alias template: shorthand for invoke_result<...>::type.
-template<typename Fn,
+template<typename    Fn,
          typename... Args>
 using invoke_result_t = typename invoke_result<Fn, Args...>::type;
 
-// -------------------------------------------------------------------------
 // is_invocable family
-// -------------------------------------------------------------------------
 
 NS_INTERNAL
     // is_invocable_helper
     //   helper: SFINAE-based detection of invocability.
-    template<typename Fn,
+    template<typename    Fn,
              typename... Args>
     struct is_invocable_helper
     {
     private:
-        template<typename F,
+        template<typename    F,
                  typename... As>
-        static auto m_test(int) -> decltype(
+        static
+        auto m_test(
+            int
+        ) -> decltype(
             std::declval<F>()(std::declval<As>()...),
             std::true_type{}
         );
@@ -481,16 +496,19 @@ NS_INTERNAL
 
     // is_invocable_r_helper
     //   helper: SFINAE-based detection of invocability with return type check.
-    template<typename Ret,
-             typename Fn,
+    template<typename    Ret,
+             typename    Fn,
              typename... Args>
     struct is_invocable_r_helper
     {
     private:
-        template<typename R,
-                 typename F,
+        template<typename    R,
+                 typename    F,
                  typename... As>
-        static auto m_test(int) -> typename std::enable_if<
+        static
+        auto m_test(
+            int
+        ) -> typename std::enable_if<
             std::is_convertible<
                 decltype(std::declval<F>()(std::declval<As>()...)),
                 R
@@ -513,7 +531,7 @@ NS_END  // internal
 
 // is_invocable
 //   trait: determines if Fn can be invoked with Args...
-template<typename Fn,
+template<typename    Fn,
          typename... Args>
 struct is_invocable : internal::is_invocable_helper<Fn, Args...>::type
 {};
@@ -521,15 +539,15 @@ struct is_invocable : internal::is_invocable_helper<Fn, Args...>::type
 // is_invocable_r
 //   trait: determines if Fn can be invoked with Args... and return
 // type is convertible to Ret.
-template<typename Ret,
-         typename Fn,
+template<typename    Ret,
+         typename    Fn,
          typename... Args>
 struct is_invocable_r : internal::is_invocable_r_helper<Ret, Fn, Args...>::type
 {};
 
 // is_nothrow_invocable
 //   trait: determines if Fn can be invoked with Args... without throwing.
-template<typename Fn,
+template<typename    Fn,
          typename... Args>
 struct is_nothrow_invocable : bool_constant<
     is_invocable<Fn, Args...>::value &&
@@ -540,8 +558,8 @@ struct is_nothrow_invocable : bool_constant<
 // is_nothrow_invocable_r
 //   trait: determines if Fn can be invoked with Args... without throwing
 // and return type is convertible to Ret.
-template<typename Ret,
-         typename Fn,
+template<typename    Ret,
+         typename    Fn,
          typename... Args>
 struct is_nothrow_invocable_r : bool_constant<
     is_invocable_r<Ret, Fn, Args...>::value &&
@@ -581,9 +599,8 @@ struct is_nothrow_invocable_r : bool_constant<
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER / D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// -----------------------------------------------------------------------------
-// I.3  C++20 features (with C++11 fallbacks)
-// -----------------------------------------------------------------------------
+// 2.3    C++20 features (with C++11 fallbacks)
+//------------------------------------------------------------------------------
 //   - is_bounded_array, is_unbounded_array
 //   - remove_cvref, remove_cvref_t
 //   - type_identity, type_identity_t
@@ -602,10 +619,6 @@ struct is_nothrow_invocable_r : bool_constant<
 
 #elif D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// -------------------------------------------------------------------------
-// is_bounded_array
-// -------------------------------------------------------------------------
-
 // is_bounded_array
 //   trait: checks if a type is an array type with known bound.
 template<typename Type>
@@ -613,7 +626,7 @@ struct is_bounded_array : std::false_type
 {};
 
 template<typename    Type,
-            std::size_t N>
+         std::size_t N>
 struct is_bounded_array<Type[N]> : std::true_type
 {};
 
@@ -623,10 +636,6 @@ struct is_bounded_array<Type[N]> : std::true_type
     template<typename Type>
     constexpr bool is_bounded_array_v = is_bounded_array<Type>::value;
 #endif
-
-// -------------------------------------------------------------------------
-// is_unbounded_array
-// -------------------------------------------------------------------------
 
 // is_unbounded_array
 //   trait: checks if a type is an array type with unknown bound.
@@ -645,26 +654,19 @@ struct is_unbounded_array<Type[]> : std::true_type
     constexpr bool is_unbounded_array_v = is_unbounded_array<Type>::value;
 #endif
 
-// -------------------------------------------------------------------------
-// remove_cvref
-// -------------------------------------------------------------------------
-
 // remove_cvref
 //   trait: removes const, volatile, and reference qualifiers from a type.
 template<typename Type>
 struct remove_cvref
 {
-    using type = typename std::remove_cv<typename std::remove_reference<Type>::type>::type;
+    using type = typename std::remove_cv<
+        typename std::remove_reference<Type>::type>::type;
 };
 
 // remove_cvref_t
 //   alias template: shorthand for remove_cvref<Type>::type.
 template<typename Type>
 using remove_cvref_t = typename remove_cvref<Type>::type;
-
-// -------------------------------------------------------------------------
-// type_identity
-// -------------------------------------------------------------------------
 
 // type_identity
 //   trait: provides a member typedef `type` that names Type unchanged.
@@ -682,9 +684,8 @@ using type_identity_t = typename type_identity<Type>::type;
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER / D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// -----------------------------------------------------------------------------
-// I.4  C++23 features (with C++11 fallbacks)
-// -----------------------------------------------------------------------------
+// 2.4    C++23 features (with C++11 fallbacks)
+//------------------------------------------------------------------------------
 //   - is_scoped_enum
 
 #if D_ENV_LANG_IS_CPP23_OR_HIGHER
@@ -722,9 +723,8 @@ struct is_scoped_enum : internal::is_scoped_enum_helper<Type>
 
 #endif  // D_ENV_LANG_IS_CPP23_OR_HIGHER / D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// -----------------------------------------------------------------------------
-// I.5  C++17 _v aliases (provided for C++14 when C++17 isn't available)
-// -----------------------------------------------------------------------------
+// 2.5    C++17 _v aliases (provided for C++14 when C++17 isn't available)
+//------------------------------------------------------------------------------
 // Variable template aliases for standard type traits.
 
 #if ( D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES &&                            \
@@ -753,10 +753,12 @@ template<typename Type>
 constexpr bool is_lvalue_reference_v = std::is_lvalue_reference<Type>::value;
 
 template<typename Type>
-constexpr bool is_member_function_pointer_v = std::is_member_function_pointer<Type>::value;
+constexpr bool is_member_function_pointer_v =
+    std::is_member_function_pointer<Type>::value;
 
 template<typename Type>
-constexpr bool is_member_object_pointer_v = std::is_member_object_pointer<Type>::value;
+constexpr bool is_member_object_pointer_v =
+    std::is_member_object_pointer<Type>::value;
 
 template<typename Type>
 constexpr bool is_null_pointer_v = std::is_null_pointer<Type>::value;
@@ -821,7 +823,8 @@ template<typename Type>
 constexpr bool is_trivial_v = std::is_trivial<Type>::value;
 
 template<typename Type>
-constexpr bool is_trivially_copyable_v = std::is_trivially_copyable<Type>::value;
+constexpr bool is_trivially_copyable_v =
+    std::is_trivially_copyable<Type>::value;
 
 template<typename Type>
 constexpr bool is_unsigned_v = std::is_unsigned<Type>::value;
@@ -831,13 +834,16 @@ constexpr bool is_volatile_v = std::is_volatile<Type>::value;
 
 // Supported operations - constructible (alphabetized)
 template<typename Type>
-constexpr bool is_copy_constructible_v = std::is_copy_constructible<Type>::value;
+constexpr bool is_copy_constructible_v =
+    std::is_copy_constructible<Type>::value;
 
 template<typename Type>
-constexpr bool is_default_constructible_v = std::is_default_constructible<Type>::value;
+constexpr bool is_default_constructible_v =
+    std::is_default_constructible<Type>::value;
 
 template<typename Type>
-constexpr bool is_move_constructible_v = std::is_move_constructible<Type>::value;
+constexpr bool is_move_constructible_v =
+    std::is_move_constructible<Type>::value;
 
 template<typename Type>
 constexpr bool is_trivially_copy_constructible_v =
@@ -927,11 +933,11 @@ constexpr std::size_t rank_v = std::rank<Type>::value;
 
 
 //==============================================================================
-// 2.  PORTABLE LOGICAL METAFUNCTION MACROS
+// 3.  PORTABLE LOGICAL METAFUNCTION MACROS
 //==============================================================================
-// Convenience macros for the logical metafunctions in section I.1. Resolve to
+// Convenience macros for the logical metafunctions in section 2.1. Resolve to
 // std:: or djinterp:: based on C++ version. The SFINAE / detection macros
-// live in section 0.3, not here.
+// live in section 1.3, not here.
 
 // D_CONJUNCTION / D_DISJUNCTION / D_NEGATION
 //   macros: portable logical metafunctions.
@@ -947,14 +953,10 @@ constexpr std::size_t rank_v = std::rank<Type>::value;
 
 
 //==============================================================================
-// 3.  CUSTOM TYPE TRAITS
+// 4.  CUSTOM TYPE TRAITS
 //==============================================================================
 // Custom type traits to supplement those found in std header <type_traits>.
 // Note: is_tuple_homogeneous is in tuple_manip.hpp
-
-// -------------------------------------------------------------------------
-// first_arg
-// -------------------------------------------------------------------------
 
 // first_arg
 //   trait: given a parameter pack, extracts the first parameter.
@@ -980,18 +982,10 @@ struct first_arg<Type, Types...>
 template<typename... Types>
 using first_arg_t = typename first_arg<Types...>::type;
 
-// -------------------------------------------------------------------------
-// is_tuple
-// -------------------------------------------------------------------------
-
 // is_tuple
 //   trait: evaluates to `std::true_type` if `Type` is a `std::tuple`,
 // otherwise `std::false_type`.
 D_TYPE_TRAIT_IS_SPECIALIZATION_OF(is_tuple, std::tuple)
-
-// -------------------------------------------------------------------------
-// is_single_tuple_arg
-// -------------------------------------------------------------------------
 
 // is_single_tuple_arg
 //   trait: evaluates to `std::true_type` if the parameter pack consists of
@@ -1032,10 +1026,6 @@ struct is_single_tuple_arg<> : std::false_type
 template<typename... Types>
 constexpr bool is_single_tuple_arg_v = is_single_tuple_arg<Types...>::value;
 #endif
-
-// -------------------------------------------------------------------------
-// to_tuple
-// -------------------------------------------------------------------------
 
 // to_tuple
 //   trait: normalizes a parameter pack to a `std::tuple`.
@@ -1086,10 +1076,6 @@ struct to_tuple<Type>
 template<typename... Types>
 using to_tuple_t = typename to_tuple<Types...>::type;
 
-// -------------------------------------------------------------------------
-// evaluate_types_for_trait
-// -------------------------------------------------------------------------
-
 NS_INTERNAL
     // evaluate_all_for_trait_helper
     //   helper: recursively applies a unary trait to all types in a tuple.
@@ -1101,7 +1087,9 @@ NS_INTERNAL
     template<typename                       Type,
              template<typename> class    UnaryTrait,
              template<typename...> class Evaluator>
-    struct evaluate_all_for_trait_helper<std::tuple<Type>, UnaryTrait, Evaluator>
+    struct evaluate_all_for_trait_helper<std::tuple<Type>,
+                                         UnaryTrait,
+                                         Evaluator>
         : std::true_type
     {};
 
@@ -1109,7 +1097,9 @@ NS_INTERNAL
              typename...                    Types,
              template<typename> class    UnaryTrait,
              template<typename...> class Evaluator>
-    struct evaluate_all_for_trait_helper<std::tuple<Type, Types...>, UnaryTrait, Evaluator>
+    struct evaluate_all_for_trait_helper<std::tuple<Type, Types...>,
+                                         UnaryTrait,
+                                         Evaluator>
     {
         static constexpr bool value =
             Evaluator<UnaryTrait<Type>, UnaryTrait<Types>...>::value;
@@ -1153,12 +1143,10 @@ template<typename                       Tuple,
          template<typename> class    UnaryTrait,
          template<typename...> class Evaluator>
 constexpr bool evaluate_types_for_trait_v =
-    evaluate_types_for_trait<typename to_tuple<Tuple>::type, UnaryTrait, re_std::conjunction>::value;
+    evaluate_types_for_trait<typename to_tuple<Tuple>::type,
+                             UnaryTrait,
+                             re_std::conjunction>::value;
 #endif
-
-// -------------------------------------------------------------------------
-// are_all_nonvoid
-// -------------------------------------------------------------------------
 
 // are_all_nonvoid
 //   trait: evaluates whether all types in a parameter pack are non-void.
@@ -1182,12 +1170,9 @@ struct are_all_nonvoid<Type>
 //   variable template: value of are_all_nonvoid<Types...>.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 template<typename... Types>
-D_INLINE_VAR constexpr bool are_all_nonvoid_v = are_all_nonvoid<Types...>::value;
+D_INLINE_VAR constexpr bool are_all_nonvoid_v =
+    are_all_nonvoid<Types...>::value;
 #endif
-
-// -------------------------------------------------------------------------
-// exclusive_disjunction
-// -------------------------------------------------------------------------
 
 // exclusive_disjunction
 //   trait: forms the exclusive logical disjunction (XOR) of the type traits
@@ -1218,12 +1203,9 @@ struct exclusive_disjunction<B1, B2, Bs...>
 //   variable template: value of exclusive_disjunction<Bs...>.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 template<typename... Bs>
-D_INLINE_VAR constexpr bool exclusive_disjunction_v = exclusive_disjunction<Bs...>::value;
+D_INLINE_VAR constexpr bool exclusive_disjunction_v =
+    exclusive_disjunction<Bs...>::value;
 #endif
-
-// -------------------------------------------------------------------------
-// follows_rule_of_five
-// -------------------------------------------------------------------------
 
 // follows_rule_of_five
 //   trait: returns true if, and only if, class `Type` follows the
@@ -1248,10 +1230,6 @@ D_TYPE_TRAIT_TRUE(follows_rule_of_five,
         decltype(std::declval<Type&>() = std::declval<Type&&>()),
         Type&>::value>::type)
 
-// -------------------------------------------------------------------------
-// follows_rule_of_three
-// -------------------------------------------------------------------------
-
 // follows_rule_of_three
 //   trait: returns true if, and only if, class `Type` follows the
 // Rule of Three for class definitions: that the class'
@@ -1267,10 +1245,6 @@ D_TYPE_TRAIT_TRUE(follows_rule_of_three,
         decltype(std::declval<Type&>() = std::declval<const Type&>()),
         Type&>::value>::type)
 
-// -------------------------------------------------------------------------
-// follows_rule_of_zero
-// -------------------------------------------------------------------------
-
 // follows_rule_of_zero
 //   trait: returns true if, and only if, class `Type` follows the
 // Rule of Zero for class definitions: that all special member functions
@@ -1282,19 +1256,19 @@ D_TYPE_TRAIT_TRUE(follows_rule_of_three,
 // are trivially implemented by the compiler.
 D_TYPE_TRAIT_TRUE(follows_rule_of_zero,
     // trivial copy constructor
-    typename std::enable_if<std::is_trivially_copy_constructible<Type>::value>::type,
+    typename std::enable_if<
+        std::is_trivially_copy_constructible<Type>::value>::type,
     // trivial move constructor
-    typename std::enable_if<std::is_trivially_move_constructible<Type>::value>::type,
+    typename std::enable_if<
+        std::is_trivially_move_constructible<Type>::value>::type,
     // trivial copy assignment
-    typename std::enable_if<std::is_trivially_copy_assignable<Type>::value>::type,
+    typename std::enable_if<
+        std::is_trivially_copy_assignable<Type>::value>::type,
     // trivial move assignment
-    typename std::enable_if<std::is_trivially_move_assignable<Type>::value>::type,
+    typename std::enable_if<
+        std::is_trivially_move_assignable<Type>::value>::type,
     // trivial destructor
     typename std::enable_if<std::is_trivially_destructible<Type>::value>::type)
-
-// -------------------------------------------------------------------------
-// has_max_size
-// -------------------------------------------------------------------------
 
 // has_max_size
 //   trait: determines if a type has both a `size_type` alias, and a
@@ -1307,28 +1281,16 @@ D_TYPE_TRAIT_TRUE(has_max_size,
         const typename Type::size_type
     >::value>::type)
 
-// -------------------------------------------------------------------------
-// has_nested_template_type
-// -------------------------------------------------------------------------
-
 // has_nested_template_type
 //   trait: determines if a type has a nested template alias named `type`.
 D_TYPE_TRAIT_TRUE(has_nested_template_type,
     typename Type::template type<int>)
-
-// -------------------------------------------------------------------------
-// has_variadic_constructor
-// -------------------------------------------------------------------------
 
 // has_variadic_constructor
 //   trait: determines if a type has a constructor that accepts variadic
 // arguments (specifically, can be constructed from itself).
 D_TYPE_TRAIT_TRUE(has_variadic_constructor,
     decltype(Type(std::declval<Type>())))
-
-// -------------------------------------------------------------------------
-// is_allocator
-// -------------------------------------------------------------------------
 
 // is_allocator
 //   trait: determines if a type satisfies the Allocator requirements by
@@ -1342,10 +1304,6 @@ D_TYPE_TRAIT_TRUE(is_allocator,
     decltype(std::declval<Type&>().allocate(std::size_t{})),
     decltype(std::declval<Type&>().deallocate(
         std::declval<Type&>().allocate(std::size_t{}), std::size_t{})))
-
-// -------------------------------------------------------------------------
-// is_bounded
-// -------------------------------------------------------------------------
 
 // is_bounded
 //   trait: determines if a type satisfies a given trait and has a max_size
@@ -1364,10 +1322,6 @@ template<typename Type,
 D_INLINE_VAR constexpr bool is_bounded_v = is_bounded<Type, Trait>::value;
 #endif
 
-// -------------------------------------------------------------------------
-// is_nonvoid
-// -------------------------------------------------------------------------
-
 // is_nonvoid
 //   trait: evaluates to true_type if Type is not void.
 template<typename Type>
@@ -1381,9 +1335,7 @@ template<typename Type>
 D_INLINE_VAR constexpr bool is_nonvoid_v = is_nonvoid<Type>::value;
 #endif
 
-// -------------------------------------------------------------------------
 // is_nonzero / is_zero
-// -------------------------------------------------------------------------
 
 // is_nonzero
 //   trait: evaluates to true_type if N is not zero.
@@ -1408,10 +1360,6 @@ using is_zero = std::is_same<
     std::integral_constant<std::size_t, 0>
 >;
 
-// -------------------------------------------------------------------------
-// is_single_arg
-// -------------------------------------------------------------------------
-
 // is_single_arg
 //   trait: evaluates to true_type if the parameter pack contains exactly
 // one type. Provides member type alias `type` for the single type.
@@ -1431,10 +1379,6 @@ struct is_single_arg<Type> : std::true_type
 template<typename... Types>
 D_INLINE_VAR constexpr bool is_single_arg_v = is_single_arg<Types...>::value;
 #endif
-// -------------------------------------------------------------------------
-// is_single_type_arg
-// -------------------------------------------------------------------------
-
 // is_single_type_arg
 //   trait: returns true if, and only if, a parameter pack consists of a
 // single argument of type `Type`.
@@ -1450,12 +1394,9 @@ struct is_single_type_arg : re_std::conjunction<
 //   variable template: value of is_single_type_arg<Type, Types...>.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 template<typename... Types>
-D_INLINE_VAR constexpr bool is_single_type_arg_v = is_single_type_arg<Types...>::value;
+D_INLINE_VAR constexpr bool is_single_type_arg_v =
+    is_single_type_arg<Types...>::value;
 #endif
-
-// -------------------------------------------------------------------------
-// is_sized
-// -------------------------------------------------------------------------
 
 // is_sized
 //   trait: evaluates whether the given type has:
@@ -1472,7 +1413,8 @@ struct is_sized<Type, void_t<
     typename Type::size_type,
     decltype(std::declval<const Type&>().size())
 >> : re_std::conjunction<
-    std::is_convertible<decltype(std::declval<const Type&>().size()), std::size_t>,
+    std::is_convertible<decltype(std::declval<const Type&>().size()),
+                        std::size_t>,
     std::is_convertible<typename Type::size_type, std::size_t>
 >
 {};
@@ -1483,10 +1425,6 @@ struct is_sized<Type, void_t<
 template<typename Type>
 D_INLINE_VAR constexpr bool is_sized_v = is_sized<Type>::value;
 #endif
-
-// -------------------------------------------------------------------------
-// is_template
-// -------------------------------------------------------------------------
 
 // is_template
 //   trait: evaluates a type for being a template template (i.e., `Type`
@@ -1507,21 +1445,14 @@ template<typename Type>
 D_INLINE_VAR constexpr bool is_template_v = is_template<Type>::value;
 #endif
 
-// -------------------------------------------------------------------------
-// is_template_parameter_base_of
-// -------------------------------------------------------------------------
-
 // is_template_parameter_base_of
 //   trait: evaluates whether type `Type` contains a `value_type` member
 // type alias that is itself a base of `Type`. Useful for dealing with
 // polymorphic and composite-patterned class templates.
 D_TYPE_TRAIT_TRUE(is_template_parameter_base_of,
     typename Type::value_type,
-    typename std::enable_if<std::is_base_of<typename Type::value_type, Type>::value>::type)
-
-// -------------------------------------------------------------------------
-// is_template_with_args
-// -------------------------------------------------------------------------
+    typename std::enable_if<
+        std::is_base_of<typename Type::value_type, Type>::value>::type)
 
 // is_template_with_args
 //   trait: evaluates whether `Type` is a template instantiation with one
@@ -1541,12 +1472,9 @@ struct is_template_with_args<Type<First, Rest...>> : std::true_type
 //   variable template: value of is_template_with_args<Type>.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 template<typename Type>
-D_INLINE_VAR constexpr bool is_template_with_args_v = is_template_with_args<Type>::value;
+D_INLINE_VAR constexpr bool is_template_with_args_v =
+    is_template_with_args<Type>::value;
 #endif
-
-// -------------------------------------------------------------------------
-// is_valid_size_type
-// -------------------------------------------------------------------------
 
 // is_valid_size_type
 //   trait: returns true if type is valid for use as a size type
@@ -1560,12 +1488,13 @@ struct is_valid_size_type
 //   variable template: value of is_valid_size_type<Type>.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 template<typename Type>
-D_INLINE_VAR constexpr bool is_valid_size_type_v = is_valid_size_type<Type>::value;
+D_INLINE_VAR constexpr bool is_valid_size_type_v =
+    is_valid_size_type<Type>::value;
 #endif
 
 
 //==============================================================================
-// 10. Indexed pack access  (pack_element)  ->  pack_element.hpp
+// 5.  INDEXED PACK ACCESS  (pack_element)  ->  pack_element.hpp
 //==============================================================================
 //   pack_element / pack_element_t now live in pack_element.hpp (included
 // above) so consumers that need only positional pack access - bsearch.hpp in

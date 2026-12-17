@@ -1,69 +1,98 @@
 /*******************************************************************************
 * djinterp [container]                                       text_radix_tree.hpp
 *
-* Compressed string trie (text radix tree):
-*   Maps re_std::string_view keys onto Value.  Each node carries a COMPRESSED
-* EDGE LABEL - the run of bytes between it and its parent - and a 256-slot
-* child array indexed by the first byte of the remaining key.  On insertion an
-* edge SPLITS at the point of first divergence; on erasure a chain of
-* single-child nodes MERGES back.
-*
-* ============================================================================
-* WHAT CHANGED
-* ============================================================================
-*   1. IT HAD NO IMPLEMENTATION.  Thirty-three methods were DECLARED and none
-*      defined - no out-of-class definitions anywhere, the only bodies in the
-*      file being the node's own constructors.  It compiled (declarations do)
-*      and could not link.  Implemented, in-class.
-*
-*   2. THE NODE FAILED ITS OWN NODE TRAIT.  It carried
-*
-*          using children = node_type*[D_RADIX_ALPHA_SIZE];   // a TYPE ALIAS
-*
-*      under a comment reading "Member type aliases required by is_radix_node
-*      detection" - but has_radix_children probes for a DATA MEMBER named
-*      children, and the node's data member was called child_ptrs.  So
-*      is_radix_node<text_radix_node<V>> was FALSE, and the comment had it
-*      exactly backwards.  The array is now the member named `children`; the
-*      trait fires.
-*
-*   3. std::string_view -> re_std::string_view, so the tree builds at C++14.
-*
-* ============================================================================
-* THE TWO INVARIANTS
-* ============================================================================
-*   ADDRESS. A node's address is the CONCATENATION of the edge labels from the
-* root down to it. The root's edge is empty - THE ROOT CONTRIBUTES NO LABEL
-* -
-* so the root's address is the EMPTY KEY, and find("") is the root. That is
-* the
-* base of the induction, not a special case.  keys() recovers every stored
-* address by walking and concatenating; round_trips() checks that each one
-* finds
-* its way home. The round trip is not a property this container has, it is
-* what
+* DTextRadixTree: a compressed trie keyed by string views.
+*   Maps re_std::string_view keys onto Value. Each node carries a compressed
+* edge label - the run of bytes between it and its parent - and a 256-slot child
+* array indexed by the first byte of the remaining key. On insertion an edge
+* splits at the point of first divergence; on erasure a chain of single-child
+* nodes merges back.
+*   What changed:
+*     1. It had no implementation. Thirty-three methods were declared and none
+*        defined - no out-of-class definitions anywhere, the only bodies in the
+*        file being the node's own constructors. It compiled (declarations do)
+*        and could not link. Implemented, in-class.
+*     2. The node failed its own node trait. It carried
+*            using children = node_type*[D_RADIX_ALPHA_SIZE];   // a type alias
+*        under a comment reading "Member type aliases required by is_radix_node
+*        detection" - but has_radix_children probes for a data member named
+*        children, and the node's data member was called child_ptrs. So
+*        is_radix_node<text_radix_node<V>> was false, and the comment had it
+*        exactly backwards. The array is now the member named `children`; the
+*        trait fires.
+*     3. std::string_view -> re_std::string_view, so the tree builds at C++14.
+*   The two invariants:
+*   Address. A node's address is the concatenation of the edge labels from the
+* root down to it. The root's edge is empty - the root contributes no label - so
+* the root's address is the empty key, and find("") is the root. That is the
+* base of the induction, not a special case. keys() recovers every stored
+* address by walking and concatenating; round_trips() checks that each one finds
+* its way home. The round trip is not a property this container has, it is what
 * the container is.
-*
-*   COMPRESSION.  Every node is the root, or terminal, or has AT LEAST TWO
-* CHILDREN.  A non-root, non-terminal node with exactly one child is a chain
-* that should have been collapsed: its edge and its child's edge should be one
-* edge.  is_compressed() checks it.
-*
-*   And the two invariants are the same invariant. Merging a chain
-* concatenates
-* two edge labels into one - it RE-BRACKETS the concatenation without
-* changing
-* it - and the address IS the concatenation.  So compression cannot move an
-* address, which is exactly why it is allowed.  Splitting is the same theorem
-* backwards: you split an edge at THE MEET, |lcp(key, edge)|, which is the one
+*   Compression. Every node is the root, or terminal, or has at least two
+* children. A non-root, non-terminal node with exactly one child is a chain that
+* should have been collapsed: its edge and its child's edge should be one edge.
+* is_compressed() checks it.
+*   And the two invariants are the same invariant. Merging a chain concatenates
+* two edge labels into one - it re-brackets the concatenation without changing
+* it - and the address is the concatenation. So compression cannot move an
+* address, which is exactly why it is allowed. Splitting is the same theorem
+* backwards: you split an edge at the meet, |lcp(key, edge)|, which is the one
 * place where re-bracketing costs nothing.
+*
+* HOW TO USE
+* ----------
+*   Include it and take a DDynTextRadixTree<Value> (or the fixed-pool
+* DFixedTextRadixTree), then insert, find and erase by key; keys() and
+* round_trips() check what it holds.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/radix/text_radix_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  radix_child_map
+    ---------------
+2.  text_radix_node
+    ---------------
+3.  radix_storage_signals
+    ---------------------
+4.  text_radix_tree
+    ---------------
+    1.  Construction
+    2.  Capacity
+    3.  Lookup - resolve(address)
+    4.  Insertion - SPLIT AT THE MEET
+    5.  Erasure - MERGE BACK
+    6.  Prefix queries - the reason a trie exists
+    7.  Axis declarations
+    8.  Iteration - walking the addresses, in order
+    9.  The INVARIANTS, made executable
+    10. Root
+    11. Node allocation
+    12. Teardown
+    13. Deep copy / move
+    14. Descent
+    15. The split - at the meet
+    16. Insertion
+    17. The merge - restore compression
+    18. Walks
+5.  NAMED SUBTYPES
+    --------------
+*/
 
 #ifndef DJINTERP_CONTAINER_TREE_RADIX_TEXT_RADIX_TREE_HPP
 #define DJINTERP_CONTAINER_TREE_RADIX_TEXT_RADIX_TREE_HPP 1
@@ -75,28 +104,31 @@
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <iterator>
-#include <memory>
-#include <new>
-#include <stdexcept>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t, std::ptrdiff_t
+#include <functional>   // std::less
+#include <iterator>     // std::forward_iterator_tag
+#include <memory>       // std::allocator
+#include <new>          // std::bad_alloc
+#include <stdexcept>    // std::out_of_range
+#include <string>       // std::string
+#include <type_traits>  // std::enable_if, std::false_type
+#include <vector>       // std::vector
 // djinterp
-#include "../../../meta/hierarchical.hpp"   // the structure_category tag
-#include "./radix_tree_common.hpp"
+#include "../../../meta/hierarchical.hpp"  // the structure_category tag
+#include "./radix_tree_common.hpp"         // DContainerOption, DRadixTerminal
+#include "../../container_failure.hpp"     // internal::container_fail
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
-                                                      // uint64_t
+                                                          // uint64_t
+
 
 NS_DJINTERP
 
-// ==========================================================================
-//  radix_child_map  -  SEPARATION, AS A CHARACTERISTIC FUNCTION
-// ==========================================================================
+
+//==============================================================================
+// 1.  radix_child_map
+//==============================================================================
+// SEPARATION, AS A CHARACTERISTIC FUNCTION.
 
 NS_INTERNAL
 
@@ -104,7 +136,8 @@ NS_INTERNAL
     //   the number of set bits. rank() is built on it, and rank is what turns
     // a sparse bitmap back into a dense index.
     D_CONSTEXPR_INLINE
-    std::size_t popcount64(
+    std::size_t
+    popcount64(
         re_std::uint64_t _v
     ) D_NOEXCEPT
     {
@@ -193,6 +226,7 @@ struct DRadixChildMap
     DRadixChildMap(
         const DRadixChildMap&
     ) = delete;
+
     DRadixChildMap& operator=(
         const DRadixChildMap&
     ) = delete;
@@ -209,8 +243,15 @@ struct DRadixChildMap
         return ( (m_spill != nullptr) ? m_spill : m_inln );
     }
 
-    std::size_t size()  const D_NOEXCEPT { return m_count; }
-    bool        empty() const D_NOEXCEPT { return (m_count == 0u); }
+    std::size_t size() const D_NOEXCEPT
+    {
+        return m_count;
+    }
+
+    bool empty() const D_NOEXCEPT
+    {
+        return (m_count == 0u);
+    }
 
     // test
     //   is byte _c present? One bit lookup.
@@ -439,9 +480,10 @@ private:
 template<typename Node>
 using radix_child_map = DRadixChildMap<Node>;
 
-// ==========================================================================
-//  text_radix_node
-// ==========================================================================
+
+//==============================================================================
+// 2.  text_radix_node
+//==============================================================================
 
 // DTextRadixNode
 //   struct: one node. Carries the compressed edge label from its parent, an
@@ -500,24 +542,39 @@ struct DTextRadixNode
     DTextRadixNode(
         const DTextRadixNode&
     ) = delete;
+
     DTextRadixNode& operator=(
         const DTextRadixNode&
     ) = delete;
 
     // These three were 256-iteration scans. The map answers all of them in
     // O(1).
-    void        clear_children()       D_NOEXCEPT { children.clear(); }
-    std::size_t child_count()    const D_NOEXCEPT { return children.size(); }
-    node_type*  sole_child()     const D_NOEXCEPT { return children.sole(); }
+    void clear_children() D_NOEXCEPT
+    {
+        children.clear();
+        return;
+    }
+
+    std::size_t child_count() const D_NOEXCEPT
+    {
+        return children.size();
+    }
+
+    node_type* sole_child() const D_NOEXCEPT
+    {
+        return children.sole();
+    }
 };
 
 // old name, until 0.9.0-rc.1
 template<typename Value>
 using text_radix_node = DTextRadixNode<Value>;
 
-// ==========================================================================
-//  radix_storage_signals  -  SPEAKING THE TRAIT SYSTEM'S LANGUAGE
-// ==========================================================================
+
+//==============================================================================
+// 3.  radix_storage_signals
+//==============================================================================
+// SPEAKING THE TRAIT SYSTEM'S LANGUAGE.
 
 // radix_storage_signals
 //   The trait layer does not read our k_fixed flag; it reads STRUCTURAL
@@ -541,7 +598,7 @@ using text_radix_node = DTextRadixNode<Value>;
 // storage, discipline NONE (the node slab IS the container's footprint) dynamic
 // -> allocator_type -> unbounded, dynamic storage, discipline INDIVIDUAL
 // (per-node new)
-template<bool Fixed,
+template<bool        Fixed,
          typename    Node,
          std::size_t Capacity>
 struct radix_storage_signals;
@@ -563,13 +620,14 @@ struct radix_storage_signals<false, Node, Capacity>
     using allocator_type = std::allocator<Node>;
 };
 
-// ==========================================================================
-//  text_radix_tree
-// ==========================================================================
+
+//==============================================================================
+// 4.  text_radix_tree
+//==============================================================================
 
 template<typename         Value,
          std::size_t      Capacity = 0,
-         DContainerOption Flags     = DContainerOption::none>
+         DContainerOption Flags    = DContainerOption::none>
 class DTextRadixTree
     : public radix_storage_signals<
           container_option_has(
@@ -656,10 +714,8 @@ public:
     static D_CONSTEXPR DContainerMultiplicity axis_multiplicity =
         radix_axis_multiplicity;
 
-    // ------------------------------------------------------------------
-    //  construction
-    // ------------------------------------------------------------------
-
+    // 4.1    Construction
+    //--------------------------------------------------------------------------
     DTextRadixTree()
         : m_store(),
           m_count(0u)
@@ -667,7 +723,9 @@ public:
         m_init_root();
     }
 
-    DTextRadixTree(const DTextRadixTree& _other)
+    DTextRadixTree(
+        const DTextRadixTree& _other
+    )
         : m_store(),
           m_count(0u)
     {
@@ -685,7 +743,9 @@ public:
         m_count = _other.m_count;
     }
 
-    DTextRadixTree(DTextRadixTree&& _other) D_NOEXCEPT
+    DTextRadixTree(
+        DTextRadixTree&& _other
+    ) D_NOEXCEPT
         : m_store(),
           m_count(0u)
     {
@@ -699,8 +759,9 @@ public:
         m_destroy_all();
     }
 
-    DTextRadixTree&
-    operator=(const DTextRadixTree& _other)
+    DTextRadixTree& operator=(
+        const DTextRadixTree& _other
+    )
     {
         if (this != &_other)
         {
@@ -712,8 +773,9 @@ public:
         return *this;
     }
 
-    DTextRadixTree&
-    operator=(DTextRadixTree&& _other) D_NOEXCEPT
+    DTextRadixTree& operator=(
+        DTextRadixTree&& _other
+    ) D_NOEXCEPT
     {
         if (this != &_other)
         {
@@ -729,12 +791,17 @@ public:
         return *this;
     }
 
-    // ------------------------------------------------------------------
-    //  capacity
-    // ------------------------------------------------------------------
+    // 4.2    Capacity
+    //--------------------------------------------------------------------------
+    size_type size() const D_NOEXCEPT
+    {
+        return m_count;
+    }
 
-    size_type size()  const D_NOEXCEPT { return m_count; }
-    bool      empty() const D_NOEXCEPT { return (m_count == 0u); }
+    bool empty() const D_NOEXCEPT
+    {
+        return (m_count == 0u);
+    }
 
     // capacity
     //   FIXED TREES ONLY. It used to exist unconditionally, and
@@ -742,25 +809,21 @@ public:
     // "compile-time fixed capacity" - so a dynamic tree, whose capacity()
     // only ever returned 0, was reported BOUNDED. A dynamic radix tree has no
     // capacity; the honest thing is not to answer.
-    template<bool F = k_fixed,
+    template<bool                                  F = k_fixed,
              typename std::enable_if<F, int>::type = 0>
-    size_type
-    capacity() const D_NOEXCEPT
+    size_type capacity() const D_NOEXCEPT
     {
         return Capacity;
     }
 
-    // ------------------------------------------------------------------
-    //  lookup  -  resolve(address)
-    // ------------------------------------------------------------------
-
+    // 4.3    Lookup - resolve(address)
+    //--------------------------------------------------------------------------
     // find
     //   THE RESOLVE. Descend from the root, consuming the key one edge at a
     // time; the node you land on is the one the key names. Returns null when
     // the key names no stored value - including when it names a WAYPOINT (a
     // node that exists only because something below it does).
-    const_pointer
-    find(
+    const_pointer find(
         key_type _key
     ) const D_NOEXCEPT
     {
@@ -774,10 +837,9 @@ public:
         return &n->m_terminal.m_value;
     }
 
-    template<bool W = k_writable,
+    template<bool                                  W = k_writable,
              typename std::enable_if<W, int>::type = 0>
-    pointer
-    find(
+    pointer find(
         key_type _key
     ) D_NOEXCEPT
     {
@@ -791,16 +853,14 @@ public:
         return &n->m_terminal.m_value;
     }
 
-    bool
-    contains(
+    bool contains(
         key_type _key
     ) const D_NOEXCEPT
     {
         return (find(_key) != nullptr);
     }
 
-    const_reference
-    at(
+    const_reference at(
         key_type _key
     ) const
     {
@@ -808,16 +868,16 @@ public:
 
         if (p == nullptr)
         {
-            throw std::out_of_range("text_radix_tree::at: key not found");
+            internal::container_fail<std::out_of_range>(
+                "text_radix_tree::at: key not found");
         }
 
         return *p;
     }
 
-    template<bool W = k_writable,
+    template<bool                                  W = k_writable,
              typename std::enable_if<W, int>::type = 0>
-    reference
-    at(
+    reference at(
         key_type _key
     )
     {
@@ -825,22 +885,20 @@ public:
 
         if (p == nullptr)
         {
-            throw std::out_of_range("text_radix_tree::at: key not found");
+            internal::container_fail<std::out_of_range>(
+                "text_radix_tree::at: key not found");
         }
 
         return *p;
     }
 
-    // ------------------------------------------------------------------
-    //  insertion  -  SPLIT AT THE MEET
-    // ------------------------------------------------------------------
-
+    // 4.4    Insertion - SPLIT AT THE MEET
+    //--------------------------------------------------------------------------
     // insert
     //   inserts or OVERWRITES. Returns true when the key was new.
-    template<bool W = k_writable,
+    template<bool                                  W = k_writable,
              typename std::enable_if<W, int>::type = 0>
-    bool
-    insert(
+    bool insert(
         key_type          _key,
         const value_type& _value
     )
@@ -848,10 +906,9 @@ public:
         return m_insert_impl(_key, _value, true);
     }
 
-    template<bool W = k_writable,
+    template<bool                                  W = k_writable,
              typename std::enable_if<W, int>::type = 0>
-    bool
-    insert(
+    bool insert(
         key_type     _key,
         value_type&& _value
     )
@@ -862,10 +919,9 @@ public:
     // try_insert
     //   inserts only when the key is new. Returns false, and changes nothing,
     // when it is already there.
-    template<bool W = k_writable,
+    template<bool                                  W = k_writable,
              typename std::enable_if<W, int>::type = 0>
-    bool
-    try_insert(
+    bool try_insert(
         key_type          _key,
         const value_type& _value
     )
@@ -873,20 +929,17 @@ public:
         return m_insert_impl(_key, _value, false);
     }
 
-    // ------------------------------------------------------------------
-    //  erasure  -  MERGE BACK
-    // ------------------------------------------------------------------
-
+    // 4.5    Erasure - MERGE BACK
+    //--------------------------------------------------------------------------
     // erase
     //   removes the key. Then RESTORES COMPRESSION: a node left with no
     // children and no value is dropped, and a node left with exactly one child
     // and no value is merged into it. The merge concatenates two edge labels
     // into one, which re-brackets the address without changing it - so no
     // surviving key moves. Returns true when a key was removed.
-    template<bool W = k_writable,
+    template<bool                                  W = k_writable,
              typename std::enable_if<W, int>::type = 0>
-    bool
-    erase(
+    bool erase(
         key_type _key
     )
     {
@@ -907,10 +960,9 @@ public:
         return true;
     }
 
-    template<bool W = k_writable,
+    template<bool                                  W = k_writable,
              typename std::enable_if<W, int>::type = 0>
-    void
-    clear() D_NOEXCEPT
+    void clear() D_NOEXCEPT
     {
         node_type* r = m_root_ptr();
 
@@ -923,16 +975,13 @@ public:
         return;
     }
 
-    // ------------------------------------------------------------------
-    //  prefix queries  -  the reason a trie exists
-    // ------------------------------------------------------------------
-
+    // 4.6    Prefix queries - the reason a trie exists
+    //--------------------------------------------------------------------------
     // has_prefix
     //   is any stored key extended by _prefix? A prefix names a SUBTREE, and
     // that is the whole point of the prefix order: everything below a node
     // shares its address as a prefix.
-    bool
-    has_prefix(
+    bool has_prefix(
         key_type _prefix
     ) const D_NOEXCEPT
     {
@@ -942,8 +991,7 @@ public:
     // count_with_prefix
     //   how many stored keys begin with _prefix - the size of the subtree the
     // prefix names.
-    size_type
-    count_with_prefix(
+    size_type count_with_prefix(
         key_type _prefix
     ) const D_NOEXCEPT
     {
@@ -956,8 +1004,7 @@ public:
     //   the length of the longest stored key that is a PREFIX OF _key. The
     // deepest terminal on the descent path - which is a meet, again: the
     // greatest stored address below-or-equal _key in the prefix order.
-    size_type
-    longest_match(
+    size_type longest_match(
         key_type _key
     ) const D_NOEXCEPT
     {
@@ -1011,9 +1058,9 @@ public:
         return best;
     }
 
-    // ------------------------------------------------------------------
-    //  AXIS DECLARATIONS  -  what the structural probes cannot see
-    // ------------------------------------------------------------------
+    // 4.7    Axis declarations
+    //--------------------------------------------------------------------------
+    // what the structural probes cannot see.
     //   Three axes read this container WRONG, and on each the framework already
     // supplies the opt-in.  Measured against std::map (the reference ordered
     // associative), the tree agreed on capacity, storage, memory, order,
@@ -1045,9 +1092,8 @@ public:
     // is documented for: "asserts nesting the chain cannot expose".
     using structure_category = DHierarchical;
 
-    // ------------------------------------------------------------------
-    //  ITERATION  -  walking the addresses, in order
-    // ------------------------------------------------------------------
+    // 4.8    Iteration - walking the addresses, in order
+    //--------------------------------------------------------------------------
     //   THE TREES HAD NO begin()/end(), AND THAT WAS NOT A COSMETIC GAP.  Two
     // thirds of the trait system keys on iterability:
     //
@@ -1079,12 +1125,19 @@ public:
         using difference_type   = std::ptrdiff_t;
 
         const_iterator() D_NOEXCEPT
-            : m_root(nullptr), m_cur(nullptr) {}
+            : m_root(nullptr),
+              m_cur(nullptr)
+        {}
 
-        const_iterator(const node_type* _root, const node_type* _cur) D_NOEXCEPT
-            : m_root(_root), m_cur(_cur) {}
+        const_iterator(
+            const node_type* _root,
+            const node_type* _cur
+        ) D_NOEXCEPT
+            : m_root(_root),
+              m_cur(_cur)
+        {}
 
-        reference operator*()  const D_NOEXCEPT
+        reference operator*() const D_NOEXCEPT
         { return m_cur->m_terminal.value; }
 
         pointer   operator->() const D_NOEXCEPT
@@ -1094,8 +1147,7 @@ public:
         //   the ADDRESS of the node we are sitting on, recovered by walking to
         // the root and concatenating the edge labels in reverse. The iterator
         // stores no key - it does not need to. The address is in the tree.
-        std::string
-        key() const
+        std::string key() const
         {
             std::string      out;
             const node_type* n = m_cur;
@@ -1109,8 +1161,7 @@ public:
             return out;
         }
 
-        const_iterator&
-        operator++()
+        const_iterator& operator++()
         {
             do
             {
@@ -1121,8 +1172,9 @@ public:
             return *this;
         }
 
-        const_iterator
-        operator++(int)
+        const_iterator operator++(
+            int
+        )
         {
             const_iterator t = *this;
 
@@ -1131,10 +1183,14 @@ public:
             return t;
         }
 
-        bool operator==(const const_iterator& _o) const D_NOEXCEPT
+        bool operator==(
+            const const_iterator& _o
+        ) const D_NOEXCEPT
         { return (m_cur == _o.m_cur); }
 
-        bool operator!=(const const_iterator& _o) const D_NOEXCEPT
+        bool operator!=(
+            const const_iterator& _o
+        ) const D_NOEXCEPT
         { return (m_cur != _o.m_cur); }
 
     private:
@@ -1144,11 +1200,10 @@ public:
         // m_next_dfs the preorder successor. Descend to the first child if
         // there is one;
         // otherwise climb, and at each parent ask whether I have a next
-        // sibling. rank(my first byte) is my own index, so the sibling is
-        // index
+        // sibling. rank(my first byte) is my own index, so the sibling is index
         // + 1.
-        static const node_type*
-        m_next_dfs(
+        static
+        const node_type* m_next_dfs(
             const node_type* _n,
             const node_type* _root
         ) D_NOEXCEPT
@@ -1186,8 +1241,7 @@ public:
 
     using iterator = const_iterator;
 
-    const_iterator
-    begin() const D_NOEXCEPT
+    const_iterator begin() const D_NOEXCEPT
     {
         const node_type* r = m_root_ptr();
 
@@ -1206,20 +1260,24 @@ public:
     const_iterator end() const D_NOEXCEPT
     { return const_iterator(m_root_ptr(), nullptr); }
 
-    const_iterator cbegin() const D_NOEXCEPT { return begin(); }
-    const_iterator cend()   const D_NOEXCEPT { return end(); }
+    const_iterator cbegin() const D_NOEXCEPT
+    {
+        return begin();
+    }
 
-    // ------------------------------------------------------------------
-    //  THE INVARIANTS, MADE EXECUTABLE
-    // ------------------------------------------------------------------
+    const_iterator cend() const D_NOEXCEPT
+    {
+        return end();
+    }
 
+    // 4.9    The INVARIANTS, made executable
+    //--------------------------------------------------------------------------
     // keys
     //   every stored key, recovered by WALKING AND CONCATENATING the edge
     // labels. This is address recovery: a node's address IS the concatenation
     // of the labels from the root, and this reconstructs it from the structure
     // rather than remembering it. In byte order, so the result is sorted.
-    std::vector<std::string>
-    keys() const
+    std::vector<std::string> keys() const
     {
         std::vector<std::string> out;
         std::string              acc;
@@ -1232,8 +1290,7 @@ public:
     // round_trips
     //   THE CONTRACT. Every address recovered from the structure resolves back
     // to the node it was recovered from. find(key_of(n)) == n, for every n.
-    bool
-    round_trips() const D_NOEXCEPT
+    bool round_trips() const D_NOEXCEPT
     {
         std::vector<std::string> ks = keys();
 
@@ -1259,8 +1316,7 @@ public:
     //   THE COMPRESSION INVARIANT. Every node is the root, or terminal, or has
     // at least two children. A non-root, non-terminal node with exactly one
     // child is a chain that should have been collapsed.
-    bool
-    is_compressed() const D_NOEXCEPT
+    bool is_compressed() const D_NOEXCEPT
     {
         return m_check_compressed(m_root_ptr(), true);
     }
@@ -1268,8 +1324,7 @@ public:
     // node_count
     //   how many nodes the tree occupies. Compression is what keeps this near
     // the number of keys rather than the number of BYTES in them.
-    size_type
-    node_count() const D_NOEXCEPT
+    size_type node_count() const D_NOEXCEPT
     {
         return m_count_nodes(m_root_ptr());
     }
@@ -1278,38 +1333,38 @@ private:
     storage_type m_store;
     size_type    m_count;
 
-    // ------------------------------------------------------------------
-    //  root
-    // ------------------------------------------------------------------
-
-    node_type*
-    m_root_ptr() const D_NOEXCEPT
+    // 4.10   Root
+    //--------------------------------------------------------------------------
+    node_type* m_root_ptr() const D_NOEXCEPT
     {
         return m_root_ptr_impl(
             typename std::integral_constant<bool, k_fixed>::type());
     }
 
-    node_type*
-    m_root_ptr_impl(std::true_type /*fixed*/) const D_NOEXCEPT
+    node_type* m_root_ptr_impl(
+        std::true_type /*fixed*/
+    ) const D_NOEXCEPT
     {
         return const_cast<node_type*>(&m_store.m_nodes[0]);
     }
 
-    node_type*
-    m_root_ptr_impl(std::false_type /*dynamic*/) const D_NOEXCEPT
+    node_type* m_root_ptr_impl(
+        std::false_type /*dynamic*/
+    ) const D_NOEXCEPT
     {
         return m_store.m_root;
     }
 
-    void
-    m_init_root()
+    void m_init_root()
     {
         m_init_root_impl(
             typename std::integral_constant<bool, k_fixed>::type());
+        return;
     }
 
-    void
-    m_init_root_impl(std::true_type /*fixed*/)
+    void m_init_root_impl(
+        std::true_type /*fixed*/
+    )
     {
         for (std::size_t i = 0u;
              i < ((Capacity > 0u) ? Capacity : 1u);
@@ -1329,8 +1384,9 @@ private:
         return;
     }
 
-    void
-    m_init_root_impl(std::false_type /*dynamic*/)
+    void m_init_root_impl(
+        std::false_type /*dynamic*/
+    )
     {
         m_store.m_root  = new node_type();
         m_store.m_count = 1u;
@@ -1338,14 +1394,11 @@ private:
         return;
     }
 
-    // ------------------------------------------------------------------
-    //  node allocation
-    // ------------------------------------------------------------------
-
-    node_type*
-    m_allocate_node(
+    // 4.11   Node allocation
+    //--------------------------------------------------------------------------
+    node_type* m_allocate_node(
         re_std::string_view _edge,
-        bool               _is_terminal
+        bool                _is_terminal
     )
     {
         return m_allocate_node_impl(
@@ -1353,11 +1406,10 @@ private:
             typename std::integral_constant<bool, k_fixed>::type());
     }
 
-    node_type*
-    m_allocate_node_impl(
+    node_type* m_allocate_node_impl(
         re_std::string_view _edge,
-        bool               _is_terminal,
-        std::true_type     /*fixed*/
+        bool                _is_terminal,
+        std::true_type      /*fixed*/
     )
     {
         for (std::size_t i = 1u; i < Capacity; ++i)   // 0 is the root
@@ -1379,14 +1431,13 @@ private:
             }
         }
 
-        throw std::bad_alloc();
+        internal::container_fail_alloc();
     }
 
-    node_type*
-    m_allocate_node_impl(
+    node_type* m_allocate_node_impl(
         re_std::string_view _edge,
-        bool               _is_terminal,
-        std::false_type    /*dynamic*/
+        bool                _is_terminal,
+        std::false_type     /*dynamic*/
     )
     {
         node_type* n = new node_type(_edge, _is_terminal);
@@ -1396,8 +1447,9 @@ private:
         return n;
     }
 
-    void
-    m_free_node(node_type* _node) D_NOEXCEPT
+    void m_free_node(
+        node_type* _node
+    ) D_NOEXCEPT
     {
         m_free_node_impl(
             _node, typename std::integral_constant<bool, k_fixed>::type());
@@ -1405,8 +1457,10 @@ private:
         return;
     }
 
-    void
-    m_free_node_impl(node_type* _node, std::true_type /*fixed*/) D_NOEXCEPT
+    void m_free_node_impl(
+        node_type*     _node,
+        std::true_type /*fixed*/
+    ) D_NOEXCEPT
     {
         std::size_t i =
             static_cast<std::size_t>(_node - &m_store.m_nodes[0]);
@@ -1428,8 +1482,10 @@ private:
         return;
     }
 
-    void
-    m_free_node_impl(node_type* _node, std::false_type /*dynamic*/) D_NOEXCEPT
+    void m_free_node_impl(
+        node_type*      _node,
+        std::false_type /*dynamic*/
+    ) D_NOEXCEPT
     {
         delete _node;
         --m_store.m_count;
@@ -1437,12 +1493,11 @@ private:
         return;
     }
 
-    // ------------------------------------------------------------------
-    //  teardown
-    // ------------------------------------------------------------------
-
-    void
-    m_destroy_children(node_type* _node) D_NOEXCEPT
+    // 4.12   Teardown
+    //--------------------------------------------------------------------------
+    void m_destroy_children(
+        node_type* _node
+    ) D_NOEXCEPT
     {
         node_type* const* kids = _node->children.slots();
         std::size_t       n    = _node->children.size();
@@ -1457,8 +1512,9 @@ private:
         return;
     }
 
-    void
-    m_destroy_subtree(node_type* _node) D_NOEXCEPT
+    void m_destroy_subtree(
+        node_type* _node
+    ) D_NOEXCEPT
     {
         if (_node == nullptr)
         {
@@ -1471,8 +1527,7 @@ private:
         return;
     }
 
-    void
-    m_destroy_all() D_NOEXCEPT
+    void m_destroy_all() D_NOEXCEPT
     {
         node_type* r = m_root_ptr();
 
@@ -1489,19 +1544,28 @@ private:
         return;
     }
 
-    void m_destroy_root_impl(std::true_type)  D_NOEXCEPT { }
-    void m_destroy_root_impl(std::false_type) D_NOEXCEPT
+    void m_destroy_root_impl(
+        std::true_type
+    ) D_NOEXCEPT
+    {
+        return;
+    }
+
+    void m_destroy_root_impl(
+        std::false_type
+    ) D_NOEXCEPT
     {
         delete m_store.m_root;
         m_store.m_root = nullptr;
+        return;
     }
 
-    // ------------------------------------------------------------------
-    //  deep copy / move
-    // ------------------------------------------------------------------
-
-    void
-    m_copy_children(const node_type* _src, node_type* _dst)
+    // 4.13   Deep copy / move
+    //--------------------------------------------------------------------------
+    void m_copy_children(
+        const node_type* _src,
+        node_type*       _dst
+    )
     {
         node_type* const* kids = _src->children.slots();
         std::size_t       n    = _src->children.size();
@@ -1519,8 +1583,10 @@ private:
         return;
     }
 
-    node_type*
-    m_copy_subtree(const node_type* _src, node_type* _parent)
+    node_type* m_copy_subtree(
+        const node_type* _src,
+        node_type*       _parent
+    )
     {
         re_std::string_view e(_src->m_edge.data(), _src->m_edge.size());
 
@@ -1536,10 +1602,10 @@ private:
 
     // m_move_from steals _other's children. A fixed pool cannot be stolen from
     // (the nodes live inside the object), so that case deep-copies and clears
-    // the source - which is what a move must do when the storage is
-    // in-object.
-    void
-    m_move_from(DTextRadixTree&& _other)
+    // the source - which is what a move must do when the storage is in-object.
+    void m_move_from(
+        DTextRadixTree&& _other
+    )
     {
         node_type* src = _other.m_root_ptr();
         node_type* dst = m_root_ptr();
@@ -1558,23 +1624,22 @@ private:
         return;
     }
 
-    void
-    m_move_children_impl(
-        node_type*       _src,
-        node_type*       _dst,
+    void m_move_children_impl(
+        node_type*      _src,
+        node_type*      _dst,
         DTextRadixTree& /*_other*/,
-        std::true_type   /*fixed: in-object storage, cannot steal*/
+        std::true_type  /*fixed: in-object storage, cannot steal*/
     )
     {
         m_copy_children(_src, _dst);
+        return;
     }
 
-    void
-    m_move_children_impl(
-        node_type*       _src,
-        node_type*       _dst,
+    void m_move_children_impl(
+        node_type*      _src,
+        node_type*      _dst,
         DTextRadixTree& _other,
-        std::false_type  /*dynamic: steal the pointers*/
+        std::false_type /*dynamic: steal the pointers*/
     )
     {
         _dst->children.adopt(_src->children);   // steal the whole map
@@ -1589,10 +1654,10 @@ private:
 
         m_store.m_count += (_other.m_store.m_count - 1u);
         _other.m_store.m_count = 1u;
+        return;
     }
 
-    void
-    m_reset_after_move() D_NOEXCEPT
+    void m_reset_after_move() D_NOEXCEPT
     {
         node_type* r = m_root_ptr();
 
@@ -1605,8 +1670,9 @@ private:
         return;
     }
 
-    void
-    m_swap_with(DTextRadixTree& _other)
+    void m_swap_with(
+        DTextRadixTree& _other
+    )
     {
         // a fixed pool is in-object, so a pointer swap is not available; the
         // copy-and-swap idiom degrades to a copy either way.
@@ -1624,15 +1690,14 @@ private:
         return;
     }
 
-    // ------------------------------------------------------------------
-    //  descent
-    // ------------------------------------------------------------------
-
+    // 4.14   Descent
+    //--------------------------------------------------------------------------
     // m_find_node
     //   the node whose ADDRESS is exactly _key, or null. This is resolve: fold
     // the descent step along the key, one edge at a time.
-    node_type*
-    m_find_node(key_type _key) const D_NOEXCEPT
+    node_type* m_find_node(
+        key_type _key
+    ) const D_NOEXCEPT
     {
         node_type*  n   = m_root_ptr();
         std::size_t pos = 0u;
@@ -1673,12 +1738,12 @@ private:
 
     // m_find_prefix_root
     //   the node whose subtree holds exactly the keys extended by _prefix.
-    // Unlike m_find_node, the prefix MAY end inside an edge - a prefix names
-    // a
+    // Unlike m_find_node, the prefix MAY end inside an edge - a prefix names a
     // set of addresses, not one address, and the set is the subtree hanging
     // below the edge it ends inside.
-    node_type*
-    m_find_prefix_root(key_type _prefix) const D_NOEXCEPT
+    node_type* m_find_prefix_root(
+        key_type _prefix
+    ) const D_NOEXCEPT
     {
         node_type*  n   = m_root_ptr();
         std::size_t pos = 0u;
@@ -1718,10 +1783,8 @@ private:
         return n;
     }
 
-    // ------------------------------------------------------------------
-    //  THE SPLIT  -  at the meet
-    // ------------------------------------------------------------------
-
+    // 4.15   The split - at the meet
+    //--------------------------------------------------------------------------
     // m_split_edge
     //   splits _node's edge at _split_pos - which the caller has computed as
     // |lcp(key, edge)|, THE MEET - and returns the node at which a key with
@@ -1736,10 +1799,9 @@ private:
     // Every address below is unchanged, because abc + def == abcdef: the split
     // RE-BRACKETS the concatenation without changing it. That is the only
     // reason this is allowed, and it is why the split point must be the meet.
-    node_type*
-    m_split_edge(
-        node_type*         _node,
-        std::size_t        _split_pos,
+    node_type* m_split_edge(
+        node_type*          _node,
+        std::size_t         _split_pos,
         re_std::string_view _remaining_key
     )
     {
@@ -1756,6 +1818,7 @@ private:
             m_allocate_node(lower_edge, _node->m_is_terminal);
         node_type* branch = nullptr;
 
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
         try
         {
             if (!_remaining_key.empty())
@@ -1776,6 +1839,14 @@ private:
 
             throw;
         }
+#else
+        if (!_remaining_key.empty())
+        {
+            branch = m_allocate_node(_remaining_key, true);
+        }
+
+        lower->m_terminal = _node->m_terminal;
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
 
         lower->parent = _node;
 
@@ -1819,16 +1890,13 @@ private:
         return branch;
     }
 
-    // ------------------------------------------------------------------
-    //  insertion
-    // ------------------------------------------------------------------
-
+    // 4.16   Insertion
+    //--------------------------------------------------------------------------
     template<typename FwdValue>
-    bool
-    m_insert_impl(
-        key_type    _key,
+    bool m_insert_impl(
+        key_type   _key,
         FwdValue&& _value,
-        bool        _overwrite
+        bool       _overwrite
     )
     {
         node_type*  n   = m_root_ptr();
@@ -1876,6 +1944,7 @@ private:
                 // one compressed edge. This is compression, on the way in.
                 node_type* leaf = m_allocate_node(rest, true);
 
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
                 try
                 {
                     leaf->m_terminal.m_value = static_cast<FwdValue&&>(_value);
@@ -1886,6 +1955,9 @@ private:
 
                     throw;
                 }
+#else
+                leaf->m_terminal.m_value = static_cast<FwdValue&&>(_value);
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
 
                 leaf->m_terminal.m_present = true;
                 leaf->parent               = n;
@@ -1944,10 +2016,8 @@ private:
         }
     }
 
-    // ------------------------------------------------------------------
-    //  THE MERGE  -  restore compression
-    // ------------------------------------------------------------------
-
+    // 4.17   The merge - restore compression
+    //--------------------------------------------------------------------------
     // m_recompress
     //   walks UP from a node that just lost its value, restoring the
     // invariant: every node is the root, or terminal, or has at least two
@@ -1958,8 +2028,9 @@ private:
     //     - a valueless node with one child is MERGED into it: the two edge
     //       labels concatenate. abc + def == abcdef. The address is the
     //       concatenation, so it does not move.
-    void
-    m_recompress(node_type* _node) D_NOEXCEPT
+    void m_recompress(
+        node_type* _node
+    ) D_NOEXCEPT
     {
         node_type* n = _node;
 
@@ -2016,12 +2087,9 @@ private:
         return;
     }
 
-    // ------------------------------------------------------------------
-    //  walks
-    // ------------------------------------------------------------------
-
-    void
-    m_collect_keys(
+    // 4.18   Walks
+    //--------------------------------------------------------------------------
+    void m_collect_keys(
         const node_type*          _node,
         std::string&              _acc,
         std::vector<std::string>& _out
@@ -2051,8 +2119,9 @@ private:
         return;
     }
 
-    size_type
-    m_count_terminals(const node_type* _node) const D_NOEXCEPT
+    size_type m_count_terminals(
+        const node_type* _node
+    ) const D_NOEXCEPT
     {
         size_type n = ( _node->m_terminal.m_present ? 1u : 0u );
 
@@ -2067,8 +2136,9 @@ private:
         return n;
     }
 
-    size_type
-    m_count_nodes(const node_type* _node) const D_NOEXCEPT
+    size_type m_count_nodes(
+        const node_type* _node
+    ) const D_NOEXCEPT
     {
         size_type n = 1u;
 
@@ -2083,8 +2153,7 @@ private:
         return n;
     }
 
-    bool
-    m_check_compressed(
+    bool m_check_compressed(
         const node_type* _node,
         bool             _is_root
     ) const D_NOEXCEPT
@@ -2114,12 +2183,13 @@ private:
 // old name, until 0.9.0-rc.1
 template<typename         Value,
          std::size_t      Capacity = 0,
-         DContainerOption Flags     = DContainerOption::none>
+         DContainerOption Flags    = DContainerOption::none>
 using text_radix_tree = DTextRadixTree<Value, Capacity, Flags>;
 
-// ==========================================================================
-//  named subtypes
-// ==========================================================================
+
+//==============================================================================
+// 5.  NAMED SUBTYPES
+//==============================================================================
 
 // DDynTextRadixTree
 //   heap-backed, writable, unbounded.

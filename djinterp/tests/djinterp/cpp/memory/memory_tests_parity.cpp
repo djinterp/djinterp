@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/memory/memory_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./memory_tests.hpp"  // corresponding header
 
@@ -83,7 +83,7 @@ tests_memory_parity_arena()
     for (int i = 0; i < 50; ++i)
     {
         const DMemSize bytes = static_cast<DMemSize>((i * 7) % 61) + 1;
-        const DMemSize align = static_cast<DMemSize>(1u << (i % 5));
+        const DMemSize align = (static_cast<DMemSize>(1) << (i % 5));
         unsigned char* from_c   =
             static_cast<unsigned char*>(::d_arena_allocate(&c_arena,
                                                            bytes,

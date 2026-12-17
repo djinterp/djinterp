@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/c/util/color/color_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -54,7 +54,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.h"  // framework root
 #ifdef __cplusplus
-    #include "../../djinterp_cpp.h"  // NS_DJINTERP, NS_END, D_CONSTEXPR_CPP14
+    #include "../../djinterp_cpp.h"  // NS_DJINTERP, NS_END,
+                                     // D_CONSTEXPR_CPP14_INLINE
 #endif  // __cplusplus
 
 
@@ -91,11 +92,12 @@ TABLE OF CONTENTS
 #endif  // __cplusplus
 
 // D_COLOR_FN
-//   macro: a kernel valid in a constant expression: constexpr inline from
-// C++14, whose relaxed constexpr allows the kernels' statements; inline in C,
-// or static inline with D_COLOR_HEADER_ONLY.
+//   macro: a kernel valid in a constant expression: the root's
+// D_CONSTEXPR_CPP14_INLINE in C++, as C++14's relaxed constexpr allows the
+// kernels' statements; inline in C, or static inline with
+// D_COLOR_HEADER_ONLY.
 #if defined(__cplusplus)
-    #define D_COLOR_FN  D_CONSTEXPR_CPP14 D_INLINE
+    #define D_COLOR_FN  D_CONSTEXPR_CPP14_INLINE
 #elif defined(D_COLOR_HEADER_ONLY)
     #define D_COLOR_FN  static inline
 #else

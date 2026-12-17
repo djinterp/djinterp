@@ -1,70 +1,69 @@
 /*******************************************************************************
 * djinterp [container]                               container_filter_traits.hpp
 *
-*   The Filterability axis: whether a container may be FILTERED - reduced to
-* the
+* The filterability axis: whether a container filters, and what survives.
+*   The Filterability axis: whether a container may be filtered - reduced to the
 * sub-container of elements satisfying a predicate - and what of its anatomy
-* survives. Filterability is the composite intrinsic axis: it holds where a
-* READ
-* capability (iterability, to visit and test) and a BUILD capability
-* (mutability,
-* to gather the survivors) align over a predicate on the element type.
-*
-*   A type is FILTERABLE when selection is closed on it - the result is again
-* of
-* its type, which needs both read and build. A type that can be read and
-* tested
-* but not grown is a FILTER SOURCE only: it feeds a selection whose result is
-* built in another type. The STRATEGY names the strongest realization the
-* type's
+* survives. Filterability is the composite intrinsic axis: it holds where a read
+* capability (iterability, to visit and test) and a build capability
+* (mutability, to gather the survivors) align over a predicate on the element
+* type.
+*   A type is filterable when selection is closed on it - the result is again of
+* its type, which needs both read and build. A type that can be read and tested
+* but not grown is a filter source only: it feeds a selection whose result is
+* built in another type. The strategy names the strongest realization the type's
 * iterability grants (native, indexed, bidirectional, forward, external); the
-* STAGE names when a selection may run (compile-time, as a functional
-* selection,
+* stage names when a selection may run (compile-time, as a functional selection,
 * or runtime).
-*
-*   The weight of the axis is PRESERVATION. Because selection removes elements
+*   The weight of the axis is preservation. Because selection removes elements
 * without reordering or transforming survivors, it preserves the whole anatomy
-* of
-* the survivors save one bound: arrangement (order, structure) and sortedness
-* carry over, multiplicity can only fall so uniqueness is kept, and the
-* capacity
-* CEILING holds since the result is no larger.  What it does not preserve is a
-* capacity FLOOR - the constant-false predicate empties the container - the
-* single
-* invariant selection can break.
-*
+* of the survivors save one bound: arrangement (order, structure) and sortedness
+* carry over, multiplicity can only fall so uniqueness is kept, and the capacity
+* ceiling holds since the result is no larger. What it does not preserve is a
+* capacity floor - the constant-false predicate empties the container - the
+* single invariant selection can break.
 *   These preservation traits are read of a container: because selection keeps
-* the
-* survivors' arrangement, the result is ordered / sorted / unique exactly when
-* the
-* source is (the trait reports that surviving status), the ceiling always
-* holds,
-* and a floor never does.
+* the survivors' arrangement, the result is ordered / sorted / unique exactly
+* when the source is (the trait reports that surviving status), the ceiling
+* always holds, and a floor never does.
+*   Portability. C++11 baseline; `_v` companions degrade with the language, as
+* elsewhere.
 *
-*   PORTABILITY:
-*   C++11 baseline; `_v` companions degrade with the language, as elsewhere.
+* HOW TO USE
+* ----------
+*   Include it and ask is_container_filterable, is_filter_source,
+* has_native_filter, filter_stage_of and the filter_preserves_* traits, or read
+* DContainerFilterClass<C>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/container_filter_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Capability detection
+1.  CAPABILITY DETECTION
     --------------------
-2.  Strategy (the realization)
+2.  STRATEGY (the realization)
     --------------------------
-3.  Stage (when a selection may run)
+3.  STAGE (when a selection may run)
     --------------------------------
-4.  Preservation (the weight of the axis)
+4.  PRESERVATION (the weight of the axis)
     -------------------------------------
-5.  Result type
+5.  RESULT TYPE
     -----------
-6.  Combined classification
+6.  COMBINED CLASSIFICATION
     -----------------------
 */
 
@@ -78,29 +77,41 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <type_traits>  // std::integral_constant, std::false_type
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"                       // framework root
-#include "../../meta/trait_detect.hpp"              // D_VOID_T, D_TYPE_TRAIT_VALUE_BOOL
-#include "../../meta/lifetime.hpp"                  // is_compile_time
-#include "./constexpr_container_traits.hpp"         // container_lifetime_of (filter stage)
-#include "./iterable_container_traits.hpp"          // is_iterable_container (read)
-#include "./element_relation_traits.hpp"            // element_type_of_t, has_element_type_helper (read)
-#include "./read_write_container_traits.hpp"        // build_capable_helper (build)
-#include "./container_multiplicity_traits.hpp"      // is_unique_container (uniqueness)
-#include "./bounded_container_traits.hpp"           // is_bounded_container (capacity)
-#include "./ordered_container_traits.hpp"                 // is_ordered_container (order)
-#include "./sorted_container_traits.hpp"                  // is_sorted_container (sortedness)
-#include "../iterator/iterator_category_traits.hpp"           // is_*_iterable, iterator_category_of (moved here)
+#include "../../djinterp.hpp"                        // framework root
+#include "../../meta/trait_detect.hpp"               // D_VOID_T,
+                                                     // D_TYPE_TRAIT_VALUE_BOOL
+#include "../../meta/lifetime.hpp"                   // is_compile_time
+#include "./constexpr_container_traits.hpp"          // container_lifetime_of
+                                                     // (filter stage)
+#include "./iterable_container_traits.hpp"           // is_iterable_container
+                                                     // (read)
+#include "./element_relation_traits.hpp"             // element_type_of_t,
+                                                     // has_element_type_helper
+                                                     // (read)
+#include "./read_write_container_traits.hpp"         // build_capable_helper
+                                                     // (build)
+#include "./container_multiplicity_traits.hpp"       // is_unique_container
+                                                     // (uniqueness)
+#include "./bounded_container_traits.hpp"            // is_bounded_container
+                                                     // (capacity)
+#include "./ordered_container_traits.hpp"            // is_ordered_container
+                                                     // (order)
+#include "./sorted_container_traits.hpp"             // is_sorted_container
+                                                     // (sortedness)
+#include "../iterator/iterator_category_traits.hpp"  // is_*_iterable,
+                                                     // iterator_category_of
+                                                     // (moved here)
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Capability detection
+// 1.  CAPABILITY DETECTION
 //==============================================================================
 
 NS_INTERNAL
@@ -112,7 +123,8 @@ NS_INTERNAL
     // native_filter_helper
     //   helper: the container exposes its own filter(predicate) primitive,
     // taking a bool(const value_type&) test.
-    template<typename Container, typename = void>
+    template<typename Container,
+             typename = void>
     struct native_filter_helper : std::false_type {};
     template<typename Container>
     struct native_filter_helper<Container,
@@ -170,7 +182,7 @@ D_TYPE_TRAIT_VALUE_BOOL(has_native_filter)
 
 
 //==============================================================================
-// 2.  Strategy (the realization)
+// 2.  STRATEGY (the realization)
 //==============================================================================
 
 // DFilterStrategy
@@ -189,7 +201,8 @@ enum class DFilterStrategy
 // filter_strategy_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
-const char* filter_strategy_name(
+const char*
+filter_strategy_name(
     DFilterStrategy _s
 ) noexcept
 {
@@ -203,9 +216,8 @@ const char* filter_strategy_name(
 
 // DContainerFilterStrategy
 //   trait: the selection strategy for a container - native first, then a
-// source-
-// only container filters externally, and a filterable one by the strongest
-// category its iterator grants (indexed, bidirectional, forward).
+// source- only container filters externally, and a filterable one by the
+// strongest category its iterator grants (indexed, bidirectional, forward).
 template<typename Type>
 struct DContainerFilterStrategy
 {
@@ -240,7 +252,7 @@ public:
 
 
 //==============================================================================
-// 3.  Stage (when a selection may run)
+// 3.  STAGE (when a selection may run)
 //==============================================================================
 
 // DFilterStage
@@ -257,7 +269,8 @@ enum class DFilterStage
 
 // filter_stage_name
 constexpr
-const char* filter_stage_name(
+const char*
+filter_stage_name(
     DFilterStage _s
 ) noexcept
 {
@@ -297,7 +310,7 @@ public:
 
 
 //==============================================================================
-// 4.  Preservation (the weight of the axis)
+// 4.  PRESERVATION (the weight of the axis)
 //==============================================================================
 
 // filter_preserves_order
@@ -360,7 +373,7 @@ struct filter_preserves_capacity_floor : std::false_type {};
 
 
 //==============================================================================
-// 5.  Result type
+// 5.  RESULT TYPE
 //==============================================================================
 
 NS_INTERNAL
@@ -370,8 +383,8 @@ NS_INTERNAL
     // into its own type; a source-only type into a std::vector of its
     // value_type.
     template<typename Container,
-             bool Filterable = is_container_filterable<Container>::value,
-             bool InputOnly   = is_filter_input_only<Container>::value>
+             bool     Filterable = is_container_filterable<Container>::value,
+             bool     InputOnly  = is_filter_input_only<Container>::value>
     struct filter_result_type_helper
     {
         using type = void;
@@ -408,7 +421,7 @@ using filter_result_type_t = typename filter_result_type<Type>::type;
 
 
 //==============================================================================
-// 6.  Combined classification
+// 6.  COMBINED CLASSIFICATION
 //==============================================================================
 
 // DContainerFilterClass

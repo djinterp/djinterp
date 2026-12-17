@@ -6,7 +6,10 @@
 extern "C" {
 #endif
 
-int d_extern_c_fixture(int _a);
+int
+d_extern_c_fixture(
+    int _a
+);
 
 #if D_ENV_LANG_USING_CPP
 }

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                container_storage_traits_tests_signals.cpp
 *
-*   Section I - the two raw shape signals: has_static_storage_signal (a bounded
+*   Section 1 - the two raw shape signals: has_static_storage_signal (a bounded
 * C array, a member `extent` OR a std::tuple_size specialisation) and has_dynamic_storage_signal
 * (an allocator_type OR a reserve()).  Each is a disjunction, so both disjuncts
 * are exercised in isolation: the static signal via tuple_size (array / pair /
@@ -11,13 +11,13 @@
 *   These are the STRUCTURAL signals, read independently of any opt-in - which is
 * why DOptinDynamicOverride (a static `extent`, no allocator/reserve) raises the
 * STATIC signal and not the dynamic one, even though its resolved siting is
-* dynamic by opt-in (Section II).
+* dynamic by opt-in (Section 2).
 *
 *
 * path:      /tests/djinterp/cpp/container/traits/container_storage_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

@@ -32,7 +32,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/git/test_dgit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_repo.h"  // corresponding header
 // std
@@ -40,14 +40,20 @@
 #include <stdlib.h>  // malloc, realloc, free, qsort, strtoul
 #include <string.h>  // memcmp, memcpy, memset, strchr, strcmp, strlen
 #include <time.h>    // clock
+// platform
+#if defined(_WIN32)
+// windows
+    #include <fcntl.h>  // _O_BINARY
+    #include <io.h>     // _setmode, _fileno
+#endif  // _WIN32
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"                // d_fs_names
-#include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_doc.h"   // dj_git_doc
+#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names
+#include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_doc.h"  // dj_git_doc
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_text.h"  // dj_git_text
 
 
-static int g_checks = 0;
-static int g_failed = 0;
+static int dj_internal_checks = 0;
+static int dj_internal_failed = 0;
 
 
 //==============================================================================
@@ -67,12 +73,12 @@ d_tests_check(
     const char* _what
 )
 {
-    g_checks++;
+    dj_internal_checks++;
 
     // a failed check is named, so a green run says what it checked
     if (!_condition)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s\n",
                _what);
     }
@@ -98,13 +104,13 @@ d_tests_is(
 {
     const char* const got = (_got) ? _got : "(none)";
 
-    g_checks++;
+    dj_internal_checks++;
 
     // both, between brackets, so a space at the end shows
     if (strcmp(got,
                _want) != 0)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s\n        want [%s]\n        got  [%s]\n",
                _what,
                _want,
@@ -172,12 +178,12 @@ d_tests_count_is(
     const char* _what
 )
 {
-    g_checks++;
+    dj_internal_checks++;
 
     // both numbers, for the reader of the failure
     if (_got != _want)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s: want %lu, got %lu\n",
                _what,
                (unsigned long)_want,
@@ -633,8 +639,10 @@ d_tests_config_file(void)
                      "read to its end");
 
     // each entry's key and value, as git config --list gives them
-    for (size_t at = 0u; ( (at < 8u)               &&
-                           (at < text.entry_count) ); ++at)
+    for (size_t at = 0u;
+         ( (at < 8u)               &&
+           (at < text.entry_count) );
+         ++at)
     {
         (void)snprintf(what,
                        sizeof(what),
@@ -730,8 +738,7 @@ d_tests_config_refusals(void)
     char what[128] = {0};
 
     // each, at the line git names
-    for (size_t at = 0u; at < (sizeof(refusals) / sizeof(refusals[0]));
-         ++at)
+    for (size_t at = 0u; at < (sizeof(refusals) / sizeof(refusals[0])); ++at)
     {
         struct dj_git_text text     = {0};
         char               want[64] = {0};
@@ -817,7 +824,7 @@ struct dj_tests_wild
     const char* text;
 };
 
-static const struct dj_tests_wild d_tests_wilds[] =
+static const struct dj_tests_wild dj_internal_tests_wilds[] =
 {
     { "1111", "main.c", "main.c" },
     { "0000", "main.c", "main.h" },
@@ -965,7 +972,8 @@ d_tests_wildmatch(void)
         D_GIT_TEXT_PATHNAME, D_GIT_TEXT_PATHNAME | D_GIT_TEXT_CASEFOLD, 0u,
         D_GIT_TEXT_CASEFOLD };
 
-    const size_t count      = sizeof(d_tests_wilds) / sizeof(d_tests_wilds[0]);
+    const size_t count      = sizeof(dj_internal_tests_wilds) /
+                              sizeof(dj_internal_tests_wilds[0]);
     char         what[256]  = {0};
     char         text[4096] = {0};
 
@@ -976,7 +984,7 @@ d_tests_wildmatch(void)
     // each vector, under each flag
     for (size_t at = 0u; at < count; ++at)
     {
-        const struct dj_tests_wild* const wild = &d_tests_wilds[at];
+        const struct dj_tests_wild* const wild = &dj_internal_tests_wilds[at];
 
         // each flag
         for (size_t mode = 0u; mode < 4u; ++mode)
@@ -1146,11 +1154,11 @@ d_tests_ignoring(void)
             decision->path, strlen(decision->path), decision->directory,
             false };
         struct dj_git_text_match              match    = {0};
-        const bool                            decided  = d_git_text_ignored(
-            scopes,
-            3u,
-            &query,
-            &match);
+        const bool                            decided  =
+            d_git_text_ignored(scopes,
+                               3u,
+                               &query,
+                               &match);
 
         const size_t line = (decided)
                           ? texts[match.scope].patterns[match.pattern].line
@@ -1228,17 +1236,17 @@ d_tests_attribute_values(
         for (size_t at = 0u; at < values.count; ++at)
         {
             const struct dj_git_text_value* const value   = &values.items[at];
-            const int                             written = snprintf(
-                &_out[used],
-                _capacity - used,
-                "%.*s: %.*s\n",
-                (int)value->name_length,
-                value->name,
-                (int)((value->state == D_GIT_TEXT_VALUE)
-                      ? value->value_length
-                      : (value->state == D_GIT_TEXT_SET) ? 3u : 5u),
-                (value->state == D_GIT_TEXT_VALUE) ? value->value
-                : (value->state == D_GIT_TEXT_SET) ? "set" : "unset");
+            const int                             written =
+                snprintf(&_out[used],
+                         _capacity - used,
+                         "%.*s: %.*s\n",
+                         (int)value->name_length,
+                         value->name,
+                         (int)((value->state == D_GIT_TEXT_VALUE)
+                               ? value->value_length
+                               : (value->state == D_GIT_TEXT_SET) ? 3u : 5u),
+                         (value->state == D_GIT_TEXT_VALUE) ? value->value
+                         : (value->state == D_GIT_TEXT_SET) ? "set" : "unset");
 
             used += ( (written > 0) &&
                       ((size_t)written < (_capacity - used)) )
@@ -1313,8 +1321,10 @@ d_tests_attributing(void)
                       true) };
 
     // each path, as git gave it
-    for (size_t at = 0u; ( (read)    &&
-                           (at < 6u) ); ++at)
+    for (size_t at = 0u;
+         ( (read)    &&
+           (at < 6u) );
+         ++at)
     {
         d_tests_attribute_values(scopes,
                                  4u,
@@ -1593,7 +1603,7 @@ struct dj_tests_edit
     const char*             after;
 };
 
-static const struct dj_tests_edit d_tests_edits[] =
+static const struct dj_tests_edit dj_internal_tests_edits[] =
 {
     { D_TESTS_SET, true, "core.editor", "vim",
       "[core]\n\tbare = false\n",
@@ -1795,7 +1805,8 @@ static
 void
 d_tests_config_edits(void)
 {
-    const size_t count     = sizeof(d_tests_edits) / sizeof(d_tests_edits[0]);
+    const size_t count     = sizeof(dj_internal_tests_edits) /
+                             sizeof(dj_internal_tests_edits[0]);
     char         what[128] = {0};
     char         why[256]  = {0};
 
@@ -1804,7 +1815,7 @@ d_tests_config_edits(void)
     // each edit
     for (size_t at = 0u; at < count; ++at)
     {
-        const struct dj_tests_edit* const edit = &d_tests_edits[at];
+        const struct dj_tests_edit* const edit = &dj_internal_tests_edits[at];
         struct dj_git_doc* const          doc  =
             d_git_doc_make("config",
                            D_GIT_TEXT_CONFIG,
@@ -2097,11 +2108,11 @@ d_tests_saving(
 {
     char                     path[1024] = {0};
     char                     why[256]   = {0};
-    struct dj_git_doc* const doc        = d_tests_make(
-                                              "",
-                                              D_GIT_TEXT_CONFIG,
-                                              "\xef\xbb\xbf[a]\n\tb = 1\n",
-                                              "a marked file is made");
+    struct dj_git_doc* const doc        =
+        d_tests_make("",
+                     D_GIT_TEXT_CONFIG,
+                     "\xef\xbb\xbf[a]\n\tb = 1\n",
+                     "a marked file is made");
 
     (void)snprintf(path,
                    sizeof(path),
@@ -2587,8 +2598,8 @@ d_tests_world_make(
         printf("  FAIL  the repository %s is made: %s\n",
                _name,
                (made) ? why : "its files cannot be written");
-        g_checks++;
-        g_failed++;
+        dj_internal_checks++;
+        dj_internal_failed++;
     }
 
     return (_world->repo != NULL);
@@ -2800,7 +2811,7 @@ struct dj_tests_hash
     const char* sha256;
 };
 
-static const struct dj_tests_hash d_tests_hashes[] =
+static const struct dj_tests_hash dj_internal_tests_hashes[] =
 {
     { 0u,       "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
       "473a0f4c3be8a93681a267e3b1e9a7dcda1185436fe141f7749120a303721813" },
@@ -2858,7 +2869,8 @@ d_tests_hashing(
 
     // each length, in each hash
     for (size_t at = 0u;
-         at < (sizeof(d_tests_hashes) / sizeof(d_tests_hashes[0]));
+         at < (sizeof(dj_internal_tests_hashes) /
+               sizeof(dj_internal_tests_hashes[0]));
          ++at)
     {
         struct dj_git_oid oid = {0};
@@ -2866,24 +2878,24 @@ d_tests_hashing(
         d_git_repo_hash_object(_sha1->repo,
                                D_GIT_OBJECT_BLOB,
                                x,
-                               d_tests_hashes[at].length,
+                               dj_internal_tests_hashes[at].length,
                                &oid);
         d_git_repo_hex(_sha1->repo,
                        &oid,
                        hex);
         d_tests_is(hex,
-                   d_tests_hashes[at].sha1,
+                   dj_internal_tests_hashes[at].sha1,
                    "a blob's SHA-1 name");
         d_git_repo_hash_object(_sha256->repo,
                                D_GIT_OBJECT_BLOB,
                                x,
-                               d_tests_hashes[at].length,
+                               dj_internal_tests_hashes[at].length,
                                &oid);
         d_git_repo_hex(_sha256->repo,
                        &oid,
                        hex);
         d_tests_is(hex,
-                   d_tests_hashes[at].sha256,
+                   dj_internal_tests_hashes[at].sha256,
                    "a blob's SHA-256 name");
     }
 
@@ -2892,13 +2904,13 @@ d_tests_hashing(
     return;
 }
 
-static const unsigned char d_tests_z_fixed[] =
+static const unsigned char dj_internal_tests_z_fixed[] =
 {
     0x78, 0xda, 0x4b, 0xca, 0xc9, 0x4f, 0x52, 0x30, 0x63, 0xc8, 0x48, 0xcd,
     0xc9, 0xc9, 0xe7, 0x02, 0x00, 0x1d, 0xc5, 0x04, 0x14
 };
 
-static const unsigned char d_tests_z_dynamic[] =
+static const unsigned char dj_internal_tests_z_dynamic[] =
 {
     0x78, 0xda, 0x95, 0xd7, 0x49, 0x4e, 0x03, 0x31, 0x10, 0x40, 0x51, 0xd6,
     0x9c, 0xc2, 0x07, 0x60, 0x11, 0xbb, 0x3c, 0xd0, 0xd7, 0xe9, 0xa6, 0x23,
@@ -2924,7 +2936,7 @@ static const unsigned char d_tests_z_dynamic[] =
     0x3f, 0x99, 0x57, 0x6e, 0x60
 };
 
-static const unsigned char d_tests_z_stored[] =
+static const unsigned char dj_internal_tests_z_stored[] =
 {
     0x78, 0x01, 0x01, 0x35, 0x01, 0xca, 0xfe, 0x62, 0x6c, 0x6f, 0x62, 0x20,
     0x33, 0x30, 0x30, 0x00, 0x00, 0x07, 0x0e, 0x15, 0x1c, 0x23, 0x2a, 0x31,
@@ -2955,7 +2967,7 @@ static const unsigned char d_tests_z_stored[] =
     0x18, 0x1f, 0x26, 0x2d, 0x24, 0x6b, 0x94, 0xb1
 };
 
-static const unsigned char d_tests_z_blocks[] =
+static const unsigned char dj_internal_tests_z_blocks[] =
 {
     0x78, 0x9c, 0x4a, 0xca, 0xc9, 0x4f, 0x52, 0x30, 0x34, 0x35, 0x30, 0x60,
     0x48, 0x4c, 0x4a, 0x1e, 0x45, 0xa3, 0x68, 0x08, 0x21, 0x00, 0x00, 0x00,
@@ -3050,11 +3062,13 @@ d_tests_inflating(
         "23e2880f02df641162c12d798f8537dfbeffc6b7",
         "60a086413ec2dd3d02987bf7d05a6e4084f0e86b" };
     static const unsigned char* const vectors[4] = {
-        d_tests_z_fixed, d_tests_z_dynamic, d_tests_z_stored,
-        d_tests_z_blocks };
+        dj_internal_tests_z_fixed, dj_internal_tests_z_dynamic,
+        dj_internal_tests_z_stored, dj_internal_tests_z_blocks };
     static const size_t               sizes[4]   = {
-        sizeof(d_tests_z_fixed), sizeof(d_tests_z_dynamic),
-        sizeof(d_tests_z_stored), sizeof(d_tests_z_blocks) };
+        sizeof(dj_internal_tests_z_fixed),
+        sizeof(dj_internal_tests_z_dynamic),
+        sizeof(dj_internal_tests_z_stored),
+        sizeof(dj_internal_tests_z_blocks) };
     char                              path[1200] = {0};
     unsigned char                     bad[64]    = {0};
 
@@ -3104,20 +3118,20 @@ d_tests_inflating(
                         path,
                         sizeof(path));
     memcpy(bad,
-           d_tests_z_fixed,
-           sizeof(d_tests_z_fixed));
-    bad[sizeof(d_tests_z_fixed) - 1u] ^= 0x01u;
+           dj_internal_tests_z_fixed,
+           sizeof(dj_internal_tests_z_fixed));
+    bad[sizeof(dj_internal_tests_z_fixed) - 1u] ^= 0x01u;
     (void)d_tests_put(path,
                       bad,
-                      sizeof(d_tests_z_fixed));
+                      sizeof(dj_internal_tests_z_fixed));
     d_tests_check(!d_git_repo_read(_world->repo,
                                    &hello,
                                    &object),
                   "a wrong check refused");
     d_git_object_release(&object);
     (void)d_tests_put(path,
-                      d_tests_z_fixed,
-                      sizeof(d_tests_z_fixed) - 6u);
+                      dj_internal_tests_z_fixed,
+                      sizeof(dj_internal_tests_z_fixed) - 6u);
     d_tests_check(!d_git_repo_read(_world->repo,
                                    &hello,
                                    &object),
@@ -3125,10 +3139,10 @@ d_tests_inflating(
     d_git_object_release(&object);
 
     size_t               size     = 0u;
-    unsigned char* const deflated = d_tests_stored(
-        (const unsigned char*)"blob 6\0HELLO\n",
-        13u,
-        &size);
+    unsigned char* const deflated =
+        d_tests_stored((const unsigned char*)"blob 6\0HELLO\n",
+                       13u,
+                       &size);
 
     (void)d_tests_put(path,
                       deflated,
@@ -3140,8 +3154,8 @@ d_tests_inflating(
     d_git_object_release(&object);
     free(deflated);
     (void)d_tests_put(path,
-                      d_tests_z_fixed,
-                      sizeof(d_tests_z_fixed));
+                      dj_internal_tests_z_fixed,
+                      sizeof(dj_internal_tests_z_fixed));
 
     return;
 }
@@ -3631,8 +3645,9 @@ d_tests_log_is(
         for (size_t at = 0u; at < oids.count; ++at)
         {
             // which of the history's it is
-            for (size_t which = 0u; ( (which < 5u) &&
-                                      (used < 60u) );
+            for (size_t which = 0u;
+                 ( (which < 5u) &&
+                   (used < 60u) );
                  ++which)
             {
                 // this one
@@ -4036,8 +4051,10 @@ d_tests_status_is(
                           &status))
     {
         // each line
-        for (size_t at = 0u; ( (at < status.count) &&
-                               (used < 900u) ); ++at)
+        for (size_t at = 0u;
+             ( (at < status.count) &&
+               (used < 900u) );
+             ++at)
         {
             used += (size_t)snprintf(&got[used],
                                      sizeof(got) - used,
@@ -4992,8 +5009,10 @@ d_tests_corpus_repo(
                                           * sizeof(*revisions));
 
     // each ref that leads somewhere, a revision to walk from
-    for (size_t at = 0u; ( (revisions)       &&
-                           (at < refs.count) ); ++at)
+    for (size_t at = 0u;
+         ( (revisions)       &&
+           (at < refs.count) );
+         ++at)
     {
         // one that names a commit
         if (refs.items[at].resolved)
@@ -5018,8 +5037,10 @@ d_tests_corpus_repo(
     }
 
     // each commit, parsed, and its tree read
-    for (size_t at = 0u; ( (at < commits.count) &&
-                           (left > 0u) ); ++at)
+    for (size_t at = 0u;
+         ( (at < commits.count) &&
+           (left > 0u) );
+         ++at)
     {
         struct dj_git_object object = {0};
         struct dj_git_commit commit = {0};
@@ -5089,8 +5110,8 @@ d_tests_corpus_repo(
 // --fuzz: random changes, each proved to touch only what it said
 //==============================================================================
 
-static unsigned long g_random = 1u;
-static size_t        g_change = 0u;
+static unsigned long dj_internal_random = 1u;
+static size_t        dj_internal_change = 0u;
 
 /**
  * @brief A number below `_below`, from a generator of a fixed sequence, so a
@@ -5105,10 +5126,11 @@ d_tests_random(
     size_t _below
 )
 {
-    g_random = (g_random * 1103515245ul) + 12345ul;
+    dj_internal_random = (dj_internal_random * 1103515245ul) + 12345ul;
 
-    return (_below == 0u) ? 0u
-                          : (size_t)(((g_random >> 16) & 0x7ffful) % _below);
+    return (_below == 0u)
+           ? 0u
+           : (size_t)(((dj_internal_random >> 16) & 0x7ffful) % _below);
 }
 
 /**
@@ -5351,13 +5373,12 @@ d_tests_fresh(
     size_t                          length   = 0u;
     const char* const               text     = d_git_doc_text(_doc,
                                                               &length);
-    bool                            same     = d_git_text_read(
-                                                   &fresh,
-                                                   text,
-                                                   length,
-                                                   records->kind,
-                                                   why,
-                                                   sizeof(why));
+    bool                            same     = d_git_text_read(&fresh,
+                                                               text,
+                                                               length,
+                                                               records->kind,
+                                                               why,
+                                                               sizeof(why));
 
     same = ( (same) &&
              (fresh.line_count == records->line_count) &&
@@ -5367,8 +5388,10 @@ d_tests_fresh(
              (fresh.broken == records->broken) );
 
     // each line's kind and place
-    for (size_t at = 0u; ( (same)                  &&
-                           (at < fresh.line_count) ); ++at)
+    for (size_t at = 0u;
+         ( (same)                  &&
+           (at < fresh.line_count) );
+         ++at)
     {
         same = ( (fresh.lines[at].kind == records->lines[at].kind) &&
                  (fresh.lines[at].start == records->lines[at].start) &&
@@ -5411,7 +5434,7 @@ d_tests_fuzz_change(
     d_tests_random_text(text,
                         sizeof(text),
                         (which == 0u));
-    g_change     = which;
+    dj_internal_change     = which;
     *_out_splice = (which == 0u);
     *_out_start  = d_tests_random(length + 1u);
     *_out_end    = *_out_start + d_tests_random(length - *_out_start + 1u);
@@ -5444,17 +5467,15 @@ d_tests_fuzz_change(
                                           (d_tests_random(2u) == 0u));
         case 6:  return d_git_doc_set_state(
             _doc,
-            d_tests_random(
-                d_git_doc_records(_doc)->pattern_count
-                + 1u),
+            d_tests_random(d_git_doc_records(_doc)->pattern_count
+                           + 1u),
             names[d_tests_random(4u)],
             (enum dj_git_text_state)d_tests_random(4u),
             "lf");
         default: return d_git_doc_remove_state(
             _doc,
-            d_tests_random(
-                d_git_doc_records(_doc)->pattern_count
-                + 1u),
+            d_tests_random(d_git_doc_records(_doc)->pattern_count
+                           + 1u),
             names[d_tests_random(4u)]);
     }
 }
@@ -5496,8 +5517,10 @@ d_tests_fuzz_text(
     _counts->files++;
 
     // each change, the text begun again when it grows long
-    for (size_t round = 0u; ( (doc)          &&
-                              (round < 300u) ); ++round)
+    for (size_t round = 0u;
+         ( (doc)          &&
+           (round < 300u) );
+         ++round)
     {
         struct dj_tests_snapshot before  = {0};
         size_t                   start   = 0u;
@@ -5566,7 +5589,7 @@ d_tests_fuzz_text(
             const char* const now    = d_git_doc_text(doc,
                                                       &length);
 
-            const char change = (char)('0' + g_change);
+            const char change = (char)('0' + dj_internal_change);
 
             d_tests_show("change",
                          &change,
@@ -5905,8 +5928,10 @@ d_tests_oracle_log(
            sizeof(options));
 
     // each argument: an option, or a revision
-    for (int at = 0; ( (revisions)   &&
-                       (at < _count) ); ++at)
+    for (int at = 0;
+         ( (revisions)   &&
+           (at < _count) );
+         ++at)
     {
         // a table of the options
         if (strcmp(_args[at],
@@ -5942,8 +5967,10 @@ d_tests_oracle_log(
                                           &oids)) );
 
     // each commit, a line
-    for (size_t at = 0u; ( (walked)          &&
-                           (at < oids.count) ); ++at)
+    for (size_t at = 0u;
+         ( (walked)          &&
+           (at < oids.count) );
+         ++at)
     {
         d_tests_print_oid(_repo,
                           &oids.items[at],
@@ -6071,8 +6098,9 @@ d_tests_oracle_work(
         const size_t count = d_git_repo_index_count(_repo);
 
         // each entry, a line
-        for (size_t at = 0u; ( (count != D_GIT_REPO_NONE) &&
-                               (at < count) );
+        for (size_t at = 0u;
+             ( (count != D_GIT_REPO_NONE) &&
+               (at < count) );
              ++at)
         {
             const struct dj_git_index_entry* const entry =
@@ -6300,6 +6328,38 @@ d_tests_oracle_config(
 
     return (doc) ? 0 : 1;
 }
+
+#if defined(_WIN32)
+
+/**
+ * @brief Has standard output write its bytes as they are, as git's commands
+ *        do: on Windows the C runtime would write each "\n" as "\r\n".
+ */
+static
+void
+d_internal_stdout_bytes(void)
+{
+    (void)fflush(stdout);
+    (void)_setmode(_fileno(stdout),
+                   _O_BINARY);
+
+    return;
+}
+
+#else
+
+/**
+ * @brief Has standard output write its bytes as they are, as git's commands
+ *        do; off Windows it already does.
+ */
+static
+void
+d_internal_stdout_bytes(void)
+{
+    return;
+}
+
+#endif  // _WIN32
 
 /**
  * @brief As git's command answers, of the repository a path is in: rev, short,
@@ -6571,9 +6631,9 @@ main(
          (strcmp(_argv[1],
                  "--fuzz") == 0) )
     {
-        g_random = strtoul(_argv[2],
-                           NULL,
-                           10);
+        dj_internal_random = strtoul(_argv[2],
+                                     NULL,
+                                     10);
         d_tests_fuzz_seeds(&counts);
 
         // every directory named
@@ -6601,6 +6661,8 @@ main(
          (strcmp(_argv[1],
                  "--oracle") == 0) )
     {
+        d_internal_stdout_bytes();
+
         return d_tests_oracle(_argv[2],
                               _argv[3],
                               &_argv[4],
@@ -6627,8 +6689,8 @@ main(
     d_tests_repository( (_argc > 1) ? _argv[1] : ".");
 
     printf("\n%d checks, %d failed\n",
-           g_checks,
-           g_failed);
+           dj_internal_checks,
+           dj_internal_failed);
 
-    return (g_failed == 0) ? 0 : 1;
+    return (dj_internal_failed == 0) ? 0 : 1;
 }

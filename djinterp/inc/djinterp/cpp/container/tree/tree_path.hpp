@@ -1,32 +1,68 @@
 /*******************************************************************************
 * djinterp [container]                                             tree_path.hpp
 *
-* Path operations for arena-backed trees:
-*   This header provides the arena_path_policy - a container_path
-* accessor policy for arena<Payload> - and convenience wrappers that
-* eliminate the need to specify the policy at every call site.
+* Path resolution over an arena, through container_path.
+*   This header provides the arena_path_policy - a container_path accessor
+* policy for arena<Payload> - and convenience wrappers that eliminate the need
+* to specify the policy at every call site.
+*   The policy is parameterized on Payload and a ComponentAccessor callable that
+* extracts a typed component from the payload. This keeps the arena completely
+* generic: it never assumes payloads contain a name field or that components are
+* strings. The caller provides the accessor at construction time, and the policy
+* carries it as an instance member through all container_path operations.
+*   Contents:
+*     - arena_path_policy      accessor policy for container_path
+*     - tree_path              convenience class wrapping arena + policy
+*     - make_tree_path         factory with deduced template types
 *
-*   The policy is parameterized on Payload and a ComponentAccessor
-* callable that extracts a typed component from the payload.  This
-* keeps the arena completely generic: it never assumes payloads
-* contain a name field or that components are strings.  The caller
-* provides the accessor at construction time, and the policy carries
-* it as an instance member through all container_path operations.
+* HOW TO USE
+* ----------
+*   Include it and make a DTreePath over an arena with make_tree_path (arena,
+* accessor), giving the accessor that reads a component from a payload; then
+* resolve, build and the other container_path operations need no policy
+* argument.
 *
-* Contents:
-*   - arena_path_policy      accessor policy for container_path
-*   - tree_path              convenience class wrapping arena + policy
-*   - make_tree_path         factory with deduced template types
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++20 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/tree_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
-#ifndef DJINTERP_CONTAINER_TREE_TREE_PATH_HPP
-#define DJINTERP_CONTAINER_TREE_TREE_PATH_HPP 1
+/*
+TABLE OF CONTENTS
+=================
+1.  arena_path_policy
+    -----------------
+    1.  Construction
+    2.  Policy interface
+2.  tree_path
+    ---------
+    1.  Construction
+    2.  Resolve (generic)
+    3.  Resolve (string convenience)
+    4.  Collect
+    5.  Build (string convenience)
+    6.  Depth
+    7.  Ancestors
+    8.  Lca
+    9.  Relative
+    10. is_ancestor
+    11. Accessors
+3.  make_tree_path
+    --------------
+*/
+
+#ifndef DJINTERP_CONTAINER_TREE_PATH_HPP
+#define DJINTERP_CONTAINER_TREE_PATH_HPP 1
 
 // FLOOR, FOR NOW: below C++20 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -35,22 +71,22 @@
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <cstring>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../paradigm/path/path.hpp"
-#include "../arena/arena.hpp"
-#include "../container_path.hpp"
+#include "../../djinterp.hpp"            // framework root
+#include "../../paradigm/path/path.hpp"  // path_separator
+#include "../arena/arena.hpp"            // node_id, DNodeArena, null_node
+#include "../container_path.hpp"         // container_path_resolve, DPathAddress
 
 
 NS_DJINTERP
 
-// ================================================================
-//  arena_path_policy
-// ================================================================
+
+//==============================================================================
+// 1.  arena_path_policy
+//==============================================================================
 
 // DArenaPathPolicy
 //   class: accessor policy satisfying the container_path_policy concept for
@@ -74,22 +110,19 @@ public:
     using index_type     = node_id;
     using component_type = ComponentType;
 
-    // --------------------------------------------------------
-    //  construction
-    // --------------------------------------------------------
-
+    // 1.1    Construction
+    //--------------------------------------------------------------------------
     // arena_path_policy
     //   constructs a policy bound to a component accessor.
-    explicit DArenaPathPolicy(
-            ComponentAccessor _accessor
-        )
+    explicit
+    DArenaPathPolicy(
+        ComponentAccessor _accessor
+    )
             : m_accessor(_accessor)
         {}
 
-    // --------------------------------------------------------
-    //  policy interface
-    // --------------------------------------------------------
-
+    // 1.2    Policy interface
+    //--------------------------------------------------------------------------
     // null_index
     //   returns the null sentinel value.
     index_type null_index() const
@@ -154,11 +187,13 @@ private:
 template<typename Payload,
          typename ComponentAccessor,
          typename ComponentType>
-using arena_path_policy = DArenaPathPolicy<Payload, ComponentAccessor, ComponentType>;
+using arena_path_policy =
+    DArenaPathPolicy<Payload, ComponentAccessor, ComponentType>;
 
-// ================================================================
-//  tree_path
-// ================================================================
+
+//==============================================================================
+// 2.  tree_path
+//==============================================================================
 
 // DTreePath
 //   class: convenience wrapper that binds an arena to a
@@ -199,10 +234,8 @@ public:
     using container_type = DNodeArena<Payload>;
     using component_type = ComponentType;
 
-    // --------------------------------------------------------
-    //  construction
-    // --------------------------------------------------------
-
+    // 2.1    Construction
+    //--------------------------------------------------------------------------
     // tree_path
     //   constructs a tree_path bound to an arena and a component accessor.
     DTreePath(
@@ -213,10 +246,8 @@ public:
               m_policy(_accessor)
         {}
 
-    // --------------------------------------------------------
-    //  resolve (generic)
-    // --------------------------------------------------------
-
+    // 2.2    Resolve (generic)
+    //--------------------------------------------------------------------------
     // resolve
     //   resolves a component sequence from _root.
     template<typename Iter>
@@ -266,10 +297,8 @@ public:
             _components);
     }
 
-    // --------------------------------------------------------
-    //  resolve (string convenience)
-    // --------------------------------------------------------
-
+    // 2.3    Resolve (string convenience)
+    //--------------------------------------------------------------------------
     // resolve
     //   resolves a string path from _root. Requires component_type to be
     // comparable with component_view.
@@ -297,10 +326,8 @@ public:
         return resolve(_root, _path.c_str(), _path.size());
     }
 
-    // --------------------------------------------------------
-    //  collect
-    // --------------------------------------------------------
-
+    // 2.4    Collect
+    //--------------------------------------------------------------------------
     // collect
     //   returns the component sequence from root to _id.
     std::vector<component_type> collect(
@@ -313,10 +340,8 @@ public:
             _id);
     }
 
-    // --------------------------------------------------------
-    //  build (string convenience)
-    // --------------------------------------------------------
-
+    // 2.5    Build (string convenience)
+    //--------------------------------------------------------------------------
     // build
     //   constructs the full path string from root to _id. Requires
     // component_type to be component_view.
@@ -332,10 +357,8 @@ public:
             _sep);
     }
 
-    // --------------------------------------------------------
-    //  depth
-    // --------------------------------------------------------
-
+    // 2.6    Depth
+    //--------------------------------------------------------------------------
     // depth
     //   returns the depth of _id (root = 0).
     std::size_t depth(
@@ -348,10 +371,8 @@ public:
             _id);
     }
 
-    // --------------------------------------------------------
-    //  ancestors
-    // --------------------------------------------------------
-
+    // 2.7    Ancestors
+    //--------------------------------------------------------------------------
     // ancestors
     //   returns all ancestors of _id (parent first, root last).
     std::vector<node_id> ancestors(
@@ -376,10 +397,8 @@ public:
             _id);
     }
 
-    // --------------------------------------------------------
-    //  lca
-    // --------------------------------------------------------
-
+    // 2.8    Lca
+    //--------------------------------------------------------------------------
     // lca
     //   computes the lowest common ancestor of _a and _b.
     node_id lca(
@@ -394,10 +413,8 @@ public:
             _b);
     }
 
-    // --------------------------------------------------------
-    //  relative
-    // --------------------------------------------------------
-
+    // 2.9    Relative
+    //--------------------------------------------------------------------------
     // relative
     //   computes the relative path from _from to _to as a path_address.
     DPathAddress<component_type> relative(
@@ -429,10 +446,8 @@ public:
             _sep);
     }
 
-    // --------------------------------------------------------
-    //  is_ancestor
-    // --------------------------------------------------------
-
+    // 2.10   is_ancestor
+    //--------------------------------------------------------------------------
     // is_ancestor
     //   returns true if _ancestor is an ancestor of _descendant.
     bool is_ancestor(
@@ -447,10 +462,8 @@ public:
             _descendant);
     }
 
-    // --------------------------------------------------------
-    //  accessors
-    // --------------------------------------------------------
-
+    // 2.11   Accessors
+    //--------------------------------------------------------------------------
     // arena_ref
     //   returns a reference to the underlying arena.
     const container_type& arena_ref() const
@@ -476,9 +489,10 @@ template<typename Payload,
          typename ComponentType>
 using tree_path = DTreePath<Payload, ComponentAccessor, ComponentType>;
 
-// ================================================================
-//  make_tree_path
-// ================================================================
+
+//==============================================================================
+// 3.  make_tree_path
+//==============================================================================
 
 // make_tree_path
 //   factory: creates a tree_path with deduced template types.
@@ -491,9 +505,10 @@ using tree_path = DTreePath<Payload, ComponentAccessor, ComponentType>;
 template<typename ComponentType,
          typename Payload,
          typename ComponentAccessor>
-DTreePath<Payload, ComponentAccessor, ComponentType> make_tree_path(
+DTreePath<Payload, ComponentAccessor, ComponentType>
+make_tree_path(
     const DNodeArena<Payload>& _arena,
-    ComponentAccessor     _accessor
+    ComponentAccessor          _accessor
 )
 {
     return DTreePath<Payload, ComponentAccessor, ComponentType>(
@@ -505,4 +520,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_TREE_PATH_HPP
+#endif  // DJINTERP_CONTAINER_TREE_PATH_HPP

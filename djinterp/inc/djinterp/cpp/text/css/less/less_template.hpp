@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/text/css/less/less_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -91,8 +91,8 @@ TABLE OF CONTENTS
 #include "../../detached.hpp"     // DDetached, the factories' handle
 #include "../css_template.hpp"    // the CSS rule / stylesheet templates
 #include "./less.hpp"             // DLessRuleKind, DLessAtRuleKind,
-                                  // DLessDialect, DLessString, the
-                                  // default backend tag
+                                  // DLessDialect, DLessString,
+                                  // the default backend tag
 
 
 NS_DJINTERP

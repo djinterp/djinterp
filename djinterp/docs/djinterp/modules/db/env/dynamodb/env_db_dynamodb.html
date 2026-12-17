@@ -168,7 +168,7 @@
 <h1 id="env_dynamodbh--amazon-dynamodb"><code>env_dynamodb.h</code> —
 Amazon DynamoDB</h1>
 <p>Deep detection for Amazon DynamoDB. Includes
-<code>env_dynamodb_config.h</code>, then <code>env_db.h</code>, then
+<code>cfg_env_dynamodb.h</code>, then <code>env_db.h</code>, then
 <code>&lt;aws/core/VersionConfig.h&gt;</code> (the AWS SDK for C++ is a
 C++-only API; the DynamoDB client header path is
 <code>D_CFG_ENV_DYNAMODB_CPP_PATH</code>). Public prefix
@@ -179,7 +179,7 @@ server and no server version</strong>. Detection therefore centers on
 the AWS SDK (the client), the deployment target (cloud vs Local), and a
 manually declared capability profile.</p>
 <h2 id="configuration-env_dynamodb_configh">Configuration
-(<code>env_dynamodb_config.h</code>)</h2>
+(<code>cfg_env_dynamodb.h</code>)</h2>
 <table>
 <thead>
 <tr class="header">

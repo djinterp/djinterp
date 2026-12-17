@@ -1,114 +1,108 @@
 /*******************************************************************************
 * djinterp [container]                                                   map.hpp
 *
-* Map overlay module for djinterp containers.
-*   Defines the compile-time traits, strategy dispatch, vocabulary types,
-* CRTP base, and iterator adapters needed to overlay map (key -> value)
-* semantics onto any djinterp container that meets the backing
-* requirements.
-*
-*   A map overlay is NOT a container.  It is a semantic layer that:
+* The map overlay: key-to-value semantics over any backing container.
+*   Defines the compile-time traits, strategy dispatch, vocabulary types, CRTP
+* base, and iterator adapters needed to overlay map (key -> value) semantics
+* onto any djinterp container that meets the backing requirements.
+*   A map overlay is not a container. It is a semantic layer that:
 *     - enforces key uniqueness on insertion,
 *     - provides key-based lookup, erasure, and access,
 *     - delegates all storage and memory layout to an underlying
 *       (backing) container.
+*   The overlay adds no virtual functions, no RTTI, and no heap allocations of
+* its own. Strategy selection is fully constexpr; dead branches are eliminated
+* by if-constexpr dispatch.
+*   The backing container must store elements convertible to map_entry<Key,
+* Value> (a std::pair<const Key, Value> alias) and must be iterable with at
+* least forward iteration. Additional capabilities (random-access, sorted
+* invariant, native find) unlock more efficient overlay strategies.
+*   This module is a dependency of bimap.hpp. The entry types, backing
+* requirement traits, and lookup infrastructure are designed for reuse by
+* bidirectional map overlays.
+*   Overlay strategies:
+*     identity        - backing already provides full map semantics.
+*     sorted_flat     - backing is contiguous + random-access;
+*                        binary-search maintenance (flat_map style).
+*     sorted_node     - backing is sorted + node-based (tree/skip-list);
+*                        logarithmic lookup via native ordering.
+*     hashed          - backing provides bucket_count()/hash_function();
+*                        O(1) amortized lookup via native hashing.
+*     linear_scan     - fallback: O(n) key search on every operation.
+*   Zero-overhead guarantee. When the overlay strategy is `identity` - i.e. the
+* backing container natively satisfies every map invariant - the overlay is a
+* zero-cost abstraction. is_zero_cost_map_overlay_v<M> provides a compile-time
+* certificate of this property.
+*   Namespace layout:
+*     djinterp::container::map       - vocabulary types, CRTP base,
+*                                       iterators, factory functions.
+*     djinterp::container::traits    - backing requirement traits,
+*                                       strategy deduction, classification
+*                                       structs, C++20 concepts.
+*   Dependencies:
+*     djinterp.hpp                       - namespace macros, clean_t
+*     type_traits.hpp                    - D_TYPE_TRAIT_TRUE, conjunction
+*     container_traits.hpp               - container classification
+*     container_compare_traits.hpp       - element compatibility
+*     container_conversion_traits.hpp    - conversion tier
 *
-*   The overlay adds no virtual functions, no RTTI, and no heap
-* allocations of its own.  Strategy selection is fully constexpr;
-* dead branches are eliminated by if-constexpr dispatch.
+* HOW TO USE
+* ----------
+*   Include it and derive a map from DMapOverlayBase over a backing container of
+* DMapEntry<Key, Value>; the overlay picks its lookup strategy from the backing,
+* and is_zero_cost_map_overlay certifies the identity case.
 *
-*   The backing container must store elements convertible to
-* map_entry<Key, Value> (a std::pair<const Key, Value> alias) and
-* must be iterable with at least forward iteration.  Additional
-* capabilities (random-access, sorted invariant, native find) unlock
-* more efficient overlay strategies.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   This module is a dependency of bimap.hpp.  The entry types,
-* backing requirement traits, and lookup infrastructure are designed
-* for reuse by bidirectional map overlays.
-*
-* OVERLAY STRATEGIES:
-*   identity        - backing already provides full map semantics.
-*   sorted_flat     - backing is contiguous + random-access;
-*                      binary-search maintenance (flat_map style).
-*   sorted_node     - backing is sorted + node-based (tree/skip-list);
-*                      logarithmic lookup via native ordering.
-*   hashed          - backing provides bucket_count()/hash_function();
-*                      O(1) amortized lookup via native hashing.
-*   linear_scan     - fallback: O(n) key search on every operation.
-*
-* ZERO-OVERHEAD GUARANTEE:
-*   When the overlay strategy is `identity` - i.e. the backing
-* container natively satisfies every map invariant - the overlay
-* is a zero-cost abstraction.  is_zero_cost_map_overlay_v<M>
-* provides a compile-time certificate of this property.
-*
-* NAMESPACE LAYOUT:
-*   djinterp::container::map       - vocabulary types, CRTP base,
-*                                     iterators, factory functions.
-*   djinterp::container::traits    - backing requirement traits,
-*                                     strategy deduction, classification
-*                                     structs, C++20 concepts.
-*
-* DEPENDENCIES:
-*   djinterp.hpp                       - namespace macros, clean_t
-*   type_traits.hpp                    - D_TYPE_TRAIT_TRUE, conjunction
-*   container_traits.hpp               - container classification
-*   container_compare_traits.hpp       - element compatibility
-*   container_conversion_traits.hpp    - conversion tier
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/container/map/map.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Namespace and Keywords
-      ----------------------
-
-II.   Vocabulary Types                  (djinterp::container::map)
-      ------------------------------------------------------------
-
-III.  Map Overlay Strategy Enum         (djinterp::container::traits)
-      ---------------------------------------------------------------
-
-IV.   Backing Requirement Traits        (djinterp::container::traits)
-      ---------------------------------------------------------------
-
-V.    Element Compatibility Traits      (djinterp::container::traits)
-      ---------------------------------------------------------------
-
-VI.   Strategy Deduction                (djinterp::container::traits)
-      ---------------------------------------------------------------
-
-VII.  Combined Classification           (djinterp::container::traits)
-      ---------------------------------------------------------------
-
-VIII. Zero-Overhead Validation          (djinterp::container::traits)
-      ---------------------------------------------------------------
-
-IX.   C++20 Concepts                    (djinterp::container::traits)
-      ---------------------------------------------------------------
-
-X.    Map Overlay CRTP Base             (djinterp::container::map)
-      ------------------------------------------------------------
-
-XI.   Key-Projected Iterators           (djinterp::container::map)
-      ------------------------------------------------------------
-
-XII.  Value-Projected Iterators         (djinterp::container::map)
-      ------------------------------------------------------------
-
-XIII. Factory Functions                 (djinterp::container::map)
-      ------------------------------------------------------------
+1.  NAMESPACE AND KEYWORDS
+    ----------------------
+2.  VOCABULARY TYPES
+    ----------------
+3.  MAP OVERLAY STRATEGY ENUM
+    -------------------------
+4.  BACKING REQUIREMENT TRAITS
+    --------------------------
+5.  ELEMENT COMPATIBILITY TRAITS
+    ----------------------------
+6.  STRATEGY DEDUCTION
+    ------------------
+7.  COMBINED CLASSIFICATION
+    -----------------------
+8.  ZERO-OVERHEAD VALIDATION
+    ------------------------
+9.  C++20 CONCEPTS
+    --------------
+10. MAP OVERLAY CRTP BASE
+    ---------------------
+    1.  Lookup dispatch (private)
+    2.  Insertion dispatch (private)
+11. KEY-PROJECTED ITERATORS
+    -----------------------
+12. VALUE-PROJECTED ITERATORS
+    -------------------------
+13. FACTORY FUNCTIONS
+    -----------------
 */
 
-#ifndef DJINTERP_CONTAINER_MAP_MAP_HPP
-#define DJINTERP_CONTAINER_MAP_MAP_HPP 1
+#ifndef DJINTERP_CONTAINER_MAP_HPP
+#define DJINTERP_CONTAINER_MAP_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -117,38 +111,41 @@ XIII. Factory Functions                 (djinterp::container::map)
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>
-#include <cstddef>
-#include <functional>
-#include <iterator>
-#include <type_traits>
-#include <utility>
+#include <algorithm>    // std::lower_bound, std::move
+#include <cstddef>      // std::ptrdiff_t, std::size_t
+#include <functional>   // std::less
+#include <iterator>     // std::iterator_traits
+#include <type_traits>  // std::enable_if, std::enable_if_t, std::false_type
+#include <utility>      // std::forward, std::declval, std::pair, std::move
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/type_traits.hpp"
-#include "../traits/container_traits.hpp"
-#include "../traits/container_conversion_traits.hpp"
-#include "../iterator/iterator_traits.hpp"
+#include "../../djinterp.hpp"                         // framework root
+#include "../../meta/type_traits.hpp"                 // is_same_v
+#include "../traits/container_traits.hpp"             // the container axes
+#include "../traits/container_conversion_traits.hpp"  // the conversion axis
+#include "../iterator/iterator_traits.hpp"            // is_iterable
 
 
 NS_DJINTERP
 NS_CONTAINER
 
-// =============================================================================
-// I.   Namespace and Keywords
-// =============================================================================
+
+//==============================================================================
+// 1.  NAMESPACE AND KEYWORDS
+//==============================================================================
 
 #ifndef D_KEYWORD_MAP
     #define D_KEYWORD_MAP   map
-#endif
+#endif  // D_KEYWORD_MAP
 
 #ifndef NS_MAP
     #define NS_MAP          D_NAMESPACE(D_KEYWORD_MAP)
-#endif
+#endif  // NS_MAP
 
-// =============================================================================
-// II.  Vocabulary Types                     (djinterp::container::map)
-// =============================================================================
+
+//==============================================================================
+// 2.  VOCABULARY TYPES
+//==============================================================================
+// djinterp::container::map.
 // map_entry is the canonical element type stored by any map
 // overlay.  It is a type alias for std::pair<const Key, Value>,
 // matching the STL convention.  Defined here so that backing
@@ -185,9 +182,11 @@ using map_result = DMapResult<Iterator>;
 
 NS_END  // map
 
-// =============================================================================
-// III. Map Overlay Strategy Enum            (djinterp::container::traits)
-// =============================================================================
+
+//==============================================================================
+// 3.  MAP OVERLAY STRATEGY ENUM
+//==============================================================================
+// djinterp::container::traits.
 
 NS_TRAITS
 
@@ -216,9 +215,11 @@ enum class DMapOverlayStrategy
     linear_scan = 4
 };
 
-// =============================================================================
-// IV.  Backing Requirement Traits           (djinterp::container::traits)
-// =============================================================================
+
+//==============================================================================
+// 4.  BACKING REQUIREMENT TRAITS
+//==============================================================================
+// djinterp::container::traits.
 // Detect whether a container type can serve as the backing
 // store for a map overlay.  Requirements are tiered:
 //   Minimum:   iterable + value_type exists
@@ -247,11 +248,8 @@ template<typename Container,
 struct has_pair_element : std::false_type
 {};
 
-// has_pair_element<Container, std::enable_if_t<
-// has_value_type_v<clean_t<Container>> && internal::is_pair_type< typename
-// clean_t< Container>
-//   trait: the `std::enable_if_t< has_value_type_v<clean_t<Container>> &&
-// internal::is_pair_type< typename clean_t< Container` case; it reports true.
+// has_pair_element (specialization)
+//   trait: the case its enable_if admits; it reports true.
 template<typename Container>
 struct has_pair_element<Container,
     std::enable_if_t<
@@ -400,9 +398,11 @@ template<typename Container>
 inline constexpr bool is_map_backing_compatible_v =
     is_map_backing_compatible<Container>::value;
 
-// =============================================================================
-// V.   Element Compatibility Traits         (djinterp::container::traits)
-// =============================================================================
+
+//==============================================================================
+// 5.  ELEMENT COMPATIBILITY TRAITS
+//==============================================================================
+// djinterp::container::traits.
 // Detect whether the backing container's pair element types
 // are compatible with a specific Key and Value type.
 
@@ -478,9 +478,11 @@ inline constexpr bool has_compatible_map_entry_v =
     has_compatible_map_entry<
         Container, Key, Value>::value;
 
-// =============================================================================
-// VI.  Strategy Deduction                   (djinterp::container::traits)
-// =============================================================================
+
+//==============================================================================
+// 6.  STRATEGY DEDUCTION
+//==============================================================================
+// djinterp::container::traits.
 // Given a backing container, deduce the best overlay strategy
 // at compile time.  The deduction considers:
 //   1. Does the backing already expose full map semantics?
@@ -496,8 +498,7 @@ inline constexpr bool has_compatible_map_entry_v =
 // --- native map detection ---
 
 // has_native_map_find
-//   trait: true if the container has a find() that accepts a key_type
-// argument.
+//   trait: true if the container has a find() that accepts a key_type argument.
 template<typename Container,
          typename = void>
 struct has_native_map_find : std::false_type
@@ -631,14 +632,15 @@ inline constexpr DMapOverlayStrategy
     map_overlay_strategy_for_v =
         map_overlay_strategy_for<Container>::value;
 
-// =============================================================================
-// VII. Combined Classification              (djinterp::container::traits)
-// =============================================================================
+
+//==============================================================================
+// 7.  COMBINED CLASSIFICATION
+//==============================================================================
+// djinterp::container::traits.
 
 // DMapOverlayClass
 //   struct: complete compile-time classification of a
-// map overlay over a specific backing container with given key and value
-// types.
+// map overlay over a specific backing container with given key and value types.
 template<typename Container,
          typename Key,
          typename Value>
@@ -697,9 +699,11 @@ template<typename Container,
          typename Value>
 using map_overlay_class = DMapOverlayClass<Container, Key, Value>;
 
-// =============================================================================
-// VIII. Zero-Overhead Validation            (djinterp::container::traits)
-// =============================================================================
+
+//==============================================================================
+// 8.  ZERO-OVERHEAD VALIDATION
+//==============================================================================
+// djinterp::container::traits.
 
 // is_zero_cost_map_overlay
 //   trait: true if the map overlay adds no runtime cost over the backing
@@ -733,9 +737,11 @@ template<typename Container>
 inline constexpr bool is_efficient_map_overlay_v =
     is_efficient_map_overlay<Container>::value;
 
-// =============================================================================
-// IX.  C++20 Concepts                       (djinterp::container::traits)
-// =============================================================================
+
+//==============================================================================
+// 9.  C++20 CONCEPTS
+//==============================================================================
+// djinterp::container::traits.
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -769,9 +775,11 @@ inline constexpr bool is_efficient_map_overlay_v =
 
 NS_END  // traits
 
-// =============================================================================
-// X.   Map Overlay CRTP Base                (djinterp::container::map)
-// =============================================================================
+
+//==============================================================================
+// 10.  MAP OVERLAY CRTP BASE
+//==============================================================================
+// djinterp::container::map.
 // The overlay base provides the map-semantic API.  The
 // Derived class owns the backing container and exposes it
 // via the CRTP hook backing().
@@ -807,14 +815,14 @@ private:
 
     // --- CRTP access ---
 
-    constexpr derived_type&
-    m_derived() noexcept
+    constexpr
+    derived_type& m_derived() noexcept
     {
         return static_cast<derived_type&>(*this);
     }
 
-    constexpr const derived_type&
-    m_derived() const noexcept
+    constexpr
+    const derived_type& m_derived() const noexcept
     {
         return static_cast<const derived_type&>(
             *this);
@@ -847,52 +855,52 @@ public:
 
     // --- capacity ---
 
-    constexpr size_type
-    size() const noexcept
+    constexpr
+    size_type size() const noexcept
     {
         return m_derived().backing().size();
     }
 
-    constexpr bool
-    empty() const noexcept
+    constexpr
+    bool empty() const noexcept
     {
         return m_derived().backing().empty();
     }
 
     // --- iteration ---
 
-    constexpr iterator
-    begin() noexcept
+    constexpr
+    iterator begin() noexcept
     {
         return m_derived().backing().begin();
     }
 
-    constexpr const_iterator
-    begin() const noexcept
+    constexpr
+    const_iterator begin() const noexcept
     {
         return m_derived().backing().cbegin();
     }
 
-    constexpr iterator
-    end() noexcept
+    constexpr
+    iterator end() noexcept
     {
         return m_derived().backing().end();
     }
 
-    constexpr const_iterator
-    end() const noexcept
+    constexpr
+    const_iterator end() const noexcept
     {
         return m_derived().backing().cend();
     }
 
-    constexpr const_iterator
-    cbegin() const noexcept
+    constexpr
+    const_iterator cbegin() const noexcept
     {
         return m_derived().backing().cbegin();
     }
 
-    constexpr const_iterator
-    cend() const noexcept
+    constexpr
+    const_iterator cend() const noexcept
     {
         return m_derived().backing().cend();
     }
@@ -902,30 +910,38 @@ public:
     // find
     //   returns an iterator to the entry with the given key, or end() if not
     // found. Dispatch is compile-time via overlay strategy.
-    constexpr const_iterator
-    find(const Key& _key) const
+    constexpr
+    const_iterator find(
+        const Key& _key
+    ) const
     {
         return m_find_impl(_key);
     }
 
-    constexpr iterator
-    find(const Key& _key)
+    constexpr
+    iterator find(
+        const Key& _key
+    )
     {
         return m_find_impl_mut(_key);
     }
 
     // contains
     //   returns true if an entry with the given key exists.
-    constexpr bool
-    contains(const Key& _key) const
+    constexpr
+    bool contains(
+        const Key& _key
+    ) const
     {
         return (find(_key) != cend());
     }
 
     // count
     //   returns 0 or 1 (map enforces uniqueness).
-    constexpr size_type
-    count(const Key& _key) const
+    constexpr
+    size_type count(
+        const Key& _key
+    ) const
     {
         return contains(_key) ? 1 : 0;
     }
@@ -933,16 +949,20 @@ public:
     // at
     //   returns a reference to the mapped value for _key. precondition: _key
     // exists in the map. undefined behavior if _key is not found.
-    constexpr const Value&
-    at(const Key& _key) const
+    constexpr
+    const Value& at(
+        const Key& _key
+    ) const
     {
         auto it = find(_key);
 
         return it->second;
     }
 
-    constexpr Value&
-    at(const Key& _key)
+    constexpr
+    Value& at(
+        const Key& _key
+    )
     {
         auto it = find(_key);
 
@@ -955,14 +975,18 @@ public:
     //   inserts a key-value pair if the key does not already exist. Returns a
     // map_result with an iterator and a boolean indicating whether insertion
     // occurred.
-    constexpr insert_result
-    insert(const value_type& _entry)
+    constexpr
+    insert_result insert(
+        const value_type& _entry
+    )
     {
         return m_insert_impl(_entry);
     }
 
-    constexpr insert_result
-    insert(value_type&& _entry)
+    constexpr
+    insert_result insert(
+        value_type&& _entry
+    )
     {
         return m_insert_impl(std::move(_entry));
     }
@@ -971,9 +995,11 @@ public:
     //   inserts a key-value pair if the key does not exist, or assigns the
     // value if it does.
     template<typename V>
-    constexpr insert_result
-    insert_or_assign(const Key& _key,
-                     V&&        _value)
+    constexpr
+    insert_result insert_or_assign(
+        const Key& _key,
+        V&&        _value
+    )
     {
         auto it = m_find_impl_mut(_key);
 
@@ -996,8 +1022,10 @@ public:
     // erase
     //   erases the entry with the given key. Returns the number of entries
     // erased (0 or 1).
-    constexpr size_type
-    erase(const Key& _key)
+    constexpr
+    size_type erase(
+        const Key& _key
+    )
     {
         auto it = m_find_impl_mut(_key);
 
@@ -1013,16 +1041,18 @@ public:
 
     // erase (iterator)
     //   erases the entry at the given iterator position.
-    constexpr iterator
-    erase(const_iterator _pos)
+    constexpr
+    iterator erase(
+        const_iterator _pos
+    )
     {
         return m_derived().backing().erase(_pos);
     }
 
     // clear
     //   erases all entries.
-    constexpr void
-    clear()
+    constexpr
+    void clear()
     {
         m_derived().backing().clear();
 
@@ -1031,36 +1061,45 @@ public:
 
     // --- comparison ---
 
-    constexpr key_compare
-    key_comp() const
+    constexpr
+    key_compare key_comp() const
     {
         return Compare{};
     }
 
 protected:
-    DMapOverlayBase()  = default;
+    DMapOverlayBase() = default;
+
     ~DMapOverlayBase() = default;
 
     DMapOverlayBase(
-        const DMapOverlayBase&)            = default;
+        const DMapOverlayBase&
+    ) = default;
+
     DMapOverlayBase& operator=(
-        const DMapOverlayBase&)            = default;
+        const DMapOverlayBase&
+    ) = default;
+
     DMapOverlayBase(
-        DMapOverlayBase&&)                 = default;
+        DMapOverlayBase&&
+    ) = default;
+
     DMapOverlayBase& operator=(
-        DMapOverlayBase&&)                 = default;
+        DMapOverlayBase&&
+    ) = default;
 
 private:
 
-    // -----------------------------------------------------------------
-    // lookup dispatch (private)
-    // -----------------------------------------------------------------
+    // 10.1   Lookup dispatch (private)
+    //--------------------------------------------------------------------------
     // Each strategy has its own find implementation.  The
     // if-constexpr branches ensure only the matching path
     // is compiled.
 
-    constexpr const_iterator
-    m_find_impl(const Key& _key) const
+    constexpr
+    const_iterator m_find_impl(
+        const Key& _key
+    ) const
     {
         // identity: delegate to the backing's native find
         if constexpr (
@@ -1102,8 +1141,10 @@ private:
         }
     }
 
-    constexpr iterator
-    m_find_impl_mut(const Key& _key)
+    constexpr
+    iterator m_find_impl_mut(
+        const Key& _key
+    )
     {
         // identity or hashed: delegate to native find
         if constexpr (
@@ -1143,10 +1184,12 @@ private:
     // --- sorted find (lower_bound + key match) ---
 
     template<typename Iter>
-    static constexpr Iter
-    m_sorted_find(Iter        _begin,
-                  Iter        _end,
-                  const Key& _key)
+    static constexpr
+    Iter m_sorted_find(
+        Iter       _begin,
+        Iter       _end,
+        const Key& _key
+    )
     {
         Compare comp{};
 
@@ -1171,10 +1214,12 @@ private:
     // --- linear find ---
 
     template<typename Iter>
-    static constexpr Iter
-    m_linear_find(Iter        _begin,
-                  Iter        _end,
-                  const Key& _key)
+    static constexpr
+    Iter m_linear_find(
+        Iter       _begin,
+        Iter       _end,
+        const Key& _key
+    )
     {
         Compare comp{};
 
@@ -1191,13 +1236,13 @@ private:
         return _end;
     }
 
-    // -----------------------------------------------------------------
-    // insertion dispatch (private)
-    // -----------------------------------------------------------------
-
+    // 10.2   Insertion dispatch (private)
+    //--------------------------------------------------------------------------
     template<typename Entry>
-    constexpr insert_result
-    m_insert_impl(Entry&& _entry)
+    constexpr
+    insert_result m_insert_impl(
+        Entry&& _entry
+    )
     {
         // identity or hashed: delegate to the backing
         if constexpr (
@@ -1235,8 +1280,10 @@ private:
     }
 
     template<typename Entry>
-    constexpr insert_result
-    m_sorted_insert(Entry&& _entry)
+    constexpr
+    insert_result m_sorted_insert(
+        Entry&& _entry
+    )
     {
         Compare comp{};
 
@@ -1265,8 +1312,10 @@ private:
     }
 
     template<typename Entry>
-    constexpr insert_result
-    m_linear_insert(Entry&& _entry)
+    constexpr
+    insert_result m_linear_insert(
+        Entry&& _entry
+    )
     {
         // check for duplicate via linear scan
         auto it = m_linear_find(
@@ -1310,9 +1359,11 @@ template<typename Derived,
          typename Compare = std::less<Key>>
 using map_overlay_base = DMapOverlayBase<Derived, Key, Value, Backing, Compare>;
 
-// =============================================================================
-// XI.  Key-Projected Iterators              (djinterp::container::map)
-// =============================================================================
+
+//==============================================================================
+// 11.  KEY-PROJECTED ITERATORS
+//==============================================================================
+// djinterp::container::map.
 // Wraps an iterator over map_entry elements and yields only
 // the key (first) on dereference.
 
@@ -1338,7 +1389,10 @@ public:
     DKeyIterator() = default;
 
     constexpr explicit
-    DKeyIterator(Iterator _it) : m_it(_it)
+    DKeyIterator(
+        Iterator _it
+    )
+        : m_it(_it)
     {}
 
     constexpr
@@ -1423,9 +1477,11 @@ private:
 template<typename Iterator>
 using key_iterator = DKeyIterator<Iterator>;
 
-// =============================================================================
-// XII. Value-Projected Iterators            (djinterp::container::map)
-// =============================================================================
+
+//==============================================================================
+// 12.  VALUE-PROJECTED ITERATORS
+//==============================================================================
+// djinterp::container::map.
 // Wraps an iterator over map_entry elements and yields only
 // the mapped value (second) on dereference.
 
@@ -1449,7 +1505,10 @@ public:
     DValueIterator() = default;
 
     constexpr explicit
-    DValueIterator(Iterator _it) : m_it(_it)
+    DValueIterator(
+        Iterator _it
+    )
+        : m_it(_it)
     {}
 
     constexpr
@@ -1534,14 +1593,17 @@ private:
 template<typename Iterator>
 using value_iterator = DValueIterator<Iterator>;
 
-// =============================================================================
-// XIII. Factory Functions                   (djinterp::container::map)
-// =============================================================================
+
+//==============================================================================
+// 13.  FACTORY FUNCTIONS
+//==============================================================================
+// djinterp::container::map.
 
 // make_key_iterator
 template<typename Iterator>
 constexpr
-DKeyIterator<Iterator> make_key_iterator(
+DKeyIterator<Iterator>
+make_key_iterator(
     Iterator _it
 )
 {
@@ -1551,7 +1613,8 @@ DKeyIterator<Iterator> make_key_iterator(
 // make_value_iterator
 template<typename Iterator>
 constexpr
-DValueIterator<Iterator> make_value_iterator(
+DValueIterator<Iterator>
+make_value_iterator(
     Iterator _it
 )
 {
@@ -1564,4 +1627,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_MAP_MAP_HPP
+#endif  // DJINTERP_CONTAINER_MAP_HPP

@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/c/functional/monoid.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -168,8 +168,8 @@ d_monoid_make(
  *        identity.
  *
  * @param[in] _monoid  the monoid to inspect; may be NULL.
- * @return A boolean value corresponding to either: - true, if the contained
- *         semigroup is valid and the identity is set, or - false, otherwise.
+ * @return `true` if the contained semigroup is valid and the identity is set,
+ *         `false` otherwise.
  */
 bool
 d_monoid_is_valid(
@@ -201,8 +201,8 @@ d_monoid_semigroup(
  *
  * @param[in]     _monoid    the monoid supplying the identity.
  * @param[in,out] _identity  destination of at least `value_size` bytes.
- * @return A boolean value corresponding to either: - true, if the identity was
- *         written, or - false, if the parameters were unusable.
+ * @return `true` if the identity was written; `false` if the parameters were
+ *         unusable.
  */
 bool
 d_mempty(
@@ -221,9 +221,8 @@ d_mempty(
  *                        0.
  * @param[in]  _count     the number of elements to combine.
  * @param[out] _out       destination of at least `value_size` bytes.
- * @return A boolean value corresponding to either: - true, if the combination
- *         (or the identity) was written, or - false, if the parameters were
- *         unusable.
+ * @return `true` if the combination (or the identity) was written; `false` if
+ *         the parameters were unusable.
  */
 bool
 d_mconcat(
@@ -243,9 +242,8 @@ d_mconcat(
  * @param[out]    _out       destination of at least `value_size` bytes.
  * @param[in,out] _scratch   caller-owned buffer of at least
  *                           `_producer->value_size` bytes.
- * @return A boolean value corresponding to either: - true, if the combination
- *         (or the identity) was written, or - false, if the parameters were
- *         unusable.
+ * @return `true` if the combination (or the identity) was written; `false` if
+ *         the parameters were unusable.
  */
 bool
 d_mconcat_producer(
@@ -276,9 +274,8 @@ d_mconcat_producer(
  * @param[out]    _out           destination of at least `value_size` bytes.
  * @param[in,out] _scratch       caller-owned buffer of at least `value_size`
  *                               bytes.
- * @return A boolean value corresponding to either: - true, if the combination
- *         (or the identity) was written, or - false, if the parameters were
- *         unusable.
+ * @return `true` if the combination (or the identity) was written; `false` if
+ *         the parameters were unusable.
  */
 bool
 d_fold_monoid(

@@ -58,7 +58,7 @@ TABLE OF CONTENTS
                                         // d_math_dd_two_sum
 #include "./exponential/exponential.h"  // d_internal_math_exp_pure_dbl,
                                         // d_internal_math_log_pure_dbl
-#include "../core/math_common.h"        // D_MATH_FN_RT
+#include "../core/math_common.h"        // D_INLINE
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -93,7 +93,7 @@ TABLE OF CONTENTS
 // products' do not. gcc fuses so in its GNU modes where the target has the
 // instruction; clang, told not to by the headers' pragma, only under
 // -ffp-contract=fast (math_common.h, section 5).
-D_MATH_FN_RT bool
+D_INLINE bool
 d_math_formulas_fuse(void)
 {
     // (1 + 2^-30)(1 - 2^-30) is 1 - 2^-60, which rounds to 1: less 1, 0, or,
@@ -131,7 +131,7 @@ d_math_formulas_fuse(void)
 // are volatile, so that each is computed at run time. Where double is
 // evaluated wider than double, a 32-bit x87, it refuses to compile, as the
 // functions it tests do.
-D_MATH_FN_RT unsigned
+D_INLINE unsigned
 d_math_self_test(void)
 {
     // a b = high + low, each exact as written

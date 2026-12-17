@@ -22,6 +22,32 @@
 *   Close every cursor and change stream made over a handle
 * (mongodb_cursor.h) before the handle.
 *
+* HOW TO USE
+* ----------
+*     struct dj_mongodb* db;
+*     if (d_mongodb_connect_uri("mongodb://db.example/?replicaSet=rs0",
+*                               &db) == 0)
+*     {
+*         d_mongodb_ping(db);
+*         d_mongodb_close(db);
+*     }
+*
+*   d_mongodb_adopt wraps a mongoc_client_t made with the driver's own calls.
+*
+* OPTIONS
+* -------
+*   A connection is named by struct dj_mongodb_options or a connection string;
+* d_mongodb_connect_with adds struct dj_mongodb_setting values, each named by
+* enum dj_mongodb_setting_name: timeouts, the app name, TLS and its files.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mongodb_connection.h's D_CFG_MONGODB_SERVER_SELECTION_TIMEOUT_MS (10000)
+* and D_CFG_MONGODB_APP_NAME ("") are the first values the layer gives the
+* driver, so a connection string that names one wins. cfg_mongodb_common.h's
+* D_CFG_MONGODB builds the layer over the C driver (1) or as stubs that answer
+* D_DB_UNSUPPORTED (0), by default whether <mongoc/mongoc.h> can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_connection.h
 * link(s):   TBA
@@ -45,17 +71,18 @@ TABLE OF CONTENTS
     4.  The latest write
 */
 
-#ifndef DJINTERP_C_DB_MONGODB_MONGODB_CONNECTION_H
-#define DJINTERP_C_DB_MONGODB_MONGODB_CONNECTION_H 1
+#ifndef DJINTERP_C_DB_MONGODB_CONNECTION_H
+#define DJINTERP_C_DB_MONGODB_CONNECTION_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./mongodb_common.h"  // dj_mongodb, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "./mongodb_common.h"        // dj_mongodb, the layer's results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's
-                                                 // floor; int64_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;
+                                                      // int64_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -356,4 +383,4 @@ D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_C_DB_MONGODB_MONGODB_CONNECTION_H
+#endif  // DJINTERP_C_DB_MONGODB_CONNECTION_H

@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/parse/c/parse_log.h
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -123,7 +123,7 @@ d_parse_log_add(void);
  * @param[in] _code    its code.
  * @return the code; NULL for a domain or a code with no table's row.
  */
-const struct dj_log_code*
+const struct dj_msg_code*
 d_parse_log_code(
     uint16_t _domain,
     uint16_t _code

@@ -22,7 +22,7 @@
 * path:      /src/djinterp/tools/dawk/dexplain.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dexplain.h"  // corresponding header
 // std
@@ -407,7 +407,7 @@ d_internal_keep(
 
 // 3.1    Keywords
 //------------------------------------------------------------------------------
-static const struct dj_internal_word g_keywords[] =
+static const struct dj_internal_word dj_internal_keywords[] =
 {
     { "BEGIN", "BEGIN: before any input is read",
       "A rule headed BEGIN runs once, before dawk reads the first line of "
@@ -483,7 +483,7 @@ static const struct dj_internal_word g_keywords[] =
 
 // 3.2    Builtin functions
 //------------------------------------------------------------------------------
-static const struct dj_internal_word g_builtins[] =
+static const struct dj_internal_word dj_internal_builtins[] =
 {
     { "length", "length: how many characters",
       "length(text) is the number of characters in the text; length alone, "
@@ -556,7 +556,7 @@ static const struct dj_internal_word g_builtins[] =
 
 // 3.3    Special variables
 //------------------------------------------------------------------------------
-static const struct dj_internal_word g_specials[] =
+static const struct dj_internal_word dj_internal_specials[] =
 {
     { "NR", "NR: the line number",
       "How many lines have been read so far, across every input file: while "
@@ -633,7 +633,8 @@ d_internal_word_of(
 }
 
 // D_INTERNAL_COUNT_OF
-//   macro: how many elements the array `_array` holds.
+//   macro: how many elements the array `_array` holds.  A macro, as only the
+//   array itself, not a pointer it decays to, knows its size.
 #define D_INTERNAL_COUNT_OF(_array) (sizeof(_array) / sizeof((_array)[0]))
 
 /**
@@ -648,8 +649,8 @@ d_internal_special(
     const char* _name
 )
 {
-    return d_internal_word_of(g_specials,
-                              D_INTERNAL_COUNT_OF(g_specials),
+    return d_internal_word_of(dj_internal_specials,
+                              D_INTERNAL_COUNT_OF(dj_internal_specials),
                               _name);
 }
 
@@ -665,14 +666,13 @@ d_internal_host_doc_of(
     const char* _name
 )
 {
-    for (size_t at = 0u; at < D_INTERNAL_COUNT_OF(d_internal_host_docs);
-         ++at)
+    for (size_t at = 0u; at < D_INTERNAL_COUNT_OF(dj_internal_host_docs); ++at)
     {
         // host functions are matched by name exactly
-        if (strcmp(d_internal_host_docs[at].name,
+        if (strcmp(dj_internal_host_docs[at].name,
                    _name) == 0)
         {
-            return &d_internal_host_docs[at];
+            return &dj_internal_host_docs[at];
         }
     }
 
@@ -681,7 +681,7 @@ d_internal_host_doc_of(
 
 // 3.4    Names for the machine
 //------------------------------------------------------------------------------
-static const char* const g_role_names[D_AWK_ROLE_COUNT] =
+static const char* const dj_internal_role_names[D_AWK_ROLE_COUNT] =
 {
     "keyword", "special-pattern", "builtin-function", "host-function",
     "user-function", "unknown-function", "special-variable", "variable",
@@ -701,7 +701,7 @@ d_awk_role_name(
 {
     return ( ((int)_role >= 0)          &&
              (_role < D_AWK_ROLE_COUNT) )
-               ? g_role_names[_role]
+               ? dj_internal_role_names[_role]
                : "unknown";
 }
 
@@ -1325,9 +1325,8 @@ d_internal_settle(
     {
         case D_AWK_N_VAR:
         {
-            struct dj_internal_symbol* const symbol = d_internal_name_of(
-                _ex,
-                _node);
+            struct dj_internal_symbol* const symbol = d_internal_name_of(_ex,
+                                                                         _node);
 
             // each use counted, the first remembered
             if (symbol)
@@ -1542,6 +1541,7 @@ d_internal_settle_program(
 // an instruction ("Add field 2 to total").  Each builds on the others, so the
 // three are declared together.
 
+// forward declarations
 /**
  * @brief A value as a noun phrase.
  *
@@ -1570,6 +1570,60 @@ void
 d_internal_condition(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
+    const struct dj_awk_node*  _node
+);
+
+/**
+ * @brief A statement as an instruction.
+ *
+ * @param[in]     _ex     the explanation being built.
+ * @param[in,out] _t      the text, appended to.
+ * @param[in]     _node   the statement.
+ * @param[in]     _stage  the stage it stands in: before, each, after or a
+ *                        helper.
+ */
+static
+void
+d_internal_instruction(
+    struct dj_awk_explanation* _ex,
+    struct dj_internal_text*   _t,
+    const struct dj_awk_node*  _node,
+    enum dj_awk_explain_stage  _stage
+);
+
+/**
+ * @brief An item for an expression, its phrase its title, and items for its
+ *        parts beneath it.
+ *
+ * @param[in] _ex            the explanation being built.
+ * @param[in] _parent        the parent item's index.
+ * @param[in] _node          the expression.
+ * @param[in] _as_condition  whether it is read as true or false.
+ */
+static
+void
+d_internal_expression_items(
+    struct dj_awk_explanation* _ex,
+    size_t                     _parent,
+    const struct dj_awk_node*  _node,
+    bool                       _as_condition
+);
+
+/**
+ * @brief The items of a statement or of a block's statements, a nested block's
+ *        statements counted as its own and the empty statement as none.
+ *
+ * @note Recursive, as the parser is.
+ *
+ * @param[in] _ex      the explanation being built.
+ * @param[in] _parent  the parent item's index.
+ * @param[in] _node    the statement or block.
+ */
+static
+void
+d_internal_statement_items(
+    struct dj_awk_explanation* _ex,
+    size_t                     _parent,
     const struct dj_awk_node*  _node
 );
 
@@ -1782,8 +1836,10 @@ d_internal_put_string(
         return;
     }
 
-    for (size_t at = 0u; ( (_length == 1u)                   &&
-                           (at < D_INTERNAL_COUNT_OF(names)) ); ++at)
+    for (size_t at = 0u;
+         ( (_length == 1u)                   &&
+           (at < D_INTERNAL_COUNT_OF(names)) );
+         ++at)
     {
         // a character with a name is said by it
         if (names[at].text[0] == _text[0])
@@ -3781,24 +3837,6 @@ d_internal_is_counting_loop(
 }
 
 /**
- * @brief A statement as an instruction.
- *
- * @param[in]     _ex     the explanation being built.
- * @param[in,out] _t      the text, appended to.
- * @param[in]     _node   the statement.
- * @param[in]     _stage  the stage it stands in: before, each, after or a
- *                        helper.
- */
-static
-void
-d_internal_instruction(
-    struct dj_awk_explanation* _ex,
-    struct dj_internal_text*   _t,
-    const struct dj_awk_node*  _node,
-    enum dj_awk_explain_stage  _stage
-);
-
-/**
  * @brief An assignment as an instruction: "Set x to 1", "Add field 2 to total",
  *        and the special ones said by what they change.
  *
@@ -4672,8 +4710,8 @@ d_internal_keyword_detail(
 )
 {
     const struct dj_internal_word* const word =
-        d_internal_word_of(g_keywords,
-                           D_INTERNAL_COUNT_OF(g_keywords),
+        d_internal_word_of(dj_internal_keywords,
+                           D_INTERNAL_COUNT_OF(dj_internal_keywords),
                            _name);
 
     return (word) ? word->detail : "";
@@ -4714,10 +4752,10 @@ d_internal_most_given(
 
     for (size_t at = 0u; at < (4u + _node->count); ++at)
     {
-        const size_t below = d_internal_most_given(
-                                 (at < 4u) ? fixed[at]
-                                           : _node->list[at - 4u],
-                                 _name);
+        const size_t below =
+            d_internal_most_given((at < 4u) ? fixed[at]
+                                            : _node->list[at - 4u],
+                                  _name);
 
         most = (below > most) ? below : most;
     }
@@ -4899,24 +4937,6 @@ d_internal_is_condition_child(
             return false;
     }
 }
-
-/**
- * @brief An item for an expression, its phrase its title, and items for its
- *        parts beneath it.
- *
- * @param[in] _ex            the explanation being built.
- * @param[in] _parent        the parent item's index.
- * @param[in] _node          the expression.
- * @param[in] _as_condition  whether it is read as true or false.
- */
-static
-void
-d_internal_expression_items(
-    struct dj_awk_explanation* _ex,
-    size_t                     _parent,
-    const struct dj_awk_node*  _node,
-    bool                       _as_condition
-);
 
 /**
  * @brief An expression's sentence: what kind of value it is, and its phrase.
@@ -5168,24 +5188,6 @@ d_internal_expression_items(
 }
 
 /**
- * @brief The items of a statement or of a block's statements, a nested block's
- *        statements counted as its own and the empty statement as none.
- *
- * @note Recursive, as the parser is.
- *
- * @param[in] _ex      the explanation being built.
- * @param[in] _parent  the parent item's index.
- * @param[in] _node    the statement or block.
- */
-static
-void
-d_internal_statement_items(
-    struct dj_awk_explanation* _ex,
-    size_t                     _parent,
-    const struct dj_awk_node*  _node
-);
-
-/**
  * @brief The item of an if's else arm, "Otherwise:", placed from `else` to the
  *        end of the arm, with the arm's statements beneath it.
  *
@@ -5293,8 +5295,8 @@ d_internal_statement_detail(
     if (keyword)
     {
         const struct dj_internal_word* const word =
-            d_internal_word_of(g_keywords,
-                               D_INTERNAL_COUNT_OF(g_keywords),
+            d_internal_word_of(dj_internal_keywords,
+                               D_INTERNAL_COUNT_OF(dj_internal_keywords),
                                keyword);
 
         d_internal_put(_t,
@@ -6003,9 +6005,8 @@ d_internal_function_item(
 
     for (size_t at = 0u; at < program->function_count; ++at)
     {
-        const size_t found = d_internal_most_given(
-                                 program->functions[at].body,
-                                 _function->name);
+        const size_t found = d_internal_most_given(program->functions[at].body,
+                                                   _function->name);
 
         given = (found > given) ? found : given;
     }
@@ -6024,8 +6025,10 @@ d_internal_function_item(
                    "(");
 
     // the title names what a call gives it; its working names are said below
-    for (size_t at = 0u; ( (at < given)                  &&
-                           (at < _function->param_count) ); ++at)
+    for (size_t at = 0u;
+         ( (at < given)                  &&
+           (at < _function->param_count) );
+         ++at)
     {
         d_internal_put(&title,
                        (at > 0u) ? ", " : "");
@@ -6050,8 +6053,10 @@ d_internal_function_item(
         d_internal_put(&summary,
                        ", given ");
 
-        for (size_t at = 0u; ( (at < given)                  &&
-                               (at < _function->param_count) ); ++at)
+        for (size_t at = 0u;
+             ( (at < given)                  &&
+               (at < _function->param_count) );
+             ++at)
         {
             d_internal_put(&summary,
                            (at == 0u) ? ""
@@ -6242,7 +6247,8 @@ d_internal_node_at(
         return NULL;
     }
 
-    for (size_t up = _ex->items[_item].parent; up != D_AWK_EXPLAIN_NONE;
+    for (size_t up = _ex->items[_item].parent;
+         up != D_AWK_EXPLAIN_NONE;
          up = _ex->items[up].parent)
     {
         // the first item above made from a node
@@ -6281,8 +6287,10 @@ d_internal_function_of_group(
         &_ex->items[_ex->items[_item].group];
 
     // a function's group begins where the function does
-    for (size_t at = 0u; ( (group->stage == D_AWK_STAGE_HELPER) &&
-                           (at < _ex->program->function_count) ); ++at)
+    for (size_t at = 0u;
+         ( (group->stage == D_AWK_STAGE_HELPER) &&
+           (at < _ex->program->function_count) );
+         ++at)
     {
         if (_ex->program->functions[at].start == group->start)
         {
@@ -7757,8 +7765,8 @@ d_internal_keyword_token(
     name[length] = '\0';
 
     const struct dj_internal_word* const word =
-        d_internal_word_of(g_keywords,
-                           D_INTERNAL_COUNT_OF(g_keywords),
+        d_internal_word_of(dj_internal_keywords,
+                           D_INTERNAL_COUNT_OF(dj_internal_keywords),
                            name);
 
     // the words for the keyword
@@ -7947,8 +7955,8 @@ d_internal_say_token(
         case D_AWK_TOK_BUILTIN:
         {
             const struct dj_internal_word* const word =
-                d_internal_word_of(g_builtins,
-                                   D_INTERNAL_COUNT_OF(g_builtins),
+                d_internal_word_of(dj_internal_builtins,
+                                   D_INTERNAL_COUNT_OF(dj_internal_builtins),
                                    name);
 
             token->role = D_AWK_ROLE_BUILTIN_FUNCTION;
@@ -8653,9 +8661,10 @@ d_awk_explain_text(
         size_t parent = item->parent;
         size_t elses  = 0u;
 
-        for (size_t up = at; ( (up != D_AWK_EXPLAIN_NONE) &&
-                               (_explanation->items[up].level ==
-                                D_AWK_EXPLAIN_STATEMENT) );
+        for (size_t up = at;
+             ( (up != D_AWK_EXPLAIN_NONE) &&
+               (_explanation->items[up].level ==
+                D_AWK_EXPLAIN_STATEMENT) );
              up = _explanation->items[up].parent)
         {
             elses += (strcmp(_explanation->items[up].kind,
@@ -8689,10 +8698,11 @@ d_awk_explain_text(
         size_t path[64] = {0};
         size_t depth    = 0u;
 
-        for (size_t up = at; ( (up != D_AWK_EXPLAIN_NONE) &&
-                               (_explanation->items[up].level ==
-                                D_AWK_EXPLAIN_STATEMENT)  &&
-                               (depth < 64u) );
+        for (size_t up = at;
+             ( (up != D_AWK_EXPLAIN_NONE) &&
+               (_explanation->items[up].level ==
+                D_AWK_EXPLAIN_STATEMENT)  &&
+               (depth < 64u) );
              up = _explanation->items[up].parent)
         {
             // an else arm adds no number of its own

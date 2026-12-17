@@ -1,82 +1,89 @@
 /*******************************************************************************
 * djinterp [container]                                            map_traits.hpp
 *
-* Compile-time structural traits for map-like containers.
-*   Provides three layers of detection for any type that exhibits map
-* (key -> value) semantics, regardless of whether it is a djinterp
-* overlay, an STL associative container, or a user-defined type:
+* Structural traits for anything with map (key-to-value) semantics.
+*   Provides three layers of detection for any type that exhibits map (key ->
+* value) semantics, regardless of whether it is a djinterp overlay, an STL
+* associative container, or a user-defined type:
+*     Layer 1: Expression detectors (alias templates).
+*       Detect specific methods and nested types by forming an expression and
+*       testing well-formedness via void_t / is_detected. These are the atomic
+*       building blocks.
+*     Layer 2: Tagged struct traits (has_/is_ convention).
+*       Compound SFINAE structs built from Layer 1 detectors, producing ::value
+*       and _v variable template aliases. Available in C++11+.
+*     Layer 3: Tagless constexpr bool traits (can_/does_/is_ convention).
+*       First-class constexpr bool values via variable template partial
+*       specialization over void_t. No struct wrapper, no ::value, no _v.
+*       Usable directly in if-constexpr, static_assert, and enable_if. Requires
+*       C++17.
+*   Additionally: map_class<T> aggregates all detection results into a single
+* classification struct, following the same pattern as DContainerClass<T>,
+* container_binary_class<T>, etc.
+*   Detection axes:
+*     1. Map structure:  key_type + mapped_type + pair-valued elements.
+*     2. Key uniqueness: distinguishes map (unique) from multimap.
+*     3. Ordering:       sorted (tree-backed), hashed, or unordered.
+*     4. Lookup:         find-by-key, count-by-key, lower/upper_bound,
+*                        equal_range, operator[], at.
+*     5. Mutation:       insert-by-key, insert_or_assign, try_emplace,
+*                        erase-by-key, emplace.
+*     6. Overlay:        is the map an overlay? What strategy?
+*     7. Enum key:       is the key type a scoped or unscoped enum?
+*     8. Value homogeneity: are all mapped values the same type? (always true
+*                        for template-parameterized maps; detectable for
+*                        variant-based or type-erased maps.)
+*   Naming convention:
+*     Expression detectors:    map_<method>_expr_t
+*     Tagged struct traits:    has_map_<capability> / is_map_<property>
+*     Variable template _v:    has_map_<capability>_v / is_map_<property>_v
+*     Tagless traits:          map_can_<action> / map_does_<category>
+*                              map_is_<identity>
+*   Dependencies:
+*     djinterp.hpp               - namespace macros, clean_t
+*     type_traits.hpp            - detection idiom, conjunction, void_t
+*     container_traits.hpp       - has_key_type, has_mapped_type, etc.
+*     map.hpp                    - DMapOverlayStrategy, vocabulary types
 *
-*   Layer 1: Expression detectors (alias templates).
-*     Detect specific methods and nested types by forming an expression
-*     and testing well-formedness via void_t / is_detected.  These are
-*     the atomic building blocks.
+* HOW TO USE
+* ----------
+*   Include it and ask is_map_structured, is_unique_key_map, is_sorted_map,
+* has_map_find, has_map_try_emplace and the rest, or read DMapClass<T>.
 *
-*   Layer 2: Tagged struct traits (has_/is_ convention).
-*     Compound SFINAE structs built from Layer 1 detectors, producing
-*     ::value and _v variable template aliases.  Available in C++11+.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   Layer 3: Tagless constexpr bool traits (can_/does_/is_ convention).
-*     First-class constexpr bool values via variable template partial
-*     specialization over void_t.  No struct wrapper, no ::value, no _v.
-*     Usable directly in if-constexpr, static_assert, and enable_if.
-*     Requires C++17.
-*
-*   Additionally: map_class<T> aggregates all detection results into a
-* single classification struct, following the same pattern as
-* DContainerClass<T>, container_binary_class<T>, etc.
-*
-* DETECTION AXES:
-*   1. Map structure:  key_type + mapped_type + pair-valued elements.
-*   2. Key uniqueness: distinguishes map (unique) from multimap.
-*   3. Ordering:       sorted (tree-backed), hashed, or unordered.
-*   4. Lookup:         find-by-key, count-by-key, lower/upper_bound,
-*                      equal_range, operator[], at.
-*   5. Mutation:       insert-by-key, insert_or_assign, try_emplace,
-*                      erase-by-key, emplace.
-*   6. Overlay:        is the map an overlay?  What strategy?
-*   7. Enum key:       is the key type a scoped or unscoped enum?
-*   8. Value homogeneity: are all mapped values the same type?
-*                      (always true for template-parameterized maps;
-*                       detectable for variant-based or type-erased maps.)
-*
-* NAMING CONVENTION:
-*   Expression detectors:   map_<method>_expr_t
-*   Tagged struct traits:    has_map_<capability> / is_map_<property>
-*   Variable template _v:   has_map_<capability>_v / is_map_<property>_v
-*   Tagless traits:          map_can_<action> / map_does_<category>
-*                            map_is_<identity>
-*
-* DEPENDENCIES:
-*   djinterp.hpp               - namespace macros, clean_t
-*   type_traits.hpp            - detection idiom, conjunction, void_t
-*   container_traits.hpp       - has_key_type, has_mapped_type, etc.
-*   map.hpp                    - DMapOverlayStrategy, vocabulary types
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/map/map_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Expression Detectors
-      --------------------
-
-II.   Tagged Struct Traits (has_/is_)
-      -------------------------------
-
-III.  Tagless Constexpr Bool Traits (C++17)
-      -------------------------------------
-
-IV.   Combined Classification (map_class)
-      -----------------------------------
+1.  EXPRESSION DETECTORS
+    --------------------
+2.  TAGGED STRUCT TRAITS
+    --------------------
+3.  TAGLESS CONSTEXPR BOOL TRAITS (C++17)
+    -------------------------------------
+    1.  Structural identity
+    2.  Lookup capabilities
+    3.  Mutation capabilities
+    4.  Compound capability tags
+4.  COMBINED CLASSIFICATION (map_class)
+    -----------------------------------
 */
 
-#ifndef DJINTERP_CONTAINER_MAP_MAP_TRAITS_HPP
-#define DJINTERP_CONTAINER_MAP_MAP_TRAITS_HPP 1
+#ifndef DJINTERP_CONTAINER_MAP_TRAITS_HPP
+#define DJINTERP_CONTAINER_MAP_TRAITS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -85,17 +92,16 @@ IV.   Combined Classification (map_class)
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::void_t, std::enable_if, std::enable_if_t
+#include <utility>      // std::declval, std::pair
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/type_traits.hpp"
-#include "../traits/container_traits.hpp"
+#include "../../djinterp.hpp"              // framework root
+#include "../../meta/type_traits.hpp"      // clean_t, through type_utility.hpp
+#include "../traits/container_traits.hpp"  // has_hasher_type, has_key_compare
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std
-    #include <variant>
+    #include <variant>  // std::variant
 #endif
 
 
@@ -103,9 +109,10 @@ NS_DJINTERP
 NS_CONTAINER
 NS_TRAITS
 
-// =============================================================================
-// I.   Expression Detectors
-// =============================================================================
+
+//==============================================================================
+// 1.  EXPRESSION DETECTORS
+//==============================================================================
 // Alias templates that form expressions against a type.  If the
 // expression is well-formed, the alias resolves to the expression's
 // type; otherwise substitution fails silently.  These are consumed
@@ -254,9 +261,11 @@ template<typename Type>
 using map_value_comp_expr_t =
     decltype(std::declval<const Type&>().value_comp());
 
-// =============================================================================
-// II.  Tagged Struct Traits                 (has_/is_ convention)
-// =============================================================================
+
+//==============================================================================
+// 2.  TAGGED STRUCT TRAITS
+//==============================================================================
+// has_/is_ convention.
 // Compound struct-based traits built from the expression detectors
 // above.  Each produces ::value and a _v variable template alias.
 // Available in C++11+.
@@ -573,10 +582,8 @@ template<typename Type,
 struct has_enum_key : std::false_type
 {};
 
-// has_enum_key<Type, std::enable_if_t< has_key_type_v<clean_t<Type>> &&
-// std::is_enum_v< typename clean_t<Type>
-//   trait: the `std::enable_if_t< has_key_type_v<clean_t<Type>> &&
-// std::is_enum_v< typename clean_t<Type` case; it reports true.
+// has_enum_key (specialization)
+//   trait: the case its enable_if admits; it reports true.
 template<typename Type>
 struct has_enum_key<Type,
     std::enable_if_t<
@@ -614,11 +621,8 @@ template<typename Type,
 struct has_scoped_enum_key : std::false_type
 {};
 
-// has_scoped_enum_key<Type, std::enable_if_t< has_key_type_v<clean_t<Type>>
-// && internal::is_scoped_enum_check< typename clean_t<Type>
-//   trait: the `std::enable_if_t< has_key_type_v<clean_t<Type>> &&
-// internal::is_scoped_enum_check< typename clean_t<Type` case; it reports
-// true.
+// has_scoped_enum_key (specialization)
+//   trait: the case its enable_if admits; it reports true.
 template<typename Type>
 struct has_scoped_enum_key<Type,
     std::enable_if_t<
@@ -657,11 +661,8 @@ template<typename Type,
 struct has_homogeneous_values : std::false_type
 {};
 
-// has_homogeneous_values<Type, std::enable_if_t<
-// has_mapped_type_v<clean_t<Type>> && !internal::is_variant_type< typename
-// clean_t<Type>
-//   trait: the `std::enable_if_t< has_mapped_type_v<clean_t<Type>> &&
-// !internal::is_variant_type< typename clean_t<Type` case; it reports true.
+// has_homogeneous_values (specialization)
+//   trait: the case its enable_if admits; it reports true.
 template<typename Type>
 struct has_homogeneous_values<Type,
     std::enable_if_t<
@@ -675,16 +676,15 @@ template<typename Type>
 inline constexpr bool has_homogeneous_values_v =
     has_homogeneous_values<Type>::value;
 
-// =============================================================================
-// III. Tagless Constexpr Bool Traits        (C++17)
-// =============================================================================
+
+//==============================================================================
+// 3.  TAGLESS CONSTEXPR BOOL TRAITS (C++17)
+//==============================================================================
 // First-class constexpr bool values.  No struct wrapper, no ::value.
 // Naming: map_can_<action>, map_does_<category>, map_is_<identity>.
 
-// -------------------------------------------------------------------------
-// A.  structural identity
-// -------------------------------------------------------------------------
-
+// 3.1    Structural identity
+//------------------------------------------------------------------------------
 // map_is_structured
 //   tagless trait: true if the type has key_type + mapped_type.
 template<typename Type,
@@ -744,10 +744,8 @@ template<typename Type>
 constexpr bool map_has_homogeneous_values =
     has_homogeneous_values_v<Type>;
 
-// -------------------------------------------------------------------------
-// B.  lookup capabilities
-// -------------------------------------------------------------------------
-
+// 3.2    Lookup capabilities
+//------------------------------------------------------------------------------
 // map_can_find
 //   tagless trait: true if find(key) is available.
 template<typename Type,
@@ -828,10 +826,8 @@ template<typename Type>
 constexpr bool map_can_equal_range<Type,
     std::void_t<map_equal_range_expr_t<Type>>> = true;
 
-// -------------------------------------------------------------------------
-// C.  mutation capabilities
-// -------------------------------------------------------------------------
-
+// 3.3    Mutation capabilities
+//------------------------------------------------------------------------------
 // map_can_insert
 //   tagless trait: true if insert(value_type) is available.
 template<typename Type,
@@ -873,10 +869,8 @@ template<typename Type>
 constexpr bool map_can_erase_key<Type,
     std::void_t<map_erase_key_expr_t<Type>>> = true;
 
-// -------------------------------------------------------------------------
-// D.  compound capability tags
-// -------------------------------------------------------------------------
-
+// 3.4    Compound capability tags
+//------------------------------------------------------------------------------
 // map_does_full_lookup
 //   tagless trait: true if find + count + contains are all available.
 template<typename Type>
@@ -903,9 +897,10 @@ constexpr bool map_does_full_mutation =
       map_can_erase_key<Type>         &&
       map_can_insert_or_assign<Type> );
 
-// =============================================================================
-// IV.  Combined Classification              (map_class)
-// =============================================================================
+
+//==============================================================================
+// 4.  COMBINED CLASSIFICATION (map_class)
+//==============================================================================
 
 // DMapClass
 //   struct: complete compile-time classification of a map-like container type.
@@ -979,4 +974,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_MAP_MAP_TRAITS_HPP
+#endif  // DJINTERP_CONTAINER_MAP_TRAITS_HPP

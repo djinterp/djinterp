@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/option/option_override.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -404,9 +404,8 @@ NS_INTERNAL
              typename Type>
     struct append_if_kept
     {
-        using type = decltype(
-                         std::tuple_cat(std::declval<Tup>(),
-                                        std::declval<std::tuple<Type>>()));
+        using type = decltype(std::tuple_cat(std::declval<Tup>(),
+                                             std::declval<std::tuple<Type>>()));
     };
 
     // 3.1.4

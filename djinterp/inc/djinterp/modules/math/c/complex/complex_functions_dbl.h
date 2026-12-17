@@ -43,7 +43,7 @@
 #include "../core/float_order.h"              // d_internal_math_pow2_*,
                                               // _binade_of_*
 #include "../real/hyperbolic.h"               // ours of sinh and atanh
-#include "../core/math_common.h"              // D_MATH_FN
+#include "../core/math_common.h"              // D_CONSTEXPR_CPP14_INLINE
 #include "../core/nearest_integer.h"          // ours of floor
 #include "../real/power.h"                    // ours of hypot and pow
 #include "../real/trigonometric/tangent.h"    // ours of atan2;
@@ -77,7 +77,7 @@
 // d_internal_complex_widen_dbl, d_internal_complex_narrow_dbl
 //   _z's parts as long doubles, exactly, and a long double result's parts
 // rounded once to the family.
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_internal_complex_widen_dbl(
     struct dj_complex_dbl _z
 )
@@ -86,7 +86,7 @@ d_internal_complex_widen_dbl(
                                         (long double)_z.part[1]);
 }
 
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_narrow_dbl(
     struct dj_complex_ldbl _z
 )
@@ -101,7 +101,7 @@ d_internal_complex_narrow_dbl(
 //   function: the modulus, hypot(x, y), and the argument, atan2(y, x), in
 // (-pi, pi], the family's own (C99's cabs and carg): +inf for an infinite
 // part, the other a NaN or not.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_complex_abs_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -110,7 +110,7 @@ d_internal_complex_abs_pure_dbl(
                                           _z.part[1]);
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_complex_abs_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -141,7 +141,7 @@ d_complex_abs_dbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_complex_arg_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -150,7 +150,7 @@ d_internal_complex_arg_pure_dbl(
                                           _z.part[0]);
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_complex_arg_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -183,7 +183,7 @@ d_complex_arg_dbl(
 
 // d_internal_complex_exp_pure_dbl, d_complex_exp_dbl
 //   function: e^z, e^x (cos y + i sin y) (C99's cexp).
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_exp_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -193,7 +193,7 @@ d_internal_complex_exp_pure_dbl(
             d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_exp_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -226,7 +226,7 @@ d_complex_exp_dbl(
 // d_internal_complex_log_pure_dbl, d_complex_log_dbl
 //   function: the principal logarithm, log |z| + i arg z, its imaginary part in
 // (-pi, pi] (C99's clog).
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_log_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -236,7 +236,7 @@ d_internal_complex_log_pure_dbl(
             d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_log_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -269,7 +269,7 @@ d_complex_log_dbl(
 // d_internal_complex_sqrt_pure_dbl, d_complex_sqrt_dbl
 //   function: the principal square root, its real part nonnegative (C99's
 // csqrt).
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_sqrt_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -279,7 +279,7 @@ d_internal_complex_sqrt_pure_dbl(
             d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_sqrt_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -311,7 +311,7 @@ d_complex_sqrt_dbl(
 
 // d_internal_complex_sin_pure_dbl, d_complex_sin_dbl
 //   function: the sine, -i sinh(iz) (C99's csin).
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_sin_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -321,7 +321,7 @@ d_internal_complex_sin_pure_dbl(
             d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_sin_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -353,7 +353,7 @@ d_complex_sin_dbl(
 
 // d_internal_complex_cos_pure_dbl, d_complex_cos_dbl
 //   function: the cosine, cosh(iz) (C99's ccos).
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_cos_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -363,7 +363,7 @@ d_internal_complex_cos_pure_dbl(
             d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_cos_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -395,7 +395,7 @@ d_complex_cos_dbl(
 
 // d_internal_complex_tan_pure_dbl, d_complex_tan_dbl
 //   function: the tangent, -i tanh(iz) (C99's ctan).
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_tan_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -405,7 +405,7 @@ d_internal_complex_tan_pure_dbl(
             d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_tan_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -437,7 +437,7 @@ d_complex_tan_dbl(
 
 // d_internal_complex_asin_pure_dbl, d_complex_asin_dbl
 //   function: the principal arc-sine, -i asinh(iz) (C99's casin).
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_asin_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -447,7 +447,7 @@ d_internal_complex_asin_pure_dbl(
             d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_asin_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -480,7 +480,7 @@ d_complex_asin_dbl(
 // d_internal_complex_acos_pure_dbl, d_complex_acos_dbl
 //   function: the principal arc-cosine, its real part in [0, pi] (C99's
 // cacos).
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_acos_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -490,7 +490,7 @@ d_internal_complex_acos_pure_dbl(
             d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_acos_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -522,7 +522,7 @@ d_complex_acos_dbl(
 
 // d_internal_complex_atan_pure_dbl, d_complex_atan_dbl
 //   function: the principal arc-tangent, -i atanh(iz) (C99's catan).
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_atan_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -532,7 +532,7 @@ d_internal_complex_atan_pure_dbl(
             d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_atan_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -564,7 +564,7 @@ d_complex_atan_dbl(
 
 // d_internal_complex_sinh_pure_dbl, d_complex_sinh_dbl
 //   function: the hyperbolic sine (C99's csinh).
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_sinh_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -574,7 +574,7 @@ d_internal_complex_sinh_pure_dbl(
             d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_sinh_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -606,7 +606,7 @@ d_complex_sinh_dbl(
 
 // d_internal_complex_cosh_pure_dbl, d_complex_cosh_dbl
 //   function: the hyperbolic cosine (C99's ccosh).
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_cosh_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -616,7 +616,7 @@ d_internal_complex_cosh_pure_dbl(
             d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_cosh_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -648,7 +648,7 @@ d_complex_cosh_dbl(
 
 // d_internal_complex_tanh_pure_dbl, d_complex_tanh_dbl
 //   function: the hyperbolic tangent (C99's ctanh).
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_tanh_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -658,7 +658,7 @@ d_internal_complex_tanh_pure_dbl(
             d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_tanh_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -690,7 +690,7 @@ d_complex_tanh_dbl(
 
 // d_internal_complex_asinh_pure_dbl, d_complex_asinh_dbl
 //   function: the principal inverse hyperbolic sine (C99's casinh).
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_asinh_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -700,7 +700,7 @@ d_internal_complex_asinh_pure_dbl(
             d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_asinh_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -733,7 +733,7 @@ d_complex_asinh_dbl(
 // d_internal_complex_acosh_pure_dbl, d_complex_acosh_dbl
 //   function: the principal inverse hyperbolic cosine, its real part
 // nonnegative (C99's cacosh).
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_acosh_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -743,7 +743,7 @@ d_internal_complex_acosh_pure_dbl(
             d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_acosh_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -775,7 +775,7 @@ d_complex_acosh_dbl(
 
 // d_internal_complex_atanh_pure_dbl, d_complex_atanh_dbl
 //   function: the principal inverse hyperbolic tangent (C99's catanh).
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_atanh_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -785,7 +785,7 @@ d_internal_complex_atanh_pure_dbl(
             d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_atanh_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -819,7 +819,7 @@ d_complex_atanh_dbl(
 //   function: the principal power, exp(w log z) (C99's cpow), with z^0 = 1,
 // whole powers by repeated squaring, and the real and imaginary cases exact
 // where their value is (section 3's pow).
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_pow_pure_dbl(
     struct dj_complex_dbl _z,
     struct dj_complex_dbl _w
@@ -831,7 +831,7 @@ d_internal_complex_pow_pure_dbl(
             d_internal_complex_widen_dbl(_w)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_pow_lib_dbl(
     struct dj_complex_dbl _z,
     struct dj_complex_dbl _w
@@ -872,7 +872,7 @@ d_complex_pow_dbl(
 // by pi/2 exactly for every y. On the real axis, the real function's value
 // and y's zero, each body from the real function's body of its kind; else, in
 // both bodies, the long double kernel (section 3.1) rounded once to the family.
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_exp2_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -888,7 +888,7 @@ d_internal_complex_exp2_pure_dbl(
         d_internal_complex_exp2_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_exp2_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -931,7 +931,7 @@ d_complex_exp2_dbl(
 // real axis, x positive, the real function's value and y's zero, each body
 // from the real function's body of its kind; else, in both bodies, the long
 // double kernel (section 3.1) rounded once to the family.
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_log2_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -948,7 +948,7 @@ d_internal_complex_log2_pure_dbl(
         d_internal_complex_log2_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_log2_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -992,7 +992,7 @@ d_complex_log2_dbl(
 // real axis, x positive, the real function's value and y's zero, each body
 // from the real function's body of its kind; else, in both bodies, the long
 // double kernel (section 3.1) rounded once to the family.
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_log10_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -1009,7 +1009,7 @@ d_internal_complex_log10_pure_dbl(
         d_internal_complex_log10_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_log10_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -1053,7 +1053,7 @@ d_complex_log10_dbl(
 // On the real axis, x past -1, the real function's value and y's zero, each
 // body from the real function's body of its kind; else, in both bodies, the
 // long double kernel (section 3.1) rounded once to the family.
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_log1p_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -1070,7 +1070,7 @@ d_internal_complex_log1p_pure_dbl(
         d_internal_complex_log1p_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_log1p_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -1114,7 +1114,7 @@ d_complex_log1p_dbl(
 // the real axis, the real function's value and y's zero, each body from the
 // real function's body of its kind; else, in both bodies, the long double
 // kernel (section 3.1) rounded once to the family.
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_expm1_pure_dbl(
     struct dj_complex_dbl _z
 )
@@ -1130,7 +1130,7 @@ d_internal_complex_expm1_pure_dbl(
         d_internal_complex_expm1_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_expm1_lib_dbl(
     struct dj_complex_dbl _z
 )

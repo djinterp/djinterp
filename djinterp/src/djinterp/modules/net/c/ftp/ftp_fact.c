@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_fact.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_fact.h"  // corresponding header
 // std
@@ -21,9 +21,11 @@
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"  // dj_ftp_buffer, dj_ftp_error
 #include "./ftp_internal.h"  // shared helpers
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint8_t,
-                                                     // uint16_t, uint64_t,
-                                                     // UINT64_MAX
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
+                                                             // uint8_t,
+                                                             // uint16_t,
+                                                             // uint64_t,
+                                                             // UINT64_MAX
 
 
 //==============================================================================
@@ -299,10 +301,9 @@ d_ftp_time_to_unix(
         return D_FTP_ERROR_INVALID_ARGUMENT;
     }
 
-    const int64_t days = d_ftp_internal_days_from_civil(
-                             (int64_t)_time->year,
-                             _time->month,
-                             _time->day);
+    const int64_t days = d_ftp_internal_days_from_civil((int64_t)_time->year,
+                                                        _time->month,
+                                                        _time->day);
 
     *_out_seconds = (days * SECONDS_PER_DAY)          +
                     ((int64_t)_time->hour * 3600)     +

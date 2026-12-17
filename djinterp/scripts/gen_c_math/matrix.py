@@ -21,7 +21,7 @@ MAT_TEMPLATE = r"""
 // @SECTION@.1    Construction
 //------------------------------------------------------------------------------
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_mat_@S@_identity(
     @T@*   _out,
     size_t _n
@@ -39,7 +39,7 @@ d_mat_@S@_identity(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_mat_@S@_diagonal(
     @T@*       _out,
     const @T@* _diagonal,
@@ -61,7 +61,7 @@ d_mat_@S@_diagonal(
 // @SECTION@.2    Rows, columns and the transpose
 //------------------------------------------------------------------------------
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_mat_@S@_row(
     @T@*       _out,
     const @T@* _a,
@@ -79,7 +79,7 @@ d_mat_@S@_row(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_mat_@S@_col(
     @T@*       _out,
     const @T@* _a,
@@ -101,7 +101,7 @@ d_mat_@S@_col(
 // d_mat_@S@_transpose
 //   _out (_cols x _rows) is _a (_rows x _cols) transposed; _out must not be
 // _a.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_mat_@S@_transpose(
     @T@*       _out,
     const @T@* _a,
@@ -139,7 +139,7 @@ d_mat_@S@_transpose(
 // d_mat_@S@_multiply
 //   _out (_rows x _cols) = _a (_rows x _inner) * _b (_inner x _cols), each
 // entry rounded once from Dot2's pair.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_mat_@S@_multiply(
     @T@*       _out,
     const @T@* _a,
@@ -187,7 +187,7 @@ d_mat_@S@_multiply(
 // d_mat_@S@_multiply_fast
 //   _out (_rows x _cols) = _a (_rows x _inner) * _b (_inner x _cols) as
 // written: each entry its products rounded, then added, in order of k.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_mat_@S@_multiply_fast(
     @T@*       _out,
     const @T@* _a,
@@ -225,7 +225,7 @@ d_mat_@S@_multiply_fast(
 // d_mat_@S@_multiply_vector
 //   _out (_rows) = _a (_rows x _cols) * _v (_cols), each entry rounded once
 // from Dot2's pair. _out must not be _v.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_mat_@S@_multiply_vector(
     @T@*       _out,
     const @T@* _a,
@@ -264,7 +264,7 @@ d_mat_@S@_multiply_vector(
 // d_mat_@S@_multiply_vector_fast
 //   _out (_rows) = _a (_rows x _cols) * _v (_cols) as written
 // (d_vec_@S@_dot_fast for each row).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_mat_@S@_multiply_vector_fast(
     @T@*       _out,
     const @T@* _a,
@@ -292,7 +292,7 @@ d_mat_@S@_multiply_vector_fast(
 // _scratch holds _n * _n entries; neither it nor _out may be _a. Each
 // product is d_mat_@S@_multiply's, compensated, or where _fast
 // d_mat_@S@_multiply_fast's, as written.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_mat_@S@_power(
     @T@*       _out,
     @T@*       _scratch,
@@ -368,7 +368,7 @@ d_internal_mat_@S@_power(
 //   _out = _a^_exponent by squaring (d_internal_mat_@S@_power), each product
 // compensated (d_mat_@S@_multiply). _scratch holds _n * _n entries; neither
 // it nor _out may be _a.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_mat_@S@_power(
     @T@*       _out,
     @T@*       _scratch,
@@ -385,7 +385,7 @@ d_mat_@S@_power(
 // d_mat_@S@_power_fast
 //   _out = _a^_exponent by squaring, each product as written
 // (d_mat_@S@_multiply_fast).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_mat_@S@_power_fast(
     @T@*       _out,
     @T@*       _scratch,
@@ -408,7 +408,7 @@ d_mat_@S@_power_fast(
 // d_mat_@S@_trace
 //   the sum of the _n x _n matrix's diagonal, rounded once from Sum2's pair;
 // where an entry of it is a NaN or an infinity, d_mat_@S@_trace_fast's.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_mat_@S@_trace(
     const @T@* _a,
     size_t     _n
@@ -419,7 +419,7 @@ d_mat_@S@_trace(
 
 // d_mat_@S@_trace_fast
 //   the sum of the diagonal as written, in order from +0.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_mat_@S@_trace_fast(
     const @T@* _a,
     size_t     _n
@@ -436,7 +436,7 @@ d_mat_@S@_trace_fast(
     return acc;
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_mat_@S@_is_symmetric(
     const @T@* _a,
     size_t     _n,
@@ -463,7 +463,7 @@ d_mat_@S@_is_symmetric(
     return true;
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_mat_@S@_is_identity(
     const @T@* _a,
     size_t     _n,
@@ -506,7 +506,7 @@ d_mat_@S@_is_identity(
 //   the determinant of the _n x _n matrix _a; _scratch holds _n * _n
 // entries. Bareiss: a row with a zero pivot is swapped for the first below
 // it with a non-zero entry in the column, flipping the sign; none means 0.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_mat_@S@_determinant(
     const @T@* _a,
     @T@*       _scratch,
@@ -589,7 +589,7 @@ d_mat_@S@_determinant(
 // one, the zero matrix and false. _scratch holds _n * _n entries; neither it
 // nor _out may be _a. Gauss-Jordan: the pivot is the first entry of largest
 // magnitude at or below the diagonal.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_mat_@S@_inverse(
     @T@*       _out,
     @T@*       _scratch,
@@ -694,7 +694,7 @@ d_mat_@S@_inverse(
 // column of B the same bits as decomp.h's d_decomp_@S@_lu and
 // d_decomp_@S@_lu_solve give. _scratch holds n * n entries; neither it nor
 // _x may be _a or _b.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_mat_@S@_solve_fast(
     @T@*       _x,
     @T@*       _scratch,
@@ -827,7 +827,7 @@ d_mat_@S@_solve_fast(
 // multiplier below it, in the row it was applied to, the rows interchanged
 // as the pivots were taken, and _pivots[k] the row column k's pivot came
 // from: true; false for a singular _a, a column with no pivot.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_mat_@S@_lu(
     @T@*       _lu,
     size_t*    _pivots,
@@ -913,7 +913,7 @@ d_internal_mat_@S@_lu(
 // combined - d_mat_@S@_solve_fast's arithmetic on one column of B, its
 // interchanges carried through the eliminations the same: bit for bit where
 // the family is evaluated in its own type.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_mat_@S@_lu_solve(
     @T@*          _y,
     size_t        _stride,
@@ -975,7 +975,7 @@ d_internal_mat_@S@_lu_solve(
 // by Dot2 rounded once (vector.h's d_internal_vec_@S@_dot2), solved by A's
 // factors. *_largest is its largest magnitude, *_relative its largest
 // relative to its entry of x, at most 1 - 1 also where that entry is 0.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_mat_@S@_correction(
     @T@*          _fix,
     @T@*          _largest,
@@ -1033,7 +1033,7 @@ d_internal_mat_@S@_correction(
 //   _x, one column of the solution of A x = b (_n entries _sx apart, b's _sb
 // apart) as A's factors gave it, refined (d_mat_@S@_solve); _tail and _fix
 // are _n entries each.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_mat_@S@_refine(
     @T@*          _x,
     size_t        _sx,
@@ -1112,7 +1112,7 @@ d_internal_mat_@S@_refine(
 // B has a NaN or an infinity, or the first solution does, the column is
 // solve_fast's. _scratch holds n * n + 2 n entries and _pivots n; neither
 // may be an operand, nor _x _a or _b.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_mat_@S@_solve(
     @T@*       _x,
     @T@*       _scratch,
@@ -1165,7 +1165,7 @@ d_mat_@S@_solve(
 
 // d_mat_@S@_submatrix
 //   _out ((_n - 1) x (_n - 1)) = _a without row _row and column _col.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_mat_@S@_submatrix(
     @T@*       _out,
     const @T@* _a,
@@ -1203,7 +1203,7 @@ d_mat_@S@_submatrix(
 // d_mat_@S@_cofactor
 //   (-1)^(_row + _col) times the minor, the determinant of the submatrix
 // without _row and _col; _scratch holds 2 (_n - 1)^2 entries.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_mat_@S@_cofactor(
     const @T@* _a,
     @T@*       _scratch,
@@ -1224,7 +1224,7 @@ d_mat_@S@_cofactor(
 //   _out (_n x _n) = every cofactor of _a, in place; _scratch holds
 // 2 (_n - 1)^2 entries. _adjugate set writes the transpose instead: the
 // adjugate.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_mat_@S@_cofactor_matrix(
     @T@*       _out,
     const @T@* _a,
@@ -1258,7 +1258,7 @@ d_mat_@S@_cofactor_matrix(
 
 // d_mat_@S@_rotation_2d
 //   _out (2 x 2) = [c -s; s c].
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_mat_@S@_rotation_2d(
     @T@* _out,
     @T@  _c,
@@ -1275,7 +1275,7 @@ d_mat_@S@_rotation_2d(
 
 // d_mat_@S@_rotation_3d
 //   _out (3 x 3) = the rotation about axis _axis (0 x, 1 y, 2 z).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_mat_@S@_rotation_3d(
     @T@*   _out,
     size_t _axis,
@@ -1302,7 +1302,7 @@ d_mat_@S@_rotation_3d(
 // cosine and sine are _c and _s, Rodrigues's formula: c I + (1 - c) k k^T +
 // s [k]x, each entry formed in the order c + (k_i k_j) t, (k_i k_j) t -+
 // k_l s.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_mat_@S@_rotation_axis(
     @T@*       _out,
     const @T@* _k,
@@ -1386,7 +1386,7 @@ TABLE OF CONTENTS
 #include <stddef.h>          // size_t
 // djinterp
 #include "../config/c/cfg_mat.h"  // D_CFG_MATH_MAT_*
-#include "./math_common.h"   // D_MATH_FN
+#include "./math_common.h"   // D_CONSTEXPR_CPP14_INLINE
 #include "./vector.h"        // d_vector_fill_*, _dot_*, the compensated
                              // sums
 """
@@ -1400,31 +1400,31 @@ _MA = ("const @T@*", "_a")
 _MO = ("@T@*", "_out")
 _SZ = lambda n: ("size_t", n)
 MAT_OVERLOADS = [
-    ("D_MATH_FN", "void", "d_matrix_identity_dbl", [_MO, _SZ("_n")]),
-    ("D_MATH_FN", "void", "d_matrix_diagonal_dbl", [_MO, ("const @T@*", "_diagonal"), _SZ("_n")]),
-    ("D_MATH_FN", "void", "d_matrix_row_dbl", [_MO, _MA, _SZ("_i"), _SZ("_cols")]),
-    ("D_MATH_FN", "void", "d_matrix_col_dbl", [_MO, _MA, _SZ("_j"), _SZ("_rows"), _SZ("_cols")]),
-    ("D_MATH_FN", "void", "d_matrix_transpose_dbl", [_MO, _MA, _SZ("_rows"), _SZ("_cols")]),
-    ("D_MATH_FN", "void", "d_matrix_multiply_dbl", [_MO, _MA, ("const @T@*", "_b"), _SZ("_rows"), _SZ("_inner"), _SZ("_cols")]),
-    ("D_MATH_FN", "void", "d_matrix_multiply_fast_dbl", [_MO, _MA, ("const @T@*", "_b"), _SZ("_rows"), _SZ("_inner"), _SZ("_cols")]),
-    ("D_MATH_FN", "void", "d_matrix_multiply_vector_dbl", [_MO, _MA, ("const @T@*", "_v"), _SZ("_rows"), _SZ("_cols")]),
-    ("D_MATH_FN", "void", "d_matrix_multiply_vector_fast_dbl", [_MO, _MA, ("const @T@*", "_v"), _SZ("_rows"), _SZ("_cols")]),
-    ("D_MATH_FN", "void", "d_matrix_power_dbl", [_MO, ("@T@*", "_scratch"), _MA, _SZ("_n"), _SZ("_exponent")]),
-    ("D_MATH_FN", "void", "d_matrix_power_fast_dbl", [_MO, ("@T@*", "_scratch"), _MA, _SZ("_n"), _SZ("_exponent")]),
-    ("D_MATH_FN", "@T@", "d_matrix_trace_dbl", [_MA, _SZ("_n")]),
-    ("D_MATH_FN", "@T@", "d_matrix_trace_fast_dbl", [_MA, _SZ("_n")]),
-    ("D_MATH_FN", "bool", "d_matrix_is_symmetric_dbl", [_MA, _SZ("_n"), ("@T@", "_tolerance")]),
-    ("D_MATH_FN", "bool", "d_matrix_is_identity_dbl", [_MA, _SZ("_n"), ("@T@", "_tolerance")]),
-    ("D_MATH_FN", "@T@", "d_matrix_determinant_dbl", [_MA, ("@T@*", "_scratch"), _SZ("_n")]),
-    ("D_MATH_FN", "bool", "d_matrix_inverse_dbl", [_MO, ("@T@*", "_scratch"), _MA, _SZ("_n")]),
-    ("D_MATH_FN", "bool", "d_matrix_solve_fast_dbl", [("@T@*", "_x"), ("@T@*", "_scratch"), _MA, ("const @T@*", "_b"), _SZ("_n"), _SZ("_m")]),
-    ("D_MATH_FN", "bool", "d_matrix_solve_dbl", [("@T@*", "_x"), ("@T@*", "_scratch"), ("size_t*", "_pivots"), _MA, ("const @T@*", "_b"), _SZ("_n"), _SZ("_m")]),
-    ("D_MATH_FN", "void", "d_matrix_submatrix_dbl", [_MO, _MA, _SZ("_n"), _SZ("_row"), _SZ("_col")]),
-    ("D_MATH_FN", "@T@", "d_matrix_cofactor_dbl", [_MA, ("@T@*", "_scratch"), _SZ("_n"), _SZ("_row"), _SZ("_col")]),
-    ("D_MATH_FN", "void", "d_matrix_cofactor_matrix_dbl", [_MO, _MA, ("@T@*", "_scratch"), _SZ("_n"), ("bool", "_adjugate")]),
-    ("D_MATH_FN", "void", "d_matrix_rotation_2d_dbl", [_MO, ("@T@", "_c"), ("@T@", "_s")]),
-    ("D_MATH_FN", "void", "d_matrix_rotation_3d_dbl", [_MO, _SZ("_axis"), ("@T@", "_c"), ("@T@", "_s")]),
-    ("D_MATH_FN", "void", "d_matrix_rotation_axis_dbl", [_MO, ("const @T@*", "_k"), ("@T@", "_c"), ("@T@", "_s")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_matrix_identity_dbl", [_MO, _SZ("_n")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_matrix_diagonal_dbl", [_MO, ("const @T@*", "_diagonal"), _SZ("_n")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_matrix_row_dbl", [_MO, _MA, _SZ("_i"), _SZ("_cols")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_matrix_col_dbl", [_MO, _MA, _SZ("_j"), _SZ("_rows"), _SZ("_cols")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_matrix_transpose_dbl", [_MO, _MA, _SZ("_rows"), _SZ("_cols")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_matrix_multiply_dbl", [_MO, _MA, ("const @T@*", "_b"), _SZ("_rows"), _SZ("_inner"), _SZ("_cols")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_matrix_multiply_fast_dbl", [_MO, _MA, ("const @T@*", "_b"), _SZ("_rows"), _SZ("_inner"), _SZ("_cols")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_matrix_multiply_vector_dbl", [_MO, _MA, ("const @T@*", "_v"), _SZ("_rows"), _SZ("_cols")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_matrix_multiply_vector_fast_dbl", [_MO, _MA, ("const @T@*", "_v"), _SZ("_rows"), _SZ("_cols")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_matrix_power_dbl", [_MO, ("@T@*", "_scratch"), _MA, _SZ("_n"), _SZ("_exponent")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_matrix_power_fast_dbl", [_MO, ("@T@*", "_scratch"), _MA, _SZ("_n"), _SZ("_exponent")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_matrix_trace_dbl", [_MA, _SZ("_n")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_matrix_trace_fast_dbl", [_MA, _SZ("_n")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "bool", "d_matrix_is_symmetric_dbl", [_MA, _SZ("_n"), ("@T@", "_tolerance")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "bool", "d_matrix_is_identity_dbl", [_MA, _SZ("_n"), ("@T@", "_tolerance")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_matrix_determinant_dbl", [_MA, ("@T@*", "_scratch"), _SZ("_n")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "bool", "d_matrix_inverse_dbl", [_MO, ("@T@*", "_scratch"), _MA, _SZ("_n")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "bool", "d_matrix_solve_fast_dbl", [("@T@*", "_x"), ("@T@*", "_scratch"), _MA, ("const @T@*", "_b"), _SZ("_n"), _SZ("_m")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "bool", "d_matrix_solve_dbl", [("@T@*", "_x"), ("@T@*", "_scratch"), ("size_t*", "_pivots"), _MA, ("const @T@*", "_b"), _SZ("_n"), _SZ("_m")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_matrix_submatrix_dbl", [_MO, _MA, _SZ("_n"), _SZ("_row"), _SZ("_col")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_matrix_cofactor_dbl", [_MA, ("@T@*", "_scratch"), _SZ("_n"), _SZ("_row"), _SZ("_col")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_matrix_cofactor_matrix_dbl", [_MO, _MA, ("@T@*", "_scratch"), _SZ("_n"), ("bool", "_adjugate")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_matrix_rotation_2d_dbl", [_MO, ("@T@", "_c"), ("@T@", "_s")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_matrix_rotation_3d_dbl", [_MO, _SZ("_axis"), ("@T@", "_c"), ("@T@", "_s")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_matrix_rotation_axis_dbl", [_MO, ("const @T@*", "_k"), ("@T@", "_c"), ("@T@", "_s")]),
 ]
 
 

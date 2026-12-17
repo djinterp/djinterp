@@ -10,7 +10,7 @@
 * path:      /src/djinterp/tools/dawk/dedit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dedit.h"  // corresponding header
 // std
@@ -687,8 +687,10 @@ d_internal_edit_shift(
     at = begin;
 
     // each line in the range
-    for (uint32_t line = _first; ( (ok)            &&
-                                   (line <= _last) ); ++line)
+    for (uint32_t line = _first;
+         ( (ok)            &&
+           (line <= _last) );
+         ++line)
     {
         const size_t start = at;
 
@@ -731,8 +733,10 @@ d_internal_edit_shift(
             const size_t skip = (_delta < 0) ? (size_t)(-(long)_delta) : 0u;
 
             // the indentation added
-            for (int pad = 0; ( (ok)           &&
-                                (pad < _delta) ); ++pad)
+            for (int pad = 0;
+                 ( (ok)           &&
+                   (pad < _delta) );
+                 ++pad)
             {
                 ok = (fputc(' ',
                             _out) != EOF);
@@ -774,6 +778,8 @@ d_edit_replace_lines
 terminator in one walk, then writes the file once: what came before, the
 new text with each `\n` spelled as the run's first line ended, the run's own
 last terminator, and what came after.
+  Long as the run is found, its line break chosen and the file written back
+once, each a few lines, so that no ending it was not asked about changes.
 */
 bool
 d_edit_replace_lines(
@@ -845,8 +851,10 @@ d_edit_replace_lines(
                    begin,
                    out) == begin) );
 
-    for (size_t at = 0u; ( (ok)          &&
-                           (at < length) ); ++at)
+    for (size_t at = 0u;
+         ( (ok)          &&
+           (at < length) );
+         ++at)
     {
         // a CRLF file keeps CRLF
         if ( (_text[at] == '\n') &&

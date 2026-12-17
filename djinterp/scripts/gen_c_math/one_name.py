@@ -29,12 +29,12 @@ includes."""
 import re
 import textwrap
 
-DEF = re.compile(r"^(D_MATH_FN\w*) ([^\n]*)\n((?:d|dj)_\w+)\(([^{;]*?)\)\n"
+DEF = re.compile(r"^(D_MATH_FN\w*|D_CONSTEXPR_CPP14_INLINE|D_INLINE) ([^\n]*)\n((?:d|dj)_\w+)\(([^{;]*?)\)\n"
                  r"\{\n(.*?)\n\}\n", re.S | re.M)
 TAGGED_C = re.compile(r"^(.*)_c_(f|dbl|ldbl)$")
 IDENT = re.compile(r"\b[A-Za-z_]\w*\b")
 HEADER = re.compile(r"^// ((?:d|dj)_\w+)\n((?://[^\n]*\n)*?)"
-                    r"(D_MATH_FN\w* [^\n]*\n)((?:d|dj)_\w+)\(", re.M)
+                    r"((?:D_MATH_FN\w*|D_CONSTEXPR_CPP14_INLINE|D_INLINE) [^\n]*\n)((?:d|dj)_\w+)\(", re.M)
 COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 WRAPS = re.compile(r"^\s*(?:return )?((?:d|dj)_\w+)\([^;]*\);"
                    r"(?:\s*return;)?\s*$")
@@ -186,7 +186,7 @@ def one_name(texts):
             if name not in pairs:
                 # a C++ overload of a public name is what that name is
                 call = WRAPS.match(body)
-                if ( (qual == "D_MATH_FN_RT") and call and
+                if ( (qual == "D_INLINE") and call and
                      (call.group(1) in pairs) ):
                     return "D_MATH_FN_EITHER" + m.group(0)[len(qual):]
                 return m.group(0)

@@ -41,7 +41,7 @@
 // djinterp
 #include "../../core/float_order.h"  // d_math_next_up_*,
                                      // d_internal_math_binade_of_*
-#include "../../core/math_common.h"  // D_MATH_FN
+#include "../../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE
 // the parts before this one whose names it uses
 #include "../../core/exact_arithmetic.h"
 #include "./trigonometric_kernels.h"
@@ -64,7 +64,7 @@
 // midpoint, and so within an ulp of sin and cos, which are the C library's. NaN
 // and an infinity give NaN; -0 stays -0 for sin.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_sin_pure_f(
     float _x
 )
@@ -90,7 +90,7 @@ d_internal_math_sin_pure_f(
     }
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_cos_pure_f(
     float _x
 )
@@ -110,7 +110,7 @@ d_internal_math_cos_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_sin_lib_f(
     float _x
 )
@@ -144,7 +144,7 @@ d_math_sin_f(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_cos_lib_f(
     float _x
 )
@@ -195,7 +195,7 @@ d_math_cos_f(
 // midpoint, and so within an ulp of sin and cos, which are the C library's. NaN
 // and an infinity give NaN; -0 stays -0 for sin.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_sin_pure_ldbl(
     long double _x
 )
@@ -221,7 +221,7 @@ d_internal_math_sin_pure_ldbl(
     }
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_cos_pure_ldbl(
     long double _x
 )
@@ -241,7 +241,7 @@ d_internal_math_cos_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_sin_lib_ldbl(
     long double _x
 )
@@ -275,7 +275,7 @@ d_math_sin_ldbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_cos_lib_ldbl(
     long double _x
 )

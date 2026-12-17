@@ -12,13 +12,14 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_memory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./net_tests.h"  // corresponding header
 // std
 #include <string.h>  // memcmp, memset
 // djinterp
-#include "../../../../../inc/djinterp/modules/net/c/net_memory.h"  // pipes, memory streams
+#include "../../../../../inc/djinterp/modules/net/c/net_memory.h"  // pipes,
+                                                                   // memory streams
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
@@ -450,12 +451,12 @@ d_tests_net_pipe_halves(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_net_connection* const a       = d_net_pipe_connection(
-                                                  _pipe,
-                                                  D_NET_PIPE_A);
-    struct dj_net_connection* const b       = d_net_pipe_connection(
-                                                  _pipe,
-                                                  D_NET_PIPE_B);
+    struct dj_net_connection* const a       =
+        d_net_pipe_connection(_pipe,
+                              D_NET_PIPE_A);
+    struct dj_net_connection* const b       =
+        d_net_pipe_connection(_pipe,
+                              D_NET_PIPE_B);
     unsigned char                   read[8] = { 0 };
     size_t                          count   = 9u;
 
@@ -533,12 +534,12 @@ d_tests_net_pipe_closed(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_net_connection* const a       = d_net_pipe_connection(
-                                                  _pipe,
-                                                  D_NET_PIPE_A);
-    struct dj_net_connection* const b       = d_net_pipe_connection(
-                                                  _pipe,
-                                                  D_NET_PIPE_B);
+    struct dj_net_connection* const a       =
+        d_net_pipe_connection(_pipe,
+                              D_NET_PIPE_A);
+    struct dj_net_connection* const b       =
+        d_net_pipe_connection(_pipe,
+                              D_NET_PIPE_B);
     unsigned char                   read[8] = { 0 };
     size_t                          count   = 5u;
 

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests_state.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // std
 #include <climits>
@@ -30,13 +30,13 @@ so generic code can recover the stream's element without naming it.
 bool tests_parse_state_element_alias()
 {
     // the alias mirrors the template argument exactly, on each element kind
-    D_PA_CHECK((std::is_same<dp::parse_state<char>::element_type,
+    D_PA_CHECK((std::is_same<dp::DParseState<char>::element_type,
                              char>::value));
-    D_PA_CHECK((std::is_same<dp::parse_state<unsigned char>::element_type,
+    D_PA_CHECK((std::is_same<dp::DParseState<unsigned char>::element_type,
                              unsigned char>::value));
-    D_PA_CHECK((std::is_same<dp::parse_state<std::int32_t>::element_type,
+    D_PA_CHECK((std::is_same<dp::DParseState<std::int32_t>::element_type,
                              std::int32_t>::value));
-    D_PA_CHECK((std::is_same<dp::parse_state<DPaToken>::element_type,
+    D_PA_CHECK((std::is_same<dp::DParseState<DPaToken>::element_type,
                              DPaToken>::value));
 
     return true;
@@ -55,19 +55,19 @@ pointer.
 */
 bool tests_parse_state_default_construction()
 {
-    dp::parse_state<char> state;
+    dp::DParseState<char> state;
 
     // an empty stream over no storage at all
-    D_PA_CHECK(state.data   == nullptr);
-    D_PA_CHECK(state.length == 0u);
-    D_PA_CHECK(state.offset == 0u);
+    D_PA_CHECK(state.m_data   == nullptr);
+    D_PA_CHECK(state.m_length == 0u);
+    D_PA_CHECK(state.m_offset == 0u);
 
     // and the derived queries agree it is exhausted
     D_PA_CHECK(state.remaining() == 0u);
     D_PA_CHECK(state.at_end());
     D_PA_CHECK(state.current() == nullptr);
 
-    D_PA_CHECK(std::is_default_constructible<dp::parse_state<char> >::value);
+    D_PA_CHECK(std::is_default_constructible<dp::DParseState<char> >::value);
 
     return true;
 }
@@ -88,29 +88,29 @@ bool tests_parse_state_explicit_construction()
     const std::size_t length = 5u;
 
     // the two-argument form defaults the offset to the start of the input
-    dp::parse_state<char> fresh(text, length);
+    dp::DParseState<char> fresh(text, length);
 
-    D_PA_CHECK(fresh.data   == text);
-    D_PA_CHECK(fresh.length == length);
-    D_PA_CHECK(fresh.offset == 0u);
+    D_PA_CHECK(fresh.m_data   == text);
+    D_PA_CHECK(fresh.m_length == length);
+    D_PA_CHECK(fresh.m_offset == 0u);
     D_PA_CHECK(fresh.remaining() == 5u);
     D_PA_CHECK(!fresh.at_end());
     D_PA_CHECK(fresh.current() == text);
 
     // the three-argument form seeds the offset, as if resuming mid-stream
-    dp::parse_state<char> resumed(text, length, 2u);
+    dp::DParseState<char> resumed(text, length, 2u);
 
-    D_PA_CHECK(resumed.data   == text);
-    D_PA_CHECK(resumed.length == length);
-    D_PA_CHECK(resumed.offset == 2u);
+    D_PA_CHECK(resumed.m_data   == text);
+    D_PA_CHECK(resumed.m_length == length);
+    D_PA_CHECK(resumed.m_offset == 2u);
     D_PA_CHECK(resumed.remaining() == 3u);
     D_PA_CHECK(!resumed.at_end());
     D_PA_CHECK(*resumed.current() == 'l');
 
     // an offset exactly at the end is in range and means exhaustion
-    dp::parse_state<char> at_end(text, length, 5u);
+    dp::DParseState<char> at_end(text, length, 5u);
 
-    D_PA_CHECK(at_end.offset == 5u);
+    D_PA_CHECK(at_end.m_offset == 5u);
     D_PA_CHECK(at_end.remaining() == 0u);
     D_PA_CHECK(at_end.at_end());
     D_PA_CHECK(at_end.current() == nullptr);
@@ -136,11 +136,11 @@ bool tests_parse_state_construction_does_not_clamp()
     const char* text = "abc";
 
     // the constructor performs no clamp: the raw offset is what was passed
-    dp::parse_state<char> beyond(text, 3u, 10u);
+    dp::DParseState<char> beyond(text, 3u, 10u);
 
-    D_PA_CHECK(beyond.offset == 10u);
-    D_PA_CHECK(beyond.length == 3u);
-    D_PA_CHECK(beyond.offset > beyond.length);
+    D_PA_CHECK(beyond.m_offset == 10u);
+    D_PA_CHECK(beyond.m_length == 3u);
+    D_PA_CHECK(beyond.m_offset > beyond.m_length);
 
     // yet the derived queries do not compute length - offset (which would
     // wrap around SIZE_MAX); remaining() guards the subtraction
@@ -149,9 +149,9 @@ bool tests_parse_state_construction_does_not_clamp()
     D_PA_CHECK(beyond.current() == nullptr);
 
     // the same holds for an offset only one past the end
-    dp::parse_state<char> just_past(text, 3u, 4u);
+    dp::DParseState<char> just_past(text, 3u, 4u);
 
-    D_PA_CHECK(just_past.offset == 4u);
+    D_PA_CHECK(just_past.m_offset == 4u);
     D_PA_CHECK(just_past.remaining() == 0u);
     D_PA_CHECK(just_past.at_end());
     D_PA_CHECK(just_past.current() == nullptr);
@@ -173,27 +173,27 @@ bool tests_parse_state_remaining()
 {
     const char* text = "abcde";
 
-    dp::parse_state<char> state(text, 5u);
+    dp::DParseState<char> state(text, 5u);
 
     // the full extent is available before anything is consumed
     D_PA_CHECK(state.remaining() == 5u);
 
     // walking forward one element at a time counts the extent down
-    state.offset = 1u;
+    state.m_offset = 1u;
     D_PA_CHECK(state.remaining() == 4u);
 
-    state.offset = 4u;
+    state.m_offset = 4u;
     D_PA_CHECK(state.remaining() == 1u);
 
     // at the end there is nothing left
-    state.offset = 5u;
+    state.m_offset = 5u;
     D_PA_CHECK(state.remaining() == 0u);
 
     // and past the end it saturates rather than wrapping through SIZE_MAX
-    state.offset = 6u;
+    state.m_offset = 6u;
     D_PA_CHECK(state.remaining() == 0u);
 
-    state.offset = static_cast<std::size_t>(-1);
+    state.m_offset = static_cast<std::size_t>(-1);
     D_PA_CHECK(state.remaining() == 0u);
 
     return true;
@@ -213,24 +213,24 @@ bool tests_parse_state_at_end()
 {
     const char* text = "xy";
 
-    dp::parse_state<char> state(text, 2u);
+    dp::DParseState<char> state(text, 2u);
 
     // strictly before the end there is input to consume
     D_PA_CHECK(!state.at_end());
 
-    state.offset = 1u;
+    state.m_offset = 1u;
     D_PA_CHECK(!state.at_end());
 
     // exactly at the end the stream is exhausted
-    state.offset = 2u;
+    state.m_offset = 2u;
     D_PA_CHECK(state.at_end());
 
     // and beyond it likewise
-    state.offset = 3u;
+    state.m_offset = 3u;
     D_PA_CHECK(state.at_end());
 
     // a zero-length stream is exhausted from the very start
-    dp::parse_state<char> empty(text, 0u);
+    dp::DParseState<char> empty(text, 0u);
     D_PA_CHECK(empty.at_end());
 
     return true;
@@ -250,26 +250,26 @@ bool tests_parse_state_current()
 {
     const char* text = "abc";
 
-    dp::parse_state<char> state(text, 3u);
+    dp::DParseState<char> state(text, 3u);
 
     // the current pointer addresses the element at the offset
     D_PA_CHECK(state.current() == (text + 0));
     D_PA_CHECK(*state.current() == 'a');
 
     // and it moves with the offset
-    state.offset = 1u;
+    state.m_offset = 1u;
     D_PA_CHECK(state.current() == (text + 1));
     D_PA_CHECK(*state.current() == 'b');
 
-    state.offset = 2u;
+    state.m_offset = 2u;
     D_PA_CHECK(*state.current() == 'c');
 
     // at the end there is no element to point at
-    state.offset = 3u;
+    state.m_offset = 3u;
     D_PA_CHECK(state.current() == nullptr);
 
     // and beyond it, still null rather than a wild pointer
-    state.offset = 100u;
+    state.m_offset = 100u;
     D_PA_CHECK(state.current() == nullptr);
 
     return true;
@@ -289,26 +289,26 @@ bool tests_parse_state_advance_default_and_zero()
 {
     const char* text = "abcdef";
 
-    dp::parse_state<char> state(text, 6u);
+    dp::DParseState<char> state(text, 6u);
 
     // the default advance consumes exactly one element
     state.advance();
-    D_PA_CHECK(state.offset == 1u);
+    D_PA_CHECK(state.m_offset == 1u);
     D_PA_CHECK(*state.current() == 'b');
 
     // a zero advance is a genuine no-op, not a one-step advance
     state.advance(0u);
-    D_PA_CHECK(state.offset == 1u);
+    D_PA_CHECK(state.m_offset == 1u);
     D_PA_CHECK(*state.current() == 'b');
 
     // a multi-element advance moves by exactly the count
     state.advance(3u);
-    D_PA_CHECK(state.offset == 4u);
+    D_PA_CHECK(state.m_offset == 4u);
     D_PA_CHECK(*state.current() == 'e');
 
     // and one more single step
     state.advance();
-    D_PA_CHECK(state.offset == 5u);
+    D_PA_CHECK(state.m_offset == 5u);
     D_PA_CHECK(*state.current() == 'f');
 
     return true;
@@ -330,34 +330,34 @@ bool tests_parse_state_advance_clamps()
     const char* text = "abcd";
 
     // an over-long advance from inside the stream clamps to the length
-    dp::parse_state<char> over(text, 4u, 1u);
+    dp::DParseState<char> over(text, 4u, 1u);
     over.advance(100u);
 
-    D_PA_CHECK(over.offset == 4u);
+    D_PA_CHECK(over.m_offset == 4u);
     D_PA_CHECK(over.at_end());
     D_PA_CHECK(over.remaining() == 0u);
     D_PA_CHECK(over.current() == nullptr);
 
     // advancing when already at the end keeps the offset at the length
-    dp::parse_state<char> at_end(text, 4u, 4u);
+    dp::DParseState<char> at_end(text, 4u, 4u);
     at_end.advance(10u);
 
-    D_PA_CHECK(at_end.offset == 4u);
+    D_PA_CHECK(at_end.m_offset == 4u);
     D_PA_CHECK(at_end.at_end());
 
     // advancing to precisely the end is an exact consume, still equal to
     // the length, and reported as exhausted
-    dp::parse_state<char> exact(text, 4u, 0u);
+    dp::DParseState<char> exact(text, 4u, 0u);
     exact.advance(4u);
 
-    D_PA_CHECK(exact.offset == 4u);
+    D_PA_CHECK(exact.m_offset == 4u);
     D_PA_CHECK(exact.at_end());
 
     // a single step from the last element also lands exactly at the end
-    dp::parse_state<char> last(text, 4u, 3u);
+    dp::DParseState<char> last(text, 4u, 3u);
     last.advance();
 
-    D_PA_CHECK(last.offset == 4u);
+    D_PA_CHECK(last.m_offset == 4u);
     D_PA_CHECK(last.at_end());
 
     return true;
@@ -384,11 +384,11 @@ bool tests_parse_state_advance_overflow_wraps()
     // from offset 5 over a length-10 input, offset + (2^64 - 1) wraps to
     // 5 - 1 == 4 in modular arithmetic; the post-add value (4) is below the
     // length, so the clamp branch is not taken and the offset stays at 4
-    dp::parse_state<char> state("abcdefghij", 10u, 5u);
+    dp::DParseState<char> state("abcdefghij", 10u, 5u);
     state.advance(max_count);
 
-    D_PA_CHECK(state.offset == 4u);
-    D_PA_CHECK(state.offset < state.length);
+    D_PA_CHECK(state.m_offset == 4u);
+    D_PA_CHECK(state.m_offset < state.m_length);
     D_PA_CHECK(!state.at_end());
 
     // the wrap has made the stream claim MORE input than before the
@@ -398,7 +398,7 @@ bool tests_parse_state_advance_overflow_wraps()
     D_PA_CHECK(*state.current() == 'e');
 
     // the offset genuinely moved backwards from where it started
-    D_PA_CHECK(state.offset < 5u);
+    D_PA_CHECK(state.m_offset < 5u);
 
     return true;
 }
@@ -419,28 +419,28 @@ bool tests_parse_state_empty_and_null_input()
 
     // a zero-length window over real storage: the pointer is non-null but
     // there is nothing to read
-    dp::parse_state<char> empty(backing, 0u);
+    dp::DParseState<char> empty(backing, 0u);
 
-    D_PA_CHECK(empty.data == backing);
+    D_PA_CHECK(empty.m_data == backing);
     D_PA_CHECK(empty.at_end());
     D_PA_CHECK(empty.remaining() == 0u);
     D_PA_CHECK(empty.current() == nullptr);
 
     // advancing an empty stream cannot move the offset past zero length
     empty.advance(5u);
-    D_PA_CHECK(empty.offset == 0u);
+    D_PA_CHECK(empty.m_offset == 0u);
     D_PA_CHECK(empty.at_end());
 
     // a fully null stream is the default-constructed shape
-    dp::parse_state<char> null_stream(nullptr, 0u);
+    dp::DParseState<char> null_stream(nullptr, 0u);
 
-    D_PA_CHECK(null_stream.data == nullptr);
+    D_PA_CHECK(null_stream.m_data == nullptr);
     D_PA_CHECK(null_stream.at_end());
     D_PA_CHECK(null_stream.current() == nullptr);
 
     // and advancing it is likewise a safe no-op
     null_stream.advance();
-    D_PA_CHECK(null_stream.offset == 0u);
+    D_PA_CHECK(null_stream.m_offset == 0u);
 
     return true;
 }
@@ -459,30 +459,30 @@ bool tests_parse_state_save_and_restore()
 {
     const char* text = "abcdef";
 
-    dp::parse_state<char> state(text, 6u);
+    dp::DParseState<char> state(text, 6u);
 
     // capture the residual position, then consume several elements
-    std::size_t saved = state.offset;
+    std::size_t saved = state.m_offset;
     state.advance(3u);
 
-    D_PA_CHECK(state.offset == 3u);
+    D_PA_CHECK(state.m_offset == 3u);
     D_PA_CHECK(*state.current() == 'd');
 
     // rewinding restores the exact residual the branch started from
-    state.offset = saved;
+    state.m_offset = saved;
 
-    D_PA_CHECK(state.offset == 0u);
+    D_PA_CHECK(state.m_offset == 0u);
     D_PA_CHECK(*state.current() == 'a');
     D_PA_CHECK(state.remaining() == 6u);
 
     // a rewind to a mid-stream mark re-exposes the elements after it
     state.advance(5u);
-    std::size_t mark = state.offset;
+    std::size_t mark = state.m_offset;
     state.advance(1u);
     D_PA_CHECK(state.at_end());
 
-    state.offset = mark;
-    D_PA_CHECK(state.offset == 5u);
+    state.m_offset = mark;
+    D_PA_CHECK(state.m_offset == 5u);
     D_PA_CHECK(*state.current() == 'f');
 
     return true;
@@ -503,29 +503,29 @@ bool tests_parse_state_copy_independence()
 {
     const char* text = "abcdef";
 
-    dp::parse_state<char> original(text, 6u, 1u);
-    dp::parse_state<char> snapshot(original);
+    dp::DParseState<char> original(text, 6u, 1u);
+    dp::DParseState<char> snapshot(original);
 
     // the snapshot views the same buffer from the same position
-    D_PA_CHECK(snapshot.data   == original.data);
-    D_PA_CHECK(snapshot.length == original.length);
-    D_PA_CHECK(snapshot.offset == original.offset);
+    D_PA_CHECK(snapshot.m_data   == original.m_data);
+    D_PA_CHECK(snapshot.m_length == original.m_length);
+    D_PA_CHECK(snapshot.m_offset == original.m_offset);
 
     // advancing the snapshot leaves the original where it was
     snapshot.advance(3u);
-    D_PA_CHECK(snapshot.offset == 4u);
-    D_PA_CHECK(original.offset == 1u);
+    D_PA_CHECK(snapshot.m_offset == 4u);
+    D_PA_CHECK(original.m_offset == 1u);
 
     // and advancing the original leaves the snapshot where it was
     original.advance(1u);
-    D_PA_CHECK(original.offset == 2u);
-    D_PA_CHECK(snapshot.offset == 4u);
+    D_PA_CHECK(original.m_offset == 2u);
+    D_PA_CHECK(snapshot.m_offset == 4u);
 
     // the value semantics are trivial: a copy is a byte-for-byte snapshot
     D_PA_CHECK(
-        std::is_trivially_copy_constructible<dp::parse_state<char> >::value);
+        std::is_trivially_copy_constructible<dp::DParseState<char> >::value);
     D_PA_CHECK(
-        std::is_trivially_copyable<dp::parse_state<char> >::value);
+        std::is_trivially_copyable<dp::DParseState<char> >::value);
 
     return true;
 }
@@ -545,17 +545,17 @@ bool tests_parse_state_non_character_elements()
     // a raw byte buffer
     const unsigned char bytes[4] = { 0x10u, 0x20u, 0x30u, 0x40u };
 
-    dp::parse_state<unsigned char> byte_stream(bytes, 4u);
+    dp::DParseState<unsigned char> byte_stream(bytes, 4u);
 
     D_PA_CHECK(*byte_stream.current() == 0x10u);
     byte_stream.advance(2u);
-    D_PA_CHECK(byte_stream.offset == 2u);
+    D_PA_CHECK(byte_stream.m_offset == 2u);
     D_PA_CHECK(*byte_stream.current() == 0x30u);
 
     // a stream of wide integers
     const std::int32_t numbers[3] = { -1, 0, 77 };
 
-    dp::parse_state<std::int32_t> number_stream(numbers, 3u);
+    dp::DParseState<std::int32_t> number_stream(numbers, 3u);
 
     D_PA_CHECK(*number_stream.current() == -1);
     number_stream.advance();
@@ -570,7 +570,7 @@ bool tests_parse_state_non_character_elements()
         { 2, 200 }
     };
 
-    dp::parse_state<DPaToken> token_stream(tokens, 2u);
+    dp::DParseState<DPaToken> token_stream(tokens, 2u);
 
     D_PA_CHECK(token_stream.current()->kind  == 1);
     D_PA_CHECK(token_stream.current()->value == 100);
@@ -601,7 +601,7 @@ bool tests_parse_state_full_traversal()
     const char*       text   = "traverse";
     const std::size_t length = 8u;
 
-    dp::parse_state<char> state(text, length);
+    dp::DParseState<char> state(text, length);
 
     char        rebuilt[16];
     std::size_t visited;
@@ -623,7 +623,7 @@ bool tests_parse_state_full_traversal()
 
     // the loop ended precisely at the end, not beyond it
     D_PA_CHECK(state.at_end());
-    D_PA_CHECK(state.offset == length);
+    D_PA_CHECK(state.m_offset == length);
     D_PA_CHECK(state.remaining() == 0u);
 
     // and the copy reconstructs the input faithfully

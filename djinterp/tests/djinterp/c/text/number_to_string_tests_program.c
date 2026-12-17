@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests_program.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 // std
@@ -41,9 +41,9 @@ struct dj_tests_nts_module
     unsigned                     program_flag;
 };
 
-// d_tests_nts_modules
+// dj_internal_tests_nts_modules
 //   constant: the six modules.
-static const struct dj_tests_nts_module d_tests_nts_modules[] =
+static const struct dj_tests_nts_module dj_internal_tests_nts_modules[] =
 {
     { "en", { &nts_cardinal_i64, &nts_ordinal_i64, &nts_ordinal_abbrev_i64 },
       &nts_program_flags, &nts_set_program_flags,
@@ -79,7 +79,8 @@ static const struct dj_tests_nts_module d_tests_nts_modules[] =
 // D_TESTS_NTS_MODULES
 //   constant: how many modules the table above holds.
 #define D_TESTS_NTS_MODULES                                                    \
-    (sizeof(d_tests_nts_modules) / sizeof(d_tests_nts_modules[0]))
+    (sizeof(dj_internal_tests_nts_modules) /                                   \
+     sizeof(dj_internal_tests_nts_modules[0]))
 
 // D_TESTS_NTS_IS
 //   macro: whether the n bytes written to text are _expected.
@@ -89,9 +90,9 @@ static const struct dj_tests_nts_module d_tests_nts_modules[] =
                                      n,                                        \
                                      (_expected))
 
-// d_tests_nts_values
+// dj_internal_tests_nts_values
 //   constant: values whose text every flag can change.
-static const int64_t d_tests_nts_values[] =
+static const int64_t dj_internal_tests_nts_values[] =
 {
     21, 101, 1234, -1234567, INT64_MIN
 };
@@ -191,7 +192,8 @@ d_tests_number_to_string_program_flags(void)
 
     for (m = 0u; m < D_TESTS_NTS_MODULES; ++m)
     {
-        const struct dj_tests_nts_module* const mod = &d_tests_nts_modules[m];
+        const struct dj_tests_nts_module* const mod =
+            &dj_internal_tests_nts_modules[m];
 
         for (flags = 0u; flags <= mod->own; ++flags)
         {
@@ -204,15 +206,17 @@ d_tests_number_to_string_program_flags(void)
 
             for (n = 0u; n < 3u; ++n)
             {
-                for (v = 0u; v < (sizeof(d_tests_nts_values) /
-                                  sizeof(d_tests_nts_values[0])); ++v)
+                for (v = 0u; v < (sizeof(dj_internal_tests_nts_values) /
+                                  sizeof(dj_internal_tests_nts_values[0])); ++v)
                 {
-                    const size_t got  = mod->fns[n](a, sizeof(a),
-                                                    d_tests_nts_values[v],
-                                                    mod->program_flag);
-                    const size_t want = mod->fns[n](b, sizeof(b),
-                                                    d_tests_nts_values[v],
-                                                    flags);
+                    const size_t got  =
+                        mod->fns[n](a, sizeof(a),
+                                    dj_internal_tests_nts_values[v],
+                                    mod->program_flag);
+                    const size_t want =
+                        mod->fns[n](b, sizeof(b),
+                                    dj_internal_tests_nts_values[v],
+                                    flags);
 
                     ok = ( (d_test_suite_require(( (got == want) &&
                                                    (memcmp(a,

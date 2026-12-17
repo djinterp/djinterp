@@ -575,7 +575,7 @@ the program's to say when it runs.
 void
 add_destination(
     kit::DProgram& _program,
-    kit::command   _command,
+    kit::DCommand   _command,
     DDestination&  _destination
 )
 {
@@ -597,7 +597,7 @@ naming the sheet.
 void
 add_sheet(
     kit::DProgram& _program,
-    kit::command   _command,
+    kit::DCommand   _command,
     DDestination&  _destination,
     std::string&   _sheet
 )
@@ -683,7 +683,7 @@ said once it is done, or, in a dry run, instead.
 int
 store(
     kit::DProgram&      _program,
-    kit::command        _command,
+    kit::DCommand        _command,
     const DSource&      _source,
     const DDestination& _destination,
     const std::string&  _change,
@@ -757,7 +757,7 @@ row's expression would take the nearest sibling's.
 int
 row_named(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const DResolution& _resolution,
     const std::string& _name,
     const std::string& _option
@@ -1043,7 +1043,7 @@ bad_word
 int
 bad_word(
     kit::DProgram&                  _program,
-    kit::command                    _command,
+    kit::DCommand                    _command,
     const std::string&              _option,
     const std::string&              _word,
     const std::vector<std::string>& _words
@@ -1097,7 +1097,7 @@ given
 */
 bool
 given(
-    kit::command       _command,
+    kit::DCommand       _command,
     const std::string& _option
 )
 {
@@ -1212,7 +1212,7 @@ add_format
 */
 void
 add_format(
-    kit::command _command,
+    kit::DCommand _command,
     std::string& _format
 )
 {
@@ -1233,7 +1233,7 @@ said as bad_word says one.
 bool
 json_wanted(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const std::string& _format,
     bool&              _ok
 )

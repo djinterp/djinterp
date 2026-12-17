@@ -26,7 +26,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/parse.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/parse.h"  // corresponding header
 // std
@@ -889,21 +889,15 @@ d_internal_expr_no_room(
 // 3.  STACKS AND TOKENS
 //==============================================================================
 
-/**
- * @brief Makes room on one of the parser's stacks for one more element.
- *
- * @param[in,out] _data      the stack's array.
- * @param[in]     _local     the parser's own array for it, never freed.
- * @param[in]     _count     the elements it holds.
- * @param[in,out] _capacity  its room.
- * @param[in]     _stride    an element's size.
- * @return true when there is room.
- *
- * A stack starts in the parser's own array and moves to the heap, doubling,
- * when it outgrows it; a build without the heap parses what that array
- * holds.
- */
-static bool
+#if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
+
+/*
+d_internal_expr_stack_room
+  A stack starts in its owner's own array and moves to the heap, doubling,
+when it outgrows it. The own array is copied out on the first growth and is
+never freed; a size that 32 bits or a size_t cannot hold is refused.
+*/
+bool
 d_internal_expr_stack_room(
     void**      _data,
     const void* _local,
@@ -918,7 +912,6 @@ d_internal_expr_stack_room(
         return true;
     }
 
-#if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
     size_t elements = 0u;
     size_t bytes    = 0u;
 
@@ -956,14 +949,32 @@ d_internal_expr_stack_room(
     *_capacity = (uint32_t)elements;
 
     return true;
+}
+
 #else
+
+/*
+d_internal_expr_stack_room
+  Without the heap a stack holds what its owner's own array holds: room while
+the count is under the capacity, and none after.
+*/
+bool
+d_internal_expr_stack_room(
+    void**      _data,
+    const void* _local,
+    uint32_t    _count,
+    uint32_t*   _capacity,
+    size_t      _stride
+)
+{
     (void)_data;
     (void)_local;
     (void)_stride;
 
-    return false;
-#endif  // D_INTERNAL_PARSE_EXPR_HEAP
+    return (_count < *_capacity);
 }
+
+#endif  // D_INTERNAL_PARSE_EXPR_HEAP
 
 /**
  * @brief Pushes an operand.

@@ -50,7 +50,7 @@ TABLE OF CONTENTS
                                      // d_internal_math_sqrt_pure_*,
                                      // d_internal_math_abs_*, _nan_*
 #include "../../core/float_order.h"  // d_internal_math_binade_of_*, _pow2_*
-#include "../../core/math_common.h"  // D_MATH_FN
+#include "../../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -80,7 +80,7 @@ TABLE OF CONTENTS
 // first, among equals). _perm receives the row permutation and *_sign its
 // parity (+1 or -1). Returns whether some pivot column was zero, the matrix
 // singular; that column is then skipped, U's diagonal zero there.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_decomp_lu_dbl(
     double* _lu,
     size_t  _n,
@@ -174,7 +174,7 @@ d_decomp_lu_dbl(
 // d_decomp_lu_solve_dbl
 //   solves A _x = _b from d_decomp_lu_dbl's factors: _b permuted, forward
 // through L (unit diagonal), back through U. _x and _b must not overlap.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_lu_solve_dbl(
     const double* _lu,
     const size_t* _perm,
@@ -223,7 +223,7 @@ d_decomp_lu_solve_dbl(
 // d_decomp_lu_det_dbl
 //   the determinant from the factors: the parity times U's diagonal, in
 // order.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_decomp_lu_det_dbl(
     const double* _lu,
     size_t        _n,
@@ -244,7 +244,7 @@ d_decomp_lu_det_dbl(
 // d_decomp_cholesky_solve_dbl
 //   solves A _x = _b from a Cholesky factor _l (A = L L^T): forward through
 // L, back through L^T. _x and _b must not overlap.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_cholesky_solve_dbl(
     const double* _l,
     size_t        _n,
@@ -291,7 +291,7 @@ d_decomp_cholesky_solve_dbl(
 
 // d_decomp_cholesky_det_dbl
 //   the determinant from a Cholesky factor: L's diagonal product, squared.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_decomp_cholesky_det_dbl(
     const double* _l,
     size_t        _n
@@ -311,7 +311,7 @@ d_decomp_cholesky_det_dbl(
 // d_decomp_forward_sub_dbl
 //   solves L _x = _b for the n-by-n lower triangle of _l (its diagonal
 // general, not unit), row by row. _x and _b must not overlap.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_forward_sub_dbl(
     const double* _l,
     size_t        _n,
@@ -344,7 +344,7 @@ d_decomp_forward_sub_dbl(
 // general), last row first. _u may be the first n rows of a taller
 // row-major matrix of n columns, as an R from QR is. _x and _b must not
 // overlap.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_back_sub_dbl(
     const double* _u,
     size_t        _n,
@@ -375,7 +375,7 @@ d_decomp_back_sub_dbl(
 // d_decomp_qt_mul_dbl
 //   _c = (Q^T _b)[0:n] for the m-by-m _q: each of the first n columns of Q
 // against _b, summed over the rows in order.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_qt_mul_dbl(
     const double* _q,
     size_t        _m,
@@ -413,7 +413,7 @@ d_decomp_qt_mul_dbl(
 //   Householder QR of the m-by-n _r (m >= n) in place, A = Q R: _q, the
 // m-by-m identity on entry, receives Q, and _r becomes R. _v is scratch of m
 // elements. A column already zero below the diagonal is left as it is.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_qr_pure_dbl(
     double* _q,
     double* _r,
@@ -536,7 +536,7 @@ d_internal_decomp_qr_pure_dbl(
 // singular values, descending (the first largest, among equals); _u the
 // normalized columns, a zero one for a zero singular value. U's and V's
 // columns follow their values in the sort.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_svd_pure_dbl(
     double* _work,
     double* _u,
@@ -743,7 +743,7 @@ d_internal_decomp_svd_pure_dbl(
 // most 100 sweeps. _work is consumed; _vectors, the n-by-n identity on
 // entry, receives the eigenvectors as columns; _values the eigenvalues,
 // ascending (the first smallest, among equals), the columns following.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_sym_eigensystem_pure_dbl(
     double* _work,
     double* _values,
@@ -921,7 +921,7 @@ d_internal_decomp_sym_eigensystem_pure_dbl(
 //   the Cholesky factor of the symmetric n-by-n _a (its lower triangle
 // read) into _l, zero on entry: A = L L^T. Returns whether A is positive
 // definite; at the first non-positive pivot it stops, _l filled to there.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_decomp_cholesky_pure_dbl(
     double*       _l,
     const double* _a,
@@ -970,7 +970,7 @@ d_internal_decomp_cholesky_pure_dbl(
 //   Householder QR of the m-by-n _r (m >= n) in place, A = Q R: _q, the
 // m-by-m identity on entry, receives Q, and _r becomes R. _v is scratch of m
 // elements. A column already zero below the diagonal is left as it is.
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_decomp_qr_lib_dbl(
     double* _q,
     double* _r,
@@ -1122,7 +1122,7 @@ d_decomp_qr_dbl(
 // singular values, descending (the first largest, among equals); _u the
 // normalized columns, a zero one for a zero singular value. U's and V's
 // columns follow their values in the sort.
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_decomp_svd_lib_dbl(
     double* _work,
     double* _u,
@@ -1360,7 +1360,7 @@ d_decomp_svd_dbl(
 // most 100 sweeps. _work is consumed; _vectors, the n-by-n identity on
 // entry, receives the eigenvectors as columns; _values the eigenvalues,
 // ascending (the first smallest, among equals), the columns following.
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_decomp_sym_eigensystem_lib_dbl(
     double* _work,
     double* _values,
@@ -1571,7 +1571,7 @@ d_decomp_sym_eigensystem_dbl(
 //   the Cholesky factor of the symmetric n-by-n _a (its lower triangle
 // read) into _l, zero on entry: A = L L^T. Returns whether A is positive
 // definite; at the first non-positive pivot it stops, _l filled to there.
-D_MATH_FN_RT bool
+D_INLINE bool
 d_internal_decomp_cholesky_lib_dbl(
     double*       _l,
     const double* _a,

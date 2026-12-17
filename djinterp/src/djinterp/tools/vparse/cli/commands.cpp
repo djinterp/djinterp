@@ -26,7 +26,7 @@
 * path:      /src/djinterp/tools/vparse/cli/commands.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./commands.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -42,12 +42,12 @@
 #include <vector>        // std::vector
 // djinterp
 #include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // option values
-#include "djinterp/modules/parsegen/cpp/vparse/session.hpp"          // session, frontend
+#include "djinterp/modules/parsegen/cpp/vparse/session.hpp"          // DSession, DFrontend
 #include "djinterp/tools/cli/c/cli_io.h"                 // d_cli_write_file
 #include "djinterp/tools/cli/c/cli_program.h"            // d_cli_file_error
 // vparse
 #include "./common.hpp"  // options, reading, endings, requests
-#include "./report.hpp"  // json_object, json_array, json_listing,
+#include "./report.hpp"  // DJsonObject, DJsonArray, json_listing,
                          // parts_text
 #include "../../../../../inc/djinterp/tools/vparse/run.hpp"    // execute,
                                                                // headline,
@@ -74,30 +74,30 @@ namespace wb = ::vparse::workbench;
 //   constant: --part's value for every part a run has.
 const char* const ALL_PARTS = "all";
 
-// outcome
+// DOutcome
 //   struct: one input's run, as match reports it: the input's name and the
 // argument that named it, the run, and the folder it was saved to, if it
 // was.
-struct outcome
+struct DOutcome
 {
-    std::string    name;
-    std::string    argument;
-    wb::run_record run;
-    std::string    saved;
+    std::string    m_name;
+    std::string    m_argument;
+    wb::DRunRecord m_run;
+    std::string    m_saved;
 };
 
-// match_report
+// DMatchReport
 //   struct: what match found: the grammar's name and the frontend that read
 // it, how many inputs there were, each input's run - ending at the first
 // whose grammar was refused, if one was - and the session folder the runs
 // were saved in, in UTF-8; empty when they were not.
-struct match_report
+struct DMatchReport
 {
-    std::string          grammar;
-    std::string          frontend;
-    std::size_t          total = 0u;
-    std::vector<outcome> outcomes;
-    std::string          session;
+    std::string          m_grammar;
+    std::string          m_frontend;
+    std::size_t          m_total = 0u;
+    std::vector<DOutcome> m_outcomes;
+    std::string          m_session;
 };
 
 //------------------------------------------------------------------------------
@@ -190,7 +190,7 @@ int next_run_id(
  * @return whether the run was saved.
  */
 bool save(
-    const wb::run_record& _run,
+    const wb::DRunRecord& _run,
     const fs::path&       _session,
     std::string&          _folder,
     std::string&          _error
@@ -231,19 +231,19 @@ bool save(
  * so, though the session accepted it and the status says it did.
  */
 std::string check_text(
-    const wb::run_record& _run
+    const wb::DRunRecord& _run
 )
 {
-    const std::size_t rules = _run.rule_names.size();
+    const std::size_t rules = _run.m_rule_names.size();
     std::string       out   = "The grammar was accepted: " +
                               std::to_string(rules) +
                               ((rules == 1u) ? " rule (" : " rules (") +
-                              joined(_run.rule_names) + "), " +
-                              std::to_string(_run.program.size()) +
+                              joined(_run.m_rule_names) + "), " +
+                              std::to_string(_run.m_program.size()) +
                               " instructions.\n";
 
     // a run over nothing that never ends
-    if (_run.recognition.error == "step limit")
+    if (_run.m_recognition.m_error == "step limit")
     {
         out += "Over an empty input it ran to the step limit, which is how "
                "left recursion loops.\n";
@@ -263,30 +263,30 @@ std::string check_text(
 std::string check_json(
     const std::string&    _name,
     const std::string&    _frontend,
-    const wb::run_record& _run
+    const wb::DRunRecord& _run
 )
 {
     const bool  ok    = accepted(_run);
-    json_object out;
+    DJsonObject out;
 
     out.add_string("grammar",
                    _name)
        .add_string("frontend",
                    _frontend)
        .add_bool("read",
-                 _run.read_ok)
+                 _run.m_read_ok)
        .add_bool("accepted",
                  ok)
        .add_string("error",
                    ok ? std::string()
                       : wb::headline(_run))
        .add("rules",
-            json_strings(_run.rule_names))
+            json_strings(_run.m_rule_names))
        .add_count("instructions",
-                  _run.program.size())
+                  _run.m_program.size())
        .add_bool("stops_at_step_limit",
                  (ok) &&
-                 (_run.recognition.error == "step limit"));
+                 (_run.m_recognition.m_error == "step limit"));
 
     return out.text(0u) + "\n";
 }
@@ -300,28 +300,28 @@ std::string check_json(
  *         the text itself - and how its run went.
  */
 std::string outcome_json(
-    const outcome& _outcome,
+    const DOutcome& _outcome,
     bool           _as_text
 )
 {
-    const wb::parse_pass& pass = _outcome.run.recognition;
-    json_object           out;
+    const wb::DParsePass& pass = _outcome.m_run.m_recognition;
+    DJsonObject           out;
 
     out.add_string("input",
-                   _outcome.argument)
+                   _outcome.m_argument)
        .add_bool("as_text",
                  _as_text)
        .add_bool("matched",
-                 pass.matched)
+                 pass.m_matched)
        .add_count("consumed",
-                  pass.consumed)
+                  pass.m_consumed)
        .add_count("steps",
                   static_cast<std::size_t>(std::max(0L,
-                                                    pass.steps)))
+                                                    pass.m_steps)))
        .add_string("headline",
-                   wb::headline(_outcome.run))
+                   wb::headline(_outcome.m_run))
        .add_string("saved",
-                   _outcome.saved);
+                   _outcome.m_saved);
 
     return out.line();
 }
@@ -335,7 +335,7 @@ std::string outcome_json(
  * @return a line an input, then, for more than one, how many matched.
  */
 std::string match_text(
-    const std::vector<outcome>& _outcomes,
+    const std::vector<DOutcome>& _outcomes,
     const std::string&          _session
 )
 {
@@ -343,10 +343,10 @@ std::string match_text(
     std::size_t matched = 0u;
 
     // a line an input, and the tally of those that matched
-    for (const outcome& each : _outcomes)
+    for (const DOutcome& each : _outcomes)
     {
-        out     += each.name + ": " + wb::headline(each.run) + "\n";
-        matched += each.run.recognition.matched ? 1u : 0u;
+        out     += each.m_name + ": " + wb::headline(each.m_run) + "\n";
+        matched += each.m_run.m_recognition.m_matched ? 1u : 0u;
     }
 
     // a tally is worth a line only where there is more than one to count
@@ -377,22 +377,22 @@ std::string match_text(
 std::string match_json(
     const std::string&          _grammar,
     const std::string&          _frontend,
-    const std::vector<outcome>& _outcomes,
+    const std::vector<DOutcome>& _outcomes,
     bool                        _as_text
 )
 {
-    json_array  inputs;
+    DJsonArray  inputs;
     std::size_t matched = 0u;
 
     // an element an input, and the tally of those that matched
-    for (const outcome& each : _outcomes)
+    for (const DOutcome& each : _outcomes)
     {
         inputs.add(outcome_json(each,
                                 _as_text));
-        matched += each.run.recognition.matched ? 1u : 0u;
+        matched += each.m_run.m_recognition.m_matched ? 1u : 0u;
     }
 
-    json_object out;
+    DJsonObject out;
 
     out.add_string("grammar",
                    _grammar)
@@ -424,11 +424,11 @@ std::string match_json(
 std::string refusal_json(
     const std::string&    _grammar,
     const std::string&    _frontend,
-    const wb::run_record& _run,
+    const wb::DRunRecord& _run,
     std::size_t           _total
 )
 {
-    json_object out;
+    DJsonObject out;
 
     out.add_string("grammar",
                    _grammar)
@@ -459,7 +459,7 @@ std::string refusal_json(
  *         --print printed one part; the parts alone when quiet.
  */
 std::string run_text(
-    const wb::run_record&           _run,
+    const wb::DRunRecord&           _run,
     const std::vector<std::string>& _parts,
     bool                            _quiet,
     const std::string&              _saved
@@ -490,15 +490,15 @@ std::string run_text(
  * @param[in] _as_text  whether it was given as text, -t.
  * @return the members, `argument` and `as_text`.
  */
-json_object run_tail(
-    const source& _over,
+DJsonObject run_tail(
+    const DSource& _over,
     bool          _as_text
 )
 {
-    json_object out;
+    DJsonObject out;
 
     out.add_string("argument",
-                   _over.argument)
+                   _over.m_argument)
        .add_bool("as_text",
                  _as_text);
 
@@ -519,17 +519,17 @@ json_object run_tail(
  * @return the JSON document, and a newline.
  */
 std::string run_json(
-    const json_object&              _head,
-    const wb::run_record&           _run,
+    const DJsonObject&              _head,
+    const wb::DRunRecord&           _run,
     const std::vector<std::string>& _parts,
     const std::string&              _saved,
-    const json_object&              _tail
+    const DJsonObject&              _tail
 )
 {
     // where the run came from, first
-    json_object           out  = _head;
-    const wb::parse_pass& pass = _run.recognition;
-    json_object           parts;
+    DJsonObject           out  = _head;
+    const wb::DParsePass& pass = _run.m_recognition;
+    DJsonObject           parts;
 
     // a member a part, in the order asked for
     for (const std::string& part : _parts)
@@ -542,20 +542,20 @@ std::string run_json(
     }
 
     out.add_string("frontend",
-                   _run.request.frontend)
+                   _run.m_request.m_frontend)
        .add_string("headline",
                    wb::headline(_run))
        .add_bool("read",
-                 _run.read_ok)
+                 _run.m_read_ok)
        .add_bool("built",
-                 _run.built)
+                 _run.m_built)
        .add_bool("matched",
-                 pass.matched)
+                 pass.m_matched)
        .add_count("consumed",
-                  pass.consumed)
+                  pass.m_consumed)
        .add_count("steps",
                   static_cast<std::size_t>(std::max(0L,
-                                                    pass.steps)))
+                                                    pass.m_steps)))
        .add_string("saved",
                    _saved)
        .add("parts",
@@ -574,34 +574,34 @@ std::string run_json(
  */
 std::string saved_json(
     const std::string&                _root,
-    const std::vector<wb::saved_run>& _runs
+    const std::vector<wb::DSavedRun>& _runs
 )
 {
-    json_array runs;
+    DJsonArray runs;
 
     // a record a run, newest first
-    for (const wb::saved_run& each : _runs)
+    for (const wb::DSavedRun& each : _runs)
     {
-        json_object run;
+        DJsonObject run;
 
         run.add_string("folder",
-                       wb::utf8_from_path(each.folder))
+                       wb::utf8_from_path(each.m_folder))
            .add_string("session",
-                       wb::utf8_from_path(each.folder.parent_path()
+                       wb::utf8_from_path(each.m_folder.parent_path()
                                               .filename()))
            .add_count("run",
                       static_cast<std::size_t>(std::max(0,
-                                                        each.id)))
+                                                        each.m_id)))
            .add_string("frontend",
-                       each.frontend)
+                       each.m_frontend)
            .add_string("when",
-                       each.when)
+                       each.m_when)
            .add_string("result",
-                       each.result);
+                       each.m_result);
         runs.add(run.line());
     }
 
-    json_object out;
+    DJsonObject out;
 
     out.add_string("root",
                    _root)
@@ -618,24 +618,24 @@ std::string saved_json(
  * @param[in] _runs  the runs found, newest first.
  * @return the listing: a run's folder, front end, time and result a row.
  */
-wb::listing saved_listing(
+wb::DListing saved_listing(
     const std::string&                _root,
-    const std::vector<wb::saved_run>& _runs
+    const std::vector<wb::DSavedRun>& _runs
 )
 {
-    wb::listing out;
+    wb::DListing out;
 
-    out.columns = { "folder", "front end", "when", "result" };
-    out.note    = "No runs are saved under " + _root + ".";
+    out.m_columns = { "folder", "front end", "when", "result" };
+    out.m_note    = "No runs are saved under " + _root + ".";
 
     // a row a run, newest first
-    for (const wb::saved_run& each : _runs)
+    for (const wb::DSavedRun& each : _runs)
     {
-        out.rows.push_back({ wb::utf8_from_path(each.folder),
-                             each.frontend,
-                             each.when,
-                             each.result });
-        out.marks.push_back(0);
+        out.m_rows.push_back({ wb::utf8_from_path(each.m_folder),
+                             each.m_frontend,
+                             each.m_when,
+                             each.m_result });
+        out.m_marks.push_back(0);
     }
 
     return out;
@@ -661,51 +661,51 @@ wb::listing saved_listing(
  * @return an empty string, or why a run could not be saved.
  */
 std::string run_inputs(
-    const match_command& _command,
-    const context&       _context,
-    const sources&       _read,
+    const DMatchCommand& _command,
+    const DContext&       _context,
+    const DSources&       _read,
     const fs::path&      _session,
-    match_report&        _report
+    DMatchReport&        _report
 )
 {
     const bool        saving  = !_session.empty();
     const bool        explain = ( (!quiet(_context)) &&
-                                  (!given(_command.run.no_trace)) );
-    const long        limit   = step_limit_of(_command.run);
-    const std::string memo    = memo_of(_command.run.memoize);
+                                  (!given(_command.m_run.m_no_trace)) );
+    const long        limit   = step_limit_of(_command.m_run);
+    const std::string memo    = memo_of(_command.m_run.m_memoize);
     int               id      = saving ? next_run_id(_session) : 1;
 
     // a run an input, in order
-    for (const source& input : _read.inputs)
+    for (const DSource& input : _read.m_inputs)
     {
-        outcome         each;
-        wb::run_request request = request_for(_report.frontend,
-                                              _read.grammar,
+        DOutcome         each;
+        wb::DRunRequest request = request_for(_report.m_frontend,
+                                              _read.m_grammar,
                                               input,
                                               saving,
                                               limit);
 
-        request.memoize = memo;
-        each.name       = input.name;
-        each.argument   = input.argument;
-        each.run        = wb::execute(id,
+        request.m_memoize = memo;
+        each.m_name       = input.m_name;
+        each.m_argument   = input.m_argument;
+        each.m_run        = wb::execute(id,
                                       request);
 
         // a refused grammar refuses every input alike
-        if (!accepted(each.run))
+        if (!accepted(each.m_run))
         {
-            _report.outcomes.push_back(std::move(each));
+            _report.m_outcomes.push_back(std::move(each));
 
             return std::string();
         }
 
         // watched again, to say where it stopped
-        if ( (!each.run.recognition.matched) &&
+        if ( (!each.m_run.m_recognition.m_matched) &&
              (!saving)                       &&
              (explain) )
         {
-            request.trace = true;
-            each.run      = wb::execute(id,
+            request.m_trace = true;
+            each.m_run      = wb::execute(id,
                                         request);
         }
 
@@ -713,15 +713,15 @@ std::string run_inputs(
 
         // a run that cannot be saved ends the subcommand
         if ( (saving) &&
-             (!save(each.run,
+             (!save(each.m_run,
                     _session,
-                    each.saved,
+                    each.m_saved,
                     error)) )
         {
             return error;
         }
 
-        _report.outcomes.push_back(std::move(each));
+        _report.m_outcomes.push_back(std::move(each));
         id++;
     }
 
@@ -736,16 +736,16 @@ std::string run_inputs(
  *         path when --save was not given.
  */
 fs::path session_of(
-    const save_options& _save
+    const DSaveOptions& _save
 )
 {
     // not saving
-    if (!given(_save.save))
+    if (!given(_save.m_save))
     {
         return fs::path();
     }
 
-    return wb::path_from_utf8(value_of(_save.root)) / wb::session_name();
+    return wb::path_from_utf8(value_of(_save.m_root)) / wb::session_name();
 }
 
 /**
@@ -772,15 +772,15 @@ fs::path session_of(
 template<typename Command>
 int print_run(
     const Command&        _command,
-    const context&        _context,
+    const DContext&        _context,
     const std::string&    _name,
-    const json_object&    _head,
-    const wb::run_record& _run,
+    const DJsonObject&    _head,
+    const wb::DRunRecord& _run,
     const std::string&    _saved,
-    const json_object&    _tail
+    const DJsonObject&    _tail
 )
 {
-    const std::vector<std::string> parts = parts_of(_command.parts);
+    const std::vector<std::string> parts = parts_of(_command.m_parts);
     const int                      ended = accepted(_run)
                                                ? status_of(_run)
                                                : refuse(_context,
@@ -788,7 +788,7 @@ int print_run(
                                                         _run);
 
     // JSON is whole: the headline is one of its members
-    if (wants_json(_command.output))
+    if (wants_json(_command.m_output))
     {
         return emit(_context,
                     run_json(_head,
@@ -818,41 +818,41 @@ int print_run(
  *         the output could not be written.
  */
 int print_match(
-    const match_command& _command,
-    const context&       _context,
-    const match_report&  _report
+    const DMatchCommand& _command,
+    const DContext&       _context,
+    const DMatchReport&  _report
 )
 {
-    const bool json   = wants_json(_command.output);
+    const bool json   = wants_json(_command.m_output);
     const bool silent = quiet(_context);
 
     // a refused grammar: the one run that found it out says why
-    if ( (!_report.outcomes.empty()) &&
-         (!accepted(_report.outcomes.back().run)) )
+    if ( (!_report.m_outcomes.empty()) &&
+         (!accepted(_report.m_outcomes.back().m_run)) )
     {
-        const wb::run_record& refused = _report.outcomes.back().run;
+        const wb::DRunRecord& refused = _report.m_outcomes.back().m_run;
         const int             said    = refuse(_context,
-                                               _report.grammar,
+                                               _report.m_grammar,
                                                refused);
 
         // JSON says it too, as a member, unless -q left it out
         return ( (json) &&
                  (!silent) ) ? emit(_context,
-                                    refusal_json(_report.grammar,
-                                                 _report.frontend,
+                                    refusal_json(_report.m_grammar,
+                                                 _report.m_frontend,
                                                  refused,
-                                                 _report.total),
+                                                 _report.m_total),
                                     said)
                              : said;
     }
 
-    int status = exit_status::PASSED;
+    int status = DExitStatus::PASSED;
 
     // one input that did not match is enough
-    for (const outcome& each : _report.outcomes)
+    for (const DOutcome& each : _report.m_outcomes)
     {
-        status = (each.run.recognition.matched) ? status
-                                                : exit_status::NO_MATCH;
+        status = (each.m_run.m_recognition.m_matched) ? status
+                                                : DExitStatus::NO_MATCH;
     }
 
     // the status says it all
@@ -862,12 +862,12 @@ int print_match(
     }
 
     return emit(_context,
-                json ? match_json(_report.grammar,
-                                  _report.frontend,
-                                  _report.outcomes,
-                                  given(_command.text))
-                     : match_text(_report.outcomes,
-                                  _report.session),
+                json ? match_json(_report.m_grammar,
+                                  _report.m_frontend,
+                                  _report.m_outcomes,
+                                  given(_command.m_text))
+                     : match_text(_report.m_outcomes,
+                                  _report.m_session),
                 status);
 }
 
@@ -886,12 +886,12 @@ int print_match(
  * was there as it was.
  */
 int write_listing(
-    const compile_command& _command,
-    const context&         _context,
+    const DCompileCommand& _command,
+    const DContext&         _context,
     const std::string&     _listing
 )
 {
-    const std::string file = value_of(_command.output_file);
+    const std::string file = value_of(_command.m_output_file);
 
     // standard output, unless a file was named: `-` names it too
     if ( (file.empty()) ||
@@ -899,7 +899,7 @@ int write_listing(
     {
         return emit(_context,
                     _listing,
-                    exit_status::PASSED);
+                    DExitStatus::PASSED);
     }
 
     const int failed = d_cli_write_file(file.c_str(),
@@ -909,13 +909,13 @@ int write_listing(
     // a file that cannot be written, and the system's reason
     if (failed != 0)
     {
-        return d_cli_file_error(_context.program,
+        return d_cli_file_error(_context.m_program,
                                 "write",
                                 file.c_str(),
                                 failed);
     }
 
-    return exit_status::PASSED;
+    return DExitStatus::PASSED;
 }
 
 }  // anonymous namespace
@@ -932,12 +932,12 @@ The run is not traced: nothing check says needs a trace, and where a reading
 stops, the model reads the grammar again, traced, to say where.
 */
 int check(
-    const check_command& _command,
-    const context&       _context
+    const DCheckCommand& _command,
+    const DContext&       _context
 )
 {
-    source            grammar;
-    const std::string unread = read_grammar(_command.source,
+    DSource            grammar;
+    const std::string unread = read_grammar(_command.m_source,
                                             _context,
                                             grammar);
 
@@ -948,12 +948,12 @@ int check(
                     unread);
     }
 
-    const std::string    frontend = frontend_of(_command.source);
-    const long           limit    = step_limit_of(_command.run);
-    const wb::run_record run      = wb::execute(1,
+    const std::string    frontend = frontend_of(_command.m_source);
+    const long           limit    = step_limit_of(_command.m_run);
+    const wb::DRunRecord run      = wb::execute(1,
                                                 request_for(frontend,
                                                             grammar,
-                                                            source(),
+                                                            DSource(),
                                                             false,
                                                             limit));
     const bool           judged   = accepted(run);
@@ -962,12 +962,12 @@ int check(
     if (!judged)
     {
         (void)refuse(_context,
-                     grammar.name,
+                     grammar.m_name,
                      run);
     }
 
-    const int verdict = judged ? exit_status::PASSED
-                               : exit_status::NOT_ACCEPTED;
+    const int verdict = judged ? DExitStatus::PASSED
+                               : DExitStatus::NOT_ACCEPTED;
 
     // the status says it all
     if (quiet(_context))
@@ -977,10 +977,10 @@ int check(
 
     // JSON gives either verdict; text, an accepted grammar's, the refusal
     // being said as an error
-    if (wants_json(_command.output))
+    if (wants_json(_command.m_output))
     {
         return emit(_context,
-                    check_json(grammar.name,
+                    check_json(grammar.m_name,
                                frontend,
                                run),
                     verdict);
@@ -1000,12 +1000,12 @@ the model reads the grammar again to say why, since only it can say where a
 reading stopped.
 */
 int compile(
-    const compile_command& _command,
-    const context&         _context
+    const DCompileCommand& _command,
+    const DContext&         _context
 )
 {
-    source            grammar;
-    const std::string unread = read_grammar(_command.source,
+    DSource            grammar;
+    const std::string unread = read_grammar(_command.m_source,
                                             _context,
                                             grammar);
 
@@ -1016,26 +1016,26 @@ int compile(
                     unread);
     }
 
-    const std::string        frontend = frontend_of(_command.source);
-    vp::session              judge;
-    const vp::compile_result built    =
-        judge.load(grammar.bytes,
-                   (frontend == "ebnf") ? vp::frontend::ebnf
-                                        : vp::frontend::metacircular);
+    const std::string        frontend = frontend_of(_command.m_source);
+    vp::DSession              judge;
+    const vp::DCompileResult built    =
+        judge.load(grammar.m_bytes,
+                   (frontend == "ebnf") ? vp::DFrontend::ebnf
+                                        : vp::DFrontend::metacircular);
 
     // refused: the model's sentence says why, and where
-    if (!built.ok)
+    if (!built.m_ok)
     {
-        const long           limit = wb::run_request().step_limit;
-        const wb::run_record why   = wb::execute(1,
+        const long           limit = wb::DRunRequest().m_step_limit;
+        const wb::DRunRecord why   = wb::execute(1,
                                                  request_for(frontend,
                                                              grammar,
-                                                             source(),
+                                                             DSource(),
                                                              false,
                                                              limit));
 
         return refuse(_context,
-                      grammar.name,
+                      grammar.m_name,
                       why);
     }
 
@@ -1050,28 +1050,28 @@ subcommand::match
 by the first run: a refused grammar refuses every input alike.
 */
 int match(
-    const match_command& _command,
-    const context&       _context
+    const DMatchCommand& _command,
+    const DContext&       _context
 )
 {
-    sources   read;
+    DSources   read;
     const int status = read_all(_command,
                                 _context,
                                 read);
 
     // a file named wrongly, or '-' named twice
-    if (status != exit_status::PASSED)
+    if (status != DExitStatus::PASSED)
     {
         return status;
     }
 
-    const fs::path session = session_of(_command.save);
-    match_report   report;
+    const fs::path session = session_of(_command.m_save);
+    DMatchReport   report;
 
-    report.grammar  = read.grammar.name;
-    report.frontend = frontend_of(_command.source);
-    report.total    = read.inputs.size();
-    report.session  = session.empty() ? std::string()
+    report.m_grammar  = read.m_grammar.m_name;
+    report.m_frontend = frontend_of(_command.m_source);
+    report.m_total    = read.m_inputs.size();
+    report.m_session  = session.empty() ? std::string()
                                       : wb::utf8_from_path(session);
 
     const std::string trouble = run_inputs(_command,
@@ -1098,34 +1098,34 @@ subcommand::run
 and every part of it but the matches can be looked at.
 */
 int run(
-    const run_command& _command,
-    const context&     _context
+    const DRunCommand& _command,
+    const DContext&     _context
 )
 {
-    sources   read;
+    DSources   read;
     const int status = read_all(_command,
                                 _context,
                                 read);
 
     // a file named wrongly, or '-' named twice
-    if (status != exit_status::PASSED)
+    if (status != DExitStatus::PASSED)
     {
         return status;
     }
 
-    const source      over     = read.inputs.empty() ? source()
-                                                     : read.inputs[0];
-    const std::string frontend = frontend_of(_command.source);
-    const fs::path    session  = session_of(_command.save);
-    wb::run_request   request  = request_for(frontend,
-                                             read.grammar,
+    const DSource      over     = read.m_inputs.empty() ? DSource()
+                                                     : read.m_inputs[0];
+    const std::string frontend = frontend_of(_command.m_source);
+    const fs::path    session  = session_of(_command.m_save);
+    wb::DRunRequest   request  = request_for(frontend,
+                                             read.m_grammar,
                                              over,
-                                             !given(_command.run.no_trace),
-                                             step_limit_of(_command.run));
+                                             !given(_command.m_run.m_no_trace),
+                                             step_limit_of(_command.m_run));
 
-    request.memoize = memo_of(_command.run.memoize);
+    request.m_memoize = memo_of(_command.m_run.m_memoize);
 
-    const wb::run_record record =
+    const wb::DRunRecord record =
         wb::execute(session.empty() ? 1 : next_run_id(session),
                     request);
     std::string          folder;
@@ -1142,22 +1142,22 @@ int run(
                     error);
     }
 
-    json_object head;
+    DJsonObject head;
 
     // the input by its name, as the run's parts say it; its argument last
     head.add_string("grammar",
-                    read.grammar.name)
+                    read.m_grammar.m_name)
         .add_string("input",
-                    over.name);
+                    over.m_name);
 
     return print_run(_command,
                      _context,
-                     read.grammar.name,
+                     read.m_grammar.m_name,
                      head,
                      record,
                      folder,
                      run_tail(over,
-                              given(_command.text)));
+                              given(_command.m_text)));
 }
 
 /*
@@ -1167,12 +1167,12 @@ else; the run made from them again is the run that was saved, part for part,
 but for when it ran, how long it took and where it came from.
 */
 int replay(
-    const replay_command& _command,
-    const context&        _context
+    const DReplayCommand& _command,
+    const DContext&        _context
 )
 {
-    const std::string folder = value_of(_command.folder);
-    wb::run_request   request;
+    const std::string folder = value_of(_command.m_folder);
+    wb::DRunRequest   request;
     std::string       error;
 
     // not a saved run, or one that cannot be read
@@ -1184,9 +1184,9 @@ int replay(
                     error);
     }
 
-    request.origin = folder;
+    request.m_origin = folder;
 
-    json_object head;
+    DJsonObject head;
 
     head.add_string("folder",
                     folder);
@@ -1198,7 +1198,7 @@ int replay(
                      wb::execute(1,
                                  request),
                      std::string(),
-                     json_object());
+                     DJsonObject());
 }
 
 /*
@@ -1207,21 +1207,21 @@ subcommand::saved
 an empty root, or none at all, is no runs rather than a failure.
 */
 int saved(
-    const saved_command& _command,
-    const context&       _context
+    const DSavedCommand& _command,
+    const DContext&       _context
 )
 {
-    const std::string                root = value_of(_command.root);
-    const std::vector<wb::saved_run> runs =
+    const std::string                root = value_of(_command.m_root);
+    const std::vector<wb::DSavedRun> runs =
         wb::list_saved(wb::path_from_utf8(root));
 
     return emit(_context,
-                wants_json(_command.output)
+                wants_json(_command.m_output)
                     ? saved_json(root,
                                  runs)
                     : wb::listing_text(saved_listing(root,
                                                      runs)),
-                exit_status::PASSED);
+                DExitStatus::PASSED);
 }
 
 }  // namespace subcommand

@@ -17,9 +17,9 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
-#include "./ftps_tests.h"          // the suite
+#include "./ftps_tests.h"  // the suite
 // djinterp
 #include "./ftps_tests_support.h"  // the server, the toy engine
 // std
@@ -65,7 +65,7 @@ d_tests_ftps_held(
 
 // D_TESTS_FTPS_CHECK
 //   macro: one check of the open test, recorded with its condition's text,
-// file and line.
+// file and line.  A macro, so that the text and the line are the caller's.
 #define D_TESTS_FTPS_CHECK(c)                                                  \
     d_tests_ftps_held(d_test_suite_check(g_suite,                              \
                                          ((c) ? true : false),                 \
@@ -328,16 +328,14 @@ t_explicit_listing(void)
                                               D_FTP_COMMAND_SIZE,
                                               "hello.txt") == D_FTP_OK) &&
                         (g_client.ftp.reply.code == 213) );
-    D_TESTS_FTPS_CHECK(
-        d_ftp_client_command(&g_client.ftp,
-                             D_FTP_COMMAND_RETR,
-                             "x") ==
-        D_FTP_ERROR_INVALID_ARGUMENT);
-    D_TESTS_FTPS_CHECK(
-        d_ftp_client_command(&g_client.ftp,
-                             D_FTP_COMMAND_CCC,
-                             NULL) ==
-        D_FTP_ERROR_INVALID_ARGUMENT);
+    D_TESTS_FTPS_CHECK(d_ftp_client_command(&g_client.ftp,
+                                            D_FTP_COMMAND_RETR,
+                                            "x") ==
+                       D_FTP_ERROR_INVALID_ARGUMENT);
+    D_TESTS_FTPS_CHECK(d_ftp_client_command(&g_client.ftp,
+                                            D_FTP_COMMAND_CCC,
+                                            NULL) ==
+                       D_FTP_ERROR_INVALID_ARGUMENT);
 
     return;
 }
@@ -402,11 +400,10 @@ t_explicit(void)
                         (!memcmp(g_sink.data,
                                  g_big,
                                  sizeof g_big)) );
-    D_TESTS_FTPS_CHECK(
-        d_ftp_client_store(&g_client.ftp,
-                           "up.txt",
-                           source_mem,
-                           &up) == D_FTP_OK);
+    D_TESTS_FTPS_CHECK(d_ftp_client_store(&g_client.ftp,
+                                          "up.txt",
+                                          source_mem,
+                                          &up) == D_FTP_OK);
     t_explicit_listing();
     D_TESTS_FTPS_CHECK( (d_ftp_client_quit(&g_client.ftp) == D_FTP_OK) &&
                         (!g_client.ftp.connected)                      &&
@@ -662,12 +659,11 @@ t_truncation(void)
                                               s.port) == D_FTP_OK) &&
                         (d_ftp_client_login(&g_client.ftp) == D_FTP_OK) );
     g_sink.len = 0;
-    D_TESTS_FTPS_CHECK(
-        d_ftp_client_retrieve(&g_client.ftp,
-                              "hello.txt",
-                              sink_mem,
-                              NULL) ==
-        D_FTP_ERROR_TLS);
+    D_TESTS_FTPS_CHECK(d_ftp_client_retrieve(&g_client.ftp,
+                                             "hello.txt",
+                                             sink_mem,
+                                             NULL) ==
+                       D_FTP_ERROR_TLS);
     D_TESTS_FTPS_CHECK( (d_ftps_client_tls_status(&g_client) ==
                          D_TLS_ERROR_TRUNCATED)           &&
                         (g_client.ftp.reply.code == 226) &&
@@ -931,11 +927,10 @@ t_ascii(void)
                         (!memcmp(g_sink.data,
                                  "Hello, FTPS!\nLine two\n",
                                  22)) );
-    D_TESTS_FTPS_CHECK(
-        d_ftp_client_store(&g_client.ftp,
-                           "a.txt",
-                           source_mem,
-                           &up) == D_FTP_OK);
+    D_TESTS_FTPS_CHECK(d_ftp_client_store(&g_client.ftp,
+                                          "a.txt",
+                                          source_mem,
+                                          &up) == D_FTP_OK);
     D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
     teardown(&s);
     D_TESTS_FTPS_CHECK( (s.type == 'A')     &&
@@ -977,12 +972,11 @@ t_plain_and_login(void)
                                               "127.0.0.1",
                                               s.port) == D_FTP_OK) &&
                         (!g_client.ftp.control.secured) );
-    D_TESTS_FTPS_CHECK(
-        d_ftp_client_retrieve(&g_client.ftp,
-                              "hello.txt",
-                              sink_mem,
-                              NULL) ==
-        D_FTP_ERROR_BAD_SEQUENCE);
+    D_TESTS_FTPS_CHECK(d_ftp_client_retrieve(&g_client.ftp,
+                                             "hello.txt",
+                                             sink_mem,
+                                             NULL) ==
+                       D_FTP_ERROR_BAD_SEQUENCE);
     D_TESTS_FTPS_CHECK( (d_ftp_client_login(&g_client.ftp) == D_FTP_OK) &&
                         (fetch_hello()) );
     D_TESTS_FTPS_CHECK(d_ftp_client_login(&g_client.ftp) ==
@@ -1018,17 +1012,17 @@ t_plain_and_login(void)
 }
 
 // dj_tests_ftps_case
-//   struct: a row of D_TESTS_FTPS_CASES: a test's name, and the function that
-// makes its checks.
+//   struct: a row of dj_internal_tests_ftps_cases: a test's name, and the
+// function that makes its checks.
 struct dj_tests_ftps_case
 {
     const char* name;
     void        (*run)(void);
 };
 
-// D_TESTS_FTPS_CASES
+// dj_internal_tests_ftps_cases
 //   constant: block loopback's tests, in the order run.
-static const struct dj_tests_ftps_case D_TESTS_FTPS_CASES[] =
+static const struct dj_tests_ftps_case dj_internal_tests_ftps_cases[] =
 {
     { "explicit FTPS",   t_explicit },
     { "implicit FTPS",   t_implicit },
@@ -1056,8 +1050,8 @@ d_tests_ftps_loopback(
     struct dj_test_suite* _suite
 )
 {
-    const size_t COUNT  = sizeof(D_TESTS_FTPS_CASES) /
-                          sizeof(D_TESTS_FTPS_CASES[0]);
+    const size_t COUNT  = sizeof(dj_internal_tests_ftps_cases) /
+                          sizeof(dj_internal_tests_ftps_cases[0]);
     const size_t before = g_failed;
 
     g_suite = _suite;
@@ -1077,8 +1071,8 @@ d_tests_ftps_loopback(
     for (size_t i = 0u; i < COUNT; ++i)
     {
         (void)d_test_suite_test(_suite,
-                                D_TESTS_FTPS_CASES[i].name);
-        D_TESTS_FTPS_CASES[i].run();
+                                dj_internal_tests_ftps_cases[i].name);
+        dj_internal_tests_ftps_cases[i].run();
     }
 
     return (g_failed == before);

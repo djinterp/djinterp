@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/desc_machines.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_machines.h"  // corresponding header
 
@@ -117,6 +117,7 @@ d_internal_desc_inner(
         {
             take = D_INTERNAL_DESC_CHUNK;
 
+            // never cut a UTF-8 character: back off to its lead byte
             while ( (take > 1u) &&
                     ((((unsigned char)_text[at + take]) & 0xC0u) == 0x80u) )
             {
@@ -144,6 +145,7 @@ d_internal_desc_inner(
                                   _utf8);
         }
 
+        // text that is not UTF-8 fails the stream
         if ( (d_ostream_status(&os) == (int32_t)D_OSTREAM_INVALID) &&
              (d_ostream_last_errno(&os) == EILSEQ) )
         {
@@ -341,6 +343,7 @@ d_internal_desc_text_name(
                          ' ',
                          (size_t)_state->depth * 2u);
 
+    // the layer, where the flags show it
     if ( ((_state->flags & D_DESC_TEXT_SHOW_LAYER) != 0u) &&
          (_layer < (uint32_t)D_DESC_LAYER_COUNT) )
     {
@@ -356,6 +359,7 @@ d_internal_desc_text_name(
     (void)d_ostream_write_cstr(_state->os,
                                name);
 
+    // no column to align to: the colon follows the name
     if ( (_colon != 0) ||
          (_state->key_width == 0u) )
     {
@@ -444,6 +448,7 @@ d_internal_desc_text_fact(
                               (uint32_t)D_OSTREAM_CONVERT_RAW,
                               0u);
 
+        // a fact less than guaranteed says so, where the flags show it
         if ( ((state->flags & D_DESC_TEXT_SHOW_TRUTH) != 0u) &&
              (_fact->truth <= (uint8_t)D_DESC_TRUTH_OBSERVED) )
         {
@@ -1398,6 +1403,7 @@ d_desc_replay(
 
             depth = item->fact.depth + 1u;
         }
+        // else a fact, which the machine may refuse
         else if ( (_machine->fact != NULL) &&
                   (_machine->fact(_context,
                                   &item->fact) != 0) )
@@ -1497,6 +1503,7 @@ d_desc_output_init(
         return -1;
     }
 
+    // the text machine
     if (format == D_DESC_FORMAT_TEXT)
     {
         machine = d_desc_text_machine();
@@ -1506,6 +1513,7 @@ d_desc_output_init(
                          _flags);
         context = &_output->as.text;
     }
+    // the JSON machine
     else if (format == D_DESC_FORMAT_JSON)
     {
         // desc.json_integers, desc.json_nonfinite and desc.json_utf8 add

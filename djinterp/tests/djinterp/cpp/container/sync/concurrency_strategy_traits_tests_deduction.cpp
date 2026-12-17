@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]           concurrency_strategy_traits_tests_deduction.cpp
 *
-*   Section V - concurrency_strategy_of.  Covers every tag_to_strategy
+*   Section 5 - concurrency_strategy_of.  Covers every tag_to_strategy
 * specialization, each single-strategy structure, the hybrid (hit_count >= 2)
 * path, the tag-beats-hybrid precedence, and cv/ref stripping.  Defines the
 * "deduction" block.
@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests_deduction.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // FLOOR, FOR NOW: below C++17, concurrency_strategy_traits.hpp's floor,

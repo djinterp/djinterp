@@ -1,89 +1,102 @@
 /*******************************************************************************
 * djinterp [meta]                                          memory_discipline.hpp
 *
-*   The framework's foundational MEMORY-DISCIPLINE vocabulary - the answer to
+* The memory-discipline vocabulary: heap, pool, arena or none.
+*   The framework's foundational memory-discipline vocabulary - the answer to
 * "what kind of memory does a strategy use?": a general-purpose heap, a pool, an
-* arena, or none at all.  Where meta/storage.hpp classifies WHERE a container's
-* cells are sited (static vs dynamic), this header classifies HOW an out-of-line
-* region is governed - the acquisition-and-release DISCIPLINE.  The two are
-* distinct: storage asks inline-or-out-of-line; discipline asks, of the out-of-
-* line case, by what pattern blocks are handed out and reclaimed.
-*
-*   THE MODEL (the formal Memory-Strategies taxonomy, plus the pool refinement):
-*   A memory strategy is the discipline governing acquisition and release.  The
+* arena, or none at all. Where meta/storage.hpp classifies where a container's
+* cells are sited (static vs dynamic), this header classifies how an out-of-line
+* region is governed - the acquisition-and-release discipline. The two are
+* distinct: storage asks inline-or-out-of-line; discipline asks, of the
+* out-of-line case, by what pattern blocks are handed out and reclaimed.
+*   The model (the formal Memory-Strategies taxonomy, plus the pool refinement):
+*   A memory strategy is the discipline governing acquisition and release. The
 * two formal poles are
-*       individual (normal)  each object is allocated and freed on its OWN, in
+*       individual (normal)  each object is allocated and freed on its own, in
 *                            any interleaving - the general-purpose heap;
-*       arena      (region)  many objects are carved from ONE region and
-*                            reclaimed TOGETHER by a single deallocation
+*       arena      (region)  many objects are carved from one region and
+*                            reclaimed together by a single deallocation
 *                            (monotone bump, or scoped/LIFO release).
-*   A POOL is the pointer-stable refinement of the individual discipline: it
-* still releases per object, but vends fixed slots from a pre-reserved region
-* so that addresses never move.  That pointer-stability is exactly what
-* distinguishes a pool from a plain heap.  Finally a DESCRIPTIVE-ONLY strategy
+*   A pool is the pointer-stable refinement of the individual discipline: it
+* still releases per object, but vends fixed slots from a pre-reserved region so
+* that addresses never move. That pointer-stability is exactly what
+* distinguishes a pool from a plain heap. Finally a descriptive-only strategy
 * allocates nothing - the container embeds its cells and fills them directly.
 * Encoding the verdict as one value:
-*       memory_discipline::none         allocates nothing  (inline / descriptive);
-*       memory_discipline::individual   per-object alloc & free, NOT stable (heap);
-*       memory_discipline::pooled       per-object alloc & free, POINTER-STABLE (pool);
-*       memory_discipline::arena        cohort reclaimed together (bump / region);
-*       memory_discipline::unknown      not a recognisable strategy.
-*
-*   READ FROM THE DISCIPLINE'S OWN CONTRACT:
-*   A strategy advertises three facts this axis needs - whether it ALLOCATES (an
-* allocate() surface), whether it supports INDIVIDUAL RELEASE, and whether it is
-* POINTER-STABLE.  From those three the discipline follows uniquely:
+*       memory_discipline::none
+*           allocates nothing (inline / descriptive);
+*       memory_discipline::individual
+*           per-object alloc & free, not stable (heap);
+*       memory_discipline::pooled
+*           per-object alloc & free, pointer-stable (pool);
+*       memory_discipline::arena
+*           cohort reclaimed together (bump / region);
+*       memory_discipline::unknown
+*           not a recognisable strategy.
+*   Read from the discipline's own contract. A strategy advertises three facts
+* this axis needs - whether it allocates (an allocate() surface), whether it
+* supports individual release, and whether it is pointer-stable. From those
+* three the discipline follows uniquely:
 *       allocates?  individual-release?  pointer-stable?   ->  discipline
 *          no              -                  -                  none
 *          yes             no                 -                  arena
 *          yes             yes                no                 individual
 *          yes             yes                yes                pooled
 *   No knowledge of any concrete provider (pool internals, allocator internals)
-* is needed; the discipline is defined by its release PATTERN, not its type.
+* is needed; the discipline is defined by its release pattern, not its type.
+*   The bridge to storage. The discipline partly determines the siting of
+* meta/storage.hpp. A descriptive-only strategy is inline, so it implies static
+* storage; an individual or pooled discipline draws from an acquired region, so
+* each implies dynamic storage (a heap or pool takes an allocator, and static
+* storage takes none). An arena is the one discipline that does not fix the
+* siting - a bump allocator may run over an inline buffer (static) or a heap
+* buffer (dynamic) - so it implies no siting. discipline_implies_siting /
+* discipline_siting_consistent state this at the value level.
+*   Strategy-agnostic. This header owns the discipline vocabulary, its algebra,
+* a carrier, the contract-reading detection, the strategy-level classifier
+* discipline_of, and the storage bridge. It performs no container resolution:
+* deciding which strategy a container draws upon (an explicit alias, an
+* allocator_type, an inline extent) is container-domain and lives with the
+* container memory traits, which feed their resolved strategy into
+* discipline_of.
+*   Portability. C++11 baseline; `_v` companions degrade with the language
+* exactly as the rest of the meta layer's do.
 *
-*   THE BRIDGE TO STORAGE:
-*   The discipline partly determines the siting of meta/storage.hpp.  A
-* descriptive-only strategy is inline, so it implies STATIC storage; an
-* individual or pooled discipline draws from an acquired region, so each implies
-* DYNAMIC storage (a heap or pool takes an allocator, and static storage takes
-* none).  An ARENA is the one discipline that does NOT fix the siting - a bump
-* allocator may run over an inline buffer (static) or a heap buffer (dynamic) -
-* so it implies no siting.  discipline_implies_siting / discipline_siting_consistent
-* state this at the value level.
+* HOW TO USE
+* ----------
+*   Include it and read discipline_of<S>::value for a strategy S;
+* discipline_implies_siting and discipline_siting_consistent relate a discipline
+* to storage.hpp's siting.
 *
-*   STRATEGY-AGNOSTIC:
-*   This header owns the discipline vocabulary, its algebra, a carrier, the
-* contract-reading detection, the strategy-level classifier discipline_of, and
-* the storage bridge.  It performs NO container resolution: deciding which
-* strategy a CONTAINER draws upon (an explicit alias, an allocator_type, an
-* inline extent) is container-domain and lives with the container memory traits,
-* which feed their resolved strategy into discipline_of.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   PORTABILITY:
-*   C++11 baseline; `_v` companions degrade with the language exactly as the
-* rest of the meta layer's do.
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/memory_discipline.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  The memory-discipline taxonomy
+1.  THE MEMORY-DISCIPLINE TAXONOMY
     ------------------------------
-2.  Discipline algebra
+2.  DISCIPLINE ALGEBRA
     ------------------
-3.  Type-level carrier
+3.  TYPE-LEVEL CARRIER
     ------------------
-4.  Cross-axis bridge to Storage
+4.  CROSS-AXIS BRIDGE TO STORAGE
     ----------------------------
-5.  Strategy-contract detection
+5.  STRATEGY-CONTRACT DETECTION
     ---------------------------
-6.  Strategy-level classifier
+6.  STRATEGY-LEVEL CLASSIFIER
     -------------------------
 */
 
@@ -97,20 +110,20 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::integral_constant
 // djinterp
-#include "../djinterp.hpp"      // framework root
-#include "./type_utility.hpp"      // clean_t
-#include "./trait_detect.hpp"   // D_VOID_T, D_TYPE_TRAIT_* detection macros
-#include "./storage.hpp"        // storage_duration, components (storage bridge)
+#include "../djinterp.hpp"     // framework root
+#include "./type_utility.hpp"  // clean_t
+#include "./trait_detect.hpp"  // D_VOID_T, D_TYPE_TRAIT_* detection macros
+#include "./storage.hpp"       // storage_duration, components (storage bridge)
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  The memory-discipline taxonomy
+// 1.  THE MEMORY-DISCIPLINE TAXONOMY
 //==============================================================================
 
 // DMemoryDiscipline
@@ -123,10 +136,14 @@ struct DMemoryDiscipline
     enum value
     {
         unknown,     // not a recognisable strategy
-        none,        // allocates nothing: the container embeds its cells (inline / descriptive)
-        individual,  // per-object alloc & free, any order, NOT pointer-stable (general heap)
-        pooled,      // per-object alloc & free, POINTER-STABLE fixed slots (pool: individual refinement)
-        arena        // cohort reclaimed together; no per-object free (region / bump)
+        none,        // allocates nothing: the container embeds its cells
+                     // (inline / descriptive)
+        individual,  // per-object alloc & free, any order, NOT pointer-stable
+                     // (general heap)
+        pooled,      // per-object alloc & free, POINTER-STABLE fixed slots
+                     // (pool: individual refinement)
+        arena        // cohort reclaimed together; no per-object free (region /
+                     // bump)
     };
 };
 
@@ -135,7 +152,7 @@ using memory_discipline = DMemoryDiscipline;
 
 
 //==============================================================================
-// 2.  Discipline algebra
+// 2.  DISCIPLINE ALGEBRA
 //==============================================================================
 //   Plain `constexpr` predicates and a name, usable in constant expressions
 // (including the static initializers of the traits below) regardless of the
@@ -144,7 +161,8 @@ using memory_discipline = DMemoryDiscipline;
 // is_no_allocation_discipline
 //   function: true iff the strategy allocates nothing (descriptive / inline).
 constexpr
-bool is_no_allocation_discipline(
+bool
+is_no_allocation_discipline(
     DMemoryDiscipline::value _d
 ) noexcept
 {
@@ -154,7 +172,8 @@ bool is_no_allocation_discipline(
 // is_individual_discipline
 //   function: true iff the discipline is the plain (NOT pointer-stable) heap.
 constexpr
-bool is_individual_discipline(
+bool
+is_individual_discipline(
     DMemoryDiscipline::value _d
 ) noexcept
 {
@@ -164,7 +183,8 @@ bool is_individual_discipline(
 // is_pooled_discipline
 //   function: true iff the discipline is a pointer-stable pool.
 constexpr
-bool is_pooled_discipline(
+bool
+is_pooled_discipline(
     DMemoryDiscipline::value _d
 ) noexcept
 {
@@ -174,7 +194,8 @@ bool is_pooled_discipline(
 // is_arena_discipline
 //   function: true iff the discipline is an arena / region (cohort release).
 constexpr
-bool is_arena_discipline(
+bool
+is_arena_discipline(
     DMemoryDiscipline::value _d
 ) noexcept
 {
@@ -184,7 +205,8 @@ bool is_arena_discipline(
 // is_unknown_discipline
 //   function: true iff the discipline could not be determined.
 constexpr
-bool is_unknown_discipline(
+bool
+is_unknown_discipline(
     DMemoryDiscipline::value _d
 ) noexcept
 {
@@ -196,7 +218,8 @@ bool is_unknown_discipline(
 // pooled.  Use this when "frees one object at a time" matters and pointer
 // stability does not.
 constexpr
-bool is_individual_family_discipline(
+bool
+is_individual_family_discipline(
     DMemoryDiscipline::value _d
 ) noexcept
 {
@@ -208,7 +231,8 @@ bool is_individual_family_discipline(
 //   function: true iff the discipline actually acquires storage at runtime -
 // individual, pooled, OR arena (i.e. everything but none / unknown).
 constexpr
-bool discipline_allocates(
+bool
+discipline_allocates(
     DMemoryDiscipline::value _d
 ) noexcept
 {
@@ -221,7 +245,8 @@ bool discipline_allocates(
 //   function: a stable human-readable spelling, for diagnostics and agent-
 // facing summaries.
 constexpr
-const char* memory_discipline_name(
+const char*
+memory_discipline_name(
     DMemoryDiscipline::value _d
 ) noexcept
 {
@@ -234,7 +259,7 @@ const char* memory_discipline_name(
 
 
 //==============================================================================
-// 3.  Type-level carrier
+// 3.  TYPE-LEVEL CARRIER
 //==============================================================================
 
 // memory_discipline_constant
@@ -245,15 +270,20 @@ using memory_discipline_constant =
 
 // unknown_discipline / none_discipline / ...
 //   type: named carriers for the five values, for tag dispatch.
-using unknown_discipline    = memory_discipline_constant<DMemoryDiscipline::unknown>;
-using none_discipline       = memory_discipline_constant<DMemoryDiscipline::none>;
-using individual_discipline = memory_discipline_constant<DMemoryDiscipline::individual>;
-using pooled_discipline     = memory_discipline_constant<DMemoryDiscipline::pooled>;
-using arena_discipline      = memory_discipline_constant<DMemoryDiscipline::arena>;
+using unknown_discipline =
+    memory_discipline_constant<DMemoryDiscipline::unknown>;
+using none_discipline =
+    memory_discipline_constant<DMemoryDiscipline::none>;
+using individual_discipline =
+    memory_discipline_constant<DMemoryDiscipline::individual>;
+using pooled_discipline =
+    memory_discipline_constant<DMemoryDiscipline::pooled>;
+using arena_discipline =
+    memory_discipline_constant<DMemoryDiscipline::arena>;
 
 
 //==============================================================================
-// 4.  Cross-axis bridge to Storage
+// 4.  CROSS-AXIS BRIDGE TO STORAGE
 //==============================================================================
 //   The discipline partly fixes the siting (meta/storage.hpp).  These value-
 // level helpers state which; the per-type check lives with the container memory
@@ -265,14 +295,18 @@ using arena_discipline      = memory_discipline_constant<DMemoryDiscipline::aren
 // dynamic (an acquired region; static storage takes no allocator); arena ->
 // unknown (a bump may run over inline OR heap storage).
 constexpr
-DStorageDuration::value discipline_implies_siting(
+DStorageDuration::value
+discipline_implies_siting(
     DMemoryDiscipline::value _d
 ) noexcept
 {
-    return ( _d == DMemoryDiscipline::none       ? DStorageDuration::static_storage
-           : _d == DMemoryDiscipline::individual ? DStorageDuration::dynamic_storage
-           : _d == DMemoryDiscipline::pooled     ? DStorageDuration::dynamic_storage
-           :                                       DStorageDuration::unknown );
+    return ( _d == DMemoryDiscipline::none
+                 ? DStorageDuration::static_storage
+           : _d == DMemoryDiscipline::individual
+                 ? DStorageDuration::dynamic_storage
+           : _d == DMemoryDiscipline::pooled
+                 ? DStorageDuration::dynamic_storage
+                 : DStorageDuration::unknown );
 }
 
 // discipline_siting_consistent
@@ -282,7 +316,8 @@ DStorageDuration::value discipline_implies_siting(
 // discipline paired with purely static storage (an allocator over inline cells)
 // is the contradiction this catches.
 constexpr
-bool discipline_siting_consistent(
+bool
+discipline_siting_consistent(
     DMemoryDiscipline::value _d,
     DStorageDuration::value  _s
 ) noexcept
@@ -296,7 +331,7 @@ bool discipline_siting_consistent(
 
 
 //==============================================================================
-// 5.  Strategy-contract detection
+// 5.  STRATEGY-CONTRACT DETECTION
 //==============================================================================
 //   The three facts the discipline is read from, each detected (and, for the
 // booleans, read) from the strategy's own declared surface.  cv-ref is stripped
@@ -305,8 +340,9 @@ bool discipline_siting_consistent(
 // has_strategy_kind_signal
 //   trait: detects the `strategy_storage_kind` constant - the marker that a
 // type IS a memory strategy (it advertises a storage discipline).  Named with a
-// _signal suffix to stay distinct from the memory core's has_strategy_kind_constant,
-// so the two may co-exist in one translation unit during reconciliation.
+// _signal suffix to stay distinct from the memory core's
+// has_strategy_kind_constant, so the two may co-exist in one translation unit
+// during reconciliation.
 D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_strategy_kind_signal, strategy_storage_kind)
 
 // has_element_allocate_signal
@@ -351,7 +387,7 @@ NS_END  // internal
 
 
 //==============================================================================
-// 6.  Strategy-level classifier
+// 6.  STRATEGY-LEVEL CLASSIFIER
 //==============================================================================
 
 // discipline_of

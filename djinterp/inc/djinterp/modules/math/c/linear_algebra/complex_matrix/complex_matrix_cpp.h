@@ -53,7 +53,8 @@ TABLE OF CONTENTS
                                            // d_internal_math_abs_*, _nan_*
 #include "../../core/float_order.h"        // d_internal_math_binade_of_*,
                                            // _pow2_*
-#include "../../core/math_common.h"        // D_MATH_FN, D_MATH_FN_KERNEL
+#include "../../core/math_common.h"        // D_CONSTEXPR_CPP14_INLINE,
+                                           // D_MATH_FN_KERNEL
 #include "../vector/vector.h"              // d_internal_vector_acc_*: the
                                            // compensated
                                            // sums
@@ -111,7 +112,7 @@ d_complex_matrix_lu_solve(
     return d_complex_matrix_lu_solve_f(_lu, _perm, _n, _b, _x);
 }
 
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_complex_matrix_lu_det(
     const struct dj_complex_f* _lu,
     size_t                     _n,
@@ -439,7 +440,7 @@ d_complex_matrix_lu_solve(
     return d_complex_matrix_lu_solve_dbl(_lu, _perm, _n, _b, _x);
 }
 
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_complex_matrix_lu_det(
     const struct dj_complex_dbl* _lu,
     size_t                       _n,
@@ -772,7 +773,7 @@ d_complex_matrix_lu_solve(
     return d_complex_matrix_lu_solve_ldbl(_lu, _perm, _n, _b, _x);
 }
 
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_complex_matrix_lu_det(
     const struct dj_complex_ldbl* _lu,
     size_t                        _n,

@@ -29,6 +29,36 @@
 *   database_table.hpp builds on this header too. The header needs C++17
 * (std::optional, std::variant) and below it compiles to nothing.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/sqlite/sqlite.hpp"
+*     using namespace djinterp::db;
+*     sqlite::sqlite_connection db("app.db");
+*     db.connect();
+*     {
+*         transaction tx(db);
+*         db.execute_update("INSERT INTO t (x) VALUES (1)");
+*         tx.commit();
+*     }
+*     auto rows = db.execute_query("SELECT x FROM t");
+*     while (rows->next())
+*         std::cout << rows->get_long(0).value_or(0) << '\n';
+*
+*   A program includes a vendor's header, which brings this one; code written
+* against connection<Derived> runs on any vendor's connection. Link
+* database.cpp.
+*
+* OPTIONS
+* -------
+*   connection_config names a connection, and parse_connection_string reads one
+* from a string; transaction takes an isolation_level, and connection_pool a
+* pool_config.
+*
+* CONFIGURATION
+* -------------
+*   C++17, below which the header compiles to nothing; it has no knob of its
+* own.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/database.hpp
 * link(s):   TBA
@@ -120,8 +150,7 @@ TABLE OF CONTENTS
 
 // std
 #include <algorithm>    // std::find_if
-#include <chrono>       // std::chrono::milliseconds, system_clock,
-                        // steady_clock
+#include <chrono>       // std::chrono::milliseconds, system_clock, steady_clock
 #include <cstddef>      // std::size_t, std::ptrdiff_t
 #include <functional>   // std::function
 #include <map>          // std::map
@@ -134,14 +163,17 @@ TABLE OF CONTENTS
 #include <variant>      // std::variant, std::monostate
 #include <vector>       // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
-#include "db_common.hpp"            // NS_DB
-#include "../c/db_common.h"                    // D_DB_INVALID_ARGUMENT, the D_DB_* codes
-#include "../../../cpp/meta/type_traits.hpp" // is_detected, conjunction,
-                                    // disjunction
+#include "../../../cpp/djinterp.hpp"          // framework root
+#include "db_common.hpp"                      // NS_DB
+#include "../c/db_common.h"                   // D_DB_INVALID_ARGUMENT,
+                                              // the D_DB_* codes
+#include "../../../cpp/meta/type_traits.hpp"  // is_detected, conjunction,
+                                              // disjunction
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t, int64_t,
-                                                // uint8_t, uint16_t
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
+                                                       // int64_t, uint8_t,
+                                                       // uint16_t
+
 
 NS_DJINTERP
 NS_DB

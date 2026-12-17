@@ -1,60 +1,80 @@
 /*******************************************************************************
 * djinterp [container]                                        nary_tree_node.hpp
 *
-* N-ary tree node:
-*   LCRS-based n-ary tree node carrying parent, first_child,
-* last_child, next_sibling, and prev_sibling links.  The five-pointer
-* layout enables O(1) append, prepend, detach, insert_after, and
-* insert_before - the full set of operations advertised by the
-* framework's `o1_*_nary_tree` concepts.
+* DNaryTreeNode: the five-link LCRS node of the n-ary tree.
+*   LCRS-based n-ary tree node carrying parent, first_child, last_child,
+* next_sibling, and prev_sibling links. The five-pointer layout enables O(1)
+* append, prepend, detach, insert_after, and insert_before - the full set of
+* operations advertised by the framework's `o1_*_nary_tree` concepts.
+*   Built on `DLinkedNode<Type, 5, DNaryTreeNode<Type>*>`: the fixed-slot link
+* array, constructors, and `data()` / `null_link()` utilities are reused from
+* DLinkedNode, while this header layers named link accessors and structural
+* queries on top.
+*   The link type is fixed to `DNaryTreeNode<Type>*` rather than the DLinkedNode
+* default of `self*`. Doing so causes resolve_self_t to leave the type alone, so
+* `link_type` resolves to the actual derived class and callers never need a
+* downcast to navigate. The trade-off is that this node form is locked to
+* raw-pointer linking; arena-backed (index-handle) and smart-pointer variants
+* will live in their own headers when needed, mirroring the same layout.
+*   Template parameters:
+*     Type - user-facing payload type.
+*   Slot assignments (stable across the framework):
+*     0 - parent
+*     1 - first_child
+*     2 - last_child
+*     3 - next_sibling
+*     4 - prev_sibling
+*   Public interface:
+*     - data()                      payload access (from DLinkedNode)
+*     - parent(), first_child(),    typed link reads, const-correct
+*       last_child(), next_sibling(),
+*       prev_sibling()
+*     - is_leaf(), is_root()        structural queries
+*     - child_count()               O(child_count) sibling walk
+*     - null_link()                 sentinel value (from DLinkedNode)
+*   Private interface (friended to nary_tree):
+*     - parent_slot(), first_child_slot(),
+*       last_child_slot(), next_sibling_slot(),
+*       prev_sibling_slot()         mutable slot references for the
+*                                   tree's link helpers
 *
-*   Built on `DLinkedNode<Type, 5, DNaryTreeNode<Type>*>`: the
-* fixed-slot link array, constructors, and `data()` / `null_link()`
-* utilities are reused from DLinkedNode, while this header layers
-* named link accessors and structural queries on top.
+* HOW TO USE
+* ----------
+*   Include it and link DNaryTreeNode<T> objects through parent, first_child,
+* last_child, next_sibling and prev_sibling; DNaryTree owns the slots that
+* change them.
 *
-*   The link type is fixed to `DNaryTreeNode<Type>*` rather than
-* the DLinkedNode default of `self*`.  Doing so causes resolve_self_t
-* to leave the type alone, so `link_type` resolves to the actual
-* derived class and callers never need a downcast to navigate.  The
-* trade-off is that this node form is locked to raw-pointer linking;
-* arena-backed (index-handle) and smart-pointer variants will live in
-* their own headers when needed, mirroring the same layout.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-* TEMPLATE PARAMETERS:
-*   Type - user-facing payload type.
-*
-* SLOT ASSIGNMENTS (stable across the framework):
-*   0 - parent
-*   1 - first_child
-*   2 - last_child
-*   3 - next_sibling
-*   4 - prev_sibling
-*
-* PUBLIC INTERFACE:
-*   - data()                      payload access (from DLinkedNode)
-*   - parent(), first_child(),    typed link reads, const-correct
-*     last_child(), next_sibling(),
-*     prev_sibling()
-*   - is_leaf(), is_root()        structural queries
-*   - child_count()               O(child_count) sibling walk
-*   - null_link()                 sentinel value (from DLinkedNode)
-*
-* PRIVATE INTERFACE (friended to nary_tree):
-*   - parent_slot(), first_child_slot(),
-*     last_child_slot(), next_sibling_slot(),
-*     prev_sibling_slot()         mutable slot references for the
-*                                 tree's link helpers
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree_node.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
-#ifndef DJINTERP_CONTAINER_TREE_NARY_NARY_TREE_NODE_HPP
-#define DJINTERP_CONTAINER_TREE_NARY_NARY_TREE_NODE_HPP 1
+/*
+TABLE OF CONTENTS
+=================
+1.  N-ARY TREE NODE
+    ---------------
+    1.  re-exported aliases
+    2.  constructors / destructor / assignment
+    3.  payload access
+    4.  typed link accessors - read-only, const-correct
+    5.  structural queries
+    6.  utilities
+    7.  mutable slot references
+*/
+
+#ifndef DJINTERP_CONTAINER_TREE_NARY_TREE_NODE_HPP
+#define DJINTERP_CONTAINER_TREE_NARY_TREE_NODE_HPP 1
 
 // FLOOR, FOR NOW: below C++14 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -63,10 +83,10 @@
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>  // std::size_t
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../node/linked_node.hpp"
+#include "../../../djinterp.hpp"       // framework root
+#include "../../node/linked_node.hpp"  // DLinkedNode
 
 
 NS_DJINTERP
@@ -80,9 +100,8 @@ NS_DJINTERP
     // template parameters mirror nary_tree.hpp's signature - THREE POSITIONAL
     // POLICIES AND A TRAILING OPTION PACK. The pack is what carries the
     // framework's per-axis options (container_options.hpp) into the container,
-    // and it
-    // must appear here or the friendship below will not match the class it
-    // names and every link helper loses slot access.
+    // and it must appear here or the friendship below will not match the class
+    // it names and every link helper loses slot access.
     template<typename    ValueType,
              typename    Allocator,
              typename    LockPolicy,
@@ -109,9 +128,9 @@ NS_DJINTERP
 
     NS_END  // internal
 
-    // =========================================================================
-    // I.   N-ARY TREE NODE
-    // =========================================================================
+    //==========================================================================
+    // 1.  N-ARY TREE NODE
+    //==========================================================================
 
     // DNaryTreeNode
     //   class: LCRS n-ary tree node built on DLinkedNode<T, 5>. Storage and
@@ -137,10 +156,8 @@ NS_DJINTERP
         friend class DNaryTree;
 
     public:
-        // -----------------------------------------------------------------
-        // re-exported aliases
-        // -----------------------------------------------------------------
-
+        // 1.1    re-exported aliases
+        //----------------------------------------------------------------------
         using typename base::value_type;
         using typename base::edges_type;
         using typename base::size_type;
@@ -149,10 +166,8 @@ NS_DJINTERP
         using link_type        = DNaryTreeNode*;
         using const_link_type  = const DNaryTreeNode*;
 
-        // -----------------------------------------------------------------
-        // constructors / destructor / assignment
-        // -----------------------------------------------------------------
-
+        // 1.2    constructors / destructor / assignment
+        //----------------------------------------------------------------------
         // forward all of DLinkedNode's constructors (default, value-copy,
         // value-move, value+edges)
         using base::base;
@@ -163,28 +178,27 @@ NS_DJINTERP
         DNaryTreeNode(
             const DNaryTreeNode&
         ) = delete;
+
         DNaryTreeNode(
             DNaryTreeNode&&
         ) = delete;
+
         DNaryTreeNode& operator=(
             const DNaryTreeNode&
         ) = delete;
+
         DNaryTreeNode& operator=(
             DNaryTreeNode&&
         ) = delete;
 
         ~DNaryTreeNode() = default;
 
-        // -----------------------------------------------------------------
-        // payload access
-        // -----------------------------------------------------------------
-
+        // 1.3    payload access
+        //----------------------------------------------------------------------
         using base::data;
 
-        // -----------------------------------------------------------------
-        // typed link accessors - read-only, const-correct
-        // -----------------------------------------------------------------
-
+        // 1.4    typed link accessors - read-only, const-correct
+        //----------------------------------------------------------------------
         // parent
         //   returns the parent link, or null if this node is a root.
         D_CONSTEXPR
@@ -266,10 +280,8 @@ NS_DJINTERP
                 internal::nary_link_prev_sibling>();
         }
 
-        // -----------------------------------------------------------------
-        // structural queries
-        // -----------------------------------------------------------------
-
+        // 1.5    structural queries
+        //----------------------------------------------------------------------
         // is_leaf
         //   returns true when no children are linked.
         D_CONSTEXPR
@@ -308,18 +320,15 @@ NS_DJINTERP
             return n;
         }
 
-        // -----------------------------------------------------------------
-        // utilities
-        // -----------------------------------------------------------------
-
+        // 1.6    utilities
+        //----------------------------------------------------------------------
         using base::null_link;
 
     private:
-        // -----------------------------------------------------------------
-        // mutable slot references - only nary_tree (friend) uses
-        // these to splice nodes in and out of the topology
-        // -----------------------------------------------------------------
-
+        // 1.7    mutable slot references
+        //----------------------------------------------------------------------
+        // only DNaryTree, a friend, uses these, to splice nodes in and out of
+        // the topology
         D_CONSTEXPR
         link_type& m_parent_slot() noexcept
         {
@@ -360,4 +369,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_NARY_NARY_TREE_NODE_HPP
+#endif  // DJINTERP_CONTAINER_TREE_NARY_TREE_NODE_HPP

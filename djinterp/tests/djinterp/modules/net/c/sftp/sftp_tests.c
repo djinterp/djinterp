@@ -18,9 +18,9 @@
 * path:      /tests/djinterp/modules/net/c/sftp/sftp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
-#include "./sftp_tests.h"  // the suite
+#include "./sftp_tests.h"  // corresponding header
 // std
 #include <errno.h>    // errno, EINTR
 #include <signal.h>   // signal, SIGPIPE
@@ -78,7 +78,7 @@ d_tests_sftp_held(
 
 // D_TESTS_SFTP_CHECK
 //   macro: one check of the open test, recorded with its condition's text,
-// file and line.
+// file and line.  A macro, so that the text and the line are the caller's.
 #define D_TESTS_SFTP_CHECK(c)                                                  \
     d_tests_sftp_held(d_test_suite_check(g_suite,                              \
                                          ((c) ? true : false),                 \
@@ -1985,10 +1985,11 @@ t_failing_2(void)
             D_TESTS_SFTP_CHECK(
                 d_sftp_client_open_connection(&g_client,
                                               &f.base) == D_SFTP_OK);
-            for (i = 0; ( (i < count)                              &&
-                          (d_sftp_client_mkdir(&g_client,
-                                               "d",
-                                               NULL) == D_SFTP_OK) );
+            for (i = 0;
+                 ( (i < count)                              &&
+                   (d_sftp_client_mkdir(&g_client,
+                                        "d",
+                                        NULL) == D_SFTP_OK) );
                  i++)
             {
             }
@@ -2196,13 +2197,12 @@ fake_transfer_round(
         (D_SFTP_EXT_POSIX_RENAME | D_SFTP_EXT_FSYNC | D_SFTP_EXT_LIMITS));
     D_TESTS_SFTP_CHECK( (g_client.read_size == 20000) &&
                         (g_client.write_size == 30000) );
-    D_TESTS_SFTP_CHECK(
-        d_sftp_client_put(&g_client,
-                          "blob",
-                          NULL,
-                          source_mem,
-                          &s) ==
-        D_SFTP_OK);
+    D_TESTS_SFTP_CHECK(d_sftp_client_put(&g_client,
+                                         "blob",
+                                         NULL,
+                                         source_mem,
+                                         &s) ==
+                       D_SFTP_OK);
     D_TESTS_SFTP_CHECK( (g_fake.files[0].size == sizeof g_blob) &&
                         (!memcmp(g_fake.files[0].data,
                                  g_blob,
@@ -2275,13 +2275,12 @@ fake_transfer_round(
                                             "dir",
                                             &a) == D_SFTP_OK)     &&
                         (a.size == sizeof g_blob) );
-    D_TESTS_SFTP_CHECK(
-        d_sftp_client_open_file(&g_client,
-                                "dir",
-                                D_SFTP_OPEN_READ,
-                                NULL,
-                                &h) ==
-        D_SFTP_OK);
+    D_TESTS_SFTP_CHECK(d_sftp_client_open_file(&g_client,
+                                               "dir",
+                                               D_SFTP_OPEN_READ,
+                                               NULL,
+                                               &h) ==
+                       D_SFTP_OK);
     D_TESTS_SFTP_CHECK( (d_sftp_client_read(&g_client,
                                             &h,
                                             1000,
@@ -2443,13 +2442,12 @@ t_fake_2(void)
         D_TESTS_SFTP_CHECK(fake_open() == D_SFTP_OK);
         {
             struct dj_tests_sftp_source s = { g_blob, 10, 0, 0 };
-            D_TESTS_SFTP_CHECK(
-                d_sftp_client_put(&g_client,
-                                  "f",
-                                  NULL,
-                                  source_mem,
-                                  &s) ==
-                D_SFTP_OK);
+            D_TESTS_SFTP_CHECK(d_sftp_client_put(&g_client,
+                                                 "f",
+                                                 NULL,
+                                                 source_mem,
+                                                 &s) ==
+                               D_SFTP_OK);
         }
         D_TESTS_SFTP_CHECK(d_sftp_client_stat(&g_client,
                                               "f",
@@ -2467,13 +2465,12 @@ t_fake_2(void)
         D_TESTS_SFTP_CHECK(fake_open() == D_SFTP_OK);
         {
             struct dj_tests_sftp_source s = { g_blob, 10, 0, 0 };
-            D_TESTS_SFTP_CHECK(
-                d_sftp_client_put(&g_client,
-                                  "f",
-                                  NULL,
-                                  source_mem,
-                                  &s) ==
-                D_SFTP_OK);
+            D_TESTS_SFTP_CHECK(d_sftp_client_put(&g_client,
+                                                 "f",
+                                                 NULL,
+                                                 source_mem,
+                                                 &s) ==
+                               D_SFTP_OK);
         }
         D_TESTS_SFTP_CHECK(d_sftp_client_stat(&g_client,
                                               "f",
@@ -2630,13 +2627,12 @@ t_over_ssh(void)
                                                      D_SFTP_EXT_FSYNC        |
                                                      D_SFTP_EXT_LIMITS)) &&
                             (g_client.read_size == 20000) );
-        D_TESTS_SFTP_CHECK(
-            d_sftp_client_put(&g_client,
-                              "blob",
-                              NULL,
-                              source_mem,
-                              &s) ==
-            D_SFTP_OK);
+        D_TESTS_SFTP_CHECK(d_sftp_client_put(&g_client,
+                                             "blob",
+                                             NULL,
+                                             source_mem,
+                                             &s) ==
+                           D_SFTP_OK);
         g_sink.len = 0;
         D_TESTS_SFTP_CHECK( (d_sftp_client_get(&g_client,
                                                "blob",
@@ -2828,11 +2824,10 @@ toy_refused(
                         (!g_client.owns_channel) &&
                         (!g_client.buffer)       &&
                         (!g_client.connection) );
-    D_TESTS_SFTP_CHECK(
-        (_open_fails != D_SSH_OK)
-            ? toy.opened == 0
-            : ( (toy.channels[0].freed) &&
-                (toy.channels[0].requests == 1) ));
+    D_TESTS_SFTP_CHECK((_open_fails != D_SSH_OK)
+                           ? toy.opened == 0
+                           : ( (toy.channels[0].freed) &&
+                               (toy.channels[0].requests == 1) ));
     d_sftp_client_close(&g_client);
     (void)d_ssh_disconnect(&session,
                            NULL);
@@ -3084,13 +3079,12 @@ t_real(void)
         struct dj_sftp_attributes perm = {
             D_SFTP_ATTR_PERMISSIONS, 0, 0, 0, 0600, 0, 0
         };
-        D_TESTS_SFTP_CHECK(
-            d_sftp_client_put(&g_client,
-                              p1,
-                              &perm,
-                              source_mem,
-                              &src) ==
-            D_SFTP_OK);
+        D_TESTS_SFTP_CHECK(d_sftp_client_put(&g_client,
+                                             p1,
+                                             &perm,
+                                             source_mem,
+                                             &src) ==
+                           D_SFTP_OK);
         D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&g_client,
                                                 p1,
                                                 &a) == D_SFTP_OK) &&
@@ -3151,13 +3145,12 @@ t_real(void)
                                            6,
                                            0,
                                            0 };
-        D_TESTS_SFTP_CHECK(
-            d_sftp_client_put(&g_client,
-                              p2,
-                              NULL,
-                              source_mem,
-                              &src) ==
-            D_SFTP_OK);
+        D_TESTS_SFTP_CHECK(d_sftp_client_put(&g_client,
+                                             p2,
+                                             NULL,
+                                             source_mem,
+                                             &src) ==
+                           D_SFTP_OK);
     }
     D_TESTS_SFTP_CHECK(d_sftp_client_rename(&g_client,
                                             p1,
@@ -3186,12 +3179,11 @@ t_real(void)
                                     D_SFTP_OPEN_READ | D_SFTP_OPEN_WRITE,
                                     NULL,
                                     &h) == D_SFTP_OK);
-        D_TESTS_SFTP_CHECK(
-            d_sftp_client_write(&g_client,
-                                &h,
-                                100,
-                                "patched",
-                                7) == D_SFTP_OK);
+        D_TESTS_SFTP_CHECK(d_sftp_client_write(&g_client,
+                                               &h,
+                                               100,
+                                               "patched",
+                                               7) == D_SFTP_OK);
         D_TESTS_SFTP_CHECK( (d_sftp_client_read(&g_client,
                                                 &h,
                                                 100,
@@ -3204,14 +3196,13 @@ t_real(void)
                                      7)) );
         D_TESTS_SFTP_CHECK(d_sftp_client_fsync(&g_client,
                                                &h) == D_SFTP_OK);
-        D_TESTS_SFTP_CHECK(
-            d_sftp_client_read(&g_client,
-                               &h,
-                               1u << 21,
-                               b,
-                               sizeof b,
-                               &got) ==
-            D_SFTP_ERROR_EOF);
+        D_TESTS_SFTP_CHECK(d_sftp_client_read(&g_client,
+                                              &h,
+                                              1u << 21,
+                                              b,
+                                              sizeof b,
+                                              &got) ==
+                           D_SFTP_ERROR_EOF);
         D_TESTS_SFTP_CHECK(d_sftp_client_close_file(&g_client,
                                                     &h) ==
                            D_SFTP_OK);
@@ -3393,18 +3384,18 @@ t_ssh_errors_to_net(void)
 }
 
 // dj_tests_sftp_case
-//   struct: a row of D_TESTS_SFTP_CASES: a test's name, or NULL to go on in
-// the test above, and the function that makes its checks.
+//   struct: a row of dj_internal_tests_sftp_cases: a test's name, or NULL
+// to go on in the test above, and the function that makes its checks.
 struct dj_tests_sftp_case
 {
     const char* name;
     void        (*run)(void);
 };
 
-// D_TESTS_SFTP_CASES
+// dj_internal_tests_sftp_cases
 //   constant: the suite's tests, in the order run. A row with no name runs in
 // the test above it: it continues a scenario cut where it ran past 75 lines.
-static const struct dj_tests_sftp_case D_TESTS_SFTP_CASES[] =
+static const struct dj_tests_sftp_case dj_internal_tests_sftp_cases[] =
 {
     { "codec",                t_codec },
     { "SFTP errors to net",   t_sftp_errors_to_net },
@@ -3425,10 +3416,10 @@ static const struct dj_tests_sftp_case D_TESTS_SFTP_CASES[] =
 /*
 d_tests_sftp
   The suite's section: opens module sftp, then a test per named row of
-  D_TESTS_SFTP_CASES. A peer that vanishes is a failed check, not a dead run, so
-  SIGPIPE is ignored. True if every check passed.
+  dj_internal_tests_sftp_cases. A peer that vanishes is a failed check, not a
+  dead run, so SIGPIPE is ignored. True if every check passed.
   Tests the following:
-  - every row of D_TESTS_SFTP_CASES, in order, each a test of its own
+  - every row of dj_internal_tests_sftp_cases, in order, each a test of its own
   - the integration test, skipped where SFTP_TEST_* do not name a server
 */
 bool
@@ -3436,8 +3427,8 @@ d_tests_sftp(
     struct dj_test_suite* _suite
 )
 {
-    const size_t COUNT  = sizeof(D_TESTS_SFTP_CASES) /
-                          sizeof(D_TESTS_SFTP_CASES[0]);
+    const size_t COUNT  = sizeof(dj_internal_tests_sftp_cases) /
+                          sizeof(dj_internal_tests_sftp_cases[0]);
     const size_t before = g_failed;
 
     g_suite = _suite;
@@ -3455,13 +3446,13 @@ d_tests_sftp(
     for (size_t i = 0u; i < COUNT; ++i)
     {
         // a named row opens a test; the rows after it belong to it
-        if (D_TESTS_SFTP_CASES[i].name)
+        if (dj_internal_tests_sftp_cases[i].name)
         {
             (void)d_test_suite_test(_suite,
-                                    D_TESTS_SFTP_CASES[i].name);
+                                    dj_internal_tests_sftp_cases[i].name);
         }
 
-        D_TESTS_SFTP_CASES[i].run();
+        dj_internal_tests_sftp_cases[i].run();
     }
 
     // the download buffer goes with the run, so another run starts empty

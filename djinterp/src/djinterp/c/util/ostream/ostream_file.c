@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/ostream/ostream_file.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream_file.h"  // corresponding header
 // std
@@ -23,10 +23,11 @@
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
 #include "../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
 #include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_open, d_file_close_fd, O_*
-#include "../../../../../inc/djinterp/c/filesys/file_io.h"  // d_file_write_fd, ssize_t
+#include "../../../../../inc/djinterp/c/filesys/file_io.h"   // d_file_write_fd,
+                                                             // ssize_t
 #include "../../../../../inc/djinterp/config/c/filesys/cfg_file_io.h"  // D_CFG_FILE_WRITE_CREATE_MODE
 #include "../../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_POSIX
-#include "../../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_IS_ON
+#include "../../../../../inc/djinterp/config/cfg_common.h"   // D_CFG_IS_ON
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 // platform
@@ -200,10 +201,8 @@ d_internal_ostream_open_failed(
     int                _reason
 )
 {
-    struct dj_pack_sink none;
-
-    none.write   = NULL;
-    none.context = NULL;
+    struct dj_pack_sink none = { .write   = NULL,
+                                 .context = NULL };
 
     (void)d_ostream_init(_os,
                          none,
@@ -358,9 +357,7 @@ d_internal_ostream_open_append(
     const char*        _path
 )
 {
-    struct dj_internal_ostream_append* append;
-    struct dj_pack_sink                sink;
-    const int                          fd =
+    const int fd =
         d_file_open(_path,
                     O_WRONLY | O_CREAT | O_APPEND,
                     (int)D_CFG_FILE_WRITE_CREATE_MODE);
@@ -370,6 +367,7 @@ d_internal_ostream_open_append(
         return 0;
     }
 
+    struct dj_internal_ostream_append* append = NULL;
     append = (struct dj_internal_ostream_append*)malloc(sizeof(*append));
 
     if (append == NULL)
@@ -380,14 +378,39 @@ d_internal_ostream_open_append(
         return 0;
     }
 
-    append->fd   = fd;
-    sink.write   = &d_internal_ostream_append_write;
-    sink.context = append;
+    append->fd               = fd;
+    struct dj_pack_sink sink = { .write   = &d_internal_ostream_append_write,
+                                 .context = append };
 
     return d_ostream_init(_os,
                           sink,
                           &dj_internal_ostream_append_ops,
                           D_OSTREAM_OWNS_CONTEXT);
+}
+
+#else  // !(D_INTERNAL_OSTREAM_FILE_APPENDS == 1)
+
+/**
+ * @brief Opens nothing: this build's c/filesys has no descriptors to append
+ *        through.
+ *
+ * @param[out] _os    the stream; untouched.
+ * @param[in]  _path  the file's path.
+ * @return 0, with errno ENOSYS, so the caller falls back to stdio.
+ */
+static
+int32_t
+d_internal_ostream_open_append(
+    struct dj_ostream* _os,
+    const char*        _path
+)
+{
+    (void)_os;
+    (void)_path;
+
+    errno = ENOSYS;
+
+    return 0;
 }
 
 #endif  // D_INTERNAL_OSTREAM_FILE_APPENDS == 1
@@ -403,10 +426,11 @@ d_ostream_init_file(
     int32_t            _flags
 )
 {
-    struct dj_pack_sink sink;
-
-    sink.write   = (_file != NULL) ? &d_internal_ostream_file_write : NULL;
-    sink.context = _file;
+    struct dj_pack_sink sink =
+        {
+            .write   = (_file != NULL) ? &d_internal_ostream_file_write : NULL,
+            .context = _file
+        };
 
     return d_ostream_init(_os,
                           sink,
@@ -435,7 +459,6 @@ d_ostream_open_file(
         return 0;
     }
 
-#if (D_INTERNAL_OSTREAM_FILE_APPENDS == 1)
     if ( (_append != 0) &&
          (_path != NULL) )
     {
@@ -453,7 +476,6 @@ d_ostream_open_file(
                                                   errno);
         }
     }
-#endif
 
     FILE* const file = (_path != NULL)
                            ? d_file_open_stream(_path,
@@ -467,10 +489,8 @@ d_ostream_open_file(
                                               errno);
     }
 
-    struct dj_pack_sink sink;
-
-    sink.write   = &d_internal_ostream_file_write;
-    sink.context = file;
+    struct dj_pack_sink sink = { .write   = &d_internal_ostream_file_write,
+                                 .context = file };
 
     return d_ostream_init(_os,
                           sink,

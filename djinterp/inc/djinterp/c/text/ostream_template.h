@@ -102,7 +102,7 @@
 * path:      /inc/djinterp/c/text/ostream_template.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -157,7 +157,8 @@ TABLE OF CONTENTS
 #include "./ostream_format.h"         // struct dj_ostream_grouping
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t, uint16_t;
-                                                // INT64_MAX, int64_t, uint64_t
+                                                // RE_STD_HAS_INT64, int64_t,
+                                                // uint64_t
 
 
 D_EXTERN_C_BEGIN
@@ -327,7 +328,7 @@ d_ostream_value_size(
     return value;
 }
 
-#if defined(INT64_MAX)
+#if RE_STD_HAS_INT64
 /**
  * @brief A uint64_t.
  *
@@ -371,7 +372,7 @@ d_ostream_value_int64(
 
     return value;
 }
-#endif  // INT64_MAX
+#endif  // RE_STD_HAS_INT64
 
 /**
  * @brief A boolean.

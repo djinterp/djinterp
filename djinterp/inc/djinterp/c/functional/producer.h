@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/c/functional/producer.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -307,8 +307,8 @@ d_producer_make(
  * @brief Reports whether a producer carries a callable pull step.
  *
  * @param[in] _producer  the producer to inspect; may be NULL.
- * @return A boolean value corresponding to either: - true, if the producer is
- *         non-NULL and its step is set, or - false, otherwise.
+ * @return `true` if the producer is non-NULL and its step is set, `false`
+ *         otherwise.
  */
 bool
 d_producer_is_valid(

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.10.17
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_VPARSE_TESTS_HPP
@@ -34,8 +34,8 @@
 #include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/lr.hpp"        // the LR family
 #include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/notation.hpp"  // parse_grammar
 #include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/peg.hpp"       // the PEG family
-#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/ruleset.hpp"   // ruleset, rule, term
-#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/session.hpp"   // session, frontend
+#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/ruleset.hpp"   // DRuleset, DRule, DTerm
+#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/session.hpp"   // DSession, DFrontend
 
 
 namespace djinterp
@@ -49,9 +49,9 @@ namespace vp = ::djinterp::parsegen::vparse;
 // peg_ops
 //   helper: the PEG operator registry (built once).
 inline
-const vp::op_set& peg_ops()
+const vp::DOpSet& peg_ops()
 {
-    static vp::op_set ops = vp::peg::make_ops();
+    static vp::DOpSet ops = vp::peg::make_ops();
     return ops;
 }
 
@@ -69,10 +69,10 @@ vp::peg::DInstr ins(
 {
     vp::peg::DInstr i;
 
-    i.op  = _op;
-    i.arg = _arg;
-    i.ch  = _ch;
-    i.set = _set;
+    i.m_op  = _op;
+    i.m_arg = _arg;
+    i.m_ch  = _ch;
+    i.m_set = _set;
 
     return i;
 }
@@ -81,11 +81,11 @@ vp::peg::DInstr ins(
 //   helper: the hand-written `S = [0-9]+` parser (with the end-of-input gate),
 // the oracle the generator must reproduce byte-for-byte.
 inline
-vp::peg::program digits_program()
+vp::peg::DProgram digits_program()
 {
     using namespace vp::peg;
     const std::string D = "0123456789";
-    program p;
+    DProgram p;
     p.push_back(ins(CALL,    6));        p.push_back(ins(CHOICE,  5));
     p.push_back(ins(ANY));               p.push_back(ins(COMMIT,  4));
     p.push_back(ins(FAIL));              p.push_back(ins(MATCH));
@@ -100,12 +100,12 @@ vp::peg::program digits_program()
 // end-of-input gate, so it consumes its run and stops, leaving the rest for a
 // following parser.  Used to exercise composition.
 inline
-vp::peg::program run_matcher(
+vp::peg::DProgram run_matcher(
     const std::string& _set
 )
 {
     using namespace vp::peg;
-    program p;
+    DProgram p;
     p.push_back(ins(SET,   -1, 0, _set)); p.push_back(ins(CHOICE, 4));
     p.push_back(ins(SET,   -1, 0, _set)); p.push_back(ins(COMMIT, 1));
     p.push_back(ins(MATCH));
@@ -116,15 +116,15 @@ vp::peg::program run_matcher(
 //   helper: instruction-level program equality.
 inline
 bool same(
-    const vp::peg::program& _a,
-    const vp::peg::program& _b
+    const vp::peg::DProgram& _a,
+    const vp::peg::DProgram& _b
 )
 {
     if (_a.size() != _b.size()) { return false; }
     for (std::size_t i = 0; i < _a.size(); ++i)
     {
-        if ( (_a[i].op  != _b[i].op)  || (_a[i].arg != _b[i].arg) ||
-             (_a[i].ch  != _b[i].ch)  || (_a[i].set != _b[i].set) )
+        if ( (_a[i].m_op  != _b[i].m_op)  || (_a[i].m_arg != _b[i].m_arg) ||
+             (_a[i].m_ch  != _b[i].m_ch)  || (_a[i].m_set != _b[i].m_set) )
         {
             return false;
         }
@@ -136,11 +136,11 @@ bool same(
 //   helper: does the (end-of-input-gated) program accept the whole string?
 inline
 bool accept(
-    const vp::peg::program& _prog,
+    const vp::peg::DProgram& _prog,
     const std::string&      _s
 )
 {
-    pr::parse_state<char> st(_s.data(), _s.size(), 0);
+    pr::DParseState<char> st(_s.data(), _s.size(), 0);
     return vp::peg::run(st, _prog, peg_ops());
 }
 

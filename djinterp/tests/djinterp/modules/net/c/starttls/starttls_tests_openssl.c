@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_openssl.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // std
@@ -465,7 +465,7 @@ d_tests_starttls_converse(
     {
         _client->upgrade =
             d_starttls_negotiate(&session,
-                                 &d_tests_starttls_smtp_negotiator,
+                                 &dj_tests_starttls_smtp_negotiator,
                                  &smtp,
                                  true);
     }
@@ -1124,8 +1124,10 @@ d_tests_starttls_read_to_end(
             return false;
         }
 
-        for (ssize_t i = 0; ( (i < count)              &&
-                              ((kept + 1) < _capacity) ); ++i)
+        for (ssize_t i = 0;
+             ( (i < count)              &&
+               ((kept + 1) < _capacity) );
+             ++i)
         {
             _out[kept++] = chunk[i];
         }

@@ -11,11 +11,11 @@
 * path:      /tests/djinterp/cpp/option/option_factory_tests_make_value.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "./option_factory_tests.hpp"
+#include "./option_factory_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -25,7 +25,8 @@ NS_TESTING
 {
     ::djinterp::test::DBlockSpec block;
     block.name       = "III.  make_option";
-    block.descriptor = "runtime factory: return type, noexcept, constexpr + runtime use";
+    block.descriptor =
+        "runtime factory: return type, noexcept, constexpr + runtime use";
 
     // ---- return type, by arity -------------------------------------------
 
@@ -99,7 +100,8 @@ NS_TESTING
         "the factory is declared noexcept",
         []() -> bool
         {
-            constexpr bool ok = noexcept(::djinterp::make_option<DFkey::alpha>());
+            constexpr bool ok =
+                noexcept(::djinterp::make_option<DFkey::alpha>());
             static_assert(ok, "make_option<...>() is noexcept");
             return ok;
         } });
@@ -112,8 +114,11 @@ NS_TESTING
         []() -> bool
         {
             constexpr bool ok =
-                ( decltype(::djinterp::make_option<DFkey::alpha>())::key == DFkey::alpha ) &&
-                same_v< decltype(::djinterp::make_option<DFkey::alpha>())::key_type, DFkey >;
+                ( decltype(::djinterp::make_option<DFkey::alpha>())::key
+                  == DFkey::alpha ) &&
+                same_v<
+                    decltype(::djinterp::make_option<DFkey::alpha>())::key_type,
+                    DFkey >;
             static_assert(ok, "returned ::key / ::key_type");
             return ok;
         } });
@@ -124,7 +129,8 @@ NS_TESTING
         []() -> bool
         {
             constexpr bool ok =
-                decltype(::djinterp::make_option<DFkey::alpha, DArgA, DArgB>())::arg_count == 2u;
+                decltype(::djinterp::make_option<DFkey::alpha, DArgA,
+                                                 DArgB>())::arg_count == 2u;
             static_assert(ok, "returned ::arg_count == 2");
             return ok;
         } });

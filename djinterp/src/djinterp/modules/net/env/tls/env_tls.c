@@ -10,13 +10,14 @@
 * path:      /src/djinterp/modules/net/env/tls/env_tls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/env/tls/env_tls.h"  // corresponding header
 
 #if D_ENV_TLS_HAS_SCHANNEL
     // windows
-    #include <windows.h>  // GetModuleHandleW, GetProcAddress, RTL_OSVERSIONINFOW
+    #include <windows.h>  // GetModuleHandleW, GetProcAddress,
+                          // RTL_OSVERSIONINFOW
 #endif
 
 #if D_ENV_TLS_HAS_SCHANNEL

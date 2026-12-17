@@ -19,10 +19,27 @@
 * distribution and release series. Sections 5 onward exist only when a client
 * or a server version is known; the last of them publishes the extra names the
 * connection layer uses.
-*   Settings live in cfg_env_redis.h: D_CFG_ENV_USING_REDIS includes the
-* hiredis headers, and D_CFG_ENV_REDIS_CUSTOM switches the client to manual
-* detection. This header also includes env_db.h, for the base database
-* detection.
+*
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through
+* redis.hpp, which does, and read its flags with #if. D_ENV_REDIS_HAS_* say what
+* hiredis and the target server can do, and D_ENV_REDIS_IS_* which distribution
+* and release. env_db.h, for the base detection, comes with it.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   cfg_env_redis.h's: D_CFG_ENV_USING_REDIS, 0 by default, includes the hiredis
+* header named by D_CFG_ENV_REDIS_C_PATH (<hiredis/hiredis.h>).
+* D_CFG_ENV_REDIS_CUSTOM, 0 by default, takes the client version from
+* D_ENV_REDIS_DETECTED_CLIENT_VERSION in place of hiredis's macros.
+* D_CFG_ENV_REDIS_SERVER_VERSION names the target server's version; a
+* distribution other than Redis OSS is named by D_ENV_REDIS_DETECTED_VALKEY,
+* _ENTERPRISE, _CLOUD or _STACK.
 *
 *
 * path:      /inc/djinterp/modules/db/env/redis/env_redis.h
@@ -178,7 +195,7 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_REDIS_ENV_REDIS_H 1
 
 // djinterp
-#include "../../config/env/redis/cfg_env_redis.h"        // D_CFG_ENV_*
+#include "../../config/env/redis/cfg_env_redis.h"  // D_CFG_ENV_*
 #include "../env_db.h"  // base database detection (D_ENV_DB_*)
 
 

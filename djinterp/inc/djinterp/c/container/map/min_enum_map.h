@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/c/container/map/min_enum_map.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -37,23 +37,22 @@ TABLE OF CONTENTS
          1.  D_MIN_ENUM_MAP_DEFAULT_CAPACITY
          2.  dj_min_enum_map
     2.  Creation and initialization
-    3.  Creation and initialization
          1.  d_min_enum_map_new
          2.  d_min_enum_map_new_arr
          3.  d_min_enum_map_new_copy
-    4.  Element access
+    3.  Element access
          1.  d_min_enum_map_get
-    5.  Insertion and removal
+    4.  Insertion and removal
          1.  d_min_enum_map_put
          2.  d_min_enum_map_remove
-    6.  Search
+    5.  Search
          1.  d_min_enum_map_contains
-    7.  Capacity and state queries
+    6.  Capacity and state queries
          1.  d_min_enum_map_count
-    8.  Mutation and reordering
+    7.  Mutation and reordering
          1.  d_min_enum_map_clear
          2.  d_min_enum_map_merge
-    9.  Destruction
+    8.  Destruction
          1.  d_min_enum_map_free
 */
 
@@ -99,10 +98,7 @@ struct dj_min_enum_map
 
 // 1.2    Creation and initialization
 //------------------------------------------------------------------------------
-
-// 1.3    Creation and initialization
-//------------------------------------------------------------------------------
-// 1.3.1
+// 1.2.1
 /**
  * @brief Allocates and initializes a new (empty) dj_min_enum_map.
  *
@@ -116,7 +112,7 @@ d_min_enum_map_new(
     struct dj_min_enum_map** _out
 );
 
-// 1.3.2
+// 1.2.2
 /**
  * @brief A newly allocated `dj_min_enum_map` holding the given entries, or the
  *        result of the default creation function when the arguments are
@@ -136,7 +132,7 @@ d_min_enum_map_new_arr(
     struct dj_min_enum_map**   _out
 );
 
-// 1.3.3
+// 1.2.3
 /**
  * @brief A newly allocated `dj_min_enum_map` holding a copy of the source's
  *        entries, or NULL if `_source` was NULL, the bytes needed do not fit in
@@ -155,9 +151,9 @@ d_min_enum_map_new_copy(
     struct dj_min_enum_map**      _out
 );
 
-// 1.4    Element access
+// 1.3    Element access
 //------------------------------------------------------------------------------
-// 1.4.1
+// 1.3.1
 /**
  * @brief Retrieves the value associated with a key.
  *
@@ -175,9 +171,9 @@ d_min_enum_map_get(
     void**                        _out
 );
 
-// 1.5    Insertion and removal
+// 1.4    Insertion and removal
 //------------------------------------------------------------------------------
-// 1.5.1
+// 1.4.1
 /**
  * @brief Inserts or updates a key-value pair in the map. If the key already
  *        exists, the value is updated. New entries are inserted in sorted order
@@ -196,7 +192,7 @@ d_min_enum_map_put(
     void*                   _value
 );
 
-// 1.5.2
+// 1.4.2
 /**
  * @brief Removes an entry with the given key from the map.
  *
@@ -212,9 +208,9 @@ d_min_enum_map_remove(
     int                     _key
 );
 
-// 1.6    Search
+// 1.5    Search
 //------------------------------------------------------------------------------
-// 1.6.1
+// 1.5.1
 /**
  * @brief Checks if the map contains an entry with the given key.
  *
@@ -229,9 +225,9 @@ d_min_enum_map_contains(
     int                           _key
 );
 
-// 1.7    Capacity and state queries
+// 1.6    Capacity and state queries
 //------------------------------------------------------------------------------
-// 1.7.1
+// 1.6.1
 /**
  * @brief Returns the number of entries in the map.
  *
@@ -243,9 +239,9 @@ d_min_enum_map_count(
     const struct dj_min_enum_map* _map
 );
 
-// 1.8    Mutation and reordering
+// 1.7    Mutation and reordering
 //------------------------------------------------------------------------------
-// 1.8.1
+// 1.7.1
 /**
  * @brief Removes all entries from the map. After this operation, the map will
  *        be empty but still valid for use.
@@ -257,7 +253,7 @@ d_min_enum_map_clear(
     struct dj_min_enum_map* _map
 );
 
-// 1.8.2
+// 1.7.2
 /**
  * @brief Merges all entries from _source into _destination.
  *
@@ -283,9 +279,9 @@ d_min_enum_map_merge(
     bool                          _overwrite
 );
 
-// 1.9    Destruction
+// 1.8    Destruction
 //------------------------------------------------------------------------------
-// 1.9.1
+// 1.8.1
 /**
  * @brief Frees the space allocated to the dj_min_enum_map and its entries
  *        array.

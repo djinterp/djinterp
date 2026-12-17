@@ -26,7 +26,7 @@
 * path:      /src/djinterp/tools/dawk/ext/make/dmake_nmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "./dmake_internal.h"  // corresponding header
 // std
@@ -212,10 +212,9 @@ d_internal_record(
 
     struct dj_make_statement* const statement =
         &_nmake->reader->make->statements[index];
-    const size_t                    start     = d_make_skip_blanks(
-                                                    _nmake->text,
-                                                    _word.end,
-                                                    _comment);
+    const size_t                    start     = d_make_skip_blanks(_nmake->text,
+                                                                   _word.end,
+                                                                   _comment);
 
     statement->word       = _word;
     statement->text.start = start;
@@ -653,15 +652,14 @@ d_internal_definition(
                                                                   : stop;
     const struct dj_make_span empty     = { _line->start, _line->start };
 
-    const size_t index = d_internal_record(
-                             _nmake,
-                             _line,
-                             (separator == comment)
-                                 ? D_MAKE_EXPANSION
-                                 : ( rule ? D_MAKE_RULE
-                                          : D_MAKE_ASSIGNMENT ),
-                             empty,
-                             end);
+    const size_t index = d_internal_record(_nmake,
+                                           _line,
+                                           (separator == comment)
+                                               ? D_MAKE_EXPANSION
+                                               : ( rule ? D_MAKE_RULE
+                                                        : D_MAKE_ASSIGNMENT ),
+                                           empty,
+                                           end);
 
     _nmake->in_rule  = rule;
     _nmake->commands = 0;
@@ -810,8 +808,10 @@ d_make_read_nmake(
     bool                              read  = true;
 
     // each logical line, while reading goes on
-    for (size_t index = 0; ( (read)                 &&
-                             (index < lines->count) ); index++)
+    for (size_t index = 0;
+         ( (read)                 &&
+           (index < lines->count) );
+         index++)
     {
         read = d_internal_line(&nmake,
                                &index);

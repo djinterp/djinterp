@@ -14,13 +14,31 @@
 * encoded as MAJOR*10000 + MINOR*100 + PATCH, as in MYSQL_VERSION_ID.
 *   D_ENV_MYSQL_HAS_* are capability flags, D_ENV_MYSQL_VERSION_* the version
 * and its parts, and D_ENV_MYSQL_IS_* the release series and model. Sections 3
-* onward read Oracle MySQL when it is detected; without it, each of their
-* macros is defined as 0. Settings live in
-* cfg_env_mysql.h; D_CFG_ENV_MYSQL_CUSTOM switches to manual detection.
+* onward read Oracle MySQL when it is detected; without it, each of their macros
+* is defined as 0.
 *   The release model: 5.x and 8.0 are classic series; since 8.1, MySQL ships
 * quarterly innovation releases (8.1 to 8.3, then 9.0 to 9.6) alongside
 * long-term support series: 8.4, and 9.7, released 2026.04.21. What follows
 * 9.7 is not classified here.
+*
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through
+* mysql.hpp, which does, and read its flags with #if. D_ENV_MYSQL_DETECTED says
+* whether Oracle MySQL was found, D_ENV_MYSQL_VERSION_* which version, and
+* D_ENV_MYSQL_HAS_* what it can do.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   cfg_env_mysql.h's: D_CFG_ENV_USING_MYSQL, 0 by default, includes the client
+* header named by D_CFG_ENV_MYSQL_C_PATH (<mysql.h>), and in C++ the one named
+* by D_CFG_ENV_MYSQL_CPP_PATH (<mysqlx/xdevapi.h>). D_CFG_ENV_MYSQL_CUSTOM skips
+* detection for the pre-defined D_ENV_MYSQL_DETECTED_* results; it is 1 by
+* default wherever one of them is defined.
 *
 *
 * path:      /inc/djinterp/modules/db/env/mysql/env_mysql.h

@@ -1,89 +1,83 @@
 /*******************************************************************************
 * djinterp [container]                           read_write_container_traits.hpp
 *
-*   The ACCESS axis (capability), container-side classifier - and the shared
-* core of the access-trait trio.  Given a type, it reports which access
-* CAPABILITY a handle to it grants: observation, mutation, both, or neither.
-* Where the access tags read_write / read_only / write_only
-* (container/access/)
-* own the capability VOCABULARY - each a tag carrying two bits, can_read and
-* can_write - this header is the one place that reads a TYPE and reports its
-* capability AS one of those tags.  read_write heads the small lattice
-*
-*               read_write            (can_read && can_write)
-*               / \
-*       read_only        write_only   (read only)   (write only)
-*
+* The access axis: which capability a handle to a type grants.
+*   The access axis (capability), container-side classifier - and the shared
+* core of the access-trait trio. Given a type, it reports which access
+* capability a handle to it grants: observation, mutation, both, or neither.
+* Where the access tags read_write / read_only / write_only (container/access/)
+* own the capability vocabulary - each a tag carrying two bits, can_read and
+* can_write - this header is the one place that reads a type and reports its
+* capability as one of those tags. read_write heads the small lattice
+*               read_write             (can_read && can_write)
+*                /      \
+*        read_only      write_only     (read only)  (write only)
 * and its two corners are the restrictions that read_only_container_traits.hpp
-* and write_only_container_traits.hpp classify; so this baseline owns the
-* enum,
-* the structural probes, access_capability_of, the read_write predicate, the
-* tag
+* and write_only_container_traits.hpp classify; so this baseline owns the enum,
+* the structural probes, access_capability_of, the read_write predicate, the tag
 * re-emission access_tag_of, and the aggregate snapshot, and the two corner
 * headers add only their own predicate on top.
-*
-*   TWO SIGNALS, in priority order:
-*     1. an explicit `capability` member tag carrying can_read / can_write -
-*   an
-*        access wrapper stamps its own capability, and this reads it back for
-*        posterity (highest priority, the opt-in);
-*     2. else the STRUCTURAL surface, by SFINAE -
-*          read surface   - a value observer on a CONST instance: const
-*                           operator[], front, data, or begin (so an
-*                         associative,
-*                           having none of the first three, still counts
-*                         through
-*                           its const iteration);
-*          write surface  - a mutator on a NON-CONST instance: push_back,
-*                           emplace_back, push_front, clear, or an assignable
-*                           operator[] (so a fixed-size std::array - mutable
-*                         in
-*                           place but not growable - still reads writable).
-*        Value-free metadata (size / empty) is deliberately NOT a read
-*      surface:
-*        it reveals no element value.  That is exactly what lets a write_only
-*        sink - which exposes only size / empty plus the append surface - read
-*      as
-*        write-only rather than read_write.
-*
+*   Two signals, in priority order:
+*       1. an explicit `capability` member tag carrying can_read / can_write -
+*          an access wrapper stamps its own capability, and this reads it back
+*          for posterity (highest priority, the opt-in);
+*       2. else the structural surface, by SFINAE -
+*            read surface   - a value observer on a const instance: const
+*                             operator[], front, data, or begin (so an
+*                             associative, having none of the first three, still
+*                             counts through its const iteration);
+*            write surface  - a mutator on a non-const instance: push_back,
+*                             emplace_back, push_front, clear, or an assignable
+*                             operator[] (so a fixed-size std::array - mutable
+*                             in place but not growable - still reads writable).
+*          Value-free metadata (size / empty) is deliberately not a read
+*          surface: it reveals no element value. That is exactly what lets a
+*          write_only sink - which exposes only size / empty plus the append
+*          surface - read as write-only rather than read_write.
 *   The pair (can_read, can_write) then selects the capability: both is
-* read_write, read-only is read_only, write-only is write_only, neither is
-* none.
-* The structural surface is a HEURISTIC (a by-value operator[], say, can read
-* as
+* read_write, read-only is read_only, write-only is write_only, neither is none.
+* The structural surface is a heuristic (a by-value operator[], say, can read as
 * writable); the opt-in tag of signal 1 is the exact escape hatch.
+*   Orthogonality. An access capability is an overlay on a handle, orthogonal to
+* the intrinsic mutability grade (mutable_container_traits.hpp): the grade says
+* what the underlying type can do, the capability says what this handle is
+* permitted to do. A read_only handle to a fully mutable container reads as
+* read_only here.
+*   Portability. C++11 baseline. Every `_v` companion is emitted through the
+* canonical trait_detect macros (inline variable on C++17+, variable template on
+* C++14, absent on C++11 - the `::value` / `::type` members are always present).
 *
-*   ORTHOGONALITY:
-*   An access capability is an OVERLAY on a handle, orthogonal to the
-* intrinsic
-* mutability grade (mutable_container_traits.hpp): the grade says what the
-* underlying type CAN do, the capability says what THIS handle is permitted to
-* do. A read_only handle to a fully mutable container reads as read_only here.
+* HOW TO USE
+* ----------
+*   Include it and ask access_capability_of<T>, is_read_write_container or
+* access_tag_of, or read DAccessContainerClass<T>; a wrapper stamps its own with
+* a capability member tag.
 *
-*   PORTABILITY:
-*   C++11 baseline.  Every `_v` companion is emitted through the canonical
-* trait_detect macros (inline variable on C++17+, variable template on C++14,
-* absent on C++11 - the `::value` / `::type` members are always present).
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*            read_write_container_traits.hpp
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/read_write_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Capability signals (structural SFINAE + the opt-in tag)
+1.  CAPABILITY SIGNALS (structural SFINAE + the opt-in tag)
     -------------------------------------------------------
-2.  Capability classification
+2.  CAPABILITY CLASSIFICATION
     -------------------------
-3.  read_write predicate + tag re-emission
+3.  read_write PREDICATE + TAG RE-EMISSION
     --------------------------------------
-4.  Aggregate snapshot
+4.  AGGREGATE SNAPSHOT
     ------------------
 */
 
@@ -97,22 +91,22 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::false_type, std::true_type
+#include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"           // framework root
 #include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_VALUE_BOOL, D_VOID_T
-#include "../../meta/read_write.hpp"     // read_write capability tag
-#include "../../meta/read_only.hpp"      // read_only  capability tag
-#include "../../meta/write_only.hpp"     // write_only capability tag
+#include "../../meta/read_write.hpp"    // read_write capability tag
+#include "../../meta/read_only.hpp"     // read_only capability tag
+#include "../../meta/write_only.hpp"    // write_only capability tag
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Capability signals (structural SFINAE + the opt-in tag)
+// 1.  CAPABILITY SIGNALS (structural SFINAE + the opt-in tag)
 //==============================================================================
 
 NS_INTERNAL
@@ -148,7 +142,8 @@ NS_INTERNAL
 
     // has_const_index_helper
     //   helper: detects const operator[](size_t) - readable random access.
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_const_index_helper : std::false_type
     {};
     // has_const_index_helper<Type, D_VOID_T<decltype(std::declval<const
@@ -164,7 +159,8 @@ NS_INTERNAL
 
     // has_const_front_helper
     //   helper: detects const front() - readable first element.
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_const_front_helper : std::false_type
     {};
     // has_const_front_helper specialization
@@ -178,7 +174,8 @@ NS_INTERNAL
 
     // has_const_data_helper
     //   helper: detects const data() - a readable contiguous block.
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_const_data_helper : std::false_type
     {};
     // has_const_data_helper specialization
@@ -193,7 +190,8 @@ NS_INTERNAL
     // has_const_begin_helper
     //   helper: detects const begin() - readable iteration; the tell that lets
     // an associative (no index / front / data) still count as observable.
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_const_begin_helper : std::false_type
     {};
     template<typename Type>
@@ -217,7 +215,8 @@ NS_INTERNAL
 
     // has_push_back_helper / has_emplace_back_helper / has_push_front_helper
     //   helper: detects an append mutator callable with a value_type.
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_push_back_helper : std::false_type
     {};
     template<typename Type>
@@ -227,7 +226,8 @@ NS_INTERNAL
         : std::true_type
     {};
 
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_emplace_back_helper : std::false_type
     {};
     template<typename Type>
@@ -237,7 +237,8 @@ NS_INTERNAL
         : std::true_type
     {};
 
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_push_front_helper : std::false_type
     {};
     template<typename Type>
@@ -250,7 +251,8 @@ NS_INTERNAL
     // has_insert_value_helper
     //   helper: detects insert(value_type) - the associative append, by which
     // a set or a map grows by one element.
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_insert_value_helper : std::false_type
     {};
     template<typename Type>
@@ -277,7 +279,8 @@ NS_INTERNAL
     //   helper: detects clear() - a no-arg mutator present on every growable
     // standard container (sequence and associative alike), absent on a fixed
     // array.
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_clear_helper : std::false_type
     {};
     // has_clear_helper specialization
@@ -294,15 +297,12 @@ NS_INTERNAL
     // - in-place element mutation. This is what marks a fixed-size std::array
     // (mutable elements, no growth) as writable, and is NOT satisfied by a
     // read_only handle, whose operator[] returns a const reference.
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_assignable_index_helper : std::false_type
     {};
-    // has_assignable_index_helper<Type,
-    // D_VOID_T<decltype(std::declval<clean_t<Type>&>()[
-    // std::declval<std::size_t>()] = std::declval<typename clean_t<Type>
-    //   trait: the `D_VOID_T<decltype(std::declval<clean_t<Type>&>()[
-    // std::declval<std::size_t>()] = std::declval<typename clean_t<Type`
-    // case; it reports true.
+    // has_assignable_index_helper (specialization)
+    //   trait: the detected case; it reports true.
     template<typename Type>
     struct has_assignable_index_helper<Type,
         D_VOID_T<decltype(std::declval<clean_t<Type>&>()[
@@ -325,7 +325,8 @@ NS_INTERNAL
 
     // --- (can_read, can_write) resolution: tag first, else structure ---
 
-    template<typename Type, bool HasTag>
+    template<typename Type,
+             bool     HasTag>
     struct access_bits_impl  // HasTag == false: read the structural surface
     {
         static constexpr bool can_read  = has_read_surface<Type>::value;
@@ -349,7 +350,7 @@ NS_END  // internal
 
 
 //==============================================================================
-// 2.  Capability classification
+// 2.  CAPABILITY CLASSIFICATION
 //==============================================================================
 
 // DAccessCapability
@@ -369,7 +370,8 @@ using access_capability = DAccessCapability;
 // access_capability_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
-const char* access_capability_name(
+const char*
+access_capability_name(
     DAccessCapability _c
 ) noexcept
 {
@@ -383,7 +385,8 @@ const char* access_capability_name(
 //   function: the (can_read, can_write) -> capability mapping, shared by the
 // classifier and the aggregate.
 constexpr
-DAccessCapability access_capability_from_bits(
+DAccessCapability
+access_capability_from_bits(
     bool _can_read,
     bool _can_write
 ) noexcept
@@ -437,7 +440,7 @@ using access_capability_of_t = typename access_capability_of<Type>::type;
 
 
 //==============================================================================
-// 3.  read_write predicate + tag re-emission
+// 3.  read_write PREDICATE + TAG RE-EMISSION
 //==============================================================================
 
 // is_read_write_container
@@ -500,7 +503,7 @@ using access_tag_of_t = typename access_tag_of<Type>::type;
 
 
 //==============================================================================
-// 4.  Aggregate snapshot
+// 4.  AGGREGATE SNAPSHOT
 //==============================================================================
 
 template<typename Type>

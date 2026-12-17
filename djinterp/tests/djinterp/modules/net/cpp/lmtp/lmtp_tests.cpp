@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./lmtp_tests.hpp"  // corresponding header
 
@@ -681,12 +681,11 @@ tests_lmtp_loopback()
     one.sender = "alice@example.org";
     one.recipients.push_back("dave@example.com");
 
-    const lmtp::DReportResult once = lmtp::send(
-                                         internal::options_for(server,
-                                                               ""),
-                                         lmtp::DCredentials(),
-                                         one,
-                                         "Subject: once\r\n\r\nx\r\n");
+    const lmtp::DReportResult once = lmtp::send(internal::options_for(server,
+                                                                      ""),
+                                                lmtp::DCredentials(),
+                                                one,
+                                                "Subject: once\r\n\r\nx\r\n");
 
     result = D_TESTS_NET_CHECK( (once.has_value())                 &&
                                 (once->delivered == 1u)            &&

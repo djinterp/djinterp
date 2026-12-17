@@ -1,98 +1,91 @@
 /*******************************************************************************
 * djinterp [container]                                       option_registry.hpp
 *
-*   The OPTION <-> REGISTRY bridge. Not "a registry can be built from options"
-* (though it can) but options as a MUTATION LANGUAGE over an existing
-* registry:
-* a single option, an option (sub)set, a runtime key/value, or a pair all
-* drive
-* the same primitive.  The governing idea -
-*
-*       AN OPTION IS SHORTHAND FOR (lookup by key) + (set value in its
-*     column).
-*
-* A DOption<Key, ...> names WHERE (its key selects the row via the registry's
-* key lookup) and WHAT (its value, placed in that row's value column - the
-* column ValueProj designates, never the key column).  Applying an option is
+* Options as edits of a registry: locate by key, set the value.
+*   The option <-> registry bridge. Not "a registry can be built from options"
+* (though it can) but options as a mutation language over an existing registry:
+* a single option, an option (sub)set, a runtime key/value, or a pair all drive
+* the same primitive. The governing idea - an option is shorthand for (lookup by
+*       key) + (set value in its column).
+*   An DOption<Key, ...> names where (its key selects the row via the registry's
+* key lookup) and what (its value, placed in that row's value column - the
+* column ValueProj designates, never the key column). Applying an option is
 * therefore exactly `locate(key)` then `set_value(value)`, inserting the entry
-* when the key is absent so an option ESTABLISHES a setting rather than merely
+* when the key is absent so an option establishes a setting rather than merely
 * overwriting one.
-*
-*   THE SEVERAL FORMS (all reduce to that one primitive):
-*     apply_option(reg, key, value)          runtime key + value.
-*     apply_option(reg, DKvPair)             a runtime pair.
-*     apply_option(reg, DOption<K, arg>{}) a compile-time option; its key
-*   becomes the
-*                                     runtime lookup key and arg0::value the
-*                                     runtime value (unary / field options
-*                                   with
-*                                     no compile-time value degrade to
-*                                   key-only,
-*                                     ensuring the entry is present).
-*     apply_all(reg, opt, ...)        a pack of options / pairs, in order.
-*     apply_all(reg, option_set) a whole set / subset: each option applied
-*                                     - compile-time values everywhere, plus,
-*                                     under C++20, the set instance's runtime
-*                                     field<T> values read through get<>.
-*     reg << opt      / reg <<= opt   the stream-style idiom for the same, so
-*                                     options "flow into" a registry and
-*                                   chain.
-*
-*   COLUMN SAFETY, FOR FREE. The value is always written through
-* set()/update(),
-* which target the value column and hold the key const - so an option can
-* never
-* rewrite a key. For a WHOLE-RECORD registry (value projection = whole_record,
-* a tuple whose columns share one record), place_at<J> directs a value into
-* column J of the located row THROUGH THE UPDATE FOLD: land it in a value
-* column
-* and it commits; land it on the key column and the rekey strategy (reject /
-* reposition) catches it.  No placement bypasses the guard.
-*
-*   DOMAIN. apply_option()/the operators target a registry with a DISTINCT
-* value column
-* (kv rows or projected-key records - Reg::value_disjoint); there "set the
-* value" is well defined.  For a whole-record registry, drive edits with
+*   The several forms (all reduce to that one primitive):
+*       apply_option(reg, key, value)          runtime key + value.
+*       apply_option(reg, DKvPair)             a runtime pair.
+*       apply_option(reg, DOption<K, arg>{}) a compile-time option; its key
+*                                       becomes the runtime lookup key and
+*                                       arg0::value the runtime value (unary /
+*                                       field options with no compile-time value
+*                                       degrade to key-only, ensuring the entry
+*                                       is present).
+*       apply_all(reg, opt, ...)        a pack of options / pairs, in order.
+*       apply_all(reg, DOptionSet) a whole set / subset: each option applied
+*                                       - compile-time values everywhere, plus,
+*                                       under C++20, the set instance's runtime
+*                                       field<T> values read through get<>.
+*       reg << opt      / reg <<= opt   the stream-style idiom for the same, so
+*                                       options "flow into" a registry and
+*                                       chain.
+*   Column safety, for free. The value is always written through set()/update(),
+* which target the value column and hold the key const - so an option can never
+* rewrite a key. For a whole-record registry (value projection = whole_record, a
+* tuple whose columns share one record), place_at<J> directs a value into column
+* J of the located row through the update fold: land it in a value column and it
+* commits; land it on the key column and the rekey strategy (reject /
+* reposition) catches it. No placement bypasses the guard.
+*   Domain. apply_option()/the operators target a registry with a distinct value
+* column (kv rows or projected-key records - Reg::value_disjoint); there "set
+* the value" is well defined. For a whole-record registry, drive edits with
 * place_at<J> (an explicit column) or the registry's own update() family.
-*
-*   REUSE.  This header adds no lookup or mutation of its own: it is a thin
-* materialisation + dispatch layer over registry.hpp (contains / index_of /
-* set / insert / update) and reads options through option.hpp / option_set.hpp
+*   Reuse. This header adds no lookup or mutation of its own: it is a thin
+* materialisation + dispatch layer over registry.hpp (contains / index_of / set
+* / insert / update) and reads options through option.hpp / DOptionSet.hpp
 * (::key, args, flat_options_t, option_field_t, get<>).
+*   Portability. C++17 for the compile-time-value and runtime key/value forms.
+* Reading a value-carrying DOptionSet instance's runtime field<T> slots needs
+* DOptionSet's get<>, which is C++20; below that, such options apply as
+* key-only.
 *
-*   PORTABILITY:
-*   C++17 for the compile-time-value and runtime key/value forms.  Reading a
-* value-carrying option_set INSTANCE's runtime field<T> slots needs
-* option_set's
-* get<>, which is C++20; below that, such options apply as key-only.
+* HOW TO USE
+* ----------
+*   Include it and apply an option, a key and value, or a pair to a registry
+* with apply_option, a set of them with apply_all, or stream them in with reg <<
+* opt; place_at<J> aims a value at column J.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/registry/option_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    materialisation traits   (option_key_v, option_ct_value)
-      --------------------------------------------------------------------
-
-II.   apply outcome            (option_apply_status / option_apply_result)
-      --------------------------------------------------------------------
-
-III.  apply_option - primitive  (key+value / pair / option / key-only)
-      -----------------------------------------------------------------
-
-IV.   apply_all - sets/packs    (option pack, option_set fold)
-      ---------------------------------------------------------
-
-V.    place_at<J>              (whole-record column-directed placement)
-      -----------------------------------------------------------------
-
-VI.   operators                (reg << opt, reg <<= opt)
-      --------------------------------------------------
+1.  MATERIALISATION TRAITS
+    ----------------------
+2.  APPLY OUTCOME
+    -------------
+3.  apply_option - THE PRIMITIVE
+    ----------------------------
+4.  apply_all - SETS / PACKS
+    ------------------------
+5.  place_at<J>
+    -----------
+6.  OPERATORS (stream-style apply idiom)
+    ------------------------------------
 */
 
 #ifndef DJINTERP_CONTAINER_REGISTRY_OPTION_REGISTRY_HPP
@@ -105,22 +98,24 @@ VI.   operators                (reg << opt, reg <<= opt)
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple_element_t, std::get
+#include <type_traits>  // std::enable_if, std::is_constructible, std::is_same
+#include <utility>      // std::index_sequence, std::make_index_sequence
 // djinterp
-#include "../../djinterp.hpp"          // framework root
-#include "./registry.hpp"              // registry, is_registry, DKvPair
-#include "../../option/option.hpp"     // DOption<>, is_option_v
-#include "../../option/option_set.hpp" // DOptionSet<>, option_field_t, unit, field<>
+#include "../../djinterp.hpp"           // framework root
+#include "./registry.hpp"               // registry, is_registry, DKvPair
+#include "../../option/option.hpp"      // DOption<>, is_option_v
+#include "../../option/option_set.hpp"  // DOptionSet<>, option_field_t, unit,
+                                        // field<>
 
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   materialisation traits
-// ===========================================================================
+
+//==============================================================================
+// 1.  MATERIALISATION TRAITS
+//==============================================================================
 //   Reading an option down to a runtime (key, value): the key is the option's
 // NTTP key; the value is, by the framework's own convention (container_options'
 // DOptionEnumValue), the first arg's static ::value.  Args are opaque, so this
@@ -129,8 +124,7 @@ NS_DJINTERP
 
 // option_key_v
 //   value: an option's key as a runtime value (its NTTP key). Usable as the
-// registry lookup key when the registry's key_type accepts the option
-// key_type.
+// registry lookup key when the registry's key_type accepts the option key_type.
 template<typename Option>
 inline constexpr auto option_key_v = clean_t<Option>::key;
 
@@ -152,7 +146,8 @@ NS_INTERNAL
     template<typename Option>
     struct option_ct_value_impl<
         Option,
-        void_t<decltype(std::tuple_element_t<0, typename Option::args_type>::value)>>
+        void_t<decltype(
+            std::tuple_element_t<0, typename Option::args_type>::value)>>
     {
         static constexpr bool has   = true;
         static constexpr auto value =
@@ -165,9 +160,10 @@ template<typename Option>
 struct option_ct_value : internal::option_ct_value_impl<clean_t<Option>>
 {};
 
-// ===========================================================================
-// II.  apply outcome
-// ===========================================================================
+
+//==============================================================================
+// 2.  APPLY OUTCOME
+//==============================================================================
 
 // DOptionApplyStatus
 //   enum: how applying one option resolved.
@@ -200,9 +196,10 @@ struct DOptionApplyResult
 template<typename SizeType = std::size_t>
 using option_apply_result = DOptionApplyResult<SizeType>;
 
-// ===========================================================================
-// III. apply_option - the primitive
-// ===========================================================================
+
+//==============================================================================
+// 3.  apply_option - THE PRIMITIVE
+//==============================================================================
 
 // apply_option (key, value)
 //   THE primitive: locate _key in _reg and place _value in its value column
@@ -210,12 +207,12 @@ using option_apply_result = DOptionApplyResult<SizeType>;
 // absent and _insert_if_absent, establish the entry - but only when the
 // record is constructible from key + value (kv rows, key/value tuples); a
 // wider record cannot be synthesised from a key/value alone and is left for
-// update()/insert() of a full record. Targets a distinct-value-column
-// registry.
+// update()/insert() of a full record. Targets a distinct-value-column registry.
 template<typename Reg,
          typename Key,
          typename Value>
-DOptionApplyResult<typename Reg::size_type> apply_option(
+DOptionApplyResult<typename Reg::size_type>
+apply_option(
     Reg&         _reg,
     const Key&   _key,
     const Value& _value,
@@ -225,9 +222,10 @@ DOptionApplyResult<typename Reg::size_type> apply_option(
     static_assert(is_registry_v<Reg>,
         "apply: first argument must be a registry.");
     static_assert(Reg::value_disjoint,
-        "apply_option(key, value): the registry must have a distinct value column "
-        "(a kv or projected-key registry).  For a whole-record registry, "
-        "direct a column with place_at<J> or drive update() directly.");
+        "apply_option(key, value): the registry must have a distinct value "
+        "column (a kv or projected-key registry).  For a whole-record "
+        "registry, direct a column with place_at<J> or drive update() "
+        "directly.");
 
     using key_type    = typename Reg::key_type;
     using record_type = typename Reg::record_type;
@@ -247,7 +245,9 @@ DOptionApplyResult<typename Reg::size_type> apply_option(
     // absent -> establish the entry when the record is (key, value)-shaped
     if (_insert_if_absent)
     {
-        if constexpr (std::is_constructible<record_type, key_type, Value>::value)
+        if constexpr (std::is_constructible<record_type,
+                                            key_type,
+                                            Value>::value)
         {
             const size_type pos = _reg.insert(k, _value);
 
@@ -266,7 +266,8 @@ DOptionApplyResult<typename Reg::size_type> apply_option(
 // record). The meaning of applying a unary / presence option.
 template<typename Reg,
          typename Key>
-DOptionApplyResult<typename Reg::size_type> apply_key(
+DOptionApplyResult<typename Reg::size_type>
+apply_key(
     Reg&       _reg,
     const Key& _key,
     bool       _insert_if_absent = true
@@ -310,7 +311,8 @@ DOptionApplyResult<typename Reg::size_type> apply_key(
 template<typename Reg,
          typename Key,
          typename Value>
-DOptionApplyResult<typename Reg::size_type> apply_option(
+DOptionApplyResult<typename Reg::size_type>
+apply_option(
     Reg&                       _reg,
     const DKvPair<Key, Value>& _pair,
     bool                       _insert_if_absent = true
@@ -346,9 +348,10 @@ apply_option(
     }
 }
 
-// ===========================================================================
-// IV.  apply_all - sets / packs
-// ===========================================================================
+
+//==============================================================================
+// 4.  apply_all - SETS / PACKS
+//==============================================================================
 
 NS_INTERNAL
 
@@ -359,7 +362,8 @@ NS_INTERNAL
     template<typename Reg,
              typename Opt,
              typename Set>
-    void apply_one_from_set(
+    void
+    apply_one_from_set(
         Reg&       _reg,
         const Set& _set,
         bool       _insert_if_absent
@@ -390,12 +394,13 @@ NS_INTERNAL
             (void)_set;
             djinterp::apply_key(_reg, key, _insert_if_absent);
         }
+        return;
     }
 
     // apply_set_impl
     //   fold apply_one_from_set over the set's flat option positions.
-    template<typename Reg,
-             typename Set,
+    template<typename       Reg,
+             typename       Set,
              std::size_t... I>
     void
     apply_set_impl(
@@ -410,16 +415,18 @@ NS_INTERNAL
               typename Set::template option_at<I>,
               Set>(_reg, _set, _insert_if_absent),
           ... );
+        return;
     }
 
 NS_END  // internal
 
-// apply_all (option_set)
+// apply_all (DOptionSet)
 //   apply a whole set / subset: every option placed under its key. Returns the
 // registry for chaining.
 template<typename    Reg,
          typename... Options>
-Reg& apply_all(
+Reg&
+apply_all(
     Reg&                          _reg,
     const DOptionSet<Options...>& _set,
     bool                          _insert_if_absent = true
@@ -437,11 +444,12 @@ Reg& apply_all(
 
 // apply_all (pack)
 //   apply a pack of options / pairs in order. Returns the registry for
-// chaining. (An option_set argument routes to the overload above, which is
+// chaining. (An DOptionSet argument routes to the overload above, which is
 // more specialised.)
 template<typename    Reg,
          typename... Items>
-Reg& apply_all(
+Reg&
+apply_all(
     Reg&            _reg,
     const Items&... _items
 )
@@ -454,9 +462,10 @@ Reg& apply_all(
     return _reg;
 }
 
-// ===========================================================================
-// V.   place_at<J>
-// ===========================================================================
+
+//==============================================================================
+// 5.  place_at<J>
+//==============================================================================
 
 // place_at
 //   direct _value into COLUMN J of the row keyed by _key, for a whole-record
@@ -500,9 +509,10 @@ place_at(
         });
 }
 
-// ===========================================================================
-// VI.  operators   (stream-style apply idiom)
-// ===========================================================================
+
+//==============================================================================
+// 6.  OPERATORS (stream-style apply idiom)
+//==============================================================================
 //   `reg << thing` applies thing to reg and returns reg, so options flow in and
 // chain: reg << opt_a << opt_b << a_subset.  `reg <<= thing` is the compound
 // form.  Both mutate reg.  Constrained to a registry LHS so the operators never
@@ -540,7 +550,7 @@ operator<<(
     return _reg;
 }
 
-// reg << option_set
+// reg << DOptionSet
 template<typename Reg,
          typename... Options,
          typename std::enable_if<is_registry_v<Reg>, int>::type = 0>
@@ -587,7 +597,7 @@ operator<<=(
     return _reg;
 }
 
-// reg <<= option_set
+// reg <<= DOptionSet
 template<typename Reg,
          typename... Options,
          typename std::enable_if<is_registry_v<Reg>, int>::type = 0>

@@ -54,7 +54,7 @@ TABLE OF CONTENTS
 #include "../../core/float_order.h"  // d_internal_math_binade_of_*, _pow2_*:
                                      // the
                                      // scaling
-#include "../../core/math_common.h"  // D_MATH_FN
+#include "../../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE
 // the parts before this one whose names it uses
 #include "./vector_f.h"
 
@@ -76,7 +76,7 @@ TABLE OF CONTENTS
 // 4.1    Element-wise arithmetic
 //------------------------------------------------------------------------------
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_fill_ldbl(
     long double* _out,
     size_t       _count,
@@ -93,7 +93,7 @@ d_vector_fill_ldbl(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_add_ldbl(
     long double*       _out,
     const long double* _a,
@@ -111,7 +111,7 @@ d_vector_add_ldbl(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_sub_ldbl(
     long double*       _out,
     const long double* _a,
@@ -129,7 +129,7 @@ d_vector_sub_ldbl(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_scale_ldbl(
     long double*       _out,
     const long double* _a,
@@ -147,7 +147,7 @@ d_vector_scale_ldbl(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_divide_ldbl(
     long double*       _out,
     const long double* _a,
@@ -165,7 +165,7 @@ d_vector_divide_ldbl(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_negate_ldbl(
     long double*       _out,
     const long double* _a,
@@ -182,7 +182,7 @@ d_vector_negate_ldbl(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_hadamard_ldbl(
     long double*       _out,
     const long double* _a,
@@ -200,7 +200,7 @@ d_vector_hadamard_ldbl(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_lerp_ldbl(
     long double*       _out,
     const long double* _a,
@@ -238,7 +238,7 @@ d_vector_lerp_ldbl(
 // negated where _minus and _t none but where _tailed: each product rounded,
 // then added, in order - d_vector_dot_fast_ldbl's formula, for operands with a
 // NaN or an infinity.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_naive_ldbl(
     long double        _c,
     bool               _minus,
@@ -279,7 +279,7 @@ d_internal_vector_naive_ldbl(
 // d_internal_vector_naive_sum_ldbl
 //   sum_i _a[i _sa] as written, in order from +0: d_vector_sum_fast_ldbl's
 // formula, for terms with a NaN or an infinity.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_naive_sum_ldbl(
     const long double* _a,
     size_t             _sa,
@@ -301,7 +301,7 @@ d_internal_vector_naive_sum_ldbl(
 // d_internal_vector_largest_of_ldbl
 //   the largest magnitude of the _n entries _v[i _stride], each finite: 0 where
 // each is 0.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_largest_of_ldbl(
     const long double* _v,
     size_t             _stride,
@@ -329,7 +329,7 @@ d_internal_vector_largest_of_ldbl(
 // d_internal_vector_exponent_of_ldbl
 //   the binade E of a finite nonzero _x, 2^E <= |_x| < 2^(E + 1): a subnormal
 // lifted into the normal range first.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_exponent_of_ldbl(
     long double _x
 )
@@ -349,7 +349,7 @@ d_internal_vector_exponent_of_ldbl(
 // overflow nor lose their low parts - its square, rounded, from 2^(EMIN + 2P +
 // 1) to (1 - 2^-P) 2^(EMAX - 2P), bounds the range's own constants make with no
 // power to build - else 0.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_in_ld_reach_ldbl(
     const long double* _v,
     size_t             _stride,
@@ -396,7 +396,7 @@ d_internal_vector_in_ld_reach_ldbl(
 // summed by two-sums, the low parts and the two-sums' errors after, and the
 // pair renormalized - Ogita, Rump and Oishi's Dot2, the sum as accurate as one
 // in twice long double's precision rounded once. An exact zero is +0.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_vector_in_ld_sum_of_ldbl(
     long double        _c,
     bool               _minus,
@@ -483,7 +483,7 @@ d_internal_vector_in_ld_sum_of_ldbl(
 // is normal and an infinity past the range, as the sum's rounding makes it; in
 // the subnormals the scaling rounds again, and where the scaled high part lay
 // exactly between two subnormals, the low part's sign decides.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_in_ld_round_ldbl(
     struct dj_internal_math_pair_ldbl _p,
     int                               _k
@@ -534,7 +534,7 @@ d_internal_vector_in_ld_round_ldbl(
 // scaled, its largest entry to [1, 2), and the pair back - or _c itself, where
 // the products' sum lies below half its rounding. Where an operand has a NaN or
 // an infinity, the formula as written (d_internal_vector_naive_ldbl).
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_in_ld_dot_ldbl(
     long double        _c,
     bool               _minus,
@@ -623,7 +623,7 @@ d_internal_vector_in_ld_dot_ldbl(
 // largest to [1, 2), exactly but where one falls into the subnormals, and the
 // sum back. An exact zero is +0; where a term is a NaN or an infinity, the
 // terms summed as written (d_internal_vector_naive_sum_ldbl).
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_in_ld_sum_ldbl(
     const long double* _a,
     size_t             _sa,
@@ -697,7 +697,7 @@ d_internal_vector_in_ld_sum_ldbl(
 //   *_x + *_tail += _d, the pair renormalized: its high part the sum rounded
 // once and its low part the rest, by two-sums - exact but for the rest's own
 // rounding.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_in_ld_add_pair_ldbl(
     long double* _x,
     long double* _tail,
@@ -719,7 +719,7 @@ d_internal_vector_in_ld_add_pair_ldbl(
 //   of the _n entries _v[i _stride]: 2 where one is a NaN or an infinity, else
 // 1 where one leaves the range where Dekker's products of two such entries are
 // exact in the pairs the family sums in, else 0.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_reach_ldbl(
     const long double* _v,
     size_t             _stride,
@@ -733,7 +733,7 @@ d_internal_vector_reach_ldbl(
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]), the products negated where
 // _minus and _t none but where _tailed, rounded once from Dot2's pair; the
 // formula as written where an operand has a NaN or an infinity.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_dot2_ldbl(
     long double        _c,
     bool               _minus,
@@ -755,7 +755,7 @@ d_internal_vector_dot2_ldbl(
 //   d_internal_vector_dot2_ldbl for operands its caller has found in range -
 // each of _a's, _x's and _t's entries of reach 0 and _c 0 - as a product's
 // entries are where both factors were found so once: no test, no scaling.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_dot2_direct_ldbl(
     bool               _minus,
     const long double* _a,
@@ -775,7 +775,7 @@ d_internal_vector_dot2_direct_ldbl(
 // d_internal_vector_sum2_ldbl
 //   sum_i _a[i _sa], rounded once from Sum2's pair; the terms as written where
 // one is a NaN or an infinity.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_sum2_ldbl(
     const long double* _a,
     size_t             _sa,
@@ -788,7 +788,7 @@ d_internal_vector_sum2_ldbl(
 // d_internal_vector_add_pair_ldbl
 //   *_x + *_tail += _d, the pair renormalized, its high part the sum rounded
 // once: how matrix.h's refinement carries a solution with its tail.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_add_pair_ldbl(
     long double* _x,
     long double* _tail,
@@ -813,7 +813,7 @@ struct dj_internal_vector_acc_ldbl
 
 // d_internal_vector_acc_of_ldbl
 //   a running sum of _c alone.
-D_MATH_FN struct dj_internal_vector_acc_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_vector_acc_ldbl
 d_internal_vector_acc_of_ldbl(
     long double _c
 )
@@ -829,7 +829,7 @@ d_internal_vector_acc_of_ldbl(
 //   *_acc plus _a _x, exactly: Dot2's step, each factor of reach 0
 // (d_internal_vector_reach_of_ldbl) - the caller scales it first where it is
 // not.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_acc_add_ldbl(
     struct dj_internal_vector_acc_ldbl* _acc,
     long double                         _a,
@@ -849,7 +849,7 @@ d_internal_vector_acc_add_ldbl(
 
 // d_internal_vector_acc_add_term_ldbl
 //   *_acc plus _t, exactly: Sum2's step.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_acc_add_term_ldbl(
     struct dj_internal_vector_acc_ldbl* _acc,
     long double                         _t
@@ -867,7 +867,7 @@ d_internal_vector_acc_add_term_ldbl(
 // d_internal_vector_acc_round_ldbl
 //   _acc's sum times 2^_k, rounded once to long double (the round of the pairs
 // the family sums in): +0 for an exact zero.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_acc_round_ldbl(
     struct dj_internal_vector_acc_ldbl _acc,
     int                                _k
@@ -892,7 +892,7 @@ d_internal_vector_acc_round_ldbl(
 // where it could not. A caller of d_internal_vector_acc_add_term_ldbl scales
 // each term by it (d_internal_vector_scaled_ldbl) and rounds the sum back by
 // it.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_acc_scale_ldbl(
     long double _largest,
     size_t      _n
@@ -911,7 +911,7 @@ d_internal_vector_acc_scale_ldbl(
 //   _v's reach, as d_internal_vector_reach_ldbl gives an operand's: 2 for a NaN
 // or an infinity, 1 outside the range where Dekker's products are exact, 0
 // within it or for 0.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_reach_of_ldbl(
     long double _v
 )
@@ -922,7 +922,7 @@ d_internal_vector_reach_of_ldbl(
 // d_internal_vector_scaled_ldbl
 //   _v 2^-_k, _k a finite value's binade or its negation, in two steps of
 // normal powers of 2: exact but where the result falls into the subnormals.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_scaled_ldbl(
     long double _v,
     int         _k
@@ -938,7 +938,7 @@ d_internal_vector_scaled_ldbl(
 //   sum_i (_a[i _sa] 2^-_ka) (_x[i _sx] 2^-_kx), each entry finite, rounded
 // once from Dot2's pair: the scaled operands' dot, not scaled back, as the
 // projection takes it at the range's ends.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_dot2_scaled_ldbl(
     const long double* _a,
     size_t             _sa,
@@ -971,7 +971,7 @@ d_internal_vector_dot2_scaled_ldbl(
 // d_vector_dot_ldbl
 //   the sum of the _count products _a[i] _b[i], rounded once from Dot2's
 // pair; where an operand has a NaN or an infinity, d_vector_dot_fast_ldbl's.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_vector_dot_ldbl(
     const long double* _a,
     const long double* _b,
@@ -985,7 +985,7 @@ d_vector_dot_ldbl(
 // d_vector_dot_fast_ldbl
 //   the sum of the _count products as written: each product rounded, then
 // added, in order from +0.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_vector_dot_fast_ldbl(
     const long double* _a,
     const long double* _b,
@@ -1010,7 +1010,7 @@ d_vector_dot_fast_ldbl(
 // the two products are equal, the formula as written, whose 0 then keeps
 // the sign the arithmetic gives it. Where a factor is a NaN or an infinity,
 // Dot2's kernel gives the formula's value (d_internal_vector_naive_ldbl).
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_difference_ldbl(
     long double _p,
     long double _q,
@@ -1041,7 +1041,7 @@ d_internal_vector_difference_ldbl(
 //   _out = _a x _b, each part the difference of its two products rounded
 // once from Dot2's pair (d_internal_vector_difference_ldbl). _out may be _a or
 // _b.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_cross_ldbl(
     long double*       _out,
     const long double* _a,
@@ -1066,7 +1066,7 @@ d_vector_cross_ldbl(
 // d_vector_cross_fast_ldbl
 //   _out = _a x _b as written: each part's two products rounded, then
 // subtracted. _out may be _a or _b.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_cross_fast_ldbl(
     long double*       _out,
     const long double* _a,
@@ -1091,7 +1091,7 @@ d_vector_cross_fast_ldbl(
 // d_vector_sum_ldbl
 //   the sum of the _count terms, rounded once from Sum2's pair; where a term
 // is a NaN or an infinity, d_vector_sum_fast_ldbl's.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_vector_sum_ldbl(
     const long double* _a,
     size_t             _count
@@ -1102,7 +1102,7 @@ d_vector_sum_ldbl(
 
 // d_vector_sum_fast_ldbl
 //   the sum of the _count terms as written, in order from +0.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_vector_sum_fast_ldbl(
     const long double* _a,
     size_t             _count
@@ -1119,7 +1119,7 @@ d_vector_sum_fast_ldbl(
     return acc;
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_vector_product_ldbl(
     const long double* _a,
     size_t             _count
@@ -1136,7 +1136,7 @@ d_vector_product_ldbl(
     return acc;
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_vector_min_ldbl(
     const long double* _a,
     size_t             _count
@@ -1156,7 +1156,7 @@ d_vector_min_ldbl(
     return m;
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_vector_max_ldbl(
     const long double* _a,
     size_t             _count
@@ -1194,7 +1194,7 @@ d_vector_max_ldbl(
 //   the largest magnitude of the _count entries _a[i] - _b[i], or _a[i]
 // where _b is NULL: 0 for the zero vector, and -1 where an entry is a NaN or
 // an infinity, for which nothing is scaled.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_largest_ldbl(
     const long double* _a,
     const long double* _b,
@@ -1229,7 +1229,7 @@ d_internal_vector_largest_ldbl(
 // its binade - as *_power, times *_pre, 2^P where _largest is subnormal and
 // is lifted first, else 1: an entry scaled by it, times *_pre and then over
 // *_power, is exact (but where it underflows, below the largest's rounding).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_power_of_ldbl(
     long double  _largest,
     long double* _pre,
@@ -1260,7 +1260,7 @@ d_internal_vector_power_of_ldbl(
 // d_internal_vector_scaled_entry_ldbl
 //   entry _i of the vector - _a[_i] - _b[_i], or _a[_i] where _b is NULL -
 // times _pre, then over _power.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_scaled_entry_ldbl(
     const long double* _a,
     const long double* _b,
@@ -1278,7 +1278,7 @@ d_internal_vector_scaled_entry_ldbl(
 // d_internal_vector_scaled_sum_ldbl
 //   the sum of the squares of the entries scaled by _pre and _power, as
 // d_vector_dot_fast_ldbl sums: each square rounded, then added.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_scaled_sum_ldbl(
     const long double* _a,
     const long double* _b,
@@ -1306,7 +1306,7 @@ d_internal_vector_scaled_sum_ldbl(
 //   the sum of the squares as written (d_vector_dot_fast_ldbl's): a sum of
 // terms that cannot cancel, within (n - 1) u of its value relatively, and
 // the bits the norms keep where they are in range (S256, S405).
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_vector_norm_squared_ldbl(
     const long double* _a,
     size_t             _count
@@ -1319,7 +1319,7 @@ d_vector_norm_squared_ldbl(
 //   whether _norm, the root of a sum of squares, is in the range where no
 // square overflowed or lost its precision to underflow: at most the family's
 // largest value, and at least the root of its least normal over its epsilon.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_vector_in_range_pure_ldbl(
     long double _norm
 )
@@ -1337,7 +1337,7 @@ d_internal_vector_in_range_pure_ldbl(
 // entries scaled by a power of two to a largest magnitude in [1, 2), scaled
 // back; _norm itself for the zero vector or where an entry is a NaN or an
 // infinity.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_rescued_pure_ldbl(
     const long double* _a,
     const long double* _b,
@@ -1368,7 +1368,7 @@ d_internal_vector_rescued_pure_ldbl(
     }
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_norm_pure_ldbl(
     const long double* _a,
     size_t             _count
@@ -1384,7 +1384,7 @@ d_internal_vector_norm_pure_ldbl(
 //   whether _norm, the root of a sum of squares, is in the range where no
 // square overflowed or lost its precision to underflow: at most the family's
 // largest value, and at least the root of its least normal over its epsilon.
-D_MATH_FN_RT bool
+D_INLINE bool
 d_internal_vector_in_range_lib_ldbl(
     long double _norm
 )
@@ -1423,7 +1423,7 @@ d_internal_vector_in_range_ldbl(
 // entries scaled by a power of two to a largest magnitude in [1, 2), scaled
 // back; _norm itself for the zero vector or where an entry is a NaN or an
 // infinity.
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_vector_rescued_lib_ldbl(
     const long double* _a,
     const long double* _b,
@@ -1479,7 +1479,7 @@ d_internal_vector_rescued_ldbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_vector_norm_lib_ldbl(
     const long double* _a,
     size_t             _count
@@ -1514,7 +1514,7 @@ d_vector_norm_ldbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_vector_distance_squared_ldbl(
     const long double* _a,
     const long double* _b,
@@ -1536,7 +1536,7 @@ d_vector_distance_squared_ldbl(
     return acc;
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_distance_pure_ldbl(
     const long double* _a,
     const long double* _b,
@@ -1550,7 +1550,7 @@ d_internal_vector_distance_pure_ldbl(
     return d_internal_vector_rescued_pure_ldbl(_a, _b, _count, norm);
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_vector_distance_lib_ldbl(
     const long double* _a,
     const long double* _b,
@@ -1587,7 +1587,7 @@ d_vector_distance_ldbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_normalize_pure_ldbl(
     long double*       _out,
     const long double* _a,
@@ -1641,7 +1641,7 @@ d_internal_vector_normalize_pure_ldbl(
     return;
 }
 
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_vector_normalize_lib_ldbl(
     long double*       _out,
     const long double* _a,
@@ -1744,7 +1744,7 @@ d_vector_normalize_ldbl(
 // exact but for the arithmetic's own roundings and the last step's into the
 // subnormals, so that a projection in range is computed in range wherever
 // its operands lie.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_along_ldbl(
     long double*       _out,
     const long double* _a,
@@ -1829,7 +1829,7 @@ d_internal_vector_along_ldbl(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_project_ldbl(
     long double*       _out,
     const long double* _a,
@@ -1842,7 +1842,7 @@ d_vector_project_ldbl(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_reject_ldbl(
     long double*       _out,
     const long double* _a,
@@ -1855,7 +1855,7 @@ d_vector_reject_ldbl(
     return;
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_cos_angle_pure_ldbl(
     const long double* _a,
     const long double* _b,
@@ -1933,7 +1933,7 @@ d_internal_vector_cos_angle_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_vector_cos_angle_lib_ldbl(
     const long double* _a,
     const long double* _b,
@@ -2035,7 +2035,7 @@ d_vector_cos_angle_ldbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_angle_pure_ldbl(
     const long double* _a,
     const long double* _b,
@@ -2049,7 +2049,7 @@ d_internal_vector_angle_pure_ldbl(
         (c < (long double)-1) ? (long double)-1 : c );
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_vector_angle_lib_ldbl(
     const long double* _a,
     const long double* _b,
@@ -2090,7 +2090,7 @@ d_vector_angle_ldbl(
 //------------------------------------------------------------------------------
 // equal is component-wise ==; equals allows each component _tolerance.
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_vector_equal_ldbl(
     const long double* _a,
     const long double* _b,
@@ -2110,7 +2110,7 @@ d_vector_equal_ldbl(
     return true;
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_vector_equals_ldbl(
     const long double* _a,
     const long double* _b,

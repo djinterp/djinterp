@@ -34,13 +34,13 @@
 * path:      /tests/djinterp/cpp/option/option_override_tests_policies.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // std
-#include <type_traits>
+#include <type_traits>  // std::is_same
 // djinterp
-#include "./option_override_tests.hpp"
+#include "./option_override_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -63,7 +63,8 @@ bool policy_override_replace()
 {
     constexpr bool ok =
         std::is_same<
-            option_set_override_t<DScenarioBase, DScenarioDelta, DOverrideReplace>,
+            option_set_override_t<DScenarioBase, DScenarioDelta,
+                                  DOverrideReplace>,
             DOptionSet<DOption<ov_key::a, DOvP>,
                        DOption<ov_key::b, DOvR>,
                        DOption<ov_key::c, DOvS>>>::value;
@@ -93,7 +94,8 @@ bool policy_override_subset()
 {
     constexpr bool ok =
         std::is_same<
-            option_set_override_t<DScenarioBase, DScenarioDelta, DOverrideSubset>,
+            option_set_override_t<DScenarioBase, DScenarioDelta,
+                                  DOverrideSubset>,
             DOptionSet<DOption<ov_key::a, DOvP>,
                        DOption<ov_key::b, DOvR>>>::value;
 
@@ -108,7 +110,8 @@ bool policy_override_filter()
 {
     constexpr bool ok =
         std::is_same<
-            option_set_override_t<DScenarioBase, DScenarioDelta, DOverrideFilter>,
+            option_set_override_t<DScenarioBase, DScenarioDelta,
+                                  DOverrideFilter>,
             DOptionSet<DOption<ov_key::b, DOvR>,
                        DOption<ov_key::c, DOvS>>>::value;
 
@@ -122,7 +125,8 @@ bool policy_override_filter()
 // introduced a new key would be a hard compile error by design.)
 bool policy_override_strict_accepts_subset()
 {
-    using subset_delta = DOptionSet<DOption<ov_key::b, DOvR>>;  // subset of base's keys
+    // subset of base's keys
+    using subset_delta = DOptionSet<DOption<ov_key::b, DOvR>>;
 
     constexpr bool ok =
         std::is_same<
@@ -130,7 +134,8 @@ bool policy_override_strict_accepts_subset()
             DOptionSet<DOption<ov_key::a, DOvP>,
                        DOption<ov_key::b, DOvR>>>::value;
 
-    static_assert(ok, "override_strict: subset delta accepted; b replaced, a kept");
+    static_assert(ok,
+                  "override_strict: subset delta accepted; b replaced, a kept");
     return ok;
 }
 
@@ -142,31 +147,35 @@ bool policy_override_strict_accepts_subset()
 bool policy_arg_union_delta_hooks()
 {
     constexpr bool ok =
-        // on_both: DOption<K,base...> + DOption<K,delta...> -> DOption<K,delta...,base...>
+        // on_both: DOption<K,base...> + DOption<K,delta...> ->
+        // DOption<K,delta...,base...>
         std::is_same<
             typename DArgUnionDelta::template on_both<
                 DOption<ov_key::b, DOvQ>, DOption<ov_key::b, DOvR>>,
-            DOption<ov_key::b, DOvR, DOvQ>>::value                               &&
+            DOption<ov_key::b, DOvR, DOvQ>>::value &&
         // on_base_only: inherited DKeepDelta -> the base option unchanged
         std::is_same<
-            typename DArgUnionDelta::template on_base_only<DOption<ov_key::a, DOvP>>,
-            DOption<ov_key::a, DOvP>>::value                                      &&
+            typename DArgUnionDelta::template on_base_only<DOption<ov_key::a,
+                                                                   DOvP>>,
+            DOption<ov_key::a, DOvP>>::value &&
         // on_delta_only: inherited DKeepDelta -> the delta option unchanged
         std::is_same<
-            typename DArgUnionDelta::template on_delta_only<DOption<ov_key::c, DOvS>>,
-            DOption<ov_key::c, DOvS>>::value                                      &&
+            typename DArgUnionDelta::template on_delta_only<DOption<ov_key::c,
+                                                                    DOvS>>,
+            DOption<ov_key::c, DOvS>>::value &&
         // unary base: merge yields the delta args
         std::is_same<
             typename DArgUnionDelta::template on_both<
                 DOption<ov_key::b>, DOption<ov_key::b, DOvR>>,
-            DOption<ov_key::b, DOvR>>::value                                      &&
+            DOption<ov_key::b, DOvR>>::value &&
         // unary delta: merge yields the base args
         std::is_same<
             typename DArgUnionDelta::template on_both<
                 DOption<ov_key::b, DOvQ>, DOption<ov_key::b>>,
             DOption<ov_key::b, DOvQ>>::value;
 
-    static_assert(ok, "arg_union_delta hooks: on_both merges (delta-first); base/delta hooks identity");
+    static_assert(ok,
+                  "arg_union_delta hooks: on_both merges (delta-first); base/delta hooks identity");
     return ok;
 }
 
@@ -179,14 +188,16 @@ bool policy_arg_union_delta_hooks()
 bool policy_arg_union_delta_engine()
 {
     constexpr bool ok =
-        OverridePolicy<DArgUnionDelta>                                         &&
+        OverridePolicy<DArgUnionDelta> &&
         std::is_same<
-            option_set_override_t<DScenarioBase, DScenarioDelta, DArgUnionDelta>,
+            option_set_override_t<DScenarioBase, DScenarioDelta,
+                                  DArgUnionDelta>,
             DOptionSet<DOption<ov_key::a, DOvP>,
                        DOption<ov_key::b, DOvR, DOvQ>,
                        DOption<ov_key::c, DOvS>>>::value;
 
-    static_assert(ok, "arg_union_delta via engine: keep a, merge b (delta-first), add c");
+    static_assert(ok,
+                  "arg_union_delta via engine: keep a, merge b (delta-first), add c");
     return ok;
 }
 
@@ -226,7 +237,8 @@ bool policy_arg_union_delta_engine()
           &policy_arg_union_delta_engine },
     };
 #else
-    b.descriptor = "V. ready-made policies (skipped: option_override.hpp requires C++20)";
+    b.descriptor =
+        "V. ready-made policies (skipped: option_override.hpp requires C++20)";
 #endif
 
     return b;

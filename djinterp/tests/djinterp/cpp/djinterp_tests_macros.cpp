@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/djinterp_tests_macros.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // djinterp
 #include "djinterp_tests.hpp"
@@ -182,7 +182,7 @@ bool tests_macros_keywords()
     D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_ERROR),          "error")     == 0);
     D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_EXCEPTION),      "exception") == 0);
     D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_MATH),           "math")      == 0);
-    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_MESSAGE),        "message")   == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_MESSAGE),        "msg")       == 0);
     D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_TEST),           "test")      == 0);
     D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_DATABASE),       "database")  == 0);
     D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_INTERP),         "interp")    == 0);
@@ -221,7 +221,7 @@ bool tests_macros_namespaces()
     D_DT_CHECK(_ok, ::error::dt_ns_probe_error == 115);
     D_DT_CHECK(_ok, ::exception::dt_ns_probe_exception == 116);
     D_DT_CHECK(_ok, ::math::dt_ns_probe_math == 117);
-    D_DT_CHECK(_ok, ::message::dt_ns_probe_message == 118);
+    D_DT_CHECK(_ok, ::msg::dt_ns_probe_message == 118);
     D_DT_CHECK(_ok, ::paradigm::dt_ns_probe_paradigm == 119);
     D_DT_CHECK(_ok, ::concepts::dt_ns_probe_concepts == 120);
     D_DT_CHECK(_ok, ::container::dt_ns_probe_container == 122);

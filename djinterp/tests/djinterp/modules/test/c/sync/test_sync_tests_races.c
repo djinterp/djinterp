@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests_races.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #include "./test_sync_tests.h"  // corresponding header
@@ -241,7 +241,7 @@ d_tests_test_sync_race_observer(void)
                       0);
     o.observations    = 300u;
     o.look            = d_tests_sync_every_third;
-    o.context         = &looks;
+    o.context         = (void*)&looks;
     o.join_timeout_ns = 10000000000u;
 
     D_TEST_REQUIRE(d_test_observer_run(&o,

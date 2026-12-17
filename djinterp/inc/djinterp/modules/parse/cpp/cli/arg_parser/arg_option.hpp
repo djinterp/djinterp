@@ -23,7 +23,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_option.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -32,7 +32,7 @@ TABLE OF CONTENTS
 1.  OPTIONS
     -------
     1.  The handle
-         1.  option
+         1.  DOption
          2.  option_list
     2.  Comparing handles
          1.  operator== / operator!=
@@ -41,7 +41,7 @@ TABLE OF CONTENTS
 2.  INTERNALS
     ---------
     1.  Callbacks
-         1.  callback_failure
+         1.  DCallbackFailure
          2.  DEachCall / each_function
          3.  DResultsCall / results_function
          4.  DTextCall / text_function
@@ -50,7 +50,7 @@ TABLE OF CONTENTS
          2.  DTransformCall
 3.  DEFINITIONS
     -----------
-    1.  option
+    1.  DOption
     2.  Comparing handles
     3.  Internals
 */
@@ -67,10 +67,10 @@ TABLE OF CONTENTS
 #include "../../../../../cpp/djinterp.hpp"   // framework root
 #include "../../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
 #include "../../../../../env/env.h"             // language levels
-#include "./arg_common.hpp"               // status, text, lists, guard,
+#include "./arg_common.hpp"               // DStatus, DText, lists, guard,
                                           // callables
 #include "./arg_type.hpp"                 // type_traits, to_text
-#include "./arg_validator.hpp"            // validator, DValidatorHandle
+#include "./arg_validator.hpp"            // DValidator, DValidatorHandle
 #include "../../../c/cli/arg_parser/arg_option.h"                                   // dj_arg_option
 #include "../../../c/cli/arg_parser/arg_parser.h"                                   // d_arg_option_fail
 
@@ -90,7 +90,7 @@ namespace cli
 // 1.1    The handle
 //------------------------------------------------------------------------------
 // 1.1.1
-// option
+// DOption
 //   class: CLI11's Option*, as a handle. Settings return the handle; readers
 // read the C option's fields through the C calls, a NULL handle reading as
 // an option with nothing set; results are views valid until the option's
@@ -98,39 +98,39 @@ namespace cli
 // value was given, or the callback is forced - `if (*opt)` reads as
 // CLI11's does - beside the named predicate is_given(); valid() is whether
 // the handle refers to an option.
-class option
+class DOption
 {
 public:
     // making: a handle on no option, or on a C option, which C may have made
-    option() D_NOEXCEPT;
+    DOption() D_NOEXCEPT;
     explicit
-    option(
+    DOption(
         ::dj_arg_option* _option
     ) D_NOEXCEPT;
 
     // the handle: CLI11's ports read `opt->x()` and `*opt`
-    option* operator->() D_NOEXCEPT;
-    const option* operator->() const D_NOEXCEPT;
-    option& operator*() D_NOEXCEPT;
-    const option& operator*() const D_NOEXCEPT;
+    DOption* operator->() D_NOEXCEPT;
+    const DOption* operator->() const D_NOEXCEPT;
+    DOption& operator*() D_NOEXCEPT;
+    const DOption& operator*() const D_NOEXCEPT;
     ::dj_arg_option* get() const D_NOEXCEPT;
     bool valid() const D_NOEXCEPT;
 
     // text: CLI11's description(), option_text(), group(), type_name() and
     // envname(), each copying its text; a failure is the definition error
-    option description(
+    DOption description(
         DCString _description
     );
-    option option_text(
+    DOption option_text(
         DCString _text
     );
-    option group(
+    DOption group(
         DCString _group
     );
-    option type_name(
+    DOption type_name(
         DCString _type_name
     );
-    option envname(
+    DOption envname(
         DCString _name
     );
 
@@ -144,102 +144,102 @@ public:
      * @return the handle.
      */
     template<typename Function>
-    option type_name_fn(
+    DOption type_name_fn(
         Function _function
     );
 
     // counts: CLI11's expected(), type_size() and allow_extra_args()
-    option expected(
+    DOption expected(
         int _count
     ) D_NOEXCEPT;
-    option expected(
+    DOption expected(
         int _minimum,
         int _maximum
     ) D_NOEXCEPT;
-    option type_size(
+    DOption type_size(
         int _size
     ) D_NOEXCEPT;
-    option type_size(
+    DOption type_size(
         int _minimum,
         int _maximum
     ) D_NOEXCEPT;
-    option allow_extra_args(
+    DOption allow_extra_args(
         bool _value = true
     ) D_NOEXCEPT;
 
     // policies: CLI11's multi_option_policy() and its shorthands,
     // delimiter() and callback_priority(), and the integer rule the
     // option's values convert by
-    option multi_option_policy(
-        multi_option_policy::value _policy = multi_option_policy::throw_error
+    DOption multi_option_policy(
+        DMultiOptionPolicy::value _policy = DMultiOptionPolicy::throw_error
     ) D_NOEXCEPT;
-    option take_last() D_NOEXCEPT;
-    option take_first() D_NOEXCEPT;
-    option take_all() D_NOEXCEPT;
-    option join() D_NOEXCEPT;
-    option join(
+    DOption take_last() D_NOEXCEPT;
+    DOption take_first() D_NOEXCEPT;
+    DOption take_all() D_NOEXCEPT;
+    DOption join() D_NOEXCEPT;
+    DOption join(
         char _delimiter
     ) D_NOEXCEPT;
-    option delimiter(
+    DOption delimiter(
         char _delimiter = '\0'
     ) D_NOEXCEPT;
-    option callback_priority(
-        callback_priority::value _priority = callback_priority::normal
+    DOption callback_priority(
+        DCallbackPriority::value _priority = DCallbackPriority::normal
     ) D_NOEXCEPT;
-    option integer_rule(
-        integer_rule::value _rule
+    DOption integer_rule(
+        DIntegerRule::value _rule
     ) D_NOEXCEPT;
 
     // switches: CLI11's; ignore_case and ignore_underscore refuse, as the
     // definition error, a setting that makes a name another option's
-    option required(
+    DOption required(
         bool _value = true
     ) D_NOEXCEPT;
-    option mandatory(
+    DOption mandatory(
         bool _value = true
     ) D_NOEXCEPT;
-    option configurable(
+    DOption configurable(
         bool _value = true
     ) D_NOEXCEPT;
-    option disable_flag_override(
+    DOption disable_flag_override(
         bool _value = true
     ) D_NOEXCEPT;
-    option always_capture_default(
+    DOption always_capture_default(
         bool _value = true
     ) D_NOEXCEPT;
-    option trigger_on_parse(
+    DOption trigger_on_parse(
         bool _value = true
     ) D_NOEXCEPT;
-    option force_callback(
+    DOption force_callback(
         bool _value = true
     ) D_NOEXCEPT;
-    option run_callback_for_default(
+    DOption run_callback_for_default(
         bool _value = true
     ) D_NOEXCEPT;
-    option inject_separator(
+    DOption inject_separator(
         bool _value = true
     ) D_NOEXCEPT;
-    option ignore_case(
+    DOption ignore_case(
         bool _value = true
     ) D_NOEXCEPT;
-    option ignore_underscore(
+    DOption ignore_underscore(
         bool _value = true
     ) D_NOEXCEPT;
 
     // defaults: CLI11's default_str(), default_val() - the value written as
     // its type writes it, text as it is, then checked as a value - and
     // capture_default_str(); a failure is the definition error
-    option default_str(
+    DOption default_str(
         DCString _text
     );
     template<typename Type>
-    option default_val(
+    DOption default_val(
         const Type& _value
     );
-    option default_val(
+    DOption default_val(
         const char* _value
     );
-    option capture_default_str();
+    DOption capture_default_str();
 
     /**
      * @brief Sets how the default is captured; CLI11's default_function().
@@ -250,30 +250,30 @@ public:
      * @return the handle.
      */
     template<typename Function>
-    option default_function(
+    DOption default_function(
         Function _function
     );
 
     // relations: CLI11's needs() and excludes(), by handle or by name -
     // from C++11, several at once - and their removal, which answers
     // whether there was one
-    option needs(
-        const option& _other
+    DOption needs(
+        const DOption& _other
     );
-    option needs(
+    DOption needs(
         DCString _name
     );
-    option excludes(
-        const option& _other
+    DOption excludes(
+        const DOption& _other
     );
-    option excludes(
+    DOption excludes(
         DCString _name
     );
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     template<typename First,
              typename Second,
              typename... Rest>
-    option needs(
+    DOption needs(
         const First&   _first,
         const Second&  _second,
         const Rest&... _rest
@@ -281,17 +281,17 @@ public:
     template<typename First,
              typename Second,
              typename... Rest>
-    option excludes(
+    DOption excludes(
         const First&   _first,
         const Second&  _second,
         const Rest&... _rest
     );
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
     bool remove_needs(
-        const option& _other
+        const DOption& _other
     ) D_NOEXCEPT;
     bool remove_excludes(
-        const option& _other
+        const DOption& _other
     ) D_NOEXCEPT;
 
     // validators: CLI11's check() and transform(), given a validator -
@@ -301,42 +301,42 @@ public:
     // std::string(std::string). A validator that failed, or could not be
     // copied, is the definition error. A validator is not a function here:
     // its description and name are its own, set on it.
-    option check(
-        const validator& _validator,
+    DOption check(
+        const DValidator& _validator,
         DCString         _name = DCString()
     );
-    option transform(
-        const validator& _validator,
+    DOption transform(
+        const DValidator& _validator,
         DCString         _name = DCString()
     );
-    option transform(
-        const validator& _validator,
+    DOption transform(
+        const DValidator& _validator,
         DCString         _description,
         DCString         _name
     );
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    option check(
-        validator&& _validator,
+    DOption check(
+        DValidator&& _validator,
         DCString    _name = DCString()
     );
-    option transform(
-        validator&& _validator,
+    DOption transform(
+        DValidator&& _validator,
         DCString    _name = DCString()
     );
-    option transform(
-        validator&& _validator,
+    DOption transform(
+        DValidator&& _validator,
         DCString    _description,
         DCString    _name
     );
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
     template<typename Function>
-    option check(
+    DOption check(
         Function _function,
         DCString _description = DCString(),
         DCString _name = DCString()
     );
     template<typename Function>
-    option transform(
+    DOption transform(
         Function _function,
         DCString _description = DCString(),
         DCString _name = DCString()
@@ -357,7 +357,7 @@ public:
      * @return the handle.
      */
     template<typename Function>
-    option each(
+    DOption each(
         Function _function
     );
 
@@ -386,7 +386,7 @@ public:
      * @return the handle.
      */
     template<typename Function>
-    option callback(
+    DOption callback(
         Function _function
     );
 
@@ -394,10 +394,10 @@ public:
     // add_option(name, variable) binds one, through type_traits; the
     // variable must outlive the option's use. unbind() drops it.
     template<typename Type>
-    option bind(
+    DOption bind(
         Type& _variable
     );
-    option unbind() D_NOEXCEPT;
+    DOption unbind() D_NOEXCEPT;
 
     // text, read: never NULL, "" when unset; get_type_name() and get_name()
     // compose, as CLI11's do, and are empty when they cannot be built
@@ -414,9 +414,9 @@ public:
         bool _all_options = false,
         bool _disable_default_flag_values = false
     ) const;
-    name_list get_lnames() const D_NOEXCEPT;
-    name_list get_snames() const D_NOEXCEPT;
-    name_list get_fnames() const D_NOEXCEPT;
+    DNameList get_lnames() const D_NOEXCEPT;
+    DNameList get_snames() const D_NOEXCEPT;
+    DNameList get_fnames() const D_NOEXCEPT;
     bool has_description() const D_NOEXCEPT;
 
     // switches and counts, read
@@ -432,9 +432,9 @@ public:
     bool get_run_callback_for_default() const D_NOEXCEPT;
     bool get_inject_separator() const D_NOEXCEPT;
     char get_delimiter() const D_NOEXCEPT;
-    multi_option_policy::value get_multi_option_policy() const D_NOEXCEPT;
-    callback_priority::value get_callback_priority() const D_NOEXCEPT;
-    integer_rule::value get_integer_rule() const D_NOEXCEPT;
+    DMultiOptionPolicy::value get_multi_option_policy() const D_NOEXCEPT;
+    DCallbackPriority::value get_callback_priority() const D_NOEXCEPT;
+    DIntegerRule::value get_integer_rule() const D_NOEXCEPT;
     int get_type_size() const D_NOEXCEPT;
     int get_type_size_min() const D_NOEXCEPT;
     int get_type_size_max() const D_NOEXCEPT;
@@ -449,25 +449,25 @@ public:
 
     // relations, read: the options needed and excluded, as CLI11's
     // get_needs() and get_excludes(), valid until they change
-    DBasicHandleList<option, ::dj_arg_option> get_needs() const D_NOEXCEPT;
-    DBasicHandleList<option, ::dj_arg_option> get_excludes() const D_NOEXCEPT;
+    DBasicHandleList<DOption, ::dj_arg_option> get_needs() const D_NOEXCEPT;
+    DBasicHandleList<DOption, ::dj_arg_option> get_excludes() const D_NOEXCEPT;
 
     // names, matched: CLI11's check_name(), check_sname(), check_lname()
     // and check_fname(), and matching_name(), NULL when the two share none
     bool check_name(
-        const text& _name
+        const DText& _name
     ) const D_NOEXCEPT;
     bool check_sname(
-        const text& _name
+        const DText& _name
     ) const D_NOEXCEPT;
     bool check_lname(
-        const text& _name
+        const DText& _name
     ) const D_NOEXCEPT;
     bool check_fname(
-        const text& _name
+        const DText& _name
     ) const D_NOEXCEPT;
     const char* matching_name(
-        const option& _other
+        const DOption& _other
     ) const D_NOEXCEPT;
 
     /**
@@ -481,9 +481,9 @@ public:
      *         as CLI11 throws; out_of_memory when the value could not be
      *         built.
      */
-    cli::status get_flag_value(
-        const text&  _name,
-        const text&  _input,
+    cli::DStatus get_flag_value(
+        const DText&  _name,
+        const DText&  _input,
         std::string& _out
     ) const;
 
@@ -513,7 +513,7 @@ public:
      *         = <values>"; or a status of reduce().
      */
     template<typename Type>
-    cli::status results(
+    cli::DStatus results(
         Type& _output
     ) const;
 
@@ -531,25 +531,25 @@ public:
     // working the values: CLI11's add_result() - each value split as a
     // given one is - run_callback() and clear(); reduce() validates and
     // reduces the values now. Each status is the C call's.
-    cli::status add_result(
-        const text& _value
+    cli::DStatus add_result(
+        const DText& _value
     ) const;
-    cli::status add_result(
-        const text& _value,
+    cli::DStatus add_result(
+        const DText& _value,
         int&        _results_added
     ) const;
-    cli::status add_result(
+    cli::DStatus add_result(
         const std::vector<std::string>& _values
     ) const;
-    cli::status reduce() const;
-    cli::status run_callback() const;
+    cli::DStatus reduce() const;
+    cli::DStatus run_callback() const;
     void clear() const D_NOEXCEPT;
 
     // failing from a callback: records why the option's callback ends the
     // parse, naming the option, and returns the status, for the callback
     // to return; the message's own text when none is given
-    cli::status fail(
-        const cli::status& _status,
+    cli::DStatus fail(
+        const cli::DStatus& _status,
         DCString           _message = DCString()
     ) const;
 
@@ -560,7 +560,7 @@ private:
 // 1.1.2
 // option_list
 //   type: a view of options a record refers to, whose elements are handles.
-typedef DBasicHandleList<option, ::dj_arg_option> DOptionList;
+typedef DBasicHandleList<DOption, ::dj_arg_option> DOptionList;
 
 // 1.2    Comparing handles
 //------------------------------------------------------------------------------
@@ -569,12 +569,12 @@ typedef DBasicHandleList<option, ::dj_arg_option> DOptionList;
 //   functions: two handles are equal when they refer to the same option, as
 // two of CLI11's Option* are.
 bool operator==(
-    const option& _first,
-    const option& _second
+    const DOption& _first,
+    const DOption& _second
 ) D_NOEXCEPT;
 bool operator!=(
-    const option& _first,
-    const option& _second
+    const DOption& _first,
+    const DOption& _second
 ) D_NOEXCEPT;
 
 // 1.3    Layout
@@ -582,7 +582,7 @@ bool operator!=(
 // 1.3.1
 // The handle is one pointer
 //   assertion: an option handle costs what CLI11's Option* costs.
-D_STATIC_ASSERT( (sizeof(option) == sizeof(::dj_arg_option*)),
+D_STATIC_ASSERT( (sizeof(DOption) == sizeof(::dj_arg_option*)),
                  "cli::option is one pointer" );
 
 
@@ -595,18 +595,18 @@ D_STATIC_ASSERT( (sizeof(option) == sizeof(::dj_arg_option*)),
 NS_INTERNAL
 
     // 2.1.1
-    // callback_failure
+    // DCallbackFailure
     //   class: the handler of guard for an option's callback: memory that ran
     //   out is status_code::out_of_memory; any other exception ends the parse
     //   with the status given - a validation error for each(), a conversion
     //   error for the callback over the values - what() its message, or,
     //   with no words, the status's own.
-    class callback_failure
+    class DCallbackFailure
     {
     public:
         typedef int result_type;
 
-        callback_failure(
+        DCallbackFailure(
             const ::dj_arg_option* _option,
             int                    _status
         ) D_NOEXCEPT;
@@ -734,7 +734,7 @@ NS_INTERNAL
     };
 
     template<>
-    struct is_validator<validator>
+    struct is_validator<DValidator>
     {
         enum
         {
@@ -785,49 +785,49 @@ NS_END  // internal
 // option::option / operator-> / operator* / get / valid
 //   The pointer; the handle itself, for CLI11's arrow and star.
 inline
-option::option() D_NOEXCEPT
+DOption::DOption() D_NOEXCEPT
     : m_option(D_NULLPTR)
 {}
 
 inline
-option::option(
+DOption::DOption(
     ::dj_arg_option* _option
 ) D_NOEXCEPT
     : m_option(_option)
 {}
 
 inline
-option* option::operator->() D_NOEXCEPT
+DOption* DOption::operator->() D_NOEXCEPT
 {
     return this;
 }
 
 inline
-const option* option::operator->() const D_NOEXCEPT
+const DOption* DOption::operator->() const D_NOEXCEPT
 {
     return this;
 }
 
 inline
-option& option::operator*() D_NOEXCEPT
+DOption& DOption::operator*() D_NOEXCEPT
 {
     return *this;
 }
 
 inline
-const option& option::operator*() const D_NOEXCEPT
+const DOption& DOption::operator*() const D_NOEXCEPT
 {
     return *this;
 }
 
 inline
-::dj_arg_option* option::get() const D_NOEXCEPT
+::dj_arg_option* DOption::get() const D_NOEXCEPT
 {
     return m_option;
 }
 
 inline
-bool option::valid() const D_NOEXCEPT
+bool DOption::valid() const D_NOEXCEPT
 {
     return (m_option != D_NULLPTR);
 }
@@ -835,7 +835,7 @@ bool option::valid() const D_NOEXCEPT
 // option::description and kin
 //   The C text settings, whose failures the C library records.
 inline
-option option::description(
+DOption DOption::description(
     DCString _description
 )
 {
@@ -846,7 +846,7 @@ option option::description(
 }
 
 inline
-option option::option_text(
+DOption DOption::option_text(
     DCString _text
 )
 {
@@ -857,7 +857,7 @@ option option::option_text(
 }
 
 inline
-option option::group(
+DOption DOption::group(
     DCString _group
 )
 {
@@ -868,7 +868,7 @@ option option::group(
 }
 
 inline
-option option::type_name(
+DOption DOption::type_name(
     DCString _type_name
 )
 {
@@ -879,7 +879,7 @@ option option::type_name(
 }
 
 inline
-option option::envname(
+DOption DOption::envname(
     DCString _name
 )
 {
@@ -894,7 +894,7 @@ option option::envname(
 // function, written by text_function.
 template<typename Function>
 inline
-option option::type_name_fn(
+DOption DOption::type_name_fn(
     Function _function
 )
 {
@@ -909,7 +909,7 @@ option option::type_name_fn(
 // option::expected and kin
 //   The C count settings.
 inline
-option option::expected(
+DOption DOption::expected(
     int _count
 ) D_NOEXCEPT
 {
@@ -920,7 +920,7 @@ option option::expected(
 }
 
 inline
-option option::expected(
+DOption DOption::expected(
     int _minimum,
     int _maximum
 ) D_NOEXCEPT
@@ -933,7 +933,7 @@ option option::expected(
 }
 
 inline
-option option::type_size(
+DOption DOption::type_size(
     int _size
 ) D_NOEXCEPT
 {
@@ -944,7 +944,7 @@ option option::type_size(
 }
 
 inline
-option option::type_size(
+DOption DOption::type_size(
     int _minimum,
     int _maximum
 ) D_NOEXCEPT
@@ -957,7 +957,7 @@ option option::type_size(
 }
 
 inline
-option option::allow_extra_args(
+DOption DOption::allow_extra_args(
     bool _value
 ) D_NOEXCEPT
 {
@@ -971,8 +971,8 @@ option option::allow_extra_args(
 //   The C policy settings; join(char) sets the delimiter, then the policy,
 // as CLI11's does.
 inline
-option option::multi_option_policy(
-    multi_option_policy::value _policy
+DOption DOption::multi_option_policy(
+    DMultiOptionPolicy::value _policy
 ) D_NOEXCEPT
 {
     d_arg_option_set_multi_option_policy(m_option,
@@ -982,42 +982,42 @@ option option::multi_option_policy(
 }
 
 inline
-option option::take_last() D_NOEXCEPT
+DOption DOption::take_last() D_NOEXCEPT
 {
-    return multi_option_policy(multi_option_policy::take_last);
+    return multi_option_policy(DMultiOptionPolicy::take_last);
 }
 
 inline
-option option::take_first() D_NOEXCEPT
+DOption DOption::take_first() D_NOEXCEPT
 {
-    return multi_option_policy(multi_option_policy::take_first);
+    return multi_option_policy(DMultiOptionPolicy::take_first);
 }
 
 inline
-option option::take_all() D_NOEXCEPT
+DOption DOption::take_all() D_NOEXCEPT
 {
-    return multi_option_policy(multi_option_policy::take_all);
+    return multi_option_policy(DMultiOptionPolicy::take_all);
 }
 
 inline
-option option::join() D_NOEXCEPT
+DOption DOption::join() D_NOEXCEPT
 {
-    return multi_option_policy(multi_option_policy::join);
+    return multi_option_policy(DMultiOptionPolicy::join);
 }
 
 inline
-option option::join(
+DOption DOption::join(
     char _delimiter
 ) D_NOEXCEPT
 {
     d_arg_option_set_delimiter(m_option,
                                _delimiter);
 
-    return multi_option_policy(multi_option_policy::join);
+    return multi_option_policy(DMultiOptionPolicy::join);
 }
 
 inline
-option option::delimiter(
+DOption DOption::delimiter(
     char _delimiter
 ) D_NOEXCEPT
 {
@@ -1028,8 +1028,8 @@ option option::delimiter(
 }
 
 inline
-option option::callback_priority(
-    callback_priority::value _priority
+DOption DOption::callback_priority(
+    DCallbackPriority::value _priority
 ) D_NOEXCEPT
 {
     d_arg_option_set_callback_priority(m_option,
@@ -1039,8 +1039,8 @@ option option::callback_priority(
 }
 
 inline
-option option::integer_rule(
-    integer_rule::value _rule
+DOption DOption::integer_rule(
+    DIntegerRule::value _rule
 ) D_NOEXCEPT
 {
     d_arg_option_set_integer_rule(m_option,
@@ -1052,7 +1052,7 @@ option option::integer_rule(
 // option::required and kin
 //   The C switches; mandatory is required, as in CLI11.
 inline
-option option::required(
+DOption DOption::required(
     bool _value
 ) D_NOEXCEPT
 {
@@ -1063,7 +1063,7 @@ option option::required(
 }
 
 inline
-option option::mandatory(
+DOption DOption::mandatory(
     bool _value
 ) D_NOEXCEPT
 {
@@ -1071,7 +1071,7 @@ option option::mandatory(
 }
 
 inline
-option option::configurable(
+DOption DOption::configurable(
     bool _value
 ) D_NOEXCEPT
 {
@@ -1082,7 +1082,7 @@ option option::configurable(
 }
 
 inline
-option option::disable_flag_override(
+DOption DOption::disable_flag_override(
     bool _value
 ) D_NOEXCEPT
 {
@@ -1093,7 +1093,7 @@ option option::disable_flag_override(
 }
 
 inline
-option option::always_capture_default(
+DOption DOption::always_capture_default(
     bool _value
 ) D_NOEXCEPT
 {
@@ -1104,7 +1104,7 @@ option option::always_capture_default(
 }
 
 inline
-option option::trigger_on_parse(
+DOption DOption::trigger_on_parse(
     bool _value
 ) D_NOEXCEPT
 {
@@ -1115,7 +1115,7 @@ option option::trigger_on_parse(
 }
 
 inline
-option option::force_callback(
+DOption DOption::force_callback(
     bool _value
 ) D_NOEXCEPT
 {
@@ -1126,7 +1126,7 @@ option option::force_callback(
 }
 
 inline
-option option::run_callback_for_default(
+DOption DOption::run_callback_for_default(
     bool _value
 ) D_NOEXCEPT
 {
@@ -1137,7 +1137,7 @@ option option::run_callback_for_default(
 }
 
 inline
-option option::inject_separator(
+DOption DOption::inject_separator(
     bool _value
 ) D_NOEXCEPT
 {
@@ -1148,7 +1148,7 @@ option option::inject_separator(
 }
 
 inline
-option option::ignore_case(
+DOption DOption::ignore_case(
     bool _value
 ) D_NOEXCEPT
 {
@@ -1159,7 +1159,7 @@ option option::ignore_case(
 }
 
 inline
-option option::ignore_underscore(
+DOption DOption::ignore_underscore(
     bool _value
 ) D_NOEXCEPT
 {
@@ -1174,7 +1174,7 @@ option option::ignore_underscore(
 //   The C default settings; default_val given a value through the type's
 // traits, so that the C library writes it, and text as it is.
 inline
-option option::default_str(
+DOption DOption::default_str(
     DCString _text
 )
 {
@@ -1186,7 +1186,7 @@ option option::default_str(
 
 template<typename Type>
 inline
-option option::default_val(
+DOption DOption::default_val(
     const Type& _value
 )
 {
@@ -1198,7 +1198,7 @@ option option::default_val(
 }
 
 inline
-option option::default_val(
+DOption DOption::default_val(
     const char* _value
 )
 {
@@ -1209,7 +1209,7 @@ option option::default_val(
 }
 
 inline
-option option::capture_default_str()
+DOption DOption::capture_default_str()
 {
     (void)d_arg_option_capture_default(m_option);
 
@@ -1218,7 +1218,7 @@ option option::capture_default_str()
 
 template<typename Function>
 inline
-option option::default_function(
+DOption DOption::default_function(
     Function _function
 )
 {
@@ -1234,8 +1234,8 @@ option option::default_function(
 //   The C relations, by record or by name; several, one at a time, in
 // order, as CLI11's.
 inline
-option option::needs(
-    const option& _other
+DOption DOption::needs(
+    const DOption& _other
 )
 {
     (void)d_arg_option_needs(m_option,
@@ -1245,7 +1245,7 @@ option option::needs(
 }
 
 inline
-option option::needs(
+DOption DOption::needs(
     DCString _name
 )
 {
@@ -1256,8 +1256,8 @@ option option::needs(
 }
 
 inline
-option option::excludes(
-    const option& _other
+DOption DOption::excludes(
+    const DOption& _other
 )
 {
     (void)d_arg_option_excludes(m_option,
@@ -1267,7 +1267,7 @@ option option::excludes(
 }
 
 inline
-option option::excludes(
+DOption DOption::excludes(
     DCString _name
 )
 {
@@ -1283,7 +1283,7 @@ template<typename First,
          typename Second,
          typename... Rest>
 inline
-option option::needs(
+DOption DOption::needs(
     const First&   _first,
     const Second&  _second,
     const Rest&... _rest
@@ -1299,7 +1299,7 @@ template<typename First,
          typename Second,
          typename... Rest>
 inline
-option option::excludes(
+DOption DOption::excludes(
     const First&   _first,
     const Second&  _second,
     const Rest&... _rest
@@ -1314,8 +1314,8 @@ option option::excludes(
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 inline
-bool option::remove_needs(
-    const option& _other
+bool DOption::remove_needs(
+    const DOption& _other
 ) D_NOEXCEPT
 {
     return d_arg_option_remove_needs(m_option,
@@ -1323,8 +1323,8 @@ bool option::remove_needs(
 }
 
 inline
-bool option::remove_excludes(
-    const option& _other
+bool DOption::remove_excludes(
+    const DOption& _other
 ) D_NOEXCEPT
 {
     return d_arg_option_remove_excludes(m_option,
@@ -1336,12 +1336,12 @@ bool option::remove_excludes(
 // consumes it; a function made a validator first, a transformation's
 // wrapped to replace the value.
 inline
-option option::check(
-    const validator& _validator,
+DOption DOption::check(
+    const DValidator& _validator,
     DCString         _name
 )
 {
-    validator held(_validator);
+    DValidator held(_validator);
 
     (void)d_arg_option_check(m_option,
                              held.detach(),
@@ -1351,12 +1351,12 @@ option option::check(
 }
 
 inline
-option option::transform(
-    const validator& _validator,
+DOption DOption::transform(
+    const DValidator& _validator,
     DCString         _name
 )
 {
-    validator held(_validator);
+    DValidator held(_validator);
 
     (void)d_arg_option_transform(m_option,
                                  held.detach(),
@@ -1367,13 +1367,13 @@ option option::transform(
 }
 
 inline
-option option::transform(
-    const validator& _validator,
+DOption DOption::transform(
+    const DValidator& _validator,
     DCString         _description,
     DCString         _name
 )
 {
-    validator held(_validator);
+    DValidator held(_validator);
 
     (void)d_arg_option_transform(m_option,
                                  held.detach(),
@@ -1386,8 +1386,8 @@ option option::transform(
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 inline
-option option::check(
-    validator&& _validator,
+DOption DOption::check(
+    DValidator&& _validator,
     DCString    _name
 )
 {
@@ -1399,8 +1399,8 @@ option option::check(
 }
 
 inline
-option option::transform(
-    validator&& _validator,
+DOption DOption::transform(
+    DValidator&& _validator,
     DCString    _name
 )
 {
@@ -1413,8 +1413,8 @@ option option::transform(
 }
 
 inline
-option option::transform(
-    validator&& _validator,
+DOption DOption::transform(
+    DValidator&& _validator,
     DCString    _description,
     DCString    _name
 )
@@ -1431,7 +1431,7 @@ option option::transform(
 
 template<typename Function>
 inline
-option option::check(
+DOption DOption::check(
     Function _function,
     DCString _description,
     DCString _name
@@ -1441,7 +1441,7 @@ option option::check(
         (!internal::is_validator<Function>::value),
         "a validator is checked by check(validator, name)" );
 
-    validator made(_function,
+    DValidator made(_function,
                    _description,
                    _name);
 
@@ -1454,7 +1454,7 @@ option option::check(
 
 template<typename Function>
 inline
-option option::transform(
+DOption DOption::transform(
     Function _function,
     DCString _description,
     DCString _name
@@ -1464,7 +1464,7 @@ option option::transform(
         (!internal::is_validator<Function>::value),
         "a validator transforms by transform(validator, name)" );
 
-    validator made(internal::DTransformCall<Function>(_function),
+    DValidator made(internal::DTransformCall<Function>(_function),
                    _description,
                    _name);
 
@@ -1480,7 +1480,7 @@ option option::transform(
 //   A copy of the function, owned by the option, called by each_function.
 template<typename Function>
 inline
-option option::each(
+DOption DOption::each(
     Function _function
 )
 {
@@ -1495,7 +1495,7 @@ option option::each(
 // option::get_validator
 //   The C lookups, as handles.
 inline
-DValidatorHandle option::get_validator(
+DValidatorHandle DOption::get_validator(
     DCString _name
 ) const D_NOEXCEPT
 {
@@ -1504,7 +1504,7 @@ DValidatorHandle option::get_validator(
 }
 
 inline
-DValidatorHandle option::get_validator(
+DValidatorHandle DOption::get_validator(
     std::size_t _index
 ) const D_NOEXCEPT
 {
@@ -1517,7 +1517,7 @@ DValidatorHandle option::get_validator(
 // results_function.
 template<typename Function>
 inline
-option option::callback(
+DOption DOption::callback(
     Function _function
 )
 {
@@ -1533,7 +1533,7 @@ option option::callback(
 //   d_arg_option_bind through the type's traits; with no variable.
 template<typename Type>
 inline
-option option::bind(
+DOption DOption::bind(
     Type& _variable
 )
 {
@@ -1545,7 +1545,7 @@ option option::bind(
 }
 
 inline
-option option::unbind() D_NOEXCEPT
+DOption DOption::unbind() D_NOEXCEPT
 {
     (void)d_arg_option_bind(m_option,
                             D_NULLPTR,
@@ -1558,51 +1558,51 @@ option option::unbind() D_NOEXCEPT
 //   The C lookups, which read NULL as an option with nothing set; the
 // single and positional names; names composed into a scratch buffer.
 inline
-const char* option::get_description() const D_NOEXCEPT
+const char* DOption::get_description() const D_NOEXCEPT
 {
     return d_arg_option_description(m_option);
 }
 
 inline
-const char* option::get_option_text() const D_NOEXCEPT
+const char* DOption::get_option_text() const D_NOEXCEPT
 {
     return d_arg_option_option_text(m_option);
 }
 
 inline
-const char* option::get_group() const D_NOEXCEPT
+const char* DOption::get_group() const D_NOEXCEPT
 {
     return d_arg_option_group(m_option);
 }
 
 inline
-const char* option::get_envname() const D_NOEXCEPT
+const char* DOption::get_envname() const D_NOEXCEPT
 {
     return d_arg_option_env_name(m_option);
 }
 
 inline
-const char* option::get_default_str() const D_NOEXCEPT
+const char* DOption::get_default_str() const D_NOEXCEPT
 {
     return d_arg_option_default_text(m_option);
 }
 
 inline
-const char* option::get_single_name() const D_NOEXCEPT
+const char* DOption::get_single_name() const D_NOEXCEPT
 {
     return d_arg_option_single_name(m_option);
 }
 
 inline
-const char* option::get_positional_name() const D_NOEXCEPT
+const char* DOption::get_positional_name() const D_NOEXCEPT
 {
     return d_arg_option_positional_name(m_option);
 }
 
 inline
-std::string option::get_type_name() const
+std::string DOption::get_type_name() const
 {
-    internal::scratch written;
+    internal::DScratch written;
 
     return (d_arg_option_type_name(m_option,
                                    written.get()) == D_ARG_OK)
@@ -1611,7 +1611,7 @@ std::string option::get_type_name() const
 }
 
 inline
-std::string option::get_name(
+std::string DOption::get_name(
     bool _positional,
     bool _all_options,
     bool _disable_default_flag_values
@@ -1622,7 +1622,7 @@ std::string option::get_name(
         (_all_options ? D_ARG_NAME_ALL : 0u) |
         (_disable_default_flag_values ? D_ARG_NAME_NO_FLAG_VALUES : 0u);
 
-    internal::scratch written;
+    internal::DScratch written;
 
     return (d_arg_option_name(m_option,
                               form,
@@ -1634,34 +1634,34 @@ std::string option::get_name(
 // option::get_lnames / get_snames / get_fnames / has_description
 //   The C option's name lists, read in place.
 inline
-name_list option::get_lnames() const D_NOEXCEPT
+DNameList DOption::get_lnames() const D_NOEXCEPT
 {
     return (m_option != D_NULLPTR)
-           ? name_list(m_option->long_names.items,
+           ? DNameList(m_option->long_names.items,
                        m_option->long_names.count)
-           : name_list();
+           : DNameList();
 }
 
 inline
-name_list option::get_snames() const D_NOEXCEPT
+DNameList DOption::get_snames() const D_NOEXCEPT
 {
     return (m_option != D_NULLPTR)
-           ? name_list(m_option->short_names.items,
+           ? DNameList(m_option->short_names.items,
                        m_option->short_names.count)
-           : name_list();
+           : DNameList();
 }
 
 inline
-name_list option::get_fnames() const D_NOEXCEPT
+DNameList DOption::get_fnames() const D_NOEXCEPT
 {
     return (m_option != D_NULLPTR)
-           ? name_list(m_option->flag_names.items,
+           ? DNameList(m_option->flag_names.items,
                        m_option->flag_names.count)
-           : name_list();
+           : DNameList();
 }
 
 inline
-bool option::has_description() const D_NOEXCEPT
+bool DOption::has_description() const D_NOEXCEPT
 {
     return (*d_arg_option_description(m_option) != '\0');
 }
@@ -1670,177 +1670,177 @@ bool option::has_description() const D_NOEXCEPT
 //   The C option's switches and counts, read; a NULL handle reads as an
 // option with nothing set, the defaults of an option made bare.
 inline
-bool option::get_required() const D_NOEXCEPT
+bool DOption::get_required() const D_NOEXCEPT
 {
     return d_arg_option_has_flag(m_option,
                                  D_ARG_OPTION_REQUIRED);
 }
 
 inline
-bool option::get_ignore_case() const D_NOEXCEPT
+bool DOption::get_ignore_case() const D_NOEXCEPT
 {
     return d_arg_option_has_flag(m_option,
                                  D_ARG_OPTION_IGNORE_CASE);
 }
 
 inline
-bool option::get_ignore_underscore() const D_NOEXCEPT
+bool DOption::get_ignore_underscore() const D_NOEXCEPT
 {
     return d_arg_option_has_flag(m_option,
                                  D_ARG_OPTION_IGNORE_UNDERSCORE);
 }
 
 inline
-bool option::get_configurable() const D_NOEXCEPT
+bool DOption::get_configurable() const D_NOEXCEPT
 {
     return d_arg_option_has_flag(m_option,
                                  D_ARG_OPTION_CONFIGURABLE);
 }
 
 inline
-bool option::get_disable_flag_override() const D_NOEXCEPT
+bool DOption::get_disable_flag_override() const D_NOEXCEPT
 {
     return d_arg_option_has_flag(m_option,
                                  D_ARG_OPTION_DISABLE_FLAG_OVERRIDE);
 }
 
 inline
-bool option::get_always_capture_default() const D_NOEXCEPT
+bool DOption::get_always_capture_default() const D_NOEXCEPT
 {
     return d_arg_option_has_flag(m_option,
                                  D_ARG_OPTION_ALWAYS_CAPTURE_DEFAULT);
 }
 
 inline
-bool option::get_allow_extra_args() const D_NOEXCEPT
+bool DOption::get_allow_extra_args() const D_NOEXCEPT
 {
     return d_arg_option_has_flag(m_option,
                                  D_ARG_OPTION_ALLOW_EXTRA_ARGS);
 }
 
 inline
-bool option::get_trigger_on_parse() const D_NOEXCEPT
+bool DOption::get_trigger_on_parse() const D_NOEXCEPT
 {
     return d_arg_option_has_flag(m_option,
                                  D_ARG_OPTION_TRIGGER_ON_PARSE);
 }
 
 inline
-bool option::get_force_callback() const D_NOEXCEPT
+bool DOption::get_force_callback() const D_NOEXCEPT
 {
     return d_arg_option_has_flag(m_option,
                                  D_ARG_OPTION_FORCE_CALLBACK);
 }
 
 inline
-bool option::get_run_callback_for_default() const D_NOEXCEPT
+bool DOption::get_run_callback_for_default() const D_NOEXCEPT
 {
     return d_arg_option_has_flag(m_option,
                                  D_ARG_OPTION_RUN_CALLBACK_FOR_DEFAULT);
 }
 
 inline
-bool option::get_inject_separator() const D_NOEXCEPT
+bool DOption::get_inject_separator() const D_NOEXCEPT
 {
     return d_arg_option_has_flag(m_option,
                                  D_ARG_OPTION_INJECT_SEPARATOR);
 }
 
 inline
-char option::get_delimiter() const D_NOEXCEPT
+char DOption::get_delimiter() const D_NOEXCEPT
 {
     return (m_option != D_NULLPTR) ? m_option->delimiter : '\0';
 }
 
 inline
-multi_option_policy::value option::get_multi_option_policy() const D_NOEXCEPT
+DMultiOptionPolicy::value DOption::get_multi_option_policy() const D_NOEXCEPT
 {
     return (m_option != D_NULLPTR)
-           ? static_cast<multi_option_policy::value>(
+           ? static_cast<DMultiOptionPolicy::value>(
                  m_option->multi_option_policy)
-           : multi_option_policy::throw_error;
+           : DMultiOptionPolicy::throw_error;
 }
 
 inline
-callback_priority::value option::get_callback_priority() const D_NOEXCEPT
+DCallbackPriority::value DOption::get_callback_priority() const D_NOEXCEPT
 {
     return (m_option != D_NULLPTR)
-           ? static_cast<callback_priority::value>(
+           ? static_cast<DCallbackPriority::value>(
                  m_option->callback_priority)
-           : callback_priority::normal;
+           : DCallbackPriority::normal;
 }
 
 inline
-integer_rule::value option::get_integer_rule() const D_NOEXCEPT
+DIntegerRule::value DOption::get_integer_rule() const D_NOEXCEPT
 {
     return (m_option != D_NULLPTR)
-           ? static_cast<integer_rule::value>(m_option->integer_rule)
-           : static_cast<integer_rule::value>(
+           ? static_cast<DIntegerRule::value>(m_option->integer_rule)
+           : static_cast<DIntegerRule::value>(
                  D_INTERNAL_ARG_PARSER_INTEGER_RULE);
 }
 
 inline
-int option::get_type_size() const D_NOEXCEPT
+int DOption::get_type_size() const D_NOEXCEPT
 {
     return (m_option != D_NULLPTR) ? m_option->type_size_min : 0;
 }
 
 inline
-int option::get_type_size_min() const D_NOEXCEPT
+int DOption::get_type_size_min() const D_NOEXCEPT
 {
     return (m_option != D_NULLPTR) ? m_option->type_size_min : 0;
 }
 
 inline
-int option::get_type_size_max() const D_NOEXCEPT
+int DOption::get_type_size_max() const D_NOEXCEPT
 {
     return (m_option != D_NULLPTR) ? m_option->type_size_max : 0;
 }
 
 inline
-int option::get_expected() const D_NOEXCEPT
+int DOption::get_expected() const D_NOEXCEPT
 {
     return (m_option != D_NULLPTR) ? m_option->expected_min : 0;
 }
 
 inline
-int option::get_expected_min() const D_NOEXCEPT
+int DOption::get_expected_min() const D_NOEXCEPT
 {
     return (m_option != D_NULLPTR) ? m_option->expected_min : 0;
 }
 
 inline
-int option::get_expected_max() const D_NOEXCEPT
+int DOption::get_expected_max() const D_NOEXCEPT
 {
     return (m_option != D_NULLPTR) ? m_option->expected_max : 0;
 }
 
 inline
-int option::get_items_expected() const D_NOEXCEPT
+int DOption::get_items_expected() const D_NOEXCEPT
 {
     return d_arg_option_items_expected_min(m_option);
 }
 
 inline
-int option::get_items_expected_min() const D_NOEXCEPT
+int DOption::get_items_expected_min() const D_NOEXCEPT
 {
     return d_arg_option_items_expected_min(m_option);
 }
 
 inline
-int option::get_items_expected_max() const D_NOEXCEPT
+int DOption::get_items_expected_max() const D_NOEXCEPT
 {
     return d_arg_option_items_expected_max(m_option);
 }
 
 inline
-bool option::get_positional() const D_NOEXCEPT
+bool DOption::get_positional() const D_NOEXCEPT
 {
     return d_arg_option_is_positional(m_option);
 }
 
 inline
-bool option::nonpositional() const D_NOEXCEPT
+bool DOption::nonpositional() const D_NOEXCEPT
 {
     return d_arg_option_is_nonpositional(m_option);
 }
@@ -1848,7 +1848,7 @@ bool option::nonpositional() const D_NOEXCEPT
 // option::get_needs / get_excludes
 //   The C option's lists, read in place.
 inline
-DOptionList option::get_needs() const D_NOEXCEPT
+DOptionList DOption::get_needs() const D_NOEXCEPT
 {
     return (m_option != D_NULLPTR)
            ? DOptionList(m_option->needs.items,
@@ -1857,7 +1857,7 @@ DOptionList option::get_needs() const D_NOEXCEPT
 }
 
 inline
-DOptionList option::get_excludes() const D_NOEXCEPT
+DOptionList DOption::get_excludes() const D_NOEXCEPT
 {
     return (m_option != D_NULLPTR)
            ? DOptionList(m_option->excludes.items,
@@ -1868,8 +1868,8 @@ DOptionList option::get_excludes() const D_NOEXCEPT
 // option::check_name and kin / matching_name
 //   The C matching.
 inline
-bool option::check_name(
-    const text& _name
+bool DOption::check_name(
+    const DText& _name
 ) const D_NOEXCEPT
 {
     return d_arg_option_check_name(m_option,
@@ -1877,8 +1877,8 @@ bool option::check_name(
 }
 
 inline
-bool option::check_sname(
-    const text& _name
+bool DOption::check_sname(
+    const DText& _name
 ) const D_NOEXCEPT
 {
     return d_arg_option_check_short_name(m_option,
@@ -1886,8 +1886,8 @@ bool option::check_sname(
 }
 
 inline
-bool option::check_lname(
-    const text& _name
+bool DOption::check_lname(
+    const DText& _name
 ) const D_NOEXCEPT
 {
     return d_arg_option_check_long_name(m_option,
@@ -1895,8 +1895,8 @@ bool option::check_lname(
 }
 
 inline
-bool option::check_fname(
-    const text& _name
+bool DOption::check_fname(
+    const DText& _name
 ) const D_NOEXCEPT
 {
     return d_arg_option_check_flag_name(m_option,
@@ -1904,8 +1904,8 @@ bool option::check_fname(
 }
 
 inline
-const char* option::matching_name(
-    const option& _other
+const char* DOption::matching_name(
+    const DOption& _other
 ) const D_NOEXCEPT
 {
     return d_arg_option_matching_name(m_option,
@@ -1915,15 +1915,15 @@ const char* option::matching_name(
 // option::get_flag_value
 //   The value written into a scratch buffer, then copied out.
 inline
-cli::status option::get_flag_value(
-    const text&  _name,
-    const text&  _input,
+cli::DStatus DOption::get_flag_value(
+    const DText&  _name,
+    const DText&  _input,
     std::string& _out
 ) const
 {
-    internal::scratch written;
+    internal::DScratch written;
 
-    const cli::status result(d_arg_option_flag_value(m_option,
+    const cli::DStatus result(d_arg_option_flag_value(m_option,
                                                      _name,
                                                      _input,
                                                      written.get()));
@@ -1940,19 +1940,19 @@ cli::status option::get_flag_value(
 // option::count and kin
 //   The C results, as lists over the option's own arrays.
 inline
-std::size_t option::count() const D_NOEXCEPT
+std::size_t DOption::count() const D_NOEXCEPT
 {
     return d_arg_option_count(m_option);
 }
 
 inline
-bool option::empty() const D_NOEXCEPT
+bool DOption::empty() const D_NOEXCEPT
 {
     return (d_arg_option_count(m_option) == 0u);
 }
 
 inline
-bool option::is_given() const D_NOEXCEPT
+bool DOption::is_given() const D_NOEXCEPT
 {
     return d_arg_option_is_given(m_option);
 }
@@ -1960,7 +1960,7 @@ bool option::is_given() const D_NOEXCEPT
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 inline
-option::operator bool() const D_NOEXCEPT
+DOption::operator bool() const D_NOEXCEPT
 {
     return is_given();
 }
@@ -1968,7 +1968,7 @@ option::operator bool() const D_NOEXCEPT
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 inline
-DTextList option::results() const D_NOEXCEPT
+DTextList DOption::results() const D_NOEXCEPT
 {
     std::size_t                size  = 0u;
     const ::dj_pack_text* const items = d_arg_option_results(m_option,
@@ -1979,7 +1979,7 @@ DTextList option::results() const D_NOEXCEPT
 }
 
 inline
-DTextList option::values() const D_NOEXCEPT
+DTextList DOption::values() const D_NOEXCEPT
 {
     std::size_t                size  = 0u;
     const ::dj_pack_text* const items = d_arg_option_values(m_option,
@@ -1990,7 +1990,7 @@ DTextList option::values() const D_NOEXCEPT
 }
 
 inline
-DTextList option::reduced_results() const D_NOEXCEPT
+DTextList DOption::reduced_results() const D_NOEXCEPT
 {
     (void)d_arg_option_reduce(m_option);
 
@@ -1998,7 +1998,7 @@ DTextList option::reduced_results() const D_NOEXCEPT
 }
 
 inline
-bool option::get_callback_run() const D_NOEXCEPT
+bool DOption::get_callback_run() const D_NOEXCEPT
 {
     return d_arg_option_callback_run(m_option);
 }
@@ -2008,18 +2008,18 @@ bool option::get_callback_run() const D_NOEXCEPT
 // returns whatever came of it.
 template<typename Type>
 inline
-cli::status option::results(
+cli::DStatus DOption::results(
     Type& _output
 ) const
 {
-    return cli::status(d_arg_option_as(m_option,
+    return cli::DStatus(d_arg_option_as(m_option,
                                        type_traits<Type>::descriptor(),
                                        type_traits<Type>::target(_output)));
 }
 
 template<typename Type>
 inline
-Type option::as() const
+Type DOption::as() const
 {
     Type converted = Type();
 
@@ -2032,32 +2032,32 @@ Type option::as() const
 //   The C calls; a vector's values added one by one, the first failure
 // ending it.
 inline
-cli::status option::add_result(
-    const text& _value
+cli::DStatus DOption::add_result(
+    const DText& _value
 ) const
 {
-    return cli::status(d_arg_option_add_result(m_option,
+    return cli::DStatus(d_arg_option_add_result(m_option,
                                                _value,
                                                D_NULLPTR));
 }
 
 inline
-cli::status option::add_result(
-    const text& _value,
+cli::DStatus DOption::add_result(
+    const DText& _value,
     int&        _results_added
 ) const
 {
-    return cli::status(d_arg_option_add_result(m_option,
+    return cli::DStatus(d_arg_option_add_result(m_option,
                                                _value,
                                                &_results_added));
 }
 
 inline
-cli::status option::add_result(
+cli::DStatus DOption::add_result(
     const std::vector<std::string>& _values
 ) const
 {
-    cli::status added;
+    cli::DStatus added;
 
     // each value as the command line would give it
     for (std::size_t index = 0u;
@@ -2065,26 +2065,26 @@ cli::status option::add_result(
            (index < _values.size()) );
          ++index)
     {
-        added = add_result(text(_values[index]));
+        added = add_result(DText(_values[index]));
     }
 
     return added;
 }
 
 inline
-cli::status option::reduce() const
+cli::DStatus DOption::reduce() const
 {
-    return cli::status(d_arg_option_reduce(m_option));
+    return cli::DStatus(d_arg_option_reduce(m_option));
 }
 
 inline
-cli::status option::run_callback() const
+cli::DStatus DOption::run_callback() const
 {
-    return cli::status(d_arg_option_run_callback(m_option));
+    return cli::DStatus(d_arg_option_run_callback(m_option));
 }
 
 inline
-void option::clear() const D_NOEXCEPT
+void DOption::clear() const D_NOEXCEPT
 {
     d_arg_option_clear(m_option);
 
@@ -2095,12 +2095,12 @@ void option::clear() const D_NOEXCEPT
 //   d_arg_option_fail with the message as its format's one argument, or no
 // format for the status's own text.
 inline
-cli::status option::fail(
-    const cli::status& _status,
+cli::DStatus DOption::fail(
+    const cli::DStatus& _status,
     DCString           _message
 ) const
 {
-    return cli::status((_message.get() != D_NULLPTR)
+    return cli::DStatus((_message.get() != D_NULLPTR)
                        ? d_arg_option_fail(m_option,
                                            _status.code(),
                                            "%s",
@@ -2116,8 +2116,8 @@ cli::status option::fail(
 //   By record.
 inline
 bool operator==(
-    const option& _first,
-    const option& _second
+    const DOption& _first,
+    const DOption& _second
 ) D_NOEXCEPT
 {
     return (_first.get() == _second.get());
@@ -2125,8 +2125,8 @@ bool operator==(
 
 inline
 bool operator!=(
-    const option& _first,
-    const option& _second
+    const DOption& _first,
+    const DOption& _second
 ) D_NOEXCEPT
 {
     return (_first.get() != _second.get());
@@ -2138,7 +2138,7 @@ bool operator!=(
 //   Out of memory, or the status given with the exception's words, or with
 // none for the status's own.
 inline
-internal::callback_failure::callback_failure(
+internal::DCallbackFailure::DCallbackFailure(
     const ::dj_arg_option* _option,
     int                   _status
 ) D_NOEXCEPT
@@ -2147,7 +2147,7 @@ internal::callback_failure::callback_failure(
 {}
 
 inline
-int internal::callback_failure::operator()(
+int internal::DCallbackFailure::operator()(
     const std::exception* _exception,
     bool                  _out_of_memory
 ) const
@@ -2190,11 +2190,11 @@ int internal::DEachCall<Function>::operator()() const
     const int kind = internal::call_kind1<Function, std::string>::value;
 
     D_INTERNAL_ARG_ASSERT_DEPENDENT(
-        ( (kind == internal::result_kind::none)   ||
-          (kind == internal::result_kind::status) ),
+        ( (kind == internal::DResultKind::none)   ||
+          (kind == internal::DResultKind::status) ),
         "an each() function returns nothing or a status" );
 
-    std::string value = text(m_value).str();
+    std::string value = DText(m_value).str();
 
     return internal::call_status<kind>::call(*m_function,
                                              value);
@@ -2210,7 +2210,7 @@ int internal::each_function(
 {
     return internal::guard(internal::DEachCall<Function>(_value,
                                                          _context),
-                           internal::callback_failure(
+                           internal::DCallbackFailure(
                                _option,
                                D_ARG_ERROR_VALIDATION));
 }
@@ -2237,7 +2237,7 @@ int internal::DResultsCall<Function>::operator()() const
     const int kind = internal::call_kind1<Function, DTextList>::value;
 
     D_INTERNAL_ARG_ASSERT_DEPENDENT(
-        (kind != internal::result_kind::other),
+        (kind != internal::DResultKind::other),
         "an option callback returns nothing, a status or a "
         "bool" );
 
@@ -2260,7 +2260,7 @@ int internal::results_function(
     return internal::guard(internal::DResultsCall<Function>(_results,
                                                             _count,
                                                             _context),
-                           internal::callback_failure(
+                           internal::DCallbackFailure(
                                _option,
                                D_ARG_ERROR_CONVERSION));
 }
@@ -2291,7 +2291,7 @@ int internal::DTextCall<Function>::write(
     const Result& _result
 ) const
 {
-    const text written(_result);
+    const DText written(_result);
 
     return d_arg_sink_write(m_sink,
                             written.data(),
@@ -2310,7 +2310,7 @@ int internal::text_function(
 
     return internal::guard(internal::DTextCall<Function>(_sink,
                                                          _context),
-                           internal::conversion_failure(D_NULLPTR));
+                           internal::DConversionFailure(D_NULLPTR));
 }
 
 // internal::DTransformCall

@@ -13,11 +13,11 @@
 * path:      /tests/djinterp/cpp/option/option_generator_tests_frontend.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "./option_generator_tests.hpp"
+#include "./option_generator_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -39,14 +39,16 @@ using DFullSet = ::djinterp::DOptionSet<
     ::djinterp::DOption<setting::width,  ::djinterp::field<int>>,
     ::djinterp::DOption<setting::height, ::djinterp::field<int>>,
     ::djinterp::DUnaryOption<setting::visible>,
-    ::djinterp::DOption<setting::name,   ::djinterp::field< ::djinterp::DFixedString<4> >> >;
+    ::djinterp::DOption<setting::name,
+                        ::djinterp::field< ::djinterp::DFixedString<4> >> >;
 #endif
 
 ::djinterp::test::DBlockSpec option_generator_frontend_block()
 {
     ::djinterp::test::DBlockSpec block;
     block.name       = "IV.  public front-end";
-    block.descriptor = "option_generator / option_set_t / make_option_set end-to-end";
+    block.descriptor =
+        "option_generator / option_set_t / make_option_set end-to-end";
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -79,7 +81,8 @@ using DFullSet = ::djinterp::DOptionSet<
         {
             namespace osi = ::djinterp::internal;
             constexpr bool ok = same_v<
-                ::djinterp::DOptionGenerator<setting::width, 1024, setting::visible>::specs,
+                ::djinterp::DOptionGenerator<setting::width, 1024,
+                                             setting::visible>::specs,
                 std::tuple< osi::DKvSpec<setting::width, 1024>,
                             osi::DKSpec<setting::visible> > >;
             static_assert(ok, "gen::specs");
@@ -92,12 +95,16 @@ using DFullSet = ::djinterp::DOptionSet<
         []() -> bool
         {
             constexpr bool ok =
-                same_v< ::djinterp::option_set_t<setting::width, 1024, setting::visible>,
+                same_v< ::djinterp::option_set_t<setting::width, 1024,
+                                                 setting::visible>,
                         ::djinterp::DOptionSet<
-                            ::djinterp::DOption<setting::width, ::djinterp::field<int>>,
+                            ::djinterp::DOption<setting::width,
+                                                ::djinterp::field<int>>,
                             ::djinterp::DUnaryOption<setting::visible> > > &&
-                same_v< ::djinterp::option_set_t<setting::width, 1024, setting::visible>,
-                        ::djinterp::DOptionGenerator<setting::width, 1024, setting::visible>::type >;
+                same_v< ::djinterp::option_set_t<setting::width, 1024,
+                                                 setting::visible>,
+                        ::djinterp::DOptionGenerator<setting::width, 1024,
+                                                     setting::visible>::type >;
             static_assert(ok, "option_set_t == generator::type");
             return ok;
         } });
@@ -120,9 +127,12 @@ using DFullSet = ::djinterp::DOptionSet<
         []() -> bool
         {
             constexpr bool ok =
-                ::djinterp::option_set_contains_v<DGenFull::type, setting::visible> &&
-                ::djinterp::option_set_contains_v<DGenFull::type, setting::width>   &&
-                !::djinterp::option_set_contains_v<DGenFull::type, setting::depth>;
+                ::djinterp::option_set_contains_v<DGenFull::type,
+                                                  setting::visible> &&
+                ::djinterp::option_set_contains_v<DGenFull::type,
+                                                  setting::width> &&
+                !::djinterp::option_set_contains_v<DGenFull::type,
+                                                   setting::depth>;
             static_assert(ok, "contains visible/width, not depth");
             return ok;
         } });
@@ -133,9 +143,12 @@ using DFullSet = ::djinterp::DOptionSet<
         []() -> bool
         {
             constexpr bool ok =
-                same_v< ::djinterp::option_set_find_t<DGenFull::type, setting::width>,
-                        ::djinterp::DOption<setting::width, ::djinterp::field<int>> > &&
-                same_v< ::djinterp::option_set_find_t<DGenFull::type, setting::visible>,
+                same_v< ::djinterp::option_set_find_t<DGenFull::type,
+                                                      setting::width>,
+                        ::djinterp::DOption<setting::width,
+                                            ::djinterp::field<int>> > &&
+                same_v< ::djinterp::option_set_find_t<DGenFull::type,
+                                                      setting::visible>,
                         ::djinterp::DUnaryOption<setting::visible> >;
             static_assert(ok, "find width (valued) / visible (unary)");
             return ok;
@@ -148,7 +161,8 @@ using DFullSet = ::djinterp::DOptionSet<
         {
             constexpr bool ok = same_v<
                 DGenFull::type::values_type,
-                std::tuple<int, int, ::djinterp::DUnit, ::djinterp::DFixedString<4>> >;
+                std::tuple<int, int, ::djinterp::DUnit,
+                           ::djinterp::DFixedString<4>> >;
             static_assert(ok, "values_type == <int,int,unit,fixed_string<4>>");
             return ok;
         } });
@@ -168,7 +182,9 @@ using DFullSet = ::djinterp::DOptionSet<
             constexpr bool ok =
                 ( cfg.get<setting::width>()  == 1024 ) &&
                 ( cfg.get<setting::height>() == 768 )  &&
-                same_v< std::remove_cvref_t<decltype(cfg.get<setting::width>())>, int >;
+                same_v<
+                    std::remove_cvref_t<decltype(cfg.get<setting::width>())>,
+                    int >;
             static_assert(ok, "make: typed int values");
             return ok;
         } });
@@ -249,7 +265,8 @@ using DFullSet = ::djinterp::DOptionSet<
         "a one-key stream builds a single-flag set",
         []() -> bool
         {
-            constexpr auto cfg = ::djinterp::make_option_set<setting::visible>();
+            constexpr auto cfg =
+                ::djinterp::make_option_set<setting::visible>();
             constexpr bool ok =
                 cfg.contains<setting::visible>() &&
                 !cfg.contains<setting::width>()  &&

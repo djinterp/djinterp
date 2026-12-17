@@ -16,10 +16,28 @@
 * target. Sections 4 onward exist only when the SDK is detected or its
 * inclusion is enabled; the last of them publishes the D_ENV_DYNAMODB_*
 * vocabulary that dynamodb.hpp consumes.
-*   Settings live in cfg_env_dynamodb.h: D_CFG_ENV_USING_DYNAMODB includes
-* the SDK header (C++ only), D_CFG_ENV_DYNAMODB_CUSTOM switches the SDK to
-* manual detection, and D_CFG_ENV_DYNAMODB_TARGET names the deployment target.
-* This header also includes env_db.h, for the base database detection.
+*
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through
+* dynamodb.hpp, which does, and read its flags with #if. D_ENV_DDB_HAS_* say
+* what the SDK and the service can do, D_ENV_DDB_IS_* which target, and
+* D_ENV_DYNAMODB_* are the names dynamodb.hpp reads. env_db.h, for the base
+* detection, comes with it.
+*
+* OPTIONS
+* -------
+*   None at run time. A service capability can be ruled out at compile time with
+* D_ENV_DYNAMODB_NO_<CAP>.
+*
+* CONFIGURATION
+* -------------
+*   cfg_env_dynamodb.h's: D_CFG_ENV_USING_DYNAMODB, 0 by default, includes the
+* SDK header named by D_CFG_ENV_DYNAMODB_CPP_PATH
+* (<aws/dynamodb/DynamoDBClient.h>), C++ only. D_CFG_ENV_DYNAMODB_CUSTOM, 0 by
+* default, takes the SDK version from D_ENV_DYNAMODB_DETECTED_SDK_VERSION.
+* D_CFG_ENV_DYNAMODB_TARGET names the deployment: the cloud service by default,
+* DynamoDB Local where D_ENV_DYNAMODB_DETECTED_LOCAL is defined.
 *
 *
 * path:      /inc/djinterp/modules/db/env/dynamodb/env_dynamodb.h
@@ -142,7 +160,7 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_DYNAMODB_ENV_DYNAMODB_H 1
 
 // djinterp
-#include "../../config/env/dynamodb/cfg_env_dynamodb.h"        // D_CFG_ENV_*
+#include "../../config/env/dynamodb/cfg_env_dynamodb.h"  // D_CFG_ENV_*
 #include "../env_db.h"  // base database detection (D_ENV_DB_*)
 
 

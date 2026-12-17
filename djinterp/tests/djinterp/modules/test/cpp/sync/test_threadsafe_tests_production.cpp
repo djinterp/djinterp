@@ -7,9 +7,10 @@
 * NAMESPACE NOTE
 * --------------
 *   The production entities live in djinterp, not djinterp::test.  The test
-* subframework re-exports exactly three of them into djinterp::test with
-* using-declarations - DAtomicSize (test_stress, test_race, test_invariant), and
-* DPortableCondvar + DExclusiveLockPolicy (test_sync, test_deadlock).
+* subframework re-exports exactly one of them into djinterp::test with a
+* using-declaration - DAtomicSize (test_invariant). DPortableCondvar and
+* DExclusiveLockPolicy are no longer re-exported: the sync primitives wait
+* with c/sync's meeting points (dcoord.h) now, and test_deadlock with its C.
 * Everything else must be named through djinterp directly, and this TU spells
 * that out deliberately: if a re-export is ever added or removed, the mismatch
 * shows up here rather than in downstream code.
@@ -18,7 +19,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_threadsafe_tests_production.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // std
@@ -60,9 +61,7 @@ bool tests_uprod_atomic_size()
 
 bool tests_uprod_exclusive_lock_policy()
 {
-    typedef dt::DExclusiveLockPolicy policy;
-
-    D_HU_CHECK((std::is_same<policy, dp::DExclusiveLockPolicy>::value));
+    typedef dp::DExclusiveLockPolicy policy;
 
     // the policy's nested vocabulary types resolve
     D_HU_CHECK((std::is_same<policy::mutex_type, std::mutex>::value));
@@ -83,8 +82,8 @@ bool tests_uprod_exclusive_lock_policy()
 bool tests_uprod_condvar_and_once()
 {
     // DPortableCondvar is a POLICY TEMPLATE, not a plain class
-    typedef dt::DPortableCondvar<dt::DExclusiveLockPolicy> condvar;
-    typedef dt::DExclusiveLockPolicy                       policy;
+    typedef dp::DPortableCondvar<dp::DExclusiveLockPolicy> condvar;
+    typedef dp::DExclusiveLockPolicy                       policy;
 
     condvar            cv;
     policy::mutex_type mx;

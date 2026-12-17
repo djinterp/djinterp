@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/util/sort/insertion_sort_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -138,8 +138,6 @@ NS_INTERNAL
         typedef typename std::iterator_traits<RandomIterator>::value_type
             value_type;
 
-        Difference hole;
-
         // the run's first element has nothing behind it to be placed among
         if (_index <= _lower)
         {
@@ -153,7 +151,7 @@ NS_INTERNAL
             return _index;
         }
 
-        hole = _index;
+        Difference hole = _index;
 
         // the candidate, held out of the range while the run moves over the
         // slot it vacated.  Copy-initialised, so the element type needs no
@@ -206,8 +204,6 @@ NS_INTERNAL
         Comparator     _comparator
     )
     {
-        Difference index;
-
         // a run of 0 or 1 elements is already sorted
         if ((_end - _begin) < 2)
         {
@@ -216,7 +212,7 @@ NS_INTERNAL
 
         // the run's first element is the ordered prefix; place each of the
         // rest into it
-        for (index = _begin + 1; index < _end; ++index)
+        for (Difference index = _begin + 1; index < _end; ++index)
         {
             insertion_place(_first,
                             _begin,

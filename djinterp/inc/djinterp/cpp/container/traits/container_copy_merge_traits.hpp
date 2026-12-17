@@ -1,97 +1,85 @@
 /*******************************************************************************
 * djinterp [container]                           container_copy_merge_traits.hpp
 *
-*   COPY and MERGE - two of the operations FOUNDED on comparison (the spec,
+* Copy and merge of container types: what each preserves and combines.
+*   Copy and merge - two of the operations founded on comparison (the spec,
 * Operations founded on comparison), the siblings of the conversion already in
 * container_conversion_traits.hpp. Where conversion carries one container type
-* to another and is classified by the content level it preserves, copy and
-* merge
-* are the identity-preserving and the combining operations, and this header
-* says
+* to another and is classified by the content level it preserves, copy and merge
+* are the identity-preserving and the combining operations, and this header says
 * how each stands at the type level.
-*
-*   COPY.  A copy of c is an independent container EQUAL to c in content, in
-* discipline, and in realization, differing from it only in IDENTITY - a fresh
-* object holding the same value.  Copy therefore preserves every axis of the
-* anatomy (the one thing it does not preserve is identity), a guarantee the
-* spec
+*   Copy. A copy of c is an independent container equal to c in content, in
+* discipline, and in realization, differing from it only in identity - a fresh
+* object holding the same value. Copy therefore preserves every axis of the
+* anatomy (the one thing it does not preserve is identity), a guarantee the spec
 * states and this header records as the note trait copy_preserves_all_axes. At
 * the type level the capability is copy-constructibility of a container type;
 * is_copyable_container asks exactly that.
-*
-*   MERGE.  A merge combines two containers AT THEIR SHARED DISCIPLINE: two
-* sequences CONCATENATE, two sets/bags take a UNION, two maps take a KEYED
-* MERGE, and disciplines that do not agree do not merge. merge_kind_of reads
-* the
+*   Merge. A merge combines two containers at their shared discipline: two
+* sequences concatenate, two sets/bags take a union, two maps take a keyed
+* merge, and disciplines that do not agree do not merge. merge_kind_of reads the
 * two operands' disciplines and names the combining operation, with three
 * provisos from the spec attached:
-*     - ELEMENTS must be compatible (same or convertible) or there is no
-*   merge;
-*     - a KEYED target may raise a key CONFLICT (two entries at one key where
-*   the
-*       result admits each key once) - merge_has_key_conflict;
-*     - a bounded result may OVERFLOW its capacity, since a merge only grows -
-*       DMergeMayOverflow (the capacity proviso).
-* The shared-discipline result type is taken as the left operand, the common
+*       - elements must be compatible (same or convertible) or there is no
+*         merge;
+*       - a keyed target may raise a key conflict (two entries at one key where
+*         the result admits each key once) - merge_has_key_conflict;
+*       - a bounded result may overflow its capacity, since a merge only grows -
+*         DMergeMayOverflow (the capacity proviso).
+*   The shared-discipline result type is taken as the left operand, the common
 * convention where the two disciplines agree (merge_result_type).
-*
-*   DISCIPLINE, LOCALLY. Classifying an operand as sequence / set / multiset /
-* map / multimap is the overlay reading of container_overlay_traits.hpp. To
-* keep
+*   Discipline, locally. Classifying an operand as sequence / set / multiset /
+* map / multimap is the overlay reading of container_overlay_traits.hpp. To keep
 * this module self-contained - free of the container_traits.hpp include graph
-* the
-* dedicated axis headers sit on - the few signals merge needs are detected
-* here
-* with their own structural probes, mirroring exactly the tells those axes
-* use: a
-* nested key_type is the duplicate-EQUIVALENCE mark (set / map / ... versus a
-* plain sequence), a value_type that is a pair is the KEYED mark (map /
-* multimap),
-* and a single-element insert returning a `.second` is the UNIQUE mark (set /
-* map
-* versus multiset / multimap) - the same insert-signature split the
-* multiplicity
-* axis draws. Boundedness of the result mirrors the boundedness axis in the
-* same
-* way (a static extent, a tuple_size, static interval bounds, or a fixed
-* capacity() without reserve()).  This is the local-signal idiom the overlay
-* header itself uses for its keyed / sorted hooks; the verdicts agree with the
-* axis traits on the familiar containers.
+* the dedicated axis headers sit on - the few signals merge needs are detected
+* here with their own structural probes, mirroring exactly the tells those axes
+* use: a nested key_type is the duplicate-equivalence mark (set / map / ...
+* versus a plain sequence), a value_type that is a pair is the keyed mark (map /
+* multimap), and a single-element insert returning a `.second` is the unique
+* mark (set / map versus multiset / multimap) - the same insert-signature split
+* the multiplicity axis draws. Boundedness of the result mirrors the boundedness
+* axis in the same way (a static extent, a tuple_size, static interval bounds,
+* or a fixed capacity() without reserve()). This is the local-signal idiom the
+* overlay header itself uses for its keyed / sorted hooks; the verdicts agree
+* with the axis traits on the familiar containers.
+*   Portability. C++11 baseline; `_v` companions degrade with the language, as
+* elsewhere.
 *
-*   PORTABILITY:
-*   C++11 baseline; `_v` companions degrade with the language, as elsewhere.
+* HOW TO USE
+* ----------
+*   Include it and ask is_copyable_container<C>, merge_kind_of<L, R>,
+* is_mergeable, merge_result_type_t, merge_has_key_conflict and
+* DMergeMayOverflow, or read DMergeClass<L, R>.
 *
-*   CONTENTS:
-*     I. Operand prerequisites container-hood + element compatibility
-*     II. Copy is_copyable_container, preservation note
-*     III. Discipline signals the local overlay reading (per operand)
-*     IV.  Merge kind                     the combining operation of a pair
-*     V.   Merge provisos                 result type, key conflict, overflow
-*     VI.  Aggregate snapshot
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*            container_copy_merge_traits.hpp
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/container_copy_merge_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Operand prerequisites
+1.  OPERAND PREREQUISITES
     ---------------------
-2.  Copy
+2.  COPY
     ----
-3.  Discipline signals  (the local overlay reading)
-    -----------------------------------------------
-4.  Merge kind
+3.  DISCIPLINE SIGNALS (the local overlay reading)
+    ----------------------------------------------
+4.  MERGE KIND
     ----------
-5.  Merge provisos
+5.  MERGE PROVISOS
     --------------
-6.  Aggregate snapshot
+6.  AGGREGATE SNAPSHOT
     ------------------
 */
 
@@ -105,22 +93,24 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple_size
+#include <type_traits>  // std::integral_constant, std::true_type
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"                       // framework root
-#include "../../meta/trait_detect.hpp"              // D_VOID_T, D_TYPE_TRAIT_* macros
-#include "./element_relation_traits.hpp"            // elements_same / elements_convertible
-#include "./iterable_container_traits.hpp"          // is_iterable_container (container guard)
+#include "../../djinterp.hpp"               // framework root
+#include "../../meta/trait_detect.hpp"      // D_VOID_T, D_TYPE_TRAIT_* macros
+#include "./element_relation_traits.hpp"    // elements_same /
+                                            // elements_convertible
+#include "./iterable_container_traits.hpp"  // is_iterable_container (container
+                                            // guard)
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Operand prerequisites
+// 1.  OPERAND PREREQUISITES
 //==============================================================================
 //   Both operations rest on the operand being a container, and merge on the two
 // operands' elements being combinable.  Container-hood is is_iterable_container
@@ -156,7 +146,7 @@ struct merge_elements_compatible
 
 
 //==============================================================================
-// 2.  Copy
+// 2.  COPY
 //==============================================================================
 //   A copy yields an independent container equal in content, discipline, and
 // realization, differing only in identity.  The capability is container copy-
@@ -187,7 +177,7 @@ D_TYPE_TRAIT_VALUE_BOOL(copy_preserves_all_axes)
 
 
 //==============================================================================
-// 3.  Discipline signals  (the local overlay reading)
+// 3.  DISCIPLINE SIGNALS (the local overlay reading)
 //==============================================================================
 
 NS_INTERNAL
@@ -224,7 +214,8 @@ NS_INTERNAL
     struct has_unique_insert_helper<Type,
         D_VOID_T<decltype(
             std::declval<clean_t<Type>&>().insert(
-                std::declval<const typename clean_t<Type>::value_type&>()).second)>>
+                std::declval<const typename clean_t<Type>::value_type&>())
+                .second)>>
         : std::true_type
     {};
 
@@ -256,7 +247,8 @@ NS_INTERNAL
     //   helper: a reserve(size) call - the growability anti-signal that keeps
     // a capacity() from meaning a FIXED bound.
     D_TYPE_TRAIT_TRUE(has_reserve_helper,
-        decltype(std::declval<clean_t<Type>&>().reserve(std::declval<std::size_t>())))
+        decltype(std::declval<clean_t<Type>&>().reserve(
+            std::declval<std::size_t>())))
 
 NS_END  // internal
 
@@ -281,7 +273,8 @@ using merge_discipline = DMergeDiscipline;
 // merge_discipline_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
-const char* merge_discipline_name(
+const char*
+merge_discipline_name(
     DMergeDiscipline _d
 ) noexcept
 {
@@ -297,7 +290,8 @@ const char* merge_discipline_name(
 //   function: the three merge families - a comparator-less sequence, an
 // unkeyed bag (set or multiset), and a keyed map (map or multimap).
 constexpr
-bool discipline_is_sequence(
+bool
+discipline_is_sequence(
     DMergeDiscipline _d
 ) noexcept
 {
@@ -305,7 +299,8 @@ bool discipline_is_sequence(
 }
 
 constexpr
-bool discipline_is_bag(
+bool
+discipline_is_bag(
     DMergeDiscipline _d
 ) noexcept
 {
@@ -314,7 +309,8 @@ bool discipline_is_bag(
 }
 
 constexpr
-bool discipline_is_keyed(
+bool
+discipline_is_keyed(
     DMergeDiscipline _d
 ) noexcept
 {
@@ -368,7 +364,7 @@ using merge_discipline_of_t = typename merge_discipline_of<Type>::type;
 
 
 //==============================================================================
-// 4.  Merge kind
+// 4.  MERGE KIND
 //==============================================================================
 
 // DMergeKind
@@ -389,7 +385,8 @@ using merge_kind = DMergeKind;
 // merge_kind_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
-const char* merge_kind_name(
+const char*
+merge_kind_name(
     DMergeKind _k
 ) noexcept
 {
@@ -406,7 +403,8 @@ const char* merge_kind_name(
 // else a multiset_union, since the union may repeat); two keyed maps merge by
 // key; anything across the three families is incompatible.
 constexpr
-DMergeKind merge_kind_from_disciplines(
+DMergeKind
+merge_kind_from_disciplines(
     DMergeDiscipline _a,
     DMergeDiscipline _b
 ) noexcept
@@ -488,7 +486,7 @@ struct is_mergeable
 
 
 //==============================================================================
-// 5.  Merge provisos
+// 5.  MERGE PROVISOS
 //==============================================================================
 
 // merge_result_type
@@ -574,12 +572,11 @@ public:
 
 
 //==============================================================================
-// 6.  Aggregate snapshot
+// 6.  AGGREGATE SNAPSHOT
 //==============================================================================
 
 // DMergeClass
-//   trait: the assembled reading of a Left / Right merge - the two
-// disciplines,
+//   trait: the assembled reading of a Left / Right merge - the two disciplines,
 // the combining kind, whether the elements combine, whether a key conflict is
 // possible, and whether the bounded result may overflow.
 template<typename Left,

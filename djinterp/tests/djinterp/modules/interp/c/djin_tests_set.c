@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/interp/c/djin_tests_set.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 // std
 #include <string.h>  // strlen
@@ -266,13 +266,45 @@ d_tests_djin_refused(
                             "refused, and nothing changed");
 }
 
+/**
+ * @brief Finds no end: the `block_end` of the refusals' raw commands, which
+ *        no test calls.
+ *
+ * @param[in]     _text    unread.
+ * @param[in]     _length  unread.
+ * @param[in]     _at      unread.
+ * @param[in,out] _diag    unread.
+ * @param[out]    _end     unread.
+ * @return `false`.
+ */
+static
+bool
+d_tests_djin_no_end(
+    const char*                 _text,
+    size_t                      _length,
+    const struct dj_parse_span* _at,
+    struct dj_parse_diag_sink*  _diag,
+    size_t*                     _end
+)
+{
+    (void)_text;
+    (void)_length;
+    (void)_at;
+    (void)_diag;
+    (void)_end;
+
+    return false;
+}
+
 /*
 d_tests_djin_register_refused
   Tests the following:
-  - a null djin, another ABI - 1, whose describe slot took `void*`,
-    among them - a short record, and names, versions and summaries out of
-    shape are INVALID
+  - a null djin, another ABI - 1, whose describe slot took `void*`, and 2,
+    before a command's record took its blocks, among them - a short record,
+    and names, versions and summaries out of shape are INVALID
   - commands out of shape, or a name twice, are INVALID
+  - a raw block without its `block_end`, a `block_end` on a block of the
+    language, and a kind of block there is not are INVALID
   - a settings frame named otherwise than the djin is INVALID
   - a program's own name is RESERVED
 */
@@ -298,6 +330,33 @@ d_tests_djin_register_refused(
                        "a",
                        NULL,
                        NULL)
+    };
+    static const struct dj_djin_command raw_no_end[1] =
+    {
+        D_DJIN_COMMAND_BLOCK("run",
+                             "a",
+                             NULL,
+                             NULL,
+                             D_DJIN_BLOCK_RAW,
+                             NULL)
+    };
+    static const struct dj_djin_command language_end[1] =
+    {
+        D_DJIN_COMMAND_BLOCK("run",
+                             "a",
+                             NULL,
+                             NULL,
+                             D_DJIN_BLOCK_LANGUAGE,
+                             d_tests_djin_no_end)
+    };
+    static const struct dj_djin_command no_kind[1] =
+    {
+        D_DJIN_COMMAND_BLOCK("run",
+                             "a",
+                             NULL,
+                             NULL,
+                             3u,
+                             d_tests_djin_no_end)
     };
 
     d_test_suite_test(_suite,
@@ -328,6 +387,12 @@ d_tests_djin_register_refused(
     djin.abi  = 1u;
     result    = ( (d_tests_djin_refused(_suite,
                                         "refused_abi_1",
+                                        &djin,
+                                        D_DJIN_STATUS_INVALID)) &&
+                  (result) );
+    djin.abi  = 2u;
+    result    = ( (d_tests_djin_refused(_suite,
+                                        "refused_abi_2",
                                         &djin,
                                         D_DJIN_STATUS_INVALID)) &&
                   (result) );
@@ -385,6 +450,25 @@ d_tests_djin_register_refused(
     djin.command_count = 2;
     result             = ( (d_tests_djin_refused(_suite,
                                                  "refused_command_twice",
+                                                 &djin,
+                                                 D_DJIN_STATUS_INVALID)) &&
+                           (result) );
+    djin.commands      = raw_no_end;
+    djin.command_count = 1;
+    result             = ( (d_tests_djin_refused(_suite,
+                                                 "refused_raw_no_end",
+                                                 &djin,
+                                                 D_DJIN_STATUS_INVALID)) &&
+                           (result) );
+    djin.commands      = language_end;
+    result             = ( (d_tests_djin_refused(_suite,
+                                                 "refused_language_end",
+                                                 &djin,
+                                                 D_DJIN_STATUS_INVALID)) &&
+                           (result) );
+    djin.commands      = no_kind;
+    result             = ( (d_tests_djin_refused(_suite,
+                                                 "refused_block_kind",
                                                  &djin,
                                                  D_DJIN_STATUS_INVALID)) &&
                            (result) );

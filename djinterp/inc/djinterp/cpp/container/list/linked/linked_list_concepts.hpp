@@ -1,49 +1,57 @@
 /*******************************************************************************
 * djinterp [container]                                  linked_list_concepts.hpp
 *
-* C++20 concepts for the linked-list module:
+* C++20 concepts for linked-list nodes and list shapes.
 *   This header layers concept syntax over the SFINAE traits in
-* linked_list_traits.hpp.  Every trait there has a corresponding
-* concept here, plus a small set of composite concepts for common
-* constraint patterns.  The concepts allow `requires` clauses and
-* shorthand template constraints in code that only compiles on C++20.
+* linked_list_traits.hpp. Every trait there has a corresponding concept here,
+* plus a small set of composite concepts for common constraint patterns. The
+* concepts allow `requires` clauses and shorthand template constraints in code
+* that only compiles on C++20.
+*   When concepts are unavailable (pre-C++20 or compilers without __cpp_concepts
+* >= 201907L), the entire concept block is elided. The trait surface in
+* linked_list_traits.hpp remains the canonical dispatch mechanism - concepts are
+* a syntactic convenience.
 *
-*   When concepts are unavailable (pre-C++20 or compilers without
-* __cpp_concepts >= 201907L), the entire concept block is elided.
-* The trait surface in linked_list_traits.hpp remains the canonical
-* dispatch mechanism - concepts are a syntactic convenience.
+* HOW TO USE
+* ----------
+*   Include it and constrain a template with linked_list_node_like,
+* doubly_linked_node_type, circular_list_type, linked_list_type and the rest;
+* each forwards to its trait in linked_list_traits.hpp.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++20 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/list/linked/linked_list_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.    node-shape concepts
-      -------------------
-
-2.    sentinel concepts
-      -----------------
-
-3.    end-pointer concepts
-      --------------------
-
-4.    topology / ownership concepts
-      -----------------------------
-
-5.    composite list concepts
-      -----------------------
-
-6.    capability concepts
-      -------------------
+1.  NODE-SHAPE CONCEPTS
+    -------------------
+2.  SENTINEL CONCEPTS
+    -----------------
+3.  END-POINTER CONCEPTS
+    --------------------
+4.  TOPOLOGY / OWNERSHIP CONCEPTS
+    -----------------------------
+5.  COMPOSITE LIST CONCEPTS
+    -----------------------
+6.  CAPABILITY CONCEPTS
+    -------------------
 */
 
-#ifndef DJINTERP_CONTAINER_LIST_LINKED_LINKED_LIST_CONCEPTS_HPP
-#define DJINTERP_CONTAINER_LIST_LINKED_LINKED_LIST_CONCEPTS_HPP 1
+#ifndef DJINTERP_CONTAINER_LIST_LINKED_LIST_CONCEPTS_HPP
+#define DJINTERP_CONTAINER_LIST_LINKED_LIST_CONCEPTS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -52,13 +60,13 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "../../../djinterp.hpp"
+#include "../../../djinterp.hpp"  // framework root
 
 #ifndef D_ENV_LANG_DETECTED_CPP
     #error "list_concepts.hpp requires C++ compilation"
 #endif  // D_ENV_LANG_DETECTED_CPP
 
-#include "./linked_list_traits.hpp"
+#include "./linked_list_traits.hpp"  // is_doubly_linked_list
 
 // below C++20 concepts this header is empty: a facility above its tier
 // is absent, never an #error
@@ -66,9 +74,10 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-// ===========================================================================
+
+//==============================================================================
 // 1.  NODE-SHAPE CONCEPTS
-// ===========================================================================
+//==============================================================================
 
 // linked_list_node_like
 //   concept: matches any type that is recognised as a linked-list node (singly
@@ -109,9 +118,10 @@ concept bidirectional_node_type =
     ( is_doubly_linked_node<Type>::value ||
       is_xor_linked_node<Type>::value );
 
-// ===========================================================================
+
+//==============================================================================
 // 2.  SENTINEL CONCEPTS
-// ===========================================================================
+//==============================================================================
 
 // head_sentinel_list
 //   concept: list type that exposes a head sentinel.
@@ -131,9 +141,10 @@ template<typename Type>
 concept any_sentinel_list =
     has_any_sentinel<Type>::value;
 
-// ===========================================================================
+
+//==============================================================================
 // 3.  END-POINTER CONCEPTS
-// ===========================================================================
+//==============================================================================
 
 // head_accessible_list
 //   concept: list type exposing a head() accessor.
@@ -160,9 +171,10 @@ template<typename Type>
 concept head_tail_list_type =
     is_head_tail_list<Type>::value;
 
-// ===========================================================================
+
+//==============================================================================
 // 4.  TOPOLOGY / OWNERSHIP CONCEPTS
-// ===========================================================================
+//==============================================================================
 
 // circular_list_type
 //   concept: list whose tail's next loops to the head.
@@ -188,9 +200,10 @@ template<typename Type>
 concept owning_list_type =
     is_owning_list<Type>::value;
 
-// ===========================================================================
+
+//==============================================================================
 // 5.  COMPOSITE LIST CONCEPTS
-// ===========================================================================
+//==============================================================================
 
 // linked_list_type
 //   concept: any list recognised as linked-list-shaped.
@@ -229,9 +242,10 @@ concept bidirectional_list_type =
     ( is_doubly_linked_list<Type>::value ||
       is_xor_linked_list<Type>::value );
 
-// ===========================================================================
+
+//==============================================================================
 // 6.  CAPABILITY CONCEPTS
-// ===========================================================================
+//==============================================================================
 
 // list_with_o1_back_access
 //   concept: list that exposes back() in O(1) time - true when a tail pointer
@@ -273,4 +287,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_LIST_LINKED_LINKED_LIST_CONCEPTS_HPP
+#endif  // DJINTERP_CONTAINER_LIST_LINKED_LIST_CONCEPTS_HPP

@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/dawk/ext/story/dhost_story.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_story.h"  // corresponding header
 // std
@@ -256,8 +256,10 @@ d_internal_same_text(
 )
 {
     // the strings are walked together to the first difference
-    for (; ( (*_left != '\0')  &&
-             (*_right != '\0') ); ++_left, ++_right)
+    for (;
+         ( (*_left != '\0')  &&
+           (*_right != '\0') );
+         ++_left, ++_right)
     {
         const char left  = ( (*_left >= 'A') &&
                              (*_left <= 'Z') )
@@ -921,8 +923,10 @@ d_story_open(
 
     const struct dj_story_driver* driver = NULL;
 
-    for (size_t at = 0; ( (at < _count) &&
-                          (!driver) ); ++at)
+    for (size_t at = 0;
+         ( (at < _count) &&
+           (!driver) );
+         ++at)
     {
         // the first driver to claim the file is the one used
         if ( (_drivers[at]) &&
@@ -1372,8 +1376,10 @@ d_internal_audio(
                                                                    _slide);
     size_t                                seen  = 0;
 
-    for (size_t at = 0; ( (slide)                   &&
-                          (at < slide->media_count) ); ++at)
+    for (size_t at = 0;
+         ( (slide)                   &&
+           (at < slide->media_count) );
+         ++at)
     {
         const size_t index = slide->media[at];
 
@@ -1402,8 +1408,10 @@ d_story_audio_count(
                                                                    _slide);
     size_t                                count = 0;
 
-    for (size_t at = 0; ( (slide)                   &&
-                          (at < slide->media_count) ); ++at)
+    for (size_t at = 0;
+         ( (slide)                   &&
+           (at < slide->media_count) );
+         ++at)
     {
         count += (_story->media[slide->media[at]].kind == D_STORY_MEDIA_AUDIO)
                ? 1u
@@ -1697,6 +1705,9 @@ d_story_layer_length(
  *
  * So a file named for the layer "Bonnes pratiques" can call it
  * bonnes-pratiques, and "Epuisement" epuisement.
+ *
+ * Long as the table of Latin-1 letters is laid out here, then each kind of byte
+ * folded in turn.
  */
 static
 bool
@@ -3261,10 +3272,10 @@ d_internal_story_layer_name(
         return false;
     }
 
-    const char* const name = d_story_layer_name(
-                                 host->story,
-                                 d_internal_index(_args[0]),
-                                 d_internal_layer_index(_args[1]));
+    const char* const name =
+        d_story_layer_name(host->story,
+                           d_internal_index(_args[0]),
+                           d_internal_layer_index(_args[1]));
 
     return d_awk_value_set_input(_out,
                                  name,
@@ -3423,20 +3434,26 @@ d_internal_story_sounds(
 }
 
 // D_INTERNAL_SOUND_TEXT
-//   macro: a host function giving one text of a sound: (n, l, k).
+//   macro: a host function giving one text of a sound: (n, l, k).  A macro,
+//   as it writes a host function for each accessor, the functions alike but
+//   for their names and what they call.
 #define D_INTERNAL_SOUND_TEXT(_fn, _name, _accessor)                           \
-    static bool _fn(void*                 _user,                               \
-                    struct dj_awk_value** _args,                               \
-                    size_t                _count,                              \
-                    struct dj_awk_value*  _out,                                \
-                    char*                 _problem,                            \
-                    size_t                _capacity)                           \
+    static                                                                     \
+    bool                                                                       \
+    _fn(                                                                       \
+        void*                 _user,                                           \
+        struct dj_awk_value** _args,                                           \
+        size_t                _count,                                          \
+        struct dj_awk_value*  _out,                                            \
+        char*                 _problem,                                        \
+        size_t                _capacity                                        \
+    )                                                                          \
     {                                                                          \
         struct dj_host_story* const host = _user;                              \
                                                                                \
         (void)_count;                                                          \
                                                                                \
-        if (!d_internal_needs_story(host, _name, _problem, _capacity))        \
+        if (!d_internal_needs_story(host, _name, _problem, _capacity))         \
         {                                                                      \
             return false;                                                      \
         }                                                                      \
@@ -3450,20 +3467,25 @@ d_internal_story_sounds(
     }
 
 // D_INTERNAL_SOUND_NUMBER
-//   macro: a host function giving one number of a sound: (n, l, k).
+//   macro: a host function giving one number of a sound: (n, l, k).  A
+//   macro for the reason D_INTERNAL_SOUND_TEXT is one.
 #define D_INTERNAL_SOUND_NUMBER(_fn, _name, _accessor)                         \
-    static bool _fn(void*                 _user,                               \
-                    struct dj_awk_value** _args,                               \
-                    size_t                _count,                              \
-                    struct dj_awk_value*  _out,                                \
-                    char*                 _problem,                            \
-                    size_t                _capacity)                           \
+    static                                                                     \
+    bool                                                                       \
+    _fn(                                                                       \
+        void*                 _user,                                           \
+        struct dj_awk_value** _args,                                           \
+        size_t                _count,                                          \
+        struct dj_awk_value*  _out,                                            \
+        char*                 _problem,                                        \
+        size_t                _capacity                                        \
+    )                                                                          \
     {                                                                          \
         struct dj_host_story* const host = _user;                              \
                                                                                \
         (void)_count;                                                          \
                                                                                \
-        if (!d_internal_needs_story(host, _name, _problem, _capacity))        \
+        if (!d_internal_needs_story(host, _name, _problem, _capacity))         \
         {                                                                      \
             return false;                                                      \
         }                                                                      \

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]               container_traits_tests_method_detection.cpp
 *
-*   Section I - the structural member/alias detectors: size & capacity
+*   Section 1 - the structural member/alias detectors: size & capacity
 * accessors, comparator/hasher and interval type aliases, the hierarchical
 * protocol (node/depth types + parent/children/root/depth accessors), the
 * mutation surface (push_back / insert / erase / clear), the iteration surface
@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_method_detection.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

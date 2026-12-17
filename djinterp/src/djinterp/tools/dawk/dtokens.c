@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/dtokens.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dtokens.h"  // corresponding header
 // std
@@ -20,13 +20,13 @@
 #include <stdarg.h>  // va_list
 #include <stdlib.h>  // malloc, realloc, free, strtoul
 #include <string.h>  // memcmp, memcpy, strcmp, strlen, strncmp, strstr
-// re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 // djinterp
 #include "../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"      // C
 #include "../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"  // C++
 #include "../../../../inc/djinterp/modules/parse/c/lex/lex_scan.h"      // lexer
 #include "../../../../inc/djinterp/tools/dawk/ext/check/dext_cpp.h"     // C++?
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 //==============================================================================
@@ -232,13 +232,13 @@ d_tokens_free(
 // 2.  NAMES
 //==============================================================================
 
-// D_INTERNAL_TOKENS_PUNCTUATORS
-//   constant: each punctuator's primary spelling, and Clang's name for it.
+// dj_internal_tokens_punctuators
+//   table: each punctuator's primary spelling, and Clang's name for it.
 static const struct
 {
     const char* spelling;
     const char* name;
-} D_INTERNAL_TOKENS_PUNCTUATORS[] =
+} dj_internal_tokens_punctuators[] =
 {
     { "{",   "l_brace" },             { "}",   "r_brace" },
     { "[",   "l_square" },            { "]",   "r_square" },
@@ -366,14 +366,14 @@ d_tokens_clang_name(
     // the punctuator's spelling, in Clang's table
     for (size_t at = 0u;
          ( (spelling)                                        &&
-           (at < (sizeof(D_INTERNAL_TOKENS_PUNCTUATORS) /
-                  sizeof(D_INTERNAL_TOKENS_PUNCTUATORS[0]))) );
+           (at < (sizeof(dj_internal_tokens_punctuators) /
+                  sizeof(dj_internal_tokens_punctuators[0]))) );
          ++at)
     {
-        if (strcmp(D_INTERNAL_TOKENS_PUNCTUATORS[at].spelling,
+        if (strcmp(dj_internal_tokens_punctuators[at].spelling,
                    spelling) == 0)
         {
-            return D_INTERNAL_TOKENS_PUNCTUATORS[at].name;
+            return dj_internal_tokens_punctuators[at].name;
         }
     }
 
@@ -407,8 +407,10 @@ d_internal_tokens_text(
     size_t            used   = 0u;
 
     // the token's text, its line splices taken out
-    for (size_t at = 0u; ( (at < length)       &&
-                           (used + 1u < _size) ); ++at)
+    for (size_t at = 0u;
+         ( (at < length)       &&
+           (used + 1u < _size) );
+         ++at)
     {
         // a backslash before a line end is a splice
         if (text[at] == '\\')
@@ -812,6 +814,36 @@ d_internal_clang_next(
 }
 
 /**
+ * @brief Reads the dump's next record that is not blank.
+ *
+ * @param[in,out] _at     where to read from; moved past the record.
+ * @param[in]     _end    the dump's end.
+ * @param[out]    _token  receives the record.
+ * @return true for a record; false at the end of the dump.
+ */
+static
+bool
+d_internal_clang_advance(
+    const char**                    _at,
+    const char*                     _end,
+    struct dj_internal_clang_token* _token
+)
+{
+    bool more = false;
+
+    // past each blank record to the first that is not
+    do
+    {
+        more = d_internal_clang_next(_at,
+                                     _end,
+                                     _token);
+    } while ( (more) &&
+              (d_internal_clang_blank(_token)) );
+
+    return more;
+}
+
+/**
  * @brief A disagreement, once: where, what parse's lexer read, what Clang did.
  *
  * @param[in,out] _report  the stream a difference is said on.
@@ -915,6 +947,68 @@ d_internal_clang_lead(
 }
 
 /**
+ * @brief Whether two spellings of a comment agree, carriage returns aside.
+ *
+ * @param[in] _a         one spelling.
+ * @param[in] _a_length  its length.
+ * @param[in] _b         the other.
+ * @param[in] _b_length  its length.
+ * @return true when the two hold the same bytes once every carriage return is
+ *         left out of each; false otherwise.
+ *
+ * A file checked out on Windows ends its lines CR LF. Parse's lexer keeps a
+ * comment's carriage returns, as the file holds them; Clang's dump, as the
+ * Windows runner writes and reads it, does not. Where a comment ends is the
+ * same either way, and so is every line and column after it, so the two are
+ * held to the same text without them.
+ */
+static
+bool
+d_internal_clang_same_comment(
+    const char* _a,
+    size_t      _a_length,
+    const char* _b,
+    size_t      _b_length
+)
+{
+    size_t at_a = 0u;
+    size_t at_b = 0u;
+
+    // byte for byte, each side's carriage returns passed over
+    for (;;)
+    {
+        while ( (at_a < _a_length)  &&
+                (_a[at_a] == '\r') )
+        {
+            ++at_a;
+        }
+
+        while ( (at_b < _b_length)  &&
+                (_b[at_b] == '\r') )
+        {
+            ++at_b;
+        }
+
+        // one or both at its end: the same only if both are
+        if ( (at_a == _a_length) ||
+             (at_b == _b_length) )
+        {
+            return ( (at_a == _a_length) &&
+                     (at_b == _b_length) );
+        }
+
+        // a byte that differs
+        if (_a[at_a] != _b[at_b])
+        {
+            return false;
+        }
+
+        ++at_a;
+        ++at_b;
+    }
+}
+
+/**
  * @brief Whether a token and a record agree: name, spelling, line and column
  *        (the token's, in bytes, `_column`).
  *
@@ -926,7 +1020,8 @@ d_internal_clang_lead(
  *
  * Clang spells a token without its line splices, as the compiler reads it, but
  * a comment as it is written, from its first character: the splices before that
- * are left out, those inside kept. Line and column are where the token begins,
+ * are left out, those inside kept, and its carriage returns aside (see
+ * d_internal_clang_same_comment). Line and column are where the token begins,
  * at its first splice.
  */
 static
@@ -950,12 +1045,12 @@ d_internal_clang_matches(
                      _clang->name,
                      _clang->name_length) == 0)     &&
              ( (_token->kind == D_TOKEN_COMMENT)
-                 ? ( ((_token->span.length - lead) ==
-                      _clang->spelling_length)                        &&
-                     (memcmp(_file->source.text + _token->span.offset
-                                 + lead,
-                             _clang->spelling,
-                             _clang->spelling_length) == 0) )
+                 ? d_internal_clang_same_comment(_file->source.text
+                                                     + _token->span.offset
+                                                     + lead,
+                                                 _token->span.length - lead,
+                                                 _clang->spelling,
+                                                 _clang->spelling_length)
                  : d_internal_tokens_text_is(_file,
                                              _token,
                                              _clang->spelling,
@@ -994,16 +1089,9 @@ d_internal_clang_compare(
     bool                           more    = false;
     size_t                         i       = 0u;
 
-    // D_INTERNAL_CLANG_ADVANCE
-    //   macro: reads the next token that is not blank into `next`, setting
-    // `more` to whether there was one.
-    #define D_INTERNAL_CLANG_ADVANCE()                                        \
-        do                                                                    \
-        {                                                                     \
-            more = d_internal_clang_next(&at, end, &next);                    \
-        } while ( (more) && (d_internal_clang_blank(&next)) )
-
-    D_INTERNAL_CLANG_ADVANCE();
+    more = d_internal_clang_advance(&at,
+                                    end,
+                                    &next);
 
     // ours, token by token, against Clang's
     for (; i < _file->count; ++i)
@@ -1026,7 +1114,9 @@ d_internal_clang_compare(
                     (next.line == token->span.line) &&
                     (next.column < last) )
             {
-                D_INTERNAL_CLANG_ADVANCE();
+                more = d_internal_clang_advance(&at,
+                                                end,
+                                                &next);
             }
 
             continue;
@@ -1047,10 +1137,10 @@ d_internal_clang_compare(
             return false;
         }
 
-        D_INTERNAL_CLANG_ADVANCE();
+        more = d_internal_clang_advance(&at,
+                                        end,
+                                        &next);
     }
-
-    #undef D_INTERNAL_CLANG_ADVANCE
 
     // Clang has tokens that ours did not
     if (more)
@@ -1817,9 +1907,11 @@ d_internal_tokens_same_files(
     }
 
     // signature by signature, until two differ
-    for (; ( (same)         &&
-             (at < a.count) &&
-             (at < b.count) ); ++at)
+    for (;
+         ( (same)         &&
+           (at < a.count) &&
+           (at < b.count) );
+         ++at)
     {
         same = d_internal_tokens_sig_equal(_before,
                                            &a.items[at],
@@ -2224,9 +2316,9 @@ d_internal_moved_step(
     size_t                    _c
 )
 {
-    const struct dj_token* const    token = d_internal_moved_token(
-        &_moved->before,
-        _c);
+    const struct dj_token* const    token =
+        d_internal_moved_token(&_moved->before,
+                               _c);
     struct dj_internal_frame* const top   = &_stack[*_depth - 1u];
     const char                      opens = d_internal_moved_opens(token);
 
@@ -2323,8 +2415,10 @@ d_internal_moved_structure(
                                               (_moved->label_end) &&
                                               (stack) );
 
-    for (size_t c = 0u; ( (ok)    &&
-                          (c < n) ); ++c)
+    for (size_t c = 0u;
+         ( (ok)    &&
+           (c < n) );
+         ++c)
     {
         _moved->opener[c] = D_INTERNAL_MOVED_NONE;
         _moved->frame[c]  = D_INTERNAL_MOVED_NONE;
@@ -2341,8 +2435,10 @@ d_internal_moved_structure(
         stack[0].label  = false;
     }
 
-    for (size_t c = 0u; ( (ok)                &&
-                          (c < _moved->count) ); ++c)
+    for (size_t c = 0u;
+         ( (ok)                &&
+           (c < _moved->count) );
+         ++c)
     {
         const struct dj_token* const token =
             d_internal_moved_token(&_moved->before,
@@ -2566,8 +2662,8 @@ d_internal_moved_expect_bracket(
 )
 {
     const size_t first = _opener + 1u;
-    const bool   round = d_internal_tokens_is(
-                             d_internal_moved_token(&_moved->before,
+    const bool   round =
+        d_internal_tokens_is(d_internal_moved_token(&_moved->before,
                                                     _opener),
                              "(");
 
@@ -2602,6 +2698,9 @@ d_internal_moved_expect_bracket(
  * head begins on; `else`, `while` or `catch` under the `}` before it; inside a
  * `(` or `[`, as d_internal_moved_expect_bracket says; a statement a level in
  * from its block's line, or from its label's.
+ *
+ * Long as each place the layout gives a token is tried in turn, a few lines
+ * each.
  */
 static
 bool
@@ -3208,8 +3307,10 @@ d_internal_moved_comments(
         }
 
         // paired one to one when there are as many
-        for (size_t at = 0u; ( (eb - b == ea - a) &&
-                               (at < eb - b) ); ++at)
+        for (size_t at = 0u;
+             ( (eb - b == ea - a) &&
+               (at < eb - b) );
+             ++at)
         {
             map[b + at] = a + at;
         }

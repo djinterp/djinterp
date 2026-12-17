@@ -236,14 +236,19 @@ SPLITS = {
                    r"D_INTERNAL_MATH_EXP_DIGITS_B_DBL$"],
           "drop": ["elementary.h", "exponential_kernels.h"]}),
         ("exponential_dbl.h", r"^// 3\.  THE DOUBLE",
-         "the double family's helpers and exponential, its correctly rounded "
-         "and fast exp among them",
+         "the double family's helpers and exponentials, its correctly "
+         "rounded and fast exp among them, and exp2 and expm1 on exp's "
+         "phases (S633)",
          {"also": [r"^// dj_internal_math_exp_arg_dbl$",
                    r"^// d_internal_math_exp_side_dbl$",
-                   r"^// d_internal_math_exp_phase3_dbl$"]}),
+                   r"^// d_internal_math_exp_phase3_from_dbl$",
+                   r"^// d_internal_math_exp_phase3_dbl$",
+                   r"^// 3\.4    Base-2 exponential$",
+                   r"^// 3\.7    Exponential less 1$"]}),
         ("exponential_dbl_log.h", r"^// 3\.3    Natural logarithm",
          "the double family's logarithms, its correctly rounded and fast log "
-         "among them, and exp2 and expm1 with them (S502)"),
+         "among them, and log2, log10 and log1p on log's phases (S502)",
+         {"also": [r"^// 3\.5    Base-2 and base-10 logarithms$"]}),
         ("exponential_ldbl.h", r"^// 4\.  THE LONG DOUBLE",
          "the long double family"),
         ("exponential_cpp.h", r"^// 5\.  ONE NAME",
@@ -257,11 +262,13 @@ PART_CREATED_AT = {"exponential_dbl_log.h": "2026.11.25"}
 PART_DATE = "2026.12.03"
 SPLIT_DATE = "2026.11.28"
 # a split header revised since SPLIT_DATE: its own date
-SPLIT_REVISED = {}
+SPLIT_REVISED = {"exponential.h": "2026.12.11"}
 # a part revised since PART_DATE: its own date
 PART_REVISED = {"fixed_point.h": "2026.12.10", "reduction.h": "2026.12.10",
-                "exponential_dbl.h": "2026.12.11", "sin_table.h": "2026.12.11",
-                "sin_cos_dbl.h": "2026.12.11", "tan_dbl.h": "2026.12.11"}
+                "exponential_dbl.h": "2026.12.11",
+                "exponential_dbl_log.h": "2026.12.11",
+                "sin_table.h": "2026.12.11", "sin_cos_dbl.h": "2026.12.11",
+                "tan_dbl.h": "2026.12.11"}
 
 
 def strip_c_comments(text):

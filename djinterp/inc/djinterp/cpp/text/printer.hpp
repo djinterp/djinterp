@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/cpp/text/printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -621,7 +621,7 @@ private:
          */
         DXmlString escape_text(
             const DXmlString& _in
-        ) const override
+        ) const D_OVERRIDE
         {
             return m_policy.escape_text(_in);
         }
@@ -634,7 +634,7 @@ private:
          */
         DXmlString escape_attribute(
             const DXmlString& _in
-        ) const override
+        ) const D_OVERRIDE
         {
             return m_policy.escape_attribute(_in);
         }
@@ -649,7 +649,7 @@ private:
         DElementForm form_of(
             const DXmlString& _name,
             bool              _is_empty
-        ) const override
+        ) const D_OVERRIDE
         {
             return m_policy.form_of(_name,
                                     _is_empty);
@@ -770,14 +770,14 @@ public:
         const Node& _node
     )
     {
-        static_assert(
+        D_STATIC_ASSERT(
             xml::is_xml_node<Node>::value,
             "DDocumentPrinter::print requires a type satisfying the XML node "
             "protocol (a name accessor and child traversal).");
-        static_assert(( (xml::has_children_method<Node>::value) ||
-                        (xml::has_get_children_method<Node>::value) ),
-                      "DDocumentPrinter::print requires an iterable child "
-                      "accessor (children() or get_children()).");
+        D_STATIC_ASSERT(( (xml::has_children_method<Node>::value) ||
+                          (xml::has_get_children_method<Node>::value) ),
+                        "DDocumentPrinter::print requires an iterable child "
+                        "accessor (children() or get_children()).");
 
         m_print(_node,
                 0);
@@ -1091,7 +1091,7 @@ private:
             for (const auto& _attribute : _attributes)
             {
                 using attribute_type = clean_t<decltype(_attribute)>;
-                static_assert(
+                D_STATIC_ASSERT(
                     xml::is_xml_attribute<attribute_type>::value,
                     "DDocumentPrinter: the attribute type yielded by the node "
                     "must expose a name and a value accessor.");

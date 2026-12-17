@@ -76,9 +76,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"                       // framework root
-#include "../document/document_renderer.h"        // dj_doc_renderer
-#include "./pdf_canvas.h"                         // dj_pdf_canvas
+#include "../../djinterp.h"                 // framework root
+#include "../document/document_renderer.h"  // dj_doc_renderer
+#include "./pdf_canvas.h"                   // dj_pdf_canvas
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 

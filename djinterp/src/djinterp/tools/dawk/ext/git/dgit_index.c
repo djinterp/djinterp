@@ -19,7 +19,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_index.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header: dj_git_repo layout
 // std
@@ -28,12 +28,14 @@
 #include <string.h>  // memchr, memcmp, memcpy, memset, strchr, strcmp,
                      // strlen, strncmp, strrchr
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"                // d_fs_names
+#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_repo.h"  // dj_git_index_entry
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_text.h"  // dj_git_text
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
-                                                     // uint32_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
+                                                             // uint16_t,
+                                                             // uint32_t
+
 
 // D_INTERNAL_STAGE_SHIFT
 //   constant: how far an entry's flags, as the index keeps them, shift right
@@ -553,8 +555,10 @@ d_internal_index_entries(
     _repo->index_names = d_git_buffer_take(&_index->names);
 
     // each path, now that none will move
-    for (size_t at = 0u; ( (_repo->index_names) &&
-                           (at < _count) ); ++at)
+    for (size_t at = 0u;
+         ( (_repo->index_names) &&
+           (at < _count) );
+         ++at)
     {
         _repo->entries[at].path = &_repo->index_names[_index->name_at[at]];
     }
@@ -1415,8 +1419,10 @@ d_internal_scope_directories(
            sizeof(base));
 
     // the top, then each directory down to the path's
-    for (size_t at = 0u; ( (added)         &&
-                           (at <= _length) ); ++at)
+    for (size_t at = 0u;
+         ( (added)         &&
+           (at <= _length) );
+         ++at)
     {
         // a directory ends where a `/` is, the top at the start
         if ( (at > 0u)              &&
@@ -1597,10 +1603,9 @@ d_internal_attribute_source(
 
     const char* const env   = getenv("GIT_ATTR_SOURCE");
     bool              set   = false;
-    const char* const value = d_git_repo_config(
-        _repo,
-        "attr.tree",
-        &set);
+    const char* const value = d_git_repo_config(_repo,
+                                                "attr.tree",
+                                                &set);
     const char* const name  = (env) ? env
                             : ( (set)   &&
                                 (value) )
@@ -1668,10 +1673,10 @@ d_internal_attribute_scopes(
                               &skip);
     }
 
-    char* const                 user  = d_internal_user_file(
-                                            _repo,
-                                            "core.attributesfile",
-                                            "git/attributes");
+    char* const                 user  =
+        d_internal_user_file(_repo,
+                             "core.attributesfile",
+                             "git/attributes");
     char* const                 info  = d_git_path_join(_repo->common_dir,
                                                         "info/attributes");
     const enum dj_git_text_kind kind  = D_GIT_TEXT_ATTRIBUTES;
@@ -2021,12 +2026,12 @@ d_internal_crlf_action(
 )
 {
     char                  value[16] = {0};
-    enum dj_internal_crlf action    = d_internal_crlf_of(
-                                          d_internal_state_of(_values,
-                                                              "text",
-                                                              value,
-                                                              sizeof(value)),
-                                          value);
+    enum dj_internal_crlf action    =
+        d_internal_crlf_of(d_internal_state_of(_values,
+                                               "text",
+                                               value,
+                                               sizeof(value)),
+                           value);
 
     // the old crlf attribute, when text says nothing
     if (action == D_INTERNAL_CRLF_UNDEFINED)
@@ -3068,8 +3073,10 @@ d_internal_ignoring_of(
                                           "all" };
 
     // each name in turn
-    for (size_t at = 0u; ( (_value)  &&
-                           (at < 4u) ); ++at)
+    for (size_t at = 0u;
+         ( (_value)  &&
+           (at < 4u) );
+         ++at)
     {
         // the value's
         if (strcmp(_value,
@@ -3105,12 +3112,12 @@ d_internal_module_ignore(
     for (size_t at = 0u; at < _records->entry_count; ++at)
     {
         const struct dj_git_text_entry* const entry = &_records->entries[at];
-        const char* const                     key   = d_git_text_string(
-            _records,
-            entry->key);
-        const char* const                     value = d_git_text_string(
-            _records,
-            entry->value);
+        const char* const                     key   =
+            d_git_text_string(_records,
+                              entry->key);
+        const char* const                     value =
+            d_git_text_string(_records,
+                              entry->value);
         const size_t                          size  = strlen(key);
 
         // submodule.<name>.path, of this path
@@ -3307,10 +3314,10 @@ d_internal_submodule_changed(
     }
 
     bool                            set      = false;
-    const char* const               value    = d_git_repo_config(
-                                                   _repo,
-                                                   "diff.ignoresubmodules",
-                                                   &set);
+    const char* const               value    =
+        d_git_repo_config(_repo,
+                          "diff.ignoresubmodules",
+                          &set);
     enum dj_internal_ignoring       ignoring = (set)
                                              ? d_internal_ignoring_of(value)
                                              : D_INTERNAL_IGNORE_NONE;
@@ -3635,8 +3642,10 @@ d_internal_status_append(
     }
 
     // each line moved over
-    for (size_t at = 0u; ( (went)              &&
-                           (at < _more->count) ); ++at)
+    for (size_t at = 0u;
+         ( (went)              &&
+           (at < _more->count) );
+         ++at)
     {
         went = d_internal_status_add(_out,
                                      _more->items[at].index,
@@ -3792,6 +3801,7 @@ d_internal_name_of(
     return !_out->shown.failed;
 }
 
+// forward declarations
 /**
  * @brief Shows an untracked directory file by file.
  *
@@ -3806,6 +3816,25 @@ d_internal_scan_all(
     struct dj_internal_untracked* _walk,
     const char*                   _directory,
     bool                          _ignored
+);
+
+/**
+ * @brief Finds whether an untracked directory status shows whole holds anything
+ *        untracked, its ignored - collapsed as git collapses them - noted.
+ *
+ * @param[in,out] _walk       the walk; its lines added to.
+ * @param[in]     _directory  the directory's path from the top.
+ * @param[in,out] _ignored    the ignored found; added to.
+ * @param[out]    _out_found  receives whether anything untracked is there.
+ * @return true when done; false when memory runs out.
+ */
+static
+bool
+d_internal_scan_collapsed(
+    struct dj_internal_untracked* _walk,
+    const char*                   _directory,
+    struct dj_git_status*         _ignored,
+    bool*                         _out_found
 );
 
 /**
@@ -3912,8 +3941,10 @@ d_internal_scan_all(
     }
 
     // each name but .git
-    for (size_t at = 0u; ( (went)       &&
-                           (at < count) ); ++at)
+    for (size_t at = 0u;
+         ( (went)       &&
+           (at < count) );
+         ++at)
     {
         struct dj_internal_name name = {0};
 
@@ -3946,25 +3977,6 @@ d_internal_scan_all(
 
     return went;
 }
-
-/**
- * @brief Finds whether an untracked directory status shows whole holds anything
- *        untracked, its ignored - collapsed as git collapses them - noted.
- *
- * @param[in,out] _walk       the walk; its lines added to.
- * @param[in]     _directory  the directory's path from the top.
- * @param[in,out] _ignored    the ignored found; added to.
- * @param[out]    _out_found  receives whether anything untracked is there.
- * @return true when done; false when memory runs out.
- */
-static
-bool
-d_internal_scan_collapsed(
-    struct dj_internal_untracked* _walk,
-    const char*                   _directory,
-    struct dj_git_status*         _ignored,
-    bool*                         _out_found
-);
 
 /**
  * @brief One name of an untracked directory status shows whole: an ignored one
@@ -4250,8 +4262,10 @@ d_internal_walk_tracked(
     }
 
     // each name but .git
-    for (size_t at = 0u; ( (went)       &&
-                           (at < count) ); ++at)
+    for (size_t at = 0u;
+         ( (went)       &&
+           (at < count) );
+         ++at)
     {
         struct dj_internal_name name = {0};
 

@@ -12,18 +12,19 @@
 * path:      /src/djinterp/c/util/timer/timer_mutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/timer/timer_mutex.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "../../../../../inc/djinterp/c/sync/dmutex.h"           // dj_mutex_t
-#include "../../../../../inc/djinterp/c/util/timer/timer.h"      // dj_timer_ref
+#include "../../../../../inc/djinterp/c/sync/dmutex.h"       // dj_mutex_t
+#include "../../../../../inc/djinterp/c/util/timer/timer.h"  // dj_timer_ref
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // dj_counter_type
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, UINT32_MAX
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t,
+                                                          // UINT32_MAX
 
 
 //==============================================================================
@@ -72,14 +73,13 @@ d_internal_timer_mutex_take(
 #define D_INTERNAL_TIMER_MUTEX_CALL(RESULT_TYPE, TIMER, CALL, NONE)           \
     {                                                                         \
         dj_mutex_t* lock = D_INTERNAL_TIMER_MUTEX_TAKE(TIMER);                \
-        RESULT_TYPE result;                                                   \
                                                                               \
         if (!lock)                                                            \
         {                                                                     \
             return NONE;                                                      \
         }                                                                     \
                                                                               \
-        result = CALL;                                                        \
+        RESULT_TYPE result = CALL;                                            \
         (void)d_mutex_unlock(lock);                                           \
                                                                               \
         return result;                                                        \

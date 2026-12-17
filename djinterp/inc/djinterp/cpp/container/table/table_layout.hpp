@@ -1,87 +1,86 @@
 /*******************************************************************************
 * djinterp [container]                                          table_layout.hpp
 *
-*   The LAYOUT overlay Gamma of a table - the third layer of the model
-* T = (T_, I_T, Gamma) (containers.tex, The table).  Everything in table_shape
-* concerns the ATOMIC table, one value per index; this header adds the
-* optional
-* cover that groups atomic positions into LAYOUT CELLS, the visible cells of a
-* rendered table, in which a span of atomic positions reads as one.  It is an
-* OVERLAY in the sense of Overlays: a discipline over the indexed tuple, not a
+* The layout overlay of a table: merged and split cells over the grid.
+*   The layout overlay Gamma of a table - the third layer of the model T = (T_,
+* I_T, Gamma) (containers.tex, The table). Everything in table_shape concerns
+* the atomic table, one value per index; this header adds the optional cover
+* that groups atomic positions into layout cells, the visible cells of a
+* rendered table, in which a span of atomic positions reads as one. It is an
+* overlay in the sense of Overlays: a discipline over the indexed tuple, not a
 * change to it.
-*
-*   THE FORMAL OBJECTS, at k = 2 rectangular:
-*     - a REGION is a box of atomic positions, [row0, row0+rows) x [col0,
-*       col0+cols); a layout cell's extent |R_C| is rows*cols.
-*     - a MERGE is a region with |R_C| > 1; layout-aware access returns its
-*   one
-*       value, so T[i] = T[j] for all i, j in the region.
-*     - the ANCHOR names the cell once: anchor(C) = min_lex R_C = (row0, col0)
-*       for a box; every position reads as its anchor,
-*       T[i] = T[anchor(cell_T(i))].
-*     - a COVER partitions the atomic domain - every position in exactly one
-*       cell. Here a cover is given by its MERGES alone; every position no
-*     merge
-*       covers is its own singleton cell (the trivial cover Gamma_0 on the
-*     rest),
-*       so the partition is valid exactly when the declared merges are within
-*       bounds and pairwise DISJOINT.
-*     - a SPLIT refines a cell into s >= 2 pieces partitioning its region. The
-*       descriptor and its partition check are here; splitting a SINGLETON
-*     (which
-*       needs the atomic domain refined by a projection pi) is deferred.
-*
-*   TWO INCARNATIONS.  A compile-time layout<Regions...> (the type the builder
-* computes from merged_cell declarations) and a runtime_layout value (the
-* parser
+*   The formal objects, at k = 2 rectangular:
+*       - a region is a box of atomic positions, [row0, row0+rows) x [col0,
+*         col0+cols); a layout cell's extent |R_C| is rows*cols.
+*       - a merge is a region with |R_C| > 1; layout-aware access returns its
+*         one value, so T[i] = T[j] for all i, j in the region.
+*       - the anchor names the cell once: anchor(C) = min_lex R_C = (row0, col0)
+*         for a box; every position reads as its anchor,
+*         T[i] = T[anchor(cell_T(i))].
+*       - a cover partitions the atomic domain - every position in exactly one
+*         cell. Here a cover is given by its merges alone; every position no
+*         merge covers is its own singleton cell (the trivial cover Gamma_0 on
+*         the rest), so the partition is valid exactly when the declared merges
+*         are within bounds and pairwise disjoint.
+*       - a split refines a cell into s >= 2 pieces partitioning its region. The
+*         descriptor and its partition check are here; splitting a singleton
+*         (which needs the atomic domain refined by a projection pi) is
+*         deferred.
+*   Two incarnations. A compile-time layout<Regions...> (the type the builder
+* computes from merged_cell declarations) and a runtime_layout value (the parser
 * accumulates from a spanning text grid) share the same vocabulary - owner,
 * anchor, extent, validity - so the two front ends describe one overlay.
-*
-*   RECTANGULAR, k = 2, FOR NOW, as table_shape; the region generalises to a
+*   Rectangular, k = 2, for now, as table_shape; the region generalises to a
 * k-box (two corner tuples) without disturbing the surface.
+*   Portability. C++11 baseline (regions are std::size_t-parameterised; the
+* runtime layout is a plain std::vector of boxes). The _v shorthands are C++14;
+* concepts C++20.
 *
-*   PORTABILITY:
-*   C++11 baseline (regions are std::size_t-parameterised; the runtime layout
-* is
-* a plain std::vector of boxes).  The _v shorthands are C++14; concepts C++20.
+* HOW TO USE
+* ----------
+*   Include it and describe merges with DRegion boxes in a
+* DTableLayout<Regions...> (or a DRuntimeLayout value), then ask owner_of,
+* layout_valid and split_valid.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_TABLE_CONCEPTS (cfg_table.h) turns its concept face off; below C++11
+* it is empty. Its concepts need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/container/table/table_layout.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    region                       (a rectangular box of atomic positions)
-      --------------------------------------------------------------------
-
-II.   region relations             (contains / overlap / within)
-      ----------------------------------------------------------
-
-III.  layout                       (compile-time cover: the declared merges)
-      ----------------------------------------------------------------------
-
-IV.   layout queries               (owner_of / anchor / validity)
-      -----------------------------------------------------------
-
-V.    split                        (compile-time cell refinement + partition check)
-      -----------------------------------------------------------------------------
-
-VI.   runtime region + layout      (the value-level overlay)
-      ------------------------------------------------------
-
-VII.  detection traits             (is_region / is_layout / is_split)
-      ---------------------------------------------------------------
-
-VIII. concepts                     (C++20 analogs)
-      --------------------------------------------
+1.  REGION
+    ------
+2.  REGION RELATIONS
+    ----------------
+3.  LAYOUT
+    ------
+4.  LAYOUT QUERIES
+    --------------
+5.  SPLIT
+    -----
+6.  RUNTIME REGION + LAYOUT
+    -----------------------
+7.  DETECTION TRAITS
+    ----------------
+8.  CONCEPTS (C++20 analogs)
+    ------------------------
 */
 
-#ifndef DJINTERP_CONTAINER_TABLE_TABLE_LAYOUT_HPP
-#define DJINTERP_CONTAINER_TABLE_TABLE_LAYOUT_HPP 1
+#ifndef DJINTERP_CONTAINER_TABLE_LAYOUT_HPP
+#define DJINTERP_CONTAINER_TABLE_LAYOUT_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -90,19 +89,21 @@ VIII. concepts                     (C++20 analogs)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::integral_constant, std::true_type
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"   // NS_*, D_CONSTEXPR, D_NODISCARD, clean_t, D_ENV_*
-#include "../../../config/cpp/container/table/cfg_table.h"
+#include "../../djinterp.hpp"  // framework root
+// config
+#include "../../../config/cpp/container/table/cfg_table.h"  // D_INTERNAL_TABLE_CONCEPTS
 
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   region
-// ===========================================================================
+
+//==============================================================================
+// 1.  REGION
+//==============================================================================
 
 // DRegion
 //   type: a rectangular region of atomic positions - the span of a layout
@@ -110,11 +111,9 @@ NS_DJINTERP
 // is the number of atomic positions it holds. A region is non-empty by
 // construction.
 //
-//   Row0, Col0: the top-left (lexicographically least) atomic position -
-// the
+//   Row0, Col0: the top-left (lexicographically least) atomic position - the
 //                 cell's ANCHOR.
-//   Rows, Cols: the box shape; the cell is MERGED along a coordinate when
-// that
+//   Rows, Cols: the box shape; the cell is MERGED along a coordinate when that
 //                 coordinate's span exceeds one.
 template<std::size_t Row0,
          std::size_t Col0,
@@ -171,9 +170,10 @@ template<std::size_t Row0,
          std::size_t Cols>
 using merge = DMerge<Row0, Col0, Rows, Cols>;
 
-// ===========================================================================
-// II.  region relations
-// ===========================================================================
+
+//==============================================================================
+// 2.  REGION RELATIONS
+//==============================================================================
 
 // region_contains
 //   trait: whether region R covers the atomic position (Row, Col).
@@ -211,9 +211,10 @@ struct region_within
           (Inner::col0 + Inner::cols <= Outer::col0 + Outer::cols) )>
 {};
 
-// ===========================================================================
-// III. layout
-// ===========================================================================
+
+//==============================================================================
+// 3.  LAYOUT
+//==============================================================================
 
 NS_INTERNAL
 
@@ -285,9 +286,10 @@ using DTrivialLayout = DTableLayout<>;
 // old name, until 0.9.0-rc.1
 using trivial_layout = DTrivialLayout;
 
-// ===========================================================================
-// IV.  layout queries
-// ===========================================================================
+
+//==============================================================================
+// 4.  LAYOUT QUERIES
+//==============================================================================
 
 NS_INTERNAL
 
@@ -350,8 +352,8 @@ NS_INTERNAL
     struct layout_valid_impl;
 
     template<typename... Regions,
-             std::size_t  H,
-             std::size_t  W>
+             std::size_t H,
+             std::size_t W>
     struct layout_valid_impl<DTableLayout<Regions...>, H, W>
         : std::integral_constant<bool,
             ( all_within<H, W, Regions...>::value &&
@@ -382,9 +384,10 @@ D_CONSTEXPR bool layout_valid_v =
     layout_valid<Layout, Height, Width>::value;
 #endif
 
-// ===========================================================================
-// V.   split
-// ===========================================================================
+
+//==============================================================================
+// 5.  SPLIT
+//==============================================================================
 
 NS_INTERNAL
 
@@ -423,8 +426,7 @@ NS_END  // internal
 // DSplit
 //   type: a refinement of a cell - its region Parent partitioned into pieces
 // Pieces... (s >= 2 sub-regions). The descriptor the builder's split_cell and
-// the parser's sub-cell grid map onto. Splitting a cell whose region is
-// already
+// the parser's sub-cell grid map onto. Splitting a cell whose region is already
 // a singleton cannot partition it and needs the atomic domain refined by a
 // projection pi (containers.tex); that case is deferred.
 template<typename    Parent,
@@ -432,7 +434,8 @@ template<typename    Parent,
 struct DSplit
 {
     static_assert((sizeof...(Pieces) >= 2),
-                  "split: a refinement partitions a cell into two or more pieces.");
+                  "split: a refinement partitions a cell into two or more "
+                  "pieces.");
 
     using parent = Parent;
 
@@ -480,9 +483,10 @@ template<typename Split>
 D_CONSTEXPR bool split_valid_v = split_valid<Split>::value;
 #endif
 
-// ===========================================================================
-// VI.  runtime region + layout
-// ===========================================================================
+
+//==============================================================================
+// 6.  RUNTIME REGION + LAYOUT
+//==============================================================================
 
 // DRegionValue
 //   struct: the runtime counterpart of region - a box the parser accumulates
@@ -495,14 +499,16 @@ struct DRegionValue
     std::size_t m_rows;
     std::size_t m_cols;
 
-    D_CONSTEXPR DRegionValue() D_NOEXCEPT
+    D_CONSTEXPR
+    DRegionValue() D_NOEXCEPT
         : m_row0(0),
           m_col0(0),
           m_rows(1),
           m_cols(1)
     {}
 
-    D_CONSTEXPR DRegionValue(
+    D_CONSTEXPR
+    DRegionValue(
         std::size_t _row0,
         std::size_t _col0,
         std::size_t _rows,
@@ -515,19 +521,22 @@ struct DRegionValue
     {}
 
     // extent - |R_C|.
-    D_NODISCARD D_CONSTEXPR std::size_t extent() const D_NOEXCEPT
+    D_NODISCARD D_CONSTEXPR
+    std::size_t extent() const D_NOEXCEPT
     {
         return (m_rows * m_cols);
     }
 
     // is_merge - spans more than one atomic position.
-    D_NODISCARD D_CONSTEXPR bool is_merge() const D_NOEXCEPT
+    D_NODISCARD D_CONSTEXPR
+    bool is_merge() const D_NOEXCEPT
     {
         return (extent() > 1);
     }
 
     // contains - covers the atomic position (_row, _col).
-    D_NODISCARD D_CONSTEXPR bool contains(
+    D_NODISCARD D_CONSTEXPR
+    bool contains(
         std::size_t _row,
         std::size_t _col
     ) const D_NOEXCEPT
@@ -537,12 +546,14 @@ struct DRegionValue
     }
 
     // anchor_row / anchor_col - min_lex R_C.
-    D_NODISCARD D_CONSTEXPR std::size_t anchor_row() const D_NOEXCEPT
+    D_NODISCARD D_CONSTEXPR
+    std::size_t anchor_row() const D_NOEXCEPT
     {
         return m_row0;
     }
 
-    D_NODISCARD D_CONSTEXPR std::size_t anchor_col() const D_NOEXCEPT
+    D_NODISCARD D_CONSTEXPR
+    std::size_t anchor_col() const D_NOEXCEPT
     {
         return m_col0;
     }
@@ -553,7 +564,9 @@ using region_value = DRegionValue;
 
 // regions_overlap (runtime)
 //   function: whether two runtime regions share any atomic position.
-D_NODISCARD D_CONSTEXPR inline bool regions_overlap_rt(
+D_NODISCARD D_CONSTEXPR inline
+bool
+regions_overlap_rt(
     const DRegionValue& _a,
     const DRegionValue& _b
 ) D_NOEXCEPT
@@ -592,25 +605,29 @@ public:
     }
 
     // has_merges / wears_no_merges - the Gamma vs Gamma_0 distinction.
-    D_NODISCARD bool has_merges() const D_NOEXCEPT
+    D_NODISCARD
+    bool has_merges() const D_NOEXCEPT
     {
         return (!m_merges.empty());
     }
 
-    D_NODISCARD bool wears_no_merges() const D_NOEXCEPT
+    D_NODISCARD
+    bool wears_no_merges() const D_NOEXCEPT
     {
         return m_merges.empty();
     }
 
     // merge_count - the number of declared merges.
-    D_NODISCARD std::size_t merge_count() const D_NOEXCEPT
+    D_NODISCARD
+    std::size_t merge_count() const D_NOEXCEPT
     {
         return m_merges.size();
     }
 
     // owner_of - the layout cell owning (_row, _col): a declared merge that
     // covers it, or the singleton cell there.
-    D_NODISCARD DRegionValue owner_of(
+    D_NODISCARD
+    DRegionValue owner_of(
         std::size_t _row,
         std::size_t _col
     ) const
@@ -630,7 +647,8 @@ public:
 
     // valid - every declared merge lies within an _height x _width table and
     // no two overlap: the runtime cover-validity check.
-    D_NODISCARD bool valid(
+    D_NODISCARD
+    bool valid(
         std::size_t _height,
         std::size_t _width
     ) const
@@ -665,7 +683,8 @@ public:
     }
 
     // merges - the declared merges.
-    D_NODISCARD const merge_store& merges() const D_NOEXCEPT
+    D_NODISCARD
+    const merge_store& merges() const D_NOEXCEPT
     {
         return m_merges;
     }
@@ -677,9 +696,10 @@ private:
 // old name, until 0.9.0-rc.1
 using runtime_layout = DRuntimeLayout;
 
-// ===========================================================================
-// VII. detection traits
-// ===========================================================================
+
+//==============================================================================
+// 7.  DETECTION TRAITS
+//==============================================================================
 
 NS_INTERNAL
 
@@ -738,9 +758,10 @@ template<typename Type>
 D_CONSTEXPR bool is_split_v = is_split<Type>::value;
 #endif
 
-// ===========================================================================
-// VIII. concepts   (C++20 analogs)
-// ===========================================================================
+
+//==============================================================================
+// 8.  CONCEPTS (C++20 analogs)
+//==============================================================================
 
 #if D_INTERNAL_TABLE_CONCEPTS
 
@@ -759,4 +780,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TABLE_TABLE_LAYOUT_HPP
+#endif  // DJINTERP_CONTAINER_TABLE_LAYOUT_HPP

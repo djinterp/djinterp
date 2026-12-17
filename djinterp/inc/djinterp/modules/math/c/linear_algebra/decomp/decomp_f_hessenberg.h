@@ -46,7 +46,7 @@
                                            // d_internal_math_abs_*, _nan_*
 #include "../../core/float_order.h"        // d_internal_math_binade_of_*,
                                            // _pow2_*
-#include "../../core/math_common.h"        // D_MATH_FN
+#include "../../core/math_common.h"        // D_CONSTEXPR_CPP14_INLINE
 // the parts before this one whose names it uses
 #include "./decomp_f_hessenberg_pure.h"
 #include "./decomp_f_eigensystem_pure.h"
@@ -89,7 +89,7 @@ d_internal_decomp_rotation_of_f(
 // bottom up is rotated into the one above it, the rotation applied to both
 // rows and both columns - a similarity, so the eigenvalues stay. The
 // entries below the subdiagonal end exactly zero. Q is not formed.
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_decomp_hessenberg_lib_f(
     float* _h,
     size_t _n
@@ -187,7 +187,7 @@ d_decomp_hessenberg_f(
 // root of 1 and the smaller's ratio to it squared, so that nothing on the
 // way overflows or underflows; the larger magnitude itself where the
 // smaller is zero or the larger infinite; a NaN for a NaN.
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_decomp_hypot_lib_f(
     float _x,
     float _y
@@ -252,7 +252,7 @@ d_internal_decomp_hypot_f(
 // entries scaled exactly by a power of two to a largest magnitude in [1, 2),
 // scaled back (S256); with a NaN or an infinity among them, or all zero, the
 // sum's own root.
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_decomp_norm_lib_f(
     const float* _x,
     size_t       _count,
@@ -708,7 +708,7 @@ d_decomp_balance_f(
 // its epsilon, the vector is lifted first and beta lowered after. *_alpha
 // becomes beta, _x becomes v's tail, and tau is returned: 0, H = I, where x
 // is zero.
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_decomp_reflector_lib_f(
     float* _alpha,
     float* _x,

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // djinterp
@@ -223,8 +223,8 @@ d_tests_smtp_edge_line(
 {
     static char line[D_SMTP_READER_BUFFER + 8u] = { 0 };
 
-    struct dj_tests_net_peer* peer   = d_tests_smtp_edge(
-                                           D_SMTP_READER_BUFFER - 1u);
+    struct dj_tests_net_peer* peer   =
+        d_tests_smtp_edge(D_SMTP_READER_BUFFER - 1u);
     struct dj_smtp_reader     reader = { .connection = NULL };
     size_t                    length = 0;
     bool                      held   = false;
@@ -344,9 +344,9 @@ d_tests_smtp_reader_limits(
 )
 {
     const char* const         TEST       = "dj_smtp_reader (limits)";
-    struct dj_tests_net_peer* peer       = d_tests_smtp_peer(
-                                               "0123456789\r\nok\r\n"
-                                               "a\rb\r\n");
+    struct dj_tests_net_peer* peer       =
+        d_tests_smtp_peer("0123456789\r\nok\r\n"
+                          "a\rb\r\n");
     struct dj_smtp_reader     reader     = { .connection = NULL };
     char                      line[8]    = { 0 };
     size_t                    length     = 0;
@@ -387,13 +387,13 @@ d_tests_smtp_reader_limits(
                  TEST,
                  "a CR at the buffer's end is not counted against the line",
                  _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 d_tests_smtp_edge_line(D_SMTP_READER_BUFFER - 1u,
-                                        D_SMTP_ERROR_LINE_TOO_LONG,
-                                        D_SMTP_READER_BUFFER - 2u),
-                 TEST,
-                 "a byte longer than the caller's buffer is too long",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(d_tests_smtp_edge_line(D_SMTP_READER_BUFFER - 1u,
+                                                  D_SMTP_ERROR_LINE_TOO_LONG,
+                                                  D_SMTP_READER_BUFFER - 2u),
+                           TEST,
+                           "a byte longer than the caller's buffer is too long",
+                           _suite) && result;
     result = D_TESTS_NET_ASSERT(
                  ( (d_tests_smtp_spilled_line(8000u,
                                               D_SMTP_OK,
@@ -549,24 +549,24 @@ d_tests_smtp_reader_failures(
         d_tests_net_peer_free(peer);
     }
 
-    result = D_TESTS_NET_ASSERT(
-                 d_tests_smtp_reader_cause("250-par\r",
-                                           false,
-                                           D_SMTP_ERROR_TIMED_OUT,
-                                           "250-par",
-                                           D_NET_ERROR_TIMED_OUT),
-                 TEST,
-                 "a stall times out, the line's start given up",
-                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 d_tests_smtp_reader_cause("250 x\r\n",
-                                           true,
-                                           D_SMTP_ERROR_TRANSPORT,
-                                           "",
-                                           D_NET_ERROR_UNKNOWN),
-                 TEST,
-                 "a read that claims too much is TRANSPORT",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(d_tests_smtp_reader_cause("250-par\r",
+                                                     false,
+                                                     D_SMTP_ERROR_TIMED_OUT,
+                                                     "250-par",
+                                                     D_NET_ERROR_TIMED_OUT),
+                           TEST,
+                           "a stall times out, the line's start given up",
+                           _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(d_tests_smtp_reader_cause("250 x\r\n",
+                                                     true,
+                                                     D_SMTP_ERROR_TRANSPORT,
+                                                     "",
+                                                     D_NET_ERROR_UNKNOWN),
+                           TEST,
+                           "a read that claims too much is TRANSPORT",
+                           _suite) && result;
     result = D_TESTS_NET_ASSERT(kept,
                                 TEST,
                                 "pending, discard, and the refusals",

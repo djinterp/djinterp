@@ -24,14 +24,13 @@
 * path:      /tests/djinterp/cpp/option/option_builder_tests_wrap.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // std
-#include <tuple>
-#include <type_traits>
+#include <type_traits>  // std::true_type, std::is_same
 // djinterp
-#include "option_builder_tests.hpp"
+#include "option_builder_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -49,12 +48,13 @@ namespace  // internal-helper alias, local to this TU
 bool wrap_has_value_member()
 {
     constexpr bool ok =
-        ic::has_value_member<ob_key<ob_enum::a>>::value                        &&
-        ic::has_value_member<std::true_type>::value                            &&
+        ic::has_value_member<ob_key<ob_enum::a>>::value &&
+        ic::has_value_member<std::true_type>::value &&
         !ic::has_value_member<DObNotKey>::value                               &&
         !ic::has_value_member<int>::value;
 
-    static_assert(ok, "has_value_member: true iff the type exposes a static ::value");
+    static_assert(ok,
+                  "has_value_member: true iff the type exposes a static ::value");
     return ok;
 }
 
@@ -64,10 +64,12 @@ bool wrap_has_value_member()
 bool wrap_key_and_args()
 {
     constexpr bool ok =
-        std::is_same<option_partition_wrap<ob_key<ob_enum::a>, DObSlot<5>, DObDesc<1>>,
+        std::is_same<option_partition_wrap<ob_key<ob_enum::a>, DObSlot<5>,
+                                           DObDesc<1>>,
                      DOption<ob_enum::a, DObSlot<5>, DObDesc<1>>>::value;
 
-    static_assert(ok, "option_partition_wrap: option<first::value, rest...> (rest kept verbatim)");
+    static_assert(ok,
+                  "option_partition_wrap: option<first::value, rest...> (rest kept verbatim)");
     return ok;
 }
 
@@ -79,7 +81,8 @@ bool wrap_key_only()
         std::is_same<option_partition_wrap<ob_key<ob_enum::b>>,
                      DOption<ob_enum::b>>::value;
 
-    static_assert(ok, "option_partition_wrap: a lone key carrier -> unary option");
+    static_assert(ok,
+                  "option_partition_wrap: a lone key carrier -> unary option");
     return ok;
 }
 
@@ -90,7 +93,8 @@ bool wrap_key_only()
 {
     ::djinterp::test::DBlockSpec b;
     b.name       = "I. option_partition_wrap";
-    b.descriptor = "has_value_member probe and the key-extracting chunk wrapper";
+    b.descriptor =
+        "has_value_member probe and the key-extracting chunk wrapper";
     b.tests = {
         { "wrap_has_value_member",
           "has_value_member: true iff the type exposes a static ::value",

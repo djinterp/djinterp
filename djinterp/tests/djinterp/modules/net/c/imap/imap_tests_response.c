@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_response.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -826,8 +826,10 @@ d_tests_imap_literal_arrives(void)
     const struct dj_imap_lexer saved = lexer;
 
     // each octet of the literal arriving
-    for (size_t present = 0u; ( (held)          &&
-                                (present < 11u) ); ++present)
+    for (size_t present = 0u;
+         ( (held)          &&
+           (present < 11u) );
+         ++present)
     {
         struct dj_imap_lexer partial = saved;
 

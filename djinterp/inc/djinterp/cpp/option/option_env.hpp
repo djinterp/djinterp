@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/option/option_env.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -179,6 +179,7 @@ public:
         const char* _name
     ) const
     {
+        // no name, no scope
         if (_name == D_NULLPTR)
         {
             return D_OPTION_ENV_NONE;
@@ -392,6 +393,7 @@ public:
         int32_t     _source = D_OPTION_ENV_SOURCE_PROGRAM
     )
     {
+        // a name and a value are both needed
         if ( (_name == D_NULLPTR) ||
              (_value == D_NULLPTR) )
         {
@@ -508,6 +510,7 @@ public:
 
         _text.clear();
 
+        // a name and a value are both needed
         if ( (_name == D_NULLPTR) ||
              (_value == D_NULLPTR) )
         {
@@ -526,12 +529,14 @@ public:
                                          &result,
                                          _checked);
 
+        // a text that fit the small buffer is copied from it
         if ( (length != static_cast<std::size_t>(-1)) &&
              (length < sizeof(small)) )
         {
             _text.assign(small,
                          length);
         }
+        // else the text is formatted again at its full length
         else if (length != static_cast<std::size_t>(-1))
         {
             _text.assign(length + 1u,
@@ -639,11 +644,13 @@ private:
                                            small,
                                            sizeof(small));
 
+        // a value that would not format gives an empty string
         if (length == static_cast<std::size_t>(-1))
         {
             return std::string();
         }
 
+        // a text that fit the small buffer is taken from it
         if (length < sizeof(small))
         {
             return std::string(small,
@@ -863,6 +870,7 @@ private:
         struct dj_option_env* _parent
     )
     {
+        // a view that started well takes its parent
         if ( (keep(D_OPTION_ENV_VIEW(&m_frame,
                                      m_storage))) &&
              (_parent != D_NULLPTR) )
@@ -924,6 +932,7 @@ public:
           m_status(static_cast<int32_t>(D_OPTION_STATUS_INVALID_ARGUMENT)),
           m_had(false)
     {
+        // a name and a value are both needed
         if ( (_name == D_NULLPTR) ||
              (_value == D_NULLPTR) )
         {
@@ -935,6 +944,7 @@ public:
                                                               m_name.size(),
                                                               &m_scope);
 
+        // a name the frame does not know leaves nothing to restore
         if (!result.is_ok)
         {
             m_status = d_option_result_status(&result);
@@ -960,6 +970,7 @@ public:
                   (first.value.source ==
                    static_cast<int32_t>(D_OPTION_ENV_SOURCE_OVERRIDE)) );
 
+        // a variable already set keeps its old text for the restore
         if (m_had)
         {
             m_before = DOptionEnvView(m_env).format(var,
@@ -981,6 +992,7 @@ public:
      */
     ~DOptionEnvOverride()
     {
+        // nothing was overridden, so nothing is restored
         if (m_var == D_OPTION_ENV_NONE)
         {
             return;

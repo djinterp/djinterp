@@ -18,11 +18,11 @@
 * path:      /tests/djinterp/cpp/event/event_registry_tests_bind_dispatch.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "event_registry_tests.hpp"
+#include "event_registry_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -139,6 +139,7 @@ bool tests_dispatch_order_and_count()
     ok = D_ER_CHECK(r.m_invoked == 3u) && ok;
     ok = D_ER_CHECK(!r.consumed()) && ok;
     ok = D_ER_CHECK(log.size() == 3u) && ok;
+    // the order, only where all three ran, so the log is not read past its end.
     if (log.size() == 3u)
     {
         ok = D_ER_CHECK(log[0] == 1 && log[1] == 2 && log[2] == 3) && ok;
@@ -164,6 +165,7 @@ bool tests_dispatch_consume_short_circuit()
     ok = D_ER_CHECK(r.m_invoked == 2u) && ok;
     ok = D_ER_CHECK(r.consumed()) && ok;
     ok = D_ER_CHECK(log.size() == 2u) && ok;
+    // the order, only where both ran, so the log is not read past its end.
     if (log.size() == 2u)
     {
         ok = D_ER_CHECK(log[0] == 1 && log[1] == 2) && ok;

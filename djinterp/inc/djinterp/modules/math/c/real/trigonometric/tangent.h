@@ -39,7 +39,7 @@
 * library's wherever it has the function; in C++ the pure one in a constant
 * evaluation wherever the compiler can tell one. It compiles as C, and as C++
 * from ISO strict C++98; its pure bodies and kernels are constant expressions
-* from C++14 (math_common.h's D_MATH_FN).
+* from C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/tangent.h
@@ -90,7 +90,7 @@ TABLE OF CONTENTS
 #include "../elementary.h"           // d_internal_math_sin_cos_of_ldbl,
                                      // *_atan_reduced
 #include "../../core/float_order.h"  // d_internal_math_pow2_ldbl
-#include "../../core/math_common.h"  // D_MATH_FN
+#include "../../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -121,7 +121,7 @@ TABLE OF CONTENTS
 
 // d_internal_math_tan_of_ldbl
 //   tan(_x) as high + low, _x finite.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_tan_of_ldbl(
     long double _x
 )
@@ -159,7 +159,7 @@ d_internal_math_tan_of_ldbl(
 
 // d_internal_math_atan_of_ldbl
 //   atan(_x) as high + low, _x not NaN; an infinity gives +-pi/2.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_atan_of_ldbl(
     long double _x
 )
@@ -210,7 +210,7 @@ d_internal_math_atan_of_ldbl(
 
 // d_internal_math_atan2_of_ldbl
 //   atan2(_y, _x) as high + low, _y and _x finite and nonzero.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_atan2_of_ldbl(
     long double _y,
     long double _x
@@ -251,7 +251,7 @@ d_internal_math_atan2_of_ldbl(
 // the family (elementary.h's round_pair). NaN and an infinity give NaN; -0
 // stays -0. tan is the C library's.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_tan_pure_f(
     float _x
 )
@@ -277,7 +277,7 @@ d_internal_math_tan_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_tan_lib_f(
     float _x
 )
@@ -318,7 +318,7 @@ d_math_tan_f(
 // infinity gives +-pi/2, rounded to the family; NaN gives NaN; -0 stays -0.
 // atan is the C library's.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_atan_pure_f(
     float _x
 )
@@ -338,7 +338,7 @@ d_internal_math_atan_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_atan_lib_f(
     float _x
 )
@@ -387,7 +387,7 @@ d_math_atan_f(
 // GCC and Clang read it with copysign, a builtin either evaluates in a
 // constant expression; elsewhere it is 1 / _x, -inf for -0 at run time but no
 // constant expression.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_negative_f(
     float _x
 )
@@ -409,7 +409,7 @@ d_internal_math_negative_f(
 //   _quarters pi/2 + atan(_u), or less it when _minus is true, rounded once
 // to the family and negated when _negative is true: atan2's values at the
 // zeros and infinities - pi/2, pi, pi/4, 3pi/4 - by the kernel of the rest.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_turns_f(
     long double _u,
     int         _quarters,
@@ -426,7 +426,7 @@ d_internal_math_turns_f(
                      : value;
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_atan2_pure_f(
     float _y,
     float _x
@@ -496,7 +496,7 @@ d_internal_math_atan2_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_atan2_lib_f(
     float _y,
     float _x
@@ -551,7 +551,7 @@ d_math_atan2_f(
 // infinity gives +-pi/2, rounded to the family; NaN gives NaN; -0 stays -0.
 // atan is the C library's.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_atan_pure_dbl(
     double _x
 )
@@ -571,7 +571,7 @@ d_internal_math_atan_pure_dbl(
     }
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_atan_lib_dbl(
     double _x
 )
@@ -620,7 +620,7 @@ d_math_atan_dbl(
 // GCC and Clang read it with copysign, a builtin either evaluates in a
 // constant expression; elsewhere it is 1 / _x, -inf for -0 at run time but no
 // constant expression.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_negative_dbl(
     double _x
 )
@@ -642,7 +642,7 @@ d_internal_math_negative_dbl(
 //   _quarters pi/2 + atan(_u), or less it when _minus is true, rounded once
 // to the family and negated when _negative is true: atan2's values at the
 // zeros and infinities - pi/2, pi, pi/4, 3pi/4 - by the kernel of the rest.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_turns_dbl(
     long double _u,
     int         _quarters,
@@ -659,7 +659,7 @@ d_internal_math_turns_dbl(
                      : value;
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_atan2_pure_dbl(
     double _y,
     double _x
@@ -729,7 +729,7 @@ d_internal_math_atan2_pure_dbl(
     }
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_atan2_lib_dbl(
     double _y,
     double _x
@@ -777,7 +777,7 @@ d_math_atan2_dbl(
 // the family (elementary.h's round_pair). NaN and an infinity give NaN; -0
 // stays -0. tan is the C library's.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_tan_pure_ldbl(
     long double _x
 )
@@ -803,7 +803,7 @@ d_internal_math_tan_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_tan_lib_ldbl(
     long double _x
 )
@@ -844,7 +844,7 @@ d_math_tan_ldbl(
 // infinity gives +-pi/2, rounded to the family; NaN gives NaN; -0 stays -0.
 // atan is the C library's.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_atan_pure_ldbl(
     long double _x
 )
@@ -864,7 +864,7 @@ d_internal_math_atan_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_atan_lib_ldbl(
     long double _x
 )
@@ -913,7 +913,7 @@ d_math_atan_ldbl(
 // GCC and Clang read it with copysign, a builtin either evaluates in a
 // constant expression; elsewhere it is 1 / _x, -inf for -0 at run time but no
 // constant expression.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_negative_ldbl(
     long double _x
 )
@@ -935,7 +935,7 @@ d_internal_math_negative_ldbl(
 //   _quarters pi/2 + atan(_u), or less it when _minus is true, rounded once
 // to the family and negated when _negative is true: atan2's values at the
 // zeros and infinities - pi/2, pi, pi/4, 3pi/4 - by the kernel of the rest.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_turns_ldbl(
     long double _u,
     int         _quarters,
@@ -952,7 +952,7 @@ d_internal_math_turns_ldbl(
                      : value;
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_atan2_pure_ldbl(
     long double _y,
     long double _x
@@ -1022,7 +1022,7 @@ d_internal_math_atan2_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_atan2_lib_ldbl(
     long double _y,
     long double _x
@@ -1068,7 +1068,7 @@ d_math_atan2_ldbl(
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_tan_pure(
     float _x
 )
@@ -1084,7 +1084,7 @@ d_math_tan(
     return d_math_tan_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_atan_pure(
     float _x
 )
@@ -1100,7 +1100,7 @@ d_math_atan(
     return d_math_atan_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_atan2_pure(
     float _y,
     float _x
@@ -1118,7 +1118,7 @@ d_math_atan2(
     return d_math_atan2_f(_y, _x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_atan_pure(
     double _x
 )
@@ -1134,7 +1134,7 @@ d_math_atan(
     return d_math_atan_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_atan2_pure(
     double _y,
     double _x
@@ -1152,7 +1152,7 @@ d_math_atan2(
     return d_math_atan2_dbl(_y, _x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_tan_pure(
     long double _x
 )
@@ -1168,7 +1168,7 @@ d_math_tan(
     return d_math_tan_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_atan_pure(
     long double _x
 )
@@ -1184,7 +1184,7 @@ d_math_atan(
     return d_math_atan_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_atan2_pure(
     long double _y,
     long double _x

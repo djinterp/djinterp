@@ -29,7 +29,7 @@ d_braces_same_line(
 }
 
 // positive: control and aggregate braces on their opener's line
-struct d_braces_point {
+struct dj_braces_point {
     int x;
     int y;
 };
@@ -60,9 +60,9 @@ d_braces_initializers(
 )
 {
     int                   table[3] = { 1, 2, 3 };
-    struct d_braces_point point    = { .x = 1, .y = 2 };
+    struct dj_braces_point point    = { .x = 1, .y = 2 };
 
-    point = (struct d_braces_point){ 0, 0 };
+    point = (struct dj_braces_point){ 0, 0 };
 
     return table[0] + point.x;
 }

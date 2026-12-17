@@ -1,26 +1,44 @@
 /*******************************************************************************
 * djinterp [container]                             container_memory_concepts.hpp
 *
-* C++20 concepts for the MEMORY DISCIPLINE axis - the `requires`-facing view
-* of container_memory_traits.hpp.
+* C++20 concepts for the memory discipline axis.
+*   The concepts add no policy. Each is exactly its trait, spelled so it can
+* constrain a template instead of gating one through enable_if. The trait stays
+* the single source of truth; if a classification is wrong, it is wrong in one
+* place. That is the whole point of generating these rather than restating the
+* detection logic in `requires` clauses.
+*   Portability. Gated on C++20 + concepts. Below that the header is empty and
+* callers use the `::value` / `_v` forms directly.
 *
-*   THE CONCEPTS ADD NO POLICY.
-*   Each is exactly its trait, spelled so it can constrain a template instead
-* of gating one through enable_if. The trait stays the single source of truth;
-* if a classification is wrong, it is wrong in one place. That is the whole
-* point of generating these rather than restating the detection logic in
-* `requires` clauses.
+* HOW TO USE
+* ----------
+*   Include it and constrain a template with inline_storage_container,
+* heap_container, pooled_container and the rest; each is exactly its trait in
+* container_memory_traits.hpp, whose ::value and _v forms serve below C++20.
 *
-*   PORTABILITY:
-*   Gated on C++20 + concepts. Below that the header is empty and callers use
-* the `::value` / `_v` forms directly.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++20 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/concepts/container_memory_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  DISCIPLINE
+    ----------
+2.  PREDICATES
+    ----------
+*/
 
 #ifndef DJINTERP_CONTAINER_CONCEPTS_CONTAINER_MEMORY_CONCEPTS_HPP
 #define DJINTERP_CONTAINER_CONCEPTS_CONTAINER_MEMORY_CONCEPTS_HPP 1
@@ -32,17 +50,18 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "../../djinterp.hpp"
-#include "../traits/container_memory_traits.hpp"
+#include "../../djinterp.hpp"                     // framework root
+#include "../traits/container_memory_traits.hpp"  // the wrapped traits
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
 NS_DJINTERP
 
-// ==========================================================================
-//  DISCIPLINE
-// ==========================================================================
+
+//==============================================================================
+// 1.  DISCIPLINE
+//==============================================================================
 
 // inline_storage_container
 //   concept: allocates nothing - its cells are embedded in its own footprint
@@ -73,13 +92,13 @@ template<typename Type>
 concept arena_container =
     container_uses_arena_v<clean_t<Type>>;
 
-// ==========================================================================
-//  PREDICATES
-// ==========================================================================
+
+//==============================================================================
+// 2.  PREDICATES
+//==============================================================================
 
 // allocating_container
-//   concept: acquires storage at runtime at all - individual, pooled, OR
-// arena.
+//   concept: acquires storage at runtime at all - individual, pooled, OR arena.
 template<typename Type>
 concept allocating_container =
     container_allocates_v<clean_t<Type>>;

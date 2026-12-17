@@ -16,6 +16,26 @@
 * that allows it); the driver's; D_DB_INVALID_ARGUMENT for a NULL argument,
 * or no current database where the database is NULL.
 *
+* HOW TO USE
+* ----------
+*     bool    valid;
+*     char*   report;
+*     int64_t bytes;
+*     d_mongodb_collection_size(db, NULL, "orders", &bytes);
+*     d_mongodb_validate(db, NULL, "orders", 0, &valid, &report);
+*     d_db_free(report);
+*
+* OPTIONS
+* -------
+*   D_MONGODB_VALIDATE_FULL reads every document and index entry, rather than
+* the server's quicker checks.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mongodb_common.h's D_CFG_MONGODB builds the layer over the C driver (1)
+* or as stubs that answer D_DB_UNSUPPORTED (0), by default whether
+* <mongoc/mongoc.h> can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_maintenance.h
 * link(s):   TBA
@@ -37,16 +57,17 @@ TABLE OF CONTENTS
     3.  Validation
 */
 
-#ifndef DJINTERP_C_DB_MONGODB_MONGODB_MAINTENANCE_H
-#define DJINTERP_C_DB_MONGODB_MONGODB_MAINTENANCE_H 1
+#ifndef DJINTERP_C_DB_MONGODB_MAINTENANCE_H
+#define DJINTERP_C_DB_MONGODB_MAINTENANCE_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../db_common.h"      // D_DB_VENDOR_FLAGS
-#include "./mongodb_common.h"  // dj_mongodb, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "../db_common.h"            // D_DB_VENDOR_FLAGS
+#include "./mongodb_common.h"        // dj_mongodb, the layer's results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 2.1's
-                                                 // floor; int64_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 2.1's floor;
+                                                      // int64_t
+
 
 D_EXTERN_C_BEGIN
 
@@ -128,4 +149,4 @@ int d_mongodb_validate(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_MONGODB_MONGODB_MAINTENANCE_H
+#endif  // DJINTERP_C_DB_MONGODB_MAINTENANCE_H

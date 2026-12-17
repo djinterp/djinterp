@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                 flat_container_traits_tests_aggregate.cpp
 *
-*   Section II - flat_container_class, the assembled snapshot: is_container, depth,
+*   Section 2 - flat_container_class, the assembled snapshot: is_container, depth,
 * is_flat, is_strictly_flat, and the shared DStructureKind summary (kind + name),
 * checked member-for-member across a representative of every case - an ordinary flat
 * container, a depth-heuristic hierarchy, a node_type hierarchy, a hierarchical-tag
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/traits/flat_container_traits_tests_aggregate.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

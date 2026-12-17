@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dexplain.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dexplain.h"  // corresponding header
 // std
@@ -25,8 +25,8 @@
 #include "../../../../inc/djinterp/tools/dawk/dparse.h"  // d_awk_parse
 
 
-static int g_checks = 0;
-static int g_failed = 0;
+static int dj_internal_checks = 0;
+static int dj_internal_failed = 0;
 
 /**
  * @brief Counts a check, and reports it when it fails.
@@ -41,12 +41,12 @@ d_tests_check(
     const char* _what
 )
 {
-    g_checks++;
+    dj_internal_checks++;
 
     // only a failure is reported, with what it was
     if (!_ok)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL %s\n",
                _what);
     }
@@ -783,8 +783,8 @@ main(void)
     d_tests_json();
 
     printf("\n%d checks, %d failed\n",
-           g_checks,
-           g_failed);
+           dj_internal_checks,
+           dj_internal_failed);
 
-    return (g_failed == 0) ? 0 : 1;
+    return (dj_internal_failed == 0) ? 0 : 1;
 }

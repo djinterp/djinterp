@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_parse.hpp
 * link(s):   ch-parsing.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -77,7 +77,7 @@ NS_DJINTERP
 // 1.  GRAMMAR
 //==============================================================================
 
-// expression_grammar
+// DExpressionGrammar
 //   struct: the language-specific hooks the precedence climber needs, over a
 // shared operator_signature.  signature holds each operator's precedence /
 // associativity / fixity; atom_of : Token -> maybe<Atom> recognizes and
@@ -91,16 +91,16 @@ template<typename OpId,
          typename OpOf,
          typename IsOpen,
          typename IsClose>
-struct expression_grammar
+struct DExpressionGrammar
 {
     using op_id_type = OpId;
     using atom_type  = Atom;
 
-    const Signature& signature;
-    AtomOf            atom_of;
-    OpOf              op_of;
-    IsOpen            is_open;
-    IsClose           is_close;
+    const Signature& m_signature;
+    AtomOf            m_atom_of;
+    OpOf              m_op_of;
+    IsOpen            m_is_open;
+    IsClose           m_is_close;
 };
 
 // make_expression_grammar
@@ -115,7 +115,7 @@ template<typename OpId,
          typename IsOpen,
          typename IsClose>
 D_NODISCARD
-expression_grammar<OpId, Atom, Signature,
+DExpressionGrammar<OpId, Atom, Signature,
                    typename std::decay<AtomOf>::type,
                    typename std::decay<OpOf>::type,
                    typename std::decay<IsOpen>::type,
@@ -129,7 +129,7 @@ make_expression_grammar
     IsClose           _is_close
 )
 {
-    return expression_grammar<OpId, Atom, Signature,
+    return DExpressionGrammar<OpId, Atom, Signature,
         typename std::decay<AtomOf>::type,
         typename std::decay<OpOf>::type,
         typename std::decay<IsOpen>::type,
@@ -153,15 +153,15 @@ NS_INTERNAL
     //   helper: a failed parse_result carrying a parse_error.
     template<typename Result>
     D_NODISCARD
-    parse::parse_result<Result>
+    parse::DParseResult<Result>
     expr_error(
         parse::DParseStatus _status,
         std::size_t         _offset,
         const std::string&  _message
     )
     {
-        return parse::parse_result<Result>(
-            parse::parse_error(_status, _offset, _message));
+        return parse::DParseResult<Result>(
+            parse::DParseError(_status, _offset, _message));
     }
 
     // - forward declarations -----------------------------------------------
@@ -169,16 +169,16 @@ NS_INTERNAL
     template<typename Token,
              typename Grammar>
     D_NODISCARD
-    parse::parse_result<expression<typename Grammar::op_id_type,
+    parse::DParseResult<DExpression<typename Grammar::op_id_type,
                                    typename Grammar::atom_type> >
-    parse_nud(parse::parse_state<Token>& _state, const Grammar& _grammar);
+    parse_nud(parse::DParseState<Token>& _state, const Grammar& _grammar);
 
     template<typename Token,
              typename Grammar>
     D_NODISCARD
-    parse::parse_result<expression<typename Grammar::op_id_type,
+    parse::DParseResult<DExpression<typename Grammar::op_id_type,
                                    typename Grammar::atom_type> >
-    parse_climb(parse::parse_state<Token>& _state,
+    parse_climb(parse::DParseState<Token>& _state,
                 const Grammar&             _grammar,
                 int                         _min_precedence);
 
@@ -191,31 +191,31 @@ NS_INTERNAL
     template<typename Token,
              typename Grammar>
     D_NODISCARD
-    parse::parse_result<expression<typename Grammar::op_id_type,
+    parse::DParseResult<DExpression<typename Grammar::op_id_type,
                                    typename Grammar::atom_type> >
     parse_nud
     (
-        parse::parse_state<Token>& _state,
+        parse::DParseState<Token>& _state,
         const Grammar&             _grammar
     )
     {
         using op_id_t  = typename Grammar::op_id_type;
         using atom_t   = typename Grammar::atom_type;
-        using expr_t   = expression<op_id_t, atom_t>;
-        using result_t = parse::parse_result<expr_t>;
+        using expr_t   = DExpression<op_id_t, atom_t>;
+        using result_t = parse::DParseResult<expr_t>;
 
         if (_state.at_end())
         {
             return expr_error<expr_t>(
                 parse::DParseStatusEndOfInput,
-                _state.offset,
+                _state.m_offset,
                 "expected an expression");
         }
 
         const Token& _token = *_state.current();
 
         // an atom - a leaf
-        maybe<atom_t> _atom = _grammar.atom_of(_token);
+        maybe<atom_t> _atom = _grammar.m_atom_of(_token);
 
         if (_atom.has_value())
         {
@@ -225,7 +225,7 @@ NS_INTERNAL
         }
 
         // a bracketed group - parse a full sub-expression, expect the close
-        if (_grammar.is_open(_token))
+        if (_grammar.m_is_open(_token))
         {
             _state.advance();
 
@@ -236,11 +236,11 @@ NS_INTERNAL
                 return _inner;
             }
 
-            if (_state.at_end() || !_grammar.is_close(*_state.current()))
+            if (_state.at_end() || !_grammar.m_is_close(*_state.current()))
             {
                 return expr_error<expr_t>(
                     parse::DParseStatusMalformed,
-                    _state.offset,
+                    _state.m_offset,
                     "expected a closing bracket");
             }
 
@@ -250,19 +250,19 @@ NS_INTERNAL
         }
 
         // a prefix operator - applied to the operand that follows
-        maybe<op_id_t> _op = _grammar.op_of(_token);
+        maybe<op_id_t> _op = _grammar.m_op_of(_token);
 
         if (_op.has_value())
         {
-            const operator_descriptor* _descriptor =
-                _grammar.signature.describe(_op.value());
+            const DOperatorDescriptor* _descriptor =
+                _grammar.m_signature.describe(_op.value());
 
-            if ((_descriptor != nullptr) && (_descriptor->fix == DFixPrefix))
+            if ((_descriptor != nullptr) && (_descriptor->m_fix == DFixPrefix))
             {
                 _state.advance();
 
                 result_t _operand = parse_climb<Token, Grammar>(
-                    _state, _grammar, _descriptor->precedence);
+                    _state, _grammar, _descriptor->m_precedence);
 
                 if (!_operand.ok())
                 {
@@ -276,7 +276,7 @@ NS_INTERNAL
 
         return expr_error<expr_t>(
             parse::DParseStatusMalformed,
-            _state.offset,
+            _state.m_offset,
             "unexpected token in expression");
     }
 
@@ -289,19 +289,19 @@ NS_INTERNAL
     template<typename Token,
              typename Grammar>
     D_NODISCARD
-    parse::parse_result<expression<typename Grammar::op_id_type,
+    parse::DParseResult<DExpression<typename Grammar::op_id_type,
                                    typename Grammar::atom_type> >
     parse_climb
     (
-        parse::parse_state<Token>& _state,
+        parse::DParseState<Token>& _state,
         const Grammar&             _grammar,
         int                         _min_precedence
     )
     {
         using op_id_t  = typename Grammar::op_id_type;
         using atom_t   = typename Grammar::atom_type;
-        using expr_t   = expression<op_id_t, atom_t>;
-        using result_t = parse::parse_result<expr_t>;
+        using expr_t   = DExpression<op_id_t, atom_t>;
+        using result_t = parse::DParseResult<expr_t>;
 
         result_t _left_result = parse_nud<Token, Grammar>(_state, _grammar);
 
@@ -321,15 +321,15 @@ NS_INTERNAL
                 break;
             }
 
-            maybe<op_id_t> _op = _grammar.op_of(*_state.current());
+            maybe<op_id_t> _op = _grammar.m_op_of(*_state.current());
 
             if (!_op.has_value())
             {
                 break;
             }
 
-            const operator_descriptor* _descriptor =
-                _grammar.signature.describe(_op.value());
+            const DOperatorDescriptor* _descriptor =
+                _grammar.m_signature.describe(_op.value());
 
             if (_descriptor == nullptr)
             {
@@ -337,9 +337,9 @@ NS_INTERNAL
             }
 
             // infix - take a right operand at the climbed precedence
-            if (_descriptor->fix == DFixInfix)
+            if (_descriptor->m_fix == DFixInfix)
             {
-                if (_descriptor->precedence < _min_precedence)
+                if (_descriptor->m_precedence < _min_precedence)
                 {
                     break;
                 }
@@ -348,8 +348,8 @@ NS_INTERNAL
 
                 // left-associative climbs one past its own precedence (so
                 // equal operators group left); right-associative stays
-                const int _right_min = _descriptor->precedence +
-                    ((_descriptor->assoc == DAssocLeft) ? 1 : 0);
+                const int _right_min = _descriptor->m_precedence +
+                    ((_descriptor->m_assoc == DAssocLeft) ? 1 : 0);
 
                 result_t _right_result = parse_climb<Token, Grammar>(
                     _state, _grammar, _right_min);
@@ -366,9 +366,9 @@ NS_INTERNAL
             }
 
             // postfix - wrap the accumulated left
-            if (_descriptor->fix == DFixPostfix)
+            if (_descriptor->m_fix == DFixPostfix)
             {
-                if (_descriptor->precedence < _min_precedence)
+                if (_descriptor->m_precedence < _min_precedence)
                 {
                     break;
                 }
@@ -381,7 +381,7 @@ NS_INTERNAL
             }
 
             // a prefix or nullary operator here does not continue the
-            // expression
+            // DExpression
             break;
         }
 
@@ -401,17 +401,17 @@ NS_END  // internal
 template<typename Token,
          typename Grammar>
 D_NODISCARD
-parse::parse_result<expression<typename Grammar::op_id_type,
+parse::DParseResult<DExpression<typename Grammar::op_id_type,
                                typename Grammar::atom_type> >
 parse_expression
 (
-    parse::parse_state<Token>& _state,
+    parse::DParseState<Token>& _state,
     const Grammar&             _grammar
 )
 {
-    using expr_t   = expression<typename Grammar::op_id_type,
+    using expr_t   = DExpression<typename Grammar::op_id_type,
                                 typename Grammar::atom_type>;
-    using result_t = parse::parse_result<expr_t>;
+    using result_t = parse::DParseResult<expr_t>;
 
     result_t _result = internal::parse_climb<Token, Grammar>(
         _state, _grammar, 0);
@@ -426,7 +426,7 @@ parse_expression
     {
         return internal::expr_error<expr_t>(
             parse::DParseStatusMalformed,
-            _state.offset,
+            _state.m_offset,
             "unexpected trailing tokens after expression");
     }
 
@@ -439,7 +439,7 @@ parse_expression
 template<typename Token,
          typename Grammar>
 D_NODISCARD
-parse::parse_result<expression<typename Grammar::op_id_type,
+parse::DParseResult<DExpression<typename Grammar::op_id_type,
                                typename Grammar::atom_type> >
 parse_expression
 (
@@ -447,7 +447,7 @@ parse_expression
     const Grammar&            _grammar
 )
 {
-    parse::parse_state<Token> _state(_tokens.data(), _tokens.size());
+    parse::DParseState<Token> _state(_tokens.data(), _tokens.size());
 
     return parse_expression<Token, Grammar>(_state, _grammar);
 }

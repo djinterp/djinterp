@@ -19,7 +19,14 @@
 # program, bitwisedom, ui, vparse).
 # A C header is compiled as C and, for its C++ face, as C++ as well. A header
 # is compiled through a one-line unit that includes it, so it must stand
-# alone. Nothing is linked: each compile checks syntax and meaning only.
+# alone, and with GCC and Clang into an object, which must define nothing a
+# second unit that includes the header would clash with at the link: no
+# function or object with external linkage that is neither inline nor a
+# template's (nm's strong symbols, T, D, B, R, C, G and S; the weak and
+# unique ones the linker merges). A level form of constexpr that is empty
+# below its level is what most often leaves a header's function so, where
+# its compound with D_INLINE was due (ruled 2026.12.13). A source is compiled
+# for syntax and meaning only, and nothing is linked.
 #   The rungs: C99, C11, C17 and C23 (GCC's -std=c2x where it has no -std=c23)
 # for C; ISO strict C++98 (with D_CFG_ENV_ISO_STRICT and RE_STD_CFG_ISO_STRICT
 # set to 1), C++98, C++11, 14, 17, 20, 23 and 26 (-std=c++2c where there is
@@ -73,7 +80,7 @@
 # path:      /scripts/ci/ladder.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.12.02
+#                                                            revised: 2026.12.13
 #*******************************************************************************
 import argparse
 import collections
@@ -119,6 +126,13 @@ GNU_DIAG = re.compile(r'^(.*?):(\d+):(?:\d+:)? (warning|error|fatal error): '
                       r'(.*)$')
 MSVC_DIAG = re.compile(r'^(.*?)\((\d+)(?:,\d+)?\): (warning|error|fatal '
                        r'error) (C\d+): (.*)$')
+# a header's object: the symbols a second unit including it would clash
+# with (nm -P's strong external kinds), and the wrapper's own, which is not
+# the header's
+STRONG = set('TDBRCGS')
+WRAPPER_SYMBOL = 'd_ladder_unit'
+NM = shutil.which('nm')
+CXXFILT = shutil.which('c++filt')
 
 
 def rel(path):
@@ -366,18 +380,60 @@ def wrap(scratch, path, language):
     return unit
 
 
+def remove(objfile):
+    """Removes a header's object, if the compile left one: Clang deletes
+    its output when a compile fails, and GCC does not."""
+    if objfile:
+        try:
+            os.remove(objfile)
+        except OSError:
+            pass
+
+
+def strong_symbols(objfile):
+    """The symbols of a header's object that a second unit including the
+    header would clash with: strong, external and defined, the wrapper's own
+    aside; demangled where c++filt is at hand."""
+    result = subprocess.run([NM, '-P', '--defined-only', objfile],
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            universal_newlines=True, errors='replace')
+    names = []
+    for line in result.stdout.splitlines():
+        fields = line.split()
+        if ( (len(fields) >= 2) and
+             (fields[1] in STRONG) and
+             (fields[0] != WRAPPER_SYMBOL) ):
+            names.append(fields[0])
+    if names and CXXFILT:
+        shown = subprocess.run([CXXFILT], input='\n'.join(names),
+                               stdout=subprocess.PIPE,
+                               universal_newlines=True, errors='replace')
+        names = shown.stdout.splitlines() or names
+    return sorted(set(names))
+
+
 def compile_one(compiler, scratch, unit, rung, mode):
-    """Compiles one unit at one rung in one mode."""
+    """Compiles one unit at one rung in one mode; a header with GCC or
+    Clang into an object, whose strong symbols fail it."""
     _group, language, path = unit
     unit_file = wrap(scratch, path, language)
     command = compiler.command(rung, mode, unit_file,
                                language == 'cpp' and path.endswith('.h'))
+    objfile = None
+    if ( (not compiler.msvc) and
+         (NM is not None) and
+         (path.endswith(('.h', '.hpp'))) ):
+        handle, objfile = tempfile.mkstemp(suffix='.o', dir=scratch)
+        os.close(handle)
+        at = command.index('-fsyntax-only')
+        command = command[:at] + ['-c', '-o', objfile] + command[at + 1:]
     try:
         result = subprocess.run(command, stdout=subprocess.PIPE,
                                 stderr=subprocess.PIPE,
                                 universal_newlines=True, errors='replace',
                                 timeout=600)
     except subprocess.TimeoutExpired:
+        remove(objfile)
         return {'ok': False, 'errors': ['timed out'], 'warnings': 0}
 
     errors = []
@@ -400,6 +456,19 @@ def compile_one(compiler, scratch, unit, rung, mode):
     if not ok and not errors:
         tail = (result.stdout + result.stderr).strip().splitlines()
         errors.append(tail[-1][:200] if tail else 'failed')
+    if objfile:
+        if ok:
+            clashes = strong_symbols(objfile)
+            if clashes:
+                ok = False
+                errors.insert(0, '%s: defines %s with external linkage, '
+                              'neither inline nor a template\'s: a second '
+                              'unit that includes it fails to link' %
+                              (path, ', '.join(clashes[:3]) +
+                               (' and %d more' % (len(clashes) - 3)
+                                if len(clashes) > 3 else '')))
+                del errors[3:]
+        remove(objfile)
     return {'ok': ok, 'errors': errors, 'warnings': warnings}
 
 
@@ -562,7 +631,12 @@ def main():
         for done, future in enumerate(
                 concurrent.futures.as_completed(futures), 1):
             compiler, unit, rung, mode = futures[future]
-            results[(compiler.name, unit, rung, mode)] = future.result()
+            try:
+                result = future.result()
+            except Exception as error:  # a compile the run cannot judge
+                result = {'ok': False, 'warnings': 0,
+                          'errors': ['ladder.py: %s' % error]}
+            results[(compiler.name, unit, rung, mode)] = result
             if done % 2000 == 0:
                 print('ladder.py: %d of %d compiles' % (done, len(jobs)),
                       file=sys.stderr)

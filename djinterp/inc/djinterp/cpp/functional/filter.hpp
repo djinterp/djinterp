@@ -1,41 +1,52 @@
 /*******************************************************************************
 * djinterp [functional]                                               filter.hpp
 *
-* Template collection filtering with expression-based selection (C++).
+* A typed filtering framework: positional, predicate and set filters.
 *   Provides a comprehensive, fully typed filtering framework that supports
-* positional operations (take, skip, range, slice), predicate-based
-* selection, index-based access, transformation operations (distinct,
-* reverse), sequential chaining, set-theoretic combinators (union,
-* intersection, difference), lazy iteration, and a fluent builder.
+* positional operations (take, skip, range, slice), predicate-based selection,
+* index-based access, transformation operations (distinct, reverse), sequential
+* chaining, set-theoretic combinators (union, intersection, difference), lazy
+* iteration, and a fluent builder.
+*   Unlike the C version which uses void*, element_size, and function pointers,
+* all operations are parameterized on the element type and accept any callable
+* (lambdas, function objects, function pointers, etc.) with compile-time SFINAE
+* validation.
+*   Filter operations are type-erased via std::function rather than virtual
+* dispatch, keeping the module free of inheritance hierarchies.
 *
-*   Unlike the C version which uses void*, element_size, and function
-* pointers, all operations are parameterized on the element type and
-* accept any callable (lambdas, function objects, function pointers, etc.)
-* with compile-time SFINAE validation.
+* HOW TO USE
+* ----------
+*   Include it and build a filter with DFilterBuilder, or chain filter
+* operations in a DFilterChain, then apply it to a container for a DFilterResult
+* or iterate it lazily; DTypedFilter is the de-erased fast path.
+*     // fluent builder
+*     auto result = DFilterBuilder<int>::build()
+*         .skip_first(5)
+*         .where([](int x) { return x > 0; })
+*         .take_first(10)
+*         .distinct()
+*         .apply(my_data);
 *
-*   Filter operations are type-erased via std::function rather than
-* virtual dispatch, keeping the module free of inheritance hierarchies.
+*     // combinator
+*     auto combined = filter_union(
+*         DFilterBuilder<int>::build().where(is_positive).build_chain(),
+*         DFilterBuilder<int>::build().where(is_even).build_chain());
+*     auto result = combined.apply(my_data);
 *
-* USAGE:
-*   // fluent builder
-*   auto result = DFilterBuilder<int>::build()
-*       .skip_first(5)
-*       .where([](int x) { return x > 0; })
-*       .take_first(10)
-*       .distinct()
-*       .apply(my_data);
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   // combinator
-*   auto combined = filter_union(
-*       DFilterBuilder<int>::build().where(is_positive).build_chain(),
-*       DFilterBuilder<int>::build().where(is_even).build_chain());
-*   auto result = combined.apply(my_data);
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/filter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -57,8 +68,8 @@ TABLE OF CONTENTS
     ---------------------
 8.  TYPED FAST-PATH  (de-erased)
     ----------------------------
-9.  FILTERABLE CONTAINER TRAITS  (folded from filterable_traits.hpp)
-    ----------------------------------------------------------------
+9.  FILTERABLE CONTAINER TRAITS
+    ---------------------------
 10. FILTER STRUCTURAL TRAITS & CONCEPTS
     -----------------------------------
 */
@@ -73,20 +84,20 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <algorithm>
-#include <cstddef>
-#include <functional>
-#include <iterator>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <algorithm>    // std::move
+#include <cstddef>      // std::size_t
+#include <functional>   // std::function
+#include <iterator>     // std::begin, std::end
+#include <string>       // std::string
+#include <type_traits>  // std::enable_if, std::is_convertible, std::decay
+#include <utility>      // std::move, std::declval
+#include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"           // framework root
 #include "../meta/member_types.hpp"  // has_value_type
 #include "../meta/type_utility.hpp"  // void_t, clean
 #include "../meta/type_traits.hpp"   // is_detected, detected_or_t, nonesuch
-#include "./functional_common.hpp"
+#include "./functional_common.hpp"   // is_predicate, is_callable
 
 
 NS_DJINTERP
@@ -98,8 +109,8 @@ NS_DJINTERP
 
 //   DUAL DOMAIN (boundary).  filter is a runtime collection-processing library:
 // its positional / predicate / set-theoretic operations and lazy iteration
-// traverse and materialize sequences at run time.  What lifts to compile time is
-// COMPOSITION - the operation objects and the fluent builder are
+// traverse and materialize sequences at run time.  What lifts to compile time
+// is COMPOSITION - the operation objects and the fluent builder are
 // constexpr-constructible, so a filter pipeline's shape is fixed during
 // translation - and the predicate threaded through may read carrier leaves
 // (val_t / type_t).  The COMPILE-TIME analog of predicate-filtering a sequence
@@ -128,7 +139,8 @@ NS_INTERNAL
     // make_take_first_op
     //   helper: keeps the first _n elements.
     template<typename Type>
-    DFilterOpFn<Type> make_take_first_op(
+    DFilterOpFn<Type>
+    make_take_first_op(
         std::size_t _n
     )
     {
@@ -151,7 +163,8 @@ NS_INTERNAL
     // make_take_last_op
     //   helper: keeps the last _n elements.
     template<typename Type>
-    DFilterOpFn<Type> make_take_last_op(
+    DFilterOpFn<Type>
+    make_take_last_op(
         std::size_t _n
     )
     {
@@ -174,7 +187,8 @@ NS_INTERNAL
     // make_skip_first_op
     //   helper: removes the first _n elements.
     template<typename Type>
-    DFilterOpFn<Type> make_skip_first_op(
+    DFilterOpFn<Type>
+    make_skip_first_op(
         std::size_t _n
     )
     {
@@ -197,7 +211,8 @@ NS_INTERNAL
     // make_skip_last_op
     //   helper: removes the last _n elements.
     template<typename Type>
-    DFilterOpFn<Type> make_skip_last_op(
+    DFilterOpFn<Type>
+    make_skip_last_op(
         std::size_t _n
     )
     {
@@ -220,7 +235,8 @@ NS_INTERNAL
     // make_take_nth_op
     //   helper: keeps every _n-th element.
     template<typename Type>
-    DFilterOpFn<Type> make_take_nth_op(
+    DFilterOpFn<Type>
+    make_take_nth_op(
         std::size_t _n
     )
     {
@@ -246,7 +262,8 @@ NS_INTERNAL
     // make_range_op
     //   helper: keeps elements in [start, end).
     template<typename Type>
-    DFilterOpFn<Type> make_range_op(
+    DFilterOpFn<Type>
+    make_range_op(
         std::size_t _start,
         std::size_t _end
     )
@@ -270,7 +287,8 @@ NS_INTERNAL
     // make_slice_op
     //   helper: keeps elements in [start, end) with given step.
     template<typename Type>
-    DFilterOpFn<Type> make_slice_op(
+    DFilterOpFn<Type>
+    make_slice_op(
         std::size_t _start,
         std::size_t _end,
         std::size_t _step
@@ -301,7 +319,8 @@ NS_INTERNAL
     // make_where_op
     //   helper: keeps elements satisfying a predicate.
     template<typename Type>
-    DFilterOpFn<Type> make_where_op(
+    DFilterOpFn<Type>
+    make_where_op(
         std::function<bool(const Type&)> _pred
     )
     {
@@ -325,7 +344,8 @@ NS_INTERNAL
     // make_where_not_op
     //   helper: keeps elements failing a predicate.
     template<typename Type>
-    DFilterOpFn<Type> make_where_not_op(
+    DFilterOpFn<Type>
+    make_where_not_op(
         std::function<bool(const Type&)> _pred
     )
     {
@@ -349,7 +369,8 @@ NS_INTERNAL
     // make_indices_op
     //   helper: keeps elements at the given indices.
     template<typename Type>
-    DFilterOpFn<Type> make_indices_op(
+    DFilterOpFn<Type>
+    make_indices_op(
         std::vector<std::size_t> _indices
     )
     {
@@ -373,7 +394,8 @@ NS_INTERNAL
     // make_distinct_op
     //   helper: removes duplicates per an equality function.
     template<typename Type>
-    DFilterOpFn<Type> make_distinct_op(
+    DFilterOpFn<Type>
+    make_distinct_op(
         std::function<bool(const Type&, const Type&)> _eq
     )
     {
@@ -410,7 +432,8 @@ NS_INTERNAL
     // make_reverse_op
     //   helper: reverses element order.
     template<typename Type>
-    DFilterOpFn<Type> make_reverse_op()
+    DFilterOpFn<Type>
+    make_reverse_op()
     {
         return [](const std::vector<Type>& _input)
             -> std::vector<std::size_t>
@@ -457,8 +480,10 @@ private:
 
 public:
     // success constructor
-    DFilterResult(std::vector<Type>&&       _elements,
-                  std::vector<std::size_t>&& _indices)
+    DFilterResult(
+        std::vector<Type>&&        _elements,
+        std::vector<std::size_t>&& _indices
+    )
         : m_elements(std::move(_elements)),
           m_indices(std::move(_indices)),
           m_status(m_elements.empty()
@@ -467,23 +492,32 @@ public:
     {}
 
     // error constructor
-    explicit DFilterResult(
+    explicit
+    DFilterResult(
         DFilterResultStatus _status,
-        std::string          _msg = ""
-    ) : m_status(_status),
+        std::string         _msg = ""
+    )
+        : m_status(_status),
         m_error_message(std::move(_msg))
     {}
 
-    D_NODISCARD bool ok() const
+    D_NODISCARD
+    bool ok() const
     {
         return m_status == DFilterResultStatus::success;
     }
 
-    D_NODISCARD bool
-    empty() const { return m_elements.empty(); }
+    D_NODISCARD
+    bool empty() const
+    {
+        return m_elements.empty();
+    }
 
     D_NODISCARD
-    DFilterResultStatus status() const { return m_status; }
+    DFilterResultStatus status() const
+    {
+        return m_status;
+    }
 
     D_NODISCARD
     const std::string& error_message() const
@@ -492,7 +526,10 @@ public:
     }
 
     D_NODISCARD
-    std::size_t count() const { return m_elements.size(); }
+    std::size_t count() const
+    {
+        return m_elements.size();
+    }
 
     D_NODISCARD
     const std::vector<Type>& elements() const
@@ -542,12 +579,15 @@ public:
     DFilterChain(
         const DFilterChain&
     ) = default;
+
     DFilterChain& operator=(
         const DFilterChain&
     ) = default;
+
     DFilterChain(
         DFilterChain&&
     ) = default;
+
     DFilterChain& operator=(
         DFilterChain&&
     ) = default;
@@ -564,8 +604,7 @@ public:
     }
 
     // apply
-    //   method: applies the chain to input data and returns a
-    // filter result.
+    //   method: applies the chain to input data and returns a filter result.
     D_NODISCARD
     DFilterResult<Type> apply(
         const std::vector<Type>& _input
@@ -626,10 +665,16 @@ public:
 
     // length
     D_NODISCARD
-    std::size_t length() const { return m_operations.size(); }
+    std::size_t length() const
+    {
+        return m_operations.size();
+    }
 
     D_NODISCARD
-    bool is_empty() const { return m_operations.empty(); }
+    bool is_empty() const
+    {
+        return m_operations.empty();
+    }
 
     void clear()
     {
@@ -649,7 +694,8 @@ public:
 // chains.  An element is included if it passes any of the chains.
 template<typename Type>
 D_NODISCARD
-DFilterResult<Type> filter_union(
+DFilterResult<Type>
+filter_union(
     const std::vector<DFilterChain<Type>>& _chains,
     const std::vector<Type>&               _input
 )
@@ -687,7 +733,8 @@ DFilterResult<Type> filter_union(
 // chains.  An element is included only if it passes all chains.
 template<typename Type>
 D_NODISCARD
-DFilterResult<Type> filter_intersection(
+DFilterResult<Type>
+filter_intersection(
     const std::vector<DFilterChain<Type>>& _chains,
     const std::vector<Type>&               _input
 )
@@ -726,7 +773,8 @@ DFilterResult<Type> filter_intersection(
 // An element is included if it passes _include but not _exclude.
 template<typename Type>
 D_NODISCARD
-DFilterResult<Type> filter_difference(
+DFilterResult<Type>
+filter_difference(
     const DFilterChain<Type>& _include,
     const DFilterChain<Type>& _exclude,
     const std::vector<Type>&  _input
@@ -774,8 +822,10 @@ private:
     std::size_t               m_pos;
 
 public:
-    DFilterIterator(const std::vector<Type>&  _input,
-                    const DFilterChain<Type>& _chain)
+    DFilterIterator(
+        const std::vector<Type>&  _input,
+        const DFilterChain<Type>& _chain
+    )
         : m_input(&_input)
         , m_pos(0)
     {
@@ -785,7 +835,10 @@ public:
     }
 
     D_NODISCARD
-    bool has_next() const { return m_pos < m_indices.size(); }
+    bool has_next() const
+    {
+        return m_pos < m_indices.size();
+    }
 
     D_NODISCARD
     const Type& next()
@@ -825,7 +878,11 @@ public:
 
     // build
     //   static: creates a new fluent filter builder.
-    static DFilterBuilder build() { return DFilterBuilder(); }
+    static
+    DFilterBuilder build()
+    {
+        return DFilterBuilder();
+    }
 
     // take_first
     DFilterBuilder& take_first(
@@ -878,16 +935,28 @@ public:
     }
 
     // head (take first 1)
-    DFilterBuilder& head() { return take_first(1); }
+    DFilterBuilder& head()
+    {
+        return take_first(1);
+    }
 
     // tail (take last 1)
-    DFilterBuilder& tail() { return take_last(1); }
+    DFilterBuilder& tail()
+    {
+        return take_last(1);
+    }
 
     // init (all except last)
-    DFilterBuilder& init() { return skip_last(1); }
+    DFilterBuilder& init()
+    {
+        return skip_last(1);
+    }
 
     // rest (all except first)
-    DFilterBuilder& rest() { return skip_first(1); }
+    DFilterBuilder& rest()
+    {
+        return skip_first(1);
+    }
 
     // range [start, end)
     DFilterBuilder& range(
@@ -918,7 +987,9 @@ public:
              typename = typename std::enable_if<
                  is_predicate<Pred, const Type&>::value
              >::type>
-    DFilterBuilder& where(Pred _pred)
+    DFilterBuilder& where(
+        Pred _pred
+    )
     {
         m_chain.add(internal::make_where_op<Type>(
             std::function<bool(const Type&)>(
@@ -932,7 +1003,9 @@ public:
              typename = typename std::enable_if<
                  is_predicate<Pred, const Type&>::value
              >::type>
-    DFilterBuilder& where_not(Pred _pred)
+    DFilterBuilder& where_not(
+        Pred _pred
+    )
     {
         m_chain.add(internal::make_where_not_op<Type>(
             std::function<bool(const Type&)>(
@@ -968,7 +1041,9 @@ public:
              typename = typename std::enable_if<
                  is_callable<Eq, const Type&, const Type&>::value
              >::type>
-    DFilterBuilder& distinct(Eq _eq)
+    DFilterBuilder& distinct(
+        Eq _eq
+    )
     {
         m_chain.add(internal::make_distinct_op<Type>(
             std::function<bool(const Type&, const Type&)>(
@@ -1102,8 +1177,7 @@ public:
 // stored-by-value step functor producing an index vector, exactly as
 // DFnBuilder does. This inlines the whole chain. When a caller needs the
 // erased form (to feed a combinator), DTypedFilter::to_chain() lowers the
-// typed chain into a DFilterChain<Type> by wrapping it in one
-// std::function.
+// typed chain into a DFilterChain<Type> by wrapping it in one std::function.
 
 NS_INTERNAL
 
@@ -1135,7 +1209,10 @@ NS_INTERNAL
     class DTypedWhere
     {
     public:
-        DTypedWhere(const Prev& _prev, const Pred& _pred)
+        DTypedWhere(
+            const Prev& _prev,
+            const Pred& _pred
+        )
             : m_prev(_prev), m_pred(_pred) {}
 
         std::vector<std::size_t> operator()(
@@ -1164,7 +1241,10 @@ NS_INTERNAL
     class DTypedTake
     {
     public:
-        DTypedTake(const Prev& _prev, std::size_t _n)
+        DTypedTake(
+            const Prev& _prev,
+            std::size_t _n
+        )
             : m_prev(_prev), m_n(_n) {}
 
         std::vector<std::size_t> operator()(
@@ -1189,7 +1269,10 @@ NS_INTERNAL
     class DTypedSkip
     {
     public:
-        DTypedSkip(const Prev& _prev, std::size_t _n)
+        DTypedSkip(
+            const Prev& _prev,
+            std::size_t _n
+        )
             : m_prev(_prev), m_n(_n) {}
 
         std::vector<std::size_t> operator()(
@@ -1223,11 +1306,16 @@ class DTypedFilter
 public:
     typedef Chain chain_type;
 
-    explicit DTypedFilter(Chain _chain) : m_chain(std::move(_chain)) {}
+    explicit
+    DTypedFilter(
+        Chain _chain
+    )
+        : m_chain(std::move(_chain))
+    {}
 
     // create: seeds a typed filter selecting all elements.
-    static DTypedFilter<Type, internal::DTypedIdentity<Type> >
-    create()
+    static
+    DTypedFilter<Type, internal::DTypedIdentity<Type> > create()
     {
         return DTypedFilter<Type, internal::DTypedIdentity<Type> >(
             internal::DTypedIdentity<Type>());
@@ -1238,8 +1326,9 @@ public:
              typename = typename std::enable_if<
                  is_predicate<Pred, const Type&>::value>::type>
     D_NODISCARD
-    DTypedFilter<Type, internal::DTypedWhere<Type, Chain, Pred> >
-    where(Pred _pred) const
+    DTypedFilter<Type, internal::DTypedWhere<Type, Chain, Pred> > where(
+        Pred _pred
+    ) const
     {
         typedef internal::DTypedWhere<Type, Chain, Pred> new_chain;
 
@@ -1248,8 +1337,9 @@ public:
 
     // take_first
     D_NODISCARD
-    DTypedFilter<Type, internal::DTypedTake<Type, Chain> >
-    take_first(std::size_t _n) const
+    DTypedFilter<Type, internal::DTypedTake<Type, Chain> > take_first(
+        std::size_t _n
+    ) const
     {
         typedef internal::DTypedTake<Type, Chain> new_chain;
 
@@ -1258,8 +1348,9 @@ public:
 
     // skip_first
     D_NODISCARD
-    DTypedFilter<Type, internal::DTypedSkip<Type, Chain> >
-    skip_first(std::size_t _n) const
+    DTypedFilter<Type, internal::DTypedSkip<Type, Chain> > skip_first(
+        std::size_t _n
+    ) const
     {
         typedef internal::DTypedSkip<Type, Chain> new_chain;
 
@@ -1268,8 +1359,9 @@ public:
 
     // apply: run the chain, returning a DFilterResult.
     D_NODISCARD
-    DFilterResult<Type>
-    apply(const std::vector<Type>& _input) const
+    DFilterResult<Type> apply(
+        const std::vector<Type>& _input
+    ) const
     {
         std::vector<std::size_t> indices = m_chain(_input);
         std::vector<Type>       elements;
@@ -1308,7 +1400,10 @@ public:
     }
 
     D_NODISCARD
-    const Chain& chain() const { return m_chain; }
+    const Chain& chain() const
+    {
+        return m_chain;
+    }
 
     template<typename T, typename C>
     friend class DTypedFilter;
@@ -1321,7 +1416,8 @@ private:
 //   function: seeds a typed filter for the given element type.
 template<typename Type>
 D_NODISCARD
-DTypedFilter<Type, internal::DTypedIdentity<Type> > make_typed_filter()
+DTypedFilter<Type, internal::DTypedIdentity<Type> >
+make_typed_filter()
 {
     return DTypedFilter<Type, internal::DTypedIdentity<Type> >::create();
 }
@@ -1452,9 +1548,9 @@ using filterable_value_t =
 
 
 //==============================================================================
-// 10. FILTER STRUCTURAL TRAITS & CONCEPTS
+// 10.  FILTER STRUCTURAL TRAITS & CONCEPTS
 //==============================================================================
-//   Where section IX answers "is this CONTAINER filterable?", this section
+//   Where section 9 answers "is this CONTAINER filterable?", this section
 // answers "is this type one of the filter module's own shapes?": a filter
 // operation (the DFilterOpFn protocol), an applicable filter (chain /
 // builder / DTypedFilter — anything with .apply over a vector), or a filter
@@ -1590,7 +1686,7 @@ static D_CONSTEXPR bool is_filter_result_v = is_filter_result<Type>::value;
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
 // filterable_c
-//   concept: satisfied when Type is a filterable container (section IX).
+//   concept: satisfied when Type is a filterable container (section 9).
 template<typename Type>
 concept filterable_c = is_filterable<Type>::value;
 

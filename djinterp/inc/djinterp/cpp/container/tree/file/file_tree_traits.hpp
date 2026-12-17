@@ -1,33 +1,45 @@
 /*******************************************************************************
 * djinterp [container]                                      file_tree_traits.hpp
 *
-* File Tree Traits:
+* Structural traits that recognise a file tree and its payload.
 *   Provides compile-time SFINAE-based structural detection for file-tree
-* containers.  Determines whether a type exposes the file_tree access surface
+* containers. Determines whether a type exposes the file_tree access surface
 * (scan / resolve / name / full_path / traversal) and what payload it carries,
 * strictly through structural inspection - no tag types.
-*
 *   The traits answer concrete, falsifiable questions: "does it have a
 * `scan(const char*)`?", "does it expose a `resolve(...)`?", "does it carry a
 * `DFileEntry`-shaped payload (name_offset / name_length / type / size)?".
 * Policy decisions are left to the consumer; classification is aggregated into
 * file_tree_class at the bottom of the header.
+*   Detection axes:
+*     - core alias detection      (node_type)
+*     - scanning surface          (scan)
+*     - resolution surface        (resolve)
+*     - naming surface            (name / name_str / full_path)
+*     - traversal surface         (visit_depth_first / visit_breadth_first)
+*     - mutation surface          (add_child / clear)
+*     - payload shape             (file_entry-like: offset/length/type/size)
+*     - aggregate classification  (file_tree_class)
 *
-* Detection axes:
-*   - core alias detection      (node_type)
-*   - scanning surface          (scan)
-*   - resolution surface        (resolve)
-*   - naming surface            (name / name_str / full_path)
-*   - traversal surface         (visit_depth_first / visit_breadth_first)
-*   - mutation surface          (add_child / clear)
-*   - payload shape             (file_entry-like: offset/length/type/size)
-*   - aggregate classification  (file_tree_class)
+* HOW TO USE
+* ----------
+*   Include it and ask has_scan_method, has_resolve_method,
+* has_full_path_method, is_file_entry_payload and the rest, or read
+* DFileTreeClass<T>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -49,10 +61,15 @@ TABLE OF CONTENTS
     -----------------------
 8.  MASTER CLASSIFICATION STRUCT
     ----------------------------
+    1.  Core Identity
+    2.  Naming Surface
+    3.  Traversal Surface
+    4.  Mutation Surface
+    5.  Payload Shape
 */
 
-#ifndef DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_TRAITS_HPP
-#define DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_TRAITS_HPP 1
+#ifndef DJINTERP_CONTAINER_TREE_FILE_TREE_TRAITS_HPP
+#define DJINTERP_CONTAINER_TREE_FILE_TREE_TRAITS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -63,25 +80,26 @@ TABLE OF CONTENTS
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "file_tree_traits.hpp can only be used in C++ compilation mode"
-#endif
+#endif  // __cplusplus
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::false_type, std::true_type, std::decay
 // djinterp
-#include "../../../djinterp.hpp"
-#include "./file_tree_common.hpp"   // file_node_id, file_type - probes name them
+#include "../../../djinterp.hpp"                   // framework root
+#include "./file_tree_common.hpp"                  // file_node_id, file_type -
+                                                   // probes name them
 #include "../../traits/node_container_traits.hpp"  // the shared tree probes
 
 NS_DJINTERP
 
 // file_node_id and file_type appear in every has_*_method probe below -
-// name(file_node_id), resolve(...) -> file_node_id, add_child(file_node_id, const char*,
-// file_type) - and this header imported them from NOWHERE: it included only
-// <cstddef>, <cstdint>, <type_traits> and djinterp.hpp. Every probe was a hard
-// error the moment it was instantiated, which is why nothing ever caught it:
-// an uninstantiated template is never checked. file_tree_common.hpp supplies
-// both.
+// name(file_node_id), resolve(...) -> file_node_id, add_child(file_node_id,
+// const char*, file_type) - and this header imported them from NOWHERE: it
+// included only <cstddef>, <cstdint>, <type_traits> and djinterp.hpp. Every
+// probe was a hard error the moment it was instantiated, which is why nothing
+// ever caught it: an uninstantiated template is never checked.
+// file_tree_common.hpp supplies both.
 
 
 //==============================================================================
@@ -227,8 +245,8 @@ struct has_resolve_method<Type, void_t<decltype(
 // length out-param defaults).
 
 // has_name_str_method
-//   trait: evaluates to true if Type exposes a `name_str(file_node_id)` accessor
-// returning a std::string.
+//   trait: evaluates to true if Type exposes a `name_str(file_node_id)`
+// accessor returning a std::string.
 template<typename Type,
          typename = void>
 struct has_name_str_method : std::false_type
@@ -284,8 +302,8 @@ struct has_full_path_method<Type, void_t<decltype(
 NS_INTERNAL
 
     // file_tree_noop_visitor
-    //   helper: a callable matching the _fn(file_node_id, depth) shape expected by
-    // visit_depth_first / visit_breadth_first.
+    //   helper: a callable matching the _fn(file_node_id, depth) shape expected
+    // by visit_depth_first / visit_breadth_first.
     struct file_tree_noop_visitor
     {
         void operator()(DFileNodeId, std::size_t) const {}
@@ -322,8 +340,8 @@ struct has_depth_first_method<Type, void_t<decltype(
 #endif
 
 // has_breadth_first_method
-//   trait: evaluates to true if Type exposes a `visit_breadth_first(file_node_id,
-// fn)` traversal.
+//   trait: evaluates to true if Type exposes a
+// `visit_breadth_first(file_node_id, fn)` traversal.
 template<typename Type,
          typename = void>
 struct has_breadth_first_method : std::false_type
@@ -487,10 +505,9 @@ struct is_file_entry_payload
 template<typename Type>
 struct DFileTreeClass
 {
-    // -----------------------------------------------------------------
-    // Core Identity
-    // -----------------------------------------------------------------
 
+    // 8.1    Core Identity
+    //--------------------------------------------------------------------------
     // is_file_tree
     //   the minimum structural surface: a node_type alias plus the scan and
     // resolve methods that define a populatable, queryable file tree.
@@ -499,9 +516,8 @@ struct DFileTreeClass
           has_scan_method<Type>::value  &&
           has_resolve_method<Type>::value );
 
-    // -----------------------------------------------------------------
-    // Naming Surface
-    // -----------------------------------------------------------------
+    // 8.2    Naming Surface
+    //--------------------------------------------------------------------------
     static constexpr bool is_named =
         ( has_name_method<const Type, DFileNodeId>::value ||
           has_name_str_method<Type>::value );
@@ -510,9 +526,8 @@ struct DFileTreeClass
         ( is_file_tree &&
           has_full_path_method<Type>::value );
 
-    // -----------------------------------------------------------------
-    // Traversal Surface
-    // -----------------------------------------------------------------
+    // 8.3    Traversal Surface
+    //--------------------------------------------------------------------------
     static constexpr bool is_dfs_traversable =
         has_depth_first_method<Type>::value;
 
@@ -522,9 +537,8 @@ struct DFileTreeClass
     static constexpr bool is_traversable =
         ( is_dfs_traversable || is_bfs_traversable );
 
-    // -----------------------------------------------------------------
-    // Mutation Surface
-    // -----------------------------------------------------------------
+    // 8.4    Mutation Surface
+    //--------------------------------------------------------------------------
     static constexpr bool is_mutable =
         ( has_add_child_method<Type,
                                DFileNodeId,
@@ -532,9 +546,8 @@ struct DFileTreeClass
                                DFileType>::value &&
           has_clear_method<Type>::value );
 
-    // -----------------------------------------------------------------
-    // Payload Shape
-    // -----------------------------------------------------------------
+    // 8.5    Payload Shape
+    //--------------------------------------------------------------------------
     static constexpr bool carries_file_entry =
         is_file_entry_payload<
             file_payload_type_of_t<Type>>::value;
@@ -548,4 +561,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_TRAITS_HPP
+#endif  // DJINTERP_CONTAINER_TREE_FILE_TREE_TRAITS_HPP

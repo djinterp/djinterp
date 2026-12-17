@@ -9,6 +9,26 @@
 * and upkeep through the layer: VACUUM, VACUUM FULL, ANALYZE and REINDEX of
 * the table.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/postgres/postgres_table.hpp"
+*     using namespace djinterp::db;
+*     postgres::postgres_table<> orders(db, "orders");
+*     orders.set_schema_name("sales");
+*     orders.set_use_copy_on_commit(true);
+*     orders.refresh();
+*     orders.commit();
+*     orders.vacuum_table();
+*
+* OPTIONS
+* -------
+*   set_use_copy_on_commit sends the rows a commit inserts by COPY.
+* database_table's own: its schema, filter, order, limit and sync_config.
+*
+* CONFIGURATION
+* -------------
+*   C++17, and the connection's own; the table has no knob of its own.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/postgres/postgres_table.hpp
 * link(s):   TBA
@@ -28,8 +48,8 @@ TABLE OF CONTENTS
          1.  postgres_table
 */
 
-#ifndef DJINTERP_DB_POSTGRES_POSTGRES_TABLE_HPP
-#define DJINTERP_DB_POSTGRES_POSTGRES_TABLE_HPP 1
+#ifndef DJINTERP_DB_POSTGRES_TABLE_HPP
+#define DJINTERP_DB_POSTGRES_TABLE_HPP 1
 
 // djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
@@ -45,13 +65,15 @@ TABLE OF CONTENTS
 #include <variant>      // std::visit, std::monostate
 #include <vector>       // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
-#include "../database_table.hpp"  // database_table, table_schema, sync_config
-#include "./postgres.hpp"         // pg_connection, D_POSTGRES_FULL,
-                                  // D_POSTGRES_CONCURRENTLY
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../database_table.hpp"         // database_table, table_schema,
+                                         // sync_config
+#include "./postgres.hpp"                // pg_connection, D_POSTGRES_FULL,
+                                         // D_POSTGRES_CONCURRENTLY
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t, int64_t,
-                                                   // uint8_t
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
+                                                          // int64_t, uint8_t
+
 
 NS_DJINTERP
 NS_DB
@@ -492,4 +514,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_POSTGRES_POSTGRES_TABLE_HPP
+#endif  // DJINTERP_DB_POSTGRES_TABLE_HPP

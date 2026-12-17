@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_parser_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./arg_parser_tests.hpp"  // corresponding header
 // std
@@ -517,7 +517,7 @@ void exits_requests(
     static const char* const HELP[]    = { "-h" };
     static const char* const ALL[]     = { "--help-all" };
     static const char* const VERSION[] = { "--version" };
-    cli::command             sub       = _run.app().add_subcommand(
+    cli::DCommand             sub       = _run.app().add_subcommand(
                                              "sub",
                                              "a subcommand");
 
@@ -560,12 +560,12 @@ void exits_failures(
         "--needed", "1", "--count", "2", "--other", "3"
     };
     int                      whole      = 0;
-    cli::option              count      = _run.watch(
+    cli::DOption              count      = _run.watch(
                                               "count",
                                               _run.app().add_option(
                                                   "--count",
                                                   whole));
-    cli::option              other      = _run.make_option("other",
+    cli::DOption              other      = _run.make_option("other",
                                                            _run.root(),
                                                            "--other");
 
@@ -600,7 +600,7 @@ void exits_subcommand(
 {
     static const char* const HELP[] = { "sub", "-h" };
     static const char* const BAD[]  = { "sub", "--nope" };
-    cli::command             sub    = _run.make_subcommand(_run.root(),
+    cli::DCommand             sub    = _run.make_subcommand(_run.root(),
                                                            "sub");
 
     sub->description("a subcommand");
@@ -822,7 +822,7 @@ void forms_stream(
 )
 {
     std::istringstream input("number = 5\nflag = true\n[sub]\ndeep = 1\n");
-    cli::command       sub = _run.make_subcommand(_run.root(),
+    cli::DCommand       sub = _run.make_subcommand(_run.root(),
                                                   "sub");
 
     (void)_run.make_option("number",
@@ -966,7 +966,7 @@ void state_forgotten(
 {
     static const char* const FIRST[]  = { "--n", "1", "sub", "left" };
     static const char* const SECOND[] = { "--n", "2" };
-    cli::command             sub      = _run.make_subcommand(_run.root(),
+    cli::DCommand             sub      = _run.make_subcommand(_run.root(),
                                                              "sub");
 
     (void)_run.make_option("n",
@@ -1019,7 +1019,7 @@ namespace
 void write_error(
     run&              _run,
     const char*       _label,
-    const cli::error& _error
+    const cli::DError& _error
 )
 {
     std::ostringstream line;
@@ -1056,7 +1056,7 @@ void errors_views(
     (void)_run.parse_quiet(BAD,
                            1u);
 
-    const cli::error failed = _run.app().get_error();
+    const cli::DError failed = _run.app().get_error();
 
     write_error(_run,
                 "failed",
@@ -1132,10 +1132,10 @@ void output_ends(
     app.output(cli::string_sink(out),
                cli::string_sink(err));
 
-    const cli::status failed  = app.parse(2,
+    const cli::DStatus failed  = app.parse(2,
                                           BAD);
     const int         first   = app.exit(failed);
-    const int         helped  = app.exit(cli::status_code::call_for_help);
+    const int         helped  = app.exit(cli::DStatusCode::call_for_help);
 
     _run.note("strings: codes=" + number(static_cast<long>(first)) + "," +
               number(static_cast<long>(helped)) +
@@ -1144,7 +1144,7 @@ void output_ends(
                errs);
 
     const int again   = app.exit(app.get_error());
-    const int version = app.exit(cli::status_code::call_for_version,
+    const int version = app.exit(cli::DStatusCode::call_for_version,
                                  given_out);
     const int both    = app.exit(app.get_error(),
                                  given_out,
@@ -1183,7 +1183,7 @@ const std::size_t OUTPUT_COUNT =
 void write_ended(
     run&               _run,
     const char*        _label,
-    const cli::status& _status
+    const cli::DStatus& _status
 )
 {
     std::ostringstream out;
@@ -1218,27 +1218,27 @@ void statuses_ended(
                            0u);
     write_ended(_run,
                 "ok",
-                cli::status());
+                cli::DStatus());
     write_ended(_run,
                 "success",
-                cli::status_code::success);
+                cli::DStatusCode::success);
     write_ended(_run,
                 "runtime",
-                cli::status_code::runtime_error);
+                cli::DStatusCode::runtime_error);
     write_ended(_run,
                 "validation",
-                cli::status_code::validation_error);
+                cli::DStatusCode::validation_error);
     write_ended(_run,
                 "none",
-                cli::status(9999));
+                cli::DStatus(9999));
     (void)_run.parse_quiet(BAD,
                            1u);
     write_ended(_run,
                 "the last parse's",
-                cli::status_code::extras_error);
+                cli::DStatusCode::extras_error);
     write_ended(_run,
                 "another",
-                cli::status_code::required_error);
+                cli::DStatusCode::required_error);
 
     return;
 }
@@ -1291,14 +1291,14 @@ void response_files_read(
               (_run.app().get_response_files() ? "1" : "0") +
               " native=" +
               ( (_run.app().get_response_quoting() ==
-                 cli::quoting::native_response) ? "1" : "0" ));
+                 cli::DQuoting::native_response) ? "1" : "0" ));
     _run.app().response_files(true,
-                              cli::quoting::posix);
+                              cli::DQuoting::posix);
     _run.note(std::string("set: enabled=") +
               (_run.app().get_response_files() ? "1" : "0") +
               " posix=" +
               ( (_run.app().get_response_quoting() ==
-                 cli::quoting::posix) ? "1" : "0" ));
+                 cli::DQuoting::posix) ? "1" : "0" ));
     _run.parse(GIVEN,
                1u);
     _run.app().response_files(false);
@@ -1560,7 +1560,7 @@ void write_completion(
     const char* _label
 )
 {
-    const cli::option flag = _run.app().get_completion_ptr();
+    const cli::DOption flag = _run.app().get_completion_ptr();
 
     _run.note(std::string(_label) +
               ": valid=" + (flag.valid() ? "1" : "0") +
@@ -1595,7 +1595,7 @@ void completion_asked(
     (void)_run.parse_quiet(ASKED,
                            2u);
 
-    const cli::error  asked  = _run.app().get_error();
+    const cli::DError  asked  = _run.app().get_error();
     const int         code   = _run.app().exit(asked,
                                                out,
                                                err);
@@ -1634,13 +1634,13 @@ D_STATIC_ASSERT( (sizeof(cli::DArgParser) == sizeof(::dj_arg_parser)),
                  "the parser adds no member to its C struct" );
 
 // a handle is one pointer, as CLI11's Option* and App* are
-D_STATIC_ASSERT( (sizeof(cli::command) == sizeof(::dj_arg_command*)),
+D_STATIC_ASSERT( (sizeof(cli::DCommand) == sizeof(::dj_arg_command*)),
                  "a command handle is one pointer" );
 D_STATIC_ASSERT( (sizeof(cli::DOptionGroup) == sizeof(::dj_arg_command*)),
                  "an option group's handle is one pointer" );
-D_STATIC_ASSERT( (sizeof(cli::option) == sizeof(::dj_arg_option*)),
+D_STATIC_ASSERT( (sizeof(cli::DOption) == sizeof(::dj_arg_option*)),
                  "an option handle is one pointer" );
-D_STATIC_ASSERT( (sizeof(cli::option_defaults) ==
+D_STATIC_ASSERT( (sizeof(cli::DOptionDefaults) ==
                   sizeof(::dj_arg_option_defaults*)),
                  "an option defaults handle is one pointer" );
 D_STATIC_ASSERT( (sizeof(cli::DValidatorHandle) ==
@@ -1648,9 +1648,9 @@ D_STATIC_ASSERT( (sizeof(cli::DValidatorHandle) ==
                  "a validator handle is one pointer" );
 
 // a view is the pointer it reads through, a list a pointer and a count
-D_STATIC_ASSERT( (sizeof(cli::error) == sizeof(const ::dj_arg_error*)),
+D_STATIC_ASSERT( (sizeof(cli::DError) == sizeof(const ::dj_arg_error*)),
                  "an error is a view of one pointer" );
-D_STATIC_ASSERT( (sizeof(cli::buffer) == sizeof(::dj_arg_buffer*)),
+D_STATIC_ASSERT( (sizeof(cli::DBuffer) == sizeof(::dj_arg_buffer*)),
                  "a buffer is a view of one pointer" );
 D_STATIC_ASSERT( (sizeof(cli::DCString) == sizeof(const char*)),
                  "a text parameter is one pointer" );
@@ -1662,26 +1662,26 @@ D_STATIC_ASSERT( (sizeof(cli::DOptionList) ==
                  "a list of handles is a pointer and a count" );
 
 // a value is its C struct, or its C value
-D_STATIC_ASSERT( (sizeof(cli::status) == sizeof(int)),
+D_STATIC_ASSERT( (sizeof(cli::DStatus) == sizeof(int)),
                  "a status is its code" );
-D_STATIC_ASSERT( (sizeof(cli::text) == sizeof(::dj_pack_text)),
+D_STATIC_ASSERT( (sizeof(cli::DText) == sizeof(::dj_pack_text)),
                  "a text is its span" );
-D_STATIC_ASSERT( (sizeof(cli::validator) == sizeof(::dj_arg_validator)),
+D_STATIC_ASSERT( (sizeof(cli::DValidator) == sizeof(::dj_arg_validator)),
                  "a validator adds no member to its C struct" );
 #if (D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS == 1)
-D_STATIC_ASSERT( (sizeof(cli::filter) == sizeof(::dj_arg_filter)),
+D_STATIC_ASSERT( (sizeof(cli::DFilter) == sizeof(::dj_arg_filter)),
                  "a filter adds no member to its C struct" );
 #endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS
 
 // a formatter and a configuration format add their virtual functions' table
 // alone, which the C tables call through
-D_STATIC_ASSERT( (sizeof(cli::formatter) ==
+D_STATIC_ASSERT( (sizeof(cli::DFormatter) ==
                   (sizeof(::dj_arg_formatter) + sizeof(void*))),
                  "a formatter adds its table of virtual functions alone" );
-D_STATIC_ASSERT( (sizeof(cli::config_format) ==
+D_STATIC_ASSERT( (sizeof(cli::DConfigFormat) ==
                   (sizeof(::dj_arg_config_format) + sizeof(void*))),
                  "a configuration format adds its table alone" );
-D_STATIC_ASSERT( (sizeof(cli::DConfigIni) == sizeof(cli::config_format)),
+D_STATIC_ASSERT( (sizeof(cli::DConfigIni) == sizeof(cli::DConfigFormat)),
                  "the INI format adds nothing to the format" );
 
 /**
@@ -1697,16 +1697,16 @@ void layout_records(
 {
     cli::DArgParser&       app       = _run.app();
     ::dj_arg_parser* const  as_c      = &app;
-    const cli::command     sub       = app.add_subcommand("sub");
-    const cli::option      option    = app.add_option("--n");
-    const cli::validator   checked   = cli::range(1,
+    const cli::DCommand     sub       = app.add_subcommand("sub");
+    const cli::DOption      option    = app.add_option("--n");
+    const cli::DValidator   checked   = cli::range(1,
                                                   5);
-    const cli::text        word("word");
+    const cli::DText        word("word");
     std::ostringstream     line;
 
     line << "parser: c=" << (static_cast<const void*>(as_c) ==
                              static_cast<const void*>(&app))
-         << " root=" << (cli::command(app).get() == &app.command)
+         << " root=" << (cli::DCommand(app).get() == &app.command)
          << " sub=" << (sub.get() == d_arg_command_subcommand(&app.command,
                                                               "sub"))
          << " option=" << (option.get() ==
@@ -1743,21 +1743,21 @@ const std::size_t LAYOUT_COUNT =
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // a handle, a view and a status copy as the pointers and values they hold
-D_STATIC_ASSERT( (std::is_trivially_copyable<cli::command>::value),
+D_STATIC_ASSERT( (std::is_trivially_copyable<cli::DCommand>::value),
                  "a command handle copies as a pointer" );
 D_STATIC_ASSERT( (std::is_trivially_copyable<cli::DOptionGroup>::value),
                  "an option group's handle copies as a pointer" );
-D_STATIC_ASSERT( (std::is_trivially_copyable<cli::option>::value),
+D_STATIC_ASSERT( (std::is_trivially_copyable<cli::DOption>::value),
                  "an option handle copies as a pointer" );
-D_STATIC_ASSERT( (std::is_trivially_copyable<cli::option_defaults>::value),
+D_STATIC_ASSERT( (std::is_trivially_copyable<cli::DOptionDefaults>::value),
                  "an option defaults handle copies as a pointer" );
 D_STATIC_ASSERT( (std::is_trivially_copyable<cli::DValidatorHandle>::value),
                  "a validator handle copies as a pointer" );
-D_STATIC_ASSERT( (std::is_trivially_copyable<cli::error>::value),
+D_STATIC_ASSERT( (std::is_trivially_copyable<cli::DError>::value),
                  "an error view copies as a pointer" );
-D_STATIC_ASSERT( (std::is_trivially_copyable<cli::status>::value),
+D_STATIC_ASSERT( (std::is_trivially_copyable<cli::DStatus>::value),
                  "a status copies as its code" );
-D_STATIC_ASSERT( (std::is_trivially_copyable<cli::text>::value),
+D_STATIC_ASSERT( (std::is_trivially_copyable<cli::DText>::value),
                  "a text copies as its span" );
 D_STATIC_ASSERT( (std::is_trivially_copyable<cli::DTextList>::value),
                  "a list of texts copies as a pointer and a count" );
@@ -1781,11 +1781,11 @@ void traits_told(
     std::ostringstream line;
 
     line << "trivially copyable: command="
-         << std::is_trivially_copyable<cli::command>::value
-         << " option=" << std::is_trivially_copyable<cli::option>::value
-         << " error=" << std::is_trivially_copyable<cli::error>::value
-         << " status=" << std::is_trivially_copyable<cli::status>::value
-         << " text=" << std::is_trivially_copyable<cli::text>::value
+         << std::is_trivially_copyable<cli::DCommand>::value
+         << " option=" << std::is_trivially_copyable<cli::DOption>::value
+         << " error=" << std::is_trivially_copyable<cli::DError>::value
+         << " status=" << std::is_trivially_copyable<cli::DStatus>::value
+         << " text=" << std::is_trivially_copyable<cli::DText>::value
          << " lists="
          << std::is_trivially_copyable<cli::DTextList>::value
          << " standard layout: parser="

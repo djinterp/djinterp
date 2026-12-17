@@ -1,57 +1,60 @@
 /*******************************************************************************
 * djinterp [container]                              iterator_category_traits.hpp
 *
-*   The CATEGORY refinement of the iterability axis: given an iterable
-* container,
-* what traversal strength does its iterator grant? Where
-* iterable_container_traits
-* answers whether a begin()/end() traversal exists (and in which mode), this
-* reads
-* the category of that traversal - forward, bidirectional, or random-access -
-* and
-* whether the storage is contiguous (a data() accessor).
-*
+* The traversal strength a container's iterator grants.
+*   The category refinement of the iterability axis: given an iterable
+* container, what traversal strength does its iterator grant? Where
+* iterable_container_traits answers whether a begin()/end() traversal exists
+* (and in which mode), this reads the category of that traversal - forward,
+* bidirectional, or random-access - and whether the storage is contiguous (a
+* data() accessor).
 *   The category is that of the container's begin() iterator, taken through
-* std::iterator_traits so a pointer iterator (as std::array yields) resolves
-* to
-* random-access.  The probe is gated on iterability, so the category is never
+* std::iterator_traits so a pointer iterator (as std::array yields) resolves to
+* random-access. The probe is gated on iterability, so the category is never
 * extracted from a non-iterator - std::iterator_traits<void> is ill-formed
-* before
-* C++17, and the gate keeps it from ever being named.
-*
+* before C++17, and the gate keeps it from ever being named.
 *   These are the signals the sequential-layout classification consumes (see
 * ordered_container.hpp): contiguous storage, a random-access iterator, and so
-* on
-* distinguish an array from a deque from a list. The category strengthens down
-* a
-* chain - random-access implies bidirectional implies forward - which the
+* on distinguish an array from a deque from a list. The category strengthens
+* down a chain - random-access implies bidirectional implies forward - which the
 * DIteratorCategoryKind summary reports as the strongest satisfied.
+*   Portability. C++11 baseline; `_v` companions degrade with the language as
+* the rest do.
 *
-*   PORTABILITY:
-*   C++11 baseline; `_v` companions degrade with the language as the rest do.
+* HOW TO USE
+* ----------
+*   Include it and ask is_forward_iterable, is_bidirectional_iterable,
+* is_random_access_iterable or is_contiguous_iterable, or read
+* iterator_category_of_t<C>.
 *
-*            iterator_category_traits.hpp
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/iterator/iterator_category_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Category detection (gated on iterability)
+1.  CATEGORY DETECTION (gated on iterability)
     -----------------------------------------
-2.  Storage-shape signals
+2.  STORAGE-SHAPE SIGNALS
     ---------------------
-3.  Category summary
+3.  CATEGORY SUMMARY
     ----------------
 */
 
-#ifndef DJINTERP_CONTAINER_ITERATOR_ITERATOR_CATEGORY_TRAITS_HPP
-#define DJINTERP_CONTAINER_ITERATOR_ITERATOR_CATEGORY_TRAITS_HPP 1
+#ifndef DJINTERP_CONTAINER_ITERATOR_CATEGORY_TRAITS_HPP
+#define DJINTERP_CONTAINER_ITERATOR_CATEGORY_TRAITS_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -60,21 +63,22 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <iterator>
-#include <type_traits>
-#include <utility>
+#include <iterator>     // std::begin, std::bidirectional_iterator_tag
+#include <type_traits>  // std::integral_constant, std::false_type
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"                       // clean_t, NS_*, feature macros
-#include "../../meta/trait_detect.hpp"              // D_TYPE_TRAIT_* detection macros
-#include "../traits/iterable_container_traits.hpp"  // is_iterable_container (the gate)
+#include "../../djinterp.hpp"                       // framework root
+#include "../../meta/trait_detect.hpp"              // D_TYPE_TRAIT_* detection
+                                                    // macros
+#include "../traits/iterable_container_traits.hpp"  // is_iterable_container
+                                                    // (the gate)
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Category detection (gated on iterability)
+// 1.  CATEGORY DETECTION (gated on iterability)
 //==============================================================================
 
 NS_INTERNAL
@@ -150,7 +154,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_random_access_iterable)
 
 
 //==============================================================================
-// 2.  Storage-shape signals
+// 2.  STORAGE-SHAPE SIGNALS
 //==============================================================================
 
 // has_data_accessor
@@ -173,7 +177,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_contiguous_iterable)
 
 
 //==============================================================================
-// 3.  Category summary
+// 3.  CATEGORY SUMMARY
 //==============================================================================
 
 // DIteratorCategoryKind
@@ -190,7 +194,8 @@ enum class DIteratorCategoryKind
 // iterator_category_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
-const char* iterator_category_name(
+const char*
+iterator_category_name(
     DIteratorCategoryKind _k
 ) noexcept
 {
@@ -202,8 +207,7 @@ const char* iterator_category_name(
 }
 
 // iterator_category_of
-//   trait: classifies a container by the strongest category its iterator
-// meets.
+//   trait: classifies a container by the strongest category its iterator meets.
 template<typename Type>
 struct iterator_category_of
 {
@@ -245,4 +249,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_ITERATOR_ITERATOR_CATEGORY_TRAITS_HPP
+#endif  // DJINTERP_CONTAINER_ITERATOR_CATEGORY_TRAITS_HPP

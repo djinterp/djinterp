@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/event/event_common_tests_macros.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // djinterp
@@ -103,18 +103,16 @@ bool tests_d_event_payload()
 
     // D_EVENT synthesizes payload_type as a std::tuple of the given domains,
     // in declaration order.
-    ok = D_EC_CHECK(
-        (std::is_same<
-            DMacPair::payload_type,
-            std::tuple<int, double>
-        >::value)
-    ) && ok;
-    ok = D_EC_CHECK(
-        (std::is_same<
-            DMacTriple::payload_type,
-            std::tuple<int, double, char>
-        >::value)
-    ) && ok;
+    ok = D_EC_CHECK((std::is_same<
+                        DMacPair::payload_type,
+                        std::tuple<int, double>
+                    >::value)
+                ) && ok;
+    ok = D_EC_CHECK((std::is_same<
+                        DMacTriple::payload_type,
+                        std::tuple<int, double, char>
+                    >::value)
+                ) && ok;
 
     return ok;
 }
@@ -129,15 +127,12 @@ bool tests_d_event_name()
     ok = D_EC_CHECK(
         (std::is_same<decltype(DMacPair::name()), const char*>::value)
     ) && ok;
-    ok = D_EC_CHECK(
-        std::strcmp(DMacPair::name(), "t.event.macros.pair") == 0
-    ) && ok;
-    ok = D_EC_CHECK(
-        std::strcmp(DMacUnary::name(), "t.event.macros.unary") == 0
-    ) && ok;
-    ok = D_EC_CHECK(
-        std::strcmp(DMacQuad::name(), "t.event.macros.quad") == 0
-    ) && ok;
+    ok = D_EC_CHECK(std::strcmp(DMacPair::name(), "t.event.macros.pair") == 0
+                ) && ok;
+    ok = D_EC_CHECK(std::strcmp(DMacUnary::name(), "t.event.macros.unary") == 0
+                ) && ok;
+    ok = D_EC_CHECK(std::strcmp(DMacQuad::name(), "t.event.macros.quad") == 0
+                ) && ok;
 
     return ok;
 }
@@ -153,9 +148,8 @@ bool tests_d_event_empty()
     ) && ok;
 
     // ...while still emitting its declared name.
-    ok = D_EC_CHECK(
-        std::strcmp(DMacEmpty::name(), "t.event.macros.empty") == 0
-    ) && ok;
+    ok = D_EC_CHECK(std::strcmp(DMacEmpty::name(), "t.event.macros.empty") == 0
+                ) && ok;
 
     return ok;
 }
@@ -203,37 +197,32 @@ bool tests_d_event_name_agrees()
     bool ok = true;
 
     // a renamed tag keeps its event: the same name, so the same key.
-    ok = D_EC_CHECK(
-        std::strcmp(DMacPairRenamed::name(), DMacPair::name()) == 0
-    ) && ok;
-    ok = D_EC_CHECK(
-        d_event_key_of_name(DMacPairRenamed::name()) ==
-        d_event_key_of_name(DMacPair::name())
-    ) && ok;
+    ok = D_EC_CHECK(std::strcmp(DMacPairRenamed::name(), DMacPair::name()) == 0
+                ) && ok;
+    ok = D_EC_CHECK(d_event_key_of_name(DMacPairRenamed::name()) ==
+                    d_event_key_of_name(DMacPair::name())
+                ) && ok;
 
     // C's declaration of the same name gives C++'s name and key.
 #if D_ENV_PP_HAS_VARIADIC_MACROS
-    ok = D_EC_CHECK(
-        std::strcmp(D_EVENT_NAME(mac_pair), DMacPair::name()) == 0
-    ) && ok;
+    ok = D_EC_CHECK(std::strcmp(D_EVENT_NAME(mac_pair), DMacPair::name()) == 0
+                ) && ok;
     ok = D_EC_CHECK(
         D_EVENT_KEY(mac_pair) == d_event_key_of_name(DMacPair::name())
     ) && ok;
     ok = D_EC_CHECK(D_EVENT_ARITY(mac_pair) ==
                     event_traits<DMacPair>::arity) && ok;
 #endif
-    ok = D_EC_CHECK(
-        std::strcmp(D_EVENT_NAME(mac_empty), DMacEmpty::name()) == 0
-    ) && ok;
+    ok = D_EC_CHECK(std::strcmp(D_EVENT_NAME(mac_empty), DMacEmpty::name()) == 0
+                ) && ok;
     ok = D_EC_CHECK(
         D_EVENT_KEY(mac_empty) == d_event_key_of_name(DMacEmpty::name())
     ) && ok;
 
     // and two names give two keys.
-    ok = D_EC_CHECK(
-        d_event_key_of_name(DMacPair::name()) !=
-        d_event_key_of_name(DMacEmpty::name())
-    ) && ok;
+    ok = D_EC_CHECK(d_event_key_of_name(DMacPair::name()) !=
+                    d_event_key_of_name(DMacEmpty::name())
+                ) && ok;
 
     return ok;
 }
@@ -244,9 +233,8 @@ bool tests_d_event_namespace()
     bool ok = true;
 
     // the prefix where it stood, in both languages, key and all
-    ok = D_EC_CHECK(
-        std::strcmp(DMacSpaced::name(), "t.event.ns.save") == 0
-    ) && ok;
+    ok = D_EC_CHECK(std::strcmp(DMacSpaced::name(), "t.event.ns.save") == 0
+                ) && ok;
     ok = D_EC_CHECK(
         std::strcmp(D_EVENT_NAME(mac_spaced), "t.event.ns.save") == 0
     ) && ok;
@@ -255,9 +243,8 @@ bool tests_d_event_namespace()
     ) && ok;
 
     // restored after: none, as by default
-    ok = D_EC_CHECK(
-        std::strcmp(DMacAfter::name(), "t.event.macros.after") == 0
-    ) && ok;
+    ok = D_EC_CHECK(std::strcmp(DMacAfter::name(), "t.event.macros.after") == 0
+                ) && ok;
     ok = D_EC_CHECK(std::strcmp(D_EVENT_NAMESPACE, "") == 0) && ok;
 
 #if D_CFG_EVENT_NAME_FROM_TYPE
@@ -265,10 +252,9 @@ bool tests_d_event_namespace()
     ok = D_EC_CHECK(
         std::strcmp(DMacByType::name(), "t.event.ns.DMacByType") == 0
     ) && ok;
-    ok = D_EC_CHECK(
-        std::strcmp(D_EVENT_NAME(DMacByTypeEmpty),
-                    DMacByTypeEmpty::name()) == 0
-    ) && ok;
+    ok = D_EC_CHECK(std::strcmp(D_EVENT_NAME(DMacByTypeEmpty),
+                                DMacByTypeEmpty::name()) == 0
+                ) && ok;
     ok = D_EC_CHECK(event_traits<DMacByType>::arity == 1u) && ok;
 #endif
 

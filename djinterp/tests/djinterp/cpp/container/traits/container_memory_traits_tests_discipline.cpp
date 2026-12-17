@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]              container_memory_traits_tests_discipline.cpp
 *
-*   Section II - container_memory_discipline, the resolution engine, exercised
+*   Section 2 - container_memory_discipline, the resolution engine, exercised
 * across all five disciplines and every step of the precedence:
 *     1. explicit memory_strategy alias      -> discipline_of<alias>
 *     2. allocator_type                       -> its declared discipline, else the
@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests_discipline.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

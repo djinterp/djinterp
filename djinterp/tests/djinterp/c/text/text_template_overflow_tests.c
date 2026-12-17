@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/text/text_template_overflow_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 #include "./text_template_overflow_tests.h"  // corresponding header
 // std
@@ -41,9 +41,9 @@
 //   constant: the largest size_t.
 #define D_TESTS_TT_OVERFLOW_MAX    ((size_t)-1)
 
-// d_tests_tt_overflow_suite
+// dj_internal_tests_tt_overflow_suite
 //   the suite being built, for the checks; set by d_tests_tt_overflow_all.
-static struct dj_test_suite* d_tests_tt_overflow_suite;
+static struct dj_test_suite* dj_internal_tests_tt_overflow_suite;
 
 /**
  * @brief Records one check against the open test.
@@ -60,7 +60,7 @@ d_tests_tt_overflow_check(
     int         _line
 )
 {
-    (void)d_test_suite_check(d_tests_tt_overflow_suite,
+    (void)d_test_suite_check(dj_internal_tests_tt_overflow_suite,
                              (_passed != 0),
                              _expression,
                              __FILE__,
@@ -189,7 +189,7 @@ d_tests_tt_overflow_all(
     struct dj_test_suite* _suite
 )
 {
-    d_tests_tt_overflow_suite = _suite;
+    dj_internal_tests_tt_overflow_suite = _suite;
 
     (void)d_test_suite_module(_suite,
                               "text_template_overflow");
@@ -206,7 +206,7 @@ d_tests_tt_overflow_all(
 
     d_tests_tt_overflow_growth();
 
-    d_tests_tt_overflow_suite = NULL;
+    dj_internal_tests_tt_overflow_suite = NULL;
 
     return;
 }

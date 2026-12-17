@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_transfer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -68,6 +68,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../c/djinterp.h"  // framework root
 #include "./ftp_common.h"            // dj_ftp_error, dj_ftp_buffer
+#include "./ftp_transfer_codes.h"    // its enums' values
 
 
 // linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
@@ -97,23 +98,25 @@ D_EXTERN_C_BEGIN
 // 2.1.1
 // dj_ftp_data_type
 //   enum: the representation type named by TYPE; the values are the codes.
+// Values: ftp_transfer_codes.h, 1.
 enum dj_ftp_data_type
 {
-    D_FTP_TYPE_ASCII  = 'A',  // NVT-ASCII text, CR LF line endings
-    D_FTP_TYPE_EBCDIC = 'E',  // EBCDIC text
-    D_FTP_TYPE_IMAGE  = 'I',  // binary, byte for byte
-    D_FTP_TYPE_LOCAL  = 'L'   // binary with a stated logical byte size
+    D_FTP_TYPE_ASCII  = D_FTP_TYPE_ASCII_V,
+    D_FTP_TYPE_EBCDIC = D_FTP_TYPE_EBCDIC_V,
+    D_FTP_TYPE_IMAGE  = D_FTP_TYPE_IMAGE_V,
+    D_FTP_TYPE_LOCAL  = D_FTP_TYPE_LOCAL_V
 };
 
 // 2.1.2
 // dj_ftp_format_control
 //   enum: the format control that may follow the ASCII and EBCDIC types.
+// Values: ftp_transfer_codes.h, 2.
 enum dj_ftp_format_control
 {
-    D_FTP_FORMAT_NONE             = 0,    // omitted: the server's default
-    D_FTP_FORMAT_NON_PRINT        = 'N',  // no vertical format control
-    D_FTP_FORMAT_TELNET           = 'T',  // Telnet format effectors
-    D_FTP_FORMAT_CARRIAGE_CONTROL = 'C'   // ASA (FORTRAN) carriage control
+    D_FTP_FORMAT_NONE             = D_FTP_FORMAT_NONE_V,
+    D_FTP_FORMAT_NON_PRINT        = D_FTP_FORMAT_NON_PRINT_V,
+    D_FTP_FORMAT_TELNET           = D_FTP_FORMAT_TELNET_V,
+    D_FTP_FORMAT_CARRIAGE_CONTROL = D_FTP_FORMAT_CARRIAGE_CONTROL_V
 };
 
 // 2.1.3
@@ -129,22 +132,24 @@ struct dj_ftp_type
 // 2.1.4
 // dj_ftp_structure
 //   enum: the file structure named by STRU; the values are the codes.
+// Values: ftp_transfer_codes.h, 3.
 enum dj_ftp_structure
 {
-    D_FTP_STRUCTURE_FILE   = 'F',  // a continuous byte sequence
-    D_FTP_STRUCTURE_RECORD = 'R',  // a sequence of records
-    D_FTP_STRUCTURE_PAGE   = 'P'   // indexed pages (TOPS-20)
+    D_FTP_STRUCTURE_FILE   = D_FTP_STRUCTURE_FILE_V,
+    D_FTP_STRUCTURE_RECORD = D_FTP_STRUCTURE_RECORD_V,
+    D_FTP_STRUCTURE_PAGE   = D_FTP_STRUCTURE_PAGE_V
 };
 
 // 2.1.5
 // dj_ftp_transfer_mode
 //   enum: the transmission mode named by MODE; the values are the codes.
+// Values: ftp_transfer_codes.h, 4.
 enum dj_ftp_transfer_mode
 {
-    D_FTP_MODE_STREAM     = 'S',  // bytes as they are; EOF by closing
-    D_FTP_MODE_BLOCK      = 'B',  // headed blocks, with restart markers
-    D_FTP_MODE_COMPRESSED = 'C',  // run-length compressed blocks
-    D_FTP_MODE_DEFLATE    = 'Z'   // zlib deflate (draft, widely deployed)
+    D_FTP_MODE_STREAM     = D_FTP_MODE_STREAM_V,
+    D_FTP_MODE_BLOCK      = D_FTP_MODE_BLOCK_V,
+    D_FTP_MODE_COMPRESSED = D_FTP_MODE_COMPRESSED_V,
+    D_FTP_MODE_DEFLATE    = D_FTP_MODE_DEFLATE_V
 };
 
 // 2.2    ASCII conversion

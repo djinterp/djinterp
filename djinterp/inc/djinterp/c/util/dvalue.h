@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/c/util/dvalue.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -97,6 +97,9 @@ define it or set D_CFG_DEFINE_EXTERN_C to 1"
 
 D_EXTERN_C_BEGIN
 
+// forward declarations
+struct dj_value;  // defined in 1.3.4; the hooks in 1.2 name it
+
 
 //==============================================================================
 // 1.  TYPES
@@ -130,8 +133,6 @@ enum dj_value_tag
 // What a host or a language supplies: an object's text, and the rule that
 // says when two values are equal.
 
-// the value, declared here so that a hook can name it; defined in 1.3.4
-struct dj_value;
 // 1.2.1
 // dj_value_fn_extern_text
 //   type: yields the text of a host's object.  The buffer must stay valid

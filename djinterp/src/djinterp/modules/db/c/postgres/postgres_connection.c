@@ -38,15 +38,16 @@
 #include <stddef.h>  // size_t, NULL
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // malloc, free, strtol
-#include <string.h>  // memcpy, memset, strchr, strlen, strncmp,
-                     // strcmp, strstr
+#include <string.h>  // memcpy, memset, strchr, strlen, strncmp, strcmp, strstr
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*
 #include "../../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
-#include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy, d_getenv_dup
+#include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy,
+                                                       // d_getenv_dup
 #include "../../../../../../inc/djinterp/modules/db/config/c/postgres/cfg_postgres_common.h"  // D_INTERNAL_POSTGRES
 #include "../../../../../../inc/djinterp/modules/db/config/c/postgres/cfg_postgres_connection.h"  // the defaults
-#include "./postgres_internal.h"  // libpq-fe.h, the floor, the plumbing
+#include "./postgres_internal.h"                       // libpq-fe.h, the floor,
+                                                       // the plumbing
 
 #if (D_INTERNAL_POSTGRES == 1)
 

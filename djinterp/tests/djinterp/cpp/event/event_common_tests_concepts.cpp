@@ -19,11 +19,11 @@
 * path:      /tests/djinterp/cpp/event/event_common_tests_concepts.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "event_common_tests.hpp"
+#include "event_common_tests.hpp"  // corresponding header
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

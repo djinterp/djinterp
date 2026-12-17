@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/container/arena/tree/arena_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -668,8 +668,7 @@ template<typename Payload>
 using arena_lcrs_tree = DArenaLcrsTree<Payload>;
 
 // DArenaParentedTree
-//   type: an arena tree with left-child/right-sibling links and a parent
-// link.
+//   type: an arena tree with left-child/right-sibling links and a parent link.
 template<typename Payload>
 using DArenaParentedTree = DArenaTree<Payload, DParentedLcrsLinkPolicy>;
 

@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/msvs/test_dmsvs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs.h"  // corresponding header
 // std
@@ -36,8 +36,8 @@
                                                                 // d_text_write
 
 
-static int g_checks = 0;
-static int g_failed = 0;
+static int dj_internal_checks = 0;
+static int dj_internal_failed = 0;
 
 /**
  * @brief Counts one check, and names it when it fails.
@@ -52,12 +52,12 @@ d_tests_check(
     const char* _what
 )
 {
-    g_checks++;
+    dj_internal_checks++;
 
     // a failed check is named, so a green run says what it checked
     if (!_condition)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s\n",
                _what);
     }
@@ -110,7 +110,7 @@ d_tests_read(
                                       why,
                                       sizeof(why));
 
-    g_checks++;
+    dj_internal_checks++;
 
     // the reason is what a reader of the failure needs
     if (!read)
@@ -118,7 +118,7 @@ d_tests_read(
         printf("  FAIL  %s: %s\n",
                _what,
                why);
-        g_failed++;
+        dj_internal_failed++;
     }
 
     return read;
@@ -692,8 +692,7 @@ d_tests_writing(void)
     };
 
     // each path, from its directory
-    for (size_t at = 0; at < (sizeof(relatives) / sizeof(relatives[0]));
-         ++at)
+    for (size_t at = 0; at < (sizeof(relatives) / sizeof(relatives[0])); ++at)
     {
         char* const relative = d_msvs_relative(relatives[at].directory,
                                                relatives[at].path,
@@ -980,7 +979,8 @@ d_tests_sound_solution(
 
     // every project's record and every folder's
     for (size_t which = 0;
-         which < (_msvs->project_count + _msvs->folder_count); ++which)
+         which < (_msvs->project_count + _msvs->folder_count);
+         ++which)
     {
         const bool   project = (which < _msvs->project_count);
         const size_t at      = (project) ? which
@@ -1358,8 +1358,10 @@ d_tests_dump(
                                       sizeof(why));
 
     // each element of the tree, as Python's printer prints it
-    for (size_t at = 0; ( (read)                    &&
-                          (at < msvs.element_count) ); ++at)
+    for (size_t at = 0;
+         ( (read)                    &&
+           (at < msvs.element_count) );
+         ++at)
     {
         const struct dj_msvs_element* const e     = &msvs.elements[at];
         const char*                         name  = &text[e->name];
@@ -1564,8 +1566,8 @@ main(
     d_tests_refusals();
 
     printf("\n%d checks, %d failed\n",
-           g_checks,
-           g_failed);
+           dj_internal_checks,
+           dj_internal_failed);
 
-    return (g_failed == 0) ? 0 : 1;
+    return (dj_internal_failed == 0) ? 0 : 1;
 }

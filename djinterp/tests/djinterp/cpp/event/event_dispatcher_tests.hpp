@@ -40,23 +40,22 @@
 * path:      /tests/djinterp/cpp/event/event_dispatcher_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef DJINTERP_EVENT_DISPATCHER_TESTS_
 #define DJINTERP_EVENT_DISPATCHER_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <tuple>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <cstdio>   // std::printf
+#include <vector>   // std::vector
 // djinterp
 // djinterp  - framework header FIRST (event_dispatcher.hpp requires it), then
 // the header under test.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/event/event_dispatcher.hpp>
+#include <djinterp/cpp/event/event_dispatcher.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"   // spec mode: enriched authoring surface + run_module / run_suite
@@ -65,7 +64,8 @@
 NS_DJINTERP
 NS_TESTING
 
-#ifndef DTEST_SPEC_MODE  // fixtures + check helper: normal (section-file) mode only
+// fixtures + check helper: normal (section-file) mode only
+#ifndef DTEST_SPEC_MODE
 
 // =========================================================================
 //  shared check helper
@@ -83,6 +83,7 @@ bool event_dispatcher_check(
     int         _line
 )
 {
+    // a failed check names its file, line and expression
     if (!_condition)
     {
         std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
@@ -113,6 +114,7 @@ struct DSumming
         int _x
     ) const
     {
+        // a handler made without a sink only answers
         if (sink)
         {
             *sink += _x;
@@ -132,6 +134,7 @@ struct consumer
         int
     ) const
     {
+        // a handler made without a counter only consumes
         if (n)
         {
             ++*n;
@@ -153,6 +156,7 @@ struct DTwoSum
         int _y
     ) const
     {
+        // a handler made without a sink only answers
         if (sink)
         {
             *sink += (_x + _y);
@@ -173,6 +177,7 @@ struct DOrderRec
         int
     ) const
     {
+        // the call's id is logged, where there is a log
         if (log)
         {
             log->push_back(id);
@@ -194,6 +199,8 @@ struct DReenqueue
         int
     ) const
     {
+        // queue another occurrence from inside the dispatch, where there is a
+        // queue
         if (q)
         {
             q->enqueue<DEvInt>(0);

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests_deadlocks.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #include "./test_sync_tests.h"  // corresponding header
@@ -126,7 +126,7 @@ d_tests_test_sync_deadlock_fires(void)
     D_TEST_REQUIRE(d_test_watchdog_init(&wd));
     wd.timeout_ns      = 20000000u;
     wd.on_fire         = d_tests_sync_fired_count;
-    wd.on_fire_context = &calls;
+    wd.on_fire_context = (void*)&calls;
     d_test_watchdog_set_description(&wd,
                                     "waiting for the lock");
 

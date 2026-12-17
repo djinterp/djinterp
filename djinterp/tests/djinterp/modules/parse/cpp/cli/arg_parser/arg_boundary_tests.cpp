@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_boundary_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./arg_boundary_tests.hpp"  // corresponding header
 // std
@@ -441,16 +441,16 @@ struct DNoting
 //   struct: a function that returns a cli::status.
 struct DStating
 {
-    cli::status_code::value m_code;
+    cli::DStatusCode::value m_code;
 
     /**
      * @brief The status, given nothing.
      *
      * @return the status.
      */
-    cli::status operator()() const
+    cli::DStatus operator()() const
     {
-        return cli::status(m_code);
+        return cli::DStatus(m_code);
     }
 
     /**
@@ -460,13 +460,13 @@ struct DStating
      * @return the status.
      */
     template<typename First>
-    cli::status operator()(
+    cli::DStatus operator()(
         const First& _first
     ) const
     {
         (void)_first;
 
-        return cli::status(m_code);
+        return cli::DStatus(m_code);
     }
 };
 
@@ -475,14 +475,14 @@ struct DStating
 // `return cli::status_code::...;` does with its function's type spelled.
 struct DCoding
 {
-    cli::status_code::value m_code;
+    cli::DStatusCode::value m_code;
 
     /**
      * @brief The code, given nothing.
      *
      * @return the code.
      */
-    cli::status_code::value operator()() const
+    cli::DStatusCode::value operator()() const
     {
         return m_code;
     }
@@ -494,7 +494,7 @@ struct DCoding
      * @return the code.
      */
     template<typename First>
-    cli::status_code::value operator()(
+    cli::DStatusCode::value operator()(
         const First& _first
     ) const
     {
@@ -533,8 +533,8 @@ struct DTelling
 // with a message, and returns the status fail() gives.
 struct DRefusingOption
 {
-    cli::option             m_option;
-    cli::status_code::value m_code;
+    cli::DOption             m_option;
+    cli::DStatusCode::value m_code;
     const char*             m_message;
 
     /**
@@ -544,7 +544,7 @@ struct DRefusingOption
      * @return the status fail() gives.
      */
     template<typename First>
-    cli::status operator()(
+    cli::DStatus operator()(
         const First& _first
     ) const
     {
@@ -561,7 +561,7 @@ struct DRefusingOption
 struct DRefusingCommand
 {
     run*                    m_run;
-    cli::status_code::value m_code;
+    cli::DStatusCode::value m_code;
     const char*             m_message;
 
     /**
@@ -569,7 +569,7 @@ struct DRefusingCommand
      *
      * @return the status fail() gives.
      */
-    cli::status operator()() const
+    cli::DStatus operator()() const
     {
         return m_run->app().fail(m_code,
                                  m_message);
@@ -812,7 +812,7 @@ void results_option_callback_ok(
     run& _run
 )
 {
-    const DStating passing = { cli::status_code::ok };
+    const DStating passing = { cli::DStatusCode::ok };
 
     option_callback_case(_run,
                          passing);
@@ -830,7 +830,7 @@ void results_option_callback_status(
     run& _run
 )
 {
-    const DStating failing = { cli::status_code::requires_error };
+    const DStating failing = { cli::DStatusCode::requires_error };
 
     option_callback_case(_run,
                          failing);
@@ -848,7 +848,7 @@ void results_option_callback_code(
     run& _run
 )
 {
-    const DCoding failing = { cli::status_code::excludes_error };
+    const DCoding failing = { cli::DStatusCode::excludes_error };
 
     option_callback_case(_run,
                          failing);
@@ -866,10 +866,10 @@ void results_option_callback_failed(
     run& _run
 )
 {
-    cli::option           opt     = _run.app().add_option("--opt",
+    cli::DOption           opt     = _run.app().add_option("--opt",
                                                           "an option");
     const DRefusingOption refuser = { opt,
-                                      cli::status_code::requires_error,
+                                      cli::DStatusCode::requires_error,
                                       "needs more" };
 
     opt->callback(refuser);
@@ -941,7 +941,7 @@ void results_option_function_status(
     run& _run
 )
 {
-    const DStating failing = { cli::status_code::requires_error };
+    const DStating failing = { cli::DStatusCode::requires_error };
 
     option_function_case(_run,
                          failing);
@@ -976,7 +976,7 @@ void results_flag_callback_status(
     run& _run
 )
 {
-    const DStating failing = { cli::status_code::requires_error };
+    const DStating failing = { cli::DStatusCode::requires_error };
 
     flag_callback_case(_run,
                        failing);
@@ -1011,7 +1011,7 @@ void results_flag_function_status(
     run& _run
 )
 {
-    const DStating failing = { cli::status_code::requires_error };
+    const DStating failing = { cli::DStatusCode::requires_error };
 
     flag_function_case(_run,
                        failing);
@@ -1046,7 +1046,7 @@ void results_each_rejected(
     run& _run
 )
 {
-    const DStating rejecting = { cli::status_code::validation_error };
+    const DStating rejecting = { cli::DStatusCode::validation_error };
 
     each_case(_run,
               rejecting);
@@ -1065,10 +1065,10 @@ void results_each_failed(
     run& _run
 )
 {
-    cli::option           opt     = _run.app().add_option("--opt",
+    cli::DOption           opt     = _run.app().add_option("--opt",
                                                           "an option");
     const DRefusingOption refuser = { opt,
-                                      cli::status_code::validation_error,
+                                      cli::DStatusCode::validation_error,
                                       "nope" };
 
     opt->each(refuser);
@@ -1088,7 +1088,7 @@ void results_each_status(
     run& _run
 )
 {
-    const DCoding failing = { cli::status_code::requires_error };
+    const DCoding failing = { cli::DStatusCode::requires_error };
 
     each_case(_run,
               failing);
@@ -1125,7 +1125,7 @@ void results_callback_ok(
     run& _run
 )
 {
-    const DCoding passing = { cli::status_code::ok };
+    const DCoding passing = { cli::DStatusCode::ok };
 
     callback_case(_run,
                   passing);
@@ -1143,7 +1143,7 @@ void results_callback_status(
     run& _run
 )
 {
-    const DStating failing = { cli::status_code::requires_error };
+    const DStating failing = { cli::DStatusCode::requires_error };
 
     callback_case(_run,
                   failing);
@@ -1161,7 +1161,7 @@ void results_callback_code(
     run& _run
 )
 {
-    const DCoding failing = { cli::status_code::excludes_error };
+    const DCoding failing = { cli::DStatusCode::excludes_error };
 
     callback_case(_run,
                   failing);
@@ -1180,7 +1180,7 @@ void results_callback_failed(
 )
 {
     const DRefusingCommand refuser = { &_run,
-                                       cli::status_code::validation_error,
+                                       cli::DStatusCode::validation_error,
                                        "said no" };
 
     callback_case(_run,
@@ -1216,7 +1216,7 @@ void results_final_callback_status(
     run& _run
 )
 {
-    const DStating failing = { cli::status_code::requires_error };
+    const DStating failing = { cli::DStatusCode::requires_error };
 
     final_callback_case(_run,
                         failing);
@@ -1251,7 +1251,7 @@ void results_parse_complete_status(
     run& _run
 )
 {
-    const DStating failing = { cli::status_code::requires_error };
+    const DStating failing = { cli::DStatusCode::requires_error };
 
     parse_complete_case(_run,
                         failing);
@@ -1285,7 +1285,7 @@ void results_pre_callback_status(
     run& _run
 )
 {
-    const DStating failing = { cli::status_code::requires_error };
+    const DStating failing = { cli::DStatusCode::requires_error };
 
     pre_callback_case(_run,
                       failing);
@@ -1320,7 +1320,7 @@ void results_preparse_status(
     run& _run
 )
 {
-    const DStating failing = { cli::status_code::requires_error };
+    const DStating failing = { cli::DStatusCode::requires_error };
 
     preparse_case(_run,
                   failing);
@@ -1554,7 +1554,7 @@ void write_help(
 )
 {
     std::string       sunk;
-    const cli::status written = _run.app().help(cli::string_sink(sunk));
+    const cli::DStatus written = _run.app().help(cli::string_sink(sunk));
 
     _run.note(std::string(_label) + ": sink=" + written.get_name() +
               " written=[" + escape(sunk) + "] string=" +
@@ -2131,7 +2131,7 @@ const std::size_t THROWN_COMMANDS_COUNT =
 
 // DThrowingFormatter
 //   class: a formatter whose description step throws.
-class DThrowingFormatter : public cli::formatter
+class DThrowingFormatter : public cli::DFormatter
 {
 public:
     /**
@@ -2142,7 +2142,7 @@ public:
     explicit DThrowingFormatter(
         DThrownKind _kind
     )
-        : cli::formatter(),
+        : cli::DFormatter(),
           m_kind(_kind)
     {}
 
@@ -2154,9 +2154,9 @@ public:
      * @return nothing: it throws.
      */
     virtual
-    cli::status make_description(
-        const cli::command& _command,
-        cli::buffer&        _out
+    cli::DStatus make_description(
+        const cli::DCommand& _command,
+        cli::DBuffer&        _out
     ) const D_OVERRIDE
     {
         (void)_command;
@@ -2164,7 +2164,7 @@ public:
         raise(m_kind,
               "help step");
 
-        return cli::status();
+        return cli::DStatus();
     }
 
 private:
@@ -2264,7 +2264,7 @@ void thrown_sink(
 {
     DThrowingBuffer buffer(Kind);
     std::ostream    stream(&buffer);
-    cli::status     written;
+    cli::DStatus     written;
 
     stream.exceptions(std::ios::badbit);
     written = _run.app().help(cli::stream_sink(stream));
@@ -2385,7 +2385,7 @@ const std::size_t THROWN_FILTERS_COUNT =
 
 // DThrowingFormat
 //   class: a configuration format one of whose operations throws.
-class DThrowingFormat : public cli::config_format
+class DThrowingFormat : public cli::DConfigFormat
 {
 public:
     // which
@@ -2407,7 +2407,7 @@ public:
         DThrownKind _kind,
         which       _operation
     )
-        : cli::config_format(),
+        : cli::DConfigFormat(),
           m_kind(_kind),
           m_operation(_operation)
     {}
@@ -2421,10 +2421,10 @@ public:
      * @return the format's own status.
      */
     virtual
-    cli::status from_config(
-        const cli::text&   _input,
+    cli::DStatus from_config(
+        const cli::DText&   _input,
         cli::DConfigItems& _out,
-        cli::buffer&       _error
+        cli::DBuffer&       _error
     ) const D_OVERRIDE
     {
         // the operation that throws
@@ -2434,7 +2434,7 @@ public:
                   "from_config");
         }
 
-        return cli::config_format::from_config(_input,
+        return cli::DConfigFormat::from_config(_input,
                                                _out,
                                                _error);
     }
@@ -2450,12 +2450,12 @@ public:
      * @return the format's own status.
      */
     virtual
-    cli::status to_config(
-        const cli::command&            _command,
-        cli::config_output_mode::value _mode,
+    cli::DStatus to_config(
+        const cli::DCommand&            _command,
+        cli::DConfigOutputMode::value _mode,
         bool                           _write_description,
-        const cli::text&               _prefix,
-        cli::buffer&                   _out
+        const cli::DText&               _prefix,
+        cli::DBuffer&                   _out
     ) const D_OVERRIDE
     {
         // the operation that throws
@@ -2465,7 +2465,7 @@ public:
                   "to_config");
         }
 
-        return cli::config_format::to_config(_command,
+        return cli::DConfigFormat::to_config(_command,
                                              _mode,
                                              _write_description,
                                              _prefix,
@@ -2480,9 +2480,9 @@ public:
      * @return the format's own status.
      */
     virtual
-    cli::status to_flag(
+    cli::DStatus to_flag(
         const cli::DConfigEntry& _item,
-        cli::buffer&             _out
+        cli::DBuffer&             _out
     ) const D_OVERRIDE
     {
         // the operation that throws
@@ -2492,7 +2492,7 @@ public:
                   "to_flag");
         }
 
-        return cli::config_format::to_flag(_item,
+        return cli::DConfigFormat::to_flag(_item,
                                            _out);
     }
 

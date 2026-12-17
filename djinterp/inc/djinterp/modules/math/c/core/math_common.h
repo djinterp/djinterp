@@ -7,9 +7,11 @@
 * compiled by both languages: a C program calls it, and the C++ faces under
 * inc/djinterp/modules/math/cpp/ forward to it rather than restating it.
 *
-*   A kernel is a header-defined function. Six qualifiers say what kind:
+*   A kernel is a header-defined function. Six qualifiers say what kind, the
+* first two the root's (djinterp.h and djinterp_cpp.h) and four the module's:
 *
-*     D_MATH_FN     pure arithmetic: constexpr from C++14 (the bodies are
+*     D_CONSTEXPR_CPP14_INLINE
+*                   pure arithmetic: constexpr from C++14 (the bodies are
 *                   statements, which C++11's constexpr cannot hold), a
 *                   header inline in C and below C++14. The same text is a C
 *                   function and a C++ constant-expression function. One
@@ -17,7 +19,7 @@
 *                   second answer through a pointer it is given: a constant
 *                   expression where the object pointed to is the
 *                   evaluation's own, as with C++23's std::remquo.
-*     D_MATH_FN_RT  never constexpr: it calls the C library or writes into a
+*     D_INLINE      never constexpr: it calls the C library or writes into a
 *                   buffer it is given. A header inline in both languages.
 *     D_MATH_FN_ENTRY  a function a table points to, as a boxed kind's
 *                   entries are, which a call through the table does not
@@ -28,16 +30,18 @@
 *     D_MATH_FN_KERNEL  a large kernel of pure arithmetic that many
 *                   functions share, as complex_number.h's long double kernels
 *                   serve its three families: constexpr from C++14, as
-*                   D_MATH_FN, but never forced inline, so that a translation
-*                   unit compiles it once however many callers it has, where
-*                   forced it would be compiled into each.
+*                   D_CONSTEXPR_CPP14_INLINE is, but never forced inline, so
+*                   that a translation unit compiles it once however many
+*                   callers it has, where forced it would be compiled into
+*                   each.
 *     D_MATH_FN_KERNEL_RT  such a large kernel that calls the C library, as
 *                   the library bodies of decomp.h's and complex_matrix.h's
 *                   eigensolvers do: never constexpr, and never forced inline.
 *     D_MATH_FN_COLD  a kernel's rare path, as exp_pure's second and third
-*                   phases are: constexpr from C++14, as D_MATH_FN, but kept
-*                   out of line, so that the common path that calls it,
-*                   forced inline into its callers, keeps a small frame.
+*                   phases are: constexpr from C++14, as
+*                   D_CONSTEXPR_CPP14_INLINE is, but kept out of line, so that
+*                   the common path that calls it, forced inline into its
+*                   callers, keeps a small frame.
 *
 *   In C a header inline is the root's D_INLINE, which is a `static inline`:
 * every translation unit that uses a kernel gets its own copy, and no .c file
@@ -72,8 +76,10 @@
 * HOW TO USE
 * ----------
 *   Every header of the C core includes it first; a caller need not. It gives
-* the kernels' qualifiers (D_MATH_FN, D_MATH_FN_RT, D_MATH_FN_ENTRY,
-* D_MATH_FN_KERNEL, D_MATH_FN_KERNEL_RT and D_MATH_FN_COLD), the widest
+* the kernels' qualifiers (the root's D_CONSTEXPR_CPP14_INLINE and D_INLINE,
+* through the root header it includes in each language, and the module's
+* D_MATH_FN_ENTRY, D_MATH_FN_KERNEL, D_MATH_FN_KERNEL_RT and
+* D_MATH_FN_COLD), the widest
 * integers (dj_math_imax, dj_math_umax), the family's evaluation widths
 * (D_MATH_FLT_EVAL_WIDE and D_MATH_DBL_EVAL_WIDE) and where a target fuses a
 * multiply and an add.
@@ -92,7 +98,7 @@
 * path:      /inc/djinterp/modules/math/c/core/math_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -101,12 +107,10 @@ TABLE OF CONTENTS
 1.  KERNEL QUALIFIERS
     -----------------
     1.  Kernel qualifiers
-         1.  D_MATH_FN
-         2.  D_MATH_FN_RT
-         3.  D_MATH_FN_ENTRY
-         4.  D_MATH_FN_KERNEL
-         5.  D_MATH_FN_KERNEL_RT
-         6.  D_MATH_FN_COLD
+         1.  D_MATH_FN_ENTRY
+         2.  D_MATH_FN_KERNEL
+         3.  D_MATH_FN_KERNEL_RT
+         4.  D_MATH_FN_COLD
 2.  WIDEST INTEGERS
     ---------------
     1.  Types
@@ -175,30 +179,17 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  KERNEL QUALIFIERS
 //==============================================================================
-// The root's own qualifiers, composed once for the math module. The C++
-// spellings come from djinterp.hpp, which the C++ branch above includes; the C
-// ones from djinterp.h.
+// A kernel of pure arithmetic, which may store a second answer through a
+// pointer as remquo does, takes the root's D_CONSTEXPR_CPP14_INLINE, and one
+// that calls the C library or writes into a buffer takes its D_INLINE: the
+// C++ spellings come from djinterp.hpp, which the C++ branch above includes,
+// and the C ones from djinterp.h. The module's own four, below, are for what
+// the root has no word for: a header inline never forced, constexpr from
+// C++14 or never, and a rare path kept out of line.
 
 // 1.1    Kernel qualifiers
 //------------------------------------------------------------------------------
 // 1.1.1
-// D_MATH_FN
-//   qualifier: a math kernel of pure arithmetic, which may store a second
-// answer through a pointer, as remquo does. constexpr from C++14 when the
-// header is compiled as C++; a header inline in C and below C++14.
-#ifdef __cplusplus
-    #define D_MATH_FN               D_CONSTEXPR_CPP14 D_INLINE
-#else
-    #define D_MATH_FN               D_INLINE
-#endif  // __cplusplus
-
-// 1.1.2
-// D_MATH_FN_RT
-//   qualifier: a math kernel that is never constexpr, because it calls the C
-// library or writes into a buffer; a header inline in both languages.
-#define D_MATH_FN_RT                D_INLINE
-
-// 1.1.3
 // D_MATH_FN_ENTRY
 //   qualifier: a function a table points to, called through it, and never
 // forced inline: in C a static inline, so each translation unit has its own
@@ -209,19 +200,19 @@ TABLE OF CONTENTS
     #define D_MATH_FN_ENTRY         static D_ENV_COMPILER_INLINE
 #endif  // __cplusplus
 
-// 1.1.4
+// 1.1.2
 // D_MATH_FN_KERNEL
 //   qualifier: a large kernel of pure arithmetic that many functions share,
 // never forced inline, so that a translation unit compiles it once: constexpr
-// from C++14 when the header is compiled as C++, as D_MATH_FN is; in C a
-// static inline, and below C++14 an inline function.
+// from C++14 when the header is compiled as C++, as D_CONSTEXPR_CPP14_INLINE
+// is; in C a static inline, and below C++14 an inline function.
 #ifdef __cplusplus
     #define D_MATH_FN_KERNEL        D_CONSTEXPR_CPP14 inline
 #else
     #define D_MATH_FN_KERNEL        static D_ENV_COMPILER_INLINE
 #endif  // __cplusplus
 
-// 1.1.5
+// 1.1.3
 // D_MATH_FN_KERNEL_RT
 //   qualifier: a large kernel that calls the C library, so is never
 // constexpr, and is never forced inline, so that a translation unit compiles
@@ -232,15 +223,15 @@ TABLE OF CONTENTS
     #define D_MATH_FN_KERNEL_RT     static D_ENV_COMPILER_INLINE
 #endif  // __cplusplus
 
-// 1.1.6
+// 1.1.4
 // D_MATH_FN_COLD
 //   qualifier: a kernel's rare path, as exp_pure's second and third phases are
 // (S489): pure arithmetic, constexpr from C++14 when the header is compiled
-// as C++, as D_MATH_FN is, but never inlined, so that the common path that
-// calls it, forced inline into each caller, keeps the small frame it needs
-// rather than the rare path's. In C a static function, which gcc and clang
-// are told may go unused: gcc warns of an inline function told never to
-// inline, and both of a static one a translation unit never calls.
+// as C++, as D_CONSTEXPR_CPP14_INLINE is, but never inlined, so that the
+// common path that calls it, forced inline into each caller, keeps the small
+// frame it needs rather than the rare path's. In C a static function, which
+// gcc and clang are told may go unused: gcc warns of an inline function told
+// never to inline, and both of a static one a translation unit never calls.
 #if defined(__cplusplus)
     #define D_MATH_FN_COLD          D_NOINLINE D_CONSTEXPR_CPP14 inline
 #elif ( (defined(D_ENV_COMPILER_GCC)) ||                                       \
@@ -591,8 +582,9 @@ struct dj_math_ratio
 // 6.1.1
 // D_CFG_MATH_LIBRARY
 //   config: which body each function's name calls. Undefined: each as
-// ruling 12 left it, ours for the double sin, cos, exp and log unless double
-// is evaluated wider, the C library's elsewhere where it has the function.
+// ruling 12 left it, ours for the double sin, cos, tan, exp, exp2, log, log2,
+// log10, log1p and expm1 unless double is evaluated wider, the C library's
+// elsewhere where it has the function.
 // 0: ours everywhere, the same bits on every platform, every name a
 // constant expression from C++14; where double is evaluated wider (a 32-bit
 // x87), the double family's then refuse to build, as ours do there (4.2):
@@ -631,9 +623,9 @@ struct dj_math_ratio
 // from C++14 where it calls ours alone (D_MATH_OURS) or where the compiler
 // can tell a constant evaluation; elsewhere a run-time function.
 #if ( D_MATH_OURS || defined(D_MATH_CONSTANT_EVALUATED) )
-    #define D_MATH_FN_EITHER            D_MATH_FN
+    #define D_MATH_FN_EITHER            D_CONSTEXPR_CPP14_INLINE
 #else
-    #define D_MATH_FN_EITHER            D_MATH_FN_RT
+    #define D_MATH_FN_EITHER            D_INLINE
 #endif
 
 #endif  // DJINTERP_C_MATH_CORE_MATH_COMMON_H

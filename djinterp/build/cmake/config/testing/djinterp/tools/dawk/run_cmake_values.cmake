@@ -24,7 +24,7 @@
 # path:      /build/cmake/config/testing/djinterp/tools/dawk/run_cmake_values.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-#                                                            revised: 2026.10.20
+#                                                            revised: 2026.12.15
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -52,12 +52,13 @@ set(_cases  "${ROOT}/tests/djinterp/tools/dawk/ext/cmake/cmake_values.cmake")
 set(_crlf   "${WORK}/cmake_values_crlf.cmake")
 set(_failed 0)
 
-# the same cases with CR LF line endings, written where the run may write
+# the same cases with CR LF line endings, written where the run may write.
+# configure_file sets the endings itself; file(WRITE) leaves them to the
+# platform's C runtime, which on Windows writes each "\n" as "\r\n", and so
+# made each CR LF a CR CR LF. Nothing is substituted: the cases hold no
+# @name@, and @ONLY leaves ${...} alone.
 file(MAKE_DIRECTORY "${WORK}")
-file(READ "${_cases}" _text)
-string(REPLACE "\r\n" "\n" _text "${_text}")
-string(REPLACE "\n" "\r\n" _text "${_text}")
-file(WRITE "${_crlf}" "${_text}")
+configure_file("${_cases}" "${_crlf}" @ONLY NEWLINE_STYLE CRLF)
 
 foreach(_file IN ITEMS "${_cases}" "${_crlf}")
     # CMake's reading: show() prints with message(), on the error stream

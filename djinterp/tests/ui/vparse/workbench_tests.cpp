@@ -192,15 +192,15 @@ bool tests_workbench_example()
 
     if ( (bench.runs.size() != 1u)  ||
          (bench.selected != 0)      ||
-         (bench.runs[0].id != 1) )
+         (bench.runs[0].m_id != 1) )
     {
         return false;
     }
 
-    const wb::run_record& run = bench.runs[0];
+    const wb::DRunRecord& run = bench.runs[0];
 
-    if ( (!run.recognition.matched)                          ||
-         (run.recognition.consumed != bench.input.size())    ||
+    if ( (!run.m_recognition.m_matched)                          ||
+         (run.m_recognition.m_consumed != bench.input.size())    ||
          (!has(wb::headline(run), "Matched all"))             ||
          (bench.status_error)                                 ||
          (!has(bench.status, "Run 1")) )
@@ -208,27 +208,27 @@ bool tests_workbench_example()
         return false;
     }
 
-    const wb::run_record unread = wb::execute(2, request("notation",
+    const wb::DRunRecord unread = wb::execute(2, request("notation",
                                                          "Sum = Term More*",
                                                          "1"));
 
-    for (const wb::run_record* each : { &run, &unread })
+    for (const wb::DRunRecord* each : { &run, &unread })
     {
         for (const std::string& part : wb::part_names())
         {
-            const wb::listing shown = wb::part_listing(*each, part);
+            const wb::DListing shown = wb::part_listing(*each, part);
 
-            if ( (shown.rows.empty()) &&
-                 (shown.note.empty()) )
+            if ( (shown.m_rows.empty()) &&
+                 (shown.m_note.empty()) )
             {
                 return false;
             }
         }
     }
 
-    const wb::listing summary = wb::part_listing(run, "summary");
+    const wb::DListing summary = wb::part_listing(run, "summary");
 
-    for (const std::vector<std::string>& row : summary.rows)
+    for (const std::vector<std::string>& row : summary.m_rows)
     {
         if ( (!row.empty()) &&
              (row[0] == "revisits") )
@@ -273,10 +273,10 @@ bool tests_workbench_update()
     wb::update(bench, carrying("step_limit", std::string("100000")));
     wb::update(bench, bare("run"));
 
-    const wb::run_record& failed = bench.runs.back();
+    const wb::DRunRecord& failed = bench.runs.back();
 
     if ( (bench.runs.size() != 1u)                               ||
-         (bench.step != failed.recognition.far.step)             ||
+         (bench.step != failed.m_recognition.m_far.m_step)             ||
          (!bench.status_error) )
     {
         return false;

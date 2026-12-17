@@ -70,8 +70,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../cpp/djinterp.hpp"                         // framework root
 #include "../../modules/parse/cpp/cli/arg_parser/arg_common.hpp"  // DCString,
-                                                                  // status,
-                                                                  // scratch
+                                                                  // DStatus,
+                                                                  // DScratch
 #include "./c/cli_io.h"                                   // d_cli_free
 #include "./c/cli_plugin.h"                               // the C calls,
                                                           // dj_cli_module
@@ -129,7 +129,7 @@ executable_path(
  *         directory held it; std::bad_alloc, as std::string throws it,
  *         when a string cannot be made.
  */
-status
+DStatus
 find_plugin(
     DCString     _program,
     DCString     _name,
@@ -175,7 +175,7 @@ public:
      * @return the C call's status: ok when loaded; std::bad_alloc, as
      *         std::string throws it, when `_why` cannot be made.
      */
-    status load(
+    DStatus load(
         DCString     _path,
         DCString     _program,
         DCString     _version,
@@ -276,7 +276,7 @@ find_plugin
 touched, so that a std::bad_alloc leaks nothing.
 */
 inline
-status
+DStatus
 find_plugin(
     DCString     _program,
     DCString     _name,
@@ -285,13 +285,13 @@ find_plugin(
     std::string& _searched
 )
 {
-    ::djinterp::parse::cli::internal::scratch found;
-    ::djinterp::parse::cli::internal::scratch searched;
+    ::djinterp::parse::cli::internal::DScratch found;
+    ::djinterp::parse::cli::internal::DScratch searched;
     const char* const executable = ( (_executable.get() != D_NULLPTR) &&
                                      (_executable.get()[0] != '\0') )
                                    ? _executable.get()
                                    : D_NULLPTR;
-    const status      result(d_cli_plugin_find(_program.get(),
+    const DStatus      result(d_cli_plugin_find(_program.get(),
                                                _name.get(),
                                                executable,
                                                found.get(),
@@ -333,18 +333,18 @@ DPluginModule::load
 is copied out.
 */
 inline
-status DPluginModule::load(
+DStatus DPluginModule::load(
     DCString     _path,
     DCString     _program,
     DCString     _version,
     std::string& _why
 )
 {
-    ::djinterp::parse::cli::internal::scratch why;
+    ::djinterp::parse::cli::internal::DScratch why;
 
     d_cli_module_unload(&m_module);
 
-    const status result(d_cli_module_load(&m_module,
+    const DStatus result(d_cli_module_load(&m_module,
                                           _path.get(),
                                           _program.get(),
                                           _version.get(),

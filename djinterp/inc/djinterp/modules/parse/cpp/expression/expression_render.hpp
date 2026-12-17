@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_render.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -78,28 +78,28 @@ NS_DJINTERP
 
 NS_INTERNAL
 
-    // render_carrier
+    // DRenderCarrier
     //   type: the result of rendering one sub-term.
-    struct render_carrier
+    struct DRenderCarrier
     {
-        std::string text;
-        int         precedence;
-        bool        atomic;
+        std::string m_text;
+        int         m_precedence;
+        bool        m_atomic;
 
-        render_carrier()
-            : text       ()
-            , precedence (0)
-            , atomic     (true)
+        DRenderCarrier()
+            : m_text       ()
+            , m_precedence (0)
+            , m_atomic     (true)
         {}
 
-        render_carrier(
+        DRenderCarrier(
             const std::string& _text,
             int                _precedence,
             bool               _atomic
         )
-            : text       (_text)
-            , precedence (_precedence)
-            , atomic     (_atomic)
+            : m_text       (_text)
+            , m_precedence (_precedence)
+            , m_atomic     (_atomic)
         {}
     };
 
@@ -137,24 +137,24 @@ NS_INTERNAL
     // operator associates toward.
     inline bool
     needs_parens(
-        const render_carrier& _child,
+        const DRenderCarrier& _child,
         int                   _parent_precedence,
-        associativity         _assoc,
+        DAssociativity         _assoc,
         std::size_t           _position,
         std::size_t           _arity
     )
     {
-        if (_child.atomic)
+        if (_child.m_atomic)
         {
             return false;
         }
 
-        if (_child.precedence > _parent_precedence)
+        if (_child.m_precedence > _parent_precedence)
         {
             return false;
         }
 
-        if (_child.precedence < _parent_precedence)
+        if (_child.m_precedence < _parent_precedence)
         {
             return true;
         }
@@ -179,29 +179,29 @@ NS_INTERNAL
     //   helper: a child's text, parenthesized iff the rule demands.
     inline std::string
     wrap(
-        const render_carrier& _child,
+        const DRenderCarrier& _child,
         int                   _parent_precedence,
-        associativity         _assoc,
+        DAssociativity         _assoc,
         std::size_t           _position,
         std::size_t           _arity
     )
     {
         if (needs_parens(_child, _parent_precedence, _assoc, _position, _arity))
         {
-            return "(" + _child.text + ")";
+            return "(" + _child.m_text + ")";
         }
 
-        return _child.text;
+        return _child.m_text;
     }
 
     // render_functional
     //   helper: the unambiguous functional form  head(a, b, ...)  - the
     // fallback layout, and itself a primary (atomic), so it never needs
     // outer parentheses.
-    inline render_carrier
+    inline DRenderCarrier
     render_functional(
         const std::string&                 _head,
-        const std::vector<render_carrier>& _children
+        const std::vector<DRenderCarrier>& _children
     )
     {
         std::string _text = _head + "(";
@@ -213,12 +213,12 @@ NS_INTERNAL
                 _text += ", ";
             }
 
-            _text += _children[_i].text;
+            _text += _children[_i].m_text;
         }
 
         _text += ")";
 
-        return render_carrier(_text, 0, true);
+        return DRenderCarrier(_text, 0, true);
     }
 
 NS_END  // internal
@@ -243,27 +243,27 @@ D_NODISCARD
 std::string
 render
 (
-    const expression<OpId, Atom>& _expression,
+    const DExpression<OpId, Atom>& _expression,
     const Signature&               _signature,
     AtomRenderer                    _atom_renderer
 )
 {
-    internal::render_carrier _result =
-        evaluate<internal::render_carrier, OpId, Atom>(
+    internal::DRenderCarrier _result =
+        evaluate<internal::DRenderCarrier, OpId, Atom>(
             _expression,
             // on_leaf - the atom's own text, atomic
-            [_atom_renderer](const Atom& _atom) -> internal::render_carrier
+            [_atom_renderer](const Atom& _atom) -> internal::DRenderCarrier
             {
-                return internal::render_carrier(
+                return internal::DRenderCarrier(
                     _atom_renderer(_atom), 0, true);
             },
             // on_apply - lay the operator out around its rendered children
             [&_signature]
             (const OpId&                                   _op,
-             const std::vector<internal::render_carrier>&    _children)
-                -> internal::render_carrier
+             const std::vector<internal::DRenderCarrier>&    _children)
+                -> internal::DRenderCarrier
             {
-                const operator_descriptor* _descriptor =
+                const DOperatorDescriptor* _descriptor =
                     _signature.describe(_op);
 
                 const std::size_t _n = _children.size();
@@ -275,52 +275,52 @@ render
                 }
 
                 const std::string _spelling =
-                    (_descriptor->spelling != nullptr)
-                        ? _descriptor->spelling
+                    (_descriptor->m_spelling != nullptr)
+                        ? _descriptor->m_spelling
                         : "";
-                const int           _precedence = _descriptor->precedence;
-                const associativity _assoc      = _descriptor->assoc;
+                const int           _precedence = _descriptor->m_precedence;
+                const DAssociativity _assoc      = _descriptor->m_assoc;
 
                 // infix binary:  left OP right
-                if ((_descriptor->fix == DFixInfix) && (_n == 2))
+                if ((_descriptor->m_fix == DFixInfix) && (_n == 2))
                 {
                     std::string _l = internal::wrap(
                         _children[0], _precedence, _assoc, 0, _n);
                     std::string _r = internal::wrap(
                         _children[1], _precedence, _assoc, 1, _n);
 
-                    return internal::render_carrier(
+                    return internal::DRenderCarrier(
                         _l + " " + _spelling + " " + _r, _precedence, false);
                 }
 
                 // prefix unary:  OP operand
-                if ((_descriptor->fix == DFixPrefix) && (_n == 1))
+                if ((_descriptor->m_fix == DFixPrefix) && (_n == 1))
                 {
                     std::string _a = internal::wrap(
                         _children[0], _precedence, _assoc, 0, _n);
                     std::string _gap = internal::ends_word(_spelling)
                         ? " " : "";
 
-                    return internal::render_carrier(
+                    return internal::DRenderCarrier(
                         _spelling + _gap + _a, _precedence, false);
                 }
 
                 // postfix unary:  operand OP
-                if ((_descriptor->fix == DFixPostfix) && (_n == 1))
+                if ((_descriptor->m_fix == DFixPostfix) && (_n == 1))
                 {
                     std::string _a = internal::wrap(
                         _children[0], _precedence, _assoc, 0, _n);
                     std::string _gap = internal::starts_word(_spelling)
                         ? " " : "";
 
-                    return internal::render_carrier(
+                    return internal::DRenderCarrier(
                         _a + _gap + _spelling, _precedence, false);
                 }
 
                 // nullary:  a bare constant symbol (atomic)
-                if ((_descriptor->fix == DFixNullary) && (_n == 0))
+                if ((_descriptor->m_fix == DFixNullary) && (_n == 0))
                 {
-                    return internal::render_carrier(
+                    return internal::DRenderCarrier(
                         _spelling, _precedence, true);
                 }
 
@@ -329,7 +329,7 @@ render
                 return internal::render_functional(_spelling, _children);
             });
 
-    return _result.text;
+    return _result.m_text;
 }
 
 NS_END  // djinterp

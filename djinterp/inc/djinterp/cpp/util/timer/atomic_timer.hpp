@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/util/timer/atomic_timer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -115,10 +115,10 @@ private:
     using base_type = DTimer<Clock, Duration>;
     using rep       = typename Duration::rep;
 
-    static_assert( (std::is_integral<rep>::value) &&
-                   (std::is_signed<rep>::value),
-                   "DAtomicTimer: the duration's rep must be a signed "
-                   "integer, so the state fits one atomic word" );
+    D_STATIC_ASSERT(( (std::is_integral<rep>::value) &&
+                      (std::is_signed<rep>::value) ),
+                    "DAtomicTimer: the duration's rep must be a signed "
+                    "integer, so the state fits one atomic word");
 
 public:
     using clock_type    = Clock;
@@ -128,7 +128,7 @@ public:
     // max_ticks
     //   constant: the most ticks a DAtomicTimer holds: half the rep's range,
     // so that v and the running bit fit one word.
-    static constexpr rep max_ticks = std::numeric_limits<rep>::max() / 2;
+    static D_CONSTEXPR_VAR rep max_ticks = std::numeric_limits<rep>::max() / 2;
 
     // 1.1.1
     // Construction
@@ -136,7 +136,7 @@ public:
     /**
      * @brief Makes a stopped timer at zero, with no limit.
      */
-    DAtomicTimer() noexcept
+    DAtomicTimer() D_NOEXCEPT
         : m_state(0),
           m_max(Duration::zero()),
           m_has_max(false)
@@ -151,20 +151,11 @@ public:
     explicit
     DAtomicTimer(
         Duration _max
-    ) noexcept
+    ) D_NOEXCEPT
         : m_state(0),
           m_max(_max),
           m_has_max(true)
     {}
-
-    // not copyable: the state is atomic
-    DAtomicTimer(
-        const DAtomicTimer&
-    ) = delete;
-
-    DAtomicTimer& operator=(
-        const DAtomicTimer&
-    ) = delete;
 
     // 1.1.2
     // Operations
@@ -173,7 +164,7 @@ public:
      * @brief Starts or resumes the timer; does nothing if it is running or
      *        expired.
      */
-    void start() noexcept
+    void start() D_NOEXCEPT
     {
         (void)try_start();
 
@@ -184,7 +175,7 @@ public:
      * @brief Stops the timer, closing the open interval into the elapsed
      *        time; does nothing if it is not running.
      */
-    void stop() noexcept
+    void stop() D_NOEXCEPT
     {
         (void)try_stop();
 
@@ -200,7 +191,7 @@ public:
      * @return `true` when this call started the timer; `false` when it was
      *         running or expired.
      */
-    bool try_start() noexcept
+    bool try_start() D_NOEXCEPT
     {
         rep state = m_state.load(std::memory_order_acquire);
 
@@ -246,7 +237,7 @@ public:
      * @return `true` when this call stopped the timer; `false` when it was
      *         not running.
      */
-    bool try_stop() noexcept
+    bool try_stop() D_NOEXCEPT
     {
         rep state = m_state.load(std::memory_order_acquire);
 
@@ -284,7 +275,7 @@ public:
      *
      * @post The timer is stopped at zero; its limit is unchanged.
      */
-    void reset() noexcept
+    void reset() D_NOEXCEPT
     {
         m_state.store(0,
                       std::memory_order_release);
@@ -302,7 +293,7 @@ public:
      */
     bool increment(
         Duration _amount
-    ) noexcept
+    ) D_NOEXCEPT
     {
         return m_step(_amount.count(),
                       false);
@@ -320,7 +311,7 @@ public:
      */
     bool decrement(
         Duration _amount
-    ) noexcept
+    ) D_NOEXCEPT
     {
         return m_step(_amount.count(),
                       true);
@@ -335,7 +326,7 @@ public:
      */
     int compare(
         const self_type& _other
-    ) const noexcept
+    ) const D_NOEXCEPT
     {
         const Duration mine   = elapsed();
         const Duration theirs = _other.elapsed();
@@ -353,7 +344,7 @@ public:
      */
     bool merge(
         const self_type& _other
-    ) noexcept
+    ) D_NOEXCEPT
     {
         return increment(_other.elapsed());
     }
@@ -366,7 +357,7 @@ public:
      */
     bool merge(
         const base_type& _other
-    ) noexcept
+    ) D_NOEXCEPT
     {
         return increment(_other.elapsed());
     }
@@ -380,7 +371,7 @@ public:
      * @return the elapsed time, reading the clock only when the timer is
      *         running.
      */
-    Duration elapsed() const noexcept
+    Duration elapsed() const D_NOEXCEPT
     {
         const rep state = m_state.load(std::memory_order_acquire);
 
@@ -394,7 +385,7 @@ public:
      *
      * @return the limit, or zero when none is set.
      */
-    Duration max() const noexcept
+    Duration max() const D_NOEXCEPT
     {
         return m_max;
     }
@@ -404,7 +395,7 @@ public:
      *
      * @return `true` when the timer can expire.
      */
-    bool has_max() const noexcept
+    bool has_max() const D_NOEXCEPT
     {
         return m_has_max;
     }
@@ -414,7 +405,7 @@ public:
      *
      * @return the running bit of one load.
      */
-    bool running() const noexcept
+    bool running() const D_NOEXCEPT
     {
         return m_running_of(m_state.load(std::memory_order_acquire));
     }
@@ -425,7 +416,7 @@ public:
      * @return `true` when a limit is set and the elapsed time meets or
      *         exceeds it.
      */
-    bool expired() const noexcept
+    bool expired() const D_NOEXCEPT
     {
         return ( (m_has_max) &&
                  (m_max <= elapsed()) );
@@ -437,7 +428,7 @@ public:
      * @return the limit less the elapsed time; zero when no limit is set or
      *         the timer is expired.
      */
-    Duration remaining() const noexcept
+    Duration remaining() const D_NOEXCEPT
     {
         // no limit to approach
         if (!m_has_max)
@@ -451,6 +442,11 @@ public:
     }
 
 private:
+    // not copyable: the state is atomic
+    D_DELETED_FN(DAtomicTimer(const DAtomicTimer&))
+
+    D_DELETED_FN(DAtomicTimer& operator=(const DAtomicTimer&))
+
     // 1.1.4
     // The state word
 
@@ -460,7 +456,7 @@ private:
      * @return the reading, in ticks of Duration since the clock's epoch.
      */
     static
-    rep m_now_ticks() noexcept
+    rep m_now_ticks() D_NOEXCEPT
     {
         return std::chrono::duration_cast<Duration>(
                    Clock::now().time_since_epoch()).count();
@@ -474,11 +470,11 @@ private:
      * @param[in] _is_running  whether an interval is open.
      * @return 2 * `_v` + `_is_running`.
      */
-    static constexpr
+    static D_CONSTEXPR
     rep m_encode(
         rep  _v,
         bool _is_running
-    ) noexcept
+    ) D_NOEXCEPT
     {
         return static_cast<rep>( (_v * 2) + ( (_is_running) ? 1 : 0 ) );
     }
@@ -489,10 +485,10 @@ private:
      * @param[in] _state  the word.
      * @return its running bit.
      */
-    static constexpr
+    static D_CONSTEXPR
     bool m_running_of(
         rep _state
-    ) noexcept
+    ) D_NOEXCEPT
     {
         return ( (_state % 2) != 0 );
     }
@@ -503,10 +499,10 @@ private:
      * @param[in] _state  the word.
      * @return (`_state` - its running bit) / 2, exact for either sign.
      */
-    static constexpr
+    static D_CONSTEXPR
     rep m_value_of(
         rep _state
-    ) noexcept
+    ) D_NOEXCEPT
     {
         return static_cast<rep>(
                    (_state - ( (m_running_of(_state)) ? 1 : 0 )) / 2 );
@@ -531,7 +527,7 @@ private:
         rep   _lo,
         rep   _hi,
         bool& _is_exact
-    ) noexcept
+    ) D_NOEXCEPT
     {
         // past the rep's top: held at the upper bound
         if ( (rep(0) < _b) &&
@@ -592,7 +588,7 @@ private:
         rep   _lo,
         rep   _hi,
         bool& _is_exact
-    ) noexcept
+    ) D_NOEXCEPT
     {
         // every other amount negates safely
         if (_b != std::numeric_limits<rep>::min())
@@ -629,7 +625,7 @@ private:
     rep m_time_of(
         rep _state,
         rep _now
-    ) noexcept
+    ) D_NOEXCEPT
     {
         bool is_exact = true;
 
@@ -658,7 +654,7 @@ private:
     bool m_step(
         rep  _amount,
         bool _is_decrement
-    ) noexcept
+    ) D_NOEXCEPT
     {
         rep  state   = m_state.load(std::memory_order_acquire);
         rep  now     = 0;
@@ -729,7 +725,8 @@ private:
 #if !D_ENV_LANG_IS_CPP17_OR_HIGHER
     template<typename Clock,
              typename Duration>
-    constexpr typename Duration::rep DAtomicTimer<Clock, Duration>::max_ticks;
+    D_CONSTEXPR_VAR typename Duration::rep
+    DAtomicTimer<Clock, Duration>::max_ticks;
 #endif  // !D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 NS_END  // djinterp

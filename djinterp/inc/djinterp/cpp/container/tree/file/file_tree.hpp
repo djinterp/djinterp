@@ -1,59 +1,71 @@
 /*******************************************************************************
 * djinterp [container]                                             file_tree.hpp
 *
-* File tree umbrella:
-*   The single public entry point.  Including this header pulls in the
+* DFileTree: a filesystem tree, scanned by the host's backend.
+*   The single public entry point. Including this header pulls in the
 * OS-independent core (file_tree_common.hpp), the backend configuration
-* (cfg_filesys.h), and every scanner backend that has been ENABLED for
-* this build, then exposes one selectable type:
+* (cfg_filesys.h), and every scanner backend that has been enabled for this
+* build, then exposes one selectable type:
+*       DFileTree<DOperatingSystem OS = DOperatingSystem::automatic>
+*   The OS template parameter chooses the scan backend. Passing no argument
+* selects DOperatingSystem::automatic, which resolves at compile time to the
+* backend matching the detected D_ENV_OS_ID. A trailing Options... pack carries
+* the framework's per-axis options (container_options.hpp) through to
+* file_tree_core; it is trailing, so every existing instantiation keeps
+* compiling untouched.
+*   Fail-safe backend selection. A foreign backend is hidden by default. Naming
+* a backend that has not been enabled is a compile error, not a silent no-op -
+* you cannot accidentally build code that can never run on the current host:
+*       // on a Linux build, with no config flags set:
+*       DFileTree<DOperatingSystem::windows10> t;   // error: backend disabled
+*   To deliberately allow a foreign backend (e.g. for a cross-compile or a host
+* abstraction layer), opt in before including this header - either with a
+* #define or a -D on the command line. See cfg_filesys.h:
+*       #define D_CFG_FILESYS_ALLOW_WINDOWS 1
+*       #include "file_tree.hpp"
+*       DFileTree<DOperatingSystem::windows10> t;   // now permitted
+*   The native backend (matching D_ENV_OS_ID) is always enabled; you can always
+* build for the platform you are on.
 *
-*       file_tree<operating_system OS = operating_system::automatic>
+* HOW TO USE
+* ----------
+*   Include it, declare a DFileTree<> (the detected backend) or
+* DFileTree<DOperatingSystem::X>, scan(path), and resolve, read and walk the
+* nodes.
+*     #include "file_tree.hpp"
+*     using namespace djinterp;
+*     DFileTree<> ft;                       // automatic -> detected backend
+*     ft.scan("/home/me/project");
+*     DFileNodeId n = ft.resolve("src/core/main.cpp");
+*     std::string p = ft.full_path(n);
 *
-*   The OS template parameter chooses the scan backend.  Passing no
-* argument selects operating_system::automatic, which resolves at
-* compile time to the backend matching the detected D_ENV_OS_ID.  A trailing
-* Options... pack carries the framework's per-axis options
-* (container_options.hpp) through to file_tree_core; it is trailing, so every
-* existing instantiation keeps compiling untouched.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-* Usage (native build):
-*
-*   #include "file_tree.hpp"
-*   using namespace djinterp;
-*
-*   file_tree<> ft;                       // automatic -> detected backend
-*   ft.scan("/home/me/project");
-*   file_node_id n = ft.resolve("src/core/main.cpp");
-*   std::string p = ft.full_path(n);
-*
-* Fail-safe backend selection:
-*   A foreign backend is HIDDEN by default.  Naming a backend that has
-* not been enabled is a COMPILE ERROR, not a silent no-op - you cannot
-* accidentally build code that can never run on the current host:
-*
-*   // on a Linux build, with no config flags set:
-*   file_tree<operating_system::windows10> t;   // ERROR: backend disabled
-*
-*   To deliberately allow a foreign backend (e.g. for a cross-compile or
-* a host abstraction layer), opt in BEFORE including this header - either
-* with a #define or a -D on the command line.  See cfg_filesys.h:
-*
-*   #define D_CFG_FILESYS_ALLOW_WINDOWS 1
-*   #include "file_tree.hpp"
-*   file_tree<operating_system::windows10> t;   // now permitted
-*
-*   The native backend (matching D_ENV_OS_ID) is always enabled; you can
-* always build for the platform you are on.
+* CONFIGURATION
+* -------------
+*   The D_CFG_FILESYS_ALLOW_* knobs (cfg_filesys.h) admit a foreign backend; the
+* native backend is always on. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
-#ifndef DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_HPP
-#define DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_HPP 1
+/*
+TABLE OF CONTENTS
+=================
+1.  os_scanner (operating_system -> scanner policy)
+    -----------------------------------------------
+2.  file_tree
+    ---------
+*/
+
+#ifndef DJINTERP_CONTAINER_TREE_FILE_TREE_HPP
+#define DJINTERP_CONTAINER_TREE_FILE_TREE_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -64,14 +76,12 @@
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "file_tree.hpp can only be used in C++ compilation mode"
-#endif
+#endif  // __cplusplus
 
 // djinterp
-#include "./file_tree_common.hpp"   // also pulls in cfg_filesys.h
+#include "./file_tree_common.hpp"  // also pulls in cfg_filesys.h
 
-// ----------------------------------------------------------------
-//  backend inclusion
-// ----------------------------------------------------------------
+// backend inclusion
 // Include each backend header that cfg_filesys.h has enabled for this
 // build.  The native backend is always enabled; foreign backends only
 // when the user opted in.  A disabled backend's header is NOT included,
@@ -83,34 +93,36 @@
 // make the repetition harmless.
 
 #if D_FILESYS_ENABLE_POSIX
-    #include "./file_tree_posix.hpp"
+    #include "./file_tree_posix.hpp"  // DPosixScanner
 #endif
 
 #if D_FILESYS_ENABLE_BSD
-    #include "./file_tree_bsd.hpp"
+    #include "./file_tree_bsd.hpp"  // DBsdScanner
 #endif
 
 #if D_FILESYS_ENABLE_LINUX
-    #include "./file_tree_linux.hpp"
+    #include "./file_tree_linux.hpp"  // DLinuxScanner
 #endif
 
 #if D_FILESYS_ENABLE_APPLE
-    #include "./file_tree_apple.hpp"
+    #include "./file_tree_apple.hpp"  // DFileNode, through file_tree_common.hpp
 #endif
 
 #if D_FILESYS_ENABLE_IOS
-    #include "./file_tree_ios.hpp"
+    #include "./file_tree_ios.hpp"  // DFileNode, through file_tree_common.hpp
 #endif
 
 #if D_FILESYS_ENABLE_WINDOWS
-    #include "./file_tree_windows.hpp"
+    #include "./file_tree_windows.hpp"  // DFileNode, through
+                                        // file_tree_common.hpp
 #endif
 
 NS_DJINTERP
 
-// ================================================================
-//  os_scanner  (operating_system -> scanner policy)
-// ================================================================
+
+//==============================================================================
+// 1.  os_scanner (operating_system -> scanner policy)
+//==============================================================================
 
 // disabled_backend_selected
 //   trait: dependent-false helper so the primary os_scanner template
@@ -244,9 +256,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// ================================================================
-//  file_tree
-// ================================================================
+
+//==============================================================================
+// 2.  file_tree
+//==============================================================================
 
 // DFileTree
 //   alias: the public, OS-parameterized file tree. Selects the scanner backend
@@ -261,8 +274,8 @@ NS_END  // internal
 // link and every file_node_id is a raw pointer into it. A djinterp pool
 // (memory/pool.hpp) never moves a slot; any other pool is a compile error (see
 // the guard in file_tree_common.hpp), not a crash later.
-template<DOperatingSystem OS    = DOperatingSystem::automatic,
-         typename         Pool = ::djinterp::DPool<DFileNode>,
+template<DOperatingSystem OS      = DOperatingSystem::automatic,
+         typename         Pool    = ::djinterp::DPool<DFileNode>,
          typename...      Options>
 using DFileTree =
     DFileTreeCore<typename internal::resolve_os<OS>::type,
@@ -270,8 +283,8 @@ using DFileTree =
                    Options...>;
 
 // old name, until 0.9.0-rc.1
-template<DOperatingSystem OS    = DOperatingSystem::automatic,
-         typename         Pool = ::djinterp::DPool<DFileNode>,
+template<DOperatingSystem OS      = DOperatingSystem::automatic,
+         typename         Pool    = ::djinterp::DPool<DFileNode>,
          typename...      Options>
 using file_tree = DFileTree<OS, Pool, Options...>;
 
@@ -289,4 +302,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_HPP
+#endif  // DJINTERP_CONTAINER_TREE_FILE_TREE_HPP

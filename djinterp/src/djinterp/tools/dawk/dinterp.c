@@ -27,28 +27,30 @@
 * path:      /src/djinterp/tools/dawk/dinterp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dinterp.h"  // corresponding header
 // djinterp
-#include "../../../../inc/djinterp/tools/dawk/dhost.h"    // dj_awk_host_function
+#include "../../../../inc/djinterp/tools/dawk/dhost.h"  // dj_awk_host_function
 #include "../../../../inc/djinterp/tools/dawk/dsource.h"  // dj_awk_source
 // std
 #include <limits.h>   // INT_MAX
 #include <math.h>     // sin, cos, atan2, exp, log, sqrt, floor, fmod
 #include <stdarg.h>   // va_list, va_start, va_copy, va_end
 #include <stdio.h>    // FILE, fopen, fgetc, printf, snprintf, vsnprintf
-#include <stdint.h>   // uintptr_t, UINTPTR_MAX, SIZE_MAX
 #include <stdlib.h>   // malloc, free, rand, srand
 #include <string.h>   // memcpy, memcmp, strcmp, strlen
 // djinterp
 #include "../../../../inc/djinterp/tools/dawk/dlex.h"    // d_awk_unescape
 #include "../../../../inc/djinterp/c/util/dregex.h"      // d_regex_search
 #include "../../../../inc/djinterp/tools/dawk/dvalue.h"  // dj_awk_value
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t,
+                                                       // UINTPTR_MAX, SIZE_MAX
 
 
 //==============================================================================
-// 1.  INTERNAL TYPES
+// 1.  INTERNAL TYPES AND CONSTANTS
 //==============================================================================
 
 // 1.1    Control flow
@@ -272,6 +274,22 @@ struct dj_internal_place
     size_t               field;
 };
 
+// 1.6    Constants
+//------------------------------------------------------------------------------
+// 1.6.1
+// D_INTERNAL_RS_REGEX
+//   constant: 1 where an RS of more than one character is a regular
+//   expression, as gawk, mawk and the one true awk take it; 0 under
+//   D_AWK_STRICT_POSIX, which keeps POSIX's first character. Tested at run
+//   time, so that d_internal_read_one is the same, and compiles, in both
+//   builds.
+#ifndef D_AWK_STRICT_POSIX
+    #define D_INTERNAL_RS_REGEX 1
+#else
+    #define D_INTERNAL_RS_REGEX 0
+#endif  // D_AWK_STRICT_POSIX
+
+// forward declarations
 /**
  * @brief Evaluates an expression.
  *
@@ -1440,12 +1458,11 @@ d_internal_set_field(
 )
 {
     size_t            length = 0;
-    const char* const text   = d_awk_value_text(
-                                   _value,
-                                   d_internal_special(_in,
-                                                      "CONVFMT",
-                                                      "%.6g"),
-                                   &length);
+    const char* const text   = d_awk_value_text(_value,
+                                                d_internal_special(_in,
+                                                                   "CONVFMT",
+                                                                   "%.6g"),
+                                                &length);
 
     // assigning the whole record discards the previous division
     if (_index == 0)
@@ -1657,12 +1674,11 @@ d_internal_subscript(
             return false;
         }
 
-        parts[at] = d_awk_value_text(
-                        cells[at],
-                        d_internal_special(_in,
-                                           "CONVFMT",
-                                           "%.6g"),
-                        &lengths[at]);
+        parts[at] = d_awk_value_text(cells[at],
+                                     d_internal_special(_in,
+                                                        "CONVFMT",
+                                                        "%.6g"),
+                                     &lengths[at]);
     }
 
     const char* const subsep = d_internal_special(_in,
@@ -2429,8 +2445,10 @@ d_internal_format(
     size_t argument = 1;
     bool   ok       = true;
 
-    for (size_t at = 0; ( (at < fmt_length) &&
-                          (ok) ); ++at)
+    for (size_t at = 0;
+         ( (at < fmt_length) &&
+           (ok) );
+         ++at)
     {
         // anything outside a conversion is copied through unchanged, and %%
         // is one percent sign
@@ -2631,12 +2649,12 @@ d_internal_format(
 
             default:
             {
-                const char* const text = d_awk_value_text(
-                    cell,
-                    d_internal_special(_in,
-                                       "CONVFMT",
-                                       "%.6g"),
-                    NULL);
+                const char* const text =
+                    d_awk_value_text(cell,
+                                     d_internal_special(_in,
+                                                        "CONVFMT",
+                                                        "%.6g"),
+                                     NULL);
 
                 spec[spec_length++] = 's';
                 spec[spec_length]   = '\0';
@@ -3312,8 +3330,10 @@ d_internal_builtin(
     const size_t         count   = (_node->count < 4u) ? _node->count : 4u;
     bool                 ok      = true;
 
-    for (size_t at = 0; ( (at < count) &&
-                          (ok) ); ++at)
+    for (size_t at = 0;
+         ( (at < count) &&
+           (ok) );
+         ++at)
     {
         args[at] = d_internal_acquire(_in);
         ok       = ( (args[at])                  &&
@@ -3354,12 +3374,12 @@ d_internal_builtin(
                     "substr") == 0)
     {
         size_t            length = 0;
-        const char* const text   = d_awk_value_text(
-                                       args[0],
-                                       d_internal_special(_in,
-                                                          "CONVFMT",
-                                                          "%.6g"),
-                                       &length);
+        const char* const text   =
+            d_awk_value_text(args[0],
+                             d_internal_special(_in,
+                                                "CONVFMT",
+                                                "%.6g"),
+                             &length);
 
         // POSIX counts the characters at positions m through m+n-1, so a
         // start before the string shortens the result.  mawk instead keeps
@@ -3407,8 +3427,10 @@ d_internal_builtin(
         double            found      = 0.0;
 
         // an empty needle is found at the first position
-        for (size_t at = 0; ( (pin_length <= hay_length)      &&
-                              (at + pin_length <= hay_length) ); ++at)
+        for (size_t at = 0;
+             ( (pin_length <= hay_length)      &&
+               (at + pin_length <= hay_length) );
+             ++at)
         {
             if (memcmp(&hay[at],
                        pin,
@@ -3542,11 +3564,10 @@ d_internal_builtin(
     {
         d_awk_value_set_number(
             _out,
-            (double)d_internal_stream_close(
-                _in,
-                d_awk_value_text(args[0],
-                                 NULL,
-                                 NULL)));
+            (double)d_internal_stream_close(_in,
+                                            d_awk_value_text(args[0],
+                                                             NULL,
+                                                             NULL)));
     }
     else if (strcmp(name,
                     "fflush") == 0)
@@ -3607,6 +3628,9 @@ d_internal_builtin(
  * @param[in]     _node  the call node.
  * @param[out]    _out   receives the result.
  * @return true if the call completed; false otherwise, with the error raised.
+ *
+ * Long as the function is found, its arity checked, its arguments evaluated and
+ * its result taken, each a few lines.
  */
 static
 bool
@@ -3669,8 +3693,10 @@ d_internal_call_host(
     }
 
     // each argument is evaluated, in order, into a cell of its own
-    for (; ( (ok)                   &&
-             (taken < _node->count) ); ++taken)
+    for (;
+         ( (ok)                   &&
+           (taken < _node->count) );
+         ++taken)
     {
         args[taken] = d_internal_acquire(_in);
         ok          = ( (args[taken])                  &&
@@ -3712,6 +3738,57 @@ d_internal_call_host(
 
     return ok;
 }
+
+#ifdef UINTPTR_MAX
+/**
+ * @brief Tells whether this run has used more stack than its budget.
+ *
+ * @param[in] _in  the interpreter.
+ * @return true when the run has used more than its stack budget; false
+ *         otherwise, and when the run set no marker.
+ *
+ * The distance from the marker set when the run began to a local of this
+ * call is how much stack the run has consumed, whichever way the stack
+ * grows.
+ */
+static
+bool
+d_internal_stack_spent(
+    const struct dj_awk_interp* _in
+)
+{
+    volatile char   marker = 0;
+    const uintptr_t here   = (uintptr_t)&marker;
+    const uintptr_t used   = (here < _in->stack_base)
+                           ? (_in->stack_base - here)
+                           : (here - _in->stack_base);
+
+    return ( (_in->stack_base != 0)     &&
+             (used > _in->stack_budget) );
+}
+
+#else
+
+/**
+ * @brief Tells whether this run has used more stack than its budget: never,
+ *        where the platform has no uintptr_t to measure the stack with; the
+ *        call count alone then bounds it.
+ *
+ * @param[in] _in  the interpreter.
+ * @return false.
+ */
+static
+bool
+d_internal_stack_spent(
+    const struct dj_awk_interp* _in
+)
+{
+    (void)_in;
+
+    return false;
+}
+
+#endif  // UINTPTR_MAX
 
 /**
  * @brief Calls a user-defined function.
@@ -3765,27 +3842,14 @@ d_internal_call(
                                "(setting interp.call-depth)");
     }
 
-#ifdef UINTPTR_MAX
-    // the count alone does not bound the stack: measure it.  The distance
-    // from the marker set when the run began is how much stack this run has
-    // consumed, whichever way the stack grows.
+    // the count alone does not bound the stack: measure it
+    if (d_internal_stack_spent(_in))
     {
-        volatile char   marker = 0;
-        const uintptr_t here   = (uintptr_t)&marker;
-        const uintptr_t used   = (here < _in->stack_base)
-                               ? (_in->stack_base - here)
-                               : (here - _in->stack_base);
-
-        if ( (_in->stack_base != 0)     &&
-             (used > _in->stack_budget) )
-        {
-            return d_internal_fail(_in,
-                                   "function call nesting would exhaust "
-                                   "the stack (setting "
-                                   "interp.stack-budget)");
-        }
+        return d_internal_fail(_in,
+                               "function call nesting would exhaust "
+                               "the stack (setting "
+                               "interp.stack-budget)");
     }
-#endif
 
     // grow the frame stack when it is full
     if (_in->frame_count == _in->frame_capacity)
@@ -3841,8 +3905,10 @@ d_internal_call(
     bool ok = true;
 
     // arguments bind in the caller's scope, before the frame is pushed
-    for (size_t at = 0; ( (at < count) &&
-                          (ok) ); ++at)
+    for (size_t at = 0;
+         ( (at < count) &&
+           (ok) );
+         ++at)
     {
         // a parameter past the supplied arguments is an empty local
         if (at >= _node->count)
@@ -3860,10 +3926,10 @@ d_internal_call(
         if (argument->kind == D_AWK_N_VAR)
         {
             size_t                    outer_at = 0;
-            struct dj_internal_frame* outer    = d_internal_local(
-                                                     _in,
-                                                     argument->text,
-                                                     &outer_at);
+            struct dj_internal_frame* outer    =
+                d_internal_local(_in,
+                                 argument->text,
+                                 &outer_at);
 
             if ( (outer)                   &&
                  (outer->arrays[outer_at]) )
@@ -3970,6 +4036,9 @@ d_internal_eval
 case returns.
   Long as awk has kinds of expression: each is a few lines, and splitting the
 switch would scatter one table.
+  Nested eight deep where division tests for zero: inside the dispatch on the
+node's kind, the binary case's two dispatches on the operator, each case its
+own block.
 */
 static
 bool
@@ -4286,10 +4355,9 @@ d_internal_eval(
                                                                     "%.6g");
                 size_t            left_length  = 0;
                 size_t            right_length = 0;
-                const char* const left_text    = d_awk_value_text(
-                                                     left,
-                                                     convfmt,
-                                                     &left_length);
+                const char* const left_text    = d_awk_value_text(left,
+                                                                  convfmt,
+                                                                  &left_length);
 
                 char* joined = malloc(left_length + 1u);
 
@@ -4301,10 +4369,10 @@ d_internal_eval(
                            left_text,
                            left_length);
 
-                    const char* const right_text = d_awk_value_text(
-                                                       right,
-                                                       convfmt,
-                                                       &right_length);
+                    const char* const right_text =
+                        d_awk_value_text(right,
+                                         convfmt,
+                                         &right_length);
 
                     char* grown = realloc(joined,
                                           left_length + right_length + 1u);
@@ -4358,12 +4426,12 @@ d_internal_eval(
             if (regex)
             {
                 size_t            length = 0;
-                const char* const text   = d_awk_value_text(
-                                               subject,
-                                               d_internal_special(_in,
-                                                                  "CONVFMT",
-                                                                  "%.6g"),
-                                               &length);
+                const char* const text   =
+                    d_awk_value_text(subject,
+                                     d_internal_special(_in,
+                                                        "CONVFMT",
+                                                        "%.6g"),
+                                     &length);
                 const bool        hit    = d_regex_test(regex,
                                                         text,
                                                         length);
@@ -4529,12 +4597,12 @@ d_internal_eval(
                     case D_AWK_TOK_EQ:
                     case D_AWK_TOK_NE:
                     {
-                        const int order = d_awk_value_compare(
-                            left,
-                            right,
-                            d_internal_special(_in,
-                                               "CONVFMT",
-                                               "%.6g"));
+                        const int order =
+                            d_awk_value_compare(left,
+                                                right,
+                                                d_internal_special(_in,
+                                                                   "CONVFMT",
+                                                                   "%.6g"));
                         bool      truth = false;
 
                         switch (_node->op)
@@ -5254,6 +5322,8 @@ d_internal_exec
   One case a statement kind; a loop, a function or a rule ends through the
 interpreter's flow, which each case checks.
   Long as awk has kinds of statement, for the reason d_internal_eval is.
+  Nested five deep where a for loop's step is run and checked, inside the
+loop's case of the dispatch on the statement's kind.
 */
 static
 bool
@@ -6226,11 +6296,10 @@ d_internal_read_regex(
         {
             _ahead->at = end;
 
-            return d_internal_hold_record(
-                       _in,
-                       &_ahead->bytes[_ahead->context],
-                       match.start - _ahead->context,
-                       _out_length);
+            return d_internal_hold_record(_in,
+                                          &_ahead->bytes[_ahead->context],
+                                          match.start - _ahead->context,
+                                          _out_length);
         }
 
         // at the end, what is left is the last record, and nothing left none
@@ -6388,9 +6457,9 @@ d_internal_next_stream(
 
     struct dj_awk_array* const argv = d_internal_array(_in,
                                                        "ARGV");
-    const double               argc = d_awk_value_number(
-                                          d_internal_cell(_in,
-                                                          "ARGC"));
+    const double               argc =
+        d_awk_value_number(d_internal_cell(_in,
+                                           "ARGC"));
 
     while ( (argv)                        &&
             ((double)_in->argv_at < argc) )
@@ -6516,9 +6585,9 @@ d_internal_read_one(
                                               "RS",
                                               "\n");
 
-#ifndef D_AWK_STRICT_POSIX
     // an RS of more than one character is a regular expression
-    if ( (rs[0] != '\0') &&
+    if ( (D_INTERNAL_RS_REGEX) &&
+         (rs[0] != '\0')       &&
          (rs[1] != '\0') )
     {
         return d_internal_read_rs(_in,
@@ -6527,8 +6596,6 @@ d_internal_read_one(
                                   rs,
                                   _out_length);
     }
-
-#endif  // D_AWK_STRICT_POSIX
 
     return d_internal_read_chars(_in,
                                  _stream,
@@ -6884,12 +6951,11 @@ d_internal_getline(
                                                     NULL,
                                                     &length);
 
-        stream = d_internal_stream_open(
-                     _in,
-                     text,
-                     (_node->op == D_AWK_TOK_LT)
-                         ? D_INTERNAL_STREAM_IN_FILE
-                         : D_INTERNAL_STREAM_IN_PIPE);
+        stream = d_internal_stream_open(_in,
+                                        text,
+                                        (_node->op == D_AWK_TOK_LT)
+                                            ? D_INTERNAL_STREAM_IN_FILE
+                                            : D_INTERNAL_STREAM_IN_PIPE);
         d_internal_release(_in,
                            name);
 
@@ -7123,6 +7189,8 @@ d_internal_run_rules(
 /*
 d_awk_interp_new
   Creates an interpreter over a parsed program.
+  Long as each special variable POSIX defines is given its default here, one
+after another, with ARGV.
 */
 struct dj_awk_interp*
 d_awk_interp_new(
@@ -7601,9 +7669,9 @@ d_awk_interp_add_text(
         return false;
     }
 
-    const double                   argc = d_awk_value_number(
-                                              d_internal_cell(_interp,
-                                                              "ARGC"));
+    const double                   argc =
+        d_awk_value_number(d_internal_cell(_interp,
+                                           "ARGC"));
     struct dj_internal_text* const text =
         &_interp->texts[_interp->text_count++];
 
@@ -7909,10 +7977,10 @@ d_awk_interp_set_environ(
             continue;
         }
 
-        struct dj_awk_value* const slot = d_awk_array_lookup(
-                                              array,
-                                              _vars[at],
-                                              (size_t)(split - _vars[at]));
+        struct dj_awk_value* const slot =
+            d_awk_array_lookup(array,
+                               _vars[at],
+                               (size_t)(split - _vars[at]));
 
         // an entry that cannot be stored is skipped rather than fatal
         if (slot)

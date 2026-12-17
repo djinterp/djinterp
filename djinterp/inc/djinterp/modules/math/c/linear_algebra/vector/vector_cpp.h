@@ -49,7 +49,7 @@ TABLE OF CONTENTS
 #include "../../core/float_order.h"  // d_internal_math_binade_of_*, _pow2_*:
                                      // the
                                      // scaling
-#include "../../core/math_common.h"  // D_MATH_FN
+#include "../../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE
 // the parts before this one whose names it uses
 #include "./vector_f.h"
 #include "./vector_dbl.h"
@@ -74,7 +74,7 @@ TABLE OF CONTENTS
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_fill(
     float* _out,
     size_t _count,
@@ -84,7 +84,7 @@ d_vector_fill(
     return d_vector_fill_f(_out, _count, _value);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_add(
     float*       _out,
     const float* _a,
@@ -95,7 +95,7 @@ d_vector_add(
     return d_vector_add_f(_out, _a, _b, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_sub(
     float*       _out,
     const float* _a,
@@ -106,7 +106,7 @@ d_vector_sub(
     return d_vector_sub_f(_out, _a, _b, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_scale(
     float*       _out,
     const float* _a,
@@ -117,7 +117,7 @@ d_vector_scale(
     return d_vector_scale_f(_out, _a, _s, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_divide(
     float*       _out,
     const float* _a,
@@ -128,7 +128,7 @@ d_vector_divide(
     return d_vector_divide_f(_out, _a, _s, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_negate(
     float*       _out,
     const float* _a,
@@ -138,7 +138,7 @@ d_vector_negate(
     return d_vector_negate_f(_out, _a, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_hadamard(
     float*       _out,
     const float* _a,
@@ -149,7 +149,7 @@ d_vector_hadamard(
     return d_vector_hadamard_f(_out, _a, _b, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_lerp(
     float*       _out,
     const float* _a,
@@ -161,7 +161,7 @@ d_vector_lerp(
     return d_vector_lerp_f(_out, _a, _b, _t, _count);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_vector_dot(
     const float* _a,
     const float* _b,
@@ -171,7 +171,7 @@ d_vector_dot(
     return d_vector_dot_f(_a, _b, _count);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_vector_dot_fast(
     const float* _a,
     const float* _b,
@@ -181,7 +181,7 @@ d_vector_dot_fast(
     return d_vector_dot_fast_f(_a, _b, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_cross(
     float*       _out,
     const float* _a,
@@ -191,7 +191,7 @@ d_vector_cross(
     return d_vector_cross_f(_out, _a, _b);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_cross_fast(
     float*       _out,
     const float* _a,
@@ -201,7 +201,7 @@ d_vector_cross_fast(
     return d_vector_cross_fast_f(_out, _a, _b);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_vector_sum(
     const float* _a,
     size_t       _count
@@ -210,7 +210,7 @@ d_vector_sum(
     return d_vector_sum_f(_a, _count);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_vector_sum_fast(
     const float* _a,
     size_t       _count
@@ -219,7 +219,7 @@ d_vector_sum_fast(
     return d_vector_sum_fast_f(_a, _count);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_vector_product(
     const float* _a,
     size_t       _count
@@ -228,7 +228,7 @@ d_vector_product(
     return d_vector_product_f(_a, _count);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_vector_min(
     const float* _a,
     size_t       _count
@@ -237,7 +237,7 @@ d_vector_min(
     return d_vector_min_f(_a, _count);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_vector_max(
     const float* _a,
     size_t       _count
@@ -246,7 +246,7 @@ d_vector_max(
     return d_vector_max_f(_a, _count);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_vector_norm_squared(
     const float* _a,
     size_t       _count
@@ -255,7 +255,7 @@ d_vector_norm_squared(
     return d_vector_norm_squared_f(_a, _count);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_norm_pure(
     const float* _a,
     size_t       _count
@@ -273,7 +273,7 @@ d_vector_norm(
     return d_vector_norm_f(_a, _count);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_vector_distance_squared(
     const float* _a,
     const float* _b,
@@ -283,7 +283,7 @@ d_vector_distance_squared(
     return d_vector_distance_squared_f(_a, _b, _count);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_distance_pure(
     const float* _a,
     const float* _b,
@@ -303,7 +303,7 @@ d_vector_distance(
     return d_vector_distance_f(_a, _b, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_normalize_pure(
     float*       _out,
     const float* _a,
@@ -323,7 +323,7 @@ d_vector_normalize(
     return d_vector_normalize_f(_out, _a, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_project(
     float*       _out,
     const float* _a,
@@ -334,7 +334,7 @@ d_vector_project(
     return d_vector_project_f(_out, _a, _onto, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_reject(
     float*       _out,
     const float* _a,
@@ -345,7 +345,7 @@ d_vector_reject(
     return d_vector_reject_f(_out, _a, _from, _count);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_cos_angle_pure(
     const float* _a,
     const float* _b,
@@ -365,7 +365,7 @@ d_vector_cos_angle(
     return d_vector_cos_angle_f(_a, _b, _count);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_angle_pure(
     const float* _a,
     const float* _b,
@@ -385,7 +385,7 @@ d_vector_angle(
     return d_vector_angle_f(_a, _b, _count);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_vector_equal(
     const float* _a,
     const float* _b,
@@ -395,7 +395,7 @@ d_vector_equal(
     return d_vector_equal_f(_a, _b, _count);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_vector_equals(
     const float* _a,
     const float* _b,
@@ -406,7 +406,7 @@ d_vector_equals(
     return d_vector_equals_f(_a, _b, _tolerance, _count);
 }
 
-D_MATH_FN struct dj_internal_vector_acc_f
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_vector_acc_f
 d_internal_vector_acc_of(
     float _c
 )
@@ -414,7 +414,7 @@ d_internal_vector_acc_of(
     return d_internal_vector_acc_of_f(_c);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_acc_add(
     struct dj_internal_vector_acc_f* _acc,
     float                            _a,
@@ -424,7 +424,7 @@ d_internal_vector_acc_add(
     return d_internal_vector_acc_add_f(_acc, _a, _x);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_acc_add_term(
     struct dj_internal_vector_acc_f* _acc,
     float                            _t
@@ -433,7 +433,7 @@ d_internal_vector_acc_add_term(
     return d_internal_vector_acc_add_term_f(_acc, _t);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_acc_round(
     struct dj_internal_vector_acc_f _acc,
     int                             _k
@@ -442,7 +442,7 @@ d_internal_vector_acc_round(
     return d_internal_vector_acc_round_f(_acc, _k);
 }
 
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_acc_scale(
     float  _largest,
     size_t _n
@@ -451,7 +451,7 @@ d_internal_vector_acc_scale(
     return d_internal_vector_acc_scale_f(_largest, _n);
 }
 
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_reach_of(
     float _v
 )
@@ -459,7 +459,7 @@ d_internal_vector_reach_of(
     return d_internal_vector_reach_of_f(_v);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_scaled(
     float _v,
     int   _k
@@ -468,7 +468,7 @@ d_internal_vector_scaled(
     return d_internal_vector_scaled_f(_v, _k);
 }
 
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_exponent_of(
     float _x
 )
@@ -476,7 +476,7 @@ d_internal_vector_exponent_of(
     return d_internal_vector_exponent_of_f(_x);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_add_pair(
     float* _x,
     float* _tail,
@@ -486,7 +486,7 @@ d_internal_vector_add_pair(
     return d_internal_vector_add_pair_f(_x, _tail, _d);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_fill(
     double* _out,
     size_t  _count,
@@ -496,7 +496,7 @@ d_vector_fill(
     return d_vector_fill_dbl(_out, _count, _value);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_add(
     double*       _out,
     const double* _a,
@@ -507,7 +507,7 @@ d_vector_add(
     return d_vector_add_dbl(_out, _a, _b, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_sub(
     double*       _out,
     const double* _a,
@@ -518,7 +518,7 @@ d_vector_sub(
     return d_vector_sub_dbl(_out, _a, _b, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_scale(
     double*       _out,
     const double* _a,
@@ -529,7 +529,7 @@ d_vector_scale(
     return d_vector_scale_dbl(_out, _a, _s, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_divide(
     double*       _out,
     const double* _a,
@@ -540,7 +540,7 @@ d_vector_divide(
     return d_vector_divide_dbl(_out, _a, _s, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_negate(
     double*       _out,
     const double* _a,
@@ -550,7 +550,7 @@ d_vector_negate(
     return d_vector_negate_dbl(_out, _a, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_hadamard(
     double*       _out,
     const double* _a,
@@ -561,7 +561,7 @@ d_vector_hadamard(
     return d_vector_hadamard_dbl(_out, _a, _b, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_lerp(
     double*       _out,
     const double* _a,
@@ -573,7 +573,7 @@ d_vector_lerp(
     return d_vector_lerp_dbl(_out, _a, _b, _t, _count);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_vector_dot(
     const double* _a,
     const double* _b,
@@ -583,7 +583,7 @@ d_vector_dot(
     return d_vector_dot_dbl(_a, _b, _count);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_vector_dot_fast(
     const double* _a,
     const double* _b,
@@ -593,7 +593,7 @@ d_vector_dot_fast(
     return d_vector_dot_fast_dbl(_a, _b, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_cross(
     double*       _out,
     const double* _a,
@@ -603,7 +603,7 @@ d_vector_cross(
     return d_vector_cross_dbl(_out, _a, _b);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_cross_fast(
     double*       _out,
     const double* _a,
@@ -613,7 +613,7 @@ d_vector_cross_fast(
     return d_vector_cross_fast_dbl(_out, _a, _b);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_vector_sum(
     const double* _a,
     size_t        _count
@@ -622,7 +622,7 @@ d_vector_sum(
     return d_vector_sum_dbl(_a, _count);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_vector_sum_fast(
     const double* _a,
     size_t        _count
@@ -631,7 +631,7 @@ d_vector_sum_fast(
     return d_vector_sum_fast_dbl(_a, _count);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_vector_product(
     const double* _a,
     size_t        _count
@@ -640,7 +640,7 @@ d_vector_product(
     return d_vector_product_dbl(_a, _count);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_vector_min(
     const double* _a,
     size_t        _count
@@ -649,7 +649,7 @@ d_vector_min(
     return d_vector_min_dbl(_a, _count);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_vector_max(
     const double* _a,
     size_t        _count
@@ -658,7 +658,7 @@ d_vector_max(
     return d_vector_max_dbl(_a, _count);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_vector_norm_squared(
     const double* _a,
     size_t        _count
@@ -667,7 +667,7 @@ d_vector_norm_squared(
     return d_vector_norm_squared_dbl(_a, _count);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_vector_norm_pure(
     const double* _a,
     size_t        _count
@@ -685,7 +685,7 @@ d_vector_norm(
     return d_vector_norm_dbl(_a, _count);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_vector_distance_squared(
     const double* _a,
     const double* _b,
@@ -695,7 +695,7 @@ d_vector_distance_squared(
     return d_vector_distance_squared_dbl(_a, _b, _count);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_vector_distance_pure(
     const double* _a,
     const double* _b,
@@ -715,7 +715,7 @@ d_vector_distance(
     return d_vector_distance_dbl(_a, _b, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_normalize_pure(
     double*       _out,
     const double* _a,
@@ -735,7 +735,7 @@ d_vector_normalize(
     return d_vector_normalize_dbl(_out, _a, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_project(
     double*       _out,
     const double* _a,
@@ -746,7 +746,7 @@ d_vector_project(
     return d_vector_project_dbl(_out, _a, _onto, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_reject(
     double*       _out,
     const double* _a,
@@ -757,7 +757,7 @@ d_vector_reject(
     return d_vector_reject_dbl(_out, _a, _from, _count);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_vector_cos_angle_pure(
     const double* _a,
     const double* _b,
@@ -777,7 +777,7 @@ d_vector_cos_angle(
     return d_vector_cos_angle_dbl(_a, _b, _count);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_vector_angle_pure(
     const double* _a,
     const double* _b,
@@ -797,7 +797,7 @@ d_vector_angle(
     return d_vector_angle_dbl(_a, _b, _count);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_vector_equal(
     const double* _a,
     const double* _b,
@@ -807,7 +807,7 @@ d_vector_equal(
     return d_vector_equal_dbl(_a, _b, _count);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_vector_equals(
     const double* _a,
     const double* _b,
@@ -818,7 +818,7 @@ d_vector_equals(
     return d_vector_equals_dbl(_a, _b, _tolerance, _count);
 }
 
-D_MATH_FN struct dj_internal_vector_acc_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_vector_acc_dbl
 d_internal_vector_acc_of(
     double _c
 )
@@ -826,7 +826,7 @@ d_internal_vector_acc_of(
     return d_internal_vector_acc_of_dbl(_c);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_acc_add(
     struct dj_internal_vector_acc_dbl* _acc,
     double                             _a,
@@ -836,7 +836,7 @@ d_internal_vector_acc_add(
     return d_internal_vector_acc_add_dbl(_acc, _a, _x);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_acc_add_term(
     struct dj_internal_vector_acc_dbl* _acc,
     double                             _t
@@ -845,7 +845,7 @@ d_internal_vector_acc_add_term(
     return d_internal_vector_acc_add_term_dbl(_acc, _t);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_vector_acc_round(
     struct dj_internal_vector_acc_dbl _acc,
     int                               _k
@@ -854,7 +854,7 @@ d_internal_vector_acc_round(
     return d_internal_vector_acc_round_dbl(_acc, _k);
 }
 
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_acc_scale(
     double _largest,
     size_t _n
@@ -863,7 +863,7 @@ d_internal_vector_acc_scale(
     return d_internal_vector_acc_scale_dbl(_largest, _n);
 }
 
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_reach_of(
     double _v
 )
@@ -871,7 +871,7 @@ d_internal_vector_reach_of(
     return d_internal_vector_reach_of_dbl(_v);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_vector_scaled(
     double _v,
     int    _k
@@ -880,7 +880,7 @@ d_internal_vector_scaled(
     return d_internal_vector_scaled_dbl(_v, _k);
 }
 
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_exponent_of(
     double _x
 )
@@ -888,7 +888,7 @@ d_internal_vector_exponent_of(
     return d_internal_vector_exponent_of_dbl(_x);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_add_pair(
     double* _x,
     double* _tail,
@@ -898,7 +898,7 @@ d_internal_vector_add_pair(
     return d_internal_vector_add_pair_dbl(_x, _tail, _d);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_fill(
     long double* _out,
     size_t       _count,
@@ -908,7 +908,7 @@ d_vector_fill(
     return d_vector_fill_ldbl(_out, _count, _value);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_add(
     long double*       _out,
     const long double* _a,
@@ -919,7 +919,7 @@ d_vector_add(
     return d_vector_add_ldbl(_out, _a, _b, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_sub(
     long double*       _out,
     const long double* _a,
@@ -930,7 +930,7 @@ d_vector_sub(
     return d_vector_sub_ldbl(_out, _a, _b, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_scale(
     long double*       _out,
     const long double* _a,
@@ -941,7 +941,7 @@ d_vector_scale(
     return d_vector_scale_ldbl(_out, _a, _s, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_divide(
     long double*       _out,
     const long double* _a,
@@ -952,7 +952,7 @@ d_vector_divide(
     return d_vector_divide_ldbl(_out, _a, _s, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_negate(
     long double*       _out,
     const long double* _a,
@@ -962,7 +962,7 @@ d_vector_negate(
     return d_vector_negate_ldbl(_out, _a, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_hadamard(
     long double*       _out,
     const long double* _a,
@@ -973,7 +973,7 @@ d_vector_hadamard(
     return d_vector_hadamard_ldbl(_out, _a, _b, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_lerp(
     long double*       _out,
     const long double* _a,
@@ -985,7 +985,7 @@ d_vector_lerp(
     return d_vector_lerp_ldbl(_out, _a, _b, _t, _count);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_vector_dot(
     const long double* _a,
     const long double* _b,
@@ -995,7 +995,7 @@ d_vector_dot(
     return d_vector_dot_ldbl(_a, _b, _count);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_vector_dot_fast(
     const long double* _a,
     const long double* _b,
@@ -1005,7 +1005,7 @@ d_vector_dot_fast(
     return d_vector_dot_fast_ldbl(_a, _b, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_cross(
     long double*       _out,
     const long double* _a,
@@ -1015,7 +1015,7 @@ d_vector_cross(
     return d_vector_cross_ldbl(_out, _a, _b);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_cross_fast(
     long double*       _out,
     const long double* _a,
@@ -1025,7 +1025,7 @@ d_vector_cross_fast(
     return d_vector_cross_fast_ldbl(_out, _a, _b);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_vector_sum(
     const long double* _a,
     size_t             _count
@@ -1034,7 +1034,7 @@ d_vector_sum(
     return d_vector_sum_ldbl(_a, _count);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_vector_sum_fast(
     const long double* _a,
     size_t             _count
@@ -1043,7 +1043,7 @@ d_vector_sum_fast(
     return d_vector_sum_fast_ldbl(_a, _count);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_vector_product(
     const long double* _a,
     size_t             _count
@@ -1052,7 +1052,7 @@ d_vector_product(
     return d_vector_product_ldbl(_a, _count);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_vector_min(
     const long double* _a,
     size_t             _count
@@ -1061,7 +1061,7 @@ d_vector_min(
     return d_vector_min_ldbl(_a, _count);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_vector_max(
     const long double* _a,
     size_t             _count
@@ -1070,7 +1070,7 @@ d_vector_max(
     return d_vector_max_ldbl(_a, _count);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_vector_norm_squared(
     const long double* _a,
     size_t             _count
@@ -1079,7 +1079,7 @@ d_vector_norm_squared(
     return d_vector_norm_squared_ldbl(_a, _count);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_norm_pure(
     const long double* _a,
     size_t             _count
@@ -1097,7 +1097,7 @@ d_vector_norm(
     return d_vector_norm_ldbl(_a, _count);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_vector_distance_squared(
     const long double* _a,
     const long double* _b,
@@ -1107,7 +1107,7 @@ d_vector_distance_squared(
     return d_vector_distance_squared_ldbl(_a, _b, _count);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_distance_pure(
     const long double* _a,
     const long double* _b,
@@ -1127,7 +1127,7 @@ d_vector_distance(
     return d_vector_distance_ldbl(_a, _b, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_normalize_pure(
     long double*       _out,
     const long double* _a,
@@ -1147,7 +1147,7 @@ d_vector_normalize(
     return d_vector_normalize_ldbl(_out, _a, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_project(
     long double*       _out,
     const long double* _a,
@@ -1158,7 +1158,7 @@ d_vector_project(
     return d_vector_project_ldbl(_out, _a, _onto, _count);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_reject(
     long double*       _out,
     const long double* _a,
@@ -1169,7 +1169,7 @@ d_vector_reject(
     return d_vector_reject_ldbl(_out, _a, _from, _count);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_cos_angle_pure(
     const long double* _a,
     const long double* _b,
@@ -1189,7 +1189,7 @@ d_vector_cos_angle(
     return d_vector_cos_angle_ldbl(_a, _b, _count);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_angle_pure(
     const long double* _a,
     const long double* _b,
@@ -1209,7 +1209,7 @@ d_vector_angle(
     return d_vector_angle_ldbl(_a, _b, _count);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_vector_equal(
     const long double* _a,
     const long double* _b,
@@ -1219,7 +1219,7 @@ d_vector_equal(
     return d_vector_equal_ldbl(_a, _b, _count);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_vector_equals(
     const long double* _a,
     const long double* _b,
@@ -1230,7 +1230,7 @@ d_vector_equals(
     return d_vector_equals_ldbl(_a, _b, _tolerance, _count);
 }
 
-D_MATH_FN struct dj_internal_vector_acc_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_vector_acc_ldbl
 d_internal_vector_acc_of(
     long double _c
 )
@@ -1238,7 +1238,7 @@ d_internal_vector_acc_of(
     return d_internal_vector_acc_of_ldbl(_c);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_acc_add(
     struct dj_internal_vector_acc_ldbl* _acc,
     long double                         _a,
@@ -1248,7 +1248,7 @@ d_internal_vector_acc_add(
     return d_internal_vector_acc_add_ldbl(_acc, _a, _x);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_acc_add_term(
     struct dj_internal_vector_acc_ldbl* _acc,
     long double                         _t
@@ -1257,7 +1257,7 @@ d_internal_vector_acc_add_term(
     return d_internal_vector_acc_add_term_ldbl(_acc, _t);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_acc_round(
     struct dj_internal_vector_acc_ldbl _acc,
     int                                _k
@@ -1266,7 +1266,7 @@ d_internal_vector_acc_round(
     return d_internal_vector_acc_round_ldbl(_acc, _k);
 }
 
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_acc_scale(
     long double _largest,
     size_t      _n
@@ -1275,7 +1275,7 @@ d_internal_vector_acc_scale(
     return d_internal_vector_acc_scale_ldbl(_largest, _n);
 }
 
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_reach_of(
     long double _v
 )
@@ -1283,7 +1283,7 @@ d_internal_vector_reach_of(
     return d_internal_vector_reach_of_ldbl(_v);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_scaled(
     long double _v,
     int         _k
@@ -1292,7 +1292,7 @@ d_internal_vector_scaled(
     return d_internal_vector_scaled_ldbl(_v, _k);
 }
 
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_exponent_of(
     long double _x
 )
@@ -1300,7 +1300,7 @@ d_internal_vector_exponent_of(
     return d_internal_vector_exponent_of_ldbl(_x);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_add_pair(
     long double* _x,
     long double* _tail,

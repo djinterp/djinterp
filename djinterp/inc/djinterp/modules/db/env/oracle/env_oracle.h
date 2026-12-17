@@ -19,10 +19,29 @@
 * 23), and minor releases carry patches.
 *   D_ENV_ORA_HAS_* are capability flags, D_ENV_ORA_OPTION_* licensed options,
 * D_ENV_ORA_VERSION_* the version and its parts, and D_ENV_ORA_IS_* the
-* releases. Sections 4 onward exist only when Oracle is detected. Settings
-* live in cfg_env_oracle.h: D_CFG_ENV_USING_ORACLE includes the OCI headers,
-* and D_CFG_ENV_ORA_CUSTOM switches to manual detection. This header also
-* includes env_db.h, for the base database detection.
+* releases. Sections 4 onward exist only when Oracle is detected.
+*
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through
+* oracle.hpp, which does, and read its flags with #if. D_ENV_ORA_DETECTED says
+* whether Oracle was found, D_ENV_ORA_VERSION_* which version, and
+* D_ENV_ORA_HAS_* and D_ENV_ORA_OPTION_* what it can do. env_db.h, for the base
+* detection, comes with it.
+*
+* OPTIONS
+* -------
+*   None at run time. The edition and the licensed options are assumed at
+* compile time, Enterprise with none, unless D_ENV_ORA_EDITION_* and
+* D_ENV_ORA_OPTION_* are defined first.
+*
+* CONFIGURATION
+* -------------
+*   cfg_env_oracle.h's: D_CFG_ENV_USING_ORACLE, 0 by default, includes the OCI
+* header named by D_CFG_ENV_ORACLE_C_PATH (<oci.h>), and in C++ the one named by
+* D_CFG_ENV_ORACLE_CPP_PATH (<occi.h>). D_CFG_ENV_ORA_CUSTOM skips detection for
+* the pre-defined D_ENV_ORA_DETECTED_* results; it is 1 by default wherever one
+* of them is defined.
 *
 *
 * path:      /inc/djinterp/modules/db/env/oracle/env_oracle.h
@@ -267,7 +286,7 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_ORACLE_ENV_ORACLE_H 1
 
 // djinterp
-#include "../../config/env/oracle/cfg_env_oracle.h"        // config
+#include "../../config/env/oracle/cfg_env_oracle.h"  // config
 #include "../env_db.h"  // base database detection (D_ENV_DB_*)
 
 

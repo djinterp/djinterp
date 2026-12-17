@@ -45,6 +45,32 @@
 * connection or the statement - carry their own. Edit the template, not
 * this file.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/sqlite/sqlite_face.hpp"
+*     using namespace djinterp::db;
+*     face::name_list names;
+*     db.list_tables(0, names);
+*     for (std::size_t i = 0; i < names.size(); ++i)
+*         std::puts(names[i]);
+*
+*   The example above opens a connection; the face releases the list, as it does
+* every list, row set, text and statement, when it goes.
+*
+* OPTIONS
+* -------
+*   The layer's own, passed as they are: its flags, enums and option structs.
+* face::runtime_format leaves a format built at run time unchecked, call by
+* call.
+*
+* CONFIGURATION
+* -------------
+*   cfg_db_face.h's D_CFG_DB_FACE_FORMAT_CHECK, 1 by default, checks a literal
+* format against its arguments at compile time, from C++20.
+* cfg_sqlite_common.h's D_CFG_SQLITE builds the layer over SQLite or as stubs;
+* the face is the same either way. C++98 and up; std::span and std::expected
+* forms where the level has them.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/sqlite/sqlite_face.hpp
 * link(s):   TBA
@@ -79,18 +105,19 @@ TABLE OF CONTENTS
     1.  Sizes and moves
 */
 
-#ifndef DJINTERP_DB_SQLITE_SQLITE_FACE_HPP
-#define DJINTERP_DB_SQLITE_SQLITE_FACE_HPP 1
+#ifndef DJINTERP_DB_SQLITE_FACE_HPP
+#define DJINTERP_DB_SQLITE_FACE_HPP 1
 
 // std
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../db_face.hpp"  // string_arg, text, the lists, the levels
-#include "../../c/sqlite/sqlite.h"                   // the layer
+#include "../db_face.hpp"           // string_arg, text, the lists, the levels
+#include "../../c/sqlite/sqlite.h"  // the layer
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t, INT64_MAX
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
+                                                          // INT64_MAX
 
 
 // std, by level: what the forms each level adds take and return
@@ -709,6 +736,33 @@ public:
     ) D_NOEXCEPT
     {
         return d_sqlite_result_message(_result);
+    }
+
+    static dj_db_vendor_kind
+    kind(
+        re_std::int32_t _result
+    ) D_NOEXCEPT
+    {
+        return d_sqlite_kind(_result);
+    }
+
+    static void
+    kind_set(
+        dj_db_kind_fn _fn,
+        void*         _user
+    ) D_NOEXCEPT
+    {
+        return d_sqlite_kind_set(_fn, _user);
+    }
+
+    static dj_db_vendor_kind
+    kind_default(
+        re_std::int32_t _result,
+        string_arg      _sqlstate,
+        void*           _user
+    ) D_NOEXCEPT
+    {
+        return d_sqlite_kind_default(_result, _sqlstate.c_str(), _user);
     }
 
     // 1.2.1.3
@@ -3020,4 +3074,4 @@ D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<sqlite>::value) &&
 
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_DB_SQLITE_SQLITE_FACE_HPP
+#endif  // DJINTERP_DB_SQLITE_FACE_HPP

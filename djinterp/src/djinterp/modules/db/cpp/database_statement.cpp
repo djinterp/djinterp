@@ -28,12 +28,13 @@
 #include <vector>     // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/modules/db/c/db_common.h"  // d_db_value_*,
-                                                       // dj_db_rows
-#include "../../../../../inc/djinterp/modules/db/cpp/database.hpp"  // value_to_string,
-                                                           // the exceptions
+                                                                 // dj_db_rows
+#include "../../../../../inc/djinterp/modules/db/cpp/database.hpp"  // value_to_string, the exceptions
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
-                                                       // int64_t, uint8_t
+                                                              // int64_t,
+                                                              // uint8_t
+
 
 NS_DJINTERP
 NS_DB

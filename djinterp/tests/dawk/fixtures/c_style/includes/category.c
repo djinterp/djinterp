@@ -3,4 +3,4 @@
 #include "./category.h"  // corresponding header
 
 
-int d_value = 0;
+int dj_value = 0;

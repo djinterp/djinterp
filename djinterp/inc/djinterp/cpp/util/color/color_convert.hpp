@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/util/color/color_convert.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -504,7 +504,7 @@ NS_INTERNAL
              typename = void>
     struct color_convert_impl
     {
-        D_STATIC_CONSTEXPR bool value = false;
+        static D_CONSTEXPR_VAR bool value = false;
     };
 
     // color_convert_impl (specialization)
@@ -516,7 +516,7 @@ NS_INTERNAL
                                 void_t<typename clean_t<From>::model_tag,
                                        typename clean_t<To>::model_tag>>
     {
-        D_STATIC_CONSTEXPR bool value = true;
+        static D_CONSTEXPR_VAR bool value = true;
     };
 
 NS_END  // internal
@@ -537,7 +537,7 @@ struct is_convertible_color
 // is_convertible_color<From, To>::value.
 template<typename From,
          typename To>
-D_STATIC_CONSTEXPR bool is_convertible_color_v =
+static D_CONSTEXPR_VAR bool is_convertible_color_v =
     is_convertible_color<From, To>::value;
 
 

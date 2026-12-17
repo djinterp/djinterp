@@ -59,7 +59,7 @@ TABLE OF CONTENTS
 #include "../../core/float_order.h"  // d_internal_math_binade_of_*, _pow2_*:
                                      // the
                                      // scaling
-#include "../../core/math_common.h"  // D_MATH_FN
+#include "../../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -93,7 +93,7 @@ TABLE OF CONTENTS
 // d_internal_vector_d2_two_sum
 //   _a + _b exactly, as high + low: Knuth's two-sum, which needs no order
 // between the operands' magnitudes.
-D_MATH_FN struct dj_internal_math_pair_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_dbl
 d_internal_vector_d2_two_sum(
     double _a,
     double _b
@@ -118,7 +118,7 @@ d_internal_vector_d2_two_sum(
 // factor is 0 or within 2^(EMIN/2 + P) to 2^(EMAX/2 - P) in magnitude, as
 // the kernels scale them, so that nothing overflows and the low part is
 // exact.
-D_MATH_FN struct dj_internal_math_pair_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_dbl
 d_internal_vector_d2_product(
     double _a,
     double _b
@@ -156,7 +156,7 @@ d_internal_vector_d2_product(
 // d_internal_vector_d2_short
 //   _a * _b as high + low where the product is exact in double, as a
 // product of two floats is (24 and 24 bits of 53): the product and 0.
-D_MATH_FN struct dj_internal_math_pair_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_dbl
 d_internal_vector_d2_short(
     double _a,
     double _b
@@ -173,7 +173,7 @@ d_internal_vector_d2_short(
 //   _x 2^_k, rounded once: in steps of at most 2^(EMAX - 1), so that no step
 // overflows or underflows before the last, which rounds where the result is
 // subnormal.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_vector_d2_scale(
     double _x,
     int    _k
@@ -210,7 +210,7 @@ d_internal_vector_d2_scale(
 //   _a * _b as high + low where the product is exact in long double, as a
 // product of two floats is in any long double of 48 bits or more: the
 // product and 0.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_vector_short_ldbl(
     long double _a,
     long double _b
@@ -225,7 +225,7 @@ d_internal_vector_short_ldbl(
 
 // d_internal_vector_scale_ldbl
 //   _x 2^_k, rounded once, in steps as d_internal_vector_d2_scale takes them.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_scale_ldbl(
     long double _x,
     int         _k
@@ -260,7 +260,7 @@ d_internal_vector_scale_ldbl(
 // 2.1    Element-wise arithmetic
 //------------------------------------------------------------------------------
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_fill_f(
     float* _out,
     size_t _count,
@@ -277,7 +277,7 @@ d_vector_fill_f(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_add_f(
     float*       _out,
     const float* _a,
@@ -295,7 +295,7 @@ d_vector_add_f(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_sub_f(
     float*       _out,
     const float* _a,
@@ -313,7 +313,7 @@ d_vector_sub_f(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_scale_f(
     float*       _out,
     const float* _a,
@@ -331,7 +331,7 @@ d_vector_scale_f(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_divide_f(
     float*       _out,
     const float* _a,
@@ -349,7 +349,7 @@ d_vector_divide_f(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_negate_f(
     float*       _out,
     const float* _a,
@@ -366,7 +366,7 @@ d_vector_negate_f(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_hadamard_f(
     float*       _out,
     const float* _a,
@@ -384,7 +384,7 @@ d_vector_hadamard_f(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_lerp_f(
     float*       _out,
     const float* _a,
@@ -422,7 +422,7 @@ d_vector_lerp_f(
 // negated where _minus and _t none but where _tailed: each product rounded,
 // then added, in order - d_vector_dot_fast_f's formula, for operands with a NaN
 // or an infinity.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_naive_f(
     float        _c,
     bool         _minus,
@@ -463,7 +463,7 @@ d_internal_vector_naive_f(
 // d_internal_vector_naive_sum_f
 //   sum_i _a[i _sa] as written, in order from +0: d_vector_sum_fast_f's
 // formula, for terms with a NaN or an infinity.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_naive_sum_f(
     const float* _a,
     size_t       _sa,
@@ -485,7 +485,7 @@ d_internal_vector_naive_sum_f(
 // d_internal_vector_largest_of_f
 //   the largest magnitude of the _n entries _v[i _stride], each finite: 0 where
 // each is 0.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_largest_of_f(
     const float* _v,
     size_t       _stride,
@@ -513,7 +513,7 @@ d_internal_vector_largest_of_f(
 // d_internal_vector_exponent_of_f
 //   the binade E of a finite nonzero _x, 2^E <= |_x| < 2^(E + 1): a subnormal
 // lifted into the normal range first.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_exponent_of_f(
     float _x
 )
@@ -534,7 +534,7 @@ d_internal_vector_exponent_of_f(
 // overflow nor lose their low parts - its square, rounded, from 2^(EMIN + 2P +
 // 1) to (1 - 2^-P) 2^(EMAX - 2P), bounds the range's own constants make with no
 // power to build - else 0.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_in_d2_reach_f(
     const float* _v,
     size_t       _stride,
@@ -579,7 +579,7 @@ d_internal_vector_in_d2_reach_f(
 // two-sums, the low parts and the two-sums' errors after, and the pair
 // renormalized - Ogita, Rump and Oishi's Dot2, the sum as accurate as one in
 // twice double's precision rounded once. An exact zero is +0.
-D_MATH_FN struct dj_internal_math_pair_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_dbl
 d_internal_vector_in_d2_sum_of_f(
     float        _c,
     bool         _minus,
@@ -667,7 +667,7 @@ d_internal_vector_in_d2_sum_of_f(
 // part's sign deciding. Each such midpoint is a value of double, so the high
 // part, the sum rounded to double rather than to long double, lies on one only
 // where it is the sum's own rounding or the sum is the midpoint.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_in_d2_round_f(
     struct dj_internal_math_pair_dbl _p,
     int                              _k
@@ -690,7 +690,7 @@ d_internal_vector_in_d2_round_f(
 // largest entry to [1, 2), and the pair back - or _c itself, where the
 // products' sum lies below half its rounding. Where an operand has a NaN or an
 // infinity, the formula as written (d_internal_vector_naive_f).
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_in_d2_dot_f(
     float        _c,
     bool         _minus,
@@ -778,7 +778,7 @@ d_internal_vector_in_d2_dot_f(
 // 2), exactly but where one falls into the subnormals, and the sum back. An
 // exact zero is +0; where a term is a NaN or an infinity, the terms summed as
 // written (d_internal_vector_naive_sum_f).
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_in_d2_sum_f(
     const float* _a,
     size_t       _sa,
@@ -851,7 +851,7 @@ d_internal_vector_in_d2_sum_f(
 //   *_x + *_tail += _d in double's pairs, then *_x the sum rounded once to
 // float (d_internal_vector_in_d2_round_f) and *_tail the rest, rounded to
 // float.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_in_d2_add_pair_f(
     float* _x,
     float* _tail,
@@ -879,7 +879,7 @@ d_internal_vector_in_d2_add_pair_f(
 // overflow nor lose their low parts - its square, rounded, from 2^(EMIN + 2P +
 // 1) to (1 - 2^-P) 2^(EMAX - 2P), bounds the range's own constants make with no
 // power to build - else 0.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_in_ld_reach_f(
     const float* _v,
     size_t       _stride,
@@ -926,7 +926,7 @@ d_internal_vector_in_ld_reach_f(
 // two-sums, the low parts and the two-sums' errors after, and the pair
 // renormalized - Ogita, Rump and Oishi's Dot2, the sum as accurate as one in
 // twice long double's precision rounded once. An exact zero is +0.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_vector_in_ld_sum_of_f(
     float        _c,
     bool         _minus,
@@ -1015,7 +1015,7 @@ d_internal_vector_in_ld_sum_of_f(
 // part's sign deciding. Each such midpoint is a value of long double, so the
 // high part, the sum rounded to long double rather than to long double, lies on
 // one only where it is the sum's own rounding or the sum is the midpoint.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_in_ld_round_f(
     struct dj_internal_math_pair_ldbl _p,
     int                               _k
@@ -1038,7 +1038,7 @@ d_internal_vector_in_ld_round_f(
 // its largest entry to [1, 2), and the pair back - or _c itself, where the
 // products' sum lies below half its rounding. Where an operand has a NaN or an
 // infinity, the formula as written (d_internal_vector_naive_f).
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_in_ld_dot_f(
     float        _c,
     bool         _minus,
@@ -1126,7 +1126,7 @@ d_internal_vector_in_ld_dot_f(
 // [1, 2), exactly but where one falls into the subnormals, and the sum back. An
 // exact zero is +0; where a term is a NaN or an infinity, the terms summed as
 // written (d_internal_vector_naive_sum_f).
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_in_ld_sum_f(
     const float* _a,
     size_t       _sa,
@@ -1200,7 +1200,7 @@ d_internal_vector_in_ld_sum_f(
 //   *_x + *_tail += _d in long double's pairs, then *_x the sum rounded once to
 // float (d_internal_vector_in_ld_round_f) and *_tail the rest, rounded to
 // float.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_in_ld_add_pair_f(
     float* _x,
     float* _tail,
@@ -1225,7 +1225,7 @@ d_internal_vector_in_ld_add_pair_f(
 //   of the _n entries _v[i _stride]: 2 where one is a NaN or an infinity, else
 // 1 where one leaves the range where Dekker's products of two such entries are
 // exact in the pairs the family sums in, else 0.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_reach_f(
     const float* _v,
     size_t       _stride,
@@ -1243,7 +1243,7 @@ d_internal_vector_reach_f(
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]), the products negated where
 // _minus and _t none but where _tailed, rounded once from Dot2's pair; the
 // formula as written where an operand has a NaN or an infinity.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_dot2_f(
     float        _c,
     bool         _minus,
@@ -1270,7 +1270,7 @@ d_internal_vector_dot2_f(
 //   d_internal_vector_dot2_f for operands its caller has found in range - each
 // of _a's, _x's and _t's entries of reach 0 and _c 0 - as a product's entries
 // are where both factors were found so once: no test, no scaling.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_dot2_direct_f(
     bool         _minus,
     const float* _a,
@@ -1298,7 +1298,7 @@ d_internal_vector_dot2_direct_f(
 // d_internal_vector_sum2_f
 //   sum_i _a[i _sa], rounded once from Sum2's pair; the terms as written where
 // one is a NaN or an infinity.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_sum2_f(
     const float* _a,
     size_t       _sa,
@@ -1315,7 +1315,7 @@ d_internal_vector_sum2_f(
 // d_internal_vector_add_pair_f
 //   *_x + *_tail += _d, the pair renormalized, its high part the sum rounded
 // once: how matrix.h's refinement carries a solution with its tail.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_add_pair_f(
     float* _x,
     float* _tail,
@@ -1349,7 +1349,7 @@ struct dj_internal_vector_acc_f
 
 // d_internal_vector_acc_of_f
 //   a running sum of _c alone.
-D_MATH_FN struct dj_internal_vector_acc_f
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_vector_acc_f
 d_internal_vector_acc_of_f(
     float _c
 )
@@ -1364,7 +1364,7 @@ d_internal_vector_acc_of_f(
 // d_internal_vector_acc_add_f
 //   *_acc plus _a _x, exactly: Dot2's step, each factor of reach 0
 // (d_internal_vector_reach_of_f) - the caller scales it first where it is not.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_acc_add_f(
     struct dj_internal_vector_acc_f* _acc,
     float                            _a,
@@ -1394,7 +1394,7 @@ d_internal_vector_acc_add_f(
 
 // d_internal_vector_acc_add_term_f
 //   *_acc plus _t, exactly: Sum2's step.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_acc_add_term_f(
     struct dj_internal_vector_acc_f* _acc,
     float                            _t
@@ -1420,7 +1420,7 @@ d_internal_vector_acc_add_term_f(
 // d_internal_vector_acc_round_f
 //   _acc's sum times 2^_k, rounded once to float (the round of the pairs the
 // family sums in): +0 for an exact zero.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_acc_round_f(
     struct dj_internal_vector_acc_f _acc,
     int                             _k
@@ -1457,7 +1457,7 @@ d_internal_vector_acc_round_f(
 // times it could pass the largest value of the pairs the family sums in, 0
 // where it could not. A caller of d_internal_vector_acc_add_term_f scales each
 // term by it (d_internal_vector_scaled_f) and rounds the sum back by it.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_acc_scale_f(
     float  _largest,
     size_t _n
@@ -1484,7 +1484,7 @@ d_internal_vector_acc_scale_f(
 //   _v's reach, as d_internal_vector_reach_f gives an operand's: 2 for a NaN or
 // an infinity, 1 outside the range where Dekker's products are exact, 0 within
 // it or for 0.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_vector_reach_of_f(
     float _v
 )
@@ -1495,7 +1495,7 @@ d_internal_vector_reach_of_f(
 // d_internal_vector_scaled_f
 //   _v 2^-_k, _k a finite value's binade or its negation, in two steps of
 // normal powers of 2: exact but where the result falls into the subnormals.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_scaled_f(
     float _v,
     int   _k
@@ -1511,7 +1511,7 @@ d_internal_vector_scaled_f(
 //   sum_i (_a[i _sa] 2^-_ka) (_x[i _sx] 2^-_kx), each entry finite, rounded
 // once from Dot2's pair: the scaled operands' dot, not scaled back, as the
 // projection takes it at the range's ends.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_dot2_scaled_f(
     const float* _a,
     size_t       _sa,
@@ -1552,7 +1552,7 @@ d_internal_vector_dot2_scaled_f(
 // d_vector_dot_f
 //   the sum of the _count products _a[i] _b[i], rounded once from Dot2's
 // pair; where an operand has a NaN or an infinity, d_vector_dot_fast_f's.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_vector_dot_f(
     const float* _a,
     const float* _b,
@@ -1566,7 +1566,7 @@ d_vector_dot_f(
 // d_vector_dot_fast_f
 //   the sum of the _count products as written: each product rounded, then
 // added, in order from +0.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_vector_dot_fast_f(
     const float* _a,
     const float* _b,
@@ -1591,7 +1591,7 @@ d_vector_dot_fast_f(
 // the two products are equal, the formula as written, whose 0 then keeps
 // the sign the arithmetic gives it. Where a factor is a NaN or an infinity,
 // Dot2's kernel gives the formula's value (d_internal_vector_naive_f).
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_difference_f(
     float _p,
     float _q,
@@ -1622,7 +1622,7 @@ d_internal_vector_difference_f(
 //   _out = _a x _b, each part the difference of its two products rounded
 // once from Dot2's pair (d_internal_vector_difference_f). _out may be _a or
 // _b.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_cross_f(
     float*       _out,
     const float* _a,
@@ -1644,7 +1644,7 @@ d_vector_cross_f(
 // d_vector_cross_fast_f
 //   _out = _a x _b as written: each part's two products rounded, then
 // subtracted. _out may be _a or _b.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_cross_fast_f(
     float*       _out,
     const float* _a,
@@ -1669,7 +1669,7 @@ d_vector_cross_fast_f(
 // d_vector_sum_f
 //   the sum of the _count terms, rounded once from Sum2's pair; where a term
 // is a NaN or an infinity, d_vector_sum_fast_f's.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_vector_sum_f(
     const float* _a,
     size_t       _count
@@ -1680,7 +1680,7 @@ d_vector_sum_f(
 
 // d_vector_sum_fast_f
 //   the sum of the _count terms as written, in order from +0.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_vector_sum_fast_f(
     const float* _a,
     size_t       _count
@@ -1697,7 +1697,7 @@ d_vector_sum_fast_f(
     return acc;
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_vector_product_f(
     const float* _a,
     size_t       _count
@@ -1714,7 +1714,7 @@ d_vector_product_f(
     return acc;
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_vector_min_f(
     const float* _a,
     size_t       _count
@@ -1734,7 +1734,7 @@ d_vector_min_f(
     return m;
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_vector_max_f(
     const float* _a,
     size_t       _count
@@ -1772,7 +1772,7 @@ d_vector_max_f(
 //   the largest magnitude of the _count entries _a[i] - _b[i], or _a[i]
 // where _b is NULL: 0 for the zero vector, and -1 where an entry is a NaN or
 // an infinity, for which nothing is scaled.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_largest_f(
     const float* _a,
     const float* _b,
@@ -1807,7 +1807,7 @@ d_internal_vector_largest_f(
 // its binade - as *_power, times *_pre, 2^P where _largest is subnormal and
 // is lifted first, else 1: an entry scaled by it, times *_pre and then over
 // *_power, is exact (but where it underflows, below the largest's rounding).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_power_of_f(
     float  _largest,
     float* _pre,
@@ -1838,7 +1838,7 @@ d_internal_vector_power_of_f(
 // d_internal_vector_scaled_entry_f
 //   entry _i of the vector - _a[_i] - _b[_i], or _a[_i] where _b is NULL -
 // times _pre, then over _power.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_scaled_entry_f(
     const float* _a,
     const float* _b,
@@ -1856,7 +1856,7 @@ d_internal_vector_scaled_entry_f(
 // d_internal_vector_scaled_sum_f
 //   the sum of the squares of the entries scaled by _pre and _power, as
 // d_vector_dot_fast_f sums: each square rounded, then added.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_scaled_sum_f(
     const float* _a,
     const float* _b,
@@ -1884,7 +1884,7 @@ d_internal_vector_scaled_sum_f(
 //   the sum of the squares as written (d_vector_dot_fast_f's): a sum of
 // terms that cannot cancel, within (n - 1) u of its value relatively, and
 // the bits the norms keep where they are in range (S256, S405).
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_vector_norm_squared_f(
     const float* _a,
     size_t       _count
@@ -1897,7 +1897,7 @@ d_vector_norm_squared_f(
 //   whether _norm, the root of a sum of squares, is in the range where no
 // square overflowed or lost its precision to underflow: at most the family's
 // largest value, and at least the root of its least normal over its epsilon.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_vector_in_range_pure_f(
     float _norm
 )
@@ -1914,7 +1914,7 @@ d_internal_vector_in_range_pure_f(
 // entries scaled by a power of two to a largest magnitude in [1, 2), scaled
 // back; _norm itself for the zero vector or where an entry is a NaN or an
 // infinity.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_rescued_pure_f(
     const float* _a,
     const float* _b,
@@ -1945,7 +1945,7 @@ d_internal_vector_rescued_pure_f(
     }
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_norm_pure_f(
     const float* _a,
     size_t       _count
@@ -1961,7 +1961,7 @@ d_internal_vector_norm_pure_f(
 //   whether _norm, the root of a sum of squares, is in the range where no
 // square overflowed or lost its precision to underflow: at most the family's
 // largest value, and at least the root of its least normal over its epsilon.
-D_MATH_FN_RT bool
+D_INLINE bool
 d_internal_vector_in_range_lib_f(
     float _norm
 )
@@ -2000,7 +2000,7 @@ d_internal_vector_in_range_f(
 // entries scaled by a power of two to a largest magnitude in [1, 2), scaled
 // back; _norm itself for the zero vector or where an entry is a NaN or an
 // infinity.
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_vector_rescued_lib_f(
     const float* _a,
     const float* _b,
@@ -2056,7 +2056,7 @@ d_internal_vector_rescued_f(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_vector_norm_lib_f(
     const float* _a,
     size_t       _count
@@ -2090,7 +2090,7 @@ d_vector_norm_f(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_vector_distance_squared_f(
     const float* _a,
     const float* _b,
@@ -2112,7 +2112,7 @@ d_vector_distance_squared_f(
     return acc;
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_distance_pure_f(
     const float* _a,
     const float* _b,
@@ -2126,7 +2126,7 @@ d_internal_vector_distance_pure_f(
     return d_internal_vector_rescued_pure_f(_a, _b, _count, norm);
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_vector_distance_lib_f(
     const float* _a,
     const float* _b,
@@ -2163,7 +2163,7 @@ d_vector_distance_f(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_normalize_pure_f(
     float*       _out,
     const float* _a,
@@ -2217,7 +2217,7 @@ d_internal_vector_normalize_pure_f(
     return;
 }
 
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_vector_normalize_lib_f(
     float*       _out,
     const float* _a,
@@ -2319,7 +2319,7 @@ d_vector_normalize_f(
 // exact but for the arithmetic's own roundings and the last step's into the
 // subnormals, so that a projection in range is computed in range wherever
 // its operands lie.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_along_f(
     float*       _out,
     const float* _a,
@@ -2398,7 +2398,7 @@ d_internal_vector_along_f(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_project_f(
     float*       _out,
     const float* _a,
@@ -2411,7 +2411,7 @@ d_vector_project_f(
     return;
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_vector_reject_f(
     float*       _out,
     const float* _a,
@@ -2424,7 +2424,7 @@ d_vector_reject_f(
     return;
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_cos_angle_pure_f(
     const float* _a,
     const float* _b,
@@ -2501,7 +2501,7 @@ d_internal_vector_cos_angle_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_vector_cos_angle_lib_f(
     const float* _a,
     const float* _b,
@@ -2600,7 +2600,7 @@ d_vector_cos_angle_f(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_angle_pure_f(
     const float* _a,
     const float* _b,
@@ -2613,7 +2613,7 @@ d_internal_vector_angle_pure_f(
                               (c < (float)-1) ? (float)-1 : c );
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_vector_angle_lib_f(
     const float* _a,
     const float* _b,
@@ -2654,7 +2654,7 @@ d_vector_angle_f(
 //------------------------------------------------------------------------------
 // equal is component-wise ==; equals allows each component _tolerance.
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_vector_equal_f(
     const float* _a,
     const float* _b,
@@ -2674,7 +2674,7 @@ d_vector_equal_f(
     return true;
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_vector_equals_f(
     const float* _a,
     const float* _b,

@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_formatter_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./arg_formatter_tests.hpp"  // corresponding header
 // std
@@ -377,7 +377,7 @@ const char DEPARTED[] =
 void write_formatter(
     run&                  _run,
     const char*           _label,
-    const cli::formatter& _formatter
+    const cli::DFormatter& _formatter
 )
 {
     std::ostringstream line;
@@ -411,7 +411,7 @@ void write_formatter(
  * @param[in,out] _run  the run.
  * @return the subcommand.
  */
-cli::command define_program(
+cli::DCommand define_program(
     run& _run
 )
 {
@@ -438,7 +438,7 @@ cli::command define_program(
                           "an advanced setting")
               ->group("Advanced");
 
-    cli::command sub = _run.app().add_subcommand("sub",
+    cli::DCommand sub = _run.app().add_subcommand("sub",
                                                  "a subcommand");
 
     (void)sub->add_option("--inner",
@@ -478,7 +478,7 @@ void settings_read(
     run& _run
 )
 {
-    cli::formatter made;
+    cli::DFormatter made;
 
     write_formatter(_run,
                     "made",
@@ -537,8 +537,8 @@ void help_default(
     run& _run
 )
 {
-    static cli::formatter given;
-    const cli::command    sub = define_program(_run);
+    static cli::DFormatter given;
+    const cli::DCommand    sub = define_program(_run);
 
     write_help(_run,
                "own",
@@ -550,7 +550,7 @@ void help_default(
     write_help(_run,
                "all",
                _run.app().help("",
-                               cli::help_mode::all));
+                               cli::DHelpMode::all));
     write_help(_run,
                "prefixed",
                _run.app().help("outer"));
@@ -571,7 +571,7 @@ void help_widths(
     run& _run
 )
 {
-    static cli::formatter narrow;
+    static cli::DFormatter narrow;
 
     narrow.column_width(20u);
     narrow.right_column_width(30u);
@@ -594,7 +594,7 @@ void help_paragraphs(
     run& _run
 )
 {
-    static cli::formatter paragraphs;
+    static cli::DFormatter paragraphs;
 
     paragraphs.description_paragraph_width(30u);
     paragraphs.footer_paragraph_width(25u);
@@ -622,7 +622,7 @@ void help_switches(
     run& _run
 )
 {
-    static cli::formatter bare;
+    static cli::DFormatter bare;
 
     bare.enable_option_defaults(false);
     bare.enable_option_type_names(false);
@@ -648,7 +648,7 @@ void help_labels(
     run& _run
 )
 {
-    static cli::formatter labelled;
+    static cli::DFormatter labelled;
     static int            count = 0;
 
     labelled.label("REQUIRED",
@@ -676,7 +676,7 @@ void help_labels(
     _run.app().formatter(labelled);
     (void)define_program(_run);
 
-    const cli::option counted = _run.app().add_option("--count",
+    const cli::DOption counted = _run.app().add_option("--count",
                                                       count,
                                                       "a count")
                                           ->envname("COUNT");
@@ -708,7 +708,7 @@ void help_alignment(
     run& _run
 )
 {
-    static cli::formatter aligned;
+    static cli::DFormatter aligned;
 
     aligned.long_option_alignment_ratio(0.5f);
     _run.app().formatter(aligned);
@@ -767,7 +767,7 @@ struct DTaggedHelp
     {
         return "help of " + std::string(_command->get_name()) +
                " as [" + std::string(_name) + "] " +
-               ((_mode == cli::help_mode::all) ? "all" : "normal") + "\n";
+               ((_mode == cli::DHelpMode::all) ? "all" : "normal") + "\n";
     }
 };
 
@@ -787,7 +787,7 @@ void lambda_help(
 
     _run.app().formatter(lambda);
 
-    const cli::command sub = _run.app().add_subcommand("sub",
+    const cli::DCommand sub = _run.app().add_subcommand("sub",
                                                        "a subcommand");
 
     write_help(_run,
@@ -796,7 +796,7 @@ void lambda_help(
     write_help(_run,
                "all",
                _run.app().help("",
-                               cli::help_mode::all));
+                               cli::DHelpMode::all));
     write_help(_run,
                "prefixed",
                _run.app().help("outer"));
@@ -829,14 +829,14 @@ const std::size_t LAMBDA_COUNT =
  * @param[in,out] _out   the help being built.
  * @return the append's status.
  */
-cli::status mark_open(
+cli::DStatus mark_open(
     const char*  _mark,
-    cli::buffer& _out
+    cli::DBuffer& _out
 )
 {
     const std::string opening = std::string("<") + _mark + ":";
 
-    return _out.append(cli::text(opening));
+    return _out.append(cli::DText(opening));
 }
 
 /**
@@ -848,16 +848,16 @@ cli::status mark_open(
  * @param[in,out] _out      the help being built.
  * @return `_written` when it is not ok, else the append's status.
  */
-cli::status mark_close(
-    const cli::status& _written,
+cli::DStatus mark_close(
+    const cli::DStatus& _written,
     const char*        _mark,
-    cli::buffer&       _out
+    cli::DBuffer&       _out
 )
 {
     const std::string closing = std::string(":") + _mark + ">";
 
     return (_written.ok())
-           ? _out.append(cli::text(closing))
+           ? _out.append(cli::DText(closing))
            : _written;
 }
 
@@ -866,7 +866,7 @@ cli::status mark_close(
 // Formatter replaces its make_* functions: each option's description marked
 // after the formatter's own, the usage followed by a note, and a footer of
 // its own.
-class marked : public cli::formatter
+class marked : public cli::DFormatter
 {
 public:
     /**
@@ -877,16 +877,16 @@ public:
      * @return the formatter's status, or the append's.
      */
     virtual
-    cli::status make_option_desc(
-        const cli::option& _option,
-        cli::buffer&       _out
+    cli::DStatus make_option_desc(
+        const cli::DOption& _option,
+        cli::DBuffer&       _out
     ) const D_OVERRIDE
     {
-        const cli::status written = cli::formatter::make_option_desc(_option,
+        const cli::DStatus written = cli::DFormatter::make_option_desc(_option,
                                                                      _out);
 
         return (written.ok())
-               ? _out.append(cli::text(" (!)"))
+               ? _out.append(cli::DText(" (!)"))
                : written;
     }
 
@@ -899,18 +899,18 @@ public:
      * @return the formatter's status, or the append's.
      */
     virtual
-    cli::status make_usage(
-        const cli::command& _command,
-        const cli::text&    _name,
-        cli::buffer&        _out
+    cli::DStatus make_usage(
+        const cli::DCommand& _command,
+        const cli::DText&    _name,
+        cli::DBuffer&        _out
     ) const D_OVERRIDE
     {
-        const cli::status written = cli::formatter::make_usage(_command,
+        const cli::DStatus written = cli::DFormatter::make_usage(_command,
                                                                _name,
                                                                _out);
 
         return (written.ok())
-               ? _out.append(cli::text("(usage above)\n"))
+               ? _out.append(cli::DText("(usage above)\n"))
                : written;
     }
 
@@ -922,14 +922,14 @@ public:
      * @return the append's status.
      */
     virtual
-    cli::status make_footer(
-        const cli::command& _command,
-        cli::buffer&        _out
+    cli::DStatus make_footer(
+        const cli::DCommand& _command,
+        cli::DBuffer&        _out
     ) const D_OVERRIDE
     {
         (void)_command;
 
-        return _out.append(cli::text("marked footer"));
+        return _out.append(cli::DText("marked footer"));
     }
 };
 
@@ -941,7 +941,7 @@ public:
 // make_usage, O make_option, ON make_option_name, OO make_option_opts, OD
 // make_option_desc and OU make_option_usage - so that its help shows which
 // step wrote each piece, and which steps each calls.
-class bracketed : public cli::formatter
+class bracketed : public cli::DFormatter
 {
 public:
     /**
@@ -954,18 +954,18 @@ public:
      * @return the status of the first part that failed, or ok.
      */
     virtual
-    cli::status make_help(
-        const cli::command&   _command,
-        const cli::text&      _name,
-        cli::help_mode::value _mode,
-        cli::buffer&          _out
+    cli::DStatus make_help(
+        const cli::DCommand&   _command,
+        const cli::DText&      _name,
+        cli::DHelpMode::value _mode,
+        cli::DBuffer&          _out
     ) const D_OVERRIDE
     {
-        const cli::status opened = mark_open("H",
+        const cli::DStatus opened = mark_open("H",
                                              _out);
 
         return mark_close((opened.ok())
-                          ? cli::formatter::make_help(_command,
+                          ? cli::DFormatter::make_help(_command,
                                                       _name,
                                                       _mode,
                                                       _out)
@@ -985,18 +985,18 @@ public:
      * @return the status of the first part that failed, or ok.
      */
     virtual
-    cli::status make_group(
-        const cli::text&        _group,
+    cli::DStatus make_group(
+        const cli::DText&        _group,
         bool                    _positional,
         const cli::DOptionList& _options,
-        cli::buffer&            _out
+        cli::DBuffer&            _out
     ) const D_OVERRIDE
     {
-        const cli::status opened = mark_open("G",
+        const cli::DStatus opened = mark_open("G",
                                              _out);
 
         return mark_close((opened.ok())
-                          ? cli::formatter::make_group(_group,
+                          ? cli::DFormatter::make_group(_group,
                                                        _positional,
                                                        _options,
                                                        _out)
@@ -1013,16 +1013,16 @@ public:
      * @return the status of the first part that failed, or ok.
      */
     virtual
-    cli::status make_positionals(
-        const cli::command& _command,
-        cli::buffer&        _out
+    cli::DStatus make_positionals(
+        const cli::DCommand& _command,
+        cli::DBuffer&        _out
     ) const D_OVERRIDE
     {
-        const cli::status opened = mark_open("P",
+        const cli::DStatus opened = mark_open("P",
                                              _out);
 
         return mark_close((opened.ok())
-                          ? cli::formatter::make_positionals(_command,
+                          ? cli::DFormatter::make_positionals(_command,
                                                              _out)
                           : opened,
                           "P",
@@ -1038,17 +1038,17 @@ public:
      * @return the status of the first part that failed, or ok.
      */
     virtual
-    cli::status make_subcommands(
-        const cli::command&   _command,
-        cli::help_mode::value _mode,
-        cli::buffer&          _out
+    cli::DStatus make_subcommands(
+        const cli::DCommand&   _command,
+        cli::DHelpMode::value _mode,
+        cli::DBuffer&          _out
     ) const D_OVERRIDE
     {
-        const cli::status opened = mark_open("SS",
+        const cli::DStatus opened = mark_open("SS",
                                              _out);
 
         return mark_close((opened.ok())
-                          ? cli::formatter::make_subcommands(_command,
+                          ? cli::DFormatter::make_subcommands(_command,
                                                              _mode,
                                                              _out)
                           : opened,
@@ -1064,16 +1064,16 @@ public:
      * @return the status of the first part that failed, or ok.
      */
     virtual
-    cli::status make_subcommand(
-        const cli::command& _command,
-        cli::buffer&        _out
+    cli::DStatus make_subcommand(
+        const cli::DCommand& _command,
+        cli::DBuffer&        _out
     ) const D_OVERRIDE
     {
-        const cli::status opened = mark_open("S",
+        const cli::DStatus opened = mark_open("S",
                                              _out);
 
         return mark_close((opened.ok())
-                          ? cli::formatter::make_subcommand(_command,
+                          ? cli::DFormatter::make_subcommand(_command,
                                                             _out)
                           : opened,
                           "S",
@@ -1089,17 +1089,17 @@ public:
      * @return the status of the first part that failed, or ok.
      */
     virtual
-    cli::status make_expanded(
-        const cli::command&   _command,
-        cli::help_mode::value _mode,
-        cli::buffer&          _out
+    cli::DStatus make_expanded(
+        const cli::DCommand&   _command,
+        cli::DHelpMode::value _mode,
+        cli::DBuffer&          _out
     ) const D_OVERRIDE
     {
-        const cli::status opened = mark_open("E",
+        const cli::DStatus opened = mark_open("E",
                                              _out);
 
         return mark_close((opened.ok())
-                          ? cli::formatter::make_expanded(_command,
+                          ? cli::DFormatter::make_expanded(_command,
                                                           _mode,
                                                           _out)
                           : opened,
@@ -1115,16 +1115,16 @@ public:
      * @return the status of the first part that failed, or ok.
      */
     virtual
-    cli::status make_footer(
-        const cli::command& _command,
-        cli::buffer&        _out
+    cli::DStatus make_footer(
+        const cli::DCommand& _command,
+        cli::DBuffer&        _out
     ) const D_OVERRIDE
     {
-        const cli::status opened = mark_open("F",
+        const cli::DStatus opened = mark_open("F",
                                              _out);
 
         return mark_close((opened.ok())
-                          ? cli::formatter::make_footer(_command,
+                          ? cli::DFormatter::make_footer(_command,
                                                         _out)
                           : opened,
                           "F",
@@ -1139,16 +1139,16 @@ public:
      * @return the status of the first part that failed, or ok.
      */
     virtual
-    cli::status make_description(
-        const cli::command& _command,
-        cli::buffer&        _out
+    cli::DStatus make_description(
+        const cli::DCommand& _command,
+        cli::DBuffer&        _out
     ) const D_OVERRIDE
     {
-        const cli::status opened = mark_open("D",
+        const cli::DStatus opened = mark_open("D",
                                              _out);
 
         return mark_close((opened.ok())
-                          ? cli::formatter::make_description(_command,
+                          ? cli::DFormatter::make_description(_command,
                                                              _out)
                           : opened,
                           "D",
@@ -1164,17 +1164,17 @@ public:
      * @return the status of the first part that failed, or ok.
      */
     virtual
-    cli::status make_usage(
-        const cli::command& _command,
-        const cli::text&    _name,
-        cli::buffer&        _out
+    cli::DStatus make_usage(
+        const cli::DCommand& _command,
+        const cli::DText&    _name,
+        cli::DBuffer&        _out
     ) const D_OVERRIDE
     {
-        const cli::status opened = mark_open("U",
+        const cli::DStatus opened = mark_open("U",
                                              _out);
 
         return mark_close((opened.ok())
-                          ? cli::formatter::make_usage(_command,
+                          ? cli::DFormatter::make_usage(_command,
                                                        _name,
                                                        _out)
                           : opened,
@@ -1191,17 +1191,17 @@ public:
      * @return the status of the first part that failed, or ok.
      */
     virtual
-    cli::status make_option(
-        const cli::option& _option,
+    cli::DStatus make_option(
+        const cli::DOption& _option,
         bool               _positional,
-        cli::buffer&       _out
+        cli::DBuffer&       _out
     ) const D_OVERRIDE
     {
-        const cli::status opened = mark_open("O",
+        const cli::DStatus opened = mark_open("O",
                                              _out);
 
         return mark_close((opened.ok())
-                          ? cli::formatter::make_option(_option,
+                          ? cli::DFormatter::make_option(_option,
                                                         _positional,
                                                         _out)
                           : opened,
@@ -1218,17 +1218,17 @@ public:
      * @return the status of the first part that failed, or ok.
      */
     virtual
-    cli::status make_option_name(
-        const cli::option& _option,
+    cli::DStatus make_option_name(
+        const cli::DOption& _option,
         bool               _positional,
-        cli::buffer&       _out
+        cli::DBuffer&       _out
     ) const D_OVERRIDE
     {
-        const cli::status opened = mark_open("ON",
+        const cli::DStatus opened = mark_open("ON",
                                              _out);
 
         return mark_close((opened.ok())
-                          ? cli::formatter::make_option_name(_option,
+                          ? cli::DFormatter::make_option_name(_option,
                                                              _positional,
                                                              _out)
                           : opened,
@@ -1244,16 +1244,16 @@ public:
      * @return the status of the first part that failed, or ok.
      */
     virtual
-    cli::status make_option_opts(
-        const cli::option& _option,
-        cli::buffer&       _out
+    cli::DStatus make_option_opts(
+        const cli::DOption& _option,
+        cli::DBuffer&       _out
     ) const D_OVERRIDE
     {
-        const cli::status opened = mark_open("OO",
+        const cli::DStatus opened = mark_open("OO",
                                              _out);
 
         return mark_close((opened.ok())
-                          ? cli::formatter::make_option_opts(_option,
+                          ? cli::DFormatter::make_option_opts(_option,
                                                              _out)
                           : opened,
                           "OO",
@@ -1268,16 +1268,16 @@ public:
      * @return the status of the first part that failed, or ok.
      */
     virtual
-    cli::status make_option_desc(
-        const cli::option& _option,
-        cli::buffer&       _out
+    cli::DStatus make_option_desc(
+        const cli::DOption& _option,
+        cli::DBuffer&       _out
     ) const D_OVERRIDE
     {
-        const cli::status opened = mark_open("OD",
+        const cli::DStatus opened = mark_open("OD",
                                              _out);
 
         return mark_close((opened.ok())
-                          ? cli::formatter::make_option_desc(_option,
+                          ? cli::DFormatter::make_option_desc(_option,
                                                              _out)
                           : opened,
                           "OD",
@@ -1292,16 +1292,16 @@ public:
      * @return the status of the first part that failed, or ok.
      */
     virtual
-    cli::status make_option_usage(
-        const cli::option& _option,
-        cli::buffer&       _out
+    cli::DStatus make_option_usage(
+        const cli::DOption& _option,
+        cli::DBuffer&       _out
     ) const D_OVERRIDE
     {
-        const cli::status opened = mark_open("OU",
+        const cli::DStatus opened = mark_open("OU",
                                              _out);
 
         return mark_close((opened.ok())
-                          ? cli::formatter::make_option_usage(_option,
+                          ? cli::DFormatter::make_option_usage(_option,
                                                               _out)
                           : opened,
                           "OU",
@@ -1323,7 +1323,7 @@ void steps_marked(
 
     _run.app().formatter(replaced);
 
-    const cli::command sub = define_program(_run);
+    const cli::DCommand sub = define_program(_run);
 
     write_help(_run,
                "marked",
@@ -1350,7 +1350,7 @@ void steps_bracketed(
 
     _run.app().formatter(replaced);
 
-    const cli::command sub   = define_program(_run);
+    const cli::DCommand sub   = define_program(_run);
     cli::DOptionGroup  group = _run.app().add_option_group("Extra",
                                                            "extra options");
 
@@ -1362,7 +1362,7 @@ void steps_bracketed(
     write_help(_run,
                "all",
                _run.app().help("",
-                               cli::help_mode::all));
+                               cli::DHelpMode::all));
     write_help(_run,
                "sub",
                sub->help());
@@ -1397,16 +1397,16 @@ void copies_made(
     run& _run
 )
 {
-    static cli::formatter original;
-    static cli::formatter copied;
-    static cli::formatter assigned;
+    static cli::DFormatter original;
+    static cli::DFormatter copied;
+    static cli::DFormatter assigned;
     static marked         replaced;
-    static cli::formatter sliced;
+    static cli::DFormatter sliced;
 
     original.column_width(25u);
     original.label("REQUIRED",
                    "NEEDED");
-    copied = cli::formatter(original);
+    copied = cli::DFormatter(original);
     assigned = original;
     copied.column_width(35u);
     assigned.label("REQUIRED",
@@ -1463,7 +1463,7 @@ namespace
 // failing
 //   class: a formatter whose description step writes part of its text and
 // then fails.
-class failing : public cli::formatter
+class failing : public cli::DFormatter
 {
 public:
     /**
@@ -1474,15 +1474,15 @@ public:
      * @return status_code::conversion_error.
      */
     virtual
-    cli::status make_description(
-        const cli::command& _command,
-        cli::buffer&        _out
+    cli::DStatus make_description(
+        const cli::DCommand& _command,
+        cli::DBuffer&        _out
     ) const D_OVERRIDE
     {
         (void)_command;
-        (void)_out.append(cli::text("partial"));
+        (void)_out.append(cli::DText("partial"));
 
-        return cli::status_code::conversion_error;
+        return cli::DStatusCode::conversion_error;
     }
 };
 
@@ -1503,7 +1503,7 @@ void failed_step(
     (void)define_program(_run);
 
     const std::string as_string = _run.app().help();
-    const cli::status into_sink = _run.app().help(cli::string_sink(written));
+    const cli::DStatus into_sink = _run.app().help(cli::string_sink(written));
 
     _run.note("string=[" + escape(as_string) + "] sink=" +
               into_sink.get_name() + " written=[" + escape(written) + "]");
@@ -1536,7 +1536,7 @@ const std::size_t FAILED_COUNT =
 void write_lines(
     run&                  _run,
     const char*           _label,
-    const cli::formatter& _formatter
+    const cli::DFormatter& _formatter
 )
 {
     _run.note(std::string(_label) +
@@ -1558,7 +1558,7 @@ void lines_limited(
     run& _run
 )
 {
-    static cli::formatter limited;
+    static cli::DFormatter limited;
 
     write_lines(_run,
                 "made",
@@ -1605,9 +1605,9 @@ void departed_followed(
     run& _run
 )
 {
-    static cli::formatter narrow;
-    static cli::formatter own;
-    cli::command          sub = _run.app().add_subcommand("sub",
+    static cli::DFormatter narrow;
+    static cli::DFormatter own;
+    cli::DCommand          sub = _run.app().add_subcommand("sub",
                                                           "a subcommand");
 
     (void)sub->add_option("--inner",

@@ -72,10 +72,10 @@ TABLE OF CONTENTS
 #define DJINTERP_C_UTIL_DOCUMENT_H 1
 
 // djinterp
-#include "../../djinterp.h"  // framework root
-#include "../../dstring.h"  // dj_string
+#include "../../djinterp.h"      // framework root
+#include "../../dstring.h"       // dj_string
 #include "./document_printer.h"  // dj_doc_print_options, dj_doc_print_policy
-#include "./document_writer.h"  // dj_doc_writer, dj_doc_cursor
+#include "./document_writer.h"   // dj_doc_writer, dj_doc_cursor
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 

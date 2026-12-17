@@ -4,7 +4,7 @@
 *   The suite of modules/interp/djin.h, on DTest's C face: the set's checks
 * of a djin's record, its registration of the djin's settings in a registry
 * of the suite's own, the text the program's `list` and `describe` write, and
-* the call record a command runs through.
+* the call record a command runs through, with a command's blocks.
 * Each test makes its own registry and frames (djin_tests_set.c), so no test
 * sees another's djins.
 *
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/interp/c/djin_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -232,6 +232,22 @@ d_tests_djin_call_record(
  */
 bool
 d_tests_djin_call_run(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Tests a command's blocks.
+ *
+ * @note A djin whose commands take each kind registers; a raw block's end is
+ *       found in its dialect; a block of the language runs on an item
+ *       through the call's `run_block`, and without one the command says so;
+ *       the description says which commands take a block.
+ *
+ * @param[in,out] _suite  the suite the checks are counted in.
+ * @return whether every check held.
+ */
+bool
+d_tests_djin_call_blocks(
     struct dj_test_suite* _suite
 );
 

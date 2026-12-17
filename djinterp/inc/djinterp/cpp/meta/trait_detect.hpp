@@ -1,19 +1,20 @@
 /*******************************************************************************
 * djinterp [meta]                                               trait_detect.hpp
 *
-*   The detection-trait MACRO TOOLKIT, factored out of type_traits.hpp so the
+* The detection-trait macros the framework builds its traits with.
+*   The detection-trait macro toolkit, factored out of type_traits.hpp so the
 * whole framework draws its SFINAE / detection-idiom machinery from one place.
-* Previously this lived as section 0 of type_traits.hpp and was partially
-* duplicated by member_traits.hpp (which carried its own nested-typedef
-* detector macro).  Both are now expressed here, once.
-*
-*   WHAT THIS HEADER OWNS:
+* Previously this lived as section 1 of type_traits.hpp and was partially
+* duplicated by member_traits.hpp (which carried its own nested-typedef detector
+* macro). Both are now expressed here, once.
+*   What this header owns:
 *     - D_VOID_T                       portable void_t selector.
 *     - D_TYPE_TRAIT_VALUE_BOOL        emit the `_v` companion of a unary trait.
 *     - D_TYPE_TRAIT_TYPE_ALIAS        emit the `_t` companion of a unary trait.
 *     - D_TYPE_TRAIT_TRUE(_AS/_FROM)   the SFINAE bool-trait engine.
 *     - D_TYPE_TRAIT_EXPR_*            decltype-expression builders (the things
-*                                      you feed to the engine as DETECTION_EXPR).
+*                                      you feed to the engine as
+*                                      DETECTION_EXPR).
 *     - D_TYPE_TRAIT_HAS_*             purpose-named sugar (type / method / op /
 *                                      static-member / bool-constant detection).
 *     - D_TYPE_TRAIT_OPT_IN            read an opt-in bool constant, or false.
@@ -22,82 +23,114 @@
 *                                      are (TRAIT<Type, Args...>).
 *     - D_TYPE_TRAIT_IS_SPECIALIZATION_OF(_AS)
 *                                      the partial-specialization "is this a
-*                                      foo<...>?" family (a DIFFERENT mechanism
+*                                      foo<...>?" family (a different mechanism
 *                                      from the SFINAE engine).
 *     - D_TYPE_TRAIT_MEMBER_TYPE_OR    extract a nested typedef or fall back.
-*
-*   NO ALIASES:
-*   Every macro here resolves to something the others do not.  Where two
-* spellings used to mean the same thing they have been collapsed to one:
+*   No aliases. Every macro here resolves to something the others do not. Where
+* two spellings used to mean the same thing they have been collapsed to one:
 *     - D_TRAIT_IS_DETECTED        -> D_TYPE_TRAIT_TRUE
 *     - D_TRAIT_IS_DETECTED_AS     -> D_TYPE_TRAIT_TRUE_AS
 *     - D_TRAIT_IS_DETECTED_FROM   -> D_TYPE_TRAIT_TRUE_FROM
 *     - D_TRAIT_DETECT_*           -> D_TYPE_TRAIT_EXPR_*
 *     - D_TRAIT_HAS_* / D_TRAIT_TYPE_ALIAS / D_TRAIT_VALUE_BOOL
-*                                  -> D_TYPE_TRAIT_HAS_* / _TYPE_ALIAS / _VALUE_BOOL
-*     - member_traits' D_DEFINE_HAS_MEMBER_TYPE(NAME) is GONE: it was
+*                                  -> D_TYPE_TRAIT_HAS_* / _TYPE_ALIAS /
+*                                     _VALUE_BOOL
+*     - member_traits' D_DEFINE_HAS_MEMBER_TYPE(NAME) is gone: it was
 *       D_TYPE_TRAIT_HAS_TYPE with the trait name auto-derived, so callers now
-*       say D_TYPE_TRAIT_HAS_TYPE(has_NAME, NAME) directly.
+*       say D_TYPE_TRAIT_HAS_TYPE(has_NAME, name) directly.
 *     - member_traits' D_DEFINE_MEMBER_TYPE_OR -> D_TYPE_TRAIT_MEMBER_TYPE_OR.
+*   The generic engine stays generic; the per-purpose meaning lives in the HAS_*
+* sugar. The sugar bakes a concrete DETECTION_EXPR into the engine, which is a
+* real resolution difference, not a rename.
+*   Portability. Two engines, one meaning (decision 4.8). From C++11 every macro
+* here is the void_t engine above. At C++98 the purpose-named shapes whose
+* argument is a name or an operator - D_TYPE_TRAIT_HAS_TYPE, _HAS_STATIC_MEMBER,
+* _HAS_METHOD, _HAS_BINARY_OP, _HAS_UNARY_OP - are emitted by a sizeof engine
+* instead: each probe expression sits inside sizeof, so a failed substitution
+* removes an overload (expression SFINAE, which GCC and Clang apply in C++98
+* mode). Their traits have the same `::value` for the same type at every level;
+* tests/djinterp/cpp/meta/trait_detect_parity.cpp checks that at every rung.
+* What takes a type expression (the engine, the decltype builders, the variadic
+* shapes, D_TYPE_TRAIT_HAS_METHOD_WITH) needs decltype and is absent below
+* C++11, as are D_TYPE_TRAIT_IS_SPECIALIZATION_OF (variadic templates) and
+* D_TYPE_TRAIT_MEMBER_TYPE_OR (an alias template).
+* D_TYPE_TRAIT_HAS_BOOL_CONSTANT and D_TYPE_TRAIT_OPT_IN take a name but are
+* absent below C++11 too: there a bool template argument accepts any integral
+* constant (C++98 has no narrowing rule), so a C++98 trait could not reject the
+* constant 2 that the C++11 one rejects, and the two would disagree.
+*   The `_v` companion degrades with the language: an inline variable template
+* on C++17+, a (non-inline) variable template on C++14, and nothing below (where
+* variable templates do not exist) - the `::value` member is always present,
+* only the `_v` shorthand is conditional.
+*   Invocation scope. These macros are defined at file scope and are
+* namespace-agnostic: the trait they emit lands in whatever namespace the macro
+* is invoked in. Macros that open an `internal` namespace
+* (D_TYPE_TRAIT_MEMBER_TYPE_OR, and D_TYPE_TRAIT_HAS_METHOD_WITH's void_t form)
+* and macros that mention `clean_t` unqualified must be invoked inside the
+* djinterp namespace so those names resolve and `internal` nests correctly.
 *
-*   The generic ENGINE stays generic; the per-purpose meaning lives in the
-* HAS_* sugar.  The sugar bakes a concrete DETECTION_EXPR into the engine,
-* which is a real resolution difference, not a rename.
+* HOW TO USE
+* ----------
+*   Include it and emit a trait inside the djinterp namespace:
+* D_TYPE_TRAIT_HAS_TYPE(has_x, x), D_TYPE_TRAIT_HAS_METHOD, D_TYPE_TRAIT_TRUE
+* with a D_TYPE_TRAIT_EXPR_* builder, and the rest the description lists.
 *
-*   PORTABILITY:
-*   Two engines, one meaning (decision 4.8). From C++11 every macro here is
-* the void_t engine above. At C++98 the purpose-named shapes whose argument is
-* a NAME or an OPERATOR - D_TYPE_TRAIT_HAS_TYPE, _HAS_STATIC_MEMBER,
-* _HAS_METHOD, _HAS_BINARY_OP, _HAS_UNARY_OP - are emitted by a sizeof
-* engine instead: each probe expression sits inside sizeof, so a failed
-* substitution removes an overload (expression SFINAE, which GCC and Clang
-* apply in C++98 mode). Their traits have the same `::value` for the same
-* type at every level; tests/djinterp/cpp/meta/trait_detect_parity.cpp checks
-* that at every rung. What takes a type EXPRESSION (the engine, the decltype
-* builders, the variadic shapes, D_TYPE_TRAIT_HAS_METHOD_WITH) needs
-* decltype and is absent below C++11,
-* as are D_TYPE_TRAIT_IS_SPECIALIZATION_OF (variadic templates) and
-* D_TYPE_TRAIT_MEMBER_TYPE_OR (an alias template). D_TYPE_TRAIT_HAS_BOOL_
-* CONSTANT and D_TYPE_TRAIT_OPT_IN take a name but are absent below C++11 too:
-* there a bool template argument accepts any integral constant (C++98 has no
-* narrowing rule), so a C++98 trait could not reject the constant 2 that the
-* C++11 one rejects, and the two would disagree.
-*   The `_v` companion degrades with the language: an inline variable
-* template on C++17+, a (non-inline) variable template on C++14, and nothing
-* below (where variable templates do not exist) - the `::value` member is
-* always present, only the `_v` shorthand is conditional.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   INVOCATION SCOPE:
-*   These macros are defined at FILE SCOPE and are namespace-agnostic: the
-* trait they emit lands in whatever namespace the macro is invoked in.  Macros
-* that open an `internal` namespace (D_TYPE_TRAIT_MEMBER_TYPE_OR, and
-* D_TYPE_TRAIT_HAS_METHOD_WITH's void_t form) and macros
-* that mention `clean_t` unqualified MUST be invoked inside the djinterp
-* namespace so those names resolve and `internal` nests correctly.
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it. From C++11 every macro is the void_t
+* engine; at C++98 the name-taking shapes use the sizeof engine and the rest are
+* absent.
 *
 *
 * path:      /inc/djinterp/cpp/meta/trait_detect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  THE C++98 SIZEOF ENGINE
+    -----------------------
+2.  void_t SELECTOR
+    ---------------
+3.  COMPANION EMITTERS  (_v / _t)
+    -----------------------------
+4.  THE SFINAE BOOL-TRAIT ENGINE
+    ----------------------------
+5.  DECLTYPE-EXPRESSION BUILDERS  (feed these to the engine)
+    --------------------------------------------------------
+6.  PURPOSE-NAMED SUGAR
+    -------------------
+7.  "IS A SPECIALIZATION OF X" FAMILY  (partial specialization, not SFINAE)
+    -----------------------------------------------------------------------
+8.  MEMBER-TYPEDEF EXTRACTION  (extract or fall back)
+    -------------------------------------------------
+9.  THE C++20 REQUIRES ENGINE, AND THE ENGINE SELECTION
+    ---------------------------------------------------
+*/
 
 #ifndef DJINTERP_META_TRAIT_DETECT_HPP
 #define DJINTERP_META_TRAIT_DETECT_HPP 1
 
 // djinterp
-#include "../djinterp.hpp"   // framework root
-#include "./type_utility.hpp"   // void_t, clean, clean_t
+#include "../djinterp.hpp"     // framework root
+#include "./type_utility.hpp"  // void_t, clean, clean_t
 // std
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    #include <type_traits>      // std::true_type, std::false_type, ...
-    #include <utility>          // std::declval
+    #include <type_traits>  // std::true_type, std::false_type, ...
+    #include <utility>      // std::declval
 #endif
 
 
-// ===========================================================================
-//  the C++98 sizeof engine
-// ===========================================================================
+//==============================================================================
+// 1.  THE C++98 SIZEOF ENGINE
+//==============================================================================
 //   Below C++11 there is no decltype, so a probe is an EXPRESSION inside sizeof
 // rather than a type. Defined at every level, so the parity test can set it
 // beside the other engines; the public names select it below C++11: a trait's
@@ -157,9 +190,12 @@ NS_INTERNAL
     // only; declared, never defined (C++98's std::declval<T&>() and
     // std::declval<T>()).
     template<typename Type>
-    Type& trait_detect_lval();
+    Type&
+    trait_detect_lval();
+
     template<typename Type>
-    Type trait_detect_rval();
+    Type
+    trait_detect_rval();
 
 NS_END  // internal
 NS_END  // djinterp
@@ -248,9 +284,10 @@ NS_END  // djinterp
 // everything from here to the engine selection needs decltype: C++11 and up
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// ===========================================================================
-//  void_t selector
-// ===========================================================================
+
+//==============================================================================
+// 2.  void_t SELECTOR
+//==============================================================================
 
 // D_VOID_T
 //   macro: portable void_t for SFINAE sinks.  Resolves to std::void_t in
@@ -261,9 +298,10 @@ NS_END  // djinterp
     #define D_VOID_T  djinterp::void_t
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-// ===========================================================================
-//  companion emitters  (_v / _t)
-// ===========================================================================
+
+//==============================================================================
+// 3.  COMPANION EMITTERS  (_v / _t)
+//==============================================================================
 
 // D_TYPE_TRAIT_VALUE_BOOL
 //   macro: emit the `TRAIT_NAME##_v` companion of a unary trait exposing
@@ -307,9 +345,10 @@ NS_END  // djinterp
     template<typename Type>                                                 \
     using TRAIT_NAME##_t = typename TRAIT_NAME<Type>::type;
 
-// ===========================================================================
-//  the SFINAE bool-trait engine
-// ===========================================================================
+
+//==============================================================================
+// 4.  THE SFINAE BOOL-TRAIT ENGINE
+//==============================================================================
 
 // D_TYPE_TRAIT_TRUE_AS
 //   macro: parameterized core of the detection family.  Emits the primary
@@ -371,9 +410,10 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
     D_TYPE_TRAIT_TRUE_AS(TRAIT_NAME, DETECTION_EXPR, BASE_TRAIT<Type>)       \
     D_TYPE_TRAIT_VALUE_BOOL(TRAIT_NAME)
 
-// ===========================================================================
-//  decltype-expression builders  (feed these to the engine)
-// ===========================================================================
+
+//==============================================================================
+// 5.  DECLTYPE-EXPRESSION BUILDERS  (feed these to the engine)
+//==============================================================================
 
 // D_TYPE_TRAIT_EXPR_METHOD
 //   macro: a decltype-expression detecting a call to
@@ -407,9 +447,10 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_TYPE_TRAIT_EXPR_UNARY_OP(OP)                                        \
     decltype(OP std::declval<Type&>())
 
-// ===========================================================================
-//  purpose-named sugar
-// ===========================================================================
+
+//==============================================================================
+// 6.  PURPOSE-NAMED SUGAR
+//==============================================================================
 //   Each macro bakes a concrete DETECTION_EXPR (or success-base) into the
 // engine.  That baked content is the resolution difference that earns the
 // macro its place - none of these is a rename of the engine.
@@ -433,7 +474,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //
 // The callers pass a full type-or-expression, not a bare member name (which is
 // what D_TYPE_TRAIT_HAS_TYPE takes).  That is exactly D_TYPE_TRAIT_TRUE, which
-// already emits the _v companion the callers use.  DETECTED is its old spelling.
+// already emits the _v companion the callers use.  DETECTED is its old
+// spelling.
 #define D_TYPE_TRAIT_DETECTED(TRAIT_NAME, ...)                                \
     D_TYPE_TRAIT_TRUE(TRAIT_NAME, __VA_ARGS__)
 
@@ -469,7 +511,10 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // argument types AND whose return type is exactly RETURN_TYPE.  Inherits from
 // std::is_same in the success case.
 // (Was D_TRAIT_HAS_METHOD_TYPED.)
-#define D_TYPE_TRAIT_HAS_METHOD_TYPED(TRAIT_NAME, METHOD_NAME, RETURN_TYPE, ...) \
+#define D_TYPE_TRAIT_HAS_METHOD_TYPED(TRAIT_NAME,                            \
+                                      METHOD_NAME,                           \
+                                      RETURN_TYPE,                           \
+                                      ...)                                   \
     D_TYPE_TRAIT_TRUE_AS(TRAIT_NAME,                                          \
         D_TYPE_TRAIT_EXPR_METHOD_ARGS(METHOD_NAME, __VA_ARGS__),             \
         std::is_same<D_TYPE_TRAIT_EXPR_METHOD_ARGS(METHOD_NAME, __VA_ARGS__), \
@@ -513,7 +558,7 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // integral constant outside 0 and 1 (a narrowing conversion) and an absent
 // name are not. MEMBER_NAME may be qualified (`capability::can_read`). Every
 // failure is in substitution's immediate context, so none is a hard error.
-// C++11 and up (see PORTABILITY).
+// C++11 and up (see Portability, in the banner).
 #define D_INTERNAL_TYPE_TRAIT_11_HAS_BOOL_CONSTANT(TRAIT_NAME, MEMBER_NAME)  \
     D_INTERNAL_TYPE_TRAIT_11_TRUE(TRAIT_NAME,                                \
         std::integral_constant<bool,                                         \
@@ -528,7 +573,7 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // probes did until 2026.11.11, a static member function of that name read as
 // true - it decays to a pointer that is never null - and a non-static data
 // member was a hard error.) A std::integral_constant, plus the _v companion.
-// C++11 and up (see PORTABILITY).
+// C++11 and up (see Portability, in the banner).
 #define D_INTERNAL_TYPE_TRAIT_11_OPT_IN(TRAIT_NAME, MEMBER_NAME)             \
     template<typename Type,                                                  \
              typename = void>                                                \
@@ -557,7 +602,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // n-ary one has_is_root_method<const T>. The _v companion takes the same
 // arguments.
 //   Invoke inside the djinterp namespace: the void_t form keeps its detector
-// in `internal`, as TRAIT_NAME##_helper (see INVOCATION SCOPE). C++11 and up.
+// in `internal`, as TRAIT_NAME##_helper (see Invocation scope, in the banner).
+// C++11 and up.
 #define D_INTERNAL_TYPE_TRAIT_11_HAS_METHOD_WITH(TRAIT_NAME, METHOD_NAME)    \
     NS_INTERNAL                                                              \
                                                                              \
@@ -586,9 +632,10 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
                                                                              \
     D_INTERNAL_TYPE_TRAIT_VALUE_BOOL_ARGS(TRAIT_NAME)
 
-// ===========================================================================
-//  "is a specialization of X" family  (partial specialization, not SFINAE)
-// ===========================================================================
+
+//==============================================================================
+// 7.  "IS A SPECIALIZATION OF X" FAMILY  (partial specialization, not SFINAE)
+//==============================================================================
 //   A DIFFERENT mechanism from the engine above: it dispatches via partial
 // specialization on a known class template rather than by substituting an
 // expression.  Useful for "is this a foo<...>?" where there is no expression
@@ -625,9 +672,10 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
                                          std::true_type)                    \
     D_TYPE_TRAIT_VALUE_BOOL(TRAIT_NAME)
 
-// ===========================================================================
-//  member-typedef extraction  (extract or fall back)
-// ===========================================================================
+
+//==============================================================================
+// 8.  MEMBER-TYPEDEF EXTRACTION  (extract or fall back)
+//==============================================================================
 
 // D_TYPE_TRAIT_MEMBER_TYPE_OR
 //   macro: define a SFINAE-safe extractor `TRAIT` yielding
@@ -672,9 +720,10 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
     template<typename Type>                                                 \
     using TRAIT##_t = typename TRAIT<Type>::type;
 
-// ===========================================================================
-//  the C++20 requires engine, and the engine selection
-// ===========================================================================
+
+//==============================================================================
+// 9.  THE C++20 REQUIRES ENGINE, AND THE ENGINE SELECTION
+//==============================================================================
 
 // D_INTERNAL_TYPE_TRAIT_20
 //   macro (internal): emits TRAIT_NAME<Type> (the same two-parameter shape
@@ -903,7 +952,7 @@ D_ENV_PP_VARIADIC_QUIET_END
     #define D_TYPE_TRAIT_HAS_UNARY_OP                                          \
         D_INTERNAL_TYPE_TRAIT_98_HAS_UNARY_OP
     // (no D_TYPE_TRAIT_HAS_BOOL_CONSTANT, D_TYPE_TRAIT_OPT_IN or
-    // D_TYPE_TRAIT_HAS_METHOD_WITH: PORTABILITY)
+    // D_TYPE_TRAIT_HAS_METHOD_WITH: Portability, in the banner)
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

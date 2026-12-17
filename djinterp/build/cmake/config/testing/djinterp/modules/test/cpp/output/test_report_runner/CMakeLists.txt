@@ -25,6 +25,8 @@ djinterp_add_test_executable(test_report_runner_tests
         # reaches: internal::archive_create and internal::compress_buffer
         "${DJINTERP_SRC_ROOT}/djinterp/cpp/util/compress/compress.cpp"
         "${DJINTERP_SRC_ROOT}/djinterp/cpp/util/archive/archive.cpp"
+    LIBRARIES
+        djinterp_c_test_output  # the C builder, for the parity block
     INCLUDES
         "${DJINTERP_INC_ROOT}/djinterp/modules/test/cpp/output"  # bare header-under-test
         "${_tests_dir}")                             # bare suite-header

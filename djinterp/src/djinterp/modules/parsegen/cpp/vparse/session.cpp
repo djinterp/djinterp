@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/session.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.10.17
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/session.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -27,13 +27,13 @@
 #include <utility>        // std::move
 #include <vector>         // std::vector
 // djinterp
-#include "djinterp/modules/parse/cpp/parse.hpp"               // parse_state
+#include "djinterp/modules/parse/cpp/parse.hpp"               // DParseState
 #include "djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"      // the EBNF frontend
 #include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"       // gen::compile
-#include "djinterp/modules/parsegen/cpp/vparse/machine.hpp"   // op_set
+#include "djinterp/modules/parsegen/cpp/vparse/machine.hpp"   // DOpSet
 #include "djinterp/modules/parsegen/cpp/vparse/notation.hpp"  // the metacircular notation
 #include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"       // peg::run, peg::fmt
-#include "djinterp/modules/parsegen/cpp/vparse/ruleset.hpp"   // ruleset, rule, term
+#include "djinterp/modules/parsegen/cpp/vparse/ruleset.hpp"   // DRuleset, DRule, DTerm
 
 
 NS_DJINTERP
@@ -58,16 +58,16 @@ const std::size_t ADDRESS_WIDTH = 4u;
 //   function: the PEG operator registry, built once. It is immutable after
 // construction and carries no per-run state, so one copy serves every
 // session.
-const op_set& peg_ops()
+const DOpSet& peg_ops()
 {
-    static const op_set ops = peg::make_ops();
+    static const DOpSet ops = peg::make_ops();
 
     return ops;
 }
 
-// name_counts
+// DNameCounts
 //   type: how many of a grammar's rules carry each name.
-using name_counts = std::unordered_map<std::string, std::size_t>;
+using DNameCounts = std::unordered_map<std::string, std::size_t>;
 
 /**
  * @brief Counts the rules that carry each name.
@@ -80,18 +80,18 @@ using name_counts = std::unordered_map<std::string, std::size_t>;
  * rule has it, was a pass over the rules each time, and a grammar of 40,000
  * rules spent six seconds there.
  */
-name_counts count_names(
-    const ruleset& _grammar
+DNameCounts count_names(
+    const DRuleset& _grammar
 )
 {
-    name_counts counts;
+    DNameCounts counts;
 
-    counts.reserve(_grammar.rules.size());
+    counts.reserve(_grammar.m_rules.size());
 
     // each rule's name, once for every rule that carries it
-    for (const rule& each : _grammar.rules)
+    for (const DRule& each : _grammar.m_rules)
     {
-        counts[each.name]++;
+        counts[each.m_name]++;
     }
 
     return counts;
@@ -105,11 +105,11 @@ name_counts count_names(
  * @return the number of rules carrying `_name`; 0 for a name none carries.
  */
 std::size_t times_defined(
-    const name_counts& _counts,
+    const DNameCounts& _counts,
     const std::string& _name
 )
 {
-    const name_counts::const_iterator found = _counts.find(_name);
+    const DNameCounts::const_iterator found = _counts.find(_name);
 
     return (found == _counts.end()) ? 0u
                                     : found->second;
@@ -125,29 +125,29 @@ std::size_t times_defined(
  *         faults; empty when there is none.
  */
 std::string first_defect_in(
-    const name_counts& _counts,
-    const rule&        _rule
+    const DNameCounts& _counts,
+    const DRule&        _rule
 )
 {
     // a name more than one rule carries
     if (times_defined(_counts,
-                      _rule.name) > 1u)
+                      _rule.m_name) > 1u)
     {
-        return "rule defined twice: " + _rule.name;
+        return "rule defined twice: " + _rule.m_name;
     }
 
     // every term of every alternative, in order
-    for (const std::vector<term>& alternative : _rule.alts)
+    for (const std::vector<DTerm>& alternative : _rule.m_alts)
     {
         // each term of it
-        for (const term& part : alternative)
+        for (const DTerm& part : alternative)
         {
             // a reference to a name no rule carries
-            if ( (part.kind == T_REF) &&
+            if ( (part.m_kind == T_REF) &&
                  (times_defined(_counts,
-                                part.ref) == 0u) )
+                                part.m_ref) == 0u) )
             {
-                return "rule not defined: " + part.ref;
+                return "rule not defined: " + part.m_ref;
             }
         }
     }
@@ -167,19 +167,19 @@ std::string first_defect_in(
  * then stops.
  */
 std::string first_defect(
-    const ruleset& _grammar
+    const DRuleset& _grammar
 )
 {
     // nothing to judge, and nothing to start from
-    if (_grammar.rules.empty())
+    if (_grammar.m_rules.empty())
     {
         return NO_RULE;
     }
 
-    const name_counts counts = count_names(_grammar);
+    const DNameCounts counts = count_names(_grammar);
 
     // the rules in order: the first fault found is the one reported
-    for (const rule& each : _grammar.rules)
+    for (const DRule& each : _grammar.m_rules)
     {
         const std::string defect = first_defect_in(counts,
                                                    each);
@@ -200,7 +200,7 @@ std::string first_defect(
 // empty, so each has a message to fall back on.
 bool compile_ebnf(
     const std::string& _text,
-    peg::program&      _program,
+    peg::DProgram&      _program,
     std::string&       _error
 )
 {
@@ -247,12 +247,12 @@ bool compile_ebnf(
 // not at all, so every message is this function's.
 bool compile_metacircular(
     const std::string& _text,
-    peg::program&      _program,
+    peg::DProgram&      _program,
     std::string&       _error
 )
 {
     bool              read    = false;
-    const ruleset grammar = notation::parse_grammar(_text, &read);
+    const DRuleset grammar = notation::parse_grammar(_text, &read);
 
     if (!read)
     {
@@ -282,20 +282,20 @@ a failed load cannot leave the session holding half of one: the parser a
 previous load produced, and its source, stay as they were. A workbench user
 editing a working grammar into a broken one keeps the parser they had.
 */
-compile_result session::load(
+DCompileResult DSession::load(
     const std::string& _text,
-    frontend           _frontend
+    DFrontend           _frontend
 )
 {
-    compile_result   result;
-    peg::program program;
+    DCompileResult   result;
+    peg::DProgram program;
 
-    result.ok = (_frontend == frontend::ebnf)
-                    ? compile_ebnf(_text, program, result.error)
-                    : compile_metacircular(_text, program, result.error);
+    result.m_ok = (_frontend == DFrontend::ebnf)
+                    ? compile_ebnf(_text, program, result.m_error)
+                    : compile_metacircular(_text, program, result.m_error);
 
     // a grammar that did not compile is reported, and changes nothing
-    if (!result.ok)
+    if (!result.m_ok)
     {
         return result;
     }
@@ -303,7 +303,7 @@ compile_result session::load(
     m_program           = std::move(program);
     m_source            = _text;
     m_ready             = true;
-    result.instructions = m_program.size();
+    result.m_instructions = m_program.size();
 
     return result;
 }
@@ -315,7 +315,7 @@ anywhere it is safe to read. A session with nothing loaded answers without
 running: an empty program is a failed run, and saying so here keeps the
 unloaded case out of the machine.
 */
-DMatchResult session::match(
+DMatchResult DSession::match(
     const std::string& _input
 ) const
 {
@@ -326,10 +326,10 @@ DMatchResult session::match(
         return result;
     }
 
-    pr::parse_state<char> state(_input.data(), _input.size(), 0);
+    pr::DParseState<char> state(_input.data(), _input.size(), 0);
 
-    result.ok       = peg::run(state, m_program, peg_ops());
-    result.consumed = state.offset;
+    result.m_ok       = peg::run(state, m_program, peg_ops());
+    result.m_consumed = state.m_offset;
 
     return result;
 }
@@ -340,7 +340,7 @@ session::disassembly
 operand can be followed by eye. Addresses are right-aligned, which keeps the
 mnemonics in one column up to a program of ten thousand instructions.
 */
-std::string session::disassembly() const
+std::string DSession::disassembly() const
 {
     std::string listing;
 
@@ -367,7 +367,7 @@ session::ready
   Whether a load has succeeded. It stays true through later failed loads,
 since those leave the loaded parser in place.
 */
-bool session::ready() const
+bool DSession::ready() const
 {
     return m_ready;
 }
@@ -376,7 +376,7 @@ bool session::ready() const
 session::size
   The loaded program's length in instructions; zero until a load succeeds.
 */
-std::size_t session::size() const
+std::size_t DSession::size() const
 {
     return m_program.size();
 }
@@ -386,7 +386,7 @@ session::source
   The text of the grammar that is loaded - of the last load that succeeded,
 not of the last one attempted.
 */
-const std::string& session::source() const
+const std::string& DSession::source() const
 {
     return m_source;
 }

@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parser/parser.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSER_HPP
@@ -355,7 +355,7 @@ struct DParsersCompatible
 //  VI.  parser<R, E>  —  the type-erasing handle
 // ================================================================
 
-// parser
+// DParser
 //   class: the value-semantic handle.  Holds any DParserExpr-derived
 // value via std::function, presenting a uniform type for storage,
 // recursion, return values, and protocol participation.  Itself a
@@ -368,51 +368,51 @@ struct DParsersCompatible
 // is callable (operator() is inherited from the base), passing one
 // in just works — the DParserExpr is copied into the std::function's
 // storage and its operator() is the per-call entry point.  A SFINAE
-// guard excludes `parser` itself so copy/move take their respective
+// guard excludes `DParser` itself so copy/move take their respective
 // special members.
 //
 //   Result    A   — the value produced on success.
 //   Element   Σ   — the surface stream element type; char by default.
 template<typename Result,
          typename Element = char>
-class parser : public DParserExpr<parser<Result, Element>>
+class DParser : public DParserExpr<DParser<Result, Element>>
 {
 public:
     using input_type    = Element;
     using element_type  = Element;
     using result_type   = Result;
     using value_type    = Result;
-    using state_type    = parse_state<Element>;
-    using output_type   = parse_result<Result>;
+    using state_type    = DParseState<Element>;
+    using output_type   = DParseResult<Result>;
     using function_type =
         std::function<output_type(state_type&)>;
 
-    parser()
+    DParser()
         : m_fn()
     {}
 
     // parser (from any matching callable)
     //   constructor: wraps a callable — including any DParserExpr —
-    // into the type-erasing handle.  SFINAE excludes `parser` itself
+    // into the type-erasing handle.  SFINAE excludes `DParser` itself
     // so the copy and move constructors aren't shadowed.
     template<typename Fn,
              typename = typename std::enable_if<
                  ( !std::is_same<
                        typename std::decay<Fn>::type,
-                       parser>::value )                       &&
+                       DParser>::value )                       &&
                  ( std::is_constructible<
                        function_type, Fn>::value )>::type>
-    parser(
+    DParser(
         Fn _fn
     )
         : m_fn(static_cast<Fn&&>(_fn))
     {}
 
-    parser(const parser&) = default;
-    parser(parser&&)      = default;
-    parser& operator=(const parser&) = default;
-    parser& operator=(parser&&)      = default;
-    ~parser() = default;
+    DParser(const DParser&) = default;
+    DParser(DParser&&)      = default;
+    DParser& operator=(const DParser&) = default;
+    DParser& operator=(DParser&&)      = default;
+    ~DParser() = default;
 
     // parse_impl
     //   method: the CRTP hook the DParserExpr base dispatches to.
@@ -427,7 +427,7 @@ public:
         {
             return output_type::make_error(
                 DParseStatusFailure,
-                _state.offset,
+                _state.m_offset,
                 "parser: uninitialised");
         }
 
@@ -478,25 +478,25 @@ NS_END  // parse
 // circuits.
 template<typename Result,
          typename Element>
-struct monad_traits<parse::parser<Result, Element>>
+struct monad_traits<parse::DParser<Result, Element>>
 {
     using is_specialized = std::true_type;
     using value_type     = Result;
 
     template<typename U>
-    using rebind = parse::parser<U, Element>;
+    using rebind = parse::DParser<U, Element>;
 
     // unit
     //   lifts a value into the parser monad.
     static
-    parse::parser<Result, Element> unit(
+    parse::DParser<Result, Element> unit(
         Result _value
     )
     {
-        using state_type  = parse::parse_state<Element>;
-        using output_type = parse::parse_result<Result>;
+        using state_type  = parse::DParseState<Element>;
+        using output_type = parse::DParseResult<Result>;
 
-        return parse::parser<Result, Element>(
+        return parse::DParser<Result, Element>(
             [_value](state_type& /*_state*/) -> output_type
             {
                 return output_type(_value);
@@ -510,7 +510,7 @@ struct monad_traits<parse::parser<Result, Element>>
     template<typename Function>
     static
     auto bind(
-        const parse::parser<Result, Element>& _p,
+        const parse::DParser<Result, Element>& _p,
         Function                              _f
     ) -> typename std::decay<decltype( _f(std::declval<const Result&>()))>::type
     {
@@ -518,13 +518,13 @@ struct monad_traits<parse::parser<Result, Element>>
             typename std::decay<decltype(
                 _f(std::declval<const Result&>()))>::type;
         using next_result_t = typename next_parser_t::result_type;
-        using state_type    = parse::parse_state<Element>;
-        using output_type   = parse::parse_result<next_result_t>;
+        using state_type    = parse::DParseState<Element>;
+        using output_type   = parse::DParseResult<next_result_t>;
 
         return next_parser_t(
             [_p, _f](state_type& _state) -> output_type
             {
-                parse::parse_result<Result> r = _p.parse(_state);
+                parse::DParseResult<Result> r = _p.parse(_state);
 
                 if (!r.ok())
                 {
@@ -544,24 +544,24 @@ struct monad_traits<parse::parser<Result, Element>>
 // in sequence, threading the residual via the state.
 template<typename Result,
          typename Element>
-struct applicative_traits<parse::parser<Result, Element>>
+struct applicative_traits<parse::DParser<Result, Element>>
 {
     using is_specialized = std::true_type;
     using value_type     = Result;
 
     template<typename U>
-    using rebind = parse::parser<U, Element>;
+    using rebind = parse::DParser<U, Element>;
 
     // pure
     //   lifts a value into the parser applicative.  Equivalent to
     // monad_traits::unit.
     static
-    parse::parser<Result, Element> pure(
+    parse::DParser<Result, Element> pure(
         Result _value
     )
     {
         return monad_traits<
-                   parse::parser<Result, Element>
+                   parse::DParser<Result, Element>
                >::unit(static_cast<Result&&>(_value));
     }
 
@@ -573,28 +573,28 @@ struct applicative_traits<parse::parser<Result, Element>>
     static
     auto ap(
         const Pf&                             _pf,
-        const parse::parser<Result, Element>& _pa
-    ) -> parse::parser< typename std::decay<decltype( std::declval<typename Pf::result_type>()( std::declval<Result>()))>::type, Element>
+        const parse::DParser<Result, Element>& _pa
+    ) -> parse::DParser< typename std::decay<decltype( std::declval<typename Pf::result_type>()( std::declval<Result>()))>::type, Element>
     {
         using fn_type     = typename Pf::result_type;
         using out_type    =
             typename std::decay<decltype(
                 std::declval<fn_type>()(
                     std::declval<Result>()))>::type;
-        using state_type  = parse::parse_state<Element>;
-        using output_type = parse::parse_result<out_type>;
+        using state_type  = parse::DParseState<Element>;
+        using output_type = parse::DParseResult<out_type>;
 
-        return parse::parser<out_type, Element>(
+        return parse::DParser<out_type, Element>(
             [_pf, _pa](state_type& _state) -> output_type
             {
-                parse::parse_result<fn_type> rf = _pf.parse(_state);
+                parse::DParseResult<fn_type> rf = _pf.parse(_state);
 
                 if (!rf.ok())
                 {
                     return output_type(rf.error());
                 }
 
-                parse::parse_result<Result> ra = _pa.parse(_state);
+                parse::DParseResult<Result> ra = _pa.parse(_state);
 
                 if (!ra.ok())
                 {
@@ -613,7 +613,7 @@ struct applicative_traits<parse::parser<Result, Element>>
 // leftmost-wins, exactly as ch-parsing prescribes.
 template<typename Result,
          typename Element>
-struct alternative_traits<parse::parser<Result, Element>>
+struct alternative_traits<parse::DParser<Result, Element>>
 {
     using is_specialized = std::true_type;
     using value_type     = Result;
@@ -621,12 +621,12 @@ struct alternative_traits<parse::parser<Result, Element>>
     // empty
     //   the failure / identity for choice.
     static
-    parse::parser<Result, Element> empty()
+    parse::DParser<Result, Element> empty()
     {
-        using state_type  = parse::parse_state<Element>;
-        using output_type = parse::parse_result<Result>;
+        using state_type  = parse::DParseState<Element>;
+        using output_type = parse::DParseResult<Result>;
 
-        return parse::parser<Result, Element>(
+        return parse::DParser<Result, Element>(
             [](state_type& _state) -> output_type
             {
                 return output_type::make_error(
@@ -640,15 +640,15 @@ struct alternative_traits<parse::parser<Result, Element>>
     //   PEG ordered choice — try _a, restore the offset and try _b
     // on failure.
     static
-    parse::parser<Result, Element> choice(
-        const parse::parser<Result, Element>& _a,
-        const parse::parser<Result, Element>& _b
+    parse::DParser<Result, Element> choice(
+        const parse::DParser<Result, Element>& _a,
+        const parse::DParser<Result, Element>& _b
     )
     {
-        using state_type  = parse::parse_state<Element>;
-        using output_type = parse::parse_result<Result>;
+        using state_type  = parse::DParseState<Element>;
+        using output_type = parse::DParseResult<Result>;
 
-        return parse::parser<Result, Element>(
+        return parse::DParser<Result, Element>(
             [_a, _b](state_type& _state) -> output_type
             {
                 std::size_t saved = _state.offset;

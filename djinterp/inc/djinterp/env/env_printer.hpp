@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/env/env_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -378,6 +378,7 @@ public:
                        : static_cast<int32_t>(
                              D_OPTION_STATUS_INVALID_ARGUMENT);
 
+        // a printer that started well loads its script
         if ( (m_status == static_cast<int32_t>(D_OPTION_STATUS_OK)) &&
              (_script != D_NULLPTR) )
         {
@@ -407,6 +408,7 @@ public:
                        : static_cast<int32_t>(
                              D_OPTION_STATUS_INVALID_ARGUMENT);
 
+        // a printer that started well loads its script
         if ( (m_status == static_cast<int32_t>(D_OPTION_STATUS_OK)) &&
              (_script != D_NULLPTR) )
         {
@@ -706,6 +708,7 @@ public:
                                       _report)) );
         const bool closed  = stream.close();
 
+        // the size the whole text needs, when asked
         if (_needed != D_NULLPTR)
         {
             *_needed = stream.written();

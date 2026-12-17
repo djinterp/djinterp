@@ -1,0 +1,4 @@
+tests/dawk/fixtures/std/constexpr_levels.hpp:4:1: a constexpr function of C++11's rules that loops, which C++11 cannot make constant: D_CONSTEXPR_CPP14
+tests/dawk/fixtures/std/constexpr_levels.hpp:28:1: a constexpr function below C++20's rules with a try block, which only C++20 can make constant: D_CONSTEXPR_CPP20
+tests/dawk/fixtures/std/constexpr_levels.hpp:52:1: a constexpr function below C++23's rules with a goto, which only C++23 can make constant: D_CONSTEXPR_CPP23
+tests/dawk/fixtures/std/constexpr_levels.hpp:65:1: a constexpr function below C++23's rules with a static or thread_local local, which only C++23 can hold: D_CONSTEXPR_CPP23

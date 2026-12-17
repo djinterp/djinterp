@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/vparse/cli/common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.10.27
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./common.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -28,7 +28,7 @@
 #include <vector>     // std::vector
 // djinterp
 #include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // option values,
-                                                         // sinks
+                                                         // DSinks
 #include "djinterp/tools/cli/c/cli_program.h"  // d_cli_report,
                                                // d_cli_usage_error,
                                                // d_cli_file_error
@@ -241,15 +241,15 @@ step_limit_of
 runs, so this converts and does not judge.
 */
 long step_limit_of(
-    const run_options& _options
+    const DRunOptions& _options
 )
 {
-    long limit = wb::run_request().step_limit;
+    long limit = wb::DRunRequest().m_step_limit;
 
     // the validator has seen the value already; this only converts it
-    if (_options.step_limit != nullptr)
+    if (_options.m_step_limit != nullptr)
     {
-        (void)d_arg_option_as(_options.step_limit,
+        (void)d_arg_option_as(_options.m_step_limit,
                               d_arg_type_builtin(D_ARG_BUILTIN_LONG),
                               &limit);
     }
@@ -263,10 +263,10 @@ wants_json
   Any format but JSON is text: the validator allows those two alone.
 */
 bool wants_json(
-    const output_options& _output
+    const DOutputOptions& _output
 )
 {
-    return (value_of(_output.format) == JSON_FORMAT);
+    return (value_of(_output.m_format) == JSON_FORMAT);
 }
 
 /*
@@ -274,22 +274,22 @@ frontend_of
   The order the help states: --ebnf, then --frontend, then the name.
 */
 std::string frontend_of(
-    const source_options& _source
+    const DSourceOptions& _source
 )
 {
     // --ebnf is --frontend ebnf; the parser refuses the two together
-    if (given(_source.ebnf))
+    if (given(_source.m_ebnf))
     {
         return "ebnf";
     }
 
     // said outright
-    if (given(_source.frontend))
+    if (given(_source.m_frontend))
     {
-        return value_of(_source.frontend);
+        return value_of(_source.m_frontend);
     }
 
-    return wb::frontend_for_file(value_of(_source.grammar));
+    return wb::frontend_for_file(value_of(_source.m_grammar));
 }
 
 /*
@@ -354,10 +354,10 @@ quiet
   The kit reads -q, wherever it was given, as a verbosity below 0.
 */
 bool quiet(
-    const context& _context
+    const DContext& _context
 )
 {
-    return (d_cli_program_verbosity(_context.program) < 0);
+    return (d_cli_program_verbosity(_context.m_program) < 0);
 }
 
 /*
@@ -368,15 +368,15 @@ ones the parser's failures take.
 int usage_error(
     const struct dj_arg_command* _command,
     const std::string&           _message,
-    const context&               _context
+    const DContext&               _context
 )
 {
-    (void)d_cli_usage_error(_context.program,
+    (void)d_cli_usage_error(_context.m_program,
                             _command,
                             "%s",
                             _message.c_str());
 
-    return exit_status::REFUSED;
+    return DExitStatus::REFUSED;
 }
 
 /*
@@ -384,16 +384,16 @@ fail
   An error, said; the status is the kit's trouble.
 */
 int fail(
-    const context&     _context,
+    const DContext&     _context,
     const std::string& _message
 )
 {
-    d_cli_report(_context.program,
+    d_cli_report(_context.m_program,
                  static_cast<int>(D_CLI_SEVERITY_ERROR),
                  "%s",
                  _message.c_str());
 
-    return exit_status::REFUSED;
+    return DExitStatus::REFUSED;
 }
 
 /*
@@ -403,7 +403,7 @@ writing's, said with the system's reason where it set one, as the kit says
 a write to standard output it could not make.
 */
 int emit(
-    const context&     _context,
+    const DContext&     _context,
     const std::string& _text,
     int                _status
 )
@@ -417,14 +417,14 @@ int emit(
     errno = 0;
 
     // a closed pipe or a full disk is a failure of its own
-    if (d_arg_sink_write(_context.out,
+    if (d_arg_sink_write(_context.m_out,
                          _text.data(),
                          _text.size()) != D_ARG_OK)
     {
         const int reason = errno;
 
         // `-`, which the kit names standard output for a write
-        return (reason != 0) ? d_cli_file_error(_context.program,
+        return (reason != 0) ? d_cli_file_error(_context.m_program,
                                                 "write",
                                                 "-",
                                                 reason)
@@ -442,29 +442,29 @@ as the window says it, worded as a diagnostic; where the reader stopped at a
 place, the place comes first, and is not said again.
 */
 int refuse(
-    const context&        _context,
+    const DContext&        _context,
     const std::string&    _name,
-    const wb::run_record& _run
+    const wb::DRunRecord& _run
 )
 {
-    const wb::refusal said = wb::refusal_of(_run);
+    const wb::DRefusal said = wb::refusal_of(_run);
 
     // a place in the grammar: first, as an editor reads it
-    if (said.line > 0)
+    if (said.m_line > 0)
     {
-        d_cli_report_at(_context.program,
+        d_cli_report_at(_context.m_program,
                         static_cast<int>(D_CLI_SEVERITY_ERROR),
                         _name.c_str(),
-                        static_cast<long>(said.line),
-                        static_cast<long>(said.column),
+                        static_cast<long>(said.m_line),
+                        static_cast<long>(said.m_column),
                         "%s",
-                        as_diagnostic(said.sentence).c_str());
+                        as_diagnostic(said.m_sentence).c_str());
 
-        return exit_status::REFUSED;
+        return DExitStatus::REFUSED;
     }
 
     return fail(_context,
-                _name + ": " + as_diagnostic(said.sentence));
+                _name + ": " + as_diagnostic(said.m_sentence));
 }
 
 /*
@@ -475,19 +475,19 @@ is the standard input read to its end.
 bool read_source(
     const std::string& _name,
     bool               _as_text,
-    const context&     _context,
-    source&            _read,
+    const DContext&     _context,
+    DSource&            _read,
     std::string&       _error
 )
 {
-    _read.argument = _name;
+    _read.m_argument = _name;
 
     // the argument is the text
     if (_as_text)
     {
-        _read.name  = "'" + clipped(wb::escape(_name),
+        _read.m_name  = "'" + clipped(wb::escape(_name),
                                     TEXT_NAME_MOST) + "'";
-        _read.bytes = _name;
+        _read.m_bytes = _name;
 
         return true;
     }
@@ -495,11 +495,11 @@ bool read_source(
     std::string reason;
     const bool  read =
         (_name == STANDARD_INPUT)
-            ? read_stream(_context.in,
-                          _read.bytes,
+            ? read_stream(_context.m_in,
+                          _read.m_bytes,
                           reason)
             : wb::read_whole_file(wb::path_from_utf8(_name),
-                                  _read.bytes,
+                                  _read.m_bytes,
                                   &reason);
 
     // said as the kit says a file it cannot read
@@ -512,7 +512,7 @@ bool read_source(
         return false;
     }
 
-    _read.name = shown_name(_name);
+    _read.m_name = shown_name(_name);
 
     return true;
 }
@@ -550,15 +550,15 @@ read_grammar
 is that file's.
 */
 std::string read_grammar(
-    const source_options& _source,
-    const context&        _context,
-    source&               _grammar
+    const DSourceOptions& _source,
+    const DContext&        _context,
+    DSource&               _grammar
 )
 {
     std::string error;
 
     // a grammar that cannot be read is a file the command line names
-    if (!read_source(value_of(_source.grammar),
+    if (!read_source(value_of(_source.m_grammar),
                      false,
                      _context,
                      _grammar,
@@ -578,14 +578,14 @@ not read for a run that will not happen.
 std::string read_inputs(
     const std::vector<std::string>& _names,
     bool                            _as_text,
-    const context&                  _context,
-    std::vector<source>&            _inputs
+    const DContext&                  _context,
+    std::vector<DSource>&            _inputs
 )
 {
     // every input, in order
     for (const std::string& name : _names)
     {
-        source      input;
+        DSource      input;
         std::string error;
 
         // the first input that cannot be read ends the reading
@@ -609,24 +609,24 @@ request_for
   The origin names what the command line gave, as a saved run's says
 which folder it came from.
 */
-wb::run_request request_for(
+wb::DRunRequest request_for(
     const std::string& _frontend,
-    const source&      _grammar,
-    const source&      _input,
+    const DSource&      _grammar,
+    const DSource&      _input,
     bool               _trace,
     long               _limit
 )
 {
-    wb::run_request request;
+    wb::DRunRequest request;
 
-    request.frontend   = _frontend;
-    request.grammar    = _grammar.bytes;
-    request.input      = _input.bytes;
-    request.trace      = _trace;
-    request.step_limit = _limit;
-    request.origin     = "command line: " + _grammar.name +
-                         (_input.name.empty() ? std::string()
-                                              : " over " + _input.name);
+    request.m_frontend   = _frontend;
+    request.m_grammar    = _grammar.m_bytes;
+    request.m_input      = _input.m_bytes;
+    request.m_trace      = _trace;
+    request.m_step_limit = _limit;
+    request.m_origin     = "command line: " + _grammar.m_name +
+                         (_input.m_name.empty() ? std::string()
+                                              : " over " + _input.m_name);
 
     return request;
 }
@@ -637,11 +637,11 @@ accepted
 runs.
 */
 bool accepted(
-    const wb::run_record& _run
+    const wb::DRunRecord& _run
 )
 {
-    return ( (_run.read_ok) &&
-             (_run.built) );
+    return ( (_run.m_read_ok) &&
+             (_run.m_built) );
 }
 
 /*
@@ -649,17 +649,17 @@ status_of
   The grammar decides first: a refused grammar matches nothing.
 */
 int status_of(
-    const wb::run_record& _run
+    const wb::DRunRecord& _run
 )
 {
     // the grammar decides first
     if (!accepted(_run))
     {
-        return exit_status::REFUSED;
+        return DExitStatus::REFUSED;
     }
 
-    return _run.recognition.matched ? exit_status::PASSED
-                                    : exit_status::NO_MATCH;
+    return _run.m_recognition.m_matched ? DExitStatus::PASSED
+                                    : DExitStatus::NO_MATCH;
 }
 
 /*

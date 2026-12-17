@@ -2,7 +2,7 @@
 * djinterp [parse]                                                   machine.hpp
 *
 *   The C++ face of the execution substrate declared in machine.h.
-*   `machine` derives from dj_parse_machine and `op_set` from dj_parse_op_set,
+*   `DMachine` derives from dj_parse_machine and `DOpSet` from dj_parse_op_set,
 * neither adds a data member, and both are asserted layout-identical to their
 * base - so a C++ driver hands its machine to a C operator, or a C driver
 * dispatches into a C++ handler, with nothing in between.
@@ -21,7 +21,7 @@
 *   ONE CAST, DOCUMENTED.  The trampolines receive dj_parse_machine* and hand
 * the handler a machine&.  That is valid because machine is standard-layout
 * and adds no member, making it pointer-interconvertible with its base
-* subobject - but only for an object that really is a `machine`.  Every
+* subobject - but only for an object that really is a `DMachine`.  Every
 * machine the C++ layer creates is one; a machine created in C is not, so
 * def_raw() exists for handlers that must serve those.  as_machine() is the
 * single place the conversion happens.
@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/machine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -39,14 +39,14 @@ TABLE OF CONTENTS
 1.  THE MACHINE
     -----------
     1.  The run-state
-         1.  machine
+         1.  DMachine
     2.  Conversion
          1.  as_machine
 2.  OPERATORS
     ---------
     1.  The operator
          1.  voperator
-         2.  op
+         2.  DOp
     2.  The operator protocol
          1.  Voperator
          2.  StatelessVoperator
@@ -58,7 +58,7 @@ TABLE OF CONTENTS
 3.  THE REGISTRY
     ------------
     1.  The registry
-         1.  op_set
+         1.  DOpSet
     2.  Self-contained storage
          1.  DFixedOpSet
     3.  Layout guarantees
@@ -95,23 +95,23 @@ NS_PARSE
 // 1.1    The run-state
 //------------------------------------------------------------------------------
 // 1.1.1
-// machine
+// DMachine
 //   struct: the shared run-state.  Public-payload layout inherited from the C
 // struct - the substrate IS the protocol the operators manipulate - so
 // handlers read and write `ext`, `halted`, and `ok` directly.
-struct machine : dj_parse_machine
+struct DMachine : dj_parse_machine
 {
-    // machine
+    // DMachine
     //   constructor: a fresh, un-halted run reporting into no sink.
-    machine() noexcept
+    DMachine() noexcept
     {
         d_parse_machine_init(this, nullptr);
     }
 
-    // machine
+    // DMachine
     //   constructor: a fresh, un-halted run reporting into a sink.
     explicit
-    machine(
+    DMachine(
         dj_parse_diag_sink& _diag
     ) noexcept
     {
@@ -139,7 +139,7 @@ struct machine : dj_parse_machine
     void fail(
         re_std::uint16_t _domain,
         re_std::uint16_t _code,
-        const span&      _span,
+        const DSpan&      _span,
         const char*      _message
     ) noexcept
     {
@@ -202,11 +202,11 @@ struct machine : dj_parse_machine
 // conversion point; see the banner for the guarantee it rests on and the
 // condition under which it holds.
 inline
-machine& as_machine(
+DMachine& as_machine(
     dj_parse_machine& _raw
 ) noexcept
 {
-    return static_cast<machine&>(_raw);
+    return static_cast<DMachine&>(_raw);
 }
 
 
@@ -224,10 +224,10 @@ machine& as_machine(
 using DVoperator = ::dj_parse_voperator;
 
 // 2.1.2
-// op
+// DOp
 //   type: one registered operator - what to call, what to pass it, and what
 // to call it in a trace.
-using op = ::dj_parse_op;
+using DOp = ::dj_parse_op;
 
 // 2.2    The operator protocol
 //------------------------------------------------------------------------------
@@ -239,7 +239,7 @@ using op = ::dj_parse_op;
     //   concept: names the operator protocol - anything invocable as
     // `void(machine&)`.  PascalCase per the project's concept convention.
     template<typename Op>
-    concept Voperator = requires(Op _op, machine& _machine)
+    concept Voperator = requires(Op _op, DMachine& _machine)
     {
         _op(_machine);
     };
@@ -350,26 +350,26 @@ NS_END  // internal
 // 3.1    The registry
 //------------------------------------------------------------------------------
 // 3.1.1
-// op_set
+// DOpSet
 //   class: a family's opcode-to-operator table, with lifetime.  Derives from
 // the C registry and adds no data member, so `&ops` is a dj_parse_op_set* the
 // moment a C driver asks for one.  Move-only for the same reason the sink is.
-class op_set : public dj_parse_op_set
+class DOpSet : public dj_parse_op_set
 {
 public:
-    // op_set
+    // DOpSet
     //   constructor: an empty registry over one opcode space, owning nothing.
     explicit
-    op_set(
+    DOpSet(
         re_std::uint16_t _family = 0u
     ) noexcept
     {
         d_parse_op_set_init(this, _family, nullptr, 0u);
     }
 
-    // op_set
+    // DOpSet
     //   constructor: a registry over a caller-supplied table.
-    op_set(
+    DOpSet(
         re_std::uint16_t _family,
         dj_parse_op*     _ops,
         re_std::uint32_t _capacity
@@ -378,17 +378,17 @@ public:
         d_parse_op_set_init(this, _family, _ops, _capacity);
     }
 
-    op_set(
-        const op_set&
+    DOpSet(
+        const DOpSet&
     ) = delete;
-    op_set& operator=(
-        const op_set&
+    DOpSet& operator=(
+        const DOpSet&
     ) = delete;
 
-    // op_set
+    // DOpSet
     //   constructor: takes over another registry's table and ownership.
-    op_set(
-        op_set&& _other
+    DOpSet(
+        DOpSet&& _other
     ) noexcept
         : dj_parse_op_set(_other)
     {
@@ -397,9 +397,9 @@ public:
 
     // operator=
     //   function: releases this registry, then takes over another's.
-    op_set&
+    DOpSet&
     operator=(
-        op_set&& _other
+        DOpSet&& _other
     ) noexcept
     {
         // guard against self-move, which would release the table being taken
@@ -417,7 +417,7 @@ public:
 
     // ~op_set
     //   destructor: releases any table this registry owns.
-    ~op_set() noexcept
+    ~DOpSet() noexcept
     {
         d_parse_op_set_release(this);
     }
@@ -489,7 +489,7 @@ public:
         const char* _name
     ) noexcept
     {
-        static_assert(std::is_invocable<decltype(Fn), machine&>::value,
+        static_assert(std::is_invocable<decltype(Fn), DMachine&>::value,
                       "this def() takes a function callable as (machine&); "
                       "use def_state for one that also takes family state");
 
@@ -526,7 +526,7 @@ public:
         State&      _state
     ) noexcept
     {
-        static_assert(std::is_invocable<decltype(Fn), machine&, State&>::value,
+        static_assert(std::is_invocable<decltype(Fn), DMachine&, State&>::value,
                       "def_state takes a function callable as "
                       "(machine&, State&)");
 
@@ -539,7 +539,7 @@ public:
 
     // find
     //   accessor: the operator registered for an opcode, or null.
-    const op* find(
+    const DOp* find(
         int _code
     ) const noexcept
     {
@@ -559,7 +559,7 @@ public:
     //   function: charges a step, then runs the operator for an opcode.  An
     // unregistered opcode halts the run and reports it.
     bool dispatch(
-        machine& _machine,
+        DMachine& _machine,
         int      _code
     ) const noexcept
     {
@@ -603,7 +603,7 @@ public:
 // is known at compile time - which is every family, since an opcode space is
 // an enum.  Allocates nothing.
 template<re_std::uint32_t Capacity>
-class DFixedOpSet : public op_set
+class DFixedOpSet : public DOpSet
 {
 public:
     // DFixedOpSet
@@ -624,18 +624,18 @@ private:
 //------------------------------------------------------------------------------
 //   The claim this header makes is that its types cost nothing over the C
 // ones.  These assertions are that claim, checked.
-static_assert(sizeof(machine) == sizeof(dj_parse_machine),
+static_assert(sizeof(DMachine) == sizeof(dj_parse_machine),
               "parse::machine must add no data member");
-static_assert(alignof(machine) == alignof(dj_parse_machine),
+static_assert(alignof(DMachine) == alignof(dj_parse_machine),
               "parse::machine must add no data member");
-static_assert(std::is_standard_layout<machine>::value,
+static_assert(std::is_standard_layout<DMachine>::value,
               "parse::machine must remain standard-layout, since the "
               "trampolines rest on pointer-interconvertibility with its base");
-static_assert(sizeof(op_set) == sizeof(dj_parse_op_set),
+static_assert(sizeof(DOpSet) == sizeof(dj_parse_op_set),
               "parse::op_set must add no data member");
-static_assert(alignof(op_set) == alignof(dj_parse_op_set),
+static_assert(alignof(DOpSet) == alignof(dj_parse_op_set),
               "parse::op_set must add no data member");
-static_assert(std::is_standard_layout<op_set>::value,
+static_assert(std::is_standard_layout<DOpSet>::value,
               "parse::op_set must remain standard-layout");
 
 NS_END  // parse

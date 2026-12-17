@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/text/font.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.18
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -131,12 +131,12 @@ TABLE OF CONTENTS
 #include <utility>      // std::move, std::declval
 #include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"  // framework root
+#include "../djinterp.hpp"              // framework root
 #include "../meta/type_traits.hpp"  // is_detected<> (used by the font traits)
 #include "../util/color/color_rgb.hpp"  // native rgb (default font color type)
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t, uint16_t,
-                                                    // uint32_t
+#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
+                                                    // uint16_t, uint32_t
 
 
 NS_DJINTERP
@@ -221,12 +221,12 @@ enum DFontFeat : unsigned
  * @param[in] _b  the second.
  * @return the flags, as an unsigned mask.
  */
-constexpr
+D_CONSTEXPR_REQ
 unsigned
 operator|(
     DFontFeat _a,
     DFontFeat _b
-) noexcept
+) D_NOEXCEPT
 {
     return static_cast<unsigned>(_a) | static_cast<unsigned>(_b);
 }
@@ -238,12 +238,12 @@ operator|(
  * @param[in] _bit  the flag.
  * @return true if it does.
  */
-constexpr
+D_CONSTEXPR_REQ
 bool
 has_ff(
     unsigned  _f,
     DFontFeat _bit
-) noexcept
+) D_NOEXCEPT
 {
     return (_f & static_cast<unsigned>(_bit)) != 0;
 }
@@ -348,10 +348,10 @@ struct DFontColor
      * @param[in] _o  the other colour.
      * @return true if every channel matches.
      */
-    constexpr
+    D_CONSTEXPR
     bool operator==(
         const DFontColor& _o
-    ) const noexcept
+    ) const D_NOEXCEPT
     {
         return ( (r == _o.r) &&
                  (g == _o.g) &&
@@ -383,11 +383,11 @@ using DOpentypeTag = re_std::uint32_t;
  * @param[in] _s  the tag's characters.
  * @return the tag.
  */
-constexpr
+D_CONSTEXPR_CPP17_INLINE
 DOpentypeTag
 ot_tag(
     std::string_view _s
-) noexcept
+) D_NOEXCEPT
 {
     DOpentypeTag tag = 0u;
 
@@ -420,11 +420,11 @@ ot_tag(
  */
 template<std::size_t N,
          std::enable_if_t<(N <= 5u), int> = 0>
-constexpr
+D_CONSTEXPR_CPP17
 DOpentypeTag
 ot_tag(
     const char (&_s)[N]
-) noexcept
+) D_NOEXCEPT
 {
     const std::string_view whole(_s, N);
 
@@ -440,10 +440,7 @@ ot_tag(
  */
 template<std::size_t N,
          std::enable_if_t<(N > 5u), int> = 0>
-DOpentypeTag
-ot_tag(
-    const char (&)[N]
-) noexcept = delete;
+D_DELETED_FN(DOpentypeTag ot_tag(const char (&)[N]) D_NOEXCEPT)
 
 // DOpentypeFeature
 //   struct: one OpenType feature entry.  Most features are boolean
@@ -749,7 +746,7 @@ namespace font_mixin
         std::string  full_name;          // e.g. "Inter Regular"
         std::string  file_path;
         int          face_index    = 0;  // TTC / OTC face index
-        void*        native_handle = nullptr;
+        void*        native_handle = D_NULLPTR;
     };
 
 }   // namespace font_mixin
@@ -823,42 +820,58 @@ struct DFont
 {
     using color_type = ColorType;
 
-    static constexpr unsigned features            = Feat;
-    static constexpr bool has_underline           = has_ff(Feat,
-                                                           ff_underline);
-    static constexpr bool has_strikethrough       = has_ff(Feat,
-                                                           ff_strikethrough);
-    static constexpr bool has_overline            = has_ff(Feat,
-                                                           ff_overline);
-    static constexpr bool has_small_caps          = has_ff(Feat,
-                                                           ff_small_caps);
-    static constexpr bool has_all_caps            = has_ff(Feat,
-                                                           ff_all_caps);
-    static constexpr bool has_subscript           = has_ff(Feat,
-                                                           ff_subscript);
-    static constexpr bool has_superscript         = has_ff(Feat,
-                                                           ff_superscript);
-    static constexpr bool has_letter_spacing      = has_ff(Feat,
-                                                           ff_letter_spacing);
-    static constexpr bool has_line_height         = has_ff(Feat,
-                                                           ff_line_height);
-    static constexpr bool has_stretch             = has_ff(Feat,
-                                                           ff_stretch);
-    static constexpr bool has_spacing             = has_ff(Feat,
-                                                           ff_spacing);
-    static constexpr bool has_color               = has_ff(Feat,
-                                                           ff_color);
-    static constexpr bool has_background          = has_ff(Feat,
-                                                           ff_background);
-    static constexpr bool has_opentype_features   = has_ff(
-                                                        Feat,
-                                                        ff_opentype_features);
-    static constexpr bool has_variable_axes       = has_ff(Feat,
-                                                           ff_variable_axes);
-    static constexpr bool has_script_hint         = has_ff(Feat,
-                                                           ff_script_hint);
-    static constexpr bool has_backend_handles     = has_ff(Feat,
-                                                           ff_backend_handles);
+    static D_CONSTEXPR_VAR unsigned features = Feat;
+    static D_CONSTEXPR_VAR bool has_underline =
+        has_ff(Feat,
+               ff_underline);
+    static D_CONSTEXPR_VAR bool has_strikethrough =
+        has_ff(Feat,
+               ff_strikethrough);
+    static D_CONSTEXPR_VAR bool has_overline =
+        has_ff(Feat,
+               ff_overline);
+    static D_CONSTEXPR_VAR bool has_small_caps =
+        has_ff(Feat,
+               ff_small_caps);
+    static D_CONSTEXPR_VAR bool has_all_caps =
+        has_ff(Feat,
+               ff_all_caps);
+    static D_CONSTEXPR_VAR bool has_subscript =
+        has_ff(Feat,
+               ff_subscript);
+    static D_CONSTEXPR_VAR bool has_superscript =
+        has_ff(Feat,
+               ff_superscript);
+    static D_CONSTEXPR_VAR bool has_letter_spacing =
+        has_ff(Feat,
+               ff_letter_spacing);
+    static D_CONSTEXPR_VAR bool has_line_height =
+        has_ff(Feat,
+               ff_line_height);
+    static D_CONSTEXPR_VAR bool has_stretch =
+        has_ff(Feat,
+               ff_stretch);
+    static D_CONSTEXPR_VAR bool has_spacing =
+        has_ff(Feat,
+               ff_spacing);
+    static D_CONSTEXPR_VAR bool has_color =
+        has_ff(Feat,
+               ff_color);
+    static D_CONSTEXPR_VAR bool has_background =
+        has_ff(Feat,
+               ff_background);
+    static D_CONSTEXPR_VAR bool has_opentype_features =
+        has_ff(Feat,
+               ff_opentype_features);
+    static D_CONSTEXPR_VAR bool has_variable_axes =
+        has_ff(Feat,
+               ff_variable_axes);
+    static D_CONSTEXPR_VAR bool has_script_hint =
+        has_ff(Feat,
+               ff_script_hint);
+    static D_CONSTEXPR_VAR bool has_backend_handles =
+        has_ff(Feat,
+               ff_backend_handles);
 
     // core (always present)
     std::string      family;
@@ -876,8 +889,8 @@ struct DFont
      *
      * @return true if it has none.
      */
-    [[nodiscard]]
-    bool empty() const noexcept
+    D_NODISCARD
+    bool empty() const D_NOEXCEPT
     {
         return family.empty();
     }
@@ -1081,7 +1094,7 @@ template<unsigned F,
 re_std::uint16_t
 fn_effective_weight(
     const DFont<F, C>& _fn
-) noexcept
+) D_NOEXCEPT
 {
     if (_fn.weight_numeric != 0)
     {
@@ -1148,7 +1161,7 @@ template<unsigned F,
 bool
 fn_is_bold(
     const DFont<F, C>& _fn
-) noexcept
+) D_NOEXCEPT
 {
     return (fn_effective_weight(_fn) >= static_cast<re_std::uint16_t>(
         DFontWeight::semi_bold));
@@ -1188,7 +1201,7 @@ template<unsigned F,
 bool
 fn_is_italic(
     const DFont<F, C>& _fn
-) noexcept
+) D_NOEXCEPT
 {
     return ( (_fn.slant == DFontSlant::italic) ||
              (_fn.slant == DFontSlant::oblique) );
@@ -1218,9 +1231,9 @@ fn_set_underline(
     bool         _on
 )
 {
-    static_assert(has_ff(F,
-                         ff_underline),
-                  "requires ff_underline");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_underline),
+                    "requires ff_underline");
 
     _fn.underline = _on;
 
@@ -1246,9 +1259,9 @@ fn_set_strikethrough(
     bool         _on
 )
 {
-    static_assert(has_ff(F,
-                         ff_strikethrough),
-                  "requires ff_strikethrough");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_strikethrough),
+                    "requires ff_strikethrough");
 
     _fn.strikethrough = _on;
 
@@ -1273,9 +1286,9 @@ fn_set_overline(
     bool         _on
 )
 {
-    static_assert(has_ff(F,
-                         ff_overline),
-                  "requires ff_overline");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_overline),
+                    "requires ff_overline");
 
     _fn.overline = _on;
 
@@ -1303,9 +1316,9 @@ fn_set_small_caps(
     bool         _on
 )
 {
-    static_assert(has_ff(F,
-                         ff_small_caps),
-                  "requires ff_small_caps");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_small_caps),
+                    "requires ff_small_caps");
 
     _fn.small_caps = _on;
 
@@ -1330,9 +1343,9 @@ fn_set_all_caps(
     bool         _on
 )
 {
-    static_assert(has_ff(F,
-                         ff_all_caps),
-                  "requires ff_all_caps");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_all_caps),
+                    "requires ff_all_caps");
 
     _fn.all_caps = _on;
 
@@ -1358,9 +1371,9 @@ fn_set_subscript(
     bool         _on
 )
 {
-    static_assert(has_ff(F,
-                         ff_subscript),
-                  "requires ff_subscript");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_subscript),
+                    "requires ff_subscript");
 
     _fn.subscript = _on;
 
@@ -1386,9 +1399,9 @@ fn_set_superscript(
     bool         _on
 )
 {
-    static_assert(has_ff(F,
-                         ff_superscript),
-                  "requires ff_superscript");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_superscript),
+                    "requires ff_superscript");
 
     _fn.superscript = _on;
 
@@ -1416,9 +1429,9 @@ fn_set_letter_spacing(
     float        _ems
 )
 {
-    static_assert(has_ff(F,
-                         ff_letter_spacing),
-                  "requires ff_letter_spacing");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_letter_spacing),
+                    "requires ff_letter_spacing");
 
     _fn.letter_spacing = _ems;
 
@@ -1444,9 +1457,9 @@ fn_set_line_height(
     float        _multiplier
 )
 {
-    static_assert(has_ff(F,
-                         ff_line_height),
-                  "requires ff_line_height");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_line_height),
+                    "requires ff_line_height");
 
     _fn.line_height = _multiplier;
 
@@ -1473,9 +1486,9 @@ fn_set_stretch(
     DFontStretch _s
 )
 {
-    static_assert(has_ff(F,
-                         ff_stretch),
-                  "requires ff_stretch");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_stretch),
+                    "requires ff_stretch");
 
     _fn.stretch = _s;
 
@@ -1501,9 +1514,9 @@ fn_set_spacing(
     DFontSpacing _s
 )
 {
-    static_assert(has_ff(F,
-                         ff_spacing),
-                  "requires ff_spacing");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_spacing),
+                    "requires ff_spacing");
 
     _fn.spacing = _s;
 
@@ -1530,9 +1543,9 @@ fn_set_foreground(
     C            _color
 )
 {
-    static_assert(has_ff(F,
-                         ff_color),
-                  "requires ff_color");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_color),
+                    "requires ff_color");
 
     _fn.foreground = std::move(_color);
 
@@ -1558,9 +1571,9 @@ fn_set_background(
     C            _color
 )
 {
-    static_assert(has_ff(F,
-                         ff_background),
-                  "requires ff_background");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_background),
+                    "requires ff_background");
 
     _fn.background         = std::move(_color);
     _fn.background_enabled = true;
@@ -1585,9 +1598,9 @@ fn_clear_background(
     DFont<F, C>& _fn
 )
 {
-    static_assert(has_ff(F,
-                         ff_background),
-                  "requires ff_background");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_background),
+                    "requires ff_background");
 
     _fn.background_enabled = false;
 
@@ -1618,9 +1631,9 @@ fn_set_opentype_feature(
     re_std::uint32_t _value = 1
 )
 {
-    static_assert(has_ff(F,
-                         ff_opentype_features),
-                  "requires ff_opentype_features");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_opentype_features),
+                    "requires ff_opentype_features");
 
     for (auto& e : _fn.opentype_features)
     {
@@ -1657,9 +1670,9 @@ fn_remove_opentype_feature(
     DOpentypeTag _tag
 )
 {
-    static_assert(has_ff(F,
-                         ff_opentype_features),
-                  "requires ff_opentype_features");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_opentype_features),
+                    "requires ff_opentype_features");
 
     for (auto it = _fn.opentype_features.begin();
          it != _fn.opentype_features.end();
@@ -1696,9 +1709,9 @@ fn_get_opentype_feature(
     DOpentypeTag       _tag
 )
 {
-    static_assert(has_ff(F,
-                         ff_opentype_features),
-                  "requires ff_opentype_features");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_opentype_features),
+                    "requires ff_opentype_features");
 
     for (const auto& e : _fn.opentype_features)
     {
@@ -1734,9 +1747,9 @@ fn_set_variable_axis(
     float        _value
 )
 {
-    static_assert(has_ff(F,
-                         ff_variable_axes),
-                  "requires ff_variable_axes");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_variable_axes),
+                    "requires ff_variable_axes");
 
     for (auto& a : _fn.variable_axes)
     {
@@ -1775,9 +1788,9 @@ fn_get_variable_axis(
     float              _default = 0.0f
 )
 {
-    static_assert(has_ff(F,
-                         ff_variable_axes),
-                  "requires ff_variable_axes");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_variable_axes),
+                    "requires ff_variable_axes");
 
     for (const auto& a : _fn.variable_axes)
     {
@@ -1813,9 +1826,9 @@ fn_set_script(
     std::string  _language = std::string()
 )
 {
-    static_assert(has_ff(F,
-                         ff_script_hint),
-                  "requires ff_script_hint");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_script_hint),
+                    "requires ff_script_hint");
 
     _fn.script_tag   = std::move(_script);
     _fn.language_tag = std::move(_language);
@@ -1847,9 +1860,9 @@ fn_set_file_path(
     int          _face_index = 0
 )
 {
-    static_assert(has_ff(F,
-                         ff_backend_handles),
-                  "requires ff_backend_handles");
+    D_STATIC_ASSERT(has_ff(F,
+                           ff_backend_handles),
+                    "requires ff_backend_handles");
 
     _fn.file_path  = std::move(_path);
     _fn.face_index = _face_index;
@@ -1876,7 +1889,7 @@ fn_set_file_path(
  * @return the size in `_to`; `_value` itself where the units match or the
  *         conversion lacks data.
  */
-constexpr
+D_CONSTEXPR_CPP14_INLINE
 float
 fn_convert_size(
     float         _value,
@@ -1884,7 +1897,7 @@ fn_convert_size(
     DFontSizeUnit _to,
     float         _dpi = 96.0f,
     float         _em_pts = 10.0f
-) noexcept
+) D_NOEXCEPT
 {
     if (_from == _to)
     {
@@ -2160,7 +2173,7 @@ struct has_font_family
 {};
 
 template<typename Type>
-constexpr bool has_font_family_v =
+D_CONSTEXPR_VAR bool has_font_family_v =
     has_font_family<Type>::value;
 
 // has_font_style_name
@@ -2170,7 +2183,7 @@ struct has_font_style_name
 {};
 
 template<typename Type>
-constexpr bool has_font_style_name_v =
+D_CONSTEXPR_VAR bool has_font_style_name_v =
     has_font_style_name<Type>::value;
 
 // has_font_size
@@ -2180,7 +2193,7 @@ struct has_font_size
 {};
 
 template<typename Type>
-constexpr bool has_font_size_v =
+D_CONSTEXPR_VAR bool has_font_size_v =
     has_font_size<Type>::value;
 
 // has_font_size_unit
@@ -2190,7 +2203,7 @@ struct has_font_size_unit
 {};
 
 template<typename Type>
-constexpr bool has_font_size_unit_v =
+D_CONSTEXPR_VAR bool has_font_size_unit_v =
     has_font_size_unit<Type>::value;
 
 // has_font_weight
@@ -2200,7 +2213,7 @@ struct has_font_weight
 {};
 
 template<typename Type>
-constexpr bool has_font_weight_v =
+D_CONSTEXPR_VAR bool has_font_weight_v =
     has_font_weight<Type>::value;
 
 // has_font_weight_numeric
@@ -2210,7 +2223,7 @@ struct has_font_weight_numeric
 {};
 
 template<typename Type>
-constexpr bool has_font_weight_numeric_v =
+D_CONSTEXPR_VAR bool has_font_weight_numeric_v =
     has_font_weight_numeric<Type>::value;
 
 // has_font_slant
@@ -2220,7 +2233,7 @@ struct has_font_slant
 {};
 
 template<typename Type>
-constexpr bool has_font_slant_v =
+D_CONSTEXPR_VAR bool has_font_slant_v =
     has_font_slant<Type>::value;
 
 // 10.2.2
@@ -2233,7 +2246,7 @@ struct has_font_underline
 {};
 
 template<typename Type>
-constexpr bool has_font_underline_v =
+D_CONSTEXPR_VAR bool has_font_underline_v =
     has_font_underline<Type>::value;
 
 // has_font_strikethrough
@@ -2243,7 +2256,7 @@ struct has_font_strikethrough
 {};
 
 template<typename Type>
-constexpr bool has_font_strikethrough_v =
+D_CONSTEXPR_VAR bool has_font_strikethrough_v =
     has_font_strikethrough<Type>::value;
 
 // has_font_overline
@@ -2253,7 +2266,7 @@ struct has_font_overline
 {};
 
 template<typename Type>
-constexpr bool has_font_overline_v =
+D_CONSTEXPR_VAR bool has_font_overline_v =
     has_font_overline<Type>::value;
 
 // has_font_decorations
@@ -2268,7 +2281,7 @@ struct has_font_decorations : djinterp::disjunction<
 {};
 
 template<typename Type>
-constexpr bool has_font_decorations_v =
+D_CONSTEXPR_VAR bool has_font_decorations_v =
     has_font_decorations<Type>::value;
 
 // 10.2.3
@@ -2281,7 +2294,7 @@ struct has_font_small_caps
 {};
 
 template<typename Type>
-constexpr bool has_font_small_caps_v =
+D_CONSTEXPR_VAR bool has_font_small_caps_v =
     has_font_small_caps<Type>::value;
 
 // has_font_all_caps
@@ -2291,7 +2304,7 @@ struct has_font_all_caps
 {};
 
 template<typename Type>
-constexpr bool has_font_all_caps_v =
+D_CONSTEXPR_VAR bool has_font_all_caps_v =
     has_font_all_caps<Type>::value;
 
 // has_font_subscript
@@ -2301,7 +2314,7 @@ struct has_font_subscript
 {};
 
 template<typename Type>
-constexpr bool has_font_subscript_v =
+D_CONSTEXPR_VAR bool has_font_subscript_v =
     has_font_subscript<Type>::value;
 
 // has_font_superscript
@@ -2311,7 +2324,7 @@ struct has_font_superscript
 {};
 
 template<typename Type>
-constexpr bool has_font_superscript_v =
+D_CONSTEXPR_VAR bool has_font_superscript_v =
     has_font_superscript<Type>::value;
 
 // has_font_casing
@@ -2325,7 +2338,7 @@ struct has_font_casing : djinterp::disjunction<
 {};
 
 template<typename Type>
-constexpr bool has_font_casing_v =
+D_CONSTEXPR_VAR bool has_font_casing_v =
     has_font_casing<Type>::value;
 
 // 10.2.4
@@ -2338,7 +2351,7 @@ struct has_font_letter_spacing
 {};
 
 template<typename Type>
-constexpr bool has_font_letter_spacing_v =
+D_CONSTEXPR_VAR bool has_font_letter_spacing_v =
     has_font_letter_spacing<Type>::value;
 
 // has_font_line_height
@@ -2348,7 +2361,7 @@ struct has_font_line_height
 {};
 
 template<typename Type>
-constexpr bool has_font_line_height_v =
+D_CONSTEXPR_VAR bool has_font_line_height_v =
     has_font_line_height<Type>::value;
 
 // has_font_metrics_overrides
@@ -2360,7 +2373,7 @@ struct has_font_metrics_overrides : djinterp::disjunction<
 {};
 
 template<typename Type>
-constexpr bool has_font_metrics_overrides_v =
+D_CONSTEXPR_VAR bool has_font_metrics_overrides_v =
     has_font_metrics_overrides<Type>::value;
 
 // 10.2.5
@@ -2373,7 +2386,7 @@ struct has_font_stretch
 {};
 
 template<typename Type>
-constexpr bool has_font_stretch_v =
+D_CONSTEXPR_VAR bool has_font_stretch_v =
     has_font_stretch<Type>::value;
 
 // has_font_spacing
@@ -2383,7 +2396,7 @@ struct has_font_spacing
 {};
 
 template<typename Type>
-constexpr bool has_font_spacing_v =
+D_CONSTEXPR_VAR bool has_font_spacing_v =
     has_font_spacing<Type>::value;
 
 // 10.2.6
@@ -2397,7 +2410,7 @@ struct has_font_color
 {};
 
 template<typename Type>
-constexpr bool has_font_color_v =
+D_CONSTEXPR_VAR bool has_font_color_v =
     has_font_color<Type>::value;
 
 // has_font_background
@@ -2411,7 +2424,7 @@ struct has_font_background : djinterp::conjunction<
 {};
 
 template<typename Type>
-constexpr bool has_font_background_v =
+D_CONSTEXPR_VAR bool has_font_background_v =
     has_font_background<Type>::value;
 
 // 10.2.7
@@ -2424,7 +2437,7 @@ struct has_font_opentype_features
 {};
 
 template<typename Type>
-constexpr bool has_font_opentype_features_v =
+D_CONSTEXPR_VAR bool has_font_opentype_features_v =
     has_font_opentype_features<Type>::value;
 
 // 10.2.8
@@ -2437,7 +2450,7 @@ struct has_font_variable_axes
 {};
 
 template<typename Type>
-constexpr bool has_font_variable_axes_v =
+D_CONSTEXPR_VAR bool has_font_variable_axes_v =
     has_font_variable_axes<Type>::value;
 
 // 10.2.9
@@ -2452,7 +2465,7 @@ struct has_font_script_hint : djinterp::conjunction<
 {};
 
 template<typename Type>
-constexpr bool has_font_script_hint_v =
+D_CONSTEXPR_VAR bool has_font_script_hint_v =
     has_font_script_hint<Type>::value;
 
 // 10.2.10
@@ -2465,7 +2478,7 @@ struct has_font_file_path
 {};
 
 template<typename Type>
-constexpr bool has_font_file_path_v =
+D_CONSTEXPR_VAR bool has_font_file_path_v =
     has_font_file_path<Type>::value;
 
 // has_font_postscript_name
@@ -2475,7 +2488,7 @@ struct has_font_postscript_name
 {};
 
 template<typename Type>
-constexpr bool has_font_postscript_name_v =
+D_CONSTEXPR_VAR bool has_font_postscript_name_v =
     has_font_postscript_name<Type>::value;
 
 // has_font_native_handle
@@ -2485,7 +2498,7 @@ struct has_font_native_handle
 {};
 
 template<typename Type>
-constexpr bool has_font_native_handle_v =
+D_CONSTEXPR_VAR bool has_font_native_handle_v =
     has_font_native_handle<Type>::value;
 
 // has_font_backend_handles
@@ -2500,7 +2513,7 @@ struct has_font_backend_handles : djinterp::disjunction<
 {};
 
 template<typename Type>
-constexpr bool has_font_backend_handles_v =
+D_CONSTEXPR_VAR bool has_font_backend_handles_v =
     has_font_backend_handles<Type>::value;
 
 // 10.2.11
@@ -2516,7 +2529,7 @@ struct has_font_color_type_alias
 {};
 
 template<typename Type>
-constexpr bool has_font_color_type_alias_v =
+D_CONSTEXPR_VAR bool has_font_color_type_alias_v =
     has_font_color_type_alias<Type>::value;
 
 // 10.3   Composite traits
@@ -2539,7 +2552,7 @@ struct is_font_like : djinterp::conjunction<
 {};
 
 template<typename Type>
-constexpr bool is_font_like_v =
+D_CONSTEXPR_VAR bool is_font_like_v =
     is_font_like<Type>::value;
 
 // is_font_bold_like
@@ -2554,7 +2567,7 @@ struct is_font_bold_like : djinterp::conjunction<
 {};
 
 template<typename Type>
-constexpr bool is_font_bold_like_v =
+D_CONSTEXPR_VAR bool is_font_bold_like_v =
     is_font_bold_like<Type>::value;
 
 // is_font_italic_like
@@ -2566,7 +2579,7 @@ struct is_font_italic_like : djinterp::conjunction<
 {};
 
 template<typename Type>
-constexpr bool is_font_italic_like_v =
+D_CONSTEXPR_VAR bool is_font_italic_like_v =
     is_font_italic_like<Type>::value;
 
 // is_font_with_decorations
@@ -2577,7 +2590,7 @@ struct is_font_with_decorations : djinterp::conjunction<
 {};
 
 template<typename Type>
-constexpr bool is_font_with_decorations_v =
+D_CONSTEXPR_VAR bool is_font_with_decorations_v =
     is_font_with_decorations<Type>::value;
 
 // is_font_with_casing
@@ -2588,7 +2601,7 @@ struct is_font_with_casing : djinterp::conjunction<
 {};
 
 template<typename Type>
-constexpr bool is_font_with_casing_v =
+D_CONSTEXPR_VAR bool is_font_with_casing_v =
     is_font_with_casing<Type>::value;
 
 // is_font_with_color
@@ -2599,7 +2612,7 @@ struct is_font_with_color : djinterp::conjunction<
 {};
 
 template<typename Type>
-constexpr bool is_font_with_color_v =
+D_CONSTEXPR_VAR bool is_font_with_color_v =
     is_font_with_color<Type>::value;
 
 // is_font_with_background
@@ -2610,7 +2623,7 @@ struct is_font_with_background : djinterp::conjunction<
 {};
 
 template<typename Type>
-constexpr bool is_font_with_background_v =
+D_CONSTEXPR_VAR bool is_font_with_background_v =
     is_font_with_background<Type>::value;
 
 // is_font_with_metrics
@@ -2621,7 +2634,7 @@ struct is_font_with_metrics : djinterp::conjunction<
 {};
 
 template<typename Type>
-constexpr bool is_font_with_metrics_v =
+D_CONSTEXPR_VAR bool is_font_with_metrics_v =
     is_font_with_metrics<Type>::value;
 
 // is_font_with_opentype
@@ -2632,7 +2645,7 @@ struct is_font_with_opentype : djinterp::conjunction<
 {};
 
 template<typename Type>
-constexpr bool is_font_with_opentype_v =
+D_CONSTEXPR_VAR bool is_font_with_opentype_v =
     is_font_with_opentype<Type>::value;
 
 // is_font_variable
@@ -2646,7 +2659,7 @@ struct is_font_variable : djinterp::conjunction<
 {};
 
 template<typename Type>
-constexpr bool is_font_variable_v =
+D_CONSTEXPR_VAR bool is_font_variable_v =
     is_font_variable<Type>::value;
 
 // is_font_terminal
@@ -2662,7 +2675,7 @@ struct is_font_terminal : djinterp::conjunction<
 {};
 
 template<typename Type>
-constexpr bool is_font_terminal_v =
+D_CONSTEXPR_VAR bool is_font_terminal_v =
     is_font_terminal<Type>::value;
 
 // is_font_rich
@@ -2680,7 +2693,7 @@ struct is_font_rich : djinterp::conjunction<
 {};
 
 template<typename Type>
-constexpr bool is_font_rich_v =
+D_CONSTEXPR_VAR bool is_font_rich_v =
     is_font_rich<Type>::value;
 
 // 10.4   SFINAE helpers

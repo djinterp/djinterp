@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/text/markdown/markdown_template_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -142,9 +142,9 @@ struct has_get_block_kind_method<Type, void_t<
 template<typename Type>
 struct has_block_kind_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_block_kind_method<Type>::value) ||
-          (has_get_block_kind_method<Type>::value) );
+              (has_get_block_kind_method<Type>::value) );
 };
 
 // has_inline_kind_method
@@ -178,9 +178,9 @@ struct has_get_inline_kind_method<Type, void_t<
 template<typename Type>
 struct has_inline_kind_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_inline_kind_method<Type>::value) ||
-          (has_get_inline_kind_method<Type>::value) );
+              (has_get_inline_kind_method<Type>::value) );
 };
 
 
@@ -219,8 +219,8 @@ struct has_get_text_method<Type, void_t<
 template<typename Type>
 struct has_text_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_text_method<Type>::value) ||
-                                      (has_get_text_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value = ( (has_text_method<Type>::value) ||
+                                          (has_get_text_method<Type>::value) );
 };
 
 // has_set_text_method
@@ -265,8 +265,8 @@ struct has_get_url_method<Type, void_t<
 template<typename Type>
 struct has_url_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_url_method<Type>::value) ||
-                                      (has_get_url_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value = ( (has_url_method<Type>::value) ||
+                                          (has_get_url_method<Type>::value) );
 };
 
 // has_title_method / has_get_title_method / has_title_access
@@ -293,8 +293,8 @@ struct has_get_title_method<Type, void_t<
 template<typename Type>
 struct has_title_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_title_method<Type>::value) ||
-                                      (has_get_title_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value = ( (has_title_method<Type>::value) ||
+                                          (has_get_title_method<Type>::value) );
 };
 
 // has_alt_text_method / has_get_alt_text_method / has_alt_text_access
@@ -321,8 +321,9 @@ struct has_get_alt_text_method<Type, void_t<
 template<typename Type>
 struct has_alt_text_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_alt_text_method<Type>::value) ||
-                                      (has_get_alt_text_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_alt_text_method<Type>::value) ||
+          (has_get_alt_text_method<Type>::value) );
 };
 
 
@@ -354,8 +355,9 @@ struct has_get_language_method<Type, void_t<
 template<typename Type>
 struct has_language_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_language_method<Type>::value) ||
-                                      (has_get_language_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_language_method<Type>::value) ||
+          (has_get_language_method<Type>::value) );
 };
 
 // has_info_string_method
@@ -405,9 +407,9 @@ struct has_get_heading_level_method<Type, void_t<
 template<typename Type>
 struct has_heading_level_access
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_heading_level_method<Type>::value) ||
-          (has_get_heading_level_method<Type>::value) );
+              (has_get_heading_level_method<Type>::value) );
 };
 
 // has_list_ordered_method
@@ -491,8 +493,9 @@ struct has_get_children_method<Type, void_t<
 template<typename Type>
 struct has_children_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_children_method<Type>::value) ||
-                                      (has_get_children_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_children_method<Type>::value) ||
+          (has_get_children_method<Type>::value) );
 };
 
 // has_child_count_method
@@ -596,11 +599,11 @@ struct has_render_to_plaintext_method<Type, void_t<
 template<typename Type>
 struct has_any_render_method
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ( (has_render_to_markdown_method<Type>::value) ||
-          (has_render_to_html_method<Type>::value) ||
-          (has_render_to_xml_method<Type>::value) ||
-          (has_render_to_plaintext_method<Type>::value) );
+              (has_render_to_html_method<Type>::value) ||
+              (has_render_to_xml_method<Type>::value) ||
+              (has_render_to_plaintext_method<Type>::value) );
 };
 
 
@@ -636,8 +639,9 @@ struct has_get_flavor_method<Type, void_t<
 template<typename Type>
 struct has_flavor_access
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_flavor_method<Type>::value) ||
-                                      (has_get_flavor_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_flavor_method<Type>::value) ||
+          (has_get_flavor_method<Type>::value) );
 };
 
 
@@ -651,11 +655,12 @@ struct has_flavor_access
 template<typename Type>
 struct is_markdown_block
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_block_kind_access<Type>::value) &&
-                                      ( (has_children_access<Type>::value) ||
-                                        (has_inlines_method<Type>::value)  ||
-                                        (has_blocks_method<Type>::value)   ||
-                                        (has_text_access<Type>::value) ) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_block_kind_access<Type>::value) &&
+          ( (has_children_access<Type>::value) ||
+            (has_inlines_method<Type>::value)  ||
+            (has_blocks_method<Type>::value)   ||
+            (has_text_access<Type>::value) ) );
 };
 
 // is_markdown_block_loose
@@ -664,7 +669,7 @@ struct is_markdown_block
 template<typename Type>
 struct is_markdown_block_loose
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         has_block_kind_access<Type>::value;
 };
 
@@ -674,10 +679,11 @@ struct is_markdown_block_loose
 template<typename Type>
 struct is_markdown_inline
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_inline_kind_access<Type>::value) &&
-                                      ( (has_text_access<Type>::value)     ||
-                                        (has_children_access<Type>::value) ||
-                                        (has_url_access<Type>::value) ) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_inline_kind_access<Type>::value) &&
+          ( (has_text_access<Type>::value)     ||
+            (has_children_access<Type>::value) ||
+            (has_url_access<Type>::value) ) );
 };
 
 // is_markdown_inline_loose
@@ -685,7 +691,7 @@ struct is_markdown_inline
 template<typename Type>
 struct is_markdown_inline_loose
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         has_inline_kind_access<Type>::value;
 };
 
@@ -695,8 +701,9 @@ struct is_markdown_inline_loose
 template<typename Type>
 struct is_markdown_document
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_flavor_access<Type>::value) &&
-                                      (has_any_render_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_flavor_access<Type>::value) &&
+          (has_any_render_method<Type>::value) );
 };
 
 // is_markdown_document_loose
@@ -705,8 +712,9 @@ struct is_markdown_document
 template<typename Type>
 struct is_markdown_document_loose
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_flavor_access<Type>::value) ||
-                                      (has_any_render_method<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_flavor_access<Type>::value) ||
+          (has_any_render_method<Type>::value) );
 };
 
 
@@ -719,29 +727,29 @@ struct is_markdown_document_loose
 template<typename Type>
 struct DMarkdownBlockClass
 {
-    D_STATIC_CONSTEXPR bool is_block            =
+    static D_CONSTEXPR_VAR bool is_block            =
         is_markdown_block<Type>::value;
-    D_STATIC_CONSTEXPR bool has_kind            =
+    static D_CONSTEXPR_VAR bool has_kind            =
         has_block_kind_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_text            =
+    static D_CONSTEXPR_VAR bool has_text            =
         has_text_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_children        =
+    static D_CONSTEXPR_VAR bool has_children        =
         has_children_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_inlines         =
+    static D_CONSTEXPR_VAR bool has_inlines         =
         has_inlines_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_blocks          =
+    static D_CONSTEXPR_VAR bool has_blocks          =
         has_blocks_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_heading_level   =
+    static D_CONSTEXPR_VAR bool has_heading_level   =
         has_heading_level_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_language        =
+    static D_CONSTEXPR_VAR bool has_language        =
         has_language_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_list_ordered    =
+    static D_CONSTEXPR_VAR bool has_list_ordered    =
         has_list_ordered_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_list_start      =
+    static D_CONSTEXPR_VAR bool has_list_start      =
         has_list_start_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_task_checked    =
+    static D_CONSTEXPR_VAR bool has_task_checked    =
         has_task_checked_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_table_alignment =
+    static D_CONSTEXPR_VAR bool has_table_alignment =
         has_table_alignment_method<Type>::value;
 };
 
@@ -751,19 +759,19 @@ struct DMarkdownBlockClass
 template<typename Type>
 struct DMarkdownInlineClass
 {
-    D_STATIC_CONSTEXPR bool is_inline           =
+    static D_CONSTEXPR_VAR bool is_inline           =
         is_markdown_inline<Type>::value;
-    D_STATIC_CONSTEXPR bool has_kind            =
+    static D_CONSTEXPR_VAR bool has_kind            =
         has_inline_kind_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_text            =
+    static D_CONSTEXPR_VAR bool has_text            =
         has_text_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_url             =
+    static D_CONSTEXPR_VAR bool has_url             =
         has_url_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_title           =
+    static D_CONSTEXPR_VAR bool has_title           =
         has_title_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_alt_text        =
+    static D_CONSTEXPR_VAR bool has_alt_text        =
         has_alt_text_access<Type>::value;
-    D_STATIC_CONSTEXPR bool has_children        =
+    static D_CONSTEXPR_VAR bool has_children        =
         has_children_access<Type>::value;
 };
 
@@ -773,19 +781,19 @@ struct DMarkdownInlineClass
 template<typename Type>
 struct DMarkdownDocumentClass
 {
-    D_STATIC_CONSTEXPR bool is_doc              =
+    static D_CONSTEXPR_VAR bool is_doc              =
         is_markdown_document<Type>::value;
-    D_STATIC_CONSTEXPR bool has_flavor          =
+    static D_CONSTEXPR_VAR bool has_flavor          =
         has_flavor_access<Type>::value;
-    D_STATIC_CONSTEXPR bool renders_markdown    =
+    static D_CONSTEXPR_VAR bool renders_markdown    =
         has_render_to_markdown_method<Type>::value;
-    D_STATIC_CONSTEXPR bool renders_html        =
+    static D_CONSTEXPR_VAR bool renders_html        =
         has_render_to_html_method<Type>::value;
-    D_STATIC_CONSTEXPR bool renders_xml         =
+    static D_CONSTEXPR_VAR bool renders_xml         =
         has_render_to_xml_method<Type>::value;
-    D_STATIC_CONSTEXPR bool renders_plaintext   =
+    static D_CONSTEXPR_VAR bool renders_plaintext   =
         has_render_to_plaintext_method<Type>::value;
-    D_STATIC_CONSTEXPR bool has_blocks          =
+    static D_CONSTEXPR_VAR bool has_blocks          =
         has_blocks_method<Type>::value;
 };
 
@@ -852,9 +860,10 @@ struct has_make_markdown_document_method<Type, void_t<
 template<typename Type>
 struct is_markdown_backend_complete
 {
-    D_STATIC_CONSTEXPR bool value = ( (has_block_type_alias<Type>::value)  &&
-                                      (has_inline_type_alias<Type>::value) &&
-                                      (has_document_type_alias<Type>::value) );
+    static D_CONSTEXPR_VAR bool value =
+        ( (has_block_type_alias<Type>::value)  &&
+          (has_inline_type_alias<Type>::value) &&
+          (has_document_type_alias<Type>::value) );
 };
 
 
@@ -865,55 +874,55 @@ struct is_markdown_backend_complete
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
     template<typename Type>
-    D_CONSTEXPR bool has_block_kind_access_v =
+    D_CONSTEXPR_VAR bool has_block_kind_access_v =
         has_block_kind_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_inline_kind_access_v =
+    D_CONSTEXPR_VAR bool has_inline_kind_access_v =
         has_inline_kind_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_text_access_v =
+    D_CONSTEXPR_VAR bool has_text_access_v =
         has_text_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_url_access_v =
+    D_CONSTEXPR_VAR bool has_url_access_v =
         has_url_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_heading_level_access_v =
+    D_CONSTEXPR_VAR bool has_heading_level_access_v =
         has_heading_level_access<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool has_any_render_method_v =
+    D_CONSTEXPR_VAR bool has_any_render_method_v =
         has_any_render_method<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_markdown_block_v =
+    D_CONSTEXPR_VAR bool is_markdown_block_v =
         is_markdown_block<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_markdown_block_loose_v =
+    D_CONSTEXPR_VAR bool is_markdown_block_loose_v =
         is_markdown_block_loose<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_markdown_inline_v =
+    D_CONSTEXPR_VAR bool is_markdown_inline_v =
         is_markdown_inline<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_markdown_inline_loose_v =
+    D_CONSTEXPR_VAR bool is_markdown_inline_loose_v =
         is_markdown_inline_loose<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_markdown_document_v =
+    D_CONSTEXPR_VAR bool is_markdown_document_v =
         is_markdown_document<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_markdown_document_loose_v =
+    D_CONSTEXPR_VAR bool is_markdown_document_loose_v =
         is_markdown_document_loose<Type>::value;
 
     template<typename Type>
-    D_CONSTEXPR bool is_markdown_backend_complete_v =
+    D_CONSTEXPR_VAR bool is_markdown_backend_complete_v =
         is_markdown_backend_complete<Type>::value;
 
 #endif  // variable templates

@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/container/buffer/buffer_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/buffer/buffer_common.h"  // corresponding header
 // djinterp
@@ -51,7 +51,6 @@ d_internal_buffer_common_element_at(
  * @param[in]     _from          index of the first element to move.
  * @param[in]     _to            index the range is moved to.
  * @param[in]     _n             the number of elements to move.
- * @return none.
  */
 D_STATIC_INLINE
 void
@@ -79,7 +78,6 @@ d_internal_buffer_common_move_elements(
  *
  * @param[in,out] _list   the chunk list to append to.
  * @param[in,out] _chunk  the chunk to append; becomes the new tail.
- * @return none.
  */
 D_STATIC_INLINE
 void

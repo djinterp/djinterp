@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/tools/dawk/dzip.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -49,7 +49,7 @@ TABLE OF CONTENTS
 1.  TYPES
     -----
     1.  Archive
-         1.  d_zip
+         1.  dj_zip
     2.  Constants
          1.  D_ZIP_NONE
 2.  OPERATIONS
@@ -75,7 +75,7 @@ TABLE OF CONTENTS
 // 1.1    Archive
 //------------------------------------------------------------------------------
 // 1.1.1
-// d_zip
+// dj_zip
 //   struct: an archive opened for reading, or made empty, with the changes
 //   made to it since.  Layout is private.
 struct dj_zip;

@@ -30,7 +30,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_repo.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_repo.h"  // corresponding header
 // std
@@ -39,12 +39,14 @@
 #include <string.h>  // memchr, memcmp, memcpy, memmove, memset, strchr,
                      // strcmp, strlen, strncmp, strrchr
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"                // d_fs_names
+#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_text.h"  // dj_git_text
-#include "./dgit_internal.h"                                              // dj_git_repo layout, d_git_file_*
+#include "./dgit_internal.h"  // dj_git_repo layout, d_git_file_*
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
-                                                     // int64_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
+                                                             // uint32_t,
+                                                             // int64_t
+
 
 // D_INTERNAL_INCLUDE_DEPTH
 //   constant: how deep includes go before git refuses them.
@@ -975,8 +977,9 @@ d_internal_is_ceiling(
     const size_t      length   = strlen(_directory);
 
     // each of the list, apart by colons
-    for (const char* at = ceilings; ( (at)          &&
-                                      (*at != '\0') );)
+    for (const char* at = ceilings;
+         ( (at)          &&
+           (*at != '\0') );)
     {
         const char* const colon = strchr(at,
                                          ':');
@@ -1312,8 +1315,10 @@ d_internal_read_format(
                            sizeof(problem));
 
     // each setting
-    for (size_t at = 0u; ( (read)                     &&
-                           (at < records.entry_count) ); ++at)
+    for (size_t at = 0u;
+         ( (read)                     &&
+           (at < records.entry_count) );
+         ++at)
     {
         read = d_internal_format_entry(
                    _repo,
@@ -1399,6 +1404,7 @@ struct dj_internal_source
     bool              included;
 };
 
+// forward declarations
 /**
  * @brief Reads a file's text as git reads it, each setting kept and its
  *        includes followed in its place.
@@ -1419,6 +1425,73 @@ d_internal_load_text(
     const struct dj_internal_source* _source,
     const char*                      _text,
     size_t                           _length
+);
+
+/**
+ * @brief Reads every scope's settings, in git's order.
+ *
+ * @param[in,out] _loader  the settings being read.
+ * @return true when read; false otherwise, the repository saying why.
+ *
+ * The system's - unless GIT_CONFIG_NOSYSTEM - the user's, the repository's, the
+ * work tree's when extensions.worktreeConfig is set, and the command's.
+ */
+static
+bool
+d_internal_load_all(
+    struct dj_internal_loader* _loader
+);
+
+/**
+ * @brief Reads a revision without a path, as git's get_oid_1 reads one.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _name    the revision.
+ * @param[in]     _length  its length.
+ * @param[out]    _out     receives the object's name.
+ * @return true when it names an object; false otherwise, the repository saying
+ *         why.
+ *
+ * ~n and ^n off its end, then ^{...}, then a name, a describe's, a prefix in
+ * hex.
+ */
+static
+bool
+d_internal_rev_part(
+    struct dj_git_repo* _repo,
+    const char*         _name,
+    size_t              _length,
+    struct dj_git_oid*  _out
+);
+
+/**
+ * @brief The branch the nth checkout before this one left, @{-n}.
+ *
+ * @param[in] _repo  the repository.
+ * @param[in] _nth   n, from 1.
+ * @return the branch, for the caller to free; NULL for none.
+ */
+static
+char*
+d_internal_prior_checkout(
+    const struct dj_git_repo* _repo,
+    unsigned long             _nth
+);
+
+/**
+ * @brief Reads text that is all decimal digits.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  its length.
+ * @param[out] _out     receives the number.
+ * @return true when it is; false otherwise.
+ */
+static
+bool
+d_internal_digits(
+    const char*    _text,
+    size_t         _length,
+    unsigned long* _out
 );
 
 /**
@@ -1931,21 +2004,6 @@ d_internal_by_branch(
 }
 
 /**
- * @brief Reads every scope's settings, in git's order.
- *
- * @param[in,out] _loader  the settings being read.
- * @return true when read; false otherwise, the repository saying why.
- *
- * The system's - unless GIT_CONFIG_NOSYSTEM - the user's, the repository's, the
- * work tree's when extensions.worktreeConfig is set, and the command's.
- */
-static
-bool
-d_internal_load_all(
-    struct dj_internal_loader* _loader
-);
-
-/**
  * @brief Every remote's URL, read by a pass of its own that follows every
  *        hasconfig include, as git's populate_remote_urls reads them.
  *
@@ -1980,8 +2038,10 @@ d_internal_read_urls(
     _loader->urls_read = (_loader->urls != NULL);
 
     // each remote.*.url
-    for (size_t at = 0u; ( (_loader->urls)   &&
-                           (at < pass.count) ); ++at)
+    for (size_t at = 0u;
+         ( (_loader->urls)   &&
+           (at < pass.count) );
+         ++at)
     {
         const char* const key  = pass.settings[at].key;
         const char* const last = strrchr(key,
@@ -2274,16 +2334,18 @@ d_internal_load_text(
     bool loaded = true;
 
     // each setting, then what it includes
-    for (size_t at = 0u; ( (loaded)                   &&
-                           (at < records.entry_count) ); ++at)
+    for (size_t at = 0u;
+         ( (loaded)                   &&
+           (at < records.entry_count) );
+         ++at)
     {
         const struct dj_git_text_entry* const entry = &records.entries[at];
-        const char* const                     key   = d_git_text_string(
-            &records,
-            entry->key);
-        const char* const                     value = d_git_text_string(
-            &records,
-            entry->value);
+        const char* const                     key   =
+            d_git_text_string(&records,
+                              entry->key);
+        const char* const                     value =
+            d_git_text_string(&records,
+                              entry->value);
 
         loaded = ( (d_internal_add_setting(_loader,
                                            _source,
@@ -3651,9 +3713,10 @@ d_internal_packed_read(
     _repo->packed_read = true;
 
     // each line
-    for (size_t at = 0u; ( (text)        &&
-                           (read)        &&
-                           (at < length) );)
+    for (size_t at = 0u;
+         ( (text)        &&
+           (read)        &&
+           (at < length) );)
     {
         const char* const end  = memchr(&text[at],
                                         '\n',
@@ -3990,8 +4053,10 @@ d_internal_walk_refs(
     bool walked = true;
 
     // each name
-    for (size_t at = 0u; ( (walked)     &&
-                           (at < count) ); ++at)
+    for (size_t at = 0u;
+         ( (walked)     &&
+           (at < count) );
+         ++at)
     {
         char* const name  = d_git_path_join(_name,
                                             names[at]);
@@ -4226,8 +4291,10 @@ d_git_repo_refs(
                                                "refs/rewritten")) ) ) );
 
     // the packed refs besides
-    for (size_t at = 0u; ( (listed)                   &&
-                           (at < _repo->packed_count) ); ++at)
+    for (size_t at = 0u;
+         ( (listed)                   &&
+           (at < _repo->packed_count) );
+         ++at)
     {
         listed = d_internal_refs_add(_out,
                                      _repo->packed[at].name);
@@ -4238,8 +4305,10 @@ d_git_repo_refs(
     size_t kept = 0u;
 
     // those of the prefix that lead somewhere, peeled
-    for (size_t at = 0u; ( (listed)           &&
-                           (at < _out->count) ); ++at)
+    for (size_t at = 0u;
+         ( (listed)           &&
+           (at < _out->count) );
+         ++at)
     {
         struct dj_git_ref ref = _out->items[at];
 
@@ -4301,10 +4370,10 @@ d_git_refs_release(
 // 7.  REVISIONS
 //==============================================================================
 
-// d_internal_rules
+// dj_internal_rules
 //   constant: rev-parse's rules for completing a ref's name, in order: a
 //   prefix and a suffix around the name.
-static const char* const d_internal_rules[6][2] =
+static const char* const dj_internal_rules[6][2] =
 {
     { "",             ""      },
     { "refs/",        ""      },
@@ -4342,12 +4411,12 @@ d_internal_dwim(
                0,
                sizeof(full));
         (void)d_git_buffer_add_text(&full,
-                                    d_internal_rules[rule][0]);
+                                    dj_internal_rules[rule][0]);
         (void)d_git_buffer_add(&full,
                                _name,
                                _length);
         (void)d_git_buffer_add_text(&full,
-                                    d_internal_rules[rule][1]);
+                                    dj_internal_rules[rule][1]);
 
         const bool found = ( (!full.failed) &&
                              (d_git_repo_resolve(_repo,
@@ -4467,58 +4536,6 @@ d_internal_short(
                                   _length,
                                   _out);
 }
-
-/**
- * @brief Reads a revision without a path, as git's get_oid_1 reads one.
- *
- * @param[in,out] _repo    the repository.
- * @param[in]     _name    the revision.
- * @param[in]     _length  its length.
- * @param[out]    _out     receives the object's name.
- * @return true when it names an object; false otherwise, the repository saying
- *         why.
- *
- * ~n and ^n off its end, then ^{...}, then a name, a describe's, a prefix in
- * hex.
- */
-static
-bool
-d_internal_rev_part(
-    struct dj_git_repo* _repo,
-    const char*         _name,
-    size_t              _length,
-    struct dj_git_oid*  _out
-);
-
-/**
- * @brief The branch the nth checkout before this one left, @{-n}.
- *
- * @param[in] _repo  the repository.
- * @param[in] _nth   n, from 1.
- * @return the branch, for the caller to free; NULL for none.
- */
-static
-char*
-d_internal_prior_checkout(
-    const struct dj_git_repo* _repo,
-    unsigned long             _nth
-);
-
-/**
- * @brief Reads text that is all decimal digits.
- *
- * @param[in]  _text    the text.
- * @param[in]  _length  its length.
- * @param[out] _out     receives the number.
- * @return true when it is; false otherwise.
- */
-static
-bool
-d_internal_digits(
-    const char*    _text,
-    size_t         _length,
-    unsigned long* _out
-);
 
 // dj_internal_reflog_entry
 //   struct: one line of a reflog: the name a ref had, the one it took, and
@@ -4924,8 +4941,10 @@ d_internal_log_of(
     char* found = NULL;
 
     // each rule in order, until one has a log
-    for (size_t rule = 0u; ( (!found)    &&
-                             (rule < 6u) ); ++rule)
+    for (size_t rule = 0u;
+         ( (!found)    &&
+           (rule < 6u) );
+         ++rule)
     {
         struct dj_git_buffer full   = {0};
         struct dj_git_oid    oid    = {0};
@@ -4935,12 +4954,12 @@ d_internal_log_of(
                0,
                sizeof(full));
         (void)d_git_buffer_add_text(&full,
-                                    d_internal_rules[rule][0]);
+                                    dj_internal_rules[rule][0]);
         (void)d_git_buffer_add(&full,
                                _name,
                                _length);
         (void)d_git_buffer_add_text(&full,
-                                    d_internal_rules[rule][1]);
+                                    dj_internal_rules[rule][1]);
 
         // a ref there, leading somewhere: its log, or its target's
         if ( (!full.failed) &&
@@ -5035,8 +5054,9 @@ d_internal_prior_checkout(
     }
 
     // newest first, each checkout
-    for (size_t at = log.count; ( (!branch)   &&
-                                  (at-- > 0u) );)
+    for (size_t at = log.count;
+         ( (!branch)   &&
+           (at-- > 0u) );)
     {
         const char* const message = log.entries[at].message;
         const char* const to      = strstr(message,
@@ -5357,8 +5377,10 @@ d_internal_at_mark(
            sizeof(word));
 
     // the mark's word, in lower case
-    for (size_t letter = 0u; ( (letter < length) &&
-                               (letter < 15u) ); ++letter)
+    for (size_t letter = 0u;
+         ( (letter < length) &&
+           (letter < 15u) );
+         ++letter)
     {
         word[letter] = ( (inner[letter] >= 'A') &&
                          (inner[letter] <= 'Z') )
@@ -6505,8 +6527,10 @@ d_internal_parse_node(
     bool          met     = (parents != NULL);
 
     // each parent met
-    for (size_t at = 0u; ( (met)        &&
-                           (at < count) ); ++at)
+    for (size_t at = 0u;
+         ( (met)        &&
+           (at < count) );
+         ++at)
     {
         parents[at] = d_internal_node_of(_walker,
                                          &commit.parents[at]);
@@ -7110,9 +7134,10 @@ d_internal_read_shallow(
     bool        read   = true;
 
     // each line
-    for (char* line = text; ( (line)          &&
-                              (read)          &&
-                              (*line != '\0') );)
+    for (char* line = text;
+         ( (line)          &&
+           (read)          &&
+           (*line != '\0') );)
     {
         char* const end = strchr(line,
                                  '\n');
@@ -7305,8 +7330,10 @@ d_internal_queue_starts(
     bool queued = true;
 
     // in that order
-    for (size_t at = 0u; ( (queued)              &&
-                           (at < _starts->count) ); ++at)
+    for (size_t at = 0u;
+         ( (queued)              &&
+           (at < _starts->count) );
+         ++at)
     {
         queued = d_internal_push(_walker,
                                  _starts->items[(size_t)keys[(at * 2u) + 1u]]);
@@ -7528,11 +7555,11 @@ d_internal_walk_path(
         return NULL;
     }
 
-    char* const path   = d_internal_dup_text(
-                             (strncmp(_path,
-                                      "./",
-                                      2u) == 0) ? &_path[2]
-                                                             : _path);
+    char* const path   =
+        d_internal_dup_text((strncmp(_path,
+                                     "./",
+                                     2u) == 0) ? &_path[2]
+                                                            : _path);
     size_t      length = (path) ? strlen(path) : 0u;
 
     // the trailing slashes off
@@ -7914,8 +7941,10 @@ d_git_repo_merge_base(
                                                &bases)) );
 
         // those not made stale after, in the order found
-        for (size_t at = 0u; ( (found)            &&
-                               (at < bases.count) ); ++at)
+        for (size_t at = 0u;
+             ( (found)            &&
+               (at < bases.count) );
+             ++at)
         {
             // one not stale
             if ((walker.nodes[bases.items[at]].flags & D_INTERNAL_STALE)

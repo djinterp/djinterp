@@ -1,60 +1,68 @@
 /*******************************************************************************
 * djinterp [container]                                                  list.hpp
 *
-* Abstract foundation for all list-like containers:
-*   A "list" in the djinterp framework is an ordered linear sequence of
-* elements with O(1) splice / arbitrary-position insert / arbitrary-
-* position erase given an iterator handle.  This distinguishes list
-* containers from sequence containers (vector-like, contiguous storage
-* with O(n) middle insertions).
-*
-*   This header provides the abstract interface — list_base<Derived> —
-* that every concrete list type inherits from.  Concrete derivations
-* live in:
-*
+* DListBase: the abstract base and algorithms of every list.
+*   A "list" in the djinterp framework is an ordered linear sequence of elements
+* with O(1) splice / arbitrary-position insert / arbitrary-position erase given
+* an iterator handle. This distinguishes list containers from sequence
+* containers (vector-like, contiguous storage with O(n) middle insertions).
+*   This header provides the abstract interface - list_base<Derived> - that
+* every concrete list type inherits from. Concrete derivations live in:
 *     linked_list.hpp            singly / doubly / xor / circular / etc.
 *     skip_list.hpp              probabilistic skip list (planned)
 *     unrolled_linked_list.hpp   block-wise linked list  (planned)
-*
 *   list_base<Derived> extends DSequentialBase<Derived>, so all the
-* DSequentialBase algorithms (rotate, reverse, is_palindrome, ...)
-* are inherited automatically.  list_base adds the algorithms that
-* lists implement more efficiently than sequences, expressed over
-* begin() / end():
-*
+* DSequentialBase algorithms (rotate, reverse, is_palindrome, ...) are inherited
+* automatically. list_base adds the algorithms that lists implement more
+* efficiently than sequences, expressed over begin() / end():
 *     - merge        (in-place merge of two sorted lists)
 *     - unique       (remove consecutive equal elements)
 *     - remove       (remove all elements matching a value)
 *     - remove_if    (remove all elements matching a predicate)
 *     - sort         (in-place merge sort, O(n log n))
-*
 *   Node-aware operations that require concrete node access (splice,
-* insert_after, erase) are NOT provided here — they belong on the
-* concrete list type because their signatures depend on the iterator
-* type, which in turn depends on the node type.
+* insert_after, erase) are not provided here - they belong on the concrete list
+* type because their signatures depend on the iterator type, which in turn
+* depends on the node type.
+*   Portability. C++11 baseline.
 *
-*   PORTABILITY:
-*   C++11 baseline.
+* HOW TO USE
+* ----------
+*   Include it and derive a list from DListBase<Derived> to inherit merge,
+* unique, remove, remove_if and sort over its begin() / end(); splice and the
+* node-aware operations stay on the concrete list.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/list/list.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    list_base CRTP class
-      --------------------
-
-II.   Free functions: equal, lexicographical_compare
-      ----------------------------------------------
+1.  list_base - CRTP FOUNDATION FOR LIST-LIKE CONTAINERS
+    ----------------------------------------------------
+    1.  Unique - remove consecutive equal elements
+    2.  Remove - erase all elements equal to _value
+    3.  remove_if - erase all elements matching _predicate
+    4.  Sort - in-place sort (delegates to std::sort)
+    5.  Size predicates expressed in terms of begin/end
+2.  FREE FUNCTIONS
+    --------------
 */
 
-#ifndef DJINTERP_CONTAINER_LIST_LIST_HPP
-#define DJINTERP_CONTAINER_LIST_LIST_HPP 1
+#ifndef DJINTERP_CONTAINER_LIST_HPP
+#define DJINTERP_CONTAINER_LIST_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -63,21 +71,18 @@ II.   Free functions: equal, lexicographical_compare
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>
-#include <cstddef>
-#include <iterator>
-#include <type_traits>
-#include <utility>
+#include <iterator>  // std::begin, std::end
 // djinterp
-#include "../../djinterp.hpp"
-#include "../sequential_container.hpp"
+#include "../../djinterp.hpp"           // framework root
+#include "../sequential_container.hpp"  // DSequentialBase
 
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   list_base — CRTP foundation for list-like containers
-// ===========================================================================
+
+//==============================================================================
+// 1.  list_base - CRTP FOUNDATION FOR LIST-LIKE CONTAINERS
+//==============================================================================
 
 // DListBase
 //   class: CRTP base supplying list-specific algorithms expressible over
@@ -98,6 +103,7 @@ class DListBase
 {
 protected:
     DListBase() = default;
+
     ~DListBase() = default;
 
 private:
@@ -112,9 +118,9 @@ private:
     }
 
 public:
-    // -----------------------------------------------------------------
-    // unique — remove consecutive equal elements
-    // -----------------------------------------------------------------
+
+    // 1.1    Unique - remove consecutive equal elements
+    //--------------------------------------------------------------------------
     //   This is the std::list-style unique: it only collapses RUNS of
     // equal elements.  Combine with sort() to remove all duplicates.
 
@@ -144,6 +150,7 @@ public:
                 ++it;
             }
         }
+        return;
     }
 
     template<typename Predicate>
@@ -174,12 +181,11 @@ public:
                 ++it;
             }
         }
+        return;
     }
 
-    // -----------------------------------------------------------------
-    // remove — erase all elements equal to _value
-    // -----------------------------------------------------------------
-
+    // 1.2    Remove - erase all elements equal to _value
+    //--------------------------------------------------------------------------
     template<typename Value>
     void remove(
         const Value& _value
@@ -199,12 +205,11 @@ public:
                 ++it;
             }
         }
+        return;
     }
 
-    // -----------------------------------------------------------------
-    // remove_if — erase all elements matching _predicate
-    // -----------------------------------------------------------------
-
+    // 1.3    remove_if - erase all elements matching _predicate
+    //--------------------------------------------------------------------------
     template<typename Predicate>
     void remove_if(
         Predicate _predicate
@@ -224,11 +229,11 @@ public:
                 ++it;
             }
         }
+        return;
     }
 
-    // -----------------------------------------------------------------
-    // sort — in-place sort (delegates to std::sort)
-    // -----------------------------------------------------------------
+    // 1.4    Sort - in-place sort (delegates to std::sort)
+    //--------------------------------------------------------------------------
     //   For node-based lists where iterators are not random-access
     // and std::sort cannot be applied directly, the derived class
     // should override sort() with an in-place merge-sort that
@@ -243,20 +248,20 @@ public:
         // random-access. This default body is intentionally a no-op so that
         // linkage succeeds for forward iterators; it is only reached if the
         // derived class did not override.
+        return;
     }
 
     template<typename Compare>
-    void
-    sort(
-        Compare /*_cmp*/)
+    void sort(
+        Compare /*_cmp*/
+    )
     {
         // see comment on the no-arg overload above
+        return;
     }
 
-    // -----------------------------------------------------------------
-    // size predicates expressed in terms of begin/end
-    // -----------------------------------------------------------------
-
+    // 1.5    Size predicates expressed in terms of begin/end
+    //--------------------------------------------------------------------------
     bool is_empty() const
     {
         return ( std::begin(m_self()) == std::end(m_self()) );
@@ -267,9 +272,10 @@ public:
 template<typename Derived>
 using list_base = DListBase<Derived>;
 
-// ===========================================================================
-// II.  FREE FUNCTIONS
-// ===========================================================================
+
+//==============================================================================
+// 2.  FREE FUNCTIONS
+//==============================================================================
 //   Generic algorithms over any list-like container.  They are
 // declared in the bare djinterp namespace so they are picked up by
 // ADL on derived list types.
@@ -280,7 +286,8 @@ using list_base = DListBase<Derived>;
 template<typename LhsList,
          typename RhsList>
 inline
-bool list_equal(
+bool
+list_equal(
     const LhsList& _lhs,
     const RhsList& _rhs
 )
@@ -312,7 +319,8 @@ bool list_equal(
 template<typename LhsList,
          typename RhsList>
 inline
-bool list_lexicographical_compare(
+bool
+list_lexicographical_compare(
     const LhsList& _lhs,
     const RhsList& _rhs
 )
@@ -343,4 +351,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_LIST_LIST_HPP
+#endif  // DJINTERP_CONTAINER_LIST_HPP

@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/option/option_diff.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.12
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -632,6 +632,7 @@ option_keys_in(
 
     std::vector<key_type> result;
 
+    // every key, in the set's order
     for (auto it = _set.begin(); it != _set.end(); ++it)
     {
         result.push_back(it->key);
@@ -664,6 +665,7 @@ option_added_keys(
     // collect derived keys absent from base
     for (auto it = _derived.begin(); it != _derived.end(); ++it)
     {
+        // a key the base lacks was added
         if (!_base.contains(it->key))
         {
             result.push_back(it->key);
@@ -696,6 +698,7 @@ option_removed_keys(
     // collect base keys absent from derived
     for (auto it = _base.begin(); it != _base.end(); ++it)
     {
+        // a key the derived set lacks was removed
         if (!_derived.contains(it->key))
         {
             result.push_back(it->key);
@@ -728,6 +731,7 @@ option_common_keys(
     // collect a's keys that also appear in b
     for (auto it = _a.begin(); it != _a.end(); ++it)
     {
+        // a key both sets hold is common
         if (_b.contains(it->key))
         {
             result.push_back(it->key);
@@ -770,6 +774,7 @@ option_changed_keys(
     {
         auto derived_it = _derived.find(it->key);
 
+        // a key both hold, whose values differ, changed
         if (derived_it != _derived.end())
         {
             if (!(it->value == derived_it->value))
@@ -807,6 +812,7 @@ option_unchanged_keys(
     {
         auto derived_it = _derived.find(it->key);
 
+        // a key both hold, whose values agree, is unchanged
         if (derived_it != _derived.end())
         {
             if (it->value == derived_it->value)
@@ -845,6 +851,7 @@ option_diff_count(
     {
         auto derived_it = _derived.find(it->key);
 
+        // a base key the derived set lacks, or holds with another value
         if (derived_it == _derived.end())
         {
             // removed
@@ -860,6 +867,7 @@ option_diff_count(
     // count added (in derived, absent from base)
     for (auto it = _derived.begin(); it != _derived.end(); ++it)
     {
+        // a derived key the base lacks
         if (!_base.contains(it->key))
         {
             ++count;
@@ -898,10 +906,10 @@ option_sets_equal(
 //------------------------------------------------------------------------------
 // 8.1.1
 /**
- * @brief Merges entries from _source into _target per _mode. overwrite     -
- *        assign every source key into target (insert or update). add_new_only -
- *        insert only keys absent from target. keep_existing - identical to
- *        add_new_only (never overwrite).
+ * @brief Merges entries from _source into _target per _mode: overwrite
+ *        assigns every source key into the target (insert or update);
+ *        add_new_only inserts only keys absent from the target;
+ *        keep_existing is the same as add_new_only (never overwrites).
  *
  * @param[in,out] _target  the set receiving entries; modified in place.
  * @param[in]     _source  the set whose entries are merged in.
@@ -927,6 +935,7 @@ option_merge(
     {
         bool exists = _target.contains(it->key);
 
+        // the two modes that never overwrite insert only what is absent
         if ( (_mode == DMergeMode::add_new_only) ||
              (_mode == DMergeMode::keep_existing) )
         {

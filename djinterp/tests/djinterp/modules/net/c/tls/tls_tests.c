@@ -9,9 +9,9 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.14
 *******************************************************************************/
-#include "./tls_tests.h"  // the suite
+#include "./tls_tests.h"  // corresponding header
 // djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 

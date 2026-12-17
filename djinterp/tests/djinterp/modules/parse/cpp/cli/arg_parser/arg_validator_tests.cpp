@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_validator_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./arg_validator_tests.hpp"  // corresponding header
 // std
@@ -1004,7 +1004,7 @@ const char DEPARTED_CPP11_EXTRA[] =
 void write_validator(
     run&                  _run,
     const char*           _label,
-    const cli::validator& _validator
+    const cli::DValidator& _validator
 )
 {
     std::ostringstream line;
@@ -1285,7 +1285,7 @@ void settings_function(
 )
 {
     static const char* const VALUES[] = { "abc", "Mixed Case", "a1", "" };
-    cli::validator           loud(DShouted(),
+    cli::DValidator           loud(DShouted(),
                                   "LOUD",
                                   "loud");
 
@@ -1338,8 +1338,8 @@ void settings_plain(
 )
 {
     static const char* const VALUES[]  = { "anything", "" };
-    const cli::validator     none      = cli::validator();
-    const cli::validator     described("described only");
+    const cli::DValidator     none      = cli::DValidator();
+    const cli::DValidator     described("described only");
 
     write_validator(_run,
                     "default",
@@ -1371,10 +1371,10 @@ void settings_called(
     run& _run
 )
 {
-    const cli::validator loud(DShouted(),
+    const cli::DValidator loud(DShouted(),
                               "LOUD",
                               "loud");
-    const cli::validator halfway(DHalfDone(),
+    const cli::DValidator halfway(DHalfDone(),
                                  "HALF",
                                  "half");
     std::string          given("abc");
@@ -1421,16 +1421,16 @@ void composed_ranges(
 )
 {
     static const char* const VALUES[] = { "3", "12", "7", "0", "x" };
-    const cli::validator     small    = cli::range(1,
+    const cli::DValidator     small    = cli::range(1,
                                                    5);
-    const cli::validator     large    = cli::range(10,
+    const cli::DValidator     large    = cli::range(10,
                                                    15);
-    const cli::validator     either   = small | large;
-    const cli::validator     both     = cli::range(1,
+    const cli::DValidator     either   = small | large;
+    const cli::DValidator     both     = cli::range(1,
                                                    10) &
                                         cli::positive_number();
-    const cli::validator     outside  = !small;
-    const cli::validator     neither  = !(small | large);
+    const cli::DValidator     outside  = !small;
+    const cli::DValidator     neither  = !(small | large);
 
     write_validator(_run,
                     "either",
@@ -1476,13 +1476,13 @@ void composed_functions(
 {
     static const char* const VALUES[] = { "ab", "abc", "a1" };
     const DSuffixed           bang     = { "!" };
-    const cli::validator     loud(DShouted(),
+    const cli::DValidator     loud(DShouted(),
                                   "LOUD",
                                   "loud");
-    const cli::validator     marked(bang,
+    const cli::DValidator     marked(bang,
                                     "MARKED",
                                     "marked");
-    const cli::validator     even(DEvenLength(),
+    const cli::DValidator     even(DEvenLength(),
                                   "EVEN",
                                   "even");
 
@@ -1544,16 +1544,16 @@ void parse_checks(
     static const char* const GIVEN[]   = { "--number", "5", "--word", "abc" };
     static const char* const OUTSIDE[] = { "--number", "11" };
     static const char* const DIGITS[]  = { "--word", "a1" };
-    cli::option              number    = _run.watch(
+    cli::DOption              number    = _run.watch(
         "number",
         _run.app().add_option("--number"));
-    cli::option              word      = _run.watch(
+    cli::DOption              word      = _run.watch(
         "word",
         _run.app().add_option("--word"));
 
     number->check(cli::range(1,
                              10));
-    word->transform(cli::validator(DShouted(),
+    word->transform(cli::DValidator(DShouted(),
                                    "LOUD",
                                    "loud"));
     _run.parse(GIVEN,
@@ -1580,19 +1580,19 @@ void parse_settings(
     static const char* const EARLY[] = { "--list", "9", "3" };
     static const char* const LATE[]  = { "--list", "1", "9" };
     static const char* const WORD[]  = { "--word", "abc" };
-    cli::option              list    = _run.watch(
+    cli::DOption              list    = _run.watch(
         "list",
         _run.app().add_option("--list")
                   ->expected(1,
                              3));
-    cli::option              word    = _run.watch(
+    cli::DOption              word    = _run.watch(
         "word",
         _run.app().add_option("--word"));
 
     list->check(cli::range(1,
                            5).application_index(1),
                 "second");
-    word->transform(cli::validator(DShouted(),
+    word->transform(cli::DValidator(DShouted(),
                                    "LOUD",
                                    "loud").non_modifying());
     _run.parse(EARLY,
@@ -1811,13 +1811,13 @@ void extra_in_a_parse(
     };
     static const char* const REFUSED[] = { "--choice", "d" };
     std::vector<std::string> choices;
-    cli::option              count     = _run.watch(
+    cli::DOption              count     = _run.watch(
         "count",
         _run.app().add_option("--count"));
-    cli::option              size      = _run.watch(
+    cli::DOption              size      = _run.watch(
         "size",
         _run.app().add_option("--size"));
-    cli::option              choice    = _run.watch(
+    cli::DOption              choice    = _run.watch(
         "choice",
         _run.app().add_option("--choice"));
 
@@ -2126,8 +2126,8 @@ void units_numbers(
                11u);
     transcribe(_run,
                cli::as_number_with_unit(sizes,
-                                        cli::unit_options::case_sensitive |
-                                        cli::unit_options::unit_required,
+                                        cli::DUnitOptions::case_sensitive |
+                                        cli::DUnitOptions::unit_required,
                                         "SIZE"),
                SIZES,
                11u);
@@ -2590,14 +2590,14 @@ void value_copied(
 )
 {
     static const char* const VALUES[] = { "5", "11" };
-    cli::validator           first    = cli::range(1,
+    cli::DValidator           first    = cli::range(1,
                                                    10);
 
     first.name("first");
 
-    cli::validator  second(first);
-    cli::validator  third;
-    cli::validator& alias = third;
+    cli::DValidator  second(first);
+    cli::DValidator  third;
+    cli::DValidator& alias = third;
 
     second.description("second's own")
           .name("second");
@@ -2630,9 +2630,9 @@ void value_swapped(
     run& _run
 )
 {
-    cli::validator first = cli::range(1,
+    cli::DValidator first = cli::range(1,
                                       10);
-    cli::validator second = cli::positive_number();
+    cli::DValidator second = cli::positive_number();
 
     first.name("first");
     second.name("second");
@@ -2651,18 +2651,18 @@ void value_swapped(
                     "detached",
                     first);
     d_arg_validation_init(&validation,
-                          cli::text("-1"));
+                          cli::DText("-1"));
 
     const int status = d_arg_validator_run(&raw,
                                            &validation);
 
     _run.note(std::string("raw: name=[") +
               ((raw.name != D_NULLPTR) ? raw.name : "") +
-              "] status=" + cli::status(status).get_name() +
+              "] status=" + cli::DStatus(status).get_name() +
               " passed=" +
               (d_arg_validation_passed(&validation) ? "1" : "0") +
               " reason=[" +
-              escape(cli::text(d_arg_buffer_text(&validation.message))) +
+              escape(cli::DText(d_arg_buffer_text(&validation.message))) +
               "]");
     d_arg_validation_release(&validation);
     d_arg_validator_release(&raw);
@@ -2682,19 +2682,19 @@ void value_owned(
 )
 {
     static const char* const VALUES[] = { "ab" };
-    cli::validator           kept;
+    cli::DValidator           kept;
 
     // made where neither the function nor the validator outlives the block
     {
         const appended       adding = { std::string("+") };
-        const cli::validator made(adding,
+        const cli::DValidator made(adding,
                                   "ADDED",
                                   "added");
 
         kept = made;
     }
 
-    const cli::validator again(kept);
+    const cli::DValidator again(kept);
 
     write_validator(_run,
                     "kept",
@@ -2814,11 +2814,11 @@ void handles_found(
 )
 {
     static const char* const VALUES[] = { "5", "11" };
-    cli::validator           copied;
+    cli::DValidator           copied;
 
     // the option's parser is the run's, whose validators the copy outlives
     {
-        cli::option number = _run.app().add_option("--number");
+        cli::DOption number = _run.app().add_option("--number");
 
         number->check(cli::range(1,
                                  10),
@@ -2891,13 +2891,13 @@ void moved_values(
 )
 {
     static const char* const VALUES[] = { "3", "12", "7" };
-    cli::validator           first    = cli::range(1,
+    cli::DValidator           first    = cli::range(1,
                                                    10);
 
     first.name("first");
 
-    cli::validator second(std::move(first));
-    cli::validator third;
+    cli::DValidator second(std::move(first));
+    cli::DValidator third;
 
     write_validator(_run,
                     "first, moved from",
@@ -2913,11 +2913,11 @@ void moved_values(
                     "third",
                     third);
 
-    cli::validator small = cli::range(1,
+    cli::DValidator small = cli::range(1,
                                       5);
-    cli::validator large = cli::range(10,
+    cli::DValidator large = cli::range(10,
                                       15);
-    cli::validator either = std::move(small) | std::move(large);
+    cli::DValidator either = std::move(small) | std::move(large);
 
     write_validator(_run,
                     "small, moved from",
@@ -2930,7 +2930,7 @@ void moved_values(
                VALUES,
                3u);
 
-    cli::option number = _run.app().add_option("--number");
+    cli::DOption number = _run.app().add_option("--number");
 
     number->check(std::move(third),
                   "moved");
@@ -2997,7 +2997,7 @@ struct DPlusless
 void write_filter(
     run&               _run,
     const char*        _label,
-    const cli::filter& _filter
+    const cli::DFilter& _filter
 )
 {
     std::ostringstream line;
@@ -3021,16 +3021,16 @@ void filters_values(
     run& _run
 )
 {
-    const cli::filter none;
-    const cli::filter cased(cli::ignore_case);
-    const cli::filter called     = cli::ignore_case();
-    const cli::filter underscore = cli::ignore_underscore();
-    const cli::filter space      = cli::ignore_space();
-    const cli::filter both       = cased | underscore;
-    const cli::filter function   = DDashless();
-    const cli::filter chained    = function | space;
-    cli::filter       left(cased);
-    cli::filter       right(function);
+    const cli::DFilter none;
+    const cli::DFilter cased(cli::ignore_case);
+    const cli::DFilter called     = cli::ignore_case();
+    const cli::DFilter underscore = cli::ignore_underscore();
+    const cli::DFilter space      = cli::ignore_space();
+    const cli::DFilter both       = cased | underscore;
+    const cli::DFilter function   = DDashless();
+    const cli::DFilter chained    = function | space;
+    cli::DFilter       left(cased);
+    cli::DFilter       right(function);
 
     write_filter(_run,
                  "none",
@@ -3087,14 +3087,14 @@ void filters_used(
     members.push_back("Beta_Value");
     transcribe(_run,
                cli::is_member(members,
-                              cli::filter(cli::ignore_case) |
-                              cli::filter(cli::ignore_underscore)),
+                              cli::DFilter(cli::ignore_case) |
+                              cli::DFilter(cli::ignore_underscore)),
                VALUES,
                5u);
     transcribe(_run,
                cli::is_member(members,
-                              cli::filter(DDashless()) |
-                              cli::filter(DPlusless())),
+                              cli::DFilter(DDashless()) |
+                              cli::DFilter(DPlusless())),
                VALUES,
                5u);
 
@@ -3130,7 +3130,7 @@ void departed_none_found(
     run& _run
 )
 {
-    cli::option                 number   = _run.app().add_option("--number");
+    cli::DOption                 number   = _run.app().add_option("--number");
     cli::DValidatorHandle       by_name  = number->get_validator("nope");
     const cli::DValidatorHandle by_index = number->get_validator(5u);
     const cli::DValidatorHandle empty;
@@ -3149,7 +3149,7 @@ void departed_none_found(
                  empty);
 
     const std::string reason = by_name(value);
-    const cli::validator copied = by_name->copy();
+    const cli::DValidator copied = by_name->copy();
 
     _run.note("ran: reason=[" + escape(reason) + "] value=[" +
               escape(value) + "]");
@@ -3172,11 +3172,11 @@ void departed_partial(
 )
 {
     static const char* const GIVEN[] = { "--word", "ab1" };
-    cli::option              word    = _run.watch(
+    cli::DOption              word    = _run.watch(
         "word",
         _run.app().add_option("--word"));
 
-    word->transform(cli::validator(DHalfDone(),
+    word->transform(cli::DValidator(DHalfDone(),
                                    "HALF",
                                    "half"));
     _run.parse(GIVEN,
@@ -3241,7 +3241,7 @@ const std::size_t DEPARTED_COUNT =
 void write_status(
     run&                  _run,
     const char*           _label,
-    const cli::validator& _validator
+    const cli::DValidator& _validator
 )
 {
     write_validator(_run,
@@ -3321,7 +3321,7 @@ void departed_cut(
 )
 {
     static const char* const GIVEN[] = { "--size", "1zb" };
-    cli::option              size    = _run.watch(
+    cli::DOption              size    = _run.watch(
         "size",
         _run.app().add_option("--size"));
 
@@ -3347,9 +3347,9 @@ void departed_failed(
 
     units["k1"] = 1000;
 
-    const cli::validator     failed = cli::as_number_with_unit(units);
+    const cli::DValidator     failed = cli::as_number_with_unit(units);
     const ::dj_arg_validator& raw    = failed;
-    cli::option              size   = _run.app().add_option("--size");
+    cli::DOption              size   = _run.app().add_option("--size");
 
     write_status(_run,
                  "failed",

@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/vparse/store.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.10.17
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/vparse/store.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -124,20 +124,20 @@ std::string run_folder_name(
 // run_fields
 //   run.txt for _run.
 std::string run_fields(
-    const run_record& _run
+    const DRunRecord& _run
 )
 {
     std::ostringstream out;
 
     out << "vparse workbench run\n"
-        << "id: " << _run.id << "\n"
-        << "when: " << _run.when << "\n"
-        << "frontend: " << _run.request.frontend << "\n"
-        << "trace: " << (_run.request.trace ? "on" : "off") << "\n"
-        << "step_limit: " << _run.request.step_limit << "\n"
-        << "memoize: " << _run.request.memoize << "\n"
-        << "grammar_bytes: " << _run.request.grammar.size() << "\n"
-        << "input_bytes: " << _run.request.input.size() << "\n"
+        << "id: " << _run.m_id << "\n"
+        << "when: " << _run.m_when << "\n"
+        << "frontend: " << _run.m_request.m_frontend << "\n"
+        << "trace: " << (_run.m_request.m_trace ? "on" : "off") << "\n"
+        << "step_limit: " << _run.m_request.m_step_limit << "\n"
+        << "memoize: " << _run.m_request.m_memoize << "\n"
+        << "grammar_bytes: " << _run.m_request.m_grammar.size() << "\n"
+        << "input_bytes: " << _run.m_request.m_input.size() << "\n"
         << "result: " << headline(_run) << "\n";
 
     return out.str();
@@ -148,7 +148,7 @@ std::string run_fields(
 // ordered by run id.
 bool update_index(
     const fs::path&   _session,
-    const run_record& _run,
+    const DRunRecord& _run,
     const fs::path&   _folder
 )
 {
@@ -174,8 +174,8 @@ bool update_index(
         }
     }
 
-    lines[_run.id] = std::to_string(_run.id) + "\t" + _run.when + "\t" +
-                     _run.request.frontend + "\t" +
+    lines[_run.m_id] = std::to_string(_run.m_id) + "\t" + _run.m_when + "\t" +
+                     _run.m_request.m_frontend + "\t" +
                      utf8_from_path(_folder.filename()) + "\t" +
                      headline(_run);
 
@@ -272,12 +272,12 @@ save_run
 failure part-way leaves earlier files intact and reports which file failed.
 */
 std::filesystem::path save_run(
-    const run_record&            _run,
+    const DRunRecord&            _run,
     const std::filesystem::path& _session,
     std::string*                 _error
 )
 {
-    const fs::path  folder = _session / run_folder_name(_run.id);
+    const fs::path  folder = _session / run_folder_name(_run.m_id);
     std::error_code code;
 
     fs::create_directories(folder, code);
@@ -295,8 +295,8 @@ std::filesystem::path save_run(
 
     std::vector<std::pair<std::string, std::string>> files = {
         { "run.txt",     run_fields(_run)     },
-        { "grammar.txt", _run.request.grammar },
-        { "input.txt",   _run.request.input   } };
+        { "grammar.txt", _run.m_request.m_grammar },
+        { "input.txt",   _run.m_request.m_input   } };
 
     // the grammar part is grammar.txt with line numbers; the raw file wins
     for (const std::string& part : part_names())
@@ -311,9 +311,9 @@ std::filesystem::path save_run(
     }
 
     // the heat map as a picture, when the run has one
-    if (_run.heat)
+    if (_run.m_heat)
     {
-        files.push_back({ "heat.svg", heat_svg(*_run.heat, _run) });
+        files.push_back({ "heat.svg", heat_svg(*_run.m_heat, _run) });
     }
 
     for (const auto& file : files)
@@ -346,11 +346,11 @@ list_saved
   Sessions and runs both sort by name, which is chronological by construction;
 reversing puts the newest first.
 */
-std::vector<saved_run> list_saved(
+std::vector<DSavedRun> list_saved(
     const std::filesystem::path& _root
 )
 {
-    std::vector<saved_run> found;
+    std::vector<DSavedRun> found;
     std::error_code        code;
 
     if (!fs::is_directory(_root, code))
@@ -384,20 +384,20 @@ std::vector<saved_run> list_saved(
             return (hit == fields.end()) ? std::string() : hit->second;
         };
 
-        saved_run run;
-        run.folder   = it->path();
-        run.session  = utf8_from_path(it->path().parent_path().filename());
-        run.id       = std::atoi(get("id").c_str());
-        run.frontend = get("frontend");
-        run.when     = get("when");
-        run.result   = get("result");
+        DSavedRun run;
+        run.m_folder   = it->path();
+        run.m_session  = utf8_from_path(it->path().parent_path().filename());
+        run.m_id       = std::atoi(get("id").c_str());
+        run.m_frontend = get("frontend");
+        run.m_when     = get("when");
+        run.m_result   = get("result");
         found.push_back(run);
     }
 
     std::sort(found.begin(), found.end(),
-              [](const saved_run& _a, const saved_run& _b)
+              [](const DSavedRun& _a, const DSavedRun& _b)
               {
-                  return _a.folder > _b.folder;
+                  return _a.m_folder > _b.m_folder;
               });
 
     return found;
@@ -410,18 +410,18 @@ the defaults of a fresh request for anything missing.
 */
 bool load_request(
     const std::filesystem::path& _folder,
-    run_request&                 _request,
+    DRunRequest&                 _request,
     std::string*                 _error
 )
 {
     const std::map<std::string, std::string> fields =
         read_fields(_folder / "run.txt");
 
-    run_request request;
+    DRunRequest request;
 
     if ( (fields.empty()) ||
-         (!read_file(_folder / "grammar.txt", request.grammar)) ||
-         (!read_file(_folder / "input.txt", request.input)) )
+         (!read_file(_folder / "grammar.txt", request.m_grammar)) ||
+         (!read_file(_folder / "input.txt", request.m_input)) )
     {
         if (_error)
         {
@@ -439,14 +439,14 @@ bool load_request(
         return (hit == fields.end()) ? _fallback : hit->second;
     };
 
-    request.frontend   = (get("frontend", "notation") == "ebnf") ? "ebnf"
+    request.m_frontend   = (get("frontend", "notation") == "ebnf") ? "ebnf"
                                                                   : "notation";
-    request.trace      = (get("trace", "on") != "off");
-    request.step_limit = std::max(1L, std::atol(get("step_limit",
+    request.m_trace      = (get("trace", "on") != "off");
+    request.m_step_limit = std::max(1L, std::atol(get("step_limit",
                                                     "100000").c_str()));
-    request.memoize    = get("memoize",
+    request.m_memoize    = get("memoize",
                              "none");
-    request.origin     = utf8_from_path(_folder);
+    request.m_origin     = utf8_from_path(_folder);
 
     _request = request;
 
@@ -459,24 +459,24 @@ listing_text
 set does not push every other row off the page; wider cells simply overflow.
 */
 std::string listing_text(
-    const listing& _listing
+    const DListing& _listing
 )
 {
-    if (_listing.rows.empty())
+    if (_listing.m_rows.empty())
     {
-        return _listing.note.empty() ? std::string("(empty)\n")
-                                     : _listing.note + "\n";
+        return _listing.m_note.empty() ? std::string("(empty)\n")
+                                     : _listing.m_note + "\n";
     }
 
-    const std::size_t        columns = _listing.columns.size();
+    const std::size_t        columns = _listing.m_columns.size();
     std::vector<std::size_t> width(columns, 0);
 
     for (std::size_t c = 0; c < columns; ++c)
     {
-        width[c] = std::min<std::size_t>(48, _listing.columns[c].size());
+        width[c] = std::min<std::size_t>(48, _listing.m_columns[c].size());
     }
 
-    for (const std::vector<std::string>& row : _listing.rows)
+    for (const std::vector<std::string>& row : _listing.m_rows)
     {
         for (std::size_t c = 0; ( (c < columns) && (c < row.size()) ); ++c)
         {
@@ -512,7 +512,7 @@ std::string listing_text(
         return out + "\n";
     };
 
-    std::string out = line(_listing.columns);
+    std::string out = line(_listing.m_columns);
     std::string rule;
 
     for (std::size_t c = 0; c < columns; ++c)
@@ -522,7 +522,7 @@ std::string listing_text(
 
     out += rule + "\n";
 
-    for (const std::vector<std::string>& row : _listing.rows)
+    for (const std::vector<std::string>& row : _listing.m_rows)
     {
         out += line(row);
     }

@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/cpp/util/color/color.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_COLOR_HPP
@@ -44,14 +44,16 @@
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // djinterp
-#include "./color_common.hpp"  // channel_t, the model tags, is_color_model
-#include "./color_rgb.hpp"  // DRgb, DRgba, lerp
-#include "./color_cmyk.hpp"  // DCmyk
-#include "./color_hsv.hpp"  // DHsv
-#include "./color_hsl.hpp"  // DHsl
-#include "./color_ycbcr.hpp"  // DYcbcr
-#include "./color_cie_lab.hpp"  // DCieXyz, DCieLab
-#include "./color_convert.hpp"  // color_cast, color_convert, the traits
+#include "./color_common.hpp"             // channel_t, the model tags,
+                                          // is_color_model
+#include "./color_rgb.hpp"                // DRgb, DRgba, lerp
+#include "./color_cmyk.hpp"               // DCmyk
+#include "./color_hsv.hpp"                // DHsv
+#include "./color_hsl.hpp"                // DHsl
+#include "./color_ycbcr.hpp"              // DYcbcr
+#include "./color_cie_lab.hpp"            // DCieXyz, DCieLab
+#include "./color_convert.hpp"            // color_cast, color_convert,
+                                          // the traits
 #include "../../../c/util/color/color.h"  // the operations across models
 
 #endif  // floor, for now

@@ -16,9 +16,7 @@
 *   D_ENV_MARIADB_HAS_* are capability flags, D_ENV_MARIADB_VERSION_* the
 * version and its parts, and D_ENV_MARIADB_IS_* the release series. Sections 2
 * onward read MariaDB when it is detected; without it, each of their macros is
-* defined as 0. Settings live in
-* cfg_env_mariadb.h; D_CFG_ENV_MARIADB_CUSTOM, or any pre-defined
-* D_ENV_MARIADB_DETECTED_*, switches to manual detection.
+* defined as 0.
 *   MariaDB forked from MySQL 5.5. Its series: 5.5, the initial fork; 10.0,
 * the first major divergence; 10.1, integrated Galera and encryption at rest;
 * 10.2, window functions and CTEs; 10.3, system-versioned tables, sequences
@@ -28,6 +26,26 @@
 * with breaking changes; 11.1 to 11.8, among them the LTS releases 11.4 and
 * 11.8, and 11.6, whose server defaults to utf8mb4; and 12.x, whose 12.3 is
 * an LTS release. 10.6's support ended on 2026.07.06.
+*
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through
+* mariadb.hpp or the MariaDB layer, which does, and read its flags with #if.
+* D_ENV_MARIADB_DETECTED says whether MariaDB was found, D_ENV_MARIADB_VERSION_*
+* which version, and D_ENV_MARIADB_HAS_* what it can do.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   cfg_env_mariadb.h's: D_CFG_ENV_USING_MARIADB, 0 by default, includes the
+* client header named by D_CFG_ENV_MARIADB_C_PATH (<mysql.h>), and in C++ the
+* one named by D_CFG_ENV_MARIADB_CPP_PATH (<mariadb/conncpp.hpp>).
+* D_CFG_ENV_MARIADB_CUSTOM skips detection for the pre-defined
+* D_ENV_MARIADB_DETECTED_* results; it is 1 by default wherever one of them is
+* defined.
 *
 *
 * path:      /inc/djinterp/modules/db/env/mariadb/env_mariadb.h

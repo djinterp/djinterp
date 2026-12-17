@@ -24,7 +24,7 @@
 * path:      /src/djinterp/tools/dawk/ext/story/dhost_articulate.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_articulate.h"  // corresponding header
 // std
@@ -1112,6 +1112,9 @@ d_internal_slide_id(
  *
  * Scenes are the <scene> elements inside <sceneLst>, so the question banks'
  * scenes, which are elsewhere, are not slides of the story.
+ *
+ * Long as the story part is read a tag at a time, the scene list, each scene
+ * and each slide id in it taken as they are met.
  */
 static
 bool
@@ -1483,7 +1486,6 @@ d_internal_build(
 
 // 5.1    Small things
 //------------------------------------------------------------------------------
-
 /**
  * @brief A copy of a string; NULL when memory ran out.
  *
@@ -2820,7 +2822,6 @@ d_internal_map_slide(
 
 // 5.4    The story part's assets
 //------------------------------------------------------------------------------
-
 /**
  * @brief The audio assets of the story part, and its captions: each <audio>
  *        with a GUID, its display name, its captions' GUID and its stream
@@ -3015,8 +3016,9 @@ d_internal_caption_of(
     const char*                          _guid
 )
 {
-    for (size_t at = 0; ( (_guid[0] != '\0')           &&
-                          (at < _state->caption_count) );
+    for (size_t at = 0;
+         ( (_guid[0] != '\0')           &&
+           (at < _state->caption_count) );
          ++at)
     {
         // the caption's display text; empty when it has none
@@ -3338,8 +3340,10 @@ d_internal_build_layers(
     bool ok = ( (d_internal_read_assets(_state))  &&
                 (d_internal_digest_media(_state)) );
 
-    for (size_t slide = 0; ( (ok)                               &&
-                             (slide < _state->slide_part_count) ); ++slide)
+    for (size_t slide = 0;
+         ( (ok)                               &&
+           (slide < _state->slide_part_count) );
+         ++slide)
     {
         size_t      length = 0;
         char* const text   = d_internal_read_part(_state->zip,
@@ -3361,8 +3365,10 @@ d_internal_build_layers(
             continue;
         }
 
-        for (size_t layer = 0; ( (ok)                      &&
-                                 (layer < map.layer_count) ); ++layer)
+        for (size_t layer = 0;
+             ( (ok)                      &&
+               (layer < map.layer_count) );
+             ++layer)
         {
             const struct dj_internal_layer_map* const each =
                 &map.layers[layer];
@@ -3372,8 +3378,10 @@ d_internal_build_layers(
                                     each->name,
                                     each->length) != D_STORY_NONE);
 
-            for (size_t k = 0; ( (ok)                    &&
-                                 (k < each->timed_count) ); ++k)
+            for (size_t k = 0;
+                 ( (ok)                    &&
+                   (k < each->timed_count) );
+                 ++k)
             {
                 const struct dj_internal_timed* const timed = &each->timed[k];
 
@@ -3450,7 +3458,6 @@ d_internal_build_layers(
 
 // 5.5    Lengths in the model
 //------------------------------------------------------------------------------
-
 /**
  * @brief A layer's timeline made long enough to hold what ends at _end, in the
  *        model: never shorter, and to the timeline's step.
@@ -3593,7 +3600,6 @@ d_internal_measured(
 
 // 5.6    Adding
 //------------------------------------------------------------------------------
-
 /**
  * @brief The addition, not yet saved, that made a media part; NULL for none.
  *
@@ -3851,7 +3857,6 @@ d_internal_add_audio(
 
 // 5.7    Saving
 //------------------------------------------------------------------------------
-
 /**
  * @brief An added clip's asset, as the story part lists its audio: allocated,
  *        or NULL when memory ran out.
@@ -4136,8 +4141,10 @@ d_internal_write_assets(
 {
     bool ok = true;
 
-    for (size_t index = 0; ( (ok)                               &&
-                             (index < d_zip_count(_state->zip)) ); ++index)
+    for (size_t index = 0;
+         ( (ok)                               &&
+           (index < d_zip_count(_state->zip)) );
+         ++index)
     {
         // only XML parts list assets
         if (!d_internal_ends_with(d_zip_name(_state->zip,
@@ -4454,8 +4461,10 @@ d_internal_write_assets(
         }
 
         // the added clips' assets, in a part that lists media
-        for (size_t at = 0; ( (has_list)                    &&
-                              (at < _state->addition_count) ); ++at)
+        for (size_t at = 0;
+             ( (has_list)                    &&
+               (at < _state->addition_count) );
+             ++at)
         {
             if (_state->additions[at].applied)
             {
@@ -4564,8 +4573,10 @@ d_internal_write_slide(
         {
             const struct dj_internal_timed* const timed = &each->timed[k];
 
-            for (size_t at = 0; ( (timed->sound) &&
-                                  (at < _count) ); ++at)
+            for (size_t at = 0;
+                 ( (timed->sound) &&
+                   (at < _count) );
+                 ++at)
             {
                 const struct dj_internal_change* const change =
                     &_state->changes[_changes[at]];
@@ -4583,10 +4594,10 @@ d_internal_write_slide(
                                        timed->duration_length,
                                        change->facts.milliseconds);
 
-                const long need = d_internal_grid(
-                                      ((timed->start >= 0L) ? timed->start
-                                                            : 0L) +
-                                      (long)change->facts.milliseconds);
+                const long need =
+                    d_internal_grid(((timed->start >= 0L) ? timed->start
+                                                          : 0L) +
+                                    (long)change->facts.milliseconds);
 
                 end  = (need > end) ? need : end;
                 grew = true;
@@ -4609,12 +4620,12 @@ d_internal_write_slide(
                 continue;
             }
 
-            char* const sound = d_internal_sound_text(
-                _state,
-                addition,
-                ++z,
-                (map.width > 0L) ? map.width : 1280L,
-                (map.height > 0L) ? map.height : 720L);
+            char* const sound =
+                d_internal_sound_text(_state,
+                                      addition,
+                                      ++z,
+                                      (map.width > 0L) ? map.width : 1280L,
+                                      (map.height > 0L) ? map.height : 720L);
             char* const grown = (sound) ? realloc(added,
                                                   size + strlen(sound) +
                                                   1u)
@@ -4747,8 +4758,10 @@ d_internal_write_relationships(
 {
     bool ok = true;
 
-    for (size_t at = 0; ( (ok)                          &&
-                          (at < _state->addition_count) ); ++at)
+    for (size_t at = 0;
+         ( (ok)                          &&
+           (at < _state->addition_count) );
+         ++at)
     {
         const struct dj_internal_addition* const addition =
             &_state->additions[at];
@@ -4759,9 +4772,9 @@ d_internal_write_relationships(
         }
 
         char*       directory = NULL;
-        char* const rels      = d_internal_rels_of(
-                                    _state->slide_parts[addition->slide],
-                                    &directory);
+        char* const rels      =
+            d_internal_rels_of(_state->slide_parts[addition->slide],
+                               &directory);
 
         free(directory);
 
@@ -4996,8 +5009,9 @@ d_internal_write_sounds(
                                       &changes,
                                       &count);
 
-    for (size_t slide = 0; ( (ok)                               &&
-                             (slide < _state->slide_part_count) );
+    for (size_t slide = 0;
+         ( (ok)                               &&
+           (slide < _state->slide_part_count) );
          ++slide)
     {
         ok = d_internal_write_slide(_state,
@@ -5015,8 +5029,10 @@ d_internal_write_sounds(
     free(changes);
 
     // what was written is not written again
-    for (size_t at = 0; ( (ok)                          &&
-                          (at < _state->addition_count) ); ++at)
+    for (size_t at = 0;
+         ( (ok)                          &&
+           (at < _state->addition_count) );
+         ++at)
     {
         _state->additions[at].applied = true;
     }
@@ -5134,6 +5150,9 @@ d_internal_close(
  * @param[out]    _problem    receives why it failed.
  * @param[in]     _capacity   the size of `_problem`.
  * @return true when opened; false otherwise, `_problem` saying why.
+ *
+ * Long as the package is opened, its slides found and ordered and its slide
+ * parts kept, each a few lines, with the state let go on a failure.
  */
 static
 bool
@@ -5442,8 +5461,7 @@ d_internal_replace(
                                                index,
                                                _bytes,
                                                _length)) );
-        char* const display = d_internal_copy_text(d_internal_base_name(
-                                                       named));
+        char* const display = d_internal_copy_text(d_internal_base_name(named));
         char* const source  = d_internal_copy_text(named);
 
         free(full);
@@ -5636,6 +5654,9 @@ d_internal_rewrite(
  * @param[out]    _problem   receives why it failed.
  * @param[in]     _capacity  the size of `_problem`.
  * @return true when applied; false otherwise, `_problem` saying why.
+ *
+ * Long as each XML part's changes are applied, then any checksum no part held
+ * reported.
  */
 static
 bool
@@ -5659,8 +5680,10 @@ d_internal_apply_checksums(
 
     bool ok = true;
 
-    for (size_t at = 0; ( (ok)                            &&
-                          (at < d_zip_count(_state->zip)) ); ++at)
+    for (size_t at = 0;
+         ( (ok)                            &&
+           (at < d_zip_count(_state->zip)) );
+         ++at)
     {
         // only XML parts record checksums
         if (!d_internal_ends_with(d_zip_name(_state->zip,
@@ -5681,17 +5704,18 @@ d_internal_apply_checksums(
                         _problem,
                         _capacity);
 
-        for (size_t which = 0; ( (ok)                           &&
-                                 (which < _state->change_count) );
+        for (size_t which = 0;
+             ( (ok)                           &&
+               (which < _state->change_count) );
              ++which)
         {
             // a change applied by an earlier save is not applied again
             if (!_state->changes[which].applied)
             {
-                const size_t count = d_internal_rewrite(
-                                         (char*)bytes,
-                                         length,
-                                         &_state->changes[which]);
+                const size_t count =
+                    d_internal_rewrite((char*)bytes,
+                                       length,
+                                       &_state->changes[which]);
 
                 found[which] += count;
                 changed      += count;
@@ -5711,8 +5735,10 @@ d_internal_apply_checksums(
         free(bytes);
     }
 
-    for (size_t which = 0; ( (ok)                           &&
-                             (which < _state->change_count) ); ++which)
+    for (size_t which = 0;
+         ( (ok)                           &&
+           (which < _state->change_count) );
+         ++which)
     {
         struct dj_internal_change* const change = &_state->changes[which];
 

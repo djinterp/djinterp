@@ -11,25 +11,24 @@
 *     key_list_equal / _v           - same key SET, order-insensitive (subset
 *                                     both ways).
 *
-*   The order sensitivity is deliberate and tested on both sides: option_set_keys
-* preserves flat order (so its result is compared with the exact DKeyList), while
-* key_list_equal is order-INSENSITIVE (a reordering is still equal).  The empty
-* cases pin the fold identities: an empty DKeyList is a subset of anything, and
-* value_in_pack over an empty candidate pack is false.  value_in_pack is
-* internal:: and is reached through a TU-local alias.
+*   The order sensitivity is deliberate and tested on both sides:
+* option_set_keys preserves flat order (so its result is compared with the exact
+* DKeyList), while key_list_equal is order-INSENSITIVE (a reordering is still
+* equal).  The empty cases pin the fold identities: an empty DKeyList is a
+* subset of anything, and value_in_pack over an empty candidate pack is false.
+* value_in_pack is internal:: and is reached through a TU-local alias.
 *
 *
 * path:      /tests/djinterp/cpp/option/option_set_compare_tests_keylist.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // std
-#include <tuple>
-#include <type_traits>
+#include <type_traits>  // std::is_same
 // djinterp
-#include "option_set_compare_tests.hpp"
+#include "option_set_compare_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -45,8 +44,8 @@ namespace  // internal-helper alias, local to this TU
 bool keylist_key_list_size()
 {
     constexpr bool ok =
-        (DKeyList<cmp_key::a, cmp_key::b, cmp_key::c>::size == 3u)              &&
-        (DKeyList<cmp_key::a>::size == 1u)                                     &&
+        (DKeyList<cmp_key::a, cmp_key::b, cmp_key::c>::size == 3u) &&
+        (DKeyList<cmp_key::a>::size == 1u) &&
         (DKeyList<>::size == 0u);
 
     static_assert(ok, "key_list::size == number of keys (incl. empty)");
@@ -62,15 +61,16 @@ bool keylist_option_set_keys()
     constexpr bool ok =
         std::is_same<option_set_keys_t<DOptionSet<DOption<cmp_key::a>,
                                                   DOption<cmp_key::b>>>,
-                     DKeyList<cmp_key::a, cmp_key::b>>::value                   &&
-        std::is_same<option_set_keys_t<DOptionSet<>>, DKeyList<>>::value       &&
+                     DKeyList<cmp_key::a, cmp_key::b>>::value &&
+        std::is_same<option_set_keys_t<DOptionSet<>>, DKeyList<>>::value &&
         std::is_same<option_set_keys_t<DOptionSet<DCmpExpanderAb>>,
-                     DKeyList<cmp_key::a, cmp_key::b>>::value                   &&
+                     DKeyList<cmp_key::a, cmp_key::b>>::value &&
         std::is_same<option_set_keys_t<DOptionSet<DOption<cmp_key::a>,
                                                   DOption<cmp_key::b, int>>>,
                      DKeyList<cmp_key::a, cmp_key::b>>::value;
 
-    static_assert(ok, "option_set_keys: flat-order key_list (direct / empty / expander / args-ignored)");
+    static_assert(ok,
+                  "option_set_keys: flat-order key_list (direct / empty / expander / args-ignored)");
     return ok;
 }
 
@@ -80,11 +80,12 @@ bool keylist_option_set_keys()
 bool keylist_value_in_pack()
 {
     constexpr bool ok =
-        ic::value_in_pack<cmp_key::a, cmp_key::a, cmp_key::b>::value            &&
-        !ic::value_in_pack<cmp_key::d, cmp_key::a, cmp_key::b>::value           &&
+        ic::value_in_pack<cmp_key::a, cmp_key::a, cmp_key::b>::value &&
+        !ic::value_in_pack<cmp_key::d, cmp_key::a, cmp_key::b>::value &&
         !ic::value_in_pack<cmp_key::a>::value;
 
-    static_assert(ok, "value_in_pack: NTTP membership; empty candidate pack -> false");
+    static_assert(ok,
+                  "value_in_pack: NTTP membership; empty candidate pack -> false");
     return ok;
 }
 
@@ -95,12 +96,15 @@ bool keylist_value_in_pack()
 bool keylist_subset()
 {
     constexpr bool ok =
-        key_list_subset_v<DKeyList<cmp_key::a>, DKeyList<cmp_key::a, cmp_key::b>>       &&
-        !key_list_subset_v<DKeyList<cmp_key::a, cmp_key::c>, DKeyList<cmp_key::a, cmp_key::b>> &&
-        key_list_subset_v<DKeyList<>, DKeyList<cmp_key::a, cmp_key::b>>                 &&
+        key_list_subset_v<DKeyList<cmp_key::a>,
+                          DKeyList<cmp_key::a, cmp_key::b>> &&
+        !key_list_subset_v<DKeyList<cmp_key::a, cmp_key::c>,
+                           DKeyList<cmp_key::a, cmp_key::b>> &&
+        key_list_subset_v<DKeyList<>, DKeyList<cmp_key::a, cmp_key::b>> &&
         !key_list_subset_v<DKeyList<cmp_key::a, cmp_key::b>, DKeyList<>>;
 
-    static_assert(ok, "key_list_subset: every lhs key in rhs; empty is a subset of all, not conversely");
+    static_assert(ok,
+                  "key_list_subset: every lhs key in rhs; empty is a subset of all, not conversely");
     return ok;
 }
 
@@ -110,11 +114,14 @@ bool keylist_subset()
 bool keylist_equal()
 {
     constexpr bool ok =
-        key_list_equal_v<DKeyList<cmp_key::a, cmp_key::b>, DKeyList<cmp_key::b, cmp_key::a>> &&
-        !key_list_equal_v<DKeyList<cmp_key::a, cmp_key::b>, DKeyList<cmp_key::a>>            &&
+        key_list_equal_v<DKeyList<cmp_key::a, cmp_key::b>,
+                         DKeyList<cmp_key::b, cmp_key::a>> &&
+        !key_list_equal_v<DKeyList<cmp_key::a, cmp_key::b>,
+                          DKeyList<cmp_key::a>> &&
         key_list_equal_v<DKeyList<>, DKeyList<>>;
 
-    static_assert(ok, "key_list_equal: order-insensitive set equality (reorder equal; size differs not)");
+    static_assert(ok,
+                  "key_list_equal: order-insensitive set equality (reorder equal; size differs not)");
     return ok;
 }
 

@@ -2,8 +2,8 @@
 * djinterp [parsegen]                                                grammar.hpp
 *
 *   The C++ face of the neutral grammar declared in grammar.h.
-*   `node` and `rule` are ALIASES rather than derived types, because a grammar
-* is an array of each.  `grammar` derives, adds no data member, and is asserted
+*   `DNode` and `DRule` are ALIASES rather than derived types, because a grammar
+* is an array of each.  `DGrammar` derives, adds no data member, and is asserted
 * layout-identical, so a C stage reads a C++-built grammar by taking its
 * address.
 *
@@ -21,7 +21,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/grammar.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_GRAMMAR_HPP
@@ -49,15 +49,15 @@
 NS_DJINTERP
 NS_PARSEGEN
 
-// node
+// DNode
 //   type: one expression node, unchanged.  An alias, because a grammar is an
 // array of them and forming a pointer to a derived type over an array of its
 // base is the one thing this layer must not do.
-using node = ::dj_parsegen_node;
+using DNode = ::dj_parsegen_node;
 
-// rule
+// DRule
 //   type: one named production, unchanged, for the same reason.
-using rule = ::dj_parsegen_rule;
+using DRule = ::dj_parsegen_rule;
 
 // DNodeKind
 //   enum: what an expression node is.  Ordered and unordered choice are
@@ -87,13 +87,13 @@ constexpr re_std::uint32_t unbounded = D_PARSEGEN_UNBOUNDED;
 //   constant: the node index meaning none.
 constexpr re_std::int32_t no_node = D_PARSEGEN_NO_NODE;
 
-// grammar
+// DGrammar
 //   class: the nodes, the rules, their pool, and the capability set the whole
 // thing uses - with lifetime.  Move-only, as every owning container here is.
-class grammar : public dj_parsegen_grammar
+class DGrammar : public dj_parsegen_grammar
 {
 public:
-    using const_iterator = const rule*;
+    using const_iterator = const DRule*;
 
     // DOriginScope
     //   class: restores the grammar's attribution cursor when it goes out of
@@ -155,24 +155,24 @@ public:
         re_std::uint32_t       m_length;
     };
 
-    // grammar
+    // DGrammar
     //   constructor: an empty grammar owning nothing.
-    grammar() noexcept
+    DGrammar() noexcept
     {
         d_parsegen_grammar_init(this);
     }
 
-    grammar(
-        const grammar&
+    DGrammar(
+        const DGrammar&
     ) = delete;
-    grammar& operator=(
-        const grammar&
+    DGrammar& operator=(
+        const DGrammar&
     ) = delete;
 
-    // grammar
+    // DGrammar
     //   constructor: takes over another grammar's storage and ownership.
-    grammar(
-        grammar&& _other
+    DGrammar(
+        DGrammar&& _other
     ) noexcept
         : dj_parsegen_grammar(_other)
     {
@@ -181,9 +181,9 @@ public:
 
     // operator=
     //   function: releases this grammar, then takes over another's.
-    grammar&
+    DGrammar&
     operator=(
-        grammar&& _other
+        DGrammar&& _other
     ) noexcept
     {
         // guard against self-move, which would release the storage being taken
@@ -201,7 +201,7 @@ public:
 
     // ~grammar
     //   destructor: releases any storage this grammar owns, pool included.
-    ~grammar() noexcept
+    ~DGrammar() noexcept
     {
         d_parsegen_grammar_release(this);
     }
@@ -411,7 +411,7 @@ public:
 
     // node_at
     //   accessor: the node at an index, or null.
-    const node* node_at(
+    const DNode* node_at(
         re_std::int32_t _index
     ) const noexcept
     {
@@ -420,7 +420,7 @@ public:
 
     // rule_at
     //   accessor: the rule at an index, or null.
-    const rule* rule_at(
+    const DRule* rule_at(
         re_std::uint32_t _index
     ) const noexcept
     {
@@ -561,7 +561,7 @@ template<re_std::uint32_t Nodes,
          re_std::uint32_t Rules,
          re_std::uint32_t PoolBytes    = 1024u,
          re_std::uint32_t PoolEntries = 64u>
-class DFixedGrammar : public grammar
+class DFixedGrammar : public DGrammar
 {
 public:
     // DFixedGrammar
@@ -583,26 +583,26 @@ public:
     }
 
 private:
-    node               m_nodes[Nodes];
-    rule               m_rules[Rules];
+    DNode               m_nodes[Nodes];
+    DRule               m_rules[Rules];
     char               m_bytes[PoolBytes];
     dj_parse_pool_entry m_entries[PoolEntries];
 };
 
 //   The claim this type costs nothing over the C one, checked.
-static_assert(sizeof(node) == 32u,
+static_assert(sizeof(DNode) == 32u,
               "an expression node is thirty-two bytes: kind, flags, two "
               "links, two operands, a source range, and its source");
-static_assert(std::is_trivial<node>::value,
+static_assert(std::is_trivial<DNode>::value,
               "an expression node must remain trivial, or a grammar stops "
               "being memcpy-able");
-static_assert(std::is_standard_layout<node>::value,
+static_assert(std::is_standard_layout<DNode>::value,
               "an expression node must remain standard-layout");
-static_assert(sizeof(grammar) == sizeof(dj_parsegen_grammar),
+static_assert(sizeof(DGrammar) == sizeof(dj_parsegen_grammar),
               "parsegen::grammar must add no data member");
-static_assert(alignof(grammar) == alignof(dj_parsegen_grammar),
+static_assert(alignof(DGrammar) == alignof(dj_parsegen_grammar),
               "parsegen::grammar must add no data member");
-static_assert(std::is_standard_layout<grammar>::value,
+static_assert(std::is_standard_layout<DGrammar>::value,
               "parsegen::grammar must remain standard-layout");
 
 NS_END  // parsegen

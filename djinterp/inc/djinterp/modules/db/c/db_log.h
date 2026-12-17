@@ -20,7 +20,7 @@
 *     d_db_log_add();
 *     ...
 *     enum dj_db_vendor_kind kind = d_sqlite_kind(result);
-*     const struct dj_log_code* code =
+*     const struct dj_msg_code* code =
 *         d_log_code_find("db.vendor", 9u, (int32_t)kind);
 *     const char* message =
 *         d_db_log_vendor_message(d_sqlite_error_message(db));
@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/db/c/db_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -66,10 +66,10 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DB_LOG_H 1
 
 // djinterp
-#include "../../../c/djinterp.h"                           // framework root
-#include "../../../c/log/log.h"                            // the tables' kit
-#include "db_common.h"                                     // the tables, kinds
-#include "../config/c/cfg_db_log.h"                        // its knob
+#include "../../../c/djinterp.h"     // framework root
+#include "../../../c/log/log.h"      // the tables' kit
+#include "db_common.h"               // the tables, kinds
+#include "../config/c/cfg_db_log.h"  // its knob
 
 
 D_EXTERN_C_BEGIN

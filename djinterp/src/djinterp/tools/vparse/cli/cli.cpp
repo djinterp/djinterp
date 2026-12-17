@@ -24,7 +24,7 @@
 * path:      /src/djinterp/tools/vparse/cli/cli.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.27
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./cli.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -38,10 +38,10 @@
 #include "djinterp/tools/cli/c/cli_program.h"            // D_CLI_PROGRAM_*
 #include "djinterp/tools/cli/cli_program.hpp"            // kit::program
 // vparse
-#include "./commands.hpp"  // command_line, the records, subcommand::*
-#include "../../../../../inc/djinterp/modules/parsegen/cpp/vparse/corpus.hpp"  // settings
+#include "./commands.hpp"  // DCommandLine, the records, subcommand::*
+#include "../../../../../inc/djinterp/modules/parsegen/cpp/vparse/corpus.hpp"  // DSettings
 #include "../../../../../inc/djinterp/tools/vparse/run.hpp"  // part_names,
-                                                             // run_request
+                                                             // DRunRequest
 
 
 // VPARSE_VERSION
@@ -192,39 +192,39 @@ void add_source(
     struct dj_arg_command* _command,
     const char*            _names,
     const char*            _description,
-    source_options&        _source
+    DSourceOptions&        _source
 )
 {
-    _source.grammar  = d_arg_command_add_option(
+    _source.m_grammar  = d_arg_command_add_option(
         _command,
         _names,
         _description);
-    _source.frontend = d_arg_command_add_option(
+    _source.m_frontend = d_arg_command_add_option(
         _command,
         "-f,--frontend",
         "how the grammar is read: notation, vparse's own, or ebnf; by "
         "default ebnf for a file whose name ends in .ebnf, and notation "
         "otherwise");
-    _source.ebnf     = d_arg_command_add_flag(
+    _source.m_ebnf     = d_arg_command_add_flag(
         _command,
         "--ebnf",
         "read the grammar as EBNF: the same as --frontend ebnf");
 
-    d_arg_option_set_required(_source.grammar,
+    d_arg_option_set_required(_source.m_grammar,
                               true);
-    (void)d_arg_option_set_type_name(_source.grammar,
+    (void)d_arg_option_set_type_name(_source.m_grammar,
                                      "FILE");
-    (void)d_arg_option_set_type_name(_source.frontend,
+    (void)d_arg_option_set_type_name(_source.m_frontend,
                                      "FRONTEND");
-    (void)d_arg_option_check(_source.frontend,
+    (void)d_arg_option_check(_source.m_frontend,
                              d_arg_validator_is_member(
                                  nullptr,
                                  FRONTENDS,
                                  sizeof(FRONTENDS) / sizeof(FRONTENDS[0]),
                                  nullptr),
                              nullptr);
-    (void)d_arg_option_excludes(_source.ebnf,
-                                _source.frontend);
+    (void)d_arg_option_excludes(_source.m_ebnf,
+                                _source.m_frontend);
 
     return;
 }
@@ -240,29 +240,29 @@ void add_source(
 void add_run(
     struct dj_arg_command* _command,
     const char*            _no_trace,
-    run_options&           _run
+    DRunOptions&           _run
 )
 {
-    _run.step_limit = d_arg_command_add_option(
+    _run.m_step_limit = d_arg_command_add_option(
         _command,
         "--step-limit",
         "stop the machine's run over an input after this many steps; a "
         "grammar is read under a limit of its own, which grows with it");
 
-    (void)d_arg_option_set_type_name(_run.step_limit,
+    (void)d_arg_option_set_type_name(_run.m_step_limit,
                                      "STEPS");
-    (void)d_arg_option_check(_run.step_limit,
+    (void)d_arg_option_check(_run.m_step_limit,
                              d_arg_validator_range_long(1L,
                                                         STEP_LIMIT_MOST),
                              nullptr);
     (void)d_arg_option_set_default_value(
-        _run.step_limit,
-        std::to_string(wb::run_request().step_limit).c_str());
+        _run.m_step_limit,
+        std::to_string(wb::DRunRequest().m_step_limit).c_str());
 
     // the trace, where it is the subcommand's to leave out
     if (_no_trace != nullptr)
     {
-        _run.no_trace = d_arg_command_add_flag(_command,
+        _run.m_no_trace = d_arg_command_add_flag(_command,
                                                "--no-trace",
                                                _no_trace);
     }
@@ -282,7 +282,7 @@ void add_run(
 void add_memoize(
     struct dj_arg_command* _command,
     const std::string&     _whose,
-    run_options&           _run
+    DRunOptions&           _run
 )
 {
     const std::string help =
@@ -293,18 +293,18 @@ void add_memoize(
         "after names is added to them; anything else replaces what came "
         "before it";
 
-    _run.memoize = d_arg_command_add_option(_command,
+    _run.m_memoize = d_arg_command_add_option(_command,
                                             "--memoize",
                                             help.c_str());
 
-    (void)d_arg_option_set_type_name(_run.memoize,
+    (void)d_arg_option_set_type_name(_run.m_memoize,
                                      "RULES");
-    d_arg_option_set_delimiter(_run.memoize,
+    d_arg_option_set_delimiter(_run.m_memoize,
                                ',');
-    d_arg_option_set_multi_option_policy(_run.memoize,
+    d_arg_option_set_multi_option_policy(_run.m_memoize,
                                          D_ARG_MULTI_TAKE_ALL);
-    (void)d_arg_option_set_default_value(_run.memoize,
-                                         wb::run_request().memoize.c_str());
+    (void)d_arg_option_set_default_value(_run.m_memoize,
+                                         wb::DRunRequest().m_memoize.c_str());
 
     return;
 }
@@ -357,53 +357,53 @@ struct dj_arg_option* add_number(
 void add_corpus(
     struct dj_arg_command* _command,
     const char*            _walks,
-    corpus_options&        _corpus
+    DCorpusOptions&        _corpus
 )
 {
-    const vp::corpus::settings fresh;
+    const vp::corpus::DSettings fresh;
 
-    _corpus.walks   = add_number(_command,
+    _corpus.m_walks   = add_number(_command,
                                  "--walks",
                                  _walks,
                                  0L,
                                  CORPUS_MOST,
-                                 static_cast<long>(fresh.walks));
-    _corpus.depth   = add_number(_command,
+                                 static_cast<long>(fresh.m_walks));
+    _corpus.m_depth   = add_number(_command,
                                  "--depth",
                                  "how many rules deep a walk goes, one "
                                  "inside the next, before it takes each "
                                  "rule's shortest way out",
                                  0L,
                                  CORPUS_MOST,
-                                 static_cast<long>(fresh.depth));
-    _corpus.length  = add_number(_command,
+                                 static_cast<long>(fresh.m_depth));
+    _corpus.m_length  = add_number(_command,
                                  "--length",
                                  "how long a walk's text grows before it "
                                  "takes the shortest way out",
                                  1L,
                                  CORPUS_MOST * 10L,
-                                 static_cast<long>(fresh.length));
-    _corpus.repeats = add_number(_command,
+                                 static_cast<long>(fresh.m_length));
+    _corpus.m_repeats = add_number(_command,
                                  "--repeats",
                                  "the most times a walk repeats a * or a +",
                                  0L,
                                  CORPUS_MOST,
-                                 static_cast<long>(fresh.repeats));
-    _corpus.misses  = add_number(_command,
+                                 static_cast<long>(fresh.m_repeats));
+    _corpus.m_misses  = add_number(_command,
                                  "--misses",
                                  "how many near-misses each walk is copied "
                                  "to: a character deleted, inserted or "
                                  "replaced",
                                  0L,
                                  CORPUS_MOST,
-                                 static_cast<long>(fresh.misses));
-    _corpus.seed    = add_number(_command,
+                                 static_cast<long>(fresh.m_misses));
+    _corpus.m_seed    = add_number(_command,
                                  "--seed",
                                  "the seed the walks are drawn from: one "
                                  "seed, one corpus, on every system",
                                  0L,
                                  SEED_MOST,
-                                 static_cast<long>(fresh.seed));
+                                 static_cast<long>(fresh.m_seed));
 
     return;
 }
@@ -416,24 +416,24 @@ void add_corpus(
  */
 void add_output(
     struct dj_arg_command* _command,
-    output_options&        _output
+    DOutputOptions&        _output
 )
 {
-    _output.format = d_arg_command_add_option(
+    _output.m_format = d_arg_command_add_option(
         _command,
         "--format",
         "how to print: text, for reading, or json, for a program");
 
-    (void)d_arg_option_set_type_name(_output.format,
+    (void)d_arg_option_set_type_name(_output.m_format,
                                      "FORMAT");
-    (void)d_arg_option_check(_output.format,
+    (void)d_arg_option_check(_output.m_format,
                              d_arg_validator_is_member(
                                  nullptr,
                                  FORMATS,
                                  sizeof(FORMATS) / sizeof(FORMATS[0]),
                                  nullptr),
                              nullptr);
-    (void)d_arg_option_set_default_value(_output.format,
+    (void)d_arg_option_set_default_value(_output.m_format,
                                          FORMATS[0]);
 
     return;
@@ -470,15 +470,15 @@ struct dj_arg_option* add_root(
  */
 void add_save(
     struct dj_arg_command* _command,
-    save_options&          _save
+    DSaveOptions&          _save
 )
 {
-    _save.save = d_arg_command_add_flag(
+    _save.m_save = d_arg_command_add_flag(
         _command,
         "--save",
         "save each run, as the window saves one: its grammar, its input "
         "and every part, in a new session folder under --root");
-    _save.root = add_root(_command);
+    _save.m_root = add_root(_command);
 
     return;
 }
@@ -606,7 +606,7 @@ struct dj_arg_option* add_text(
  * @param[in]     _handler      its handler (commands.hpp, section 3).
  * @param[in]     _context      what the handler reads and writes; it must
  *                              outlive the program's run.
- * @param[in,out] _record       its record, whose `command` receives the
+ * @param[in,out] _record       its record, whose `DCommand` receives the
  *                              subcommand; it must outlive the program's run.
  *
  * A subcommand the kit could not add is a NULL command, whose options are
@@ -619,24 +619,24 @@ void add_subcommand(
     const char*    _name,
     const char*    _description,
     const char*    _answers,
-    int (*_handler)(const Record&, const context&),
-    const context& _context,
+    int (*_handler)(const Record&, const DContext&),
+    const DContext& _context,
     Record&        _record
 )
 {
     const Record* const  record = &_record;
-    const context* const io     = &_context;
+    const DContext* const io     = &_context;
 
-    _record.command = _program.add_command(
+    _record.m_command = _program.add_command(
         _name,
         _description,
-        [record, io, _handler](kit::DProgram&, kit::command)
+        [record, io, _handler](kit::DProgram&, kit::DCommand)
         {
             return _handler(*record,
                             *io);
         }).get();
 
-    (void)d_arg_command_set_footer(_record.command,
+    (void)d_arg_command_set_footer(_record.m_command,
                                    _answers);
 
     return;
@@ -651,8 +651,8 @@ void add_subcommand(
  */
 void define_check(
     kit::DProgram&  _program,
-    const context& _context,
-    check_command& _check
+    const DContext& _context,
+    DCheckCommand& _check
 )
 {
     add_subcommand(_program,
@@ -662,15 +662,15 @@ void define_check(
                    &subcommand::check,
                    _context,
                    _check);
-    add_source(_check.command,
+    add_source(_check.m_command,
                "GRAMMAR",
                GRAMMAR_HELP,
-               _check.source);
-    add_run(_check.command,
+               _check.m_source);
+    add_run(_check.m_command,
             nullptr,
-            _check.run);
-    add_output(_check.command,
-               _check.output);
+            _check.m_run);
+    add_output(_check.m_command,
+               _check.m_output);
 
     return;
 }
@@ -684,8 +684,8 @@ void define_check(
  */
 void define_compile(
     kit::DProgram&    _program,
-    const context&   _context,
-    compile_command& _compile
+    const DContext&   _context,
+    DCompileCommand& _compile
 )
 {
     add_subcommand(_program,
@@ -696,18 +696,18 @@ void define_compile(
                    &subcommand::compile,
                    _context,
                    _compile);
-    add_source(_compile.command,
+    add_source(_compile.m_command,
                "GRAMMAR",
                GRAMMAR_HELP,
-               _compile.source);
+               _compile.m_source);
 
-    _compile.output_file = d_arg_command_add_option(
-        _compile.command,
+    _compile.m_output_file = d_arg_command_add_option(
+        _compile.m_command,
         "-o,--output",
         "write the program to this file, whole or not at all; - for "
         "standard output, as without it");
 
-    (void)d_arg_option_set_type_name(_compile.output_file,
+    (void)d_arg_option_set_type_name(_compile.m_output_file,
                                      "FILE");
 
     return;
@@ -722,8 +722,8 @@ void define_compile(
  */
 void define_match(
     kit::DProgram&  _program,
-    const context& _context,
-    match_command& _match
+    const DContext& _context,
+    DMatchCommand& _match
 )
 {
     add_subcommand(_program,
@@ -734,26 +734,26 @@ void define_match(
                    &subcommand::match,
                    _context,
                    _match);
-    add_source(_match.command,
+    add_source(_match.m_command,
                "GRAMMAR",
                GRAMMAR_HELP,
-               _match.source);
-    _match.inputs = add_input(_match.command,
+               _match.m_source);
+    _match.m_inputs = add_input(_match.m_command,
                               true,
                               true,
                               "the inputs: files, or - for standard input");
-    _match.text   = add_text(_match.command);
-    add_run(_match.command,
+    _match.m_text   = add_text(_match.m_command);
+    add_run(_match.m_command,
             "never record the trace: an input that does not match is not "
             "run again to say where it stopped",
-            _match.run);
-    add_memoize(_match.command,
+            _match.m_run);
+    add_memoize(_match.m_command,
                 "the program",
-                _match.run);
-    add_output(_match.command,
-               _match.output);
-    add_save(_match.command,
-             _match.save);
+                _match.m_run);
+    add_output(_match.m_command,
+               _match.m_output);
+    add_save(_match.m_command,
+             _match.m_save);
 
     return;
 }
@@ -768,8 +768,8 @@ void define_match(
  */
 void define_run(
     kit::DProgram&  _program,
-    const context& _context,
-    run_command&   _run
+    const DContext& _context,
+    DRunCommand&   _run
 )
 {
     add_subcommand(_program,
@@ -780,29 +780,29 @@ void define_run(
                    &subcommand::run,
                    _context,
                    _run);
-    add_source(_run.command,
+    add_source(_run.m_command,
                "GRAMMAR",
                GRAMMAR_HELP,
-               _run.source);
-    _run.inputs = add_input(_run.command,
+               _run.m_source);
+    _run.m_inputs = add_input(_run.m_command,
                             false,
                             false,
                             "the input: a file, or - for standard input; with "
                             "none, the grammar runs over nothing");
-    _run.text   = add_text(_run.command);
-    _run.parts  = add_parts(_run.command);
-    add_run(_run.command,
+    _run.m_text   = add_text(_run.m_command);
+    _run.m_parts  = add_parts(_run.m_command);
+    add_run(_run.m_command,
             "do not record the trace: faster, but a run that fails cannot "
             "say where it stopped, and has no heat, no matches and no trace "
             "to print",
-            _run.run);
-    add_memoize(_run.command,
+            _run.m_run);
+    add_memoize(_run.m_command,
                 "the program",
-                _run.run);
-    add_output(_run.command,
-               _run.output);
-    add_save(_run.command,
-             _run.save);
+                _run.m_run);
+    add_output(_run.m_command,
+               _run.m_output);
+    add_save(_run.m_command,
+             _run.m_save);
 
     return;
 }
@@ -818,9 +818,9 @@ void define_run(
  */
 void define_stores(
     kit::DProgram&   _program,
-    const context&  _context,
-    replay_command& _replay,
-    saved_command&  _saved
+    const DContext&  _context,
+    DReplayCommand& _replay,
+    DSavedCommand&  _saved
 )
 {
     add_subcommand(_program,
@@ -838,22 +838,22 @@ void define_stores(
                    _context,
                    _saved);
 
-    _replay.folder = d_arg_command_add_option(
-        _replay.command,
+    _replay.m_folder = d_arg_command_add_option(
+        _replay.m_command,
         "FOLDER",
         "a saved run's folder, as saved lists them");
 
-    d_arg_option_set_required(_replay.folder,
+    d_arg_option_set_required(_replay.m_folder,
                               true);
-    (void)d_arg_option_set_type_name(_replay.folder,
+    (void)d_arg_option_set_type_name(_replay.m_folder,
                                      "DIR");
-    _replay.parts = add_parts(_replay.command);
-    add_output(_replay.command,
-               _replay.output);
+    _replay.m_parts = add_parts(_replay.m_command);
+    add_output(_replay.m_command,
+               _replay.m_output);
 
-    _saved.root = add_root(_saved.command);
-    add_output(_saved.command,
-               _saved.output);
+    _saved.m_root = add_root(_saved.m_command);
+    add_output(_saved.m_command,
+               _saved.m_output);
 
     return;
 }
@@ -868,8 +868,8 @@ void define_stores(
  */
 void define_bench(
     kit::DProgram&  _program,
-    const context& _context,
-    bench_command& _bench
+    const DContext& _context,
+    DBenchCommand& _bench
 )
 {
     add_subcommand(_program,
@@ -880,27 +880,27 @@ void define_bench(
                    &subcommand::bench,
                    _context,
                    _bench);
-    add_source(_bench.command,
+    add_source(_bench.m_command,
                "GRAMMAR",
                GRAMMAR_HELP,
-               _bench.source);
-    _bench.inputs = add_input(_bench.command,
+               _bench.m_source);
+    _bench.m_inputs = add_input(_bench.m_command,
                               true,
                               false,
                               "the inputs: files, or - for standard input; "
                               "with none, the grammar's corpus");
-    _bench.text   = add_text(_bench.command);
-    add_corpus(_bench.command,
+    _bench.m_text   = add_text(_bench.m_command);
+    add_corpus(_bench.m_command,
                "run the grammar's corpus too, of this many walks: by "
                "default, only where no input is given",
-               _bench.corpus);
-    add_run(_bench.command,
+               _bench.m_corpus);
+    add_run(_bench.m_command,
             nullptr,
-            _bench.run);
-    add_memoize(_bench.command,
+            _bench.m_run);
+    add_memoize(_bench.m_command,
                 "the program, over the whole corpus",
-                _bench.run);
-    _bench.times = add_number(_bench.command,
+                _bench.m_run);
+    _bench.m_times = add_number(_bench.m_command,
                               "--times",
                               "how many runs of each input are timed; the "
                               "fastest is the time, and the steps, which "
@@ -908,8 +908,8 @@ void define_bench(
                               1L,
                               TIMES_MOST,
                               DEFAULT_TIMES);
-    add_output(_bench.command,
-               _bench.output);
+    add_output(_bench.m_command,
+               _bench.m_output);
 
     return;
 }
@@ -923,8 +923,8 @@ void define_bench(
  */
 void define_corpus(
     kit::DProgram&   _program,
-    const context&  _context,
-    corpus_command& _corpus
+    const DContext&  _context,
+    DCorpusCommand& _corpus
 )
 {
     add_subcommand(_program,
@@ -935,25 +935,25 @@ void define_corpus(
                    &subcommand::corpus,
                    _context,
                    _corpus);
-    add_source(_corpus.command,
+    add_source(_corpus.m_command,
                "GRAMMAR",
                GRAMMAR_HELP,
-               _corpus.source);
-    add_corpus(_corpus.command,
+               _corpus.m_source);
+    add_corpus(_corpus.m_command,
                "how many random walks the corpus has, each with its "
                "near-misses",
-               _corpus.corpus);
+               _corpus.m_corpus);
 
-    _corpus.folder = d_arg_command_add_option(
-        _corpus.command,
+    _corpus.m_folder = d_arg_command_add_option(
+        _corpus.m_command,
         "-o,--output",
         "write each input to a file of its own in this folder, made if it "
         "is not there, rather than list them");
 
-    (void)d_arg_option_set_type_name(_corpus.folder,
+    (void)d_arg_option_set_type_name(_corpus.m_folder,
                                      "DIR");
-    add_output(_corpus.command,
-               _corpus.output);
+    add_output(_corpus.m_command,
+               _corpus.m_output);
 
     return;
 }
@@ -967,8 +967,8 @@ void define_corpus(
  */
 void define_compare(
     kit::DProgram&    _program,
-    const context&   _context,
-    compare_command& _compare
+    const DContext&   _context,
+    DCompareCommand& _compare
 )
 {
     add_subcommand(_program,
@@ -979,39 +979,39 @@ void define_compare(
                    &subcommand::compare,
                    _context,
                    _compare);
-    add_source(_compare.command,
+    add_source(_compare.m_command,
                "FIRST",
                "the grammar compared against: a file, or - for standard "
                "input",
-               _compare.source);
+               _compare.m_source);
 
-    _compare.second = d_arg_command_add_option(
-        _compare.command,
+    _compare.m_second = d_arg_command_add_option(
+        _compare.m_command,
         "SECOND",
         "the grammar compared: a file, or - for standard input");
 
-    d_arg_option_set_required(_compare.second,
+    d_arg_option_set_required(_compare.m_second,
                               true);
-    (void)d_arg_option_set_type_name(_compare.second,
+    (void)d_arg_option_set_type_name(_compare.m_second,
                                      "FILE");
-    _compare.inputs = add_input(_compare.command,
+    _compare.m_inputs = add_input(_compare.m_command,
                                 true,
                                 false,
                                 "the inputs: files, or - for standard input; "
                                 "with none, the first grammar's corpus");
-    _compare.text   = add_text(_compare.command);
-    add_corpus(_compare.command,
+    _compare.m_text   = add_text(_compare.m_command);
+    add_corpus(_compare.m_command,
                "run the first grammar's corpus too, of this many walks: by "
                "default, only where no input is given",
-               _compare.corpus);
-    add_run(_compare.command,
+               _compare.m_corpus);
+    add_run(_compare.m_command,
             nullptr,
-            _compare.run);
-    add_memoize(_compare.command,
+            _compare.m_run);
+    add_memoize(_compare.m_command,
                 "the second program",
-                _compare.run);
-    add_output(_compare.command,
-               _compare.output);
+                _compare.m_run);
+    add_output(_compare.m_command,
+               _compare.m_output);
 
     return;
 }
@@ -1026,35 +1026,35 @@ void define_compare(
  */
 void define(
     kit::DProgram&  _program,
-    const context& _context,
-    command_line&  _line
+    const DContext& _context,
+    DCommandLine&  _line
 )
 {
     define_check(_program,
                  _context,
-                 _line.check);
+                 _line.m_check);
     define_compile(_program,
                    _context,
-                   _line.compile);
+                   _line.m_compile);
     define_match(_program,
                  _context,
-                 _line.match);
+                 _line.m_match);
     define_run(_program,
                _context,
-               _line.run);
+               _line.m_run);
     define_stores(_program,
                   _context,
-                  _line.replay,
-                  _line.saved);
+                  _line.m_replay,
+                  _line.m_saved);
     define_bench(_program,
                  _context,
-                 _line.bench);
+                 _line.m_bench);
     define_corpus(_program,
                   _context,
-                  _line.corpus);
+                  _line.m_corpus);
     define_compare(_program,
                    _context,
-                   _line.compare);
+                   _line.m_compare);
 
     // the window: a module, found and loaded only when it is run
     (void)_program.add_plugin("gui",
@@ -1078,19 +1078,19 @@ diagnostics.
 int run(
     int                _argc,
     const char* const* _argv,
-    const context&     _context
+    const DContext&     _context
 )
 {
     kit::DProgram program(PROGRAM,
                          VPARSE_VERSION,
                          DESCRIPTION,
                          FLAGS);
-    command_line line;
-    context      io = _context;
+    DCommandLine line;
+    DContext      io = _context;
 
-    (void)program.output(_context.out,
-                         _context.err);
-    io.program = &program.kit();
+    (void)program.output(_context.m_out,
+                         _context.m_err);
+    io.m_program = &program.kit();
     define(program,
            io,
            line);

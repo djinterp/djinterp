@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/util/dregex/fuzz_dregex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/dregex.h"  // the engine under test
 // std
@@ -28,7 +28,7 @@
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
 
 
-static uint64_t g_state = 0x2545F4914F6CDD1DULL;
+static uint64_t dj_internal_state = 0x2545F4914F6CDD1DULL;
 
 /**
  * @brief Produces the next value of the xorshift generator driving the test.
@@ -37,13 +37,13 @@ static uint64_t g_state = 0x2545F4914F6CDD1DULL;
  */
 static
 uint64_t
-d_fuzz_next(void)
+d_internal_next(void)
 {
-    g_state ^= (g_state << 13);
-    g_state ^= (g_state >> 7);
-    g_state ^= (g_state << 17);
+    dj_internal_state ^= (dj_internal_state << 13);
+    dj_internal_state ^= (dj_internal_state >> 7);
+    dj_internal_state ^= (dj_internal_state << 17);
 
-    return g_state;
+    return dj_internal_state;
 }
 
 /**
@@ -54,13 +54,14 @@ d_fuzz_next(void)
  */
 static
 unsigned
-d_fuzz_below(
+d_internal_below(
     unsigned _bound
 )
 {
-    return (unsigned)(d_fuzz_next() % _bound);
+    return (unsigned)(d_internal_next() % _bound);
 }
 
+// forward declarations
 /**
  * @brief Appends one randomly chosen atom to the pattern under construction.
  *
@@ -71,7 +72,7 @@ d_fuzz_below(
  */
 static
 void
-d_fuzz_atom(
+d_internal_atom(
     char*   _buffer,
     size_t* _used,
     size_t  _limit,
@@ -88,24 +89,24 @@ d_fuzz_atom(
  */
 static
 void
-d_fuzz_branch(
+d_internal_branch(
     char*   _buffer,
     size_t* _used,
     size_t  _limit,
     int     _depth
 )
 {
-    const unsigned pieces = 1u + d_fuzz_below(3u);
+    const unsigned pieces = 1u + d_internal_below(3u);
 
     // each piece is an atom optionally followed by a quantifier
     for (unsigned piece = 0; piece < pieces; ++piece)
     {
         const size_t before = *_used;
 
-        d_fuzz_atom(_buffer,
-                    _used,
-                    _limit,
-                    _depth);
+        d_internal_atom(_buffer,
+                        _used,
+                        _limit,
+                        _depth);
 
         // an atom that did not fit ends the branch
         if (*_used == before)
@@ -113,7 +114,7 @@ d_fuzz_branch(
             return;
         }
 
-        const unsigned choice = d_fuzz_below(8u);
+        const unsigned choice = d_internal_below(8u);
 
         // leave most atoms unquantified so subjects still match often
         if ( (choice >= 4u)            ||
@@ -144,8 +145,8 @@ d_fuzz_branch(
         }
         else
         {
-            const unsigned low  = d_fuzz_below(3u);
-            const unsigned high = low + d_fuzz_below(3u);
+            const unsigned low  = d_internal_below(3u);
+            const unsigned high = low + d_internal_below(3u);
 
             *_used += (size_t)snprintf(&_buffer[*_used],
                                        _limit - *_used,
@@ -168,14 +169,14 @@ d_fuzz_branch(
  */
 static
 void
-d_fuzz_alternation(
+d_internal_alternation(
     char*   _buffer,
     size_t* _used,
     size_t  _limit,
     int     _depth
 )
 {
-    const unsigned branches = 1u + d_fuzz_below(3u);
+    const unsigned branches = 1u + d_internal_below(3u);
 
     // branches are separated by the alternation operator
     for (unsigned branch = 0; branch < branches; ++branch)
@@ -187,23 +188,23 @@ d_fuzz_alternation(
             _buffer[(*_used)++] = '|';
         }
 
-        d_fuzz_branch(_buffer,
-                      _used,
-                      _limit,
-                      _depth);
+        d_internal_branch(_buffer,
+                          _used,
+                          _limit,
+                          _depth);
     }
 
     return;
 }
 
 /*
-d_fuzz_atom
+d_internal_atom
   Leaves room for a quantifier and the terminator, and below that appends
 nothing; a group is chosen only while the nesting budget lasts.
 */
 static
 void
-d_fuzz_atom(
+d_internal_atom(
     char*   _buffer,
     size_t* _used,
     size_t  _limit,
@@ -216,17 +217,17 @@ d_fuzz_atom(
         return;
     }
 
-    const unsigned choice = d_fuzz_below(10u);
+    const unsigned choice = d_internal_below(10u);
 
     // a group recurses while the nesting budget allows
     if ( (choice == 0u) &&
          (_depth > 0) )
     {
         _buffer[(*_used)++] = '(';
-        d_fuzz_alternation(_buffer,
-                           _used,
-                           _limit - 2u,
-                           _depth - 1);
+        d_internal_alternation(_buffer,
+                               _used,
+                               _limit - 2u,
+                               _depth - 1);
         _buffer[(*_used)++] = ')';
 
         return;
@@ -238,17 +239,17 @@ d_fuzz_atom(
         _buffer[(*_used)++] = '[';
 
         // half of the bracket expressions exclude rather than include
-        if (d_fuzz_below(2u) == 0u)
+        if (d_internal_below(2u) == 0u)
         {
             _buffer[(*_used)++] = '^';
         }
 
-        const unsigned members = 1u + d_fuzz_below(3u);
+        const unsigned members = 1u + d_internal_below(3u);
 
         // members are drawn from the same alphabet as the subjects
         for (unsigned member = 0; member < members; ++member)
         {
-            _buffer[(*_used)++] = (char)('a' + d_fuzz_below(3u));
+            _buffer[(*_used)++] = (char)('a' + d_internal_below(3u));
         }
 
         _buffer[(*_used)++] = ']';
@@ -267,15 +268,112 @@ d_fuzz_atom(
     // anchors are never emitted here; see the note in main
     if (choice == 3u)
     {
-        _buffer[(*_used)++] = (char)('a' + d_fuzz_below(3u));
+        _buffer[(*_used)++] = (char)('a' + d_internal_below(3u));
 
         return;
     }
 
-    _buffer[(*_used)++] = (char)('a' + d_fuzz_below(3u));
+    _buffer[(*_used)++] = (char)('a' + d_internal_below(3u));
 
     return;
 }
+
+#ifdef FASTONLY
+
+/**
+ * @brief The engine's answer for a subject, as a fast-path build reads it:
+ *        the overall extent alone, in the first slot.
+ *
+ * @param[in]  _regex           the compiled pattern.
+ * @param[in]  _subject         the subject.
+ * @param[in]  _subject_length  the subject's length.
+ * @param[out] _groups          receives the overall extent in its first slot.
+ * @param[in]  _slots           the slots the oracle filled; one here.
+ * @param[out] _found           whether the pattern matched.
+ * @param[out] _compare_slots   how many slots to compare: one.
+ * @return true: a fast-path search always answers.
+ *
+ * Selected here, at the function, rather than inside the loop, so that both
+ * builds run the loop's one body.
+ */
+static
+bool
+d_internal_fuzz_search(
+    struct dj_regex*       _regex,
+    const char*            _subject,
+    size_t                 _subject_length,
+    struct dj_regex_match* _groups,
+    size_t                 _slots,
+    bool*                  _found,
+    size_t*                _compare_slots
+)
+{
+    struct dj_regex_match overall = { 0, 0 };
+
+    (void)_slots;
+
+    *_found = d_regex_search(_regex,
+                             _subject,
+                             _subject_length,
+                             0,
+                             &overall);
+    _groups[0].start  = (*_found) ? overall.start : D_REGEX_NO_MATCH;
+    _groups[0].length = overall.length;
+    *_compare_slots   = 1u;
+
+    return true;
+}
+
+#else
+
+/**
+ * @brief The engine's answer for a subject, with every group's extent.
+ *
+ * @param[in]  _regex           the compiled pattern.
+ * @param[in]  _subject         the subject.
+ * @param[in]  _subject_length  the subject's length.
+ * @param[out] _groups          receives each group's extent.
+ * @param[in]  _slots           the slots the oracle filled.
+ * @param[out] _found           whether the pattern matched.
+ * @param[out] _compare_slots   how many slots to compare: every one.
+ * @return true when the engine answered; false when the pass ran out of
+ *         budget, which is not a disagreement.
+ *
+ * Selected here, at the function, rather than inside the loop, so that both
+ * builds run the loop's one body.
+ */
+static
+bool
+d_internal_fuzz_search(
+    struct dj_regex*       _regex,
+    const char*            _subject,
+    size_t                 _subject_length,
+    struct dj_regex_match* _groups,
+    size_t                 _slots,
+    bool*                  _found,
+    size_t*                _compare_slots
+)
+{
+    const enum dj_regex_status pass = d_regex_search_groups(_regex,
+                                                            _subject,
+                                                            _subject_length,
+                                                            0,
+                                                            _groups,
+                                                            _slots);
+
+    // a pass that ran out of budget is not a disagreement
+    if (pass != D_REGEX_OK)
+    {
+        return false;
+    }
+
+    *_found         = (_groups[0].start != D_REGEX_NO_MATCH);
+    *_compare_slots = _slots;
+
+    return true;
+}
+
+#endif  // FASTONLY
 
 /*
 main
@@ -326,18 +424,18 @@ main(
         size_t used         = 0;
 
         // anchor the pattern only at its ends, where every engine agrees
-        const bool anchor_start = (d_fuzz_below(8u) == 0u);
-        const bool anchor_end   = (d_fuzz_below(8u) == 0u);
+        const bool anchor_start = (d_internal_below(8u) == 0u);
+        const bool anchor_end   = (d_internal_below(8u) == 0u);
 
         if (anchor_start)
         {
             pattern[used++] = '^';
         }
 
-        d_fuzz_alternation(pattern,
-                           &used,
-                           sizeof(pattern) - 2u,
-                           2);
+        d_internal_alternation(pattern,
+                               &used,
+                               sizeof(pattern) - 2u,
+                               2);
 
         if (anchor_end)
         {
@@ -353,12 +451,12 @@ main(
         }
 
         char         subject[17]    = {0};
-        const size_t subject_length = (size_t)d_fuzz_below(16u);
+        const size_t subject_length = (size_t)d_internal_below(16u);
 
         // subjects are drawn from the same three-letter alphabet
         for (size_t index = 0; index < subject_length; ++index)
         {
-            subject[index] = (char)('a' + d_fuzz_below(3u));
+            subject[index] = (char)('a' + d_internal_below(3u));
         }
 
         subject[subject_length] = '\0';
@@ -407,42 +505,24 @@ main(
 
         struct dj_regex_match groups[D_REGEX_GROUP_MAX + 1] = {0};
         bool                  found                         = false;
+        size_t                compare_slots                 = 0u;
 
         // FASTONLY builds compare only the overall extent, which is what the
-        // interpreter uses everywhere except gensub
-#ifdef FASTONLY
-        struct dj_regex_match overall = { 0, 0 };
-
-        found = d_regex_search(regex,
-                               subject,
-                               subject_length,
-                               0,
-                               &overall);
-        groups[0].start  = found ? overall.start : D_REGEX_NO_MATCH;
-        groups[0].length = overall.length;
-
-        const size_t compare_slots = 1u;
-#else
-        const enum dj_regex_status pass = d_regex_search_groups(regex,
-                                                                subject,
-                                                                subject_length,
-                                                                0,
-                                                                groups,
-                                                                slots);
-
-        // a pass that ran out of budget is not a disagreement
-        if (pass != D_REGEX_OK)
+        // interpreter uses everywhere except gensub; a pass that ran out of
+        // budget is not a disagreement
+        if (!d_internal_fuzz_search(regex,
+                                    subject,
+                                    subject_length,
+                                    groups,
+                                    slots,
+                                    &found,
+                                    &compare_slots))
         {
             unsupported++;
             regfree(&oracle);
             d_regex_free(regex);
             continue;
         }
-
-        found = (groups[0].start != D_REGEX_NO_MATCH);
-
-        const size_t compare_slots = slots;
-#endif
 
         compared++;
 

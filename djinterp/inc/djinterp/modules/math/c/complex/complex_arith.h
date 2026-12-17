@@ -59,7 +59,7 @@ TABLE OF CONTENTS
 #include "../core/float_order.h"              // d_internal_math_pow2_*,
                                               // _binade_of_*
 #include "../real/hyperbolic.h"               // ours of sinh and atanh
-#include "../core/math_common.h"              // D_MATH_FN
+#include "../core/math_common.h"              // D_CONSTEXPR_CPP14_INLINE
 #include "../core/nearest_integer.h"          // ours of floor
 #include "../real/power.h"                    // ours of hypot and pow
 #include "../real/trigonometric/tangent.h"    // ours of atan2;
@@ -148,7 +148,7 @@ D_STATIC_ASSERT( (sizeof(struct dj_complex_ldbl) == (2 * sizeof(long double))),
 
 // d_internal_complex_make_f
 //   the complex number _x + _y i.
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_internal_complex_make_f(
     float _x,
     float _y
@@ -164,7 +164,7 @@ d_internal_complex_make_f(
 
 // d_internal_complex_is_inf_f
 //   whether _x is an infinity of either sign.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_complex_is_inf_f(
     float _x
 )
@@ -176,7 +176,7 @@ d_internal_complex_is_inf_f(
 // d_internal_complex_copysign_f
 //   |_x| with the sign of _s, a zero's and a NaN's sign bit among them as
 // tangent.h's negative reads them.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_complex_copysign_f(
     float _x,
     float _s
@@ -191,7 +191,7 @@ d_internal_complex_copysign_f(
 //   |_x| by comparison, a constant expression, and +0 for either zero, as a
 // magnitude is: elementary.h's own leaves a -0 as it is, which a part built
 // of a magnitude would carry.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_complex_abs_f(
     float _x
 )
@@ -201,7 +201,7 @@ d_internal_complex_abs_f(
 
 // d_internal_complex_two_sum_f
 //   _a + _b exactly, as high + low: Knuth's two-sum.
-D_MATH_FN struct dj_internal_math_pair_f
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_f
 d_internal_complex_two_sum_f(
     float _a,
     float _b
@@ -226,7 +226,7 @@ d_internal_complex_two_sum_f(
 // 2^(EMAX/2 - P) in magnitude and their product, where it is not 0, at least
 // 2^(EMIN + 2P), as the scalings below keep them, so that nothing overflows
 // and the low part is exact.
-D_MATH_FN struct dj_internal_math_pair_f
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_f
 d_internal_complex_product_f(
     float _a,
     float _b
@@ -270,7 +270,7 @@ d_internal_complex_product_f(
 // register's bits or lose them as the compiler spills it - so the products
 // are taken exactly in long double, whose operations the target rounds in
 // their own type, and their sum as one more pair.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_complex_dot_wide_f(
     float _a,
     float _b,
@@ -300,7 +300,7 @@ d_internal_complex_dot_wide_f(
 //   (_u.high + _u.low) / (_n.high + _n.low), _n.high in [1, 8), rounded once
 // to float, as d_internal_complex_over_f takes it, in long double: a zero q
 // itself, of its sign (S382).
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_complex_over_wide_f(
     struct dj_internal_math_pair_ldbl _u,
     struct dj_internal_math_pair_ldbl _n
@@ -341,7 +341,7 @@ d_internal_complex_over_wide_f(
 // terms: the two products exact, their high parts summed exactly, and the
 // rest below. Where the exact sum is 0 the textbook formula's zero is taken,
 // so that its sign is IEEE's.
-D_MATH_FN struct dj_internal_math_pair_f
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_f
 d_internal_complex_dot_pair_f(
     float _a,
     float _b,
@@ -372,7 +372,7 @@ d_internal_complex_dot_pair_f(
 // part (d_internal_complex_dot_pair_f); where a target evaluates float and
 // double wider than their types, as a 32-bit x87 does, the long double pair
 // of d_internal_complex_dot_wide_f rounded once.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_complex_dot_f(
     float _a,
     float _b,
@@ -398,7 +398,7 @@ d_internal_complex_dot_f(
 // A zero is q itself, the numerator's formula's zero over n, of its sign
 // (S382); a quotient too near the subnormals for Dekker's product is q less
 // q n_lo / n.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_complex_over_f(
     struct dj_internal_math_pair_f _u,
     struct dj_internal_math_pair_f _n
@@ -434,7 +434,7 @@ d_internal_complex_over_f(
 // d_internal_complex_exponent_f
 //   the binade E of a finite nonzero _x, 2^E <= |_x| < 2^(E + 1): a
 // subnormal scaled into the normal range first.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_complex_exponent_f(
     float _x
 )
@@ -450,7 +450,7 @@ d_internal_complex_exponent_f(
 //   _x 2^_k, rounded once: in steps of at most 2^(EMAX - 1), so that no step
 // overflows or underflows before the last, which rounds where the result is
 // subnormal.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_complex_scale_f(
     float _x,
     int   _k
@@ -478,7 +478,7 @@ d_internal_complex_scale_f(
 // d_internal_complex_magnitude_exponent_f
 //   the binade of the larger part's magnitude of _z, both parts finite and
 // one nonzero.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_complex_magnitude_exponent_f(
     struct dj_complex_f _z
 )
@@ -493,7 +493,7 @@ d_internal_complex_magnitude_exponent_f(
 //   whether every part of _z lies where Dekker's products of the parts with
 // another value's of the same reach neither overflow nor lose their low
 // parts: from 2^(EMIN/2 + P) to 2^(EMAX/2 - P), or 0.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_complex_safe_f(
     struct dj_complex_f _z
 )
@@ -513,7 +513,7 @@ d_internal_complex_safe_f(
 
 // d_internal_complex_finite_f
 //   whether both parts of _z are finite.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_complex_finite_f(
     struct dj_complex_f _z
 )
@@ -526,7 +526,7 @@ d_internal_complex_finite_f(
 
 // d_internal_complex_scaled_by_f
 //   both parts of _z times 2^_k, each rounded once.
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_internal_complex_scaled_by_f(
     struct dj_complex_f _z,
     int                 _k
@@ -541,7 +541,7 @@ d_internal_complex_scaled_by_f(
 //   _z _w, both finite: each operand scaled to a larger part in [1, 2) where
 // either leaves the safe range, the parts by d_internal_complex_dot_f, the
 // result scaled back.
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_internal_complex_mul_finite_f(
     struct dj_complex_f _z,
     struct dj_complex_f _w
@@ -582,7 +582,7 @@ d_internal_complex_mul_finite_f(
 // d_internal_complex_unit_or_zero_f
 //   +-1 for an infinity and +-0 for any other value, the sign _x's: Annex G's
 // boxing of an infinite operand (G.5.1, example 1).
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_complex_unit_or_zero_f(
     float _x
 )
@@ -594,7 +594,7 @@ d_internal_complex_unit_or_zero_f(
 
 // d_internal_complex_zero_if_nan_f
 //   _x, or +-0 for a NaN, its sign bit kept.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_complex_zero_if_nan_f(
     float _x
 )
@@ -606,7 +606,7 @@ d_internal_complex_zero_if_nan_f(
 //   function: _x + _y i, each part as given, a signed zero, an infinity or a
 // NaN among them - what C11's CMPLX makes and the sum _x + _y i, for a NaN
 // or an infinite _y, cannot.
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_complex_make_f(
     float _x,
     float _y
@@ -618,7 +618,7 @@ d_complex_make_f(
 
 // d_complex_real_f, d_complex_imag_f
 //   function: the real and the imaginary part of _z (C99's creal, cimag).
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_complex_real_f(
     struct dj_complex_f _z
 )
@@ -626,7 +626,7 @@ d_complex_real_f(
     return _z.part[0];
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_complex_imag_f(
     struct dj_complex_f _z
 )
@@ -638,7 +638,7 @@ d_complex_imag_f(
 //   function: the conjugate, the imaginary part negated (C99's conj); the
 // projection onto the Riemann sphere, every infinity to +inf + i(+-0), the
 // zero's sign the imaginary part's (C99's cproj); and the negation.
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_complex_conj_f(
     struct dj_complex_f _z
 )
@@ -647,7 +647,7 @@ d_complex_conj_f(
                                      -_z.part[1]);
 }
 
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_complex_proj_f(
     struct dj_complex_f _z
 )
@@ -664,7 +664,7 @@ d_complex_proj_f(
     return _z;
 }
 
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_complex_neg_f(
     struct dj_complex_f _z
 )
@@ -675,7 +675,7 @@ d_complex_neg_f(
 
 // d_complex_add_f, d_complex_sub_f
 //   function: _z + _w and _z - _w, part by part.
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_complex_add_f(
     struct dj_complex_f _z,
     struct dj_complex_f _w
@@ -685,7 +685,7 @@ d_complex_add_f(
                                      _z.part[1] + _w.part[1]);
 }
 
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_complex_sub_f(
     struct dj_complex_f _z,
     struct dj_complex_f _w
@@ -699,7 +699,7 @@ d_complex_sub_f(
 //   function: _z _w, each part within 2 ulps where no part of the operands
 // is an infinity or a NaN; and where the formula's terms give NaN for both
 // parts while an operand is infinite, the infinity Annex G recovers (G.5.1).
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_complex_mul_f(
     struct dj_complex_f _z,
     struct dj_complex_f _w
@@ -764,7 +764,7 @@ d_complex_mul_f(
 // exponents. Where a target evaluates float and double wider than their
 // types, n and the numerator are long double pairs, as in
 // d_internal_complex_dot_wide_f, and each quotient the _over_wide one's.
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_internal_complex_div_finite_f(
     struct dj_complex_f _z,
     struct dj_complex_f _w
@@ -832,7 +832,7 @@ d_internal_complex_div_finite_f(
 // for both parts, the infinity or the zero Annex G recovers (G.5.1): an
 // infinity for a nonzero _z over 0, an infinity for an infinite _z over a
 // finite _w, a zero for a finite _z over an infinite _w.
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_complex_div_f(
     struct dj_complex_f _z,
     struct dj_complex_f _w
@@ -907,7 +907,7 @@ d_complex_div_f(
 // _z - _x and _x - _z keep _z's imaginary part, its zero's sign among it;
 // _z _x and _z / _x scale both parts, so that an infinite _z by a finite _x
 // is no NaN; _x / _z is _x over _z, as d_complex_div_f gives it.
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_complex_add_real_f(
     struct dj_complex_f _z,
     float               _x
@@ -917,7 +917,7 @@ d_complex_add_real_f(
                                      _z.part[1]);
 }
 
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_complex_sub_real_f(
     struct dj_complex_f _z,
     float               _x
@@ -927,7 +927,7 @@ d_complex_sub_real_f(
                                      _z.part[1]);
 }
 
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_complex_real_sub_f(
     float               _x,
     struct dj_complex_f _z
@@ -937,7 +937,7 @@ d_complex_real_sub_f(
                                      -_z.part[1]);
 }
 
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_complex_mul_real_f(
     struct dj_complex_f _z,
     float               _x
@@ -947,7 +947,7 @@ d_complex_mul_real_f(
                                      _z.part[1] * _x);
 }
 
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_complex_div_real_f(
     struct dj_complex_f _z,
     float               _x
@@ -957,7 +957,7 @@ d_complex_div_real_f(
                                      _z.part[1] / _x);
 }
 
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_complex_real_div_f(
     float               _x,
     struct dj_complex_f _z
@@ -970,7 +970,7 @@ d_complex_real_div_f(
 // d_complex_equal_f
 //   function: whether _z and _w are equal part by part, as == finds them: a
 // NaN part equals nothing, and -0 equals +0.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_complex_equal_f(
     struct dj_complex_f _z,
     struct dj_complex_f _w
@@ -983,7 +983,7 @@ d_complex_equal_f(
 // d_internal_complex_turned_f
 //   i _z's coordinates: (-y, x), so that sin z = -i sinh(iz), cos z =
 // cosh(iz) and tan z = -i tanh(iz) take the hyperbolic kernels.
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_internal_complex_turned_f(
     struct dj_complex_f _z
 )
@@ -993,7 +993,7 @@ d_internal_complex_turned_f(
 
 // d_internal_complex_unturned_f
 //   -i _z's coordinates: (y, -x).
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_internal_complex_unturned_f(
     struct dj_complex_f _z
 )
@@ -1004,7 +1004,7 @@ d_internal_complex_unturned_f(
 // d_internal_complex_swapped_f
 //   (y, x): asin and atan by asinh and atanh, as Hull, Fairgrieve and Tang
 // and FreeBSD's catrig.c take them.
-D_MATH_FN struct dj_complex_f
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_internal_complex_swapped_f(
     struct dj_complex_f _z
 )
@@ -1029,7 +1029,7 @@ d_internal_complex_swapped_f(
 
 // d_internal_complex_make_dbl
 //   the complex number _x + _y i.
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_make_dbl(
     double _x,
     double _y
@@ -1045,7 +1045,7 @@ d_internal_complex_make_dbl(
 
 // d_internal_complex_is_inf_dbl
 //   whether _x is an infinity of either sign.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_complex_is_inf_dbl(
     double _x
 )
@@ -1057,7 +1057,7 @@ d_internal_complex_is_inf_dbl(
 // d_internal_complex_copysign_dbl
 //   |_x| with the sign of _s, a zero's and a NaN's sign bit among them as
 // tangent.h's negative reads them.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_complex_copysign_dbl(
     double _x,
     double _s
@@ -1072,7 +1072,7 @@ d_internal_complex_copysign_dbl(
 //   |_x| by comparison, a constant expression, and +0 for either zero, as a
 // magnitude is: elementary.h's own leaves a -0 as it is, which a part built
 // of a magnitude would carry.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_complex_abs_dbl(
     double _x
 )
@@ -1082,7 +1082,7 @@ d_internal_complex_abs_dbl(
 
 // d_internal_complex_two_sum_dbl
 //   _a + _b exactly, as high + low: Knuth's two-sum.
-D_MATH_FN struct dj_internal_math_pair_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_dbl
 d_internal_complex_two_sum_dbl(
     double _a,
     double _b
@@ -1107,7 +1107,7 @@ d_internal_complex_two_sum_dbl(
 // 2^(EMAX/2 - P) in magnitude and their product, where it is not 0, at least
 // 2^(EMIN + 2P), as the scalings below keep them, so that nothing overflows
 // and the low part is exact.
-D_MATH_FN struct dj_internal_math_pair_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_dbl
 d_internal_complex_product_dbl(
     double _a,
     double _b
@@ -1151,7 +1151,7 @@ d_internal_complex_product_dbl(
 // register's bits or lose them as the compiler spills it - so the products
 // are taken exactly in long double, whose operations the target rounds in
 // their own type, and their sum as one more pair.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_complex_dot_wide_dbl(
     double _a,
     double _b,
@@ -1181,7 +1181,7 @@ d_internal_complex_dot_wide_dbl(
 //   (_u.high + _u.low) / (_n.high + _n.low), _n.high in [1, 8), rounded once
 // to double, as d_internal_complex_over_dbl takes it, in long double: a zero q
 // itself, of its sign (S382).
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_complex_over_wide_dbl(
     struct dj_internal_math_pair_ldbl _u,
     struct dj_internal_math_pair_ldbl _n
@@ -1222,7 +1222,7 @@ d_internal_complex_over_wide_dbl(
 // terms: the two products exact, their high parts summed exactly, and the
 // rest below. Where the exact sum is 0 the textbook formula's zero is taken,
 // so that its sign is IEEE's.
-D_MATH_FN struct dj_internal_math_pair_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_dbl
 d_internal_complex_dot_pair_dbl(
     double _a,
     double _b,
@@ -1253,7 +1253,7 @@ d_internal_complex_dot_pair_dbl(
 // part (d_internal_complex_dot_pair_dbl); where a target evaluates float and
 // double wider than their types, as a 32-bit x87 does, the long double pair
 // of d_internal_complex_dot_wide_dbl rounded once.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_complex_dot_dbl(
     double _a,
     double _b,
@@ -1279,7 +1279,7 @@ d_internal_complex_dot_dbl(
 // A zero is q itself, the numerator's formula's zero over n, of its sign
 // (S382); a quotient too near the subnormals for Dekker's product is q less
 // q n_lo / n.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_complex_over_dbl(
     struct dj_internal_math_pair_dbl _u,
     struct dj_internal_math_pair_dbl _n
@@ -1315,7 +1315,7 @@ d_internal_complex_over_dbl(
 // d_internal_complex_exponent_dbl
 //   the binade E of a finite nonzero _x, 2^E <= |_x| < 2^(E + 1): a
 // subnormal scaled into the normal range first.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_complex_exponent_dbl(
     double _x
 )
@@ -1331,7 +1331,7 @@ d_internal_complex_exponent_dbl(
 //   _x 2^_k, rounded once: in steps of at most 2^(EMAX - 1), so that no step
 // overflows or underflows before the last, which rounds where the result is
 // subnormal.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_complex_scale_dbl(
     double _x,
     int    _k
@@ -1359,7 +1359,7 @@ d_internal_complex_scale_dbl(
 // d_internal_complex_magnitude_exponent_dbl
 //   the binade of the larger part's magnitude of _z, both parts finite and
 // one nonzero.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_complex_magnitude_exponent_dbl(
     struct dj_complex_dbl _z
 )
@@ -1374,7 +1374,7 @@ d_internal_complex_magnitude_exponent_dbl(
 //   whether every part of _z lies where Dekker's products of the parts with
 // another value's of the same reach neither overflow nor lose their low
 // parts: from 2^(EMIN/2 + P) to 2^(EMAX/2 - P), or 0.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_complex_safe_dbl(
     struct dj_complex_dbl _z
 )
@@ -1396,7 +1396,7 @@ d_internal_complex_safe_dbl(
 
 // d_internal_complex_finite_dbl
 //   whether both parts of _z are finite.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_complex_finite_dbl(
     struct dj_complex_dbl _z
 )
@@ -1409,7 +1409,7 @@ d_internal_complex_finite_dbl(
 
 // d_internal_complex_scaled_by_dbl
 //   both parts of _z times 2^_k, each rounded once.
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_scaled_by_dbl(
     struct dj_complex_dbl _z,
     int                   _k
@@ -1424,7 +1424,7 @@ d_internal_complex_scaled_by_dbl(
 //   _z _w, both finite: each operand scaled to a larger part in [1, 2) where
 // either leaves the safe range, the parts by d_internal_complex_dot_dbl, the
 // result scaled back.
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_mul_finite_dbl(
     struct dj_complex_dbl _z,
     struct dj_complex_dbl _w
@@ -1467,7 +1467,7 @@ d_internal_complex_mul_finite_dbl(
 // d_internal_complex_unit_or_zero_dbl
 //   +-1 for an infinity and +-0 for any other value, the sign _x's: Annex G's
 // boxing of an infinite operand (G.5.1, example 1).
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_complex_unit_or_zero_dbl(
     double _x
 )
@@ -1479,7 +1479,7 @@ d_internal_complex_unit_or_zero_dbl(
 
 // d_internal_complex_zero_if_nan_dbl
 //   _x, or +-0 for a NaN, its sign bit kept.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_complex_zero_if_nan_dbl(
     double _x
 )
@@ -1491,7 +1491,7 @@ d_internal_complex_zero_if_nan_dbl(
 //   function: _x + _y i, each part as given, a signed zero, an infinity or a
 // NaN among them - what C11's CMPLX makes and the sum _x + _y i, for a NaN
 // or an infinite _y, cannot.
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_complex_make_dbl(
     double _x,
     double _y
@@ -1503,7 +1503,7 @@ d_complex_make_dbl(
 
 // d_complex_real_dbl, d_complex_imag_dbl
 //   function: the real and the imaginary part of _z (C99's creal, cimag).
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_complex_real_dbl(
     struct dj_complex_dbl _z
 )
@@ -1511,7 +1511,7 @@ d_complex_real_dbl(
     return _z.part[0];
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_complex_imag_dbl(
     struct dj_complex_dbl _z
 )
@@ -1523,7 +1523,7 @@ d_complex_imag_dbl(
 //   function: the conjugate, the imaginary part negated (C99's conj); the
 // projection onto the Riemann sphere, every infinity to +inf + i(+-0), the
 // zero's sign the imaginary part's (C99's cproj); and the negation.
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_complex_conj_dbl(
     struct dj_complex_dbl _z
 )
@@ -1532,7 +1532,7 @@ d_complex_conj_dbl(
                                        -_z.part[1]);
 }
 
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_complex_proj_dbl(
     struct dj_complex_dbl _z
 )
@@ -1549,7 +1549,7 @@ d_complex_proj_dbl(
     return _z;
 }
 
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_complex_neg_dbl(
     struct dj_complex_dbl _z
 )
@@ -1560,7 +1560,7 @@ d_complex_neg_dbl(
 
 // d_complex_add_dbl, d_complex_sub_dbl
 //   function: _z + _w and _z - _w, part by part.
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_complex_add_dbl(
     struct dj_complex_dbl _z,
     struct dj_complex_dbl _w
@@ -1570,7 +1570,7 @@ d_complex_add_dbl(
                                        _z.part[1] + _w.part[1]);
 }
 
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_complex_sub_dbl(
     struct dj_complex_dbl _z,
     struct dj_complex_dbl _w
@@ -1584,7 +1584,7 @@ d_complex_sub_dbl(
 //   function: _z _w, each part within 2 ulps where no part of the operands
 // is an infinity or a NaN; and where the formula's terms give NaN for both
 // parts while an operand is infinite, the infinity Annex G recovers (G.5.1).
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_complex_mul_dbl(
     struct dj_complex_dbl _z,
     struct dj_complex_dbl _w
@@ -1649,7 +1649,7 @@ d_complex_mul_dbl(
 // exponents. Where a target evaluates float and double wider than their
 // types, n and the numerator are long double pairs, as in
 // d_internal_complex_dot_wide_dbl, and each quotient the _over_wide one's.
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_div_finite_dbl(
     struct dj_complex_dbl _z,
     struct dj_complex_dbl _w
@@ -1717,7 +1717,7 @@ d_internal_complex_div_finite_dbl(
 // for both parts, the infinity or the zero Annex G recovers (G.5.1): an
 // infinity for a nonzero _z over 0, an infinity for an infinite _z over a
 // finite _w, a zero for a finite _z over an infinite _w.
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_complex_div_dbl(
     struct dj_complex_dbl _z,
     struct dj_complex_dbl _w
@@ -1793,7 +1793,7 @@ d_complex_div_dbl(
 // _z - _x and _x - _z keep _z's imaginary part, its zero's sign among it;
 // _z _x and _z / _x scale both parts, so that an infinite _z by a finite _x
 // is no NaN; _x / _z is _x over _z, as d_complex_div_dbl gives it.
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_complex_add_real_dbl(
     struct dj_complex_dbl _z,
     double                _x
@@ -1803,7 +1803,7 @@ d_complex_add_real_dbl(
                                        _z.part[1]);
 }
 
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_complex_sub_real_dbl(
     struct dj_complex_dbl _z,
     double                _x
@@ -1813,7 +1813,7 @@ d_complex_sub_real_dbl(
                                        _z.part[1]);
 }
 
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_complex_real_sub_dbl(
     double                _x,
     struct dj_complex_dbl _z
@@ -1823,7 +1823,7 @@ d_complex_real_sub_dbl(
                                        -_z.part[1]);
 }
 
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_complex_mul_real_dbl(
     struct dj_complex_dbl _z,
     double                _x
@@ -1833,7 +1833,7 @@ d_complex_mul_real_dbl(
                                        _z.part[1] * _x);
 }
 
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_complex_div_real_dbl(
     struct dj_complex_dbl _z,
     double                _x
@@ -1843,7 +1843,7 @@ d_complex_div_real_dbl(
                                        _z.part[1] / _x);
 }
 
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_complex_real_div_dbl(
     double                _x,
     struct dj_complex_dbl _z
@@ -1856,7 +1856,7 @@ d_complex_real_div_dbl(
 // d_complex_equal_dbl
 //   function: whether _z and _w are equal part by part, as == finds them: a
 // NaN part equals nothing, and -0 equals +0.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_complex_equal_dbl(
     struct dj_complex_dbl _z,
     struct dj_complex_dbl _w
@@ -1869,7 +1869,7 @@ d_complex_equal_dbl(
 // d_internal_complex_turned_dbl
 //   i _z's coordinates: (-y, x), so that sin z = -i sinh(iz), cos z =
 // cosh(iz) and tan z = -i tanh(iz) take the hyperbolic kernels.
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_turned_dbl(
     struct dj_complex_dbl _z
 )
@@ -1879,7 +1879,7 @@ d_internal_complex_turned_dbl(
 
 // d_internal_complex_unturned_dbl
 //   -i _z's coordinates: (y, -x).
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_unturned_dbl(
     struct dj_complex_dbl _z
 )
@@ -1890,7 +1890,7 @@ d_internal_complex_unturned_dbl(
 // d_internal_complex_swapped_dbl
 //   (y, x): asin and atan by asinh and atanh, as Hull, Fairgrieve and Tang
 // and FreeBSD's catrig.c take them.
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_swapped_dbl(
     struct dj_complex_dbl _z
 )
@@ -1915,7 +1915,7 @@ d_internal_complex_swapped_dbl(
 
 // d_internal_complex_make_ldbl
 //   the complex number _x + _y i.
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_internal_complex_make_ldbl(
     long double _x,
     long double _y
@@ -1931,7 +1931,7 @@ d_internal_complex_make_ldbl(
 
 // d_internal_complex_is_inf_ldbl
 //   whether _x is an infinity of either sign.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_complex_is_inf_ldbl(
     long double _x
 )
@@ -1943,7 +1943,7 @@ d_internal_complex_is_inf_ldbl(
 // d_internal_complex_copysign_ldbl
 //   |_x| with the sign of _s, a zero's and a NaN's sign bit among them as
 // tangent.h's negative reads them.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_complex_copysign_ldbl(
     long double _x,
     long double _s
@@ -1958,7 +1958,7 @@ d_internal_complex_copysign_ldbl(
 //   |_x| by comparison, a constant expression, and +0 for either zero, as a
 // magnitude is: elementary.h's own leaves a -0 as it is, which a part built
 // of a magnitude would carry.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_complex_abs_ldbl(
     long double _x
 )
@@ -1968,7 +1968,7 @@ d_internal_complex_abs_ldbl(
 
 // d_internal_complex_two_sum_ldbl
 //   _a + _b exactly, as high + low: Knuth's two-sum.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_complex_two_sum_ldbl(
     long double _a,
     long double _b
@@ -1994,7 +1994,7 @@ d_internal_complex_two_sum_ldbl(
 // 2^(EMAX/2 - P) in magnitude and their product, where it is not 0, at least
 // 2^(EMIN + 2P), as the scalings below keep them, so that nothing overflows
 // and the low part is exact.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_complex_product_ldbl(
     long double _a,
     long double _b
@@ -2035,7 +2035,7 @@ d_internal_complex_product_ldbl(
 // terms: the two products exact, their high parts summed exactly, and the
 // rest below. Where the exact sum is 0 the textbook formula's zero is taken,
 // so that its sign is IEEE's.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_complex_dot_pair_ldbl(
     long double _a,
     long double _b,
@@ -2066,7 +2066,7 @@ d_internal_complex_dot_pair_ldbl(
 // part (d_internal_complex_dot_pair_ldbl); where a target evaluates float and
 // double wider than their types, as a 32-bit x87 does, the long double pair
 // of d_internal_complex_dot_wide_ldbl rounded once.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_complex_dot_ldbl(
     long double _a,
     long double _b,
@@ -2085,7 +2085,7 @@ d_internal_complex_dot_ldbl(
 // A zero is q itself, the numerator's formula's zero over n, of its sign
 // (S382); a quotient too near the subnormals for Dekker's product is q less
 // q n_lo / n.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_complex_over_ldbl(
     struct dj_internal_math_pair_ldbl _u,
     struct dj_internal_math_pair_ldbl _n
@@ -2121,7 +2121,7 @@ d_internal_complex_over_ldbl(
 // d_internal_complex_exponent_ldbl
 //   the binade E of a finite nonzero _x, 2^E <= |_x| < 2^(E + 1): a
 // subnormal scaled into the normal range first.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_complex_exponent_ldbl(
     long double _x
 )
@@ -2138,7 +2138,7 @@ d_internal_complex_exponent_ldbl(
 //   _x 2^_k, rounded once: in steps of at most 2^(EMAX - 1), so that no step
 // overflows or underflows before the last, which rounds where the result is
 // subnormal.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_complex_scale_ldbl(
     long double _x,
     int         _k
@@ -2166,7 +2166,7 @@ d_internal_complex_scale_ldbl(
 // d_internal_complex_magnitude_exponent_ldbl
 //   the binade of the larger part's magnitude of _z, both parts finite and
 // one nonzero.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_complex_magnitude_exponent_ldbl(
     struct dj_complex_ldbl _z
 )
@@ -2181,7 +2181,7 @@ d_internal_complex_magnitude_exponent_ldbl(
 //   whether every part of _z lies where Dekker's products of the parts with
 // another value's of the same reach neither overflow nor lose their low
 // parts: from 2^(EMIN/2 + P) to 2^(EMAX/2 - P), or 0.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_complex_safe_ldbl(
     struct dj_complex_ldbl _z
 )
@@ -2203,7 +2203,7 @@ d_internal_complex_safe_ldbl(
 
 // d_internal_complex_finite_ldbl
 //   whether both parts of _z are finite.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_complex_finite_ldbl(
     struct dj_complex_ldbl _z
 )
@@ -2216,7 +2216,7 @@ d_internal_complex_finite_ldbl(
 
 // d_internal_complex_scaled_by_ldbl
 //   both parts of _z times 2^_k, each rounded once.
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_internal_complex_scaled_by_ldbl(
     struct dj_complex_ldbl _z,
     int                    _k
@@ -2231,7 +2231,7 @@ d_internal_complex_scaled_by_ldbl(
 //   _z _w, both finite: each operand scaled to a larger part in [1, 2) where
 // either leaves the safe range, the parts by d_internal_complex_dot_ldbl, the
 // result scaled back.
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_internal_complex_mul_finite_ldbl(
     struct dj_complex_ldbl _z,
     struct dj_complex_ldbl _w
@@ -2274,7 +2274,7 @@ d_internal_complex_mul_finite_ldbl(
 // d_internal_complex_unit_or_zero_ldbl
 //   +-1 for an infinity and +-0 for any other value, the sign _x's: Annex G's
 // boxing of an infinite operand (G.5.1, example 1).
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_complex_unit_or_zero_ldbl(
     long double _x
 )
@@ -2286,7 +2286,7 @@ d_internal_complex_unit_or_zero_ldbl(
 
 // d_internal_complex_zero_if_nan_ldbl
 //   _x, or +-0 for a NaN, its sign bit kept.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_complex_zero_if_nan_ldbl(
     long double _x
 )
@@ -2299,7 +2299,7 @@ d_internal_complex_zero_if_nan_ldbl(
 //   function: _x + _y i, each part as given, a signed zero, an infinity or a
 // NaN among them - what C11's CMPLX makes and the sum _x + _y i, for a NaN
 // or an infinite _y, cannot.
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_complex_make_ldbl(
     long double _x,
     long double _y
@@ -2311,7 +2311,7 @@ d_complex_make_ldbl(
 
 // d_complex_real_ldbl, d_complex_imag_ldbl
 //   function: the real and the imaginary part of _z (C99's creal, cimag).
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_complex_real_ldbl(
     struct dj_complex_ldbl _z
 )
@@ -2319,7 +2319,7 @@ d_complex_real_ldbl(
     return _z.part[0];
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_complex_imag_ldbl(
     struct dj_complex_ldbl _z
 )
@@ -2331,7 +2331,7 @@ d_complex_imag_ldbl(
 //   function: the conjugate, the imaginary part negated (C99's conj); the
 // projection onto the Riemann sphere, every infinity to +inf + i(+-0), the
 // zero's sign the imaginary part's (C99's cproj); and the negation.
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_complex_conj_ldbl(
     struct dj_complex_ldbl _z
 )
@@ -2340,7 +2340,7 @@ d_complex_conj_ldbl(
                                         -_z.part[1]);
 }
 
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_complex_proj_ldbl(
     struct dj_complex_ldbl _z
 )
@@ -2357,7 +2357,7 @@ d_complex_proj_ldbl(
     return _z;
 }
 
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_complex_neg_ldbl(
     struct dj_complex_ldbl _z
 )
@@ -2368,7 +2368,7 @@ d_complex_neg_ldbl(
 
 // d_complex_add_ldbl, d_complex_sub_ldbl
 //   function: _z + _w and _z - _w, part by part.
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_complex_add_ldbl(
     struct dj_complex_ldbl _z,
     struct dj_complex_ldbl _w
@@ -2378,7 +2378,7 @@ d_complex_add_ldbl(
                                         _z.part[1] + _w.part[1]);
 }
 
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_complex_sub_ldbl(
     struct dj_complex_ldbl _z,
     struct dj_complex_ldbl _w
@@ -2392,7 +2392,7 @@ d_complex_sub_ldbl(
 //   function: _z _w, each part within 2 ulps where no part of the operands
 // is an infinity or a NaN; and where the formula's terms give NaN for both
 // parts while an operand is infinite, the infinity Annex G recovers (G.5.1).
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_complex_mul_ldbl(
     struct dj_complex_ldbl _z,
     struct dj_complex_ldbl _w
@@ -2461,7 +2461,7 @@ d_complex_mul_ldbl(
 // exponents. Where a target evaluates float and double wider than their
 // types, n and the numerator are long double pairs, as in
 // d_internal_complex_dot_wide_ldbl, and each quotient the _over_wide one's.
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_internal_complex_div_finite_ldbl(
     struct dj_complex_ldbl _z,
     struct dj_complex_ldbl _w
@@ -2503,7 +2503,7 @@ d_internal_complex_div_finite_ldbl(
 // for both parts, the infinity or the zero Annex G recovers (G.5.1): an
 // infinity for a nonzero _z over 0, an infinity for an infinite _z over a
 // finite _w, a zero for a finite _z over an infinite _w.
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_complex_div_ldbl(
     struct dj_complex_ldbl _z,
     struct dj_complex_ldbl _w
@@ -2579,7 +2579,7 @@ d_complex_div_ldbl(
 // _z - _x and _x - _z keep _z's imaginary part, its zero's sign among it;
 // _z _x and _z / _x scale both parts, so that an infinite _z by a finite _x
 // is no NaN; _x / _z is _x over _z, as d_complex_div_ldbl gives it.
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_complex_add_real_ldbl(
     struct dj_complex_ldbl _z,
     long double            _x
@@ -2589,7 +2589,7 @@ d_complex_add_real_ldbl(
                                         _z.part[1]);
 }
 
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_complex_sub_real_ldbl(
     struct dj_complex_ldbl _z,
     long double            _x
@@ -2599,7 +2599,7 @@ d_complex_sub_real_ldbl(
                                         _z.part[1]);
 }
 
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_complex_real_sub_ldbl(
     long double            _x,
     struct dj_complex_ldbl _z
@@ -2609,7 +2609,7 @@ d_complex_real_sub_ldbl(
                                         -_z.part[1]);
 }
 
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_complex_mul_real_ldbl(
     struct dj_complex_ldbl _z,
     long double            _x
@@ -2619,7 +2619,7 @@ d_complex_mul_real_ldbl(
                                         _z.part[1] * _x);
 }
 
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_complex_div_real_ldbl(
     struct dj_complex_ldbl _z,
     long double            _x
@@ -2629,7 +2629,7 @@ d_complex_div_real_ldbl(
                                         _z.part[1] / _x);
 }
 
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_complex_real_div_ldbl(
     long double            _x,
     struct dj_complex_ldbl _z
@@ -2642,7 +2642,7 @@ d_complex_real_div_ldbl(
 // d_complex_equal_ldbl
 //   function: whether _z and _w are equal part by part, as == finds them: a
 // NaN part equals nothing, and -0 equals +0.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_complex_equal_ldbl(
     struct dj_complex_ldbl _z,
     struct dj_complex_ldbl _w
@@ -2655,7 +2655,7 @@ d_complex_equal_ldbl(
 // d_internal_complex_turned_ldbl
 //   i _z's coordinates: (-y, x), so that sin z = -i sinh(iz), cos z =
 // cosh(iz) and tan z = -i tanh(iz) take the hyperbolic kernels.
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_internal_complex_turned_ldbl(
     struct dj_complex_ldbl _z
 )
@@ -2665,7 +2665,7 @@ d_internal_complex_turned_ldbl(
 
 // d_internal_complex_unturned_ldbl
 //   -i _z's coordinates: (y, -x).
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_internal_complex_unturned_ldbl(
     struct dj_complex_ldbl _z
 )
@@ -2676,7 +2676,7 @@ d_internal_complex_unturned_ldbl(
 // d_internal_complex_swapped_ldbl
 //   (y, x): asin and atan by asinh and atanh, as Hull, Fairgrieve and Tang
 // and FreeBSD's catrig.c take them.
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_internal_complex_swapped_ldbl(
     struct dj_complex_ldbl _z
 )

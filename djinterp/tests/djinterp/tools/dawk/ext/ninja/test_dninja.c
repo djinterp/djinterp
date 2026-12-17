@@ -20,9 +20,9 @@
 * path:      /tests/djinterp/tools/dawk/ext/ninja/test_dninja.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja.h"       // corresponding header
+#include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja.h"  // corresponding header
 // std
 #include <stdio.h>   // printf, snprintf, remove
 #include <stdlib.h>  // malloc, free, strtoul
@@ -31,12 +31,12 @@
 #include "../../../../../../inc/djinterp/tools/dawk/dfs.h"      // d_fs_names
 #include "../../../../../../inc/djinterp/c/text/text_source.h"  // d_text_read,
                                                                 // d_text_write
-#include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja_doc.h"   // dj_ninja_doc
+#include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja_doc.h"  // dj_ninja_doc
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja_eval.h"  // dj_ninja_graph
 
 
-static int g_checks = 0;
-static int g_failed = 0;
+static int dj_internal_checks = 0;
+static int dj_internal_failed = 0;
 
 
 //==============================================================================
@@ -56,12 +56,12 @@ d_tests_check(
     const char* _what
 )
 {
-    g_checks++;
+    dj_internal_checks++;
 
     // a failed check is named, so a green run says what it checked
     if (!_condition)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s\n",
                _what);
     }
@@ -265,7 +265,7 @@ d_tests_doc(
     {
         printf("  FAIL  the text did not read: %s\n",
                why);
-        g_failed++;
+        dj_internal_failed++;
     }
 
     return doc;
@@ -1952,54 +1952,49 @@ d_tests_paths(void)
 
     d_tests_check( (doc) &&
                    (d_tests_kept(doc,
-                                 d_ninja_doc_insert_path(
-                                     doc,
-                                     0u,
-                                     D_NINJA_ORDER_ONLY,
-                                     0u,
-                                     "gen"),
+                                 d_ninja_doc_insert_path(doc,
+                                                         0u,
+                                                         D_NINJA_ORDER_ONLY,
+                                                         0u,
+                                                         "gen"),
                                  "build a.o: phony || gen\n")),
                    "  an order-only one into a build with no inputs");
     d_tests_check( (doc) &&
                    (d_tests_kept(doc,
-                                 d_ninja_doc_insert_path(
-                                     doc,
-                                     0u,
-                                     D_NINJA_INPUT,
-                                     0u,
-                                     "x"),
+                                 d_ninja_doc_insert_path(doc,
+                                                         0u,
+                                                         D_NINJA_INPUT,
+                                                         0u,
+                                                         "x"),
                                  "build a.o: phony x || gen\n")),
                    "  ...then an input, after the rule");
     d_tests_check( (doc) &&
                    (d_tests_refused(doc,
-                                    d_ninja_doc_insert_path(
-                                        doc,
-                                        0u,
-                                        D_NINJA_INPUT,
-                                        3u,
-                                        "y"),
+                                    d_ninja_doc_insert_path(doc,
+                                                            0u,
+                                                            D_NINJA_INPUT,
+                                                            3u,
+                                                            "y"),
                                     "build a.o: phony x || gen\n",
                                     "no such place")),
                    "a place past the section's end is refused");
     d_tests_check( (doc) &&
                    (d_tests_refused(doc,
-                                    d_ninja_doc_insert_path(
-                                        doc,
-                                        0u,
-                                        D_NINJA_TARGET,
-                                        0u,
-                                        "y"),
+                                    d_ninja_doc_insert_path(doc,
+                                                            0u,
+                                                            D_NINJA_TARGET,
+                                                            0u,
+                                                            "y"),
                                     "build a.o: phony x || gen\n",
                                     "no such place")),
                    "  ...and a section a build has not");
     d_tests_check( (doc) &&
                    (d_tests_refused(doc,
-                                    d_ninja_doc_insert_path(
-                                        doc,
-                                        0u,
-                                        D_NINJA_INPUT,
-                                        0u,
-                                        "y z"),
+                                    d_ninja_doc_insert_path(doc,
+                                                            0u,
+                                                            D_NINJA_INPUT,
+                                                            0u,
+                                                            "y z"),
                                     "build a.o: phony x || gen\n",
                                     "does not read back")),
                    "  ...and a text that reads as two paths");
@@ -2074,12 +2069,11 @@ d_tests_paths(void)
     doc = d_tests_doc("default a b\ninclude x.ninja\n");
     d_tests_check( (doc) &&
                    (d_tests_kept(doc,
-                                 d_ninja_doc_insert_path(
-                                     doc,
-                                     0u,
-                                     D_NINJA_TARGET,
-                                     2u,
-                                     "c"),
+                                 d_ninja_doc_insert_path(doc,
+                                                         0u,
+                                                         D_NINJA_TARGET,
+                                                         2u,
+                                                         "c"),
                                  "default a b c\ninclude x.ninja\n")) &&
                    (d_tests_kept(doc,
                                  d_ninja_doc_remove_path(doc,
@@ -2174,18 +2168,16 @@ d_tests_statements(void)
                                   "not one variable"),
                   "a statement replaced by one of another kind is refused");
     d_tests_check(d_tests_refused(doc,
-                                  d_ninja_doc_insert_statements(
-                                      doc,
-                                      0u,
-                                      "  x = 1\n"),
+                                  d_ninja_doc_insert_statements(doc,
+                                                                0u,
+                                                                "  x = 1\n"),
                                   text,
                                   "not statements"),
                   "  ...and a text that does not read alone");
     d_tests_check(d_tests_refused(doc,
-                                  d_ninja_doc_insert_statements(
-                                      doc,
-                                      0u,
-                                      "# only\n"),
+                                  d_ninja_doc_insert_statements(doc,
+                                                                0u,
+                                                                "# only\n"),
                                   text,
                                   "has none"),
                   "  ...and one with no statement");
@@ -2197,10 +2189,9 @@ d_tests_statements(void)
                                   "no statements 2 to 1"),
                   "  ...and a run backwards");
     d_tests_check(d_tests_refused(doc,
-                                  d_ninja_doc_insert_statements(
-                                      doc,
-                                      5u,
-                                      "x = 1\n"),
+                                  d_ninja_doc_insert_statements(doc,
+                                                                5u,
+                                                                "x = 1\n"),
                                   text,
                                   "no statement 6"),
                   "  ...and a place the file has not");
@@ -2209,10 +2200,9 @@ d_tests_statements(void)
     doc = d_tests_doc("");
     d_tests_check( (doc) &&
                    (d_tests_kept(doc,
-                                 d_ninja_doc_insert_statements(
-                                     doc,
-                                     0u,
-                                     "b = 2"),
+                                 d_ninja_doc_insert_statements(doc,
+                                                               0u,
+                                                               "b = 2"),
                                  "b = 2\n")),
                    "a statement inserted into an empty file");
     d_ninja_doc_free(doc);
@@ -2487,20 +2477,18 @@ d_tests_one_change(
                                            k);
 
         case 7:
-            return d_ninja_doc_insert_statements(
-                _doc,
-                n,
-                d_tests_pick(_fuzz,
-                             statements,
-                             9u));
+            return d_ninja_doc_insert_statements(_doc,
+                                                 n,
+                                                 d_tests_pick(_fuzz,
+                                                              statements,
+                                                              9u));
 
         case 8:
-            return d_ninja_doc_set_statement(
-                _doc,
-                n,
-                d_tests_pick(_fuzz,
-                             statements,
-                             9u));
+            return d_ninja_doc_set_statement(_doc,
+                                             n,
+                                             d_tests_pick(_fuzz,
+                                                          statements,
+                                                          9u));
 
         case 9:
             return d_ninja_doc_remove_statements(_doc,
@@ -3011,8 +2999,8 @@ main(
     d_tests_saving(work);
 
     printf("\n%d checks, %d failed\n",
-           g_checks,
-           g_failed);
+           dj_internal_checks,
+           dj_internal_failed);
 
-    return (g_failed == 0) ? 0 : 1;
+    return (dj_internal_failed == 0) ? 0 : 1;
 }

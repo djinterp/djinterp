@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/filesys/file_tests_stream.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // std
@@ -567,10 +567,20 @@ void tests_fs_stream(
 
                   ok = f.flush(ec) && (!ec.failed());
 
-                  // visible to another reader WITHOUT closing, which is what
-                  // flushing is for
+                  // in the file WITHOUT closing, which is what flushing is
+                  // for: its size says so on every platform
+                  ok = ok && (fs_test_size_now(p) == 8);
+
+#if !D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+                  // and another reader sees the bytes; on Windows the stream
+                  // holds the file unshared by default (fopen_s), so a
+                  // reader waits for the close below
                   ok = ok && fs_test_contents_are(p, "buffered");
+#endif  // D_CFG_FILE_HAS_WIN32
               }
+
+              // closed, the file holds what was written
+              ok = ok && fs_test_contents_are(p, "buffered");
 
               remove(p, ec);
 

@@ -37,12 +37,16 @@
 *   D_CLI_JSON_DEPTH is the deepest the writer nests. The settings are
 * described where the option core is built (RE_STD_HAS_INT64); without it,
 * the description's settings are an empty list.
+*   d_cli_json_integer is declared where re_std has a 64-bit integer
+* (RE_STD_HAS_INT64): at every C level, and in C++ but for ISO-strict C++98
+* (RE_STD_CFG_ISO_STRICT) where that integer would be long long, as on
+* Windows.
 *
 *
 * path:      /inc/djinterp/tools/cli/c/cli_help.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -81,7 +85,7 @@ TABLE OF CONTENTS
 #include "../../../modules/parse/c/cli/arg_parser/arg_common.h"  // dj_arg_buffer
 #include "./cli_program.h"        // dj_cli_program
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t, RE_STD_HAS_INT64
 
 
 D_EXTERN_C_BEGIN
@@ -225,8 +229,11 @@ d_cli_json_text(
 
 // 1.2.5
 // d_cli_json_integer / d_cli_json_real / d_cli_json_bool / d_cli_json_null
+#if RE_STD_HAS_INT64
 /**
  * @brief Writes an integer.
+ *
+ * @note Declared only where re_std has a 64-bit integer (RE_STD_HAS_INT64).
  *
  * @param[in,out] _json   the writer.
  * @param[in]     _value  the integer.
@@ -237,6 +244,7 @@ d_cli_json_integer(
     struct dj_cli_json* _json,
     int64_t             _value
 );
+#endif  // RE_STD_HAS_INT64
 
 /**
  * @brief Writes a real number as the shortest text that reads back as it;

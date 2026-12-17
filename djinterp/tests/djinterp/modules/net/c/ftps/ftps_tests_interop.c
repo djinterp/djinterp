@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_interop.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./ftps_tests.h"  // the suite
 // std
@@ -34,10 +34,10 @@
 #include <stdlib.h>   // atoi, strtoul
 #include <string.h>   // memcpy, memcmp, strstr
 // djinterp
-#include "../../../../../../inc/djinterp/c/dstdlib.h"                      // d_getenv_copy
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp.h"          // d_ftp_client_*
-#include "../../../../../../inc/djinterp/modules/net/c/ftps/ftps.h"        // d_ftps_client_*
-#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"          // dj_tls_context
+#include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp.h"  // d_ftp_client_*
+#include "../../../../../../inc/djinterp/modules/net/c/ftps/ftps.h"  // d_ftps_client_*
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // dj_tls_context
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // the OpenSSL engine
 
 
@@ -80,7 +80,7 @@ d_tests_ftps_interop_held(
 
 // D_TESTS_FTP_INTEROP_CHECK
 //   macro: one check of the open test, recorded with its condition's text,
-// file and line.
+// file and line.  A macro, so that the text and the line are the caller's.
 #define D_TESTS_FTP_INTEROP_CHECK(c)                                           \
     d_tests_ftps_interop_held(                                                 \
         d_test_suite_check(g_suite,                                            \

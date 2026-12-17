@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]        container_multiplicity_traits_tests_predicates.cpp
 *
-*   Section III - the boolean projections of the kind: is_sequence_container
+*   Section 3 - the boolean projections of the kind: is_sequence_container
 * (the comparator-less m = inf kind), is_unique_container (m = 1 set semantics),
 * and is_multiset_container (either genuine-equivalence multiset, bounded OR
 * unbounded).  Each is exercised on a representative of every kind so it is seen
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_multiplicity_traits_tests_predicates.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

@@ -43,7 +43,7 @@
 // djinterp
 #include "../../core/float_order.h"  // d_math_next_up_*,
                                      // d_internal_math_binade_of_*
-#include "../../core/math_common.h"  // D_MATH_FN
+#include "../../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE
 // the parts before this one whose names it uses
 #include "../../core/exact_arithmetic.h"
 #include "../../core/sqrt.h"
@@ -73,7 +73,7 @@
 //   2/pi's digit _index, base 2^24, from the binary point: 2/pi = the sum of
 // digit(j) 2^(-24 (j + 1)) over j >= 0. 0 for a negative _index, 2/pi having
 // no integer part.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_two_over_pi_digit_ldbl(
     int _index
 )
@@ -251,7 +251,7 @@ struct dj_internal_math_reduced_ldbl
 //   the greatest integer at most _v, for 0 <= _v < 2^(P-2): _v rounded to an
 // integer by adding and subtracting 1.5 2^(P-1) (LDBL_EPSILON being 2^(1-P)),
 // then lowered if that rounded up.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_floor_small_ldbl(
     long double _v
 )
@@ -265,7 +265,7 @@ d_internal_math_floor_small_ldbl(
 
 // d_internal_math_reduce_far_ldbl
 //   _x reduced by pi/2 by Payne and Hanek's method, for |_x| >= 1 and finite.
-D_MATH_FN struct dj_internal_math_reduced_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_reduced_ldbl
 d_internal_math_reduce_far_ldbl(
     long double _x
 )
@@ -415,7 +415,7 @@ d_internal_math_reduce_far_ldbl(
 // d_internal_math_reduce_ldbl
 //   _x reduced by pi/2, _x finite: Cody and Waite's way below 2^20 quarter
 // turns, Payne and Hanek's past them and within 2^-53 of a multiple of pi/2.
-D_MATH_FN struct dj_internal_math_reduced_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_reduced_ldbl
 d_internal_math_reduce_ldbl(
     long double _x
 )
@@ -504,7 +504,7 @@ struct dj_internal_math_sin_cos_ldbl
 
 // d_internal_math_sin_cos_of_ldbl
 //   _x reduced by pi/2, and the sine and cosine of what remains; _x finite.
-D_MATH_FN struct dj_internal_math_sin_cos_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_sin_cos_ldbl
 d_internal_math_sin_cos_of_ldbl(
     long double _x
 )
@@ -557,7 +557,7 @@ d_internal_math_sin_cos_of_ldbl(
 // d_internal_math_trig_ldbl
 //   sin(_x) when _cosine is false, cos(_x) when it is true, as high + low;
 // _x finite.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_trig_ldbl(
     long double _x,
     bool        _cosine
@@ -603,7 +603,7 @@ d_internal_math_trig_ldbl(
 // product can neither overflow nor lose its low part. Below 2^(2P) of the
 // normal range's bottom the quotient goes alone: its own rounding is then
 // the result's.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_ratio_ldbl(
     long double _n_hi,
     long double _n_lo,
@@ -644,7 +644,7 @@ d_internal_math_ratio_ldbl(
 //   _quarters pi/2 + atan(_u), or _quarters pi/2 - atan(_u) when _minus is
 // true, as high + low, for _u = _u_hi + _u_lo in [0, 1] and _quarters 0, 1
 // or 2.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_atan_reduced_ldbl(
     long double _u_hi,
     long double _u_lo,
@@ -742,7 +742,7 @@ d_internal_math_atan_reduced_ldbl(
 
 // the kernel takes its root in long double, the long double family's
 // (section 4.2; core/sqrt.h, which comes before this part)
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_sqrt_pure_ldbl(
     long double _x
 );
@@ -750,7 +750,7 @@ d_internal_math_sqrt_pure_ldbl(
 // d_internal_math_cathetus_ldbl
 //   sqrt(1 - _a^2) as high + low, for 0 <= _a <= 1: the other leg of a right
 // triangle whose hypotenuse is 1 and one leg _a.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_cathetus_ldbl(
     long double _a
 )
@@ -787,7 +787,7 @@ d_internal_math_cathetus_ldbl(
 
 // d_internal_math_asin_of_ldbl
 //   asin(_x) as high + low, for -1 <= _x <= 1.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_asin_of_ldbl(
     long double _x
 )
@@ -825,7 +825,7 @@ d_internal_math_asin_of_ldbl(
 
 // d_internal_math_acos_of_ldbl
 //   acos(_x) as high + low, for -1 <= _x <= 1.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_acos_of_ldbl(
     long double _x
 )

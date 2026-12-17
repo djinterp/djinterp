@@ -845,9 +845,13 @@ declarations when doing so aids scanning</li>
 <code>goto</code> cleanup label, any resource released at that label may
 be declared and initialized before the first <code>goto</code>, so that
 every jump crosses a fully initialized declaration.</p>
-<p><strong>Exception:</strong> a buffer that a call fills before
+<p><strong>Exception:</strong> an object that a call fills before
 anything reads it may be declared without a value, with a comment beside
-or above it saying so: <code>// filled before it is read</code>. A
+or above it saying so: <code>// filled before it is read</code>. Such an
+object is a buffer, a struct an initializing call sets up, an
+out-parameter's object, or a <code>va_list</code>, which takes no value
+but <code>va_start</code>'s. A value given first would cost a store and
+hide from MSan and valgrind a read the call forgot to fill. A
 <code>static</code> local counts as initialized, being zero by the
 language.</p>
 <h3 id="control-flow-and-spacing">Control Flow and Spacing</h3>
@@ -1386,6 +1390,51 @@ items:</p>
 <div class="sourceCode" id="cb23"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">// D_KEYWORD_FRAMEWORK_NAME</span></span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="co">//   constant: keyword corresponding to the name of this framework.</span></span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define D_KEYWORD_FRAMEWORK_NAME    djinterp</span></span></code></pre></div>
+<h3 id="forward-declarations">Forward Declarations</h3>
+<p>Every forward declaration is labeled (ruled 2026.12.13): a type
+declared without its body, and a function declared ahead of its
+definition in the same file. Each kind goes together, in one group,
+under the comment <code>// forward declarations</code>.</p>
+<p><strong>Types.</strong> A file that names a type it does not define,
+so that a pointer or a reference to it needs no include, declares the
+type without its body, one a line, after the includes and before the
+file's own types; inside a namespace, the group opens the namespace
+whose types it declares, and a template's head stays on its own line
+above its declaration, as a definition's does:</p>
+<div class="sourceCode" id="cb-fwd-1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb-fwd-1-1"><a href="#cb-fwd-1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// forward declarations</span></span>
+<span id="cb-fwd-1-2"><a href="#cb-fwd-1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> dj_ostream;</span>
+<span id="cb-fwd-1-3"><a href="#cb-fwd-1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> DTable;</span>
+<span id="cb-fwd-1-4"><a href="#cb-fwd-1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span>&lt;<span class="kw">typename</span> Type&gt;</span>
+<span id="cb-fwd-1-5"><a href="#cb-fwd-1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> DRegistry;</span></code></pre></div>
+<p><strong>Functions.</strong> A source file that uses a function of its
+own before its definition declares it ahead, in the declaration's shape
+(Function Declarations, rule 3), the group before the first definition
+that needs it. A file-local function's contract goes above its first
+declaration, as File-local functions says, so it sits in the group,
+under the label:</p>
+<div class="sourceCode" id="cb-fwd-2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb-fwd-2-1"><a href="#cb-fwd-2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// forward declarations</span></span>
+<span id="cb-fwd-2-2"><a href="#cb-fwd-2-2" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
+<span id="cb-fwd-2-3"><a href="#cb-fwd-2-3" aria-hidden="true" tabindex="-1"></a><span class="co"> * @brief Evaluates an expression.</span></span>
+<span id="cb-fwd-2-4"><a href="#cb-fwd-2-4" aria-hidden="true" tabindex="-1"></a><span class="co"> *</span></span>
+<span id="cb-fwd-2-5"><a href="#cb-fwd-2-5" aria-hidden="true" tabindex="-1"></a><span class="co"> * @param[in,out] _in    the interpreter.</span></span>
+<span id="cb-fwd-2-6"><a href="#cb-fwd-2-6" aria-hidden="true" tabindex="-1"></a><span class="co"> * @param[in]     _node  the expression.</span></span>
+<span id="cb-fwd-2-7"><a href="#cb-fwd-2-7" aria-hidden="true" tabindex="-1"></a><span class="co"> * @param[out]    _out   receives its value, for the caller to release.</span></span>
+<span id="cb-fwd-2-8"><a href="#cb-fwd-2-8" aria-hidden="true" tabindex="-1"></a><span class="co"> * @return true when evaluated; false on a runtime error.</span></span>
+<span id="cb-fwd-2-9"><a href="#cb-fwd-2-9" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
+<span id="cb-fwd-2-10"><a href="#cb-fwd-2-10" aria-hidden="true" tabindex="-1"></a><span class="kw">static</span></span>
+<span id="cb-fwd-2-11"><a href="#cb-fwd-2-11" aria-hidden="true" tabindex="-1"></a><span class="kw">bool</span></span>
+<span id="cb-fwd-2-12"><a href="#cb-fwd-2-12" aria-hidden="true" tabindex="-1"></a>d_internal_eval(</span>
+<span id="cb-fwd-2-13"><a href="#cb-fwd-2-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> dj_awk_interp* _in,</span>
+<span id="cb-fwd-2-14"><a href="#cb-fwd-2-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> dj_awk_node*   _node,</span>
+<span id="cb-fwd-2-15"><a href="#cb-fwd-2-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> dj_awk_value*  _out</span>
+<span id="cb-fwd-2-16"><a href="#cb-fwd-2-16" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<p>A header's function declarations are its interface, not forward
+declarations: they keep the grouping Function Declarations gives them. A
+type the file declares as its own and defines nowhere a reader of the
+header sees (an opaque type whose layout is private, or a primary
+template that only its specializations define) is labeled by its own
+brief comment, as a definition would be, and stands apart from the
+group.</p>
 <h2 id="functions">Functions</h2>
 <h3 id="function-declarations-header-files">Function Declarations
 (Header Files)</h3>
@@ -1958,9 +2007,17 @@ rejects one that differs.</li>
 <tbody>
 <tr class="odd">
 <td><code>D_CONSTEXPR</code>, <code>D_CONSTEXPR_CPP14</code>,
-<code>_CPP17</code>, <code>_CPP20</code></td>
+<code>_CPP17</code>, <code>_CPP20</code>, <code>_CPP23</code></td>
 <td><code>constexpr</code></td>
 <td>empty</td>
+</tr>
+<tr class="odd">
+<td><code>D_CONSTEXPR_INLINE</code>,
+<code>D_CONSTEXPR_CPP14_INLINE</code>, <code>_CPP17_INLINE</code>,
+<code>_CPP20_INLINE</code>, <code>_CPP23_INLINE</code></td>
+<td><code>constexpr</code> and <code>D_INLINE</code></td>
+<td><code>D_INLINE</code>; in C, <code>D_INLINE</code> at every
+level</td>
 </tr>
 <tr class="even">
 <td><code>D_CONSTEXPR_VAR</code></td>
@@ -2021,6 +2078,53 @@ writes <code>int64_t</code> or <code>intmax_t</code> where it means a
 width; elsewhere it tests <code>D_ENV_HAS_LONG_LONG</code> and brackets
 the declaration with <code>D_LONG_LONG_DIAG_PUSH</code> and
 <code>D_LONG_LONG_DIAG_POP</code>.</p>
+<h3 id="constexpr-levels">Constexpr Levels</h3>
+<p>A <code>constexpr</code> function names the oldest standard whose
+rules its body meets (ruled 2026.12.13). No spelling chooses the level
+for a body, so <code>D_CONSTEXPR</code>, the catch-all, holds C++11's
+rules, and a body that needs more takes its standard's form:</p>
+<ul>
+<li><code>D_CONSTEXPR</code>: one <code>return</code> statement, as
+C++11 allows.</li>
+<li><code>D_CONSTEXPR_CPP14</code>: local variables, loops, several
+statements.</li>
+<li><code>D_CONSTEXPR_CPP17</code>: a <code>constexpr</code> lambda
+inside, or the C++17 library's <code>constexpr</code> members.</li>
+<li><code>D_CONSTEXPR_CPP20</code>: a <code>try</code> block, an
+uninitialized local, a virtual call, an allocation freed within the
+evaluation, a union's active member switched. One that calls the C++20
+library's <code>constexpr</code> members tests their
+<code>__cpp_lib_</code> macros as well.</li>
+<li><code>D_CONSTEXPR_CPP23</code>: <code>goto</code> and labels, a
+<code>static</code> or <code>thread_local</code> local.</li>
+</ul>
+<p>C++20 and C++23 are met where the standard is, or where the
+compiler's <code>__cpp_constexpr</code> reports the level's rules
+(201907L and 202211L), whichever comes first: Clang through 20 reports
+201907L for all of C++20's, and GCC 13's <code>-std=c++23</code> a
+<code>__cplusplus</code> env reads as C++20.</p>
+<ul>
+<li>A function defined at namespace scope in a header takes the level's
+<code>_INLINE</code> form (<code>D_CONSTEXPR_INLINE</code> for C++11's
+rules). Below its level a level form is empty, and the function must
+still be inline, or two units that include the header fail to link. A
+member defined in its class, or a template, needs neither.</li>
+<li>A header both languages compile spells a function the same way: in
+C each level form is empty and each <code>_INLINE</code> form is
+<code>D_INLINE</code>.</li>
+<li>Code a constant expression needs at every level from C++11 takes
+<code>D_CONSTEXPR_REQ</code>, which testing builds never strip.</li>
+<li>Never compose a level and <code>D_INLINE</code> by hand, or keep a
+module's own copy of a compound: the root's is the one spelling.</li>
+<li>One exception: a function that calls itself, and that runs at run
+time too, takes its level and plain <code>inline</code>, with a comment
+saying why. GCC will not force a recursive call inline, and stops
+where an <code>_INLINE</code> form would ask it to.</li>
+</ul>
+<p>dawk's <code>std</code> sheet finds a body that uses more than its
+level gives it, outside conditionals; the ladder finds the rest, and,
+compiling each header alone into an object, a header function that a
+level left outside an <code>inline</code>.</p>
 <h2 id="assertions">Assertions</h2>
 <p>Assert liberally, and prefer compile-time assertions to run-time ones
 wherever the condition is knowable at compile time. Spell it
@@ -2152,6 +2256,59 @@ transforms, and writes should be three functions.</p>
 <p>Indentation depth is not a licence to run past 80 characters. A line
 that is long because it sits four levels deep is telling you about the
 nesting, not the line.</p>
+<h2 id="enums-and-codes-files">Enums and Codes Files</h2>
+<p>An enum whose values are a protocol's, a format's or another
+standard's own codes (HTTP's status codes, TLS's alerts, FTP's replies),
+or whose values do not run one after another (gaps, bit flags), takes
+its values from <code>#define</code>s in a codes file of their own
+(ruled 2026.12.13; the rules of 2026.12.09 to 2026.12.13 for net's
+protocols made general):</p>
+<ul>
+<li>The codes file sits beside the header that declares the enum and is
+named after it, <code>&lt;header&gt;_codes.h</code>
+(<code>&lt;header&gt;_codes.hpp</code> for an enum a C++ header
+declares of its own).</li>
+<li>Each value is a <code>#define</code> named for its enumerator with
+<code>_V</code> added, given its literal value and its brief comment
+there and nowhere else; where a standard defines the value, the
+comment cites its section.</li>
+<li>The codes file includes nothing and defines nothing else, so a program
+can take every value without the module, and test any of them in
+<code>#if</code>.</li>
+<li>The header includes its codes file; each enumerator takes its value
+from its <code>_V</code> name, and the enum's brief comment says where
+the values are (<code>Values: &lt;file&gt;, &lt;section&gt;.</code>).</li>
+<li>A C++ enum that mirrors a C enum takes the C enum's values; a C++ enum
+of its own names its values <code>D_</code>, its enclosing classes,
+the enum's name in upper snake case, the enumerator, and
+<code>_V</code> (<code>D_TLS_CONTEXT_ROLE_CLIENT_V</code>).</li>
+</ul>
+<div class="sourceCode" id="cb-codes-1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb-codes-1-1"><a href="#cb-codes-1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// http_codes.h</span></span>
+<span id="cb-codes-1-2"><a href="#cb-codes-1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb-codes-1-3"><a href="#cb-codes-1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// 1.1</span></span>
+<span id="cb-codes-1-4"><a href="#cb-codes-1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// D_HTTP_STATUS_OK_V</span></span>
+<span id="cb-codes-1-5"><a href="#cb-codes-1-5" aria-hidden="true" tabindex="-1"></a><span class="co">//   value: 200 OK: the request succeeded (RFC 9110, 15.3.1).</span></span>
+<span id="cb-codes-1-6"><a href="#cb-codes-1-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#define D_HTTP_STATUS_OK_V                   200</span></span>
+<span id="cb-codes-1-7"><a href="#cb-codes-1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb-codes-1-8"><a href="#cb-codes-1-8" aria-hidden="true" tabindex="-1"></a><span class="co">// 1.2</span></span>
+<span id="cb-codes-1-9"><a href="#cb-codes-1-9" aria-hidden="true" tabindex="-1"></a><span class="co">// D_HTTP_STATUS_NOT_FOUND_V</span></span>
+<span id="cb-codes-1-10"><a href="#cb-codes-1-10" aria-hidden="true" tabindex="-1"></a><span class="co">//   value: 404 Not Found: no current representation for the target</span></span>
+<span id="cb-codes-1-11"><a href="#cb-codes-1-11" aria-hidden="true" tabindex="-1"></a><span class="co">// resource (RFC 9110, 15.5.5).</span></span>
+<span id="cb-codes-1-12"><a href="#cb-codes-1-12" aria-hidden="true" tabindex="-1"></a><span class="pp">#define D_HTTP_STATUS_NOT_FOUND_V            404</span></span>
+<span id="cb-codes-1-13"><a href="#cb-codes-1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb-codes-1-14"><a href="#cb-codes-1-14" aria-hidden="true" tabindex="-1"></a><span class="co">// http.h, which includes http_codes.h</span></span>
+<span id="cb-codes-1-15"><a href="#cb-codes-1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb-codes-1-16"><a href="#cb-codes-1-16" aria-hidden="true" tabindex="-1"></a><span class="co">// dj_http_status</span></span>
+<span id="cb-codes-1-17"><a href="#cb-codes-1-17" aria-hidden="true" tabindex="-1"></a><span class="co">//   enum: HTTP's status codes. Values: http_codes.h, 1.</span></span>
+<span id="cb-codes-1-18"><a href="#cb-codes-1-18" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> dj_http_status</span>
+<span id="cb-codes-1-19"><a href="#cb-codes-1-19" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb-codes-1-20"><a href="#cb-codes-1-20" aria-hidden="true" tabindex="-1"></a>    D_HTTP_STATUS_OK        = D_HTTP_STATUS_OK_V,</span>
+<span id="cb-codes-1-21"><a href="#cb-codes-1-21" aria-hidden="true" tabindex="-1"></a>    D_HTTP_STATUS_NOT_FOUND = D_HTTP_STATUS_NOT_FOUND_V</span>
+<span id="cb-codes-1-22"><a href="#cb-codes-1-22" aria-hidden="true" tabindex="-1"></a>};</span></code></pre></div>
+<p>An enum of djinterp's own states whose values run one after another,
+or that leaves its values to the compiler, stays as it is. The enums the
+tree held before this rule come to it after v0.9.0, module by module,
+net's protocols first, which are done.</p>
 <h2 id="file-structure">File Structure</h2>
 <h3 id="header-files">Header Files</h3>
 <ul>

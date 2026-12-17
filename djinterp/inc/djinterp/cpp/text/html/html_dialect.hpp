@@ -5,8 +5,9 @@
 * single enum-parameterized template.
 *   Properties of the dialect (whether to self-close void elements, whether to
 * allow HTML5-only kinds, what DOCTYPE to emit, etc.) are exposed as
-* `D_STATIC_CONSTEXPR` constants and `static D_CONSTEXPR` functions whose values
-* fold at compile time when the template is instantiated - zero runtime cost.
+* `static D_CONSTEXPR_VAR` constants and `static D_CONSTEXPR` functions whose
+* values fold at compile time when the template is instantiated - zero runtime
+* cost.
 *
 *   The enum used for the template parameter is the existing `DHtmlVersion` enum
 * from `html.hpp`; that enum already enumerates every HTML / XHTML profile, so
@@ -26,7 +27,7 @@
 *
 *   Extensibility. Third parties wanting a custom dialect can either use
 * `DHtmlVersion::custom` (and intercept it in the helpers), or define their own
-* struct exposing the same `D_STATIC_CONSTEXPR` surface and pass it wherever an
+* struct exposing the same static constant members and pass it wherever an
 * `DHtmlDialect<Flag>` would be accepted. The trait `is_html_dialect<Type>`
 * recognizes both forms.
 *
@@ -51,7 +52,7 @@
 * path:      /inc/djinterp/cpp/text/html/html_dialect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -82,8 +83,9 @@ TABLE OF CONTENTS
 // std
 #include <type_traits>  // std::enable_if, std::is_same, std::is_same
 // djinterp
-#include "../../djinterp.hpp"  // framework root
-#include "./html.hpp"  // DHtmlVersion, is_xhtml_version, html_doctype_string
+#include "../../djinterp.hpp"      // framework root
+#include "./html.hpp"              // DHtmlVersion, is_xhtml_version,
+                                   // html_doctype_string
 #include "../xml/xml_dialect.hpp"  // DXmlDialect, DXmlDialectFlag
 
 
@@ -264,7 +266,7 @@ NS_INTERNAL
      * @param[in] _kind  the kind.
      * @return false for unknown, always.
      */
-    D_CONSTEXPR_INLINE
+    D_CONSTEXPR_CPP14_INLINE
     bool
     html_dialect_is_valid_element_kind_helper(
         ::djinterp::html::DHtmlVersion     _flag,
@@ -346,7 +348,7 @@ namespace html {
 
 // DHtmlDialect
 //   struct: compile-time policy capturing the rules of an HTML /
-// XHTML dialect. Every property is `D_STATIC_CONSTEXPR`;
+// XHTML dialect. Every property is `static D_CONSTEXPR_VAR`;
 // instantiating this template for a specific flag produces a
 // type whose properties fold to constants at compile time.
 // Use the convenience aliases below for the common dialects.
@@ -357,32 +359,32 @@ struct DHtmlDialect
 
     // flag
     //   constant: the dialect flag this instantiation represents.
-    D_STATIC_CONSTEXPR DHtmlVersion flag = Flag;
+    static D_CONSTEXPR_VAR DHtmlVersion flag = Flag;
 
     // is_xhtml
     //   constant: true if this is an XHTML variant (xhtml1_*,
     // xhtml5).
-    D_STATIC_CONSTEXPR bool is_xhtml = is_xhtml_version(Flag);
+    static D_CONSTEXPR_VAR bool is_xhtml = is_xhtml_version(Flag);
 
     // is_html5_family
     //   constant: true for html5 and xhtml5.
-    D_STATIC_CONSTEXPR bool is_html5_family =
+    static D_CONSTEXPR_VAR bool is_html5_family =
         ::djinterp::internal::is_html5_family_helper(Flag);
 
     // is_html4_family
     //   constant: true for any of the HTML4 / XHTML1 variants.
-    D_STATIC_CONSTEXPR bool is_html4_family =
+    static D_CONSTEXPR_VAR bool is_html4_family =
         ::djinterp::internal::is_html4_family_helper(Flag);
 
     // is_strict
     //   constant: true for the strict variants of HTML4 / XHTML1
     // and for HTML5 / XHTML5 (which have no transitional form).
-    D_STATIC_CONSTEXPR bool is_strict =
+    static D_CONSTEXPR_VAR bool is_strict =
         ::djinterp::internal::is_html_strict_family_helper(Flag);
 
     // is_frameset
     //   constant: true for the frameset variants of HTML4 / XHTML1.
-    D_STATIC_CONSTEXPR bool is_frameset =
+    static D_CONSTEXPR_VAR bool is_frameset =
         ::djinterp::internal::is_html_frameset_family_helper(Flag);
 
     /// XML coupling (for XHTML variants)
@@ -403,32 +405,32 @@ struct DHtmlDialect
     // self_close_void_elements
     //   constant: whether void elements are emitted as `<br/>`
     // (XHTML) or `<br>` (HTML).
-    D_STATIC_CONSTEXPR bool self_close_void_elements =
+    static D_CONSTEXPR_VAR bool self_close_void_elements =
         is_xhtml_version(Flag);
 
     // require_lowercase_tags
     //   constant: whether tag names must be emitted in lowercase.
     // XHTML requires this; HTML is case-insensitive but lowercase
     // is the convention.
-    D_STATIC_CONSTEXPR bool require_lowercase_tags =
+    static D_CONSTEXPR_VAR bool require_lowercase_tags =
         is_xhtml_version(Flag);
 
     // require_quoted_attrs
     //   constant: whether attribute values must be quoted. XHTML
     // requires this; HTML allows unquoted values for many
     // attributes but quoting is always safe.
-    D_STATIC_CONSTEXPR bool require_quoted_attrs =
+    static D_CONSTEXPR_VAR bool require_quoted_attrs =
         is_xhtml_version(Flag);
 
     // attr_quote_char
     //   constant: the quote character used for attribute values.
-    D_STATIC_CONSTEXPR char attr_quote_char = '"';
+    static D_CONSTEXPR_VAR char attr_quote_char = '"';
 
     // allow_unclosed_optional
     //   constant: whether end tags may be omitted for elements
     // where the spec allows it (`<li>`, `<p>`, `<tr>`, etc.).
     // HTML allows this; XHTML does not.
-    D_STATIC_CONSTEXPR bool allow_unclosed_optional = (
+    static D_CONSTEXPR_VAR bool allow_unclosed_optional = (
         ! is_xhtml_version(Flag)
     );
 
@@ -436,7 +438,7 @@ struct DHtmlDialect
     //   constant: whether boolean attributes may be emitted as
     // `<input disabled>` (HTML) vs `<input disabled="disabled" />`
     // (XHTML).
-    D_STATIC_CONSTEXPR bool allow_boolean_attribute_shorthand = (
+    static D_CONSTEXPR_VAR bool allow_boolean_attribute_shorthand = (
         ! is_xhtml_version(Flag)
     );
 
@@ -445,24 +447,24 @@ struct DHtmlDialect
     // instruction at the top of the document. Required by XHTML1
     // when not served as text/html; XHTML5 (polyglot) typically
     // omits it.
-    D_STATIC_CONSTEXPR bool emit_xml_declaration =
+    static D_CONSTEXPR_VAR bool emit_xml_declaration =
         ( (Flag == DHtmlVersion::xhtml1_strict) ||
-          (Flag == DHtmlVersion::xhtml1_transitional) ||
-          (Flag == DHtmlVersion::xhtml1_frameset) );
+              (Flag == DHtmlVersion::xhtml1_transitional) ||
+              (Flag == DHtmlVersion::xhtml1_frameset) );
 
     /// feature gating
 
     // html5_features_allowed
     //   constant: whether HTML5-only kinds (article, section,
     // video, etc.) are valid in this dialect.
-    D_STATIC_CONSTEXPR bool html5_features_allowed = is_html5_family;
+    static D_CONSTEXPR_VAR bool html5_features_allowed = is_html5_family;
 
     // frameset_features_allowed
     //   constant: whether frameset elements (`<frameset>`,
     // `<frame>`, `<noframes>`) are valid in this dialect.
     // Modelled here for adapter layers that extend the kind
     // enum to cover them.
-    D_STATIC_CONSTEXPR bool frameset_features_allowed = is_frameset;
+    static D_CONSTEXPR_VAR bool frameset_features_allowed = is_frameset;
 
     // legacy_presentational_allowed
     //   constant: whether the legacy presentational elements
@@ -471,11 +473,11 @@ struct DHtmlDialect
     // frameset variants of HTML4 and XHTML1; forbidden
     // elsewhere. Modelled here for adapter layers that extend
     // the kind enum to cover them.
-    D_STATIC_CONSTEXPR bool legacy_presentational_allowed =
+    static D_CONSTEXPR_VAR bool legacy_presentational_allowed =
         ( (Flag == DHtmlVersion::html4_transitional) ||
-          (Flag == DHtmlVersion::html4_frameset) ||
-          (Flag == DHtmlVersion::xhtml1_transitional) ||
-          (Flag == DHtmlVersion::xhtml1_frameset) );
+              (Flag == DHtmlVersion::html4_frameset) ||
+              (Flag == DHtmlVersion::xhtml1_transitional) ||
+              (Flag == DHtmlVersion::xhtml1_frameset) );
 
     /// doctype
 
@@ -560,7 +562,7 @@ NS_INTERNAL
              typename = void>
     struct has_html_dialect_flag_helper
     {
-        D_STATIC_CONSTEXPR bool value = false;
+        static D_CONSTEXPR_VAR bool value = false;
     };
 
     // has_html_dialect_flag_helper (specialization)
@@ -577,7 +579,7 @@ NS_INTERNAL
         >::type
     >
     {
-        D_STATIC_CONSTEXPR bool value = true;
+        static D_CONSTEXPR_VAR bool value = true;
     };
 
 NS_END  // internal
@@ -591,9 +593,9 @@ namespace html {
 template<typename    Type>
 struct is_html_dialect
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ::djinterp::internal::has_html_dialect_flag_helper<
-            clean_t<Type>
+                clean_t<Type>
         >::value;
 };
 
@@ -601,7 +603,7 @@ struct is_html_dialect
 //   constant: convenience accessor for is_html_dialect<Type>::value.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
-    D_STATIC_CONSTEXPR bool is_html_dialect_v =
+    static D_CONSTEXPR_VAR bool is_html_dialect_v =
         is_html_dialect<Type>::value;
 #endif
 

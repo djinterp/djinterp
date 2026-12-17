@@ -5,13 +5,13 @@
 * path:      /tests/djinterp/c/text/str_interp_tests_interp.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.26
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
 #include <stdlib.h>  // free
 // djinterp
-#include "./str_interp_tests.h"                                  // d_tests_str_interp_interp, dj_test_suite
+#include "./str_interp_tests.h"                                  // corresponding header
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 #include "../../../../inc/djinterp/c/text/str_interp.h"          // dj_str_interp_context
 #include "../../../../inc/djinterp/c/string_fn.h"                // d_strequals

@@ -17,16 +17,33 @@
 * 90624), and MAJOR*10000 + RELEASE since 10 (16.2 is 160002), where the old
 * minor number no longer exists and the middle field is always 0.
 *   D_ENV_PG_HAS_* are capability flags, D_ENV_PG_VERSION_* the version and its
-* parts, and D_ENV_PG_IS_* the releases. Sections 4 onward read PostgreSQL
-* when it is detected; without it, each of their macros is defined as 0.
-* Settings live in cfg_env_postgres.h: D_CFG_ENV_USING_POSTGRESQL includes the
-* client headers, and D_CFG_ENV_PG_CUSTOM switches to manual detection. This
-* header also includes env_db.h, for the base database detection.
+* parts, and D_ENV_PG_IS_* the releases. Sections 4 onward read PostgreSQL when
+* it is detected; without it, each of their macros is defined as 0.
 *   The version comes from PG_VERSION_NUM, which pg_config.h defines and
 * libpq-fe.h does not. With libpq's header alone, as most clients include it,
 * the feature macros libpq-fe.h declares from 14 give a lower bound instead
 * (D_ENV_PG_VERSION_IS_LOWER_BOUND); before 14, such a build is undetected
 * unless it names its version (D_ENV_PG_DETECTED_VERSION).
+*
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through
+* postgres.hpp or the PostgreSQL layer, which does, and read its flags with #if.
+* D_ENV_PG_DETECTED says whether PostgreSQL was found, D_ENV_PG_VERSION_* which
+* version, and D_ENV_PG_HAS_* what it can do. env_db.h, for the base detection,
+* comes with it.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   cfg_env_postgres.h's: D_CFG_ENV_USING_POSTGRESQL, 0 by default, includes the
+* client header named by D_CFG_ENV_POSTGRESQL_C_PATH (<libpq-fe.h>), and in C++
+* the one named by D_CFG_ENV_POSTGRESQL_CPP_PATH (<pqxx/pqxx>).
+* D_CFG_ENV_PG_CUSTOM skips detection for the pre-defined D_ENV_PG_DETECTED_*
+* results; it is 1 by default wherever one of them is defined.
 *
 *
 * path:      /inc/djinterp/modules/db/env/postgres/env_postgres.h
@@ -259,9 +276,9 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_POSTGRES_ENV_POSTGRES_H 1
 
 // djinterp
-#include "../../config/env/postgres/cfg_env_postgres.h"        // config
-#include "../../../../env/env_os.h" // D_ENV_OS_ID, D_ENV_IS_OS_POSIX_LIKE
-#include "../env_db.h"     // base database detection (D_ENV_DB_*)
+#include "../../config/env/postgres/cfg_env_postgres.h"  // config
+#include "../../../../env/env_os.h"  // D_ENV_OS_ID, D_ENV_IS_OS_POSIX_LIKE
+#include "../env_db.h"               // base database detection (D_ENV_DB_*)
 
 
 //==============================================================================

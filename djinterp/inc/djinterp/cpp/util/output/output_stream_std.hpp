@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/util/output/output_stream_std.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -257,10 +257,8 @@ make_sink(
     std::string& _target
 )
 {
-    struct dj_pack_sink sink;
-
-    sink.write   = &internal::d_internal_cxx_string_write;
-    sink.context = &_target;
+    struct dj_pack_sink sink = { &internal::d_internal_cxx_string_write,
+                                 &_target };
 
     return sink;
 }
@@ -277,10 +275,8 @@ make_sink(
     std::ostream& _target
 )
 {
-    struct dj_pack_sink sink;
-
-    sink.write   = &internal::d_internal_cxx_ostream_write;
-    sink.context = &_target;
+    struct dj_pack_sink sink = { &internal::d_internal_cxx_ostream_write,
+                                 &_target };
 
     return sink;
 }
@@ -475,10 +471,9 @@ private:
      */
     int32_t give()
     {
-        struct dj_ostream_cursor cursor;
-
-        cursor.cur = reinterpret_cast<unsigned char*>(pptr());
-        cursor.end = reinterpret_cast<unsigned char*>(epptr());
+        struct dj_ostream_cursor cursor =
+            { reinterpret_cast<unsigned char*>(pptr()),
+              reinterpret_cast<unsigned char*>(epptr()) };
 
         return d_ostream_cursor_give(m_stream,
                                      cursor);

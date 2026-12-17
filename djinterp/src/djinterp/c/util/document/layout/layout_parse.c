@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/document/layout/layout_parse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/c/util/document/layout/layout_parse.h"  // corresponding header
@@ -22,7 +22,8 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/util/document/document_attributes.h"  // dj_doc_attributes
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t,
+                                                             // uint32_t
 
 
 //==============================================================================
@@ -91,20 +92,20 @@ d_internal_layout_word_is(
 //   constant: the class of `=`.
 #define D_INTERNAL_LAYOUT_EQUALS 6u
 
-// d_internal_layout_marks
+// dj_internal_layout_marks
 //   constant: the marks the scanner reads as words of their own.
-static const struct dj_parse_expr_scan_word d_internal_layout_marks[] =
+static const struct dj_parse_expr_scan_word dj_internal_layout_marks[] =
 {
     { "{", D_INTERNAL_LAYOUT_OPEN   },
     { "}", D_INTERNAL_LAYOUT_CLOSE  },
     { "=", D_INTERNAL_LAYOUT_EQUALS }
 };
 
-// d_internal_layout_parser
+// dj_internal_layout_parser
 //   struct: one parse: the text, the grammar, the scanner and its source,
 // the two tokens read ahead and how many are held, and the error, set by
 // the first failure.
-struct d_internal_layout_parser
+struct dj_internal_layout_parser
 {
     const char*                     source;
     size_t                          length;
@@ -127,8 +128,8 @@ struct d_internal_layout_parser
  */
 static const struct dj_parse_expr_token*
 d_internal_layout_peek(
-    struct d_internal_layout_parser* _parser,
-    uint32_t                         _k
+    struct dj_internal_layout_parser* _parser,
+    uint32_t                          _k
 )
 {
     while (_parser->held <= _k)
@@ -150,7 +151,7 @@ d_internal_layout_peek(
  */
 static void
 d_internal_layout_advance(
-    struct d_internal_layout_parser* _parser
+    struct dj_internal_layout_parser* _parser
 )
 {
     (void)d_internal_layout_peek(_parser,
@@ -189,9 +190,9 @@ d_internal_layout_unfinished(
  */
 static int32_t
 d_internal_layout_name(
-    const struct d_internal_layout_parser* _parser,
-    const struct dj_parse_expr_token*      _token,
-    char**                                 _copy
+    const struct dj_internal_layout_parser* _parser,
+    const struct dj_parse_expr_token*       _token,
+    char**                                  _copy
 )
 {
     *_copy = (char*)malloc((size_t)_token->length + 1u);
@@ -226,9 +227,9 @@ d_internal_layout_name(
  */
 static int32_t
 d_internal_layout_string(
-    const struct d_internal_layout_parser* _parser,
-    const struct dj_parse_expr_token*      _token,
-    char**                                 _copy
+    const struct dj_internal_layout_parser* _parser,
+    const struct dj_parse_expr_token*       _token,
+    char**                                  _copy
 )
 {
     const char* body   = _parser->source + _token->offset + 1u;
@@ -280,7 +281,7 @@ d_internal_layout_string(
  */
 static int32_t
 d_internal_layout_fail(
-    struct d_internal_layout_parser*  _parser,
+    struct dj_internal_layout_parser* _parser,
     int32_t                           _status,
     size_t                            _offset,
     const char*                       _lead,
@@ -338,7 +339,7 @@ d_internal_layout_fail(
  */
 static int32_t
 d_internal_layout_no_memory(
-    struct d_internal_layout_parser* _parser
+    struct dj_internal_layout_parser* _parser
 )
 {
     d_internal_layout_fail(_parser,
@@ -363,7 +364,7 @@ d_internal_layout_no_memory(
  */
 static int32_t
 d_internal_layout_closed(
-    struct d_internal_layout_parser*  _parser,
+    struct dj_internal_layout_parser* _parser,
     const struct dj_parse_expr_token* _token
 )
 {
@@ -387,8 +388,8 @@ d_internal_layout_closed(
 
 static int32_t
 d_internal_layout_parse_block(
-    struct d_internal_layout_parser* _parser,
-    struct dj_layout_node*           _parent
+    struct dj_internal_layout_parser* _parser,
+    struct dj_layout_node*            _parent
 );
 
 /**
@@ -403,7 +404,7 @@ d_internal_layout_parse_block(
  */
 static int32_t
 d_internal_layout_set(
-    struct d_internal_layout_parser*  _parser,
+    struct dj_internal_layout_parser* _parser,
     const struct dj_parse_expr_token* _key,
     const struct dj_parse_expr_token* _value,
     struct dj_doc_attributes*         _bag
@@ -443,8 +444,8 @@ d_internal_layout_set(
  */
 static int32_t
 d_internal_layout_attributes(
-    struct d_internal_layout_parser* _parser,
-    struct dj_doc_attributes*        _bag
+    struct dj_internal_layout_parser* _parser,
+    struct dj_doc_attributes*         _bag
 )
 {
     struct dj_parse_expr_token        key   = { 0u, 0u, 0u, 0u, 0u };
@@ -511,9 +512,9 @@ d_internal_layout_attributes(
  */
 static int32_t
 d_internal_layout_parse_sequence(
-    struct d_internal_layout_parser* _parser,
-    struct dj_layout_node*           _parent,
-    int32_t                          _braced
+    struct dj_internal_layout_parser* _parser,
+    struct dj_layout_node*            _parent,
+    int32_t                           _braced
 )
 {
     const struct dj_parse_expr_token* token = NULL;
@@ -585,7 +586,7 @@ d_internal_layout_parse_sequence(
  */
 static int32_t
 d_internal_layout_leaf(
-    struct d_internal_layout_parser*  _parser,
+    struct dj_internal_layout_parser* _parser,
     struct dj_layout_node*            _parent,
     int32_t                           _kind,
     const struct dj_parse_expr_token* _arg,
@@ -638,7 +639,7 @@ d_internal_layout_leaf(
  */
 static int32_t
 d_internal_layout_branch(
-    struct d_internal_layout_parser*  _parser,
+    struct dj_internal_layout_parser* _parser,
     struct dj_layout_node*            _parent,
     int32_t                           _op,
     const struct dj_parse_expr_token* _arg,
@@ -705,7 +706,7 @@ d_internal_layout_branch(
  */
 static int32_t
 d_internal_layout_resolve(
-    struct d_internal_layout_parser*  _parser,
+    struct dj_internal_layout_parser* _parser,
     struct dj_layout_node*            _parent,
     const struct dj_parse_expr_token* _keyword,
     const struct dj_parse_expr_token* _arg,
@@ -768,8 +769,8 @@ d_internal_layout_resolve(
  */
 static int32_t
 d_internal_layout_parse_block(
-    struct d_internal_layout_parser* _parser,
-    struct dj_layout_node*           _parent
+    struct dj_internal_layout_parser* _parser,
+    struct dj_layout_node*            _parent
 )
 {
     struct dj_doc_attributes   bag     = D_DOC_ATTRIBUTES_INIT;
@@ -843,8 +844,8 @@ d_internal_layout_parse_block(
  */
 static int32_t
 d_internal_layout_parse_text(
-    struct d_internal_layout_parser* _parser,
-    struct dj_layout_node*           _out
+    struct dj_internal_layout_parser* _parser,
+    struct dj_layout_node*            _out
 )
 {
     const struct dj_parse_expr_token* token = NULL;
@@ -1049,7 +1050,7 @@ d_layout_parse(
     struct dj_layout_parse_error*   _error
 )
 {
-    struct d_internal_layout_parser  parser    = { 0 };  // filled
+    struct dj_internal_layout_parser parser    = { 0 };  // filled
     struct dj_parse_expr_signature   signature = { 0 };  // filled
     struct dj_parse_expr_scan_config config    = { 0 };  // filled
     int32_t                          done      = 0;
@@ -1083,7 +1084,7 @@ d_layout_parse(
     config.name_class   = D_INTERNAL_LAYOUT_NAME;
     config.string_class = D_INTERNAL_LAYOUT_STRING;
     config.stray_class  = D_INTERNAL_LAYOUT_STRAY;
-    config.words        = d_internal_layout_marks;
+    config.words        = dj_internal_layout_marks;
     config.word_count   = 3u;
 
     if ( (!d_parse_expr_signature_seal(&signature,

@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/util/counter/mutex_counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -102,9 +102,10 @@ template<typename ValueType = re_std::int64_t,
          typename Policy    = DDefaultLockPolicy>
 class DMutexCounter
 {
-    static_assert( (std::is_integral_v<ValueType>) &&
-                   (!std::is_same_v<ValueType, bool>),
-                  "`ValueType` must be an integer type, as C's counters' are.");
+    D_STATIC_ASSERT(( (std::is_integral_v<ValueType>) &&
+                      (!std::is_same_v<ValueType, bool>) ),
+                    "`ValueType` must be an integer type, as C's "
+                    "counters' are.");
 
 private:
     using self_type     = DMutexCounter<ValueType, Policy>;
@@ -122,9 +123,9 @@ public:
 
     // is_threadsafe, is_shared, is_timed
     //   constant: the policy's own, for the traits that ask.
-    static constexpr bool is_threadsafe = Policy::is_threadsafe;
-    static constexpr bool is_shared     = Policy::is_shared;
-    static constexpr bool is_timed      = Policy::is_timed;
+    static D_CONSTEXPR_VAR bool is_threadsafe = Policy::is_threadsafe;
+    static D_CONSTEXPR_VAR bool is_shared     = Policy::is_shared;
+    static D_CONSTEXPR_VAR bool is_timed      = Policy::is_timed;
 
     // 1.1.1
     // Construction
@@ -158,15 +159,6 @@ public:
           m_observed(),
           m_mutex()
     {}
-
-    // not copyable: its mutex is not
-    DMutexCounter(
-        const DMutexCounter&
-    ) = delete;
-
-    DMutexCounter& operator=(
-        const DMutexCounter&
-    ) = delete;
 
     // 1.1.2
     // Operations
@@ -540,7 +532,7 @@ public:
 
         if (_index >= m_observed.size())
         {
-            return nullptr;
+            return D_NULLPTR;
         }
 
         return m_observed[_index];
@@ -567,12 +559,17 @@ public:
      *
      * @return the mutex.
      */
-    mutex_type& mutex() const noexcept
+    mutex_type& mutex() const D_NOEXCEPT
     {
         return m_mutex;
     }
 
 private:
+    // not copyable: its mutex is not
+    D_DELETED_FN(DMutexCounter(const DMutexCounter&))
+
+    D_DELETED_FN(DMutexCounter& operator=(const DMutexCounter&))
+
     base_type          m_counter;
     children_type      m_children;
     observed_type      m_observed;

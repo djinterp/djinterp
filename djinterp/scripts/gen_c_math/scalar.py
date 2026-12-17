@@ -30,7 +30,7 @@ SCALAR_TEMPLATE = r"""
 // with copysign, a builtin either evaluates in a constant expression;
 // elsewhere a NaN counts as positive, and -0 is told by 1 / _x, -inf for -0
 // at run time but no constant expression (as tangent.h's negative is).
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_@S@_sign_set(
     @T@ _x
 )
@@ -64,7 +64,7 @@ d_internal_math_@S@_sign_set(
 // bodies are the pure
 // bodies.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_abs_c(
     @T@ _x
 )
@@ -73,7 +73,7 @@ d_math_@S@_abs_c(
     return d_internal_math_@S@_sign_set(_x) ? -_x : _x;
 }
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_copysign_c(
     @T@ _x,
     @T@ _y
@@ -83,7 +83,7 @@ d_math_@S@_copysign_c(
             d_internal_math_@S@_sign_set(_y)) ? -_x : _x;
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_math_@S@_is_finite_c(
     @T@ _x
 )
@@ -94,7 +94,7 @@ d_math_@S@_is_finite_c(
              (_x <= @MAX@) );
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_abs(
     @T@ _x
 )
@@ -106,7 +106,7 @@ d_math_@S@_abs(
 #endif
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_copysign(
     @T@ _x,
     @T@ _y
@@ -122,7 +122,7 @@ d_math_@S@_copysign(
 #endif
 }
 
-D_MATH_FN_RT bool
+D_INLINE bool
 d_math_@S@_is_finite(
     @T@ _x
 )
@@ -150,7 +150,7 @@ d_math_@S@_is_finite(
 // is exact, pure arithmetic, a constant expression from C++14, with one
 // form.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_min(
     @T@ _x,
     @T@ _y
@@ -181,7 +181,7 @@ d_math_@S@_min(
     return d_internal_math_@S@_sign_set(_x) ? _x : _y;
 }
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_max(
     @T@ _x,
     @T@ _y
@@ -212,7 +212,7 @@ d_math_@S@_max(
     return d_internal_math_@S@_sign_set(_x) ? _y : _x;
 }
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_min_num(
     @T@ _x,
     @T@ _y
@@ -232,7 +232,7 @@ d_math_@S@_min_num(
     return d_math_@S@_min(_x, _y);
 }
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_max_num(
     @T@ _x,
     @T@ _y
@@ -252,7 +252,7 @@ d_math_@S@_max_num(
     return d_math_@S@_max(_x, _y);
 }
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_clamp(
     @T@ _x,
     @T@ _lo,
@@ -273,7 +273,7 @@ d_math_@S@_clamp(
 // arithmetic, a constant expression from C++14; no product is fused in
 // this header (its pragma, and ISO modes' own), so it answers to the bit.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_lerp(
     @T@ _a,
     @T@ _b,
@@ -331,7 +331,7 @@ d_math_@S@_lerp(
 // from C++14, by float_order.h's exact powers; the library bodies are the C
 // library's ldexp and frexp, exact too, and the two agree bit for bit.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_ldexp_c(
     @T@ _x,
     int _n
@@ -396,7 +396,7 @@ d_math_@S@_ldexp_c(
     }
 }
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_frexp_c(
     @T@  _x,
     int* _exponent
@@ -435,7 +435,7 @@ d_math_@S@_frexp_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_ldexp(
     @T@ _x,
     int _n
@@ -448,7 +448,7 @@ d_math_@S@_ldexp(
 #endif
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_frexp(
     @T@  _x,
     int* _exponent
@@ -502,7 +502,7 @@ TABLE OF CONTENTS
 #include <float.h>             // FLT_MIN ... LDBL_MAX_EXP
 #include <math.h>              // fabsf ... frexpl, isfinite
 // djinterp
-#include "./math_common.h"     // D_MATH_FN, D_MATH_FN_RT
+#include "./math_common.h"     // D_CONSTEXPR_CPP14_INLINE, D_INLINE
 #include "./float_order.h"     // d_internal_math_pow2_*, _binade_of_*
 """
 
@@ -512,25 +512,25 @@ SCALAR_TAIL = r"""
 """
 
 SCALAR_OVERLOADS = [
-    ("D_MATH_FN", "@T@", "d_math_abs_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_copysign_c_dbl", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN", "bool", "d_math_is_finite_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_abs_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_copysign_dbl", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN_RT", "bool", "d_math_is_finite_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_min_dbl", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN", "@T@", "d_math_max_dbl", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN", "@T@", "d_math_min_num_dbl", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN", "@T@", "d_math_max_num_dbl", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN", "@T@", "d_math_clamp_dbl",
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_abs_c_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_copysign_c_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "bool", "d_math_is_finite_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_abs_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_copysign_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_INLINE", "bool", "d_math_is_finite_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_min_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_max_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_min_num_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_max_num_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_clamp_dbl",
      [("@T@", "_x"), ("@T@", "_lo"), ("@T@", "_hi")]),
-    ("D_MATH_FN", "@T@", "d_math_lerp_dbl",
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_lerp_dbl",
      [("@T@", "_a"), ("@T@", "_b"), ("@T@", "_t")]),
-    ("D_MATH_FN", "@T@", "d_math_ldexp_c_dbl", [("@T@", "_x"), ("int", "_n")]),
-    ("D_MATH_FN", "@T@", "d_math_frexp_c_dbl",
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_ldexp_c_dbl", [("@T@", "_x"), ("int", "_n")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_frexp_c_dbl",
      [("@T@", "_x"), ("int*", "_exponent")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_ldexp_dbl", [("@T@", "_x"), ("int", "_n")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_frexp_dbl",
+    ("D_INLINE", "@T@", "d_math_ldexp_dbl", [("@T@", "_x"), ("int", "_n")]),
+    ("D_INLINE", "@T@", "d_math_frexp_dbl",
      [("@T@", "_x"), ("int*", "_exponent")]),
 ]
 

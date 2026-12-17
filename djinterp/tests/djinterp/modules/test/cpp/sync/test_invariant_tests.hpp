@@ -38,7 +38,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_invariant_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEST_INVARIANT_TESTS_
@@ -68,6 +68,18 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 // D_HI_CHECK - unique two-letter suffix (hI = invariant).
+// hi_failures
+//   the failed checks of the test running now, counted from any thread: a
+// check is a statement that goes on past its failure, so the count is what
+// fails the test (hi_run).
+inline
+std::atomic<int>& hi_failures()
+{
+    static std::atomic<int> count(0);
+
+    return count;
+}
+
 inline
 bool hi_check(
     bool        _cond,
@@ -79,9 +91,25 @@ bool hi_check(
     if (!_cond)
     {
         std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expr);
+
+        (void)hi_failures().fetch_add(1, std::memory_order_relaxed);
     }
 
     return _cond;
+}
+
+// hi_run
+//   runs a test as its spec row names it: it fails when the test returns
+// `false` or any of its checks failed, on its thread or on another.
+template<bool (*Test)()>
+bool hi_run()
+{
+    hi_failures().store(0, std::memory_order_relaxed);
+
+    const bool returned = Test();
+
+    return ( (returned) &&
+             (hi_failures().load(std::memory_order_relaxed) == 0) );
 }
 
 #define D_HI_CHECK(...)                                                        \
@@ -269,28 +297,28 @@ dt::DModuleSpec invariant_spec()
                     { "tests_ireport_violation_defaults",
                       "a default violation has an epoch stamp and "
                       "empty detail.",
-                      &tests_ireport_violation_defaults },
+                      &hi_run<&tests_ireport_violation_defaults> },
                     { "tests_ireport_violation_value_construct",
                       "the value ctor records the observation time and detail.",
-                      &tests_ireport_violation_value_construct },
+                      &hi_run<&tests_ireport_violation_value_construct> },
                     { "tests_ireport_defaults",
                       "a default report has no checks, no violations, and "
                       "passes.",
-                      &tests_ireport_defaults },
+                      &hi_run<&tests_ireport_defaults> },
                     { "tests_ireport_success_predicate",
                       "success() is false as soon as the violation count is "
                       "non-zero.",
-                      &tests_ireport_success_predicate },
+                      &hi_run<&tests_ireport_success_predicate> },
                     { "tests_ireport_to_test_object_pass",
                       "a clean report lowers to a passing test object.",
-                      &tests_ireport_to_test_object_pass },
+                      &hi_run<&tests_ireport_to_test_object_pass> },
                     { "tests_ireport_to_test_object_fail",
                       "a violated report lowers to a failing test object with "
                       "a distinct message.",
-                      &tests_ireport_to_test_object_fail },
+                      &hi_run<&tests_ireport_to_test_object_fail> },
                     { "tests_ireport_to_test_object_custom_name",
                       "the supplied name reaches the object's metadata.",
-                      &tests_ireport_to_test_object_custom_name },
+                      &hi_run<&tests_ireport_to_test_object_custom_name> },
                 }
             },
             dt::DBlockSpec{
@@ -301,71 +329,71 @@ dt::DModuleSpec invariant_spec()
                     { "tests_imonitor_default_construct",
                       "a default monitor is not running and has an empty "
                       "report.",
-                      &tests_imonitor_default_construct },
+                      &hi_run<&tests_imonitor_default_construct> },
                     { "tests_imonitor_predicate_construct",
                       "the predicate ctor binds a predicate usable "
                       "immediately.",
-                      &tests_imonitor_predicate_construct },
+                      &hi_run<&tests_imonitor_predicate_construct> },
                     { "tests_imonitor_check_now_without_predicate",
                       "check_now with no predicate reports success and records "
                       "nothing.",
-                      &tests_imonitor_check_now_without_predicate },
+                      &hi_run<&tests_imonitor_check_now_without_predicate> },
                     { "tests_imonitor_check_now_true",
                       "a holding predicate records a check and no violation.",
-                      &tests_imonitor_check_now_true },
+                      &hi_run<&tests_imonitor_check_now_true> },
                     { "tests_imonitor_check_now_false",
                       "a failing predicate records a check and a violation.",
-                      &tests_imonitor_check_now_false },
+                      &hi_run<&tests_imonitor_check_now_false> },
                     { "tests_imonitor_check_now_accumulates",
                       "repeated checks accumulate exactly in the report.",
-                      &tests_imonitor_check_now_accumulates },
+                      &hi_run<&tests_imonitor_check_now_accumulates> },
                     { "tests_imonitor_check_now_throwing_predicate",
                       "a predicate that throws is treated as a violation.",
-                      &tests_imonitor_check_now_throwing_predicate },
+                      &hi_run<&tests_imonitor_check_now_throwing_predicate> },
                     { "tests_imonitor_detail_provider",
                       "the detail provider's string is attached to a recorded "
                       "violation.",
-                      &tests_imonitor_detail_provider },
+                      &hi_run<&tests_imonitor_detail_provider> },
                     { "tests_imonitor_detail_provider_throws",
                       "a throwing detail provider leaves the violation "
                       "recorded with empty detail.",
-                      &tests_imonitor_detail_provider_throws },
+                      &hi_run<&tests_imonitor_detail_provider_throws> },
                     { "tests_imonitor_max_violations_recorded",
                       "the recorded-violation cap bounds stored violations but "
                       "not the count.",
-                      &tests_imonitor_max_violations_recorded },
+                      &hi_run<&tests_imonitor_max_violations_recorded> },
                     { "tests_imonitor_long_detail",
                       "a detail of any length is recorded whole.",
-                      &tests_imonitor_long_detail },
+                      &hi_run<&tests_imonitor_long_detail> },
                     { "tests_imonitor_detail_only_when_kept",
                       "the detail provider is asked only for a violation "
                       "recorded in full.",
-                      &tests_imonitor_detail_only_when_kept },
+                      &hi_run<&tests_imonitor_detail_only_when_kept> },
                     { "tests_imonitor_start_stop_running",
                       "start and stop drive the running flag.",
-                      &tests_imonitor_start_stop_running },
+                      &hi_run<&tests_imonitor_start_stop_running> },
                     { "tests_imonitor_start_without_predicate",
                       "start with no predicate is a no-op.",
-                      &tests_imonitor_start_without_predicate },
+                      &hi_run<&tests_imonitor_start_without_predicate> },
                     { "tests_imonitor_start_twice",
                       "a second start while running has no effect.",
-                      &tests_imonitor_start_twice },
+                      &hi_run<&tests_imonitor_start_twice> },
                     { "tests_imonitor_stop_idempotent",
                       "stop is safe when the monitor was never started.",
-                      &tests_imonitor_stop_idempotent },
+                      &hi_run<&tests_imonitor_stop_idempotent> },
                     { "tests_imonitor_start_resets_report",
                       "start clears the report accumulated before it.",
-                      &tests_imonitor_start_resets_report },
+                      &hi_run<&tests_imonitor_start_resets_report> },
                     { "tests_imonitor_background_polls",
                       "a running monitor performs checks on its own thread.",
-                      &tests_imonitor_background_polls },
+                      &hi_run<&tests_imonitor_background_polls> },
                     { "tests_imonitor_background_detects_violation",
                       "the background monitor records a violation once the "
                       "predicate starts failing.",
-                      &tests_imonitor_background_detects_violation },
+                      &hi_run<&tests_imonitor_background_detects_violation> },
                     { "tests_imonitor_success_and_violation_count",
                       "the convenience accessors agree with the report.",
-                      &tests_imonitor_success_and_violation_count },
+                      &hi_run<&tests_imonitor_success_and_violation_count> },
                 }
             },
             dt::DBlockSpec{
@@ -375,37 +403,37 @@ dt::DModuleSpec invariant_spec()
                     { "tests_imonotonic_default_construct",
                       "a default guard starts with no observations or "
                       "violations.",
-                      &tests_imonotonic_default_construct },
+                      &hi_run<&tests_imonotonic_default_construct> },
                     { "tests_imonotonic_initial_construct",
                       "the seeded ctor establishes the starting maximum.",
-                      &tests_imonotonic_initial_construct },
+                      &hi_run<&tests_imonotonic_initial_construct> },
                     { "tests_imonotonic_observe_increasing",
                       "a strictly increasing sequence is accepted throughout.",
-                      &tests_imonotonic_observe_increasing },
+                      &hi_run<&tests_imonotonic_observe_increasing> },
                     { "tests_imonotonic_observe_equal_allowed",
                       "repeating the current maximum is allowed (non-strict "
                       "monotonicity).",
-                      &tests_imonotonic_observe_equal_allowed },
+                      &hi_run<&tests_imonotonic_observe_equal_allowed> },
                     { "tests_imonotonic_observe_decreasing",
                       "a value below the running maximum is rejected and "
                       "counted.",
-                      &tests_imonotonic_observe_decreasing },
+                      &hi_run<&tests_imonotonic_observe_decreasing> },
                     { "tests_imonotonic_max_seen_tracks",
                       "max_seen follows the largest accepted observation.",
-                      &tests_imonotonic_max_seen_tracks },
+                      &hi_run<&tests_imonotonic_max_seen_tracks> },
                     { "tests_imonotonic_max_unchanged_by_violation",
                       "a rejected observation does not move the maximum.",
-                      &tests_imonotonic_max_unchanged_by_violation },
+                      &hi_run<&tests_imonotonic_max_unchanged_by_violation> },
                     { "tests_imonotonic_observation_count",
                       "every observation is counted, accepted or not.",
-                      &tests_imonotonic_observation_count },
+                      &hi_run<&tests_imonotonic_observation_count> },
                     { "tests_imonotonic_success_predicate",
                       "success() is false once any violation is recorded.",
-                      &tests_imonotonic_success_predicate },
+                      &hi_run<&tests_imonotonic_success_predicate> },
                     { "tests_imonotonic_concurrent_observers_mt",
                       "a monotonically increasing multithreaded feed produces "
                       "no violations.",
-                      &tests_imonotonic_concurrent_observers_mt },
+                      &hi_run<&tests_imonotonic_concurrent_observers_mt> },
                 }
             },
             dt::DBlockSpec{
@@ -414,32 +442,32 @@ dt::DModuleSpec invariant_spec()
                 {
                     { "tests_ibounded_construct_range",
                       "the range ctor records the low and high bounds.",
-                      &tests_ibounded_construct_range },
+                      &hi_run<&tests_ibounded_construct_range> },
                     { "tests_ibounded_observe_inside",
                       "a value strictly inside the range is accepted.",
-                      &tests_ibounded_observe_inside },
+                      &hi_run<&tests_ibounded_observe_inside> },
                     { "tests_ibounded_observe_at_bounds",
                       "both bounds are inclusive.",
-                      &tests_ibounded_observe_at_bounds },
+                      &hi_run<&tests_ibounded_observe_at_bounds> },
                     { "tests_ibounded_observe_below",
                       "a value under the low bound is rejected and counted.",
-                      &tests_ibounded_observe_below },
+                      &hi_run<&tests_ibounded_observe_below> },
                     { "tests_ibounded_observe_above",
                       "a value over the high bound is rejected and counted.",
-                      &tests_ibounded_observe_above },
+                      &hi_run<&tests_ibounded_observe_above> },
                     { "tests_ibounded_current_tracks",
                       "current() reports the most recent observation.",
-                      &tests_ibounded_current_tracks },
+                      &hi_run<&tests_ibounded_current_tracks> },
                     { "tests_ibounded_observation_count",
                       "every observation is counted, in range or not.",
-                      &tests_ibounded_observation_count },
+                      &hi_run<&tests_ibounded_observation_count> },
                     { "tests_ibounded_success_predicate",
                       "success() is false once any violation is recorded.",
-                      &tests_ibounded_success_predicate },
+                      &hi_run<&tests_ibounded_success_predicate> },
                     { "tests_ibounded_concurrent_observers_mt",
                       "in-range observations from many threads produce no "
                       "violations.",
-                      &tests_ibounded_concurrent_observers_mt },
+                      &hi_run<&tests_ibounded_concurrent_observers_mt> },
                 }
             },
             dt::DBlockSpec{
@@ -448,21 +476,21 @@ dt::DModuleSpec invariant_spec()
                 {
                     { "tests_iscope_reports_on_exit",
                       "the report survives the scope and covers its lifetime.",
-                      &tests_iscope_reports_on_exit },
+                      &hi_run<&tests_iscope_reports_on_exit> },
                     { "tests_iscope_interval_construct",
                       "the cadence-taking ctor also starts monitoring.",
-                      &tests_iscope_interval_construct },
+                      &hi_run<&tests_iscope_interval_construct> },
                     { "tests_iscope_monitor_access",
                       "monitor() exposes the underlying running monitor.",
-                      &tests_iscope_monitor_access },
+                      &hi_run<&tests_iscope_monitor_access> },
                     { "tests_iscope_check_now_through_monitor",
                       "a synchronous check through the scope's monitor is "
                       "recorded.",
-                      &tests_iscope_check_now_through_monitor },
+                      &hi_run<&tests_iscope_check_now_through_monitor> },
                     { "tests_iscope_detects_violation",
                       "a predicate that fails during the scope is reported "
                       "afterwards.",
-                      &tests_iscope_detects_violation },
+                      &hi_run<&tests_iscope_detects_violation> },
                 }
             },
             dt::DBlockSpec{
@@ -472,14 +500,14 @@ dt::DModuleSpec invariant_spec()
                 {
                     { "tests_ifactory_make_invariant_monitor",
                       "the factory returns a monitor that is idle but armed.",
-                      &tests_ifactory_make_invariant_monitor },
+                      &hi_run<&tests_ifactory_make_invariant_monitor> },
                     { "tests_ifactory_make_and_check",
                       "a factory-built monitor evaluates its predicate "
                       "synchronously.",
-                      &tests_ifactory_make_and_check },
+                      &hi_run<&tests_ifactory_make_and_check> },
                     { "tests_ifactory_make_and_run_background",
                       "a factory-built monitor can be started and stopped.",
-                      &tests_ifactory_make_and_run_background },
+                      &hi_run<&tests_ifactory_make_and_run_background> },
                 }
             },
         }

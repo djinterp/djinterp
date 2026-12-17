@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/story/test_dhost_story.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_story.h"  // corresponding header
 // std
@@ -37,13 +37,13 @@
 #include <stdlib.h>  // free, malloc, strtoul
 #include <string.h>  // strcmp, strlen, strstr, memcmp, memcpy, memset
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dzip.h"                        // d_zip_new
-#include "../../../../../../inc/djinterp/tools/dawk/ext/story/daudio.h"            // d_audio_facts
+#include "../../../../../../inc/djinterp/tools/dawk/dzip.h"  // d_zip_new
+#include "../../../../../../inc/djinterp/tools/dawk/ext/story/daudio.h"  // d_audio_facts
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_articulate.h"  // d_articulate_driver
 
 
-static int g_checks = 0;
-static int g_failed = 0;
+static int dj_internal_checks = 0;
+static int dj_internal_failed = 0;
 
 /**
  * @brief Counts one check, and names it when it fails.
@@ -58,12 +58,12 @@ d_tests_check(
     const char* _what
 )
 {
-    g_checks++;
+    dj_internal_checks++;
 
     // a failed check is named, so a green run says what it checked
     if (!_condition)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s\n",
                _what);
     }
@@ -72,14 +72,20 @@ d_tests_check(
 }
 
 // the media, and the replacements, with the checksums Python's hashlib gives
-static const char AUDIO_A[]   = "ID3 fake audio for the welcome slide\n";
-static const char AUDIO_B[]   = "ID3 fake audio for the objectives slide\n";
-static const char AUDIO_C[]   = "ID3 fake audio for the summary slide\n";
-static const char AUDIO_D[]   = "ID3 fake audio shared with a layout\n";
-static const char NEW_TWO[]   = "ID3 new narration two\n";
-static const char NEW_THREE[] = "ID3 new narration three\n";
+static const char dj_internal_audio_a[]   =
+    "ID3 fake audio for the welcome slide\n";
+static const char dj_internal_audio_b[]   =
+    "ID3 fake audio for the objectives slide\n";
+static const char dj_internal_audio_c[]   =
+    "ID3 fake audio for the summary slide\n";
+static const char dj_internal_audio_d[]   =
+    "ID3 fake audio shared with a layout\n";
+static const char dj_internal_new_two[]   =
+    "ID3 new narration two\n";
+static const char dj_internal_new_three[] =
+    "ID3 new narration three\n";
 
-static const char STORY_XML[] =
+static const char dj_internal_story_xml[] =
     "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
     "<story xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/"
     "2006/relationships\" name=\"Course\">\n"
@@ -99,7 +105,7 @@ static const char STORY_XML[] =
     "</sldIdLst></scene></bankLst></quizMgr>\n"
     "</story>\n";
 
-static const char STORY_RELS[] =
+static const char dj_internal_story_rels[] =
     "<?xml version=\"1.0\"?>\n"
     "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/"
     "relationships\">\n"
@@ -112,7 +118,7 @@ static const char STORY_RELS[] =
     "Target=\"/story/slides/slide9.xml\"/>\n"
     "</Relationships>\n";
 
-static const char THEME_XML[] =
+static const char dj_internal_theme_xml[] =
     "<theme><mediaLst>"
     "<media id=\"a\" md5Checksum=\"8c94ec6c8c2a2f46fd811e976f15b361\"/>"
     "<media id=\"b\" md5Checksum=\"331CD7C7563C586123B19760D084E44F\"/>"
@@ -216,15 +222,15 @@ d_tests_make_story(
     ok = ( (ok)                                                   &&
            (d_tests_add_text(zip,
                              "story/story.xml",
-                             _scenes ? STORY_XML : "<story/>\n")) );
+                             _scenes ? dj_internal_story_xml : "<story/>\n")) );
     ok = ( (ok)                           &&
            (d_tests_add_text(zip,
                              "story/_rels/story.xml.rels",
-                             STORY_RELS)) );
+                             dj_internal_story_rels)) );
     ok = ( (ok)                          &&
            (d_tests_add_text(zip,
                              "story/themes/theme1.xml",
-                             THEME_XML)) );
+                             dj_internal_theme_xml)) );
     ok = ( (ok)                                                          &&
            (d_tests_add_text(zip,
                              "story/slides/slide1.xml",
@@ -282,19 +288,19 @@ d_tests_make_story(
     ok = ( (ok)                        &&
            (d_tests_add_text(zip,
                              "story/media/AAAA.mp3",
-                             AUDIO_A)) );
+                             dj_internal_audio_a)) );
     ok = ( (ok)                        &&
            (d_tests_add_text(zip,
                              "story/media/BBBB.mp3",
-                             AUDIO_B)) );
+                             dj_internal_audio_b)) );
     ok = ( (ok)                        &&
            (d_tests_add_text(zip,
                              "story/media/CCCC.mp3",
-                             AUDIO_C)) );
+                             dj_internal_audio_c)) );
     ok = ( (ok)                        &&
            (d_tests_add_text(zip,
                              "story/media/DDDD.mp3",
-                             AUDIO_D)) );
+                             dj_internal_audio_d)) );
     ok = ( (ok)                      &&
            (d_tests_add_text(zip,
                              "story/media/IMG1.png",
@@ -608,9 +614,9 @@ d_tests_replace(
                    "%s/out.story",
                    _work);
     d_tests_check(d_tests_write(two,
-                                NEW_TWO) &&
+                                dj_internal_new_two) &&
                   d_tests_write(three,
-                                NEW_THREE) &&
+                                dj_internal_new_three) &&
                   d_tests_write(wav,
                                 "RIFF"),
                   "the sources are written");
@@ -697,15 +703,15 @@ d_tests_replace(
 
     d_tests_check(( (b)                    &&
                     (strcmp(b,
-                            NEW_TWO) == 0) ),
+                            dj_internal_new_two) == 0) ),
                   "slide 2's part holds the new bytes");
     d_tests_check(( (c)                      &&
                     (strcmp(c,
-                            NEW_THREE) == 0) ),
+                            dj_internal_new_three) == 0) ),
                   "slide 3's part holds the new bytes");
     d_tests_check(( (a)                    &&
                     (strcmp(a,
-                            AUDIO_A) == 0) ),
+                            dj_internal_audio_a) == 0) ),
                   "an unreplaced part is unchanged");
     d_tests_check((story) &&
                   (strstr(story,
@@ -1185,10 +1191,10 @@ d_tests_audio(void)
 // so that no two hold the same bytes; its checksum is Python's hashlib.md5
 // of those bytes.
 
-// d_tests_clip
+// dj_tests_clip
 //   struct: a clip: its file's name, its frames, its checksum; and where on
 //   its layer it starts, in milliseconds.
-struct d_tests_clip
+struct dj_tests_clip
 {
     const char* name;
     unsigned    frames;
@@ -1196,7 +1202,7 @@ struct d_tests_clip
     long        start;
 };
 
-static const struct d_tests_clip CLIPS[] =
+static const struct dj_tests_clip dj_internal_clips[] =
 {
     { "NARR_welcome.mp3", 161u, "beb93339b94365296e1d2aff8d659888", 1000L },
     { "NARR_two_1.mp3",    96u, "85a4eac150ee4c60ddd57316fb2a583a", 1000L },
@@ -1208,13 +1214,15 @@ static const struct d_tests_clip CLIPS[] =
 };
 
 // D_TESTS_CLIP_COUNT
-//   constant: how many clips CLIPS holds.
-#define D_TESTS_CLIP_COUNT (sizeof(CLIPS) / sizeof(CLIPS[0]))
+//   constant: how many clips dj_internal_clips holds.
+#define D_TESTS_CLIP_COUNT                                                     \
+    (sizeof(dj_internal_clips) / sizeof(dj_internal_clips[0]))
 
-// d_tests_slide_def
+// dj_tests_slide_def
 //   struct: a slide: its scene and number, its name, its timeline's length,
-//   its base layer's clips and its layers', by index into CLIPS (-1 none).
-struct d_tests_slide_def
+//   its base layer's clips and its layers', by index into dj_internal_clips
+//   (-1 none).
+struct dj_tests_slide_def
 {
     unsigned    scene;
     const char* name;
@@ -1224,7 +1232,7 @@ struct d_tests_slide_def
     int         layer_clip[2];
 };
 
-static const struct d_tests_slide_def SLIDES[] =
+static const struct dj_tests_slide_def dj_internal_slides[] =
 {
     { 1u, "Welcome",   6000L,  { 0, -1 }, { NULL, NULL },
       { -1, -1 } },
@@ -1239,19 +1247,20 @@ static const struct d_tests_slide_def SLIDES[] =
 };
 
 // D_TESTS_SLIDE_COUNT
-//   constant: how many slides SLIDES holds.
-#define D_TESTS_SLIDE_COUNT (sizeof(SLIDES) / sizeof(SLIDES[0]))
+//   constant: how many slides dj_internal_slides holds.
+#define D_TESTS_SLIDE_COUNT                                                    \
+    (sizeof(dj_internal_slides) / sizeof(dj_internal_slides[0]))
 
-static const char XML_HEAD[] =
+static const char dj_internal_xml_head[] =
     "\xEF\xBB\xBF<?xml version=\"1.0\" encoding=\"utf-8\"?>";
-static const char RELS_OPEN[] =
+static const char dj_internal_rels_open[] =
     "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/"
     "relationships\">";
 
-// d_tests_text
+// dj_tests_text
 //   struct: a text being built in a buffer of the caller's; `ok` is false
 //   once it did not fit.
-struct d_tests_text
+struct dj_tests_text
 {
     char*  at;
     size_t size;
@@ -1269,7 +1278,7 @@ struct d_tests_text
 static
 void
 d_tests_say(
-    struct d_tests_text* _text,
+    struct dj_tests_text* _text,
     const char*          _format,
     ...
 )
@@ -1433,9 +1442,9 @@ d_tests_clip_ms(
 static
 void
 d_tests_sound_xml(
-    struct d_tests_text* _xml,
-    size_t               _clip,
-    unsigned             _z
+    struct dj_tests_text* _xml,
+    size_t                _clip,
+    unsigned              _z
 )
 {
     char g[5][40] = {0};
@@ -1467,15 +1476,15 @@ d_tests_sound_xml(
                 "advMode=\"auto\" /></sound>",
                 g[0],
                 g[1],
-                CLIPS[_clip].name,
+                dj_internal_clips[_clip].name,
                 _z,
                 asset,
                 g[2],
                 g[3],
                 g[4],
                 g[0],
-                CLIPS[_clip].start,
-                d_tests_clip_ms(CLIPS[_clip].frames));
+                dj_internal_clips[_clip].start,
+                d_tests_clip_ms(dj_internal_clips[_clip].frames));
 
     return;
 }
@@ -1489,7 +1498,7 @@ d_tests_sound_xml(
 static
 void
 d_tests_media_xml(
-    struct d_tests_text* _xml
+    struct dj_tests_text* _xml
 )
 {
     d_tests_say(_xml,
@@ -1497,9 +1506,11 @@ d_tests_media_xml(
 
     for (size_t at = 0; at < D_TESTS_CLIP_COUNT; ++at)
     {
-        const unsigned long samples  = (unsigned long)CLIPS[at].frames * 1152ul;
-        const unsigned long bytes    = ((unsigned long)CLIPS[at].frames *
-                                        D_TESTS_FRAME_SIZE) + 128ul;
+        const unsigned long samples  =
+            (unsigned long)dj_internal_clips[at].frames * 1152ul;
+        const unsigned long bytes    =
+            ((unsigned long)dj_internal_clips[at].frames *
+             D_TESTS_FRAME_SIZE) + 128ul;
         char                g[3][40] = {0};
 
         d_tests_guid(g[0],
@@ -1527,18 +1538,18 @@ d_tests_media_xml(
                     "mp3=\"false\" origFile=\"C:\\Audio\\%s\" /></audio>",
                     g[0],
                     g[1],
-                    CLIPS[at].name,
-                    CLIPS[at].name,
-                    CLIPS[at].name,
+                    dj_internal_clips[at].name,
+                    dj_internal_clips[at].name,
+                    dj_internal_clips[at].name,
                     bytes,
                     bytes,
-                    CLIPS[at].md5,
-                    CLIPS[at].md5,
+                    dj_internal_clips[at].md5,
+                    dj_internal_clips[at].md5,
                     g[2],
                     (samples * 2ul) + 78ul,
                     samples * 2ul,
                     samples,
-                    CLIPS[at].name);
+                    dj_internal_clips[at].name);
     }
 
     d_tests_say(_xml,
@@ -1557,12 +1568,13 @@ d_tests_media_xml(
 static
 void
 d_tests_slide_xml(
-    struct d_tests_text* _xml,
-    size_t               _slide
+    struct dj_tests_text* _xml,
+    size_t                _slide
 )
 {
-    const struct d_tests_slide_def* const slide    = &SLIDES[_slide];
-    char                                  g[6][40] = {0};
+    const struct dj_tests_slide_def* const slide    =
+        &dj_internal_slides[_slide];
+    char                                   g[6][40] = {0};
 
     for (unsigned k = 0; k < 6u; ++k)
     {
@@ -1584,7 +1596,7 @@ d_tests_slide_xml(
                 "<trigLst /><stateLst /><sldSz w=\"1280\" h=\"720\" />"
                 "<loc l=\"80\" t=\"60\" r=\"1200\" b=\"160\" />"
                 "<plain>%s</plain></textBox>",
-                XML_HEAD,
+                dj_internal_xml_head,
                 g[0],
                 slide->name,
                 g[1],
@@ -1618,11 +1630,13 @@ d_tests_slide_xml(
         d_tests_say(_xml,
                     "<sldLayerLst>");
 
-        for (unsigned k = 0; ( (k < 2u)          &&
-                               (slide->layer[k]) ); ++k)
+        for (unsigned k = 0;
+             ( (k < 2u)          &&
+               (slide->layer[k]) );
+             ++k)
         {
-            const struct d_tests_clip* const clip =
-                &CLIPS[slide->layer_clip[k]];
+            const struct dj_tests_clip* const clip =
+                &dj_internal_clips[slide->layer_clip[k]];
 
             const long ends = clip->start + d_tests_clip_ms(clip->frames);
             const long grid = ((ends + 249L) / 250L) * 250L;
@@ -1674,7 +1688,7 @@ d_tests_make_course(
 )
 {
     static char          buffer[65536];
-    struct d_tests_text  xml      = { buffer, sizeof(buffer), 0u, true };
+    struct dj_tests_text xml      = { buffer, sizeof(buffer), 0u, true };
     struct dj_zip* const zip      = d_zip_new();
     bool                 ok       = (zip != NULL);
     char                 name[64] = {0};
@@ -1684,7 +1698,7 @@ d_tests_make_course(
                 "package/2006/content-types\"><Default Extension=\"xml\" "
                 "ContentType=\"application/story+xml\" /><Default "
                 "Extension=\"mp3\" ContentType=\"audio/mp3\" /></Types>",
-                XML_HEAD);
+                dj_internal_xml_head);
     ok = ( (ok)                       &&
            (xml.ok)                   &&
            (d_tests_add_text(zip,
@@ -1695,7 +1709,7 @@ d_tests_make_course(
     xml.used = 0u;
     d_tests_say(&xml,
                 "%s<story name=\"Safety\">",
-                XML_HEAD);
+                dj_internal_xml_head);
     d_tests_media_xml(&xml);
     d_tests_say(&xml,
                 "<sceneLst>");
@@ -1715,7 +1729,7 @@ d_tests_make_course(
         // the scene's slides
         for (size_t at = 0; at < D_TESTS_SLIDE_COUNT; ++at)
         {
-            if (SLIDES[at].scene == scene)
+            if (dj_internal_slides[at].scene == scene)
             {
                 d_tests_say(&xml,
                             "<sldId>S%zu</sldId>",
@@ -1738,8 +1752,8 @@ d_tests_make_course(
     xml.used = 0u;
     d_tests_say(&xml,
                 "%s%s",
-                XML_HEAD,
-                RELS_OPEN);
+                dj_internal_xml_head,
+                dj_internal_rels_open);
 
     for (size_t at = 0; at < D_TESTS_SLIDE_COUNT; ++at)
     {
@@ -1761,7 +1775,7 @@ d_tests_make_course(
     xml.used = 0u;
     d_tests_say(&xml,
                 "%s<theme name=\"Fixture\">",
-                XML_HEAD);
+                dj_internal_xml_head);
     d_tests_media_xml(&xml);
     d_tests_say(&xml,
                 "</theme>");
@@ -1774,8 +1788,9 @@ d_tests_make_course(
     // each slide, and the media it relates
     for (size_t at = 0; at < D_TESTS_SLIDE_COUNT; ++at)
     {
-        const struct d_tests_slide_def* const slide   = &SLIDES[at];
-        const int                             held[4] =
+        const struct dj_tests_slide_def* const slide   =
+            &dj_internal_slides[at];
+        const int                              held[4] =
             { slide->base[0], slide->base[1], slide->layer_clip[0],
               slide->layer_clip[1] };
 
@@ -1795,8 +1810,8 @@ d_tests_make_course(
         xml.used = 0u;
         d_tests_say(&xml,
                     "%s%s",
-                    XML_HEAD,
-                    RELS_OPEN);
+                    dj_internal_xml_head,
+                    dj_internal_rels_open);
 
         for (unsigned k = 0; k < 4u; ++k)
         {
@@ -1805,7 +1820,7 @@ d_tests_make_course(
                 d_tests_say(&xml,
                             "<Relationship Type=\"media\" "
                             "Target=\"/story/media/%s\" Id=\"M%u\" />",
-                            CLIPS[held[k]].name,
+                            dj_internal_clips[held[k]].name,
                             k);
             }
         }
@@ -1828,26 +1843,29 @@ d_tests_make_course(
     d_tests_say(&xml,
                 "%s%s<Relationship Type=\"media\" Target=\"/story/"
                 "media/MUSIC_bed.mp3\" Id=\"M0\" /></Relationships>",
-                XML_HEAD,
-                RELS_OPEN);
+                dj_internal_xml_head,
+                dj_internal_rels_open);
     ok = ( (ok)                       &&
            (xml.ok)                   &&
            (d_tests_add_text(zip,
                              "story/slideLayouts/_rels/slideLayout1.xml.rels",
                              buffer)) );
 
-    for (size_t at = 0; ( (ok)                      &&
-                          (at < D_TESTS_CLIP_COUNT) ); ++at)
+    for (size_t at = 0;
+         ( (ok)                      &&
+           (at < D_TESTS_CLIP_COUNT) );
+         ++at)
     {
         size_t               length = 0;
-        unsigned char* const bytes  = d_tests_silence(CLIPS[at].frames,
-                                                      CLIPS[at].name,
-                                                      &length);
+        unsigned char* const bytes  =
+            d_tests_silence(dj_internal_clips[at].frames,
+                            dj_internal_clips[at].name,
+                            &length);
 
         (void)snprintf(name,
                        sizeof(name),
                        "story/media/%s",
-                       CLIPS[at].name);
+                       dj_internal_clips[at].name);
         ok = ( (bytes)             &&
                (d_zip_add(zip,
                           name,
@@ -2079,8 +2097,8 @@ d_tests_placing(
                                         115u,
                                         "new_first.mp3") &&
                   d_tests_write_silence(twin,
-                                        CLIPS[1].frames,
-                                        CLIPS[1].name) &&
+                                        dj_internal_clips[1].frames,
+                                        dj_internal_clips[1].name) &&
                   d_tests_write_silence(music,
                                         300u,
                                         "new_music.mp3") &&
@@ -2495,8 +2513,8 @@ main(
     }
 
     printf("\n%d checks, %d failed\n",
-           g_checks,
-           g_failed);
+           dj_internal_checks,
+           dj_internal_failed);
 
-    return (g_failed == 0) ? 0 : 1;
+    return (dj_internal_failed == 0) ? 0 : 1;
 }

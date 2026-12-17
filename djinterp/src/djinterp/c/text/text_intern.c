@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/text/text_intern.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_intern.h"  // corresponding header
 // std
@@ -55,9 +55,8 @@ d_internal_text_intern_hash(
 )
 {
     uint32_t hash = 2166136261u;
-    size_t   at;
 
-    for (at = 0u; at < _length; ++at)
+    for (size_t at = 0u; at < _length; ++at)
     {
         hash ^= (unsigned char)_text[at];
         hash *= 16777619u;
@@ -81,10 +80,7 @@ d_internal_text_intern_rehash(
     struct dj_text_intern* _table
 )
 {
-    size_t    buckets = 64u;
-    size_t    bytes;
-    size_t    at;
-    uint32_t* grown;
+    size_t buckets = 64u;
 
     if ( (_table->bucket_mask != 0u) &&
          (d_ckd_mul(&buckets,
@@ -94,6 +90,7 @@ d_internal_text_intern_rehash(
         return false;
     }
 
+    size_t bytes;  // filled before it is read
     if (d_ckd_mul(&bytes,
                   buckets,
                   sizeof(uint32_t)))
@@ -101,20 +98,20 @@ d_internal_text_intern_rehash(
         return false;
     }
 
-    grown = (uint32_t*)malloc(bytes);
+    uint32_t* grown = (uint32_t*)malloc(bytes);
 
     if (!grown)
     {
         return false;
     }
 
-    for (at = 0u; at < buckets; ++at)
+    for (size_t at = 0u; at < buckets; ++at)
     {
         grown[at] = D_TEXT_INTERN_NONE;
     }
 
     // every symbol lands where its stored hash says; no text is read
-    for (at = 0u; at < _table->count; ++at)
+    for (size_t at = 0u; at < _table->count; ++at)
     {
         size_t slot = _table->hashes[at] & (buckets - 1u);
 
@@ -191,15 +188,14 @@ d_internal_text_intern_reserve(
     struct dj_text_intern* _table
 )
 {
-    size_t    grown = 64u;
-    size_t    bytes;
-    uint32_t* array;
+    size_t grown = 64u;
 
     if (_table->count < _table->capacity)
     {
         return true;
     }
 
+    size_t bytes;  // filled before it is read
     if ( ( (_table->capacity != 0u) &&
            (d_ckd_mul(&grown,
                       _table->capacity,
@@ -211,8 +207,8 @@ d_internal_text_intern_reserve(
         return false;
     }
 
-    array = (uint32_t*)realloc(_table->offsets,
-                               bytes);
+    uint32_t* array = (uint32_t*)realloc(_table->offsets,
+                                         bytes);
 
     if (!array)
     {
@@ -257,10 +253,7 @@ d_internal_text_intern_room(
     size_t                 _needed
 )
 {
-    size_t wanted;
-    size_t grown;
-    char*  text;
-
+    size_t wanted;  // filled before it is read
     if (d_ckd_add(&wanted,
                   _table->text_used,
                   _needed))
@@ -273,7 +266,8 @@ d_internal_text_intern_room(
         return true;
     }
 
-    grown = (_table->text_capacity == 0u) ? 1024u : _table->text_capacity;
+    size_t grown =
+        (_table->text_capacity == 0u) ? 1024u : _table->text_capacity;
 
     while (grown < wanted)
     {
@@ -287,8 +281,8 @@ d_internal_text_intern_room(
         }
     }
 
-    text = (char*)realloc(_table->text,
-                          grown);
+    char* text = (char*)realloc(_table->text,
+                                grown);
 
     if (!text)
     {
@@ -351,11 +345,6 @@ d_text_intern_add(
     size_t                 _length
 )
 {
-    uint32_t hash;
-    size_t   slot;
-    uint32_t symbol;
-    size_t   needed;
-
     // parameter validation first
     if ( (!_table) ||
          (!_text) )
@@ -369,18 +358,19 @@ d_text_intern_add(
         return D_TEXT_INTERN_NONE;
     }
 
-    hash = d_internal_text_intern_hash(_text,
-                                       _length);
-    slot = d_internal_text_intern_slot(_table,
-                                       _text,
-                                       _length,
-                                       hash);
+    uint32_t hash = d_internal_text_intern_hash(_text,
+                                                _length);
+    size_t   slot = d_internal_text_intern_slot(_table,
+                                                _text,
+                                                _length,
+                                                hash);
 
     if (_table->buckets[slot] != D_TEXT_INTERN_NONE)
     {
         return _table->buckets[slot];
     }
 
+    size_t needed;  // filled before it is read
     // a new name: its number, its offset and its length must fit 32 bits
     if ( (_table->count >= (size_t)(D_TEXT_INTERN_NONE - 1u)) ||
          (_length >= (size_t)UINT32_MAX)                      ||
@@ -413,7 +403,7 @@ d_text_intern_add(
         return D_TEXT_INTERN_NONE;
     }
 
-    symbol = (uint32_t)_table->count;
+    uint32_t symbol = (uint32_t)_table->count;
 
     if (_length > 0u)
     {

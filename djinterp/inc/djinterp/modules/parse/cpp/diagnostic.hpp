@@ -2,14 +2,14 @@
 * djinterp [parse]                                                diagnostic.hpp
 *
 *   The C++ face of the diagnostic channel declared in diagnostic.h.
-*   Every type here IS its C counterpart: `span` derives from dj_parse_span and
-* `diagnostics` from dj_parse_diag_sink, neither adds a data member, and both
+*   Every type here IS its C counterpart: `DSpan` derives from dj_parse_span and
+* `DDiagnostics` from dj_parse_diag_sink, neither adds a data member, and both
 * are asserted layout-identical to their base. A C++ sink is therefore passed
 * to a C stage by taking its address, with no conversion, no wrapper object,
 * and no copy - which is what makes this a face rather than a binding.
 *
-*   What the C++ side adds is lifetime and iteration: `diagnostics` releases
-* what it owns, `fixed_diagnostics<N, M>` carries its own storage so a stage
+*   What the C++ side adds is lifetime and iteration: `DDiagnostics` releases
+* what it owns, `DFixedDiagnostics<N, M>` carries its own storage so a stage
 * that must not allocate simply declares one, and a sink iterates as a range of
 * views. A view pairs a record with the sink that holds its text, because a
 * diagnostic's message is an arena offset and means nothing without it.
@@ -18,7 +18,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/diagnostic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -27,10 +27,10 @@ TABLE OF CONTENTS
 1.  VALUE TYPES
     -----------
     1.  Severity
-         1.  severity
+         1.  DSeverity
          2.  name
     2.  Location
-         1.  span
+         1.  DSpan
     3.  Records
          1.  diagnostic
          2.  DDiagnosticView
@@ -39,9 +39,9 @@ TABLE OF CONTENTS
     1.  Iteration
          1.  DDiagnosticIterator
     2.  The sink
-         1.  diagnostics
+         1.  DDiagnostics
     3.  Self-contained storage
-         1.  fixed_diagnostics
+         1.  DFixedDiagnostics
     4.  Layout guarantees
 */
 
@@ -77,10 +77,10 @@ NS_PARSE
 // 1.1    Severity
 //------------------------------------------------------------------------------
 // 1.1.1
-// severity
+// DSeverity
 //   enum: how badly a diagnostic bears on the run.  A scoped enum over the C
 // codes, with the same underlying width, so it converts both ways for free.
-enum class severity : re_std::uint8_t
+enum class DSeverity : re_std::uint8_t
 {
     note    = D_PARSE_SEVERITY_NOTE,
     warning = D_PARSE_SEVERITY_WARNING,
@@ -93,7 +93,7 @@ enum class severity : re_std::uint8_t
 //   function: the lowercase display name of a severity.
 inline
 const char* name(
-    severity _severity
+    DSeverity _severity
 )
 {
     return d_parse_severity_name(static_cast<int>(_severity));
@@ -102,39 +102,39 @@ const char* name(
 // 1.2    Location
 //------------------------------------------------------------------------------
 // 1.2.1
-// span
+// DSpan
 //   struct: a half-open byte range within one source.  Adds constructors to
 // dj_parse_span and nothing else, so it remains trivially copyable and is
 // passed to the C emitters by slicing to its base at no cost.
-struct span : dj_parse_span
+struct DSpan : dj_parse_span
 {
-    // span
+    // DSpan
     //   constructor: a span that points nowhere.
-    constexpr span() noexcept
+    constexpr DSpan() noexcept
         : dj_parse_span{ 0u, 0u, 0u, 0u, 0u }
     {}
 
-    // span
+    // DSpan
     //   constructor: adopts a C span unchanged.
-    constexpr span(
+    constexpr DSpan(
         const dj_parse_span& _span
     ) noexcept
         : dj_parse_span(_span)
     {}
 
-    // span
+    // DSpan
     //   constructor: a byte range of the primary source, with no line or
     // column resolved.
-    constexpr span(
+    constexpr DSpan(
         re_std::uint32_t _offset,
         re_std::uint32_t _length
     ) noexcept
         : dj_parse_span{ 0u, _offset, _length, 0u, 0u }
     {}
 
-    // span
+    // DSpan
     //   constructor: a fully described range.
-    constexpr span(
+    constexpr DSpan(
         re_std::uint32_t _source,
         re_std::uint32_t _offset,
         re_std::uint32_t _length,
@@ -147,11 +147,11 @@ struct span : dj_parse_span
     // at
     //   function: a zero-length span at one offset.
     static constexpr
-    span at(
+    DSpan at(
         re_std::uint32_t _offset
     ) noexcept
     {
-        return span(_offset, 0u);
+        return DSpan(_offset, 0u);
     }
 
     // located
@@ -201,11 +201,11 @@ public:
     // level
     //   accessor: the severity of the record.
     constexpr
-    severity level() const noexcept
+    DSeverity level() const noexcept
     {
         return (m_record != nullptr)
-               ? static_cast<severity>(m_record->severity)
-               : severity::note;
+               ? static_cast<DSeverity>(m_record->severity)
+               : DSeverity::note;
     }
 
     // domain
@@ -227,9 +227,9 @@ public:
     // where
     //   accessor: the source range the record points at.
     constexpr
-    span where() const noexcept
+    DSpan where() const noexcept
     {
-        return (m_record != nullptr) ? span(m_record->span) : span();
+        return (m_record != nullptr) ? DSpan(m_record->span) : DSpan();
     }
 
     // is
@@ -378,28 +378,28 @@ private:
 // 2.2    The sink
 //------------------------------------------------------------------------------
 // 2.2.1
-// diagnostics
+// DDiagnostics
 //   class: the collection point, with lifetime.  Derives from the C sink and
 // adds no data member, so `&sink` is a dj_parse_diag_sink* the moment a C stage
 // asks for one.  Move-only: two owners of one arena is not a thing worth
 // supporting, and a copy would silently double the cost of the cheap case.
-class diagnostics : public dj_parse_diag_sink
+class DDiagnostics : public dj_parse_diag_sink
 {
 public:
     using iterator       = DDiagnosticIterator;
     using const_iterator = DDiagnosticIterator;
 
-    // diagnostics
+    // DDiagnostics
     //   constructor: a sink with no storage.  It still tallies, so it answers
     // failed() correctly while allocating and storing nothing.
-    diagnostics() noexcept
+    DDiagnostics() noexcept
     {
         d_parse_diag_sink_init(this, nullptr, 0u, nullptr, 0u);
     }
 
-    // diagnostics
+    // DDiagnostics
     //   constructor: a sink over caller-supplied storage.
-    diagnostics(
+    DDiagnostics(
         dj_parse_diagnostic* _items,
         re_std::uint32_t     _item_count,
         char*                _text,
@@ -413,17 +413,17 @@ public:
                                _text_bytes);
     }
 
-    diagnostics(
-        const diagnostics&
+    DDiagnostics(
+        const DDiagnostics&
     ) = delete;
-    diagnostics& operator=(
-        const diagnostics&
+    DDiagnostics& operator=(
+        const DDiagnostics&
     ) = delete;
 
-    // diagnostics
+    // DDiagnostics
     //   constructor: takes over another sink's storage and ownership.
-    diagnostics(
-        diagnostics&& _other
+    DDiagnostics(
+        DDiagnostics&& _other
     ) noexcept
         : dj_parse_diag_sink(_other)
     {
@@ -432,9 +432,9 @@ public:
 
     // operator=
     //   function: releases this sink, then takes over another's.
-    diagnostics&
+    DDiagnostics&
     operator=(
-        diagnostics&& _other
+        DDiagnostics&& _other
     ) noexcept
     {
         // guard against self-move, which would release the storage being taken
@@ -452,7 +452,7 @@ public:
 
     // ~diagnostics
     //   destructor: releases any storage this sink owns.
-    ~diagnostics() noexcept
+    ~DDiagnostics() noexcept
     {
         d_parse_diag_sink_release(this);
     }
@@ -479,10 +479,10 @@ public:
     //   function: accepts a diagnostic.  Returns false only when the sink
     // rejected it outright - a stored-or-not distinction is truncated().
     bool emit(
-        severity         _severity,
+        DSeverity         _severity,
         re_std::uint16_t _domain,
         re_std::uint16_t _code,
-        const span&      _span,
+        const DSpan&      _span,
         const char*      _message
     ) noexcept
     {
@@ -499,7 +499,7 @@ public:
     bool note(
         re_std::uint16_t _domain,
         re_std::uint16_t _code,
-        const span&      _span,
+        const DSpan&      _span,
         const char*      _message
     ) noexcept
     {
@@ -517,11 +517,11 @@ public:
     bool warning(
         re_std::uint16_t _domain,
         re_std::uint16_t _code,
-        const span&      _span,
+        const DSpan&      _span,
         const char*      _message
     ) noexcept
     {
-        return emit(severity::warning, _domain, _code, _span, _message);
+        return emit(DSeverity::warning, _domain, _code, _span, _message);
     }
 
     // error
@@ -529,11 +529,11 @@ public:
     bool error(
         re_std::uint16_t _domain,
         re_std::uint16_t _code,
-        const span&      _span,
+        const DSpan&      _span,
         const char*      _message
     ) noexcept
     {
-        return emit(severity::error, _domain, _code, _span, _message);
+        return emit(DSeverity::error, _domain, _code, _span, _message);
     }
 
     // fatal
@@ -541,11 +541,11 @@ public:
     bool fatal(
         re_std::uint16_t _domain,
         re_std::uint16_t _code,
-        const span&      _span,
+        const DSpan&      _span,
         const char*      _message
     ) noexcept
     {
-        return emit(severity::fatal, _domain, _code, _span, _message);
+        return emit(DSeverity::fatal, _domain, _code, _span, _message);
     }
 
 #if (D_INTERNAL_PARSE_DIAG_FORMAT == 1)
@@ -553,10 +553,10 @@ public:
     //   function: accepts a diagnostic whose message is formatted printf-style.
     template<typename... Args>
     bool emitf(
-        severity         _severity,
+        DSeverity         _severity,
         re_std::uint16_t _domain,
         re_std::uint16_t _code,
-        const span&      _span,
+        const DSpan&      _span,
         const char*      _format,
         Args...          _args
     ) noexcept
@@ -575,7 +575,7 @@ public:
     //   function: sets the lowest severity this sink accepts, clamped so that
     // errors and fatals are always counted.
     void filter(
-        severity _minimum
+        DSeverity _minimum
     ) noexcept
     {
         d_parse_diag_sink_filter(this, static_cast<int>(_minimum));
@@ -617,7 +617,7 @@ public:
     //   accessor: how many diagnostics of one severity were accepted, stored
     // or not.
     re_std::uint32_t tally_of(
-        severity _severity
+        DSeverity _severity
     ) const noexcept
     {
         return d_parse_diag_tally(this, static_cast<int>(_severity));
@@ -687,20 +687,20 @@ public:
 // 2.3    Self-contained storage
 //------------------------------------------------------------------------------
 // 2.3.1
-// fixed_diagnostics
+// DFixedDiagnostics
 //   class: a sink carrying its own storage, for a stage that must not
 // allocate.  Declaring one is the whole of the setup.
-//   Unlike `diagnostics` this is NOT layout-identical to the C sink, because
+//   Unlike `DDiagnostics` this is NOT layout-identical to the C sink, because
 // it adds the arrays as members; it converts to dj_parse_diag_sink* through its
 // base as any derived class does, which is all the C side ever needs.
 template<re_std::uint32_t Items,
          re_std::uint32_t Text>
-class fixed_diagnostics : public diagnostics
+class DFixedDiagnostics : public DDiagnostics
 {
 public:
-    // fixed_diagnostics
+    // DFixedDiagnostics
     //   constructor: binds the embedded arrays as this sink's storage.
-    fixed_diagnostics() noexcept
+    DFixedDiagnostics() noexcept
     {
         d_parse_diag_sink_init(this, m_items, Items, m_text, Text);
     }
@@ -714,19 +714,19 @@ private:
 //------------------------------------------------------------------------------
 //   The claim this header makes is that its types cost nothing over the C
 // ones.  These assertions are that claim, checked.
-static_assert(sizeof(span) == sizeof(dj_parse_span),
+static_assert(sizeof(DSpan) == sizeof(dj_parse_span),
               "parse::span must be layout-identical to dj_parse_span");
-static_assert(alignof(span) == alignof(dj_parse_span),
+static_assert(alignof(DSpan) == alignof(dj_parse_span),
               "parse::span must be layout-identical to dj_parse_span");
-static_assert(std::is_standard_layout<span>::value,
+static_assert(std::is_standard_layout<DSpan>::value,
               "parse::span must remain standard-layout");
-static_assert(std::is_trivially_copyable<span>::value,
+static_assert(std::is_trivially_copyable<DSpan>::value,
               "parse::span must remain trivially copyable");
-static_assert(sizeof(diagnostics) == sizeof(dj_parse_diag_sink),
+static_assert(sizeof(DDiagnostics) == sizeof(dj_parse_diag_sink),
               "parse::diagnostics must add no data member");
-static_assert(alignof(diagnostics) == alignof(dj_parse_diag_sink),
+static_assert(alignof(DDiagnostics) == alignof(dj_parse_diag_sink),
               "parse::diagnostics must add no data member");
-static_assert(std::is_standard_layout<diagnostics>::value,
+static_assert(std::is_standard_layout<DDiagnostics>::value,
               "parse::diagnostics must remain standard-layout");
 
 NS_END  // parse

@@ -92,7 +92,7 @@
 * path:      /inc/djinterp/c/util/ostream/ostream.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -155,13 +155,17 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"  // framework root
 #include "../sink_common.h"  // struct dj_pack_sink, struct dj_pack_text
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX
+#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
 
 #if !defined(D_INLINE)
     #error "ostream.h needs D_INLINE; define it or set D_CFG_DEFINE_INLINE to 1"
 #endif  // D_INLINE
 
 D_EXTERN_C_BEGIN
+
+// forward declarations
+struct dj_ostream;
+struct dj_string;
 
 
 //==============================================================================
@@ -257,8 +261,6 @@ struct dj_ostream_info
     int32_t is_binary_safe;  // bytes arrive unaltered: no newline rewriting
     int32_t reserved;        // pad; 0
 };
-
-struct dj_ostream;
 
 // 1.2.2
 // dj_ostream_ops
@@ -803,11 +805,10 @@ d_ostream_cursor_take(
     struct dj_ostream* _os
 )
 {
-    struct dj_ostream_cursor cursor;
-
-    cursor.cur = _os->cur;
-    cursor.end = ( ((_os->flags & D_OSTREAM_LINE_BUFFERED) != 0) &&
-                   (_os->status == D_OSTREAM_OK) ) ? _os->limit : _os->end;
+    unsigned char*           end    =
+        ( ((_os->flags & D_OSTREAM_LINE_BUFFERED) != 0) &&
+          (_os->status == D_OSTREAM_OK) ) ? _os->limit : _os->end;
+    struct dj_ostream_cursor cursor = { _os->cur, end };
 
     return cursor;
 }
@@ -991,7 +992,7 @@ d_ostream_write_hex(
 // declares only where the build can spell one. Below it - ISO strict C++98
 // on a 32-bit target - they are absent (the owner's ruling of 2026.10.03 on
 // round 3's question 1, (a)); every C build has them.
-#if defined(INT64_MAX)
+#if RE_STD_HAS_INT64
 /**
  * @brief Writes an int64_t in decimal.
  *
@@ -1017,7 +1018,7 @@ d_ostream_write_uint64(
     struct dj_ostream* _os,
     uint64_t           _value
 );
-#endif  // INT64_MAX
+#endif  // RE_STD_HAS_INT64
 
 // 3.6    A producer's own failure
 //------------------------------------------------------------------------------
@@ -1108,7 +1109,7 @@ size_t
 d_ostream_written(
     const struct dj_ostream* _os
 );
-#if defined(INT64_MAX)
+#if RE_STD_HAS_INT64
 /**
  * @brief How many bytes the stream has accepted, as d_ostream_written, without
  *        the wrap: every byte, on every target.
@@ -1120,7 +1121,7 @@ uint64_t
 d_ostream_written64(
     const struct dj_ostream* _os
 );
-#endif  // INT64_MAX
+#endif  // RE_STD_HAS_INT64
 
 // 4.2    Capabilities
 //------------------------------------------------------------------------------
@@ -1244,8 +1245,6 @@ d_ostream_fixed_truncated(
 
 // 5.3    A dj_string
 //------------------------------------------------------------------------------
-struct dj_string;
-
 /**
  * @brief Makes a stream that appends to a dj_string, writing into its spare
  *        capacity in place.

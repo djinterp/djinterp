@@ -29,22 +29,21 @@
 * path:      /tests/djinterp/cpp/option/option_factory_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef DJINTERP_OPTION_FACTORY_TESTS_
 #define DJINTERP_OPTION_FACTORY_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
+#include <tuple>        // std::tuple, for the sections
+#include <type_traits>  // std::false_type, std::true_type
 // djinterp
 // djinterp [test] - framework runner
 // djinterp [option] - the header under test
-#include <djinterp/modules/test/cpp/test_defaults.hpp>
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DTest's specs and runners
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/option/option_factory.hpp"
+#include "../../../../inc/djinterp/cpp/option/option_factory.hpp"  // the header under test
 #endif  // !DTEST_SPEC_MODE
 
 NS_DJINTERP

@@ -1,68 +1,81 @@
 /*******************************************************************************
 * djinterp [meta]                                                     dtuple.hpp
 *
-* djinterp tuple module
-*   This header is intended to supplement the `std::tuple` general utility
-* library.
+* Compile-time operations on std::tuple types: build, split, select.
+*   It supplements the `std::tuple` general utility library with compile-time
+* tuple operations:
+*     - tuple construction (make_tuple_of, repeat)
+*     - type modifiers (DWrapAll, DToLvalueReference, DToPointer, and so on)
+*     - tuple joining and concatenation (tuple_join, tuple_concat)
+*     - element access (DTupleTypeAt, tuple_type_at_value)
+*     - type counting and removal (tuple_count_type, DTupleCountAndRemove)
+*     - tuple splitting (DTupleSplit, tuple_subsequence)
+*     - type transformation (tuple_apply_all, tuple_consolidate_types)
+*     - type selection utilities (DTypeCase, DTypeSelector)
+*     - 2D / jagged tuple support (is_2d_tuple, tuple_inner_sizes)
+*   first_arg, is_tuple, is_single_tuple_arg and to_tuple live in
+* type_traits.hpp, which this header includes.
+*   Portability. It uses env.h for language-level detection and
+* env_cpp_features.h for finer feature detection, and its metafunctions read
+* traits through `::value` rather than the `_v` forms. Its floor is C++14: below
+* it the header is empty.
 *
-*   All metafunctions herein are designed to work with C++11 and later, using
-* portable trait access patterns i.e. (`::value` instead of `_v` suffixes)
-* where appropriate.
+* HOW TO USE
+* ----------
+*   Include it and apply a metafunction to a tuple type or a pack: tuple_join<A,
+* B>, DTupleTypeAt<I, Ts...>, DTupleSplit, tuple_apply_all and the rest named in
+* the description; each reads through ::type or ::value.
 *
-*   compile-time tuple operations. It includes:
-*   - tuple joining and concatenation (tuple_join, tuple_concat)
-*   - element access (DTupleTypeAt, tuple_type_at_value)
-*   - type counting and removal (tuple_count_type, DTupleCountAndRemove)
-*   - tuple splitting (DTupleSplit, tuple_subsequence)
-*   - type transformation (tuple_apply_all, tuple_consolidate_types)
-*   - type selection utilities (DTypeCase, DTypeSelector)
-*   - 2D/jagged tuple support (is_2d_tuple, tuple_inner_sizes)
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-* PORTABILITY:
-*   version: C++11 or higher
-*   dependencies:
-*   - `env.h`:          for C++ version detection.
-*   - `cpp_features.h`: fine-grained C++ feature detection.
-*
-*   All metafunctions herein are designed to work with C++11 and later, using
-* portable trait access patterns i.e. (`::value` instead of `_v` suffixes)
-* where appropriate.
-*
-provides advanced tuple manipulation metafunctions for
-* compile-time tuple operations. It includes:
-*   - tuple joining and concatenation (tuple_join, tuple_concat)
-*   - element access (DTupleTypeAt, tuple_type_at_value)
-*   - type counting and removal (tuple_count_type, DTupleCountAndRemove)
-*   - tuple splitting (DTupleSplit, tuple_subsequence)
-*   - type transformation (tuple_apply_all, tuple_consolidate_types)
-*   - type selection utilities (DTypeCase, DTypeSelector)
-*
-*   PORTABILITY:
-*   This header uses env.h for C++ version detection and cpp_features.h for
-* fine-grained feature detection. All metafunctions use portable trait access
-* patterns (::value instead of _v suffixes) for compatibility with C++11 and
-* later.
-*
-* djinterp tuple utility header:
-*   This header provides tuple-related type trait utilities and metafunctions
-* for compile-time tuple manipulation. It includes:
-*   - tuple construction (make_tuple_of, repeat)
-*   - type modifiers (DWrapAll, DToLvalueReference, DToPointer, etc.)
-*
-*   Note: first_arg, is_tuple, is_single_tuple_arg, and to_tuple now live
-* in type_traits.hpp.
-*
-*   PORTABILITY:
-*   This header uses env.h for C++ version detection and cpp_features.h for
-* fine-grained feature detection. All metafunctions are designed to work with
-* C++11 and later, using portable trait access patterns.
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/dtuple.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.25
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  FORWARD DECLARATIONS
+    --------------------
+2.  PARAMETER PACK UTILITIES
+    ------------------------
+3.  TUPLE CONSTRUCTION
+    ------------------
+4.  TYPE MODIFIERS
+    --------------
+5.  TUPLE TRANSFORMATION
+    --------------------
+6.  ELEMENT ACCESS
+    --------------
+7.  TYPE COUNTING AND FILTERING
+    ---------------------------
+8.  TUPLE SPLITTING
+    ---------------
+9.  TUPLE UTILITIES
+    ---------------
+10. TYPE SELECTION
+    --------------
+11. TUPLE HOMOGENEITY
+    -----------------
+12. 2D TUPLE / JAGGED TUPLE SUPPORT
+    -------------------------------
+    1.  Uniform vs jagged 2D detection
+    2.  DTupleTotalElements
+    3.  tuple_common_element_type
+    4.  make_2d_tuple_of
+    5.  tuple_row_type / tuple_row_size
+13. TUPLE OF TUPLES TYPE RELATION TRAITS
+    ------------------------------------
+*/
 
 #ifndef DJINTERP_META_DTUPLE_HPP
 #define DJINTERP_META_DTUPLE_HPP 1
@@ -74,24 +87,25 @@ provides advanced tuple manipulation metafunctions for
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <algorithm>
-#include <array>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <array>        // std::array
+#include <tuple>        // std::tuple, std::tuple_size, std::get
+#include <type_traits>  // std::integral_constant, std::true_type
+#include <utility>      // std::index_sequence, std::forward
 // djinterp
-#include "../djinterp.hpp"
-#include "./type_utility.hpp"  // repeat_type_t, clean_t
-#include "./type_traits.hpp"
-#include "./trait_detect.hpp"   // D_TYPE_TRAIT_TYPE_ALIAS, _TRUE_AS, _IS_SPECIALIZATION_OF_AS
+#include "../djinterp.hpp"        // framework root
+#include "./type_utility.hpp"     // repeat_type_t, clean_t
+#include "./type_traits.hpp"      // to_tuple, is_tuple, to_tuple_t
+#include "./trait_detect.hpp"     // D_TYPE_TRAIT_TYPE_ALIAS, _TRUE_AS,
+                                  // _IS_SPECIALIZATION_OF_AS
 #include "./tuple_partition.hpp"  // internal::sum_sizes
 
 
 NS_DJINTERP
 
-// =========================================================================
-// FORWARD DECLARATIONS
-// =========================================================================
+
+//==============================================================================
+// 1.  FORWARD DECLARATIONS
+//==============================================================================
 // Note: first_arg, is_tuple, is_single_tuple_arg, and to_tuple are defined
 // in type_traits.hpp (included above).
 
@@ -130,7 +144,7 @@ constexpr bool is_tuple_single_arg_v = is_tuple_single_arg<Types...>::value;
 
 
 //==============================================================================
-// 5.  TUPLE CONSTRUCTION
+// 3.  TUPLE CONSTRUCTION
 //==============================================================================
 
 // make_tuple_of
@@ -185,7 +199,7 @@ using make_tuple_of_t = typename make_tuple_of<Type, Count>::type;
 
 
 //==============================================================================
-// 6.  TYPE MODIFIERS
+// 4.  TYPE MODIFIERS
 //==============================================================================
 
 // DWrapAll
@@ -285,7 +299,7 @@ NS_INTERNAL
     // tuple_join_helper
     //   internal helper: flattens a `std::tuple` whose elements may be
     // `std::tuple<...>` or single types, producing one `std::tuple<...>`.
-    template<typename Tuple,
+    template<typename    Tuple,
              typename... Types>
     struct tuple_join_helper;
 
@@ -302,7 +316,9 @@ NS_INTERNAL
              typename... Types>
     struct tuple_join_helper<std::tuple<std::tuple<Head...>, Tail...>, Types...>
     {
-        using type = typename tuple_join_helper<std::tuple<Tail...>, Types..., Head...>::type;
+        using type = typename tuple_join_helper<std::tuple<Tail...>,
+                                                Types...,
+                                                Head...>::type;
     };
 
     // case: head is a single type => append it
@@ -311,7 +327,9 @@ NS_INTERNAL
              typename... Types>
     struct tuple_join_helper<std::tuple<Head, Tail...>, Types...>
     {
-        using type = typename tuple_join_helper<std::tuple<Tail...>, Types..., Head>::type;
+        using type = typename tuple_join_helper<std::tuple<Tail...>,
+                                                Types...,
+                                                Head>::type;
     };
 NS_END  // internal
 
@@ -322,12 +340,13 @@ NS_END  // internal
 template<typename... Tuples>
 struct tuple_join
 {
-    using type = typename internal::tuple_join_helper<std::tuple<Tuples...>>::type;
+    using type =
+        typename internal::tuple_join_helper<std::tuple<Tuples...>>::type;
 };
 
 
 //==============================================================================
-// 2.  TUPLE TRANSFORMATION
+// 5.  TUPLE TRANSFORMATION
 //==============================================================================
 
 // tuple_apply_all (internal helper)
@@ -349,7 +368,9 @@ NS_INTERNAL
              typename                       Head,
              typename...                    Tails,
              typename...                    Types>
-    struct tuple_apply_all_helper<UnaryTrait, std::tuple<Head, Tails...>, Types...>
+    struct tuple_apply_all_helper<UnaryTrait,
+                                  std::tuple<Head, Tails...>,
+                                  Types...>
     {
         using type = typename tuple_apply_all_helper<
             UnaryTrait,
@@ -381,7 +402,7 @@ using tuple_apply_all_t = typename tuple_apply_all<UnaryTrait, Types...>::type;
 
 
 //==============================================================================
-// 3.  ELEMENT ACCESS
+// 6.  ELEMENT ACCESS
 //==============================================================================
 
 // DTupleTypeAt (internal helper)
@@ -396,7 +417,8 @@ NS_INTERNAL
     {
         using type = Head;
 
-        static constexpr
+        static
+        constexpr
         auto value(
             const std::tuple<Head, Tail...>& _t
         )
@@ -410,7 +432,8 @@ NS_INTERNAL
              typename... Tail>
     struct tuple_type_at_helper<Index, std::tuple<Head, Tail...>>
     {
-        using type = typename tuple_type_at_helper<Index - 1, std::tuple<Tail...>>::type;
+        using type =
+            typename tuple_type_at_helper<Index - 1, std::tuple<Tail...>>::type;
 
         // `value` mirrors the base-case specialization above so that
         // `tuple_type_at_value<Index>(_t)` works for any in-bounds
@@ -424,7 +447,8 @@ NS_INTERNAL
         // level (the recursion is purely over `Index`, not over a
         // tail view of the tuple), `std::get<Index>(_t)` is the
         // direct and correct retrieval.
-        static constexpr
+        static
+        constexpr
         auto value(
             const std::tuple<Head, Tail...>& _t
         )
@@ -449,7 +473,8 @@ private:
                     "equal to the tuple size of type parameter `Tuple`.");
 
 public:
-    using type = typename internal::tuple_type_at_helper<Index, tuple_type>::type;
+    using type =
+        typename internal::tuple_type_at_helper<Index, tuple_type>::type;
 };
 
 // tuple_type_at_t
@@ -463,7 +488,8 @@ using tuple_type_at_t = typename DTupleTypeAt<Index, Types...>::type;
 template<std::size_t Index,
          typename    Tuple>
 constexpr
-auto tuple_type_at_value(
+auto
+tuple_type_at_value(
     const Tuple& _t
 )
 {
@@ -473,8 +499,10 @@ auto tuple_type_at_value(
 // tuple_concat
 //   function: concatenates multiple tuples at compile-time.
 template<typename... Tuples>
-static constexpr
-auto tuple_concat(
+static
+constexpr
+auto
+tuple_concat(
     Tuples&&... _tuples
 )
 {
@@ -483,13 +511,13 @@ auto tuple_concat(
 
 
 //==============================================================================
-// 4.  TYPE COUNTING AND FILTERING
+// 7.  TYPE COUNTING AND FILTERING
 //==============================================================================
 
 // tuple_consolidate_types (internal helper)
 NS_INTERNAL
 
-    template<typename Tuple,
+    template<typename    Tuple,
              typename... Result>
     struct tuple_consolidate_types_helper;
 
@@ -531,7 +559,8 @@ struct tuple_consolidate_types
 // tuple_consolidate_types_t
 //   alias template: shorthand for `tuple_consolidate_types<...>::type`.
 template<typename... Types>
-using tuple_consolidate_types_t = typename tuple_consolidate_types<Types...>::type;
+using tuple_consolidate_types_t =
+    typename tuple_consolidate_types<Types...>::type;
 
 // DTupleCountAndRemove (internal helper)
 NS_INTERNAL
@@ -544,7 +573,10 @@ NS_INTERNAL
     template<typename    Type,
              std::size_t Count,
              typename... Filtered>
-    struct tuple_count_and_remove_helper<Type, std::tuple<>, Count, std::tuple<Filtered...>>
+    struct tuple_count_and_remove_helper<Type,
+                                         std::tuple<>,
+                                         Count,
+                                         std::tuple<Filtered...>>
     {
         static constexpr std::size_t value = Count;
         using type = std::tuple<Filtered...>;
@@ -555,12 +587,21 @@ NS_INTERNAL
              typename... Tail,
              std::size_t Count,
              typename... Filtered>
-    struct tuple_count_and_remove_helper<Type, std::tuple<Head, Tail...>, Count, std::tuple<Filtered...>>
+    struct tuple_count_and_remove_helper<Type,
+                                         std::tuple<Head, Tail...>,
+                                         Count,
+                                         std::tuple<Filtered...>>
     {
         using recursive_type = std::conditional_t<
             std::is_same<Type, Head>::value,
-            tuple_count_and_remove_helper<Type, std::tuple<Tail...>, Count + 1, std::tuple<Filtered...>>,
-            tuple_count_and_remove_helper<Type, std::tuple<Tail...>, Count, std::tuple<Filtered..., Head>>
+            tuple_count_and_remove_helper<Type,
+                                          std::tuple<Tail...>,
+                                          Count + 1,
+                                          std::tuple<Filtered...>>,
+            tuple_count_and_remove_helper<Type,
+                                          std::tuple<Tail...>,
+                                          Count,
+                                          std::tuple<Filtered..., Head>>
         >;
 
         using                        type  = typename recursive_type::type;
@@ -592,14 +633,16 @@ public:
 //   alias template: shorthand for `DTupleCountAndRemove<...>::type`.
 template<typename    Type,
          typename... Types>
-using tuple_count_and_remove_t = typename DTupleCountAndRemove<Type, Types...>::type;
+using tuple_count_and_remove_t =
+    typename DTupleCountAndRemove<Type, Types...>::type;
 
 // tuple_count_and_remove_v
 //
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename    Type,
              typename... Types>
-    constexpr std::size_t tuple_count_and_remove_v = DTupleCountAndRemove<Type, Types...>::value;
+    constexpr std::size_t tuple_count_and_remove_v =
+        DTupleCountAndRemove<Type, Types...>::value;
 #endif
 
 // tuple_count_type (internal helper)
@@ -669,12 +712,13 @@ struct tuple_count_type
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename    Type,
                 typename... Types>
-    constexpr std::size_t tuple_count_type_v = tuple_count_type<Type, Types...>::value;
+    constexpr std::size_t tuple_count_type_v =
+        tuple_count_type<Type, Types...>::value;
 #endif
 
 
 //==============================================================================
-// 5.  TUPLE SPLITTING
+// 8.  TUPLE SPLITTING
 //==============================================================================
 
 // DTupleSplit (internal helper)
@@ -705,7 +749,9 @@ NS_INTERNAL
                               std::tuple<Type, After...>,
                               std::enable_if_t<(Index > 0)>>
     {
-        using type = tuple_split_helper<Index - 1, std::tuple<Before..., Type>, std::tuple<After...>>;
+        using type = tuple_split_helper<Index - 1,
+                                        std::tuple<Before..., Type>,
+                                        std::tuple<After...>>;
 
         using before = typename type::before;
         using after  = typename type::after;
@@ -727,10 +773,13 @@ struct DTupleSplit
 private:
     using tuple_type = to_tuple_t<Types...>;
     static_assert((Index <= std::tuple_size<tuple_type>::value),
-                    "`Index` must be less than or equal to the `std::tuple` size.");
+                  "`Index` must be less than or equal to the `std::tuple` "
+                  "size.");
 
 public:
-    using type   = internal::tuple_split_helper<Index, std::tuple<>, tuple_type>;
+    using type   = internal::tuple_split_helper<Index,
+                                                std::tuple<>,
+                                                tuple_type>;
     using before = typename type::before;
     using after  = typename type::after;
 };
@@ -762,10 +811,11 @@ using tuple_split_t = typename DTupleSplit<Index, Tuple>::type;
 // instantiation depth from O(tuple_size) to O(1).
 NS_INTERNAL
 
-    template<std::size_t Start,
-             typename    Tuple,
+    template<std::size_t    Start,
+             typename       Tuple,
              std::size_t... Is>
-    auto tuple_subsequence_select(
+    auto
+    tuple_subsequence_select(
         std::index_sequence<Is...>
     ) -> std::tuple<typename std::tuple_element< (Start + Is), Tuple>::type...>;
 
@@ -804,7 +854,7 @@ using tuple_subsequence_t = typename tuple_subsequence<Start, End, Tuple>::type;
 
 
 //==============================================================================
-// 6.  TUPLE UTILITIES
+// 9.  TUPLE UTILITIES
 //==============================================================================
 
 // tuple_to_pack (internal helper)
@@ -813,7 +863,8 @@ NS_INTERNAL
     template<typename       Tuple,
              typename       Fn,
              std::size_t... I>
-    void tuple_to_pack_helper(
+    void
+    tuple_to_pack_helper(
         Tuple&& _tuple,
         Fn&&    _func,
         std::index_sequence<I...>
@@ -829,12 +880,14 @@ NS_END  // internal
 // as arguments.
 template<typename Tuple,
          typename Fn>
-void tuple_to_pack(
+void
+tuple_to_pack(
     Tuple&& _tuple,
     Fn&&    _func
 )
 {
-    constexpr std::size_t N = std::tuple_size<typename std::decay<Tuple>::type>::value;
+    constexpr std::size_t N =
+        std::tuple_size<typename std::decay<Tuple>::type>::value;
     internal::tuple_to_pack_helper(
         std::forward<Tuple>(_tuple),
         std::forward<Fn>(_func),
@@ -844,7 +897,7 @@ void tuple_to_pack(
 
 
 //==============================================================================
-// 7.  TYPE SELECTION
+// 10.  TYPE SELECTION
 //==============================================================================
 
 // DTypeCase
@@ -885,7 +938,8 @@ private:
     using next_selector = DTypeSelector<RestTypeCases...>;
 
 public:
-    using type = std::conditional_t<Condition, Type, typename next_selector::type>;
+    using type =
+        std::conditional_t<Condition, Type, typename next_selector::type>;
     static constexpr bool matched = (Condition || next_selector::matched);
 };
 
@@ -903,7 +957,7 @@ using type_select_t = typename DTypeSelector<TypeCases...>::type;
 
 
 //==============================================================================
-// 8.  TUPLE HOMOGENEITY
+// 11.  TUPLE HOMOGENEITY
 //==============================================================================
 
 // is_tuple_homogeneous
@@ -935,8 +989,11 @@ constexpr bool is_tuple_homogeneous_v = is_tuple_homogeneous<Tuple>::value;
 // is_homogeneous
 //   function: runtime helper to check tuple homogeneity.
 template<typename... Types>
-static inline constexpr
-bool is_homogeneous(
+static
+inline
+constexpr
+bool
+is_homogeneous(
     std::tuple<Types...> const&
 )
 {
@@ -945,7 +1002,7 @@ bool is_homogeneous(
 
 
 //==============================================================================
-// 9.  2D TUPLE / JAGGED TUPLE SUPPORT
+// 12.  2D TUPLE / JAGGED TUPLE SUPPORT
 //==============================================================================
 
 // is_2d_tuple (internal helper)
@@ -1071,17 +1128,16 @@ private:
     using tail_flat = typename tuple_flatten_types<std::tuple<Rest...>>::type;
 
 public:
-    using type = typename tuple_join<std::tuple<InnerTypes...>, tail_flat>::type;
+    using type =
+        typename tuple_join<std::tuple<InnerTypes...>, tail_flat>::type;
 };
 
 // tuple_flatten_types_t
 //   type: convenience alias for tuple_flatten_types<...>::type.
 D_TYPE_TRAIT_TYPE_ALIAS(tuple_flatten_types)
 
-// -------------------------------------------------------------------------
-//  uniform vs jagged 2D detection
-// -------------------------------------------------------------------------
-
+// 12.1   Uniform vs jagged 2D detection
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     // all_sizes_equal
@@ -1137,7 +1193,8 @@ NS_INTERNAL
     // `true` specialization is the only one that ever touches the
     // helper, and is only reachable when `is_2d_tuple<Tuple>::value`
     // has already been confirmed.
-    template<typename Tuple, bool Is2D>
+    template<typename Tuple,
+             bool     Is2D>
     struct uniform_2d_dispatch : std::false_type
     {};
 
@@ -1191,10 +1248,8 @@ struct is_jagged_tuple<std::tuple<Rows...>>
     constexpr bool is_jagged_tuple_v = is_jagged_tuple<Tuple>::value;
 #endif
 
-// -------------------------------------------------------------------------
-//  DTupleTotalElements
-// -------------------------------------------------------------------------
-
+// 12.2   DTupleTotalElements
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     // sum_sizes_from_seq
@@ -1227,10 +1282,8 @@ struct DTupleTotalElements
         DTupleTotalElements<Tuple>::value;
 #endif
 
-// -------------------------------------------------------------------------
-//  tuple_common_element_type
-// -------------------------------------------------------------------------
-
+// 12.3   tuple_common_element_type
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     // common_type_from_tuple
@@ -1272,14 +1325,12 @@ struct tuple_common_element_type
 //   type: convenience alias for tuple_common_element_type<...>::type.
 D_TYPE_TRAIT_TYPE_ALIAS(tuple_common_element_type)
 
-// -------------------------------------------------------------------------
-//  make_2d_tuple_of
-// -------------------------------------------------------------------------
-
+// 12.4   make_2d_tuple_of
+//------------------------------------------------------------------------------
 // make_2d_tuple_of
 //   trait: constructs a 2D tuple type from a single element type and a
 // pack of row sizes. Given type `T` and sizes `N1, N2, ..., Nk` produces
-// `std::tuple<repeat_type_t<T, N1>, repeat_type_t<T, N2>, ..., repeat_type_t<T, Nk>>`,
+//     `std::tuple<repeat_type_t<T, N1>, ..., repeat_type_t<T, Nk>>`,
 // i.e. a 2D tuple of `T` with k rows of the specified widths.
 //
 //   When all `Ni` are equal, the result is a uniform 2D tuple; when they
@@ -1297,10 +1348,8 @@ template<typename       Type,
          std::size_t... RowSizes>
 using make_2d_tuple_of_t = typename make_2d_tuple_of<Type, RowSizes...>::type;
 
-// -------------------------------------------------------------------------
-//  tuple_row_type / tuple_row_size
-// -------------------------------------------------------------------------
-
+// 12.5   tuple_row_type / tuple_row_size
+//------------------------------------------------------------------------------
 // tuple_row_type
 //   trait: extracts the row (inner tuple) type at a given index from a
 // 2D tuple. The result is `clean_t`-stripped so callers reliably receive
@@ -1343,9 +1392,10 @@ struct tuple_row_size
         tuple_row_size<RowIndex, Tuple>::value;
 #endif
 
-// =========================================================================
-// [extra] TUPLE OF TUPLES TYPE RELATION TRAITS
-// =========================================================================
+
+//==============================================================================
+// 13.  TUPLE OF TUPLES TYPE RELATION TRAITS
+//==============================================================================
 
 // normalize_tuple
 //   type trait: maps `std::tuple<Ts...>` to `std::tuple<clean_t<Ts>...>`.
@@ -1372,9 +1422,9 @@ template<typename Type>
 struct tuple_all_elements_same_as<std::tuple<>, Type> : std::true_type
 {};
 
-template<typename Head,
+template<typename    Head,
          typename... Tail,
-         typename Type>
+         typename    Type>
 struct tuple_all_elements_same_as<std::tuple<Head, Tail...>, Type>
     : std::integral_constant<bool,
         std::is_same<clean_t<Head>, Type>::value &&
@@ -1407,7 +1457,8 @@ NS_INTERNAL
              typename... Tail>
     struct all_inners_empty<Head, Tail...>
         : std::integral_constant<bool,
-            inner_is_empty_tuple<Head>::value && all_inners_empty<Tail...>::value>
+            ( (inner_is_empty_tuple<Head>::value) &&
+              (all_inners_empty<Tail...>::value) )>
     {};
 
     // inner_nonempty_all_elements_same
@@ -1427,13 +1478,13 @@ NS_INTERNAL
     {};
 
     // all_inners_nonempty_all_elements_same
-    template<typename Type,
-                typename... Inners>
+    template<typename    Type,
+             typename... Inners>
     struct all_inners_nonempty_all_elements_same : std::true_type
     {};
 
-    template<typename Type,
-             typename Head,
+    template<typename    Type,
+             typename    Head,
              typename... Tail>
     struct all_inners_nonempty_all_elements_same<Type, Head, Tail...>
         : std::integral_constant<bool,
@@ -1460,21 +1511,27 @@ struct all_inner_tuple_elements_one_type<std::tuple<std::tuple<>, Inners...>>
     : std::integral_constant<bool, internal::all_inners_empty<Inners...>::value>
 {};
 
-// first inner is non-empty => all inners non-empty tuples and all elements match
+// first inner is non-empty => all inners non-empty tuples and all elements
+// match
 template<typename    E0,
          typename... Erest,
          typename... Inners>
-struct all_inner_tuple_elements_one_type<std::tuple<std::tuple<E0, Erest...>, Inners...>>
+struct all_inner_tuple_elements_one_type<
+    std::tuple<std::tuple<E0, Erest...>, Inners...>>
     : std::integral_constant<bool,
-        tuple_all_elements_same_as<std::tuple<E0, Erest...>, clean_t<E0>>::value &&
-        internal::all_inners_nonempty_all_elements_same<clean_t<E0>, Inners...>::value>
+        ( (tuple_all_elements_same_as<std::tuple<E0, Erest...>,
+                                      clean_t<E0>>::value) &&
+          (internal::all_inners_nonempty_all_elements_same<
+               clean_t<E0>,
+               Inners...>::value) )>
 {};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     // all_inner_tuple_elements_one_type_v
     //
     template<typename Outer>
-    constexpr bool all_inner_tuple_elements_one_type_v = all_inner_tuple_elements_one_type<Outer>::value;
+    constexpr bool all_inner_tuple_elements_one_type_v =
+        all_inner_tuple_elements_one_type<Outer>::value;
 #endif
 
 NS_END  // djinterp

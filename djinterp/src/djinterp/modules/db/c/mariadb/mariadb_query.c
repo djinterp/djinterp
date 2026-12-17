@@ -34,9 +34,10 @@
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*
 #include "../../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
-#include "../db_internal.h"  // dj_internal_db_buffer
+#include "../db_internal.h"                            // dj_internal_db_buffer
 #include "../../../../../../inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h"  // D_INTERNAL_MARIADB
-#include "./mariadb_internal.h"  // mysql.h, the floor, the plumbing
+#include "./mariadb_internal.h"                        // mysql.h, the floor,
+                                                       // the plumbing
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
@@ -607,6 +608,96 @@ char* d_mariadb_quote_literal(
 
 // 2.1    Setting and clearing
 //------------------------------------------------------------------------------
+#if (D_INTERNAL_MARIADB_QUERY_ATTRIBUTES == 1)
+/*
+d_internal_mariadb_attribute_put
+  A value put in place for d_mariadb_set_query_attribute: the new value of
+the attribute at _at, the one it replaces kept, or, _at past the last, a
+new attribute, its name copied. Running out of memory changes nothing, and
+leaves the value to its caller.
+*/
+static bool
+d_internal_mariadb_attribute_put(
+    struct dj_mariadb*                    _db,
+    const char*                           _name,
+    size_t                                _at,
+    char*                                 _value,
+    size_t                                _length,
+    struct dj_internal_mariadb_attribute* _kept
+)
+{
+    if (_at < _db->attribute_count)
+    {
+        *_kept                      = _db->attributes[_at];
+        _db->attributes[_at].value  = _value;
+        _db->attributes[_at].length = (unsigned long)_length;
+
+        return true;
+    }
+
+    char* const                                name  =
+        d_internal_mariadb_copy(_name, strlen(_name));
+    struct dj_internal_mariadb_attribute* const grown =
+        (struct dj_internal_mariadb_attribute*)realloc(
+            _db->attributes,
+            (_db->attribute_count + 1u) * sizeof(*grown));
+
+    // the array keeps what it held when it cannot grow
+    if (grown)
+    {
+        _db->attributes = grown;
+    }
+
+    if ( (!name) ||
+         (!grown) )
+    {
+        free(name);
+
+        return false;
+    }
+
+    grown[_at].name   = name;
+    grown[_at].value  = _value;
+    grown[_at].length = (unsigned long)_length;
+    ++_db->attribute_count;
+
+    return true;
+}
+
+/*
+d_internal_mariadb_attribute_undo
+  The attributes as they were before d_internal_mariadb_attribute_put, bound
+again: the kept value back, or the new attribute gone, its name freed; the
+value put stays its caller's. Where even binding them again fails, none are
+left, in the layer or the client.
+*/
+static void
+d_internal_mariadb_attribute_undo(
+    struct dj_mariadb*                          _db,
+    size_t                                      _at,
+    const struct dj_internal_mariadb_attribute* _kept
+)
+{
+    if (_kept->value)
+    {
+        _db->attributes[_at] = *_kept;
+    }
+    else
+    {
+        --_db->attribute_count;
+        free(_db->attributes[_at].name);
+    }
+
+    if (d_internal_mariadb_bind_attributes(_db) != 0)
+    {
+        (void)mysql_bind_param(_db->native, 0u, NULL, NULL);
+        d_internal_mariadb_attributes_release(_db);
+    }
+
+    return;
+}
+#endif  // D_INTERNAL_MARIADB_QUERY_ATTRIBUTES
+
 /*
 d_mariadb_set_query_attribute
   The value's copy is made first, and the name's where the name is new, so
@@ -663,40 +754,12 @@ int d_mariadb_set_query_attribute(
     struct dj_internal_mariadb_attribute kept = { NULL, NULL, 0ul };
 
     // a new value for a name set before, or a new attribute
-    if (at < _db->attribute_count)
+    if (!d_internal_mariadb_attribute_put(_db, _name, at, value, length,
+                                          &kept))
     {
-        kept                          = _db->attributes[at];
-        _db->attributes[at].value     = value;
-        _db->attributes[at].length    = (unsigned long)length;
-    }
-    else
-    {
-        char* const                                name  =
-            d_internal_mariadb_copy(_name, strlen(_name));
-        struct dj_internal_mariadb_attribute* const grown =
-            (struct dj_internal_mariadb_attribute*)realloc(
-                _db->attributes,
-                (_db->attribute_count + 1u) * sizeof(*grown));
+        free(value);
 
-        // the array keeps what it held when it cannot grow
-        if (grown)
-        {
-            _db->attributes = grown;
-        }
-
-        if ( (!name) ||
-             (!grown) )
-        {
-            free(name);
-            free(value);
-
-            return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
-        }
-
-        grown[at].name   = name;
-        grown[at].value  = value;
-        grown[at].length = (unsigned long)length;
-        ++_db->attribute_count;
+        return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
     }
 
     const int result = d_internal_mariadb_bind_attributes(_db);
@@ -710,23 +773,8 @@ int d_mariadb_set_query_attribute(
     }
 
     // as they were, bound again
-    if (kept.value)
-    {
-        _db->attributes[at] = kept;
-    }
-    else
-    {
-        --_db->attribute_count;
-        free(_db->attributes[at].name);
-    }
-
+    d_internal_mariadb_attribute_undo(_db, at, &kept);
     free(value);
-
-    if (d_internal_mariadb_bind_attributes(_db) != 0)
-    {
-        (void)mysql_bind_param(_db->native, 0u, NULL, NULL);
-        d_internal_mariadb_attributes_release(_db);
-    }
 
     return result;
 #else
@@ -917,6 +965,72 @@ int d_internal_mariadb_give_rows(
 }
 
 /*
+d_internal_mariadb_next_begin
+  Stage 0 of d_internal_mariadb_next_advance: the first statement's answer
+begun where the send left it unread; a failure deferred from the send
+given; the current result given, if it has not been; or the next result
+begun, where there is one, and none left is D_DB_NOT_FOUND, the reply's end
+then saying what it carried. 0 goes on at once with the stage it sets.
+*/
+static
+int d_internal_mariadb_next_begin(
+    struct dj_mariadb*    _db,
+    struct dj_db_pending* _pending
+)
+{
+    struct dj_internal_mariadb_async* const async  = _db->async;
+    MYSQL* const                           native = _db->native;
+
+    // the first statement's answer, still to read
+    if (async->unread)
+    {
+        async->stage = 6;
+
+        return d_internal_mariadb_step(_db,
+                                       D_INTERNAL_MARIADB_STEP_READ,
+                                       _pending);
+    }
+
+    // the first statement's failure, read with the send
+    if (async->deferred != 0)
+    {
+        const int failure = async->deferred;
+
+        async->deferred = 0;
+        async->results  = false;
+        d_internal_mariadb_replied(_db, false);
+
+        return failure;
+    }
+
+    // the current result, still to give
+    if (!async->given)
+    {
+        async->stage = 3;
+
+        return 0;
+    }
+
+    // none left
+    if (!mysql_more_results(native))
+    {
+        async->results = false;
+        d_internal_mariadb_replied(
+            _db,
+            ( (mysql_field_count(native) == 0u) ||
+              (d_internal_mariadb_rows_end_ok(_db)) ));
+
+        return D_DB_NOT_FOUND;
+    }
+
+    async->stage = 2;
+
+    return d_internal_mariadb_step(_db,
+                                   D_INTERNAL_MARIADB_STEP_NEXT,
+                                   _pending);
+}
+
+/*
 d_internal_mariadb_next_advance
   0, the first statement's answer begun where the send left it unread (stage
 6 its answer: a failure ends the results); a failure deferred from the send
@@ -940,69 +1054,17 @@ int d_internal_mariadb_next_advance(
         switch (async->stage)
         {
             case 0:
-                // the first statement's answer, still to read
-                if (async->unread)
+            {
+                const int begun = d_internal_mariadb_next_begin(_db,
+                                                                _pending);
+
+                if (begun != 0)
                 {
-                    async->stage = 6;
-
-                    const int reading = d_internal_mariadb_step(
-                                            _db,
-                                            D_INTERNAL_MARIADB_STEP_READ,
-                                            _pending);
-
-                    if (reading != 0)
-                    {
-                        return reading;
-                    }
-
-                    continue;
-                }
-
-                // the first statement's failure, read with the send
-                if (async->deferred != 0)
-                {
-                    const int failure = async->deferred;
-
-                    async->deferred = 0;
-                    async->results  = false;
-                    d_internal_mariadb_replied(_db, false);
-
-                    return failure;
-                }
-
-                // the current result, still to give
-                if (!async->given)
-                {
-                    async->stage = 3;
-
-                    continue;
-                }
-
-                // none left
-                if (!mysql_more_results(native))
-                {
-                    async->results = false;
-                    d_internal_mariadb_replied(
-                        _db,
-                        ( (mysql_field_count(native) == 0u) ||
-                          (d_internal_mariadb_rows_end_ok(_db)) ));
-
-                    return D_DB_NOT_FOUND;
-                }
-
-                async->stage = 2;
-
-                const int stepped = d_internal_mariadb_step(
-                                        _db,
-                                        D_INTERNAL_MARIADB_STEP_NEXT,
-                                        _pending);
-
-                if (stepped != 0)
-                {
-                    return stepped;
+                    return begun;
                 }
 
                 continue;
+            }
 
             case 2:
                 // a failure, none after all, or the next result

@@ -1,80 +1,72 @@
 /*******************************************************************************
 * djinterp [container]                                           text_buffer.hpp
 *
-* Concrete text buffer for the djinterp container framework.
-*   A text buffer is a growable, staged accumulator for character data.
-* It satisfies the canonical text contract defined by
-* container_text_traits.hpp:
+* DTextBuffer: a growable, null-terminated text accumulator.
+*   A text buffer is a growable, staged accumulator for character data. It
+* satisfies the canonical text contract defined by container_text_traits.hpp:
+*     text:    std::string to_text() const
+*     stream:  std::size_t stream_to(char* _buf, std::size_t _cap) const
+* and additionally provides to_string(), operator<<(ostream), c_str(), and the
+* full container iteration protocol (begin/end, value_type, data, size,
+* capacity, etc.).
+*   The buffer always maintains a null terminator after the last written byte.
+* The null is not counted in size() but is always present in storage, making
+* c_str() a const O(1) operation.
+*   Text-specific operations include string and character append, line-oriented
+* append, formatted append (printf-style), and delimiter-based joining.
+*   Growth and cursor policies are inherited from buffer.hpp via DBufferBase.
+* The default configuration is exponential growth with a write-only cursor,
+* which suits the typical "accumulate then consume" text workflow.
+*   Trait satisfaction:
+*     has_to_text_method_v    - yes (to_text)
+*     has_stream_to_method_v  - yes (stream_to)
+*     has_to_string_method_v  - yes (to_string)
+*     is_ostream_insertable_v - yes (operator<<)
+*     has_data_accessor_v     - yes (data)
+*     has_size_accessor_v     - yes (max_size)
+*     has_capacity_accessor_v - yes (capacity)
+*     is_iterable_container_v - yes (begin/end)
+*     has_push_back_v         - yes (push_back)
+*     has_clear_v             - yes (clear)
+*     container_text_strategy_v   -> DTextStrategy::native
+*     container_stream_strategy_v -> DStreamStrategy::native
 *
-*   TEXT:    std::string to_text() const
-*   STREAM: std::size_t stream_to(char* _buf,
-*                                  std::size_t _cap) const
+* HOW TO USE
+* ----------
+*   Include it and append strings, characters, lines, formatted text or joined
+* ranges, then read it with to_text(), c_str(), stream_to or operator<<.
 *
-*   and additionally provides to_string(), operator<<(ostream),
-* c_str(), and the full container iteration protocol (begin/end,
-* value_type, data, size, capacity, etc.).
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   The buffer always maintains a null terminator after the last
-* written byte.  The null is not counted in size() but is always
-* present in storage, making c_str() a const O(1) operation.
-*
-*   Text-specific operations include string and character append,
-* line-oriented append, formatted append (printf-style), and
-* delimiter-based joining.
-*
-*   Growth and cursor policies are inherited from buffer.hpp via
-* DBufferBase.  The default configuration is exponential growth
-* with a write-only cursor, which suits the typical "accumulate
-* then consume" text workflow.
-*
-* TRAIT SATISFACTION:
-*   has_to_text_method_v    — yes (to_text)
-*   has_stream_to_method_v  — yes (stream_to)
-*   has_to_string_method_v  — yes (to_string)
-*   is_ostream_insertable_v — yes (operator<<)
-*   has_data_accessor_v     — yes (data)
-*   has_size_accessor_v     — yes (max_size)
-*   has_capacity_accessor_v — yes (capacity)
-*   is_iterable_container_v — yes (begin/end)
-*   has_push_back_v         — yes (push_back)
-*   has_clear_v             — yes (clear)
-*
-*   container_text_strategy_v  → DTextStrategy::native
-*   container_stream_strategy_v→ DStreamStrategy::native
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/buffer/text_buffer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    text_buffer Class
-      -----------------
-
-      I.a   Type Aliases and CRTP Contract
-
-      I.b   Construction and Destruction
-
-      I.c   Move and Copy
-
-      I.d   Text Append Operations
-
-      I.e   Formatted Append
-
-      I.f   Canonical Text Contract
-
-      I.g   String Extraction
-
-      I.h   Container Protocol
-
-      I.i   Ostream Integration
-
-II.   Factory Functions
-      -----------------
+1.  text_buffer CLASS
+    -----------------
+    1.  Type Aliases and CRTP Contract
+    2.  Construction and Destruction
+    3.  Move and Copy
+    4.  Text Append Operations
+    5.  Formatted Append
+    6.  Canonical Text Contract
+    7.  String Extraction
+    8.  Container Protocol
+    9.  Ostream Integration
+2.  FACTORY FUNCTIONS
+    -----------------
 */
 
 #ifndef DJINTERP_CONTAINER_BUFFER_TEXT_BUFFER_HPP
@@ -83,32 +75,30 @@ II.   Factory Functions
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
-#include "../../../env/env.h"  // D_ENV_LANG_*
+#include "../../../env/env.h"            // D_ENV_LANG_*
 #include "../../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>
-#include <cstdarg>
-#include <cstddef>
-#include <cstdio>
-#include <cstdlib>  // std::abort
-#include <cstring>
-#include <iterator>
-#include <limits>
-#include <new>
-#include <ostream>
+#include <algorithm>  // std::min
+#include <cstdarg>    // va_list, va_start, va_copy, va_end
+#include <cstddef>    // std::size_t, std::ptrdiff_t
+#include <cstdio>     // std::vsnprintf
+#include <cstdlib>    // std::abort
+#include <cstring>    // std::memcpy, std::strlen, std::memset
+#include <iterator>   // std::reverse_iterator
+#include <limits>     // std::numeric_limits
+#include <new>        // std::nothrow
+#include <ostream>    // std::ostream
 #include <stdexcept>  // std::out_of_range
-#include <string>
-#include <type_traits>
-#include <utility>
+#include <string>     // std::string
 // djinterp
-#include "../../djinterp.hpp"
-#include "buffer.hpp"
+#include "../../djinterp.hpp"  // framework root
+#include "buffer.hpp"          // DBufferBase, DDefaultGrowthPolicy
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std
-    #include <string_view>
+    #include <string_view>  // std::string_view
 #endif
 
 
@@ -126,9 +116,10 @@ II.   Factory Functions
 NS_DJINTERP
 NS_CONTAINER
 
-// =============================================================================
-// I.   text_buffer Class
-// =============================================================================
+
+//==============================================================================
+// 1.  text_buffer CLASS
+//==============================================================================
 
 template<typename GrowthPolicy = DDefaultGrowthPolicy,
          typename CursorPolicy = DWriteOnlyCursorPolicy>
@@ -148,10 +139,9 @@ private:
     friend base_type;
 
 public:
-    // =========================================================================
-    // I.a  Type Aliases and CRTP Contract
-    // =========================================================================
 
+    // 1.1    Type Aliases and CRTP Contract
+    //--------------------------------------------------------------------------
     using value_type      = char;
     using size_type       = std::size_t;
     using difference_type = std::ptrdiff_t;
@@ -166,27 +156,27 @@ public:
     using const_reverse_iterator =
         std::reverse_iterator<const_iterator>;
 
-    // =========================================================================
-    // I.b  Construction and Destruction
-    // =========================================================================
-
+    // 1.2    Construction and Destruction
+    //--------------------------------------------------------------------------
     // default constructor
     //   creates an empty text buffer with no allocation. The first append
     // triggers the growth policy.
     DTextBuffer() noexcept
-        : base_type()
-        , m_data(nullptr)
-        , m_capacity(0)
+        : base_type(),
+          m_data(nullptr),
+          m_capacity(0)
     {}
 
     // capacity constructor
     //   creates an empty text buffer pre-allocated to hold at least
     // _initial_capacity bytes of text content (plus the null terminator).
     explicit
-    DTextBuffer(size_type _initial_capacity)
-        : base_type()
-        , m_data(nullptr)
-        , m_capacity(0)
+    DTextBuffer(
+        size_type _initial_capacity
+    )
+        : base_type(),
+          m_data(nullptr),
+          m_capacity(0)
     {
         if (_initial_capacity > 0)
         {
@@ -196,13 +186,14 @@ public:
     }
 
     // string constructor
-    //   creates a text buffer initialized with a copy of the provided C
-    // string.
+    //   creates a text buffer initialized with a copy of the provided C string.
     explicit
-    DTextBuffer(const char* _str)
-        : base_type()
-        , m_data(nullptr)
-        , m_capacity(0)
+    DTextBuffer(
+        const char* _str
+    )
+        : base_type(),
+          m_data(nullptr),
+          m_capacity(0)
     {
         if (_str)
         {
@@ -215,11 +206,13 @@ public:
     // string + length constructor
     //   creates a text buffer initialized with _len bytes copied from _str.
     // _str need not be null-terminated.
-    DTextBuffer(const char* _str,
-                size_type   _len)
-        : base_type()
-        , m_data(nullptr)
-        , m_capacity(0)
+    DTextBuffer(
+        const char* _str,
+        size_type   _len
+    )
+        : base_type(),
+          m_data(nullptr),
+          m_capacity(0)
     {
         if ( (_str) && (_len > 0) )
         {
@@ -230,10 +223,12 @@ public:
     // std::string constructor
     //   creates a text buffer initialized from a string.
     explicit
-    DTextBuffer(const std::string& _str)
-        : base_type()
-        , m_data(nullptr)
-        , m_capacity(0)
+    DTextBuffer(
+        const std::string& _str
+    )
+        : base_type(),
+          m_data(nullptr),
+          m_capacity(0)
     {
         if (!_str.empty())
         {
@@ -245,10 +240,12 @@ public:
     // string_view constructor
     //   creates a text buffer initialized from a string_view.
     explicit
-    DTextBuffer(std::string_view _sv)
-        : base_type()
-        , m_data(nullptr)
-        , m_capacity(0)
+    DTextBuffer(
+        std::string_view _sv
+    )
+        : base_type(),
+          m_data(nullptr),
+          m_capacity(0)
     {
         if (!_sv.empty())
         {
@@ -267,22 +264,24 @@ public:
         }
     }
 
-    // =========================================================================
-    // I.c  Move and Copy
-    // =========================================================================
-
+    // 1.3    Move and Copy
+    //--------------------------------------------------------------------------
     // move constructor
-    DTextBuffer(DTextBuffer&& _other) noexcept
-        : base_type(static_cast<base_type&&>(_other))
-        , m_data(_other.m_data)
-        , m_capacity(_other.m_capacity)
+    DTextBuffer(
+        DTextBuffer&& _other
+    ) noexcept
+        : base_type(static_cast<base_type&&>(_other)),
+          m_data(_other.m_data),
+          m_capacity(_other.m_capacity)
     {
         _other.m_data     = nullptr;
         _other.m_capacity = 0;
     }
 
     // move assignment
-    DTextBuffer& operator=(DTextBuffer&& _other) noexcept
+    DTextBuffer& operator=(
+        DTextBuffer&& _other
+    ) noexcept
     {
         if (this != &_other)
         {
@@ -308,10 +307,12 @@ public:
     }
 
     // copy constructor
-    DTextBuffer(const DTextBuffer& _other)
-        : base_type()
-        , m_data(nullptr)
-        , m_capacity(0)
+    DTextBuffer(
+        const DTextBuffer& _other
+    )
+        : base_type(),
+          m_data(nullptr),
+          m_capacity(0)
     {
         if (_other.size() > 0)
         {
@@ -333,7 +334,9 @@ public:
     }
 
     // copy assignment
-    DTextBuffer& operator=(const DTextBuffer& _other)
+    DTextBuffer& operator=(
+        const DTextBuffer& _other
+    )
     {
         if (this != &_other)
         {
@@ -367,9 +370,8 @@ public:
         return *this;
     }
 
-    // =========================================================================
-    // I.d  Text Append Operations
-    // =========================================================================
+    // 1.4    Text Append Operations
+    //--------------------------------------------------------------------------
     // All append methods maintain the null terminator
     // invariant: storage()[write_position()] == '\0'
     // after every operation.  The null byte is not
@@ -380,9 +382,10 @@ public:
     // Returns the number of bytes actually appended. capacity() already
     // reserves one byte for the null terminator, so ensure_writable(_len) is
     // sufficient.
-    size_type
-    append(const char* _str,
-           size_type   _len) noexcept
+    size_type append(
+        const char* _str,
+        size_type   _len
+    ) noexcept
     {
         if ( (!_str) || (_len == 0) )
         {
@@ -413,8 +416,9 @@ public:
     // append (C string)
     //   appends a null-terminated C string. Returns the number of bytes
     // appended (excluding the source's null terminator).
-    size_type
-    append(const char* _str) noexcept
+    size_type append(
+        const char* _str
+    ) noexcept
     {
         if (!_str)
         {
@@ -426,8 +430,9 @@ public:
 
     // append (std::string)
     //   appends the contents of a std::string.
-    size_type
-    append(const std::string& _str) noexcept
+    size_type append(
+        const std::string& _str
+    ) noexcept
     {
         return append(_str.data(), _str.size());
     }
@@ -435,8 +440,9 @@ public:
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // append (string_view)
     //   appends the contents of a string_view.
-    size_type
-    append(std::string_view _sv) noexcept
+    size_type append(
+        std::string_view _sv
+    ) noexcept
     {
         return append(_sv.data(), _sv.size());
     }
@@ -444,8 +450,9 @@ public:
 
     // append (single character)
     //   appends a single character. Returns 1 on success, 0 on failure.
-    size_type
-    append(char _ch) noexcept
+    size_type append(
+        char _ch
+    ) noexcept
     {
         return append(&_ch, 1);
     }
@@ -453,9 +460,10 @@ public:
     // append (repeated character)
     //   appends _count copies of _ch. Returns the number of characters
     // actually appended.
-    size_type
-    append(char      _ch,
-           size_type _count) noexcept
+    size_type append(
+        char      _ch,
+        size_type _count
+    ) noexcept
     {
         if (_count == 0)
         {
@@ -483,9 +491,10 @@ public:
 
     // append_line (buffer + length)
     //   appends _len bytes from _str followed by a newline character.
-    size_type
-    append_line(const char* _str,
-                size_type   _len) noexcept
+    size_type append_line(
+        const char* _str,
+        size_type   _len
+    ) noexcept
     {
         size_type written = append(_str, _len);
 
@@ -496,8 +505,9 @@ public:
 
     // append_line (C string)
     //   appends a null-terminated string followed by a newline.
-    size_type
-    append_line(const char* _str) noexcept
+    size_type append_line(
+        const char* _str
+    ) noexcept
     {
         if (!_str)
         {
@@ -509,16 +519,16 @@ public:
 
     // append_line (std::string)
     //   appends a string followed by a newline.
-    size_type
-    append_line(const std::string& _str) noexcept
+    size_type append_line(
+        const std::string& _str
+    ) noexcept
     {
         return append_line(_str.data(), _str.size());
     }
 
     // append_line (no argument)
     //   appends a bare newline.
-    size_type
-    append_line() noexcept
+    size_type append_line() noexcept
     {
         return append('\n');
     }
@@ -526,17 +536,17 @@ public:
     // push_back
     //   appends a single character. Satisfies the Container push_back
     // requirement detected by has_push_back_v.
-    void push_back(char _ch)
+    void push_back(
+        char _ch
+    )
     {
         append(_ch);
 
         return;
     }
 
-    // =========================================================================
-    // I.e  Formatted Append
-    // =========================================================================
-
+    // 1.5    Formatted Append
+    //--------------------------------------------------------------------------
     // appendf
     //   appends formatted text using printf-style format specifiers. Returns
     // the number of characters appended, or 0 on failure.
@@ -602,9 +612,8 @@ public:
         return len;
     }
 
-    // =========================================================================
-    // I.f  Canonical Text Contract
-    // =========================================================================
+    // 1.6    Canonical Text Contract
+    //--------------------------------------------------------------------------
     // These methods satisfy the detection predicates in
     // container_text_traits.hpp, ensuring:
     //   container_text_strategy_v  → DTextStrategy::native
@@ -628,9 +637,10 @@ public:
     //   writes as many bytes as fit into _buf (up to _cap bytes) and returns
     // the number of bytes written. Does not advance any internal cursor.
     // Satisfies has_stream_to_method_v.
-    std::size_t
-    stream_to(char*       _buf,
-              std::size_t _cap) const noexcept
+    std::size_t stream_to(
+        char*       _buf,
+        std::size_t _cap
+    ) const noexcept
     {
         if ( (!_buf) || (_cap == 0) )
         {
@@ -654,10 +664,8 @@ public:
         return to_text();
     }
 
-    // =========================================================================
-    // I.g  String Extraction
-    // =========================================================================
-
+    // 1.7    String Extraction
+    //--------------------------------------------------------------------------
     // c_str
     //   returns a const pointer to a null-terminated string covering the
     // meaningful content region. O(1) because the null terminator is always
@@ -698,9 +706,10 @@ public:
     //   returns a substring from position _pos (relative to the start of
     // meaningful content) with length _len. If _len extends past the end, it
     // is clamped.
-    std::string
-    substr(size_type _pos,
-           size_type _len = std::string::npos) const
+    std::string substr(
+        size_type _pos,
+        size_type _len = std::string::npos
+    ) const
     {
         if (_pos >= this->size())
         {
@@ -739,9 +748,8 @@ public:
         return cnt;
     }
 
-    // =========================================================================
-    // I.h  Container Protocol
-    // =========================================================================
+    // 1.8    Container Protocol
+    //--------------------------------------------------------------------------
     // Provides the structural interface detected by
     // container_traits.hpp: iterators, positional
     // access, size, capacity, data.
@@ -823,18 +831,23 @@ public:
     // meaningful content (i.e. operator[](0) is the first unconsumed character
     // in dual-cursor mode).
 
-    reference operator[](size_type _pos) noexcept
+    reference operator[](
+        size_type _pos
+    ) noexcept
     {
         return m_content_begin_mut()[_pos];
     }
 
-    const_reference
-    operator[](size_type _pos) const noexcept
+    const_reference operator[](
+        size_type _pos
+    ) const noexcept
     {
         return m_content_begin()[_pos];
     }
 
-    reference at(size_type _pos)
+    reference at(
+        size_type _pos
+    )
     {
         if (_pos >= this->size())
         {
@@ -844,7 +857,9 @@ public:
         return m_content_begin_mut()[_pos];
     }
 
-    const_reference at(size_type _pos) const
+    const_reference at(
+        size_type _pos
+    ) const
     {
         if (_pos >= this->size())
         {
@@ -917,7 +932,9 @@ public:
 
     // swap
     //   exchanges contents with another text_buffer.
-    void swap(DTextBuffer& _other) noexcept
+    void swap(
+        DTextBuffer& _other
+    ) noexcept
     {
         if (this == &_other)
         {
@@ -942,9 +959,8 @@ public:
         return;
     }
 
-    // =========================================================================
-    // I.i  Ostream Integration
-    // =========================================================================
+    // 1.9    Ostream Integration
+    //--------------------------------------------------------------------------
     // Satisfies is_ostream_insertable_v via a friend
     // operator<<.
 
@@ -1013,12 +1029,18 @@ private:
     // rejects a throw without exceptions even in a template no one
     // instantiates (decision 136 of the register).
 #if (D_ENV_CPP98_HAS_EXCEPTION == 1)
-    [[noreturn]] static void m_out_of_range(const char* _what)
+    [[noreturn]] static
+    void m_out_of_range(
+        const char* _what
+    )
     {
         throw std::out_of_range(_what);
     }
 #else
-    [[noreturn]] static void m_out_of_range(const char*)
+    [[noreturn]] static
+    void m_out_of_range(
+        const char*
+    )
     {
         std::abort();
     }
@@ -1028,7 +1050,9 @@ private:
     //   reallocates so that usable capacity is at least _new_usable bytes. Raw
     // allocation is _new_usable + 1 to reserve space for the null terminator.
     // Preserves existing content and null terminator. Returns true on success.
-    bool grow(size_type _new_usable) noexcept
+    bool grow(
+        size_type _new_usable
+    ) noexcept
     {
         // already have enough usable capacity
         size_type current_usable =
@@ -1123,15 +1147,17 @@ std::ostream& operator<<(
     return _os;
 }
 
-// =============================================================================
-// II.  Factory Functions
-// =============================================================================
+
+//==============================================================================
+// 2.  FACTORY FUNCTIONS
+//==============================================================================
 
 // make_text_buffer
 //   creates a text_buffer with default policies and the specified initial
 // capacity.
 inline
-DTextBuffer<> make_text_buffer(
+DTextBuffer<>
+make_text_buffer(
     std::size_t _capacity = 0
 )
 {
@@ -1141,7 +1167,8 @@ DTextBuffer<> make_text_buffer(
 // make_text_buffer (from C string)
 //   creates a text_buffer initialized with a copy of the provided string.
 inline
-DTextBuffer<> make_text_buffer(
+DTextBuffer<>
+make_text_buffer(
     const char* _str
 )
 {
@@ -1151,7 +1178,8 @@ DTextBuffer<> make_text_buffer(
 // make_text_buffer (from std::string)
 //   creates a text_buffer initialized from a string.
 inline
-DTextBuffer<> make_text_buffer(
+DTextBuffer<>
+make_text_buffer(
     const std::string& _str
 )
 {
@@ -1162,7 +1190,8 @@ DTextBuffer<> make_text_buffer(
 //   creates a text_buffer with fixed (non-growable) storage of the specified
 // capacity.
 inline
-DTextBuffer<DFixedGrowthPolicy> make_fixed_text_buffer(
+DTextBuffer<DFixedGrowthPolicy>
+make_fixed_text_buffer(
     std::size_t _capacity
 )
 {

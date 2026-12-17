@@ -7,11 +7,11 @@
 * path:      /tests/djinterp/modules/net/cpp/server_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./server_tests.hpp"  // the suite
 // std
-#include <csignal>   // std::signal, SIGPIPE
+#include <csignal>  // std::signal, SIGPIPE
 // posix
 #include <unistd.h>  // alarm
 

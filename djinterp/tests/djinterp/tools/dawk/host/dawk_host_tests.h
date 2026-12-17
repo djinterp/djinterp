@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/tools/dawk/host/dawk_host_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -25,8 +25,8 @@ TABLE OF CONTENTS
 1.  FIXTURES
     --------
     1.  Sinks and runs
-         1.  d_tests_dawk_sink
-         2.  d_tests_dawk_run
+         1.  dj_tests_dawk_sink
+         2.  dj_tests_dawk_run
 2.  TESTS
     -----
     1.  Output
@@ -65,10 +65,10 @@ D_EXTERN_C_BEGIN
 // 1.1    Sinks and runs
 //------------------------------------------------------------------------------
 // 1.1.1
-// d_tests_dawk_sink
+// dj_tests_dawk_sink
 //   struct: a sink that keeps what it is given, counts writes and flushes,
 // and refuses as a test asks.
-struct d_tests_dawk_sink
+struct dj_tests_dawk_sink
 {
     char     bytes[2048];
     size_t   length;
@@ -79,7 +79,7 @@ struct d_tests_dawk_sink
     bool     overflowed;
 };
 
-// the sink's write and flush, its user a struct d_tests_dawk_sink
+// the sink's write and flush, its user a struct dj_tests_dawk_sink
 /**
  * @brief The sink's write: keeps the bytes, unless this write is one to refuse
  *        or they do not fit.
@@ -108,13 +108,13 @@ d_tests_dawk_sink_flush(
 );
 
 // 1.1.2
-// d_tests_dawk_run
+// dj_tests_dawk_run
 //   struct: a program, its run, and the sink the run writes to.
-struct d_tests_dawk_run
+struct dj_tests_dawk_run
 {
-    struct dj_awk_program*   program;
-    struct dj_awk_interp*    interp;
-    struct d_tests_dawk_sink out;
+    struct dj_awk_program*    program;
+    struct dj_awk_interp*     interp;
+    struct dj_tests_dawk_sink out;
 };
 
 // parses _source and makes its run, writing to the run's own sink
@@ -128,8 +128,8 @@ struct d_tests_dawk_run
  */
 bool
 d_tests_dawk_open(
-    struct d_tests_dawk_run* _run,
-    const char*              _source
+    struct dj_tests_dawk_run* _run,
+    const char*               _source
 );
 
 // frees what d_tests_dawk_open made
@@ -140,7 +140,7 @@ d_tests_dawk_open(
  */
 void
 d_tests_dawk_close(
-    struct d_tests_dawk_run* _run
+    struct dj_tests_dawk_run* _run
 );
 
 // whether the sink holds exactly _expected
@@ -153,8 +153,8 @@ d_tests_dawk_close(
  */
 bool
 d_tests_dawk_wrote(
-    const struct d_tests_dawk_run* _run,
-    const char*                    _expected
+    const struct dj_tests_dawk_run* _run,
+    const char*                     _expected
 );
 
 // whether the run's error names _part
@@ -167,8 +167,8 @@ d_tests_dawk_wrote(
  */
 bool
 d_tests_dawk_error_has(
-    const struct d_tests_dawk_run* _run,
-    const char*                    _part
+    const struct dj_tests_dawk_run* _run,
+    const char*                     _part
 );
 
 
@@ -319,9 +319,9 @@ d_tests_dawk_poll_none(void);
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_dawk_output_rows
+// dj_internal_tests_dawk_output_rows
 //   constant: the output block's rows.
-static const struct dj_test_case_spec d_tests_dawk_output_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_dawk_output_rows[] =
 {
     D_TEST_CASE(d_tests_dawk_output_print,
                 "print and printf write to the sink, OFS and ORS with them"),
@@ -344,9 +344,9 @@ static const struct dj_test_case_spec d_tests_dawk_output_rows[] =
                 "is refused, the sink in place kept")
 };
 
-// d_tests_dawk_input_rows
+// dj_internal_tests_dawk_input_rows
 //   constant: the input block's rows.
-static const struct dj_test_case_spec d_tests_dawk_input_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_dawk_input_rows[] =
 {
     D_TEST_CASE(d_tests_dawk_input_texts,
                 "texts read in turn, each its FILENAME, FNR counting within "
@@ -369,9 +369,9 @@ static const struct dj_test_case_spec d_tests_dawk_input_rows[] =
                 "refused, ARGC as it was")
 };
 
-// d_tests_dawk_variable_rows
+// dj_internal_tests_dawk_variable_rows
 //   constant: the variables block's rows.
-static const struct dj_test_case_spec d_tests_dawk_variable_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_dawk_variable_rows[] =
 {
     D_TEST_CASE(d_tests_dawk_variable_as_given,
                 "a value given as it stands, escapes and NUL bytes kept, "
@@ -383,9 +383,9 @@ static const struct dj_test_case_spec d_tests_dawk_variable_rows[] =
                 "what is not a name, whole, is refused")
 };
 
-// d_tests_dawk_frame_rows
+// dj_internal_tests_dawk_frame_rows
 //   constant: the frame block's rows.
-static const struct dj_test_case_spec d_tests_dawk_frame_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_dawk_frame_rows[] =
 {
     D_TEST_CASE(d_tests_dawk_frame_declared,
                 "the frame awk: fs, ofs, rs and ors, text, awk's defaults, "
@@ -409,9 +409,9 @@ static const struct dj_test_case_spec d_tests_dawk_frame_rows[] =
                 "refused")
 };
 
-// d_tests_dawk_scan_rows
+// dj_internal_tests_dawk_scan_rows
 //   constant: the scanner block's rows.
-static const struct dj_test_case_spec d_tests_dawk_scan_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_dawk_scan_rows[] =
 {
     D_TEST_CASE(d_tests_dawk_scan_closed,
                 "the brace at depth 0 closes; one in a string, a regular "
@@ -432,9 +432,9 @@ static const struct dj_test_case_spec d_tests_dawk_scan_rows[] =
                 "allowed")
 };
 
-// d_tests_dawk_errors_rows
+// dj_internal_tests_dawk_errors_rows
 //   constant: the error sink block's rows.
-static const struct dj_test_case_spec d_tests_dawk_errors_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_dawk_errors_rows[] =
 {
     D_TEST_CASE(d_tests_dawk_errors_print,
                 "print and printf to /dev/stderr write to the error sink, "
@@ -453,9 +453,9 @@ static const struct dj_test_case_spec d_tests_dawk_errors_rows[] =
                 "write is refused, the sink in place kept")
 };
 
-// d_tests_dawk_poll_rows
+// dj_internal_tests_dawk_poll_rows
 //   constant: the poll block's rows.
-static const struct dj_test_case_spec d_tests_dawk_poll_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_dawk_poll_rows[] =
 {
     D_TEST_CASE(d_tests_dawk_poll_every,
                 "a run is asked every D_AWK_POLL_EVERY statements, and a "
@@ -470,56 +470,56 @@ static const struct dj_test_case_spec d_tests_dawk_poll_rows[] =
                 "no poll asks nothing; no interpreter is refused")
 };
 
-// d_tests_dawk_host_blocks
+// dj_internal_tests_dawk_host_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_dawk_host_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_dawk_host_blocks[] =
 {
     { "output",
       "the sink: what print and printf write",
-      d_tests_dawk_output_rows,
-      sizeof(d_tests_dawk_output_rows) /
-          sizeof(d_tests_dawk_output_rows[0]) },
+      dj_internal_tests_dawk_output_rows,
+      sizeof(dj_internal_tests_dawk_output_rows) /
+          sizeof(dj_internal_tests_dawk_output_rows[0]) },
     { "input",
       "texts, read as file operands are",
-      d_tests_dawk_input_rows,
-      sizeof(d_tests_dawk_input_rows) /
-          sizeof(d_tests_dawk_input_rows[0]) },
+      dj_internal_tests_dawk_input_rows,
+      sizeof(dj_internal_tests_dawk_input_rows) /
+          sizeof(dj_internal_tests_dawk_input_rows[0]) },
     { "variables",
       "d_awk_interp_set_variable",
-      d_tests_dawk_variable_rows,
-      sizeof(d_tests_dawk_variable_rows) /
-          sizeof(d_tests_dawk_variable_rows[0]) },
+      dj_internal_tests_dawk_variable_rows,
+      sizeof(dj_internal_tests_dawk_variable_rows) /
+          sizeof(dj_internal_tests_dawk_variable_rows[0]) },
     { "frame",
       "the awk frame, and d_awk_frame_apply",
-      d_tests_dawk_frame_rows,
-      sizeof(d_tests_dawk_frame_rows) /
-          sizeof(d_tests_dawk_frame_rows[0]) },
+      dj_internal_tests_dawk_frame_rows,
+      sizeof(dj_internal_tests_dawk_frame_rows) /
+          sizeof(dj_internal_tests_dawk_frame_rows[0]) },
     { "scanner",
       "the block-end scanner, d_awk_scan_block",
-      d_tests_dawk_scan_rows,
-      sizeof(d_tests_dawk_scan_rows) /
-          sizeof(d_tests_dawk_scan_rows[0]) },
+      dj_internal_tests_dawk_scan_rows,
+      sizeof(dj_internal_tests_dawk_scan_rows) /
+          sizeof(dj_internal_tests_dawk_scan_rows[0]) },
     { "errors",
       "the error sink: what print and printf write to /dev/stderr",
-      d_tests_dawk_errors_rows,
-      sizeof(d_tests_dawk_errors_rows) /
-          sizeof(d_tests_dawk_errors_rows[0]) },
+      dj_internal_tests_dawk_errors_rows,
+      sizeof(dj_internal_tests_dawk_errors_rows) /
+          sizeof(dj_internal_tests_dawk_errors_rows[0]) },
     { "poll",
       "d_awk_interp_set_poll: a run asks whether to go on",
-      d_tests_dawk_poll_rows,
-      sizeof(d_tests_dawk_poll_rows) /
-          sizeof(d_tests_dawk_poll_rows[0]) }
+      dj_internal_tests_dawk_poll_rows,
+      sizeof(dj_internal_tests_dawk_poll_rows) /
+          sizeof(dj_internal_tests_dawk_poll_rows[0]) }
 };
 
-// d_tests_dawk_host_module
+// dj_internal_tests_dawk_host_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_dawk_host_module =
+static const struct dj_test_module_spec dj_internal_tests_dawk_host_module =
 {
     "dawk_host",
     "tools/dawk: the face a host runs awk through",
-    d_tests_dawk_host_blocks,
-    sizeof(d_tests_dawk_host_blocks) /
-        sizeof(d_tests_dawk_host_blocks[0])
+    dj_internal_tests_dawk_host_blocks,
+    sizeof(dj_internal_tests_dawk_host_blocks) /
+        sizeof(dj_internal_tests_dawk_host_blocks[0])
 };
 
 // d_tests_dawk_host_spec
@@ -528,7 +528,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_dawk_host_spec(void)
 {
-    return &d_tests_dawk_host_module;
+    return &dj_internal_tests_dawk_host_module;
 }
 
 #endif  // DTEST_SPEC_MODE

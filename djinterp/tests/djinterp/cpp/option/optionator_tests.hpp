@@ -39,29 +39,28 @@
 * path:      /tests/djinterp/cpp/option/optionator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef DJINTERP_OPTIONATOR_TESTS_
 #define DJINTERP_OPTIONATOR_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::false_type, std::true_type,
+                        // std::integral_constant
+#include <vector>       // std::vector
 // djinterp
 // djinterp [test] - framework runner
 // djinterp [functional] - producer / transducer contracts the stand-ins model
-#include "../../../../inc/djinterp/cpp/functional/producer.hpp"
-#include "../../../../inc/djinterp/cpp/functional/transducer.hpp"
+#include "../../../../inc/djinterp/cpp/functional/producer.hpp"  // the producer contract the stand-ins model
+#include "../../../../inc/djinterp/cpp/functional/transducer.hpp"  // the transducer contract the stand-ins model
 // djinterp [option] - DOptionSet (field<> slots + queries) and the header under
 // test
-#include "../../../../inc/djinterp/cpp/option/option_set.hpp"
-#include <djinterp/modules/test/cpp/test_defaults.hpp>
+#include "../../../../inc/djinterp/cpp/option/option_set.hpp"  // DOptionSet
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DTest's specs and runners
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/option/optionator.hpp"
+#include "../../../../inc/djinterp/cpp/option/optionator.hpp"  // the header under test
 #endif  // !DTEST_SPEC_MODE
 
 NS_DJINTERP
@@ -117,7 +116,8 @@ struct env_int;
 template<auto        _Key,
          typename    _IntConst,
          typename... _Rest>
-struct env_int< ::djinterp::DOption<_Key, ::djinterp::field<_IntConst>, _Rest...> >
+struct env_int< ::djinterp::DOption<_Key, ::djinterp::field<_IntConst>,
+                                    _Rest...> >
 {
     static constexpr int value = _IntConst::value;
 };
@@ -150,6 +150,7 @@ struct DTestProducer
 
     ::djinterp::DProducerStep<int> operator()() const
     {
+        // 1 to n, then no step
         if (m_cur < m_n)
         {
             ++m_cur;
@@ -202,8 +203,10 @@ struct DTestOver
     ) const
     {
         int threshold = m_threshold;
-        return [threshold, _downstream](auto& _state, const auto& _value) mutable
+        return [threshold, _downstream](auto& _state,
+                                        const auto& _value) mutable
         {
+            // only values over the threshold go on
             if (_value > threshold)
             {
                 _downstream(_state, _value);
@@ -231,8 +234,10 @@ struct test_take
     ) const
     {
         std::size_t remaining = m_n;
-        return [remaining, _downstream](auto& _state, const auto& _value) mutable
+        return [remaining, _downstream](auto& _state,
+                                        const auto& _value) mutable
         {
+            // none left to take: done before passing anything on
             if (remaining == 0)
             {
                 _state.mark_done();
@@ -240,6 +245,7 @@ struct test_take
             }
             _downstream(_state, _value);
             --remaining;
+            // the last taken: done, so that the producer stops
             if (remaining == 0)
             {
                 _state.mark_done();
@@ -255,8 +261,10 @@ struct DSrcTag          {};   // source, reads count from the environment
 struct DCountTag        {};   // source, reads a RUNTIME count argument
 struct DScaleTag        {};   // transform, reads factor from the environment
 struct DOverTag         {};   // transform, reads threshold from the environment
-struct DTakeTag         {};   // transform, bounds the stream (RUNTIME count) -> mark_done
-struct DSinkTag         {};   // configured terminal, drains into a pointed-at vector
+// transform, bounds the stream (RUNTIME count) -> mark_done
+struct DTakeTag         {};
+// configured terminal, drains into a pointed-at vector
+struct DSinkTag         {};
 struct DUnconfiguredTag {};   // no adapter
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

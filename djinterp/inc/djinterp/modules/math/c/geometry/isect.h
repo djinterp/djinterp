@@ -23,7 +23,8 @@
 * CONFIGURATION
 * -------------
 *   None of its own: it compiles as C, and as C++ from ISO strict C++98; its
-* functions are constant expressions from C++14 (math_common.h's D_MATH_FN).
+* functions are constant expressions from C++14 (the root's
+* D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/geometry/isect.h
@@ -55,7 +56,7 @@ TABLE OF CONTENTS
 #include <stddef.h>          // size_t
 // djinterp
 #include "../real/exponential/exponential.h"  // d_internal_math_infinity_*
-#include "../core/math_common.h"              // D_MATH_FN
+#include "../core/math_common.h"              // D_CONSTEXPR_CPP14_INLINE
 #include "../linear_algebra/vector/vector.h"  // d_vector_sub_*, _cross_*,
                                               // _dot_*
 
@@ -85,7 +86,7 @@ TABLE OF CONTENTS
 // *_t_near and *_t_far are where it enters and leaves (an origin inside the
 // box enters behind it). A direction component within 1e-12 of zero is
 // parallel to its slab, which the origin must then lie between.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_isect_ray_aabb_f(
     const float* _origin,
     const float* _dir,
@@ -168,7 +169,7 @@ d_isect_ray_aabb_f(
 // _v2) at a parameter above _epsilon, by Moller and Trumbore's method; if
 // so, *_t_out is the parameter. A ray within _epsilon of the triangle's
 // plane misses it.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_isect_ray_triangle_f(
     const float* _origin,
     const float* _dir,
@@ -255,7 +256,7 @@ d_isect_ray_triangle_f(
 // *_t_near and *_t_far are where it enters and leaves (an origin inside the
 // box enters behind it). A direction component within 1e-12 of zero is
 // parallel to its slab, which the origin must then lie between.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_isect_ray_aabb_dbl(
     const double* _origin,
     const double* _dir,
@@ -338,7 +339,7 @@ d_isect_ray_aabb_dbl(
 // _v2) at a parameter above _epsilon, by Moller and Trumbore's method; if
 // so, *_t_out is the parameter. A ray within _epsilon of the triangle's
 // plane misses it.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_isect_ray_triangle_dbl(
     const double* _origin,
     const double* _dir,
@@ -425,7 +426,7 @@ d_isect_ray_triangle_dbl(
 // *_t_near and *_t_far are where it enters and leaves (an origin inside the
 // box enters behind it). A direction component within 1e-12 of zero is
 // parallel to its slab, which the origin must then lie between.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_isect_ray_aabb_ldbl(
     const long double* _origin,
     const long double* _dir,
@@ -508,7 +509,7 @@ d_isect_ray_aabb_ldbl(
 // _v2) at a parameter above _epsilon, by Moller and Trumbore's method; if
 // so, *_t_out is the parameter. A ray within _epsilon of the triangle's
 // plane misses it.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_isect_ray_triangle_ldbl(
     const long double* _origin,
     const long double* _dir,
@@ -588,7 +589,7 @@ d_isect_ray_triangle_ldbl(
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_isect_ray_aabb(
     const float* _origin,
     const float* _dir,
@@ -606,7 +607,7 @@ d_isect_ray_aabb(
                               _t_far);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_isect_ray_triangle(
     const float* _origin,
     const float* _dir,
@@ -626,7 +627,7 @@ d_isect_ray_triangle(
                                   _t_out);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_isect_ray_aabb(
     const double* _origin,
     const double* _dir,
@@ -644,7 +645,7 @@ d_isect_ray_aabb(
                                 _t_far);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_isect_ray_triangle(
     const double* _origin,
     const double* _dir,
@@ -664,7 +665,7 @@ d_isect_ray_triangle(
                                     _t_out);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_isect_ray_aabb(
     const long double* _origin,
     const long double* _dir,
@@ -682,7 +683,7 @@ d_isect_ray_aabb(
                                  _t_far);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_isect_ray_triangle(
     const long double* _origin,
     const long double* _dir,

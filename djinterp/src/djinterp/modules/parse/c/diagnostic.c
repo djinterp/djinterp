@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/parse/c/diagnostic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // corresponding header
 // std
@@ -369,8 +369,6 @@ d_parse_diag_internal_store_message(
     return offset;
 }
 
-#endif  // D_INTERNAL_PARSE_DIAG_TEXT
-
 /**
  * @brief Stores a report's text, written from its pattern or copied from its
  *        message, where the sink's diagnostics carry text and it has an arena.
@@ -396,7 +394,6 @@ d_parse_diag_internal_store_text(
         return D_PARSE_DIAG_NO_MESSAGE;
     }
 
-#if (D_INTERNAL_PARSE_DIAG_TEXT == 1)
     // written in place, from the template, and kept only if it all fit
     if (_report->pattern)
     {
@@ -424,12 +421,31 @@ d_parse_diag_internal_store_text(
 
     return d_parse_diag_internal_store_message(_sink,
                                                _report->message);
+}
+
 #else
+
+/**
+ * @brief Stores nothing: a build without diagnostic text keeps no report's
+ *        text.
+ *
+ * @param[in,out] _sink    the sink.
+ * @param[in]     _report  the report.
+ * @return D_PARSE_DIAG_NO_MESSAGE.
+ */
+static uint32_t
+d_parse_diag_internal_store_text(
+    struct dj_parse_diag_sink*         _sink,
+    const struct dj_parse_diag_report* _report
+)
+{
+    (void)_sink;
     (void)_report;
 
     return D_PARSE_DIAG_NO_MESSAGE;
-#endif  // D_INTERNAL_PARSE_DIAG_TEXT
 }
+
+#endif  // D_INTERNAL_PARSE_DIAG_TEXT
 
 /**
  * @brief The bytes a report's facts need in a facts arena: their entries,
@@ -656,6 +672,46 @@ d_parse_diag_sink_init(
 
 #if (D_INTERNAL_PARSE_DIAG_HEAP == 1)
 
+#if (D_INTERNAL_PARSE_DIAG_FACTS == 1)
+
+/**
+ * @brief Allocates a heap sink's facts arena.
+ *
+ * @param[out] _facts  receives the arena, D_PARSE_DIAG_DEFAULT_FACTS bytes,
+ *                     or NULL.
+ * @return true when the arena was had; false when the allocation failed.
+ */
+static bool
+d_parse_diag_internal_alloc_facts(
+    char** _facts
+)
+{
+    *_facts = (char*)malloc((size_t)D_PARSE_DIAG_DEFAULT_FACTS);
+
+    return (*_facts != NULL);
+}
+
+#else
+
+/**
+ * @brief Allocates nothing: a build without facts gives a heap sink no facts
+ *        arena.
+ *
+ * @param[out] _facts  receives NULL.
+ * @return true.
+ */
+static bool
+d_parse_diag_internal_alloc_facts(
+    char** _facts
+)
+{
+    *_facts = NULL;
+
+    return true;
+}
+
+#endif  // D_INTERNAL_PARSE_DIAG_FACTS
+
 /*
 d_parse_diag_sink_init_heap
   Starts from d_parse_diag_sink_init with no storage, so a failed allocation
@@ -722,18 +778,14 @@ d_parse_diag_sink_init_heap(
 
     char* facts = NULL;
 
-#if (D_INTERNAL_PARSE_DIAG_FACTS == 1)
-    facts = (char*)malloc((size_t)D_PARSE_DIAG_DEFAULT_FACTS);
-
-    // check if the facts arena's allocation was successful
-    if (!facts)
+    // the facts arena, where the build carries facts
+    if (!d_parse_diag_internal_alloc_facts(&facts))
     {
         free(arena);
         free(records);
 
         return -1;
     }
-#endif  // D_INTERNAL_PARSE_DIAG_FACTS
 
     _sink->items          = records;
     _sink->capacity       = items;

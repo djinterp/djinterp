@@ -42,24 +42,23 @@
 * path:      /tests/djinterp/cpp/event/event_registry_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef DJINTERP_EVENT_REGISTRY_TESTS_
 #define DJINTERP_EVENT_REGISTRY_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <functional>
-#include <tuple>
-#include <vector>
+#include <cstddef>     // std::size_t, for the sections
+#include <cstdio>      // std::printf
+#include <functional>  // std::function, for the sections
+#include <vector>      // std::vector
 // djinterp
 // djinterp  - framework header FIRST (event_registry.hpp requires it), then
 // the header under test.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/event/event_registry.hpp>
+#include <djinterp/cpp/event/event_registry.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"   // spec mode: enriched authoring surface + run_module / run_suite
@@ -68,7 +67,8 @@
 NS_DJINTERP
 NS_TESTING
 
-#ifndef DTEST_SPEC_MODE  // fixtures + check helper: normal (section-file) mode only
+// fixtures + check helper: normal (section-file) mode only
+#ifndef DTEST_SPEC_MODE
 
 // =========================================================================
 //  shared check helper
@@ -86,6 +86,7 @@ bool event_registry_check(
     int         _line
 )
 {
+    // a failed check names its file, line and expression
     if (!_condition)
     {
         std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
@@ -119,6 +120,7 @@ struct DUnaryRec
         int
     ) const
     {
+        // the call's id is logged, where there is a log
         if (log)
         {
             log->push_back(id);
@@ -139,6 +141,7 @@ struct DSumming
         int _x
     ) const
     {
+        // add the argument, where there is a sink
         if (sink)
         {
             *sink += _x;
@@ -160,11 +163,13 @@ struct DBinaryRec
         int _y
     ) const
     {
+        // keep the first argument, where there is a slot for it
         if (a)
         {
             *a = _x;
         }
 
+        // and the second, where there is a slot for it
         if (b)
         {
             *b = _y;
@@ -182,6 +187,7 @@ struct DNullaryRec
 
     DVerdict operator()() const
     {
+        // count the call, where there is a counter
         if (n)
         {
             ++*n;
@@ -202,6 +208,7 @@ struct void_h
         int
     ) const
     {
+        // count the call, where there is a counter
         if (n)
         {
             ++*n;
@@ -227,6 +234,7 @@ struct DStepRec
         void*
     ) const
     {
+        // the call's id is logged, where there is a log
         if (log)
         {
             log->push_back(id);

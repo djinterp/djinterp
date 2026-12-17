@@ -34,7 +34,7 @@
 * generic operations only, and downstream code wanting a free
 * construction over F can instead express the same selective
 * programs via this header's `selective_select` on any Monad
-* (e.g. `parser<R, E>`).  When `free_selective<F, A>` lands as a
+* (e.g. `DParser<R, E>`).  When `free_selective<F, A>` lands as a
 * follow-up, no call site that uses the protocol surface here will
 * change.
 *
@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/selective.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -98,7 +98,7 @@ NS_DJINTERP
 // 1.  either<L, R>
 //==============================================================================
 
-// either
+// DEither
 //   class: a discriminated union with a distinguished Left and a
 // Right arm.  The Selective protocol's discriminant — select
 // chooses behaviour based on whether the value is Left or Right.
@@ -107,13 +107,13 @@ NS_DJINTERP
 // default L.  Comparison is by tag-then-arm.
 template<typename L,
          typename R>
-class either
+class DEither
 {
 public:
     using left_type  = L;
     using right_type = R;
 
-    either()
+    DEither()
         : m_is_left(true),
           m_left   (),
           m_right  ()
@@ -121,11 +121,11 @@ public:
 
     D_NODISCARD
     static
-    either left(
+    DEither left(
         const L& _l
     )
     {
-        either e;
+        DEither e;
         e.m_is_left = true;
         e.m_left    = _l;
         return e;
@@ -133,11 +133,11 @@ public:
 
     D_NODISCARD
     static
-    either right(
+    DEither right(
         const R& _r
     )
     {
-        either e;
+        DEither e;
         e.m_is_left = false;
         e.m_right   = _r;
         return e;
@@ -177,8 +177,8 @@ template<typename L,
          typename R>
 inline
 bool operator==(
-    const either<L, R>& _a,
-    const either<L, R>& _b
+    const DEither<L, R>& _a,
+    const DEither<L, R>& _b
 )
 {
     if (_a.is_left() != _b.is_left())
@@ -198,8 +198,8 @@ template<typename L,
          typename R>
 inline
 bool operator!=(
-    const either<L, R>& _a,
-    const either<L, R>& _b
+    const DEither<L, R>& _a,
+    const DEither<L, R>& _b
 )
 {
     return (!(_a == _b));
@@ -319,7 +319,7 @@ struct selective_traits<
              typename FunctionEffect>
     static
     typename monad_rebind<Monad, R>::type select(
-        const typename monad_rebind< Monad, either<L, R>>::type& _disc,
+        const typename monad_rebind< Monad, DEither<L, R>>::type& _disc,
         const FunctionEffect&                                    _handler
     )
     {
@@ -327,7 +327,7 @@ struct selective_traits<
 
         return ::djinterp::monad_bind(
             _disc,
-            [_handler](const either<L, R>& _e) -> r_effect
+            [_handler](const DEither<L, R>& _e) -> r_effect
             {
                 if (_e.is_right())
                 {
@@ -399,11 +399,9 @@ auto selective_branch(
     using C = typename std::decay<decltype(
         std::declval<typename LeftEffect::value_type>()(
             std::declval<L>()))>::type;
-    using either_RC  = either<R, C>;
+    using either_RC  = DEither<R, C>;
     using mid_effect =
         typename monad_rebind<DiscEffect, either_RC>::type;
-    using r_effect =
-        typename monad_rebind<DiscEffect, C>::type;
 
     // First pass: bind on _disc, route Left through _fl into
     // Right(C), and Right(r) into Left(r) for the next select.

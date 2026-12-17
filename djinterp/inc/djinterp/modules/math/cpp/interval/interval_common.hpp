@@ -28,8 +28,8 @@
 * closed_interval<uint8_t, 0, 255> iterated nothing - and ++ on a bool is
 * ill-formed from C++17.
 *
-*   EVERY LEVEL. Nothing here needs more than C++98. The kernels are
-* constexpr from C++14 (D_MATH_FN), so the templates' operations are too.
+*   EVERY LEVEL. Nothing here needs more than C++98. The kernels are constexpr
+* from C++14 (D_CONSTEXPR_CPP14_INLINE), so the templates' operations are too.
 *
 * HOW TO USE
 * ----------
@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/math/cpp/interval/interval_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*

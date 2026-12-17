@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dhost_sln.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dhost_sln.h"  // corresponding header
 // std
@@ -529,7 +529,7 @@ d_internal_type_of(
     const char* _path
 )
 {
-    // d_internal_kind
+    // dj_internal_kind
     //   struct: an ending, and the type it marks.
     struct dj_internal_kind
     {
@@ -679,8 +679,9 @@ d_internal_project_id(
                         NULL,
                         0u))
         {
-            for (size_t at = 0; ( (!found)                     &&
-                                  (at < records.element_count) );
+            for (size_t at = 0;
+                 ( (!found)                     &&
+                   (at < records.element_count) );
                  ++at)
             {
                 const struct dj_msvs_element* const element =
@@ -840,7 +841,8 @@ d_internal_slnx_place(
 
     // each child of the name, in order
     for (size_t at = _records->elements[_parent].first_child;
-         at != D_MSVS_NONE; at = _records->elements[at].next_sibling)
+         at != D_MSVS_NONE;
+         at = _records->elements[at].next_sibling)
     {
         const struct dj_msvs_element* const element = &_records->elements[at];
 
@@ -915,7 +917,8 @@ d_internal_slnx_named(
 {
     // each child of the name, until one has the value
     for (size_t at = _records->elements[_parent].first_child;
-         at != D_MSVS_NONE; at = _records->elements[at].next_sibling)
+         at != D_MSVS_NONE;
+         at = _records->elements[at].next_sibling)
     {
         size_t start                  = 0;
         size_t length                 = 0;
@@ -1092,8 +1095,10 @@ d_internal_slnx_remove_dependencies(
         size_t                      found   = D_MSVS_NONE;
 
         // the first, within the one project or any
-        for (size_t at = 0; ( (found == D_MSVS_NONE)        &&
-                              (at < records->project_count) ); ++at)
+        for (size_t at = 0;
+             ( (found == D_MSVS_NONE)        &&
+               (at < records->project_count) );
+             ++at)
         {
             const size_t project = records->projects[at].element;
 
@@ -1241,7 +1246,8 @@ d_internal_slnx_add_config(
 
         // the last of its kind, which the new one follows
         for (size_t at = records->elements[held].first_child;
-             at != D_MSVS_NONE; at = records->elements[at].next_sibling)
+             at != D_MSVS_NONE;
+             at = records->elements[at].next_sibling)
         {
             if (d_msvs_is(records,
                           &records->elements[at],
@@ -1379,9 +1385,9 @@ d_internal_sln_ensure(
                                     "SolutionConfigurationPlatforms") == 0);
     const bool   project  = (strcmp(_name,
                                     "ProjectConfigurationPlatforms") == 0);
-    const size_t configs  = d_internal_sln_section(
-        records,
-        "SolutionConfigurationPlatforms");
+    const size_t configs  =
+        d_internal_sln_section(records,
+                               "SolutionConfigurationPlatforms");
     const size_t extended = d_internal_sln_section(records,
                                                    "ExtensibilityGlobals");
     size_t       at       = records->global_close;
@@ -1812,7 +1818,8 @@ d_internal_lines_add_project(
     }
 
     // a line for each configuration the solution builds
-    for (size_t at = 0; at < d_msvs_doc_records(_doc)->configuration_count;
+    for (size_t at = 0;
+         at < d_msvs_doc_records(_doc)->configuration_count;
          ++at)
     {
         char config[D_INTERNAL_PATH] = {0};
@@ -1935,8 +1942,9 @@ d_internal_sln_pick(
     size_t count = _count;
 
     // each line of the span
-    for (size_t line = _start; ( (line < _close)     &&
-                                 (count < _capacity) );
+    for (size_t line = _start;
+         ( (line < _close)     &&
+           (count < _capacity) );
          line = d_internal_line_end(_records,
                                     line))
     {
@@ -1995,13 +2003,15 @@ d_internal_lines_tidy(
     {
         const struct dj_msvs* const records = d_msvs_doc_records(_doc);
         struct dj_internal_span     span    = { 0u, 0u };
-        const size_t                nests   = d_internal_sln_section(
-            records,
-            "NestedProjects");
+        const size_t                nests   =
+            d_internal_sln_section(records,
+                                   "NestedProjects");
 
         // a section of dependencies with no line left in it
-        for (size_t at = 0; ( (span.end == 0u)              &&
-                              (at < records->project_count) ); ++at)
+        for (size_t at = 0;
+             ( (span.end == 0u)              &&
+               (at < records->project_count) );
+             ++at)
         {
             const struct dj_msvs_project* const project =
                 &records->projects[at];
@@ -2077,9 +2087,9 @@ d_internal_lines_remove_project(
     spans[0].end   = records->projects[_project].end;
 
     size_t       count   = 1u;
-    const size_t configs = d_internal_sln_section(
-        records,
-        "ProjectConfigurationPlatforms");
+    const size_t configs =
+        d_internal_sln_section(records,
+                               "ProjectConfigurationPlatforms");
     const size_t nests   = d_internal_sln_section(records,
                                                   "NestedProjects");
 
@@ -2121,9 +2131,8 @@ d_internal_lines_remove_project(
              (project->depends != D_MSVS_NONE) )
         {
             count = d_internal_sln_pick(records,
-                                        d_internal_line_end(
-                                            records,
-                                            project->depends),
+                                        d_internal_line_end(records,
+                                                            project->depends),
                                         project->depends_close,
                                         id,
                                         false,
@@ -2307,12 +2316,12 @@ d_internal_sln_remove_config(
     const size_t                capacity = (records->length / 2u) + 2u;
     struct dj_internal_span*    spans    = malloc(capacity * sizeof(*spans));
     size_t                      count    = 0;
-    const size_t                solution = d_internal_sln_section(
-        records,
-        "SolutionConfigurationPlatforms");
-    const size_t                projects = d_internal_sln_section(
-                                               records,
-                                               "ProjectConfigurationPlatforms");
+    const size_t                solution =
+        d_internal_sln_section(records,
+                               "SolutionConfigurationPlatforms");
+    const size_t                projects =
+        d_internal_sln_section(records,
+                               "ProjectConfigurationPlatforms");
 
     // the spans need room of their own
     if (!spans)
@@ -2321,8 +2330,10 @@ d_internal_sln_remove_config(
     }
 
     // each of the solution's configurations the pattern matches
-    for (size_t at = 0; ( (solution != D_MSVS_NONE)           &&
-                          (at < records->configuration_count) ); ++at)
+    for (size_t at = 0;
+         ( (solution != D_MSVS_NONE)           &&
+           (at < records->configuration_count) );
+         ++at)
     {
         // each of the solution's configurations the pattern matches
         if (d_msvs_config_matches(_pattern,
@@ -2505,6 +2516,9 @@ d_internal_sln_open(
  * @param[in]     _capacity  the size of `_problem`.
  * @return true; false for a call that cannot mean anything, `_problem` saying
  *         why.
+ *
+ * Long as both forms of a solution are begun here: a .slnx's root, and a .sln's
+ * header and Global's four sections.
  */
 static
 bool
@@ -3085,12 +3099,12 @@ d_internal_sln_project(
     size_t                _capacity
 )
 {
-    const struct dj_msvs_doc* const     doc       = d_internal_solution(
-                                                        _user,
-                                                        _args[0]);
-    const struct dj_msvs_project* const project   = d_internal_project_of(
-                                                        doc,
-                                                        _args[1]);
+    const struct dj_msvs_doc* const     doc       =
+        d_internal_solution(_user,
+                            _args[0]);
+    const struct dj_msvs_project* const project   =
+        d_internal_project_of(doc,
+                              _args[1]);
     char                                field[16] = {0};
 
     (void)_count;
@@ -3253,12 +3267,11 @@ d_internal_sln_dependency(
     size_t                _capacity
 )
 {
-    const struct dj_msvs_doc* const     doc     = d_internal_solution(
-        _user,
-        _args[0]);
-    const struct dj_msvs_project* const project = d_internal_project_of(
-        doc,
-        _args[1]);
+    const struct dj_msvs_doc* const     doc     = d_internal_solution(_user,
+                                                                      _args[0]);
+    const struct dj_msvs_project* const project =
+        d_internal_project_of(doc,
+                              _args[1]);
     const size_t                        which   = d_internal_number(_args[2]);
 
     (void)_count;
@@ -3455,9 +3468,9 @@ d_internal_sln_add_project(
     size_t                _capacity
 )
 {
-    struct dj_msvs_doc* const doc                     = d_internal_solution(
-                                                            _user,
-                                                            _args[0]);
+    struct dj_msvs_doc* const doc                     =
+        d_internal_solution(_user,
+                            _args[0]);
     char                      path[D_INTERNAL_PATH]   = {0};
     char                      folder[D_INTERNAL_PATH] = {0};
     char                      id[64]                  = "";
@@ -3557,9 +3570,9 @@ d_internal_sln_remove_project(
     size_t                _capacity
 )
 {
-    struct dj_msvs_doc* const doc                   = d_internal_solution(
-                                                          _user,
-                                                          _args[0]);
+    struct dj_msvs_doc* const doc                   =
+        d_internal_solution(_user,
+                            _args[0]);
     char                      path[D_INTERNAL_PATH] = {0};
 
     (void)_count;
@@ -3639,9 +3652,9 @@ d_internal_sln_add_folder_fn(
     size_t                _capacity
 )
 {
-    struct dj_msvs_doc* const doc                     = d_internal_solution(
-                                                            _user,
-                                                            _args[0]);
+    struct dj_msvs_doc* const doc                     =
+        d_internal_solution(_user,
+                            _args[0]);
     char                      folder[D_INTERNAL_PATH] = {0};
     char                      id[37]                  = {0};
 
@@ -3971,9 +3984,9 @@ d_internal_sln_add_config_fn(
     size_t                _capacity
 )
 {
-    struct dj_msvs_doc* const doc                     = d_internal_solution(
-                                                            _user,
-                                                            _args[0]);
+    struct dj_msvs_doc* const doc                     =
+        d_internal_solution(_user,
+                            _args[0]);
     char                      config[D_INTERNAL_PATH] = {0};
 
     (void)_count;
@@ -4050,8 +4063,10 @@ d_internal_sln_add_config_fn(
                                    line);
 
     // every project builds the configuration, its two lines each
-    for (size_t at = 0; ( (kept)                                        &&
-                          (at < d_msvs_doc_records(doc)->project_count) ); ++at)
+    for (size_t at = 0;
+         ( (kept)                                        &&
+           (at < d_msvs_doc_records(doc)->project_count) );
+         ++at)
     {
         char id[37]                = {0};
         char path[D_INTERNAL_PATH] = {0};
@@ -4091,6 +4106,9 @@ d_internal_sln_add_config_fn(
  * @param[in]     _capacity  the size of `_problem`.
  * @return true; false for a call that cannot mean anything, `_problem` saying
  *         why.
+ *
+ * Long as both forms of a solution are changed here: a .sln's lines, and a
+ * .slnx's build type or platform.
  */
 static
 bool
@@ -4103,9 +4121,9 @@ d_internal_sln_remove_config_fn(
     size_t                _capacity
 )
 {
-    struct dj_msvs_doc* const doc                     = d_internal_solution(
-                                                            _user,
-                                                            _args[0]);
+    struct dj_msvs_doc* const doc                     =
+        d_internal_solution(_user,
+                            _args[0]);
     char                      config[D_INTERNAL_PATH] = {0};
 
     (void)_count;

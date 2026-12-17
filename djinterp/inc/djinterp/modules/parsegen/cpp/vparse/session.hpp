@@ -23,7 +23,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/session.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.10.15
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_SESSION_HPP
@@ -46,41 +46,41 @@ NS_DJINTERP
 NS_PARSEGEN
 NS_VPARSE
 
-// frontend
+// DFrontend
 //   enum: which frontend reads the grammar text - the metacircular notation,
 // described in its own formalism (notation.hpp), or EBNF, with grouping, `?`,
 // quoted literals, `.` and `#` comments (ebnf.hpp).
-enum class frontend
+enum class DFrontend
 {
     metacircular,
     ebnf
 };
 
-// compile_result
-//   struct: what came of a load(). `error` is empty when `ok` is true, and
+// DCompileResult
+//   struct: what came of a load(). `DError` is empty when `ok` is true, and
 // `instructions` is the size of the compiled program - the one number that
 // says whether a grammar rewrite made the parser smaller.
-struct compile_result
+struct DCompileResult
 {
-    bool        ok           = false;
-    std::string error;
-    std::size_t instructions = 0u;
+    bool        m_ok           = false;
+    std::string m_error;
+    std::size_t m_instructions = 0u;
 };
 
 // DMatchResult
 //   struct: what came of running the loaded parser over one input.
 struct DMatchResult
 {
-    bool        ok       = false;
-    std::size_t consumed = 0u;
+    bool        m_ok       = false;
+    std::size_t m_consumed = 0u;
 };
 
-// session
+// DSession
 //   class: one grammar, from text to a parser that runs.
-class session
+class DSession
 {
 public:
-    session() = default;
+    DSession() = default;
 
     /**
      * @brief Reads grammar text with the chosen frontend and compiles it.
@@ -98,9 +98,9 @@ public:
      *         the program if it did. A malformed grammar is this result,
      *         never an exception.
      */
-    D_NODISCARD compile_result load(
+    D_NODISCARD DCompileResult load(
         const std::string& _text,
-        frontend           _frontend = frontend::ebnf
+        DFrontend           _frontend = DFrontend::ebnf
     );
 
     /**
@@ -125,7 +125,7 @@ public:
     const std::string& source() const;
 
 private:
-    peg::program m_program;
+    peg::DProgram m_program;
     std::string  m_source;
     bool         m_ready = false;
 };

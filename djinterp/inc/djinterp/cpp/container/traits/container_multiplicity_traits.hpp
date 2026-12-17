@@ -1,66 +1,68 @@
 /*******************************************************************************
 * djinterp [container]                         container_multiplicity_traits.hpp
 *
-*   SFINAE structural traits for the MULTIPLICITY axis - the per-class
-* occurrence
-* bound a container imposes (the spec, Multiplicity; vocabulary in
-* meta/multiplicity.hpp).  The verdict combines a duplicate-EQUIVALENCE signal
-* with a UNIQUENESS signal, falling back to the comparator-less default.
-*
-*   DETECTION.
-*     1. key_type          the equivalence-E tell - a keyed / associative
-*                          container carries a duplicate-equivalence. Absent,
-*                        the
-*                          container is comparator-less: identity default, the
-*                          SEQUENCE kind (m = inf, copies by position).
-*     2. unique insert     among keyed containers, the single-element insert
-*                          returns a pair<iterator,bool> for UNIQUE semantics
-*                        (the
-*                          bool reports whether it was inserted) and a plain
-*                          iterator for MULTISET semantics. Probing `.second`
-*                        on
-*                          the insert result splits set/map (unique, m = 1)
-*                        from
-*                          multiset/multimap (m = inf).
-*     3. interval bounds static lower_bound / upper_bound mark a
-*   closed-interval
-*                          carrier, whose values are distinct by construction
-*                        -
-*                          UNIQUE (m = 1), matching the spec's interval row.
-*     4. opt-in bound a static `DMultiplicity` constant states the numeric m
-*                          directly, the authoritative override - the way to
-*                          express a BOUNDED multiset (1 < m < inf), which has
-*                        no
-*                          structural tell.
-*
+* Structural traits for the multiplicity axis: unique, multiset or sequence.
+*   SFINAE structural traits for the multiplicity axis - the per-class
+* occurrence bound a container imposes (the spec, Multiplicity; vocabulary in
+* meta/multiplicity.hpp). The verdict combines a duplicate-equivalence signal
+* with a uniqueness signal, falling back to the comparator-less default.
+*   Detection:
+*       1. key_type          the equivalence-E tell - a keyed / associative
+*                            container carries a duplicate-equivalence. Absent,
+*                            the container is comparator-less: identity default,
+*                            the sequence kind (m = inf, copies by position).
+*       2. unique insert     among keyed containers, the single-element insert
+*                            returns a pair<iterator,bool> for unique semantics
+*                            (the bool reports whether it was inserted) and a
+*                            plain iterator for multiset semantics. Probing
+*                            `.second` on the insert result splits set/map
+*                            (unique, m = 1) from multiset/multimap (m = inf).
+*       3. interval bounds   static lower_bound / upper_bound mark a
+*                            closed-interval carrier, whose values are distinct
+*                            by construction - unique (m = 1), matching the
+*                            spec's interval row.
+*       4. opt-in bound      a static `DMultiplicity` constant states the
+*                            numeric m directly, the authoritative override -
+*                            the way to express a bounded multiset (1 < m <
+*                            inf), which has no structural tell.
 *   The opt-in bound wins where present; otherwise an interval is unique, a
-* comparator-less container is a sequence, and a keyed container is unique or
-* an
-* unbounded multiset by its insert signature.  The axis is orthogonal to the
+* comparator-less container is a sequence, and a keyed container is unique or an
+* unbounded multiset by its insert signature. The axis is orthogonal to the
 * other intrinsic axes.
+*   Portability. C++11 baseline; `_v` companions degrade with the language as
+* the rest do.
 *
-*   PORTABILITY:
-*   C++11 baseline; `_v` companions degrade with the language as the rest do.
+* HOW TO USE
+* ----------
+*   Include it and ask multiplicity_kind_of, multiplicity_bound_of,
+* is_unique_container, is_multiset_container or is_sequence_container, or read
+* DMultiplicityContainerClass<T>.
 *
-*            container_multiplicity_traits.hpp
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/container_multiplicity_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Structural signals
+1.  STRUCTURAL SIGNALS
     ------------------
-2.  Verdict
+2.  VERDICT
     -------
-3.  Classification predicates
+3.  CLASSIFICATION PREDICATES
     -------------------------
-4.  Aggregate snapshot
+4.  AGGREGATE SNAPSHOT
     ------------------
 */
 
@@ -74,21 +76,23 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::integral_constant, std::false_type
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"            // clean_t, NS_*, feature macros
-#include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros, D_VOID_T
-#include "../../meta/member_types.hpp"  // has_key_type (canonical member-type detection)
-#include "../../meta/multiplicity.hpp"   // multiplicity_kind + bounds vocabulary
+#include "../../djinterp.hpp"           // framework root
+#include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros,
+                                        // D_VOID_T
+#include "../../meta/member_types.hpp"  // has_key_type (canonical member-type
+                                        // detection)
+#include "../../meta/multiplicity.hpp"  // multiplicity_kind + bounds vocabulary
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Structural signals
+// 1.  STRUCTURAL SIGNALS
 //==============================================================================
 
 // is_countable_container
@@ -128,7 +132,8 @@ template<typename Type>
 struct has_unique_insert<Type,
     D_VOID_T<decltype(
         std::declval<clean_t<Type>&>().insert(
-            std::declval<const typename clean_t<Type>::value_type&>()).second )>>
+            std::declval<const typename clean_t<Type>::value_type&>())
+            .second )>>
     : std::true_type
 {};
 
@@ -174,7 +179,7 @@ D_TYPE_TRAIT_VALUE_BOOL(has_multiplicity_bound)
 
 
 //==============================================================================
-// 2.  Verdict
+// 2.  VERDICT
 //==============================================================================
 
 // multiplicity_kind_of
@@ -194,7 +199,8 @@ public:
               ? DMultiplicityKind::unknown
       : (  internal::DMultiplicityMemberHelper<clean_type>::present )
               ? make_multiplicity_kind(
-                    true, internal::DMultiplicityMemberHelper<clean_type>::value )
+                    true,
+                    internal::DMultiplicityMemberHelper<clean_type>::value )
       : (  has_interval_bounds_signal<clean_type>::value )
               ? DMultiplicityKind::unique
       : ( !has_key_type<clean_type>::value )
@@ -248,7 +254,7 @@ public:
 
 
 //==============================================================================
-// 3.  Classification predicates
+// 3.  CLASSIFICATION PREDICATES
 //==============================================================================
 
 // is_sequence_container
@@ -283,12 +289,11 @@ D_TYPE_TRAIT_VALUE_BOOL(is_multiset_container)
 
 
 //==============================================================================
-// 4.  Aggregate snapshot
+// 4.  AGGREGATE SNAPSHOT
 //==============================================================================
 
 // DMultiplicityContainerClass
-//   trait: one-shot snapshot of the multiplicity axis for `Type`. Gathers
-// every
+//   trait: one-shot snapshot of the multiplicity axis for `Type`. Gathers every
 // signal and verdict this header computes into a single instantiation, so
 // a caller that needs several of them pays for detection once rather than per
 // query.

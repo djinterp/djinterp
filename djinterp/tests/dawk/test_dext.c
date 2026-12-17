@@ -11,13 +11,13 @@
 * path:      /tests/dawk/test_dext.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // djinterp
-#include "../../inc/djinterp/tools/dawk/dmatch.h"              // d_match_rule
-#include "../../inc/djinterp/tools/dawk/dproperty.h"           // d_property_evaluate
-#include "../../inc/djinterp/tools/dawk/dss.h"                 // d_dss_parse
-#include "../../inc/djinterp/tools/dawk/ext/check/dext_c.h"    // d_ext_c_build
+#include "../../inc/djinterp/tools/dawk/dmatch.h"            // d_match_rule
+#include "../../inc/djinterp/tools/dawk/dproperty.h"  // d_property_evaluate
+#include "../../inc/djinterp/tools/dawk/dss.h"               // d_dss_parse
+#include "../../inc/djinterp/tools/dawk/ext/check/dext_c.h"  // d_ext_c_build
 #include "../../inc/djinterp/tools/dawk/ext/check/dext_cpp.h"  // d_ext_cpp_build
 // std
 #include <stdbool.h>  // bool, true, false
@@ -25,7 +25,7 @@
 #include <string.h>   // strcmp, strlen
 
 
-static int g_failed = 0;
+static int dj_internal_failed = 0;
 
 /**
  * @brief Counts a check that fails, and names it.
@@ -45,7 +45,7 @@ d_tests_check(
     {
         printf("  FAIL %s\n",
                _what);
-        ++g_failed;
+        ++dj_internal_failed;
     }
 
     return;
@@ -68,7 +68,7 @@ d_tests_dext_source_of(
     const char* _path
 )
 {
-    static struct dj_source source;
+    static struct dj_source source = {0};
 
     d_source_init(&source,
                   _text,
@@ -95,7 +95,7 @@ d_tests_dext_input_of(
     const char* _path
 )
 {
-    static struct dj_token_node_input input;
+    static struct dj_token_node_input input = {0};
 
     input.source = d_tests_dext_source_of(_text,
                                           _length,
@@ -620,11 +620,11 @@ d_tests_dext_shipped(void)
         return;
     }
 
-    static char  sheet[65536];
-    const size_t length = fread(sheet,
-                                1,
-                                sizeof sheet - 1,
-                                file);
+    static char  sheet[65536] = {0};
+    const size_t length       = fread(sheet,
+                                      1,
+                                      sizeof sheet - 1,
+                                      file);
 
     (void)fclose(file);
     sheet[length] = 0;
@@ -648,7 +648,7 @@ d_tests_dext_shipped(void)
                                           "    int _x;\n};\n") == 1,
                   "sheet: a bad tag");
     d_tests_check(d_tests_dext_violations(sheet,
-                                          "typedef struct d_x d_x_t;\n") == 1,
+                                          "typedef struct dj_x dj_x_t;\n") == 1,
                   "sheet: a hiding typedef");
     d_tests_check(d_tests_dext_violations(sheet,
                                           "/*\nd_f\n  planted.\n*/\n"
@@ -816,11 +816,11 @@ d_tests_dext_shipped_parses(void)
         return;
     }
 
-    static char  text[1 << 16];
-    const size_t length = fread(text,
-                                1,
-                                sizeof text - 1,
-                                file);
+    static char  text[1 << 16] = {0};
+    const size_t length        = fread(text,
+                                       1,
+                                       sizeof text - 1,
+                                       file);
 
     (void)fclose(file);
 
@@ -864,8 +864,9 @@ main(void)
     d_tests_dext_indentation();
     d_tests_dext_shipped_parses();
 
-    printf(g_failed ? "\n%d check(s) failed\n" : "\nall checks passed\n",
-           g_failed);
+    printf(dj_internal_failed ? "\n%d check(s) failed\n"
+                              : "\nall checks passed\n",
+           dj_internal_failed);
 
-    return g_failed ? 1 : 0;
+    return dj_internal_failed ? 1 : 0;
 }

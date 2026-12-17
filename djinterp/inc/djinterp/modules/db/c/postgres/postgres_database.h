@@ -16,6 +16,26 @@
 * refuses with D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION (25001). Schemas and
 * extensions can, and roll back with it.
 *
+* HOW TO USE
+* ----------
+*     d_postgres_create_schema(db, "sales", D_DB_IF_NOT_EXISTS);
+*     d_postgres_create_extension(db, "pgcrypto", NULL, D_DB_IF_NOT_EXISTS);
+*     if (d_postgres_has_database(db, "archive"))
+*         ...
+*
+* OPTIONS
+* -------
+*   D_DB_IF_NOT_EXISTS and D_DB_IF_EXISTS make a create or a drop idempotent;
+* D_POSTGRES_CASCADE drops what depends on a schema or an extension, and
+* D_POSTGRES_FORCE ends the sessions of a database being dropped, from
+* PostgreSQL 13.
+*
+* CONFIGURATION
+* -------------
+*   cfg_postgres_common.h's D_CFG_POSTGRES builds the layer over libpq (1) or as
+* stubs that answer D_DB_UNSUPPORTED (0), by default whether libpq-fe.h can be
+* found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_database.h
 * link(s):   TBA
@@ -45,13 +65,13 @@ TABLE OF CONTENTS
     3.  Listing
 */
 
-#ifndef DJINTERP_C_DB_POSTGRES_POSTGRES_DATABASE_H
-#define DJINTERP_C_DB_POSTGRES_POSTGRES_DATABASE_H 1
+#ifndef DJINTERP_C_DB_POSTGRES_DATABASE_H
+#define DJINTERP_C_DB_POSTGRES_DATABASE_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../db_common.h"       // dj_db_name_list, D_DB_IF_*
-#include "./postgres_common.h"  // pg_conn, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "../db_common.h"            // dj_db_name_list, D_DB_IF_*
+#include "./postgres_common.h"       // pg_conn, the layer's results
 
 
 D_EXTERN_C_BEGIN
@@ -277,4 +297,4 @@ int d_postgres_list_extensions(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_DATABASE_H
+#endif  // DJINTERP_C_DB_POSTGRES_DATABASE_H

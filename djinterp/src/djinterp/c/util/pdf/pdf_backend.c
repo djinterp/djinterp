@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/util/pdf/pdf_backend.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_backend.h"  // corresponding header
 // std
@@ -28,17 +28,15 @@ d_pdf_capabilities_init
 struct dj_pdf_capabilities
 d_pdf_capabilities_init(void)
 {
-    struct dj_pdf_capabilities caps;
-
-    caps.text            = 1;
-    caps.vector_graphics = 0;
-    caps.metadata        = 0;
-    caps.images          = 0;
-    caps.custom_fonts    = 0;
-    caps.outlines        = 0;
-    caps.annotations     = 0;
-    caps.encryption      = 0;
-    caps.compression     = 0;
+    struct dj_pdf_capabilities caps = { .text            = 1,
+                                        .vector_graphics = 0,
+                                        .metadata        = 0,
+                                        .images          = 0,
+                                        .custom_fonts    = 0,
+                                        .outlines        = 0,
+                                        .annotations     = 0,
+                                        .encryption      = 0,
+                                        .compression     = 0 };
 
     return caps;
 }

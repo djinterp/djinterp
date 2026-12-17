@@ -1,77 +1,77 @@
 /*******************************************************************************
 * djinterp [container]                                                buffer.hpp
 *
-* Foundational buffer module for the djinterp container framework.
-*   A buffer is temporary storage that is written in stages and consumed
-* (read, flushed, or committed) as a unit or incrementally.  Unlike a
-* general-purpose container, a buffer has directionality (write-then-
-* read) and temporality (it gets drained).
-*
-*   This module is domain-agnostic: it has no knowledge of binary
-* encodings, text encodings, or any higher-level format.  Domain-
-* specific modules (binary_buffer.hpp, text_buffer.hpp, etc.) build
-* on these primitives.
-*
+* The staged buffer base: growth and cursor policies over a CRTP core.
+*   A buffer is temporary storage that is written in stages and consumed (read,
+* flushed, or committed) as a unit or incrementally. Unlike a general-purpose
+* container, a buffer has directionality (write-then-read) and temporality (it
+* gets drained).
+*   This module is domain-agnostic: it has no knowledge of binary encodings,
+* text encodings, or any higher-level format. Domain-specific modules
+* (binary_buffer.hpp, text_buffer.hpp, etc.) build on these primitives.
 *   The design is policy-based along two orthogonal axes:
-*
-*     GROWTH POLICY - how the buffer acquires more storage when the
+*     growth policy - how the buffer acquires more storage when the
 *       write cursor reaches capacity:
 *         fixed_growth_policy       - compile-time capacity, no growth
-*         DLinearGrowthPolicy      - grow by a constant increment
+*         DLinearGrowthPolicy       - grow by a constant increment
 *         exponential_growth_policy - double capacity on exhaustion
-*         DPageGrowthPolicy        - grow in OS page-aligned chunks
-*
-*     CURSOR POLICY - how the buffer tracks read/write positions:
+*         DPageGrowthPolicy         - grow in OS page-aligned chunks
+*     cursor policy - how the buffer tracks read/write positions:
 *         write_only_cursor_policy  - single write cursor; consumer
 *                                     manages read position externally
 *         dual_cursor_policy        - paired write + read cursors for
 *                                     producer/consumer patterns
+*   DBufferBase<Derived> is a CRTP base providing the storage-agnostic cursor
+* arithmetic, state predicates, and growth dispatch. The derived type owns the
+* actual memory and element semantics.
+*   Dependencies:
+*     djinterp.hpp    - namespace macros, clean_t
+*     env.h           - C++ version and OS page-size detection
 *
-*   DBufferBase<Derived> is a CRTP base providing the storage-agnostic
-* cursor arithmetic, state predicates, and growth dispatch.  The derived
-* type owns the actual memory and element semantics.
+* HOW TO USE
+* ----------
+*   Include it and derive a buffer from DBufferBase<Derived>, choosing a growth
+* policy (fixed, linear, exponential, page) and a cursor policy (write-only or
+* dual); byte_buffer.hpp and text_buffer.hpp are the concrete buffers.
 *
-* DEPENDENCIES:
-*   djinterp.hpp    - namespace macros, clean_t
-*   env.h           - C++ version and OS page-size detection
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/buffer/buffer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    growth strategy enum
-      --------------------
-
-II.   cursor model enum
-      -----------------
-
-III.  growth policies
-      ---------------
-
-IV.   cursor policies
-      ---------------
-
-V.    DBufferBase (CRTP)
-      ------------------
-
-VI.   growth policy selection
-      -----------------------
-
-VII.  cursor policy selection
-      -----------------------
-
-VIII. default policy aliases
-      ----------------------
+1.  GROWTH STRATEGY ENUM
+    --------------------
+2.  CURSOR MODEL ENUM
+    -----------------
+3.  GROWTH POLICIES
+    ---------------
+4.  CURSOR POLICIES
+    ---------------
+5.  DBufferBase (CRTP)
+    ------------------
+6.  GROWTH POLICY SELECTION
+    -----------------------
+7.  CURSOR POLICY SELECTION
+    -----------------------
+8.  DEFAULT POLICY ALIASES
+    ----------------------
 */
 
-#ifndef DJINTERP_CONTAINER_BUFFER_BUFFER_HPP
-#define DJINTERP_CONTAINER_BUFFER_BUFFER_HPP 1
+#ifndef DJINTERP_CONTAINER_BUFFER_HPP
+#define DJINTERP_CONTAINER_BUFFER_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -80,19 +80,19 @@ VIII. default policy aliases
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>
-#include <cstddef>
-#include <cstring>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <cstring>      // std::memcpy, std::memset, std::memmove
+#include <type_traits>  // std::enable_if, std::enable_if_t
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"  // framework root
 
 
 NS_DJINTERP
 
-// =============================================================================
-// I.   Growth Strategy Enum
-// =============================================================================
+
+//==============================================================================
+// 1.  GROWTH STRATEGY ENUM
+//==============================================================================
 
 // DBufferGrowthStrategy
 //   enum: classifies the growth strategy a buffer uses when the write cursor
@@ -117,9 +117,10 @@ enum class DBufferGrowthStrategy
 // old name, until 0.9.0-rc.1
 using buffer_growth_strategy = DBufferGrowthStrategy;
 
-// =============================================================================
-// II.  Cursor Model Enum
-// =============================================================================
+
+//==============================================================================
+// 2.  CURSOR MODEL ENUM
+//==============================================================================
 
 // DBufferCursorModel
 //   enum: classifies how the buffer tracks read/write positions.
@@ -137,9 +138,10 @@ enum class DBufferCursorModel
 // old name, until 0.9.0-rc.1
 using buffer_cursor_model = DBufferCursorModel;
 
-// =============================================================================
-// III. Growth Policies
-// =============================================================================
+
+//==============================================================================
+// 3.  GROWTH POLICIES
+//==============================================================================
 // Each growth policy is a plain struct exposing policy
 // constants and a static compute method that returns
 // the new capacity given the current capacity and the
@@ -154,15 +156,18 @@ using buffer_cursor_model = DBufferCursorModel;
 // Writes that exceed capacity fail.
 struct DFixedGrowthPolicy
 {
-    static constexpr DBufferGrowthStrategy strategy = DBufferGrowthStrategy::none;
+    static constexpr DBufferGrowthStrategy strategy =
+        DBufferGrowthStrategy::none;
     static constexpr bool can_grow = false;
 
     // compute
     //   returns the current capacity unchanged. _required is ignored - growth
     // is not permitted.
-    static constexpr std::size_t
-    compute(std::size_t _current,
-            std::size_t /*_required*/) noexcept
+    static constexpr
+    std::size_t compute(
+        std::size_t _current,
+        std::size_t /*_required*/
+    ) noexcept
     {
         return _current;
     }
@@ -178,7 +183,8 @@ using fixed_growth_policy = DFixedGrowthPolicy;
 template<std::size_t Increment = 4096>
 struct DLinearGrowthPolicy
 {
-    static constexpr DBufferGrowthStrategy strategy = DBufferGrowthStrategy::linear;
+    static constexpr DBufferGrowthStrategy strategy =
+        DBufferGrowthStrategy::linear;
     static constexpr bool        can_grow   = true;
     static constexpr std::size_t increment  = Increment;
 
@@ -189,8 +195,8 @@ struct DLinearGrowthPolicy
     // compute
     //   returns the smallest capacity >= _required that is a multiple of
     // Increment above _current.
-    static constexpr std::size_t
-    compute(
+    static constexpr
+    std::size_t compute(
         std::size_t _current,
         std::size_t _required
     ) noexcept
@@ -259,9 +265,11 @@ struct DPageGrowthPolicy
 
     // compute
     //   returns the smallest page-aligned capacity >= _required.
-    static constexpr std::size_t
-    compute(std::size_t /*_current*/,
-            std::size_t  _required) noexcept
+    static constexpr
+    std::size_t compute(
+        std::size_t /*_current*/,
+        std::size_t _required
+    ) noexcept
     {
         // round up to next page boundary
         return (_required + PageSize - 1)
@@ -269,9 +277,10 @@ struct DPageGrowthPolicy
     }
 };
 
-// =============================================================================
-// IV.  Cursor Policies
-// =============================================================================
+
+//==============================================================================
+// 4.  CURSOR POLICIES
+//==============================================================================
 // Cursor policies govern how many position cursors a
 // buffer maintains and what operations are available on
 // them.  Each policy exposes a cursor_state type that
@@ -485,9 +494,10 @@ struct DDualCursorPolicy
 // old name, until 0.9.0-rc.1
 using dual_cursor_policy = DDualCursorPolicy;
 
-// =============================================================================
-// V.   DBufferBase (CRTP)
-// =============================================================================
+
+//==============================================================================
+// 5.  DBufferBase (CRTP)
+//==============================================================================
 // Provides storage-agnostic cursor arithmetic, state
 // predicates, and growth dispatch for any buffer.
 //
@@ -524,18 +534,23 @@ protected:
     DBufferBase(
         const DBufferBase&
     ) = delete;
+
     DBufferBase& operator=(
         const DBufferBase&
     ) = delete;
 
     // movable
-    DBufferBase(DBufferBase&& _other) noexcept
+    DBufferBase(
+        DBufferBase&& _other
+    ) noexcept
         : m_cursors(_other.m_cursors)
     {
         CursorPolicy::reset(_other.m_cursors);
     }
 
-    DBufferBase& operator=(DBufferBase&& _other) noexcept
+    DBufferBase& operator=(
+        DBufferBase&& _other
+    ) noexcept
     {
         if (this != &_other)
         {
@@ -733,9 +748,10 @@ public:
     // read cursor. Returns the number of bytes actually read. Only available
     // when has_read_cursor is true.
     template<typename CP = CursorPolicy>
-    std::enable_if_t<CP::has_read_cursor, std::size_t>
-    read(void*       _dst,
-         std::size_t _n) noexcept
+    std::enable_if_t<CP::has_read_cursor, std::size_t> read(
+        void*       _dst,
+        std::size_t _n
+    ) noexcept
     {
         if ( (!_dst) || (_n == 0) )
         {
@@ -764,8 +780,7 @@ public:
     //   returns a const pointer to the unconsumed data at the read cursor
     // without advancing it. Only available when has_read_cursor is true.
     template<typename CP = CursorPolicy>
-    std::enable_if_t<CP::has_read_cursor, const char*>
-    peek() const noexcept
+    std::enable_if_t<CP::has_read_cursor, const char*> peek() const noexcept
     {
         return m_self().storage() + m_cursors.m_read_pos;
     }
@@ -784,8 +799,7 @@ public:
     //   returns the number of unconsumed bytes available for reading. Only
     // available when has_read_cursor is true.
     template<typename CP = CursorPolicy>
-    std::enable_if_t<CP::has_read_cursor, std::size_t>
-    readable() const noexcept
+    std::enable_if_t<CP::has_read_cursor, std::size_t> readable() const noexcept
     {
         return CursorPolicy::readable(m_cursors);
     }
@@ -795,8 +809,9 @@ public:
     // number of bytes actually advanced (clamped to available). Only available
     // when has_read_cursor is true.
     template<typename CP = CursorPolicy>
-    std::enable_if_t<CP::has_read_cursor, std::size_t>
-    advance(std::size_t _n) noexcept
+    std::enable_if_t<CP::has_read_cursor, std::size_t> advance(
+        std::size_t _n
+    ) noexcept
     {
         std::size_t avail =
             CursorPolicy::readable(m_cursors);
@@ -816,8 +831,7 @@ public:
     // more writes. Returns the number of unconsumed bytes that remain. Only
     // available when has_read_cursor is true.
     template<typename CP = CursorPolicy>
-    std::enable_if_t<CP::has_read_cursor, std::size_t>
-    compact() noexcept
+    std::enable_if_t<CP::has_read_cursor, std::size_t> compact() noexcept
     {
         return CursorPolicy::compact(
             m_cursors, m_self().storage());
@@ -942,9 +956,10 @@ protected:
     cursor_state m_cursors;
 };
 
-// =============================================================================
-// VI.  Growth Policy Selection
-// =============================================================================
+
+//==============================================================================
+// 6.  GROWTH POLICY SELECTION
+//==============================================================================
 // Compile-time selection of growth policy by enum value.
 
 template<DBufferGrowthStrategy Strategy>
@@ -981,9 +996,10 @@ template<DBufferGrowthStrategy Strategy>
 using select_growth_policy_t =
     typename select_growth_policy<Strategy>::type;
 
-// =============================================================================
-// VII. Cursor Policy Selection
-// =============================================================================
+
+//==============================================================================
+// 7.  CURSOR POLICY SELECTION
+//==============================================================================
 // Compile-time selection of cursor policy by enum value.
 
 template<DBufferCursorModel Model>
@@ -1007,9 +1023,10 @@ struct select_cursor_policy<DBufferCursorModel::dual>
 template<DBufferCursorModel Model>
 using select_cursor_policy_t = typename select_cursor_policy<Model>::type;
 
-// =============================================================================
-// VIII. Default Policy Aliases
-// =============================================================================
+
+//==============================================================================
+// 8.  DEFAULT POLICY ALIASES
+//==============================================================================
 // Sensible defaults: exponential growth with dual cursors.
 // These can be used as default template arguments by
 // concrete buffer implementations.
@@ -1024,4 +1041,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_BUFFER_BUFFER_HPP
+#endif  // DJINTERP_CONTAINER_BUFFER_HPP

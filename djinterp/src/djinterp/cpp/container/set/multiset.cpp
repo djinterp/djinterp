@@ -1,16 +1,12 @@
 /*******************************************************************************
 * djinterp [container]                                              multiset.cpp
 *
-* Definitions for `multiset.hpp`.
-*   The container is a template and its definitions live in the header, so this
-* translation unit holds none of its own. It exists to give the header a
-* compilation check that does not depend on a consumer including it, and a
-* place for any definition that later needs to be out of line.
+* Compiles multiset.hpp on its own.
 *
 *
 * path:      /src/djinterp/cpp/container/set/multiset.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.04
+*                                                            revised: 2026.12.12
 *******************************************************************************/
-#include "../../../../../inc/djinterp/cpp/container/set/multiset.hpp"
+#include "../../../../../inc/djinterp/cpp/container/set/multiset.hpp"  // corresponding header

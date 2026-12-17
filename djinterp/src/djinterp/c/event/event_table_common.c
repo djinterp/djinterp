@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/event/event_table_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/event/event_table_common.h"  // corresponding header
 // std
@@ -459,6 +459,88 @@ d_internal_event_table_next_of_key(
     return best;
 }
 
+#if (D_INTERNAL_EVENT_TABLE_ALLOC == 1)
+
+/**
+ * @brief Grows a full owning table's arena: twice its slots, or one.
+ *
+ * @param[in,out] _table  the table.
+ * @return D_EVENT_OK, or the reserve's error.
+ */
+static
+int
+d_internal_event_table_grow(
+    struct dj_event_table* _table
+)
+{
+    return d_event_table_reserve(_table,
+                                 (_table->capacity > 0u)
+                                     ? (_table->capacity * 2u)
+                                     : 1u);
+}
+
+/**
+ * @brief Rehashes an owning table past its load threshold; a failed rehash
+ *        leaves a correct if denser table.
+ *
+ * @param[in,out] _table  the table.
+ */
+static
+void
+d_internal_event_table_settle(
+    struct dj_event_table* _table
+)
+{
+    // past the load threshold an owning table rehashes; failure is harmless
+    if ( ((_table->flags & D_EVENT_TABLE_FLAG_OWNS_STORAGE) != 0u) &&
+         ( (_table->count * (size_t)D_EVENT_TABLE_LOAD_FACTOR_DEN) >
+           (_table->bucket_count * (size_t)D_EVENT_TABLE_LOAD_FACTOR_NUM) ) )
+    {
+        (void)d_event_table_rehash(
+                  _table,
+                  _table->bucket_count * (size_t)D_EVENT_TABLE_GROWTH_FACTOR);
+    }
+
+    return;
+}
+
+#else
+
+/**
+ * @brief Grows no arena: allocation is compiled out.
+ *
+ * @param[in,out] _table  the table, unused.
+ * @return D_EVENT_ERR_CAPACITY.
+ */
+static
+int
+d_internal_event_table_grow(
+    struct dj_event_table* _table
+)
+{
+    (void)_table;
+
+    return D_EVENT_ERR_CAPACITY;
+}
+
+/**
+ * @brief Rehashes nothing: allocation is compiled out.
+ *
+ * @param[in,out] _table  the table, unused.
+ */
+static
+void
+d_internal_event_table_settle(
+    struct dj_event_table* _table
+)
+{
+    (void)_table;
+
+    return;
+}
+
+#endif  // D_INTERNAL_EVENT_TABLE_ALLOC
+
 /**
  * @brief Binds, and reports the slot.
  *
@@ -514,20 +596,13 @@ d_internal_event_table_bind_at(
                 return D_EVENT_ERR_CAPACITY;
             }
 
-#if (D_INTERNAL_EVENT_TABLE_ALLOC == 1)
-            {
-                const int status = d_event_table_reserve(
-                    _table,
-                    (_table->capacity > 0u) ? (_table->capacity * 2u) : 1u);
+            const int status = d_internal_event_table_grow(_table);
 
-                if (status != D_EVENT_OK)
-                {
-                    return status;
-                }
+            // an arena that cannot grow refuses the bind
+            if (status != D_EVENT_OK)
+            {
+                return status;
             }
-#else
-            return D_EVENT_ERR_CAPACITY;
-#endif  // D_INTERNAL_EVENT_TABLE_ALLOC
         }
 
         index = _table->used;
@@ -569,17 +644,7 @@ d_internal_event_table_bind_at(
         *_index_out = index;
     }
 
-#if (D_INTERNAL_EVENT_TABLE_ALLOC == 1)
-    // past the load threshold an owning table rehashes; failure is harmless
-    if ( ((_table->flags & D_EVENT_TABLE_FLAG_OWNS_STORAGE) != 0u) &&
-         ( (_table->count * (size_t)D_EVENT_TABLE_LOAD_FACTOR_DEN) >
-           (_table->bucket_count * (size_t)D_EVENT_TABLE_LOAD_FACTOR_NUM) ) )
-    {
-        (void)d_event_table_rehash(
-                  _table,
-                  _table->bucket_count * (size_t)D_EVENT_TABLE_GROWTH_FACTOR);
-    }
-#endif  // D_INTERNAL_EVENT_TABLE_ALLOC
+    d_internal_event_table_settle(_table);
 
     return D_EVENT_OK;
 }

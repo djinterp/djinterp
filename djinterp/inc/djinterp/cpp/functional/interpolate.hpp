@@ -1,111 +1,94 @@
 /*******************************************************************************
 * djinterp [functional]                                          interpolate.hpp
 *
+* The interpolation engine: placeholders resolved into a sink.
 *   The type-agnostic interpolation engine: the find-and-replace common to
-* DTextTemplate and binary_template, factored out so neither owns it.  An
+* DTextTemplate and binary_template, factored out so neither owns it. An
 * interpolation is a single left-to-right fold of *scan events* into a *sink*,
 * with the three independent axes of variation made into three policies:
-*
-*     scanner   - WHERE the placeholders are (owns the syntax: braces vs
+*     scanner   - where the placeholders are (owns the syntax: braces vs
 *                  sigils; owns runtime-scan vs pre-parsed).  Drives a pull
 *                  cursor that yields one `DPiece` (a literal run or a key) per
 *                  step, so output is written segment-by-segment with no
 *                  intermediate structure.  Speaks the framework scanner/token
 *                  vocabulary (input_type / item_type / result_type; a piece is
 *                  the token, with kind_type + value_type).
-*     resolver  - WHAT a key becomes: (key) -> resolution<value>.  A miss
-*                  leaves the placeholder untouched, which is what makes PARTIAL
+*     resolver  - what a key becomes: (key) -> resolution<value>.  A miss
+*                  leaves the placeholder untouched, which is what makes partial
 *                  interpolation well-defined.  Resolvers compose: a chain tries
 *                  each frame in order via the resolution's lazy `or_else` - a
-*                  later frame's lookup runs only when the earlier frame MISSES
+*                  later frame's lookup runs only when the earlier frame misses
 *                  - and composition is associative, so N chained frames
-*                  collapse into ONE pass.  A predicate-gated frame composes its
+*                  collapse into one pass.  A predicate-gated frame composes its
 *                  conditions with predicate.hpp (`all_of` / `predicate_and` /
 *                  ...) when there is more than one.  A resolved value that is
 *                  itself a template is expanded in turn by DRecursiveResolver
-*                  (VALUE-level nesting, distinct from the scanner's flat
-*                  no-nested-braces syntax; see VI).
-*     sink      - HOW output is assembled: literal(run) + value(resolved).
-*                  DInterpStringSink appends into a buffer; a byte sink encodes; a
-*                  consumer/accumulator can stand in.  Runtime vs constexpr is a
-*                  sink choice (a fixed-capacity / caller-provided buffer for
-*                  constexpr, std::basic_string for runtime).
-*
+*                  (value-level nesting, distinct from the scanner's flat
+*                  no-nested-braces syntax; see section 6).
+*     sink      - how output is assembled: literal(run) + value(resolved).
+*                  DInterpStringSink appends into a buffer; a byte sink
+*                  encodes; a consumer/accumulator can stand in.  Runtime vs
+*                  constexpr is a sink choice (a fixed-capacity /
+*                  caller-provided buffer for constexpr, std::basic_string for
+*                  runtime).
 *   In the vocabulary of template.hpp the engine is the transformation F and
 * `interpolate(t)` is F-hat(t) = F_t (the source-transformer a template names);
-* the resolver is the source, the produced output is the sink.  Where
-* template.hpp curries the TEMPLATE, the lazy `interpolation` builder additionally
-* curries the SOURCE - consecutive `.interpolate(...)` calls extend a resolver
-* chain held in the type and do no work until a terminal forces the single pass.
-*
-*   This is deliberately NOT a parser/grammar: interpolation is a flat
+* the resolver is the source, the produced output is the sink. Where
+* template.hpp curries the template, the lazy `interpolation` builder
+* additionally curries the source - consecutive `.interpolate(...)` calls extend
+* a resolver chain held in the type and do no work until a terminal forces the
+* single pass.
+*   This is deliberately not a parser/grammar: interpolation is a flat
 * alternation of literal | placeholder with no nesting (first `}` closes), so a
-* one-pass find loop is exact and minimal.  `parser<Type>` remains a valid
+* one-pass find loop is exact and minimal. `parser<Type>` remains a valid
 * scanner (the pre-parsed fast path for repeated renders); the engine itself is
 * a fold, not a recognizer.
-*
 *   Requires C++17 (std::string_view backs the piece views); self-suppresses
-* below it.  constexpr throughout; concepts gated on C++20.
+* below it. constexpr throughout; concepts gated on C++20.
+*
+* HOW TO USE
+* ----------
+*   Include it and call interpolate with a template, a resolver (a map, a
+* lookup, a chain) and a sink, or build a lazy make_interpolation and force it;
+* prepare scans a template once for repeated renders.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/interpolate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.15
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    SCAN-EVENT VOCABULARY
-      ---------------------
-      i.    DPieceKind
-      ii.   piece                     - the uniform scan event (token)
-
-II.   SCANNERS
-      --------
-      i.    DBraceScanner             - {key}, { key } trimmed, {{ }} escaped
-      ii.   DSigilScanner             - $name style (configurable sigil)
-      iii.  DReplayScanner            - replay a pre-scanned piece cache
-
-III.  RESOLUTION & RESOLVERS
-      ----------------------
-      i.    resolution                - found/value + lazy or_else (a min. maybe)
-      ii.   DEmptyResolver            - identity (everything passes through)
-      iii.  DMapResolver              - inline {key,value} bindings
-      iv.   DLookupResolver           - adapt a callable (always-found)
-      v.    DChainResolver            - try a, else b (via or_else; associative)
-      vi.   DWhenResolver             - gate on a key predicate
-      vii.  factories: bindings / lookup / chain / when
-
-IV.   SINKS
-      -----
-      i.    DInterpStringSink               - append into a basic_string buffer
-
-V.    THE ENGINE
-      ----------
-      i.    interpolate_into          - the fold: scanner -> resolver -> sink
-
-VI.   RECURSIVE EXPANSION
-      -------------------
-      i.    DRecursiveResolver        - re-scan a hit's value (nested templates)
-      ii.   recursive                 - factory
-
-VII.  THE LAZY FUNCTOR
-      ----------------
-      i.    interpolation             - template + resolver chain, in the type
-      ii.   interpolate / make_interpolation
-      iii.  .recursive()              - nested-template terminal option
-      iv.   .prepare()                - pre-parse for repeated rendering
-
-VIII. PREPARED TEMPLATES  (pre-parse once, render many)
-      -------------------------------------------------
-      i.    DPreparedInterpolation    - template + resolver over a piece cache
-      ii.   prepare / make_prepared   - factories (shared cache)
-      iii.  prepare_into              - fill a caller-owned cache container
-
-IX.   CONCEPTS  (C++20)
-      -----------------
+1.  SCAN-EVENT VOCABULARY
+    ---------------------
+2.  SCANNERS
+    --------
+3.  RESOLUTION & RESOLVERS
+    ----------------------
+4.  SINKS
+    -----
+5.  THE ENGINE
+    ----------
+6.  RECURSIVE EXPANSION
+    -------------------
+7.  THE LAZY FUNCTOR
+    ----------------
+8.  PREPARED TEMPLATES
+    ------------------
+9.  CONCEPTS  (C++20)
+    -----------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_INTERPOLATE_HPP
@@ -118,19 +101,18 @@ IX.   CONCEPTS  (C++20)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <initializer_list>
+#include <cstddef>           // std::size_t
+#include <initializer_list>  // std::initializer_list
 #include <memory>            // std::shared_ptr (prepared-template cache)
-#include <string>
-#include <string_view>
-#include <utility>
+#include <string>            // std::basic_string
+#include <string_view>       // std::basic_string_view
+#include <utility>           // std::pair, std::declval
 #include <vector>            // std::vector (default piece cache)
 // djinterp
-#include "../djinterp.hpp"      // NS_*, D_CONSTEXPR, D_NODISCARD, clean_t
+#include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // clean_t
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    #include "../meta/concepts.hpp"
 #endif
 
 
@@ -140,9 +122,10 @@ IX.   CONCEPTS  (C++20)
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   SCAN-EVENT VOCABULARY
-// ===========================================================================
+
+//==============================================================================
+// 1.  SCAN-EVENT VOCABULARY
+//==============================================================================
 
 // DPieceKind
 //   enum: which sort of scan event a piece is.
@@ -168,10 +151,11 @@ struct DPiece
     DPieceKind m_kind = DPieceKind::literal;
     view_type  m_span {};   // literal: text to emit
     view_type  m_key  {};   // key:     trimmed name to resolve
-    view_type  m_raw  {};   // key:     full "{...}" slice (passthrough on a miss)
+    view_type  m_raw  {};   // key:     full "{...}" slice (passthrough on a
+                            // miss)
 
-    D_NODISCARD D_CONSTEXPR bool
-    is_key() const
+    D_NODISCARD D_CONSTEXPR
+    bool is_key() const
     {
         return (m_kind == DPieceKind::key);
     }
@@ -181,9 +165,10 @@ struct DPiece
 template<typename Type = char>
 using piece = DPiece<Type>;
 
-// ===========================================================================
-// II.  SCANNERS
-// ===========================================================================
+
+//==============================================================================
+// 2.  SCANNERS
+//==============================================================================
 //   A scanner is a pull cursor over a format: `next(piece&)` yields the next
 // event and returns false at end.  It exposes the framework scanner typedefs
 // (input_type, item_type, result_type) and models `has_find_method`-style
@@ -217,15 +202,16 @@ public:
     //   type: scanner contract - what a successful scan step yields.
     using result_type = DPiece<Type>;
 
-    D_CONSTEXPR explicit DBraceScanner(
+    D_CONSTEXPR explicit
+    DBraceScanner(
         view_type _source
     ) D_NOEXCEPT
         : m_source(_source)
     {}
 
     // next - yield the next piece; false once the format is exhausted
-    D_CONSTEXPR_CPP14 bool
-    next(
+    D_CONSTEXPR_CPP14
+    bool next(
         piece_type& _out
     )
     {
@@ -295,8 +281,8 @@ public:
 
 private:
     // m_literal - a literal piece over [_offset, _offset + _length)
-    D_CONSTEXPR_CPP14 piece_type
-    m_literal(
+    D_CONSTEXPR_CPP14
+    piece_type m_literal(
         size_type _offset,
         size_type _length
     ) const
@@ -310,8 +296,8 @@ private:
 
     // m_emit - emit a brace piece, flushing any preceding literal first (the
     // brace piece is then queued), and advance past `_consumed` source chars.
-    D_CONSTEXPR_CPP14 bool
-    m_emit(
+    D_CONSTEXPR_CPP14
+    bool m_emit(
         piece_type  _brace,
         size_type   _consumed,
         piece_type& _out
@@ -335,9 +321,10 @@ private:
     }
 
     // m_emit_key - form the key piece at [m_i, _close], flushing any preceding
-    // literal first; the trimmed name is the lookup key, the full slice the raw.
-    D_CONSTEXPR_CPP14 bool
-    m_emit_key(
+    // literal first; the trimmed name is the lookup key, the full slice the
+    // raw.
+    D_CONSTEXPR_CPP14
+    bool m_emit_key(
         size_type   _close,
         piece_type& _out
     )
@@ -365,8 +352,8 @@ private:
     }
 
     // m_is_space - ASCII-whitespace test for key trimming
-    static D_CONSTEXPR bool
-    m_is_space(
+    static D_CONSTEXPR
+    bool m_is_space(
         Type _c
     )
     {
@@ -399,7 +386,8 @@ public:
     using piece_type  = DPiece<Type>;
     using result_type = DPiece<Type>;
 
-    D_CONSTEXPR DSigilScanner(
+    D_CONSTEXPR
+    DSigilScanner(
         view_type _source,
         Type      _sigil = Type('$')
     ) D_NOEXCEPT
@@ -407,8 +395,8 @@ public:
           m_sigil(_sigil)
     {}
 
-    D_CONSTEXPR_CPP14 bool
-    next(
+    D_CONSTEXPR_CPP14
+    bool next(
         piece_type& _out
     )
     {
@@ -469,8 +457,8 @@ public:
     }
 
 private:
-    D_CONSTEXPR_CPP14 piece_type
-    m_literal(
+    D_CONSTEXPR_CPP14
+    piece_type m_literal(
         size_type _offset,
         size_type _length
     ) const
@@ -482,8 +470,8 @@ private:
         return _p;
     }
 
-    D_CONSTEXPR_CPP14 bool
-    m_emit(
+    D_CONSTEXPR_CPP14
+    bool m_emit(
         piece_type  _piece,
         size_type   _consumed,
         piece_type& _out
@@ -506,8 +494,8 @@ private:
         return true;
     }
 
-    static D_CONSTEXPR bool
-    m_is_name(
+    static D_CONSTEXPR
+    bool m_is_name(
         Type _c
     )
     {
@@ -529,7 +517,7 @@ private:
 //   class: a scanner that REPLAYS a pre-scanned sequence of pieces instead of
 // re-deriving it from the template text.  A template's scan is independent of
 // the resolver and yields the same pieces every render, so a template rendered
-// repeatedly can be scanned ONCE (see prepare / .prepare, section VIII) and
+// repeatedly can be scanned ONCE (see prepare / .prepare, section 8) and
 // its pieces replayed - turning per-render cost into lookups + emits with no
 // re-scan.  The pieces hold views into the original template, so that template
 // must outlive the cache.  Cache is any forward-iterable sequence of
@@ -546,7 +534,8 @@ public:
     using piece_type  = DPiece<Type>;
     using result_type = DPiece<Type>;
 
-    explicit DReplayScanner(
+    explicit
+    DReplayScanner(
         const Cache& _cache
     )
         : m_it(_cache.begin()),
@@ -554,8 +543,8 @@ public:
     {}
 
     // next - yield the next cached piece; false once the cache is exhausted
-    D_NODISCARD bool
-    next(
+    D_NODISCARD
+    bool next(
         piece_type& _out
     )
     {
@@ -577,9 +566,10 @@ private:
     iterator_type m_end;
 };
 
-// ===========================================================================
-// III. RESOLUTION & RESOLVERS
-// ===========================================================================
+
+//==============================================================================
+// 3.  RESOLUTION & RESOLVERS
+//==============================================================================
 //   A resolver maps a key to a `DResolution<value>`: a hit replaces, a miss
 // leaves the placeholder.  This is the upgrade over a bare (key) -> value
 // lookup (which cannot distinguish "absent" from "empty"); the explicit miss is
@@ -598,12 +588,14 @@ struct DResolution
     bool   m_found = false;
     Value m_value {};
 
-    D_NODISCARD D_CONSTEXPR bool found() const
+    D_NODISCARD D_CONSTEXPR
+    bool found() const
     {
         return m_found;
     }
 
-    D_NODISCARD D_CONSTEXPR const Value& value() const
+    D_NODISCARD D_CONSTEXPR
+    const Value& value() const
     {
         return m_value;
     }
@@ -613,9 +605,11 @@ struct DResolution
     // `_alt` (a nullary factory returning a resolution of the same value type)
     // and returns its result.  Lazy - `_alt` runs ONLY on a miss, so a chain
     // pays for a fallback frame's lookup solely when the earlier frame does not
-    // hit.  This is the "try this, else that" step DChainResolver routes through.
+    // hit.  This is the "try this, else that" step DChainResolver routes
+    // through.
     template<typename Alt>
-    D_NODISCARD D_CONSTEXPR_CPP14 DResolution or_else(
+    D_NODISCARD D_CONSTEXPR_CPP14
+    DResolution or_else(
         Alt _alt
     ) const
     {
@@ -635,7 +629,9 @@ using resolution = DResolution<Value>;
 // resolved / unresolved
 //   function: build a hit / a miss.
 template<typename Value>
-D_NODISCARD D_CONSTEXPR DResolution<clean_t<Value>> resolved(
+D_NODISCARD D_CONSTEXPR
+DResolution<clean_t<Value>>
+resolved(
     Value&& _value
 )
 {
@@ -643,14 +639,17 @@ D_NODISCARD D_CONSTEXPR DResolution<clean_t<Value>> resolved(
 }
 
 template<typename Value>
-D_NODISCARD D_CONSTEXPR DResolution<Value> unresolved()
+D_NODISCARD D_CONSTEXPR
+DResolution<Value>
+unresolved()
 {
     return DResolution<Value>{false, Value{}};
 }
 
 // DEmptyResolver
 //   class: resolves nothing - the identity source.  Every key passes through
-// untouched, so `interpolate(t)` with no bindings reproduces t (modulo escapes).
+// untouched, so `interpolate(t)` with no bindings reproduces t (modulo
+// escapes).
 template<typename Type = char>
 struct DEmptyResolver
 {
@@ -721,7 +720,8 @@ public:
     using string_type = std::basic_string<Type>;
     using value_type  = string_type;
 
-    D_CONSTEXPR explicit DLookupResolver(
+    D_CONSTEXPR explicit
+    DLookupResolver(
         Fn _fn
     )
         : m_fn(_fn)
@@ -749,7 +749,8 @@ template<typename A,
 class DChainResolver
 {
 public:
-    D_CONSTEXPR DChainResolver(
+    D_CONSTEXPR
+    DChainResolver(
         A _a,
         B _b
     )
@@ -788,9 +789,10 @@ template<typename Pred,
 class DWhenResolver
 {
 public:
-    D_CONSTEXPR DWhenResolver(
+    D_CONSTEXPR
+    DWhenResolver(
         Pred _pred,
-        R     _resolver
+        R    _resolver
     )
         : m_pred(_pred),
           m_resolver(_resolver)
@@ -841,7 +843,9 @@ lookup(
 // chain - compose two resolvers (first hit wins, second tried lazily)
 template<typename A,
          typename B>
-D_NODISCARD D_CONSTEXPR DChainResolver<clean_t<A>, clean_t<B>> chain(
+D_NODISCARD D_CONSTEXPR
+DChainResolver<clean_t<A>, clean_t<B>>
+chain(
     A&& _a,
     B&& _b
 )
@@ -855,7 +859,9 @@ D_NODISCARD D_CONSTEXPR DChainResolver<clean_t<A>, clean_t<B>> chain(
 // with predicate.hpp before passing them here)
 template<typename Pred,
          typename R>
-D_NODISCARD D_CONSTEXPR DWhenResolver<clean_t<Pred>, clean_t<R>> when(
+D_NODISCARD D_CONSTEXPR
+DWhenResolver<clean_t<Pred>, clean_t<R>>
+when(
     Pred&& _pred,
     R&&    _resolver
 )
@@ -865,9 +871,10 @@ D_NODISCARD D_CONSTEXPR DWhenResolver<clean_t<Pred>, clean_t<R>> when(
         static_cast<R&&>(_resolver));
 }
 
-// ===========================================================================
-// IV.  SINKS
-// ===========================================================================
+
+//==============================================================================
+// 4.  SINKS
+//==============================================================================
 //   A sink exposes literal(run) and value(resolved).  These are the two - and
 // only two - operations the scanner/resolver pair hand off, so any output
 // shape is uniform here: a growable buffer, a fixed-capacity constexpr buffer,
@@ -884,14 +891,15 @@ public:
     using view_type   = std::basic_string_view<Type>;
     using string_type = std::basic_string<Type>;
 
-    D_CONSTEXPR explicit DInterpStringSink(
+    D_CONSTEXPR explicit
+    DInterpStringSink(
         string_type& _out
     )
         : m_out(_out)
     {}
 
-    D_CONSTEXPR_CPP14 void
-    literal(
+    D_CONSTEXPR_CPP14
+    void literal(
         view_type _run
     )
     {
@@ -901,8 +909,8 @@ public:
     }
 
     template<typename Value>
-    D_CONSTEXPR_CPP14 void
-    value(
+    D_CONSTEXPR_CPP14
+    void value(
         const Value& _value
     )
     {
@@ -916,9 +924,10 @@ private:
     string_type& m_out;
 };
 
-// ===========================================================================
-// V.   THE ENGINE
-// ===========================================================================
+
+//==============================================================================
+// 5.  THE ENGINE
+//==============================================================================
 
 // interpolate_into
 //   function: the fold.  Drives `_scanner` (already bound to its template) one
@@ -931,7 +940,8 @@ template<typename Sink,
          typename Scanner,
          typename Resolver>
 D_CONSTEXPR_CPP14
-void interpolate_into(
+void
+interpolate_into(
     Sink&           _sink,
     Scanner         _scanner,
     const Resolver& _resolver
@@ -963,9 +973,10 @@ void interpolate_into(
     return;
 }
 
-// ===========================================================================
-// VI.  RECURSIVE EXPANSION
-// ===========================================================================
+
+//==============================================================================
+// 6.  RECURSIVE EXPANSION
+//==============================================================================
 //   The engine emits a hit's value verbatim - it does not look inside it.
 // "Nested templates" means lifting exactly that: when a resolved value is
 // ITSELF a template (it contains placeholders), feed it back through the engine
@@ -996,7 +1007,8 @@ public:
     using string_type = std::basic_string<Type>;
     using value_type  = string_type;
 
-    D_CONSTEXPR DRecursiveResolver(
+    D_CONSTEXPR
+    DRecursiveResolver(
         Inner       _inner,
         std::size_t _max_depth = 16
     )
@@ -1016,8 +1028,8 @@ private:
     // m_expand - resolve _key through the inner resolver; on a hit, re-scan
     // the value with one less budget so a nested key expands in turn.  A miss
     // stays a miss; a spent budget emits the value without expanding further.
-    D_NODISCARD DResolution<string_type>
-    m_expand(
+    D_NODISCARD
+    DResolution<string_type> m_expand(
         view_type   _key,
         std::size_t _budget
     ) const
@@ -1060,7 +1072,7 @@ private:
 // syntax.  Because the result carries an owning string value, a recursive frame
 // composes with other owning-value frames (lookup, recursive) but not with the
 // view-valued bindings / empty frames - apply it as the last resolver step.
-template<typename Type     = char,
+template<typename Type    = char,
          typename Scanner = DBraceScanner<Type>,
          typename Inner>
 D_NODISCARD DRecursiveResolver<Type, clean_t<Inner>, Scanner>
@@ -1078,15 +1090,16 @@ recursive(
 // VIII).  `interpolation::prepare` (below) returns one.
 template<typename Type,
          typename Resolver,
-         typename Scanner = DBraceScanner<Type>,
+         typename Scanner  = DBraceScanner<Type>,
          typename Cache    = std::vector<DPiece<Type>>>
 class DPreparedInterpolation;
 
-// ===========================================================================
-// VII. THE LAZY FUNCTOR
-// ===========================================================================
 
-// interpolation
+//==============================================================================
+// 7.  THE LAZY FUNCTOR
+//==============================================================================
+
+// DInterpolation
 //   class: a bound template together with a resolver CHAIN carried in the type
 // (no std::function, fully inlinable).  `.interpolate(...)` returns a new
 // interpolation whose type appends a frame and does no work; a terminal
@@ -1095,9 +1108,9 @@ class DPreparedInterpolation;
 // single pass with no intermediate buffer - at compile time too, since the
 // chain is a type.  This is F_t with its source curried: template.hpp curries
 // the template, this curries the source.
-template<typename Type      = char,
+template<typename Type     = char,
          typename Resolver = DEmptyResolver<char>,
-         typename Scanner   = DBraceScanner<char>>
+         typename Scanner  = DBraceScanner<char>>
 class DInterpolation
 {
 public:
@@ -1107,9 +1120,10 @@ public:
     using scanner_type  = Scanner;
     using resolver_type = Resolver;
 
-    D_CONSTEXPR DInterpolation(
+    D_CONSTEXPR
+    DInterpolation(
         view_type _template,
-        Resolver _resolver
+        Resolver  _resolver
     )
         : m_template(_template),
           m_resolver(_resolver)
@@ -1117,9 +1131,11 @@ public:
 
     // interpolate - append a resolver frame (the collapsed chain is a new type)
     template<typename R2>
-    D_NODISCARD D_CONSTEXPR
-    DInterpolation<Type, DChainResolver<Resolver, clean_t<R2>>, Scanner>
-    interpolate(
+    D_NODISCARD
+    D_CONSTEXPR
+    DInterpolation<Type,
+                   DChainResolver<Resolver, clean_t<R2>>,
+                   Scanner> interpolate(
         R2&& _r2
     ) const
     {
@@ -1132,8 +1148,9 @@ public:
 
     // interpolate - inline-bindings convenience over the resolver form
     D_NODISCARD
-    DInterpolation<Type, DChainResolver<Resolver, DMapResolver<Type>>, Scanner>
-    interpolate(
+    DInterpolation<Type,
+                   DChainResolver<Resolver, DMapResolver<Type>>,
+                   Scanner> interpolate(
         std::initializer_list<std::pair<view_type, view_type>> _list
     ) const
     {
@@ -1145,8 +1162,8 @@ public:
     // `all_of(p1, p2, ...)`) and pass the single combined predicate.
     template<typename Pred,
              typename R2>
-    D_NODISCARD D_CONSTEXPR auto
-    interpolate_if(
+    D_NODISCARD D_CONSTEXPR
+    auto interpolate_if(
         Pred&& _pred,
         R2&&   _r2
     ) const
@@ -1161,8 +1178,9 @@ public:
     // type becomes the string type, so call this as the last resolver step
     // before a terminal.
     D_NODISCARD
-    DInterpolation<Type, DRecursiveResolver<Type, Resolver, Scanner>, Scanner>
-    recursive(
+    DInterpolation<Type,
+                   DRecursiveResolver<Type, Resolver, Scanner>,
+                   Scanner> recursive(
         std::size_t _max_depth = 16
     ) const
     {
@@ -1174,8 +1192,8 @@ public:
     }
 
     // str - force the single pass, returning a freshly allocated string
-    D_NODISCARD string_type
-    str() const
+    D_NODISCARD
+    string_type str() const
     {
         string_type _out;
         _out.reserve(m_template.size());
@@ -1187,8 +1205,7 @@ public:
 
     // into - force the single pass into a caller-supplied sink (no allocation)
     template<typename Sink>
-    void
-    into(
+    void into(
         Sink& _sink
     ) const
     {
@@ -1199,12 +1216,14 @@ public:
 
     // prepare - pre-parse the template ONCE and hand back a prepared
     // interpolation that replays the cached pieces, so repeated renders skip
-    // the scan (section VIII).  Carries the current resolver chain across; the
+    // the scan (section 8).  Carries the current resolver chain across; the
     // shared cache makes the result cheap to copy.  The cache holds views into
     // the template, so the template must outlive the result.
     D_NODISCARD
-    DPreparedInterpolation<Type, Resolver, Scanner, std::vector<DPiece<Type>>>
-    prepare() const
+    DPreparedInterpolation<Type,
+                           Resolver,
+                           Scanner,
+                           std::vector<DPiece<Type>>> prepare() const
     {
         using cache_type = std::vector<DPiece<Type>>;
 
@@ -1220,21 +1239,22 @@ public:
     }
 
     // the functor / value face: render on conversion to a string
-    D_NODISCARD operator string_type() const
+    D_NODISCARD
+    operator string_type() const
     {
         return str();
     }
 
     // template_view - the bound format
-    D_NODISCARD D_CONSTEXPR view_type
-    template_view() const
+    D_NODISCARD D_CONSTEXPR
+    view_type template_view() const
     {
         return m_template;
     }
 
     // resolver - the bound resolver chain
-    D_NODISCARD D_CONSTEXPR const Resolver&
-    resolver() const
+    D_NODISCARD D_CONSTEXPR
+    const Resolver& resolver() const
     {
         return m_resolver;
     }
@@ -1247,7 +1267,7 @@ private:
 // interpolate - seed an interpolation over a template with no bindings yet
 // (the identity; chain frames onto it with `.interpolate(...)`).  The scanner
 // defaults to DBraceScanner; pass another for a different placeholder syntax.
-template<typename Type     = char,
+template<typename Type    = char,
          typename Scanner = DBraceScanner<Type>>
 D_NODISCARD D_CONSTEXPR
 DInterpolation<Type, DEmptyResolver<Type>, Scanner>
@@ -1274,14 +1294,15 @@ make_interpolation(
         _template, static_cast<Resolver&&>(_resolver));
 }
 
-// ===========================================================================
-// VIII. PREPARED TEMPLATES
-// ===========================================================================
+
+//==============================================================================
+// 8.  PREPARED TEMPLATES
+//==============================================================================
 //   `interpolation` re-scans the template on every render.  When the SAME
 // template is rendered many times - the common templating workload - that
 // scan is repeated work, because the piece sequence depends only on the
 // template and the scanner, never on the data.  `DPreparedInterpolation` scans
-// ONCE into a shared piece cache and replays it (DReplayScanner, section II) on
+// ONCE into a shared piece cache and replays it (DReplayScanner, section 2) on
 // each render: same fold, same resolvers, no re-scan.  It mirrors the live
 // builder's surface (`.interpolate`, `.interpolate_if`, `.recursive`, `.str`,
 // `.into`), and adds resolver-argument terminals for the hot path - hand the
@@ -1330,7 +1351,10 @@ public:
     // interpolate - append a resolver frame (lazy; folds in on a terminal)
     template<typename R2>
     D_NODISCARD
-    DPreparedInterpolation<Type, DChainResolver<Resolver, clean_t<R2>>, Scanner, Cache> interpolate(
+    DPreparedInterpolation<Type,
+                           DChainResolver<Resolver, clean_t<R2>>,
+                           Scanner,
+                           Cache> interpolate(
         R2&& _r2
     ) const
     {
@@ -1344,7 +1368,10 @@ public:
 
     // interpolate - inline-bindings convenience over the resolver form
     D_NODISCARD
-    DPreparedInterpolation<Type, DChainResolver<Resolver, DMapResolver<Type>>, Scanner, Cache> interpolate(
+    DPreparedInterpolation<Type,
+                           DChainResolver<Resolver, DMapResolver<Type>>,
+                           Scanner,
+                           Cache> interpolate(
         std::initializer_list<std::pair<view_type, view_type>> _list
     ) const
     {
@@ -1355,7 +1382,8 @@ public:
     // condition compose the leaves with predicate.hpp and pass one predicate.
     template<typename Pred,
              typename R2>
-    D_NODISCARD auto interpolate_if(
+    D_NODISCARD
+    auto interpolate_if(
         Pred&& _pred,
         R2&&   _r2
     ) const
@@ -1368,7 +1396,10 @@ public:
     // cached pieces are the OUTER scan; nested value scans still run live (they
     // are data, not cacheable) using Scanner.
     D_NODISCARD
-    DPreparedInterpolation<Type, DRecursiveResolver<Type, Resolver, Scanner>, Scanner, Cache> recursive(
+    DPreparedInterpolation<Type,
+                           DRecursiveResolver<Type, Resolver, Scanner>,
+                           Scanner,
+                           Cache> recursive(
         std::size_t _max_depth = 16
     ) const
     {
@@ -1383,12 +1414,15 @@ public:
     // - terminals: replay the cache, never re-scan -
 
     // str - render with the bound resolver chain
-    D_NODISCARD string_type str() const
+    D_NODISCARD
+    string_type str() const
     {
         string_type _out;
         _out.reserve(m_template.size());
         DInterpStringSink<Type> _sink(_out);
-        interpolate_into(_sink, DReplayScanner<Type, Cache>(*m_cache), m_resolver);
+        interpolate_into(_sink,
+                         DReplayScanner<Type, Cache>(*m_cache),
+                         m_resolver);
 
         return _out;
     }
@@ -1399,7 +1433,9 @@ public:
         Sink& _sink
     ) const
     {
-        interpolate_into(_sink, DReplayScanner<Type, Cache>(*m_cache), m_resolver);
+        interpolate_into(_sink,
+                         DReplayScanner<Type, Cache>(*m_cache),
+                         m_resolver);
 
         return;
     }
@@ -1411,14 +1447,17 @@ public:
 
     // str - render with a supplied resolver
     template<typename R2>
-    D_NODISCARD string_type str(
+    D_NODISCARD
+    string_type str(
         const R2& _resolver
     ) const
     {
         string_type _out;
         _out.reserve(m_template.size());
         DInterpStringSink<Type> _sink(_out);
-        interpolate_into(_sink, DReplayScanner<Type, Cache>(*m_cache), _resolver);
+        interpolate_into(_sink,
+                         DReplayScanner<Type, Cache>(*m_cache),
+                         _resolver);
 
         return _out;
     }
@@ -1431,31 +1470,37 @@ public:
         const R2& _resolver
     ) const
     {
-        interpolate_into(_sink, DReplayScanner<Type, Cache>(*m_cache), _resolver);
+        interpolate_into(_sink,
+                         DReplayScanner<Type, Cache>(*m_cache),
+                         _resolver);
 
         return;
     }
 
     // the functor / value face: render on conversion to a string
-    D_NODISCARD operator string_type() const
+    D_NODISCARD
+    operator string_type() const
     {
         return str();
     }
 
     // template_view - the bound format
-    D_NODISCARD D_CONSTEXPR view_type template_view() const
+    D_NODISCARD D_CONSTEXPR
+    view_type template_view() const
     {
         return m_template;
     }
 
     // resolver - the bound resolver chain
-    D_NODISCARD D_CONSTEXPR const Resolver& resolver() const
+    D_NODISCARD D_CONSTEXPR
+    const Resolver& resolver() const
     {
         return m_resolver;
     }
 
     // pieces - the cached scan (one entry per literal run or placeholder)
-    D_NODISCARD const Cache& pieces() const
+    D_NODISCARD
+    const Cache& pieces() const
     {
         return *m_cache;
     }
@@ -1471,11 +1516,12 @@ private:
 // supply them per render at a terminal).  The cache is shared, so the result is
 // cheap to copy.  Cache defaults to std::vector<piece<Type>>.  The cache holds
 // views into _template, so _template must outlive the result.
-template<typename Type     = char,
+template<typename Type    = char,
          typename Scanner = DBraceScanner<Type>,
-         typename Cache    = std::vector<DPiece<Type>>>
+         typename Cache   = std::vector<DPiece<Type>>>
 D_NODISCARD
-DPreparedInterpolation<Type, DEmptyResolver<Type>, Scanner, Cache> prepare(
+DPreparedInterpolation<Type, DEmptyResolver<Type>, Scanner, Cache>
+prepare(
     std::basic_string_view<Type> _template
 )
 {
@@ -1493,10 +1539,11 @@ DPreparedInterpolation<Type, DEmptyResolver<Type>, Scanner, Cache> prepare(
 // make_prepared - prepare a template with an initial resolver already bound
 template<typename Type,
          typename Resolver,
-         typename Scanner = DBraceScanner<Type>,
+         typename Scanner  = DBraceScanner<Type>,
          typename Cache    = std::vector<DPiece<Type>>>
 D_NODISCARD
-DPreparedInterpolation<Type, clean_t<Resolver>, Scanner, Cache> make_prepared(
+DPreparedInterpolation<Type, clean_t<Resolver>, Scanner, Cache>
+make_prepared(
     std::basic_string_view<Type> _template,
     Resolver&&                   _resolver
 )
@@ -1513,12 +1560,12 @@ DPreparedInterpolation<Type, clean_t<Resolver>, Scanner, Cache> make_prepared(
 }
 
 // prepare_into - fill a CALLER-OWNED container with the scanned pieces, for
-// full control of storage and lifetime.  Render it through a DReplayScanner over
-// the same container, e.g.
+// full control of storage and lifetime.  Render it through a DReplayScanner
+// over the same container, e.g.
 //   interpolate_into(sink, DReplayScanner<char>(cache), resolver);
 // Cache is any back-insertable sequence of piece<Type>; the pieces are views
 // into _template, so it must outlive the container.
-template<typename Type     = char,
+template<typename Type    = char,
          typename Scanner = DBraceScanner<Type>,
          typename Cache>
 void
@@ -1536,9 +1583,10 @@ prepare_into(
 
 NS_END  // djinterp
 
-// ===========================================================================
-// IX.  CONCEPTS  (C++20)
-// ===========================================================================
+
+//==============================================================================
+// 9.  CONCEPTS  (C++20)
+//==============================================================================
 //   Concept parallels of the section-II/III/IV contracts, following the
 // trait-triple convention: a scanner yields pieces, a resolver answers keys
 // with a found/value, a sink accepts literal/value.

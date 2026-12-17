@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/c/container/table/table_overlay.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.02
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -148,12 +148,11 @@ struct dj_table_overlay
     D_INTERNAL_TABLE_EXTENT multiplicity;   // m, when MULTIPLICITY is present
     const void*             domain_low;     // <I> lower, when DOMAIN is present
     const void*             domain_high;    // <I> upper, when DOMAIN is present
-    int  (*compare)(const void* _a,         // comp_tau; delta_I and sigma need
-    // it
-                    const void* _b,
+    int  (*compare)(const void* _a,         // comp_tau, which delta_I and
+                    const void* _b,         // sigma need
                     void*       _context);
-    const void* (*key_of)(const void* _cell,// eta's projection, when KEYED
-                          void*       _context);
+    const void* (*key_of)(const void* _cell,
+                          void*       _context);  // eta's projection, KEYED
     void*                   context;        // passed to both hooks untouched
 };
 
@@ -171,16 +170,16 @@ D_INLINE
 struct dj_table_overlay
 d_table_overlay_none(void)
 {
-    struct dj_table_overlay result;
-
-    result.present      = 0;
-    result.capacity     = 0;
-    result.multiplicity = 0;
-    result.domain_low   = NULL;
-    result.domain_high  = NULL;
-    result.compare      = NULL;
-    result.key_of       = NULL;
-    result.context      = NULL;
+    struct dj_table_overlay result = {
+        0,     // present
+        0,     // capacity
+        0,     // multiplicity
+        NULL,  // domain_low
+        NULL,  // domain_high
+        NULL,  // compare
+        NULL,  // key_of
+        NULL   // context
+    };
 
     return result;
 }
@@ -267,13 +266,14 @@ d_table_overlay_key(
  * @param[in] _overlay  the bundle it must continue to wear.
  * @param[in] _row      the cells of the candidate row.
  * @param[in] _width    the number of cells in _row.
- * @return A dj_table_status value corresponding to either: - D_TABLE_STATUS_OK,
- *         if the row may be admitted, or - D_TABLE_STATUS_INVALID_ARGUMENT, if
- *         a required argument was null, or - D_TABLE_STATUS_SHAPE, if the row's
- *         width disagrees with the table's, or - D_TABLE_STATUS_CAPACITY, if
- *         the row would pass kappa, or - D_TABLE_STATUS_DOMAIN, if a cell lies
- *         outside <I>, or the row would break sortedness or the multiplicity
- *         bound.
+ * @retval D_TABLE_STATUS_OK                the row may be admitted.
+ * @retval D_TABLE_STATUS_INVALID_ARGUMENT  a required argument was null.
+ * @retval D_TABLE_STATUS_SHAPE             the row's width disagrees with the
+ *                                          table's.
+ * @retval D_TABLE_STATUS_CAPACITY          the row would pass kappa.
+ * @retval D_TABLE_STATUS_DOMAIN            a cell lies outside <I>, or the row
+ *                                          would break sortedness or the
+ *                                          multiplicity bound.
  */
 enum dj_table_status
 d_table_overlay_admits_row(
@@ -292,12 +292,12 @@ d_table_overlay_admits_row(
  *
  * @param[in] _table    the table to inspect.
  * @param[in] _overlay  the bundle to check it against.
- * @return A dj_table_status value corresponding to either: - D_TABLE_STATUS_OK,
- *         if the table wears the bundle, or - D_TABLE_STATUS_INVALID_ARGUMENT,
- *         if a required argument was null, or - D_TABLE_STATUS_CAPACITY, if |c|
- *         exceeds kappa, or - D_TABLE_STATUS_DOMAIN, if a cell leaves <I>, or
- *         the rows are out of order, or a key recurs more often than the bound
- *         allows.
+ * @retval D_TABLE_STATUS_OK                the table wears the bundle.
+ * @retval D_TABLE_STATUS_INVALID_ARGUMENT  a required argument was null.
+ * @retval D_TABLE_STATUS_CAPACITY          |c| exceeds kappa.
+ * @retval D_TABLE_STATUS_DOMAIN            a cell leaves <I>, or the rows are
+ *                                          out of order, or a key recurs more
+ *                                          often than the bound allows.
  */
 enum dj_table_status
 d_table_overlay_holds(
@@ -343,8 +343,7 @@ d_table_overlay_meet(
  *
  * @param[in] _a  the candidate stronger bundle.
  * @param[in] _b  the candidate weaker bundle.
- * @return An integer value corresponding to either: - 1, if _a is at least as
- *         strong as _b, or - 0, otherwise.
+ * @return `1` if _a is at least as strong as _b, `0` otherwise.
  */
 int
 d_table_overlay_stronger_than(

@@ -1,32 +1,43 @@
 /*******************************************************************************
 * djinterp [functional]                                                 free.hpp
 *
-* Free monad: turn any functor into a monad (C++).
+* The free monad: Pure-or-Roll trees over a functor F.
 *   The free monad over a functor F is the dual of the cofree comonad. Where
 * Cofree is always a value paired with a layer, Free is Pure-or-Roll:
-*
 *     Free<F, A> = Pure A  |  Roll (F (Free<F, A>))
-*
-* A value is either a finished result (Pure) or one F-shaped layer whose
+*   A value is either a finished result (Pure) or one F-shaped layer whose
 * positions hold the rest of the computation (Roll). It models a tree with
 * results at its leaves: a program built from F's instructions, or a template
 * whose unfilled slots are the leaves. Given any F that is a Functor, Free<F, _>
 * is a Monad: bind grafts a continuation onto every Pure leaf.
-*   As with Cofree, C++'s lack of higher-kinded types means F is a single-
-* argument template-template parameter, and the self-reference is carried by
-* std::shared_ptr (complete while free is being defined), so the tree lives on
-* the heap and is not constexpr. F must be a registered Functor (functor_traits)
-* because fold, bind and lift all map over the F layer.
+*   As with Cofree, C++'s lack of higher-kinded types means F is a
+* single-argument template-template parameter, and the self-reference is carried
+* by std::shared_ptr (complete while free is being defined), so the tree lives
+* on the heap and is not constexpr. F must be a registered Functor
+* (functor_traits) because fold, bind and lift all map over the F layer.
 *   Free<F, A> registers monad_traits, so monad_bind, monad_map and, through the
 * monad bridge in functor.hpp, functor_map all work on it directly. fold_free
 * interprets a free value against an algebra - the dual of unfold_cofree
 * building a cofree from a seed.
 *
+* HOW TO USE
+* ----------
+*   Include it, build a free<F, A> with its static pure and roll, sequence it
+* with free_bind or monad_bind, and interpret it with fold_free.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*
 *
 * path:      /inc/djinterp/cpp/functional/free.hpp
 * link(s):   ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -34,7 +45,8 @@ TABLE OF CONTENTS
 =================
 1.  THE FREE MONAD TYPE
     -------------------
-    1.  free<F, A>
+    1.  Free<F, A>
+         1.  DFree
 2.  FREE OPERATIONS
     ---------------
     1.  Interpretation
@@ -45,14 +57,16 @@ TABLE OF CONTENTS
          3.  lift_free
 3.  TYPECLASS REGISTRATION
     ----------------------
-    1.  monad_traits<free<F, A>>
+    1.  monad_traits<DFree<F, A>>
+         1.  monad_traits<DFree<F, A>>
 */
 
 #ifndef DJINTERP_FUNCTIONAL_FREE_HPP
 #define DJINTERP_FUNCTIONAL_FREE_HPP 1
 
 // djinterp
-#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's
+                            // floor
 
 
 // the free monad is built on std::variant and std::in_place_index, both
@@ -67,8 +81,8 @@ TABLE OF CONTENTS
 #include <variant>      // std::variant, std::get
 // djinterp
 #include "../djinterp.hpp"  // framework root
-#include "./functor.hpp"       // functor_map, functor_traits
-#include "./monad.hpp"         // monad_traits
+#include "./functor.hpp"    // functor_map, functor_traits
+#include "./monad.hpp"      // monad_traits
 
 NS_DJINTERP
 
@@ -77,10 +91,10 @@ NS_DJINTERP
 // 1.  THE FREE MONAD TYPE
 //==============================================================================
 
-// 1.1    free<F, A>
+// 1.1    Free<F, A>
 //------------------------------------------------------------------------------
 // 1.1.1
-// free
+// DFree
 //   class: the free monad over a single-argument functor F. A node is either a
 // Pure leaf holding an A, or a Roll holding one layer F<shared_ptr<free>> of
 // child nodes. The two cases are exclusive, so neither A nor the layer needs a
@@ -285,7 +299,8 @@ free_map(
 template<template<typename> class F,
          typename                 A>
 D_NODISCARD
-DFree<F, A> lift_free(
+DFree<F, A>
+lift_free(
     const F<A>& _layer
 )
 {
@@ -305,10 +320,10 @@ DFree<F, A> lift_free(
 // functor instance from it, exactly as for maybe and result; registering
 // functor_traits here as well would make the two specializations ambiguous.
 
-// 3.1    monad_traits<free<F, A>>
+// 3.1    monad_traits<DFree<F, A>>
 //------------------------------------------------------------------------------
 // 3.1.1
-// monad_traits<free<F, A>>
+// monad_traits<DFree<F, A>>
 //   trait: unit is pure, bind is free_bind.
 template<template<typename> class F,
          typename                 A>

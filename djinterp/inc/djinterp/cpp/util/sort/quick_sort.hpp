@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/util/sort/quick_sort.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -129,8 +129,6 @@ NS_INTERNAL
         Comparator     _comparator
     )
     {
-        RandomIterator pivot;
-
         while ((_last - _first) > quick_sort_traits::insertion_threshold)
         {
             quick_sort_median_of_three(_first,
@@ -138,9 +136,9 @@ NS_INTERNAL
                                        _last - 1,
                                        _comparator);
 
-            pivot = quick_sort_partition(_first,
-                                         _last,
-                                         _comparator);
+            RandomIterator pivot = quick_sort_partition(_first,
+                                                        _last,
+                                                        _comparator);
 
             // recurse into the smaller side, loop on the larger
             if ((pivot - _first) < (_last - (pivot + 1)))

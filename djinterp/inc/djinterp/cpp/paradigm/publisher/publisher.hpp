@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/cpp/paradigm/publisher/publisher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.08
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -91,8 +91,15 @@ TABLE OF CONTENTS
     ----------------
 5.  SUBSCRIBER REGISTRY
     -------------------
+    1.  registration
+    2.  dispatch
+    3.  bookkeeping
 6.  BROKER (CRTP BASE)
     ------------------
+    1.  subscription surface
+    2.  publication surface
+    3.  customization points (default implementations)
+    4.  bookkeeping
 7.  BUS (DEFAULT CONCRETE BROKER)
     -----------------------------
 8.  CONFORMANCE TRAITS
@@ -742,10 +749,8 @@ public:
         : m_buckets()
     {}
 
-    // --------------------------------------------------------
-    //  registration
-    // --------------------------------------------------------
-
+    // 5.1    registration
+    //--------------------------------------------------------------------------
     // add
     /**
      * @brief Registers a handler under _topic, identified by _token and
@@ -929,10 +934,8 @@ public:
         return reclaimed;
     }
 
-    // --------------------------------------------------------
-    //  dispatch
-    // --------------------------------------------------------
-
+    // 5.2    dispatch
+    //--------------------------------------------------------------------------
     // dispatch
     /**
      * @brief Invokes _fn(handler) for each live subscriber of _topic, in
@@ -975,10 +978,8 @@ public:
         return delivered;
     }
 
-    // --------------------------------------------------------
-    //  bookkeeping
-    // --------------------------------------------------------
-
+    // 5.3    bookkeeping
+    //--------------------------------------------------------------------------
     // subscriber_count
     /**
      * @brief The number of live subscribers across all topics.
@@ -1179,8 +1180,7 @@ using subscriber_registry = DSubscriberRegistry<Topic, Handler>;
 // DBroker
 //   class: generic CRTP base for every publish-subscribe broker.  Owns
 // the subscriber registry and implements the full subscribe / publish /
-// unsubscribe surface, leaving only the delivery policy to the derived
-// type.
+// unsubscribe surface, leaving only the delivery policy to the derived type.
 //
 //   The type triad (Topic, Payload, Handler) is supplied as template
 // parameters; the derived class inherits the resulting typedefs rather
@@ -1231,10 +1231,8 @@ public:
     using status_type       = DPubSubStatus;
     using size_type         = std::size_t;
 
-    // --------------------------------------------------------
-    //  subscription surface
-    // --------------------------------------------------------
-
+    // 6.1    subscription surface
+    //--------------------------------------------------------------------------
     // subscribe
     /**
      * @brief Registers _handler against _topic and returns a subscription
@@ -1311,10 +1309,8 @@ public:
         return;
     }
 
-    // --------------------------------------------------------
-    //  publication surface
-    // --------------------------------------------------------
-
+    // 6.2    publication surface
+    //--------------------------------------------------------------------------
     // publish
     /**
      * @brief Routes _payload to every live subscriber of _topic and returns the
@@ -1369,10 +1365,8 @@ public:
                                    _payload);
     }
 
-    // --------------------------------------------------------
-    //  customization points (default implementations)
-    // --------------------------------------------------------
-
+    // 6.3    customization points (default implementations)
+    //--------------------------------------------------------------------------
     // should_publish
     /**
      * @brief Cheap veto consulted at the top of the default do_publish.
@@ -1456,10 +1450,8 @@ public:
                : DPubSubStatusNoSubscribers;
     }
 
-    // --------------------------------------------------------
-    //  bookkeeping
-    // --------------------------------------------------------
-
+    // 6.4    bookkeeping
+    //--------------------------------------------------------------------------
     // subscriber_count
     /**
      * @brief The number of live subscribers across all topics.
@@ -1828,7 +1820,7 @@ concept publisher_handler_for = requires(Handler       _h,
 
 
 //==============================================================================
-// 10. FACTORIES
+// 10.  FACTORIES
 //==============================================================================
 
 // make_bus

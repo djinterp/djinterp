@@ -75,7 +75,7 @@ TABLE OF CONTENTS
 // uxoxo
 #include "uxoxo/element.hpp"  // element_template, element_type
 // vparse
-#include "../../djinterp/tools/vparse/run.hpp"  // run_record
+#include "../../djinterp/tools/vparse/run.hpp"  // DRunRecord
 
 
 namespace vparse
@@ -159,7 +159,7 @@ uxoxo::element_template heat_view(
 // 2.1.1
 // run_finder
 //   type: how the renderers find a run by id; nullptr if there is none.
-using run_finder = std::function<const run_record*(int)>;
+using run_finder = std::function<const DRunRecord*(int)>;
 
 // 2.2    install_renderers
 //------------------------------------------------------------------------------

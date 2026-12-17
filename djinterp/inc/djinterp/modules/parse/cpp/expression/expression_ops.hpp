@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_ops.hpp
 * link(s):   ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -98,14 +98,14 @@ D_NODISCARD
 Result
 evaluate
 (
-    const expression<OpId, Atom>& _expression,
+    const DExpression<OpId, Atom>& _expression,
     OnLeaf                          _on_leaf,
     OnApply                         _on_apply
 )
 {
     return cata<Result>(
         [_on_leaf, _on_apply]
-        (const expr_layer<OpId, Atom, Result>& _layer) -> Result
+        (const DExprLayer<OpId, Atom, Result>& _layer) -> Result
         {
             if (_layer.is_leaf())
             {
@@ -133,7 +133,7 @@ D_NODISCARD
 std::size_t
 size
 (
-    const expression<OpId, Atom>& _expression
+    const DExpression<OpId, Atom>& _expression
 )
 {
     return evaluate<std::size_t, OpId, Atom>(
@@ -165,7 +165,7 @@ D_NODISCARD
 std::size_t
 depth
 (
-    const expression<OpId, Atom>& _expression
+    const DExpression<OpId, Atom>& _expression
 )
 {
     return evaluate<std::size_t, OpId, Atom>(
@@ -201,7 +201,7 @@ D_NODISCARD
 std::vector<Atom>
 atoms
 (
-    const expression<OpId, Atom>& _expression
+    const DExpression<OpId, Atom>& _expression
 )
 {
     return evaluate<std::vector<Atom>, OpId, Atom>(
@@ -229,7 +229,7 @@ D_NODISCARD
 std::vector<OpId>
 operators
 (
-    const expression<OpId, Atom>& _expression
+    const DExpression<OpId, Atom>& _expression
 )
 {
     return evaluate<std::vector<OpId>, OpId, Atom>(
@@ -263,13 +263,13 @@ D_NODISCARD
 bool
 structural_equal
 (
-    const expression<OpId, Atom>& _left,
-    const expression<OpId, Atom>& _right
+    const DExpression<OpId, Atom>& _left,
+    const DExpression<OpId, Atom>& _right
 )
 {
-    const expr_layer<OpId, Atom, expression<OpId, Atom> >& _l =
+    const DExprLayer<OpId, Atom, DExpression<OpId, Atom> >& _l =
         _left.out();
-    const expr_layer<OpId, Atom, expression<OpId, Atom> >& _r =
+    const DExprLayer<OpId, Atom, DExpression<OpId, Atom> >& _r =
         _right.out();
 
     if (_l.is_leaf() != _r.is_leaf())
@@ -317,7 +317,7 @@ D_NODISCARD
 bool
 contains_operator
 (
-    const expression<OpId, Atom>& _expression,
+    const DExpression<OpId, Atom>& _expression,
     const OpId&                    _target
 )
 {
@@ -352,7 +352,7 @@ D_NODISCARD
 bool
 contains_atom
 (
-    const expression<OpId, Atom>& _expression,
+    const DExpression<OpId, Atom>& _expression,
     const Atom&                    _target
 )
 {
@@ -390,26 +390,26 @@ template<typename OpId,
          typename Atom,
          typename Function>
 D_NODISCARD
-expression<OpId, typename std::decay<decltype(
+DExpression<OpId, typename std::decay<decltype(
     std::declval<Function&>()(std::declval<const Atom&>()))>::type>
 map_atoms
 (
-    const expression<OpId, Atom>& _expression,
+    const DExpression<OpId, Atom>& _expression,
     Function                        _function
 )
 {
     using new_atom = typename std::decay<decltype(
         std::declval<Function&>()(std::declval<const Atom&>()))>::type;
 
-    return evaluate<expression<OpId, new_atom>, OpId, Atom>(
+    return evaluate<DExpression<OpId, new_atom>, OpId, Atom>(
         _expression,
-        [_function](const Atom& _atom) -> expression<OpId, new_atom>
+        [_function](const Atom& _atom) -> DExpression<OpId, new_atom>
         {
             return expr_leaf<OpId, new_atom>(_function(_atom));
         },
         [](const OpId&                                       _op,
-           const std::vector<expression<OpId, new_atom> >&    _children)
-            -> expression<OpId, new_atom>
+           const std::vector<DExpression<OpId, new_atom> >&    _children)
+            -> DExpression<OpId, new_atom>
         {
             return expr_apply<OpId, new_atom>(_op, _children);
         });
@@ -423,26 +423,26 @@ template<typename OpId,
          typename Atom,
          typename Function>
 D_NODISCARD
-expression<typename std::decay<decltype(
+DExpression<typename std::decay<decltype(
     std::declval<Function&>()(std::declval<const OpId&>()))>::type, Atom>
 map_operators
 (
-    const expression<OpId, Atom>& _expression,
+    const DExpression<OpId, Atom>& _expression,
     Function                        _function
 )
 {
     using new_op = typename std::decay<decltype(
         std::declval<Function&>()(std::declval<const OpId&>()))>::type;
 
-    return evaluate<expression<new_op, Atom>, OpId, Atom>(
+    return evaluate<DExpression<new_op, Atom>, OpId, Atom>(
         _expression,
-        [](const Atom& _atom) -> expression<new_op, Atom>
+        [](const Atom& _atom) -> DExpression<new_op, Atom>
         {
             return expr_leaf<new_op, Atom>(_atom);
         },
         [_function](const OpId&                              _op,
-                    const std::vector<expression<new_op, Atom> >& _children)
-            -> expression<new_op, Atom>
+                    const std::vector<DExpression<new_op, Atom> >& _children)
+            -> DExpression<new_op, Atom>
         {
             return expr_apply<new_op, Atom>(_function(_op), _children);
         });
@@ -461,22 +461,22 @@ template<typename OpId,
          typename Atom,
          typename Rule>
 D_NODISCARD
-expression<OpId, Atom>
+DExpression<OpId, Atom>
 transform_bottom_up
 (
-    const expression<OpId, Atom>& _expression,
+    const DExpression<OpId, Atom>& _expression,
     Rule                            _rule
 )
 {
-    return evaluate<expression<OpId, Atom>, OpId, Atom>(
+    return evaluate<DExpression<OpId, Atom>, OpId, Atom>(
         _expression,
-        [_rule](const Atom& _atom) -> expression<OpId, Atom>
+        [_rule](const Atom& _atom) -> DExpression<OpId, Atom>
         {
             return _rule(expr_leaf<OpId, Atom>(_atom));
         },
         [_rule](const OpId&                                   _op,
-                const std::vector<expression<OpId, Atom> >&    _children)
-            -> expression<OpId, Atom>
+                const std::vector<DExpression<OpId, Atom> >&    _children)
+            -> DExpression<OpId, Atom>
         {
             return _rule(expr_apply<OpId, Atom>(_op, _children));
         });
@@ -496,19 +496,19 @@ template<typename OpId,
          typename Atom,
          typename Rule>
 D_NODISCARD
-expression<OpId, Atom>
+DExpression<OpId, Atom>
 rewrite_to_fixpoint
 (
-    const expression<OpId, Atom>& _expression,
+    const DExpression<OpId, Atom>& _expression,
     Rule                            _rule,
     std::size_t                     _max_passes = 1024
 )
 {
-    expression<OpId, Atom> _current = _expression;
+    DExpression<OpId, Atom> _current = _expression;
 
     for (std::size_t _pass = 0; _pass < _max_passes; ++_pass)
     {
-        expression<OpId, Atom> _next =
+        DExpression<OpId, Atom> _next =
             transform_bottom_up<OpId, Atom>(_current, _rule);
 
         // a fixed point - the rule left every node unchanged this pass
@@ -537,22 +537,22 @@ template<typename OpId,
          typename Atom,
          typename Binding>
 D_NODISCARD
-expression<OpId, Atom>
+DExpression<OpId, Atom>
 substitute
 (
-    const expression<OpId, Atom>& _expression,
+    const DExpression<OpId, Atom>& _expression,
     Binding                         _binding
 )
 {
-    return evaluate<expression<OpId, Atom>, OpId, Atom>(
+    return evaluate<DExpression<OpId, Atom>, OpId, Atom>(
         _expression,
-        [_binding](const Atom& _atom) -> expression<OpId, Atom>
+        [_binding](const Atom& _atom) -> DExpression<OpId, Atom>
         {
             return _binding(_atom);
         },
         [](const OpId&                                   _op,
-           const std::vector<expression<OpId, Atom> >&    _children)
-            -> expression<OpId, Atom>
+           const std::vector<DExpression<OpId, Atom> >&    _children)
+            -> DExpression<OpId, Atom>
         {
             return expr_apply<OpId, Atom>(_op, _children);
         });

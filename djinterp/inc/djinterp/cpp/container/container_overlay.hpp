@@ -1,40 +1,50 @@
 /*******************************************************************************
 * djinterp [container]                                     container_overlay.hpp
 *
-* djinterp container overlay module:
+* Zero-overhead overlays: a container viewed with one axis changed.
 *   This header provides the idioms for defining zero-overhead container
 * overlays. An overlay is the reusable, named form of a Tier 0 (View)
 * conversion: it delegates to an `underlying_container_type`, holds the
-* underlying by `const&` (never copies), and is structurally transparent to
-* the trait system on every classification axis except the one it changes.
-*
+* underlying by `const&` (never copies), and is structurally transparent to the
+* trait system on every classification axis except the one it changes.
 *   Because djinterp classification is purely structural (no base class, no
-* tags), an overlay changes an axis simply by choosing which nested aliases
-* it re-exposes. The free-view conversions become named types:
-*   - mutable   -> immutable  (immutable_overlay)
-*   - sorted    -> unsorted   (unsorted_overlay)
-*   - unique    -> multi      (multi_overlay)
-*   - bounded   -> unbounded  (unbounded_overlay)
+* tags), an overlay changes an axis simply by choosing which nested aliases it
+* re-exposes. The free-view conversions become named types:
+*     - mutable   -> immutable  (immutable_overlay)
+*     - sorted    -> unsorted   (unsorted_overlay)
+*     - unique    -> multi      (multi_overlay)
+*     - bounded   -> unbounded  (unbounded_overlay)
+*   Zero-overhead guarantees:
+*     - one reference-sized member; empty mixins fold away under EBO
+*     - every forwarder is `D_CONSTEXPR_INLINE` and propagates `noexcept`
+*     - no virtual functions, no RTTI, no allocation, no exceptions
+*     - SFINAE-guarded forwarders preserve the underlying's iteration level,
+*       contiguity, reverse/const iteration, hierarchy, and bounds intact
+*   Portability. C++17 or higher.
+*   Dependencies:
+*     - `djinterp.hpp`:    for the NS_* macros, clean_t, and the D_CONSTEXPR /
+*                          D_INLINE / D_NODISCARD family.
+*     - `type_traits.hpp`: for the detection idiom (is_detected, nonesuch).
 *
-*   ZERO-OVERHEAD GUARANTEES:
-*   - one reference-sized member; empty mixins fold away under EBO
-*   - every forwarder is `D_CONSTEXPR_INLINE` and propagates `noexcept`
-*   - no virtual functions, no RTTI, no allocation, no exceptions
-*   - SFINAE-guarded forwarders preserve the underlying's iteration level,
-*     contiguity, reverse/const iteration, hierarchy, and bounds intact
+* HOW TO USE
+* ----------
+*   Include it and wrap a container in DImmutableOverlay, DUnsortedOverlay,
+* DMultiOverlay or DUnboundedOverlay, or derive your own overlay from
+* DOverlayBase; is_container_overlay recognises one.
 *
-*   PORTABILITY:
-*   version: C++17 or higher
-*   dependencies:
-*   - `djinterp.hpp`:    for the NS_* macros, clean_t, and the D_CONSTEXPR /
-*                        D_INLINE / D_NODISCARD family.
-*   - `type_traits.hpp`: for the detection idiom (is_detected, nonesuch).
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/container_overlay.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -56,11 +66,11 @@ TABLE OF CONTENTS
     ---------------------
 */
 
-#ifndef DJINTERP_CONTAINER_CONTAINER_OVERLAY_HPP
-#define DJINTERP_CONTAINER_CONTAINER_OVERLAY_HPP 1
+#ifndef DJINTERP_CONTAINER_OVERLAY_HPP
+#define DJINTERP_CONTAINER_OVERLAY_HPP 1
 
 // djinterp
-#include "../djinterp.hpp"  // framework root, D_ENV_LANG_*
+#include "../djinterp.hpp"  // framework root
 
 
 // the overlay baseline is C++17. Below it this header is empty - a
@@ -69,10 +79,10 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::is_base_of
+#include <utility>      // std::declval
 // djinterp
-#include "../meta/type_traits.hpp"
+#include "../meta/type_traits.hpp"  // is_detected
 
 NS_DJINTERP
 
@@ -323,7 +333,8 @@ public:
     //   type: the delegated container (axis 9 classification probe).
     using underlying_container_type = clean_t<Container>;
 
-    explicit DOverlayBase(
+    explicit
+    DOverlayBase(
         const underlying_container_type& _underlying
     ) noexcept
         : m_underlying(_underlying)
@@ -427,8 +438,11 @@ public:
     //   forwarder: random-access element read (preserves random_access).
     template<typename Index,
              typename C = underlying_container_type>
-    D_NODISCARD D_CONSTEXPR_INLINE
-    auto operator[](Index _index) const
+    D_NODISCARD
+    D_CONSTEXPR_INLINE
+    auto operator[](
+        Index _index
+    ) const
         -> decltype(std::declval<const C&>()[_index])
     {
         return m_underlying[_index];
@@ -560,7 +574,8 @@ using unbounded_overlay = DUnboundedOverlay<Container>;
 //   function: view `_container` as immutable.
 template<typename Container>
 D_NODISCARD D_CONSTEXPR_INLINE
-DImmutableOverlay<Container> as_immutable(
+DImmutableOverlay<Container>
+as_immutable(
     const Container& _container
 ) noexcept
 {
@@ -571,7 +586,8 @@ DImmutableOverlay<Container> as_immutable(
 //   function: view `_container` with its sorted invariant ignored.
 template<typename Container>
 D_NODISCARD D_CONSTEXPR_INLINE
-DUnsortedOverlay<Container> as_unsorted(
+DUnsortedOverlay<Container>
+as_unsorted(
     const Container& _container
 ) noexcept
 {
@@ -582,7 +598,8 @@ DUnsortedOverlay<Container> as_unsorted(
 //   function: view `_container` with its uniqueness invariant ignored.
 template<typename Container>
 D_NODISCARD D_CONSTEXPR_INLINE
-DMultiOverlay<Container> as_multi(
+DMultiOverlay<Container>
+as_multi(
     const Container& _container
 ) noexcept
 {
@@ -593,7 +610,8 @@ DMultiOverlay<Container> as_multi(
 //   function: view `_container` with its size bounds ignored.
 template<typename Container>
 D_NODISCARD D_CONSTEXPR_INLINE
-DUnboundedOverlay<Container> as_unbounded(
+DUnboundedOverlay<Container>
+as_unbounded(
     const Container& _container
 ) noexcept
 {
@@ -625,15 +643,15 @@ inline constexpr bool is_container_overlay_v =
 // when `Type` is not an overlay. Lets generic code strip overlays back to
 // ground truth.
 template<typename Type,
-            bool     IsOverlay = is_container_overlay_v<Type>>
+         bool     IsOverlay = is_container_overlay_v<Type>>
 struct overlay_underlying
 {
     using type = clean_t<Type>;
 };
 
 // overlay_underlying<Type, true>
-//   helper: the case where `is_container_overlay_v<Type` is true; it maps to
-// `typename clean_t<Type>::underlying_container_type`.
+//   helper: the case where `is_container_overlay_v<Type>` is true; it maps
+// to `typename clean_t<Type>::underlying_container_type`.
 template<typename Type>
 struct overlay_underlying<Type, true>
 {
@@ -651,4 +669,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_CONTAINER_CONTAINER_OVERLAY_HPP
+#endif  // DJINTERP_CONTAINER_OVERLAY_HPP

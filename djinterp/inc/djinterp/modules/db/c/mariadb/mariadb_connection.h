@@ -24,6 +24,36 @@
 * d_mariadb_cancel asks the server, from a second connection, to stop what a
 * connection runs.
 *
+* HOW TO USE
+* ----------
+*     struct dj_mariadb_options opts = { "db.example", "app", secret, "shop" };
+*     struct dj_mariadb*        db;
+*     if (d_mariadb_connect(&opts, &db) == 0)
+*     {
+*         d_mariadb_ping(db);
+*         d_mariadb_close(db);
+*     }
+*
+*   d_mariadb_adopt wraps a MYSQL* made with the client's own calls.
+*
+* OPTIONS
+* -------
+*   struct dj_mariadb_options names the server and the account;
+* d_mariadb_connect_with adds struct dj_mariadb_setting values, each named by
+* enum dj_mariadb_setting_name: timeouts, compression, init commands, TLS files
+* and its enum dj_mariadb_ssl_mode, connect attributes, client flags. Each call
+* that waits on the server has a _start and a _continue form, which return
+* D_DB_WAIT with a struct dj_db_pending saying what to wait for, where the
+* client can.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mariadb_connection.h's D_CFG_MARIADB_CONNECT_TIMEOUT_S (10) and
+* cfg_mariadb_common.h's D_CFG_MARIADB_CHARSET ("utf8mb4") set up each
+* connection the layer makes. cfg_mariadb_common.h's D_CFG_MARIADB builds the
+* layer over a MySQL-protocol client (1) or as stubs that answer
+* D_DB_UNSUPPORTED (0), by default whether the client's mysql.h can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_connection.h
 * link(s):   TBA
@@ -51,17 +81,18 @@ TABLE OF CONTENTS
     9.  Cancelling
 */
 
-#ifndef DJINTERP_C_DB_MARIADB_MARIADB_CONNECTION_H
-#define DJINTERP_C_DB_MARIADB_MARIADB_CONNECTION_H 1
+#ifndef DJINTERP_C_DB_MARIADB_CONNECTION_H
+#define DJINTERP_C_DB_MARIADB_CONNECTION_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./mariadb_common.h"  // dj_mariadb, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "./mariadb_common.h"        // dj_mariadb, the layer's results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's
-                                                 // floor; int64_t, uint64_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;
+                                                      // int64_t, uint64_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -695,4 +726,4 @@ D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_C_DB_MARIADB_MARIADB_CONNECTION_H
+#endif  // DJINTERP_C_DB_MARIADB_CONNECTION_H

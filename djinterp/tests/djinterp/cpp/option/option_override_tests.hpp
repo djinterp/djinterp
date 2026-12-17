@@ -43,7 +43,7 @@
 * path:      /tests/djinterp/cpp/option/option_override_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -66,17 +66,18 @@ IV.   BLOCK PROVIDERS        (one DBlockSpec per section)
 #define DJINTERP_OPTION_OVERRIDE_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
+#include <tuple>        // std::tuple, for the sections
+#include <type_traits>  // std::is_same
 // djinterp
-#include <djinterp/modules/test/cpp/test_defaults.hpp>   // DModuleSpec / DBlockSpec / DTestSpec, run_module
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DTest's specs and runners
 
 
 // The header under test is C++20-only (OverridePolicy concept); include it -
 // and everything that names its types - only where concepts are available.
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
-#  include "djinterp/cpp/option/option_override.hpp"  // engine, merge_args_union, policies
+#  include "djinterp/cpp/option/option_override.hpp"  // engine,
+                                                      // merge_args_union,
+                                                      // policies
 #endif
 
 NS_DJINTERP

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]           container_transform_traits_tests_capability.cpp
 *
-*   Section I - the capability split.  is_transform_source is the READ capability
+*   Section 1 - the capability split.  is_transform_source is the READ capability
 * (iterable + a value_type); is_container_transformable adds the BUILD capability
 * (push_back or associative insert); is_transform_input_only is a source that
 * cannot build (transforming it needs an external target); has_native_transform
@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests_capability.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

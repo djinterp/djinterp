@@ -23,15 +23,13 @@
 * path:      /tests/djinterp/cpp/option/option_set_tests_queries.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
+#include <type_traits>  // std::is_same
 // djinterp
-#include "./option_set_tests.hpp"
+#include "./option_set_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -43,12 +41,13 @@ NS_TESTING
 bool queries_is_option_set()
 {
     constexpr bool ok =
-        is_option_set_v<DOptionSet<DOption<os_key::a>>>                          &&
-        is_option_set_v<DOptionSet<>>                                          &&
-        !is_option_set_v<int>                                                   &&
+        is_option_set_v<DOptionSet<DOption<os_key::a>>> &&
+        is_option_set_v<DOptionSet<>> &&
+        !is_option_set_v<int> &&
         !is_option_set_v<DOption<os_key::a>>;
 
-    static_assert(ok, "is_option_set: true only for option_set<...> (an option is not a set)");
+    static_assert(ok,
+                  "is_option_set: true only for option_set<...> (an option is not a set)");
     return ok;
 }
 
@@ -58,8 +57,8 @@ bool queries_is_option_set()
 bool queries_is_option_set_cleans_cvref()
 {
     constexpr bool ok =
-        is_option_set_v<const DOptionSet<DOption<os_key::a>>&>                   &&
-        is_option_set_v<DOptionSet<DOption<os_key::a>>&&>                        &&
+        is_option_set_v<const DOptionSet<DOption<os_key::a>>&> &&
+        is_option_set_v<DOptionSet<DOption<os_key::a>>&&> &&
         is_option_set_v<volatile DOptionSet<DOption<os_key::a>>>;
 
     static_assert(ok, "is_option_set_v: cleans cv / ref before testing");
@@ -73,11 +72,12 @@ bool queries_option_set_contains()
     using set = DOptionSet<DOption<os_key::a>, DOption<os_key::b, int>>;
 
     constexpr bool ok =
-        option_set_contains_v<set, os_key::a>                                   &&
-        option_set_contains_v<set, os_key::b>                                   &&
+        option_set_contains_v<set, os_key::a> &&
+        option_set_contains_v<set, os_key::b> &&
         !option_set_contains_v<set, os_key::c>;
 
-    static_assert(ok, "option_set_contains: true for declared keys, false otherwise");
+    static_assert(ok,
+                  "option_set_contains: true for declared keys, false otherwise");
     return ok;
 }
 
@@ -90,11 +90,12 @@ bool queries_option_set_find_hit()
 
     constexpr bool ok =
         std::is_same<option_set_find_t<set, os_key::b>,
-                     DOption<os_key::b, int>>::value                             &&
-        option_set_find<set, os_key::b>::found                                  &&
+                     DOption<os_key::b, int>>::value &&
+        option_set_find<set, os_key::b>::found &&
         (option_set_find<set, os_key::b>::index == 1u);
 
-    static_assert(ok, "option_set_find hit: exact option, found == true, correct index");
+    static_assert(ok,
+                  "option_set_find hit: exact option, found == true, correct index");
     return ok;
 }
 
@@ -106,11 +107,13 @@ bool queries_option_set_find_miss()
     using set = DOptionSet<DOption<os_key::a>>;
 
     constexpr bool ok =
-        std::is_same<option_set_find_t<set, os_key::c>, DLookupNotFound>::value &&
-        !option_set_find<set, os_key::c>::found                                 &&
+        std::is_same<option_set_find_t<set, os_key::c>,
+                     DLookupNotFound>::value &&
+        !option_set_find<set, os_key::c>::found &&
         (option_set_find<set, os_key::c>::index == lookup_npos);
 
-    static_assert(ok, "option_set_find miss: lookup_not_found, found == false, index == lookup_npos");
+    static_assert(ok,
+                  "option_set_find miss: lookup_not_found, found == false, index == lookup_npos");
     return ok;
 }
 
@@ -123,13 +126,14 @@ bool queries_find_and_contains_via_expansion()
     using set = DOptionSet<DOsExpanderBc>;   // -> DOption<b>, DOption<c>
 
     constexpr bool ok =
-        option_set_contains_v<set, os_key::b>                                   &&
-        option_set_contains_v<set, os_key::c>                                   &&
-        !option_set_contains_v<set, os_key::a>                                  &&
+        option_set_contains_v<set, os_key::b> &&
+        option_set_contains_v<set, os_key::c> &&
+        !option_set_contains_v<set, os_key::a> &&
         std::is_same<option_set_find_t<set, os_key::c>,
                      DOption<os_key::c>>::value;
 
-    static_assert(ok, "contains / find see expander-contributed keys (walk the flat tuple)");
+    static_assert(ok,
+                  "contains / find see expander-contributed keys (walk the flat tuple)");
     return ok;
 }
 
@@ -145,7 +149,8 @@ bool queries_option_set_key_type()
                                              DOption<os_key::b>>>,
             os_key>::value;
 
-    static_assert(ok, "option_set_key_type: head option's key_type of a non-empty set");
+    static_assert(ok,
+                  "option_set_key_type: head option's key_type of a non-empty set");
     return ok;
 }
 #endif  // C++20 concepts

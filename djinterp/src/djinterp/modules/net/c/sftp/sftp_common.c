@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/sftp/sftp_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_common.h"  // corresponding header
 // std
@@ -22,7 +22,8 @@
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // dj_ssh_reader
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
+                                                             // uint32_t
 
 
 //==============================================================================
@@ -277,8 +278,10 @@ d_sftp_internal_skip_extended(
                                        &count);
 
     // each pair is two strings
-    for (uint32_t index = 0u; ( (ok)            &&
-                                (index < count) ); index++)
+    for (uint32_t index = 0u;
+         ( (ok)            &&
+           (index < count) );
+         index++)
     {
         const unsigned char* bytes = NULL;
         size_t               size  = 0u;

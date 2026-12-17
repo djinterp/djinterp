@@ -18,7 +18,7 @@
 # path:      /scripts/dawk/gen_dexplain_hosts.awk
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-#                                                            revised: 2026.12.03
+#                                                            revised: 2026.12.08
 #*******************************************************************************
 
 BEGIN {
@@ -117,6 +117,63 @@ FILENAME ~ /\.c$/ && /\{ *"[a-z_0-9]+", *[0-9]+u?, *[0-9]+u?, *[A-Za-z_0-9]+ *\}
         lo[name]         = least + 0
         hi[name]         = most + 0
     }
+    next
+}
+
+# a contract, the form a host function's comment takes since each carries
+# one: its @brief opens with the signatures it covers, name(args), then
+# ": " and the sentence, set here with a capital as the older blocks had it
+function take_brief(text,    names, sig, fname, fargs, n, i, each) {
+    names = ""
+    while (match(text, /^[a-z_0-9]+\([^)]*(\([^)]*\)[^)]*)*\)(, )?/)) {
+        sig  = substr(text, 1, RLENGTH)
+        text = substr(text, RLENGTH + 1)
+        sub(/, $/, "", sig)
+        fname = sig
+        sub(/\(.*/, "", fname)
+        fargs = sig
+        sub(/^[^(]*\(/, "", fargs)
+        sub(/\)$/, "", fargs)
+        names = names " " fname
+        if (!(fname in args))
+            args[fname] = fargs
+    }
+    if ((names == "") || (substr(text, 1, 2) != ": "))
+        return
+    text = substr(text, 3)
+    text = toupper(substr(text, 1, 1)) substr(text, 2)
+    n = split(names, each, " ")
+    for (i = 1; i <= n; i++)
+        if (!(each[i] in doc))
+            doc[each[i]] = tidy(text)
+}
+
+FILENAME ~ /\.c$/ && /^\/\*\*$/ {
+    in_contract = 1
+    brief       = ""
+    briefing    = 0
+    next
+}
+
+FILENAME ~ /\.c$/ && in_contract && /^ \*\// {
+    in_contract = 0
+    take_brief(brief)
+    next
+}
+
+FILENAME ~ /\.c$/ && in_contract {
+    # the @brief, and the lines under it that carry it on
+    if ($0 ~ /^ \* @brief /) {
+        brief    = substr($0, 11)
+        briefing = 1
+    }
+    else if (briefing && ($0 ~ /^ \*  +[^ @]/)) {
+        more = $0
+        sub(/^ \* +/, "", more)
+        brief = brief " " more
+    }
+    else
+        briefing = 0
     next
 }
 
@@ -251,7 +308,7 @@ END {
     print "    const char* sentence;"
     print "};"
     print ""
-    print "static const struct dj_internal_host_doc d_internal_host_docs[] ="
+    print "static const struct dj_internal_host_doc dj_internal_host_docs[] ="
     print "{"
     for (k = 1; k <= count; k++) {
         name     = order[k]

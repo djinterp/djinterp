@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_metrics.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -376,7 +376,7 @@ NS_INTERNAL
             case DPdfBaseFont::zapf_dingbats:          { return k_zapf_dingbats_w; }
             default:
             {
-                return nullptr;
+                return D_NULLPTR;
             }
         }
     }

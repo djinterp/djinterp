@@ -1,37 +1,6 @@
 # djinterp: files that still include <stdint.h>, <cstdint>, <inttypes.h> or <cinttypes> directly, written by
 # scripts/ci/check_stdint_includes.py --write-known; a line goes when its file is swept
 inc/djinterp/c/util/type_info_common.h	stdint.h
-inc/djinterp/tools/dawk/dbanner.h	stdint.h
-inc/djinterp/tools/dawk/dcascade.h	stdint.h
-inc/djinterp/tools/dawk/dedit.h	stdint.h
-inc/djinterp/tools/dawk/dgit.h	stdint.h
-inc/djinterp/tools/dawk/dguard.h	stdint.h
-inc/djinterp/tools/dawk/dinclude.h	stdint.h
-inc/djinterp/tools/dawk/dlayout.h	stdint.h
-inc/djinterp/tools/dawk/dline.h	stdint.h
-inc/djinterp/tools/dawk/dmatch.h	stdint.h
-inc/djinterp/tools/dawk/dnode.h	stdint.h
-inc/djinterp/tools/dawk/dproperty.h	stdint.h
-inc/djinterp/tools/dawk/dregistry.h	stdint.h
-inc/djinterp/tools/dawk/dschema.h	stdint.h
-inc/djinterp/tools/dawk/dsection.h	stdint.h
-inc/djinterp/tools/dawk/dss.h	stdint.h
-inc/djinterp/tools/dawk/ext/check/dext_c.h	stdint.h
-inc/djinterp/tools/dawk/ext/check/dext_cmake.h	stdint.h
-inc/djinterp/tools/dawk/ext/check/dext_cpp.h	stdint.h
-inc/djinterp/tools/dawk/ext/check/dext_source.h	stdint.h
-inc/djinterp/tools/dawk/ext/check/dtoken_node.h	stdint.h
-src/djinterp/tools/dawk/dcheck.c	stdint.h
-src/djinterp/tools/dawk/dinterp.c	stdint.h
-src/djinterp/tools/dawk/dline_width.h	stdint.h
-src/djinterp/tools/dawk/dparse.c	stdint.h
-src/djinterp/tools/dawk/ext/check/dext_c.c	stdint.h
-src/djinterp/tools/dawk/ext/check/dext_cpp.c	stdint.h
-src/djinterp/tools/dawk/ext/check/dext_source.c	stdint.h
-src/djinterp/tools/dawk/ext/check/dtoken_node.c	stdint.h
-src/djinterp/tools/dawk/ext/msvs/dmsvs.c	stdint.h
-src/djinterp/tools/dawk/ext/wiki/dwiki_driver.h	stdint.h
-src/djinterp/tools/dawk/ext/wiki/dwiki_tables.h	stdint.h
 tests/dawk/fixtures/c_style/includes/fixed_width.c	inttypes.h, stdint.h
 tests/dawk/fixtures/c_style/structure/shared.hpp	cstdint
 tests/djinterp/c/functional/test_carriers.c	stdint.h
@@ -40,7 +9,6 @@ tests/djinterp/c/functional/test_functional_laws.h	stdint.h
 tests/djinterp/c/functional/test_interp.c	stdint.h
 tests/djinterp/c/functional/test_sequence.c	stdint.h
 tests/djinterp/c/functional/test_tier34.c	stdint.h
-tests/djinterp/cpp/event/event_handler_tests.hpp	cstdint
 tests/djinterp/cpp/functional/test_functional_parity_quantifiers.cpp	cstdint
 tests/djinterp/modules/parse/cpp/parse_tests.hpp	cstdint
 tests/djinterp/modules/test/cpp/output/test_report_tests_unit.cpp	cstdint
@@ -63,8 +31,6 @@ tests/djinterp/modules/test/cpp/test_object_tests_object.cpp	cstdint
 tests/djinterp/modules/test/cpp/test_object_tests_protocol.cpp	cstdint
 tests/djinterp/modules/test/cpp/test_session_tests.hpp	cstdint
 tests/djinterp/modules/test/cpp/test_tree_tests.hpp	cstdint
-tests/djinterp/cpp/option/option_tests.hpp	cstdint
-tests/djinterp/cpp/option/option_tests_sentinels.cpp	cstdint
 tests/djinterp/cpp/paradigm/publisher/publisher_tests_status_token.cpp	cstdint
 tests/djinterp/cpp/sync/atomic_tests_concurrency.cpp	cstdint
 tests/djinterp/cpp/sync/atomic_tests_stamped_ptr.cpp	cstdint

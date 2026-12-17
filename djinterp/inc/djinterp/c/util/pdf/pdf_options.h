@@ -76,12 +76,12 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"  // framework root
+#include "../../djinterp.h"        // framework root
 #include "./pdf_builtin_writer.h"  // D_PDF_COMPRESSION_BY_DEFAULT
-#include "./pdf_canvas.h"  // dj_pdf_canvas_style
-#include "./pdf_document.h"  // dj_pdf_document
-#include "./pdf_primitives.h"  // dj_pdf_size, dj_pdf_font, dj_pdf_color
-#include "./pdf_template.h"  // dj_pdf_template
+#include "./pdf_canvas.h"          // dj_pdf_canvas_style
+#include "./pdf_document.h"        // dj_pdf_document
+#include "./pdf_primitives.h"      // dj_pdf_size, dj_pdf_font, dj_pdf_color
+#include "./pdf_template.h"        // dj_pdf_template
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 

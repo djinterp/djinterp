@@ -33,7 +33,7 @@
 * path:      /src/djinterp/c/option/option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env.h"  // corresponding header
 // std
@@ -239,6 +239,7 @@ d_internal_option_env_is_identifier(
     const char* _text
 )
 {
+    // an empty name, or one starting with a digit, is not an identifier
     if ( (_text == NULL)      ||
          (_text[0] == '\0')   ||
          ( (_text[0] >= '0') &&
@@ -247,6 +248,7 @@ d_internal_option_env_is_identifier(
         return 0;
     }
 
+    // every character a name character
     for (; *_text != '\0'; ++_text)
     {
         if (d_internal_option_env_is_name_char(*_text) == 0)
@@ -280,11 +282,13 @@ d_internal_option_env_equal(
 {
     size_t i = 0u;
 
+    // no name equals nothing
     if (_name == NULL)
     {
         return 0;
     }
 
+    // byte by byte, folded where asked, to the counted size
     for (; i < _size; ++i)
     {
         if ( (_name[i] == '\0') ||
@@ -313,6 +317,7 @@ d_internal_option_env_trim(
     size_t*      _size
 )
 {
+    // trim the blanks before
     while ( (*_size > 0u) &&
             (d_internal_option_env_is_space(**_text) != 0) )
     {
@@ -320,6 +325,7 @@ d_internal_option_env_trim(
         --*_size;
     }
 
+    // and the blanks after
     while ( (*_size > 0u) &&
             (d_internal_option_env_is_space((*_text)[*_size - 1u]) != 0) )
     {
@@ -343,11 +349,13 @@ d_internal_option_env_at_depth(
     uint32_t                    _depth
 )
 {
+    // no frame deeper than this one
     if (_depth > _env->depth)
     {
         return NULL;
     }
 
+    // up to the frame at that depth
     for (uint32_t up = _env->depth - _depth; up > 0u; --up)
     {
         _env = _env->parent;
@@ -370,6 +378,7 @@ d_internal_option_env_decl(
     uint32_t                    _var
 )
 {
+    // an id with bits outside the id's is no variable
     if ((_var & ~D_INTERNAL_OPTION_ENV_ID) != 0u)
     {
         return NULL;
@@ -401,6 +410,7 @@ d_internal_option_env_scope_ok(
     uint32_t                    _scope
 )
 {
+    // the global scope is always fine
     if (_scope == D_OPTION_ENV_GLOBAL)
     {
         return 1;
@@ -438,6 +448,7 @@ d_internal_option_env_check(
     const struct dj_option_env_var** _decl
 )
 {
+    // a frame is needed
     if (_env == NULL)
     {
         return (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT;
@@ -446,6 +457,7 @@ d_internal_option_env_check(
     *_decl = d_internal_option_env_decl(_env,
                                         _var);
 
+    // a name the frame does not declare, or a scope it cannot see
     if ( (*_decl == NULL) ||
          (d_internal_option_env_scope_ok(_env,
                                          _scope) == 0) )
@@ -599,6 +611,7 @@ d_internal_option_env_compact_text(
     size_t          mark  = 0u;
     int             kept  = 0;
 
+    // move the texts down in address order, lowest first
     for (;;)
     {
         const char* next = NULL;
@@ -628,6 +641,7 @@ d_internal_option_env_compact_text(
             }
         }
 
+        // every text moved
         if (next == NULL)
         {
             break;
@@ -650,6 +664,7 @@ d_internal_option_env_compact_text(
                 next,
                 length);
 
+        // each text cell, pointed at its new place
         for (uint32_t i = 0u; i < _env->set.count; ++i)
         {
             const struct dj_option* const cell = &_env->set.options[i];
@@ -671,6 +686,7 @@ d_internal_option_env_compact_text(
         mark += length;
     }
 
+    // a pointer the caller holds into a text moved follows it
     if ( (_track != NULL)            &&
          (*_track != NULL)           &&
          (kept == 0)                 &&
@@ -703,11 +719,13 @@ d_internal_option_env_alloc(
     const char**          _track
 )
 {
+    // no room: compact the texts first
     if (_env->text_capacity - _env->text_used <= _size)
     {
         d_internal_option_env_compact_text(_env,
                                            _track);
 
+        // still no room
         if (_env->text_capacity - _env->text_used <= _size)
         {
             return NULL;
@@ -796,6 +814,7 @@ d_internal_option_env_is_named(
     int64_t                         _value
 )
 {
+    // the value is one of the declared names
     for (uint32_t i = 0u;
          ( (_var->names != NULL) &&
            (i < _var->name_count) );
@@ -831,6 +850,7 @@ d_internal_option_env_well_formed(
     const struct dj_option_env_var* _var
 )
 {
+    // the name and alias must be identifiers
     if ( (d_internal_option_env_is_identifier(_var->name) == 0)     ||
          ( (_var->alias != NULL) &&
            (d_internal_option_env_is_identifier(_var->alias) == 0) ) ||
@@ -852,6 +872,7 @@ d_internal_option_env_well_formed(
             // 0 or 1, and not one its row lists as unbuilt
             for (uint32_t i = 0u; i < _var->unbuilt_count; ++i)
             {
+                // a default that is not built is refused
                 if (_var->unbuilt[i].value == _var->integer)
                 {
                     return 0;
@@ -874,6 +895,7 @@ d_internal_option_env_well_formed(
         {
             int64_t mask = 0;
 
+            // the bits every name covers
             for (uint32_t i = 0u;
                  ( (_var->names != NULL) &&
                    (i < _var->name_count) );
@@ -967,6 +989,7 @@ d_internal_option_env_lead(
 {
     size_t at = 0u;
 
+    // the name starts with the prefix, case folded
     for (; _prefix[at] != '\0'; ++at)
     {
         if (d_internal_option_env_upper(_name[at]) !=
@@ -994,12 +1017,14 @@ d_internal_option_env_same(
     const char* _b
 )
 {
+    // no name is the same as nothing
     if ( (_a == NULL) ||
          (_b == NULL) )
     {
         return 0;
     }
 
+    // compare upper-cased, to the first difference
     for (;
          ( (*_a != '\0') &&
            (d_internal_option_env_upper(*_a) ==
@@ -1027,6 +1052,7 @@ d_internal_option_env_names_any(
     const char*                 _text
 )
 {
+    // any visible variable named the text, by name or alias
     for (uint32_t k = 0u; k < d_option_env_var_count(_env); ++k)
     {
         const uint32_t                        var  = d_option_env_var_id(_env,
@@ -1066,6 +1092,7 @@ d_internal_option_env_joined(
     const struct dj_option_env_var* _decl
 )
 {
+    // each visible variable's names
     for (uint32_t k = 0u; k < d_option_env_var_count(_env); ++k)
     {
         const uint32_t                        var  = d_option_env_var_id(_env,
@@ -1074,6 +1101,7 @@ d_internal_option_env_joined(
                                                                          var);
         const char* const names[2] = { decl->name, decl->alias };
 
+        // the name and the alias
         for (uint32_t n = 0u;
              ( (d_internal_option_env_visible(_env,
                                               var) != 0) &&
@@ -1084,6 +1112,7 @@ d_internal_option_env_joined(
                 ? d_internal_option_env_lead(names[n],
                                              _rest) : 0u;
 
+            // the prefix joined to the declaration's name clashes
             if ( (lead != 0u) &&
                  ( (d_internal_option_env_same(names[n] + lead,
                                                _decl->name) != 0) ||
@@ -1114,6 +1143,7 @@ d_internal_option_env_scope_clashes(
     const char*                 _scope
 )
 {
+    // each visible variable's names
     for (uint32_t k = 0u; k < d_option_env_var_count(_env); ++k)
     {
         const uint32_t                        var  = d_option_env_var_id(_env,
@@ -1122,6 +1152,7 @@ d_internal_option_env_scope_clashes(
                                                                          var);
         const char* const names[2] = { decl->name, decl->alias };
 
+        // the name and the alias
         for (uint32_t n = 0u;
              ( (d_internal_option_env_visible(_env,
                                               var) != 0) &&
@@ -1142,6 +1173,7 @@ d_internal_option_env_scope_clashes(
         }
     }
 
+    // each scope each frame sees
     for (const struct dj_option_env* f = _env; f != NULL; f = f->parent)
     {
         for (uint32_t i = 0u; i < f->scope_count; ++i)
@@ -1166,6 +1198,7 @@ d_internal_option_env_scope_clashes(
                     d_option_env_var_at(_env,
                                         var);
 
+                // a scope's name joined with a variable's would read as another
                 if ( (d_internal_option_env_visible(_env,
                                                     var) != 0) &&
                      (d_internal_option_env_joined(_env,
@@ -1194,10 +1227,12 @@ d_internal_option_env_import_clash(
     const struct dj_option_env* _env
 )
 {
+    // each scope each frame sees
     for (const struct dj_option_env* f = _env; f != NULL; f = f->parent)
     {
         for (uint32_t i = 0u; i < f->scope_count; ++i)
         {
+            // a scope seen whose joined names clash
             if ( (d_internal_option_env_scope_seen(_env,
                                                    f,
                                                    i) !=
@@ -1210,6 +1245,26 @@ d_internal_option_env_import_clash(
             }
         }
     }
+
+    return 0;
+}
+
+#else
+
+/**
+ * @brief Whether any scope the frame sees makes an environment name twice,
+ *        in a build without scoped imports, where no import can.
+ *
+ * @param[in] _env  the frame, unused.
+ * @return 0.
+ */
+static
+int
+d_internal_option_env_import_clash(
+    const struct dj_option_env* _env
+)
+{
+    (void)_env;
 
     return 0;
 }
@@ -1232,6 +1287,7 @@ d_internal_option_env_declares(
 {
     const size_t size = (_name != NULL) ? strlen(_name) : 0u;
 
+    // a variable declared here by the name or alias
     for (uint32_t i = 0u;
          ( (_name != NULL) &&
            (i < _env->var_count) );
@@ -1265,6 +1321,7 @@ d_option_env_declare(
     const struct dj_option_env_var* _var
 )
 {
+    // a frame and a well-formed variable are needed
     if ( (_env == NULL) ||
          (_var == NULL) ||
          (d_internal_option_env_well_formed(_var) == 0) )
@@ -1272,6 +1329,7 @@ d_option_env_declare(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // a name or alias declared already is refused
     if ( (d_internal_option_env_declares(_env,
                                          _var->name) != 0) ||
          (d_internal_option_env_declares(_env,
@@ -1280,6 +1338,7 @@ d_option_env_declare(
         return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
     }
 
+    // no room for another variable
     if (_env->var_count >= _env->var_capacity)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_CAPACITY);
@@ -1287,7 +1346,6 @@ d_option_env_declare(
 
     _env->vars[_env->var_count++] = _var;
 
-#if D_CFG_OPTION_ENV_SCOPED_IMPORT
     // a name a scope already makes, made again, is refused (decision 47)
     if (d_internal_option_env_import_clash(_env) != 0)
     {
@@ -1295,7 +1353,6 @@ d_option_env_declare(
 
         return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
     }
-#endif  // D_CFG_OPTION_ENV_SCOPED_IMPORT
 
     ++_env->generation;
 
@@ -1314,6 +1371,7 @@ d_option_env_declare_all(
     uint32_t                        _count
 )
 {
+    // a frame is needed, and a schema where a count is given
     if ( (_env == NULL) ||
          ( (_schema == NULL) &&
            (_count != 0u) ) )
@@ -1324,12 +1382,14 @@ d_option_env_declare_all(
     const uint32_t first = D_INTERNAL_OPTION_ENV_MAKE_ID(_env->depth,
                                                          _env->var_count);
 
+    // declare each variable in turn
     for (uint32_t i = 0u; i < _count; ++i)
     {
         const struct dj_option_result result =
             d_option_env_declare(_env,
                                  &_schema[i]);
 
+        // the first that fails stops the rest
         if (!result.is_ok)
         {
             return result;
@@ -1356,15 +1416,18 @@ d_internal_option_env_twice(
 {
     const struct dj_option_env_var* const row = _env->vars[_i];
 
+    // each variable declared before this one
     for (uint32_t j = 0u; j < _i; ++j)
     {
         const struct dj_option_env_var* const before = _env->vars[j];
         const char* const names[2]  = { row->name, row->alias };
 
+        // the name and the alias
         for (size_t k = 0u; k < 2u; ++k)
         {
             const size_t size = (names[k] != NULL) ? strlen(names[k]) : 0u;
 
+            // a name declared twice
             if ( (names[k] != NULL) &&
                  ( (d_internal_option_env_equal(before->name,
                                                 names[k],
@@ -1393,11 +1456,13 @@ d_option_env_verify(
     const struct dj_option_env* _env
 )
 {
+    // a frame is needed
     if (_env == NULL)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // each variable well formed and declared once
     for (uint32_t i = 0u; i < _env->var_count; ++i)
     {
         if ( (_env->vars[i] == NULL) ||
@@ -1406,6 +1471,7 @@ d_option_env_verify(
             return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
         }
 
+        // a name or alias declared twice
         if (d_internal_option_env_twice(_env,
                                         i) != 0)
         {
@@ -1413,6 +1479,7 @@ d_option_env_verify(
         }
     }
 
+    // each scope an identifier, named once
     for (uint32_t s = 0u; s < _env->scope_count; ++s)
     {
         if (d_internal_option_env_is_identifier(_env->scopes[s]) == 0)
@@ -1420,6 +1487,7 @@ d_option_env_verify(
             return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
         }
 
+        // against each scope before it
         for (uint32_t r = 0u; r < s; ++r)
         {
             if (strcmp(_env->scopes[r],
@@ -1430,13 +1498,11 @@ d_option_env_verify(
         }
     }
 
-#if D_CFG_OPTION_ENV_SCOPED_IMPORT
     // one environment name for two settings (decision 47)
     if (d_internal_option_env_import_clash(_env) != 0)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
     }
-#endif  // D_CFG_OPTION_ENV_SCOPED_IMPORT
 
     return d_option_ok(0u);
 }
@@ -1454,6 +1520,7 @@ d_option_env_set_scopes(
     uint32_t              _count
 )
 {
+    // a frame is needed, no more scopes than fit, and names for a count
     if ( (_env == NULL)                        ||
          (_count > D_INTERNAL_OPTION_ENV_LOCAL) ||
          ( (_names == NULL) &&
@@ -1468,7 +1535,6 @@ d_option_env_set_scopes(
     _env->scopes      = _names;
     _env->scope_count = _count;
 
-#if D_CFG_OPTION_ENV_SCOPED_IMPORT
     // one environment name for two settings is refused (decision 47)
     if (d_internal_option_env_import_clash(_env) != 0)
     {
@@ -1477,11 +1543,6 @@ d_option_env_set_scopes(
 
         return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
     }
-#else
-
-    (void)before;
-    (void)before_count;
-#endif  // D_CFG_OPTION_ENV_SCOPED_IMPORT
 
     ++_env->generation;
 
@@ -1502,12 +1563,14 @@ d_option_env_set_parent(
     struct dj_option_env* _parent
 )
 {
+    // a frame that has children cannot move
     if ( (_env == NULL) ||
          (_env->child_count != 0u) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // a parent may not be the frame or below it
     for (const struct dj_option_env* f = _parent; f != NULL; f = f->parent)
     {
         if (f == _env)
@@ -1516,6 +1579,7 @@ d_option_env_set_parent(
         }
     }
 
+    // no deeper than the deepest frame allowed
     if ( (_parent != NULL) &&
          (_parent->depth >= D_OPTION_ENV_DEPTH_MAX) )
     {
@@ -1524,11 +1588,13 @@ d_option_env_set_parent(
 
     const uint32_t before = d_option_env_generation(_env);
 
+    // the old parent loses a child
     if (_env->parent != NULL)
     {
         --_env->parent->child_count;
     }
 
+    // the new one gains one
     if (_parent != NULL)
     {
         ++_parent->child_count;
@@ -1554,6 +1620,7 @@ d_option_env_set_name(
     const char*           _name
 )
 {
+    // a frame is needed, and a name given must be an identifier
     if ( (_env == NULL) ||
          ( (_name != NULL) &&
            (d_internal_option_env_is_identifier(_name) == 0) ) )
@@ -1577,6 +1644,7 @@ d_option_env_clear(
     struct dj_option_env* _env
 )
 {
+    // a frame given is cleared
     if (_env != NULL)
     {
         d_option_set_clear(&_env->set);
@@ -1596,6 +1664,7 @@ d_option_env_detach(
     struct dj_option_env* _env
 )
 {
+    // a frame with a parent leaves it
     if ( (_env != NULL) &&
          (_env->parent != NULL) )
     {
@@ -1618,6 +1687,7 @@ d_option_env_generation(
 {
     uint32_t generation = 0u;
 
+    // every frame's generation, up to the root
     for (; _env != NULL; _env = _env->parent)
     {
         generation += _env->generation;
@@ -1635,11 +1705,13 @@ d_option_env_root(
     const struct dj_option_env* _env
 )
 {
+    // no frame has no root
     if (_env == NULL)
     {
         return NULL;
     }
 
+    // up to the frame with no parent
     while (_env->parent != NULL)
     {
         _env = _env->parent;
@@ -1657,6 +1729,7 @@ d_option_env_kind_name(
     int32_t _kind
 )
 {
+    // a kind out of range has no name
     if ( (_kind < D_OPTION_ENV_KIND_BOOL) ||
          (_kind > D_OPTION_ENV_KIND_FLAGS) )
     {
@@ -1675,6 +1748,7 @@ d_option_env_source_name(
     int32_t _source
 )
 {
+    // a source out of range has no name
     if ( (_source < D_OPTION_ENV_SOURCE_DEFAULT) ||
          (_source >= D_OPTION_ENV_SOURCES) )
     {
@@ -1700,6 +1774,7 @@ d_option_env_var_count(
 {
     uint32_t count = 0u;
 
+    // every frame's variables, up to the root
     for (; _env != NULL; _env = _env->parent)
     {
         count += _env->var_count;
@@ -1721,15 +1796,18 @@ d_option_env_var_id(
 {
     uint32_t total = d_option_env_var_count(_env);
 
+    // the frame that holds the index, nearest first
     for (; _env != NULL; _env = _env->parent)
     {
         const uint32_t base = total - _env->var_count;
 
+        // an index past every variable names none
         if (_index >= total)
         {
             return D_OPTION_ENV_NONE;
         }
 
+        // the index falls in this frame
         if (_index >= base)
         {
             return D_INTERNAL_OPTION_ENV_MAKE_ID(_env->depth,
@@ -1752,6 +1830,7 @@ d_option_env_var_index(
     uint32_t                    _var
 )
 {
+    // a frame is needed, and a variable it knows
     if ( (_env == NULL) ||
          (d_internal_option_env_decl(_env,
                                      _var) == NULL) )
@@ -1792,6 +1871,7 @@ d_option_env_var_frame(
     uint32_t                    _var
 )
 {
+    // a variable the frame does not know has no frame
     if (d_option_env_var_at(_env,
                             _var) == NULL)
     {
@@ -1813,6 +1893,7 @@ d_option_env_scope_name(
     uint32_t                    _scope
 )
 {
+    // no frame, the global scope or one the frame cannot see has no name
     if ( (_env == NULL)                      ||
          (_scope == D_OPTION_ENV_GLOBAL)     ||
          (d_internal_option_env_scope_ok(_env,
@@ -1842,16 +1923,19 @@ d_option_env_find(
     size_t                      _size
 )
 {
+    // a frame and a name are both needed
     if ( (_env == NULL) ||
          (_name == NULL) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // each frame's variables, nearest first
     for (const struct dj_option_env* f = _env; f != NULL; f = f->parent)
     {
         for (uint32_t i = 0u; i < f->var_count; ++i)
         {
+            // the name or the alias matches
             if ( (d_internal_option_env_equal(f->vars[i]->name,
                                               _name,
                                               _size,
@@ -1881,12 +1965,14 @@ d_option_env_find_scope(
     size_t                      _size
 )
 {
+    // a frame and a name are both needed
     if ( (_env == NULL) ||
          (_name == NULL) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // each frame's scopes, nearest first
     for (const struct dj_option_env* f = _env; f != NULL; f = f->parent)
     {
         for (uint32_t i = 0u; i < f->scope_count; ++i)
@@ -1923,6 +2009,7 @@ d_internal_option_env_unqualify(
 {
     const size_t own = (_env->name != NULL) ? strlen(_env->name) : 0u;
 
+    // a name that starts with the frame's own name and a dot drops it
     if ( (own != 0u)                                    &&
          (*_size > own + 1u)                            &&
          ((*_name)[own] == '.')                         &&
@@ -1949,6 +2036,7 @@ d_option_env_resolve(
     uint32_t*                   _scope
 )
 {
+    // a frame, a name and a place for the scope are needed
     if ( (_env == NULL)  ||
          (_name == NULL) ||
          (_scope == NULL) )
@@ -1965,6 +2053,7 @@ d_option_env_resolve(
                                                 '.',
                                                 _size);
 
+    // a name without a dot is global
     if (dot == NULL)
     {
         return d_option_env_find(_env,
@@ -1977,6 +2066,7 @@ d_option_env_resolve(
                                 _name,
                                 (size_t)(dot - _name));
 
+    // a scope the frame cannot see
     if (!scope.is_ok)
     {
         return scope;
@@ -2012,17 +2102,20 @@ d_internal_option_env_distance(
     const size_t length = strlen(_name);
     uint32_t     rows[3][D_INTERNAL_OPTION_ENV_NAME_MAX + 2u] = { 0 };
 
+    // names too long to measure are far apart
     if ( (length > D_INTERNAL_OPTION_ENV_NAME_MAX) ||
          (_size > D_INTERNAL_OPTION_ENV_NAME_MAX) )
     {
         return 9u;
     }
 
+    // the first row: the cost of inserting each character
     for (size_t j = 0u; j <= _size; ++j)
     {
         rows[1][j] = (uint32_t)j;
     }
 
+    // each row from the last two
     for (size_t i = 1u; i <= length; ++i)
     {
         uint32_t* const two  = rows[(i + 2u) % 3u];
@@ -2032,6 +2125,7 @@ d_internal_option_env_distance(
 
         here[0] = (uint32_t)i;
 
+        // each column, the cheapest edit
         for (size_t j = 1u; j <= _size; ++j)
         {
             const char     b    = d_internal_option_env_lower(_text[j - 1u]);
@@ -2081,11 +2175,13 @@ d_internal_option_env_nearest(
     const char*    best  = NULL;
     uint32_t       most  = limit + 1u;
 
+    // each frame's names, nearest first
     for (const struct dj_option_env* f = _env; f != NULL; f = f->parent)
     {
         const uint32_t count = (_scopes != 0) ? f->scope_count
                                               : (2u * f->var_count);
 
+        // each name, scopes or variables
         for (uint32_t i = 0u; i < count; ++i)
         {
             const char* const name =
@@ -2099,6 +2195,7 @@ d_internal_option_env_nearest(
                                                      _size)
                     : 9u;
 
+            // the nearest so far
             if (distance < most)
             {
                 best = name;
@@ -2121,6 +2218,7 @@ d_option_env_distance(
     size_t      _size
 )
 {
+    // no name, or a text missing for a size, is far from anything
     if ( (_name == NULL) ||
          ( (_text == NULL) &&
            (_size != 0u) ) )
@@ -2145,6 +2243,7 @@ d_option_env_suggest(
     size_t                      _size
 )
 {
+    // a frame and a name are both needed
     if ( (_env == NULL) ||
          (_name == NULL) )
     {
@@ -2159,6 +2258,7 @@ d_option_env_suggest(
                                                 '.',
                                                 _size);
 
+    // a scope the frame cannot see is what is suggested for
     if ( (dot != NULL) &&
          (!d_option_env_find_scope(_env,
                                    _name,
@@ -2170,6 +2270,7 @@ d_option_env_suggest(
                                              1);
     }
 
+    // else the variable after the scope
     if (dot != NULL)
     {
         _size -= (size_t)(dot - _name) + 1u;
@@ -2287,11 +2388,13 @@ d_internal_option_env_outranks(
     const int32_t a_source = D_INTERNAL_OPTION_ENV_KEY_SOURCE(_a->key);
     const int32_t b_source = D_INTERNAL_OPTION_ENV_KEY_SOURCE(_b->key);
 
+    // a later source outranks an earlier one
     if (a_source != b_source)
     {
         return (a_source > b_source) ? 1 : 0;
     }
 
+    // at one source, a deeper frame outranks a shallower
     if (_a_depth != _b_depth)
     {
         return (_a_depth > _b_depth) ? 1 : 0;
@@ -2323,12 +2426,15 @@ d_internal_option_env_in_force(
 {
     const struct dj_option* best = NULL;
 
+    // the binding that wins, over every frame
     for (const struct dj_option_env* f = _env; f != NULL; f = f->parent)
     {
+        // each binding of the frame
         for (uint32_t i = 0u; i < f->set.count; ++i)
         {
             const struct dj_option* const cell = &f->set.options[i];
 
+            // a binding for the variable that outranks the best so far
             if ( (d_internal_option_env_bears(cell,
                                               _scope,
                                               _var) != 0) &&
@@ -2385,6 +2491,7 @@ d_internal_option_env_name_value(
     struct dj_option_env_value*     _value
 )
 {
+    // only choices and ints have named values
     if ( (_decl->kind != D_OPTION_ENV_KIND_CHOICE) &&
          (_decl->kind != D_OPTION_ENV_KIND_INT) )
     {
@@ -2393,6 +2500,7 @@ d_internal_option_env_name_value(
 
     _value->text = NULL;
 
+    // the name the value is known by
     for (uint32_t i = 0u; i < _decl->name_count; ++i)
     {
         if (_decl->names[i].value == _value->integer)
@@ -2422,6 +2530,7 @@ d_option_env_get(
     const struct dj_option_env_var* decl  = NULL;
     const struct dj_option_env*     frame = NULL;
 
+    // a place for the value is needed
     if (_value == NULL)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -2432,6 +2541,7 @@ d_option_env_get(
                                                        _var,
                                                        &decl);
 
+    // a variable the frame cannot answer for
     if (status != (int32_t)D_OPTION_STATUS_OK)
     {
         return d_option_fail(status);
@@ -2446,6 +2556,7 @@ d_option_env_get(
     d_internal_option_env_default(decl,
                                   _value);
 
+    // a bound value is read, else the default stands
     if (cell != NULL)
     {
         d_internal_option_env_read(frame,
@@ -2587,6 +2698,7 @@ d_option_env_is_bound(
 {
     const struct dj_option_env_var* decl = NULL;
 
+    // a variable the frame cannot answer for is not bound
     if (d_internal_option_env_check(_env,
                                     _scope,
                                     _var,
@@ -2596,6 +2708,7 @@ d_option_env_is_bound(
         return false;
     }
 
+    // a binding of this variable in this scope, in this frame
     for (uint32_t i = 0u; i < _env->set.count; ++i)
     {
         const uint64_t key = _env->set.options[i].key;
@@ -2621,10 +2734,12 @@ d_option_env_scope_is_bound(
     uint32_t                    _scope
 )
 {
+    // each binding of each frame
     for (const struct dj_option_env* f = _env; f != NULL; f = f->parent)
     {
         for (uint32_t i = 0u; i < f->set.count; ++i)
         {
+            // a binding in the scope
             if (D_INTERNAL_OPTION_ENV_KEY_SCOPE(f->set.options[i].key) ==
                 _scope)
             {
@@ -2671,6 +2786,7 @@ d_internal_option_env_insert_layer(
         --at;
     }
 
+    // no room for another layer
     if (at >= _capacity)
     {
         return;
@@ -2715,6 +2831,7 @@ d_option_env_layers(
     const size_t                    capacity = (_capacity < 64u) ? _capacity
                                                                  : 64u;
 
+    // a variable the frame answers for, and room for a count
     if ( (d_internal_option_env_check(_env,
                                       _scope,
                                       _var,
@@ -2726,6 +2843,7 @@ d_option_env_layers(
         return (size_t)-1;
     }
 
+    // each binding of each frame
     for (const struct dj_option_env* f = _env; f != NULL; f = f->parent)
     {
         for (uint32_t i = 0u; i < f->set.count; ++i)
@@ -2733,6 +2851,7 @@ d_option_env_layers(
             const struct dj_option* const cell = &f->set.options[i];
             struct dj_option_env_layer    layer = { 0 };
 
+            // bindings of other variables are skipped
             if (d_internal_option_env_bears(cell,
                                             _scope,
                                             _var) == 0)
@@ -2777,6 +2896,7 @@ d_option_env_layers(
 
     ++count;
 
+    // the winning layer is shown
     if (capacity > 0u)
     {
         _layers[0].shown = 1;
@@ -2812,6 +2932,7 @@ d_internal_option_env_accepts(
     // a bool: any value, but one its row lists as unbuilt
     if (_decl->kind == D_OPTION_ENV_KIND_BOOL)
     {
+        // a value whose name is not built is refused
         for (uint32_t i = 0u; i < _decl->unbuilt_count; ++i)
         {
             if (_decl->unbuilt[i].value == _integer)
@@ -2823,6 +2944,7 @@ d_internal_option_env_accepts(
         return (int32_t)D_OPTION_STATUS_OK;
     }
 
+    // an int must fall within its range or be named
     if (_decl->kind == D_OPTION_ENV_KIND_INT)
     {
         // within the range, or named; an unbuilt name's value is refused
@@ -2834,6 +2956,7 @@ d_internal_option_env_accepts(
             return (int32_t)D_OPTION_STATUS_OK;
         }
 
+        // a value whose name is not built is refused
         for (uint32_t i = 0u; i < _decl->unbuilt_count; ++i)
         {
             if (_decl->unbuilt[i].value == _integer)
@@ -2845,12 +2968,14 @@ d_internal_option_env_accepts(
         return (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT;
     }
 
+    // other kinds than choices and flags accept any value
     if ( (_decl->kind != D_OPTION_ENV_KIND_CHOICE) &&
          (_decl->kind != D_OPTION_ENV_KIND_FLAGS) )
     {
         return (int32_t)D_OPTION_STATUS_OK;
     }
 
+    // the bits the names cover
     for (uint32_t i = 0u; i < _decl->name_count; ++i)
     {
         mask |= _decl->names[i].value;
@@ -2862,6 +2987,7 @@ d_internal_option_env_accepts(
         }
     }
 
+    // the bits names not built cover
     for (uint32_t i = 0u; i < _decl->unbuilt_count; ++i)
     {
         unbuilt |= _decl->unbuilt[i].value;
@@ -2873,6 +2999,7 @@ d_internal_option_env_accepts(
         }
     }
 
+    // a choice must be one of its names
     if (_decl->kind == D_OPTION_ENV_KIND_CHOICE)
     {
         return (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT;
@@ -2922,6 +3049,7 @@ d_internal_option_env_admit(
                                                        _var,
                                                        _decl);
 
+    // a value the variable refuses
     if (status != (int32_t)D_OPTION_STATUS_OK)
     {
         return status;
@@ -2936,6 +3064,7 @@ d_internal_option_env_admit(
         return (int32_t)D_OPTION_STATUS_VALUE_TYPE_MISMATCH;
     }
 
+    // a source out of range
     if (d_internal_option_env_source_ok(_source) == 0)
     {
         return (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT;
@@ -2983,6 +3112,7 @@ d_internal_option_env_store(
                                                     _var);
     const uint32_t size = d_internal_option_env_size(decl->kind);
 
+    // a key not yet bound is added first
     if (!d_option_set_contains(&_env->set,
                                key))
     {
@@ -3008,6 +3138,7 @@ d_internal_option_env_store(
                                      size);
         }
 
+        // no room to bind it
         if (!added.is_ok)
         {
             return added;
@@ -3019,6 +3150,7 @@ d_internal_option_env_store(
                                                              _bytes,
                                                              (size_t)size);
 
+    // the value would not write
     if (!written.is_ok)
     {
         return written;
@@ -3069,6 +3201,7 @@ d_internal_option_env_bind(
                                    : NULL,
                                &decl);
 
+    // a value the variable refuses
     if (status != (int32_t)D_OPTION_STATUS_OK)
     {
         return d_option_fail(status);
@@ -3205,6 +3338,7 @@ d_option_env_set_value(
     const struct dj_option_env_value* _value
 )
 {
+    // a value and a source in range are needed
     if ( (_value == NULL) ||
          (d_internal_option_env_source_ok(_source) == 0) )
     {
@@ -3281,6 +3415,7 @@ d_internal_option_env_text_copy(
 {
     const struct dj_option_env_var* decl = NULL;
 
+    // a text for its size, and a source in range, are needed
     if ( ( (_value == NULL) &&
            (_size != 0u) ) ||
          (d_internal_option_env_source_ok(_source) == 0) )
@@ -3296,6 +3431,7 @@ d_internal_option_env_text_copy(
                                                        NULL,
                                                        &decl);
 
+    // a text the variable refuses
     if (status != (int32_t)D_OPTION_STATUS_OK)
     {
         return d_option_fail(status);
@@ -3306,6 +3442,7 @@ d_internal_option_env_text_copy(
                                                      _size,
                                                      &source);
 
+    // no room for the text
     if ( (room == NULL) ||
          ( (_size != 0u) &&
            (source == NULL) ) )
@@ -3313,6 +3450,7 @@ d_internal_option_env_text_copy(
         return d_option_fail((int32_t)D_OPTION_STATUS_BUFFER_TOO_SMALL);
     }
 
+    // the text is copied in
     if (_size != 0u)
     {
         memmove(room,
@@ -3370,11 +3508,13 @@ d_option_env_unset(
                                                        _var,
                                                        &decl);
 
+    // a variable the frame cannot answer for
     if (status != (int32_t)D_OPTION_STATUS_OK)
     {
         return d_option_fail(status);
     }
 
+    // every source's binding in the scope
     for (int32_t source = D_OPTION_ENV_SOURCE_PROGRAM;
          source < D_OPTION_ENV_SOURCES;
          ++source)
@@ -3386,6 +3526,7 @@ d_option_env_unset(
                        .is_ok ? 1 : 0;
     }
 
+    // a removal changes the generation
     if (removed != 0)
     {
         ++_env->generation;
@@ -3412,16 +3553,19 @@ d_option_env_unset_from(
                                                        _var,
                                                        &decl);
 
+    // a variable the frame cannot answer for
     if (status != (int32_t)D_OPTION_STATUS_OK)
     {
         return d_option_fail(status);
     }
 
+    // a source out of range
     if (d_internal_option_env_source_ok(_source) == 0)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // a binding removed changes the generation
     if (d_option_set_remove(&_env->set,
                             D_INTERNAL_OPTION_ENV_KEY(_scope,
                                                       _source,
@@ -3458,6 +3602,7 @@ d_internal_option_env_read_bool(
     static const char* const YES[] = { "1", "true", "yes", "on", "y" };
     static const char* const NO[]  = { "0", "false", "no", "off", "n" };
 
+    // the words that mean true
     for (size_t i = 0u; i < sizeof(YES) / sizeof(YES[0]); ++i)
     {
         if (d_internal_option_env_equal(YES[i],
@@ -3470,6 +3615,7 @@ d_internal_option_env_read_bool(
             return 1;
         }
 
+        // the words that mean false
         if (d_internal_option_env_equal(NO[i],
                                         _text,
                                         _size,
@@ -3506,6 +3652,7 @@ d_internal_option_env_read_int(
     uint64_t base      = 10u;
     uint64_t magnitude = 0u;
 
+    // a sign
     if ( (_size > 0u) &&
          ( (_text[0] == '+') ||
            (_text[0] == '-') ) )
@@ -3525,27 +3672,32 @@ d_internal_option_env_read_int(
              : (prefix == 'b') ? 2u
              : 10u;
 
+        // a 0x or 0b prefix, skipped
         if (base != 10u)
         {
             at += 2u;
         }
     }
 
+    // a sign or prefix alone is no number
     if (at == _size)
     {
         return 0;
     }
 
+    // each digit, in the base
     for (; at < _size; ++at)
     {
         const char c     = d_internal_option_env_lower(_text[at]);
         uint64_t   digit = 16u;
 
+        // a decimal digit
         if ( (c >= '0') &&
              (c <= '9') )
         {
             digit = (uint64_t)(c - '0');
         }
+        // a hex digit
         else if ( (c >= 'a') &&
                   (c <= 'f') )
         {
@@ -3566,6 +3718,7 @@ d_internal_option_env_read_int(
                                ? ((uint64_t)INT64_MAX + 1u)
                                : (uint64_t)INT64_MAX;
 
+    // past the range the sign allows
     if (magnitude > limit)
     {
         return 0;
@@ -3639,6 +3792,7 @@ d_internal_option_env_read_real(
                                        body_size,
                                        1) != 0) );
 
+    // copy the text, its point made the locale's
     for (size_t i = 0u; i < _size; ++i)
     {
         const char c = _text[i];
@@ -3689,6 +3843,7 @@ d_internal_option_env_read_real(
 
     errno = saved;
 
+    // a number not read whole, or out of range
     if ( (end != buffer + at) ||
          (range != 0) )
     {
@@ -3720,6 +3875,7 @@ d_internal_option_env_names(
     int64_t*                         _value
 )
 {
+    // the value with the name, case folded
     for (uint32_t i = 0u; i < _count; ++i)
     {
         if (d_internal_option_env_equal(_names[i].name,
@@ -3757,6 +3913,7 @@ d_internal_option_env_read_choice(
     int64_t*                        _value
 )
 {
+    // a name the variable has
     if (d_internal_option_env_names(_decl->names,
                                     _decl->name_count,
                                     _text,
@@ -3766,6 +3923,7 @@ d_internal_option_env_read_choice(
         return (int32_t)D_OPTION_STATUS_OK;
     }
 
+    // a name not built is refused as such
     if (d_internal_option_env_names(_decl->unbuilt,
                                     _decl->unbuilt_count,
                                     _text,
@@ -3800,6 +3958,7 @@ d_internal_option_env_read_term(
     int64_t*                        _bits
 )
 {
+    // a name the variable has
     if (d_internal_option_env_names(_decl->names,
                                     _decl->name_count,
                                     _text,
@@ -3809,6 +3968,7 @@ d_internal_option_env_read_term(
         return (int32_t)D_OPTION_STATUS_OK;
     }
 
+    // a name not built is refused as such
     if (d_internal_option_env_names(_decl->unbuilt,
                                     _decl->unbuilt_count,
                                     _text,
@@ -3855,6 +4015,7 @@ d_internal_option_env_read_flags(
     int64_t value = 0;
     size_t  at    = 0u;
 
+    // a leading sign adds to or takes from the value in force
     if ( (_size > 0u) &&
          ( (_text[0] == '+') ||
            (_text[0] == '-') ) )
@@ -3864,6 +4025,7 @@ d_internal_option_env_read_flags(
                                  _var);
     }
 
+    // each name in the list, signed
     while (at < _size)
     {
         char    sign = '+';
@@ -3878,11 +4040,13 @@ d_internal_option_env_read_flags(
             ++at;
         }
 
+        // a list ending in blanks
         if (at == _size)
         {
             break;
         }
 
+        // a sign before a name
         if ( (_text[at] == '+') ||
              (_text[at] == '-') )
         {
@@ -3891,6 +4055,7 @@ d_internal_option_env_read_flags(
 
         const size_t start = at;
 
+        // the name runs over name characters
         while ( (at < _size) &&
                 (d_internal_option_env_is_name_char(_text[at]) != 0) )
         {
@@ -3904,6 +4069,7 @@ d_internal_option_env_read_flags(
                                               at - start,
                                               &bits);
 
+        // a name the flags do not know
         if (status != (int32_t)D_OPTION_STATUS_OK)
         {
             return status;
@@ -4028,6 +4194,7 @@ d_internal_option_env_assign(
                                                                      _var);
     struct dj_option_env_value            value = { 0 };
 
+    // a text is copied, any other kind read
     if (decl->kind == D_OPTION_ENV_KIND_TEXT)
     {
         return d_internal_option_env_text_copy(_env,
@@ -4071,6 +4238,7 @@ d_option_env_assign_from(
 {
     uint32_t scope = D_OPTION_ENV_GLOBAL;
 
+    // a frame, a name, a value for its size and a source in range are needed
     if ( (_env == NULL)  ||
          (_name == NULL) ||
          ( (_value == NULL) &&
@@ -4086,6 +4254,7 @@ d_option_env_assign_from(
                              _name_size,
                              &scope);
 
+    // a name the frame does not know
     if (!found.is_ok)
     {
         return found;
@@ -4169,6 +4338,7 @@ d_internal_option_env_escape(
     const char digits[5] = { '0', 'x', _text[*_at + 1u], _text[*_at + 2u],
                              '\0' };
 
+    // an escape needs four hex digits
     if (d_internal_option_env_read_int(digits,
                                        4u,
                                        &code) == 0)
@@ -4202,6 +4372,7 @@ d_internal_option_env_unescape(
 {
     size_t length = 0u;
 
+    // each character, an escape read as what it stands for
     for (size_t i = 0u; i < _size; ++i)
     {
         char c = _text[i];
@@ -4257,6 +4428,7 @@ d_internal_option_env_quoted(
                                                                      _var);
     size_t                                length = 0u;
 
+    // a quoted text is copied unescaped
     if (decl->kind == D_OPTION_ENV_KIND_TEXT)
     {
         const struct dj_option_env_var* admitted = NULL;
@@ -4269,6 +4441,7 @@ d_internal_option_env_quoted(
                                    NULL,
                                    &admitted);
 
+        // a text the variable refuses
         if (status != (int32_t)D_OPTION_STATUS_OK)
         {
             return d_option_fail(status);
@@ -4279,6 +4452,7 @@ d_internal_option_env_quoted(
                                                          _size,
                                                          &source);
 
+        // no room for the text
         if ( (room == NULL) ||
              ( (_size != 0u) &&
                (source == NULL) ) )
@@ -4309,6 +4483,7 @@ d_internal_option_env_quoted(
 
     char scratch[D_INTERNAL_OPTION_ENV_SCRATCH] = { 0 };
 
+    // other kinds read the text unescaped, if it fits
     if ( (_size > sizeof(scratch)) ||
          (d_internal_option_env_unescape(_text,
                                          _size,
@@ -4355,6 +4530,7 @@ d_internal_option_env_act(
 {
     size_t at = _at;
 
+    // a name alone unsets, or sets a bool true
     if (at == _size)
     {
         if (_unset != 0)
@@ -4376,16 +4552,17 @@ d_internal_option_env_act(
                                                 _source,
                                                 D_OPTION_ENV_KIND_BOOL,
                                                 &yes)
-                   : d_option_fail(
-                         (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
+                   : d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // an unset takes no value; anything else needs =
     if ( (_unset != 0) ||
          (_text[at] != '=') )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // past the = and the blanks after it
     do
     {
         ++at;
@@ -4406,12 +4583,14 @@ d_internal_option_env_act(
 
     size_t close = at + 1u;
 
+    // a quoted value runs to its closing quote
     while ( (close < _size) &&
             (_text[close] != '"') )
     {
         close += (_text[close] == '\\') ? 2u : 1u;
     }
 
+    // text after the closing quote is refused
     if (close != _size - 1u)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -4456,6 +4635,7 @@ d_internal_option_env_statement(
     // the name: an identifier, with an optional "frame." and "scope."
     size_t at = (size_t)unset;
 
+    // the name runs over name characters and dots
     while ( (at < size) &&
             ( (d_internal_option_env_is_name_char(text[at]) != 0) ||
               (text[at] == '.') ) )
@@ -4469,12 +4649,14 @@ d_internal_option_env_statement(
                              at - (size_t)unset,
                              &scope);
 
+    // skip the blanks after the name
     while ( (at < size) &&
             (d_internal_option_env_is_space(text[at]) != 0) )
     {
         ++at;
     }
 
+    // a name the frame does not know
     if (!var.is_ok)
     {
         return (at == (size_t)unset)
@@ -4503,6 +4685,7 @@ d_option_env_put_from(
     int32_t               _source
 )
 {
+    // a frame, a statement and a source in range are needed
     if ( (_env == NULL)       ||
          (_statement == NULL) ||
          (d_internal_option_env_source_ok(_source) == 0) )
@@ -4543,6 +4726,7 @@ d_option_env_put_n_from(
     int32_t               _source
 )
 {
+    // a frame, a statement for its size and a source in range are needed
     if ( (_env == NULL) ||
          ( (_statement == NULL) &&
            (_size != 0u) ) ||
@@ -4569,6 +4753,7 @@ d_option_env_statement_end(
     size_t      _at
 )
 {
+    // no script ends where it starts
     if (_script == NULL)
     {
         return _at;
@@ -4576,18 +4761,21 @@ d_option_env_statement_end(
 
     int quoted = 0;
 
+    // to a ; or a newline outside quotes
     while ( (_script[_at] != '\0') &&
             ( (quoted != 0) ||
               ( (_script[_at] != ';')  &&
                 (_script[_at] != '\n') &&
                 (_script[_at] != '#') ) ) )
     {
+        // an escape inside quotes skips the character after
         if ( (_script[_at] == '\\') &&
              (quoted != 0)          &&
              (_script[_at + 1u] != '\0') )
         {
             ++_at;
         }
+        // a quote opens or closes
         else if (_script[_at] == '"')
         {
             quoted = !quoted;
@@ -4615,6 +4803,7 @@ d_option_env_load_from(
     size_t   at    = 0u;
     uint32_t count = 0u;
 
+    // a frame, a script and a source in range are needed
     if ( (_env == NULL)    ||
          (_script == NULL) ||
          (d_internal_option_env_source_ok(_source) == 0) )
@@ -4622,6 +4811,7 @@ d_option_env_load_from(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // each statement, to the script's end
     while (_script[at] != '\0')
     {
         const size_t start = at;
@@ -4635,6 +4825,7 @@ d_option_env_load_from(
         d_internal_option_env_trim(&text,
                                    &size);
 
+        // a statement with anything in it is put
         if (size > 0u)
         {
             const struct dj_option_result result =
@@ -4645,6 +4836,7 @@ d_option_env_load_from(
 
             if (!result.is_ok)
             {
+                // where the failing statement starts, when asked
                 if (_error_offset != NULL)
                 {
                     *_error_offset = (size_t)(text - _script);
@@ -4659,6 +4851,7 @@ d_option_env_load_from(
         // a comment runs to its line's end
         if (_script[at] == '#')
         {
+            // on to the line's end
             while ( (_script[at] != '\0') &&
                     (_script[at] != '\n') )
             {
@@ -4666,6 +4859,7 @@ d_option_env_load_from(
             }
         }
 
+        // and past it
         if (_script[at] != '\0')
         {
             ++at;
@@ -4717,6 +4911,7 @@ d_internal_option_env_key(
     const size_t size   = (_name != NULL) ? strlen(_name) : 0u;
     size_t       at     = length;
 
+    // no name, or a key too long for the buffer
     if ( (_name == NULL) ||
          (length + scope + size >= D_INTERNAL_OPTION_ENV_SCRATCH) )
     {
@@ -4727,16 +4922,19 @@ d_internal_option_env_key(
            _prefix,
            length);
 
+    // the scope in upper case
     for (size_t c = 0u; c + 1u < scope; ++c)
     {
         _key[at++] = d_internal_option_env_upper(_scope[c]);
     }
 
+    // then a _ between scope and name
     if (scope != 0u)
     {
         _key[at++] = '_';
     }
 
+    // the name in upper case, terminator and all
     for (size_t c = 0u; c <= size; ++c)
     {
         _key[at + c] = d_internal_option_env_upper(_name[c]);
@@ -4768,6 +4966,7 @@ d_internal_option_env_ask(
     fn_option_env_getenv reader  = D_CFG_OPTION_ENV_GETENV;
     void*                context = NULL;
 
+    // the nearest frame's reader
     for (const struct dj_option_env* f = _env; f != NULL; f = f->parent)
     {
         if (f->reader != NULL)
@@ -4786,6 +4985,7 @@ d_internal_option_env_ask(
                           (size_t)D_CFG_OPTION_ENV_VALUE_MAX,
                           _length);
 
+    // a value as long as the buffer may have been cut
     if ( (read == 1) &&
          (*_length >= (size_t)D_CFG_OPTION_ENV_VALUE_MAX) )
     {
@@ -4821,6 +5021,7 @@ d_option_env_getenv_c(
 
     (void)_context;
 
+    // a value measured to fit the buffer is copied into it
     if ( (status == ERANGE)  &&
          (_value != NULL)    &&
          (length < _size) )
@@ -4831,6 +5032,7 @@ d_option_env_getenv_c(
                                &length);
     }
 
+    // its length, when asked
     if (_length != NULL)
     {
         *_length = length;
@@ -4855,6 +5057,7 @@ d_option_env_set_getenv(
     void*                 _context
 )
 {
+    // a frame is needed
     if (_env == NULL)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -4908,6 +5111,7 @@ d_option_env_reason_of(
             return (int32_t)D_OPTION_ENV_REASON_ARGUMENT;
     }
 
+    // a source out of range, or a variable the frame cannot answer for
     if ( (d_internal_option_env_source_ok(_source) == 0) ||
          (d_internal_option_env_check(_env,
                                       _scope,
@@ -4920,6 +5124,7 @@ d_option_env_reason_of(
         return (int32_t)D_OPTION_ENV_REASON_ARGUMENT;
     }
 
+    // a refusal by source, or by policy
     if (_status == (int32_t)D_OPTION_STATUS_POLICY_REJECTED)
     {
         return ((decl->refused & D_OPTION_ENV_REFUSES(_source)) != 0u)
@@ -4934,6 +5139,7 @@ d_option_env_reason_of(
         return (int32_t)D_OPTION_ENV_REASON_CHOICE;
     }
 
+    // a text could only be refused for its argument
     if (decl->kind == D_OPTION_ENV_KIND_TEXT)
     {
         return (int32_t)D_OPTION_ENV_REASON_ARGUMENT;
@@ -5002,6 +5208,7 @@ d_option_env_refuses(
 {
     const struct dj_option_env_var* decl = NULL;
 
+    // a source out of range, or a variable the frame cannot answer for
     if ( (d_internal_option_env_source_ok(_source) == 0) ||
          (d_internal_option_env_check(_env,
                                       _scope,
@@ -5095,11 +5302,13 @@ d_internal_option_env_import_refused(
     char                        name[D_INTERNAL_OPTION_ENV_SCRATCH] = { 0 };
     struct dj_option_env_report report = { 0 };
 
+    // the first refusal is the one returned
     if (_import->failure.is_ok)
     {
         _import->failure = _result;
     }
 
+    // nobody to tell
     if (_import->report == NULL)
     {
         return;
@@ -5161,6 +5370,7 @@ d_internal_option_env_import_one(
     int32_t read   = 0;
     char    size[48] = { 0 };
 
+    // the variable by its name
     if (d_internal_option_env_key(_import->prefix,
                                   _scope,
                                   decl->name,
@@ -5172,6 +5382,7 @@ d_internal_option_env_import_one(
                                          &length);
     }
 
+    // else by its alias
     if ( (read == 0) &&
          (d_internal_option_env_key(_import->prefix,
                                     _scope,
@@ -5184,6 +5395,7 @@ d_internal_option_env_import_one(
                                          &length);
     }
 
+    // neither is in the environment
     if (read == 0)
     {
         return;
@@ -5216,6 +5428,7 @@ d_internal_option_env_import_one(
                                      length,
                                      D_OPTION_ENV_SOURCE_ENVIRONMENT);
 
+    // a value taken is counted
     if (result.is_ok)
     {
         ++_import->count;
@@ -5233,6 +5446,76 @@ d_internal_option_env_import_one(
 
     return;
 }
+
+#if D_CFG_OPTION_ENV_SCOPED_IMPORT
+
+/**
+ * @brief Reads each visible variable in each scope the frame sees, as the
+ *        global reads read it.
+ *
+ * @param[in,out] _import  the import under way.
+ */
+static
+void
+d_internal_option_env_import_scoped(
+    struct dj_internal_option_env_import* _import
+)
+{
+    struct dj_option_env* const env = _import->env;
+
+    // each frame from this one out, and each scope it sees
+    for (const struct dj_option_env* f = env; f != NULL; f = f->parent)
+    {
+        // each scope of the frame
+        for (uint32_t i = 0u; i < f->scope_count; ++i)
+        {
+            const uint32_t scope = d_internal_option_env_scope_seen(env,
+                                                                    f,
+                                                                    i);
+
+            // each variable, under the scope
+            for (uint32_t k = 0u;
+                 ( (scope != D_OPTION_ENV_GLOBAL) &&
+                   (k < d_option_env_var_count(env)) );
+                 ++k)
+            {
+                const uint32_t var = d_option_env_var_id(env,
+                                                         k);
+
+                if (d_internal_option_env_visible(env,
+                                                  var) != 0)
+                {
+                    d_internal_option_env_import_one(_import,
+                                                     f->scopes[i],
+                                                     scope,
+                                                     var);
+                }
+            }
+        }
+    }
+
+    return;
+}
+
+#else
+
+/**
+ * @brief Reads nothing in scopes: scoped imports are not built.
+ *
+ * @param[in,out] _import  the import under way, unused.
+ */
+static
+void
+d_internal_option_env_import_scoped(
+    struct dj_internal_option_env_import* _import
+)
+{
+    (void)_import;
+
+    return;
+}
+
+#endif  // D_CFG_OPTION_ENV_SCOPED_IMPORT
 
 /*
 d_option_env_import_each
@@ -5252,6 +5535,7 @@ d_option_env_import_each(
 {
     struct dj_internal_option_env_import import = { 0 };
 
+    // a frame is needed
     if (_env == NULL)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -5264,6 +5548,7 @@ d_option_env_import_each(
     import.count   = 0u;
     import.failure = d_option_ok(0u);
 
+    // each variable, global
     for (uint32_t k = 0u; k < d_option_env_var_count(_env); ++k)
     {
         const uint32_t var = d_option_env_var_id(_env,
@@ -5279,35 +5564,8 @@ d_option_env_import_each(
         }
     }
 
-#if D_CFG_OPTION_ENV_SCOPED_IMPORT
-    for (const struct dj_option_env* f = _env; f != NULL; f = f->parent)
-    {
-        for (uint32_t i = 0u; i < f->scope_count; ++i)
-        {
-            const uint32_t scope = d_internal_option_env_scope_seen(_env,
-                                                                    f,
-                                                                    i);
-
-            for (uint32_t k = 0u;
-                 ( (scope != D_OPTION_ENV_GLOBAL) &&
-                   (k < d_option_env_var_count(_env)) );
-                 ++k)
-            {
-                const uint32_t var = d_option_env_var_id(_env,
-                                                         k);
-
-                if (d_internal_option_env_visible(_env,
-                                                  var) != 0)
-                {
-                    d_internal_option_env_import_one(&import,
-                                                     f->scopes[i],
-                                                     scope,
-                                                     var);
-                }
-            }
-        }
-    }
-#endif  // D_CFG_OPTION_ENV_SCOPED_IMPORT
+    // with scoped imports, the same in each scope the frame sees
+    d_internal_option_env_import_scoped(&import);
 
     return import.failure.is_ok ? d_option_ok(import.count) : import.failure;
 }
@@ -5353,6 +5611,7 @@ d_internal_option_env_append(
     size_t      _size
 )
 {
+    // copy what fits, leaving room for the terminator
     for (size_t i = 0u; i < _size; ++i)
     {
         if (*_length + 1u < _capacity)
@@ -5386,17 +5645,20 @@ d_internal_option_env_decimal(
     uint64_t magnitude = (_value < 0) ? ((uint64_t)0u - (uint64_t)_value)
                                       : (uint64_t)_value;
 
+    // the digits, from the right
     do
     {
         digits[count++] = (char)('0' + (int)(magnitude % 10u));
         magnitude      /= 10u;
     } while (magnitude != 0u);
 
+    // a negative value takes its sign
     if (_value < 0)
     {
         _buffer[length++] = '-';
     }
 
+    // the digits in order
     while (count > 0u)
     {
         _buffer[length++] = digits[--count];
@@ -5422,17 +5684,20 @@ d_internal_option_env_widest(
     int32_t best       = -1;
     int     best_count = 0;
 
+    // the name covering the most bits still left
     for (uint32_t i = 0u; i < _decl->name_count; ++i)
     {
         const int64_t bits  = _decl->names[i].value;
         int           count = 0;
 
+        // a name with no bits, or bits not left, is passed over
         if ( (bits == 0) ||
              ((bits & ~_left) != 0) )
         {
             continue;
         }
 
+        // its bits, counted
         for (uint64_t b = (uint64_t)bits; b != 0u; b &= b - 1u)
         {
             ++count;
@@ -5473,11 +5738,13 @@ d_internal_option_env_format_flags(
     int64_t           left  = _value;
     const char*       zero  = "0";
 
+    // names until no bits are left
     for (int first = 1; left != 0; first = 0)
     {
         const int32_t best = d_internal_option_env_widest(_decl,
                                                           left);
 
+        // names after the first are separated
         if (first == 0)
         {
             d_internal_option_env_append(_buffer,
@@ -5493,6 +5760,7 @@ d_internal_option_env_format_flags(
             char   digits[20] = { 0 };
             size_t count = 0u;
 
+            // bits no name covers, in hex
             for (uint64_t rest = (uint64_t)left; rest != 0u; rest >>= 4)
             {
                 digits[count++] = HEX[rest & 0x0Fu];
@@ -5527,6 +5795,7 @@ d_internal_option_env_format_flags(
     // nothing set: a name for 0, or 0
     if (_value == 0)
     {
+        // a value of zero takes the name for zero
         for (uint32_t i = 0u; i < _decl->name_count; ++i)
         {
             if (_decl->names[i].value == 0)
@@ -5587,6 +5856,7 @@ d_internal_option_env_format_real(
                            digits,
                            _real);
 
+        // stop at the fewest digits that read back, or on failure
         if ( (written < 0) ||
              ((size_t)written >= sizeof(number)) ||
              (strtod(number,
@@ -5596,6 +5866,7 @@ d_internal_option_env_format_real(
         }
     }
 
+    // a value that will not format
     if ( (written < 0) ||
          ((size_t)written >= sizeof(number)) )
     {
@@ -5648,6 +5919,7 @@ d_internal_option_env_needs_quotes(
 {
     const size_t size = _size;
 
+    // an empty text, or blanks at either end, needs quotes
     if ( (size == 0u) ||
          (_text[0] == ' ') ||
          (_text[0] == '\t') ||
@@ -5657,6 +5929,7 @@ d_internal_option_env_needs_quotes(
         return 1;
     }
 
+    // so does any character a script treats specially
     for (size_t i = 0u; i < size; ++i)
     {
         const unsigned char c = (unsigned char)_text[i];
@@ -5703,6 +5976,7 @@ d_internal_option_env_append_quoted(
                                  "\"",
                                  1u);
 
+    // each character, escaped where it must be
     for (const char* at = _text; at < _text + _size; ++at)
     {
         const unsigned char c         = (unsigned char)*at;
@@ -5717,6 +5991,7 @@ d_internal_option_env_append_quoted(
             case '\r': escape[1] = 'r';  break;
             case '\t': escape[1] = 't';  break;
             default:
+                // a control character, as a hex escape
                 if ( (c < 0x20u) ||
                      (c == 0x7Fu) )
                 {
@@ -5894,6 +6169,7 @@ d_option_env_format(
 {
     struct dj_option_env_value value = { 0 };
 
+    // a buffer for its capacity, and a value, are needed
     if ( ( (_buffer == NULL) &&
            (_capacity != 0u) ) ||
          (!d_option_env_get(_env,
@@ -5928,6 +6204,7 @@ d_option_env_format_quoted(
 {
     struct dj_option_env_value value = { 0 };
 
+    // a buffer for its capacity, and a value, are needed
     if ( ( (_buffer == NULL) &&
            (_capacity != 0u) ) ||
          (!d_option_env_get(_env,
@@ -5969,6 +6246,7 @@ d_internal_option_env_checked(
     int32_t                       _reason
 )
 {
+    // nowhere to put the check, or too short for it
     if ( (_checked == NULL) ||
          (_checked->size < (uint32_t)sizeof(struct dj_option_env_checked)) )
     {
@@ -6086,6 +6364,7 @@ d_option_env_check_from(
     int32_t                         status = (int32_t)D_OPTION_STATUS_OK;
     struct dj_option_env_value      value  = { 0 };
 
+    // needed: a frame, a name, a value for its size, a buffer for its capacity
     if ( (_env == NULL)  ||
          (_name == NULL) ||
          ( (_value == NULL) &&
@@ -6128,6 +6407,7 @@ d_option_env_check_from(
                                                   &value);
     }
 
+    // the outcome, when asked
     if (_result != NULL)
     {
         *_result = (status == (int32_t)D_OPTION_STATUS_OK)
@@ -6150,6 +6430,7 @@ d_option_env_check_from(
                                                          _value_size,
                                                          status));
 
+    // a value that would not be taken is not formatted
     if (status != (int32_t)D_OPTION_STATUS_OK)
     {
         return (size_t)-1;
@@ -6185,6 +6466,7 @@ d_option_env_cached(
     struct dj_option_env_cache* _cache
 )
 {
+    // no cache
     if (_cache == NULL)
     {
         return NULL;
@@ -6192,9 +6474,11 @@ d_option_env_cached(
 
     const uint32_t generation = d_option_env_generation(_env);
 
+    // a cache empty or stale is filled again
     if ( (_cache->filled == 0) ||
          (_cache->generation != generation) )
     {
+        // a value not got leaves the cache zeroed
         if (!d_option_env_get(_env,
                               _scope,
                               _var,

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_ascii.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -151,46 +151,44 @@ d_tests_codec_ascii_compare(
                  TEST,
                  "spans: ASCII case, and only it, is ignored",
                  _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_net_ascii_ieq_cstr(mixed,
-                                         "CONTENT-TYPE"))   &&
-                   (!d_net_ascii_ieq_cstr(mixed,
-                                          "Content-Typ"))   &&
-                   (!d_net_ascii_ieq_cstr(mixed,
-                                          "Content-Types")) &&
-                   (!d_net_ascii_ieq_cstr(with_nul,
-                                          "ab"))            &&
-                   (d_net_ascii_ieq_cstr(empty,
-                                         "")) ),
-                 TEST,
-                 "a span and a string end together",
-                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_net_ascii_istarts(mixed,
-                                        "content-"))       &&
-                   (d_net_ascii_istarts(mixed,
-                                        ""))               &&
-                   (!d_net_ascii_istarts(mixed,
-                                         "Content-Type-")) &&
-                   (!d_net_ascii_istarts(mixed,
-                                         "Context")) ),
-                 TEST,
-                 "a prefix matches before the span ends",
-                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (!d_net_ascii_ieq(broken,
-                                     broken))     &&
-                   (!d_net_ascii_ieq_cstr(broken,
-                                          "abc")) &&
-                   (!d_net_ascii_ieq_cstr(mixed,
-                                          NULL))  &&
-                   (!d_net_ascii_istarts(broken,
-                                         ""))     &&
-                   (!d_net_ascii_istarts(mixed,
-                                         NULL)) ),
-                 TEST,
-                 "a broken span or a NULL string matches nothing",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_net_ascii_ieq_cstr(mixed,
+                                                        "CONTENT-TYPE"))   &&
+                                  (!d_net_ascii_ieq_cstr(mixed,
+                                                         "Content-Typ"))   &&
+                                  (!d_net_ascii_ieq_cstr(mixed,
+                                                         "Content-Types")) &&
+                                  (!d_net_ascii_ieq_cstr(with_nul,
+                                                         "ab"))            &&
+                                  (d_net_ascii_ieq_cstr(empty,
+                                                        "")) ),
+                                TEST,
+                                "a span and a string end together",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_net_ascii_istarts(mixed,
+                                                       "content-"))       &&
+                                  (d_net_ascii_istarts(mixed,
+                                                       ""))               &&
+                                  (!d_net_ascii_istarts(mixed,
+                                                        "Content-Type-")) &&
+                                  (!d_net_ascii_istarts(mixed,
+                                                        "Context")) ),
+                                TEST,
+                                "a prefix matches before the span ends",
+                                _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (!d_net_ascii_ieq(broken,
+                                               broken))     &&
+                             (!d_net_ascii_ieq_cstr(broken,
+                                                    "abc")) &&
+                             (!d_net_ascii_ieq_cstr(mixed,
+                                                    NULL))  &&
+                             (!d_net_ascii_istarts(broken,
+                                                   ""))     &&
+                             (!d_net_ascii_istarts(mixed,
+                                                   NULL)) ),
+                           TEST,
+                           "a broken span or a NULL string matches nothing",
+                           _suite) && result;
 
     return result;
 }
@@ -242,31 +240,30 @@ d_tests_codec_ascii_trim(
                                         0 };
     bool                      result = true;
 
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_tests_codec_trims_to(d_net_ascii_trim,
-                                           " \tgzip, br \t",
-                                           "gzip, br"))      &&
-                   (d_tests_codec_trims_to(d_net_ascii_trim,
-                                           "\r\nvalue\r\n",
-                                           "\r\nvalue\r\n")) &&
-                   (d_tests_codec_trims_to(d_net_ascii_trim,
-                                           " \t ",
-                                           "")) ),
-                 TEST,
-                 "blanks go from both ends",
-                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_tests_codec_trims_to(d_net_ascii_trim_space,
-                                           "\r\n AB:CD \t\r\n",
-                                           "AB:CD"))     &&
-                   (d_tests_codec_trims_to(d_net_ascii_trim_space,
-                                           "\vAB\f",
-                                           "\vAB\f"))    &&
-                   (d_net_ascii_trim(none).data == NULL) &&
-                   (d_net_ascii_trim_space(none).length == 0) ),
-                 TEST,
-                 "spaces, line breaks among them, go too",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_tests_codec_trims_to(d_net_ascii_trim,
+                                                          " \tgzip, br \t",
+                                                          "gzip, br"))      &&
+                                  (d_tests_codec_trims_to(d_net_ascii_trim,
+                                                          "\r\nvalue\r\n",
+                                                          "\r\nvalue\r\n")) &&
+                                  (d_tests_codec_trims_to(d_net_ascii_trim,
+                                                          " \t ",
+                                                          "")) ),
+                                TEST,
+                                "blanks go from both ends",
+                                _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (d_tests_codec_trims_to(d_net_ascii_trim_space,
+                                                     "\r\n AB:CD \t\r\n",
+                                                     "AB:CD"))     &&
+                             (d_tests_codec_trims_to(d_net_ascii_trim_space,
+                                                     "\vAB\f",
+                                                     "\vAB\f"))    &&
+                             (d_net_ascii_trim(none).data == NULL) &&
+                             (d_net_ascii_trim_space(none).length == 0) ),
+                           TEST,
+                           "spaces, line breaks among them, go too",
+                           _suite) && result;
 
     return result;
 }
@@ -320,43 +317,41 @@ d_tests_codec_ascii_edges(
                                             3 };
     bool                      result     = true;
 
-    result = D_TESTS_NET_ASSERT(
-                 ( (!d_net_ascii_ieq(broken,
-                                     abc))        &&
-                   (!d_net_ascii_ieq(abc,
-                                     broken))     &&
-                   (!d_net_ascii_ieq(abc,
-                                     xbc))        &&
-                   (!d_net_ascii_ieq_cstr(abc,
-                                          "xbc")) &&
-                   (!d_net_ascii_istarts(abc,
-                                         "xb")) ),
-                 TEST,
-                 "either side broken, and the first character",
-                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (!d_net_ascii_istarts(short_span,
-                                         "abcd")) &&
-                   (d_net_ascii_istarts(short_span,
-                                        "ABC"))   &&
-                   (!d_net_ascii_ieq_cstr(short_span,
-                                          "abcd")) ),
-                 TEST,
-                 "a span ends at its length",
-                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_tests_codec_trims_to_end(d_net_ascii_trim,
-                                               " \t ",
-                                               3)) &&
-                   (d_tests_codec_trims_to_end(d_net_ascii_trim,
-                                               "   ",
-                                               2)) &&
-                   (d_tests_codec_trims_to_end(d_net_ascii_trim_space,
-                                               "\r\n \r\n",
-                                               4)) ),
-                 TEST,
-                 "all trimmed: the empty span at the end",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (!d_net_ascii_ieq(broken,
+                                                    abc))        &&
+                                  (!d_net_ascii_ieq(abc,
+                                                    broken))     &&
+                                  (!d_net_ascii_ieq(abc,
+                                                    xbc))        &&
+                                  (!d_net_ascii_ieq_cstr(abc,
+                                                         "xbc")) &&
+                                  (!d_net_ascii_istarts(abc,
+                                                        "xb")) ),
+                                TEST,
+                                "either side broken, and the first character",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (!d_net_ascii_istarts(short_span,
+                                                        "abcd")) &&
+                                  (d_net_ascii_istarts(short_span,
+                                                       "ABC"))   &&
+                                  (!d_net_ascii_ieq_cstr(short_span,
+                                                         "abcd")) ),
+                                TEST,
+                                "a span ends at its length",
+                                _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (d_tests_codec_trims_to_end(d_net_ascii_trim,
+                                                         " \t ",
+                                                         3)) &&
+                             (d_tests_codec_trims_to_end(d_net_ascii_trim,
+                                                         "   ",
+                                                         2)) &&
+                             (d_tests_codec_trims_to_end(d_net_ascii_trim_space,
+                                                         "\r\n \r\n",
+                                                         4)) ),
+                           TEST,
+                           "all trimmed: the empty span at the end",
+                           _suite) && result;
 
     return result;
 }

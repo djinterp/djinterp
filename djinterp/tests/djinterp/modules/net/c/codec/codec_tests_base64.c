@@ -10,35 +10,36 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_base64.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
 #include <string.h>  // memcmp, memset, strcmp, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes
-// re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, SIZE_MAX
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
+                                                             // SIZE_MAX
 
 
-// D_TESTS_CODEC_BASE64_PLAIN
+// dj_internal_tests_codec_base64_plain
 //   constant: RFC 4648 section 10's inputs.
-static const char* const D_TESTS_CODEC_BASE64_PLAIN[] =
+static const char* const dj_internal_tests_codec_base64_plain[] =
 {
     "", "f", "fo", "foo", "foob", "fooba", "foobar"
 };
 
-// D_TESTS_CODEC_BASE64_PADDED
+// dj_internal_tests_codec_base64_padded
 //   constant: RFC 4648 section 10's encodings of them.
-static const char* const D_TESTS_CODEC_BASE64_PADDED[] =
+static const char* const dj_internal_tests_codec_base64_padded[] =
 {
     "", "Zg==", "Zm8=", "Zm9v", "Zm9vYg==", "Zm9vYmE=", "Zm9vYmFy"
 };
 
-// D_TESTS_CODEC_BASE64_UNPADDED
+// dj_internal_tests_codec_base64_unpadded
 //   constant: the same, unpadded.
-static const char* const D_TESTS_CODEC_BASE64_UNPADDED[] =
+static const char* const dj_internal_tests_codec_base64_unpadded[] =
 {
     "", "Zg", "Zm8", "Zm9v", "Zm9vYg", "Zm9vYmE", "Zm9vYmFy"
 };
@@ -46,8 +47,8 @@ static const char* const D_TESTS_CODEC_BASE64_UNPADDED[] =
 // D_TESTS_CODEC_BASE64_COUNT
 //   constant: how many vectors the three tables hold.
 #define D_TESTS_CODEC_BASE64_COUNT                                             \
-    (sizeof(D_TESTS_CODEC_BASE64_PLAIN) /                                      \
-     sizeof(D_TESTS_CODEC_BASE64_PLAIN[0]))
+    (sizeof(dj_internal_tests_codec_base64_plain) /                            \
+     sizeof(dj_internal_tests_codec_base64_plain[0]))
 
 /**
  * @brief Whether `_text` decodes under `_flags` with `_expected` as the status
@@ -156,36 +157,36 @@ d_tests_codec_base64_known(
     // each vector, each way
     for (size_t i = 0; i < D_TESTS_CODEC_BASE64_COUNT; ++i)
     {
-        const char* const plain    = D_TESTS_CODEC_BASE64_PLAIN[i];
-        const char* const padded   = D_TESTS_CODEC_BASE64_PADDED[i];
-        const char* const unpadded = D_TESTS_CODEC_BASE64_UNPADDED[i];
+        const char* const plain    = dj_internal_tests_codec_base64_plain[i];
+        const char* const padded   = dj_internal_tests_codec_base64_padded[i];
+        const char* const unpadded = dj_internal_tests_codec_base64_unpadded[i];
 
-        result = D_TESTS_NET_ASSERT(
-                     ( (d_tests_codec_encodes(plain,
-                                              D_NET_BASE64_STANDARD,
-                                              padded)) &&
-                       (d_tests_codec_encodes(plain,
-                                              D_NET_BASE64_UNPADDED,
-                                              unpadded)) ),
-                     TEST,
-                     "a vector encodes, padded and not",
-                     _suite) && result;
-        result = D_TESTS_NET_ASSERT(
-                     ( (d_tests_codec_decodes(padded,
-                                              D_NET_BASE64_STANDARD,
-                                              D_NET_CODEC_OK,
-                                              plain)) &&
-                       (d_tests_codec_decodes(unpadded,
-                                              D_NET_BASE64_UNPADDED,
-                                              D_NET_CODEC_OK,
-                                              plain)) &&
-                       (d_tests_codec_decodes(padded,
-                                              D_NET_BASE64_UNPADDED,
-                                              D_NET_CODEC_OK,
-                                              plain)) ),
-                     TEST,
-                     "a vector decodes, padded and not",
-                     _suite) && result;
+        result =
+            D_TESTS_NET_ASSERT(( (d_tests_codec_encodes(plain,
+                                                        D_NET_BASE64_STANDARD,
+                                                        padded)) &&
+                                 (d_tests_codec_encodes(plain,
+                                                        D_NET_BASE64_UNPADDED,
+                                                        unpadded)) ),
+                               TEST,
+                               "a vector encodes, padded and not",
+                               _suite) && result;
+        result =
+            D_TESTS_NET_ASSERT(( (d_tests_codec_decodes(padded,
+                                                        D_NET_BASE64_STANDARD,
+                                                        D_NET_CODEC_OK,
+                                                        plain)) &&
+                                 (d_tests_codec_decodes(unpadded,
+                                                        D_NET_BASE64_UNPADDED,
+                                                        D_NET_CODEC_OK,
+                                                        plain)) &&
+                                 (d_tests_codec_decodes(padded,
+                                                        D_NET_BASE64_UNPADDED,
+                                                        D_NET_CODEC_OK,
+                                                        plain)) ),
+                               TEST,
+                               "a vector decodes, padded and not",
+                               _suite) && result;
     }
 
     return result;
@@ -266,22 +267,21 @@ d_tests_codec_base64_canonical(
     const unsigned int CANONICAL = D_NET_BASE64_CANONICAL;
     bool               result    = true;
 
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_tests_codec_decodes("Zh==",
-                                          D_NET_BASE64_STANDARD,
-                                          D_NET_CODEC_OK,
-                                          "f"))  &&
-                   (d_tests_codec_decodes("Zm9=",
-                                          D_NET_BASE64_STANDARD,
-                                          D_NET_CODEC_OK,
-                                          "fo")) &&
-                   (d_tests_codec_decodes("Zm+=",
-                                          D_NET_BASE64_STANDARD,
-                                          D_NET_CODEC_OK,
-                                          "fo")) ),
-                 TEST,
-                 "unused bits are ignored by default",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_tests_codec_decodes("Zh==",
+                                                         D_NET_BASE64_STANDARD,
+                                                         D_NET_CODEC_OK,
+                                                         "f"))  &&
+                                  (d_tests_codec_decodes("Zm9=",
+                                                         D_NET_BASE64_STANDARD,
+                                                         D_NET_CODEC_OK,
+                                                         "fo")) &&
+                                  (d_tests_codec_decodes("Zm+=",
+                                                         D_NET_BASE64_STANDARD,
+                                                         D_NET_CODEC_OK,
+                                                         "fo")) ),
+                                TEST,
+                                "unused bits are ignored by default",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT(
                  ( (d_tests_codec_decodes("Zh==",
                                           CANONICAL,
@@ -327,22 +327,21 @@ d_tests_codec_base64_blanks(
     const unsigned int BLANKS = D_NET_BASE64_BLANKS;
     bool               result = true;
 
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_tests_codec_decodes(" Zm9v\r\n\tYmFy\n",
-                                          BLANKS,
-                                          D_NET_CODEC_OK,
-                                          "foobar")) &&
-                   (d_tests_codec_decodes("Zm9vYg=\r\n=",
-                                          BLANKS,
-                                          D_NET_CODEC_OK,
-                                          "foob"))   &&
-                   (d_tests_codec_decodes("\r\n",
-                                          BLANKS,
-                                          D_NET_CODEC_OK,
-                                          "")) ),
-                 TEST,
-                 "blanks are skipped",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_tests_codec_decodes(" Zm9v\r\n\tYmFy\n",
+                                                         BLANKS,
+                                                         D_NET_CODEC_OK,
+                                                         "foobar")) &&
+                                  (d_tests_codec_decodes("Zm9vYg=\r\n=",
+                                                         BLANKS,
+                                                         D_NET_CODEC_OK,
+                                                         "foob"))   &&
+                                  (d_tests_codec_decodes("\r\n",
+                                                         BLANKS,
+                                                         D_NET_CODEC_OK,
+                                                         "")) ),
+                                TEST,
+                                "blanks are skipped",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT(
                  ( (d_tests_codec_decodes("Zm9v\vYmFy",
                                           BLANKS,
@@ -427,28 +426,28 @@ d_tests_codec_base64_modified(
                  TEST,
                  "each alphabet maps every value and back",
                  _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_tests_codec_encodes("\xff\xff",
-                                          D_NET_BASE64_STANDARD,
-                                          "//8="))     &&
-                   (d_tests_codec_encodes("\xff\xff",
-                                          MODIFIED,
-                                          ",,8="))     &&
-                   (d_tests_codec_decodes(",,8=",
-                                          MODIFIED,
-                                          D_NET_CODEC_OK,
-                                          "\xff\xff")) &&
-                   (d_tests_codec_decodes("//8=",
-                                          MODIFIED,
-                                          D_NET_CODEC_ERROR_MALFORMED,
-                                          ""))         &&
-                   (d_tests_codec_decodes(",,8=",
-                                          D_NET_BASE64_STANDARD,
-                                          D_NET_CODEC_ERROR_MALFORMED,
-                                          "")) ),
-                 TEST,
-                 "63 is '/' in one alphabet and ',' in the other",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (d_tests_codec_encodes("\xff\xff",
+                                                    D_NET_BASE64_STANDARD,
+                                                    "//8="))     &&
+                             (d_tests_codec_encodes("\xff\xff",
+                                                    MODIFIED,
+                                                    ",,8="))     &&
+                             (d_tests_codec_decodes(",,8=",
+                                                    MODIFIED,
+                                                    D_NET_CODEC_OK,
+                                                    "\xff\xff")) &&
+                             (d_tests_codec_decodes("//8=",
+                                                    MODIFIED,
+                                                    D_NET_CODEC_ERROR_MALFORMED,
+                                                    ""))         &&
+                             (d_tests_codec_decodes(",,8=",
+                                                    D_NET_BASE64_STANDARD,
+                                                    D_NET_CODEC_ERROR_MALFORMED,
+                                                    "")) ),
+                           TEST,
+                           "63 is '/' in one alphabet and ',' in the other",
+                           _suite) && result;
 
     return result;
 }
@@ -609,22 +608,22 @@ d_tests_codec_base64_buffers(
     size_t                     size    = 0;
     bool                       result  = true;
 
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_net_base64_encode(plain,
-                                        0u,
-                                        NULL,
-                                        0,
-                                        &length) == D_NET_CODEC_OK) &&
-                   (length == 8)                                    &&
-                   (d_net_base64_decode(text,
-                                        0u,
-                                        NULL,
-                                        0,
-                                        &size) == D_NET_CODEC_OK)   &&
-                   (size == 6) ),
-                 TEST,
-                 "no buffer measures",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (d_net_base64_encode(plain,
+                                                  0u,
+                                                  NULL,
+                                                  0,
+                                                  &length) == D_NET_CODEC_OK) &&
+                             (length == 8)                                    &&
+                             (d_net_base64_decode(text,
+                                                  0u,
+                                                  NULL,
+                                                  0,
+                                                  &size) == D_NET_CODEC_OK)   &&
+                             (size == 6) ),
+                           TEST,
+                           "no buffer measures",
+                           _suite) && result;
     result = D_TESTS_NET_ASSERT(d_tests_codec_too_small(out),
                                 TEST,
                                 "too small: the length reported, nothing "

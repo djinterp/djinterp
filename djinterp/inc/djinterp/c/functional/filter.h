@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/c/functional/filter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -709,9 +709,9 @@ d_filter_chain_clone(
  *
  * @param[in,out] _chain  the filter chain to add to.
  * @param[in]     _op     the filter operation to add.
- * @return A boolean value corresponding to either: - true, if the operation was
- *         added successfully, or - false, if either parameter is NULL, the
- *         bytes needed do not fit in a size_t, or allocation fails.
+ * @return `true` if the operation was added successfully; `false` if either
+ *         parameter is NULL, the bytes needed do not fit in a size_t, or
+ *         allocation fails.
  */
 bool
 d_filter_chain_add(

@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [container]                                         array_options.hpp
 *
-*   Convenience facade for constructing `DArray<...>` instances from a
-* template option pack.  Three things live here:
-*
+* Option aliases and a factory for building DArray from an option pack.
+*   Convenience facade for constructing `DArray<...>` instances from a template
+* option pack. Three things live here:
 *     1. The canonical-form option aliases (`DArrayOptType<T>`,
 *        `DArrayOptExtent<N>`).  These wrap the array-specific keys
 *        defined in array.hpp into fully-formed `DOption<...>` entries
@@ -18,43 +18,55 @@
 *     3. The factory function `make_array_from_options(...)`, which
 *        constructs an array and infers extent from the argument
 *        count if no `array_extent_key` is present in the pack.
+*   Everything in this header is a thin wrapper over machinery in `array.hpp`
+* and `container_options.hpp`; both must be included (they are pulled in
+* transitively). No new resolver lives here - axis resolution is owned by
+* `internal::DArrayAxesResolver` in array.hpp.
+*   Dependencies:
+*     djinterp.hpp          - namespace macros, D_CONSTEXPR
+*     options/option.hpp    - DOption<...>
+*     container_options.hpp - container_lifetime,
+*                             container_iterability, keys,
+*                             container_opt_* aliases
+*     array.hpp             - array<...>, array_type_key,
+*                             array_extent_key,
+*                             internal::DArrayAxesResolver
 *
-*   Everything in this header is a thin wrapper over machinery in
-* `array.hpp` and `container_options.hpp`; both must be included
-* (they are pulled in transitively).  No new resolver lives here -
-* axis resolution is owned by `internal::DArrayAxesResolver` in
-* array.hpp.
+* HOW TO USE
+* ----------
+*   Include it and spell an array's element type and extent with
+* DArrayOptType<T> and DArrayOptExtent<N>, read the resolved type with
+* array_from_options_t, or build one with make_array_from_options(...), which
+* infers the extent from the argument count.
 *
-* DEPENDENCIES:
-*   djinterp.hpp          - namespace macros, D_CONSTEXPR
-*   options/option.hpp    - DOption<...>
-*   container_options.hpp - container_lifetime,
-*                           container_iterability, keys,
-*                           container_opt_* aliases
-*   array.hpp             - array<...>, array_type_key,
-*                           array_extent_key,
-*                           internal::DArrayAxesResolver
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/array/array_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.05
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  canonical-form option aliases (array-specific)
+1.  CANONICAL-FORM OPTION ALIASES (array-specific)
     ----------------------------------------------
-2.  array_from_options trait
+2.  array_from_options TRAIT
     ------------------------
-3.  make_array_from_options factory
+3.  make_array_from_options FACTORY
     -------------------------------
 */
 
-#ifndef DJINTERP_CONTAINER_ARRAY_ARRAY_OPTIONS_HPP
-#define DJINTERP_CONTAINER_ARRAY_ARRAY_OPTIONS_HPP 1
+#ifndef DJINTERP_CONTAINER_ARRAY_OPTIONS_HPP
+#define DJINTERP_CONTAINER_ARRAY_OPTIONS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -63,21 +75,21 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::integral_constant
+#include <utility>      // std::forward
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../option/option.hpp"
-#include "../container_options.hpp"
-#include "./array.hpp"
+#include "../../djinterp.hpp"        // framework root
+#include "../../option/option.hpp"   // option
+#include "../container_options.hpp"  // option, through option.hpp
+#include "./array.hpp"               // DArray, array_extent_key, array_type_key
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  canonical-form option aliases (array-specific)
+// 1.  CANONICAL-FORM OPTION ALIASES (array-specific)
 //==============================================================================
 // Convenience aliases that wrap an array-specific axis value into a
 // fully-formed `DOption<key, value>`.  For the universal axes (lifetime
@@ -102,7 +114,7 @@ using DArrayOptExtent = DOption<array_extent_key,
 
 
 //==============================================================================
-// 2.  array_from_options trait
+// 2.  array_from_options TRAIT
 //==============================================================================
 
 // array_from_options
@@ -124,7 +136,7 @@ using array_from_options_t = typename array_from_options<Options...>::type;
 
 
 //==============================================================================
-// 3.  make_array_from_options factory
+// 3.  make_array_from_options FACTORY
 //==============================================================================
 
 // make_array_from_options
@@ -139,10 +151,13 @@ using array_from_options_t = typename array_from_options<Options...>::type;
 // apply, and instantiates `DArray<...>` with an `DArrayOptExtent<>` injection
 // if needed. When the pack already contains an extent option, the user's value
 // wins and the injected option is shadowed by `option_list_lookup_t`'s
-// first-match rule. Example (extent deduced from args):
+// first-match rule.
+//
+// Example (extent deduced from args):
 //   auto a = make_array_from_options<array_opt_type<int>>(1, 2, 3);
-//   // a is array<array_opt_type<int>, ...> with extent 3 Example (extent
-// supplied explicitly):
+//   // a is array<array_opt_type<int>, ...> with extent 3
+//
+// Example (extent supplied explicitly):
 //   auto b = make_array_from_options<
 //                array_opt_type<int>,
 //                DArrayOptExtent<8>,
@@ -170,4 +185,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_ARRAY_ARRAY_OPTIONS_HPP
+#endif  // DJINTERP_CONTAINER_ARRAY_OPTIONS_HPP

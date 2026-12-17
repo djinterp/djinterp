@@ -124,7 +124,7 @@ TABLE OF CONTENTS
 #include "./fixed_point.h"       // d_internal_math_exp_fixed_*_dbl,
                                // d_internal_math_exp_series_dbl
 #include "./float_order.h"     // d_internal_math_binade_of_dbl
-#include "./math_common.h"     // D_MATH_FN, D_MATH_FN_KERNEL,
+#include "./math_common.h"     // D_CONSTEXPR_CPP14_INLINE, D_MATH_FN_KERNEL,
                                // D_MATH_DBL_EVAL_WIDE
 """
 
@@ -421,7 +421,7 @@ struct dj_internal_math_stumpff_base_dbl
 
 // d_internal_math_two_over_pi_fixed_dbl
 //   2/pi 2^224, rounded down, its limbs written by the generator.
-D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_fixed_dbl
 d_internal_math_two_over_pi_fixed_dbl(void)
 {
     const struct dj_internal_math_exp_fixed_dbl result =
@@ -808,7 +808,7 @@ d_internal_math_stumpff_closed_dbl(
 
 // d_internal_math_stumpff_special_dbl
 //   whether _z needs no computation, and then c_k(_z) in *_value.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_stumpff_special_dbl(
     int     _k,
     double  _z,
@@ -848,7 +848,7 @@ d_internal_math_stumpff_special_dbl(
 // c0, c1 and c2 where z >= 4, within 2^-216 of itself over |cos s|, |sin s|
 // or 1 - cos s, s = sqrt z; at c0's zero below 4, 2^-192. See section 5.3
 // for the special values.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_stumpff_dbl(
     int    _k,
     double _z
@@ -891,7 +891,7 @@ d_math_stumpff_dbl(
 // stumpff gives it, from one square root and one reduction: the first
 // phase's, and the big float's for each value it does not decide; the count
 // written, 0 where _count is outside [1, 8].
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_math_stumpff_each_dbl(
     double  _z,
     int     _count,

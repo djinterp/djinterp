@@ -20,13 +20,13 @@
 * path:      /tests/djinterp/cpp/option/option_compose_tests_compose.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // std
-#include <type_traits>
+#include <type_traits>  // std::is_same
 // djinterp
-#include "option_compose_tests.hpp"
+#include "option_compose_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -39,8 +39,10 @@ NS_TESTING
 bool compose_build_from_empty()
 {
     constexpr bool ok =
-        std::is_same<compose_options_t<DOption<oc_key::a>, DOption<oc_key::b, DOcVal<5>>>,
-                     DOptionSet<DOption<oc_key::a>, DOption<oc_key::b, DOcVal<5>>>>::value;
+        std::is_same<compose_options_t<DOption<oc_key::a>,
+                                       DOption<oc_key::b, DOcVal<5>>>,
+                     DOptionSet<DOption<oc_key::a>,
+                                DOption<oc_key::b, DOcVal<5>>>>::value;
 
     static_assert(ok, "compose_options: build a set from surfaces");
     return ok;
@@ -62,7 +64,8 @@ bool compose_empty()
 bool compose_collision_later_wins()
 {
     constexpr bool ok =
-        std::is_same<compose_options_t<DOption<oc_key::a, DOcVal<1>>, DOption<oc_key::a, DOcVal<2>>>,
+        std::is_same<compose_options_t<DOption<oc_key::a, DOcVal<1>>,
+                                       DOption<oc_key::a, DOcVal<2>>>,
                      DOptionSet<DOption<oc_key::a, DOcVal<2>>>>::value;
 
     static_assert(ok, "compose_options: same-key collision - last wins");
@@ -74,10 +77,12 @@ bool compose_collision_later_wins()
 bool compose_as_explicit_policy()
 {
     constexpr bool ok =
-        std::is_same<compose_options_as_t<DOverrideReplace, DOption<oc_key::a>, DOption<oc_key::b>>,
+        std::is_same<compose_options_as_t<DOverrideReplace, DOption<oc_key::a>,
+                                          DOption<oc_key::b>>,
                      DOptionSet<DOption<oc_key::a>, DOption<oc_key::b>>>::value;
 
-    static_assert(ok, "compose_options_as<override_replace>: matches the default form");
+    static_assert(ok,
+                  "compose_options_as<override_replace>: matches the default form");
     return ok;
 }
 

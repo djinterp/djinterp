@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/c/container/registry/registry_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -128,8 +128,7 @@ TABLE OF CONTENTS
 // 2.  SCHEMA AND VALUES
 //==============================================================================
 //   schema rows can have duplicates (aliases), but they must share a single
-// value slot via enum_key; values are stored densely by enum_key
-// (0..max_enum).
+// value slot via enum_key; values are stored densely by enum_key (0..max_enum).
 
 // 2.1
 // dj_registry_schema_row

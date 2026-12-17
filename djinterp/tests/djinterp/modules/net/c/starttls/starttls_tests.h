@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -56,7 +56,8 @@ TABLE OF CONTENTS
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // the kernel
 #include "../../../../../../inc/djinterp/modules/net/c/starttls/starttls.h"  // the module
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"      // TCP
-#include "../net_tests_peer.h"  // peer, toy
+#include "../net_tests_peer.h"                                         // peer,
+                                                                       // toy
 #include "../net_tests_assert.h"  // asserts
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
@@ -131,7 +132,7 @@ struct dj_tests_starttls_fixture
 // 1.3    Helpers
 //------------------------------------------------------------------------------
 // negotiation - the SMTP-like negotiator, and an on_upgrade that records
-extern const struct dj_starttls_negotiator d_tests_starttls_smtp_negotiator;
+extern const struct dj_starttls_negotiator dj_tests_starttls_smtp_negotiator;
 /**
  * @brief Records a call to forget: a test has none of what a protocol module
  *        would discard.

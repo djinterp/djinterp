@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dhost_wiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dhost_wiki.h"  // corresponding header
 // std
@@ -21,7 +21,7 @@
 #include <stdlib.h>  // malloc, realloc, free, qsort, strtod
 #include <string.h>  // memcpy, memset, strcmp, strlen, strncmp
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"                 // d_fs_names
+#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names
 #include "../../../../../../inc/djinterp/tools/dawk/dhost.h"               // dj_awk_host_function
 #include "../../../../../../inc/djinterp/tools/dawk/dvalue.h"              // d_awk_value_text
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"      // dj_wiki
@@ -670,13 +670,13 @@ d_internal_wiki_save(
                                host->error);
     }
 
-    const enum dj_wiki_saved saved = d_wiki_doc_save(
-        doc,
-        (_count > 1u)
-            ? d_internal_text(_args[1])
-            : NULL,
-        why,
-        sizeof(why));
+    const enum dj_wiki_saved saved =
+        d_wiki_doc_save(doc,
+                        (_count > 1u)
+                            ? d_internal_text(_args[1])
+                            : NULL,
+                        why,
+                        sizeof(why));
 
     // why it could not be written
     if (saved == D_WIKI_SAVE_FAILED)
@@ -1690,8 +1690,7 @@ d_internal_wiki_block(
                         "kind"))
     {
         return d_internal_set_text(_out,
-                                   d_internal_block_kind_name(
-                                       block->kind));
+                                   d_internal_block_kind_name(block->kind));
     }
 
     // the line it begins on
@@ -1950,9 +1949,11 @@ d_internal_wiki_section(
         size_t count = 0;
 
         // those after it that begin before it ends
-        for (size_t at = index + 1u; ( (at < wiki->section_count) &&
-                                       (wiki->sections[at].start <
-                                            section->end) ); ++at)
+        for (size_t at = index + 1u;
+             ( (at < wiki->section_count) &&
+               (wiki->sections[at].start <
+                    section->end) );
+             ++at)
         {
             count++;
         }
@@ -2067,8 +2068,10 @@ d_internal_wiki_find_section(
     size_t                      found = 0;
 
     // each section after the one given, by title, anchor or path
-    for (size_t index = after + 1u; ( (found == 0u) &&
-                                      (index < wiki->section_count) ); ++index)
+    for (size_t index = after + 1u;
+         ( (found == 0u) &&
+           (index < wiki->section_count) );
+         ++index)
     {
         const struct dj_wiki_heading* const heading =
             &wiki->headings[wiki->sections[index].heading];
@@ -2398,8 +2401,10 @@ d_internal_wiki_find_link(
     size_t                      found = 0;
 
     // each link after the one given, to the page, or of the target
-    for (size_t index = after; ( (found == 0u) &&
-                                 (index < wiki->link_count) ); ++index)
+    for (size_t index = after;
+         ( (found == 0u) &&
+           (index < wiki->link_count) );
+         ++index)
     {
         const struct dj_wiki_link* const link = &wiki->links[index];
 
@@ -2591,8 +2596,10 @@ d_internal_wiki_find_template(
     size_t                      found = 0;
 
     // each template after the one given, its name as MediaWiki compares it
-    for (size_t index = after; ( (found == 0u) &&
-                                 (index < wiki->template_count) ); ++index)
+    for (size_t index = after;
+         ( (found == 0u) &&
+           (index < wiki->template_count) );
+         ++index)
     {
         // named as templates' names compare
         if (d_wiki_same_page(wiki->templates[index].name,
@@ -3564,6 +3571,9 @@ d_internal_wiki_insert_section(
  * @param[in]     _capacity  the size of `_problem`.
  * @return true; false for a call that cannot mean anything, `_problem` saying
  *         why.
+ *
+ * Long as the page, the parent, the new section's level and its place are each
+ * found in turn before it is added.
  */
 static
 bool
@@ -5775,8 +5785,8 @@ d_host_wiki_install(
 )
 {
     size_t                                   count     = 0;
-    const struct dj_awk_host_function* const functions = d_internal_functions(
-                                                             &count);
+    const struct dj_awk_host_function* const functions =
+        d_internal_functions(&count);
 
     // parameter validation first
     if ( (!_host) ||

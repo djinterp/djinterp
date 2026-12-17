@@ -1,72 +1,81 @@
 /*******************************************************************************
 * djinterp [container]                                           list_traits.hpp
 *
-* Compile-time SFINAE detection for list-like containers:
-*   This header provides the abstract-layer traits that identify any
-* container satisfying the list contract — an ordered, iterator-stable
-* sequence supporting O(1) splice / per-iterator erase / per-iterator
-* insert given an iterator handle.
-*
-*   The traits are independent of any specific list implementation.
-* They detect std::list and std::forward_list as readily as our
-* djinterp::linked_list, and will detect skip_list /
-* unrolled_linked_list when those land — anything that exposes the
-* canonical list operation set.
-*
+* Traits that recognise the list contract in any container.
+*   This header provides the abstract-layer traits that identify any container
+* satisfying the list contract - an ordered, iterator-stable sequence supporting
+* O(1) splice / per-iterator erase / per-iterator insert given an iterator
+* handle.
+*   The traits are independent of any specific list implementation. They detect
+* std::list and std::forward_list as readily as our djinterp::linked_list, and
+* will detect skip_list / unrolled_linked_list when those land - anything that
+* exposes the canonical list operation set.
 *   list_traits.hpp sits one level above linked_list_traits.hpp:
-* linked_list_traits answers questions about node shape and link
-* topology (singly / doubly / xor / skip), while list_traits answers
-* questions about which list operations are supported (splice,
-* merge, sort, unique, remove).  A type that satisfies
-* is_linked_list will normally also satisfy is_list_container, but
-* the inverse does not hold — std::list is a list_container but is
-* not a linked_list under our trait family because its node type is
-* implementation-private.
-*
-*   PORTABILITY:
-*   C++11 baseline.  All `_v` aliases gated on
-* D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES.  C++20 concepts live in
+* linked_list_traits answers questions about node shape and link topology
+* (singly / doubly / xor / skip), while list_traits answers questions about
+* which list operations are supported (splice, merge, sort, unique, remove). A
+* type that satisfies is_linked_list will normally also satisfy
+* is_list_container, but the inverse does not hold - std::list is a
+* list_container but is not a linked_list under our trait family because its
+* node type is implementation-private.
+*   Portability. C++11 baseline. All `_v` aliases gated on
+* D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES. C++20 concepts live in
 * list_concepts.hpp.
+*   This header has no dependency on list.hpp or linked_list.hpp - it is a pure
+* trait surface usable from any module.
 *
-*   This header has no dependency on list.hpp or linked_list.hpp —
-* it is a pure trait surface usable from any module.
+* HOW TO USE
+* ----------
+*   Include it and ask is_list_container, is_spliceable_list, is_mergeable_list,
+* is_sortable_list, is_node_stable_list and the rest (of std::list as readily as
+* of a linked_list), or use the enable_if_*_list_t aliases.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/list/list_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    List-method detection      (splice, unique, merge, remove,
-      ----------------------------------------------------------
-
-      remove_if, sort)
-
-II.   Iterator-return detection  (insert/erase return iterator)
-      ---------------------------------------------------------
-
-III.  Stability-tag detection    (opt-in is_node_stable bool)
-      -------------------------------------------------------
-
-IV.   Composite list classification
-      -----------------------------
-
-V.    Capability subsets         (spliceable / mergeable / sortable / ...)
-      --------------------------------------------------------------------
-
-VI.   Aggregate snapshot         (list_class<T>)
-      ------------------------------------------
-
-VII.  SFINAE guards
-      -------------
+1.  LIST-METHOD DETECTION
+    ---------------------
+    1.  splice_after
+    2.  Unique - collapses consecutive equal elements
+    3.  Unique with equality predicate
+    4.  Merge - in-place merge of two sorted lists
+    5.  Merge with comparator
+    6.  Remove(value)
+    7.  remove_if(pred)
+    8.  sort()
+    9.  Sort(cmp)
+    10. reverse()
+2.  ITERATOR-RETURN METHOD DETECTION
+    --------------------------------
+3.  STABILITY-TAG DETECTION
+    -----------------------
+4.  COMPOSITE LIST CLASSIFICATION
+    -----------------------------
+5.  CAPABILITY SUBSETS
+    ------------------
+6.  AGGREGATE SNAPSHOT
+    ------------------
+7.  SFINAE GUARDS
+    -------------
 */
 
-#ifndef DJINTERP_CONTAINER_LIST_LIST_TRAITS_HPP
-#define DJINTERP_CONTAINER_LIST_LIST_TRAITS_HPP 1
+#ifndef DJINTERP_CONTAINER_LIST_TRAITS_HPP
+#define DJINTERP_CONTAINER_LIST_TRAITS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -75,19 +84,19 @@ VII.  SFINAE guards
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::false_type, std::true_type, std::enable_if
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/type_traits.hpp"
+#include "../../djinterp.hpp"          // framework root
+#include "../../meta/type_traits.hpp"  // void_t, through type_utility.hpp
 
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   LIST-METHOD DETECTION
-// ===========================================================================
+
+//==============================================================================
+// 1.  LIST-METHOD DETECTION
+//==============================================================================
 //   Each probe looks for a specific member-function shape.  The
 // probes are tagless — the trait succeeds when the call expression
 // is well-formed in SFINAE context.
@@ -124,13 +133,11 @@ NS_INTERNAL
         }
     };
 
-    // ---------------------------------------------------------------------
     // splice — std::list / linked_list signature: void splice(iterator,
     // list&) — the core list operation that makes a container "list-
     // like".  We probe the (it, list&) form; lists that only expose
     // splice_after (std::forward_list-style) are caught by a separate
     // probe below.
-    // ---------------------------------------------------------------------
     template<typename Type,
              typename = void>
     struct has_splice_helper : std::false_type
@@ -146,11 +153,11 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // ---------------------------------------------------------------------
-    // splice_after — std::forward_list signature.  Distinct from splice
-    // because callers that work over forward-only lists must use the
-    // "after" form to avoid an O(n) walk to the predecessor.
-    // ---------------------------------------------------------------------
+    // 1.1    splice_after
+    //--------------------------------------------------------------------------
+    // std::forward_list signature. Distinct from splice. because callers that
+    // work over forward-only lists must use the "after" form to avoid an O(n)
+    // walk to the predecessor.
     template<typename Type,
              typename = void>
     struct has_splice_after_helper : std::false_type
@@ -166,9 +173,8 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // ---------------------------------------------------------------------
-    // unique — collapses consecutive equal elements.
-    // ---------------------------------------------------------------------
+    // 1.2    Unique - collapses consecutive equal elements
+    //--------------------------------------------------------------------------
     template<typename Type,
              typename = void>
     struct has_unique_helper : std::false_type
@@ -181,9 +187,8 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // ---------------------------------------------------------------------
-    // unique with equality predicate
-    // ---------------------------------------------------------------------
+    // 1.3    Unique with equality predicate
+    //--------------------------------------------------------------------------
     template<typename Type,
              typename = void>
     struct has_unique_pred_helper : std::false_type
@@ -198,9 +203,8 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // ---------------------------------------------------------------------
-    // merge — in-place merge of two sorted lists.
-    // ---------------------------------------------------------------------
+    // 1.4    Merge - in-place merge of two sorted lists
+    //--------------------------------------------------------------------------
     template<typename Type,
              typename = void>
     struct has_merge_helper : std::false_type
@@ -215,9 +219,8 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // ---------------------------------------------------------------------
-    // merge with comparator
-    // ---------------------------------------------------------------------
+    // 1.5    Merge with comparator
+    //--------------------------------------------------------------------------
     template<typename Type,
              typename = void>
     struct has_merge_cmp_helper : std::false_type
@@ -233,11 +236,11 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // ---------------------------------------------------------------------
-    // remove(value) — list-specific: removes ALL elements matching
-    // value, distinct from std::set::erase(value) and from the
-    // generic mutable-container has_erase_signal trait.
-    // ---------------------------------------------------------------------
+    // 1.6    Remove(value)
+    //--------------------------------------------------------------------------
+    // list-specific: removes ALL elements matching. value, distinct from
+    // std::set::erase(value) and from the generic mutable-container
+    // has_erase_signal trait.
     template<typename Type,
              typename = void>
     struct has_list_remove_helper : std::false_type
@@ -252,9 +255,8 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // ---------------------------------------------------------------------
-    // remove_if(pred)
-    // ---------------------------------------------------------------------
+    // 1.7    remove_if(pred)
+    //--------------------------------------------------------------------------
     template<typename Type,
              typename = void>
     struct has_list_remove_if_helper : std::false_type
@@ -269,10 +271,10 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // ---------------------------------------------------------------------
-    // sort() — list-specific in-place sort (distinct from std::sort,
-    // which requires random access).
-    // ---------------------------------------------------------------------
+    // 1.8    sort()
+    //--------------------------------------------------------------------------
+    // list-specific in-place sort (distinct from std::sort,. which requires
+    // random access).
     template<typename Type,
              typename = void>
     struct has_list_sort_helper : std::false_type
@@ -285,9 +287,8 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // ---------------------------------------------------------------------
-    // sort(cmp)
-    // ---------------------------------------------------------------------
+    // 1.9    Sort(cmp)
+    //--------------------------------------------------------------------------
     template<typename Type,
              typename = void>
     struct has_list_sort_cmp_helper : std::false_type
@@ -302,10 +303,9 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // ---------------------------------------------------------------------
-    // reverse() — in-place reversal.  Standard on std::list and
-    // std::forward_list.
-    // ---------------------------------------------------------------------
+    // 1.10   reverse()
+    //--------------------------------------------------------------------------
+    // in-place reversal. Standard on std::list and. std::forward_list.
     template<typename Type,
              typename = void>
     struct has_list_reverse_helper : std::false_type
@@ -446,9 +446,10 @@ struct has_list_reverse_method
         has_list_reverse_method<Type>::value;
 #endif
 
-// ===========================================================================
-// II.  ITERATOR-RETURN METHOD DETECTION
-// ===========================================================================
+
+//==============================================================================
+// 2.  ITERATOR-RETURN METHOD DETECTION
+//==============================================================================
 //   Lists return iterators from insert / erase by convention,
 // distinguishing them from the void-returning insert / erase used
 // by hash-set-style containers.  These probes detect the iterator-
@@ -463,12 +464,8 @@ NS_INTERNAL
     struct has_iter_erase_helper : std::false_type
     {};
 
-    // has_iter_erase_helper<Type, typename std::enable_if<
-    // std::is_convertible< decltype(std::declval<Type&>().erase(
-    // std::declval<typename clean_t<Type>
-    //   trait: the `typename std::enable_if< std::is_convertible<
-    // decltype(std::declval<Type&>().erase( std::declval<typename
-    // clean_t<Type` case; it reports true.
+    // has_iter_erase_helper (specialization)
+    //   trait: the case its enable_if admits; it reports true.
     template<typename Type>
     struct has_iter_erase_helper<
         Type,
@@ -488,12 +485,8 @@ NS_INTERNAL
     struct has_iter_insert_helper : std::false_type
     {};
 
-    // has_iter_insert_helper<Type, typename std::enable_if<
-    // std::is_convertible< decltype(std::declval<Type&>().insert(
-    // std::declval<typename clean_t<Type>
-    //   trait: the `typename std::enable_if< std::is_convertible<
-    // decltype(std::declval<Type&>().insert( std::declval<typename
-    // clean_t<Type` case; it reports true.
+    // has_iter_insert_helper (specialization)
+    //   trait: the case its enable_if admits; it reports true.
     template<typename Type>
     struct has_iter_insert_helper<
         Type,
@@ -535,9 +528,10 @@ struct has_iter_insert_method
         has_iter_insert_method<Type>::value;
 #endif
 
-// ===========================================================================
-// III. STABILITY-TAG DETECTION
-// ===========================================================================
+
+//==============================================================================
+// 3.  STABILITY-TAG DETECTION
+//==============================================================================
 //   Lists are conventionally iterator-stable: an insert or erase
 // invalidates only the iterator pointing at the affected element,
 // leaving all others valid.  Containers can opt in to this guarantee
@@ -572,9 +566,10 @@ struct has_node_stable_tag
         has_node_stable_tag<Type>::value;
 #endif
 
-// ===========================================================================
-// IV.  COMPOSITE LIST CLASSIFICATION
-// ===========================================================================
+
+//==============================================================================
+// 4.  COMPOSITE LIST CLASSIFICATION
+//==============================================================================
 
 // is_list_container
 //   trait: true when Type satisfies the list contract. A type qualifies if it
@@ -613,9 +608,10 @@ struct is_node_stable_list
         is_node_stable_list<Type>::value;
 #endif
 
-// ===========================================================================
-// V.   CAPABILITY SUBSETS
-// ===========================================================================
+
+//==============================================================================
+// 5.  CAPABILITY SUBSETS
+//==============================================================================
 //   Each capability trait fires when the list both qualifies as a
 // list_container AND exposes the additional operation.  The base
 // list_container check screens out non-lists that happen to expose
@@ -716,9 +712,10 @@ struct is_full_list
         is_full_list<Type>::value;
 #endif
 
-// ===========================================================================
-// VI.  AGGREGATE SNAPSHOT
-// ===========================================================================
+
+//==============================================================================
+// 6.  AGGREGATE SNAPSHOT
+//==============================================================================
 
 // list_class
 //   struct: comprehensive aggregation of a type's list-related classification.
@@ -775,9 +772,10 @@ struct list_class
         is_reversible_list<Type>::value;
 };
 
-// ===========================================================================
-// VII. SFINAE GUARDS
-// ===========================================================================
+
+//==============================================================================
+// 7.  SFINAE GUARDS
+//==============================================================================
 
 // enable_if_list_container
 //   trait: SFINAE guard restricting templates to list-containers.
@@ -869,4 +867,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_LIST_LIST_TRAITS_HPP
+#endif  // DJINTERP_CONTAINER_LIST_TRAITS_HPP

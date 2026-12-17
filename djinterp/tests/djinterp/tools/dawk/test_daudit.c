@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/tools/dawk/test_daudit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/daudit.h"  // corresponding header
 // std
@@ -17,7 +17,7 @@
 #include <string.h>  // memset
 
 
-static int g_failed = 0;
+static int dj_internal_failed = 0;
 
 /**
  * @brief Replays one repair against the audit, and prints its verdict.
@@ -29,7 +29,7 @@ static int g_failed = 0;
  * @param[in] _want_ok  1 when the gate must accept the repair, 0 when it must
  *                      refuse it.
  *
- * A case whose verdict is not the one wanted is counted in g_failed.
+ * A case whose verdict is not the one wanted is counted in dj_internal_failed.
  */
 static
 void
@@ -51,7 +51,7 @@ d_tests_audit_case(
     // the wrong verdict
     if (!hit)
     {
-        ++g_failed;
+        ++dj_internal_failed;
     }
 
     printf("  %s  %-44s %s%s%s\n",
@@ -259,7 +259,7 @@ main(void)
     d_tests_audit_unseen();
 
     printf("\n%d case(s) reached the wrong verdict\n",
-           g_failed);
+           dj_internal_failed);
 
-    return (g_failed == 0) ? 0 : 1;
+    return (dj_internal_failed == 0) ? 0 : 1;
 }

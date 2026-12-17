@@ -1,77 +1,76 @@
 /*******************************************************************************
 * djinterp [container]                                        array_concepts.hpp
 *
-* Array-specific classification concepts.
-*   C++20 concepts layered on top of array_traits.hpp.  These concepts
-* provide readable `requires` constraints for array-like container
-* classification, including capacity model, contiguity, circular and
-* chunked layout, element properties, shift/rotation capability,
-* growth policy, lifetime, iterability, and preferred bulk-operation
-* strategy.
+* C++20 concepts for array-like containers.
+*   C++20 concepts layered on top of array_traits.hpp. These concepts provide
+* readable `requires` constraints for array-like container classification,
+* including capacity model, contiguity, circular and chunked layout, element
+* properties, shift/rotation capability, growth policy, lifetime, iterability,
+* and preferred bulk-operation strategy.
+*   This header is intentionally thin: it does not re-implement detection.
+* Instead, each concept forwards to the corresponding public trait or variable
+* template from the array trait layer.
+*   Most concepts pass clean_t<Type>. The lifetime concepts and shiftable_array
+* pass Type itself: clean_t strips a C array's element const (`const int[4]`
+* becomes `int[4]`), and their traits tell the two apart, cleaning the rest
+* themselves.
+*   Portability. The whole header is a no-op when concepts are unavailable. On
+* C++17 and earlier, callers should constrain templates with the underlying
+* SFINAE traits directly (e.g. via std::enable_if on
+* is_contiguous_array<Type>::value).
 *
-*   This header is intentionally thin: it does not re-implement
-* detection.  Instead, each concept forwards to the corresponding
-* public trait or variable template from the array trait layer.
-*   Most concepts pass clean_t<Type>.  The lifetime concepts and
-* shiftable_array pass Type itself: clean_t strips a C array's element
-* const (`const int[4]` becomes `int[4]`), and their traits tell the two
-* apart, cleaning the rest themselves.
+* HOW TO USE
+* ----------
+*   Include it and constrain a template with array_like, static_extent_array,
+* contiguous_array, circular_buffer_array and the rest; each forwards to its
+* trait in array_traits.hpp.
 *
-*   PORTABILITY:
-*   The whole header is a no-op when concepts are unavailable.
-* On C++17 and earlier, callers should constrain templates with
-* the underlying SFINAE traits directly (e.g. via std::enable_if
-* on is_contiguous_array<Type>::value).
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++20 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/array/array_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.01
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.    feature gate
-      ------------
-
-2.    baseline array concepts
-      -----------------------
-
-3.    capacity model concepts
-      -----------------------
-
-4.    contiguity concepts
-      -------------------
-
-5.    circular buffer concepts
-      ------------------------
-
-6.    chunked array concepts
-      ----------------------
-
-7.    element concepts
-      ----------------
-
-8.    shift and rotation concepts
-      ---------------------------
-
-9.    growth policy concepts
-      ----------------------
-
-10.   lifetime concepts
-      -----------------
-
-11.   iterability concepts
-      --------------------
-
-12.   strategy concepts
-      -----------------
+1.  FEATURE GATE
+    ------------
+2.  BASELINE ARRAY CONCEPTS
+    -----------------------
+3.  CAPACITY MODEL CONCEPTS
+    -----------------------
+4.  CONTIGUITY CONCEPTS
+    -------------------
+5.  CIRCULAR BUFFER CONCEPTS
+    ------------------------
+6.  CHUNKED ARRAY CONCEPTS
+    ----------------------
+7.  ELEMENT CONCEPTS
+    ----------------
+8.  SHIFT AND ROTATION CONCEPTS
+    ---------------------------
+9.  GROWTH POLICY CONCEPTS
+    ----------------------
+10. LIFETIME CONCEPTS
+    -----------------
+11. ITERABILITY CONCEPTS
+    --------------------
+12. STRATEGY CONCEPTS
+    -----------------
 */
 
-#ifndef DJINTERP_CONTAINER_ARRAY_ARRAY_CONCEPTS_HPP
-#define DJINTERP_CONTAINER_ARRAY_ARRAY_CONCEPTS_HPP 1
+#ifndef DJINTERP_CONTAINER_ARRAY_CONCEPTS_HPP
+#define DJINTERP_CONTAINER_ARRAY_CONCEPTS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -80,22 +79,24 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <type_traits>
+#include <type_traits>  // std::is_void
 // djinterp
-#include "../../djinterp.hpp"
-#include "./array_traits.hpp"
+#include "../../djinterp.hpp"  // framework root
+#include "./array_traits.hpp"  // DArrayOperationsStrategy, DCapacityModel
 
 
-// ===========================================================================
-// I.   Feature Gate
-// ===========================================================================
+//==============================================================================
+// 1.  FEATURE GATE
+//==============================================================================
+
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 NS_DJINTERP
 
-// ===========================================================================
-// II.  Baseline Array Concepts
-// ===========================================================================
+
+//==============================================================================
+// 2.  BASELINE ARRAY CONCEPTS
+//==============================================================================
 
 // array_like
 //   concept: constrains types recognized by the array trait layer along any of
@@ -124,9 +125,10 @@ template<typename Type>
 concept static_extent_array =
     has_static_extent_v<clean_t<Type>>;
 
-// ===========================================================================
-// III. Capacity Model Concepts
-// ===========================================================================
+
+//==============================================================================
+// 3.  CAPACITY MODEL CONCEPTS
+//==============================================================================
 
 // fixed_capacity_array
 //   concept: constrains arrays with fixed extent and no reserve().
@@ -160,9 +162,10 @@ concept classified_array =
     ( capacity_model_of_v<clean_t<Type>> !=
       DCapacityModel::none );
 
-// ===========================================================================
-// IV.  Contiguity Concepts
-// ===========================================================================
+
+//==============================================================================
+// 4.  CONTIGUITY CONCEPTS
+//==============================================================================
 
 // contiguous_array
 //   concept: constrains arrays storing elements contiguously.
@@ -177,9 +180,10 @@ concept non_contiguous_array =
     ( array_like<Type>                                                    &&
       !contiguous_array<Type> );
 
-// ===========================================================================
-// V.   Circular Buffer Concepts
-// ===========================================================================
+
+//==============================================================================
+// 5.  CIRCULAR BUFFER CONCEPTS
+//==============================================================================
 
 // circular_buffer_array
 //   concept: constrains arrays exposing ring-buffer cursor semantics.
@@ -199,9 +203,10 @@ template<typename Type>
 concept pop_front_array =
     has_pop_front_method_v<clean_t<Type>>;
 
-// ===========================================================================
-// VI.  Chunked Array Concepts
-// ===========================================================================
+
+//==============================================================================
+// 6.  CHUNKED ARRAY CONCEPTS
+//==============================================================================
 
 // chunked_array
 //   concept: constrains arrays organized as fixed-size chunks.
@@ -215,9 +220,10 @@ template<typename Type>
 concept chunk_addressable_array =
     has_chunk_at_method_v<clean_t<Type>>;
 
-// ===========================================================================
-// VII. Element Concepts
-// ===========================================================================
+
+//==============================================================================
+// 7.  ELEMENT CONCEPTS
+//==============================================================================
 
 // typed_array
 //   concept: constrains arrays with an identifiable element type.
@@ -250,13 +256,13 @@ template<typename Type>
 concept trivially_relocatable_array =
     is_trivially_relocatable_array_v<clean_t<Type>>;
 
-// ===========================================================================
-// VIII. Shift and Rotation Concepts
-// ===========================================================================
+
+//==============================================================================
+// 8.  SHIFT AND ROTATION CONCEPTS
+//==============================================================================
 
 // shiftable_array
-//   concept: constrains arrays that are contiguous, sized and not
-// immutable.
+//   concept: constrains arrays that are contiguous, sized and not immutable.
 template<typename Type>
 concept shiftable_array =
     is_shiftable_array_v<Type>;
@@ -279,9 +285,10 @@ template<typename Type>
 concept rotatable_array =
     has_rotate_method_v<clean_t<Type>>;
 
-// ===========================================================================
-// IX.  Growth Policy Concepts
-// ===========================================================================
+
+//==============================================================================
+// 9.  GROWTH POLICY CONCEPTS
+//==============================================================================
 
 // sized_array
 //   concept: constrains arrays exposing size().
@@ -320,9 +327,10 @@ concept growth_factor_array =
     ( has_growth_factor_field_v<clean_t<Type>>                    ||
       has_growth_factor_method_v<clean_t<Type>> );
 
-// ===========================================================================
-// X.   Lifetime Concepts
-// ===========================================================================
+
+//==============================================================================
+// 10.  LIFETIME CONCEPTS
+//==============================================================================
 
 // constexpr_array
 //   concept: constrains arrays whose data is reachable at compile time (per
@@ -344,9 +352,10 @@ template<typename Type>
 concept mutable_array =
     is_mutable_array_v<Type>;
 
-// ===========================================================================
-// XI.  Iterability Concepts
-// ===========================================================================
+
+//==============================================================================
+// 11.  ITERABILITY CONCEPTS
+//==============================================================================
 
 // iterable_array
 //   concept: constrains arrays with begin/end iteration.
@@ -360,9 +369,10 @@ template<typename Type>
 concept non_iterable_array =
     is_non_iterable_array_v<clean_t<Type>>;
 
-// ===========================================================================
-// XII. Strategy Concepts
-// ===========================================================================
+
+//==============================================================================
+// 12.  STRATEGY CONCEPTS
+//==============================================================================
 
 // bulk_memcpy_array
 //   concept: constrains arrays preferring bulk memcpy/memmove operations.
@@ -405,4 +415,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_ARRAY_ARRAY_CONCEPTS_HPP
+#endif  // DJINTERP_CONTAINER_ARRAY_CONCEPTS_HPP

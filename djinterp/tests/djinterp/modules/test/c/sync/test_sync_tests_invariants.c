@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests_invariants.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #include "./test_sync_tests.h"  // corresponding header
@@ -253,7 +253,7 @@ d_tests_test_sync_invariant_violations(void)
                       0);
     D_TEST_REQUIRE(d_test_invariant_monitor_init(&m,
                                                  d_tests_sync_flag_down,
-                                                 &flag));
+                                                 (void*)&flag));
     m.detail           = d_tests_sync_why;
     m.max_recorded     = 2u;
     m.poll_interval_ns = 100000u;

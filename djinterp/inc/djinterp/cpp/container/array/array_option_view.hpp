@@ -1,89 +1,87 @@
 /*******************************************************************************
 * djinterp [container]                                     array_option_view.hpp
 *
-* Array-specific option configuration module.
-*   Specializes the generic container_option_traits.hpp infrastructure
-* for contiguous array containers, exploiting data() pointer access
-* for positional option lookup, bulk option application, and
-* contiguous option entry iteration.
+* Option lookup and bulk configuration over contiguous arrays.
+*   Specializes the generic container_option_traits.hpp infrastructure for
+* contiguous array containers, exploiting data() pointer access for positional
+* option lookup, bulk option application, and contiguous option entry iteration.
+*   Where container_option_traits.hpp detects capabilities generically, this
+* module provides array-optimized paths that operate entirely through data() +
+* size(), leveraging random-access indexing and contiguous storage for
+* zero-overhead option management.
+*   Array-specific optimizations:
+*     - Positional option access: O(1) lookup by index into a
+*       contiguous option entry array via data()
+*     - Bulk option application: apply an DOptionSet to all
+*       elements in a single data()-based sweep
+*     - Contiguous option scan: find/count options matching a
+*       key or predicate without iterator indirection
+*     - Option range extraction: return a DChunkRef view of
+*       a contiguous sub-range of option entries
+*     - Subarray configuration: apply options to a slice
+*       [offset, offset+count) without copying
+*     - Constexpr option queries: compile-time option lookup
+*       and validation over data()
+*   Design. Three layers, following the array CRTP pattern:
+*     array_options_constexpr_base<D> - constexpr layer
+*       Compile-time option predicates over data(): constexpr_find_option,
+*       constexpr_has_option, constexpr_count_options,
+*       constexpr_all_configured.
+*     array_options_immutable_base<D> - read-only runtime layer
+*       Option lookup, export, and query without modification: option_at,
+*       find_option, find_option_index, count_options, option_range,
+*       to_option_vector, has_option, options_match.
+*     array_options_mutable_base<D> - mutating layer
+*       In-place option modification and bulk application: set_option_at,
+*       apply_option_range, bulk_set_options, clear_options, remove_option_at,
+*       configure_from.
+*   Free functions provide non-member interfaces for use with any contiguous
+* container without CRTP inheritance.
+*   Dependencies:
+*     array_iterator.hpp             - DChunkRef
+*     array_traits.hpp               - is_contiguous_array_v
 *
-*   Where container_option_traits.hpp detects capabilities generically,
-* this module provides array-optimized paths that operate entirely
-* through data() + size(), leveraging random-access indexing and
-* contiguous storage for zero-overhead option management.
+* HOW TO USE
+* ----------
+*   Include it and inherit DArrayOptionsConstexprBase,
+* DArrayOptionsImmutableBase or DArrayOptionsMutableBase for the layer you need,
+* or call the free functions (array_find_option, array_set_option,
+* array_bulk_set_options and the rest) on any contiguous container.
 *
-* ARRAY-SPECIFIC OPTIMIZATIONS:
-*   - Positional option access: O(1) lookup by index into a
-*     contiguous option entry array via data()
-*   - Bulk option application: apply an option_set to all
-*     elements in a single data()-based sweep
-*   - Contiguous option scan: find/count options matching a
-*     key or predicate without iterator indirection
-*   - Option range extraction: return a DChunkRef view of
-*     a contiguous sub-range of option entries
-*   - Subarray configuration: apply options to a slice
-*     [offset, offset+count) without copying
-*   - Constexpr option queries: compile-time option lookup
-*     and validation over data()
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-* DESIGN:
-*   Three layers following the array CRTP pattern:
-*
-*   array_options_constexpr_base<D>  - constexpr layer
-*     Compile-time option predicates over data():
-*     constexpr_find_option, constexpr_has_option,
-*     constexpr_count_options, constexpr_all_configured.
-*
-*   array_options_immutable_base<D>  - read-only runtime layer
-*     Option lookup, export, and query without modification:
-*     option_at, find_option, find_option_index,
-*     count_options, option_range, to_option_vector,
-*     has_option, options_match.
-*
-*   array_options_mutable_base<D>  - mutating layer
-*     In-place option modification and bulk application:
-*     set_option_at, apply_option_range,
-*     bulk_set_options, clear_options,
-*     remove_option_at, configure_from.
-*
-*   Free functions provide non-member interfaces for use with
-*   any contiguous container without CRTP inheritance.
-*
-* DEPENDENCIES:
-*   array_iterator.hpp             - DChunkRef
-*   array_traits.hpp               - is_contiguous_array_v
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/array/array_option_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    array_options_constexpr_base (CRTP)
-      -----------------------------------
-
-II.   array_options_immutable_base (CRTP)
-      -----------------------------------
-
-III.  array_options_mutable_base (CRTP)
-      ---------------------------------
-
-IV.   free-function option Lookup
-      ---------------------------
-
-V.    free-function bulk option application
-      -------------------------------------
-
-VI.   free-function option export
-      ---------------------------
+1.  array_options_constexpr_base (CRTP) - CONSTEXPR LAYER
+    -----------------------------------------------------
+2.  array_options_immutable_base (CRTP) - RUNTIME IMMUTABLE
+    -------------------------------------------------------
+3.  array_options_mutable_base (CRTP) - MUTATING LAYER
+    --------------------------------------------------
+4.  FREE-FUNCTION OPTION LOOKUP
+    ---------------------------
+5.  FREE-FUNCTION BULK OPTION APPLICATION
+    -------------------------------------
+6.  FREE-FUNCTION OPTION EXPORT
+    ---------------------------
 */
 
-#ifndef DJINTERP_CONTAINER_ARRAY_ARRAY_OPTION_VIEW_HPP
-#define DJINTERP_CONTAINER_ARRAY_ARRAY_OPTION_VIEW_HPP 1
+#ifndef DJINTERP_CONTAINER_ARRAY_OPTION_VIEW_HPP
+#define DJINTERP_CONTAINER_ARRAY_OPTION_VIEW_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -92,22 +90,22 @@ VI.   free-function option export
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::enable_if
+#include <utility>      // std::declval, std::forward
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"  // framework root
-#include "./array_iterator.hpp"    // DChunkRef
-#include "./array_traits.hpp"      // is_contiguous_array_v
+#include "../../djinterp.hpp"    // framework root
+#include "./array_iterator.hpp"  // DChunkRef
+#include "./array_traits.hpp"    // is_contiguous_array_v
 
 
 NS_DJINTERP
 
-// =============================================================================
-// I.   array_options_constexpr_base (CRTP) - constexpr layer
-// =============================================================================
+
+//==============================================================================
+// 1.  array_options_constexpr_base (CRTP) - CONSTEXPR LAYER
+//==============================================================================
 // Compile-time option predicates.  All methods operate via
 // data() + size() and are fully constexpr.
 //
@@ -122,6 +120,7 @@ class DArrayOptionsConstexprBase
 protected:
     constexpr
     DArrayOptionsConstexprBase() = default;
+
     ~DArrayOptionsConstexprBase() = default;
 
 private:
@@ -200,8 +199,8 @@ public:
     //   true if every element has a non-default value. Requires value_type to
     // have an .is_set() or .has_value() method.
     template<typename V = value_type>
-    constexpr auto
-    constexpr_all_configured() const noexcept
+    constexpr
+    auto constexpr_all_configured() const noexcept
         -> decltype(
             std::declval<const V&>().has_value(),
             bool())
@@ -224,8 +223,8 @@ public:
     //   returns index of first element without a value, or size() if all are
     // configured.
     template<typename V = value_type>
-    constexpr auto
-    constexpr_find_unconfigured() const noexcept
+    constexpr
+    auto constexpr_find_unconfigured() const noexcept
         -> decltype(
             std::declval<const V&>().has_value(),
             std::size_t())
@@ -248,8 +247,8 @@ public:
     //   true if no two elements share the same .key. O(n²) - suitable for
     // small compile-time arrays.
     template<typename V = value_type>
-    constexpr auto
-    constexpr_option_keys_unique() const noexcept
+    constexpr
+    auto constexpr_option_keys_unique() const noexcept
         -> decltype(
             std::declval<const V&>().key,
             bool())
@@ -276,9 +275,10 @@ public:
 template<typename Derived>
 using array_options_constexpr_base = DArrayOptionsConstexprBase<Derived>;
 
-// =============================================================================
-// II.  array_options_immutable_base (CRTP) - runtime immutable
-// =============================================================================
+
+//==============================================================================
+// 2.  array_options_immutable_base (CRTP) - RUNTIME IMMUTABLE
+//==============================================================================
 // Read-only option operations that query, look up, and export
 // option data.  No modification of the source.
 
@@ -288,6 +288,7 @@ class DArrayOptionsImmutableBase
 {
 protected:
     DArrayOptionsImmutableBase() = default;
+
     ~DArrayOptionsImmutableBase() = default;
 
 private:
@@ -337,8 +338,7 @@ public:
     }
 
     // find_option_index
-    //   returns index of the first entry matching _key, or size() if not
-    // found.
+    //   returns index of the first entry matching _key, or size() if not found.
     template<typename Key>
     std::size_t find_option_index(
         const Key& _key
@@ -393,8 +393,7 @@ public:
     // --- predicate-based lookup ---
 
     // find_option_if
-    //   returns a pointer to the first entry satisfying _predicate, or
-    // nullptr.
+    //   returns a pointer to the first entry satisfying _predicate, or nullptr.
     template<typename Predicate>
     const value_type* find_option_if(
         Predicate _predicate
@@ -479,8 +478,7 @@ public:
     //   returns indices of all entries that have values set. SFINAE-gated on
     // has_value().
     template<typename V = value_type>
-    auto
-    configured_option_indices() const
+    auto configured_option_indices() const
         -> decltype(
             std::declval<const V&>().has_value(),
             std::vector<std::size_t>())
@@ -506,8 +504,7 @@ public:
     // unconfigured_option_indices
     //   returns indices of all entries without values.
     template<typename V = value_type>
-    auto
-    unconfigured_option_indices() const
+    auto unconfigured_option_indices() const
         -> decltype(
             std::declval<const V&>().has_value(),
             std::vector<std::size_t>())
@@ -563,9 +560,10 @@ public:
 template<typename Derived>
 using array_options_immutable_base = DArrayOptionsImmutableBase<Derived>;
 
-// =============================================================================
-// III. array_options_mutable_base (CRTP) - mutating layer
-// =============================================================================
+
+//==============================================================================
+// 3.  array_options_mutable_base (CRTP) - MUTATING LAYER
+//==============================================================================
 // In-place option modification and bulk application.
 
 template<typename Derived>
@@ -574,6 +572,7 @@ class DArrayOptionsMutableBase
 {
 protected:
     DArrayOptionsMutableBase() = default;
+
     ~DArrayOptionsMutableBase() = default;
 
 private:
@@ -613,6 +612,7 @@ public:
     {
         m_self().data()[_index].value =
             std::forward<Value>(_val);
+        return;
     }
 
     // --- key-based modification ---
@@ -711,8 +711,9 @@ public:
     typename std::enable_if<
         is_contiguous_array_v<Source>,
         std::size_t
-    >::type
-    bulk_set_options(const Source& _src)
+    >::type bulk_set_options(
+        const Source& _src
+    )
     {
         using src_value = typename Source::value_type;
 
@@ -781,6 +782,7 @@ public:
     )
     {
         m_self().data()[_index] = value_type{};
+        return;
     }
 
     // clear_all_options
@@ -794,6 +796,7 @@ public:
         {
             p[i] = value_type{};
         }
+        return;
     }
 
     // clear_options_by_key
@@ -824,9 +827,10 @@ public:
 template<typename Derived>
 using array_options_mutable_base = DArrayOptionsMutableBase<Derived>;
 
-// =============================================================================
-// IV.  Free-Function Option Lookup
-// =============================================================================
+
+//==============================================================================
+// 4.  FREE-FUNCTION OPTION LOOKUP
+//==============================================================================
 // Non-member option lookup for any contiguous array
 // whose value_type is an option entry.
 
@@ -835,13 +839,15 @@ using array_options_mutable_base = DArrayOptionsMutableBase<Derived>;
 // data().
 template<typename Container,
          typename Key>
-inline typename std::enable_if<
+inline
+typename std::enable_if<
     is_contiguous_array_v<Container>,
     const typename Container::value_type*
 >::type
 array_find_option(
     const Container& _src,
-    const Key&       _key)
+    const Key&       _key
+)
 {
     using V = typename Container::value_type;
 
@@ -863,13 +869,12 @@ array_find_option(
 //   returns index of first entry matching _key, or size().
 template<typename Container,
          typename Key>
-inline typename std::enable_if<
-    is_contiguous_array_v<Container>,
-    std::size_t
->::type
+inline
+typename std::enable_if< is_contiguous_array_v<Container>, std::size_t >::type
 array_find_option_index(
     const Container& _src,
-    const Key&       _key)
+    const Key&       _key
+)
 {
     using V = typename Container::value_type;
 
@@ -890,13 +895,12 @@ array_find_option_index(
 // array_has_option
 template<typename Container,
          typename Key>
-inline typename std::enable_if<
-    is_contiguous_array_v<Container>,
-    bool
->::type
+inline
+typename std::enable_if< is_contiguous_array_v<Container>, bool >::type
 array_has_option(
     const Container& _src,
-    const Key&       _key)
+    const Key&       _key
+)
 {
     return (array_find_option(_src, _key) !=
             nullptr);
@@ -905,13 +909,12 @@ array_has_option(
 // array_count_options
 template<typename Container,
          typename Key>
-inline typename std::enable_if<
-    is_contiguous_array_v<Container>,
-    std::size_t
->::type
+inline
+typename std::enable_if< is_contiguous_array_v<Container>, std::size_t >::type
 array_count_options(
     const Container& _src,
-    const Key&       _key)
+    const Key&       _key
+)
 {
     using V = typename Container::value_type;
 
@@ -933,13 +936,16 @@ array_count_options(
 // array_option_keys
 //   extracts a vector of all .key values from a contiguous option entry array.
 template<typename Container>
-inline typename std::enable_if<
+inline
+typename std::enable_if<
     is_contiguous_array_v<Container>,
     std::vector<decltype(
         std::declval<
             typename Container::value_type>().key)>
 >::type
-array_option_keys(const Container& _src)
+array_option_keys(
+    const Container& _src
+)
 {
     using V = typename Container::value_type;
     using K = decltype(std::declval<V>().key);
@@ -959,9 +965,10 @@ array_option_keys(const Container& _src)
     return result;
 }
 
-// =============================================================================
-// V.   Free-Function Bulk Option Application
-// =============================================================================
+
+//==============================================================================
+// 5.  FREE-FUNCTION BULK OPTION APPLICATION
+//==============================================================================
 // Non-member bulk option operations on contiguous arrays.
 
 // array_set_option
@@ -969,14 +976,13 @@ array_option_keys(const Container& _src)
 template<typename Container,
          typename Key,
          typename Value>
-inline typename std::enable_if<
-    is_contiguous_array_v<Container>,
-    bool
->::type
+inline
+typename std::enable_if< is_contiguous_array_v<Container>, bool >::type
 array_set_option(
-    Container&  _dst,
-    const Key&  _key,
-    Value&&     _val)
+    Container& _dst,
+    const Key& _key,
+    Value&&    _val
+)
 {
     using V = typename Container::value_type;
 
@@ -1001,14 +1007,16 @@ array_set_option(
 // matched entries.
 template<typename Dst,
          typename Src>
-inline typename std::enable_if<
+inline
+typename std::enable_if<
     ( is_contiguous_array_v<Dst> &&
       is_contiguous_array_v<Src> ),
     std::size_t
 >::type
 array_bulk_set_options(
     Dst&       _dst,
-    const Src& _src)
+    const Src& _src
+)
 {
     using DV = typename Dst::value_type;
     using SV = typename Src::value_type;
@@ -1043,13 +1051,12 @@ array_bulk_set_options(
 // entries visited.
 template<typename Container,
          typename Fn>
-inline typename std::enable_if<
-    is_contiguous_array_v<Container>,
-    std::size_t
->::type
+inline
+typename std::enable_if< is_contiguous_array_v<Container>, std::size_t >::type
 array_apply_option_fn(
     Container& _dst,
-    Fn          _fn)
+    Fn         _fn
+)
 {
     using V = typename Container::value_type;
 
@@ -1067,10 +1074,11 @@ array_apply_option_fn(
 // array_clear_all_options
 //   resets every entry to default-constructed.
 template<typename Container>
-inline typename std::enable_if<
-    is_contiguous_array_v<Container>
->::type
-array_clear_all_options(Container& _dst)
+inline
+typename std::enable_if< is_contiguous_array_v<Container> >::type
+array_clear_all_options(
+    Container& _dst
+)
 {
     using V = typename Container::value_type;
 
@@ -1083,9 +1091,10 @@ array_clear_all_options(Container& _dst)
     }
 }
 
-// =============================================================================
-// VI.  Free-Function Option Export
-// =============================================================================
+
+//==============================================================================
+// 6.  FREE-FUNCTION OPTION EXPORT
+//==============================================================================
 // Non-member option export for contiguous arrays.
 
 // array_option_diff
@@ -1094,14 +1103,16 @@ array_clear_all_options(Container& _dst)
 // in _a whose value differs from _b are included.
 template<typename A,
          typename B>
-inline typename std::enable_if<
+inline
+typename std::enable_if<
     ( is_contiguous_array_v<A> &&
       is_contiguous_array_v<B> ),
     std::vector<typename A::value_type>
 >::type
 array_option_diff(
     const A& _a,
-    const B& _b)
+    const B& _b
+)
 {
     using VA = typename A::value_type;
     using VB = typename B::value_type;
@@ -1146,9 +1157,14 @@ array_option_diff(
 //   returns a vector of entries that have values set.
 template<typename Container>
 inline
-auto array_configured_options(
+auto
+array_configured_options(
     const Container& _src
-) -> decltype(std::declval< const typename Container::value_type&>().has_value(), typename std::enable_if<is_contiguous_array_v<Container>, std::vector< typename Container::value_type> >::type())
+) -> decltype(
+    std::declval<const typename Container::value_type&>().has_value(),
+    typename std::enable_if<
+        is_contiguous_array_v<Container>,
+        std::vector<typename Container::value_type> >::type())
 {
     using V = typename Container::value_type;
 
@@ -1174,4 +1190,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_ARRAY_ARRAY_OPTION_VIEW_HPP
+#endif  // DJINTERP_CONTAINER_ARRAY_OPTION_VIEW_HPP

@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_command.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -37,7 +37,7 @@ TABLE OF CONTENTS
 1.  VOCABULARY
     ----------
     1.  Names
-         1.  name_match
+         1.  DNameMatch
     2.  Failure messages
          1.  failure_message::simple / failure_message::help
 2.  FOUNDATIONS
@@ -51,11 +51,11 @@ TABLE OF CONTENTS
 3.  COMMANDS
     --------
     1.  Option defaults
-         1.  option_defaults
+         1.  DOptionDefaults
     2.  The interface
          1.  DCommandInterface
     3.  Handles
-         1.  command
+         1.  DCommand
          2.  DCommandList
          3.  DOptionGroup
     4.  Comparing handles
@@ -89,9 +89,9 @@ TABLE OF CONTENTS
          4.  DGroupCollect / group_visit
 6.  DEFINITIONS
     -----------
-    1.  option_defaults
+    1.  DOptionDefaults
     2.  DCommandInterface
-    3.  command
+    3.  DCommand
     4.  DOptionGroup
     5.  Comparing handles
     6.  Utilities
@@ -113,10 +113,10 @@ TABLE OF CONTENTS
 #include "../../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
 #include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
 #include "../../../../../env/env.h"             // language levels
-#include "./arg_common.hpp"               // status, text, lists, guard,
-                                          // callables, sinks
-#include "./arg_option.hpp"               // option, DTextCall,
-                                          // callback_failure
+#include "./arg_common.hpp"               // DStatus, DText, lists, guard,
+                                          // callables, DSinks
+#include "./arg_option.hpp"               // DOption, DTextCall,
+                                          // DCallbackFailure
 #include "./arg_type.hpp"                 // type_traits, enable_if,
                                           // is_const
 #include "../../../c/cli/arg_parser/arg_command.h"                                  // dj_arg_command
@@ -143,10 +143,10 @@ namespace cli
 // 1.1    Names
 //------------------------------------------------------------------------------
 // 1.1.1
-// name_match
+// DNameMatch
 //   enum: CLI11's NameMatch, the dj_arg_name_match values: how a name matched a
 // command's - not at all, exactly, or as a prefix.
-struct name_match
+struct DNameMatch
 {
     enum value
     {
@@ -225,7 +225,7 @@ NS_INTERNAL
     };
 
     template<>
-    struct is_string<text>
+    struct is_string<DText>
     {
         enum
         {
@@ -244,7 +244,7 @@ NS_INTERNAL
 
     template<typename Function,
              typename Result>
-    struct unless_string
+    struct DUnlessString
         : public enable_if<(!is_string<Function>::value), Result>
     {};
 
@@ -253,7 +253,7 @@ NS_END  // internal
 // 2.2    Records
 //------------------------------------------------------------------------------
 //   The handles, declared here for the interface that returns them.
-class command;
+class DCommand;
 class DOptionGroup;
 
 NS_INTERNAL
@@ -300,9 +300,9 @@ NS_INTERNAL
     };
 
     template<>
-    struct command_result<command>
+    struct command_result<DCommand>
     {
-        typedef command type;
+        typedef DCommand type;
     };
 
 NS_END  // internal
@@ -315,73 +315,73 @@ NS_END  // internal
 // 3.1    Option defaults
 //------------------------------------------------------------------------------
 // 3.1.1
-// option_defaults
+// DOptionDefaults
 //   class: CLI11's OptionDefaults*, as a handle on a command's
 // dj_arg_option_defaults: what the command's new options start from. Settings
 // return the handle; a NULL handle reads as the defaults of a command made
 // bare - group "OPTIONS", configurable, the rest off - and ignores every
 // setting. Its group is copied; a copy that could not be made leaves the
 // group as it was.
-class option_defaults
+class DOptionDefaults
 {
 public:
-    option_defaults() D_NOEXCEPT;
+    DOptionDefaults() D_NOEXCEPT;
     explicit
-    option_defaults(
+    DOptionDefaults(
         ::dj_arg_option_defaults* _defaults
     ) D_NOEXCEPT;
 
     // the handle
-    option_defaults* operator->() D_NOEXCEPT;
-    const option_defaults* operator->() const D_NOEXCEPT;
-    option_defaults& operator*() D_NOEXCEPT;
-    const option_defaults& operator*() const D_NOEXCEPT;
+    DOptionDefaults* operator->() D_NOEXCEPT;
+    const DOptionDefaults* operator->() const D_NOEXCEPT;
+    DOptionDefaults& operator*() D_NOEXCEPT;
+    const DOptionDefaults& operator*() const D_NOEXCEPT;
     ::dj_arg_option_defaults* get() const D_NOEXCEPT;
     bool valid() const D_NOEXCEPT;
 
     // settings: CLI11's OptionDefaults
-    option_defaults group(
+    DOptionDefaults group(
         DCString _group
     );
-    option_defaults required(
+    DOptionDefaults required(
         bool _value = true
     ) D_NOEXCEPT;
-    option_defaults mandatory(
+    DOptionDefaults mandatory(
         bool _value = true
     ) D_NOEXCEPT;
-    option_defaults always_capture_default(
+    DOptionDefaults always_capture_default(
         bool _value = true
     ) D_NOEXCEPT;
-    option_defaults configurable(
+    DOptionDefaults configurable(
         bool _value = true
     ) D_NOEXCEPT;
-    option_defaults disable_flag_override(
+    DOptionDefaults disable_flag_override(
         bool _value = true
     ) D_NOEXCEPT;
-    option_defaults ignore_case(
+    DOptionDefaults ignore_case(
         bool _value = true
     ) D_NOEXCEPT;
-    option_defaults ignore_underscore(
+    DOptionDefaults ignore_underscore(
         bool _value = true
     ) D_NOEXCEPT;
-    option_defaults delimiter(
+    DOptionDefaults delimiter(
         char _delimiter = '\0'
     ) D_NOEXCEPT;
-    option_defaults multi_option_policy(
-        multi_option_policy::value _policy = multi_option_policy::throw_error
+    DOptionDefaults multi_option_policy(
+        DMultiOptionPolicy::value _policy = DMultiOptionPolicy::throw_error
     ) D_NOEXCEPT;
-    option_defaults take_last() D_NOEXCEPT;
-    option_defaults take_first() D_NOEXCEPT;
-    option_defaults take_all() D_NOEXCEPT;
-    option_defaults join() D_NOEXCEPT;
-    option_defaults join(
+    DOptionDefaults take_last() D_NOEXCEPT;
+    DOptionDefaults take_first() D_NOEXCEPT;
+    DOptionDefaults take_all() D_NOEXCEPT;
+    DOptionDefaults join() D_NOEXCEPT;
+    DOptionDefaults join(
         char _delimiter
     ) D_NOEXCEPT;
-    option_defaults callback_priority(
-        callback_priority::value _priority = callback_priority::normal
+    DOptionDefaults callback_priority(
+        DCallbackPriority::value _priority = DCallbackPriority::normal
     ) D_NOEXCEPT;
-    option_defaults integer_rule(
-        integer_rule::value _rule
+    DOptionDefaults integer_rule(
+        DIntegerRule::value _rule
     ) D_NOEXCEPT;
 
     // readers
@@ -393,12 +393,12 @@ public:
     bool get_ignore_case() const D_NOEXCEPT;
     bool get_ignore_underscore() const D_NOEXCEPT;
     char get_delimiter() const D_NOEXCEPT;
-    multi_option_policy::value get_multi_option_policy() const D_NOEXCEPT;
-    callback_priority::value get_callback_priority() const D_NOEXCEPT;
-    integer_rule::value get_integer_rule() const D_NOEXCEPT;
+    DMultiOptionPolicy::value get_multi_option_policy() const D_NOEXCEPT;
+    DCallbackPriority::value get_callback_priority() const D_NOEXCEPT;
+    DIntegerRule::value get_integer_rule() const D_NOEXCEPT;
 
 private:
-    option_defaults set_flag(
+    DOptionDefaults set_flag(
         re_std::uint32_t _flag,
         bool             _value
     ) D_NOEXCEPT;
@@ -420,7 +420,7 @@ private:
 // and, as CLI11's do, with `->`. Readers read the record through the C
 // calls, which read a NULL command as one with nothing set. It adds no
 // member to Base. Every type of the face is named here with `cli::`, so that
-// a field of Base - a parser's `command`, `error` and `formatter` - never
+// a field of Base - a parser's `DCommand`, `DError` and `DFormatter` - never
 // stands for it.
 template<typename Derived,
          typename Base>
@@ -441,7 +441,7 @@ public:
 
     // options: CLI11's add_option(name) and add_option(name, description);
     // the option, or a NULL handle when the definition failed
-    cli::option add_option(
+    cli::DOption add_option(
         DCString _names,
         DCString _description = DCString()
     );
@@ -463,7 +463,7 @@ public:
      */
     template<typename Type>
     typename internal::enable_if<(!internal::is_const<Type>::value),
-                                 cli::option>::type
+                                 cli::DOption>::type
         add_option(DCString _names,
                    Type&    _variable,
                    DCString _description = DCString());
@@ -486,7 +486,7 @@ public:
      */
     template<typename Type>
     typename internal::enable_if<(!internal::is_const<Type>::value),
-                                 cli::option>::type
+                                 cli::DOption>::type
         add_option_no_stream(DCString _names,
                              Type&    _variable,
                              DCString _description = DCString());
@@ -511,14 +511,14 @@ public:
      */
     template<typename Type,
              typename Function>
-    cli::option add_option_function(
+    cli::DOption add_option_function(
         DCString _names,
         Function _function,
         DCString _description = DCString()
     );
 
     // flags: CLI11's add_flag(name) and add_flag(name, description)
-    cli::option add_flag(
+    cli::DOption add_flag(
         DCString _names,
         DCString _description = DCString()
     );
@@ -539,7 +539,7 @@ public:
      */
     template<typename Type>
     typename internal::enable_if<(!internal::is_const<Type>::value),
-                                 cli::option>::type
+                                 cli::DOption>::type
         add_flag(DCString _names,
                  Type&    _variable,
                  DCString _description = DCString());
@@ -556,7 +556,7 @@ public:
      * @return the flag; a NULL handle when the definition failed.
      */
     template<typename Function>
-    cli::option add_flag_callback(
+    cli::DOption add_flag_callback(
         DCString _names,
         Function _function,
         DCString _description = DCString()
@@ -577,7 +577,7 @@ public:
      * @return the flag; a NULL handle when the definition failed.
      */
     template<typename Function>
-    cli::option add_flag_function(
+    cli::DOption add_flag_function(
         DCString _names,
         Function _function,
         DCString _description = DCString()
@@ -586,15 +586,15 @@ public:
     // special options: CLI11's set_help_flag, set_help_all_flag,
     // set_version_flag and set_config, each replacing the one before; no
     // names removes it, and returns a NULL handle, as a failure does
-    cli::option set_help_flag(
+    cli::DOption set_help_flag(
         DCString _names = DCString(),
         DCString _description = DCString()
     );
-    cli::option set_help_all_flag(
+    cli::DOption set_help_all_flag(
         DCString _names = DCString(),
         DCString _description = DCString()
     );
-    cli::option set_version_flag(
+    cli::DOption set_version_flag(
         DCString _names = DCString(),
         DCString _version = DCString(),
         DCString _description = DCString()
@@ -613,25 +613,25 @@ public:
      * @return the flag; a NULL handle when removed or refused.
      */
     template<typename Function>
-    typename internal::unless_string<Function, cli::option>::type set_version_flag(
+    typename internal::DUnlessString<Function, cli::DOption>::type set_version_flag(
         DCString _names,
         Function _function,
         DCString _description = DCString()
     );
 
-    cli::option set_config(
+    cli::DOption set_config(
         DCString _names = DCString(),
         DCString _default_file = DCString(),
         DCString _description = DCString(),
         bool     _required = false
     );
     bool remove_option(
-        const cli::option& _option
+        const cli::DOption& _option
     );
 
     // subcommands and groups: CLI11's add_subcommand, add_option_group,
     // remove_subcommand; a NULL handle when the definition failed
-    cli::command add_subcommand(
+    cli::DCommand add_subcommand(
         DCString _name = DCString(),
         DCString _description = DCString()
     );
@@ -640,51 +640,51 @@ public:
         DCString _description = DCString()
     );
     bool remove_subcommand(
-        const cli::command& _subcommand
+        const cli::DCommand& _subcommand
     );
 
     // finding: CLI11's get_subcommand, get_option_group, get_option and
     // operator[]; a NULL handle where CLI11 throws OptionNotFound, so that
     // the _no_throw forms are the same; and get_subcommand_ptr, which gives
     // the handle get_subcommand gives, where CLI11's gives a std::shared_ptr
-    cli::command get_subcommand(
+    cli::DCommand get_subcommand(
         DCString _name
     ) const D_NOEXCEPT;
-    cli::command get_subcommand(
+    cli::DCommand get_subcommand(
         int _index = 0
     ) const D_NOEXCEPT;
-    cli::command get_subcommand(
-        const cli::command& _subcommand
+    cli::DCommand get_subcommand(
+        const cli::DCommand& _subcommand
     ) const D_NOEXCEPT;
-    cli::command get_subcommand_no_throw(
+    cli::DCommand get_subcommand_no_throw(
         DCString _name
     ) const D_NOEXCEPT;
-    cli::command get_subcommand_ptr(
+    cli::DCommand get_subcommand_ptr(
         DCString _name
     ) const D_NOEXCEPT;
-    cli::command get_subcommand_ptr(
+    cli::DCommand get_subcommand_ptr(
         int _index = 0
     ) const D_NOEXCEPT;
-    cli::command get_subcommand_ptr(
-        const cli::command& _subcommand
+    cli::DCommand get_subcommand_ptr(
+        const cli::DCommand& _subcommand
     ) const D_NOEXCEPT;
     cli::DOptionGroup get_option_group(
         DCString _name
     ) const D_NOEXCEPT;
-    cli::option get_option(
+    cli::DOption get_option(
         DCString _name
     ) const D_NOEXCEPT;
-    cli::option get_option_no_throw(
+    cli::DOption get_option_no_throw(
         DCString _name
     ) const D_NOEXCEPT;
-    cli::option operator[](
+    cli::DOption operator[](
         DCString _name
     ) const D_NOEXCEPT;
-    cli::option get_help_ptr() const D_NOEXCEPT;
-    cli::option get_help_all_ptr() const D_NOEXCEPT;
-    cli::option get_config_ptr() const D_NOEXCEPT;
-    cli::option get_version_ptr() const D_NOEXCEPT;
-    cli::command get_parent() const D_NOEXCEPT;
+    cli::DOption get_help_ptr() const D_NOEXCEPT;
+    cli::DOption get_help_all_ptr() const D_NOEXCEPT;
+    cli::DOption get_config_ptr() const D_NOEXCEPT;
+    cli::DOption get_version_ptr() const D_NOEXCEPT;
+    cli::DCommand get_parent() const D_NOEXCEPT;
 
     // names and text: CLI11's name, alias, clear_aliases, description,
     // group, usage and footer, each copying its text
@@ -718,7 +718,7 @@ public:
      * @return what the command chains on.
      */
     template<typename Function>
-    typename internal::unless_string<Function, chain_type>::type usage(
+    typename internal::DUnlessString<Function, chain_type>::type usage(
         Function _function
     );
 
@@ -730,7 +730,7 @@ public:
      * @return what the command chains on.
      */
     template<typename Function>
-    typename internal::unless_string<Function, chain_type>::type footer(
+    typename internal::DUnlessString<Function, chain_type>::type footer(
         Function _function
     );
 
@@ -740,19 +740,19 @@ public:
         bool _allow = true
     ) D_NOEXCEPT;
     chain_type allow_extras(
-        extras_mode::value _mode
+        DExtrasMode::value _mode
     ) D_NOEXCEPT;
     chain_type allow_config_extras(
         bool _allow = true
     ) D_NOEXCEPT;
     chain_type allow_config_extras(
-        config_extras_mode::value _mode
+        DConfigExtrasMode::value _mode
     ) D_NOEXCEPT;
     chain_type prefix_command(
         bool _prefix = true
     ) D_NOEXCEPT;
     chain_type prefix_command(
-        prefix_mode::value _mode
+        DPrefixMode::value _mode
     ) D_NOEXCEPT;
 
     // switches: CLI11's; ignore_case and ignore_underscore refuse, as the
@@ -903,28 +903,28 @@ public:
     // relations: CLI11's excludes and needs, with an option or a command,
     // and their removal, which answers whether there was one
     chain_type excludes(
-        const cli::option& _option
+        const cli::DOption& _option
     );
     chain_type excludes(
-        const cli::command& _other
+        const cli::DCommand& _other
     );
     chain_type needs(
-        const cli::option& _option
+        const cli::DOption& _option
     );
     chain_type needs(
-        const cli::command& _other
+        const cli::DCommand& _other
     );
     bool remove_excludes(
-        const cli::option& _option
+        const cli::DOption& _option
     ) D_NOEXCEPT;
     bool remove_excludes(
-        const cli::command& _other
+        const cli::DCommand& _other
     ) D_NOEXCEPT;
     bool remove_needs(
-        const cli::option& _option
+        const cli::DOption& _option
     ) D_NOEXCEPT;
     bool remove_needs(
-        const cli::command& _other
+        const cli::DCommand& _other
     ) D_NOEXCEPT;
 
     // formatting: CLI11's formatter and config_formatter, borrowed - each
@@ -941,7 +941,7 @@ public:
 
     // option defaults: CLI11's option_defaults(), a handle on the
     // command's
-    cli::option_defaults option_defaults() D_NOEXCEPT;
+    cli::DOptionDefaults option_defaults() D_NOEXCEPT;
 
     // switches and modes, read
     bool get_required() const D_NOEXCEPT;
@@ -967,21 +967,21 @@ public:
     std::size_t get_require_subcommand_max() const D_NOEXCEPT;
     std::size_t get_require_option_min() const D_NOEXCEPT;
     std::size_t get_require_option_max() const D_NOEXCEPT;
-    extras_mode::value get_allow_extras_mode() const D_NOEXCEPT;
-    config_extras_mode::value get_allow_config_extras() const D_NOEXCEPT;
-    prefix_mode::value get_prefix_command_mode() const D_NOEXCEPT;
+    DExtrasMode::value get_allow_extras_mode() const D_NOEXCEPT;
+    DConfigExtrasMode::value get_allow_config_extras() const D_NOEXCEPT;
+    DPrefixMode::value get_prefix_command_mode() const D_NOEXCEPT;
 
     // names and text, read: never NULL, "" when unset ("SUBCOMMANDS" for an
     // unset group); the aliases valid until they change
     const char* get_name() const D_NOEXCEPT;
     const char* get_description() const D_NOEXCEPT;
     const char* get_group() const D_NOEXCEPT;
-    name_list get_aliases() const D_NOEXCEPT;
+    DNameList get_aliases() const D_NOEXCEPT;
     bool check_name(
-        const text& _name
+        const DText& _name
     ) const D_NOEXCEPT;
-    name_match::value check_name_detail(
-        const text& _name
+    DNameMatch::value check_name_detail(
+        const DText& _name
     ) const D_NOEXCEPT;
 
     // the parse, read: CLI11's parsed() and count(), the times the command
@@ -999,12 +999,12 @@ public:
         DCString _option_name
     ) const D_NOEXCEPT;
     bool got_subcommand(
-        const cli::command& _subcommand
+        const cli::DCommand& _subcommand
     ) const D_NOEXCEPT;
     bool got_subcommand(
         DCString _name
     ) const D_NOEXCEPT;
-    DBasicHandleList<cli::command, ::dj_arg_command> get_subcommands() const D_NOEXCEPT;
+    DBasicHandleList<cli::DCommand, ::dj_arg_command> get_subcommands() const D_NOEXCEPT;
     DOptionList parse_order() const D_NOEXCEPT;
     std::size_t remaining_size(
         bool _recurse = false
@@ -1015,13 +1015,13 @@ public:
     // subcommands, get_groups(), remaining() and
     // remaining_for_passthrough(); a filter takes the handle and returns
     // whether to keep it, and what it throws propagates
-    std::vector<cli::option> get_options() const;
+    std::vector<cli::DOption> get_options() const;
     template<typename Filter>
-    std::vector<cli::option> get_options(
+    std::vector<cli::DOption> get_options(
         Filter _filter
     ) const;
     template<typename Filter>
-    std::vector<cli::command> get_subcommands(
+    std::vector<cli::DCommand> get_subcommands(
         Filter _filter
     ) const;
     std::vector<std::string> get_groups() const;
@@ -1043,12 +1043,12 @@ public:
     std::string version() const;
     std::string help(
         DCString         _prefix = DCString(),
-        help_mode::value _mode = help_mode::normal
+        DHelpMode::value _mode = DHelpMode::normal
     ) const;
-    cli::status help(
+    cli::DStatus help(
         ::dj_pack_sink   _sink,
         DCString         _prefix = DCString(),
-        help_mode::value _mode = help_mode::normal
+        DHelpMode::value _mode = DHelpMode::normal
     ) const;
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
     // configuration made: CLI11's config_to_str, the defaults also, or in
@@ -1058,7 +1058,7 @@ public:
         bool _write_description = false
     ) const;
     std::string config_to_str(
-        config_output_mode::value _mode,
+        DConfigOutputMode::value _mode,
         bool                      _write_description = false
     ) const;
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -1070,11 +1070,11 @@ public:
     // parse, for the callback to return; the status's own text when no
     // message is given. fail_runtime is CLI11's RuntimeError(exit_code):
     // the parse ends, nothing is written, and the process ends with the code.
-    cli::status fail(
-        const cli::status& _status,
+    cli::DStatus fail(
+        const cli::DStatus& _status,
         DCString           _message = DCString()
     ) const;
-    cli::status fail_runtime(
+    cli::DStatus fail_runtime(
         int _exit_code = 1
     ) const;
 };
@@ -1082,31 +1082,31 @@ public:
 // 3.3    Handles
 //------------------------------------------------------------------------------
 // 3.3.1
-// command
+// DCommand
 //   class: CLI11's App*, for a subcommand - or any command, the root
 // included, since a parser converts to the handle on its root - with
 // CLI11's App interface (DCommandInterface). Its `explicit operator bool`,
 // from C++11, is CLI11's App's: the command was parsed - `if (*sub)` reads
 // as CLI11's does - beside parsed(); valid() is whether the handle refers
 // to a command.
-class command
-    : public DCommandInterface<command, internal::DCommandHandle>
+class DCommand
+    : public DCommandInterface<DCommand, internal::DCommandHandle>
 {
 public:
-    command() D_NOEXCEPT;
+    DCommand() D_NOEXCEPT;
     explicit
-    command(
+    DCommand(
         ::dj_arg_command* _command
     ) D_NOEXCEPT;
-    command(
+    DCommand(
         ::dj_arg_parser& _parser
     ) D_NOEXCEPT;
 
     // the handle: CLI11's ports read `sub->x()` and `*sub`
-    command* operator->() D_NOEXCEPT;
-    const command* operator->() const D_NOEXCEPT;
-    command& operator*() D_NOEXCEPT;
-    const command& operator*() const D_NOEXCEPT;
+    DCommand* operator->() D_NOEXCEPT;
+    const DCommand* operator->() const D_NOEXCEPT;
+    DCommand& operator*() D_NOEXCEPT;
+    const DCommand& operator*() const D_NOEXCEPT;
     ::dj_arg_command* get() const D_NOEXCEPT;
     bool valid() const D_NOEXCEPT;
 };
@@ -1115,7 +1115,7 @@ public:
 // DCommandList
 //   type: a view of commands a record refers to - the subcommands a parse
 // used - whose elements are handles.
-typedef DBasicHandleList<command, ::dj_arg_command> DCommandList;
+typedef DBasicHandleList<DCommand, ::dj_arg_command> DCommandList;
 
 // 3.3.3
 // DOptionGroup
@@ -1123,7 +1123,7 @@ typedef DBasicHandleList<command, ::dj_arg_command> DCommandList;
 // CLI11's Option_group members beside App's: options and subcommands moved
 // into the group from its parent. App's settings return a command handle,
 // as CLI11's return App*.
-class DOptionGroup : public command
+class DOptionGroup : public DCommand
 {
 public:
     DOptionGroup() D_NOEXCEPT;
@@ -1141,24 +1141,24 @@ public:
     // moving into the group: CLI11's Option_group::add_option(Option*),
     // add_options and add_subcommand(App*); the option or subcommand, or a
     // NULL handle when the move was refused, which is the definition error
-    using command::add_option;
-    cli::option add_option(
-        const cli::option& _option
+    using DCommand::add_option;
+    cli::DOption add_option(
+        const cli::DOption& _option
     );
     void add_options(
-        const cli::option& _option
+        const cli::DOption& _option
     );
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     template<typename... Options>
     void add_options(
-        const cli::option& _first,
-        const cli::option& _second,
+        const cli::DOption& _first,
+        const cli::DOption& _second,
         const Options&...  _rest
     );
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-    using command::add_subcommand;
-    cli::command add_subcommand(
-        const cli::command& _subcommand
+    using DCommand::add_subcommand;
+    cli::DCommand add_subcommand(
+        const cli::DCommand& _subcommand
     );
 };
 
@@ -1169,12 +1169,12 @@ public:
 //   functions: two command handles are equal when they refer to the same
 // command, as two of CLI11's App* are.
 bool operator==(
-    const command& _first,
-    const command& _second
+    const DCommand& _first,
+    const DCommand& _second
 ) D_NOEXCEPT;
 bool operator!=(
-    const command& _first,
-    const command& _second
+    const DCommand& _first,
+    const DCommand& _second
 ) D_NOEXCEPT;
 
 // 3.5    Layout
@@ -1183,7 +1183,7 @@ bool operator!=(
 // The handles are one pointer
 //   assertions: a command handle and an option group's cost what CLI11's App*
 // costs.
-D_STATIC_ASSERT( (sizeof(command) == sizeof(::dj_arg_command*)),
+D_STATIC_ASSERT( (sizeof(DCommand) == sizeof(::dj_arg_command*)),
                  "cli::command is one pointer" );
 D_STATIC_ASSERT( (sizeof(DOptionGroup) == sizeof(::dj_arg_command*)),
                  "cli::option_group is one pointer" );
@@ -1201,21 +1201,21 @@ D_STATIC_ASSERT( (sizeof(DOptionGroup) == sizeof(::dj_arg_command*)),
 // enables - or disables - one command or several, which start each parse
 // the other way. A failure is the definition error; the status is
 // d_arg_command_trigger_on's.
-cli::status trigger_on(
-    const command& _trigger,
-    const command& _target
+cli::DStatus trigger_on(
+    const DCommand& _trigger,
+    const DCommand& _target
 );
-cli::status trigger_on(
-    const command&              _trigger,
-    const std::vector<command>& _targets
+cli::DStatus trigger_on(
+    const DCommand&              _trigger,
+    const std::vector<DCommand>& _targets
 );
-cli::status trigger_off(
-    const command& _trigger,
-    const command& _target
+cli::DStatus trigger_off(
+    const DCommand& _trigger,
+    const DCommand& _target
 );
-cli::status trigger_off(
-    const command&              _trigger,
-    const std::vector<command>& _targets
+cli::DStatus trigger_off(
+    const DCommand&              _trigger,
+    const std::vector<DCommand>& _targets
 );
 
 // 4.2    Life cycle of options
@@ -1225,12 +1225,12 @@ cli::status trigger_off(
 //   functions: CLI11's deprecate_option, for an option or for one a command
 // finds by name; using the option warns, naming the replacement when there
 // is one. A failure is the definition error.
-cli::status deprecate_option(
-    const option& _option,
+cli::DStatus deprecate_option(
+    const DOption& _option,
     DCString      _replacement = DCString()
 );
-cli::status deprecate_option(
-    const command& _command,
+cli::DStatus deprecate_option(
+    const DCommand& _command,
     DCString       _name,
     DCString       _replacement = DCString()
 );
@@ -1241,12 +1241,12 @@ cli::status deprecate_option(
 // by name - or a new one taking at most one value when there is none -
 // replaced with one that takes the same values, warns, and does nothing. The
 // retired option, or a NULL handle when the definition failed.
-option retire_option(
-    const command& _command,
-    const option&  _option
+DOption retire_option(
+    const DCommand& _command,
+    const DOption&  _option
 );
-option retire_option(
-    const command& _command,
+DOption retire_option(
+    const DCommand& _command,
     DCString       _name
 );
 
@@ -1433,12 +1433,12 @@ NS_INTERNAL
 #endif  // INTMAX_MAX
 
     template<typename Function>
-    class count_call
+    class DCountCall
     {
     public:
         typedef int result_type;
 
-        count_call(
+        DCountCall(
             flag_count _count,
             void*      _context
         ) D_NOEXCEPT;
@@ -1563,7 +1563,7 @@ NS_INTERNAL
 
     private:
         ::dj_arg_option*           m_option;
-        std::vector<cli::option>* m_list;
+        std::vector<cli::DOption>* m_list;
     };
     int option_visit(
         ::dj_arg_option* _option,
@@ -1607,49 +1607,49 @@ NS_END  // internal
 // option_defaults::option_defaults / operator-> / operator* / get / valid
 //   The pointer; the handle itself, for CLI11's arrow and star.
 inline
-option_defaults::option_defaults() D_NOEXCEPT
+DOptionDefaults::DOptionDefaults() D_NOEXCEPT
     : m_defaults(D_NULLPTR)
 {}
 
 inline
-option_defaults::option_defaults(
+DOptionDefaults::DOptionDefaults(
     ::dj_arg_option_defaults* _defaults
 ) D_NOEXCEPT
     : m_defaults(_defaults)
 {}
 
 inline
-option_defaults* option_defaults::operator->() D_NOEXCEPT
+DOptionDefaults* DOptionDefaults::operator->() D_NOEXCEPT
 {
     return this;
 }
 
 inline
-const option_defaults* option_defaults::operator->() const D_NOEXCEPT
+const DOptionDefaults* DOptionDefaults::operator->() const D_NOEXCEPT
 {
     return this;
 }
 
 inline
-option_defaults& option_defaults::operator*() D_NOEXCEPT
+DOptionDefaults& DOptionDefaults::operator*() D_NOEXCEPT
 {
     return *this;
 }
 
 inline
-const option_defaults& option_defaults::operator*() const D_NOEXCEPT
+const DOptionDefaults& DOptionDefaults::operator*() const D_NOEXCEPT
 {
     return *this;
 }
 
 inline
-::dj_arg_option_defaults* option_defaults::get() const D_NOEXCEPT
+::dj_arg_option_defaults* DOptionDefaults::get() const D_NOEXCEPT
 {
     return m_defaults;
 }
 
 inline
-bool option_defaults::valid() const D_NOEXCEPT
+bool DOptionDefaults::valid() const D_NOEXCEPT
 {
     return (m_defaults != D_NULLPTR);
 }
@@ -1658,7 +1658,7 @@ bool option_defaults::valid() const D_NOEXCEPT
 //   The C settings, which ignore NULL defaults; the switches through
 // set_flag.
 inline
-option_defaults option_defaults::group(
+DOptionDefaults DOptionDefaults::group(
     DCString _group
 )
 {
@@ -1669,7 +1669,7 @@ option_defaults option_defaults::group(
 }
 
 inline
-option_defaults option_defaults::required(
+DOptionDefaults DOptionDefaults::required(
     bool _value
 ) D_NOEXCEPT
 {
@@ -1678,7 +1678,7 @@ option_defaults option_defaults::required(
 }
 
 inline
-option_defaults option_defaults::mandatory(
+DOptionDefaults DOptionDefaults::mandatory(
     bool _value
 ) D_NOEXCEPT
 {
@@ -1686,7 +1686,7 @@ option_defaults option_defaults::mandatory(
 }
 
 inline
-option_defaults option_defaults::always_capture_default(
+DOptionDefaults DOptionDefaults::always_capture_default(
     bool _value
 ) D_NOEXCEPT
 {
@@ -1695,7 +1695,7 @@ option_defaults option_defaults::always_capture_default(
 }
 
 inline
-option_defaults option_defaults::configurable(
+DOptionDefaults DOptionDefaults::configurable(
     bool _value
 ) D_NOEXCEPT
 {
@@ -1704,7 +1704,7 @@ option_defaults option_defaults::configurable(
 }
 
 inline
-option_defaults option_defaults::disable_flag_override(
+DOptionDefaults DOptionDefaults::disable_flag_override(
     bool _value
 ) D_NOEXCEPT
 {
@@ -1713,7 +1713,7 @@ option_defaults option_defaults::disable_flag_override(
 }
 
 inline
-option_defaults option_defaults::ignore_case(
+DOptionDefaults DOptionDefaults::ignore_case(
     bool _value
 ) D_NOEXCEPT
 {
@@ -1722,7 +1722,7 @@ option_defaults option_defaults::ignore_case(
 }
 
 inline
-option_defaults option_defaults::ignore_underscore(
+DOptionDefaults DOptionDefaults::ignore_underscore(
     bool _value
 ) D_NOEXCEPT
 {
@@ -1731,7 +1731,7 @@ option_defaults option_defaults::ignore_underscore(
 }
 
 inline
-option_defaults option_defaults::delimiter(
+DOptionDefaults DOptionDefaults::delimiter(
     char _delimiter
 ) D_NOEXCEPT
 {
@@ -1742,8 +1742,8 @@ option_defaults option_defaults::delimiter(
 }
 
 inline
-option_defaults option_defaults::multi_option_policy(
-    multi_option_policy::value _policy
+DOptionDefaults DOptionDefaults::multi_option_policy(
+    DMultiOptionPolicy::value _policy
 ) D_NOEXCEPT
 {
     d_arg_option_defaults_set_multi_option_policy(m_defaults,
@@ -1753,43 +1753,43 @@ option_defaults option_defaults::multi_option_policy(
 }
 
 inline
-option_defaults option_defaults::take_last() D_NOEXCEPT
+DOptionDefaults DOptionDefaults::take_last() D_NOEXCEPT
 {
-    return multi_option_policy(multi_option_policy::take_last);
+    return multi_option_policy(DMultiOptionPolicy::take_last);
 }
 
 inline
-option_defaults option_defaults::take_first() D_NOEXCEPT
+DOptionDefaults DOptionDefaults::take_first() D_NOEXCEPT
 {
-    return multi_option_policy(multi_option_policy::take_first);
+    return multi_option_policy(DMultiOptionPolicy::take_first);
 }
 
 inline
-option_defaults option_defaults::take_all() D_NOEXCEPT
+DOptionDefaults DOptionDefaults::take_all() D_NOEXCEPT
 {
-    return multi_option_policy(multi_option_policy::take_all);
+    return multi_option_policy(DMultiOptionPolicy::take_all);
 }
 
 inline
-option_defaults option_defaults::join() D_NOEXCEPT
+DOptionDefaults DOptionDefaults::join() D_NOEXCEPT
 {
-    return multi_option_policy(multi_option_policy::join);
+    return multi_option_policy(DMultiOptionPolicy::join);
 }
 
 inline
-option_defaults option_defaults::join(
+DOptionDefaults DOptionDefaults::join(
     char _delimiter
 ) D_NOEXCEPT
 {
     d_arg_option_defaults_set_delimiter(m_defaults,
                                         _delimiter);
 
-    return multi_option_policy(multi_option_policy::join);
+    return multi_option_policy(DMultiOptionPolicy::join);
 }
 
 inline
-option_defaults option_defaults::callback_priority(
-    callback_priority::value _priority
+DOptionDefaults DOptionDefaults::callback_priority(
+    DCallbackPriority::value _priority
 ) D_NOEXCEPT
 {
     d_arg_option_defaults_set_callback_priority(m_defaults,
@@ -1799,8 +1799,8 @@ option_defaults option_defaults::callback_priority(
 }
 
 inline
-option_defaults option_defaults::integer_rule(
-    integer_rule::value _rule
+DOptionDefaults DOptionDefaults::integer_rule(
+    DIntegerRule::value _rule
 ) D_NOEXCEPT
 {
     d_arg_option_defaults_set_integer_rule(m_defaults,
@@ -1813,7 +1813,7 @@ option_defaults option_defaults::integer_rule(
 //   The record's fields, a NULL handle reading as the defaults a command
 // starts with.
 inline
-const char* option_defaults::get_group() const D_NOEXCEPT
+const char* DOptionDefaults::get_group() const D_NOEXCEPT
 {
     return ( (m_defaults != D_NULLPTR) &&
              (m_defaults->group != D_NULLPTR) )
@@ -1822,19 +1822,19 @@ const char* option_defaults::get_group() const D_NOEXCEPT
 }
 
 inline
-bool option_defaults::get_required() const D_NOEXCEPT
+bool DOptionDefaults::get_required() const D_NOEXCEPT
 {
     return has_flag(D_ARG_OPTION_REQUIRED);
 }
 
 inline
-bool option_defaults::get_always_capture_default() const D_NOEXCEPT
+bool DOptionDefaults::get_always_capture_default() const D_NOEXCEPT
 {
     return has_flag(D_ARG_OPTION_ALWAYS_CAPTURE_DEFAULT);
 }
 
 inline
-bool option_defaults::get_configurable() const D_NOEXCEPT
+bool DOptionDefaults::get_configurable() const D_NOEXCEPT
 {
     return (m_defaults != D_NULLPTR)
            ? has_flag(D_ARG_OPTION_CONFIGURABLE)
@@ -1842,53 +1842,53 @@ bool option_defaults::get_configurable() const D_NOEXCEPT
 }
 
 inline
-bool option_defaults::get_disable_flag_override() const D_NOEXCEPT
+bool DOptionDefaults::get_disable_flag_override() const D_NOEXCEPT
 {
     return has_flag(D_ARG_OPTION_DISABLE_FLAG_OVERRIDE);
 }
 
 inline
-bool option_defaults::get_ignore_case() const D_NOEXCEPT
+bool DOptionDefaults::get_ignore_case() const D_NOEXCEPT
 {
     return has_flag(D_ARG_OPTION_IGNORE_CASE);
 }
 
 inline
-bool option_defaults::get_ignore_underscore() const D_NOEXCEPT
+bool DOptionDefaults::get_ignore_underscore() const D_NOEXCEPT
 {
     return has_flag(D_ARG_OPTION_IGNORE_UNDERSCORE);
 }
 
 inline
-char option_defaults::get_delimiter() const D_NOEXCEPT
+char DOptionDefaults::get_delimiter() const D_NOEXCEPT
 {
     return (m_defaults != D_NULLPTR) ? m_defaults->delimiter : '\0';
 }
 
 inline
-multi_option_policy::value option_defaults::get_multi_option_policy() const D_NOEXCEPT
+DMultiOptionPolicy::value DOptionDefaults::get_multi_option_policy() const D_NOEXCEPT
 {
     return (m_defaults != D_NULLPTR)
-           ? static_cast<multi_option_policy::value>(
+           ? static_cast<DMultiOptionPolicy::value>(
                  m_defaults->multi_option_policy)
-           : multi_option_policy::throw_error;
+           : DMultiOptionPolicy::throw_error;
 }
 
 inline
-callback_priority::value option_defaults::get_callback_priority() const D_NOEXCEPT
+DCallbackPriority::value DOptionDefaults::get_callback_priority() const D_NOEXCEPT
 {
     return (m_defaults != D_NULLPTR)
-           ? static_cast<callback_priority::value>(
+           ? static_cast<DCallbackPriority::value>(
                  m_defaults->callback_priority)
-           : callback_priority::normal;
+           : DCallbackPriority::normal;
 }
 
 inline
-integer_rule::value option_defaults::get_integer_rule() const D_NOEXCEPT
+DIntegerRule::value DOptionDefaults::get_integer_rule() const D_NOEXCEPT
 {
     return (m_defaults != D_NULLPTR)
-           ? static_cast<integer_rule::value>(m_defaults->integer_rule)
-           : static_cast<integer_rule::value>(
+           ? static_cast<DIntegerRule::value>(m_defaults->integer_rule)
+           : static_cast<DIntegerRule::value>(
                  D_INTERNAL_ARG_PARSER_INTEGER_RULE);
 }
 
@@ -1896,7 +1896,7 @@ integer_rule::value option_defaults::get_integer_rule() const D_NOEXCEPT
 //   One D_ARG_OPTION_* switch, set through the C call or read from the
 // record.
 inline
-option_defaults option_defaults::set_flag(
+DOptionDefaults DOptionDefaults::set_flag(
     re_std::uint32_t _flag,
     bool             _value
 ) D_NOEXCEPT
@@ -1909,7 +1909,7 @@ option_defaults option_defaults::set_flag(
 }
 
 inline
-bool option_defaults::has_flag(
+bool DOptionDefaults::has_flag(
     re_std::uint32_t _flag
 ) const D_NOEXCEPT
 {
@@ -1953,12 +1953,12 @@ inline
 template<typename Derived,
          typename Base>
 inline
-cli::option DCommandInterface<Derived, Base>::add_option(
+cli::DOption DCommandInterface<Derived, Base>::add_option(
     DCString _names,
     DCString _description
 )
 {
-    return cli::option(d_arg_command_add_option(record(),
+    return cli::DOption(d_arg_command_add_option(record(),
                                                 _names.get(),
                                                 _description.get()));
 }
@@ -1967,14 +1967,14 @@ template<typename Derived,
          typename Base>
 template<typename Type>
 inline typename internal::enable_if<(!internal::is_const<Type>::value),
-                                    cli::option>::type
+                                    cli::DOption>::type
 DCommandInterface<Derived, Base>::add_option(
     DCString _names,
     Type&    _variable,
     DCString _description
 )
 {
-    return cli::option(d_arg_command_add_option_bound(
+    return cli::DOption(d_arg_command_add_option_bound(
                            record(),
                            _names.get(),
                            type_traits<Type>::target(_variable),
@@ -1990,14 +1990,14 @@ template<typename Derived,
          typename Base>
 template<typename Type>
 inline typename internal::enable_if<(!internal::is_const<Type>::value),
-                                    cli::option>::type
+                                    cli::DOption>::type
 DCommandInterface<Derived, Base>::add_option_no_stream(
     DCString _names,
     Type&    _variable,
     DCString _description
 )
 {
-    cli::option added = add_option(_names,
+    cli::DOption added = add_option(_names,
                                    _variable,
                                    _description);
 
@@ -2017,7 +2017,7 @@ template<typename Derived,
 template<typename Type,
          typename Function>
 inline
-cli::option DCommandInterface<Derived, Base>::add_option_function(
+cli::DOption DCommandInterface<Derived, Base>::add_option_function(
     DCString _names,
     Function _function,
     DCString _description
@@ -2045,18 +2045,18 @@ cli::option DCommandInterface<Derived, Base>::add_option_function(
                                   type->expected);
     }
 
-    return cli::option(added);
+    return cli::DOption(added);
 }
 
 template<typename Derived,
          typename Base>
 inline
-cli::option DCommandInterface<Derived, Base>::add_flag(
+cli::DOption DCommandInterface<Derived, Base>::add_flag(
     DCString _names,
     DCString _description
 )
 {
-    return cli::option(d_arg_command_add_flag(record(),
+    return cli::DOption(d_arg_command_add_flag(record(),
                                               _names.get(),
                                               _description.get()));
 }
@@ -2065,14 +2065,14 @@ template<typename Derived,
          typename Base>
 template<typename Type>
 inline typename internal::enable_if<(!internal::is_const<Type>::value),
-                                    cli::option>::type
+                                    cli::DOption>::type
 DCommandInterface<Derived, Base>::add_flag(
     DCString _names,
     Type&    _variable,
     DCString _description
 )
 {
-    return cli::option(d_arg_command_add_flag_bound(
+    return cli::DOption(d_arg_command_add_flag_bound(
                            record(),
                            _names.get(),
                            type_traits<Type>::target(_variable),
@@ -2084,13 +2084,13 @@ template<typename Derived,
          typename Base>
 template<typename Function>
 inline
-cli::option DCommandInterface<Derived, Base>::add_flag_callback(
+cli::DOption DCommandInterface<Derived, Base>::add_flag_callback(
     DCString _names,
     Function _function,
     DCString _description
 )
 {
-    return cli::option(d_arg_command_add_flag_callback(
+    return cli::DOption(d_arg_command_add_flag_callback(
                            record(),
                            _names.get(),
                            &internal::flag_function<Function>,
@@ -2105,13 +2105,13 @@ template<typename Derived,
          typename Base>
 template<typename Function>
 inline
-cli::option DCommandInterface<Derived, Base>::add_flag_function(
+cli::DOption DCommandInterface<Derived, Base>::add_flag_function(
     DCString _names,
     Function _function,
     DCString _description
 )
 {
-    return cli::option(d_arg_command_add_flag_function_intmax(
+    return cli::DOption(d_arg_command_add_flag_function_intmax(
                            record(),
                            _names.get(),
                            &internal::count_function<Function>,
@@ -2148,12 +2148,12 @@ cli::option DCommandInterface<Derived, Base>::add_flag_function(
 template<typename Derived,
          typename Base>
 inline
-cli::option DCommandInterface<Derived, Base>::set_help_flag(
+cli::DOption DCommandInterface<Derived, Base>::set_help_flag(
     DCString _names,
     DCString _description
 )
 {
-    return cli::option(d_arg_command_set_help_flag(record(),
+    return cli::DOption(d_arg_command_set_help_flag(record(),
                                                    _names.get(),
                                                    _description.get()));
 }
@@ -2161,12 +2161,12 @@ cli::option DCommandInterface<Derived, Base>::set_help_flag(
 template<typename Derived,
          typename Base>
 inline
-cli::option DCommandInterface<Derived, Base>::set_help_all_flag(
+cli::DOption DCommandInterface<Derived, Base>::set_help_all_flag(
     DCString _names,
     DCString _description
 )
 {
-    return cli::option(d_arg_command_set_help_all_flag(record(),
+    return cli::DOption(d_arg_command_set_help_all_flag(record(),
                                                        _names.get(),
                                                        _description.get()));
 }
@@ -2174,13 +2174,13 @@ cli::option DCommandInterface<Derived, Base>::set_help_all_flag(
 template<typename Derived,
          typename Base>
 inline
-cli::option DCommandInterface<Derived, Base>::set_version_flag(
+cli::DOption DCommandInterface<Derived, Base>::set_version_flag(
     DCString _names,
     DCString _version,
     DCString _description
 )
 {
-    return cli::option(d_arg_command_set_version_flag(record(),
+    return cli::DOption(d_arg_command_set_version_flag(record(),
                                                       _names.get(),
                                                       _version.get(),
                                                       _description.get()));
@@ -2190,13 +2190,13 @@ template<typename Derived,
          typename Base>
 template<typename Function>
 inline
-typename internal::unless_string<Function, cli::option>::type DCommandInterface<Derived, Base>::set_version_flag(
+typename internal::DUnlessString<Function, cli::DOption>::type DCommandInterface<Derived, Base>::set_version_flag(
     DCString _names,
     Function _function,
     DCString _description
 )
 {
-    return cli::option(d_arg_command_set_version_fn(
+    return cli::DOption(d_arg_command_set_version_fn(
                            record(),
                            _names.get(),
                            &internal::command_text_function<Function>,
@@ -2208,14 +2208,14 @@ typename internal::unless_string<Function, cli::option>::type DCommandInterface<
 template<typename Derived,
          typename Base>
 inline
-cli::option DCommandInterface<Derived, Base>::set_config(
+cli::DOption DCommandInterface<Derived, Base>::set_config(
     DCString _names,
     DCString _default_file,
     DCString _description,
     bool     _required
 )
 {
-    return cli::option(d_arg_command_set_config(record(),
+    return cli::DOption(d_arg_command_set_config(record(),
                                                 _names.get(),
                                                 _default_file.get(),
                                                 _description.get(),
@@ -2226,7 +2226,7 @@ template<typename Derived,
          typename Base>
 inline
 bool DCommandInterface<Derived, Base>::remove_option(
-    const cli::option& _option
+    const cli::DOption& _option
 )
 {
     return d_arg_command_remove_option(record(),
@@ -2238,12 +2238,12 @@ bool DCommandInterface<Derived, Base>::remove_option(
 template<typename Derived,
          typename Base>
 inline
-cli::command DCommandInterface<Derived, Base>::add_subcommand(
+cli::DCommand DCommandInterface<Derived, Base>::add_subcommand(
     DCString _name,
     DCString _description
 )
 {
-    return cli::command(d_arg_command_add_subcommand(record(),
+    return cli::DCommand(d_arg_command_add_subcommand(record(),
                                                      _name.get(),
                                                      _description.get()));
 }
@@ -2266,7 +2266,7 @@ template<typename Derived,
          typename Base>
 inline
 bool DCommandInterface<Derived, Base>::remove_subcommand(
-    const cli::command& _subcommand
+    const cli::DCommand& _subcommand
 )
 {
     return d_arg_command_remove_subcommand(record(),
@@ -2280,33 +2280,33 @@ bool DCommandInterface<Derived, Base>::remove_subcommand(
 template<typename Derived,
          typename Base>
 inline
-cli::command DCommandInterface<Derived, Base>::get_subcommand(
+cli::DCommand DCommandInterface<Derived, Base>::get_subcommand(
     DCString _name
 ) const D_NOEXCEPT
 {
-    return cli::command(d_arg_command_subcommand(record(),
+    return cli::DCommand(d_arg_command_subcommand(record(),
                                                  _name.get()));
 }
 
 template<typename Derived,
          typename Base>
 inline
-cli::command DCommandInterface<Derived, Base>::get_subcommand(
+cli::DCommand DCommandInterface<Derived, Base>::get_subcommand(
     int _index
 ) const D_NOEXCEPT
 {
     return (_index >= 0)
-           ? cli::command(d_arg_command_subcommand_at(
+           ? cli::DCommand(d_arg_command_subcommand_at(
                               record(),
                               static_cast<std::size_t>(_index)))
-           : cli::command();
+           : cli::DCommand();
 }
 
 template<typename Derived,
          typename Base>
 inline
-cli::command DCommandInterface<Derived, Base>::get_subcommand(
-    const cli::command& _subcommand
+cli::DCommand DCommandInterface<Derived, Base>::get_subcommand(
+    const cli::DCommand& _subcommand
 ) const D_NOEXCEPT
 {
     const ::dj_arg_command* const self = record();
@@ -2325,13 +2325,13 @@ cli::command DCommandInterface<Derived, Base>::get_subcommand(
         }
     }
 
-    return cli::command();
+    return cli::DCommand();
 }
 
 template<typename Derived,
          typename Base>
 inline
-cli::command DCommandInterface<Derived, Base>::get_subcommand_no_throw(
+cli::DCommand DCommandInterface<Derived, Base>::get_subcommand_no_throw(
     DCString _name
 ) const D_NOEXCEPT
 {
@@ -2343,7 +2343,7 @@ cli::command DCommandInterface<Derived, Base>::get_subcommand_no_throw(
 template<typename Derived,
          typename Base>
 inline
-cli::command DCommandInterface<Derived, Base>::get_subcommand_ptr(
+cli::DCommand DCommandInterface<Derived, Base>::get_subcommand_ptr(
     DCString _name
 ) const D_NOEXCEPT
 {
@@ -2353,7 +2353,7 @@ cli::command DCommandInterface<Derived, Base>::get_subcommand_ptr(
 template<typename Derived,
          typename Base>
 inline
-cli::command DCommandInterface<Derived, Base>::get_subcommand_ptr(
+cli::DCommand DCommandInterface<Derived, Base>::get_subcommand_ptr(
     int _index
 ) const D_NOEXCEPT
 {
@@ -2363,8 +2363,8 @@ cli::command DCommandInterface<Derived, Base>::get_subcommand_ptr(
 template<typename Derived,
          typename Base>
 inline
-cli::command DCommandInterface<Derived, Base>::get_subcommand_ptr(
-    const cli::command& _subcommand
+cli::DCommand DCommandInterface<Derived, Base>::get_subcommand_ptr(
+    const cli::DCommand& _subcommand
 ) const D_NOEXCEPT
 {
     return get_subcommand(_subcommand);
@@ -2384,18 +2384,18 @@ cli::DOptionGroup DCommandInterface<Derived, Base>::get_option_group(
 template<typename Derived,
          typename Base>
 inline
-cli::option DCommandInterface<Derived, Base>::get_option(
+cli::DOption DCommandInterface<Derived, Base>::get_option(
     DCString _name
 ) const D_NOEXCEPT
 {
-    return cli::option(d_arg_command_option(record(),
+    return cli::DOption(d_arg_command_option(record(),
                                             _name.get()));
 }
 
 template<typename Derived,
          typename Base>
 inline
-cli::option DCommandInterface<Derived, Base>::get_option_no_throw(
+cli::DOption DCommandInterface<Derived, Base>::get_option_no_throw(
     DCString _name
 ) const D_NOEXCEPT
 {
@@ -2405,7 +2405,7 @@ cli::option DCommandInterface<Derived, Base>::get_option_no_throw(
 template<typename Derived,
          typename Base>
 inline
-cli::option DCommandInterface<Derived, Base>::operator[](
+cli::DOption DCommandInterface<Derived, Base>::operator[](
     DCString _name
 ) const D_NOEXCEPT
 {
@@ -2415,51 +2415,51 @@ cli::option DCommandInterface<Derived, Base>::operator[](
 template<typename Derived,
          typename Base>
 inline
-cli::option DCommandInterface<Derived, Base>::get_help_ptr() const D_NOEXCEPT
+cli::DOption DCommandInterface<Derived, Base>::get_help_ptr() const D_NOEXCEPT
 {
     const ::dj_arg_command* const self = record();
 
-    return cli::option((self != D_NULLPTR) ? self->help : D_NULLPTR);
+    return cli::DOption((self != D_NULLPTR) ? self->help : D_NULLPTR);
 }
 
 template<typename Derived,
          typename Base>
 inline
-cli::option DCommandInterface<Derived, Base>::get_help_all_ptr() const D_NOEXCEPT
+cli::DOption DCommandInterface<Derived, Base>::get_help_all_ptr() const D_NOEXCEPT
 {
     const ::dj_arg_command* const self = record();
 
-    return cli::option((self != D_NULLPTR) ? self->help_all : D_NULLPTR);
+    return cli::DOption((self != D_NULLPTR) ? self->help_all : D_NULLPTR);
 }
 
 template<typename Derived,
          typename Base>
 inline
-cli::option DCommandInterface<Derived, Base>::get_config_ptr() const D_NOEXCEPT
+cli::DOption DCommandInterface<Derived, Base>::get_config_ptr() const D_NOEXCEPT
 {
     const ::dj_arg_command* const self = record();
 
-    return cli::option((self != D_NULLPTR) ? self->config : D_NULLPTR);
+    return cli::DOption((self != D_NULLPTR) ? self->config : D_NULLPTR);
 }
 
 template<typename Derived,
          typename Base>
 inline
-cli::option DCommandInterface<Derived, Base>::get_version_ptr() const D_NOEXCEPT
+cli::DOption DCommandInterface<Derived, Base>::get_version_ptr() const D_NOEXCEPT
 {
     const ::dj_arg_command* const self = record();
 
-    return cli::option((self != D_NULLPTR) ? self->version : D_NULLPTR);
+    return cli::DOption((self != D_NULLPTR) ? self->version : D_NULLPTR);
 }
 
 template<typename Derived,
          typename Base>
 inline
-cli::command DCommandInterface<Derived, Base>::get_parent() const D_NOEXCEPT
+cli::DCommand DCommandInterface<Derived, Base>::get_parent() const D_NOEXCEPT
 {
     const ::dj_arg_command* const self = record();
 
-    return cli::command((self != D_NULLPTR) ? self->parent : D_NULLPTR);
+    return cli::DCommand((self != D_NULLPTR) ? self->parent : D_NULLPTR);
 }
 
 // DCommandInterface::name and kin
@@ -2555,7 +2555,7 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 template<typename Function>
-inline typename internal::unless_string<
+inline typename internal::DUnlessString<
     Function,
     typename DCommandInterface<Derived, Base>::chain_type>::type
 DCommandInterface<Derived, Base>::usage(
@@ -2573,7 +2573,7 @@ DCommandInterface<Derived, Base>::usage(
 template<typename Derived,
          typename Base>
 template<typename Function>
-inline typename internal::unless_string<
+inline typename internal::DUnlessString<
     Function,
     typename DCommandInterface<Derived, Base>::chain_type>::type
 DCommandInterface<Derived, Base>::footer(
@@ -2600,15 +2600,15 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 ) D_NOEXCEPT
 {
     return allow_extras(_allow
-                        ? extras_mode::capture
-                        : extras_mode::error);
+                        ? DExtrasMode::capture
+                        : DExtrasMode::error);
 }
 
 template<typename Derived,
          typename Base>
 inline
 typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::allow_extras(
-    extras_mode::value _mode
+    DExtrasMode::value _mode
 ) D_NOEXCEPT
 {
     d_arg_command_set_allow_extras(record(),
@@ -2634,7 +2634,7 @@ template<typename Derived,
          typename Base>
 inline
 typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::allow_config_extras(
-    config_extras_mode::value _mode
+    DConfigExtrasMode::value _mode
 ) D_NOEXCEPT
 {
     d_arg_command_set_allow_config_extras(record(),
@@ -2651,15 +2651,15 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 ) D_NOEXCEPT
 {
     return prefix_command(_prefix
-                          ? prefix_mode::on
-                          : prefix_mode::off);
+                          ? DPrefixMode::on
+                          : DPrefixMode::off);
 }
 
 template<typename Derived,
          typename Base>
 inline
 typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::prefix_command(
-    prefix_mode::value _mode
+    DPrefixMode::value _mode
 ) D_NOEXCEPT
 {
     d_arg_command_set_prefix_command(record(),
@@ -3088,7 +3088,7 @@ template<typename Derived,
          typename Base>
 inline
 typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::excludes(
-    const cli::option& _option
+    const cli::DOption& _option
 )
 {
     (void)d_arg_command_excludes_option(record(),
@@ -3101,7 +3101,7 @@ template<typename Derived,
          typename Base>
 inline
 typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::excludes(
-    const cli::command& _other
+    const cli::DCommand& _other
 )
 {
     (void)d_arg_command_excludes_command(record(),
@@ -3114,7 +3114,7 @@ template<typename Derived,
          typename Base>
 inline
 typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::needs(
-    const cli::option& _option
+    const cli::DOption& _option
 )
 {
     (void)d_arg_command_needs_option(record(),
@@ -3127,7 +3127,7 @@ template<typename Derived,
          typename Base>
 inline
 typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::needs(
-    const cli::command& _other
+    const cli::DCommand& _other
 )
 {
     (void)d_arg_command_needs_command(record(),
@@ -3140,7 +3140,7 @@ template<typename Derived,
          typename Base>
 inline
 bool DCommandInterface<Derived, Base>::remove_excludes(
-    const cli::option& _option
+    const cli::DOption& _option
 ) D_NOEXCEPT
 {
     return d_arg_command_remove_excludes_option(record(),
@@ -3151,7 +3151,7 @@ template<typename Derived,
          typename Base>
 inline
 bool DCommandInterface<Derived, Base>::remove_excludes(
-    const cli::command& _other
+    const cli::DCommand& _other
 ) D_NOEXCEPT
 {
     return d_arg_command_remove_excludes_command(record(),
@@ -3162,7 +3162,7 @@ template<typename Derived,
          typename Base>
 inline
 bool DCommandInterface<Derived, Base>::remove_needs(
-    const cli::option& _option
+    const cli::DOption& _option
 ) D_NOEXCEPT
 {
     return d_arg_command_remove_needs_option(record(),
@@ -3173,7 +3173,7 @@ template<typename Derived,
          typename Base>
 inline
 bool DCommandInterface<Derived, Base>::remove_needs(
-    const cli::command& _other
+    const cli::DCommand& _other
 ) D_NOEXCEPT
 {
     return d_arg_command_remove_needs_command(record(),
@@ -3227,9 +3227,9 @@ const ::dj_arg_config_format* DCommandInterface<Derived, Base>::get_config_forma
 template<typename Derived,
          typename Base>
 inline
-cli::option_defaults DCommandInterface<Derived, Base>::option_defaults() D_NOEXCEPT
+cli::DOptionDefaults DCommandInterface<Derived, Base>::option_defaults() D_NOEXCEPT
 {
-    return cli::option_defaults(d_arg_command_option_defaults(record()));
+    return cli::DOptionDefaults(d_arg_command_option_defaults(record()));
 }
 
 // DCommandInterface::get_required and kin
@@ -3402,7 +3402,7 @@ template<typename Derived,
 inline
 bool DCommandInterface<Derived, Base>::get_allow_extras() const D_NOEXCEPT
 {
-    return (get_allow_extras_mode() > extras_mode::ignore);
+    return (get_allow_extras_mode() > DExtrasMode::ignore);
 }
 
 template<typename Derived,
@@ -3410,7 +3410,7 @@ template<typename Derived,
 inline
 bool DCommandInterface<Derived, Base>::get_prefix_command() const D_NOEXCEPT
 {
-    return (get_prefix_command_mode() != prefix_mode::off);
+    return (get_prefix_command_mode() != DPrefixMode::off);
 }
 
 template<typename Derived,
@@ -3458,40 +3458,40 @@ std::size_t DCommandInterface<Derived, Base>::get_require_option_max() const D_N
 template<typename Derived,
          typename Base>
 inline
-extras_mode::value DCommandInterface<Derived, Base>::get_allow_extras_mode() const D_NOEXCEPT
+DExtrasMode::value DCommandInterface<Derived, Base>::get_allow_extras_mode() const D_NOEXCEPT
 {
     const ::dj_arg_command* const self = record();
 
     return (self != D_NULLPTR)
-           ? static_cast<extras_mode::value>(self->allow_extras)
-           : extras_mode::error;
+           ? static_cast<DExtrasMode::value>(self->allow_extras)
+           : DExtrasMode::error;
 }
 
 template<typename Derived,
          typename Base>
-inline config_extras_mode::value
+inline DConfigExtrasMode::value
 DCommandInterface<Derived, Base>::get_allow_config_extras() const
     D_NOEXCEPT
 {
     const ::dj_arg_command* const self = record();
 
     return (self != D_NULLPTR)
-           ? static_cast<config_extras_mode::value>(
+           ? static_cast<DConfigExtrasMode::value>(
                  self->allow_config_extras)
-           : config_extras_mode::ignore;
+           : DConfigExtrasMode::ignore;
 }
 
 template<typename Derived,
          typename Base>
-inline prefix_mode::value
+inline DPrefixMode::value
 DCommandInterface<Derived, Base>::get_prefix_command_mode() const
     D_NOEXCEPT
 {
     const ::dj_arg_command* const self = record();
 
     return (self != D_NULLPTR)
-           ? static_cast<prefix_mode::value>(self->prefix_command)
-           : prefix_mode::off;
+           ? static_cast<DPrefixMode::value>(self->prefix_command)
+           : DPrefixMode::off;
 }
 
 // DCommandInterface::get_name and kin
@@ -3523,21 +3523,21 @@ const char* DCommandInterface<Derived, Base>::get_group() const D_NOEXCEPT
 template<typename Derived,
          typename Base>
 inline
-name_list DCommandInterface<Derived, Base>::get_aliases() const D_NOEXCEPT
+DNameList DCommandInterface<Derived, Base>::get_aliases() const D_NOEXCEPT
 {
     const ::dj_arg_command* const self = record();
 
     return (self != D_NULLPTR)
-           ? name_list(self->aliases.items,
+           ? DNameList(self->aliases.items,
                        self->aliases.count)
-           : name_list();
+           : DNameList();
 }
 
 template<typename Derived,
          typename Base>
 inline
 bool DCommandInterface<Derived, Base>::check_name(
-    const text& _name
+    const DText& _name
 ) const D_NOEXCEPT
 {
     return d_arg_command_check_name(record(),
@@ -3547,11 +3547,11 @@ bool DCommandInterface<Derived, Base>::check_name(
 template<typename Derived,
          typename Base>
 inline
-name_match::value DCommandInterface<Derived, Base>::check_name_detail(
-    const text& _name
+DNameMatch::value DCommandInterface<Derived, Base>::check_name_detail(
+    const DText& _name
 ) const D_NOEXCEPT
 {
-    return static_cast<name_match::value>(
+    return static_cast<DNameMatch::value>(
                d_arg_command_check_name_detail(record(),
                                                _name));
 }
@@ -3609,7 +3609,7 @@ template<typename Derived,
          typename Base>
 inline
 bool DCommandInterface<Derived, Base>::got_subcommand(
-    const cli::command& _subcommand
+    const cli::DCommand& _subcommand
 ) const D_NOEXCEPT
 {
     return d_arg_command_got_subcommand(record(),
@@ -3630,7 +3630,7 @@ bool DCommandInterface<Derived, Base>::got_subcommand(
 template<typename Derived,
          typename Base>
 inline
-DBasicHandleList<cli::command, ::dj_arg_command> DCommandInterface<Derived, Base>::get_subcommands() const D_NOEXCEPT
+DBasicHandleList<cli::DCommand, ::dj_arg_command> DCommandInterface<Derived, Base>::get_subcommands() const D_NOEXCEPT
 {
     const ::dj_arg_command* const self = record();
 
@@ -3672,9 +3672,9 @@ std::size_t DCommandInterface<Derived, Base>::remaining_size(
 template<typename Derived,
          typename Base>
 inline
-std::vector<cli::option> DCommandInterface<Derived, Base>::get_options() const
+std::vector<cli::DOption> DCommandInterface<Derived, Base>::get_options() const
 {
-    std::vector<cli::option> options;
+    std::vector<cli::DOption> options;
 
     internal::raise_out_of_memory(d_arg_command_each_option(
                                       record(),
@@ -3688,12 +3688,12 @@ template<typename Derived,
          typename Base>
 template<typename Filter>
 inline
-std::vector<cli::option> DCommandInterface<Derived, Base>::get_options(
+std::vector<cli::DOption> DCommandInterface<Derived, Base>::get_options(
     Filter _filter
 ) const
 {
-    const std::vector<cli::option> options = get_options();
-    std::vector<cli::option>       kept;
+    const std::vector<cli::DOption> options = get_options();
+    std::vector<cli::DOption>       kept;
 
     // each option the filter keeps
     for (std::size_t index = 0u;
@@ -3714,12 +3714,12 @@ template<typename Derived,
          typename Base>
 template<typename Filter>
 inline
-std::vector<cli::command> DCommandInterface<Derived, Base>::get_subcommands(
+std::vector<cli::DCommand> DCommandInterface<Derived, Base>::get_subcommands(
     Filter _filter
 ) const
 {
     const ::dj_arg_command* const self = record();
-    std::vector<cli::command>    kept;
+    std::vector<cli::DCommand>    kept;
 
     // each subcommand the filter keeps
     for (std::size_t index = 0u;
@@ -3727,7 +3727,7 @@ std::vector<cli::command> DCommandInterface<Derived, Base>::get_subcommands(
            (index < self->subcommands.count) );
          ++index)
     {
-        const cli::command subcommand(self->subcommands.items[index]);
+        const cli::DCommand subcommand(self->subcommands.items[index]);
 
         // kept, when the filter says so
         if (_filter(subcommand))
@@ -3796,7 +3796,7 @@ std::string DCommandInterface<Derived, Base>::get_display_name(
     bool _with_aliases
 ) const
 {
-    internal::scratch written;
+    internal::DScratch written;
     const int         result = d_arg_command_display_name(record(),
                                                           _with_aliases,
                                                           written.get());
@@ -3853,11 +3853,11 @@ template<typename Derived,
 inline
 std::string DCommandInterface<Derived, Base>::help(
     DCString         _prefix,
-    help_mode::value _mode
+    DHelpMode::value _mode
 ) const
 {
     std::string       written;
-    const cli::status result = help(string_sink(written),
+    const cli::DStatus result = help(string_sink(written),
                                     _prefix,
                                     _mode);
 
@@ -3869,14 +3869,14 @@ std::string DCommandInterface<Derived, Base>::help(
 template<typename Derived,
          typename Base>
 inline
-cli::status DCommandInterface<Derived, Base>::help(
+cli::DStatus DCommandInterface<Derived, Base>::help(
     ::dj_pack_sink   _sink,
     DCString         _prefix,
-    help_mode::value _mode
+    DHelpMode::value _mode
 ) const
 {
-    return cli::status(d_arg_help(record(),
-                                  text(_prefix.get()),
+    return cli::DStatus(d_arg_help(record(),
+                                  DText(_prefix.get()),
                                   static_cast<int>(_mode),
                                   _sink));
 }
@@ -3895,8 +3895,8 @@ std::string DCommandInterface<Derived, Base>::config_to_str(
 ) const
 {
     return config_to_str(_default_also
-                         ? config_output_mode::all_defaults
-                         : config_output_mode::active,
+                         ? DConfigOutputMode::all_defaults
+                         : DConfigOutputMode::active,
                          _write_description);
 }
 
@@ -3904,7 +3904,7 @@ template<typename Derived,
          typename Base>
 inline
 std::string DCommandInterface<Derived, Base>::config_to_str(
-    config_output_mode::value _mode,
+    DConfigOutputMode::value _mode,
     bool                      _write_description
 ) const
 {
@@ -3937,12 +3937,12 @@ void DCommandInterface<Derived, Base>::clear() D_NOEXCEPT
 template<typename Derived,
          typename Base>
 inline
-cli::status DCommandInterface<Derived, Base>::fail(
-    const cli::status& _status,
+cli::DStatus DCommandInterface<Derived, Base>::fail(
+    const cli::DStatus& _status,
     DCString           _message
 ) const
 {
-    return cli::status((_message.get() != D_NULLPTR)
+    return cli::DStatus((_message.get() != D_NULLPTR)
                        ? d_arg_command_fail(record(),
                                             _status.code(),
                                             "%s",
@@ -3955,11 +3955,11 @@ cli::status DCommandInterface<Derived, Base>::fail(
 template<typename Derived,
          typename Base>
 inline
-cli::status DCommandInterface<Derived, Base>::fail_runtime(
+cli::DStatus DCommandInterface<Derived, Base>::fail_runtime(
     int _exit_code
 ) const
 {
-    return cli::status(d_arg_command_fail_runtime(record(),
+    return cli::DStatus(d_arg_command_fail_runtime(record(),
                                                   _exit_code));
 }
 
@@ -3968,58 +3968,58 @@ cli::status DCommandInterface<Derived, Base>::fail_runtime(
 // command::command / operator-> / operator* / get / valid
 //   The handle; a parser's root, given the parser.
 inline
-command::command() D_NOEXCEPT
-    : DCommandInterface<command, internal::DCommandHandle>()
+DCommand::DCommand() D_NOEXCEPT
+    : DCommandInterface<DCommand, internal::DCommandHandle>()
 {}
 
 inline
-command::command(
+DCommand::DCommand(
     ::dj_arg_command* _command
 ) D_NOEXCEPT
-    : DCommandInterface<command, internal::DCommandHandle>(
+    : DCommandInterface<DCommand, internal::DCommandHandle>(
           internal::DCommandHandle(_command))
 {}
 
 inline
-command::command(
+DCommand::DCommand(
     ::dj_arg_parser& _parser
 ) D_NOEXCEPT
-    : DCommandInterface<command, internal::DCommandHandle>(
+    : DCommandInterface<DCommand, internal::DCommandHandle>(
           internal::DCommandHandle(&_parser.command))
 {}
 
 inline
-command* command::operator->() D_NOEXCEPT
+DCommand* DCommand::operator->() D_NOEXCEPT
 {
     return this;
 }
 
 inline
-const command* command::operator->() const D_NOEXCEPT
+const DCommand* DCommand::operator->() const D_NOEXCEPT
 {
     return this;
 }
 
 inline
-command& command::operator*() D_NOEXCEPT
+DCommand& DCommand::operator*() D_NOEXCEPT
 {
     return *this;
 }
 
 inline
-const command& command::operator*() const D_NOEXCEPT
+const DCommand& DCommand::operator*() const D_NOEXCEPT
 {
     return *this;
 }
 
 inline
-::dj_arg_command* command::get() const D_NOEXCEPT
+::dj_arg_command* DCommand::get() const D_NOEXCEPT
 {
     return record();
 }
 
 inline
-bool command::valid() const D_NOEXCEPT
+bool DCommand::valid() const D_NOEXCEPT
 {
     return (record() != D_NULLPTR);
 }
@@ -4030,14 +4030,14 @@ bool command::valid() const D_NOEXCEPT
 //   The handle, its own type for CLI11's arrow and star.
 inline
 DOptionGroup::DOptionGroup() D_NOEXCEPT
-    : command()
+    : DCommand()
 {}
 
 inline
 DOptionGroup::DOptionGroup(
     ::dj_arg_command* _group
 ) D_NOEXCEPT
-    : command(_group)
+    : DCommand(_group)
 {}
 
 inline
@@ -4068,19 +4068,19 @@ const DOptionGroup& DOptionGroup::operator*() const D_NOEXCEPT
 //   The C moves; several options moved one at a time, in order, as CLI11's
 // add_options moves them.
 inline
-cli::option DOptionGroup::add_option(
-    const cli::option& _option
+cli::DOption DOptionGroup::add_option(
+    const cli::DOption& _option
 )
 {
     return (d_arg_command_group_add_option(get(),
                                            _option.get()) == D_ARG_OK)
            ? _option
-           : cli::option();
+           : cli::DOption();
 }
 
 inline
 void DOptionGroup::add_options(
-    const cli::option& _option
+    const cli::DOption& _option
 )
 {
     (void)add_option(_option);
@@ -4093,8 +4093,8 @@ void DOptionGroup::add_options(
 template<typename... Options>
 inline
 void DOptionGroup::add_options(
-    const cli::option& _first,
-    const cli::option& _second,
+    const cli::DOption& _first,
+    const cli::DOption& _second,
     const Options&...  _rest
 )
 {
@@ -4108,15 +4108,15 @@ void DOptionGroup::add_options(
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 inline
-cli::command DOptionGroup::add_subcommand(
-    const cli::command& _subcommand
+cli::DCommand DOptionGroup::add_subcommand(
+    const cli::DCommand& _subcommand
 )
 {
     return (d_arg_command_group_add_subcommand(get(),
                                                _subcommand.get())
             == D_ARG_OK)
            ? _subcommand
-           : cli::command();
+           : cli::DCommand();
 }
 
 // 6.5    Comparing handles
@@ -4125,8 +4125,8 @@ cli::command DOptionGroup::add_subcommand(
 //   By record.
 inline
 bool operator==(
-    const command& _first,
-    const command& _second
+    const DCommand& _first,
+    const DCommand& _second
 ) D_NOEXCEPT
 {
     return (_first.get() == _second.get());
@@ -4134,8 +4134,8 @@ bool operator==(
 
 inline
 bool operator!=(
-    const command& _first,
-    const command& _second
+    const DCommand& _first,
+    const DCommand& _second
 ) D_NOEXCEPT
 {
     return (_first.get() != _second.get());
@@ -4146,22 +4146,22 @@ bool operator!=(
 // trigger_on / trigger_off
 //   The C calls, given one target's record or a vector's records, in order.
 inline
-cli::status trigger_on(
-    const command& _trigger,
-    const command& _target
+cli::DStatus trigger_on(
+    const DCommand& _trigger,
+    const DCommand& _target
 )
 {
     ::dj_arg_command* const target = _target.get();
 
-    return cli::status(d_arg_command_trigger_on(_trigger.get(),
+    return cli::DStatus(d_arg_command_trigger_on(_trigger.get(),
                                                 &target,
                                                 1u));
 }
 
 inline
-cli::status trigger_on(
-    const command&              _trigger,
-    const std::vector<command>& _targets
+cli::DStatus trigger_on(
+    const DCommand&              _trigger,
+    const std::vector<DCommand>& _targets
 )
 {
     std::vector< ::dj_arg_command*> targets;
@@ -4176,29 +4176,29 @@ cli::status trigger_on(
         targets.push_back(_targets[index].get());
     }
 
-    return cli::status(d_arg_command_trigger_on(
+    return cli::DStatus(d_arg_command_trigger_on(
                            _trigger.get(),
                            targets.empty() ? D_NULLPTR : &targets[0],
                            targets.size()));
 }
 
 inline
-cli::status trigger_off(
-    const command& _trigger,
-    const command& _target
+cli::DStatus trigger_off(
+    const DCommand& _trigger,
+    const DCommand& _target
 )
 {
     ::dj_arg_command* const target = _target.get();
 
-    return cli::status(d_arg_command_trigger_off(_trigger.get(),
+    return cli::DStatus(d_arg_command_trigger_off(_trigger.get(),
                                                  &target,
                                                  1u));
 }
 
 inline
-cli::status trigger_off(
-    const command&              _trigger,
-    const std::vector<command>& _targets
+cli::DStatus trigger_off(
+    const DCommand&              _trigger,
+    const std::vector<DCommand>& _targets
 )
 {
     std::vector< ::dj_arg_command*> targets;
@@ -4213,7 +4213,7 @@ cli::status trigger_off(
         targets.push_back(_targets[index].get());
     }
 
-    return cli::status(d_arg_command_trigger_off(
+    return cli::DStatus(d_arg_command_trigger_off(
                            _trigger.get(),
                            targets.empty() ? D_NULLPTR : &targets[0],
                            targets.size()));
@@ -4224,44 +4224,44 @@ cli::status trigger_off(
 // CLI11's OptionNotFound for deprecate_option, which C records, and a new
 // retired option for retire_option.
 inline
-cli::status deprecate_option(
-    const option& _option,
+cli::DStatus deprecate_option(
+    const DOption& _option,
     DCString      _replacement
 )
 {
-    return cli::status(d_arg_command_deprecate_option(_option.get(),
+    return cli::DStatus(d_arg_command_deprecate_option(_option.get(),
                                                       _replacement.get()));
 }
 
 inline
-cli::status deprecate_option(
-    const command& _command,
+cli::DStatus deprecate_option(
+    const DCommand& _command,
     DCString       _name,
     DCString       _replacement
 )
 {
-    return cli::status(d_arg_command_deprecate_option_name(_command.get(),
+    return cli::DStatus(d_arg_command_deprecate_option_name(_command.get(),
                                                            _name.get(),
                                                            _replacement.get()));
 }
 
 inline
-option retire_option(
-    const command& _command,
-    const option&  _option
+DOption retire_option(
+    const DCommand& _command,
+    const DOption&  _option
 )
 {
-    return option(d_arg_command_retire_option(_command.get(),
+    return DOption(d_arg_command_retire_option(_command.get(),
                                               _option.get()));
 }
 
 inline
-option retire_option(
-    const command& _command,
+DOption retire_option(
+    const DCommand& _command,
     DCString       _name
 )
 {
-    return option(d_arg_command_retire_option_name(_command.get(),
+    return DOption(d_arg_command_retire_option_name(_command.get(),
                                                    _name.get()));
 }
 
@@ -4360,8 +4360,8 @@ int internal::DCommandCall<Function>::operator()() const
     const int kind = internal::call_kind0<Function>::value;
 
     D_INTERNAL_ARG_ASSERT_DEPENDENT(
-        ( (kind == internal::result_kind::none)   ||
-          (kind == internal::result_kind::status) ),
+        ( (kind == internal::DResultKind::none)   ||
+          (kind == internal::DResultKind::status) ),
         "a command callback returns nothing or a status" );
 
     return internal::call_status<kind>::call(*m_function);
@@ -4398,8 +4398,8 @@ int internal::DPreparseCall<Function>::operator()() const
     const int kind = internal::call_kind1<Function, std::size_t>::value;
 
     D_INTERNAL_ARG_ASSERT_DEPENDENT(
-        ( (kind == internal::result_kind::none)   ||
-          (kind == internal::result_kind::status) ),
+        ( (kind == internal::DResultKind::none)   ||
+          (kind == internal::DResultKind::status) ),
         "a pre-parse callback returns nothing or a status" );
 
     std::size_t remaining = m_remaining;
@@ -4436,7 +4436,7 @@ int internal::command_text_function(
 
     return internal::guard(internal::DTextCall<Function>(_sink,
                                                          _context),
-                           internal::conversion_failure(D_NULLPTR));
+                           internal::DConversionFailure(D_NULLPTR));
 }
 
 // internal::DFailureCall / failure_function
@@ -4460,8 +4460,8 @@ template<typename Function>
 inline
 int internal::DFailureCall<Function>::operator()() const
 {
-    const cli::command failed(const_cast< ::dj_arg_command*>(m_command));
-    const cli::error   report(*m_error);
+    const cli::DCommand failed(const_cast< ::dj_arg_command*>(m_command));
+    const cli::DError   report(*m_error);
 
     return write((*m_function)(failed,
                                report));
@@ -4474,7 +4474,7 @@ int internal::DFailureCall<Function>::write(
     const Result& _result
 ) const
 {
-    const text written(_result);
+    const DText written(_result);
 
     return d_arg_sink_write(m_sink,
                             written.data(),
@@ -4494,7 +4494,7 @@ int internal::failure_function(
                                                             _error,
                                                             _sink,
                                                             _context),
-                           internal::conversion_failure(D_NULLPTR));
+                           internal::DConversionFailure(D_NULLPTR));
 }
 
 // internal::DFlagCall / flag_function
@@ -4514,8 +4514,8 @@ int internal::DFlagCall<Function>::operator()() const
     const int kind = internal::call_kind0<Function>::value;
 
     D_INTERNAL_ARG_ASSERT_DEPENDENT(
-        ( (kind == internal::result_kind::none)   ||
-          (kind == internal::result_kind::status) ),
+        ( (kind == internal::DResultKind::none)   ||
+          (kind == internal::DResultKind::status) ),
         "a flag callback returns nothing or a status" );
 
     return internal::call_status<kind>::call(*m_function);
@@ -4532,7 +4532,7 @@ int internal::flag_function(
     (void)_count;
 
     return internal::guard(internal::DFlagCall<Function>(_context),
-                           internal::callback_failure(
+                           internal::DCallbackFailure(
                                _option,
                                D_ARG_ERROR_CONVERSION));
 }
@@ -4541,7 +4541,7 @@ int internal::flag_function(
 //   The function called with the count.
 template<typename Function>
 inline
-internal::count_call<Function>::count_call(
+internal::DCountCall<Function>::DCountCall(
     flag_count _count,
     void*      _context
 ) D_NOEXCEPT
@@ -4551,13 +4551,13 @@ internal::count_call<Function>::count_call(
 
 template<typename Function>
 inline
-int internal::count_call<Function>::operator()() const
+int internal::DCountCall<Function>::operator()() const
 {
     const int kind = internal::call_kind1<Function, flag_count>::value;
 
     D_INTERNAL_ARG_ASSERT_DEPENDENT(
-        ( (kind == internal::result_kind::none)   ||
-          (kind == internal::result_kind::status) ),
+        ( (kind == internal::DResultKind::none)   ||
+          (kind == internal::DResultKind::status) ),
         "a flag function returns nothing or a status" );
 
     flag_count count = m_count;
@@ -4574,9 +4574,9 @@ int internal::count_function(
     void*            _context
 )
 {
-    return internal::guard(internal::count_call<Function>(_count,
+    return internal::guard(internal::DCountCall<Function>(_count,
                                                           _context),
-                           internal::callback_failure(
+                           internal::DCallbackFailure(
                                _option,
                                D_ARG_ERROR_CONVERSION));
 }
@@ -4608,8 +4608,8 @@ int internal::DTypedCall<Type, Function>::operator()() const
     const int kind = internal::call_kind1<Function, const Type>::value;
 
     D_INTERNAL_ARG_ASSERT_DEPENDENT(
-        ( (kind == internal::result_kind::none)   ||
-          (kind == internal::result_kind::status) ),
+        ( (kind == internal::DResultKind::none)   ||
+          (kind == internal::DResultKind::status) ),
         "an option function returns nothing or a status" );
 
     Type                          value   = Type();
@@ -4650,7 +4650,7 @@ int internal::typed_function(
                                                                 _results,
                                                                 _count,
                                                                 _context),
-                           internal::callback_failure(
+                           internal::DCallbackFailure(
                                _option,
                                D_ARG_ERROR_CONVERSION));
 }
@@ -4711,7 +4711,7 @@ internal::DRemainingCollect::DRemainingCollect(
 inline
 int internal::DRemainingCollect::operator()() const
 {
-    m_list->push_back(text(m_extra->text).str());
+    m_list->push_back(DText(m_extra->text).str());
 
     return D_ARG_OK;
 }
@@ -4724,7 +4724,7 @@ int internal::remaining_visit(
 {
     return internal::guard(internal::DRemainingCollect(_extra,
                                                        _context),
-                           internal::fallback<int>(
+                           internal::DFallback<int>(
                                D_ARG_ERROR_OUT_OF_MEMORY));
 }
 
@@ -4736,13 +4736,13 @@ internal::DOptionCollect::DOptionCollect(
     void*           _context
 ) D_NOEXCEPT
     : m_option(_option),
-      m_list(static_cast<std::vector<cli::option>*>(_context))
+      m_list(static_cast<std::vector<cli::DOption>*>(_context))
 {}
 
 inline
 int internal::DOptionCollect::operator()() const
 {
-    m_list->push_back(cli::option(m_option));
+    m_list->push_back(cli::DOption(m_option));
 
     return D_ARG_OK;
 }
@@ -4755,7 +4755,7 @@ int internal::option_visit(
 {
     return internal::guard(internal::DOptionCollect(_option,
                                                     _context),
-                           internal::fallback<int>(
+                           internal::DFallback<int>(
                                D_ARG_ERROR_OUT_OF_MEMORY));
 }
 
@@ -4773,7 +4773,7 @@ internal::DGroupCollect::DGroupCollect(
 inline
 int internal::DGroupCollect::operator()() const
 {
-    m_list->push_back(text(m_group).str());
+    m_list->push_back(DText(m_group).str());
 
     return D_ARG_OK;
 }
@@ -4786,7 +4786,7 @@ int internal::group_visit(
 {
     return internal::guard(internal::DGroupCollect(_group,
                                                    _context),
-                           internal::fallback<int>(
+                           internal::DFallback<int>(
                                D_ARG_ERROR_OUT_OF_MEMORY));
 }
 

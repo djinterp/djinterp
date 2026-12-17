@@ -1,52 +1,58 @@
 /*******************************************************************************
 * djinterp [container]                                 hierarchical_iterator.hpp
 *
-*   The foundational HIERARCHICAL iterator: a flattening traversal that
-* unfolds
-* one level of nesting.  Where the flat iterator visits a container's own leaf
-* positions, this visits the leaves BENEATH a node summand - given a container
-* whose elements are themselves containers (the formal T = tau + F[T], with
-* F[T]
+* DHierarchicalIterator: a forward walk over the leaves of nested ranges.
+*   The foundational hierarchical iterator: a flattening traversal that unfolds
+* one level of nesting. Where the flat iterator visits a container's own leaf
+* positions, this visits the leaves beneath a node summand - given a container
+* whose elements are themselves containers (the formal T = tau + F[T], with F[T]
 * the node summand, a container of components), it enumerates the leaves of
-* every
-* inner range in turn, skipping empty ones. Applied where the inner elements
-* are
-* leaves it flattens a depth-2 structure to its elements; deeper nesting
-* unfolds a
-* level at a time.
-*
+* every inner range in turn, skipping empty ones. Applied where the inner
+* elements are leaves it flattens a depth-2 structure to its elements; deeper
+* nesting unfolds a level at a time.
 *   It realises the iterability axes as the flat iterator does, within the
-* limits
-* nesting imposes (the spec, Iterability):
-*     STAGE. Observation and comparison are D_CONSTEXPR. Advancing must skip
+* limits nesting imposes (the spec, Iterability):
+*     Stage.   Observation and comparison are D_CONSTEXPR. Advancing must skip
 *              past exhausted and empty inner ranges - a loop - so the
-*            traversal is
-*              constexpr from C++14 (relaxed constexpr) and a runtime
-*            operation
-*              before that; there is no cheaper functional form, since
-*            locating the
-*              next leaf is inherently a search.
-*     MODE. Constness follows the outer iterator - a const outer iterator
-*   yields
-*              const leaves - and may additionally be FORCED const by the type
-*              parameter, giving a read-only traversal over a mutable
-*            structure.
-*
+*              traversal is constexpr from C++14 (relaxed constexpr) and a
+*              runtime operation before that; there is no cheaper functional
+*              form, since locating the next leaf is inherently a search.
+*     Mode.    Constness follows the outer iterator - a const outer iterator
+*              yields const leaves - and may additionally be forced const by
+*              the type parameter, giving a read-only traversal over a mutable
+*              structure.
 *   The category is forward: a flattening admits neither random access nor a
-* cheap
-* step backward.
+* cheap step backward.
+*   Portability. C++11 baseline. Observation and comparison are constexpr
+* throughout; traversal and construction are constexpr from C++14.
 *
-*   PORTABILITY:
-*   C++11 baseline. Observation and comparison are constexpr throughout;
-* traversal
-* and construction are constexpr from C++14.
+* HOW TO USE
+* ----------
+*   Include it and walk a container of containers with
+* make_hierarchical_view(outer) (make_const_hierarchical_view for read-only);
+* empty inner ranges are skipped.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/iterator/hierarchical_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  RANGE WRAPPER + FACTORIES
+    -------------------------
+*/
 
 #ifndef DJINTERP_CONTAINER_ITERATOR_HIERARCHICAL_ITERATOR_HPP
 #define DJINTERP_CONTAINER_ITERATOR_HIERARCHICAL_ITERATOR_HPP 1
@@ -58,12 +64,12 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <iterator>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::ptrdiff_t
+#include <iterator>     // std::begin, std::end, std::forward_iterator_tag
+#include <type_traits>  // std::remove_reference, std::conditional
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"   // D_CONSTEXPR, NS_*, feature macros
+#include "../../djinterp.hpp"  // framework root
 
 
 NS_DJINTERP
@@ -98,25 +104,28 @@ public:
     using difference_type   = std::ptrdiff_t;
     using iterator_category = std::forward_iterator_tag;
 
-    // ------------------------------------------------------------------
-    //  construction
-    // ------------------------------------------------------------------
+    // construction
 
     // hierarchical_iterator (default)
     //   a singular past-the-end iterator.
     DHierarchicalIterator()
-        : m_outer(), m_outer_end(), m_inner()
+        : m_outer(),
+          m_outer_end(),
+          m_inner()
     {}
 
     // hierarchical_iterator (range)
     //   an iterator at the first leaf of [_outer, _outer_end), skipping any
     // leading empty inner ranges. (Constexpr from C++14 - it settles by
     // looping.)
-    D_CONSTEXPR_CPP14 DHierarchicalIterator(
+    D_CONSTEXPR_CPP14
+    DHierarchicalIterator(
         OuterIter _outer,
         OuterIter _outer_end
     )
-        : m_outer(_outer), m_outer_end(_outer_end), m_inner()
+        : m_outer(_outer),
+          m_outer_end(_outer_end),
+          m_inner()
     {
         if (m_outer != m_outer_end)
         {
@@ -126,13 +135,12 @@ public:
         m_settle();
     }
 
-    // ------------------------------------------------------------------
-    //  access (observing - constexpr throughout)
-    // ------------------------------------------------------------------
+    // access (observing - constexpr throughout)
 
     // operator*
     //   the current leaf (settable when non-const and the outer iterator is).
-    constexpr reference operator*() const
+    constexpr
+    reference operator*() const
     {
         return static_cast<reference>(*m_inner);
     }
@@ -144,13 +152,12 @@ public:
         return &(*m_inner);
     }
 
-    // ------------------------------------------------------------------
-    //  traversal (constexpr from C++14)
-    // ------------------------------------------------------------------
+    // traversal (constexpr from C++14)
 
     // operator++ (pre)
     //   advances to the next leaf, crossing inner-range boundaries as needed.
-    D_CONSTEXPR_CPP14 DHierarchicalIterator& operator++()
+    D_CONSTEXPR_CPP14
+    DHierarchicalIterator& operator++()
     {
         ++m_inner;
         m_settle();
@@ -159,7 +166,10 @@ public:
     }
 
     // operator++ (post)
-    D_CONSTEXPR_CPP14 DHierarchicalIterator operator++(int)
+    D_CONSTEXPR_CPP14
+    DHierarchicalIterator operator++(
+        int
+    )
     {
         DHierarchicalIterator _tmp(*this);
         ++(*this);
@@ -167,14 +177,15 @@ public:
         return _tmp;
     }
 
-    // ------------------------------------------------------------------
-    //  comparison (constexpr throughout)
-    // ------------------------------------------------------------------
+    // comparison (constexpr throughout)
 
     // operator==
     //   two iterators are equal when they rest on the same outer position and,
     // unless both are at the end, the same inner position.
-    constexpr bool operator==(const DHierarchicalIterator& _o) const
+    constexpr
+    bool operator==(
+        const DHierarchicalIterator& _o
+    ) const
     {
         return (    m_outer == _o.m_outer
                  && (    m_outer == m_outer_end
@@ -182,7 +193,10 @@ public:
     }
 
     // operator!=
-    constexpr bool operator!=(const DHierarchicalIterator& _o) const
+    constexpr
+    bool operator!=(
+        const DHierarchicalIterator& _o
+    ) const
     {
         return !(*this == _o);
     }
@@ -191,7 +205,8 @@ private:
     // settle
     //   advances past exhausted / empty inner ranges until either a leaf is in
     // view or the outer range is spent.
-    D_CONSTEXPR_CPP14 void m_settle()
+    D_CONSTEXPR_CPP14
+    void m_settle()
     {
         while (    m_outer != m_outer_end
                 && m_inner == std::end(*m_outer) )
@@ -217,9 +232,10 @@ template<typename OuterIter,
          bool     Const = false>
 using hierarchical_iterator = DHierarchicalIterator<OuterIter, Const>;
 
-// ===========================================================================
-//  range wrapper + factories
-// ===========================================================================
+
+//==============================================================================
+// 1.  RANGE WRAPPER + FACTORIES
+//==============================================================================
 
 // DHierarchicalView
 //   class: a lightweight range over the flattened leaves of a container of
@@ -237,21 +253,26 @@ public:
     using iterator = DHierarchicalIterator<outer_iterator, Const>;
 
     // hierarchical_view (container)
-    explicit DHierarchicalView(Container& _c)
+    explicit
+    DHierarchicalView(
+        Container& _c
+    )
         : m_begin(std::begin(_c)),
           m_end(std::end(_c))
     {}
 
     // begin
     //   an iterator at the first leaf.
-    D_CONSTEXPR_CPP14 iterator begin() const
+    D_CONSTEXPR_CPP14
+    iterator begin() const
     {
         return iterator(m_begin, m_end);
     }
 
     // end
     //   the past-the-end iterator.
-    D_CONSTEXPR_CPP14 iterator end() const
+    D_CONSTEXPR_CPP14
+    iterator end() const
     {
         return iterator(m_end, m_end);
     }
@@ -271,7 +292,8 @@ using hierarchical_view = DHierarchicalView<Container, Const>;
 // _outer_end).
 template<typename OuterIter>
 D_CONSTEXPR_CPP14
-DHierarchicalIterator<OuterIter, false> make_hierarchical_iterator(
+DHierarchicalIterator<OuterIter, false>
+make_hierarchical_iterator(
     OuterIter _outer,
     OuterIter _outer_end
 )
@@ -282,7 +304,8 @@ DHierarchicalIterator<OuterIter, false> make_hierarchical_iterator(
 // make_hierarchical_view
 //   factory: a flattened range over _c.
 template<typename Container>
-DHierarchicalView<Container, false> make_hierarchical_view(
+DHierarchicalView<Container, false>
+make_hierarchical_view(
     Container& _c
 )
 {
@@ -292,7 +315,8 @@ DHierarchicalView<Container, false> make_hierarchical_view(
 // make_const_hierarchical_view
 //   factory: a read-only flattened range over _c.
 template<typename Container>
-DHierarchicalView<Container, true> make_const_hierarchical_view(
+DHierarchicalView<Container, true>
+make_const_hierarchical_view(
     Container& _c
 )
 {

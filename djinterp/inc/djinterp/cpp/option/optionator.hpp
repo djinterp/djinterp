@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/option/optionator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -152,7 +152,7 @@ NS_DJINTERP
 // 1.1    Configuration detection
 //------------------------------------------------------------------------------
 // 1.1.1
-// configures
+// DConfigures
 //   trait: the option-configuration adapter for a stage tag.  Pattern-C
 // opt-in - a stage becomes option-configurable by specializing this for
 // its tag.  The primary is left UNDEFINED so an unconfigured tag is a
@@ -575,6 +575,7 @@ NS_INTERNAL
         // (take / take_while) marks the fold done
         while (true)
         {
+            // a consumer that is done takes no more
             if (state.is_done())
             {
                 break;
@@ -582,6 +583,7 @@ NS_INTERNAL
 
             auto step = _producer();
 
+            // a producer with nothing left ends the drive
             if (!step.has_value)
             {
                 break;
@@ -701,6 +703,7 @@ NS_INTERNAL
             Stage _stage
         ) const
         {
+            // the identity seed is replaced, any other chain composed
             if constexpr (std::is_same<Xform,
                           DIdentityXform>::value)
             {
@@ -878,6 +881,7 @@ operator|(
 
     auto produced = _stage.template build<Set>();
 
+    // a transducer extends the chain
     if constexpr (is_transducer<decltype(produced)>::value)
     {
         return _chain.through(std::move(produced));

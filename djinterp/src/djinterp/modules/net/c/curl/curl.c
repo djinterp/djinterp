@@ -23,7 +23,7 @@
 * path:      /src/djinterp/modules/net/c/curl/curl.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/curl/curl.h"  // corresponding header
 // std
@@ -38,7 +38,8 @@
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_trim
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // d_net_line_chomp
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, SIZE_MAX
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
+                                                             // SIZE_MAX
 
 #if (D_INTERNAL_CURL == 1)
     // libcurl
@@ -755,6 +756,47 @@ d_internal_curl_then_text(
                                                    _text);
 }
 
+// D_INTERNAL_CURL_HTTP_<VERSION>
+//   constant: libcurl's value for each HTTP version its headers may predate:
+// the CURL_HTTP_VERSION_* value where the headers name it, -1 where they do
+// not, which d_internal_curl_http_version gives back as unsupported. Chosen
+// here, whole, so that the function's switch has every case in every build.
+// D_INTERNAL_CURL_HTTP_2
+//   constant: libcurl's value for HTTP/2, or -1.
+#if (LIBCURL_VERSION_NUM >= 0x072100)
+    #define D_INTERNAL_CURL_HTTP_2       CURL_HTTP_VERSION_2_0
+#else
+    #define D_INTERNAL_CURL_HTTP_2       (-1)
+#endif  // 7.33.0
+// D_INTERNAL_CURL_HTTP_2_TLS
+//   constant: libcurl's value for HTTP/2 over TLS alone, or -1.
+#if (LIBCURL_VERSION_NUM >= 0x072F00)
+    #define D_INTERNAL_CURL_HTTP_2_TLS   CURL_HTTP_VERSION_2TLS
+#else
+    #define D_INTERNAL_CURL_HTTP_2_TLS   (-1)
+#endif  // 7.47.0
+// D_INTERNAL_CURL_HTTP_2_PRIOR
+//   constant: libcurl's value for HTTP/2 with prior knowledge, or -1.
+#if (LIBCURL_VERSION_NUM >= 0x073100)
+    #define D_INTERNAL_CURL_HTTP_2_PRIOR CURL_HTTP_VERSION_2_PRIOR_KNOWLEDGE
+#else
+    #define D_INTERNAL_CURL_HTTP_2_PRIOR (-1)
+#endif  // 7.49.0
+// D_INTERNAL_CURL_HTTP_3
+//   constant: libcurl's value for HTTP/3, or -1.
+#if (LIBCURL_VERSION_NUM >= 0x074200)
+    #define D_INTERNAL_CURL_HTTP_3       CURL_HTTP_VERSION_3
+#else
+    #define D_INTERNAL_CURL_HTTP_3       (-1)
+#endif  // 7.66.0
+// D_INTERNAL_CURL_HTTP_3_ONLY
+//   constant: libcurl's value for HTTP/3 alone, or -1.
+#if (LIBCURL_VERSION_NUM >= 0x075800)
+    #define D_INTERNAL_CURL_HTTP_3_ONLY  CURL_HTTP_VERSION_3ONLY
+#else
+    #define D_INTERNAL_CURL_HTTP_3_ONLY  (-1)
+#endif  // 7.88.0
+
 /**
  * @brief Gives libcurl's value for an HTTP version the options ask for.
  *
@@ -778,30 +820,20 @@ d_internal_curl_http_version(
         case D_CURL_HTTP_1_1:
             return (long)CURL_HTTP_VERSION_1_1;
 
-#if (LIBCURL_VERSION_NUM >= 0x072100)
         case D_CURL_HTTP_2:
-            return (long)CURL_HTTP_VERSION_2_0;
-#endif  // 7.33.0
+            return (long)D_INTERNAL_CURL_HTTP_2;
 
-#if (LIBCURL_VERSION_NUM >= 0x072F00)
         case D_CURL_HTTP_2_TLS:
-            return (long)CURL_HTTP_VERSION_2TLS;
-#endif  // 7.47.0
+            return (long)D_INTERNAL_CURL_HTTP_2_TLS;
 
-#if (LIBCURL_VERSION_NUM >= 0x073100)
         case D_CURL_HTTP_2_PRIOR_KNOWLEDGE:
-            return (long)CURL_HTTP_VERSION_2_PRIOR_KNOWLEDGE;
-#endif  // 7.49.0
+            return (long)D_INTERNAL_CURL_HTTP_2_PRIOR;
 
-#if (LIBCURL_VERSION_NUM >= 0x074200)
         case D_CURL_HTTP_3:
-            return (long)CURL_HTTP_VERSION_3;
-#endif  // 7.66.0
+            return (long)D_INTERNAL_CURL_HTTP_3;
 
-#if (LIBCURL_VERSION_NUM >= 0x075800)
         case D_CURL_HTTP_3_ONLY:
-            return (long)CURL_HTTP_VERSION_3ONLY;
-#endif  // 7.88.0
+            return (long)D_INTERNAL_CURL_HTTP_3_ONLY;
 
         default:
             return -1;
@@ -917,10 +949,10 @@ d_internal_curl_configure_policy(
     const char* const agent = (_options->user_agent != NULL)
                                   ? _options->user_agent
                                   : D_CURL_USER_AGENT_DEFAULT;
-    CURLcode          code  = curl_easy_setopt(
-                                  _easy,
-                                  CURLOPT_FOLLOWLOCATION,
-                                  (_options->follow_redirects) ? 1L : 0L);
+    CURLcode          code  =
+        curl_easy_setopt(_easy,
+                         CURLOPT_FOLLOWLOCATION,
+                         (_options->follow_redirects) ? 1L : 0L);
 
     code = d_internal_curl_then_long(_easy,
                                      code,

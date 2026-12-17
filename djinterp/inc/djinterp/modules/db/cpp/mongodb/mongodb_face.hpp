@@ -57,6 +57,32 @@
 * the handle, a cursor or a stream, and the transaction mode's beginning -
 * carry their own. Edit the template, not this file.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/mongodb/mongodb_face.hpp"
+*     using namespace djinterp::db;
+*     face::name_list names;
+*     db.list_collections(0, names);
+*     for (std::size_t i = 0; i < names.size(); ++i)
+*         std::puts(names[i]);
+*
+*   The example above opens a connection; the face releases the list, as it does
+* every list, row set, text and statement, when it goes.
+*
+* OPTIONS
+* -------
+*   The layer's own, passed as they are: its flags, enums and option structs.
+* face::runtime_format leaves a format built at run time unchecked, call by
+* call.
+*
+* CONFIGURATION
+* -------------
+*   cfg_db_face.h's D_CFG_DB_FACE_FORMAT_CHECK, 1 by default, checks a literal
+* format against its arguments at compile time, from C++20.
+* cfg_mongodb_common.h's D_CFG_MONGODB builds the layer over the C driver or as
+* stubs; the face is the same either way. C++98 and up; std::span and
+* std::expected forms where the level has them.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/mongodb/mongodb_face.hpp
 * link(s):   TBA
@@ -98,18 +124,19 @@ TABLE OF CONTENTS
     1.  Sizes and moves
 */
 
-#ifndef DJINTERP_DB_MONGODB_MONGODB_FACE_HPP
-#define DJINTERP_DB_MONGODB_MONGODB_FACE_HPP 1
+#ifndef DJINTERP_DB_MONGODB_FACE_HPP
+#define DJINTERP_DB_MONGODB_FACE_HPP 1
 
 // std
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../db_face.hpp"  // string_arg, text, the lists, the levels
-#include "../../c/mongodb/mongodb.h"                   // the layer
+#include "../db_face.hpp"             // string_arg, text, the lists, the levels
+#include "../../c/mongodb/mongodb.h"  // the layer
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t, INT64_MAX
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
+                                                          // INT64_MAX
 
 
 // std, by level: what the forms each level adds take and return
@@ -4458,4 +4485,4 @@ D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<mongodb>::value) &&
 
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_DB_MONGODB_MONGODB_FACE_HPP
+#endif  // DJINTERP_DB_MONGODB_FACE_HPP

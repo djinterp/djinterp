@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]               container_transform_traits_tests_result.cpp
 *
-*   Section V - the result type a mapping builds, and the element rebind beneath
+*   Section 5 - the result type a mapping builds, and the element rebind beneath
 * it.  rebind_element<C, Sigma> replaces C's FIRST type argument with Sigma
 * (Box<int> -> Box<double>), preserving the rest, and is void for a non type-pack
 * template.  transform_result_type<C, Sigma> is the container a mapping into Sigma
@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests_result.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // std

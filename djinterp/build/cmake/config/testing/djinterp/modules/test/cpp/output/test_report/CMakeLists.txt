@@ -10,6 +10,8 @@ djinterp_add_test_executable(test_report_tests
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/test_report_tests_runner.cpp"
         ${_sources}
+    LIBRARIES
+        djinterp_c_test_output
     INCLUDES
         "${DJINTERP_INC_ROOT}/djinterp/modules/test/cpp"
         "${DJINTERP_INC_ROOT}/djinterp/modules/test/cpp/output"

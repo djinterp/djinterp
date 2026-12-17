@@ -51,7 +51,7 @@ TABLE OF CONTENTS
                                                 // _round_pair_*
 #include "../../core/float_order.h"             // d_internal_math_pow2_*,
                                                 // _binade_of_*
-#include "../../core/math_common.h"             // D_MATH_FN
+#include "../../core/math_common.h"             // D_CONSTEXPR_CPP14_INLINE
 #include "../../../config/c/cfg_exponential.h"  // D_CFG_MATH_*_FAST
 // the parts before this one whose names it uses
 #include "./exponential_f.h"
@@ -78,7 +78,7 @@ TABLE OF CONTENTS
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_exp_pure(
     float _x
 )
@@ -94,7 +94,7 @@ d_math_exp(
     return d_math_exp_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_log_pure(
     float _x
 )
@@ -110,7 +110,7 @@ d_math_log(
     return d_math_log_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_exp2_pure(
     float _x
 )
@@ -126,7 +126,7 @@ d_math_exp2(
     return d_math_exp2_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_log2_pure(
     float _x
 )
@@ -142,7 +142,7 @@ d_math_log2(
     return d_math_log2_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_log10_pure(
     float _x
 )
@@ -158,7 +158,7 @@ d_math_log10(
     return d_math_log10_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_log1p_pure(
     float _x
 )
@@ -174,7 +174,7 @@ d_math_log1p(
     return d_math_log1p_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_expm1_pure(
     float _x
 )
@@ -190,7 +190,7 @@ d_math_expm1(
     return d_math_expm1_f(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_exp_pure(
     double _x
 )
@@ -206,7 +206,7 @@ d_math_exp(
     return d_math_exp_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_log_pure(
     double _x
 )
@@ -222,7 +222,7 @@ d_math_log(
     return d_math_log_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_exp2_pure(
     double _x
 )
@@ -238,7 +238,7 @@ d_math_exp2(
     return d_math_exp2_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_log2_pure(
     double _x
 )
@@ -254,7 +254,7 @@ d_math_log2(
     return d_math_log2_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_log10_pure(
     double _x
 )
@@ -270,7 +270,7 @@ d_math_log10(
     return d_math_log10_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_log1p_pure(
     double _x
 )
@@ -286,7 +286,7 @@ d_math_log1p(
     return d_math_log1p_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_expm1_pure(
     double _x
 )
@@ -302,7 +302,7 @@ d_math_expm1(
     return d_math_expm1_dbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_exp_pure(
     long double _x
 )
@@ -318,7 +318,7 @@ d_math_exp(
     return d_math_exp_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_log_pure(
     long double _x
 )
@@ -334,7 +334,7 @@ d_math_log(
     return d_math_log_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_exp2_pure(
     long double _x
 )
@@ -350,7 +350,7 @@ d_math_exp2(
     return d_math_exp2_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_log2_pure(
     long double _x
 )
@@ -366,7 +366,7 @@ d_math_log2(
     return d_math_log2_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_log10_pure(
     long double _x
 )
@@ -382,7 +382,7 @@ d_math_log10(
     return d_math_log10_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_log1p_pure(
     long double _x
 )
@@ -398,7 +398,7 @@ d_math_log1p(
     return d_math_log1p_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_expm1_pure(
     long double _x
 )

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/http/http_tests_http1.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./http_tests.h"  // the suite
 // std
@@ -250,20 +250,18 @@ d_tests_http1_heads(
     const size_t responses = sizeof(RESPONSES) / sizeof(RESPONSES[0]);
     bool         result    = true;
 
-    result = D_TESTS_NET_ASSERT(
-                 d_tests_http1_right(REQUESTS,
-                                     requests,
-                                     true) == requests,
-                 "d_http1_parse_request",
-                 "every request case gives its error",
-                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 d_tests_http1_right(RESPONSES,
-                                     responses,
-                                     false) == responses,
-                 "d_http1_parse_response",
-                 "every response case gives its error",
-                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(d_tests_http1_right(REQUESTS,
+                                                    requests,
+                                                    true) == requests,
+                                "d_http1_parse_request",
+                                "every request case gives its error",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(d_tests_http1_right(RESPONSES,
+                                                    responses,
+                                                    false) == responses,
+                                "d_http1_parse_response",
+                                "every response case gives its error",
+                                _suite) && result;
 
     return result;
 }
@@ -429,8 +427,10 @@ d_tests_http1_fed(
     response.fields = (struct dj_http1_fields){ items, 8u, 0u };
 
     // one more byte each time, until a verdict
-    for (size_t n = 0u; ( (n <= all.length) &&
-                          (found == D_HTTP_ERROR_INCOMPLETE) ); ++n)
+    for (size_t n = 0u;
+         ( (n <= all.length) &&
+           (found == D_HTTP_ERROR_INCOMPLETE) );
+         ++n)
     {
         const struct dj_pack_text part = { all.data,
                                           n };
@@ -579,8 +579,10 @@ d_tests_http1_limited_fed(
     parser.head_max       = _case->head_max;
 
     // one more byte each time, until a verdict
-    for (size_t n = 0u; ( (n <= all.length) &&
-                          (found == D_HTTP_ERROR_INCOMPLETE) ); ++n)
+    for (size_t n = 0u;
+         ( (n <= all.length) &&
+           (found == D_HTTP_ERROR_INCOMPLETE) );
+         ++n)
     {
         const struct dj_pack_text part = { all.data,
                                           n };
@@ -654,33 +656,32 @@ d_tests_http1_lookup(
         &used);
     d_http1_parser_init(&parser);
 
-    result = D_TESTS_NET_ASSERT(
-                 (d_http1_fields_index(&request.fields,
-                                       d_tests_http1_text("ACCEPT"),
-                                       0u) == 1u) &&
-                 (d_http1_fields_index(&request.fields,
-                                       d_tests_http1_text("Accept"),
-                                       2u) == 2u) &&
-                 (d_http1_fields_index(&request.fields,
-                                       d_tests_http1_text("Cookie"),
-                                       0u) == request.fields.count),
-                 "d_http1_fields_index",
-                 "found without case, repeated, and missing",
-                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 (d_http1_parse_request(NULL,
-                                        d_tests_http1_text("x"),
-                                        &request,
-                                        &used) ==
-                  D_HTTP_ERROR_INVALID_ARGUMENT) &&
-                 (d_http1_parse_response(&parser,
-                                         d_tests_http1_text("x"),
-                                         NULL,
-                                         &used) ==
-                  D_HTTP_ERROR_INVALID_ARGUMENT),
-                 "d_http1_parse_request",
-                 "NULL arguments are refused",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT((d_http1_fields_index(&request.fields,
+                                                 d_tests_http1_text("ACCEPT"),
+                                                 0u) == 1u) &&
+                           (d_http1_fields_index(&request.fields,
+                                                 d_tests_http1_text("Accept"),
+                                                 2u) == 2u) &&
+                           (d_http1_fields_index(&request.fields,
+                                                 d_tests_http1_text("Cookie"),
+                                                 0u) == request.fields.count),
+                           "d_http1_fields_index",
+                           "found without case, repeated, and missing",
+                           _suite) && result;
+    result = D_TESTS_NET_ASSERT((d_http1_parse_request(NULL,
+                                                       d_tests_http1_text("x"),
+                                                       &request,
+                                                       &used) ==
+                                 D_HTTP_ERROR_INVALID_ARGUMENT) &&
+                                (d_http1_parse_response(&parser,
+                                                        d_tests_http1_text("x"),
+                                                        NULL,
+                                                        &used) ==
+                                 D_HTTP_ERROR_INVALID_ARGUMENT),
+                                "d_http1_parse_request",
+                                "NULL arguments are refused",
+                                _suite) && result;
 
     return result;
 }

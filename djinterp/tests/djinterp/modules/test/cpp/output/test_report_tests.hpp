@@ -9,9 +9,9 @@
 * miscount here is a miscount in all four faces at once, and none of them would
 * disagree with each other loudly enough to notice.
 *
-*   Declarations + shared fixtures only; every test body lives in one of seven
+*   Declarations + shared fixtures only; every test body lives in one of eight
 * section translation units, one per section of the header's own table of
-* contents:
+* contents, and an eighth that holds C's model to it:
 *
 *     …_tests_verdict.cpp     I.   DReportVerdict + verdict_from_counts_helper
 *     …_tests_check.cpp       II.  DReportCheck
@@ -20,6 +20,7 @@
 *     …_tests_report.cpp      V.   DTestReport    (modules -> a run verdict)
 *     …_tests_rates.cpp       VI.  report_pass_rate / report_ratio
 *     …_tests_filename.cpp    VII. expand_report_file_name + its helpers
+*     …_tests_parity.cpp      VIII. parity with C's test_report.h
 *
 *   Every test is a `bool tests_*()` sitting flat in djinterp::testing.
 *
@@ -45,7 +46,7 @@
 * path:      /tests/djinterp/modules/test/cpp/output/test_report_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEST_REPORT_TESTS_
@@ -392,7 +393,7 @@ bool tests_report_pass_rate_of_everything_is_one_hundred();
 
 bool tests_report_pass_rate_exceeds_one_hundred_when_passed_exceeds_total();
 
-bool tests_report_pass_rate_overflows_its_buffer_on_absurd_input();
+bool tests_report_pass_rate_keeps_its_shape_on_absurd_input();
 
 bool tests_report_ratio_formats_the_fraction();
 
@@ -440,7 +441,16 @@ bool tests_report_expand_dates_from_the_live_clock();
 
 bool tests_report_expand_repeats_a_placeholder();
 
-bool tests_report_expand_is_vulnerable_to_placeholder_injection();
+bool tests_report_expand_does_not_read_a_value_as_a_placeholder();
+
+///////////////////////////////////////////////////////////////////////////////
+///                VIII. PARITY WITH C  (…_tests_parity.cpp)                 ///
+///////////////////////////////////////////////////////////////////////////////
+
+bool tests_report_parity_verdicts();
+bool tests_report_parity_model();
+bool tests_report_parity_rates();
+bool tests_report_parity_file_names();
 
 #ifdef DTEST_SPEC_MODE
 
@@ -694,10 +704,10 @@ dt::DModuleSpec report_spec()
                       "the rate exceeds 100% when passed exceeds total "
                       "(no clamping)",
                       &tests_report_pass_rate_exceeds_one_hundred_when_passed_exceeds_total },
-                    { "tests_report_pass_rate_overflows_its_buffer_on_absurd_input",
-                      "report_pass_rate overflows its fixed buffer on absurd "
-                      "input (a documented limit)",
-                      &tests_report_pass_rate_overflows_its_buffer_on_absurd_input },
+                    { "tests_report_pass_rate_keeps_its_shape_on_absurd_input",
+                      "an absurd count gives the whole rate, its decimals and "
+                      "its sign",
+                      &tests_report_pass_rate_keeps_its_shape_on_absurd_input },
                     { "tests_report_ratio_formats_the_fraction",
                       "report_ratio formats the passed/total fraction",
                       &tests_report_ratio_formats_the_fraction },
@@ -778,10 +788,33 @@ dt::DModuleSpec report_spec()
                       "expand repeats a placeholder that appears "
                       "more than once",
                       &tests_report_expand_repeats_a_placeholder },
-                    { "tests_report_expand_is_vulnerable_to_placeholder_injection",
-                      "expand is vulnerable to placeholder injection - a value "
-                      "containing a token is re-expanded",
-                      &tests_report_expand_is_vulnerable_to_placeholder_injection },
+                    { "tests_report_expand_does_not_read_a_value_as_a_placeholder",
+                      "expand reads the pattern once: a value holding a token "
+                      "stays literal",
+                      &tests_report_expand_does_not_read_a_value_as_a_placeholder },
+                }
+            },
+            dt::DBlockSpec{
+                "parity",
+                "C's report model, test_report.h, held to this one: the same "
+                "random runs from fixed seeds in both tiers, every figure "
+                "compared.",
+                {
+                    { "tests_report_parity_verdicts",
+                      "every verdict's word and pass, and 5,000 count folds, "
+                      "agree with C",
+                      &tests_report_parity_verdicts },
+                    { "tests_report_parity_model",
+                      "400 random runs give C's every row, unit, module and "
+                      "run figure",
+                      &tests_report_parity_model },
+                    { "tests_report_parity_rates",
+                      "2,000 pass rates and ratios agree with C",
+                      &tests_report_parity_rates },
+                    { "tests_report_parity_file_names",
+                      "2,000 patterns with braces and hostile values give "
+                      "C's file name",
+                      &tests_report_parity_file_names },
                 }
             },
         }

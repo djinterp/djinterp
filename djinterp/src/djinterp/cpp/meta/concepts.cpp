@@ -1,13 +1,15 @@
 /*******************************************************************************
 * djinterp [meta]                                                   concepts.cpp
 *
+* Compiles concepts.hpp on its own.
+*
 *
 * path:      /src/djinterp/cpp/meta/concepts.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.10.01
+* author(s): TBA                                             created: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
-#include "../../../../inc/djinterp/cpp/meta/type_traits.hpp"
+#include "../../../../inc/djinterp/cpp/meta/concepts.hpp"  // corresponding header
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
 // only where something needs it.

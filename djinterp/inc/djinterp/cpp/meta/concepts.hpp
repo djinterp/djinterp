@@ -1,63 +1,91 @@
 /*******************************************************************************
 * djinterp [meta]                                                   concepts.hpp
 *
-* djinterp concepts header:
-*   This header provides C++20 concept definitions that parallel the type
-* traits in type_traits.hpp. It includes:
-*   - standard library concept re-exports
-*   - custom concept definition macros (parallel to the D_TYPE_TRAIT_HAS_*
-*     family in trait_detect.hpp)
-*   - fundamental and composite type concepts
-*   - type property concepts (cv-qualification, triviality, lifetime)
-*   - tuple introspection concepts
-*   - class definition rule concepts (Rule of Zero / Three / Five)
-*   - container, allocator, and template concepts
-*   - logical, invocable, size/numeric, and parameter-pack concepts
-* STRUCTURE:
-*   The header is laid out to mirror type_traits.hpp:
-*     0.  Concept definition macros (parallels the D_TYPE_TRAIT_HAS_* detection
+* C++20 concepts parallel to the type traits in type_traits.hpp.
+*   This header provides C++20 concept definitions that parallel the type traits
+* in type_traits.hpp. It includes:
+*     - standard library concept re-exports
+*     - custom concept definition macros (parallel to the D_TYPE_TRAIT_HAS_*
+*       family in trait_detect.hpp)
+*     - fundamental and composite type concepts
+*     - type property concepts (cv-qualification, triviality, lifetime)
+*     - tuple introspection concepts
+*     - class definition rule concepts (Rule of Zero / Three / Five)
+*     - container, allocator, and template concepts
+*     - logical, invocable, size/numeric, and parameter-pack concepts
+*   Structure. The header is laid out to mirror type_traits.hpp:
+*     1.  Concept definition macros (parallels the D_TYPE_TRAIT_HAS_* detection
 *         macros, which now live in trait_detect.hpp - formerly type_traits.hpp
-*         section 0.3). Sits at file scope so the macros are namespace-
-*         agnostic; the concepts they emit are intended to be instantiated
-*         inside whatever namespace the macro is invoked in (typically the
-*         djinterp namespace below).
-*     I.  Standard library concept re-exports (parallels section I portable
-*         standard-library traits).
-*    II.  Custom djinterp concepts (parallels section III custom traits).
-* REQUIREMENTS:
-*   The concepts need C++20 and the compiler's support for them, which it
-* checks through env.h and env_cpp_features.h (via djinterp.hpp). At any other
-* level the header compiles to D_CONCEPT_FROM_TRAIT alone, defined as nothing,
-* so a module can include it and write that macro unconditionally; the
+*         section 1.3). Sits at file scope so the macros are
+*         namespace-agnostic; the concepts they emit are intended to be
+*         instantiated inside whatever namespace the macro is invoked in
+*         (typically the djinterp namespace below).
+*     2.  Standard library concept re-exports (parallels type_traits.hpp's
+*         section 2, the portable standard-library traits).
+*     3.  Custom djinterp concepts (parallels its section 4, the custom
+*         traits).
+*   Requirements. The concepts need C++20 and the compiler's support for them,
+* which it checks through env.h and env_cpp_features.h (via djinterp.hpp). At
+* any other level the header compiles to D_CONCEPT_FROM_TRAIT alone, defined as
+* nothing, so a module can include it and write that macro unconditionally; the
 * concepts are absent there and their traits remain.
-* INDEPENDENCE:
-*   This header is designed to be completely independent of type_traits.hpp.
-* Code may choose to use either traits-based or concept-based constraints;
-* the two are parallel facilities, not layered.
+*   Independence. This header is designed to be completely independent of
+* type_traits.hpp. Code may choose to use either traits-based or concept-based
+* constraints; the two are parallel facilities, not layered.
+*
+* HOW TO USE
+* ----------
+*   Include it and constrain with the concepts (is_void_c<T>, allocator_c<T> and
+* the rest), or emit one with a D_CONCEPT_HAS_* macro inside your own namespace.
+* D_CONCEPT_FROM_TRAIT can be written at any level.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it. Below C++20, or where the compiler lacks
+* concepts, it defines D_CONCEPT_FROM_TRAIT alone, as nothing.
 *
 *
 * path:      /inc/djinterp/cpp/meta/concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.21
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  CONCEPT DEFINITION MACROS
+1.  CONCEPT DEFINITION MACROS
     -------------------------
-1.  STANDARD LIBRARY CONCEPT RE-EXPORTS
+2.  STANDARD LIBRARY CONCEPT RE-EXPORTS
     -----------------------------------
-2.  CUSTOM DJINTERP CONCEPTS
+    1.  Core language concepts
+    2.  Comparison concepts
+    3.  Object concepts
+    4.  Callable concepts
+3.  CUSTOM DJINTERP CONCEPTS
     ------------------------
+    1.  Fundamental type concepts
+    2.  Composite type concepts
+    3.  Type property concepts
+    4.  Tuple concepts
+    5.  Class definition rule concepts
+    6.  Container and allocator concepts
+    7.  Template concepts
+    8.  Logical concepts
+    9.  Invocable concepts
+    10. Size and numeric concepts
+    11. Parameter pack concepts
 */
 
 #ifndef DJINTERP_META_CONCEPTS_HPP
 #define DJINTERP_META_CONCEPTS_HPP 1
 
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"  // framework root
 
 
 // D_CONCEPT_FROM_TRAIT
@@ -89,10 +117,10 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 0.  CONCEPT DEFINITION MACROS
+// 1.  CONCEPT DEFINITION MACROS
 //==============================================================================
 // Parallels the D_TYPE_TRAIT_HAS_* family, which now lives in trait_detect.hpp
-// (formerly the D_TRAIT_HAS_* family in type_traits.hpp section 0.3). Each
+// (formerly the D_TRAIT_HAS_* family in type_traits.hpp section 1.3). Each
 // macro below emits a concept definition (not a trait struct), one per member
 // of that family, so a caller can express the same detection either as a trait
 // or as a concept.
@@ -105,8 +133,10 @@ TABLE OF CONTENTS
 // Family overview:
 //   - D_CONCEPT_HAS_METHOD                 : detects T.M() - no args.
 //   - D_CONCEPT_HAS_METHOD_ARGS            : detects T.M(args...).
-//   - D_CONCEPT_HAS_METHOD_TYPED           : detects T.M() returning exactly RET.
-//   - D_CONCEPT_HAS_METHOD_ARGS_TYPED      : detects T.M(args...) returning RET.
+//   - D_CONCEPT_HAS_METHOD_TYPED           : detects T.M() returning exactly
+//                                            RET.
+//   - D_CONCEPT_HAS_METHOD_ARGS_TYPED      : detects T.M(args...) returning
+//                                            RET.
 //   - D_CONCEPT_HAS_METHOD_CONVERTIBLE     : detects T.M() returning a type
 //                                            CONVERTIBLE to RET.
 //   - D_CONCEPT_HAS_METHOD_ARGS_CONVERTIBLE: detects T.M(args...) returning a
@@ -238,16 +268,14 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  STANDARD LIBRARY CONCEPT RE-EXPORTS
+// 2.  STANDARD LIBRARY CONCEPT RE-EXPORTS
 //==============================================================================
 // Re-exports of standard library concepts for convenience. These are the
 // concept equivalents of many standard type traits and parallel the portable
-// standard-library traits exposed in type_traits.hpp section I.
+// standard-library traits exposed in type_traits.hpp section 2.
 
-// -----------------------------------------------------------------------------
-// I.1  Core language concepts
-// -----------------------------------------------------------------------------
-
+// 2.1    Core language concepts
+//------------------------------------------------------------------------------
 using std::same_as;
 using std::derived_from;
 using std::convertible_to;
@@ -266,28 +294,22 @@ using std::default_initializable;
 using std::move_constructible;
 using std::copy_constructible;
 
-// -----------------------------------------------------------------------------
-// I.2  Comparison concepts
-// -----------------------------------------------------------------------------
-
+// 2.2    Comparison concepts
+//------------------------------------------------------------------------------
 using std::equality_comparable;
 using std::equality_comparable_with;
 using std::totally_ordered;
 using std::totally_ordered_with;
 
-// -----------------------------------------------------------------------------
-// I.3  Object concepts
-// -----------------------------------------------------------------------------
-
+// 2.3    Object concepts
+//------------------------------------------------------------------------------
 using std::movable;
 using std::copyable;
 using std::semiregular;
 using std::regular;
 
-// -----------------------------------------------------------------------------
-// I.4  Callable concepts
-// -----------------------------------------------------------------------------
-
+// 2.4    Callable concepts
+//------------------------------------------------------------------------------
 using std::invocable;
 using std::regular_invocable;
 using std::predicate;
@@ -297,18 +319,16 @@ using std::strict_weak_order;
 
 
 //==============================================================================
-// 2.  CUSTOM DJINTERP CONCEPTS
+// 3.  CUSTOM DJINTERP CONCEPTS
 //==============================================================================
 // Custom concepts to supplement the standard library concepts above. Parallel
-// to the custom traits in type_traits.hpp section III; where a custom trait
+// to the custom traits in type_traits.hpp section 4; where a custom trait
 // `is_X` exists there, an analogous concept (`is_X_c` or a natural-language
 // equivalent) lives here.
 
-// -----------------------------------------------------------------------------
-// II.1  Fundamental type concepts
-// -----------------------------------------------------------------------------
-
-// II.1.a  Void and null concepts
+// 3.1    Fundamental type concepts
+//------------------------------------------------------------------------------
+// Void and null concepts
 
 // is_void_c
 //   concept: satisfied if `Type` is (cv-qualified) void.
@@ -326,7 +346,7 @@ concept is_null_pointer_c = std::is_null_pointer_v<Type>;
 template<typename Type>
 concept nonvoid = !std::is_void_v<Type>;
 
-// II.1.b  Array concepts
+// Array concepts
 
 // is_array_c
 //   concept: satisfied if `Type` is an array type.
@@ -343,7 +363,7 @@ concept bounded_array = std::is_bounded_array_v<Type>;
 template<typename Type>
 concept unbounded_array = std::is_unbounded_array_v<Type>;
 
-// II.1.c  Enum concepts
+// Enum concepts
 
 // is_enum_c
 //   concept: satisfied if `Type` is an enumeration type.
@@ -367,7 +387,7 @@ concept unscoped_enum =
     std::is_enum_v<Type> &&
     std::is_convertible_v<Type, std::underlying_type_t<Type>>;
 
-// II.1.d  Pointer and reference concepts
+// Pointer and reference concepts
 
 // is_pointer_c
 //   concept: satisfied if `Type` is a pointer type.
@@ -394,7 +414,7 @@ concept is_rvalue_reference_c = std::is_rvalue_reference_v<Type>;
 template<typename Type>
 concept is_reference_c = std::is_reference_v<Type>;
 
-// II.1.e  Class and function concepts
+// Class and function concepts
 
 // is_class_c
 //   concept: satisfied if `Type` is a class type.
@@ -411,10 +431,8 @@ concept is_union_c = std::is_union_v<Type>;
 template<typename Type>
 concept is_function_c = std::is_function_v<Type>;
 
-// -----------------------------------------------------------------------------
-// II.2  Composite type concepts
-// -----------------------------------------------------------------------------
-
+// 3.2    Composite type concepts
+//------------------------------------------------------------------------------
 // is_arithmetic_c
 //   concept: satisfied if `Type` is an arithmetic type.
 template<typename Type>
@@ -440,11 +458,9 @@ concept is_object_c = std::is_object_v<Type>;
 template<typename Type>
 concept is_compound_c = std::is_compound_v<Type>;
 
-// -----------------------------------------------------------------------------
-// II.3  Type property concepts
-// -----------------------------------------------------------------------------
-
-// II.3.a  CV-qualification concepts
+// 3.3    Type property concepts
+//------------------------------------------------------------------------------
+// CV-qualification concepts
 
 // is_const_c
 //   concept: satisfied if `Type` is const-qualified.
@@ -456,7 +472,7 @@ concept is_const_c = std::is_const_v<Type>;
 template<typename Type>
 concept is_volatile_c = std::is_volatile_v<Type>;
 
-// II.3.b  Triviality concepts
+// Triviality concepts
 
 // is_trivial_c
 //   concept: satisfied if `Type` is trivial.
@@ -478,7 +494,7 @@ concept is_standard_layout_c = std::is_standard_layout_v<Type>;
 template<typename Type>
 concept pod_type = std::is_trivial_v<Type> && std::is_standard_layout_v<Type>;
 
-// II.3.c  Lifetime / structure concepts
+// Lifetime / structure concepts
 
 // is_empty_c
 //   concept: satisfied if `Type` is an empty class.
@@ -505,9 +521,8 @@ concept is_final_c = std::is_final_v<Type>;
 template<typename Type>
 concept is_aggregate_c = std::is_aggregate_v<Type>;
 
-// -----------------------------------------------------------------------------
-// II.4  Tuple concepts
-// -----------------------------------------------------------------------------
+// 3.4    Tuple concepts
+//------------------------------------------------------------------------------
 // Self-contained tuple support; concept-side companion to the tuple utilities
 // in dtuple.hpp. The internal helpers below are intentionally local to keep
 // concepts.hpp independent of type_traits.hpp and dtuple.hpp.
@@ -594,9 +609,8 @@ concept single_element_tuple =
     ( is_tuple_c<Type> &&
       (std::tuple_size_v<std::remove_cv_t<Type>> == 1) );
 
-// -----------------------------------------------------------------------------
-// II.5  Class definition rule concepts
-// -----------------------------------------------------------------------------
+// 3.5    Class definition rule concepts
+//------------------------------------------------------------------------------
 // Parallels djinterp::follows_rule_of_{zero,three,five} in type_traits.hpp.
 
 // follows_rule_of_zero_c
@@ -630,9 +644,8 @@ concept follows_rule_of_five_c =
       std::is_move_assignable_v<Type>    &&
       std::is_destructible_v<Type> );
 
-// -----------------------------------------------------------------------------
-// II.6  Container and allocator concepts
-// -----------------------------------------------------------------------------
+// 3.6    Container and allocator concepts
+//------------------------------------------------------------------------------
 // Parallels djinterp::is_sized, ::has_max_size, ::is_allocator, ::is_bounded
 // in type_traits.hpp.
 
@@ -719,9 +732,8 @@ concept allocator_c = requires(Type& _alloc, std::size_t _n)
     _alloc.deallocate(_alloc.allocate(_n), _n);
 };
 
-// -----------------------------------------------------------------------------
-// II.7  Template concepts
-// -----------------------------------------------------------------------------
+// 3.7    Template concepts
+//------------------------------------------------------------------------------
 // Parallels djinterp::has_nested_template_type, ::has_variadic_constructor,
 // ::is_template, ::is_template_with_args, ::is_template_parameter_base_of in
 // type_traits.hpp.
@@ -795,9 +807,8 @@ template<typename Type>
 concept is_template_with_args_c =
     internal::is_template_with_args_impl<Type>::value;
 
-// -----------------------------------------------------------------------------
-// II.8  Logical concepts
-// -----------------------------------------------------------------------------
+// 3.8    Logical concepts
+//------------------------------------------------------------------------------
 // Parallels djinterp::conjunction, ::disjunction, ::negation, and
 // ::exclusive_disjunction in type_traits.hpp.
 
@@ -886,9 +897,8 @@ NS_END  // internal
 template<typename... Bs>
 concept xor_of = internal::xor_of_impl<Bs...>::value;
 
-// -----------------------------------------------------------------------------
-// II.9  Invocable concepts
-// -----------------------------------------------------------------------------
+// 3.9    Invocable concepts
+//------------------------------------------------------------------------------
 // Parallels djinterp::is_invocable_r, ::is_nothrow_invocable, and
 // ::is_nothrow_invocable_r in type_traits.hpp.
 
@@ -923,9 +933,8 @@ concept nothrow_invocable_r =
     ( invocable_r<Ret, Fn, Args...> &&
       std::is_nothrow_invocable_r_v<Ret, Fn, Args...> );
 
-// -----------------------------------------------------------------------------
-// II.10  Size and numeric concepts
-// -----------------------------------------------------------------------------
+// 3.10   Size and numeric concepts
+//------------------------------------------------------------------------------
 // Parallels djinterp::is_valid_size_type, ::is_nonzero, ::is_zero in
 // type_traits.hpp.
 
@@ -947,9 +956,8 @@ concept nonzero_size = (N != 0);
 template<std::size_t N>
 concept zero_size = (N == 0);
 
-// -----------------------------------------------------------------------------
-// II.11  Parameter pack concepts
-// -----------------------------------------------------------------------------
+// 3.11   Parameter pack concepts
+//------------------------------------------------------------------------------
 // Parallels djinterp::is_single_arg, ::is_single_type_arg, and
 // ::are_all_nonvoid in type_traits.hpp.
 
@@ -1003,8 +1011,7 @@ concept single_type_arg =
 //
 //   The fold expression is well-formed for sizeof...(Types) == 0
 // (empty fold over `&&` is true) but the leading size check
-// short-circuits that case to false, matching the trait's empty-pack
-// behaviour.
+// short-circuits that case to false, matching the trait's empty-pack behaviour.
 template<typename... Types>
 concept single_tuple_arg =
     ( single_type<Types...> &&

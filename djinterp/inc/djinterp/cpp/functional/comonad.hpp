@@ -1,67 +1,67 @@
 /*******************************************************************************
 * djinterp [functional]                                              comonad.hpp
 *
-* Comonad protocol: extract, extend, duplicate - the dual of Monad (C++).
+* Comonads: extract a focus, and extend a step across the context.
 *   Where a monad lets you put a value into a context (unit) and sequence
 * context-producing steps (bind), a comonad lets you take a value *out* of a
 * context (extract) and extend a context-consuming step across the whole
 * structure (extend). A comonad is a context W<A> from which a focus value can
 * always be read - so, unlike maybe or result, it is never empty. The three
 * operations mirror the monad's three with the arrows reversed:
-*
 *     monad:    unit   : A -> M<A>        bind   : M<A> -> (A -> M<B>) -> M<B>
 *     comonad:  extract: W<A> -> A        extend : W<A> -> (W<A> -> B) -> W<B>
 *               (and duplicate : W<A> -> W<W<A>>, the dual of join)
-*
 *   Because C++ has no native type classes, a comonad is recognized by
 * specializing comonad_traits<W> with extract and extend. duplicate is derived
 * once, generically, as extend with the identity function.
-*
 *   The instances here are the Env (co-reader) comonad over the two standard
 * pair types: std::pair<E, A> and DKvPair<K, V>. The focus is the second
 * component (the value); the first (the environment / key) rides along
-* untouched. extract reads the focus; extend recomputes the focus from the
-* whole pair, keeping the environment. These reuse existing types - no empty
-* case to worry about, since a pair always has a focus.
+* untouched. extract reads the focus; extend recomputes the focus from the whole
+* pair, keeping the environment. These reuse existing types - no empty case to
+* worry about, since a pair always has a focus.
 *
-* USAGE:
-*   using namespace djinterp;
-*   std::pair<std::string, int> w("ctx", 10);
-*   int a = extract(w);                              // 10
-*   // extend: recompute the focus from the whole context
-*   auto w2 = extend(w, [](const std::pair<std::string,int>& c){
-*                          return c.second * 2;       // sees env + focus
-*                      });                            // ("ctx", 20)
-*   auto ww = duplicate(w);                           // ("ctx", ("ctx", 10))
+* HOW TO USE
+* ----------
+*   Include it and use extract(w), extend(w, f) and duplicate(w); the Env
+* comonad over std::pair and DKvPair ships here, and other types specialize
+* comonad_traits.
+*     using namespace djinterp;
+*     std::pair<std::string, int> w("ctx", 10);
+*     int a = extract(w);                              // 10
+*     // extend: recompute the focus from the whole context
+*     auto w2 = extend(w, [](const std::pair<std::string,int>& c){
+*                            return c.second * 2;       // sees env + focus
+*                        });                            // ("ctx", 20)
+*     auto ww = duplicate(w);                           // ("ctx", ("ctx", 10))
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/comonad.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
-      ---------------------------------------------
-
-I.    COMONAD PROTOCOL
-      ----------------
-      1.    comonad_traits<W>                       (primary, undefined)
-      2.    is_comonad<T>                           (detection trait)
-
-II.   GENERIC COMONAD OPERATIONS
-      --------------------------
-      1.    extract                                 (W<A> -> A)
-      2.    extend                                  (cobind: W<A> -> (W<A>->B) -> W<B>)
-      3.    duplicate                               (extend with identity)
-
-III.  INSTANCES                                    (the Env comonad)
-      --------------------------------------------------------------
-      1.    std::pair<E, A>
-      2.    DKvPair<K, V>
+1.  COMONAD PROTOCOL
+    ----------------
+2.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
+    ---------------------------------------------
+3.  GENERIC COMONAD OPERATIONS
+    --------------------------
+4.  INSTANCES  (the Env comonad)
+    ----------------------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_COMONAD_HPP
@@ -74,19 +74,20 @@ III.  INSTANCES                                    (the Env comonad)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::decay, std::true_type, std::false_type
+#include <utility>      // std::declval, std::forward, std::pair, std::make_pair
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // void_t
-#include "../meta/kv_pair.hpp"
+#include "../meta/kv_pair.hpp"       // DKvPair
 
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    COMONAD PROTOCOL                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  COMONAD PROTOCOL
+//==============================================================================
 
 // comonad_traits
 //   trait: primary template, undefined by default. Each concrete comonad
@@ -116,7 +117,10 @@ NS_INTERNAL
     {
     private:
         template<typename T>
-        static auto m_test(int)
+        static
+        auto m_test(
+            int
+        )
             -> decltype(
                 typename comonad_traits<T>::is_specialized{},
                 std::true_type{});
@@ -139,8 +143,7 @@ NS_END  // internal
 template<typename Type>
 struct is_comonad
     : internal::is_comonad_helper<typename std::decay<Type>::type>::type
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_comonad_v
@@ -149,9 +152,10 @@ template<typename Type>
 static constexpr bool is_comonad_v = is_comonad<Type>::value;
 #endif
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
+//==============================================================================
 //   The focus type of a comonad, the identity helper that derives duplicate,
 // and the C++20 concept. Internal helpers carry a unique comonad_ prefix to
 // keep the umbrella build collision-free.
@@ -216,9 +220,10 @@ using comonad_value_type_t = typename comonad_value_type<Comonad>::type;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   GENERIC COMONAD OPERATIONS                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  GENERIC COMONAD OPERATIONS
+//==============================================================================
 //   extract delegates to comonad_traits<W>::extract; extend to ::extend;
 // duplicate is extend with identity. All are D_CONSTEXPR and fold at compile
 // time wherever the instance's operations do.
@@ -229,9 +234,13 @@ using comonad_value_type_t = typename comonad_value_type<Comonad>::type;
 template<typename Comonad>
 D_NODISCARD
 D_CONSTEXPR
-auto extract(
+auto
+extract(
     Comonad&& _w
-) -> decltype(comonad_traits<typename std::decay<Comonad>::type>::extract( std::forward<Comonad>(_w)))
+)
+-> decltype(
+    comonad_traits<typename std::decay<Comonad>::type>::extract(
+        std::forward<Comonad>(_w)))
 {
     return comonad_traits<typename std::decay<Comonad>::type>::extract(
         std::forward<Comonad>(_w));
@@ -244,10 +253,15 @@ template<typename Comonad,
          typename Function>
 D_NODISCARD
 D_CONSTEXPR
-auto extend(
+auto
+extend(
     Comonad&& _w,
     Function  _function
-) -> decltype(comonad_traits<typename std::decay<Comonad>::type>::extend( std::forward<Comonad>(_w), _function))
+)
+-> decltype(
+    comonad_traits<typename std::decay<Comonad>::type>::extend(
+        std::forward<Comonad>(_w),
+        _function))
 {
     return comonad_traits<typename std::decay<Comonad>::type>::extend(
         std::forward<Comonad>(_w),
@@ -260,18 +274,23 @@ auto extend(
 template<typename Comonad>
 D_NODISCARD
 D_CONSTEXPR
-auto duplicate(
+auto
+duplicate(
     Comonad&& _w
-) -> decltype(::djinterp::extend( std::forward<Comonad>(_w), internal::DComonadIdentityHelper()))
+)
+-> decltype(
+    ::djinterp::extend(std::forward<Comonad>(_w),
+                       internal::DComonadIdentityHelper()))
 {
     return ::djinterp::extend(
         std::forward<Comonad>(_w),
         internal::DComonadIdentityHelper());
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  INSTANCES  (the Env comonad)                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  INSTANCES  (the Env comonad)
+//==============================================================================
 //   std::pair and DKvPair as the Env (co-reader) comonad: the focus is the
 // second component, the first rides along as the environment. Written in the
 // explicit two-argument `<T, void>` form against the SFINAE-hooked primary.
@@ -298,10 +317,9 @@ struct comonad_traits<std::pair<Env, Focus>, void>
     D_CONSTEXPR
     std::pair<Env,
               typename std::decay<decltype(std::declval<Function&>()(
-                  std::declval<const std::pair<Env, Focus>&>()))>::type>
-    extend(
+                  std::declval<const std::pair<Env, Focus>&>()))>::type> extend(
         const std::pair<Env, Focus>& _w,
-        Function                        _function
+        Function                     _function
     )
     {
         return std::make_pair(_w.first, _function(_w));
@@ -330,10 +348,9 @@ struct comonad_traits<DKvPair<Key, Value>, void>
     D_CONSTEXPR
     DKvPair<Key,
             typename std::decay<decltype(std::declval<Function&>()(
-                std::declval<const DKvPair<Key, Value>&>()))>::type>
-    extend(
+                std::declval<const DKvPair<Key, Value>&>()))>::type> extend(
         const DKvPair<Key, Value>& _w,
-        Function                     _function
+        Function                   _function
     )
     {
         using mapped_t = typename std::decay<decltype(

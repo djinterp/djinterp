@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/ext/cmake/dhost_cmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/cmake/dhost_cmake.h"  // corresponding header
 // std
@@ -397,8 +397,10 @@ d_internal_lines(
 )
 {
     // each terminator between two items
-    for (size_t at = 0; ( (_count > 0u)       &&
-                          ((at + 1u) < _used) ); ++at)
+    for (size_t at = 0;
+         ( (_count > 0u)       &&
+           ((at + 1u) < _used) );
+         ++at)
     {
         // a line's end
         if (_items[at] == '\0')
@@ -628,13 +630,13 @@ d_internal_cmake_save(
                                host->error);
     }
 
-    const enum dj_cmake_saved saved = d_cmake_doc_save(
-        doc,
-        (_count > 1u)
-            ? d_internal_text(_args[1])
-            : NULL,
-        why,
-        sizeof(why));
+    const enum dj_cmake_saved saved =
+        d_cmake_doc_save(doc,
+                         (_count > 1u)
+                             ? d_internal_text(_args[1])
+                             : NULL,
+                         why,
+                         sizeof(why));
 
     // why it could not be written
     if (saved == D_CMAKE_SAVE_FAILED)

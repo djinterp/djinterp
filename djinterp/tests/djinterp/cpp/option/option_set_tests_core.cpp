@@ -21,14 +21,14 @@
 * path:      /tests/djinterp/cpp/option/option_set_tests_core.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // std
-#include <tuple>
-#include <type_traits>
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::is_same
 // djinterp
-#include "./option_set_tests.hpp"
+#include "./option_set_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -39,8 +39,8 @@ NS_TESTING
 bool core_empty_set()
 {
     constexpr bool ok =
-        (DOptionSet<>::size == 0)                                               &&
-        DOptionSet<>::empty                                                     &&
+        (DOptionSet<>::size == 0) &&
+        DOptionSet<>::empty &&
         std::is_same<DOptionSet<>::flat_options_t, std::tuple<>>::value;
 
     static_assert(ok, "option_set<>: size 0, empty, flat_options_t == tuple<>");
@@ -55,12 +55,14 @@ bool core_single_option()
     using set = DOptionSet<DOption<os_key::a, int>>;
 
     constexpr bool ok =
-        (set::size == 1)                                                        &&
-        !set::empty                                                             &&
-        std::is_same<set::flat_options_t, std::tuple<DOption<os_key::a, int>>>::value &&
+        (set::size == 1) &&
+        !set::empty &&
+        std::is_same<set::flat_options_t,
+                     std::tuple<DOption<os_key::a, int>>>::value &&
         std::is_same<set::option_at<0>, DOption<os_key::a, int>>::value;
 
-    static_assert(ok, "single option: size 1, flat tuple + option_at<0> are that option");
+    static_assert(ok,
+                  "single option: size 1, flat tuple + option_at<0> are that option");
     return ok;
 }
 
@@ -74,16 +76,17 @@ bool core_multi_preserves_order()
                            DOption<os_key::c>>;
 
     constexpr bool ok =
-        (set::size == 3)                                                        &&
+        (set::size == 3) &&
         std::is_same<set::flat_options_t,
                      std::tuple<DOption<os_key::a>,
                                 DOption<os_key::b, int>,
-                                DOption<os_key::c>>>::value                      &&
-        std::is_same<set::option_at<0>, DOption<os_key::a>>::value              &&
-        std::is_same<set::option_at<1>, DOption<os_key::b, int>>::value         &&
+                                DOption<os_key::c>>>::value &&
+        std::is_same<set::option_at<0>, DOption<os_key::a>>::value &&
+        std::is_same<set::option_at<1>, DOption<os_key::b, int>>::value &&
         std::is_same<set::option_at<2>, DOption<os_key::c>>::value;
 
-    static_assert(ok, "multiple options: declaration order preserved (flat + option_at)");
+    static_assert(ok,
+                  "multiple options: declaration order preserved (flat + option_at)");
     return ok;
 }
 
@@ -95,10 +98,11 @@ bool core_expander_flattens()
     using set = DOptionSet<DOsExpanderBc>;   // -> DOption<b>, DOption<c>
 
     constexpr bool ok =
-        (set::size == 2)                                                        &&
+        (set::size == 2) &&
         std::is_same<set::flat_options_t,
-                     std::tuple<DOption<os_key::b>, DOption<os_key::c>>>::value   &&
-        std::is_same<set::option_at<0>, DOption<os_key::b>>::value              &&
+                     std::tuple<DOption<os_key::b>,
+                                DOption<os_key::c>>>::value &&
+        std::is_same<set::option_at<0>, DOption<os_key::b>>::value &&
         std::is_same<set::option_at<1>, DOption<os_key::c>>::value;
 
     static_assert(ok, "multi-expander: inner options flattened into the set");
@@ -113,13 +117,14 @@ bool core_mixed_direct_and_expander()
     using set = DOptionSet<DOption<os_key::a>, DOsExpanderBc>;
 
     constexpr bool ok =
-        (set::size == 3)                                                        &&
+        (set::size == 3) &&
         std::is_same<set::flat_options_t,
                      std::tuple<DOption<os_key::a>,
                                 DOption<os_key::b>,
                                 DOption<os_key::c>>>::value;
 
-    static_assert(ok, "direct + expander: direct option then expanded options, in order");
+    static_assert(ok,
+                  "direct + expander: direct option then expanded options, in order");
     return ok;
 }
 
@@ -132,13 +137,14 @@ bool core_passthrough_contributes_nothing()
     using all_pass = DOptionSet<DOsPassthrough, DOsPassthrough>;
 
     constexpr bool ok =
-        (mixed::size == 1)                                                      &&
+        (mixed::size == 1) &&
         std::is_same<mixed::flat_options_t,
-                     std::tuple<DOption<os_key::a>>>::value                      &&
-        all_pass::empty                                                         &&
+                     std::tuple<DOption<os_key::a>>>::value &&
+        all_pass::empty &&
         std::is_same<all_pass::flat_options_t, std::tuple<>>::value;
 
-    static_assert(ok, "passthrough markers contribute nothing (drop from the flat tuple)");
+    static_assert(ok,
+                  "passthrough markers contribute nothing (drop from the flat tuple)");
     return ok;
 }
 

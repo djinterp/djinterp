@@ -653,7 +653,7 @@ NS_INTERNAL
         // describe
         //   a call's descriptor, spelled as its function; any other
         // operator's, the table's.
-        D_NODISCARD const operator_descriptor*
+        D_NODISCARD const DOperatorDescriptor*
         describe(
             const expr_op& _op
         ) const
@@ -661,7 +661,7 @@ NS_INTERNAL
             // a call: its function's name
             if (_op.kind == expr_op_kind::call)
             {
-                m_call.spelling = _op.function.c_str();
+                m_call.m_spelling = _op.function.c_str();
 
                 return &m_call;
             }
@@ -671,7 +671,7 @@ NS_INTERNAL
 
     private:
         const expr_signature&       m_table;
-        mutable operator_descriptor m_call;
+        mutable DOperatorDescriptor m_call;
     };
 
     // 1.2.2

@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/tools/dawk/host/dawk_host_tests_fixtures.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./dawk_host_tests.h"  // corresponding header
 
@@ -28,7 +28,7 @@ d_tests_dawk_sink_write(
     size_t      _length
 )
 {
-    struct d_tests_dawk_sink* const sink = (struct d_tests_dawk_sink*)_user;
+    struct dj_tests_dawk_sink* const sink = (struct dj_tests_dawk_sink*)_user;
 
     sink->writes++;
 
@@ -65,7 +65,7 @@ d_tests_dawk_sink_flush(
     void* _user
 )
 {
-    struct d_tests_dawk_sink* const sink = (struct d_tests_dawk_sink*)_user;
+    struct dj_tests_dawk_sink* const sink = (struct dj_tests_dawk_sink*)_user;
 
     sink->flushes++;
 
@@ -79,8 +79,8 @@ fails leaves nothing to close.
 */
 bool
 d_tests_dawk_open(
-    struct d_tests_dawk_run* _run,
-    const char*              _source
+    struct dj_tests_dawk_run* _run,
+    const char*               _source
 )
 {
     struct dj_awk_sink sink = {0};
@@ -130,7 +130,7 @@ d_tests_dawk_close
 */
 void
 d_tests_dawk_close(
-    struct d_tests_dawk_run* _run
+    struct dj_tests_dawk_run* _run
 )
 {
     d_awk_interp_free(_run->interp);
@@ -151,8 +151,8 @@ d_tests_dawk_wrote
 */
 bool
 d_tests_dawk_wrote(
-    const struct d_tests_dawk_run* _run,
-    const char*                    _expected
+    const struct dj_tests_dawk_run* _run,
+    const char*                     _expected
 )
 {
     const size_t length = strlen(_expected);
@@ -170,8 +170,8 @@ d_tests_dawk_error_has
 */
 bool
 d_tests_dawk_error_has(
-    const struct d_tests_dawk_run* _run,
-    const char*                    _part
+    const struct dj_tests_dawk_run* _run,
+    const char*                     _part
 )
 {
     const char* const error = d_awk_interp_error(_run->interp);

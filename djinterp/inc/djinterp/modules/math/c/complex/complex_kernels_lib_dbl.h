@@ -43,7 +43,7 @@
 #include "../core/float_order.h"              // d_internal_math_pow2_*,
                                               // _binade_of_*
 #include "../real/hyperbolic.h"               // ours of sinh and atanh
-#include "../core/math_common.h"              // D_MATH_FN
+#include "../core/math_common.h"              // D_CONSTEXPR_CPP14_INLINE
 #include "../core/nearest_integer.h"          // ours of floor
 #include "../real/power.h"                    // ours of hypot and pow
 #include "../real/trigonometric/tangent.h"    // ours of atan2;
@@ -67,7 +67,7 @@
 // d_internal_complex_exp_times_dbl
 //   e^_x _c, _x finite, without the overflow of e^_x where the product is in
 // range: past ln(MAX) as (e^(x/2) _c) e^(x/2), x/2 exact, within 3 ulps.
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_complex_exp_times_dbl(
     double _x,
     double _c
@@ -89,7 +89,7 @@ d_internal_complex_exp_times_dbl(
 // d_internal_complex_exp_dbl
 //   e^_z: e^x (cos y + i sin y), and Annex G's values (G.6.3.1) where a part
 // is an infinity or a NaN: conj(exp z) = exp(conj z) throughout.
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_exp_dbl(
     struct dj_complex_dbl _z
 )
@@ -148,7 +148,7 @@ d_internal_complex_exp_dbl(
 // and summed so that only small ones round; elsewhere log(hypot(x, y)),
 // scaled by a power of 2 past half the range or into the normal numbers, the
 // scale's ln 2 added back.
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_complex_log_modulus_dbl(
     double _x,
     double _y
@@ -242,7 +242,7 @@ d_internal_complex_log_modulus_dbl(
 //   log _z: log |z| + i arg z, the angle atan2's, so that Annex G's values
 // (G.6.3.2) follow from hypot's and atan2's own - log(+-0 + i0) is -inf + i0
 // or i pi, an infinite part gives +inf, a NaN with a finite part NaNs.
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_log_dbl(
     struct dj_complex_dbl _z
 )
@@ -272,7 +272,7 @@ d_internal_complex_log_dbl(
 // scaled by 4^k where |x| + |z| would overflow or underflow. Annex G's values
 // (G.6.4.2): an infinite y gives +inf + i y, a NaN with a finite part NaNs,
 // -inf gives +0 + i(+-inf) and +inf gives +inf + i(+-0).
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_sqrt_dbl(
     struct dj_complex_dbl _z
 )
@@ -369,7 +369,7 @@ d_internal_complex_sqrt_dbl(
 // from 0, 1/2 or 1, exact by Sterbenz's lemma, times pi, so that the angle
 // handed to sin and cos is small and accurate, and 0, 1/2 and 1 give their
 // exact values.
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_cispi_dbl(
     double _r
 )
@@ -409,7 +409,7 @@ d_internal_complex_cispi_dbl(
 // d_internal_complex_turn_dbl
 //   cos(pi _a) + i sin(pi _a) for any finite _a: _a less its nearest even
 // integer, exact, into [-1, 1], then cispi.
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_turn_dbl(
     double _a
 )
@@ -429,7 +429,7 @@ d_internal_complex_turn_dbl(
 // closer; each operation is as accurate as the best algorithm for it
 // (S266), so the library pow is fast only where section 3's pow takes a case
 // of its own first, on the family's real functions.
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_pow_general_dbl(
     struct dj_complex_dbl _z,
     struct dj_complex_dbl _w
@@ -451,7 +451,7 @@ d_internal_complex_pow_general_dbl(
 // and then to the family, as the pure body's is (S370): no faster in the
 // family's own type to the same precision, so the library body's whole power
 // is the pure body's, bit for bit.
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_pow_int_dbl(
     struct dj_complex_dbl _z,
     int                   _n
@@ -472,7 +472,7 @@ d_internal_complex_pow_int_dbl(
 // z to a real w the real pow, and a negative real or imaginary one |z|^w
 // times cos + i sin of w pi or w pi/2, by turns, so that (-4)^(1/2) is 2i;
 // 0^w is 0 for Re w > 0, +inf for a real w < 0, and NaNs otherwise.
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_pow_dbl(
     struct dj_complex_dbl _z,
     struct dj_complex_dbl _w
@@ -574,7 +574,7 @@ d_internal_complex_pow_dbl(
 //   cosh(_x) _c and sinh(_x) _c at once, _x finite: past ln(MAX) both are
 // e^|x| / 2 times _c, by the exponential's scaled product, the sine's sign
 // x's.
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_cosh_sinh_times_dbl(
     double _x,
     double _c,
@@ -604,7 +604,7 @@ d_internal_complex_cosh_sinh_times_dbl(
 // d_internal_complex_sinh_dbl
 //   sinh _z = sinh x cos y + i cosh x sin y, Annex G's values (G.6.2.5) at
 // the infinities and NaNs: it is odd and conj(sinh z) = sinh(conj z).
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_sinh_dbl(
     struct dj_complex_dbl _z
 )
@@ -675,7 +675,7 @@ d_internal_complex_sinh_dbl(
 // d_internal_complex_cosh_dbl
 //   cosh _z = cosh x cos y + i sinh x sin y, Annex G's values (G.6.2.4) at
 // the infinities and NaNs: it is even and conj(cosh z) = cosh(conj z).
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_cosh_dbl(
     struct dj_complex_dbl _z
 )
@@ -746,7 +746,7 @@ d_internal_complex_cosh_dbl(
 // values (G.6.2.6, as C17 has them, its DR 471): it is odd, conj(tanh z) =
 // tanh(conj z), +inf + iy gives 1 + i0 sin 2y, +-0 + i(inf or NaN) +-0 +
 // iNaN.
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_tanh_dbl(
     struct dj_complex_dbl _z
 )
@@ -830,7 +830,7 @@ d_internal_complex_tanh_dbl(
 //   f(_a, _b) of Hull, Fairgrieve and Tang, with _h = hypot(_a, _b): half of
 // _h - _b, written so that it never subtracts nearly equal values: (_h - _b)
 // / 2 for _b < 0, _a / 2 for _b = 0, and _a^2 / (_h + _b) / 2 otherwise.
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_complex_half_excess_dbl(
     double _a,
     double _b,
@@ -871,7 +871,7 @@ struct dj_internal_complex_hard_work_dbl
 // and A - y written to keep their accuracy where A is near 1 or y, as
 // FreeBSD's catrig.c writes them: A below 10 takes log1p of A - 1, B past
 // 0.6417 takes atan2 of y and sqrt(A^2 - y^2).
-D_MATH_FN_RT struct dj_internal_complex_hard_work_dbl
+D_INLINE struct dj_internal_complex_hard_work_dbl
 d_internal_complex_hard_work_of_dbl(
     double _x,
     double _y
@@ -980,7 +980,7 @@ d_internal_complex_hard_work_of_dbl(
 // d_internal_complex_log_large_dbl
 //   log _z for |_z| past 1/EPSILON and finite, without hypot's overflow:
 // past half the range both parts halved and ln 2 added, as for log |z|.
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_log_large_dbl(
     struct dj_complex_dbl _z
 )
@@ -995,7 +995,7 @@ d_internal_complex_log_large_dbl(
 // has it, on |x| and |y|, the signs put back: past 1/EPSILON log(2z) by the
 // logarithm of large values; below sqrt(6 EPSILON) / 4 in both parts z
 // itself; and Annex G's values (G.6.2.2) at the infinities and NaNs.
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_asinh_dbl(
     struct dj_complex_dbl _z
 )
@@ -1073,7 +1073,7 @@ d_internal_complex_asinh_dbl(
 //   acos _z: Hull, Fairgrieve and Tang's algorithm on |y| and |x|, as
 // FreeBSD's catrig.c has it: the real part from B or atan2, signed by x, the
 // imaginary part -sign(y) Re asinh; and Annex G's values (G.6.1.1).
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_acos_dbl(
     struct dj_complex_dbl _z
 )
@@ -1158,7 +1158,7 @@ d_internal_complex_acos_dbl(
 //   acosh _z from acos _z, as FreeBSD's catrig.c takes it: i acos z or
 // -i acos z, whichever has a nonnegative real part, and Annex G's values
 // (G.6.2.1) where a part is a NaN.
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_acosh_dbl(
     struct dj_complex_dbl _z
 )
@@ -1196,7 +1196,7 @@ d_internal_complex_acosh_dbl(
 //   1 - _a^2 - _b^2, _a and _b nonnegative and finite: the squares exact,
 // their high parts summed with -1 exactly, so that the cancellation near
 // the unit circle loses nothing but the last rounding.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_complex_one_less_squares_dbl(
     double _a,
     double _b
@@ -1238,7 +1238,7 @@ d_internal_complex_one_less_squares_dbl(
 // - the second's 1 - x^2 - y^2 here taken exactly; far from 0, Re (1/z) +
 // i(+-pi/2), by the quotient; near 0, z itself; and Annex G's values
 // (G.6.2.3) at the infinities and NaNs.
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_atanh_dbl(
     struct dj_complex_dbl _z
 )
@@ -1354,7 +1354,7 @@ d_internal_complex_atanh_dbl(
 //   sin z = -i sinh(iz), cos z = cosh(iz), tan z = -i tanh(iz): Annex G's
 // definitions (G.6, its first paragraph), so that their special values are
 // the hyperbolic functions' turned.
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_sin_dbl(
     struct dj_complex_dbl _z
 )
@@ -1363,7 +1363,7 @@ d_internal_complex_sin_dbl(
         d_internal_complex_sinh_dbl(d_internal_complex_turned_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_cos_dbl(
     struct dj_complex_dbl _z
 )
@@ -1371,7 +1371,7 @@ d_internal_complex_cos_dbl(
     return d_internal_complex_cosh_dbl(d_internal_complex_turned_dbl(_z));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_tan_dbl(
     struct dj_complex_dbl _z
 )
@@ -1383,7 +1383,7 @@ d_internal_complex_tan_dbl(
 // d_internal_complex_asin_dbl, d_internal_complex_atan_dbl
 //   asin z = -i asinh(iz) and atan z = -i atanh(iz), each the swapped
 // function of the swapped argument (Annex G, G.6).
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_asin_dbl(
     struct dj_complex_dbl _z
 )
@@ -1392,7 +1392,7 @@ d_internal_complex_asin_dbl(
         d_internal_complex_asinh_dbl(d_internal_complex_swapped_dbl(_z)));
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_atan_dbl(
     struct dj_complex_dbl _z
 )

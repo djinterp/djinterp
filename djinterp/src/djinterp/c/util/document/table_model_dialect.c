@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/util/document/table_model_dialect.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/table_model_dialect.h"  // corresponding header
 // std
@@ -19,9 +19,9 @@
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
 
-// d_internal_doc_tm_template
+// dj_internal_doc_tm_template
 //   struct: a model and the options it renders with, as one template.
-struct d_internal_doc_tm_template
+struct dj_internal_doc_tm_template
 {
     const struct dj_doc_table_model*          model;
     const struct dj_doc_table_render_options* options;
@@ -30,7 +30,7 @@ struct d_internal_doc_tm_template
 /**
  * @brief Renders the template's model with its options; a dj_doc_render_fn.
  *
- * @param[in] _template  the template, a struct d_internal_doc_tm_template.
+ * @param[in] _template  the template, a struct dj_internal_doc_tm_template.
  * @param[in] _renderer  the renderer.
  *
  * @return as d_doc_render_table_model.
@@ -41,8 +41,8 @@ d_internal_doc_tm_render(
     const struct dj_doc_renderer* _renderer
 )
 {
-    const struct d_internal_doc_tm_template* t =
-        (const struct d_internal_doc_tm_template*)_template;
+    const struct dj_internal_doc_tm_template* t =
+        (const struct dj_internal_doc_tm_template*)_template;
 
     return d_doc_render_table_model(t->model,
                                     _renderer,
@@ -63,7 +63,7 @@ d_doc_table_model_to_string(
 {
     const struct dj_doc_table_render_options options =
         d_doc_table_render_defaults(_format);
-    struct d_internal_doc_tm_template        t;  // filled below
+    struct dj_internal_doc_tm_template       t;  // filled below
 
     if (_model == NULL)
     {

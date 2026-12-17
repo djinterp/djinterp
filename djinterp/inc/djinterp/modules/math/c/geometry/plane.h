@@ -25,7 +25,8 @@
 * CONFIGURATION
 * -------------
 *   None of its own: it compiles as C, and as C++ from ISO strict C++98; its
-* functions are constant expressions from C++14 (math_common.h's D_MATH_FN).
+* functions are constant expressions from C++14 (the root's
+* D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/geometry/plane.h
@@ -59,7 +60,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>          // size_t
 // djinterp
-#include "../core/math_common.h"  // D_MATH_FN
+#include "../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -85,7 +86,7 @@ TABLE OF CONTENTS
 // d_plane_cross_f
 //   a.x b.y - b.x a.y: the shoelace term, twice the signed area the segment
 // ab sweeps about the origin.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_plane_cross_f(
     const float* _a,
     const float* _b
@@ -102,7 +103,7 @@ d_plane_cross_f(
 // segment straddles the ray's line (one end above, the other not - a
 // half-open rule, so a vertex on the line counts once), and the crossing
 // lies to the right of _p.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_ray_crosses_f(
     const float* _p,
     const float* _a,
@@ -136,7 +137,7 @@ d_plane_ray_crosses_f(
 // d_plane_polygon_contains_f
 //   whether _p lies inside the polygon: the +x ray from it crosses an odd
 // number of edges, each edge taken from vertex i to the one before it.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_polygon_contains_f(
     const float* _xy,
     size_t       _n,
@@ -161,7 +162,7 @@ d_plane_polygon_contains_f(
 
 // d_plane_polygon_area_f
 //   |Σ cross(v_i, v_(i+1))| / 2, the shoelace formula.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_plane_polygon_area_f(
     const float* _xy,
     size_t       _n
@@ -187,7 +188,7 @@ d_plane_polygon_area_f(
 // d_plane_polygon_centroid_f
 //   the polygon's centroid into _out, Σ (v_i + v_(i+1)) cross / (3 Σ
 // cross) per coordinate; false, _out untouched, where the area is zero.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_polygon_centroid_f(
     float*       _out,
     const float* _xy,
@@ -246,7 +247,7 @@ d_plane_polygon_centroid_f(
 // d_plane_cross_dbl
 //   a.x b.y - b.x a.y: the shoelace term, twice the signed area the segment
 // ab sweeps about the origin.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_plane_cross_dbl(
     const double* _a,
     const double* _b
@@ -263,7 +264,7 @@ d_plane_cross_dbl(
 // segment straddles the ray's line (one end above, the other not - a
 // half-open rule, so a vertex on the line counts once), and the crossing
 // lies to the right of _p.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_ray_crosses_dbl(
     const double* _p,
     const double* _a,
@@ -297,7 +298,7 @@ d_plane_ray_crosses_dbl(
 // d_plane_polygon_contains_dbl
 //   whether _p lies inside the polygon: the +x ray from it crosses an odd
 // number of edges, each edge taken from vertex i to the one before it.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_polygon_contains_dbl(
     const double* _xy,
     size_t        _n,
@@ -322,7 +323,7 @@ d_plane_polygon_contains_dbl(
 
 // d_plane_polygon_area_dbl
 //   |Σ cross(v_i, v_(i+1))| / 2, the shoelace formula.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_plane_polygon_area_dbl(
     const double* _xy,
     size_t        _n
@@ -348,7 +349,7 @@ d_plane_polygon_area_dbl(
 // d_plane_polygon_centroid_dbl
 //   the polygon's centroid into _out, Σ (v_i + v_(i+1)) cross / (3 Σ
 // cross) per coordinate; false, _out untouched, where the area is zero.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_polygon_centroid_dbl(
     double*       _out,
     const double* _xy,
@@ -407,7 +408,7 @@ d_plane_polygon_centroid_dbl(
 // d_plane_cross_ldbl
 //   a.x b.y - b.x a.y: the shoelace term, twice the signed area the segment
 // ab sweeps about the origin.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_plane_cross_ldbl(
     const long double* _a,
     const long double* _b
@@ -424,7 +425,7 @@ d_plane_cross_ldbl(
 // segment straddles the ray's line (one end above, the other not - a
 // half-open rule, so a vertex on the line counts once), and the crossing
 // lies to the right of _p.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_ray_crosses_ldbl(
     const long double* _p,
     const long double* _a,
@@ -458,7 +459,7 @@ d_plane_ray_crosses_ldbl(
 // d_plane_polygon_contains_ldbl
 //   whether _p lies inside the polygon: the +x ray from it crosses an odd
 // number of edges, each edge taken from vertex i to the one before it.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_polygon_contains_ldbl(
     const long double* _xy,
     size_t             _n,
@@ -483,7 +484,7 @@ d_plane_polygon_contains_ldbl(
 
 // d_plane_polygon_area_ldbl
 //   |Σ cross(v_i, v_(i+1))| / 2, the shoelace formula.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_plane_polygon_area_ldbl(
     const long double* _xy,
     size_t             _n
@@ -509,7 +510,7 @@ d_plane_polygon_area_ldbl(
 // d_plane_polygon_centroid_ldbl
 //   the polygon's centroid into _out, Σ (v_i + v_(i+1)) cross / (3 Σ
 // cross) per coordinate; false, _out untouched, where the area is zero.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_polygon_centroid_ldbl(
     long double*       _out,
     const long double* _xy,
@@ -563,7 +564,7 @@ d_plane_polygon_centroid_ldbl(
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_plane_cross(
     const float* _a,
     const float* _b
@@ -572,7 +573,7 @@ d_plane_cross(
     return d_plane_cross_f(_a, _b);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_ray_crosses(
     const float* _p,
     const float* _a,
@@ -582,7 +583,7 @@ d_plane_ray_crosses(
     return d_plane_ray_crosses_f(_p, _a, _b);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_polygon_contains(
     const float* _xy,
     size_t       _n,
@@ -592,7 +593,7 @@ d_plane_polygon_contains(
     return d_plane_polygon_contains_f(_xy, _n, _p);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_plane_polygon_area(
     const float* _xy,
     size_t       _n
@@ -601,7 +602,7 @@ d_plane_polygon_area(
     return d_plane_polygon_area_f(_xy, _n);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_polygon_centroid(
     float*       _out,
     const float* _xy,
@@ -611,7 +612,7 @@ d_plane_polygon_centroid(
     return d_plane_polygon_centroid_f(_out, _xy, _n);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_plane_cross(
     const double* _a,
     const double* _b
@@ -620,7 +621,7 @@ d_plane_cross(
     return d_plane_cross_dbl(_a, _b);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_ray_crosses(
     const double* _p,
     const double* _a,
@@ -630,7 +631,7 @@ d_plane_ray_crosses(
     return d_plane_ray_crosses_dbl(_p, _a, _b);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_polygon_contains(
     const double* _xy,
     size_t        _n,
@@ -640,7 +641,7 @@ d_plane_polygon_contains(
     return d_plane_polygon_contains_dbl(_xy, _n, _p);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_plane_polygon_area(
     const double* _xy,
     size_t        _n
@@ -649,7 +650,7 @@ d_plane_polygon_area(
     return d_plane_polygon_area_dbl(_xy, _n);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_polygon_centroid(
     double*       _out,
     const double* _xy,
@@ -659,7 +660,7 @@ d_plane_polygon_centroid(
     return d_plane_polygon_centroid_dbl(_out, _xy, _n);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_plane_cross(
     const long double* _a,
     const long double* _b
@@ -668,7 +669,7 @@ d_plane_cross(
     return d_plane_cross_ldbl(_a, _b);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_ray_crosses(
     const long double* _p,
     const long double* _a,
@@ -678,7 +679,7 @@ d_plane_ray_crosses(
     return d_plane_ray_crosses_ldbl(_p, _a, _b);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_polygon_contains(
     const long double* _xy,
     size_t             _n,
@@ -688,7 +689,7 @@ d_plane_polygon_contains(
     return d_plane_polygon_contains_ldbl(_xy, _n, _p);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_plane_polygon_area(
     const long double* _xy,
     size_t             _n
@@ -697,7 +698,7 @@ d_plane_polygon_area(
     return d_plane_polygon_area_ldbl(_xy, _n);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_plane_polygon_centroid(
     long double*       _out,
     const long double* _xy,

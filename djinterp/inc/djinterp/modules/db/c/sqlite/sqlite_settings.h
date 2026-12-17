@@ -13,6 +13,28 @@
 * believe it had. Where reading back cannot tell - a library older than
 * 3.11.0 stores synchronous EXTRA without knowing it - the version decides.
 *
+* HOW TO USE
+* ----------
+*     int32_t version;
+*     d_sqlite_set_journal_mode(db, NULL, D_SQLITE_JOURNAL_WAL);
+*     d_sqlite_set_synchronous(db, NULL, D_SQLITE_SYNCHRONOUS_NORMAL);
+*     d_sqlite_set_busy_timeout(db, 2000);
+*     d_sqlite_get_user_version(db, NULL, &version);
+*
+*   Each setter has its getter; d_sqlite_set_pragma reaches any other pragma.
+*
+* OPTIONS
+* -------
+*   enum dj_sqlite_journal_mode (DELETE, TRUNCATE, PERSIST, MEMORY, WAL, OFF)
+* and enum dj_sqlite_synchronous (OFF, NORMAL, FULL, EXTRA).
+*
+* CONFIGURATION
+* -------------
+*   cfg_sqlite_connection.h chooses the busy timeout and foreign keys a
+* connection starts with. cfg_sqlite_common.h's D_CFG_SQLITE builds the layer
+* over SQLite (1) or as stubs that answer D_DB_UNSUPPORTED (0), by default
+* whether sqlite3.h can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_settings.h
 * link(s):   TBA
@@ -42,12 +64,12 @@ TABLE OF CONTENTS
     1.  Setting and getting
 */
 
-#ifndef DJINTERP_C_DB_SQLITE_SQLITE_SETTINGS_H
-#define DJINTERP_C_DB_SQLITE_SQLITE_SETTINGS_H 1
+#ifndef DJINTERP_C_DB_SQLITE_SETTINGS_H
+#define DJINTERP_C_DB_SQLITE_SETTINGS_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./sqlite_common.h"  // sqlite3, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "./sqlite_common.h"         // sqlite3, the layer's results
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
@@ -253,4 +275,4 @@ int d_sqlite_get_pragma(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_SQLITE_SQLITE_SETTINGS_H
+#endif  // DJINTERP_C_DB_SQLITE_SETTINGS_H

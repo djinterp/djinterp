@@ -18,6 +18,27 @@
 * D_DB_INVALID_ARGUMENT for a NULL argument where one is required, or no
 * current database where the database is NULL.
 *
+* HOW TO USE
+* ----------
+*     char* id;
+*     d_mongodb_gridfs_upload_file(db, NULL, "fs", "report.pdf",
+*                                  "/tmp/report.pdf", NULL, &id);
+*     d_mongodb_gridfs_download_file(db, NULL, "fs", id, "/tmp/copy.pdf");
+*     d_db_free(id);
+*
+*   A NULL bucket is "fs"; d_mongodb_gridfs_upload and _download move bytes in
+* memory.
+*
+* OPTIONS
+* -------
+*   A file's metadata is Extended JSON; d_mongodb_gridfs_find takes a filter.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mongodb_common.h's D_CFG_MONGODB builds the layer over the C driver (1)
+* or as stubs that answer D_DB_UNSUPPORTED (0), by default whether
+* <mongoc/mongoc.h> can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_gridfs.h
 * link(s):   TBA
@@ -36,18 +57,19 @@ TABLE OF CONTENTS
     4.  Finding
 */
 
-#ifndef DJINTERP_C_DB_MONGODB_MONGODB_GRIDFS_H
-#define DJINTERP_C_DB_MONGODB_MONGODB_GRIDFS_H 1
+#ifndef DJINTERP_C_DB_MONGODB_GRIDFS_H
+#define DJINTERP_C_DB_MONGODB_GRIDFS_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../db_common.h"      // dj_db_rows
-#include "./mongodb_common.h"  // dj_mongodb, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "../db_common.h"            // dj_db_rows
+#include "./mongodb_common.h"        // dj_mongodb, the layer's results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 1.4's
-                                                 // floor, dj_db_rows's
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 1.4's floor,
+                                                      // dj_db_rows's
+
 
 D_EXTERN_C_BEGIN
 
@@ -195,4 +217,4 @@ int d_mongodb_gridfs_find(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_MONGODB_MONGODB_GRIDFS_H
+#endif  // DJINTERP_C_DB_MONGODB_GRIDFS_H

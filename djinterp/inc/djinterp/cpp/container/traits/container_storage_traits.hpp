@@ -1,104 +1,103 @@
 /*******************************************************************************
 * djinterp [container]                              container_storage_traits.hpp
 *
-*   Container-side classification on the STORAGE axis: given a container type,
-* is its storage STATIC (cells inline, in-object) or DYNAMIC (cells out of
-* line, allocator-backed)?  Where meta/storage.hpp owns the siting VOCABULARY
-* (storage_duration and its algebra), this header is the one place that reads
-* a
-* CONTAINER's shape and reports its siting AS a storage_duration.  It is the
+* The storage axis: whether a container's cells are inline or out of line.
+*   Container-side classification on the storage axis: given a container type,
+* is its storage static (cells inline, in-object) or dynamic (cells out of line,
+* allocator-backed)? Where meta/storage.hpp owns the siting vocabulary
+* (storage_duration and its algebra), this header is the one place that reads a
+* container's shape and reports its siting as a storage_duration. It is the
 * spatial sibling of constexpr_container_traits.hpp /
-* runtime_container_traits.hpp
-* (the Lifetime axis): those answer WHEN a container's data are fixed, this
-* answers WHERE its cells reside.
-*
-*   ONE module, not a static/dynamic split. Storage is a single axis whose two
-* values are complementary: a container is classified ONCE, by one shape
+* runtime_container_traits.hpp (the Lifetime axis): those answer when a
+* container's data are fixed, this answers where its cells reside.
+*   One module, not a static/dynamic split. Storage is a single axis whose two
+* values are complementary: a container is classified once, by one shape
 * analysis, and static / dynamic / hybrid fall out as the value of that one
-* classification.  (Contrast the Lifetime axis, where constexpr and runtime
+* classification. (Contrast the Lifetime axis, where constexpr and runtime
 * containers warranted separate modules because they probe genuinely different
 * surfaces - size-and-contents lifetime versus allocator-and-reserve.)
-*
-*   THE SIGNALS (structural, never opt-in-required):
-*       static signal   a bounded C array OR has_constexpr_extent OR
+*   The signals (structural, never opt-in-required):
+*       static signal   a bounded C array or has_constexpr_extent or
 *                       has_tuple_size
-*                          - a compile-time-fixed inline aggregate: T[N], a member
-*                            `extent` (span / djinterp arrays) or a
-*                            std::tuple_size specialization (std::array,
-*                          tuple,
-*                            pair).  The cells are in the object's footprint.
-*       dynamic signal  has_allocator_alias OR has_reserve_method_signal
+*                          - a compile-time-fixed inline aggregate: T[N], a
+*                            member `extent` (span / djinterp arrays) or a
+*                            std::tuple_size specialization (std::array, tuple,
+*                            pair). The cells are in the object's footprint.
+*       dynamic signal  has_allocator_alias or has_reserve_method_signal
 *                          - an allocator_type or a reserve(n): the container
 *                            draws its cells from an acquired, out-of-line
-*                            region. Per the formal model, static storage
-*                          takes
-*                            NO allocator, so either of these is decisive for
+*                            region. Per the formal model, static storage takes
+*                            no allocator, so either of these is decisive for
 *                            dynamic siting.
 *   The two signals feed make_storage_duration: static-only -> static_storage,
-* dynamic-only -> dynamic_storage, BOTH -> hybrid_storage, NEITHER -> unknown.
+* dynamic-only -> dynamic_storage, both -> hybrid_storage, neither -> unknown.
 *   In practice no standard container raises both signals, so shape inference
-* never SYNTHESISES hybrid; small-storage (SBO) siting is not legible from a
+* never synthesises hybrid; small-storage (SBO) siting is not legible from a
 * public surface and is declared, not detected, through the opt-in below.
-*
-*   PRIORITY: a type that exposes the meta opt-in
+*   Priority: a type that exposes the meta opt-in
 *       static constexpr djinterp::storage_duration::value
-*           storage_duration_category
-*     = ...;
+*           storage_duration_category = ...;
 * overrides shape inference entirely (this is how an SBO container pins
 * hybrid_storage, or any type corrects a misread).
-*
-*   ORTHOGONAL TO LIFETIME, JOINED BY ONE ENTAILMENT:
-*   Storage (where) and Lifetime (when) are independent.
-* std::array<std::string, 4>
-* is the standing demonstration: its four std::string CELLS are inline, so its
-* storage is STATIC, yet each string owns heap characters and is not a
-* literal,
-* so its container lifetime is RUNTIME - static storage paired with dynamic
-* lifetime. The cells' siting is the array's; the elements' internals are
-* their
-* own.  The single link between the axes is the formal entailment
+*   Orthogonal to lifetime, joined by one entailment. Storage (where) and
+* Lifetime (when) are independent. std::array<std::string, 4> is the standing
+* demonstration: its four std::string cells are inline, so its storage is
+* static, yet each string owns heap characters and is not a literal, so its
+* container lifetime is runtime - static storage paired with dynamic lifetime.
+* The cells' siting is the array's; the elements' internals are their own. The
+* single link between the axes is the formal entailment
 *       site(c) = stat  =>  stage(|c|) = c
-* (inline storage forces a compile-time SIZE).  This holds here STRUCTURALLY,
+* (inline storage forces a compile-time size). This holds here structurally,
 * not by luck: the very signals that mark static storage (extent / tuple_size)
-* are compile-time-SIZE signals folded into DSizeLifetime, so a static-storage
+* are compile-time-size signals folded into DSizeLifetime, so a static-storage
 * container is, by construction, compile-time-sized.
-* static_storage_implies_constexpr_size
-* checks exactly this against meta/storage.hpp's storage_lifetime_consistent.
-*
-*   STORAGE IS NOT THE MEMORY STRATEGY.  This header classifies a container's
-* siting only. Whether that siting CONSTRAINS the container's memory strategy
-* -
+* static_storage_implies_constexpr_size checks exactly this against
+* meta/storage.hpp's storage_lifetime_consistent.
+*   Storage is not the memory strategy. This header classifies a container's
+* siting only. Whether that siting constrains the container's memory strategy -
 * the allocator discipline, and the memory layer's richer DStorageKind that
 * splits dynamic into runtime-fixed (`fixed_storage`) versus growable - is the
-* business of the memory-strategy traits, the next layer to reconcile onto
-* this
-* axis.  This module deliberately does NOT include or redefine that layer's
+* business of the memory-strategy traits, the next layer to reconcile onto this
+* axis. This module deliberately does not include or redefine that layer's
 * DStorageKind, so it composes with memory_strategy_traits.hpp without the
 * redefinition clash the old container_storage_traits.hpp incurred.
+*   Portability. C++11 baseline; `_v` companions degrade with the language
+* exactly as the meta layer's do.
 *
-*   PORTABILITY:
-*   C++11 baseline; `_v` companions degrade with the language exactly as the
-* meta layer's do.
+* HOW TO USE
+* ----------
+*   Include it and ask storage_duration_of<C>, is_static_storage_container,
+* is_dynamic_storage_container or is_hybrid_storage_container, or read
+* DContainerStorageClass<C>; a type pins its siting with a
+* storage_duration_category member.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/container_storage_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Storage-shape signals
+1.  STORAGE-SHAPE SIGNALS
     ---------------------
-2.  The container siting classifier
+2.  THE CONTAINER SITING CLASSIFIER
     -------------------------------
-3.  Container siting predicates
+3.  CONTAINER SITING PREDICATES
     ---------------------------
-4.  Cross-axis entailment (Storage -> Lifetime)
+4.  CROSS-AXIS ENTAILMENT (Storage -> Lifetime)
     -------------------------------------------
-5.  Aggregate snapshot
+5.  AGGREGATE SNAPSHOT
     ------------------
 */
 
@@ -112,26 +111,23 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::integral_constant, std::extent
 // djinterp
-#include "../../djinterp.hpp"                  // framework root
-#include "../../meta/trait_detect.hpp"         // D_TYPE_TRAIT_* detection macros
-#include "../../meta/storage.hpp"              // storage_duration, algebra, storage_of, bridge
-#include "./runtime_container_traits.hpp"      // has_allocator_alias, has_reserve_method_signal,
-                                               //   and (transitively)
-                                               // has_constexpr_extent,
-                                               //   has_tuple_size,
-                                               // DSizeLifetime
+#include "../../djinterp.hpp"              // framework root
+#include "../../meta/trait_detect.hpp"     // D_TYPE_TRAIT_* detection macros
+#include "../../meta/storage.hpp"          // storage_duration, algebra,
+                                           // storage_of, bridge
+#include "./runtime_container_traits.hpp"  // has_allocator_alias,
+                                           // has_reserve_method_signal,
+                                           // has_constexpr_extent,
+                                           // has_tuple_size, DSizeLifetime
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Storage-shape signals
+// 1.  STORAGE-SHAPE SIGNALS
 //==============================================================================
 //   The two structural questions that decide a container's siting.  Each is a
 // disjunction of the lower-level probes already owned by the Lifetime-axis
@@ -170,7 +166,7 @@ D_TYPE_TRAIT_VALUE_BOOL(has_dynamic_storage_signal)
 
 
 //==============================================================================
-// 2.  The container siting classifier
+// 2.  THE CONTAINER SITING CLASSIFIER
 //==============================================================================
 
 // storage_duration_of
@@ -216,7 +212,7 @@ using storage_duration_of_t = typename storage_duration_of<Type>::type;
 
 
 //==============================================================================
-// 3.  Container siting predicates
+// 3.  CONTAINER SITING PREDICATES
 //==============================================================================
 //   Boolean projections of storage_duration_of, for SFINAE and requires-
 // clauses.  The exclusive predicates (is_*) answer "is the storage purely
@@ -280,7 +276,7 @@ D_TYPE_TRAIT_VALUE_BOOL(has_dynamic_storage_component_container)
 
 
 //==============================================================================
-// 4.  Cross-axis entailment (Storage -> Lifetime)
+// 4.  CROSS-AXIS ENTAILMENT (Storage -> Lifetime)
 //==============================================================================
 
 // static_storage_implies_constexpr_size
@@ -305,7 +301,7 @@ D_TYPE_TRAIT_VALUE_BOOL(static_storage_implies_constexpr_size)
 
 
 //==============================================================================
-// 5.  Aggregate snapshot
+// 5.  AGGREGATE SNAPSHOT
 //==============================================================================
 
 // DContainerStorageClass

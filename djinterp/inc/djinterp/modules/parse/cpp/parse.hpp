@@ -19,7 +19,7 @@
 *                     the offset is restored by `alt` so the caller sees
 *                     the formal `match-or-restore` semantics.
 *
-*   parse_error       the error type E in the `result` arm.  Value-
+*   parse_error       the error type E in the `DResult` arm.  Value-
 *                     semantic, copyable without lifetime caveats.
 *
 *   parse_result<T>   a thin refinement of functional::result<T,
@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parse.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.11
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -54,11 +54,11 @@ TABLE OF CONTENTS
     --------------------------
 2.  DParseStatus
     ------------
-3.  parse_error
+3.  DParseError
     -----------
-4.  parse_result
+4.  DParseResult
     ------------
-5.  parse_state
+5.  DParseState
     -----------
 */
 
@@ -186,22 +186,22 @@ D_CONSTEXPR DParseStatus DParseStatusUserBase   = 64;
 // 3.  parse_error
 //==============================================================================
 
-// parse_error
+// DParseError
 //   class: value-semantic descriptor of a parse failure — the input
 // offset at which it occurred, a status code, and a human-readable
 // message.  The message is an owning std::string so a parse_error
 // can be safely copied without lifetime caveats; this is the E in
 // the formal `result⟨A × Σ*, E⟩` arm of the parser carrier.
-class parse_error
+class DParseError
 {
 public:
-    parse_error()
+    DParseError()
         : m_status (DParseStatusFailure),
           m_offset (0),
           m_message()
     {}
 
-    parse_error(
+    DParseError(
         DParseStatus       _status,
         std::size_t        _offset,
         const std::string& _message = std::string()
@@ -211,7 +211,7 @@ public:
           m_message(_message)
     {}
 
-    parse_error(
+    DParseError(
         DParseStatus _status,
         std::size_t  _offset,
         const char*  _message
@@ -257,8 +257,8 @@ private:
 // == on E).
 inline
 bool operator==(
-    const parse_error& _a,
-    const parse_error& _b
+    const DParseError& _a,
+    const DParseError& _b
 )
 {
     return ( (_a.status()  == _b.status())  &&
@@ -270,8 +270,8 @@ bool operator==(
 //   function: negation of operator==.
 inline
 bool operator!=(
-    const parse_error& _a,
-    const parse_error& _b
+    const DParseError& _a,
+    const DParseError& _b
 )
 {
     return (!(_a == _b));
@@ -282,7 +282,7 @@ bool operator!=(
 // 4.  parse_result
 //==============================================================================
 
-// parse_result
+// DParseResult
 //   class: the outcome of a fallible parse — a value of type
 // ValueType (success) or a parse_error (failure).  A refinement of
 // functional::result<ValueType, parse_error>: it IS a result and
@@ -308,17 +308,17 @@ bool operator!=(
 // here by the boolean predicate the parse vocabulary wants; the
 // inherited form is reachable via functional::to_maybe on the base.
 template<typename ValueType>
-class parse_result
-    : public functional::result<ValueType, parse_error>
+class DParseResult
+    : public functional::result<ValueType, DParseError>
 {
 private:
-    using base_type = functional::result<ValueType, parse_error>;
+    using base_type = functional::result<ValueType, DParseError>;
 
 public:
     using value_type = ValueType;
-    using error_type = parse_error;
+    using error_type = DParseError;
 
-    parse_result(
+    DParseResult(
         const ValueType& _value
     )
         : base_type(
@@ -327,7 +327,7 @@ public:
               _value)
     {}
 
-    parse_result(
+    DParseResult(
         ValueType&& _value
     )
         : base_type(
@@ -336,8 +336,8 @@ public:
               static_cast<ValueType&&>(_value))
     {}
 
-    parse_result(
-        const parse_error& _error
+    DParseResult(
+        const DParseError& _error
     )
         : base_type(
               functional::internal::DErrTag(
@@ -345,22 +345,22 @@ public:
               _error)
     {}
 
-    parse_result(
-        parse_error&& _error
+    DParseResult(
+        DParseError&& _error
     )
         : base_type(
               functional::internal::DErrTag(
                   functional::internal::DErrTag::DConstructTag()),
-              static_cast<parse_error&&>(_error))
+              static_cast<DParseError&&>(_error))
     {}
 
-    parse_result(
+    DParseResult(
         const base_type& _base
     )
         : base_type(_base)
     {}
 
-    parse_result(
+    DParseResult(
         base_type&& _base
     )
         : base_type(static_cast<base_type&&>(_base))
@@ -395,7 +395,7 @@ public:
     //   method: returns the contained error descriptor.
     //   Precondition: ok() == false.
     D_NODISCARD
-    const parse_error& error() const
+    const DParseError& error() const
     {
         return base_type::error();
     }
@@ -404,35 +404,35 @@ public:
     //   factory: creates a successful parse_result.
     D_NODISCARD
     static
-    parse_result make_ok(
+    DParseResult make_ok(
         const ValueType& _value
     )
     {
-        return parse_result(_value);
+        return DParseResult(_value);
     }
 
     // make_error
     //   factory: creates a failed parse_result from raw fields.
     D_NODISCARD
     static
-    parse_result make_error(
+    DParseResult make_error(
         DParseStatus       _status,
         std::size_t        _offset,
         const std::string& _message = std::string()
     )
     {
-        return parse_result(parse_error(_status, _offset, _message));
+        return DParseResult(DParseError(_status, _offset, _message));
     }
 
     D_NODISCARD
     static
-    parse_result make_error(
+    DParseResult make_error(
         DParseStatus _status,
         std::size_t  _offset,
         const char*  _message
     )
     {
-        return parse_result(parse_error(_status, _offset, _message));
+        return DParseResult(DParseError(_status, _offset, _message));
     }
 };
 
@@ -441,7 +441,7 @@ public:
 // 5.  parse_state
 //==============================================================================
 
-// parse_state
+// DParseState
 //   struct: the surface stream Σ* the parser consumes.  Tracks the
 // position and remaining extent of a parse over an input of element
 // type ElementType.  Threaded by reference through the parser
@@ -453,28 +453,28 @@ public:
 //   Agnostic to the nature of the data — character streams, byte
 // buffers, token sequences all instantiate it.
 template<typename ElementType>
-struct parse_state
+struct DParseState
 {
     using element_type = ElementType;
 
-    const ElementType* data;
-    std::size_t         length;
-    std::size_t         offset;
+    const ElementType* m_data;
+    std::size_t         m_length;
+    std::size_t         m_offset;
 
-    parse_state()
-        : data   (nullptr),
-          length (0),
-          offset (0)
+    DParseState()
+        : m_data   (nullptr),
+          m_length (0),
+          m_offset (0)
     {}
 
-    parse_state(
+    DParseState(
         const ElementType* _data,
         std::size_t         _length,
         std::size_t         _offset = 0
     )
-        : data   (_data),
-          length (_length),
-          offset (_offset)
+        : m_data   (_data),
+          m_length (_length),
+          m_offset (_offset)
     {}
 
     // remaining
@@ -482,8 +482,8 @@ struct parse_state
     D_NODISCARD
     std::size_t remaining() const
     {
-        return (offset < length)
-                    ? (length - offset)
+        return (m_offset < m_length)
+                    ? (m_length - m_offset)
                     : 0;
     }
 
@@ -492,7 +492,7 @@ struct parse_state
     D_NODISCARD
     bool at_end() const
     {
-        return (offset >= length);
+        return (m_offset >= m_length);
     }
 
     // current
@@ -502,7 +502,7 @@ struct parse_state
     {
         return at_end()
                     ? nullptr
-                    : (data + offset);
+                    : (m_data + m_offset);
     }
 
     // advance
@@ -512,48 +512,48 @@ struct parse_state
         std::size_t _count = 1
     )
     {
-        offset += _count;
+        m_offset += _count;
 
-        if (offset > length)
+        if (m_offset > m_length)
         {
-            offset = length;
+            m_offset = m_length;
         }
 
         return;
     }
 };
 
-// text_parse_state
+// DTextParseState
 //   struct: the parse state over characters that the text parsers (the
 // CSS parser among them) thread: parse_state<char>, plus the character
 // conveniences they use and a line and column, kept current as
 // advance_tracking moves the cursor (counted from where the state began).
-struct text_parse_state : parse_state<char>
+struct DTextParseState : DParseState<char>
 {
-    std::size_t line;    // 1-based line of the cursor
-    std::size_t column;  // 1-based column of the cursor
+    std::size_t m_line;    // 1-based line of the cursor
+    std::size_t m_column;  // 1-based column of the cursor
 
-    text_parse_state()
-        : parse_state<char>(),
-          line(1),
-          column(1)
+    DTextParseState()
+        : DParseState<char>(),
+          m_line(1),
+          m_column(1)
     {}
 
-    text_parse_state(
+    DTextParseState(
         const char* _data,
         std::size_t _length,
         std::size_t _offset = 0
     )
-        : parse_state<char>(_data, _length, _offset),
-          line(1),
-          column(1)
+        : DParseState<char>(_data, _length, _offset),
+          m_line(1),
+          m_column(1)
     {}
 
     // peek
     //   accessor: the character at the cursor, or '\0' at the end.
     D_NODISCARD char peek() const
     {
-        return (offset < length) ? data[offset] : '\0';
+        return (m_offset < m_length) ? m_data[m_offset] : '\0';
     }
 
     // peek_at
@@ -563,7 +563,7 @@ struct text_parse_state : parse_state<char>
         std::size_t _ahead
     ) const
     {
-        return ((offset + _ahead) < length) ? data[offset + _ahead] : '\0';
+        return ((m_offset + _ahead) < m_length) ? m_data[m_offset + _ahead] : '\0';
     }
 
     // advance_tracking
@@ -574,20 +574,20 @@ struct text_parse_state : parse_state<char>
     )
     {
         // one character at a time, so each line feed is seen
-        for (std::size_t i = 0; (i < _count) && (offset < length); ++i)
+        for (std::size_t i = 0; (i < _count) && (m_offset < m_length); ++i)
         {
             // a line feed moves to the start of the next line
-            if (data[offset] == '\n')
+            if (m_data[m_offset] == '\n')
             {
-                ++line;
-                column = 1;
+                ++m_line;
+                m_column = 1;
             }
             else
             {
-                ++column;
+                ++m_column;
             }
 
-            ++offset;
+            ++m_offset;
         }
 
         return;
@@ -610,7 +610,7 @@ public:
     template<typename Self = Derived>
     auto
     parse(
-        text_parse_state& _state
+        DTextParseState& _state
     ) -> decltype(std::declval<Self&>().do_parse(_state))
     {
         return static_cast<Derived&>(*this).do_parse(_state);
@@ -624,9 +624,9 @@ public:
         const char* _data,
         std::size_t _length
     ) -> decltype(std::declval<Self&>().do_parse(
-                      std::declval<text_parse_state&>()))
+                      std::declval<DTextParseState&>()))
     {
-        text_parse_state state(_data, _length);
+        DTextParseState state(_data, _length);
 
         return static_cast<Derived&>(*this).do_parse(state);
     }
@@ -638,18 +638,18 @@ public:
     parse(
         const std::string& _text
     ) -> decltype(std::declval<Self&>().do_parse(
-                      std::declval<text_parse_state&>()))
+                      std::declval<DTextParseState&>()))
     {
         return this->template parse<Self>(_text.data(),
                                           _text.size());
     }
 };
 
-// char_predicate_is_whitespace
+// DCharPredicateIsWhitespace
 //   predicate: whether a character is ASCII whitespace - space, tab,
 // line feed, carriage return, vertical tab or form feed - in the form
 // the text parsers take predicates: a type with a static test().
-struct char_predicate_is_whitespace
+struct DCharPredicateIsWhitespace
 {
     static D_CONSTEXPR
     bool test(

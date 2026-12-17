@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/util/sort/heap_sort_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -171,9 +171,7 @@ NS_INTERNAL
         Comparator&    _comparator
     )
     {
-        Difference largest;
-
-        largest = _node;
+        Difference largest = _node;
 
         // the left child wins when the sinking element precedes it
         if (_comparator(_value,
@@ -240,11 +238,7 @@ NS_INTERNAL
         typedef typename std::iterator_traits<RandomIterator>::value_type
             value_type;
 
-        Difference hole;
-        Difference left;
-        Difference larger;
-
-        left = heap_left_child(_root);
+        Difference left = heap_left_child(_root);
 
         // a leaf has nothing below it to fall behind
         if (left >= _size)
@@ -252,12 +246,12 @@ NS_INTERNAL
             return;
         }
 
-        larger = heap_larger_child(_first,
-                                   _size,
-                                   _root,
-                                   left,
-                                   _first[_root],
-                                   _comparator);
+        Difference larger = heap_larger_child(_first,
+                                              _size,
+                                              _root,
+                                              left,
+                                              _first[_root],
+                                              _comparator);
 
         // already dominates its children: nothing moves
         if (larger == _root)
@@ -269,7 +263,7 @@ NS_INTERNAL
         // Copy-initialised, so the element type needs no default constructor.
         value_type sinking = _first[_root];
 
-        hole = _root;
+        Difference hole = _root;
 
         while (larger != hole)
         {

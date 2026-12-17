@@ -44,7 +44,7 @@
 * library's wherever it has the function; in C++ the pure one in a constant
 * evaluation wherever the compiler can tell one. It compiles as C, and as C++
 * from ISO strict C++98; its pure bodies and kernels are constant expressions
-* from C++14 (math_common.h's D_MATH_FN).
+* from C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/real/power.h
@@ -104,7 +104,7 @@ TABLE OF CONTENTS
                                         // _log_arg_of_*
 #include "../core/float_order.h"        // d_internal_math_binade_of_*,
                                         // d_math_next_up_*
-#include "../core/math_common.h"        // D_MATH_FN
+#include "../core/math_common.h"        // D_CONSTEXPR_CPP14_INLINE
 #include "./trigonometric/tangent.h"    // d_internal_math_negative_*
 
 
@@ -153,7 +153,7 @@ struct dj_internal_math_expansion_ldbl
 
 // d_internal_math_expansion_grow_ldbl
 //   _e + _b, exactly, as an expansion of at most one more part.
-D_MATH_FN struct dj_internal_math_expansion_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_expansion_ldbl
 d_internal_math_expansion_grow_ldbl(
     struct dj_internal_math_expansion_ldbl _e,
     long double                            _b
@@ -200,7 +200,7 @@ d_internal_math_expansion_grow_ldbl(
 
 // d_internal_math_cube_sign_exact_ldbl
 //   the sign of (_t + _h)^3 - _m, from its twelve terms summed exactly.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_math_cube_sign_exact_ldbl(
     long double _m,
     long double _t,
@@ -254,7 +254,7 @@ d_internal_math_cube_sign_exact_ldbl(
 // ten roundings, each off by at most half a last place of the terms'
 // magnitudes summed, decide it where the sum lies past 16 such half places;
 // the exact sum otherwise.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_math_cube_sign_ldbl(
     long double _m,
     long double _t,
@@ -306,7 +306,7 @@ d_internal_math_cube_sign_ldbl(
 //   cbrt(_m), _m in [1, 8), to within a long double's last place or two: a
 // quadratic within 1.6% of it, then five steps of Newton's iteration, each
 // squaring the relative error - past a quad's precision.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_cbrt_newton_ldbl(
     long double _m
 )
@@ -333,7 +333,7 @@ d_internal_math_cbrt_newton_ldbl(
 
 // d_internal_math_pair_sum_ldbl
 //   _a + _b, both pairs, as a pair.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_pair_sum_ldbl(
     struct dj_internal_math_pair_ldbl _a,
     struct dj_internal_math_pair_ldbl _b
@@ -348,7 +348,7 @@ d_internal_math_pair_sum_ldbl(
 // d_internal_math_pair_product_ldbl
 //   _a _b, both pairs, as a pair; the highs normal or zero, their product far
 // from overflow.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_pair_product_ldbl(
     struct dj_internal_math_pair_ldbl _a,
     struct dj_internal_math_pair_ldbl _b
@@ -364,7 +364,7 @@ d_internal_math_pair_product_ldbl(
 
 // d_internal_math_pair_of_ldbl
 //   _high + _low as a pair, _low below _high's last place.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_pair_of_ldbl(
     long double _high,
     long double _low
@@ -394,7 +394,7 @@ d_internal_math_pair_of_ldbl(
 // d_internal_math_log_accurate_of_ldbl
 //   log(_m 2^_exponent), _m in [1/sqrt(2), sqrt(2)], as a pair, to about
 // 2^-(P + 30) of the value.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_log_accurate_of_ldbl(
     int         _exponent,
     long double _m
@@ -495,7 +495,7 @@ d_internal_math_log_accurate_of_ldbl(
 // d_internal_math_exp_accurate_ldbl
 //   exp(_r.high + _r.low), |_r.high| <= ln 2 / 2 (a last place past it does
 // no harm), as high + low to about 2^-(P + 18): high the value rounded once.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_exp_accurate_ldbl(
     struct dj_internal_math_pair_ldbl _r
 )
@@ -579,7 +579,7 @@ d_internal_math_exp_accurate_ldbl(
 // d_internal_math_exp_pair_split_of_ldbl
 //   exp(_w.high + _w.low) as (y + y_lo) 2^k, for |_w.high| below 2^14: k
 // fits an int.
-D_MATH_FN struct dj_internal_math_exp_split_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_split_ldbl
 d_internal_math_exp_pair_split_of_ldbl(
     struct dj_internal_math_pair_ldbl _w
 )
@@ -613,7 +613,7 @@ d_internal_math_exp_pair_split_of_ldbl(
 // d_internal_math_exp2_pair_split_of_ldbl
 //   2^(_v.high + _v.low) as (y + y_lo) 2^k, for |_v.high| below 2^15: k
 // fits an int.
-D_MATH_FN struct dj_internal_math_exp_split_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_split_ldbl
 d_internal_math_exp2_pair_split_of_ldbl(
     struct dj_internal_math_pair_ldbl _v
 )
@@ -664,7 +664,7 @@ d_internal_math_exp2_pair_split_of_ldbl(
 // it adding 2^(P - 1) and taking it away again rounds _v to one. NaN is
 // none, decided before any arithmetic, which would yield a NaN: no constant
 // expression under Clang.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_is_integer_ldbl(
     long double _v
 )
@@ -687,7 +687,7 @@ d_internal_math_is_integer_ldbl(
 
 // d_internal_math_is_odd_ldbl
 //   whether _v is an odd integer: none is past 2^P.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_is_odd_ldbl(
     long double _v
 )
@@ -715,7 +715,7 @@ struct dj_internal_math_exact_power_ldbl
 //   _a^_y exactly, as (y + y_lo) 2^k, where the section finds it so: _a
 // positive and neither 1 nor a power of 2, _y past 1. Otherwise exact is
 // false.
-D_MATH_FN struct dj_internal_math_exact_power_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exact_power_ldbl
 d_internal_math_exact_power_of_ldbl(
     long double _a,
     long double _y
@@ -823,7 +823,7 @@ d_internal_math_exact_power_of_ldbl(
 // d_internal_math_scale_ldbl
 //   _v 2^_e, by two powers of 2 of half _e each: exact where the result and
 // the first product are normal, for |_e| up to 2 (LDBL_MAX_EXP - 1).
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_scale_ldbl(
     long double _v,
     int         _e
@@ -837,7 +837,7 @@ d_internal_math_scale_ldbl(
 //   sqrt(_v), _v in [1, 8], to within a long double's last place or two: a
 // quadratic within 1.7% of it, then five steps of Newton's iteration, each
 // squaring the relative error - past a quad's precision.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_hypot_root_ldbl(
     long double _v
 )
@@ -856,7 +856,7 @@ d_internal_math_hypot_root_ldbl(
 // d_internal_math_hypot_sign_exact_ldbl
 //   the sign of (_t + _h)^2 - (a^2 + b^2), _a2 and _b2 the squares as
 // Dekker's pairs, from its eight terms summed exactly.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_math_hypot_sign_exact_ldbl(
     struct dj_internal_math_pair_ldbl _a2,
     struct dj_internal_math_pair_ldbl _b2,
@@ -892,7 +892,7 @@ d_internal_math_hypot_sign_exact_ldbl(
 // each off by at most half a last place of the terms' magnitudes summed -
 // t^2 and a^2 counted by their difference, which cancels - decide it where
 // the sum lies past 16 such half places; the exact sum otherwise.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_math_hypot_sign_ldbl(
     struct dj_internal_math_pair_ldbl _a2,
     struct dj_internal_math_pair_ldbl _b2,
@@ -943,7 +943,7 @@ d_internal_math_hypot_sign_ldbl(
 // double (section 1.3), rounded to the family, then the last bit settled -
 // up while the root lies past the midpoint above, down while it lies short of
 // the one below, the gap below a power of 2 being half the gap above.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_cbrt_unit_f(
     float _m
 )
@@ -989,7 +989,7 @@ d_internal_math_cbrt_unit_f(
 // subnormals' spacing below the normal range, and below a power of 2 half
 // of it - and on a midpoint to the even neighbour (section 1.8). +inf on
 // or past the largest finite value's midpoint above.
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_hypot_settle_f(
     long double _a,
     long double _b,
@@ -1079,7 +1079,7 @@ d_internal_math_hypot_settle_f(
 // C library's, which need not be correctly rounded; C++ has it from C++11,
 // and before, cbrt is cbrt_pure.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_cbrt_pure_f(
     float _x
 )
@@ -1121,7 +1121,7 @@ d_internal_math_cbrt_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_cbrt_lib_f(
     float _x
 )
@@ -1175,7 +1175,7 @@ d_math_cbrt_f(
 // to +-inf gives 1, and |x| below or past 1 to +-inf gives +0 or +inf. pow
 // is the C library's.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_pow_pure_f(
     float _x,
     float _y
@@ -1389,7 +1389,7 @@ d_internal_math_pow_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_pow_lib_f(
     float _x,
     float _y
@@ -1440,7 +1440,7 @@ d_math_pow_f(
 // other NaN or not; NaN otherwise gives NaN; hypot(x, +-0) is |x|. hypot is
 // the C library's; C++ has it from C++11, and before, hypot is hypot_pure.
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_hypot_pure_f(
     float _x,
     float _y
@@ -1518,7 +1518,7 @@ d_internal_math_hypot_pure_f(
     }
 }
 
-D_MATH_FN_RT float
+D_INLINE float
 d_internal_math_hypot_lib_f(
     float _x,
     float _y
@@ -1570,7 +1570,7 @@ d_math_hypot_f(
 // double (section 1.3), rounded to the family, then the last bit settled -
 // up while the root lies past the midpoint above, down while it lies short of
 // the one below, the gap below a power of 2 being half the gap above.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_cbrt_unit_dbl(
     double _m
 )
@@ -1616,7 +1616,7 @@ d_internal_math_cbrt_unit_dbl(
 // subnormals' spacing below the normal range, and below a power of 2 half
 // of it - and on a midpoint to the even neighbour (section 1.8). +inf on
 // or past the largest finite value's midpoint above.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_hypot_settle_dbl(
     long double _a,
     long double _b,
@@ -1706,7 +1706,7 @@ d_internal_math_hypot_settle_dbl(
 // C library's, which need not be correctly rounded; C++ has it from C++11,
 // and before, cbrt is cbrt_pure.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_cbrt_pure_dbl(
     double _x
 )
@@ -1748,7 +1748,7 @@ d_internal_math_cbrt_pure_dbl(
     }
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_cbrt_lib_dbl(
     double _x
 )
@@ -1802,7 +1802,7 @@ d_math_cbrt_dbl(
 // to +-inf gives 1, and |x| below or past 1 to +-inf gives +0 or +inf. pow
 // is the C library's.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_pow_pure_dbl(
     double _x,
     double _y
@@ -2016,7 +2016,7 @@ d_internal_math_pow_pure_dbl(
     }
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_pow_lib_dbl(
     double _x,
     double _y
@@ -2067,7 +2067,7 @@ d_math_pow_dbl(
 // other NaN or not; NaN otherwise gives NaN; hypot(x, +-0) is |x|. hypot is
 // the C library's; C++ has it from C++11, and before, hypot is hypot_pure.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_hypot_pure_dbl(
     double _x,
     double _y
@@ -2145,7 +2145,7 @@ d_internal_math_hypot_pure_dbl(
     }
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_math_hypot_lib_dbl(
     double _x,
     double _y
@@ -2197,7 +2197,7 @@ d_math_hypot_dbl(
 // double (section 1.3), rounded to the family, then the last bit settled -
 // up while the root lies past the midpoint above, down while it lies short of
 // the one below, the gap below a power of 2 being half the gap above.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_cbrt_unit_ldbl(
     long double _m
 )
@@ -2243,7 +2243,7 @@ d_internal_math_cbrt_unit_ldbl(
 // subnormals' spacing below the normal range, and below a power of 2 half
 // of it - and on a midpoint to the even neighbour (section 1.8). +inf on
 // or past the largest finite value's midpoint above.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_hypot_settle_ldbl(
     long double _a,
     long double _b,
@@ -2333,7 +2333,7 @@ d_internal_math_hypot_settle_ldbl(
 // C library's, which need not be correctly rounded; C++ has it from C++11,
 // and before, cbrt is cbrt_pure.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_cbrt_pure_ldbl(
     long double _x
 )
@@ -2375,7 +2375,7 @@ d_internal_math_cbrt_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_cbrt_lib_ldbl(
     long double _x
 )
@@ -2429,7 +2429,7 @@ d_math_cbrt_ldbl(
 // to +-inf gives 1, and |x| below or past 1 to +-inf gives +0 or +inf. pow
 // is the C library's.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_pow_pure_ldbl(
     long double _x,
     long double _y
@@ -2643,7 +2643,7 @@ d_internal_math_pow_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_pow_lib_ldbl(
     long double _x,
     long double _y
@@ -2694,7 +2694,7 @@ d_math_pow_ldbl(
 // other NaN or not; NaN otherwise gives NaN; hypot(x, +-0) is |x|. hypot is
 // the C library's; C++ has it from C++11, and before, hypot is hypot_pure.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_hypot_pure_ldbl(
     long double _x,
     long double _y
@@ -2772,7 +2772,7 @@ d_internal_math_hypot_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_hypot_lib_ldbl(
     long double _x,
     long double _y
@@ -2821,7 +2821,7 @@ d_math_hypot_ldbl(
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_cbrt_pure(
     float _x
 )
@@ -2837,7 +2837,7 @@ d_math_cbrt(
     return d_math_cbrt_f(_x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_pow_pure(
     float _x,
     float _y
@@ -2855,7 +2855,7 @@ d_math_pow(
     return d_math_pow_f(_x, _y);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_hypot_pure(
     float _x,
     float _y
@@ -2873,7 +2873,7 @@ d_math_hypot(
     return d_math_hypot_f(_x, _y);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_cbrt_pure(
     double _x
 )
@@ -2889,7 +2889,7 @@ d_math_cbrt(
     return d_math_cbrt_dbl(_x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_pow_pure(
     double _x,
     double _y
@@ -2907,7 +2907,7 @@ d_math_pow(
     return d_math_pow_dbl(_x, _y);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_hypot_pure(
     double _x,
     double _y
@@ -2925,7 +2925,7 @@ d_math_hypot(
     return d_math_hypot_dbl(_x, _y);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_cbrt_pure(
     long double _x
 )
@@ -2941,7 +2941,7 @@ d_math_cbrt(
     return d_math_cbrt_ldbl(_x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_pow_pure(
     long double _x,
     long double _y
@@ -2959,7 +2959,7 @@ d_math_pow(
     return d_math_pow_ldbl(_x, _y);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_hypot_pure(
     long double _x,
     long double _y

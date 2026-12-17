@@ -1,47 +1,39 @@
 /*******************************************************************************
 * djinterp [container]                                                 array.hpp
 *
-* Concrete array container.
-*   `DArray<typename... Options>` is the framework's options-pack form
-* of a fixed-extent contiguous container.  It satisfies
-* the options-container contract: inheriting from
-* `DOptionsContainerBase<Options...>` surfaces the four contract
-* members (`options_type`, `option_count`, `has_option_v<>`,
-* `option_t<>`) and the four positional axes that array<>'s storage
-* depends on (element type, extent, lifetime, iterability) are
-* resolved internally from the same option_set.
-*
-*   Six configuration cells from the lifetime / iterability cube
-* are reachable through the option pack:
-*
-*               | iterable               | non-iterable
-*   ------------+------------------------+--------------------------
-*   constexpr   | constexpr+iterable     | constexpr+non_iterable
-*   ------------+------------------------+--------------------------
-*   immutable   | immutable+iterable     | immutable+non_iterable
-*   ------------+------------------------+--------------------------
-*   mutable     | mutable+iterable       | mutable+non_iterable
-*
-* each with a static extent.  `DArrayStorageKind::dynamic_extent` is
-* reserved: no cell stores a dynamic extent yet.  See array_options.hpp
-* for the option keys and canonical aliases used to select among them.
-*
-*   Every cell is contiguous, so is_contiguous_array holds for a
-* non-iterable array too (array_traits.hpp, section III); non-iterability
-* withholds begin()/end(), not the storage.
-*
-*   Portability: the header compiles from C++17 (the floor, for now).
-* Members marked with `D_INTERNAL_ARRAY_CONSTEXPR` are constexpr from C++14
-* onward (relaxed constexpr) and inline otherwise.
+* DArray: the options-pack, fixed-extent contiguous array.
+*   `DArray<typename... Options>` is the framework's options-pack form of a
+* fixed-extent contiguous container. It satisfies the options-container
+* contract: inheriting from `DOptionsContainerBase<Options...>` surfaces the
+* four contract members (`options_type`, `option_count`, `has_option_v<>`,
+* `option_t<>`) and the four positional axes that array<>'s storage depends on
+* (element type, extent, lifetime, iterability) are resolved internally from the
+* same DOptionSet.
+*   Six configuration cells from the lifetime / iterability cube are reachable
+* through the option pack:
+*                 | iterable               | non-iterable
+*     ------------+------------------------+--------------------------
+*     constexpr   | constexpr+iterable     | constexpr+non_iterable
+*     ------------+------------------------+--------------------------
+*     immutable   | immutable+iterable     | immutable+non_iterable
+*     ------------+------------------------+--------------------------
+*     mutable     | mutable+iterable       | mutable+non_iterable
+* each with a static extent. `DArrayStorageKind::dynamic_extent` is reserved:
+* no cell stores a dynamic extent yet. See array_options.hpp for the option keys
+* and canonical aliases used to select among them.
+*   Every cell is contiguous, so is_contiguous_array holds for a non-iterable
+* array too (array_traits.hpp, section 3); non-iterability withholds
+* begin()/end(), not the storage.
+*   Portability. The header compiles from C++17 (the floor, for now). Members
+* marked with `D_INTERNAL_ARRAY_CONSTEXPR` are constexpr from C++14 onward
+* (relaxed constexpr) and inline otherwise.
 *
 * HOW TO USE
 * ----------
-*   Include this header and name a cell through an alias, such as
-* DMutableIterableArray<int, 4>, or DArray<Options...> with the keys from
-* array_options.hpp.  Build one from up to `extent` values; the rest are
-* value-initialized.  One value takes direct initialization (`a(5)` or
-* `a{5}`): a lone scalar never converts to an array.  make_array and
-* make_immutable_array deduce the type and extent from their values.
+*   Include it and name an array by its options - element type and extent from
+* array_options.hpp, lifetime and iterability from container_options.hpp - or
+* take a ready alias such as DMutableIterableArray; compare, copy and swap with
+* array_equal, array_copy and array_swap.
 *
 * OPTIONS
 * -------
@@ -49,13 +41,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None.
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/array/array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -90,14 +82,14 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::enable_if, std::conditional, std::decay
 #include <utility>      // std::forward, std::move, std::declval
 // djinterp
-#include "../../djinterp.hpp"               // framework root
-#include "../../meta/type_traits.hpp"       // void_t
-#include "../../option/option.hpp"          // option
-#include "../container_options.hpp"         // DOptionsContainerBase, axes
-#include "../iterator/iterator_traits.hpp"  // iterator classification
+#include "../../djinterp.hpp"                  // framework root
+#include "../../meta/type_traits.hpp"          // void_t
+#include "../../option/option.hpp"             // option
+#include "../container_options.hpp"            // DOptionsContainerBase, axes
+#include "../iterator/iterator_traits.hpp"     // iterator classification
 #include "../iterator/constexpr_iterator.hpp"  // constexpr_equal
-#include "./array_traits.hpp"               // DArrayLifetime, traits
-#include "./array_iterator.hpp"             // the array's iterators
+#include "./array_traits.hpp"                  // DArrayLifetime, traits
+#include "./array_iterator.hpp"                // the array's iterators
 // re_std
 #include "../../../../re_std/cpp/span/dynamic_extent.hpp"  // dynamic_extent
 
@@ -139,7 +131,7 @@ using re_std::dynamic_extent;
 // array_type_key, array_extent_key
 //   constants: the array's own two option keys - the element type (the
 // option's value position is the type, as for container_axis::lock_policy)
-// and the extent (an integral_constant<size_t, N>). option_set takes one key
+// and the extent (an integral_constant<size_t, N>). DOptionSet takes one key
 // type per set, and an array's pack mixes these with the universal axes
 // (lifetime, iterability), so both are container_axis enumerators, named
 // here as the module has always named them: `DOption<array_type_key, T>` is
@@ -289,7 +281,7 @@ NS_INTERNAL
 
     // DArrayAxesResolver
     //   helper: reads the four positional values that array<>'s storage and
-    // SFINAE depend on out of the pack's option_set, each falling back to its
+    // SFINAE depend on out of the pack's DOptionSet, each falling back to its
     // default when the pack leaves the axis out.
     template<typename    Set,
              std::size_t ExtentDefault>

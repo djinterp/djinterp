@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki_doc.h"  // corresponding header
 // std
@@ -1047,15 +1047,20 @@ typedef void (*dj_internal_fn_span)(const struct dj_wiki* _wiki,
                                     size_t*              _out_end);
 
 // 4.1.3
+// dj_internal_fn_count
+//   function: how many records of a kind a page has.
+typedef size_t (*dj_internal_fn_count)(const struct dj_wiki* _wiki);
+
+// 4.1.4
 // dj_internal_kind
 //   struct: a kind of record: its name, how many a page has, its span,
 //   and its comparison.
 struct dj_internal_kind
 {
-    const char*        name;
-    size_t             (*count)(const struct dj_wiki* _wiki);
-    dj_internal_fn_span span;
-    dj_internal_fn_same same;
+    const char*          name;
+    dj_internal_fn_count count;
+    dj_internal_fn_span  span;
+    dj_internal_fn_same  same;
 };
 
 /**
@@ -1578,8 +1583,7 @@ d_internal_try(
     }
 
     // every kind of record outside the splice as it was
-    for (size_t index = 0; index < (sizeof(kinds) / sizeof(kinds[0]));
-         ++index)
+    for (size_t index = 0; index < (sizeof(kinds) / sizeof(kinds[0])); ++index)
     {
         size_t line = 0;
 
@@ -2241,10 +2245,9 @@ d_internal_link_reads_back(
                                 _candidate->new_end -
                                 _candidate->old_end)
                              : link->start;
-    const size_t found = d_internal_find_link_at(
-                             now,
-                             moved,
-                             link->form);
+    const size_t found = d_internal_find_link_at(now,
+                                                 moved,
+                                                 link->form);
 
     // the link, and as many as there were
     if ( (found == D_WIKI_NONE) ||
@@ -2623,8 +2626,8 @@ d_internal_body_text(
 {
     const struct dj_wiki_section* const section = &_doc->records.sections[
                                                      _section];
-    const size_t                        length  = d_internal_trimmed_length(
-                                                      _text);
+    const size_t                        length  =
+        d_internal_trimmed_length(_text);
     const bool                          follows = (section->own_end <
                                                    _doc->length);
     const bool                          empty   = (section->own_end ==
@@ -2818,6 +2821,9 @@ d_internal_headings_spaced(
  *                          start.
  * @param[in]     _added    how many sections more the page must have after.
  * @return true when kept; false otherwise, the document saying why.
+ *
+ * Long as the text is given the line endings the page needs, put in place, and
+ * checked to make the sections asked for, each a few lines.
  */
 static
 bool
@@ -2890,8 +2896,9 @@ d_internal_section_change(
         bool headed = !_heading;
 
         // a section that begins where the text begins
-        for (size_t index = 1u; ( (!headed) &&
-                                  (index < candidate.records.section_count) );
+        for (size_t index = 1u;
+             ( (!headed) &&
+               (index < candidate.records.section_count) );
              ++index)
         {
             headed = (candidate.records.sections[index].start == at);
@@ -2983,9 +2990,9 @@ d_wiki_doc_set_section(
     }
 
     const struct dj_wiki_section section = _doc->records.sections[_section];
-    const size_t                 held    = d_internal_subsections(
-        &_doc->records,
-        _section);
+    const size_t                 held    =
+        d_internal_subsections(&_doc->records,
+                               _section);
     const char* const            text    = (_text) ? _text : "";
 
     // nothing is the section removed
@@ -3229,9 +3236,9 @@ d_wiki_doc_remove_section(
     }
 
     const struct dj_wiki_section section = _doc->records.sections[_section];
-    const size_t                 held    = d_internal_subsections(
-        &_doc->records,
-        _section);
+    const size_t                 held    =
+        d_internal_subsections(&_doc->records,
+                               _section);
     const size_t                 count   = _doc->records.section_count;
     bool                         ok      = d_internal_try(_doc,
                                                           section.start,
@@ -3810,10 +3817,10 @@ d_wiki_doc_set_argument(
 
     const struct dj_wiki_template tmpl     = _doc->records.templates[_template];
     const char* const             value    = (_value) ? _value : "";
-    const size_t                  argument = d_internal_find_argument(
-                                                 &_doc->records,
-                                                 _template,
-                                                 _key);
+    const size_t                  argument =
+        d_internal_find_argument(&_doc->records,
+                                 _template,
+                                 _key);
 
     // an argument there: its value, the space about a named one kept
     if (argument != D_WIKI_NONE)
@@ -3960,10 +3967,10 @@ d_wiki_doc_remove_argument(
     }
 
     const struct dj_wiki_template tmpl     = _doc->records.templates[_template];
-    const size_t                  argument = d_internal_find_argument(
-                                                 &_doc->records,
-                                                 _template,
-                                                 _key);
+    const size_t                  argument =
+        d_internal_find_argument(&_doc->records,
+                                 _template,
+                                 _key);
 
     // no argument of the key
     if (argument == D_WIKI_NONE)

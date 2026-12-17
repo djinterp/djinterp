@@ -6,4 +6,4 @@
 #include "./not_djinterp.h"      // not the root, so free to word
 
 
-int d_includes;
+int dj_includes;

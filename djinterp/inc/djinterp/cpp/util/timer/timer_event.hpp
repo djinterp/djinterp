@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/util/timer/timer_event.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -105,7 +105,6 @@ NS_INTERNAL
 
     // 2.1    The duration of an add
     //--------------------------------------------------------------------------
-
     /**
      * @brief The duration an `add` binding adds, for an occurrence with no
      *        payload: zero.
@@ -114,9 +113,9 @@ NS_INTERNAL
      * @return `Duration::zero()`.
      */
     template<typename Duration>
-    constexpr
+    D_CONSTEXPR
     Duration
-    timer_event_payload_amount() noexcept
+    timer_event_payload_amount() D_NOEXCEPT
     {
         return Duration::zero();
     }
@@ -134,12 +133,12 @@ NS_INTERNAL
     template<typename    Duration,
              typename    First,
              typename... Rest>
-    constexpr
+    D_CONSTEXPR_CPP17
     Duration
     timer_event_payload_amount(
         const First& _first,
         const Rest&...
-    ) noexcept
+    ) D_NOEXCEPT
     {
         // only a value that converts can be added
         if constexpr (std::is_convertible_v<const First&, Duration>)
@@ -156,7 +155,6 @@ NS_INTERNAL
 
     // 2.2    apply_timer_event
     //--------------------------------------------------------------------------
-
     /**
      * @brief Applies `_op` to `_timer` once, for one occurrence.
      *
@@ -267,7 +265,7 @@ public:
         Timer&        _timer,
         DTimerEventOp _op,
         duration_type _amount = duration_type::zero()
-    ) noexcept
+    ) D_NOEXCEPT
         : m_timer(&_timer),
           m_op(_op),
           m_amount(_amount)
@@ -298,7 +296,7 @@ public:
      *
      * @return the timer.
      */
-    Timer& target() const noexcept
+    Timer& target() const D_NOEXCEPT
     {
         return *m_timer;
     }
@@ -308,7 +306,7 @@ public:
      *
      * @return the operation.
      */
-    DTimerEventOp op() const noexcept
+    DTimerEventOp op() const D_NOEXCEPT
     {
         return m_op;
     }
@@ -318,7 +316,7 @@ public:
      *
      * @return the amount.
      */
-    duration_type amount() const noexcept
+    duration_type amount() const D_NOEXCEPT
     {
         return m_amount;
     }
@@ -331,7 +329,6 @@ private:
 
 // 3.2    make_timer_handler
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes the handler that applies `_op` to `_timer` per call, to bind to
  *        an event.
@@ -349,7 +346,7 @@ make_timer_handler(
     Timer&                        _timer,
     DTimerEventOp                 _op,
     typename Timer::duration_type _amount = Timer::duration_type::zero()
-) noexcept
+) D_NOEXCEPT
 {
     return DTimerHandler<Timer>(_timer,
                                 _op,

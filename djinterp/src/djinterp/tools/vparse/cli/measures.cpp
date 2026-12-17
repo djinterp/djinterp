@@ -23,7 +23,7 @@
 * path:      /src/djinterp/tools/vparse/cli/measures.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.10.26
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./commands.hpp"  // the records, subcommand::*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -41,13 +41,13 @@
 #include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_option
 #include "djinterp/modules/parsegen/cpp/vparse/corpus.hpp"           // generate, compare
 #include "djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"             // ebnf::parse
-#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"              // run, profile,
+#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"              // run, DProfile,
                                                          // memoized
 #include "djinterp/tools/cli/c/cli_io.h"                 // d_cli_write_file
 #include "djinterp/tools/cli/c/cli_program.h"            // d_cli_file_error
 // vparse
 #include "./common.hpp"  // options, reading, endings, requests
-#include "./report.hpp"  // json_object, json_array, json_strings, clipped
+#include "./report.hpp"  // DJsonObject, DJsonArray, json_strings, clipped
 #include "../../../../../inc/djinterp/tools/vparse/run.hpp"    // execute,
                                                                // memo_rules
 #include "../../../../../inc/djinterp/tools/vparse/store.hpp"  // listing_text,
@@ -67,7 +67,7 @@ namespace pr = ::djinterp::parse;
 namespace vp = ::djinterp::parsegen::vparse;
 namespace wb = ::vparse::workbench;
 
-using steady = std::chrono::steady_clock;
+using DSteady = std::chrono::steady_clock;
 
 // SHOWN_MOST
 //   constant: the most bytes of a corpus input that its name shows.
@@ -78,64 +78,64 @@ const std::size_t SHOWN_MOST = 40u;
 // read; the option's own default is the same.
 const long TIMES_FALLBACK = 3L;
 
-// item
+// DItem
 //   struct: one input a measure runs: the name a reader knows it by, the
 // argument that named it (the text itself, for an input the corpus made),
 // its bytes, and where it came from: "given", "walk" or "miss".
-struct item
+struct DItem
 {
-    std::string name;
-    std::string argument;
-    std::string bytes;
-    std::string kind;
+    std::string m_name;
+    std::string m_argument;
+    std::string m_bytes;
+    std::string m_kind;
 };
 
-// measured
+// DMeasured
 //   struct: one input's run: what the program said of it, what the run
 // counted, and the fastest time of the runs timed.
-struct measured
+struct DMeasured
 {
-    vp::corpus::verdict verdict;
-    vp::peg::profile    counts;
-    double              ms = 0.0;
+    vp::corpus::DVerdict m_verdict;
+    vp::peg::DProfile    m_counts;
+    double              m_ms = 0.0;
 };
 
-// bench_report
+// DBenchReport
 //   struct: what bench found: the grammar's name and the frontend that read
 // it, the memo setting and the rules it chose, the steps the inputs took
 // without the memo where auto chose, each input and its run, the runs'
 // profiles added, and the totals.
-struct bench_report
+struct DBenchReport
 {
-    std::string              grammar;
-    std::string              frontend;
-    std::string              memo;
-    std::vector<std::string> memoized;
-    long                     without    = -1;
-    std::vector<item>        items;
-    std::vector<measured>    runs;
-    vp::peg::profile         total;
-    long                     steps      = 0;
-    double                   ms         = 0.0;
-    std::size_t              matched    = 0u;
-    std::size_t              unfinished = 0u;
-    long                     times      = 1;
+    std::string              m_grammar;
+    std::string              m_frontend;
+    std::string              m_memo;
+    std::vector<std::string> m_memoized;
+    long                     m_without    = -1;
+    std::vector<DItem>        m_items;
+    std::vector<DMeasured>    m_runs;
+    vp::peg::DProfile         m_total;
+    long                     m_steps      = 0;
+    double                   m_ms         = 0.0;
+    std::size_t              m_matched    = 0u;
+    std::size_t              m_unfinished = 0u;
+    long                     m_times      = 1;
 };
 
-// compare_report
+// DCompareReport
 //   struct: what compare found: each grammar's name and frontend, the memo
 // setting and the rules it chose for the second program, the inputs, and
 // the comparison.
-struct compare_report
+struct DCompareReport
 {
-    std::string              first;
-    std::string              second;
-    std::string              first_frontend;
-    std::string              second_frontend;
-    std::string              memo;
-    std::vector<std::string> memoized;
-    std::vector<item>        items;
-    vp::corpus::comparison   found;
+    std::string              m_first;
+    std::string              m_second;
+    std::string              m_first_frontend;
+    std::string              m_second_frontend;
+    std::string              m_memo;
+    std::vector<std::string> m_memoized;
+    std::vector<DItem>        m_items;
+    vp::corpus::DComparison   m_found;
 };
 
 //------------------------------------------------------------------------------
@@ -148,31 +148,31 @@ struct compare_report
  * @param[in] _corpus  the subcommand's corpus options.
  * @return the settings, each option's value, or its default.
  */
-vp::corpus::settings settings_of(
-    const corpus_options& _corpus
+vp::corpus::DSettings settings_of(
+    const DCorpusOptions& _corpus
 )
 {
-    const vp::corpus::settings fresh;
-    vp::corpus::settings       out;
+    const vp::corpus::DSettings fresh;
+    vp::corpus::DSettings       out;
 
-    out.walks   = static_cast<std::size_t>(
-                      number_of(_corpus.walks,
-                                static_cast<long>(fresh.walks)));
-    out.depth   = static_cast<std::size_t>(
-                      number_of(_corpus.depth,
-                                static_cast<long>(fresh.depth)));
-    out.length  = static_cast<std::size_t>(
-                      number_of(_corpus.length,
-                                static_cast<long>(fresh.length)));
-    out.repeats = static_cast<std::size_t>(
-                      number_of(_corpus.repeats,
-                                static_cast<long>(fresh.repeats)));
-    out.misses  = static_cast<std::size_t>(
-                      number_of(_corpus.misses,
-                                static_cast<long>(fresh.misses)));
-    out.seed    = static_cast<re_std::uint64_t>(
-                      number_of(_corpus.seed,
-                                static_cast<long>(fresh.seed)));
+    out.m_walks   = static_cast<std::size_t>(
+                      number_of(_corpus.m_walks,
+                                static_cast<long>(fresh.m_walks)));
+    out.m_depth   = static_cast<std::size_t>(
+                      number_of(_corpus.m_depth,
+                                static_cast<long>(fresh.m_depth)));
+    out.m_length  = static_cast<std::size_t>(
+                      number_of(_corpus.m_length,
+                                static_cast<long>(fresh.m_length)));
+    out.m_repeats = static_cast<std::size_t>(
+                      number_of(_corpus.m_repeats,
+                                static_cast<long>(fresh.m_repeats)));
+    out.m_misses  = static_cast<std::size_t>(
+                      number_of(_corpus.m_misses,
+                                static_cast<long>(fresh.m_misses)));
+    out.m_seed    = static_cast<re_std::uint64_t>(
+                      number_of(_corpus.m_seed,
+                                static_cast<long>(fresh.m_seed)));
 
     return out;
 }
@@ -185,25 +185,25 @@ vp::corpus::settings settings_of(
  * @return the samples generate() makes from the grammar's rules, as the
  *         frontend that read it reads them.
  */
-std::vector<vp::corpus::sample> corpus_of(
-    const wb::run_record&       _built,
-    const vp::corpus::settings& _settings
+std::vector<vp::corpus::DSample> corpus_of(
+    const wb::DRunRecord&       _built,
+    const vp::corpus::DSettings& _settings
 )
 {
     // the notation's rules are the run's
-    if (_built.request.frontend != "ebnf")
+    if (_built.m_request.m_frontend != "ebnf")
     {
-        return vp::corpus::generate(_built.rules,
+        return vp::corpus::generate(_built.m_rules,
                                     _settings);
     }
 
     bool       read   = false;
-    const auto parsed = vp::ebnf::parse(_built.request.grammar,
+    const auto parsed = vp::ebnf::parse(_built.m_request.m_grammar,
                                         &read);
 
     return read ? vp::corpus::generate(parsed.first,
                                        _settings)
-                : std::vector<vp::corpus::sample>();
+                : std::vector<vp::corpus::DSample>();
 }
 
 /**
@@ -213,30 +213,30 @@ std::vector<vp::corpus::sample> corpus_of(
  * @param[in] _made   the corpus, in order.
  * @return each as an item, a corpus input named by its text, clipped.
  */
-std::vector<item> items_of(
-    const std::vector<source>&             _given,
-    const std::vector<vp::corpus::sample>& _made
+std::vector<DItem> items_of(
+    const std::vector<DSource>&             _given,
+    const std::vector<vp::corpus::DSample>& _made
 )
 {
-    std::vector<item> out;
+    std::vector<DItem> out;
 
     // the inputs given, by the names they were given by
-    for (const source& each : _given)
+    for (const DSource& each : _given)
     {
-        out.push_back(item{ each.name,
-                            each.argument,
-                            each.bytes,
+        out.push_back(DItem{ each.m_name,
+                            each.m_argument,
+                            each.m_bytes,
                             "given" });
     }
 
     // the corpus, by its texts
-    for (const vp::corpus::sample& each : _made)
+    for (const vp::corpus::DSample& each : _made)
     {
-        out.push_back(item{ "'" + clipped(wb::escape(each.text),
+        out.push_back(DItem{ "'" + clipped(wb::escape(each.m_text),
                                           SHOWN_MOST) + "'",
-                            each.text,
-                            each.text,
-                            each.derived ? "walk" : "miss" });
+                            each.m_text,
+                            each.m_text,
+                            each.m_derived ? "walk" : "miss" });
     }
 
     return out;
@@ -250,7 +250,7 @@ std::vector<item> items_of(
  * @return whether no input was given, or --walks was.
  */
 bool runs_corpus(
-    const std::vector<source>& _inputs,
+    const std::vector<DSource>& _inputs,
     struct dj_arg_option*      _walks
 )
 {
@@ -266,17 +266,17 @@ bool runs_corpus(
  *         and how many near-misses, in parentheses.
  */
 std::string counted_inputs(
-    const std::vector<item>& _items
+    const std::vector<DItem>& _items
 )
 {
     std::size_t walks  = 0u;
     std::size_t misses = 0u;
 
     // each made input, by kind
-    for (const item& each : _items)
+    for (const DItem& each : _items)
     {
-        walks  += (each.kind == "walk") ? 1u : 0u;
-        misses += (each.kind == "miss") ? 1u : 0u;
+        walks  += (each.m_kind == "walk") ? 1u : 0u;
+        misses += (each.m_kind == "miss") ? 1u : 0u;
     }
 
     std::string out = std::to_string(_items.size()) +
@@ -302,9 +302,9 @@ std::string counted_inputs(
  *
  * @return the registry.
  */
-const vp::op_set& operators()
+const vp::DOpSet& operators()
 {
-    static const vp::op_set ops = vp::peg::make_ops();
+    static const vp::DOpSet ops = vp::peg::make_ops();
 
     return ops;
 }
@@ -318,53 +318,53 @@ const vp::op_set& operators()
  * @param[in] _times    how many runs to time; at least 1.
  * @return what it said, what it counted, and the fastest timed run.
  */
-measured measure(
-    const vp::peg::program& _program,
+DMeasured measure(
+    const vp::peg::DProgram& _program,
     const std::string&      _input,
     long                    _limit,
     long                    _times
 )
 {
-    measured              out;
-    pr::parse_state<char> counted(_input.data(),
+    DMeasured              out;
+    pr::DParseState<char> counted(_input.data(),
                                   _input.size(),
                                   0);
-    vp::machine           machine;
-    vp::peg::sinks        sinks;
+    vp::DMachine           machine;
+    vp::peg::DSinks        sinks;
 
-    machine.step_limit = _limit;
-    sinks.counts       = &out.counts;
+    machine.m_step_limit = _limit;
+    sinks.m_counts       = &out.m_counts;
 
-    out.verdict.ok       = vp::peg::run(machine,
+    out.m_verdict.m_ok       = vp::peg::run(machine,
                                         counted,
                                         _program,
                                         operators(),
                                         sinks);
-    out.verdict.consumed = out.verdict.ok ? counted.offset
+    out.m_verdict.m_consumed = out.m_verdict.m_ok ? counted.m_offset
                                           : 0u;
-    out.verdict.steps    = machine.steps;
-    out.verdict.finished = machine.halted;
+    out.m_verdict.m_steps    = machine.m_steps;
+    out.m_verdict.m_finished = machine.m_halted;
 
     // each timed run, uncounted, the fastest kept
     for (long round = 0; round < _times; round++)
     {
-        pr::parse_state<char>    timed(_input.data(),
+        pr::DParseState<char>    timed(_input.data(),
                                        _input.size(),
                                        0);
-        vp::machine              clocked;
-        const steady::time_point start = steady::now();
+        vp::DMachine              clocked;
+        const DSteady::time_point start = DSteady::now();
 
-        clocked.step_limit = _limit;
+        clocked.m_step_limit = _limit;
         (void)vp::peg::run(clocked,
                            timed,
                            _program,
                            operators());
 
         const double ms = std::chrono::duration<double, std::milli>(
-                              steady::now() - start).count();
+                              DSteady::now() - start).count();
 
-        out.ms = (round == 0) ? ms
-                              : std::min(out.ms,
+        out.m_ms = (round == 0) ? ms
+                              : std::min(out.m_ms,
                                          ms);
     }
 
@@ -390,8 +390,8 @@ measured measure(
  * whole corpus, as one program does.
  */
 std::vector<int> memo_for(
-    const wb::run_record&    _built,
-    const std::vector<item>& _items,
+    const wb::DRunRecord&    _built,
+    const std::vector<DItem>& _items,
     const std::string&       _setting,
     long                     _limit,
     std::string&             _unknown,
@@ -406,21 +406,21 @@ std::vector<int> memo_for(
                               &_unknown);
     }
 
-    vp::peg::profile total;
+    vp::peg::DProfile total;
 
     _without = 0;
 
     // every input, without the memo, counted
-    for (const item& each : _items)
+    for (const DItem& each : _items)
     {
-        const measured run = measure(_built.program,
-                                     each.bytes,
+        const DMeasured run = measure(_built.m_program,
+                                     each.m_bytes,
                                      _limit,
                                      0);
 
         vp::peg::accumulate(total,
-                            run.counts);
-        _without += run.verdict.steps;
+                            run.m_counts);
+        _without += run.m_verdict.m_steps;
     }
 
     return vp::peg::worth_memoizing(total);
@@ -434,7 +434,7 @@ std::vector<int> memo_for(
  * @return their names, in the order given.
  */
 std::vector<std::string> names_of(
-    const wb::run_record&   _built,
+    const wb::DRunRecord&   _built,
     const std::vector<int>& _starts
 )
 {
@@ -445,9 +445,9 @@ std::vector<std::string> names_of(
     {
         const std::size_t at = static_cast<std::size_t>(start);
 
-        out.push_back( (at < _built.entry.size()) &&
-                       (!_built.entry[at].empty())
-                           ? _built.entry[at]
+        out.push_back( (at < _built.m_entry.size()) &&
+                       (!_built.m_entry[at].empty())
+                           ? _built.m_entry[at]
                            : "@" + std::to_string(start));
     }
 
@@ -485,16 +485,16 @@ std::string ms_of(
  * @return "matched", "did not match", or "ran out of steps".
  */
 std::string said(
-    const vp::corpus::verdict& _verdict
+    const vp::corpus::DVerdict& _verdict
 )
 {
     // the step limit stopped it
-    if (!_verdict.finished)
+    if (!_verdict.m_finished)
     {
         return "ran out of steps";
     }
 
-    return _verdict.ok ? "matched"
+    return _verdict.m_ok ? "matched"
                        : "did not match";
 }
 
@@ -505,20 +505,20 @@ std::string said(
  * @return the sentence, its period included.
  */
 std::string memo_sentence(
-    const bench_report& _report
+    const DBenchReport& _report
 )
 {
-    const bool chose = (_report.memo == "auto");
+    const bool chose = (_report.m_memo == "auto");
 
     // none asked for
-    if ( (_report.memo.empty()) ||
-         (_report.memo == "none") )
+    if ( (_report.m_memo.empty()) ||
+         (_report.m_memo == "none") )
     {
         return "Memo: none.";
     }
 
     // asked for, and nothing to call through it
-    if (_report.memoized.empty())
+    if (_report.m_memoized.empty())
     {
         return chose ? "Memo: auto -- no rule repeats enough work to pay "
                        "for it."
@@ -526,16 +526,16 @@ std::string memo_sentence(
     }
 
     std::string out = "Memo: " + std::string(chose ? "auto -- " : "") +
-                      joined(_report.memoized) + "; " +
-                      std::to_string(_report.total.memo_entries) +
+                      joined(_report.m_memoized) + "; " +
+                      std::to_string(_report.m_total.m_memo_entries) +
                       " results kept at most, " +
-                      std::to_string(_report.total.memo_hits) +
+                      std::to_string(_report.m_total.m_memo_hits) +
                       " calls answered";
 
     // where a run without it was counted
-    if (_report.without >= 0)
+    if (_report.m_without >= 0)
     {
-        out += "; " + std::to_string(_report.without) + " steps without it";
+        out += "; " + std::to_string(_report.m_without) + " steps without it";
     }
 
     return out + ".";
@@ -548,26 +548,26 @@ std::string memo_sentence(
  * @return the listing: an input, what the program said, its steps, its
  *         revisits, and its time.
  */
-wb::listing inputs_listing(
-    const bench_report& _report
+wb::DListing inputs_listing(
+    const DBenchReport& _report
 )
 {
-    wb::listing out;
+    wb::DListing out;
 
-    out.columns = { "input", "result", "steps", "revisits", "ms" };
-    out.note    = "No input was run.";
+    out.m_columns = { "input", "result", "steps", "revisits", "ms" };
+    out.m_note    = "No input was run.";
 
     // a row an input, in order
-    for (std::size_t at = 0u; at < _report.items.size(); at++)
+    for (std::size_t at = 0u; at < _report.m_items.size(); at++)
     {
-        const measured& run = _report.runs[at];
+        const DMeasured& run = _report.m_runs[at];
 
-        out.rows.push_back({ _report.items[at].name,
-                             said(run.verdict),
-                             std::to_string(run.verdict.steps),
-                             std::to_string(run.counts.revisits),
-                             ms_of(run.ms) });
-        out.marks.push_back(run.verdict.finished ? 0 : 2);
+        out.m_rows.push_back({ _report.m_items[at].m_name,
+                             said(run.m_verdict),
+                             std::to_string(run.m_verdict.m_steps),
+                             std::to_string(run.m_counts.m_revisits),
+                             ms_of(run.m_ms) });
+        out.m_marks.push_back(run.m_verdict.m_finished ? 0 : 2);
     }
 
     return out;
@@ -580,30 +580,30 @@ wb::listing inputs_listing(
  * @param[in] _built   the run that built the program, for the rules' names.
  * @return the listing, as a run's profile part lays one out.
  */
-wb::listing rules_listing(
-    const bench_report&   _report,
-    const wb::run_record& _built
+wb::DListing rules_listing(
+    const DBenchReport&   _report,
+    const wb::DRunRecord& _built
 )
 {
-    wb::listing out;
+    wb::DListing out;
 
-    out.columns = { "rule", "calls", "repeats", "repeat steps", "memo hits",
+    out.m_columns = { "rule", "calls", "repeats", "repeat steps", "memo hits",
                     "steps", "arrivals", "revisits" };
-    out.note    = "No input was run, so nothing was counted.";
+    out.m_note    = "No input was run, so nothing was counted.";
 
     // a row a rule, in program order
-    for (const vp::peg::profile::DRuleCounts& each : _report.total.rules)
+    for (const vp::peg::DProfile::DRuleCounts& each : _report.m_total.m_rules)
     {
-        out.rows.push_back({ names_of(_built,
-                                      { each.start })[0],
-                             std::to_string(each.calls),
-                             std::to_string(each.repeats),
-                             std::to_string(each.repeat_steps),
-                             std::to_string(each.hits),
-                             std::to_string(each.steps),
-                             std::to_string(each.arrivals),
-                             std::to_string(each.revisits) });
-        out.marks.push_back((each.repeats > 0u) ? 2 : 0);
+        out.m_rows.push_back({ names_of(_built,
+                                      { each.m_start })[0],
+                             std::to_string(each.m_calls),
+                             std::to_string(each.m_repeats),
+                             std::to_string(each.m_repeat_steps),
+                             std::to_string(each.m_hits),
+                             std::to_string(each.m_steps),
+                             std::to_string(each.m_arrivals),
+                             std::to_string(each.m_revisits) });
+        out.m_marks.push_back((each.m_repeats > 0u) ? 2 : 0);
     }
 
     return out;
@@ -618,31 +618,31 @@ wb::listing rules_listing(
  *         their titles.
  */
 std::string bench_text(
-    const bench_report&   _report,
-    const wb::run_record& _built
+    const DBenchReport&   _report,
+    const wb::DRunRecord& _built
 )
 {
-    const vp::peg::profile& total = _report.total;
+    const vp::peg::DProfile& total = _report.m_total;
     std::string             out   =
-        _report.grammar + " over " + counted_inputs(_report.items) + ": " +
-        std::to_string(_report.matched) + " matched";
+        _report.m_grammar + " over " + counted_inputs(_report.m_items) + ": " +
+        std::to_string(_report.m_matched) + " matched";
 
     // runs the step limit stopped
-    if (_report.unfinished != 0u)
+    if (_report.m_unfinished != 0u)
     {
-        out += ", " + std::to_string(_report.unfinished) +
+        out += ", " + std::to_string(_report.m_unfinished) +
                " ran out of steps";
     }
 
-    out += ".\nSteps: " + std::to_string(_report.steps) + " in all; " +
-           std::to_string(total.revisits) + " revisits; at most " +
-           std::to_string(total.peak_calls) + " calls, " +
-           std::to_string(total.peak_back) + " backtrack points, " +
-           std::to_string(total.peak_marks) + " marks, " +
-           std::to_string(total.peak_caps) + " captures.\n" +
-           memo_sentence(_report) + "\nTime: " + ms_of(_report.ms) +
-           " ms in all, the fastest of " + std::to_string(_report.times) +
-           ((_report.times == 1) ? " run" : " runs") + " of each input.\n";
+    out += ".\nSteps: " + std::to_string(_report.m_steps) + " in all; " +
+           std::to_string(total.m_revisits) + " revisits; at most " +
+           std::to_string(total.m_peak_calls) + " calls, " +
+           std::to_string(total.m_peak_back) + " backtrack points, " +
+           std::to_string(total.m_peak_marks) + " marks, " +
+           std::to_string(total.m_peak_caps) + " captures.\n" +
+           memo_sentence(_report) + "\nTime: " + ms_of(_report.m_ms) +
+           " ms in all, the fastest of " + std::to_string(_report.m_times) +
+           ((_report.m_times == 1) ? " run" : " runs") + " of each input.\n";
 
     out += "\nInputs\n------\n" +
            wb::listing_text(inputs_listing(_report)) +
@@ -661,118 +661,118 @@ std::string bench_text(
  * @return the JSON document, and a newline.
  */
 std::string bench_json(
-    const bench_report&   _report,
-    const wb::run_record& _built
+    const DBenchReport&   _report,
+    const wb::DRunRecord& _built
 )
 {
-    const vp::peg::profile& total = _report.total;
-    json_array              rules;
-    json_array              runs;
-    json_object             peaks;
-    json_object             memo;
+    const vp::peg::DProfile& total = _report.m_total;
+    DJsonArray              rules;
+    DJsonArray              runs;
+    DJsonObject             peaks;
+    DJsonObject             memo;
 
     // a record a rule
-    for (const vp::peg::profile::DRuleCounts& each : total.rules)
+    for (const vp::peg::DProfile::DRuleCounts& each : total.m_rules)
     {
-        json_object rule;
+        DJsonObject rule;
 
         rule.add_string("rule",
                         names_of(_built,
-                                 { each.start })[0])
+                                 { each.m_start })[0])
             .add_count("calls",
-                       each.calls)
+                       each.m_calls)
             .add_count("repeats",
-                       each.repeats)
+                       each.m_repeats)
             .add_count("repeat_steps",
-                       each.repeat_steps)
+                       each.m_repeat_steps)
             .add_count("hits",
-                       each.hits)
+                       each.m_hits)
             .add_count("steps",
-                       each.steps)
+                       each.m_steps)
             .add_count("arrivals",
-                       each.arrivals)
+                       each.m_arrivals)
             .add_count("revisits",
-                       each.revisits);
+                       each.m_revisits);
         rules.add(rule.line());
     }
 
     // a record an input
-    for (std::size_t at = 0u; at < _report.items.size(); at++)
+    for (std::size_t at = 0u; at < _report.m_items.size(); at++)
     {
-        const measured& one = _report.runs[at];
-        json_object     run;
+        const DMeasured& one = _report.m_runs[at];
+        DJsonObject     run;
 
         run.add_string("input",
-                       _report.items[at].argument)
+                       _report.m_items[at].m_argument)
            .add_string("kind",
-                       _report.items[at].kind)
+                       _report.m_items[at].m_kind)
            .add_bool("matched",
-                     one.verdict.ok)
+                     one.m_verdict.m_ok)
            .add_count("consumed",
-                      one.verdict.consumed)
+                      one.m_verdict.m_consumed)
            .add_count("steps",
                       static_cast<std::size_t>(std::max(0L,
-                                                        one.verdict.steps)))
+                                                        one.m_verdict.m_steps)))
            .add_bool("finished",
-                     one.verdict.finished)
+                     one.m_verdict.m_finished)
            .add_count("revisits",
-                      one.counts.revisits)
+                      one.m_counts.m_revisits)
            .add("ms",
-                ms_of(one.ms));
+                ms_of(one.m_ms));
         runs.add(run.line());
     }
 
     peaks.add_count("calls",
-                    total.peak_calls)
+                    total.m_peak_calls)
          .add_count("back",
-                    total.peak_back)
+                    total.m_peak_back)
          .add_count("marks",
-                    total.peak_marks)
+                    total.m_peak_marks)
          .add_count("caps",
-                    total.peak_caps);
+                    total.m_peak_caps);
     memo.add_count("entries",
-                   total.memo_entries)
+                   total.m_memo_entries)
         .add_count("hits",
-                   total.memo_hits)
+                   total.m_memo_hits)
         .add_count("misses",
-                   total.memo_misses);
+                   total.m_memo_misses);
 
-    json_object out;
+    DJsonObject out;
 
     out.add_string("grammar",
-                   _report.grammar)
+                   _report.m_grammar)
        .add_string("frontend",
-                   _report.frontend)
+                   _report.m_frontend)
        .add_bool("accepted",
                  true)
        .add_string("error",
                    std::string())
        .add_string("memoize",
-                   _report.memo)
+                   _report.m_memo)
        .add("memoized",
-            json_strings(_report.memoized))
+            json_strings(_report.m_memoized))
        .add_count("inputs",
-                  _report.items.size())
+                  _report.m_items.size())
        .add_count("matched",
-                  _report.matched)
+                  _report.m_matched)
        .add_count("unfinished",
-                  _report.unfinished)
+                  _report.m_unfinished)
        .add_count("steps",
                   static_cast<std::size_t>(std::max(0L,
-                                                    _report.steps)))
+                                                    _report.m_steps)))
        .add("unmemoized_steps",
-            (_report.without >= 0) ? std::to_string(_report.without)
+            (_report.m_without >= 0) ? std::to_string(_report.m_without)
                                    : std::string("null"))
        .add_count("revisits",
-                  total.revisits)
+                  total.m_revisits)
        .add("peaks",
             peaks.line())
        .add("memo",
             memo.line())
        .add("ms",
-            ms_of(_report.ms))
+            ms_of(_report.m_ms))
        .add_count("times",
-                  static_cast<std::size_t>(_report.times))
+                  static_cast<std::size_t>(_report.m_times))
        .add("rules",
             rules.text(2u))
        .add("runs",
@@ -794,11 +794,11 @@ std::string bench_json(
  * @return exit_status::REFUSED.
  */
 int refused(
-    const output_options& _output,
-    const context&        _context,
+    const DOutputOptions& _output,
+    const DContext&        _context,
     bool                  _print,
     const std::string&    _name,
-    const wb::run_record& _run
+    const wb::DRunRecord& _run
 )
 {
     const int said = refuse(_context,
@@ -812,12 +812,12 @@ int refused(
         return said;
     }
 
-    json_object out;
+    DJsonObject out;
 
     out.add_string("grammar",
                    _name)
        .add_string("frontend",
-                   _run.request.frontend)
+                   _run.m_request.m_frontend)
        .add_bool("accepted",
                  false)
        .add_string("error",
@@ -839,17 +839,17 @@ int refused(
  */
 std::string said_by(
     const std::string&         _name,
-    const vp::corpus::verdict& _verdict,
+    const vp::corpus::DVerdict& _verdict,
     bool                       _length
 )
 {
     std::string out = _name + " " + said(_verdict);
 
     // two matches that read different lengths say how far
-    if ( (_verdict.ok) &&
+    if ( (_verdict.m_ok) &&
          (_length) )
     {
-        out += " " + std::to_string(_verdict.consumed) + " characters";
+        out += " " + std::to_string(_verdict.m_consumed) + " characters";
     }
 
     return out;
@@ -863,50 +863,50 @@ std::string said_by(
  *         line each, and each program's steps.
  */
 std::string compare_text(
-    const compare_report& _report
+    const DCompareReport& _report
 )
 {
-    const vp::corpus::comparison& found = _report.found;
+    const vp::corpus::DComparison& found = _report.m_found;
     std::string                   out;
 
     // agreed: one sentence
-    if (found.differences.empty())
+    if (found.m_differences.empty())
     {
-        out = _report.first + " and " + _report.second + " agree over " +
-              counted_inputs(_report.items) + ": " +
-              std::to_string(found.matched) + " matched by both.\n";
+        out = _report.m_first + " and " + _report.m_second + " agree over " +
+              counted_inputs(_report.m_items) + ": " +
+              std::to_string(found.m_matched) + " matched by both.\n";
     }
     else
     {
-        out = _report.first + " and " + _report.second + " differ on " +
-              std::to_string(found.differences.size()) + " of " +
-              counted_inputs(_report.items) + ":\n";
+        out = _report.m_first + " and " + _report.m_second + " differ on " +
+              std::to_string(found.m_differences.size()) + " of " +
+              counted_inputs(_report.m_items) + ":\n";
 
         // a line an input, as each program said it
-        for (const vp::corpus::difference& each : found.differences)
+        for (const vp::corpus::DDifference& each : found.m_differences)
         {
-            const bool length = ( (each.first.ok) &&
-                                  (each.second.ok) );
+            const bool length = ( (each.m_first.m_ok) &&
+                                  (each.m_second.m_ok) );
 
-            out += "  " + _report.items[each.index].name + ": " +
-                   said_by(_report.first,
-                           each.first,
+            out += "  " + _report.m_items[each.m_index].m_name + ": " +
+                   said_by(_report.m_first,
+                           each.m_first,
                            length) + "; " +
-                   said_by(_report.second,
-                           each.second,
+                   said_by(_report.m_second,
+                           each.m_second,
                            length) + ".\n";
         }
     }
 
-    out += _report.first + " took " + std::to_string(found.first_steps) +
-           " steps; " + _report.second + " " +
-           std::to_string(found.second_steps);
+    out += _report.m_first + " took " + std::to_string(found.m_first_steps) +
+           " steps; " + _report.m_second + " " +
+           std::to_string(found.m_second_steps);
 
     // the second program's memo, where it has one
-    if (!_report.memoized.empty())
+    if (!_report.m_memoized.empty())
     {
-        out += ", its memo for " + joined(_report.memoized) +
-               ((_report.memo == "auto") ? " (auto)" : "");
+        out += ", its memo for " + joined(_report.m_memoized) +
+               ((_report.m_memo == "auto") ? " (auto)" : "");
     }
 
     return out + ".\n";
@@ -919,20 +919,20 @@ std::string compare_text(
  * @return the object, on one line.
  */
 std::string verdict_json(
-    const vp::corpus::verdict& _verdict
+    const vp::corpus::DVerdict& _verdict
 )
 {
-    json_object out;
+    DJsonObject out;
 
     out.add_bool("matched",
-                 _verdict.ok)
+                 _verdict.m_ok)
        .add_count("consumed",
-                  _verdict.consumed)
+                  _verdict.m_consumed)
        .add_count("steps",
                   static_cast<std::size_t>(std::max(0L,
-                                                    _verdict.steps)))
+                                                    _verdict.m_steps)))
        .add_bool("finished",
-                 _verdict.finished);
+                 _verdict.m_finished);
 
     return out.line();
 }
@@ -944,60 +944,60 @@ std::string verdict_json(
  * @return the JSON document, and a newline.
  */
 std::string compare_json(
-    const compare_report& _report
+    const DCompareReport& _report
 )
 {
-    const vp::corpus::comparison& found = _report.found;
-    json_array                    differences;
+    const vp::corpus::DComparison& found = _report.m_found;
+    DJsonArray                    differences;
 
     // a record an input they did not agree on
-    for (const vp::corpus::difference& each : found.differences)
+    for (const vp::corpus::DDifference& each : found.m_differences)
     {
-        json_object one;
+        DJsonObject one;
 
         one.add_string("input",
-                       _report.items[each.index].argument)
+                       _report.m_items[each.m_index].m_argument)
            .add_string("kind",
-                       _report.items[each.index].kind)
+                       _report.m_items[each.m_index].m_kind)
            .add("first",
-                verdict_json(each.first))
+                verdict_json(each.m_first))
            .add("second",
-                verdict_json(each.second));
+                verdict_json(each.m_second));
         differences.add(one.line());
     }
 
-    json_object out;
+    DJsonObject out;
 
     out.add_string("first",
-                   _report.first)
+                   _report.m_first)
        .add_string("second",
-                   _report.second)
+                   _report.m_second)
        .add_string("first_frontend",
-                   _report.first_frontend)
+                   _report.m_first_frontend)
        .add_string("second_frontend",
-                   _report.second_frontend)
+                   _report.m_second_frontend)
        .add_bool("accepted",
                  true)
        .add_string("error",
                    std::string())
        .add_string("memoize",
-                   _report.memo)
+                   _report.m_memo)
        .add("memoized",
-            json_strings(_report.memoized))
+            json_strings(_report.m_memoized))
        .add_count("inputs",
-                  found.inputs)
+                  found.m_inputs)
        .add_count("matched",
-                  found.matched)
+                  found.m_matched)
        .add_bool("agreed",
-                 found.differences.empty())
+                 found.m_differences.empty())
        .add("differences",
             differences.text(2u))
        .add_count("first_steps",
                   static_cast<std::size_t>(std::max(0L,
-                                                    found.first_steps)))
+                                                    found.m_first_steps)))
        .add_count("second_steps",
                   static_cast<std::size_t>(std::max(0L,
-                                                    found.second_steps)));
+                                                    found.m_second_steps)));
 
     return out.text(0u) + "\n";
 }
@@ -1008,23 +1008,23 @@ std::string compare_json(
  * @param[in] _samples  the corpus.
  * @return the listing: each input's number, kind and text.
  */
-wb::listing corpus_listing(
-    const std::vector<vp::corpus::sample>& _samples
+wb::DListing corpus_listing(
+    const std::vector<vp::corpus::DSample>& _samples
 )
 {
-    wb::listing out;
+    wb::DListing out;
 
-    out.columns = { "#", "kind", "text" };
-    out.note    = "No walk of the grammar ends: its start rule has no way "
+    out.m_columns = { "#", "kind", "text" };
+    out.m_note    = "No walk of the grammar ends: its start rule has no way "
                   "out, every alternative reaching it again before any text.";
 
     // a row an input, in order
     for (std::size_t at = 0u; at < _samples.size(); at++)
     {
-        out.rows.push_back({ std::to_string(at + 1u),
-                             _samples[at].derived ? "walk" : "miss",
-                             wb::escape(_samples[at].text) });
-        out.marks.push_back(_samples[at].derived ? 0 : 1);
+        out.m_rows.push_back({ std::to_string(at + 1u),
+                             _samples[at].m_derived ? "walk" : "miss",
+                             wb::escape(_samples[at].m_text) });
+        out.m_marks.push_back(_samples[at].m_derived ? 0 : 1);
     }
 
     return out;
@@ -1042,7 +1042,7 @@ wb::listing corpus_listing(
 std::string file_name(
     std::size_t               _index,
     std::size_t               _count,
-    const vp::corpus::sample& _sample
+    const vp::corpus::DSample& _sample
 )
 {
     const std::size_t width  = std::max<std::size_t>(4u,
@@ -1055,7 +1055,7 @@ std::string file_name(
                                    number.size()),
                   '0');
 
-    return number + (_sample.derived ? "-walk.txt" : "-miss.txt");
+    return number + (_sample.m_derived ? "-walk.txt" : "-miss.txt");
 }
 
 /**
@@ -1072,8 +1072,8 @@ std::string file_name(
  */
 int write_corpus(
     const std::string&                     _folder,
-    const std::vector<vp::corpus::sample>& _samples,
-    const context&                         _context,
+    const std::vector<vp::corpus::DSample>& _samples,
+    const DContext&                         _context,
     std::vector<std::string>&              _files
 )
 {
@@ -1099,13 +1099,13 @@ int write_corpus(
                                                   _samples.size(),
                                                   _samples[at]));
         const int         failed = d_cli_write_file(file.c_str(),
-                                                    _samples[at].text.data(),
-                                                    _samples[at].text.size());
+                                                    _samples[at].m_text.data(),
+                                                    _samples[at].m_text.size());
 
         // a file that cannot be written ends the writing
         if (failed != 0)
         {
-            return d_cli_file_error(_context.program,
+            return d_cli_file_error(_context.m_program,
                                     "write",
                                     file.c_str(),
                                     failed);
@@ -1114,7 +1114,7 @@ int write_corpus(
         _files.push_back(file);
     }
 
-    return exit_status::PASSED;
+    return DExitStatus::PASSED;
 }
 
 /**
@@ -1127,7 +1127,7 @@ int write_corpus(
  */
 std::string corpus_text(
     const std::string&                     _grammar,
-    const std::vector<vp::corpus::sample>& _samples,
+    const std::vector<vp::corpus::DSample>& _samples,
     const std::string&                     _folder
 )
 {
@@ -1140,9 +1140,9 @@ std::string corpus_text(
     std::size_t walks = 0u;
 
     // the walks among them
-    for (const vp::corpus::sample& each : _samples)
+    for (const vp::corpus::DSample& each : _samples)
     {
-        walks += each.derived ? 1u : 0u;
+        walks += each.m_derived ? 1u : 0u;
     }
 
     return "Wrote " + std::to_string(_samples.size()) + " inputs from " +
@@ -1162,29 +1162,29 @@ std::string corpus_text(
  */
 std::string corpus_json(
     const std::string&                     _grammar,
-    const vp::corpus::settings&            _settings,
-    const std::vector<vp::corpus::sample>& _samples,
+    const vp::corpus::DSettings&            _settings,
+    const std::vector<vp::corpus::DSample>& _samples,
     const std::vector<std::string>&        _files
 )
 {
-    json_array inputs;
+    DJsonArray inputs;
 
     // a record an input
     for (std::size_t at = 0u; at < _samples.size(); at++)
     {
-        json_object one;
+        DJsonObject one;
 
         one.add_string("text",
-                       _samples[at].text)
+                       _samples[at].m_text)
            .add_string("kind",
-                       _samples[at].derived ? "walk" : "miss")
+                       _samples[at].m_derived ? "walk" : "miss")
            .add_string("file",
                        (at < _files.size()) ? _files[at]
                                             : std::string());
         inputs.add(one.line());
     }
 
-    json_object out;
+    DJsonObject out;
 
     out.add_string("grammar",
                    _grammar)
@@ -1193,19 +1193,19 @@ std::string corpus_json(
        .add_string("error",
                    std::string())
        .add_count("walks",
-                  _settings.walks)
+                  _settings.m_walks)
        .add_count("depth",
-                  _settings.depth)
+                  _settings.m_depth)
        .add_count("seed",
-                  static_cast<std::size_t>(_settings.seed))
+                  static_cast<std::size_t>(_settings.m_seed))
        .add("inputs",
             inputs.text(2u))
        .add_count("length",
-                  _settings.length)
+                  _settings.m_length)
        .add_count("repeats",
-                  _settings.repeats)
+                  _settings.m_repeats)
        .add_count("misses",
-                  _settings.misses);
+                  _settings.m_misses);
 
     return out.text(0u) + "\n";
 }
@@ -1222,17 +1222,17 @@ std::string corpus_json(
  *         given, the one the second grammar's own name calls for.
  */
 std::string second_frontend(
-    const compare_command& _command
+    const DCompareCommand& _command
 )
 {
     // said outright, for both
-    if ( (given(_command.source.ebnf)) ||
-         (given(_command.source.frontend)) )
+    if ( (given(_command.m_source.m_ebnf)) ||
+         (given(_command.m_source.m_frontend)) )
     {
-        return frontend_of(_command.source);
+        return frontend_of(_command.m_source);
     }
 
-    return wb::frontend_for_file(value_of(_command.second));
+    return wb::frontend_for_file(value_of(_command.m_second));
 }
 
 /**
@@ -1248,37 +1248,37 @@ std::string second_frontend(
  *         the failure said.
  */
 int read_compared(
-    const compare_command& _command,
-    const context&         _context,
-    sources&               _read,
-    source&                _second
+    const DCompareCommand& _command,
+    const DContext&         _context,
+    DSources&               _read,
+    DSource&                _second
 )
 {
-    const bool                     as_text  = given(_command.text);
-    const std::vector<std::string> names    = values_of(_command.inputs);
+    const bool                     as_text  = given(_command.m_text);
+    const std::vector<std::string> names    = values_of(_command.m_inputs);
     const std::size_t              standard =
         standard_inputs(names,
                         as_text) +
-        ((value_of(_command.source.grammar) == STANDARD_INPUT) ? 1u : 0u) +
-        ((value_of(_command.second) == STANDARD_INPUT) ? 1u : 0u);
+        ((value_of(_command.m_source.m_grammar) == STANDARD_INPUT) ? 1u : 0u) +
+        ((value_of(_command.m_second) == STANDARD_INPUT) ? 1u : 0u);
 
     // '-' named for more than one of them
     if (standard > 1u)
     {
-        return usage_error(_command.command,
+        return usage_error(_command.m_command,
                            "standard input can be read once: - may stand "
                            "for one grammar or for one input",
                            _context);
     }
 
-    std::string unread = read_grammar(_command.source,
+    std::string unread = read_grammar(_command.m_source,
                                       _context,
-                                      _read.grammar);
+                                      _read.m_grammar);
     std::string error;
 
     // the second grammar, once the first is read
     if ( (unread.empty()) &&
-         (!read_source(value_of(_command.second),
+         (!read_source(value_of(_command.m_second),
                        false,
                        _context,
                        _second,
@@ -1293,7 +1293,7 @@ int read_compared(
         unread = read_inputs(names,
                              as_text,
                              _context,
-                             _read.inputs);
+                             _read.m_inputs);
     }
 
     // a file that cannot be read
@@ -1303,7 +1303,7 @@ int read_compared(
                     unread);
     }
 
-    return exit_status::PASSED;
+    return DExitStatus::PASSED;
 }
 
 }  // anonymous namespace
@@ -1320,100 +1320,100 @@ thousands would be a trace of millions of lines, and the profile counts
 what the heat map would, without one.
 */
 int bench(
-    const bench_command& _command,
-    const context&       _context
+    const DBenchCommand& _command,
+    const DContext&       _context
 )
 {
-    sources   read;
+    DSources   read;
     const int status = read_all(_command,
                                 _context,
                                 read);
 
     // a file named wrongly, or '-' named twice
-    if (status != exit_status::PASSED)
+    if (status != DExitStatus::PASSED)
     {
         return status;
     }
 
-    const std::string    frontend = frontend_of(_command.source);
-    const long           limit    = step_limit_of(_command.run);
-    const wb::run_record built    = wb::execute(1,
+    const std::string    frontend = frontend_of(_command.m_source);
+    const long           limit    = step_limit_of(_command.m_run);
+    const wb::DRunRecord built    = wb::execute(1,
                                                 request_for(frontend,
-                                                            read.grammar,
-                                                            source(),
+                                                            read.m_grammar,
+                                                            DSource(),
                                                             false,
                                                             limit));
 
     // refused: the run's own sentence says why
     if (!accepted(built))
     {
-        return refused(_command.output,
+        return refused(_command.m_output,
                        _context,
                        true,
-                       read.grammar.name,
+                       read.m_grammar.m_name,
                        built);
     }
 
-    bench_report report;
+    DBenchReport report;
     std::string  unknown;
 
-    report.grammar  = read.grammar.name;
-    report.frontend = frontend;
-    report.memo     = memo_of(_command.run.memoize);
-    report.times    = std::max(1L,
-                               number_of(_command.times,
+    report.m_grammar  = read.m_grammar.m_name;
+    report.m_frontend = frontend;
+    report.m_memo     = memo_of(_command.m_run.m_memoize);
+    report.m_times    = std::max(1L,
+                               number_of(_command.m_times,
                                          TIMES_FALLBACK));
-    report.items    = items_of(read.inputs,
-                               runs_corpus(read.inputs,
-                                           _command.corpus.walks)
+    report.m_items    = items_of(read.m_inputs,
+                               runs_corpus(read.m_inputs,
+                                           _command.m_corpus.m_walks)
                                    ? corpus_of(built,
-                                               settings_of(_command.corpus))
-                                   : std::vector<vp::corpus::sample>());
+                                               settings_of(_command.m_corpus))
+                                   : std::vector<vp::corpus::DSample>());
 
     const std::vector<int> starts = memo_for(built,
-                                             report.items,
-                                             report.memo,
+                                             report.m_items,
+                                             report.m_memo,
                                              limit,
                                              unknown,
-                                             report.without);
+                                             report.m_without);
 
     // a name no rule has: the request is refused, as a run refuses it
     if (!unknown.empty())
     {
         return fail(_context,
-                    read.grammar.name + ": no rule is named " + unknown +
+                    read.m_grammar.m_name + ": no rule is named " + unknown +
                         ", to be called through the memo");
     }
 
-    const vp::peg::program program = vp::peg::memoized(built.program,
+    const vp::peg::DProgram program = vp::peg::memoized(built.m_program,
                                                        starts);
 
-    report.memoized = names_of(built,
+    report.m_memoized = names_of(built,
                                starts);
 
     // every input, counted and timed
-    for (const item& each : report.items)
+    for (const DItem& each : report.m_items)
     {
-        const measured run = measure(program,
-                                     each.bytes,
+        const DMeasured run = measure(program,
+                                     each.m_bytes,
                                      limit,
-                                     report.times);
+                                     report.m_times);
 
-        vp::peg::accumulate(report.total,
-                            run.counts);
-        report.steps      += run.verdict.steps;
-        report.ms         += run.ms;
-        report.matched    += run.verdict.ok ? 1u : 0u;
-        report.unfinished += run.verdict.finished ? 0u : 1u;
-        report.runs.push_back(run);
+        vp::peg::accumulate(report.m_total,
+                            run.m_counts);
+        report.m_steps      += run.m_verdict.m_steps;
+        report.m_ms         += run.m_ms;
+        report.m_matched    += run.m_verdict.m_ok ? 1u : 0u;
+        report.m_unfinished += run.m_verdict.m_finished ? 0u : 1u;
+        report.m_runs.push_back(run);
     }
 
     return emit(_context,
-                wants_json(_command.output) ? bench_json(report,
+                wants_json(_command.m_output) ? bench_json(report,
                                                          built)
                                             : bench_text(report,
                                                          built),
-                exit_status::PASSED);
+                DExitStatus::PASSED);
 }
 
 /*
@@ -1423,12 +1423,12 @@ anywhere is refused here; the corpus is then made from the rules as the
 frontend read them.
 */
 int corpus(
-    const corpus_command& _command,
-    const context&        _context
+    const DCorpusCommand& _command,
+    const DContext&        _context
 )
 {
-    source            grammar;
-    const std::string unread = read_grammar(_command.source,
+    DSource            grammar;
+    const std::string unread = read_grammar(_command.m_source,
                                             _context,
                                             grammar);
 
@@ -1439,53 +1439,53 @@ int corpus(
                     unread);
     }
 
-    const wb::run_record built =
+    const wb::DRunRecord built =
         wb::execute(1,
-                    request_for(frontend_of(_command.source),
+                    request_for(frontend_of(_command.m_source),
                                 grammar,
-                                source(),
+                                DSource(),
                                 false,
-                                wb::run_request().step_limit));
+                                wb::DRunRequest().m_step_limit));
 
     // refused: the run's own sentence says why
     if (!accepted(built))
     {
-        return refused(_command.output,
+        return refused(_command.m_output,
                        _context,
                        true,
-                       grammar.name,
+                       grammar.m_name,
                        built);
     }
 
-    const vp::corpus::settings            settings =
-        settings_of(_command.corpus);
-    const std::vector<vp::corpus::sample> samples  = corpus_of(built,
+    const vp::corpus::DSettings            settings =
+        settings_of(_command.m_corpus);
+    const std::vector<vp::corpus::DSample> samples  = corpus_of(built,
                                                                settings);
     const std::string                     folder   =
-        value_of(_command.folder);
+        value_of(_command.m_folder);
     std::vector<std::string>              files;
     const int                             written  =
-        folder.empty() ? static_cast<int>(exit_status::PASSED)
+        folder.empty() ? static_cast<int>(DExitStatus::PASSED)
                        : write_corpus(folder,
                                       samples,
                                       _context,
                                       files);
 
     // written before anything is printed, so a failure prints only itself
-    if (written != exit_status::PASSED)
+    if (written != DExitStatus::PASSED)
     {
         return written;
     }
 
     return emit(_context,
-                wants_json(_command.output) ? corpus_json(grammar.name,
+                wants_json(_command.m_output) ? corpus_json(grammar.m_name,
                                                           settings,
                                                           samples,
                                                           files)
-                                            : corpus_text(grammar.name,
+                                            : corpus_text(grammar.m_name,
                                                           samples,
                                                           folder),
-                exit_status::PASSED);
+                DExitStatus::PASSED);
 }
 
 /*
@@ -1495,43 +1495,43 @@ first's, and corpus::compare() runs the two programs over every input: the
 first as built, the second as the memo setting makes it.
 */
 int compare(
-    const compare_command& _command,
-    const context&         _context
+    const DCompareCommand& _command,
+    const DContext&         _context
 )
 {
-    sources   read;
-    source    second;
+    DSources   read;
+    DSource    second;
     const int status = read_compared(_command,
                                      _context,
                                      read,
                                      second);
 
     // a file named wrongly, or '-' named twice
-    if (status != exit_status::PASSED)
+    if (status != DExitStatus::PASSED)
     {
         return status;
     }
 
-    compare_report report;
+    DCompareReport report;
 
-    report.first           = read.grammar.name;
-    report.second          = second.name;
-    report.first_frontend  = frontend_of(_command.source);
-    report.second_frontend = second_frontend(_command);
-    report.memo            = memo_of(_command.run.memoize);
+    report.m_first           = read.m_grammar.m_name;
+    report.m_second          = second.m_name;
+    report.m_first_frontend  = frontend_of(_command.m_source);
+    report.m_second_frontend = second_frontend(_command);
+    report.m_memo            = memo_of(_command.m_run.m_memoize);
 
-    const long           limit = step_limit_of(_command.run);
-    const wb::run_record one   = wb::execute(1,
-                                             request_for(report.first_frontend,
-                                                         read.grammar,
-                                                         source(),
+    const long           limit = step_limit_of(_command.m_run);
+    const wb::DRunRecord one   = wb::execute(1,
+                                             request_for(report.m_first_frontend,
+                                                         read.m_grammar,
+                                                         DSource(),
                                                          false,
                                                          limit));
-    const wb::run_record other =
+    const wb::DRunRecord other =
         wb::execute(1,
-                    request_for(report.second_frontend,
+                    request_for(report.m_second_frontend,
                                 second,
-                                source(),
+                                DSource(),
                                 false,
                                 limit));
 
@@ -1541,11 +1541,11 @@ int compare(
     {
         const bool first_refused = !accepted(one);
 
-        return refused(_command.output,
+        return refused(_command.m_output,
                        _context,
                        !quiet(_context),
-                       first_refused ? report.first
-                                     : report.second,
+                       first_refused ? report.m_first
+                                     : report.m_second,
                        first_refused ? one
                                      : other);
     }
@@ -1553,16 +1553,16 @@ int compare(
     std::string unknown;
     long        without = -1;
 
-    report.items = items_of(read.inputs,
-                            runs_corpus(read.inputs,
-                                        _command.corpus.walks)
+    report.m_items = items_of(read.m_inputs,
+                            runs_corpus(read.m_inputs,
+                                        _command.m_corpus.m_walks)
                                 ? corpus_of(one,
-                                            settings_of(_command.corpus))
-                                : std::vector<vp::corpus::sample>());
+                                            settings_of(_command.m_corpus))
+                                : std::vector<vp::corpus::DSample>());
 
     const std::vector<int> starts = memo_for(other,
-                                             report.items,
-                                             report.memo,
+                                             report.m_items,
+                                             report.m_memo,
                                              limit,
                                              unknown,
                                              without);
@@ -1571,29 +1571,29 @@ int compare(
     if (!unknown.empty())
     {
         return fail(_context,
-                    report.second + ": no rule is named " + unknown +
+                    report.m_second + ": no rule is named " + unknown +
                         ", to be called through the memo");
     }
 
     std::vector<std::string> texts;
 
     // the inputs' bytes, in order
-    for (const item& each : report.items)
+    for (const DItem& each : report.m_items)
     {
-        texts.push_back(each.bytes);
+        texts.push_back(each.m_bytes);
     }
 
-    report.memoized = names_of(other,
+    report.m_memoized = names_of(other,
                                starts);
-    report.found    = vp::corpus::compare(one.program,
-                                          vp::peg::memoized(other.program,
+    report.m_found    = vp::corpus::compare(one.m_program,
+                                          vp::peg::memoized(other.m_program,
                                                             starts),
                                           texts,
                                           limit);
 
-    const int verdict = report.found.differences.empty()
-                            ? exit_status::PASSED
-                            : exit_status::NO_MATCH;
+    const int verdict = report.m_found.m_differences.empty()
+                            ? DExitStatus::PASSED
+                            : DExitStatus::NO_MATCH;
 
     // the status says it all
     if (quiet(_context))
@@ -1602,7 +1602,7 @@ int compare(
     }
 
     return emit(_context,
-                wants_json(_command.output) ? compare_json(report)
+                wants_json(_command.m_output) ? compare_json(report)
                                             : compare_text(report),
                 verdict);
 }

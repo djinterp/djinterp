@@ -1,168 +1,156 @@
 /*******************************************************************************
 * djinterp [container]                                      file_tree_common.hpp
 *
-* File tree common core (OS-independent):
+* The OS-independent file tree, templated on a scanner policy.
 *   This header carries the greatest common subset shared by every
 * platform-specific file_tree backend: the payload type, the string pool, the
-* (parent, name) hash index, ADDRESSING, traversal, filtering, and manual
-* mutation.  None of this code touches an OS API.
-*
+* (parent, name) hash index, addressing, traversal, filtering, and manual
+* mutation. None of this code touches an OS API.
 *   The platform seam is a single customization point: a *scanner policy*.
-* file_tree_core is templated on that policy and exposes a scan_context to it
-* -
+* file_tree_core is templated on that policy and exposes a scan_context to it -
 * a narrow interface granting exactly the operations a scanner needs (intern a
 * name, link a child, recurse) without exposing core internals. Each OS header
 * supplies one scanner policy; the file_tree.hpp umbrella maps an
 * operating_system enum value onto the right policy.
-*
-* ============================================================================
-* WHAT CHANGED, AND WHY
-* ============================================================================
-*   1. IT DID NOT COMPILE.  full_path(), visit_depth_first(), and
-*      visit_breadth_first() reached arena_node's links as though they were
-*      accessor FUNCTIONS - id->parent(), .last_child(),
-*      .prev_sibling(), .next_sibling() - but arena_node exposes them as
-*    public
-*      MEMBERS, which is how file_tree_path.hpp and file_tree_filter.hpp read
-* them, and how this file itself read .data and (in one place) .first_child.
-* The
-* error is latent because members of a class template are only checked when
-* instantiated; the first call to full_path() is a hard error. FIXED. 2. THE
-* ADDRESS DID NOT RESOLVE. full_path(n) walked the parent chain to the root
-* and
-* INCLUDED THE ROOT'S OWN NAME; resolve(p) starts AT the root and descends.
-* They
-* disagreed by exactly one component, so resolve(full_path(n)) == null_file_node,
-* never n. The round trip - the one contract an addressable container owes -
-* was broken for every node in the tree, and it took every path predicate down
-* with it: by_path_prefix("src") could never match, because every full_path
-* began "project/...". THE ROOT CONTRIBUTES NO LABEL. address() now names a
-* node
-* the way resolve() reads it, and the round trip holds. 3. full_path() WAS
-* ALSO
-* NOT A PATH. scan("/home/me/project") kept only the LEAF of the scanned path
-* as
-* the root's name and discarded "/home/me", so full_path() returned
-* "project/src/main.cpp" - not an address in this tree, and not a path you
-* could open either. The scan root is now retained, so full_path() is once
-* again
-* an openable filesystem path and address() is the tree-relative name. They
-* are
-* different things and this file no longer conflates them. 4. SEPARATION WAS
-* ASSUMED, NEVER ENFORCED, AND SILENTLY BREAKABLE. The lookup is a map from
-* (parent, name) to ONE id, written with `m_lookup[key] = id`. Two children of
-* one parent bearing one name therefore did not collide loudly - the second
-* QUIETLY OVERWROTE the first, leaving a node that exists in the arena, hangs
-* in
-* the sibling chain, is walked by every traversal, and CANNOT BE ADDRESSED. A
-* real filesystem never hands us that, but add_child() is public and did no
-* check. Insertion now preserves separation by construction. 5. depth WAS THE
-* LEVEL. visit_depth_first / visit_breadth_first report the distance DOWN FROM
-* THE ROOT, which is the LEVEL (lambda); the spec reserves DEPTH for a node's
-* HEIGHT, measured to its deepest leaf. Both now exist and are named apart.
-* ============================================================================
-* THE SPEC: A FILE TREE IS THE ADDRESSABLE CONTAINER
-* ============================================================================
-*   Every other hierarchical container has to be TOLD what its labels are.  A
-* file tree is born with them: a filename IS a label, a path IS an address,
-* and
-* resolve() IS the fold of the descent step along a word of labels. This is
-* the
-* addressability axis in its native habitat, and that makes its two
-* obligations
-* concrete rather than abstract:
-*
-*   SEPARATION (mu_1, read sibling-wise).  A directory cannot hold two entries
-* of one name. That is not our rule, it is the filesystem's, and it is exactly
-* what makes a path resolve to at most one file.  The tree must not be able to
-* represent a violation, or it stops being addressable while still looking
-* fine.
-*
-*   THE ROUND TRIP.  resolve(address(n)) == n, for every n.  round_trips()
-* checks it; the whole of section VI exists to keep it true.
-*
-*   FILTERING.  Dropping a directory severs every descent through it, and the
-* addresses of everything beneath it cease to resolve. So a selection
-* preserves
-* the survivors' addresses IF AND ONLY IF the retained set is PREFIX-CLOSED
-* (ancestor-closed) - and "*.cpp" is not ancestor-closed, since no directory
-* is
-* named *.cpp.  Keeping only the matching nodes would therefore return a tree
-* with no directories and no paths.  filter() keeps the ANCESTOR-CLOSURE: the
-* matches AND the directories that lead to them. That is `tree -P '*.cpp'`,
-* and
-* it is the only total, addressability-preserving reading.  file_tree_query
-* (file_tree_filter.hpp) is the OTHER reading - a flat gather that builds no
+*   What changed, and why:
+*     1. It did not compile. full_path(), visit_depth_first(), and
+*        visit_breadth_first() reached arena_node's links as though they were
+*        accessor functions - id->parent(), .last_child(), .prev_sibling(),
+*        .next_sibling() - but arena_node exposes them as public members, which
+*        is how file_tree_path.hpp and file_tree_filter.hpp read them, and how
+*        this file itself read .data and (in one place) .first_child. The error
+*        is latent because members of a class template are only checked when
+*        instantiated; the first call to full_path() is a hard error. Fixed.
+*     2. The address did not resolve. full_path(n) walked the parent chain to
+*        the root and included the root's own name; resolve(p) starts at the
+*        root and descends. They disagreed by exactly one component, so
+*        resolve(full_path(n)) == null_file_node, never n. The round trip - the
+*        one contract an addressable container owes - was broken for every node
+*        in the tree, and it took every path predicate down with it:
+*        by_path_prefix("src") could never match, because every full_path began
+*        "project/...". The root contributes no label. address() now names a
+*        node the way resolve() reads it, and the round trip holds.
+*     3. full_path() was also not a path. scan("/home/me/project") kept only the
+*        leaf of the scanned path as the root's name and discarded "/home/me",
+*        so full_path() returned "project/src/main.cpp" - not an address in this
+*        tree, and not a path you could open either. The scan root is now
+*        retained, so full_path() is once again an openable filesystem path and
+*        address() is the tree-relative name. They are different things and this
+*        file no longer conflates them.
+*     4. Separation was assumed, never enforced, and silently breakable. The
+*        lookup is a map from (parent, name) to one id, written with
+*        `m_lookup[key] = id`. Two children of one parent bearing one name
+*        therefore did not collide loudly - the second quietly overwrote the
+*        first, leaving a node that exists in the arena, hangs in the sibling
+*        chain, is walked by every traversal, and cannot be addressed. A real
+*        filesystem never hands us that, but add_child() is public and did no
+*        check. Insertion now preserves separation by construction.
+*     5. depth was the level. visit_depth_first / visit_breadth_first report the
+*        distance down from the root, which is the level (lambda); the spec
+*        reserves depth for a node's height, measured to its deepest leaf. Both
+*        now exist and are named apart.
+*   The spec: a file tree is the addressable container. Every other hierarchical
+* container has to be told what its labels are. A file tree is born with them: a
+* filename is a label, a path is an address, and resolve() is the fold of the
+* descent step along a word of labels. This is the addressability axis in its
+* native habitat, and that makes its two obligations concrete rather than
+* abstract:
+*   Separation (mu_1, read sibling-wise). A directory cannot hold two entries of
+* one name. That is not our rule, it is the filesystem's, and it is exactly what
+* makes a path resolve to at most one file. The tree must not be able to
+* represent a violation, or it stops being addressable while still looking fine.
+*   The round trip. resolve(address(n)) == n, for every n. round_trips() checks
+* it; the whole of section 6.4 exists to keep it true.
+*   Filtering. Dropping a directory severs every descent through it, and the
+* addresses of everything beneath it cease to resolve. So a selection preserves
+* the survivors' addresses if and only if the retained set is prefix-closed
+* (ancestor-closed) - and "*.cpp" is not ancestor-closed, since no directory is
+* named *.cpp. Keeping only the matching nodes would therefore return a tree
+* with no directories and no paths. filter() keeps the ancestor-closure: the
+* matches and the directories that lead to them. That is `tree -P '*.cpp'`, and
+* it is the only total, addressability-preserving reading. file_tree_query
+* (file_tree_filter.hpp) is the other reading - a flat gather that builds no
 * tree and so raises no structural question. Both are wanted; they are not the
 * same operation.
-*
-*   RENAMING. A map over names keeps every position, and so keeps every path
-* -
-* but only while the names stay APART.  A rename that is not injective ON
-* SIBLINGS collides two entries onto one name, and on a filesystem that is not
+*   Renaming. A map over names keeps every position, and so keeps every path -
+* but only while the names stay apart. A rename that is not injective on
+* siblings collides two entries onto one name, and on a filesystem that is not
 * an abstraction being violated, it is two files becoming one.
-* rename_preserves_separation() decides it BEFORE the rename is applied.
+* rename_preserves_separation() decides it before the rename is applied.
+*   Case folding (a known, deliberate divergence). The index compares names
+* byte-exactly. NTFS and APFS (in its default configuration) fold case, so on
+* those hosts "README" and "readme" name one file - the filesystem's labelling
+* is coarser than ours. A scan can never hand us both, so the tree stays
+* separating; but resolve("readme") will not find "README". The labelling
+* function is the filesystem's, not the byte string's, and where the two differ
+* this index follows the bytes. find_child() is public so a caller who needs the
+* host's folding can descend on their own terms.
+*   Contents:
+*     - file_type           kind of filesystem entry
+*     - file_entry          fixed-size arena payload (pooled name + type + size)
+*     - scan_context        narrow builder interface handed to a scanner policy
+*     - null_scanner        fallback policy (no OS support; scans nothing)
+*     - file_tree_core      the OS-independent tree, templated on a scanner
+*   Encoding:
+*     - All names are stored as UTF-8. Wide-character platforms convert at the
+*       scanner boundary before calling scan_context::intern_child.
 *
-* CASE FOLDING (a known, deliberate divergence):
-*   The index compares names BYTE-EXACTLY.  NTFS and APFS (in its default
-* configuration) fold case, so on those hosts "README" and "readme" name ONE
-* file - the filesystem's labelling is COARSER than ours.  A scan can never
-* hand us both, so the tree stays separating; but resolve("readme") will not
-* find "README".  The labelling function is the filesystem's, not the byte
-* string's, and where the two differ this index follows the bytes.
-* find_child()
-* is public so a caller who needs the host's folding can descend on their own
-* terms.
+* HOW TO USE
+* ----------
+*   Included by file_tree.hpp; a scanner policy fills a DFileTreeCore through
+* the DScanContext it is given, and the core does the rest: resolve, address,
+* full_path, traversal, filter and mutation.
 *
-* Contents:
-*   - file_type           kind of filesystem entry
-*   - file_entry          fixed-size arena payload (pooled name + type + size)
-*   - scan_context        narrow builder interface handed to a scanner policy
-*   - null_scanner        fallback policy (no OS support; scans nothing)
-*   - file_tree_core      the OS-independent tree, templated on a scanner
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-* Encoding:
-*   - All names are stored as UTF-8.  Wide-character platforms convert at the
-*     scanner boundary before calling scan_context::intern_child.
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    file_type
-      ---------
-
-II.   file_entry
-      ----------
-
-III.  scan_context
-      ------------
-
-IV.   null_scanner
-      ------------
-
-V.    file_tree_core
-      --------------
-      1.    axes and options surface
-      2.    construction / scanning
-      3.    ADDRESSABILITY  (root / find_child / resolve / address / full_path /
-
-      round_trips / level / height / is_ancestor / lca)
-      4.    name access
-      5.    element access + traversal
-      6.    FILTERABILITY   (filter / select / count_if)
-      7.    TRANSFORMABILITY(transform / rename / rename_preserves_separation)
-      8.    mutation        (clear / add_child)
+1.  file_type
+    ---------
+2.  file_entry
+    ----------
+3.  NODE STORAGE (arena -> pool)
+    ----------------------------
+4.  scan_context
+    ------------
+5.  null_scanner
+    ------------
+6.  file_tree_core
+    --------------
+    1.  The guard
+    2.  Axes and options surface
+    3.  Construction / scanning
+    4.  Addressability
+    5.  Name access
+    6.  Element access + traversal
+    7.  Filterability
+    8.  Transformability
+    9.  Mutation
+    10. Scanner-facing builder (used via scan_context)
+    11. Node creation (was arena.allocate + arena.append_child)
+    12. String pool
+    13. Addressing helpers
+    14. Filter / rename helpers
+    15. Hash index
+    16. Members
 */
 
-#ifndef DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_COMMON_HPP
-#define DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_COMMON_HPP 1
+#ifndef DJINTERP_CONTAINER_TREE_FILE_TREE_COMMON_HPP
+#define DJINTERP_CONTAINER_TREE_FILE_TREE_COMMON_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -173,30 +161,34 @@ V.    file_tree_core
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "file_tree_common.hpp can only be used in C++ compilation mode"
-#endif
+#endif  // __cplusplus
 
 // std
-#include <cstddef>
-#include <cstring>
+#include <cstddef>        // std::size_t
+#include <cstring>        // std::strlen, std::memcmp
 #include <new>            // placement new into a pool slot
-#include <string>
-#include <type_traits>
-#include <unordered_map>
+#include <string>         // std::string
+#include <type_traits>    // std::enable_if, std::is_base_of
+#include <unordered_map>  // std::unordered_map
 #include <unordered_set>  // filter()'s keep-set: a pointer indexes nothing
-#include <vector>
+#include <vector>         // std::vector
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../../../config/cpp/container/tree/file/cfg_filesys.h"
-#include "./fs_os.hpp"
-#include "../../../memory/pool.hpp"               // DPool, DRawPool: the node pool
-#include "../../container_options.hpp"  // the nine axes
-#include "../../../meta/hierarchical.hpp"          // structure_category
-#include "../../../meta/type_traits.hpp"           // clean_t, void_t
-#include "../../../functional/function_traits.hpp"   // is_invocable_with
+#include "../../../djinterp.hpp"                    // framework root
+#include "../../container_failure.hpp"  // internal::container_fail_alloc
+#include "./fs_os.hpp"                              // re-exported:
+                                                    // DOperatingSystem
+#include "../../../memory/pool.hpp"                 // DPool, DRawPool: the node
+                                                    // pool
+#include "../../container_options.hpp"              // the nine axes
+#include "../../../meta/hierarchical.hpp"           // structure_category
+#include "../../../meta/type_traits.hpp"            // clean_t, void_t
+#include "../../../functional/function_traits.hpp"  // is_invocable_with
+// config
+#include "../../../../config/cpp/container/tree/file/cfg_filesys.h"  // D_FILESYS_ENABLE_*
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
-                                                      // uint16_t, uint32_t,
-                                                      // uint64_t, uintptr_t
+                                                          // uint16_t, uint32_t,
+                                                          // uint64_t, uintptr_t
 //   function_traits.hpp is where is_invocable_with, the one probe this header
 // uses, is defined. (functional_common.hpp and predicate.hpp once declared
 // two incompatible is_predicate templates and could not share a unit; since
@@ -205,9 +197,10 @@ V.    file_tree_core
 
 NS_DJINTERP
 
-// ================================================================
-// I.   file_type
-// ================================================================
+
+//==============================================================================
+// 1.  file_type
+//==============================================================================
 
 // DFileType
 //   enum: the kind of filesystem entry a node represents.
@@ -223,9 +216,10 @@ enum DFileType : re_std::uint8_t
 // old name, until 0.9.0-rc.1
 using file_type = DFileType;
 
-// ================================================================
-// II.  file_entry
-// ================================================================
+
+//==============================================================================
+// 2.  file_entry
+//==============================================================================
 
 // DFileEntry
 //   struct: payload stored in each arena node. Names live in a separate string
@@ -234,7 +228,7 @@ using file_type = DFileType;
 // REFERENCE into the pool. So a predicate over a bare file_entry can test type
 // and size but cannot see the name - which is why the useful predicate shape
 // here is bool(file_node_id), taking the tree along. filter() accepts both (see
-// section 6).
+// section 6.7).
 struct DFileEntry
 {
     re_std::uint32_t name_offset;
@@ -270,18 +264,19 @@ struct DFileEntry
 // old name, until 0.9.0-rc.1
 using file_entry = DFileEntry;
 
-// ================================================================
-// 0.   NODE STORAGE  (arena -> pool)
-// ================================================================
+
+//==============================================================================
+// 3.  NODE STORAGE (arena -> pool)
+//==============================================================================
 //   The index-based arena is GONE.  Nodes now live in a djinterp pool
 // (memory/pool.hpp, over the C kernel dj_pool), which vends raw slots
 // (acquire()) and never moves one, so a node HANDLE is a POINTER, not a
 // dense uint32 index into a vector.
 //
 //   file_node_id therefore changes meaning: it is still the opaque handle every
-// caller passes around, resolve() returns, and every bool(file_node_id) predicate
-// takes - so the public surface survives - but it no longer indexes anything.
-// The two places that cared:
+// caller passes around, resolve() returns, and every bool(file_node_id)
+// predicate takes - so the public surface survives - but it no longer indexes
+// anything. The two places that cared:
 //     - lookup_key() seeded the hash with the parent's INDEX; it now seeds with
 //       the parent's ADDRESS (uintptr_t).
 //     - filter() marked its keep-set in a vector sized by arena.size(); a
@@ -325,16 +320,17 @@ using file_node_id = DFileNodeId;
 
 D_STATIC_CONSTEXPR DFileNodeId null_file_node = nullptr;
 
-// ================================================================
-// III. scan_context
-// ================================================================
+
+//==============================================================================
+// 4.  scan_context
+//==============================================================================
 
 // forward declaration so scan_context can name the core. The trailing option
 // pack carries the framework's per-axis options (container_options.hpp) into
 // the container; it must appear here or the friendship below names a DIFFERENT
 // template and grants nothing.
-template<typename Scanner,
-         typename Pool,
+template<typename    Scanner,
+         typename    Pool,
          typename... Options>
 class DFileTreeCore;
 
@@ -342,14 +338,14 @@ class DFileTreeCore;
 //   class: the narrow interface a scanner policy uses to build the tree. It
 // owns no state of its own - it is a thin, non-owning view onto a
 // file_tree_core that exposes exactly two operations: intern_child(parent,
-// name, len, type, size) -> file_node_id interns the UTF-8 name, allocates a node,
-// links it under parent, registers the (parent, name) lookup, and returns the
-// new node id. recurse(dir_path, node) re-enters the active scanner policy for
-// a child directory. Routed through the context so the policy never needs a
+// name, len, type, size) -> file_node_id interns the UTF-8 name, allocates a
+// node, links it under parent, registers the (parent, name) lookup, and returns
+// the new node id. recurse(dir_path, node) re-enters the active scanner policy
+// for a child directory. Routed through the context so the policy never needs a
 // pointer back to the core or knowledge of its template parameters. Templated
 // on the CORE, not the scanner, so a core carrying options is still nameable;
-// the scanner is read back off it. Every scanner takes its context as a
-// deduced template parameter, so no backend needs to change.
+// the scanner is read back off it. Every scanner takes its context as a deduced
+// template parameter, so no backend needs to change.
 template<typename Core>
 class DScanContext
 {
@@ -357,7 +353,10 @@ public:
     using core_type    = Core;
     using scanner_type = typename Core::scanner_type;
 
-    explicit DScanContext(core_type& _core)
+    explicit
+    DScanContext(
+        core_type& _core
+    )
         : m_core(_core)
     {}
 
@@ -386,6 +385,7 @@ public:
     )
     {
         scanner_type::scan(*this, _dir_path, _node);
+        return;
     }
 
 private:
@@ -396,9 +396,10 @@ private:
 template<typename Core>
 using scan_context = DScanContext<Core>;
 
-// ================================================================
-// IV.  null_scanner
-// ================================================================
+
+//==============================================================================
+// 5.  null_scanner
+//==============================================================================
 
 // DNullScanner
 //   policy: the fallback scanner. Compiles everywhere and scans nothing.
@@ -409,11 +410,11 @@ struct DNullScanner
     // scan
     //   no-op. A null scanner produces a root-only tree.
     template<typename Ctx>
-    static void
-    scan(
-        Ctx&              /*_ctx*/,
+    static
+    void scan(
+        Ctx&               /*_ctx*/,
         const std::string& /*_dir_path*/,
-        DFileNodeId            /*_parent*/
+        DFileNodeId        /*_parent*/
     )
     {
         return;
@@ -423,9 +424,10 @@ struct DNullScanner
 // old name, until 0.9.0-rc.1
 using null_scanner = DNullScanner;
 
-// ================================================================
-// V.   file_tree_core
-// ================================================================
+
+//==============================================================================
+// 6.  file_tree_core
+//==============================================================================
 
 // DFileTreeCore
 //   class: the OS-independent file tree. Holds the arena, the string pool, the
@@ -437,8 +439,8 @@ using null_scanner = DNullScanner;
 //   Options... is a TRAILING pack carrying the framework's per-axis options
 // (container_options.hpp), so every existing instantiation keeps compiling
 // untouched.
-template<typename Scanner,
-         typename Pool = ::djinterp::DPool<DFileNode>,
+template<typename    Scanner,
+         typename    Pool    = ::djinterp::DPool<DFileNode>,
          typename... Options>
 class DFileTreeCore
     : public DOptionsContainerBase<Options...>
@@ -452,9 +454,9 @@ public:
     using node_type    = DFileNode;
     using context_type = DScanContext<DFileTreeCore>;
 
-    // ------------------------------------------------------------------
-    //   THE GUARD.  Read this one.
-    // ------------------------------------------------------------------
+    // 6.1    The guard
+    //--------------------------------------------------------------------------
+    // Read this one.
     //   Every link in this tree - parent, first_child, last_child, and both
     // sibling pointers - is a RAW POINTER into the pool, and so is every
     // file_node_id the caller is holding. So the pool must never move a slot.
@@ -469,15 +471,15 @@ public:
     // work while it did.
     static_assert(
         std::is_base_of<DRawPool, pool_type>::value,
-        "file_tree stores every node link and every file_node_id as a raw pointer "
-        "into the pool, so the pool must never move a slot. Use a djinterp pool "
-        "(memory/pool.hpp): it grows by taking another block and never moves a "
-        "slot.");
+        "file_tree stores every node link and every file_node_id as a raw "
+        "pointer into the pool, so the pool must never move a slot. Use a "
+        "djinterp pool (memory/pool.hpp): it grows by taking another block and "
+        "never moves a slot.");
 
     // value_type
     //   the PAYLOAD, as the container traits mean it. Declared so
     // has_native_filter / has_native_transform can form their probe
-    // expressions; see section 6 for why a payload predicate can see a node's
+    // expressions; see section 6.7 for why a payload predicate can see a node's
     // type and size but not its NAME.
     using value_type = DFileEntry;
 
@@ -489,15 +491,14 @@ public:
 
     // keep_set
     //   the set filter() marks its ancestor-closure into. It was a vector
-    // indexed by file_node_id; a file_node_id is a pointer now and indexes nothing.
+    // indexed by file_node_id; a file_node_id is a pointer now and indexes
+    // nothing.
     using keep_set = std::unordered_set<DFileNodeId>;
 
     friend class DScanContext<DFileTreeCore>;
 
-    // --------------------------------------------------------
-    //  1.  axes and options surface
-    // --------------------------------------------------------
-
+    // 6.2    Axes and options surface
+    //--------------------------------------------------------------------------
     // structure_category
     //   the OPT-IN structure tag (structure/hierarchical.hpp) that
     // hierarchical_container_traits consults. A file tree is the hierarchical
@@ -560,10 +561,8 @@ public:
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-    // --------------------------------------------------------
-    //  2.  construction / scanning
-    // --------------------------------------------------------
-
+    // 6.3    Construction / scanning
+    //--------------------------------------------------------------------------
     DFileTreeCore()
         : m_pool       (),
           m_root       (nullptr),
@@ -581,8 +580,7 @@ public:
     //   The SCANNED PATH IS RETAINED (m_root_path). It used to be thrown away
     // - only the leaf survived, as the root's name - which left full_path()
     // unable to name a file on disk.
-    DFileNodeId
-    scan(
+    DFileNodeId scan(
         const char* _path
     )
     {
@@ -604,17 +602,15 @@ public:
     }
 
     // scan (std::string overload)
-    DFileNodeId
-    scan(
+    DFileNodeId scan(
         const std::string& _path
     )
     {
         return scan(_path.c_str());
     }
 
-    // --------------------------------------------------------
-    //  3.  ADDRESSABILITY
-    // --------------------------------------------------------
+    // 6.4    Addressability
+    //--------------------------------------------------------------------------
     //   A filename is a LABEL.  A path is an ADDRESS.  resolve() is the DESCENT
     // STEP folded along a word of labels.  The three obligations:
     //
@@ -625,31 +621,29 @@ public:
     // n. round_trips() checks it.
 
     // root
-    //   the scan root, or null_file_node when the tree is empty. It is always arena
-    // index 0: clear() empties the arena and scan() allocates the root first.
-    DFileNodeId
-    root() const
+    //   the scan root, or null_file_node when the tree is empty. It is always
+    // arena index 0: clear() empties the arena and scan() allocates the root
+    // first.
+    DFileNodeId root() const
     {
         return m_root;
     }
 
     // root_path the path that was scanned - "/home/me/project", not "project".
     // Retained so full_path() can name a file on disk.
-    const std::string&
-    root_path() const
+    const std::string& root_path() const
     {
         return m_root_path;
     }
 
     // find_child THE DESCENT STEP: the child of _parent bearing _name, or
-    // null_file_node. One step of resolution, and the whole of it. O(1) through the
-    // index, verified against the pool so a hash collision cannot produce a
+    // null_file_node. One step of resolution, and the whole of it. O(1) through
+    // the index, verified against the pool so a hash collision cannot produce a
     // false positive. PUBLIC. It used to be private, which left a caller with
-    // no way to take a single step - and no way to descend on a host whose
-    // name comparison is not ours (see the case-folding note in the banner).
-    DFileNodeId
-    find_child(
-        DFileNodeId     _parent,
+    // no way to take a single step - and no way to descend on a host whose name
+    // comparison is not ours (see the case-folding note in the banner).
+    DFileNodeId find_child(
+        DFileNodeId _parent,
         const char* _name,
         std::size_t _len
     ) const
@@ -685,9 +679,8 @@ public:
     }
 
     // find_child (std::string overload)
-    DFileNodeId
-    find_child(
-        DFileNodeId            _parent,
+    DFileNodeId find_child(
+        DFileNodeId        _parent,
         const std::string& _name
     ) const
     {
@@ -697,13 +690,13 @@ public:
     // contains_child
     //   true if _parent already holds a child named _name. The separation test
     // at one directory, which is what add_child consults.
-    bool
-    contains_child(
-        DFileNodeId            _parent,
+    bool contains_child(
+        DFileNodeId        _parent,
         const std::string& _name
     ) const
     {
-        return (find_child(_parent, _name.c_str(), _name.size()) != null_file_node);
+        return (find_child(_parent, _name.c_str(), _name.size()) !=
+                null_file_node);
     }
 
     // resolve the node an ADDRESS names, or null_file_node. Resolution is the
@@ -712,10 +705,9 @@ public:
     // components are skipped, so a leading, trailing, or doubled separator is
     // harmless. resolve(address(n)) == n. That is the contract, and
     // round_trips() checks it.
-    DFileNodeId
-    resolve(
+    DFileNodeId resolve(
         const char* _path,
-        DFileNodeId     _root = null_file_node
+        DFileNodeId _root = null_file_node
     ) const
     {
         DFileNodeId current = ( (_root == null_file_node) ? root() : _root );
@@ -762,10 +754,9 @@ public:
     }
 
     // resolve (std::string overload)
-    DFileNodeId
-    resolve(
+    DFileNodeId resolve(
         const std::string& _path,
-        DFileNodeId            _root = null_file_node
+        DFileNodeId        _root = null_file_node
     ) const
     {
         return resolve(_path.c_str(), _root);
@@ -779,10 +770,9 @@ public:
     // in the tree. The root's own address is the EMPTY word, and resolve("")
     // is the root. That is not a degenerate case to be patched around; it is
     // the base of the induction, and the thing the old full_path() got wrong.
-    std::string
-    address(
+    std::string address(
         DFileNodeId _id,
-        char    _sep = '/'
+        char        _sep = '/'
     ) const
     {
         std::vector<DFileNodeId> chain;
@@ -817,10 +807,9 @@ public:
     // returned "project/src/main.cpp", which named no file on disk AND
     // resolved to nothing. Use address() to name a node; use this to name a
     // file.
-    std::string
-    full_path(
+    std::string full_path(
         DFileNodeId _id,
-        char    _sep = '/'
+        char        _sep = '/'
     ) const
     {
         std::string rel = address(_id, _sep);
@@ -855,8 +844,7 @@ public:
     // made executable. It holds for every node of a separating tree, and
     // insertion keeps this tree separating, so it holds always. Provided
     // because a contract you cannot check is a hope.
-    bool
-    round_trips(
+    bool round_trips(
         DFileNodeId _id
     ) const
     {
@@ -872,8 +860,7 @@ public:
     //   true if EVERY node round-trips. An audit, not a hope: it should be
     // vacuously true, because intern_child refuses to create the node that
     // would falsify it. O(n * level).
-    bool
-    is_addressable() const
+    bool is_addressable() const
     {
         DFileNodeId r = root();
 
@@ -903,8 +890,7 @@ public:
     //   the LEVEL (lambda) of _id: the number of parent links up to the root,
     // which is at level 0. This is the length of the node's ADDRESS, and it is
     // the number visit_depth_first / visit_breadth_first report. O(level).
-    level_type
-    level(
+    level_type level(
         DFileNodeId _id
     ) const
     {
@@ -929,8 +915,7 @@ public:
     //   the HEIGHT of _id: the longest descent below it, in links. A file has
     // height 0; so does an empty directory. THIS is what the spec calls DEPTH,
     // and the tree had no way to ask for it. O(subtree).
-    level_type
-    height(
+    level_type height(
         DFileNodeId _id
     ) const
     {
@@ -958,16 +943,14 @@ public:
 
     // height
     //   the height of the whole tree.
-    level_type
-    height() const
+    level_type height() const
     {
         return height(root());
     }
 
     // parent
     //   the parent of _id, or null_file_node at the root.
-    DFileNodeId
-    parent(
+    DFileNodeId parent(
         DFileNodeId _id
     ) const
     {
@@ -977,8 +960,7 @@ public:
     // is_ancestor true if _ancestor is a STRICT ancestor of _descendant. By
     // the spec this is the PREFIX ORDER: addr(_ancestor) is a proper prefix of
     // addr(_descendant).
-    bool
-    is_ancestor(
+    bool is_ancestor(
         DFileNodeId _ancestor,
         DFileNodeId _descendant
     ) const
@@ -1009,8 +991,7 @@ public:
     // addresses in the prefix order, the longest common prefix of the two
     // words. In a single-rooted tree the meet ALWAYS exists (at worst the
     // empty word, the root), so this cannot fail for two nodes of one tree.
-    DFileNodeId
-    lca(
+    DFileNodeId lca(
         DFileNodeId _a,
         DFileNodeId _b
     ) const
@@ -1044,16 +1025,13 @@ public:
         return ca;
     }
 
-    // --------------------------------------------------------
-    //  4.  name access
-    // --------------------------------------------------------
-
+    // 6.5    Name access
+    //--------------------------------------------------------------------------
     // name
     //   the pooled name pointer for _id. Valid until the next mutation.
     // Optionally writes the length to _length.
-    const char*
-    name(
-        DFileNodeId      _id,
+    const char* name(
+        DFileNodeId  _id,
         std::size_t* _length = nullptr
     ) const
     {
@@ -1069,8 +1047,7 @@ public:
 
     // name_str
     //   the name of _id as a std::string.
-    std::string
-    name_str(
+    std::string name_str(
         DFileNodeId _id
     ) const
     {
@@ -1082,34 +1059,56 @@ public:
     // name_pool
     //   the backing string pool. file_tree_path.hpp binds its component policy
     // to this; it had no way to reach it before.
-    const std::string&
-    name_pool() const
+    const std::string& name_pool() const
     {
         return m_names;
     }
 
-    // --------------------------------------------------------
-    //  5.  element access + traversal
-    // --------------------------------------------------------
-
+    // 6.6    Element access + traversal
+    //--------------------------------------------------------------------------
     // operator[]
     //   dereferences the handle. Kept so file_tree_path.hpp and
-    // file_tree_filter.hpp read a node the same way they always did; a file_node_id
-    // is simply a pointer now, so this is the indirection the arena used to
-    // do.
-    node_type&       operator[](DFileNodeId _id)       { return *_id; }
-    const node_type& operator[](DFileNodeId _id) const { return *_id; }
+    // file_tree_filter.hpp read a node the same way they always did; a
+    // file_node_id is simply a pointer now, so this is the indirection the
+    // arena used to do.
+    node_type& operator[](
+        DFileNodeId _id
+    )
+    {
+        return *_id;
+    }
 
-    std::size_t size()  const { return m_size;              }
-    bool        empty() const { return (m_root == nullptr); }
+    const node_type& operator[](
+        DFileNodeId _id
+    ) const
+    {
+        return *_id;
+    }
+
+    std::size_t size() const
+    {
+        return m_size;
+    }
+
+    bool empty() const
+    {
+        return (m_root == nullptr);
+    }
 
     // pool
     //   the backing store. Replaces nodes(): there is no indexable arena to
     // hand out any more, and a caller who wants to walk every node should walk
     // the TREE (visit_depth_first) rather than the storage - the pool may
     // hold freed slots that are not nodes.
-    const pool_type& pool() const { return m_pool; }
-    pool_type&       pool()       { return m_pool; }
+    const pool_type& pool() const
+    {
+        return m_pool;
+    }
+
+    pool_type& pool()
+    {
+        return m_pool;
+    }
 
     // visit_depth_first
     //   invokes _fn(file_node_id, level) in pre-order.
@@ -1117,10 +1116,9 @@ public:
     //   The second argument is the LEVEL - the distance DOWN FROM THE ROOT,
     // and the length of the node's address. It is not the depth; see height().
     template<typename Fn>
-    void
-    visit_depth_first(
+    void visit_depth_first(
         DFileNodeId _root,
-        Fn      _fn
+        Fn          _fn
     ) const
     {
         if (_root == null_file_node || empty())
@@ -1154,12 +1152,12 @@ public:
     }
 
     // visit_breadth_first
-    //   invokes _fn(file_node_id, level) in level order - the strata L_0, L_1, ...
+    //   invokes _fn(file_node_id, level) in level order - the strata L_0, L_1,
+    // ...
     template<typename Fn>
-    void
-    visit_breadth_first(
+    void visit_breadth_first(
         DFileNodeId _root,
-        Fn      _fn
+        Fn          _fn
     ) const
     {
         if (_root == null_file_node || empty())
@@ -1193,9 +1191,8 @@ public:
         return;
     }
 
-    // --------------------------------------------------------
-    //  6.  FILTERABILITY
-    // --------------------------------------------------------
+    // 6.7    Filterability
+    //--------------------------------------------------------------------------
     //   READ THIS BEFORE USING IT.  Dropping a DIRECTORY severs every descent
     // through it, and the addresses of everything beneath it cease to resolve.
     // A selection preserves the survivors' addresses IF AND ONLY IF the
@@ -1214,11 +1211,11 @@ public:
     // other does not build a tree to preserve it in. TWO PREDICATE SHAPES. A
     // file_entry carries a name OFFSET, not a name, so a predicate over a bare
     // payload can test type and size but CANNOT SEE THE NAME. The useful shape
-    // is therefore bool(file_node_id) - it takes the tree along. Both are accepted,
-    // disjointly: bool(file_node_id) the useful one; sees names, paths, levels
-    // bool(const file_entry&) the payload one - and the shape the framework's
-    // native_filter_helper probes for, which is what makes this container's
-    // filter strategy NATIVE
+    // is therefore bool(file_node_id) - it takes the tree along. Both are
+    // accepted, disjointly: bool(file_node_id) the useful one; sees names,
+    // paths, levels bool(const file_entry&) the payload one - and the shape the
+    // framework's native_filter_helper probes for, which is what makes this
+    // container's filter strategy NATIVE
 
     // filter (node-predicate form)
     //   const: a NEW TREE holding the ANCESTOR-CLOSURE of {n : _pred(n)} - a
@@ -1235,8 +1232,7 @@ public:
              typename std::enable_if<
                  is_invocable_with<Pred, DFileNodeId>::value,
                  int>::type = 0>
-    DFileTreeCore
-    filter(
+    DFileTreeCore filter(
         Pred _pred
     ) const
     {
@@ -1253,8 +1249,9 @@ public:
         // about its DESCENDANTS, so they must be settled first. The arena has
         // no free list, so we decide BEFORE building rather than building and
         // undoing.
-        //     A file_node_id is a POINTER now, so it indexes nothing: the keep-set
-        //     that used to be a vector sized by arena.size() is a hash set.
+        //     A file_node_id is a POINTER now, so it indexes nothing: the
+        //     keep-set that used to be a vector sized by arena.size() is a
+        //     hash set.
         keep_set keep;
 
         m_mark_closure(r, _pred, keep);
@@ -1296,8 +1293,7 @@ public:
                  !is_invocable_with<Pred, DFileNodeId>::value &&
                  is_invocable_with<Pred, const DFileEntry&>::value,
                  int>::type = 0>
-    DFileTreeCore
-    filter(
+    DFileTreeCore filter(
         Pred _pred
     ) const
     {
@@ -1316,8 +1312,7 @@ public:
              typename std::enable_if<
                  is_invocable_with<Pred, DFileNodeId>::value,
                  int>::type = 0>
-    std::vector<DFileNodeId>
-    select(
+    std::vector<DFileNodeId> select(
         Pred _pred
     ) const
     {
@@ -1342,8 +1337,7 @@ public:
              typename std::enable_if<
                  is_invocable_with<Pred, DFileNodeId>::value,
                  int>::type = 0>
-    std::size_t
-    count_if(
+    std::size_t count_if(
         Pred _pred
     ) const
     {
@@ -1362,10 +1356,8 @@ public:
         return n;
     }
 
-    // --------------------------------------------------------
-    //  7.  TRANSFORMABILITY
-    // --------------------------------------------------------
-
+    // 6.8    Transformability
+    //--------------------------------------------------------------------------
     // rename_preserves_separation
     //   true if applying _fn to every name would leave the children of every
     // directory bearing DISTINCT names - that is, if the rename would NOT
@@ -1379,8 +1371,7 @@ public:
     // filesystem it is a data-loss bug. Ask BEFORE renaming, not after. O(n *
     // k) with a set per directory.
     template<typename Fn>
-    bool
-    rename_preserves_separation(
+    bool rename_preserves_separation(
         Fn _fn
     ) const
     {
@@ -1440,8 +1431,7 @@ public:
              typename std::enable_if<
                  is_invocable_with<Fn, const std::string&>::value,
                  int>::type = 0>
-    DFileTreeCore
-    rename(
+    DFileTreeCore rename(
         Fn _fn
     ) const
     {
@@ -1482,8 +1472,7 @@ public:
              typename std::enable_if<
                  is_invocable_with<Fn, const DFileEntry&>::value,
                  int>::type = 0>
-    DFileTreeCore
-    transform(
+    DFileTreeCore transform(
         Fn _fn
     ) const
     {
@@ -1515,14 +1504,11 @@ public:
         return out;
     }
 
-    // --------------------------------------------------------
-    //  8.  mutation
-    // --------------------------------------------------------
-
+    // 6.9    Mutation
+    //--------------------------------------------------------------------------
     // clear
     //   resets the tree to an empty state.
-    void
-    clear()
+    void clear()
     {
         // file_node is trivially destructible, so releasing the slots is
         // enough; release() returns every block to the source.
@@ -1539,16 +1525,14 @@ public:
     // add_child
     //   inserts a child under _parent and returns its id. SEPARATION IS AN
     // INVARIANT, NOT A HOPE. If _parent already holds a child of this name,
-    // THE EXISTING ID IS RETURNED and no second node is made -
-    // a
+    // THE EXISTING ID IS RETURNED and no second node is made - a
     // directory cannot hold two entries of one name, and the old code, which
     // wrote `m_lookup[key] = id`, did not so much reject the duplicate as
     // create a node that every traversal walked and no address could reach.
     // Use contains_child() first if you need to tell "created" from "already
     // there".
-    DFileNodeId
-    add_child(
-        DFileNodeId       _parent,
+    DFileNodeId add_child(
+        DFileNodeId      _parent,
         const char*      _name,
         DFileType        _type,
         re_std::uint64_t _size = 0
@@ -1560,10 +1544,8 @@ public:
 
 private:
 
-    // --------------------------------------------------------
-    //  scanner-facing builder (used via scan_context)
-    // --------------------------------------------------------
-
+    // 6.10   Scanner-facing builder (used via scan_context)
+    //--------------------------------------------------------------------------
     // intern_child
     //   interns _name, allocates a node, links it under _parent, and registers
     // the lookup. The single mutation primitive shared by add_child and every
@@ -1572,9 +1554,8 @@ private:
     //   The separation check costs ONE index probe, which is the same probe
     // the registration would have done anyway. In exchange, the tree cannot
     // hold an unaddressable node. That trade is not close.
-    DFileNodeId
-    m_intern_child(
-        DFileNodeId       _parent,
+    DFileNodeId m_intern_child(
+        DFileNodeId      _parent,
         const char*      _name,
         std::size_t      _len,
         DFileType        _type,
@@ -1605,15 +1586,12 @@ private:
         return id;
     }
 
-    // --------------------------------------------------------
-    //  node creation  (was arena.allocate + arena.append_child)
-    // --------------------------------------------------------
-
+    // 6.11   Node creation (was arena.allocate + arena.append_child)
+    //--------------------------------------------------------------------------
     // new_node
     //   acquires a slot from the pool, constructs a file_node in it, returns
     // the handle. The one place a node comes into being.
-    DFileNodeId
-    m_new_node(
+    DFileNodeId m_new_node(
         const DFileEntry& _entry
     )
     {
@@ -1621,7 +1599,7 @@ private:
 
         if (slot == nullptr)
         {
-            throw std::bad_alloc();
+            internal::container_fail_alloc();
         }
 
         DFileNodeId n = ::new (slot) DFileNode();
@@ -1635,8 +1613,7 @@ private:
 
     // link_child
     //   appends _child to _parent's sibling list. Was arena.append_child.
-    void
-    m_link_child(
+    void m_link_child(
         DFileNodeId _parent,
         DFileNodeId _child
     )
@@ -1660,15 +1637,12 @@ private:
         return;
     }
 
-    // --------------------------------------------------------
-    //  string pool
-    // --------------------------------------------------------
-
+    // 6.12   String pool
+    //--------------------------------------------------------------------------
     // pool_entry
     //   appends _name to the pool and returns a file_entry referencing it. The
     // one place a name enters the pool.
-    DFileEntry
-    m_pool_entry(
+    DFileEntry m_pool_entry(
         const char*      _name,
         std::size_t      _len,
         DFileType        _type,
@@ -1689,8 +1663,7 @@ private:
     // own name: "project" out of "/home/me/project") and pools that leaf. The
     // rest of the scanned path is not a label - it is where the tree begins
     // - and is kept in m_root_path.
-    DFileEntry
-    m_make_entry(
+    DFileEntry m_make_entry(
         const char*      _name,
         DFileType        _type,
         re_std::uint64_t _size
@@ -1737,19 +1710,15 @@ private:
         return m_pool_entry(leaf, len, _type, _size);
     }
 
-    // --------------------------------------------------------
-    //  addressing helpers
-    // --------------------------------------------------------
-
+    // 6.13   Addressing helpers
+    //--------------------------------------------------------------------------
     // collect_labels
     //   fills _out with the chain from _id UP TO BUT NOT INCLUDING the root,
     // so it holds exactly level(_id) entries - the components of the ADDRESS,
     // leaf first. Empty for the root, whose address is the empty word. THE
     // ROOT IS EXCLUDED. Including it is the bug this file carried: it made the
-    // word one component longer than resolve() reads, so nothing round
-    // tripped.
-    void
-    m_collect_labels(
+    // word one component longer than resolve() reads, so nothing round tripped.
+    void m_collect_labels(
         DFileNodeId               _id,
         std::vector<DFileNodeId>& _out
     ) const
@@ -1773,20 +1742,17 @@ private:
         return;
     }
 
-    // --------------------------------------------------------
-    //  filter / rename helpers
-    // --------------------------------------------------------
-
+    // 6.14   Filter / rename helpers
+    //--------------------------------------------------------------------------
     // mark_closure sets _keep[n] for every n in the ANCESTOR-CLOSURE of {n :
     // _pred(n)} over _id's subtree, and returns whether _id itself is in it.
     // Bottom-up, because whether a node survives is a question about its
     // descendants.
     template<typename Pred>
-    bool
-    m_mark_closure(
-        DFileNodeId   _id,
-        Pred&    _pred,
-        keep_set& _keep
+    bool m_mark_closure(
+        DFileNodeId _id,
+        Pred&       _pred,
+        keep_set&   _keep
     ) const
     {
         bool any = false;
@@ -1814,11 +1780,10 @@ private:
     // copy_kept
     //   interns every kept child of _src under _dst in _out, and recurses.
     // Root-first, so a parent always exists before its children.
-    void
-    m_copy_kept(
-        DFileNodeId         _src,
-        DFileNodeId         _dst,
-        DFileTreeCore& _out,
+    void m_copy_kept(
+        DFileNodeId     _src,
+        DFileNodeId     _dst,
+        DFileTreeCore&  _out,
         const keep_set& _keep
     ) const
     {
@@ -1852,10 +1817,9 @@ private:
     // first and the second is not created - the collision is a separation
     // failure and is not represented.
     template<typename Fn>
-    void
-    m_copy_renamed(
-        DFileNodeId         _src,
-        DFileNodeId         _dst,
+    void m_copy_renamed(
+        DFileNodeId    _src,
+        DFileNodeId    _dst,
         DFileTreeCore& _out,
         Fn&            _fn
     ) const
@@ -1882,10 +1846,9 @@ private:
     // through _fn while keeping the names, and hence the shape and the
     // addresses.
     template<typename Fn>
-    void
-    m_copy_transformed(
-        DFileNodeId         _src,
-        DFileNodeId         _dst,
+    void m_copy_transformed(
+        DFileNodeId    _src,
+        DFileNodeId    _dst,
         DFileTreeCore& _out,
         Fn&            _fn
     ) const
@@ -1911,16 +1874,13 @@ private:
         return;
     }
 
-    // --------------------------------------------------------
-    //  hash index
-    // --------------------------------------------------------
-
+    // 6.15   Hash index
+    //--------------------------------------------------------------------------
     // lookup_key
     //   FNV-1a over the name, seeded with the parent index.
     D_STATIC_INLINE
-    re_std::uint64_t
-    m_lookup_key(
-        DFileNodeId     _parent,
+    re_std::uint64_t m_lookup_key(
+        DFileNodeId _parent,
         const char* _name,
         std::size_t _len
     )
@@ -1943,10 +1903,8 @@ private:
         return h;
     }
 
-    // --------------------------------------------------------
-    //  members
-    // --------------------------------------------------------
-
+    // 6.16   Members
+    //--------------------------------------------------------------------------
     pool_type                                  m_pool;
     DFileNodeId                                    m_root;
     std::size_t                                m_size;
@@ -1956,8 +1914,8 @@ private:
 };
 
 // old name, until 0.9.0-rc.1
-template<typename Scanner,
-         typename Pool = ::djinterp::DPool<DFileNode>,
+template<typename    Scanner,
+         typename    Pool    = ::djinterp::DPool<DFileNode>,
          typename... Options>
 using file_tree_core = DFileTreeCore<Scanner, Pool, Options...>;
 
@@ -1965,4 +1923,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_COMMON_HPP
+#endif  // DJINTERP_CONTAINER_TREE_FILE_TREE_COMMON_HPP

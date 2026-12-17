@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/dawk/dsettings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dsettings.h"  // corresponding header
 // std
@@ -297,8 +297,10 @@ d_internal_validate(
     }
 
     // a choice must be one of the listed
-    for (size_t at = 0; ( (_def->choices)     &&
-                          (_def->choices[at]) ); ++at)
+    for (size_t at = 0;
+         ( (_def->choices)     &&
+           (_def->choices[at]) );
+         ++at)
     {
         if (strcmp(_value,
                    _def->choices[at]) == 0)
@@ -312,8 +314,10 @@ d_internal_validate(
     }
 
     // a ruled-but-unbuilt value is refused by name, never silently ignored
-    for (size_t at = 0; ( (_def->unbuilt)     &&
-                          (_def->unbuilt[at]) ); ++at)
+    for (size_t at = 0;
+         ( (_def->unbuilt)     &&
+           (_def->unbuilt[at]) );
+         ++at)
     {
         // a choice this build left out says so
         if (strcmp(_value,
@@ -336,9 +340,11 @@ d_internal_validate(
                                    _def->name);
 
     // the error lists the choices
-    for (size_t at = 0; ( (_def->choices)      &&
-                          (_def->choices[at])  &&
-                          (used < _error_size) ); ++at)
+    for (size_t at = 0;
+         ( (_def->choices)      &&
+           (_def->choices[at])  &&
+           (used < _error_size) );
+         ++at)
     {
         used += (size_t)snprintf(_error + used,
                                  _error_size - used,
@@ -1039,8 +1045,10 @@ d_settings_describe(
                               def->choices[c]);
             }
 
-            for (size_t u = 0; ( (def->unbuilt)    &&
-                                 (def->unbuilt[u]) ); ++u)
+            for (size_t u = 0;
+                 ( (def->unbuilt)    &&
+                   (def->unbuilt[u]) );
+                 ++u)
             {
                 (void)fprintf(_out,
                               "  (%s: ruled, not built)",

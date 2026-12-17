@@ -32,7 +32,7 @@ REMAINDER_TEMPLATE = r"""
 // gives NaN; an infinite y gives x; NaN gives NaN. fmod is the C library's,
 // exact too: the two agree bit for bit.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_fmod_c(
     @T@ _x,
     @T@ _y
@@ -104,7 +104,7 @@ d_math_@S@_fmod_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_fmod(
     @T@ _x,
     @T@ _y
@@ -131,7 +131,7 @@ d_math_@S@_fmod(
 // agree bit for bit. C++ before C++11 has no remainder, so there it is
 // remainder_c.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_remainder_c(
     @T@ _x,
     @T@ _y
@@ -209,7 +209,7 @@ d_math_@S@_remainder_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_remainder(
     @T@ _x,
     @T@ _y
@@ -242,7 +242,7 @@ d_math_@S@_remainder(
 // remquo_c gives 0. C++ before C++11 has no remquo, so there it is
 // remquo_c.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_remquo_c(
     @T@ _x,
     @T@ _y,
@@ -356,7 +356,7 @@ d_math_@S@_remquo_c(
     return result;
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_remquo(
     @T@ _x,
     @T@ _y,
@@ -414,7 +414,7 @@ TABLE OF CONTENTS
 #include <stddef.h>          // NULL
 // djinterp
 #include "./exact_arithmetic.h"  // d_internal_math_nan_*
-#include "./math_common.h"   // D_MATH_FN
+#include "./math_common.h"   // D_CONSTEXPR_CPP14_INLINE
 """
 
 REMAINDER_TAIL = r"""
@@ -423,12 +423,12 @@ REMAINDER_TAIL = r"""
 """
 
 REMAINDER_OVERLOADS = [
-    ("D_MATH_FN", "@T@", "d_math_fmod_c_dbl", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN", "@T@", "d_math_remainder_c_dbl", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN", "@T@", "d_math_remquo_c_dbl", [("@T@", "_x"), ("@T@", "_y"), ("int*", "_quo")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_fmod_dbl", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_remainder_dbl", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_remquo_dbl", [("@T@", "_x"), ("@T@", "_y"), ("int*", "_quo")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_fmod_c_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_remainder_c_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_remquo_c_dbl", [("@T@", "_x"), ("@T@", "_y"), ("int*", "_quo")]),
+    ("D_INLINE", "@T@", "d_math_fmod_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_INLINE", "@T@", "d_math_remainder_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_INLINE", "@T@", "d_math_remquo_dbl", [("@T@", "_x"), ("@T@", "_y"), ("int*", "_quo")]),
 ]
 
 

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c/parse]                                          lex_unicode_data.h
+* djinterp [parse.lex]                                        lex_unicode_data.h
 *
 * Identifier and normalization tables for lex_unicode.c.
 *   Auto-generated. Do not edit by hand.
@@ -15,11 +15,11 @@
 * path:      /src/djinterp/modules/parse/c/lex/lex_unicode_data.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
-#ifndef DJINTERP_PARSE_LEX_LEX_UNICODE_DATA_H
-#define DJINTERP_PARSE_LEX_LEX_UNICODE_DATA_H 1
+#ifndef DJINTERP_C_PARSE_LEX_UNICODE_DATA_H
+#define DJINTERP_C_PARSE_LEX_UNICODE_DATA_H 1
 
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
@@ -4076,4 +4076,4 @@ static const struct dj_lex_unicode_pair dj_internal_composition[] =
     {0x16D69,0x16D67,0x16D6A},
 };
 
-#endif  // DJINTERP_PARSE_LEX_LEX_UNICODE_DATA_H
+#endif  // DJINTERP_C_PARSE_LEX_UNICODE_DATA_H

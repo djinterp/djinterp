@@ -32,6 +32,27 @@
 *             D_INTERNAL_SQLITE_LOAD_EXTENSION
 *   requires: cfg_common.h, cfg_env_sqlite.h
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: sqlite_common.h includes it, as do the layer's
+* sources and dconfig.h. Set a knob before the first of them, with -D, in
+* cfg_custom.h or in the including file.
+*
+* OPTIONS
+* -------
+*   None: whether the layer is built over SQLite, and whether it can load
+* extensions, is fixed by the build: built as stubs, each call answers
+* D_DB_UNSUPPORTED.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_SQLITE: 1 builds the layer over SQLite, which stops a build without it
+* with an #error, 0 as stubs that answer D_DB_UNSUPPORTED; by default, whether
+* sqlite3.h can be found. D_CFG_SQLITE_LOAD_EXTENSION: 1 calls SQLite's
+* extension loading, 0 answers D_DB_UNSUPPORTED for it; 0 by default on Apple's
+* platforms, whose system SQLite has neither function, and 1 elsewhere. The
+* floor, D_SQLITE_FLOOR_VERSION_NUMBER, is 3.7.17.
+*
 *
 * path:      /inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_common.h
 * link(s):   TBA
@@ -69,7 +90,8 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_DB_SQLITE_CFG_SQLITE_COMMON_H 1
 
 // djinterp
-#include "../../../../../config/cfg_common.h" // D_CFG_IS_ON, D_CFG_IS_BOOL, user overrides
+#include "../../../../../config/cfg_common.h"  // D_CFG_IS_ON, D_CFG_IS_BOOL,
+                                               // user overrides
 
 
 //==============================================================================
@@ -148,7 +170,7 @@ TABLE OF CONTENTS
 #endif
 
 // djinterp
-#include "../../env/sqlite/cfg_env_sqlite.h"           // env's SQLite knobs
+#include "../../env/sqlite/cfg_env_sqlite.h"  // env's SQLite knobs
 
 
 //==============================================================================

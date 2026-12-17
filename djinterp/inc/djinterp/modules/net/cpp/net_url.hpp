@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/net/cpp/net_url.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -105,6 +105,9 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 NS_NET
+
+// forward declarations
+struct DUrlResult;
 
 
 //==============================================================================
@@ -622,8 +625,6 @@ NS_END  // internal
 
 // 2.1    The class
 //------------------------------------------------------------------------------
-struct DUrlResult;
-
 // 2.1.1
 // DUrl
 //   class: an owning URI reference. Its accessors return views into its own
@@ -1710,10 +1711,9 @@ parse_query(
 
             if (eq == std::string::npos)
             {
-                result.push_back(
-                    DQueryParam(percent_decode(token,
-                                               true),
-                                std::string()));
+                result.push_back(DQueryParam(percent_decode(token,
+                                                            true),
+                                             std::string()));
             }
             else
             {

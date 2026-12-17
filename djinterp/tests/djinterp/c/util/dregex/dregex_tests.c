@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/util/dregex/dregex_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./dregex_tests.h"  // corresponding header
 // std
@@ -27,9 +27,9 @@
 // HARNESS
 //==============================================================================
 
-// g_suite
+// dj_internal_suite
 //   state: the suite every check goes to, set by the section.
-static struct dj_test_suite* g_suite = NULL;
+static struct dj_test_suite* dj_internal_suite = NULL;
 
 /**
  * @brief Records one check, named by a formatted description of what was
@@ -60,7 +60,7 @@ d_tests_dregex_check(
                     args);
     va_end(args);
 
-    return d_test_suite_check(g_suite,
+    return d_test_suite_check(dj_internal_suite,
                               _ok,
                               what,
                               __FILE__,
@@ -78,7 +78,7 @@ d_tests_dregex_start(
     const char* _name
 )
 {
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             _name);
 
     return;
@@ -119,7 +119,7 @@ d_tests_expect(
                               "/%s/ compiles",
                               _pattern))
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "%s",
                                 d_regex_status_text(status));
 
@@ -162,14 +162,14 @@ d_tests_expect(
     if ( (!ok) &&
          (found) )
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "got (%zu,%zu)",
                                 match.start,
                                 match.length);
     }
     else if (!ok)
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "got no match");
     }
 
@@ -594,7 +594,7 @@ d_tests_iteration(void)
                               __LINE__,
                               "/x*/ over \"abc\" matches 4 times"))
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "got %d",
                                 matches);
     }
@@ -644,15 +644,14 @@ d_tests_offsets(void)
     size_t extent = 0;
 
     // an anchored probe succeeds exactly where the text begins with it
-    (void)d_tests_dregex_check(
-        (d_regex_match_at(regex,
-                          text,
-                          6,
-                          0,
-                          &extent)) &&
-        (extent == 2),
-        __LINE__,
-        "/ab/ anchored at 0 matches 2 bytes");
+    (void)d_tests_dregex_check((d_regex_match_at(regex,
+                                                 text,
+                                                 6,
+                                                 0,
+                                                 &extent)) &&
+                               (extent == 2),
+                               __LINE__,
+                               "/ab/ anchored at 0 matches 2 bytes");
 
     // an anchored probe fails where the text does not begin with it
     (void)d_tests_dregex_check(!d_regex_match_at(regex,
@@ -720,7 +719,7 @@ d_tests_expect_groups(
                               _pattern,
                               _subject))
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "%s",
                                 d_regex_status_text(status));
         d_regex_free(regex);
@@ -752,7 +751,7 @@ d_tests_expect_groups(
                               _pattern,
                               _subject))
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "group %zu: expected start %zu, length %zu; "
                                 "got start %zu, length %zu (%zu is none)",
                                 wrong,
@@ -887,16 +886,15 @@ d_tests_captures(void)
         return;
     }
 
-    (void)d_tests_dregex_check(
-        (d_regex_search_groups(regex,
-                               "ab",
-                               2,
-                               0,
-                               groups,
-                               2) == D_REGEX_OK) &&
-        (groups[0].start == D_REGEX_NO_MATCH),
-        __LINE__,
-        "/(z)/ on \"ab\": OK, with no match");
+    (void)d_tests_dregex_check((d_regex_search_groups(regex,
+                                                      "ab",
+                                                      2,
+                                                      0,
+                                                      groups,
+                                                      2) == D_REGEX_OK) &&
+                               (groups[0].start == D_REGEX_NO_MATCH),
+                               __LINE__,
+                               "/(z)/ on \"ab\": OK, with no match");
 
     d_regex_free(regex);
 
@@ -978,8 +976,8 @@ d_tests_groups(void)
                    4);
 
     // a pattern beyond the group limit is rejected rather than truncated
-    char many[(D_REGEX_GROUP_MAX * 3) + 8];
-    size_t used = 0;
+    char   many[(D_REGEX_GROUP_MAX * 3) + 8] = {0};
+    size_t used                              = 0;
 
     for (int group = 0; group < (D_REGEX_GROUP_MAX + 1); ++group)
     {
@@ -1014,7 +1012,7 @@ d_tests_dregex(
     struct dj_test_suite* _suite
 )
 {
-    g_suite = _suite;
+    dj_internal_suite = _suite;
 
     (void)d_test_suite_module(_suite,
                               "dregex");
@@ -1034,7 +1032,7 @@ d_tests_dregex(
     d_tests_groups();
     d_tests_captures();
 
-    g_suite = NULL;
+    dj_internal_suite = NULL;
 
     return;
 }

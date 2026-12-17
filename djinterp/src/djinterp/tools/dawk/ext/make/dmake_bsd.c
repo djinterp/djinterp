@@ -34,7 +34,7 @@
 * path:      /src/djinterp/tools/dawk/ext/make/dmake_bsd.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./dmake_internal.h"  // corresponding header
 // std
@@ -741,10 +741,10 @@ d_internal_loop_scope(
     {
         const struct dj_make_line* const line    = &lines[index];
         struct dj_make_span              word    = {0};
-        const size_t                     comment = d_internal_comment_at(
-                                                       text,
-                                                       line->start,
-                                                       line->end);
+        const size_t                     comment =
+            d_internal_comment_at(text,
+                                  line->start,
+                                  line->end);
 
         // an empty line, or one a comment begins, is not the body's
         if ( (line->start == line->end) ||
@@ -761,13 +761,13 @@ d_internal_loop_scope(
             continue;
         }
 
-        const int    which   = d_internal_conditional_word(
-                                   text,
-                                   d_make_skip_blanks(text,
-                                                      line->start + 1u,
-                                                      comment),
-                                   comment,
-                                   &word);
+        const int    which   =
+            d_internal_conditional_word(text,
+                                        d_make_skip_blanks(text,
+                                                           line->start + 1u,
+                                                           comment),
+                                        comment,
+                                        &word);
 
         // a table of the words: an if opens; the rest need one open
         if (which == 1)
@@ -1084,11 +1084,10 @@ d_internal_dot(
     struct dj_make_span              word = {0};
     enum dj_make_kind                kind = D_MAKE_DIRECTIVE;
 
-    const int which = d_internal_conditional_word(
-                          text,
-                          at,
-                          _comment,
-                          &word);
+    const int which = d_internal_conditional_word(text,
+                                                  at,
+                                                  _comment,
+                                                  &word);
     const int loop  = d_internal_loop_line(text,
                                            line);
 
@@ -1237,13 +1236,13 @@ d_internal_dependency(
                                                   _comment,
                                                   ":!");
     const struct dj_make_span empty = { at, at };
-    const size_t              index = d_internal_record(
-                                          _bsd,
-                                          _line,
-                                          (op < _comment) ? D_MAKE_RULE
-                                                          : D_MAKE_EXPANSION,
-                                          empty,
-                                          _comment);
+    const size_t              index =
+        d_internal_record(_bsd,
+                          _line,
+                          (op < _comment) ? D_MAKE_RULE
+                                          : D_MAKE_EXPANSION,
+                          empty,
+                          _comment);
 
     _bsd->in_rule = true;
 
@@ -1445,18 +1444,20 @@ d_make_read_bsd(
     bool                              read  = true;
 
     // each logical line, while reading goes on
-    for (size_t index = 0; ( (read)                 &&
-                             (index < lines->count) ); index++)
+    for (size_t index = 0;
+         ( (read)                 &&
+           (index < lines->count) );
+         index++)
     {
         const struct dj_make_line* const line    = &lines->lines[index];
-        const size_t                     first   = d_make_skip_blanks(
-                                                       bsd.text,
-                                                       line->start,
-                                                       line->end);
-        const size_t                     comment = d_internal_comment_at(
-                                                       bsd.text,
-                                                       line->start,
-                                                       line->end);
+        const size_t                     first   =
+            d_make_skip_blanks(bsd.text,
+                               line->start,
+                               line->end);
+        const size_t                     comment =
+            d_internal_comment_at(bsd.text,
+                                  line->start,
+                                  line->end);
 
         // a table of the lines: a command, one bmake passes over, the rest
         if ( (line->start < line->end) &&

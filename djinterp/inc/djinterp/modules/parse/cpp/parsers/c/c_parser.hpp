@@ -16,7 +16,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/c/c_parser.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_C_PARSER_HPP
@@ -57,26 +57,26 @@ NS_PARSE
 //   class: parses C source code via libclang and populates a
 // symbol_tree arena.  Conforms to the parser_base structural
 // contract.
-class c_parser
-    : public parser_base<c_parser>
+class DCParser
+    : public parser_base<DCParser>
 {
 public:
     using input_type  = char;
     using result_type = arena::node_id;
 
-    explicit c_parser
+    explicit DCParser
     (
-        parse_context&                  _ctx,
+        DParseContext&                  _ctx,
         const char*                     _filename   = "input.c",
         const std::vector<const char*>& _extra_args = {}
     );
 
-    parse_result<result_type> do_parse(
-        parse_state<input_type>& _state
+    DParseResult<result_type> do_parse(
+        DParseState<input_type>& _state
     );
 
 private:
-    parse_context&              m_ctx;
+    DParseContext&              m_ctx;
     const char*                 m_filename;
     std::vector<const char*>    m_args;
 };

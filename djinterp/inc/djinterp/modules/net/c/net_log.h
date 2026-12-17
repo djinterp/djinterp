@@ -13,7 +13,7 @@
 * ----------
 *     d_net_log_add();
 *     ...
-*     const struct dj_log_code* code =
+*     const struct dj_msg_code* code =
 *         d_log_code_find("net", 3u, (int32_t)error);
 *
 * OPTIONS
@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/modules/net/c/net_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*

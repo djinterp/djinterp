@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                                     concepts_tests_numeric.cpp
 *
-*   Tests for concepts.hpp section II.10: size and numeric concepts.
+*   Tests for concepts.hpp section 3.10: size and numeric concepts.
 * Covers: valid_size_type, nonzero_size, zero_size.
 *
 *   Edge cases of particular interest:
@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_numeric.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // std

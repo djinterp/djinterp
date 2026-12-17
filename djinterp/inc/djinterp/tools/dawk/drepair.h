@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/tools/dawk/drepair.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -92,7 +92,8 @@ TABLE OF CONTENTS
 #include <stddef.h>                           // size_t
 // djinterp
 #include "./dnode.h"                          // struct dj_node_tree
-#include "./dss.h"                            // struct dj_dss_sheet, dj_dss_rule
+#include "./dss.h"                            // struct dj_dss_sheet,
+                                              // dj_dss_rule
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint8_t
 

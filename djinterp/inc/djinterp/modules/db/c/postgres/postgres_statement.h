@@ -43,6 +43,30 @@
 * connection is held, as by a run. A blocking call of the statement's own
 * ends such a call first, waiting for what is left of it, as it ends a run.
 *
+* HOW TO USE
+* ----------
+*     struct dj_postgres_statement* st;
+*     int64_t                       changed;
+*     d_postgres_prepare(db, &st, "INSERT INTO t (id, name) VALUES ($1, $2)");
+*     d_postgres_bind_int64(st, 1, 7);
+*     d_postgres_bind_text(st, 2, "seven");
+*     d_postgres_execute_update(st, &changed);
+*     d_postgres_finalize(st);
+*
+*   d_postgres_execute_query returns a run's rows at once;
+* d_postgres_open_cursor and d_postgres_fetch_rows read them a few at a time.
+*
+* OPTIONS
+* -------
+*   Each call that waits on the server has a _start and a _continue form, which
+* answer D_DB_WAIT with a struct dj_db_pending saying what to wait for.
+*
+* CONFIGURATION
+* -------------
+*   cfg_postgres_common.h's D_CFG_POSTGRES builds the layer over libpq (1) or as
+* stubs that answer D_DB_UNSUPPORTED (0), by default whether libpq-fe.h can be
+* found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_statement.h
 * link(s):   TBA
@@ -71,17 +95,19 @@ TABLE OF CONTENTS
     4.  Running without blocking
 */
 
-#ifndef DJINTERP_C_DB_POSTGRES_POSTGRES_STATEMENT_H
-#define DJINTERP_C_DB_POSTGRES_POSTGRES_STATEMENT_H 1
+#ifndef DJINTERP_C_DB_POSTGRES_STATEMENT_H
+#define DJINTERP_C_DB_POSTGRES_STATEMENT_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./postgres_common.h"  // pg_conn, dj_postgres_statement, the results
+#include "../../../../c/djinterp.h"  // framework root
+#include "./postgres_common.h"       // pg_conn, dj_postgres_statement,
+                                     // the results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's
-                                                 // floor; int64_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;
+                                                      // int64_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -538,4 +564,4 @@ D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_STATEMENT_H
+#endif  // DJINTERP_C_DB_POSTGRES_STATEMENT_H

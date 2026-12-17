@@ -52,8 +52,34 @@
 *
 *   DETECTION:
 *   Also carries this database's capability-detection traits and C++20 concepts
-* (trailing sections), folded in from cassandra_traits.hpp and the matching *_concepts.hpp;
-* detection now lives with the connection. Concepts gated on concept support.
+* (trailing sections), folded in from cassandra_traits.hpp and the matching
+* *_concepts.hpp; detection now lives with the connection. Concepts gated on
+* concept support.
+*
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/cassandra/cassandra.hpp"
+*     using namespace djinterp::db;
+*     field_type t = cassandra::cassandra_type_to_field_type(
+*         cassandra::cassandra_type::bigint);
+*     static_assert(!cassandra::is_cassandra_connection<int>::value, "");
+*
+*   A preview: cassandra_connection and its configuration are declared, and no
+* source defines the connection's operations yet, so a program uses the type
+* mapping, the traits and the C++20 concepts.
+*
+* OPTIONS
+* -------
+*   cassandra_connect_config, which a connection will take: the contact points,
+* the local data center, the default keyspace, the consistency levels, the
+* protocol version, compression, TLS, routing, speculative execution and the
+* page size.
+*
+* CONFIGURATION
+* -------------
+*   C++17. Its capabilities read env_cassandra.h, whose detection a program asks
+* for with D_CFG_ENV_USING_CASSANDRA and D_CFG_ENV_CASS_SERVER_VERSION
+* (cfg_env_cassandra.h); the sections it gates are left out without it.
 *
 *
 * path:      /inc/djinterp/modules/db/cpp/cassandra/cassandra.hpp
@@ -62,29 +88,31 @@
 *                                                            revised: 2026.10.02
 *******************************************************************************/
 
-#ifndef DJINTERP_DB_CASSANDRA_CASSANDRA_HPP
-#define DJINTERP_DB_CASSANDRA_CASSANDRA_HPP
+#ifndef DJINTERP_DB_CASSANDRA_HPP
+#define DJINTERP_DB_CASSANDRA_HPP 1
 
 // djinterp
-#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <chrono>
-#include <map>
-#include <memory>
-#include <optional>
-#include <string>
-#include <vector>
+#include <chrono>    // std::chrono::milliseconds
+#include <optional>  // std::optional
+#include <string>    // std::string
+#include <vector>    // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp"
-#include "../../../../cpp/meta/type_utility.hpp" // clean_t, self
-#include "../../env/cassandra/env_cassandra.h"
-#include "../database_connection.hpp"
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
+#include "../../env/cassandra/env_cassandra.h"    // D_ENV_CASSANDRA_*
+#include "../database_connection.hpp"             // database_connection,
+                                                  // connection_config,
+                                                  // database_type
+#include "./cassandra_codes.hpp"                  // its enums' values
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
-                                                   // uint32_t, uint8_t
+                                                          // uint32_t, uint8_t
+
 
 NS_DJINTERP
 NS_DB
@@ -240,6 +268,55 @@ field_type cassandra_type_to_field_type(
     }
 }
 
+// cassandra_type_name
+//   struct: a name cassandra_type_from_name reads, and the
+// cassandra_type it names.
+struct cassandra_type_name
+{
+    const char*    name;  // the name
+    cassandra_type type;  // what it names
+};
+
+// cassandra_type_names
+//   constant: the names cassandra_type_from_name matches whole.
+inline constexpr cassandra_type_name cassandra_type_names[] =
+{
+    { "ascii",      cassandra_type::ascii },
+    { "bigint",     cassandra_type::bigint },
+    { "blob",       cassandra_type::blob },
+    { "boolean",    cassandra_type::boolean },
+    { "counter",    cassandra_type::counter },
+    { "date",       cassandra_type::date },
+    { "decimal",    cassandra_type::decimal },
+    { "double",     cassandra_type::double_ },
+    { "duration",   cassandra_type::duration },
+    { "float",      cassandra_type::float_ },
+    { "inet",       cassandra_type::inet },
+    { "int",        cassandra_type::int_ },
+    { "smallint",   cassandra_type::smallint },
+    { "text",       cassandra_type::text },
+    { "varchar",    cassandra_type::text },
+    { "time",       cassandra_type::time },
+    { "timestamp",  cassandra_type::timestamp },
+    { "timeuuid",   cassandra_type::timeuuid },
+    { "tinyint",    cassandra_type::tinyint },
+    { "uuid",       cassandra_type::uuid },
+    { "varint",     cassandra_type::varint }
+};
+
+// cassandra_type_prefixes
+//   constant: the keywords cassandra_type_from_name matches at the start of a
+// name, once no whole name has matched.
+inline constexpr cassandra_type_name cassandra_type_prefixes[] =
+{
+    { "list",       cassandra_type::list },
+    { "set",        cassandra_type::set },
+    { "map",        cassandra_type::map },
+    { "tuple",      cassandra_type::tuple },
+    { "frozen",     cassandra_type::frozen },
+    { "vector",     cassandra_type::vector }
+};
+
 // cassandra_type_from_name
 //   function: maps the CQL type name ("ascii", "bigint", ...) to
 // cassandra_type. Collection types are recognised by their outer
@@ -249,136 +326,20 @@ cassandra_type cassandra_type_from_name(
     const std::string& _name
 ) noexcept
 {
-    if (_name == "ascii")
+    for (const cassandra_type_name& entry : cassandra_type_names)
     {
-        return cassandra_type::ascii;
+        if (_name == entry.name)
+        {
+            return entry.type;
+        }
     }
 
-    if (_name == "bigint")
+    for (const cassandra_type_name& entry : cassandra_type_prefixes)
     {
-        return cassandra_type::bigint;
-    }
-
-    if (_name == "blob")
-    {
-        return cassandra_type::blob;
-    }
-
-    if (_name == "boolean")
-    {
-        return cassandra_type::boolean;
-    }
-
-    if (_name == "counter")
-    {
-        return cassandra_type::counter;
-    }
-
-    if (_name == "date")
-    {
-        return cassandra_type::date;
-    }
-
-    if (_name == "decimal")
-    {
-        return cassandra_type::decimal;
-    }
-
-    if (_name == "double")
-    {
-        return cassandra_type::double_;
-    }
-
-    if (_name == "duration")
-    {
-        return cassandra_type::duration;
-    }
-
-    if (_name == "float")
-    {
-        return cassandra_type::float_;
-    }
-
-    if (_name == "inet")
-    {
-        return cassandra_type::inet;
-    }
-
-    if (_name == "int")
-    {
-        return cassandra_type::int_;
-    }
-
-    if (_name == "smallint")
-    {
-        return cassandra_type::smallint;
-    }
-
-    if ( (_name == "text") ||
-         (_name == "varchar") )
-    {
-        return cassandra_type::text;
-    }
-
-    if (_name == "time")
-    {
-        return cassandra_type::time;
-    }
-
-    if (_name == "timestamp")
-    {
-        return cassandra_type::timestamp;
-    }
-
-    if (_name == "timeuuid")
-    {
-        return cassandra_type::timeuuid;
-    }
-
-    if (_name == "tinyint")
-    {
-        return cassandra_type::tinyint;
-    }
-
-    if (_name == "uuid")
-    {
-        return cassandra_type::uuid;
-    }
-
-    if (_name == "varint")
-    {
-        return cassandra_type::varint;
-    }
-
-    // collection types — match by leading keyword
-    if (_name.rfind("list", 0) == 0)
-    {
-        return cassandra_type::list;
-    }
-
-    if (_name.rfind("set", 0) == 0)
-    {
-        return cassandra_type::set;
-    }
-
-    if (_name.rfind("map", 0) == 0)
-    {
-        return cassandra_type::map;
-    }
-
-    if (_name.rfind("tuple", 0) == 0)
-    {
-        return cassandra_type::tuple;
-    }
-
-    if (_name.rfind("frozen", 0) == 0)
-    {
-        return cassandra_type::frozen;
-    }
-
-    if (_name.rfind("vector", 0) == 0)
-    {
-        return cassandra_type::vector;
+        if (_name.rfind(entry.name, 0) == 0)
+        {
+            return entry.type;
+        }
     }
 
     return cassandra_type::unknown;
@@ -780,13 +741,13 @@ enum class cassandra_batch_type : re_std::uint8_t
 
 // cassandra_protocol_version
 //   enumeration: native protocol version negotiated with the
-// coordinator.
+// coordinator. Values: cassandra_codes.hpp, 1.
 enum class cassandra_protocol_version : re_std::uint8_t
 {
-    auto_negotiate = 0,
-    v3             = 3,
-    v4             = 4,
-    v5             = 5
+    auto_negotiate = D_CASSANDRA_PROTOCOL_VERSION_AUTO_NEGOTIATE_V,
+    v3             = D_CASSANDRA_PROTOCOL_VERSION_V3_V,
+    v4             = D_CASSANDRA_PROTOCOL_VERSION_V4_V,
+    v5             = D_CASSANDRA_PROTOCOL_VERSION_V5_V
 };
 
 // cassandra_compression
@@ -3196,7 +3157,8 @@ constexpr bool cassandra_is_full_connection =
 //   type: SFINAE helper for Cassandra connection constraints.
 template<typename Type>
 using enable_if_cassandra_connection =
-    typename std::enable_if<is_cassandra_connection<clean_t<Type>>::value>::type;
+    typename std::enable_if<
+        is_cassandra_connection<clean_t<Type>>::value>::type;
 
 // enable_if_has_cassandra_async
 //   type: SFINAE helper for Cassandra asynchronous-execution
@@ -3234,8 +3196,9 @@ using enable_if_has_cassandra_materialized_views =
 //==============================================================================
 // 13. C++20 CONCEPTS
 //==============================================================================
-//   The cassandra classification concepts, folded in from the former cassandra_concepts.hpp.
-// Gated on concept support so the traits build at the C++17 baseline.
+//   The cassandra classification concepts, folded in from the former
+// cassandra_concepts.hpp. Gated on concept support so the traits build at the
+// C++17 baseline.
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -3606,4 +3569,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_CASSANDRA_CASSANDRA_HPP
+#endif  // DJINTERP_DB_CASSANDRA_HPP

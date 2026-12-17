@@ -27,14 +27,14 @@
 * path:      /tests/djinterp/cpp/option/option_override_tests_engine.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // std
-#include <tuple>
-#include <type_traits>
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::is_same
 // djinterp
-#include "./option_override_tests.hpp"
+#include "./option_override_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -51,12 +51,14 @@ bool engine_tuple_to_option_set()
         std::is_same<
             typename ::djinterp::internal::tuple_to_option_set<
                 std::tuple<DOption<ov_key::a>, DOption<ov_key::b, DOvP>>>::type,
-            DOptionSet<DOption<ov_key::a>, DOption<ov_key::b, DOvP>>>::value       &&
+            DOptionSet<DOption<ov_key::a>, DOption<ov_key::b, DOvP>>>::value &&
         std::is_same<
-            typename ::djinterp::internal::tuple_to_option_set<std::tuple<>>::type,
+            typename ::djinterp::internal::tuple_to_option_set<
+                std::tuple<>>::type,
             DOptionSet<>>::value;
 
-    static_assert(ok, "tuple_to_option_set: tuple<opts...> -> option_set<opts...> (incl. empty)");
+    static_assert(ok,
+                  "tuple_to_option_set: tuple<opts...> -> option_set<opts...> (incl. empty)");
     return ok;
 }
 
@@ -86,9 +88,11 @@ bool engine_empty_base()
                                   DOptionSet<DOption<ov_key::a, DOvP>,
                                              DOption<ov_key::b, DOvQ>>,
                                   DOverrideReplace>,
-            DOptionSet<DOption<ov_key::a, DOvP>, DOption<ov_key::b, DOvQ>>>::value;
+            DOptionSet<DOption<ov_key::a, DOvP>,
+                       DOption<ov_key::b, DOvQ>>>::value;
 
-    static_assert(ok, "empty base: all delta keys kept as B-only extensions (B order)");
+    static_assert(ok,
+                  "empty base: all delta keys kept as B-only extensions (B order)");
     return ok;
 }
 
@@ -132,7 +136,8 @@ bool engine_disjoint_preserves_order()
             option_set_override_t<DOptionSet<DOption<ov_key::a, DOvP>>,
                                   DOptionSet<DOption<ov_key::c, DOvR>>,
                                   DOverrideReplace>,
-            DOptionSet<DOption<ov_key::a, DOvP>, DOption<ov_key::c, DOvR>>>::value;
+            DOptionSet<DOption<ov_key::a, DOvP>,
+                       DOption<ov_key::c, DOvR>>>::value;
 
     static_assert(ok, "disjoint keys: [A base-only...] then [B delta-only...]");
     return ok;
@@ -150,7 +155,8 @@ bool engine_overlap_replaces_whole_option()
                                   DOverrideReplace>,
             DOptionSet<DOption<ov_key::b, DOvR>>>::value;
 
-    static_assert(ok, "overlap under keep_delta: whole delta option replaces base (args dropped)");
+    static_assert(ok,
+                  "overlap under keep_delta: whole delta option replaces base (args dropped)");
     return ok;
 }
 
@@ -171,7 +177,8 @@ bool engine_overlap_preserves_base_order()
                        DOption<ov_key::b, DOvS>,
                        DOption<ov_key::c, DOvR>>>::value;
 
-    static_assert(ok, "overridden key keeps its base position; only its value changes");
+    static_assert(ok,
+                  "overridden key keeps its base position; only its value changes");
     return ok;
 }
 
@@ -187,7 +194,8 @@ bool engine_t_alias_matches_struct()
             option_set_override_t<a, b, DOverrideReplace>,
             typename option_set_override<a, b, DOverrideReplace>::type>::value;
 
-    static_assert(ok, "option_set_override_t<A,B,P> == option_set_override<A,B,P>::type");
+    static_assert(ok,
+                  "option_set_override_t<A,B,P> == option_set_override<A,B,P>::type");
     return ok;
 }
 

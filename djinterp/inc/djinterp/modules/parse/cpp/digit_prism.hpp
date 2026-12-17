@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/digit_prism.hpp
 * link(s):   ch-parsing.tex, ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -104,11 +104,11 @@ NS_PARSE
 
 namespace example {
 
-// digit_list
+// DDigitList
 //   alias: the carrier D - a sequence of ASCII decimal digits.
-using digit_list = std::vector<char>;
+using DDigitList = std::vector<char>;
 
-// list_base
+// DListBase
 //   alias: the base functor F(A) = 1 + (char × A), spelled in the
 // poly_* vocabulary.  The left arm is nil (poly_unit); the right
 // arm is cons: a head char (poly_const, X phantom) times a tail
@@ -116,7 +116,7 @@ using digit_list = std::vector<char>;
 // is a registered Functor, list_base<A> is one too - which is what
 // lets cata fold it.
 template<typename A>
-using list_base =
+using DListBase =
     poly_sum< poly_unit<A>,
               poly_product< poly_const<char, A>,
                             poly_var<A> > >;
@@ -143,29 +143,29 @@ NS_DJINTERP
 // layer of F from the vector - nil when empty, else cons(front,
 // rest) - with the tail carried in the poly_var recursive slot.
 template<>
-struct recursive_traits< ::djinterp::parse::example::digit_list, void>
+struct recursive_traits< ::djinterp::parse::example::DDigitList, void>
 {
     using is_specialized = std::true_type;
 
     template<typename A>
-    using base = ::djinterp::parse::example::list_base<A>;
+    using base = ::djinterp::parse::example::DListBase<A>;
 
     static
-    ::djinterp::parse::example::list_base<
-        ::djinterp::parse::example::digit_list>
+    ::djinterp::parse::example::DListBase<
+        ::djinterp::parse::example::DDigitList>
     project(
-        const ::djinterp::parse::example::digit_list& _v
+        const ::djinterp::parse::example::DDigitList& _v
     )
     {
         namespace ex = ::djinterp::parse::example;
         namespace ps = ::djinterp::parse;
 
-        using carrier = ex::digit_list;
+        using carrier = ex::DDigitList;
         using nil_t   = ::djinterp::poly_unit<carrier>;
         using head_t  = ::djinterp::poly_const<char, carrier>;
         using tail_t  = ::djinterp::poly_var<carrier>;
         using cons_t  = ::djinterp::poly_product<head_t, tail_t>;
-        using layer_t = ex::list_base<carrier>;
+        using layer_t = ex::DListBase<carrier>;
 
         if (_v.empty())
         {
@@ -184,21 +184,21 @@ struct recursive_traits< ::djinterp::parse::example::digit_list, void>
 // one vector from an F-layer whose children are already vectors -
 // nil yields the empty vector, cons prepends the head to the tail.
 template<>
-struct corecursive_traits< ::djinterp::parse::example::digit_list, void>
+struct corecursive_traits< ::djinterp::parse::example::DDigitList, void>
 {
     using is_specialized = std::true_type;
 
     template<typename A>
-    using base = ::djinterp::parse::example::list_base<A>;
+    using base = ::djinterp::parse::example::DListBase<A>;
 
     static
-    ::djinterp::parse::example::digit_list embed(
-        const ::djinterp::parse::example::list_base< ::djinterp::parse::example::digit_list>& _layer
+    ::djinterp::parse::example::DDigitList embed(
+        const ::djinterp::parse::example::DListBase< ::djinterp::parse::example::DDigitList>& _layer
     )
     {
         namespace ex = ::djinterp::parse::example;
 
-        using carrier = ex::digit_list;
+        using carrier = ex::DDigitList;
 
         if (_layer.m_is_left)
         {
@@ -233,13 +233,13 @@ NS_PARSE
 // by the surrounding cata: nil -> "", cons(head, tail_string) ->
 // head ++ tail_string.  No recursion here - that is cata's job.
 template<>
-struct compose_traits<example::digit_list, char>
+struct compose_traits<example::DDigitList, char>
 {
     using is_specialized = std::true_type;
 
     static
     std::string algebra(
-        const recursive_traits<example::digit_list>::template base< std::string>& _layer
+        const recursive_traits<example::DDigitList>::template base< std::string>& _layer
     )
     {
         if (_layer.m_is_left)
@@ -265,9 +265,9 @@ namespace example {
 //   factory: the parse leg - many(digit()) collecting a digit_list.
 D_NODISCARD
 inline
-parser<digit_list, char> make_digit_parser()
+DParser<DDigitList, char> make_digit_parser()
 {
-    return parser<digit_list, char>(many(digit()));
+    return DParser<DDigitList, char>(many(digit()));
 }
 
 // make_digit_prism
@@ -277,9 +277,9 @@ parser<digit_list, char> make_digit_parser()
 // by make_prism_via_traits.
 D_NODISCARD
 inline
-prism<digit_list, char> make_digit_prism()
+DPrism<DDigitList, char> make_digit_prism()
 {
-    return make_prism_via_traits<digit_list, char>(
+    return make_prism_via_traits<DDigitList, char>(
         make_digit_parser());
 }
 
@@ -294,7 +294,7 @@ prism<digit_list, char> make_digit_prism()
 // tail seed rides in the poly_var slot, mirroring project exactly.
 D_NODISCARD
 inline
-list_base<std::string> digit_coalgebra(
+DListBase<std::string> digit_coalgebra(
     const std::string& _s
 )
 {
@@ -302,7 +302,7 @@ list_base<std::string> digit_coalgebra(
     using head_t  = poly_const<char, std::string>;
     using tail_t  = poly_var<std::string>;
     using cons_t  = poly_product<head_t, tail_t>;
-    using layer_t = list_base<std::string>;
+    using layer_t = DListBase<std::string>;
 
     if (_s.empty())
     {
@@ -322,11 +322,11 @@ list_base<std::string> digit_coalgebra(
 // on strings, witnessing the ana/cata duality directly.
 D_NODISCARD
 inline
-digit_list unfold_digits(
+DDigitList unfold_digits(
     const std::string& _s
 )
 {
-    return ::djinterp::ana<digit_list, std::string>(
+    return ::djinterp::ana<DDigitList, std::string>(
         digit_coalgebra, _s);
 }
 
@@ -343,23 +343,23 @@ digit_list unfold_digits(
 
 NS_INTERNAL
 
-    // eval_acc
+    // DEvalAcc
     //   the value carried up the fold: the numeric value of the
     // suffix seen so far, plus the place multiplier for the next
     // (more significant) digit, i.e. 10^(length of that suffix).
-    struct eval_acc
+    struct DEvalAcc
     {
-        long value;
-        long scale;
+        long m_value;
+        long m_scale;
 
-        eval_acc()
-            : value(0),
-              scale(1)
+        DEvalAcc()
+            : m_value(0),
+              m_scale(1)
         {}
 
-        eval_acc(long _v, long _s)
-            : value(_v),
-              scale(_s)
+        DEvalAcc(long _v, long _s)
+            : m_value(_v),
+              m_scale(_s)
         {}
     };
 
@@ -369,23 +369,23 @@ NS_INTERNAL
     // tail-first, so the head is the most significant digit and its
     // place value is the tail's accumulated scale.
     inline
-    eval_acc digit_value_algebra(
-        const recursive_traits<example::digit_list>::template base< eval_acc>& _layer
+    DEvalAcc digit_value_algebra(
+        const recursive_traits<example::DDigitList>::template base< DEvalAcc>& _layer
     )
     {
         if (_layer.m_is_left)
         {
-            return eval_acc(0, 1);
+            return DEvalAcc(0, 1);
         }
 
         char            head = _layer.m_right.m_first.m_content;
-        const eval_acc& tail = _layer.m_right.m_second.m_content;
+        const DEvalAcc& tail = _layer.m_right.m_second.m_content;
 
         long digit = static_cast<long>(head - '0');
 
-        return eval_acc(
-            (digit * tail.scale) + tail.value,
-            tail.scale * 10);
+        return DEvalAcc(
+            (digit * tail.m_scale) + tail.m_value,
+            tail.m_scale * 10);
     }
 
 NS_END  // internal
@@ -396,14 +396,14 @@ NS_END  // internal
 D_NODISCARD
 inline
 long eval_digits(
-    const digit_list& _v
+    const DDigitList& _v
 )
 {
-    internal::eval_acc r =
-        ::djinterp::cata<internal::eval_acc, digit_list>(
+    internal::DEvalAcc r =
+        ::djinterp::cata<internal::DEvalAcc, DDigitList>(
             internal::digit_value_algebra, _v);
 
-    return r.value;
+    return r.m_value;
 }
 
 }  // namespace example

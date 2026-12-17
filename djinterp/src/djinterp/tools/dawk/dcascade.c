@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/dcascade.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dcascade.h"  // corresponding header
 // std
@@ -109,8 +109,10 @@ d_internal_declaration_in(
     uint32_t                        found = D_DSS_NO_INDEX;
 
     // the rule's declarations of the property
-    for (uint32_t at = 0u; ( (rule)                         &&
-                             (at < rule->declaration_count) ); ++at)
+    for (uint32_t at = 0u;
+         ( (rule)                         &&
+           (at < rule->declaration_count) );
+         ++at)
     {
         const uint32_t which = rule->first_declaration + at;
 

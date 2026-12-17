@@ -1,51 +1,62 @@
 /*******************************************************************************
 * djinterp [meta]                                               multiplicity.hpp
 *
-*   Programming-agnostic vocabulary for the MULTIPLICITY axis - the bound a
+* The multiplicity vocabulary: how many copies a container admits.
+*   Programming-agnostic vocabulary for the multiplicity axis - the bound a
 * container places on mutually interchangeable occurrences (the spec,
-* Multiplicity).  Multiplicity has two ingredients: a duplicate-EQUIVALENCE E
-* deciding which occurrences are copies, and a numeric BOUND on copies per class.
-*
-*   THE BOUND.  The multiplicity is
+* Multiplicity). Multiplicity has two ingredients: a duplicate-equivalence E
+* deciding which occurrences are copies, and a numeric bound on copies per
+* class.
+*   The bound. The multiplicity is
 *       m in N-bar_{>=1} = {1,2,3,...} U {inf},
-*   ordered 1 < 2 < ... < inf (larger = more permissive).  An instance is valid
-* only if every class occurs at most m times.  Three positions carry distinct
-* meaning: m = 1 admits each class at most once (SET semantics); 1 < m = k < inf
-* admits at most k copies (BOUNDED multiset); m = inf places no cap (UNBOUNDED
-* multiset).  The floor is 1 - the value 0 is meaningful only for an uninhabited
-* container and is excluded here; it never encodes "no comparator" or "unbounded".
-*
-*   THE EQUIVALENCE.  With a comparator present the canonical E is its induced
+*   ordered 1 < 2 < ... < inf (larger = more permissive). An instance is valid
+* only if every class occurs at most m times. Three positions carry distinct
+* meaning: m = 1 admits each class at most once (set semantics); 1 < m = k < inf
+* admits at most k copies (bounded multiset); m = inf places no cap (unbounded
+* multiset). The floor is 1 - the value 0 is meaningful only for an uninhabited
+* container and is excluded here; it never encodes "no comparator" or
+* "unbounded".
+*   The equivalence. With a comparator present the canonical E is its induced
 * equivalence; with none, the default is identity (distinct values are never
-* copies), under which a comparator-less SEQUENCE places no equivalence-based cap
-* and so reads as m = inf.  That inf is numerically equal to a multiset's inf but
-* means something different - "no equivalence-based cap at all" versus "an explicit
-* cap of none on a genuine equivalence" - so this vocabulary carries the
-* equivalence flag alongside the bound and keeps the two infinities as distinct
-* KINDS (sequence vs unbounded_multiset).
-*
+* copies), under which a comparator-less sequence places no equivalence-based
+* cap and so reads as m = inf. That inf is numerically equal to a multiset's inf
+* but means something different - "no equivalence-based cap at all" versus "an
+* explicit cap of none on a genuine equivalence" - so this vocabulary carries
+* the equivalence flag alongside the bound and keeps the two infinities as
+* distinct kinds (sequence vs unbounded_multiset).
 *   This header defines vocabulary only - the kinds, the bound's value space and
-* its chain algebra, and the equivalence-aware classifier.  Detecting a concrete
+* its chain algebra, and the equivalence-aware classifier. Detecting a concrete
 * container's multiplicity is container_multiplicity_traits.hpp's concern.
+*   Portability. C++11 baseline.
 *
-*   PORTABILITY:
-*   C++11 baseline.
+* HOW TO USE
+* ----------
+*   Include it and name a DMultiplicityKind; multiplicity_bound_of_kind gives
+* its bound, and multiplicity_join and multiplicity_meet combine bounds.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it, and it compiles at every level.
 *
 *
 * path:      /inc/djinterp/cpp/meta/multiplicity.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  The bound's value space (N-bar_{>=1})
+1.  THE BOUND'S VALUE SPACE (N-bar_{>=1})
     -------------------------------------
-2.  The multiplicity kind
+2.  THE MULTIPLICITY KIND
     ---------------------
-3.  Kind predicates + ordering
+3.  KIND PREDICATES + ORDERING
     --------------------------
 */
 
@@ -53,16 +64,16 @@ TABLE OF CONTENTS
 #define DJINTERP_META_MULTIPLICITY_HPP 1
 
 // std
-#include <cstddef>
+#include <cstddef>  // std::size_t
 // djinterp
-#include "../djinterp.hpp"   // NS_*
+#include "../djinterp.hpp"  // framework root
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  The bound's value space (N-bar_{>=1})
+// 1.  THE BOUND'S VALUE SPACE (N-bar_{>=1})
 //==============================================================================
 
 // unbounded_multiplicity
@@ -78,7 +89,8 @@ D_CONSTEXPR_VAR std::size_t unique_multiplicity = 1;
 // is_finite_multiplicity
 //   function: true iff a bound is finite (not the inf sentinel).
 D_CONSTEXPR_REQ
-bool is_finite_multiplicity(
+bool
+is_finite_multiplicity(
     std::size_t _m
 ) D_NOEXCEPT
 {
@@ -87,10 +99,12 @@ bool is_finite_multiplicity(
 
 // multiplicity_join / multiplicity_meet
 //   functions: the chain operations on N-bar_{>=1}, inf as the sentinel top.
-// Join is the more-permissive bound (max), meet the less-permissive (min); since
-// the inf sentinel is the largest representable value, plain max / min suffice.
+// Join is the more-permissive bound (max), meet the less-permissive (min);
+// since the inf sentinel is the largest representable value, plain max / min
+// suffice.
 D_CONSTEXPR_REQ
-std::size_t multiplicity_join(
+std::size_t
+multiplicity_join(
     std::size_t _a,
     std::size_t _b
 ) D_NOEXCEPT
@@ -99,7 +113,8 @@ std::size_t multiplicity_join(
 }
 
 D_CONSTEXPR_REQ
-std::size_t multiplicity_meet(
+std::size_t
+multiplicity_meet(
     std::size_t _a,
     std::size_t _b
 ) D_NOEXCEPT
@@ -109,7 +124,7 @@ std::size_t multiplicity_meet(
 
 
 //==============================================================================
-// 2.  The multiplicity kind
+// 2.  THE MULTIPLICITY KIND
 //==============================================================================
 
 // DMultiplicityKind
@@ -120,7 +135,8 @@ struct DMultiplicityKind
     enum value
     {
         unknown,            // not a container / indeterminate
-        sequence,           // no equivalence (identity default); m = inf, copies by position
+        sequence,           // no equivalence (identity default); m = inf,
+                            // copies by position
         unique,             // m = 1 under a genuine equivalence (set semantics)
         bounded_multiset,   // 1 < m < inf under a genuine equivalence
         unbounded_multiset  // m = inf under a genuine equivalence (multiset)
@@ -133,25 +149,27 @@ typedef DMultiplicityKind multiplicity_kind;
 // multiplicity_kind_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 D_CONSTEXPR_REQ
-const char* multiplicity_kind_name(
+const char*
+multiplicity_kind_name(
     DMultiplicityKind::value _k
 ) D_NOEXCEPT
 {
-    return ( _k == DMultiplicityKind::unknown            ? "unknown"
-           : _k == DMultiplicityKind::sequence           ? "sequence"
-           : _k == DMultiplicityKind::unique             ? "unique"
-           : _k == DMultiplicityKind::bounded_multiset   ? "bounded_multiset"
-           :                                               "unbounded_multiset" );
+    return ( _k == DMultiplicityKind::unknown          ? "unknown"
+           : _k == DMultiplicityKind::sequence         ? "sequence"
+           : _k == DMultiplicityKind::unique           ? "unique"
+           : _k == DMultiplicityKind::bounded_multiset ? "bounded_multiset"
+           :                                             "unbounded_multiset" );
 }
 
 // make_multiplicity_kind
-//   function: classify an (equivalence-present?, bound) pair into a kind.  Absent
-// an equivalence the result is sequence whatever the bound (identity default);
-// with one, the bound selects unique (1), unbounded_multiset (inf), or
-// bounded_multiset (1 < m < inf).  A bound of 0 is below the working floor and
-// maps to unknown.
+//   function: classify an (equivalence-present?, bound) pair into a kind.
+// Absent an equivalence the result is sequence whatever the bound (identity
+// default); with one, the bound selects unique (1), unbounded_multiset (inf),
+// or bounded_multiset (1 < m < inf).  A bound of 0 is below the working floor
+// and maps to unknown.
 D_CONSTEXPR_REQ
-DMultiplicityKind::value make_multiplicity_kind(
+DMultiplicityKind::value
+make_multiplicity_kind(
     bool        _has_equivalence,
     std::size_t _m
 ) D_NOEXCEPT
@@ -174,7 +192,8 @@ DMultiplicityKind::value make_multiplicity_kind(
 // returned as its permissive upper envelope, the concrete k being carried
 // alongside by whoever produced the kind.
 D_CONSTEXPR_REQ
-std::size_t multiplicity_bound_of_kind(
+std::size_t
+multiplicity_bound_of_kind(
     DMultiplicityKind::value _k
 ) D_NOEXCEPT
 {
@@ -184,13 +203,14 @@ std::size_t multiplicity_bound_of_kind(
 
 
 //==============================================================================
-// 3.  Kind predicates + ordering
+// 3.  KIND PREDICATES + ORDERING
 //==============================================================================
 
 // is_unique_kind
 //   function: true for the set-semantics kind (m = 1).
 D_CONSTEXPR_REQ
-bool is_unique_kind(
+bool
+is_unique_kind(
     DMultiplicityKind::value _k
 ) D_NOEXCEPT
 {
@@ -200,7 +220,8 @@ bool is_unique_kind(
 // is_multiset_kind
 //   function: true for either multiset kind (a genuine equivalence with m > 1).
 D_CONSTEXPR_REQ
-bool is_multiset_kind(
+bool
+is_multiset_kind(
     DMultiplicityKind::value _k
 ) D_NOEXCEPT
 {
@@ -211,7 +232,8 @@ bool is_multiset_kind(
 // is_sequence_kind
 //   function: true for the comparator-less kind (identity default).
 D_CONSTEXPR_REQ
-bool is_sequence_kind(
+bool
+is_sequence_kind(
     DMultiplicityKind::value _k
 ) D_NOEXCEPT
 {
@@ -225,14 +247,16 @@ bool is_sequence_kind(
 // The companion COMPARISON axis consumes this; the equivalence distinction
 // between the two top kinds is meaning, not magnitude, so they rank equal.
 D_CONSTEXPR_REQ
-int multiplicity_kind_rank(
+int
+multiplicity_kind_rank(
     DMultiplicityKind::value _k
 ) D_NOEXCEPT
 {
-    return ( _k == DMultiplicityKind::unknown            ? -1
-           : _k == DMultiplicityKind::unique             ?  0
-           : _k == DMultiplicityKind::bounded_multiset   ?  1
-           :                                                2 );  // sequence / unbounded_multiset
+    // the two inf kinds, sequence and unbounded_multiset, rank 2
+    return ( _k == DMultiplicityKind::unknown          ? -1
+           : _k == DMultiplicityKind::unique           ?  0
+           : _k == DMultiplicityKind::bounded_multiset ?  1
+           :                                              2 );
 }
 
 NS_END  // djinterp

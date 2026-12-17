@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dline.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dline.h"  // corresponding header
 // std
@@ -191,10 +191,10 @@ d_internal_classify(
 )
 {
     const size_t wide_count =
-        sizeof(d_internal_dline_wide) / sizeof(d_internal_dline_wide[0]);
+        sizeof(dj_internal_dline_wide) / sizeof(dj_internal_dline_wide[0]);
     const size_t zero_count =
-        sizeof(d_internal_dline_zero_width) /
-        sizeof(d_internal_dline_zero_width[0]);
+        sizeof(dj_internal_dline_zero_width) /
+        sizeof(dj_internal_dline_zero_width[0]);
 
     // a space or a tab leaves a line blank; anything else does not
     if ( (_cp != ' ')  &&
@@ -216,13 +216,13 @@ d_internal_classify(
     else if (_cp >= 0xA0u)
     {
         // a wide character takes two columns
-        if (d_internal_in_table(d_internal_dline_wide,
+        if (d_internal_in_table(dj_internal_dline_wide,
                                 wide_count,
                                 _cp))
         {
             _facts->wide = true;
         }
-        else if (d_internal_in_table(d_internal_dline_zero_width,
+        else if (d_internal_in_table(dj_internal_dline_zero_width,
                                      zero_count,
                                      _cp))
         {

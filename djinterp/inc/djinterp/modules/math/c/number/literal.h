@@ -51,13 +51,13 @@
 * -------------
 *   None of its own: it is C, and compiles as C from C89's headers on and as
 * C++ from C++98; its kernels are constant expressions from C++14
-* (math_common.h's D_MATH_FN).
+* (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/number/literal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -90,7 +90,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>          // size_t
 // djinterp
-#include "../core/math_common.h"  // D_MATH_FN, dj_math_imax, dj_math_umax
+#include "../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE, dj_math_imax,
+                                  // dj_math_umax
 #include "./rational.h"           // two-word arithmetic, ratios
 #include "./value.h"              // dj_math_value
 #include "./decimal.h"            // decimal numbers: syntax, digits, rounding
@@ -158,7 +159,7 @@ struct dj_internal_math_literal_parts
 // d_internal_math_literal_of_digits
 //   _text[_start .. _end), digits, as a number of two words; *_overflow set,
 // and the reading stopped, where it does not fit.
-D_MATH_FN struct dj_internal_rational_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_rational_wide
 d_internal_math_literal_of_digits(
     const char* _text,
     size_t      _start,
@@ -198,7 +199,7 @@ d_internal_math_literal_of_digits(
 
 // d_internal_math_literal_shift_down
 //   _x / 2^_k, rounded down, for _k below 2w.
-D_MATH_FN struct dj_internal_rational_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_rational_wide
 d_internal_math_literal_shift_down(
     struct dj_internal_rational_wide _x,
     unsigned                         _k
@@ -230,7 +231,7 @@ d_internal_math_literal_shift_down(
 
 // d_internal_math_literal_low_zeros
 //   the zero bits below _x's lowest 1, _x not 0.
-D_MATH_FN unsigned
+D_CONSTEXPR_CPP14_INLINE unsigned
 d_internal_math_literal_low_zeros(
     struct dj_internal_rational_wide _x
 )
@@ -252,7 +253,7 @@ d_internal_math_literal_low_zeros(
 //   the greatest common divisor of _a and _b, by Stein's binary algorithm:
 // the powers of two they share set aside, then the larger, made odd, less
 // the smaller, until they meet. gcd(0, _b) is _b.
-D_MATH_FN struct dj_internal_rational_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_rational_wide
 d_internal_math_literal_gcd(
     struct dj_internal_rational_wide _a,
     struct dj_internal_rational_wide _b
@@ -307,7 +308,7 @@ d_internal_math_literal_gcd(
 //   _n / _d, which divides exactly, _d not 0. A divisor of one word divides
 // natively; a larger one leaves a quotient of one word, found a bit at a
 // time, the highest first.
-D_MATH_FN struct dj_internal_rational_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_rational_wide
 d_internal_math_literal_divide(
     struct dj_internal_rational_wide _n,
     struct dj_internal_rational_wide _d
@@ -348,7 +349,7 @@ d_internal_math_literal_divide(
 
 // d_internal_math_literal_mul
 //   _a * _b, with *_overflow set where it does not fit two words.
-D_MATH_FN struct dj_internal_rational_wide
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_rational_wide
 d_internal_math_literal_mul(
     struct dj_internal_rational_wide _a,
     struct dj_internal_rational_wide _b,
@@ -388,7 +389,7 @@ d_internal_math_literal_mul(
 // d_internal_math_literal_run
 //   where the run of digits from _i in _text ends: _i itself if there is
 // none.
-D_MATH_FN size_t
+D_CONSTEXPR_CPP14_INLINE size_t
 d_internal_math_literal_run(
     const char* _text,
     size_t      _length,
@@ -412,7 +413,7 @@ d_internal_math_literal_run(
 // followed by a slash and digits are a fraction; digits followed by spaces,
 // digits, a slash and digits, a mixed number; anything else is decimal.h's
 // to read. No decimal number is longer than either where one matches.
-D_MATH_FN struct dj_internal_math_literal_parts
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_literal_parts
 d_internal_math_literal_scan(
     const char* _text,
     size_t      _length
@@ -521,7 +522,7 @@ d_internal_math_literal_scan(
 //   the digits _digit[0 .. *_count) times _m, 2 or 5, the result's last
 // digit, a 0, dropped: the number divided by 5 or by 2. A carry out of the
 // top becomes a new first digit.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_math_literal_times_drop(
     unsigned char* _digit,
     long*          _count,
@@ -559,7 +560,7 @@ d_internal_math_literal_times_drop(
 
 // d_internal_math_literal_word
 //   *_x * 10 + _digit, false where it does not fit a word.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_literal_word(
     dj_math_umax* _x,
     dj_math_umax  _digit
@@ -579,7 +580,7 @@ d_internal_math_literal_word(
 // d_internal_math_literal_exact
 //   the decimal number _text as an exact value, *_exact set, where it is a
 // rational in the family; *_exact false, and none, otherwise.
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_internal_math_literal_exact(
     const char* _text,
     size_t      _length,
@@ -691,7 +692,7 @@ d_internal_math_literal_exact(
 //   the decimal number _text as a value: exact where it can be; otherwise
 // the long double nearest it, flagged inexact, or past every long double, a
 // range error.
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_internal_math_literal_decimal(
     const char* _text,
     size_t      _length
@@ -733,7 +734,7 @@ d_internal_math_literal_decimal(
 
 // d_internal_math_literal_zeros
 //   the zeros that _text[_start .. _end) ends with.
-D_MATH_FN size_t
+D_CONSTEXPR_CPP14_INLINE size_t
 d_internal_math_literal_zeros(
     const char* _text,
     size_t      _start,
@@ -754,7 +755,7 @@ d_internal_math_literal_zeros(
 
 // d_internal_math_literal_fraction
 //   the fraction or mixed number that _scan found in _text, as a value.
-D_MATH_FN struct dj_math_value
+D_CONSTEXPR_CPP14_INLINE struct dj_math_value
 d_internal_math_literal_fraction(
     const char*                           _text,
     struct dj_internal_math_literal_parts _scan
@@ -838,7 +839,7 @@ d_internal_math_literal_fraction(
 // the length of the literal at the start of _text, the longest there; 0
 // where there is none.
 
-D_MATH_FN size_t
+D_CONSTEXPR_CPP14_INLINE size_t
 d_math_literal_length(
     const char* _text,
     size_t      _length
@@ -855,7 +856,7 @@ d_math_literal_length(
 // where it has no value yet. Returns false, storing nothing, where the text
 // is not one literal.
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_math_literal_to_value(
     struct dj_math_value* _out,
     const char*           _text,

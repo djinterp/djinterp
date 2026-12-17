@@ -1,21 +1,21 @@
 /*******************************************************************************
 * djinterp [meta]                               concepts_tests_std_reexports.cpp
 *
-*   Tests for concepts.hpp sections I.1 - I.4: the standard-library
+*   Tests for concepts.hpp sections 2.1 - 2.4: the standard-library
 * concept re-exports.  The standard library itself is established to
 * be correct, so this module's job is narrower: confirm that every
 * re-exported name is *visible* in the djinterp namespace and that
 * the re-exported concept is the same concept (same answers on
 * representative types), not an accidental shadow.
 *
-*   Coverage: every `using std::X;` in concepts.hpp sections I.1
-* through I.4 gets at least one positive and one negative probe.
+*   Coverage: every `using std::X;` in concepts.hpp sections 2.1
+* through 2.4 gets at least one positive and one negative probe.
 *
 *
 * path:      /tests/djinterp/cpp/meta/concepts_tests_std_reexports.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // djinterp
@@ -36,7 +36,7 @@ bool concepts_tests_std_reexports()
     using fixtures::returns_void;
 
     // -------------------------------------------------------------------
-    // I.1  Core language concepts
+    // 2.1  Core language concepts
     // -------------------------------------------------------------------
 
     // same_as
@@ -111,7 +111,7 @@ bool concepts_tests_std_reexports()
     DT_NOT_CONCEPT(::djinterp::copy_constructible<noncopyable_class>);
 
     // -------------------------------------------------------------------
-    // I.2  Comparison concepts
+    // 2.2  Comparison concepts
     // -------------------------------------------------------------------
 
     DT_CONCEPT    (::djinterp::equality_comparable<int>);
@@ -121,7 +121,7 @@ bool concepts_tests_std_reexports()
     DT_CONCEPT    ((::djinterp::totally_ordered_with<int, int>));
 
     // -------------------------------------------------------------------
-    // I.3  Object concepts
+    // 2.3  Object concepts
     // -------------------------------------------------------------------
 
     DT_CONCEPT    (::djinterp::movable<int>);
@@ -136,7 +136,7 @@ bool concepts_tests_std_reexports()
     DT_CONCEPT    (::djinterp::movable<noncopyable_class>);
 
     // -------------------------------------------------------------------
-    // I.4  Callable concepts
+    // 2.4  Callable concepts
     // -------------------------------------------------------------------
 
     DT_CONCEPT    ((::djinterp::invocable<returns_int, int>));

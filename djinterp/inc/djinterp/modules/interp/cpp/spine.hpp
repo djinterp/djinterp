@@ -121,8 +121,8 @@ TABLE OF CONTENTS
 #include "../../../cpp/meta/type_utility.hpp"      // void_t
 #include "../../../cpp/functional/maybe.hpp"       // maybe
 #include "../../../cpp/functional/result.hpp"      // result
-#include "../../parse/cpp/parse.hpp"               // parse_state, parse_result
-#include "../../parse/cpp/parser/parser.hpp"       // parser, bind
+#include "../../parse/cpp/parse.hpp"               // DParseState, DParseResult
+#include "../../parse/cpp/parser/parser.hpp"       // DParser, bind
 #include "../../parse/cpp/primitives.hpp"          // satisfy, eof
 #include "../../parse/cpp/parser/combinators.hpp"  // or_, many, sep_by1
 // re_std
@@ -793,7 +793,7 @@ typedef std::vector<DCommandInvocation> DCommandPipeline;
  */
 template<typename Predicate>
 D_NODISCARD
-parse::parser<DArgToken, DArgToken>
+parse::DParser<DArgToken, DArgToken>
 token_satisfy(
     Predicate          _predicate,
     const std::string& _label
@@ -869,15 +869,15 @@ build_invocation(
  */
 D_NODISCARD
 inline
-parse::parser<DCommandInvocation, DArgToken>
+parse::DParser<DCommandInvocation, DArgToken>
 stage_parser()
 {
-    parse::parser<DArgToken, DArgToken> verb_p =
+    parse::DParser<DArgToken, DArgToken> verb_p =
         token_satisfy(
             [](const DArgToken& _t) { return _t.kind == arg_kind_word; },
             "verb");
 
-    parse::parser<DArgToken, DArgToken> option_p =
+    parse::DParser<DArgToken, DArgToken> option_p =
         token_satisfy([](const DArgToken& _t)
                       {
                           return (_t.kind == arg_kind_long) ||
@@ -885,12 +885,12 @@ stage_parser()
                       },
                       "option");
 
-    parse::parser<DArgToken, DArgToken> operand_p =
+    parse::DParser<DArgToken, DArgToken> operand_p =
         token_satisfy(
             [](const DArgToken& _t) { return _t.kind == arg_kind_word; },
             "operand");
 
-    parse::parser<DArgToken, DArgToken> item_p =
+    parse::DParser<DArgToken, DArgToken> item_p =
         parse::or_(option_p,
                    operand_p);
 
@@ -919,12 +919,12 @@ stage_parser()
  */
 D_NODISCARD
 inline
-parse::parser<DCommandPipeline, DArgToken>
+parse::DParser<DCommandPipeline, DArgToken>
 build_command_parser()
 {
-    parse::parser<DCommandInvocation, DArgToken> stage_p = stage_parser();
+    parse::DParser<DCommandInvocation, DArgToken> stage_p = stage_parser();
 
-    parse::parser<DArgToken, DArgToken> pipe_p =
+    parse::DParser<DArgToken, DArgToken> pipe_p =
         token_satisfy(
             [](const DArgToken& _t) { return _t.kind == arg_kind_pipe; },
             "pipe");
@@ -949,12 +949,12 @@ parse_tokens(
     const std::vector<DArgToken>& _tokens
 )
 {
-    parse::parser<DCommandPipeline, DArgToken> grammar =
+    parse::DParser<DCommandPipeline, DArgToken> grammar =
         build_command_parser();
 
-    parse::parse_state<DArgToken>  state(_tokens.data(),
+    parse::DParseState<DArgToken>  state(_tokens.data(),
                                          _tokens.size());
-    parse::parse_result<DCommandPipeline> outcome = grammar.parse(state);
+    parse::DParseResult<DCommandPipeline> outcome = grammar.parse(state);
 
     // the grammar took the tokens
     if (outcome.ok())

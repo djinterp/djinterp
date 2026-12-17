@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/cmake/test_dcmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/cmake/dcmake.h"  // corresponding header
 // std
@@ -30,11 +30,12 @@
 #include <stdlib.h>  // malloc, free
 #include <string.h>  // strcmp, strlen, strstr, memcmp
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names, d_fs_kind_of
+#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names,
+                                                            // d_fs_kind_of
 
 
-static int g_checks = 0;
-static int g_failed = 0;
+static int dj_internal_checks = 0;
+static int dj_internal_failed = 0;
 
 /**
  * @brief Counts one check, and names it when it fails.
@@ -49,12 +50,12 @@ d_tests_check(
     const char* _what
 )
 {
-    g_checks++;
+    dj_internal_checks++;
 
     // a failed check is named, so a green run says what it checked
     if (!_condition)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s\n",
                _what);
     }
@@ -91,10 +92,10 @@ d_tests_read(
         printf("  FAIL  %s: %s\n",
                _what,
                why);
-        g_failed++;
+        dj_internal_failed++;
     }
 
-    g_checks++;
+    dj_internal_checks++;
 
     return read;
 }
@@ -1073,8 +1074,9 @@ d_tests_whole(
     *_why = NULL;
 
     // each command: its name, its `(`, its arguments, its `)`
-    for (size_t which = 0; ( (!*_why)                        &&
-                             (which < _cmake->command_count) );
+    for (size_t which = 0;
+         ( (!*_why)                        &&
+           (which < _cmake->command_count) );
          ++which)
     {
         const struct dj_cmake_command* const command =
@@ -1105,7 +1107,8 @@ d_tests_whole(
 
         // its name holds no byte of another record
         for (size_t at = command->start;
-             at < (command->start + command->name_length); ++at)
+             at < (command->start + command->name_length);
+             ++at)
         {
             taken[at] = 1;
         }
@@ -1153,8 +1156,9 @@ d_tests_whole(
     }
 
     // each comment, within its command when it has one
-    for (size_t which = 0; ( (!*_why)                        &&
-                             (which < _cmake->comment_count) );
+    for (size_t which = 0;
+         ( (!*_why)                        &&
+           (which < _cmake->comment_count) );
          ++which)
     {
         const struct dj_cmake_comment* const comment =
@@ -1197,8 +1201,10 @@ d_tests_whole(
     }
 
     // and nothing else but space and line endings
-    for (size_t at = starts[0]; ( (!*_why)      &&
-                                  (at < length) ); ++at)
+    for (size_t at = starts[0];
+         ( (!*_why)      &&
+           (at < length) );
+         ++at)
     {
         const char byte = text[at];
 
@@ -1290,8 +1296,10 @@ d_tests_corpus_file(
     }
 
     // each command, by whether it pairs
-    for (size_t at = 0; ( (read)                     &&
-                          (at < cmake.command_count) ); ++at)
+    for (size_t at = 0;
+         ( (read)                     &&
+           (at < cmake.command_count) );
+         ++at)
     {
         // an unpaired block is counted, and named in a hand-written file
         if (cmake.commands[at].unpaired)
@@ -1457,8 +1465,10 @@ d_tests_print_passed(
         }
 
         // each item, bracketed
-        for (size_t at = 0, item = 0; ( (_print)       &&
-                                        (item < count) ); ++item)
+        for (size_t at = 0, item = 0;
+             ( (_print)       &&
+               (item < count) );
+             ++item)
         {
             printf("|[%s]",
                    &items[at]);
@@ -1508,8 +1518,10 @@ d_tests_values(
                                          sizeof(why));
 
     // each show(...) in turn
-    for (size_t at = 0; ( (read)                     &&
-                          (at < cmake.command_count) ); ++at)
+    for (size_t at = 0;
+         ( (read)                     &&
+           (at < cmake.command_count) );
+         ++at)
     {
         const struct dj_cmake_command* const command = &cmake.commands[at];
         size_t                               count   = 0;
@@ -1620,8 +1632,8 @@ main(
     d_tests_writing();
 
     printf("\n%d checks, %d failed\n",
-           g_checks,
-           g_failed);
+           dj_internal_checks,
+           dj_internal_failed);
 
-    return (g_failed == 0) ? 0 : 1;
+    return (dj_internal_failed == 0) ? 0 : 1;
 }

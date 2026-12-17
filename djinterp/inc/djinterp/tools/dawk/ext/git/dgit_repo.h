@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/tools/dawk/ext/git/dgit_repo.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -101,7 +101,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "./dgit_text.h"  // dj_git_text_values, dj_git_buffer
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t, int64_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
+                                                      // int64_t
 
 
 //==============================================================================

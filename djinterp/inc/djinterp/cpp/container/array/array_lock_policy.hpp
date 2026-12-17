@@ -1,19 +1,19 @@
 /*******************************************************************************
 * djinterp [container]                                     array_lock_policy.hpp
 *
-* The lock policy of the concurrent arrays.
+* The lock policy of the concurrent arrays, read from their options.
 *   DThreadsafeArray and DCowArray read their lock policy from their options
-* (DContainerOptLockPolicy<Policy>).  When the options name none, they take
+* (DContainerOptLockPolicy<Policy>). When the options name none, they take
 * D_CFG_CONTAINER_DEFAULT_LOCK_POLICY (DDefaultLockPolicy unless a project
 * changes it); when D_CFG_CONTAINER_REQUIRE_LOCK_POLICY is 1, they don't
-* compile, and the message names the option.  Both knobs live in
-* cfg_array.h; this header is the one place that reads them.
+* compile, and the message names the option. Both knobs live in cfg_array.h;
+* this header is the one place that reads them.
 *
 * HOW TO USE
 * ----------
-*   The array wrappers include it.  internal::resolve_lock_policy_t<Set> is
-* the lock policy for the option set Set; has_lock_policy_option<Set> says
-* whether Set names one.
+*   Included by threadsafe_array.hpp and cow_array.hpp; name a policy with
+* DContainerOptLockPolicy<P> in an array's options, and has_lock_policy_option
+* tells whether a pack names one.
 *
 * OPTIONS
 * -------
@@ -21,15 +21,15 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_CONTAINER_DEFAULT_LOCK_POLICY  the policy when none is named
-*   D_CFG_CONTAINER_REQUIRE_LOCK_POLICY  1: a policy must be named
-*   Both in cfg_array.h.
+*   D_CFG_CONTAINER_DEFAULT_LOCK_POLICY (cfg_array.h) names the lock policy used
+* when the options name none; with D_CFG_CONTAINER_REQUIRE_LOCK_POLICY at 1 an
+* array that names none does not compile. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/array/array_lock_policy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.05
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -53,9 +53,10 @@ TABLE OF CONTENTS
 // std
 #include <type_traits>  // std::integral_constant, std::is_same
 // djinterp
-#include "../../djinterp.hpp"            // framework root
-#include "../../sync/lock_policy.hpp"    // DDefaultLockPolicy
-#include "../container_options.hpp"      // DContainerAxis, container_axis_*
+#include "../../djinterp.hpp"          // framework root
+#include "../../sync/lock_policy.hpp"  // DDefaultLockPolicy
+#include "../container_options.hpp"    // DContainerAxis, container_axis_*
+// config
 #include "../../../config/cpp/container/array/cfg_array.h"  // the two knobs
 
 

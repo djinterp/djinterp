@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/cpp/util/lookup/lookup.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -143,7 +143,7 @@ NS_DJINTERP
 template<typename... Types>
 struct DTypePack
 {
-    static constexpr std::size_t size = sizeof...(Types);
+    static D_CONSTEXPR_VAR std::size_t size = sizeof...(Types);
 };
 
 // DValuePack
@@ -158,7 +158,7 @@ struct DTypePack
 template<auto... Values>
 struct DValuePack
 {
-    static constexpr std::size_t size = sizeof...(Values);
+    static D_CONSTEXPR_VAR std::size_t size = sizeof...(Values);
 };
 
 
@@ -191,7 +191,7 @@ struct value_pack_contains<Needle, First, Rest...>
 //   value: convenience alias.
 template<auto    Needle,
          auto... Haystack>
-inline constexpr bool value_pack_contains_v =
+D_CONSTEXPR_INLINE_VAR bool value_pack_contains_v =
     value_pack_contains<Needle, Haystack...>::value;
 
 // value_pack_unique
@@ -216,7 +216,7 @@ struct value_pack_unique<First, Rest...>
 // value_pack_unique_v
 //   value: convenience alias.
 template<auto... Haystack>
-inline constexpr bool value_pack_unique_v =
+D_CONSTEXPR_INLINE_VAR bool value_pack_unique_v =
     value_pack_unique<Haystack...>::value;
 
 
@@ -248,7 +248,7 @@ struct type_pack_contains<Needle, First, Rest...>
 //   value: convenience alias.
 template<typename    Needle,
          typename... Haystack>
-inline constexpr bool type_pack_contains_v =
+D_CONSTEXPR_INLINE_VAR bool type_pack_contains_v =
     type_pack_contains<Needle, Haystack...>::value;
 
 // type_pack_unique
@@ -271,7 +271,8 @@ struct type_pack_unique<First, Rest...>
 // type_pack_unique_v
 //   value: convenience alias.
 template<typename... Haystack>
-inline constexpr bool type_pack_unique_v = type_pack_unique<Haystack...>::value;
+D_CONSTEXPR_INLINE_VAR bool type_pack_unique_v =
+    type_pack_unique<Haystack...>::value;
 
 
 //==============================================================================
@@ -308,8 +309,8 @@ struct find_by_key<Needle>
 {
     using type = DLookupNotFound;
 
-    static constexpr bool        found = false;
-    static constexpr std::size_t index = lookup_npos;
+    static D_CONSTEXPR_VAR bool        found = false;
+    static D_CONSTEXPR_VAR std::size_t index = lookup_npos;
 };
 
 // recursive case
@@ -319,17 +320,17 @@ template<auto        Needle,
 struct find_by_key<Needle, Head, Tail...>
 {
 private:
-    static constexpr bool head_matches = (Head::key == Needle);
+    static D_CONSTEXPR_VAR bool head_matches = (Head::key == Needle);
 
     using next_t = find_by_key<Needle, Tail...>;
 
 public:
     using type = std::conditional_t<head_matches, Head, typename next_t::type>;
 
-    static constexpr bool found = ( (head_matches) ||
-                                    (next_t::found) );
+    static D_CONSTEXPR_VAR bool found = ( (head_matches) ||
+                                          (next_t::found) );
 
-    static constexpr std::size_t index =
+    static D_CONSTEXPR_VAR std::size_t index =
         head_matches
             ? 0
             : ( (next_t::index == lookup_npos)
@@ -368,7 +369,8 @@ struct contains_key<Needle, Head, Tail...>
 //   value: convenience alias.
 template<auto        Needle,
          typename... Entries>
-inline constexpr bool contains_key_v = contains_key<Needle, Entries...>::value;
+D_CONSTEXPR_INLINE_VAR bool contains_key_v =
+    contains_key<Needle, Entries...>::value;
 
 // key_index_of
 //   trait: returns the index of the first entry whose ::key
@@ -388,13 +390,13 @@ template<auto        Needle,
 struct key_index_of<Needle, Head, Tail...>
 {
 private:
-    static constexpr bool head_matches = (Head::key == Needle);
+    static D_CONSTEXPR_VAR bool head_matches = (Head::key == Needle);
 
-    static constexpr std::size_t tail_index =
+    static D_CONSTEXPR_VAR std::size_t tail_index =
         key_index_of<Needle, Tail...>::value;
 
 public:
-    static constexpr std::size_t value =
+    static D_CONSTEXPR_VAR std::size_t value =
         head_matches
             ? 0
             : ( (tail_index == lookup_npos)
@@ -406,7 +408,7 @@ public:
 //   value: convenience alias.
 template<auto        Needle,
          typename... Entries>
-inline constexpr std::size_t
+D_CONSTEXPR_INLINE_VAR std::size_t
 key_index_of_v = key_index_of<Needle, Entries...>::value;
 
 // keys_of
@@ -458,8 +460,8 @@ struct find_by_type_key<Needle>
 {
     using type = DLookupNotFound;
 
-    static constexpr bool        found = false;
-    static constexpr std::size_t index = lookup_npos;
+    static D_CONSTEXPR_VAR bool        found = false;
+    static D_CONSTEXPR_VAR std::size_t index = lookup_npos;
 };
 
 // recursive case
@@ -469,7 +471,7 @@ template<typename    Needle,
 struct find_by_type_key<Needle, Head, Tail...>
 {
 private:
-    static constexpr bool head_matches =
+    static D_CONSTEXPR_VAR bool head_matches =
         std::is_same<typename Head::key_type, Needle>::value;
 
     using next_t = find_by_type_key<Needle, Tail...>;
@@ -478,10 +480,10 @@ public:
     using type =
         std::conditional_t<head_matches, Head, typename next_t::type>;
 
-    static constexpr bool found = ( (head_matches) ||
-                                    (next_t::found) );
+    static D_CONSTEXPR_VAR bool found = ( (head_matches) ||
+                                          (next_t::found) );
 
-    static constexpr std::size_t index =
+    static D_CONSTEXPR_VAR std::size_t index =
         head_matches
             ? 0
             : ( (next_t::index == lookup_npos)
@@ -519,7 +521,7 @@ struct contains_type_key<Needle, Head, Tail...>
 //   value: convenience alias.
 template<typename    Needle,
          typename... Entries>
-inline constexpr bool contains_type_key_v =
+D_CONSTEXPR_INLINE_VAR bool contains_type_key_v =
     contains_type_key<Needle, Entries...>::value;
 
 // type_key_index_of
@@ -540,14 +542,14 @@ template<typename    Needle,
 struct type_key_index_of<Needle, Head, Tail...>
 {
 private:
-    static constexpr bool head_matches =
+    static D_CONSTEXPR_VAR bool head_matches =
         std::is_same<typename Head::key_type, Needle>::value;
 
-    static constexpr std::size_t tail_index =
+    static D_CONSTEXPR_VAR std::size_t tail_index =
         type_key_index_of<Needle, Tail...>::value;
 
 public:
-    static constexpr std::size_t value =
+    static D_CONSTEXPR_VAR std::size_t value =
         head_matches
             ? 0
             : ( (tail_index == lookup_npos)
@@ -559,7 +561,7 @@ public:
 //   value: convenience alias.
 template<typename    Needle,
          typename... Entries>
-inline constexpr std::size_t type_key_index_of_v =
+D_CONSTEXPR_INLINE_VAR std::size_t type_key_index_of_v =
     type_key_index_of<Needle, Entries...>::value;
 
 // type_keys_of
@@ -620,8 +622,8 @@ struct find_by_pred<Predicate>
 {
     using type = DLookupNotFound;
 
-    static constexpr bool        found = false;
-    static constexpr std::size_t index = lookup_npos;
+    static D_CONSTEXPR_VAR bool        found = false;
+    static D_CONSTEXPR_VAR std::size_t index = lookup_npos;
 };
 
 // recursive case
@@ -631,7 +633,7 @@ template<template<typename> typename Predicate,
 struct find_by_pred<Predicate, Head, Tail...>
 {
 private:
-    static constexpr bool head_matches = Predicate<Head>::value;
+    static D_CONSTEXPR_VAR bool head_matches = Predicate<Head>::value;
 
     using next_t = find_by_pred<Predicate, Tail...>;
 
@@ -639,10 +641,10 @@ public:
     using type =
         std::conditional_t<head_matches, Head, typename next_t::type>;
 
-    static constexpr bool found = ( (head_matches) ||
-                                    (next_t::found) );
+    static D_CONSTEXPR_VAR bool found = ( (head_matches) ||
+                                          (next_t::found) );
 
-    static constexpr std::size_t index =
+    static D_CONSTEXPR_VAR std::size_t index =
         head_matches
             ? 0
             : ( (next_t::index == lookup_npos)
@@ -681,7 +683,7 @@ struct contains_pred<Predicate, Head, Tail...>
 //   value: convenience alias.
 template<template<typename> typename Predicate,
          typename...                 Entries>
-inline constexpr bool contains_pred_v =
+D_CONSTEXPR_INLINE_VAR bool contains_pred_v =
     contains_pred<Predicate, Entries...>::value;
 
 // pred_index_of
@@ -702,13 +704,13 @@ template<template<typename> typename Predicate,
 struct pred_index_of<Predicate, Head, Tail...>
 {
 private:
-    static constexpr bool head_matches = Predicate<Head>::value;
+    static D_CONSTEXPR_VAR bool head_matches = Predicate<Head>::value;
 
-    static constexpr std::size_t tail_index =
+    static D_CONSTEXPR_VAR std::size_t tail_index =
         pred_index_of<Predicate, Tail...>::value;
 
 public:
-    static constexpr std::size_t value =
+    static D_CONSTEXPR_VAR std::size_t value =
         head_matches
             ? 0
             : ( (tail_index == lookup_npos)
@@ -720,7 +722,7 @@ public:
 //   value: convenience alias.
 template<template<typename> typename Predicate,
          typename...                 Entries>
-inline constexpr std::size_t pred_index_of_v =
+D_CONSTEXPR_INLINE_VAR std::size_t pred_index_of_v =
     pred_index_of<Predicate, Entries...>::value;
 
 
@@ -767,7 +769,7 @@ struct is_key_sorted<A, B, Rest...>
 // is_key_sorted_v
 //   value: convenience alias.
 template<typename... Entries>
-inline constexpr bool is_key_sorted_v = is_key_sorted<Entries...>::value;
+D_CONSTEXPR_INLINE_VAR bool is_key_sorted_v = is_key_sorted<Entries...>::value;
 
 // 8.2    DFindByKeyBsearch (value-key shorthand)
 //------------------------------------------------------------------------------
@@ -802,8 +804,8 @@ template<auto        Needle,
 struct DFindByKeyBsearch
 {
 #ifndef DJINTERP_NO_SORTED_ASSERT
-    static_assert(is_key_sorted_v<Entries...>,
-                  "find_by_key_bsearch requires Entries sorted by ::key.");
+    D_STATIC_ASSERT(is_key_sorted_v<Entries...>,
+                    "find_by_key_bsearch requires Entries sorted by ::key.");
 #endif
 
 private:
@@ -816,8 +818,8 @@ public:
 
     using type = typename engine::type;
 
-    static constexpr bool        found = engine::found;
-    static constexpr std::size_t index = engine::index;
+    static D_CONSTEXPR_VAR bool        found = engine::found;
+    static D_CONSTEXPR_VAR std::size_t index = engine::index;
 };
 
 // find_by_key_bsearch_t
@@ -897,9 +899,9 @@ template<template<typename, typename> typename Compare,
 struct DFindByTypeKeyBsearch
 {
 #ifndef DJINTERP_NO_SORTED_ASSERT
-    static_assert(internal::type_keys_sorted<Compare, Entries...>::value,
-                  "find_by_type_key_bsearch requires Entries sorted by "
-                  "::key_type under Compare.");
+    D_STATIC_ASSERT((internal::type_keys_sorted<Compare, Entries...>::value),
+                    "find_by_type_key_bsearch requires Entries sorted by "
+                    "::key_type under Compare.");
 #endif
 
 private:
@@ -912,8 +914,8 @@ public:
 
     using type = typename engine::type;
 
-    static constexpr bool        found = engine::found;
-    static constexpr std::size_t index = engine::index;
+    static D_CONSTEXPR_VAR bool        found = engine::found;
+    static D_CONSTEXPR_VAR std::size_t index = engine::index;
 };
 
 // find_by_type_key_bsearch_t

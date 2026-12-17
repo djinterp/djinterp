@@ -32,7 +32,7 @@
 * path:      /src/djinterp/cpp/util/compress/compress.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/cpp/util/compress/compress.hpp"  // corresponding header
@@ -100,10 +100,7 @@ bind_blob_sink(
     byte_blob* _out
 )
 {
-    dj_pack_sink sink;
-
-    sink.write   = &blob_sink_write;
-    sink.context = _out;
+    dj_pack_sink sink = { &blob_sink_write, _out };
 
     return sink;
 }
@@ -253,16 +250,15 @@ decompress_gzip_buffer(
     for (;;)
     {
         struct dj_gzip_header header = D_GZIP_HEADER_NONE;
-        status                s;
 
         _out.clear();
-        s = d_decompress_gzip_to_sink(_in,
-                                      _n,
-                                      &header,
-                                      &name[0],
-                                      name.size(),
-                                      bind_blob_sink(&_out),
-                                      0);
+        status s = d_decompress_gzip_to_sink(_in,
+                                             _n,
+                                             &header,
+                                             &name[0],
+                                             name.size(),
+                                             bind_blob_sink(&_out),
+                                             0);
 
         if (s != status_ok)
         {

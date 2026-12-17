@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/modules/net/c/starttls/starttls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -121,6 +121,9 @@ TABLE OF CONTENTS
 
 
 D_EXTERN_C_BEGIN
+
+// forward declarations
+struct dj_starttls_session;
 
 
 //==============================================================================
@@ -274,8 +277,6 @@ enum dj_starttls_reply
 
 // 1.2    Session
 //------------------------------------------------------------------------------
-struct dj_starttls_session;
-
 // 1.2.1
 // fn_starttls_on_upgrade
 //   typedef: called once, after a successful upgrade and before the upgrade

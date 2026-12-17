@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/cpp/filesys/file_tests_util.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // std
@@ -236,6 +236,69 @@ bool fs_test_contents_are(
     // file both register as a mismatch
     return ( (got == want) &&
              (std::memcmp(buf, _expect, want) == 0) );
+}
+
+long long fs_test_size_now(
+    const DPath& _p
+)
+{
+    if (!_p.valid())
+    {
+        return -1;
+    }
+
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    wchar_t       wide[4096];
+    HANDLE        handle;
+    LARGE_INTEGER size;
+    BOOL          known;
+
+    // the path is UTF-8; Windows takes it as UTF-16
+    if (::MultiByteToWideChar(CP_UTF8,
+                              MB_ERR_INVALID_CHARS,
+                              _p.c_str(),
+                              -1,
+                              wide,
+                              static_cast<int>(sizeof(wide) /
+                                               sizeof(wide[0]))) == 0)
+    {
+        return -1;
+    }
+
+    // attributes only: a stream holding the file unshared refuses readers
+    // and writers, never this
+    handle = ::CreateFileW(wide,
+                           FILE_READ_ATTRIBUTES,
+                           FILE_SHARE_READ  |
+                           FILE_SHARE_WRITE |
+                           FILE_SHARE_DELETE,
+                           nullptr,
+                           OPEN_EXISTING,
+                           FILE_ATTRIBUTE_NORMAL,
+                           nullptr);
+
+    if (handle == INVALID_HANDLE_VALUE)
+    {
+        return -1;
+    }
+
+    // the size the file has now, not the one its directory entry last noted
+    known = ::GetFileSizeEx(handle,
+                            &size);
+    ::CloseHandle(handle);
+
+    return known ? static_cast<long long>(size.QuadPart) : -1;
+#else
+    struct stat info;
+
+    if (::stat(_p.c_str(),
+               &info) != 0)
+    {
+        return -1;
+    }
+
+    return static_cast<long long>(info.st_size);
+#endif  // D_CFG_FILE_HAS_WIN32
 }
 
 bool fs_test_exists(

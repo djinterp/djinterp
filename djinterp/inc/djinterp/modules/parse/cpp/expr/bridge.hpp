@@ -6,11 +6,11 @@
 *   to_expression() builds v1's expression<OpId, Atom> from a v2 subtree,
 * iteratively, by the face's fold: each application through the caller's
 * `op_of`, each leaf through its `atom_of`, both given the node's
-* DNodeView. So math's folds, its simplifier and lane D's layout keep their
-* v1 term while math's parser moves to v2 (design 17.1, step 3). v1's term
-* is an alias no argument deduces through, so OpId and Atom are given:
-* to_expression<OpId, Atom>(...). A node a chain shares is built once, and
-* v1's nodes, held by shared pointer, share it too.
+* DNodeView. So math's folds, its simplifier and the document layout keep
+* their v1 term while math's parser moves to v2 (design 17.1, step 3).
+* v1's term is an alias no argument deduces through, so OpId and Atom are
+* given: to_expression<OpId, Atom>(...). A node a chain shares is built
+* once, and v1's nodes, held by shared pointer, share it too.
 *   from_operator_signature() defines a v1 table's operators in a v2
 * signature, for a language moving its table: prefix, infix and postfix
 * rows with their precedence (both bind the higher tighter), associativity,
@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expr/bridge.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -103,7 +103,7 @@ template<typename OpId,
 class DBridgeAlgebra
 {
 public:
-    using expression_type = ::djinterp::expression<OpId, Atom>;
+    using expression_type = ::djinterp::DExpression<OpId, Atom>;
 
     DBridgeAlgebra(
         OpOf&   _op_of,
@@ -154,7 +154,7 @@ to_expression(
     re_std::uint32_t                  _root,
     OpOf                              _op_of,
     AtomOf                            _atom_of,
-    ::djinterp::expression<OpId, Atom>& _out,
+    ::djinterp::DExpression<OpId, Atom>& _out,
     re_std::uint32_t                  _flags = 0u
 )
 {
@@ -181,8 +181,8 @@ template<typename OpId,
          typename IdOf>
 std::size_t
 from_operator_signature(
-    const ::djinterp::operator_signature<OpId,
-                                         ::djinterp::operator_descriptor,
+    const ::djinterp::DOperatorSignature<OpId,
+                                         ::djinterp::DOperatorDescriptor,
                                          Container>& _table,
     IdOf                                             _id_of,
     DSignature&                                      _out
@@ -192,40 +192,40 @@ from_operator_signature(
 
     for (const auto& row : _table.entries())
     {
-        const ::djinterp::operator_descriptor& d  = row.value;
+        const ::djinterp::DOperatorDescriptor& d  = row.value;
         const re_std::uint32_t                 id = _id_of(row.key);
         const unsigned char                    first =
-            (d.spelling) ? (unsigned char)d.spelling[0] : 0u;
+            (d.m_spelling) ? (unsigned char)d.m_spelling[0] : 0u;
         const bool                             word  =
             ( ( (first >= 'A') && (first <= 'Z') ) ||
               ( (first >= 'a') && (first <= 'z') ) ||
               (first == '_')                       ||
               (first >= 0x80u) );
         const re_std::uint16_t                 flags =
-            (re_std::uint16_t)( ((d.commutative) ? D_PARSE_EXPR_OP_COMMUTATIVE
+            (re_std::uint16_t)( ((d.m_commutative) ? D_PARSE_EXPR_OP_COMMUTATIVE
                                                  : 0u) |
-                                ((d.associative) ? D_PARSE_EXPR_OP_ASSOCIATIVE
+                                ((d.m_associative) ? D_PARSE_EXPR_OP_ASSOCIATIVE
                                                  : 0u) |
-                                ((d.idempotent) ? D_PARSE_EXPR_OP_IDEMPOTENT
+                                ((d.m_idempotent) ? D_PARSE_EXPR_OP_IDEMPOTENT
                                                 : 0u) |
                                 ((word) ? D_PARSE_EXPR_OP_WORD : 0u) );
         const re_std::uint8_t                  assoc =
-            (d.assoc == ::djinterp::DAssocLeft)  ? D_PARSE_EXPR_ASSOC_LEFT :
-            (d.assoc == ::djinterp::DAssocRight) ? D_PARSE_EXPR_ASSOC_RIGHT
+            (d.m_assoc == ::djinterp::DAssocLeft)  ? D_PARSE_EXPR_ASSOC_LEFT :
+            (d.m_assoc == ::djinterp::DAssocRight) ? D_PARSE_EXPR_ASSOC_RIGHT
                                                  : D_PARSE_EXPR_ASSOC_NONE;
 
-        if (d.fix == ::djinterp::DFixPrefix)
+        if (d.m_fix == ::djinterp::DFixPrefix)
         {
-            _out.prefix(id, (re_std::int32_t)d.precedence, d.spelling, flags);
+            _out.prefix(id, (re_std::int32_t)d.m_precedence, d.m_spelling, flags);
         }
-        else if (d.fix == ::djinterp::DFixInfix)
+        else if (d.m_fix == ::djinterp::DFixInfix)
         {
-            _out.infix(id, (re_std::int32_t)d.precedence, assoc, d.spelling,
+            _out.infix(id, (re_std::int32_t)d.m_precedence, assoc, d.m_spelling,
                        flags);
         }
-        else if (d.fix == ::djinterp::DFixPostfix)
+        else if (d.m_fix == ::djinterp::DFixPostfix)
         {
-            _out.postfix(id, (re_std::int32_t)d.precedence, d.spelling,
+            _out.postfix(id, (re_std::int32_t)d.m_precedence, d.m_spelling,
                          flags);
         }
         else

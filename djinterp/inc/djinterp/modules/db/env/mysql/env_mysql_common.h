@@ -17,6 +17,22 @@
 * reads. D_ENV_MYSQL_COMMON_* are the shared capability flags; with no client
 * library, all of them read 0.
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: env_mysql.h and env_mariadb.h include it, as does
+* mysql_common.hpp. Read D_ENV_MYSQL_COMMON_* with #if.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   Each vendor's own: cfg_env_mysql.h's D_CFG_ENV_USING_MYSQL and
+* D_CFG_ENV_MYSQL_C_PATH, and cfg_env_mariadb.h's D_CFG_ENV_USING_MARIADB and
+* D_CFG_ENV_MARIADB_C_PATH, say whether and from where the client headers are
+* included; both are 0 by default, and then every flag here reads 0.
+*
 *
 * path:      /inc/djinterp/modules/db/env/mysql/env_mysql_common.h
 * link(s):   TBA
@@ -146,9 +162,9 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_MYSQL_ENV_MYSQL_COMMON_H 1
 
 // djinterp
-#include "../../../../env/env.h"                                  // D_ENV_OS_ID
-#include "../../config/env/mariadb/cfg_env_mariadb.h"        // settings
-#include "../../config/env/mysql/cfg_env_mysql.h"            // settings
+#include "../../../../env/env.h"                       // D_ENV_OS_ID
+#include "../../config/env/mariadb/cfg_env_mariadb.h"  // settings
+#include "../../config/env/mysql/cfg_env_mysql.h"      // settings
 
 
 //==============================================================================

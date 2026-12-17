@@ -1,40 +1,52 @@
 /*******************************************************************************
 * djinterp [meta]                                               member_types.hpp
 *
-*   The framework's shared nested-TYPEDEF detectors - the concrete "does _Type
+* The shared detectors for a type's nested typedefs.
+*   The framework's shared nested-typedef detectors - the concrete "does _Type
 * expose a `::X` typedef?" traits that recur across more than one subsystem -
-* plus the "extract a typedef or fall back" helper.  Replaces member_traits.hpp.
-*
-*   WHAT MOVED, AND WHY:
-*   member_traits.hpp carried its own copy of the nested-typedef detection
-* macro (D_DEFINE_HAS_MEMBER_TYPE) and the extract-or-fallback macro
-* (D_DEFINE_MEMBER_TYPE_OR).  The detection macro differed from type_traits'
-* D_TRAIT_HAS_TYPE only by stripping cv-ref through clean_t first - a single
-* resolution difference, not a second mechanism.  Both macro families now live
-* once in trait_detect.hpp (the canonical D_TYPE_TRAIT_HAS_TYPE adopts the
-* clean_t behavior; D_TYPE_TRAIT_MEMBER_TYPE_OR is the extractor).  This header
-* keeps only the CONCRETE traits those macros produce.
-*
-*   SCOPE - typedef detectors only:
-*   These detect nested TYPE aliases.  Method and value/constexpr probes
+* plus the "extract a typedef or fall back" helper. Replaces member_traits.hpp.
+*   What moved, and why. member_traits.hpp carried its own copy of the
+* nested-typedef detection macro (D_DEFINE_HAS_MEMBER_TYPE) and the
+* extract-or-fallback macro (D_DEFINE_MEMBER_TYPE_OR). The detection macro
+* differed from type_traits' D_TRAIT_HAS_TYPE only by stripping cv-ref through
+* clean_t first - a single resolution difference, not a second mechanism. Both
+* macro families now live once in trait_detect.hpp (the canonical
+* D_TYPE_TRAIT_HAS_TYPE adopts the clean_t behavior; D_TYPE_TRAIT_MEMBER_TYPE_OR
+* is the extractor). This header keeps only the concrete traits those macros
+* produce.
+*   Scope - typedef detectors only:
+*   These detect nested type aliases. Method and value/constexpr probes
 * (has_size() callable, constexpr-evaluable size(), ...) are a different shape
 * and are container-domain; they live with their domain (container_traits.hpp),
-* not here.  The line this header holds is: a `::X` typedef that two or more
+* not here. The line this header holds is: a `::X` typedef that two or more
 * unrelated subsystems care about.
+*
+* HOW TO USE
+* ----------
+*   Include it and read has_value_type<T>::value and its siblings, or
+* pick_member_type to take a typedef or a fallback.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/member_types.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  shared nested-typedef detectors
+1.  SHARED NESTED-TYPEDEF DETECTORS
     -------------------------------
-2.  extract-a-typedef-or-fall-back
+2.  EXTRACT-A-TYPEDEF-OR-FALL-BACK
     ------------------------------
 */
 
@@ -47,18 +59,17 @@ TABLE OF CONTENTS
 #include "../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// std
-#include <type_traits>
-// djinterp
-#include "../djinterp.hpp"
-#include "./trait_detect.hpp"   // D_TYPE_TRAIT_HAS_TYPE, _MEMBER_TYPE_OR
 
+// std
+// djinterp
+#include "../djinterp.hpp"     // framework root
+#include "./trait_detect.hpp"  // D_TYPE_TRAIT_HAS_TYPE, _MEMBER_TYPE_OR
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  shared nested-typedef detectors
+// 1.  SHARED NESTED-TYPEDEF DETECTORS
 //==============================================================================
 //   Defining each here once means a fix to the detection idiom (in
 // trait_detect.hpp) propagates to every consumer instead of needing an edit
@@ -118,7 +129,7 @@ D_TYPE_TRAIT_HAS_TYPE(has_allocator_type, allocator_type)
 
 
 //==============================================================================
-// 2.  extract-a-typedef-or-fall-back
+// 2.  EXTRACT-A-TYPEDEF-OR-FALL-BACK
 //==============================================================================
 
 NS_INTERNAL

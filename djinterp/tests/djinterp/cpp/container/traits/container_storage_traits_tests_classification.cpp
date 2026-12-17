@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]         container_storage_traits_tests_classification.cpp
 *
-*   Section V - DContainerStorageClass, the assembled storage snapshot (the two
+*   Section 5 - DContainerStorageClass, the assembled storage snapshot (the two
 * raw signals, the resolved siting and its name, the exclusive and component
 * predicates, and the siting<->size coherence bit), checked member-for-member
 * against the standalone traits across a representative of every siting.  Two
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_storage_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp
@@ -111,7 +111,7 @@ bool tests_storage_variable_templates()
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-    // section-I signal companions
+    // section-1 signal companions
     D_STG_CHECK( (has_static_storage_signal_v<std::array<int, 4>>
                      == has_static_storage_signal<std::array<int, 4>>::value) );
     D_STG_CHECK( (has_dynamic_storage_signal_v<std::vector<int>>
@@ -120,7 +120,7 @@ bool tests_storage_variable_templates()
     D_STG_CHECK( (!has_static_storage_signal_v<std::vector<int>>) );
     D_STG_CHECK( (has_dynamic_storage_signal_v<std::set<int>>) );
 
-    // section-III predicate companions
+    // section-3 predicate companions
     D_STG_CHECK( (is_static_storage_container_v<std::array<int, 4>>
                      == is_static_storage_container<std::array<int, 4>>::value) );
     D_STG_CHECK( (is_dynamic_storage_container_v<std::vector<int>>
@@ -132,13 +132,13 @@ bool tests_storage_variable_templates()
     D_STG_CHECK( (is_static_storage_container_v<std::array<int, 4>>) );
     D_STG_CHECK( (!is_hybrid_storage_container_v<std::vector<int>>) );
 
-    // section-IV entailment companion
+    // section-4 entailment companion
     D_STG_CHECK( (static_storage_implies_constexpr_size_v<std::array<int, 4>>
                      == static_storage_implies_constexpr_size<std::array<int, 4>>::value) );
     D_STG_CHECK( (static_storage_implies_constexpr_size_v<std::vector<int>>) );
     D_STG_CHECK( (!static_storage_implies_constexpr_size_v<DOptinStaticNoSize>) );
 
-    // section-II enum companion
+    // section-2 enum companion
     D_STG_CHECK( (storage_duration_of_v<DHybridShape> == DStorageDuration::hybrid_storage) );
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES

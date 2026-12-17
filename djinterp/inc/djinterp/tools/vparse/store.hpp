@@ -24,7 +24,7 @@
 * path:      /inc/djinterp/tools/vparse/store.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -32,7 +32,7 @@ TABLE OF CONTENTS
 =================
 1.  SAVED RUNS
     ----------
-    1.  saved_run
+    1.  DSavedRun
 2.  OPERATIONS
     ----------
     1.  Saving
@@ -61,7 +61,7 @@ TABLE OF CONTENTS
 #include <string>      // std::string
 #include <vector>      // std::vector
 // vparse
-#include "./run.hpp"  // run_record, run_request, listing
+#include "./run.hpp"  // DRunRecord, DRunRequest, DListing
 
 
 namespace vparse
@@ -77,16 +77,16 @@ namespace workbench
 // 1.1    saved_run
 //------------------------------------------------------------------------------
 // 1.1.1
-// saved_run
+// DSavedRun
 //   struct: a run folder found on disk, described from its run.txt.
-struct saved_run
+struct DSavedRun
 {
-    std::filesystem::path folder;
-    std::string           session;
-    int                   id = 0;
-    std::string           frontend;
-    std::string           when;
-    std::string           result;
+    std::filesystem::path m_folder;
+    std::string           m_session;
+    int                   m_id = 0;
+    std::string           m_frontend;
+    std::string           m_when;
+    std::string           m_result;
 };
 
 
@@ -107,7 +107,7 @@ std::string session_name();
 // and adds or replaces its line in the session's index.tsv.
 //   @return the run folder, or an empty path with *_error set on failure.
 std::filesystem::path save_run(
-    const run_record&            _run,
+    const DRunRecord&            _run,
     const std::filesystem::path& _session,
     std::string*                 _error
 );
@@ -118,7 +118,7 @@ std::filesystem::path save_run(
 // list_saved
 //   function: every saved run under _root (sessions and runs), newest first.
 // A folder is a saved run if it holds a run.txt.
-std::vector<saved_run> list_saved(
+std::vector<DSavedRun> list_saved(
     const std::filesystem::path& _root
 );
 
@@ -128,7 +128,7 @@ std::vector<saved_run> list_saved(
 //   @return false with *_error set if the folder is not a readable run.
 bool load_request(
     const std::filesystem::path& _folder,
-    run_request&                 _request,
+    DRunRequest&                 _request,
     std::string*                 _error
 );
 
@@ -139,7 +139,7 @@ bool load_request(
 //   function: a listing as a text table - a header, a rule, one line per row,
 // columns aligned, no trailing spaces. An empty listing is its note.
 std::string listing_text(
-    const listing& _listing
+    const DListing& _listing
 );
 
 // 2.4    Files given by name

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                container_overlay_traits_tests_algebra.cpp
 *
-*   Section III - the overlay descriptor and its meet-semilattice algebra:
+*   Section 3 - the overlay descriptor and its meet-semilattice algebra:
 * overlay_top (the empty overlay worn by everything), is_order_blind (bears no
 * sigma), overlay_subsumes (the strength order: _a <= _b iff [_a] is contained in
 * [_b], i.e. _a is the MORE restrictive), and overlay_meet (the union of
@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_overlay_traits_tests_algebra.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

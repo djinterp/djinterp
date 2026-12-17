@@ -1,75 +1,73 @@
 /*******************************************************************************
 * djinterp [container]                           container_conversion_traits.hpp
 *
+* How a conversion from one container type to another stands.
 *   Conversion - the carrying of a container of one type to another - is an
-* operation FOUNDED on comparison: it is classified by the content level it
+* operation founded on comparison: it is classified by the content level it
 * preserves and by its definedness, exactly the readings of the comparison
-* model. This module reads a From -> To pair off the comparison profile and
-* the
+* model. This module reads a From -> To pair off the comparison profile and the
 * element relation and says how the conversion stands.
-*
-*   Four tiers, coarsest work to greatest, the maximum concern the pair
-* raises:
-*
-*     VIEW         a reinterpretation - no data moves.  From already offers
-*                  everything To asks: the same elements, the same content
-*                level
+*   Four tiers, coarsest work to greatest, the maximum concern the pair raises:
+*     view         a reinterpretation - no data moves. From already offers
+*                  everything To asks: the same elements, the same content level
 *                  and backing shape, a discipline no weaker (dropping a
-*                  restriction is free). A stronger thing read through a
-*                weaker
+*                  restriction is free). A stronger thing read through a weaker
 *                  interface.
-*
-*     CONSTRUCTIVE data moves but is preserved - an O(n)/O(n log n) build.  A
+*     constructive data moves but is preserved - an O(n)/O(n log n) build. A
 *                  differing backing (vector to list), a converting element
-*                copy,
-*                  or a lossless invariant added (unsorted to sorted, by the
-*                  monotone enumeration of Order).  Total, and faithful at the
-*                  level the two share.
-*
-*     LOSSY        the conversion FORGETS - it factors through a strict
-*                  coarsening. The canonical quotients: forget order (a
-*                sequence
+*                  copy, or a lossless invariant added (unsorted to sorted, by
+*                  the monotone enumeration of Order). Total, and faithful at
+*                  the level the two share.
+*     lossy        the conversion forgets - it factors through a strict
+*                  coarsening. The canonical quotients: forget order (a sequence
 *                  to a multiset), forget multiplicity (a multiset to a set,
 *                  i.e. deduplication). Adding a capacity bound is the guarded
 *                  case - defined only where the count already fits.
-*
-*     STRUCTURAL   a topology change - flat <-> hierarchical - a full
+*     structural   a topology change - flat <-> hierarchical - a full
 *                  reconstruction, not a level of the flat content hierarchy.
-*
-*   The tier obeys the discipline order of the model: a move toward a WEAKER
-* overlay is total and lossless (view or constructive), a move toward a
-* STRONGER
+*   The tier obeys the discipline order of the model: a move toward a weaker
+* overlay is total and lossless (view or constructive), a move toward a stronger
 * one is guarded (constructive, where the invariant holds) or collapsing
 * (lossy).
-*
-*   RELIABILITY.  ``No data moves'' needs the backing shape, which the profile
+*   Reliability. "No data moves" needs the backing shape, which the profile
 * alone does not carry - a vector and a list share a profile yet differ in
-* layout. VIEW therefore additionally requires an identical sequential layout,
+* layout. View therefore additionally requires an identical sequential layout,
 * the framework's backing-shape proxy; the distinction is a type-level
 * approximation, honest at the sequence layouts and conservative elsewhere.
+*   Portability. C++11 baseline; `_v` companions degrade with the language, as
+* elsewhere.
 *
-*   PORTABILITY:
-*   C++11 baseline; `_v` companions degrade with the language, as elsewhere.
+* HOW TO USE
+* ----------
+*   Include it and ask conversion_tier_of<From, To>, is_view_conversion,
+* is_lossless_conversion, is_lossy_conversion and the rest, or read
+* DConversionClass<From, To>.
 *
-*            container_conversion_traits.hpp
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/container_conversion_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.11.15
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Conversion tier
+1.  CONVERSION TIER
     ---------------
-2.  Construction-path detection
+2.  CONSTRUCTION-PATH DETECTION
     ---------------------------
-3.  Per-concern analysis
+3.  PER-CONCERN ANALYSIS
     --------------------
-4.  Conversion classification
+4.  CONVERSION CLASSIFICATION
     -------------------------
 */
 
@@ -83,24 +81,27 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>  // std::size_t
-#include <iterator>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <iterator>     // std::begin, std::end
+#include <type_traits>  // std::integral_constant, std::false_type
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"                       // clean_t, NS_*, feature macros
-#include "../../meta/trait_detect.hpp"              // D_VOID_T, detection macros
-#include "./container_comparison_traits.hpp"        // profile: native level, refinement
-#include "./element_relation_traits.hpp"            // elements_same / elements_convertible
-#include "./bounded_container_traits.hpp"           // is_bounded_container (capacity)
-#include "./ordered_container_traits.hpp"                 // sequential_layout_of (backing proxy)
+#include "../../djinterp.hpp"                 // framework root
+#include "../../meta/trait_detect.hpp"        // D_VOID_T, detection macros
+#include "./container_comparison_traits.hpp"  // profile: native level,
+                                              // refinement
+#include "./element_relation_traits.hpp"      // elements_same /
+                                              // elements_convertible
+#include "./bounded_container_traits.hpp"     // is_bounded_container (capacity)
+#include "./ordered_container_traits.hpp"     // sequential_layout_of (backing
+                                              // proxy)
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Conversion tier
+// 1.  CONVERSION TIER
 //==============================================================================
 
 // DConversionTier
@@ -118,7 +119,8 @@ enum class DConversionTier
 // conversion_tier_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
-const char* conversion_tier_name(
+const char*
+conversion_tier_name(
     DConversionTier _t
 ) noexcept
 {
@@ -131,19 +133,22 @@ const char* conversion_tier_name(
 
 
 //==============================================================================
-// 2.  Construction-path detection
+// 2.  CONSTRUCTION-PATH DETECTION
 //==============================================================================
 
 NS_INTERNAL
 
     // range_constructible_helper
     //   helper: To can be built from From's iterator range, To(begin, end).
-    template<typename To, typename From, typename = void>
+    template<typename To,
+             typename From,
+             typename = void>
     struct range_constructible_helper : std::false_type {};
     // range_constructible_helper specialization
     //   helper: the detected case - selected when the type exposes the
     // expression `To(...)`.
-    template<typename To, typename From>
+    template<typename To,
+             typename From>
     struct range_constructible_helper<To, From,
         D_VOID_T<decltype(To(
             std::begin(std::declval<const From&>()),
@@ -151,12 +156,15 @@ NS_INTERNAL
 
     // range_insertable_helper
     //   helper: To accepts From's range through insert(begin, end).
-    template<typename To, typename From, typename = void>
+    template<typename To,
+             typename From,
+             typename = void>
     struct range_insertable_helper : std::false_type {};
     // range_insertable_helper specialization
     //   helper: the detected case - selected when the type exposes the member
     // function `insert()`.
-    template<typename To, typename From>
+    template<typename To,
+             typename From>
     struct range_insertable_helper<To, From,
         D_VOID_T<decltype(std::declval<To&>().insert(
             std::begin(std::declval<const From&>()),
@@ -198,7 +206,7 @@ struct has_constructive_path
 
 
 //==============================================================================
-// 3.  Per-concern analysis
+// 3.  PER-CONCERN ANALYSIS
 //==============================================================================
 
 // elements_compatible
@@ -216,8 +224,8 @@ NS_INTERNAL
 
     // static_extent_helper
     //   helper: a type's compile-time extent, where it has one: a constant
-    // `extent` member (djinterp's convention), else std::tuple_size (std::array).
-    // `present` says whether there is one.
+    // `extent` member (djinterp's convention), else std::tuple_size
+    // (std::array). `present` says whether there is one.
     template<typename Type,
              typename = void>
     struct static_extent_tuple_helper
@@ -289,8 +297,7 @@ NS_END  // internal
 // conversion factors through a coarsening (forget order, forget multiplicity).
 // Both must have a content level: `none` means "not a container, or not
 // known" (std::forward_list has no size(), so no multiplicity), not the
-// coarsest rung, so a conversion into or out of it forgets nothing it can
-// name.
+// coarsest rung, so a conversion into or out of it forgets nothing it can name.
 template<typename From,
          typename To>
 struct conversion_forgets_content
@@ -347,7 +354,8 @@ NS_INTERNAL
     // while no path could build one from the other.  The identity stays a
     // view for any type.  The second: compile-time extents, where both have
     // one, are equal (static_extents_agree).
-    template<typename From, typename To>
+    template<typename From,
+             typename To>
     struct is_reinterpretation_helper
         : std::integral_constant<bool,
                 ( std::is_same<clean_t<From>, clean_t<To>>::value
@@ -378,7 +386,7 @@ NS_END  // internal
 
 
 //==============================================================================
-// 4.  Conversion classification
+// 4.  CONVERSION CLASSIFICATION
 //==============================================================================
 
 // conversion_tier_of
@@ -448,7 +456,8 @@ template<typename From,
 struct is_lossless_conversion
     : std::integral_constant<bool,
             conversion_tier_of<From, To>::value == DConversionTier::view
-         || conversion_tier_of<From, To>::value == DConversionTier::constructive>
+         || conversion_tier_of<From, To>::value ==
+                DConversionTier::constructive>
 {};
 
 // is_lossy_conversion

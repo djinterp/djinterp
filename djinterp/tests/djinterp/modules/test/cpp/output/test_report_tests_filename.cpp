@@ -11,23 +11,19 @@
 * the stakes on everything below: a bug here is not a wrong label in a report,
 * it is a file written somewhere unintended.
 *
-* AND THERE IS ONE
-* ----------------
-*   The expansion is six sequential replace_all passes over the pattern, and a
-* value substituted by an early pass is re-scanned by every later one.
-* Sanitization maps hostile characters to '_' but leaves braces alone - so a
-* module named "{title}" survives sanitization intact, is substituted into the
-* pattern by the {module} pass, and is then read as a placeholder by the {title}
-* pass that follows it.  The module name pulls in the report title.  Same for
-* {date}, {time}, and {ext}.
-*
-*   tests_report_expand_is_vulnerable_to_placeholder_injection demonstrates it.
+* AND THERE WAS ONE
+* -----------------
+*   The expansion was six sequential replace_all passes over the pattern, and
+* a value substituted by an early pass was re-scanned by every later one: a
+* module named "{title}" pulled in the report's title. It now reads the
+* pattern once (2026.12.12); tests_report_expand_does_not_read_a_value_as_a_
+* placeholder holds it so.
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/output/test_report_tests_filename.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // std
@@ -257,17 +253,11 @@ bool tests_report_sanitize_of_empty_is_empty()
 }
 
 // tests_report_sanitize_does_not_escape_braces
-//   THE INJECTION VECTOR, isolated.
-//
 //   '{' and '}' are not in the hostile set - reasonably enough, since they are
-//   legal
-// in a filename.  But the sanitized value is then substituted into a pattern
-// that is still being scanned for {placeholders} by five subsequent passes, so
-// surviving braces are not inert: they are live syntax.
-//
-//   See tests_report_expand_is_vulnerable_to_placeholder_injection for what
-//   that
-// buys an attacker (or a merely unlucky module name).
+// legal in a file name. When the expansion was six passes over the pattern,
+// that made surviving braces live syntax; it now reads the pattern once, so
+// they are inert: see
+// tests_report_expand_does_not_read_a_value_as_a_placeholder.
 bool tests_report_sanitize_does_not_escape_braces()
 {
     //   braces pass straight through, unescaped and unreplaced
@@ -573,113 +563,69 @@ bool tests_report_expand_repeats_a_placeholder()
     return true;
 }
 
-// tests_report_expand_is_vulnerable_to_placeholder_injection
-//   THE BUG.
+// tests_report_expand_does_not_read_a_value_as_a_placeholder
+//   the injection, closed (2026.12.12).
 //
-//   expand_report_file_name is six sequential replace_all passes, in this
-//   order:
-//
-//       1. {module}    <- value comes from user data, sanitized
-//       2. {title}     <- value comes from user data, sanitized
-//       3. {index}
-//       4. {date}
-//       5. {time}
-//       6. {ext}
-//
-//   Each pass rewrites the WHOLE string, including the text the earlier passes
-//   just
-// substituted into it.  replace_all_helper is non-recursive WITHIN a call, so
-// no single pass loops - but nothing stops pass 2 from reading what pass 1
-// wrote.
-//
-//   Sanitization does not save us, because '{' and '}' are not hostile
-//   characters:
-// a module named "{title}" is sanitized to "{title}" (unchanged) and
-// substituted verbatim into the pattern, where pass 2 promptly expands it.
-//
-//   So the MODULE NAME can inject any placeholder that is substituted after it:
-//
-//       module "{title}"  ->  the filename contains the report TITLE
-//       module "{date}"   ->  the filename contains the run DATE
-//       module "{ext}"    ->  the filename contains the EXTENSION
-//
-//   How bad is it?  Not a path traversal - the injected VALUES are themselves
-//   either
-// sanitized ({title}) or framework-controlled ({index}, {date}, {time}, {ext}),
-// so an attacker cannot smuggle a '/' through this door.  But it is a real
-// confused-deputy: a module name silently becomes something else, two modules
-// can COLLIDE onto one filename (overwriting each other's report), and the
-// mechanism is entirely invisible at the call site.
-//
-//   THE FIX is either to sanitize braces out of the substituted components (one
-// clause in the hostile set), or to expand the pattern in a SINGLE pass with a
-// real scanner - the same design the render layer already uses, and for exactly
-// this reason.
-bool tests_report_expand_is_vulnerable_to_placeholder_injection()
+//   expand_report_file_name was six sequential replace_all passes, and a
+// value substituted by an early pass was read again by every later one: a
+// module named "{title}" pulled in the report's title, and two modules could
+// collide onto one file name. It now reads the pattern once, with a scanner,
+// so a placeholder's text is never read as a placeholder in turn. C's
+// d_test_report_file_name reads it the same way, and the parity block holds
+// the two together.
+bool tests_report_expand_does_not_read_a_value_as_a_placeholder()
 {
-    // - a module named "{title}" pulls in the report title --------------------
+    // - a module named "{title}" stays its name ------------------------------
     D_RT_CHECK(dt::expand_report_file_name("{module}.{ext}",
                                            "{title}",      // the module's NAME
                                            0,
                                            "SECRET",       // the report's title
                                            "pdf") ==
-               "SECRET.pdf");  // <- the title, not the module
+               "{title}.pdf");
 
-    // - a module named "{ext}" pulls in the extension -------------------------
+    // - so do "{ext}" and "{index}" ------------------------------------------
     D_RT_CHECK(dt::expand_report_file_name("{module}.{ext}",
                                            "{ext}",
                                            0,
                                            "T",
                                            "pdf") ==
-               "pdf.pdf");
-
-    // - a module named "{index}" pulls in the index ---------------------------
+               "{ext}.pdf");
     D_RT_CHECK(dt::expand_report_file_name("{module}.{ext}",
                                            "{index}",
                                            42,
                                            "T",
                                            "pdf") ==
-               "42.pdf");
+               "{index}.pdf");
 
-    // - a module named "{date}" pulls in the live clock -----------------------
-    const std::string _dated =
-        dt::expand_report_file_name("{module}.{ext}", "{date}", 0, "T", "pdf");
+    // - and "{date}" does not read the clock ---------------------------------
+    D_RT_CHECK(dt::expand_report_file_name("{module}.{ext}",
+                                           "{date}",
+                                           0,
+                                           "T",
+                                           "pdf") ==
+               "{date}.pdf");
 
-    D_RT_CHECK(_dated.size() == 12u);                      // 8 digits + ".pdf"
-    D_RT_CHECK(is_digits(_dated.substr(0, 8)));
-    D_RT_CHECK(_dated.compare(0, 2, "20") == 0);  // ...it really is the date
-
-    // - the injection survives sanitization, which is why it works ------------
+    // - sanitizing leaves braces alone: the scanner is what closes it ---------
     D_RT_CHECK(dt::internal::sanitize_file_component_helper("{title}")
                == "{title}");
 
-    // - TWO MODULES CAN COLLIDE ONTO ONE FILENAME -----------------------------
-    //     the practical consequence: a document_per_module run writes both of
-    //     these
-    //   modules to the SAME path, and the second silently overwrites the first
+    // - two such modules no longer collide -----------------------------------
     const std::string _honest =
         dt::expand_report_file_name("{module}.{ext}", "pdf",    0, "T", "pdf");
-    const std::string _injected =
+    const std::string _braced =
         dt::expand_report_file_name("{module}.{ext}", "{ext}",  1, "T", "pdf");
 
-    D_RT_CHECK(_honest   == "pdf.pdf");
-    D_RT_CHECK(_injected == "pdf.pdf");
-    D_RT_CHECK(_honest == _injected);                      // <- a collision
+    D_RT_CHECK(_honest == "pdf.pdf");
+    D_RT_CHECK(_braced == "{ext}.pdf");
+    D_RT_CHECK(_honest != _braced);
 
-    // - the ORDER of the passes is what decides which way the injection runs
-    //     {module} is substituted FIRST, so it can reach every other
-    //     placeholder.
-    //   {ext} is substituted LAST, so it can reach none of them - an extension
-    //   named "{module}" stays literal.
+    // - an extension or a title holding a placeholder stays literal too ------
     D_RT_CHECK(
         dt::expand_report_file_name("x.{ext}", "core", 0, "T", "{module}") ==
-               "x.{module}");  // <- inert, not expanded
-
-    //   and {title} (pass 2) can reach {date}/{time}/{ext} but NOT {module}
-    //   (pass 1)
+               "x.{module}");
     D_RT_CHECK(
         dt::expand_report_file_name("{title}", "core", 0, "{module}", "pdf") ==
-               "{module}");  // <- inert: {module} already ran
+               "{module}");
 
     return true;
 }

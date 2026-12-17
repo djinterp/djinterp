@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/c/util/ostream/ostream_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./ostream_tests.h"  // corresponding header
 // std
@@ -73,14 +73,14 @@
 //   constant: the bytes a test sink holds.
 #define D_TESTS_OSTREAM_CAPACITY  (1u << 20)
 
-// d_tests_ostream_suite
+// dj_internal_tests_ostream_suite
 //   the suite being built, for the checks; set by d_tests_ostream_all.
-static struct dj_test_suite* d_tests_ostream_suite;
+static struct dj_test_suite* dj_internal_tests_ostream_suite;
 
-// d_tests_ostream_failures
+// dj_internal_tests_ostream_failures
 //   the checks that failed, so the differential test can stop at its first
 // failing run.
-static size_t d_tests_ostream_failures;
+static size_t dj_internal_tests_ostream_failures;
 
 /**
  * @brief Records one check against the open test, and counts it when it failed.
@@ -100,10 +100,10 @@ d_tests_ostream_check(
 {
     if (_ok == 0)
     {
-        ++d_tests_ostream_failures;
+        ++dj_internal_tests_ostream_failures;
     }
 
-    return d_test_suite_check(d_tests_ostream_suite,
+    return d_test_suite_check(dj_internal_tests_ostream_suite,
                               (_ok != 0),
                               _expression,
                               __FILE__,
@@ -211,9 +211,9 @@ d_tests_ostream_sink_close(
     return 1;
 }
 
-// d_tests_ostream_sink_ops
+// dj_internal_tests_ostream_sink_ops
 //   table: the test sink's operations.
-static const struct dj_ostream_ops d_tests_ostream_sink_ops =
+static const struct dj_ostream_ops dj_internal_tests_ostream_sink_ops =
 {
     sizeof(struct dj_ostream_ops),
     NULL,
@@ -307,7 +307,7 @@ d_tests_ostream_init(void)
     struct dj_tests_ostream_sink sink = d_tests_ostream_sink_new();
     struct dj_ostream            os;
     struct dj_pack_sink          none;
-    struct dj_ostream_ops        small = d_tests_ostream_sink_ops;
+    struct dj_ostream_ops        small = dj_internal_tests_ostream_sink_ops;
 
     none.write   = NULL;
     none.context = NULL;
@@ -386,7 +386,7 @@ d_tests_ostream_transport(void)
 
     (void)d_ostream_init(&os,
                          d_tests_ostream_as_pack(&sink),
-                         &d_tests_ostream_sink_ops,
+                         &dj_internal_tests_ostream_sink_ops,
                          D_OSTREAM_OWNS_CONTEXT);
     D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
                                                "ab") == 1);
@@ -465,7 +465,7 @@ d_tests_ostream_failure(void)
     sink.fail_errno = ENOSPC;
     (void)d_ostream_init(&os,
                          d_tests_ostream_as_pack(&sink),
-                         &d_tests_ostream_sink_ops,
+                         &dj_internal_tests_ostream_sink_ops,
                          D_OSTREAM_OWNS_CONTEXT);
     (void)d_ostream_set_buffer(&os,
                                buffer,
@@ -937,7 +937,7 @@ d_tests_ostream_doubles(void)
         if (setlocale(LC_NUMERIC,
                       locales[i]) == NULL)
         {
-            (void)d_test_suite_note(d_tests_ostream_suite,
+            (void)d_test_suite_note(dj_internal_tests_ostream_suite,
                                     "left out: locale %s not installed",
                                     locales[i]);
 
@@ -1241,9 +1241,9 @@ d_tests_ostream_spans(void)
     return true;
 }
 
-// d_tests_ostream_sink_calls
+// dj_internal_tests_ostream_sink_calls
 //   the number of times d_tests_ostream_half_write has been called.
-static size_t d_tests_ostream_sink_calls = 0u;
+static size_t dj_internal_tests_ostream_sink_calls = 0u;
 
 /**
  * @brief A sink's write that takes half of what it is offered, rounded down.
@@ -1253,7 +1253,7 @@ static size_t d_tests_ostream_sink_calls = 0u;
  * @param[in] _size     how many.
  * @return _size / 2.
  *
- * It counts its calls in d_tests_ostream_sink_calls.
+ * It counts its calls in dj_internal_tests_ostream_sink_calls.
  */
 static
 size_t
@@ -1265,7 +1265,7 @@ d_tests_ostream_half_write(
 {
     (void)_context;
     (void)_data;
-    ++d_tests_ostream_sink_calls;
+    ++dj_internal_tests_ostream_sink_calls;
 
     return _size / 2u;
 }
@@ -1349,14 +1349,14 @@ d_tests_ostream_sinks(void)
 
     sink.write                 = &d_tests_ostream_half_write;
     sink.context               = NULL;
-    d_tests_ostream_sink_calls = 0u;
+    dj_internal_tests_ostream_sink_calls = 0u;
     D_TESTS_OSTREAM_CHECK(d_sink_emit(sink,
                                       "abcd",
                                       4u) == 0);
     D_TESTS_OSTREAM_CHECK(d_sink_emit(sink,
                                       "abcd",
                                       0u) == 1);
-    D_TESTS_OSTREAM_CHECK(d_tests_ostream_sink_calls == 1u);
+    D_TESTS_OSTREAM_CHECK(dj_internal_tests_ostream_sink_calls == 1u);
 
     sink.write = NULL;
     D_TESTS_OSTREAM_CHECK(d_sink_emit(sink,
@@ -1703,7 +1703,7 @@ d_tests_ostream_append(void)
 
         if (torn != 0u)
         {
-            (void)d_test_suite_note(d_tests_ostream_suite,
+            (void)d_test_suite_note(dj_internal_tests_ostream_suite,
                                     "%lu of %lu %lu-byte records torn",
                                     (unsigned long)torn,
                                     (unsigned long)(2u * counts[k]),
@@ -1713,7 +1713,7 @@ d_tests_ostream_append(void)
 
     (void)remove(path);
 #else
-    (void)d_test_suite_skip(d_tests_ostream_suite,
+    (void)d_test_suite_skip(dj_internal_tests_ostream_suite,
                             "needs fork; run it on Windows once c/filesys "
                             "opens O_APPEND with FILE_APPEND_DATA");
 #endif
@@ -1798,7 +1798,7 @@ d_tests_ostream_console(void)
                            (info.is_binary_safe == 1) );
     (void)remove(path);
 #else
-    (void)d_test_suite_skip(d_tests_ostream_suite,
+    (void)d_test_suite_skip(dj_internal_tests_ostream_suite,
                             "not the POSIX console backend");
 #endif
 
@@ -1838,10 +1838,14 @@ d_tests_ostream_written64(void)
     (void)d_ostream_flush(&os);
     D_TESTS_OSTREAM_CHECK(os.wraps == 1u);
     D_TESTS_OSTREAM_CHECK(d_ostream_written(&os) == 290u);
+
+    // a size_t's range, 2^N, as two shifts of N/2: one shift of N is out of
+    // range where size_t is 64 bits wide, though that branch never runs there
+    const unsigned half  = (unsigned)(sizeof(size_t) * CHAR_BIT / 2u);
+    const uint64_t range = ((uint64_t)1 << half) << half;
+
     D_TESTS_OSTREAM_CHECK( (sizeof(size_t) >= sizeof(uint64_t)) ||
-                           (d_ostream_written64(&os) ==
-                            (((uint64_t)1 << (sizeof(size_t) * CHAR_BIT)) +
-                             290u)) );
+                           (d_ostream_written64(&os) == (range + 290u)) );
 
     return true;
 }
@@ -1865,7 +1869,7 @@ struct dj_tests_ostream_random_state
     int                          kind;
 };
 
-static uint64_t d_tests_ostream_rng = 0x9E3779B97F4A7C15ull;
+static uint64_t dj_internal_tests_ostream_rng = 0x9E3779B97F4A7C15ull;
 
 /**
  * @brief The next number of the tests' xorshift64* generator.
@@ -1878,11 +1882,11 @@ static
 uint64_t
 d_tests_ostream_next(void)
 {
-    d_tests_ostream_rng ^= d_tests_ostream_rng >> 12;
-    d_tests_ostream_rng ^= d_tests_ostream_rng << 25;
-    d_tests_ostream_rng ^= d_tests_ostream_rng >> 27;
+    dj_internal_tests_ostream_rng ^= dj_internal_tests_ostream_rng >> 12;
+    dj_internal_tests_ostream_rng ^= dj_internal_tests_ostream_rng << 25;
+    dj_internal_tests_ostream_rng ^= dj_internal_tests_ostream_rng >> 27;
 
-    return d_tests_ostream_rng * 0x2545F4914F6CDD1Dull;
+    return dj_internal_tests_ostream_rng * 0x2545F4914F6CDD1Dull;
 }
 
 /**
@@ -2132,7 +2136,7 @@ d_tests_ostream_random(void)
     const size_t   most    = 200000u;
     unsigned char* model   = (unsigned char*)malloc(most);
     char           bytes[300];
-    size_t         before  = d_tests_ostream_failures;
+    size_t         before  = dj_internal_tests_ostream_failures;
 
     for (size_t run = 0u; run < runs; ++run)
     {
@@ -2193,9 +2197,9 @@ d_tests_ostream_random(void)
         }
 
         // stop at the first failing run, so its output stays readable
-        if (d_tests_ostream_failures != before)
+        if (dj_internal_tests_ostream_failures != before)
         {
-            (void)d_test_suite_note(d_tests_ostream_suite,
+            (void)d_test_suite_note(dj_internal_tests_ostream_suite,
                                     "first failure in run %lu",
                                     (unsigned long)run);
 
@@ -2263,7 +2267,7 @@ d_tests_ostream_locale_case(
     if (strcmp(array,
                _expected) != 0)
     {
-        (void)d_test_suite_note(d_tests_ostream_suite,
+        (void)d_test_suite_note(dj_internal_tests_ostream_suite,
                                 "got [%s], expected [%s]",
                                 array,
                                 _expected);
@@ -2374,7 +2378,7 @@ d_tests_ostream_locales_named(
                                   names[i]) == 0)
         {
             D_TESTS_OSTREAM_CHECK(errno == ENOENT);
-            (void)d_test_suite_note(d_tests_ostream_suite,
+            (void)d_test_suite_note(dj_internal_tests_ostream_suite,
                                     "left out: locale %s not installed",
                                     names[i]);
 
@@ -2514,7 +2518,7 @@ d_tests_ostream_locales(void)
         D_TESTS_OSTREAM_CHECK(d_ostream_locale_init(&other,
                                                     "de_DE.UTF-8") == 0);
         D_TESTS_OSTREAM_CHECK(errno != 0);
-        (void)d_test_suite_note(d_tests_ostream_suite,
+        (void)d_test_suite_note(dj_internal_tests_ostream_suite,
                                 "no locale objects in this build: the C "
                                 "form only");
     }
@@ -2579,7 +2583,7 @@ d_tests_ostream_locale_race(void)
          (d_ostream_locale_init(&probe,
                                 "de_DE.UTF-8") == 0) )
     {
-        (void)d_test_suite_skip(d_tests_ostream_suite,
+        (void)d_test_suite_skip(dj_internal_tests_ostream_suite,
                                 "needs locale objects and de_DE.UTF-8");
 
         return true;
@@ -2632,13 +2636,13 @@ d_tests_ostream_locale_race(void)
 
     if (wrong != 0u)
     {
-        (void)d_test_suite_note(d_tests_ostream_suite,
+        (void)d_test_suite_note(dj_internal_tests_ostream_suite,
                                 "%lu of %d had another point",
                                 (unsigned long)wrong,
                                 D_TESTS_OSTREAM_RACE);
     }
 #else
-    (void)d_test_suite_skip(d_tests_ostream_suite,
+    (void)d_test_suite_skip(dj_internal_tests_ostream_suite,
                             "needs POSIX threads");
 #endif
 
@@ -2737,8 +2741,8 @@ d_tests_ostream_all(
 
     const char* block = NULL;
 
-    d_tests_ostream_suite    = _suite;
-    d_tests_ostream_failures = 0u;
+    dj_internal_tests_ostream_suite    = _suite;
+    dj_internal_tests_ostream_failures = 0u;
 
     (void)d_test_suite_module(_suite,
                               "ostream");
@@ -2764,7 +2768,7 @@ d_tests_ostream_all(
         (void)groups[i].run();
     }
 
-    d_tests_ostream_suite = NULL;
+    dj_internal_tests_ostream_suite = NULL;
 
     return;
 }

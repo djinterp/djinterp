@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests_integration.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // std
 #include <string>
@@ -31,24 +31,24 @@ bool tests_parse_integration_atomic_success()
 {
     const char* text = "42x";
 
-    dp::parse_state<char> state(text, 3u);
+    dp::DParseState<char> state(text, 3u);
 
     // the atomic parser consumes one digit and yields its value
-    dp::parse_result<int> first = pa_parse_digit(state);
+    dp::DParseResult<int> first = pa_parse_digit(state);
 
     D_PA_CHECK(first.ok());
     D_PA_CHECK(first.value() == 4);
 
     // exactly one element was consumed
-    D_PA_CHECK(state.offset == 1u);
+    D_PA_CHECK(state.m_offset == 1u);
     D_PA_CHECK(pa_remaining_text(state) == std::string("2x"));
 
     // a second parse continues from the advanced residual
-    dp::parse_result<int> second = pa_parse_digit(state);
+    dp::DParseResult<int> second = pa_parse_digit(state);
 
     D_PA_CHECK(second.ok());
     D_PA_CHECK(second.value() == 2);
-    D_PA_CHECK(state.offset == 2u);
+    D_PA_CHECK(state.m_offset == 2u);
     D_PA_CHECK(*state.current() == 'x');
 
     return true;
@@ -68,10 +68,10 @@ bool tests_parse_integration_failure_carries_offset()
 {
     const char* text = "x9";
 
-    dp::parse_state<char> state(text, 2u);
+    dp::DParseState<char> state(text, 2u);
 
     // the leading character is not a digit, so the parse fails in place
-    dp::parse_result<int> outcome = pa_parse_digit(state);
+    dp::DParseResult<int> outcome = pa_parse_digit(state);
 
     D_PA_CHECK(!outcome.ok());
     D_PA_CHECK(outcome.error().status() == dp::DParseStatusMalformed);
@@ -80,7 +80,7 @@ bool tests_parse_integration_failure_carries_offset()
     D_PA_CHECK(outcome.error().offset() == 0u);
 
     // and the residual is untouched: the parser consumed nothing
-    D_PA_CHECK(state.offset == 0u);
+    D_PA_CHECK(state.m_offset == 0u);
     D_PA_CHECK(*state.current() == 'x');
     D_PA_CHECK(!outcome.error().message().empty());
 
@@ -101,16 +101,16 @@ bool tests_parse_integration_end_of_input()
 {
     const char* text = "7";
 
-    dp::parse_state<char> state(text, 1u);
+    dp::DParseState<char> state(text, 1u);
 
     // consume the single available digit
-    dp::parse_result<int> first = pa_parse_digit(state);
+    dp::DParseResult<int> first = pa_parse_digit(state);
 
     D_PA_CHECK(first.ok());
     D_PA_CHECK(state.at_end());
 
     // the next parse hits end-of-input, a status distinct from malformed
-    dp::parse_result<int> at_end = pa_parse_digit(state);
+    dp::DParseResult<int> at_end = pa_parse_digit(state);
 
     D_PA_CHECK(!at_end.ok());
     D_PA_CHECK(at_end.error().status() == dp::DParseStatusEndOfInput);
@@ -118,11 +118,11 @@ bool tests_parse_integration_end_of_input()
 
     // the failure points at the terminal offset and consumes nothing
     D_PA_CHECK(at_end.error().offset() == 1u);
-    D_PA_CHECK(state.offset == 1u);
+    D_PA_CHECK(state.m_offset == 1u);
 
     // the same failure arises from a freshly-empty stream
-    dp::parse_state<char> empty(text, 0u);
-    dp::parse_result<int> immediate = pa_parse_digit(empty);
+    dp::DParseState<char> empty(text, 0u);
+    dp::DParseResult<int> immediate = pa_parse_digit(empty);
 
     D_PA_CHECK(!immediate.ok());
     D_PA_CHECK(immediate.error().status() == dp::DParseStatusEndOfInput);
@@ -146,26 +146,26 @@ bool tests_parse_integration_alt_restores_offset()
 {
     const char* text = "5";
 
-    dp::parse_state<char> state(text, 1u);
+    dp::DParseState<char> state(text, 1u);
 
     // the first alternative expects a letter and fails; pa_attempt rewinds
-    dp::parse_result<char> letter =
+    dp::DParseResult<char> letter =
         pa_attempt(state,
-                   [](dp::parse_state<char>& _s)
+                   [](dp::DParseState<char>& _s)
                    { return pa_parse_literal(_s, 'a'); });
 
     D_PA_CHECK(!letter.ok());
 
     // the residual is exactly where it began, so the next branch is fair
-    D_PA_CHECK(state.offset == 0u);
+    D_PA_CHECK(state.m_offset == 0u);
     D_PA_CHECK(*state.current() == '5');
 
     // the second alternative parses a digit from the restored position
-    dp::parse_result<int> digit = pa_parse_digit(state);
+    dp::DParseResult<int> digit = pa_parse_digit(state);
 
     D_PA_CHECK(digit.ok());
     D_PA_CHECK(digit.value() == 5);
-    D_PA_CHECK(state.offset == 1u);
+    D_PA_CHECK(state.m_offset == 1u);
 
     return true;
 }
@@ -185,23 +185,23 @@ bool tests_parse_integration_alt_keeps_offset_on_success()
 {
     const char* text = "a1";
 
-    dp::parse_state<char> state(text, 2u);
+    dp::DParseState<char> state(text, 2u);
 
     // the branch succeeds, so pa_attempt must NOT rewind
-    dp::parse_result<char> letter =
+    dp::DParseResult<char> letter =
         pa_attempt(state,
-                   [](dp::parse_state<char>& _s)
+                   [](dp::DParseState<char>& _s)
                    { return pa_parse_literal(_s, 'a'); });
 
     D_PA_CHECK(letter.ok());
     D_PA_CHECK(letter.value() == 'a');
 
     // the consumed element stays consumed
-    D_PA_CHECK(state.offset == 1u);
+    D_PA_CHECK(state.m_offset == 1u);
     D_PA_CHECK(*state.current() == '1');
 
     // and parsing continues from the committed residual
-    dp::parse_result<int> digit = pa_parse_digit(state);
+    dp::DParseResult<int> digit = pa_parse_digit(state);
 
     D_PA_CHECK(digit.ok());
     D_PA_CHECK(digit.value() == 1);
@@ -224,29 +224,29 @@ bool tests_parse_integration_sequence_consumes_residual()
 {
     const char* text = "1a2";
 
-    dp::parse_state<char> state(text, 3u);
+    dp::DParseState<char> state(text, 3u);
 
     // digit, then literal, then digit - a fixed three-symbol production
-    dp::parse_result<int> one = pa_parse_digit(state);
+    dp::DParseResult<int> one = pa_parse_digit(state);
 
     D_PA_CHECK(one.ok());
     D_PA_CHECK(one.value() == 1);
     D_PA_CHECK(state.remaining() == 2u);
 
-    dp::parse_result<char> mid = pa_parse_literal(state, 'a');
+    dp::DParseResult<char> mid = pa_parse_literal(state, 'a');
 
     D_PA_CHECK(mid.ok());
     D_PA_CHECK(mid.value() == 'a');
     D_PA_CHECK(state.remaining() == 1u);
 
-    dp::parse_result<int> two = pa_parse_digit(state);
+    dp::DParseResult<int> two = pa_parse_digit(state);
 
     D_PA_CHECK(two.ok());
     D_PA_CHECK(two.value() == 2);
 
     // the production consumed the entire residual
     D_PA_CHECK(state.at_end());
-    D_PA_CHECK(state.offset == 3u);
+    D_PA_CHECK(state.m_offset == 3u);
     D_PA_CHECK(pa_remaining_text(state).empty());
 
     return true;
@@ -266,16 +266,16 @@ code end to end.
 bool tests_parse_integration_overflow_status()
 {
     // a bounded number well within range parses cleanly
-    dp::parse_state<char> small_state("123", 3u);
-    dp::parse_result<int> small = pa_parse_number(small_state);
+    dp::DParseState<char> small_state("123", 3u);
+    dp::DParseResult<int> small = pa_parse_number(small_state);
 
     D_PA_CHECK(small.ok());
     D_PA_CHECK(small.value() == 123);
     D_PA_CHECK(small_state.at_end());
 
     // a number that grows past the accumulator bound fails with Overflow
-    dp::parse_state<char> big_state("99999", 5u);
-    dp::parse_result<int> big = pa_parse_number(big_state);
+    dp::DParseState<char> big_state("99999", 5u);
+    dp::DParseResult<int> big = pa_parse_number(big_state);
 
     D_PA_CHECK(!big.ok());
     D_PA_CHECK(big.error().status() == dp::DParseStatusOverflow);
@@ -286,8 +286,8 @@ bool tests_parse_integration_overflow_status()
     D_PA_CHECK(big.error().offset() <= 5u);
 
     // the largest in-range value (exactly the bound) is accepted
-    dp::parse_state<char> edge_state("9999", 4u);
-    dp::parse_result<int> edge = pa_parse_number(edge_state);
+    dp::DParseState<char> edge_state("9999", 4u);
+    dp::DParseResult<int> edge = pa_parse_number(edge_state);
 
     D_PA_CHECK(edge.ok());
     D_PA_CHECK(edge.value() == 9999);
@@ -310,16 +310,16 @@ bool tests_parse_integration_monadic_chain()
 {
     const char* text = "8";
 
-    dp::parse_state<char> state(text, 1u);
+    dp::DParseState<char> state(text, 1u);
 
     // parse a digit, then map and bind on the base carrier the parse
     // returns; the callables use the base result, per the pinned limitation
-    pa_fn::result<int, dp::parse_error> chained =
+    pa_fn::result<int, dp::DParseError> chained =
         pa_parse_digit(state)
             .map([](const int& _v) { return _v + 1; })
             .and_then([](const int& _v)
                       {
-                          return pa_fn::ok<int, dp::parse_error>(_v * 10);
+                          return pa_fn::ok<int, dp::DParseError>(_v * 10);
                       });
 
     D_PA_CHECK(chained.is_ok());
@@ -331,7 +331,7 @@ bool tests_parse_integration_monadic_chain()
     // a match at the end of the chain reads the final value
     std::string rendered = chained.match(
         [](const int& _v) { return std::string("n=") + std::to_string(_v); },
-        [](const dp::parse_error&) { return std::string("failed"); });
+        [](const dp::DParseError&) { return std::string("failed"); });
 
     D_PA_CHECK(rendered == std::string("n=90"));
 
@@ -353,20 +353,20 @@ bool tests_parse_integration_error_propagates_untouched()
 {
     const char* text = "z";
 
-    dp::parse_state<char> state(text, 1u);
+    dp::DParseState<char> state(text, 1u);
 
     int map_calls  = 0;
     int bind_calls = 0;
 
     // the parse fails at the first character; the chain must not run its
     // callables and must carry the failure straight through
-    pa_fn::result<int, dp::parse_error> outcome =
+    pa_fn::result<int, dp::DParseError> outcome =
         pa_parse_digit(state)
             .map([&map_calls](const int& _v) { ++map_calls; return _v; })
             .and_then([&bind_calls](const int& _v)
                       {
                           ++bind_calls;
-                          return pa_fn::ok<int, dp::parse_error>(_v);
+                          return pa_fn::ok<int, dp::DParseError>(_v);
                       });
 
     D_PA_CHECK(outcome.is_err());
@@ -379,7 +379,7 @@ bool tests_parse_integration_error_propagates_untouched()
     D_PA_CHECK(!outcome.error().message().empty());
 
     // and the input was not consumed by the failed parse
-    D_PA_CHECK(state.offset == 0u);
+    D_PA_CHECK(state.m_offset == 0u);
 
     return true;
 }
@@ -407,7 +407,7 @@ bool tests_parse_integration_traits_drive_the_stream()
     // a stream whose element type came from the trait
     const std::string source("246");
 
-    dp::parse_state<minor_type> state(source.data(), source.size());
+    dp::DParseState<minor_type> state(source.data(), source.size());
 
     // fold the digits the same way the major type would be built up
     major_type   rebuilt;
@@ -417,7 +417,7 @@ bool tests_parse_integration_traits_drive_the_stream()
 
     while (!state.at_end())
     {
-        dp::parse_result<int> digit = pa_parse_digit(state);
+        dp::DParseResult<int> digit = pa_parse_digit(state);
 
         D_PA_CHECK(digit.ok());
 

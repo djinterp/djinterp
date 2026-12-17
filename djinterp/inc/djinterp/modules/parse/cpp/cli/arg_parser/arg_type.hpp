@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_type.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -70,12 +70,12 @@ TABLE OF CONTENTS
          8.  is_complex
          9.  is_optional
          10. DTextAbilities / DWideAbilities
-         11. number_category
-         12. stream_abilities
+         11. DNumberCategory
+         12. DStreamAbilities
          13. duration_of
          14. kind_of / is_kind
     2.  Failures
-         1.  conversion_failure
+         1.  DConversionFailure
     3.  Conversions
          1.  first_value / is_separator / quiet_context
          2.  DStringAssign / string_convert / string_format
@@ -141,7 +141,7 @@ TABLE OF CONTENTS
 #include "../../../../../env/env.h"             // language levels,
                                           // D_ENV_HAS_LONG_LONG
 #include "../../../env/cli/arg_parser/env_arg_parser.h"              // D_ENV_ARG_PARSER_WIDE_NATIVE
-#include "./arg_common.hpp"               // status, text, guard, scratch
+#include "./arg_common.hpp"               // DStatus, DText, guard, DScratch
 #include "../../../c/cli/arg_parser/arg_argv.h"                                     // d_arg_wide_from_utf8,
                                           // d_arg_utf8_from_wide
 #include "../../../c/cli/arg_parser/arg_type.h"                                     // dj_arg_type, dj_arg_builtin,
@@ -258,8 +258,8 @@ const char* type_name();
  *         status_code::conversion_error, status_code::out_of_memory.
  */
 template<typename Type>
-status convert(
-    const text& _value,
+DStatus convert(
+    const DText& _value,
     Type&       _target
 );
 /**
@@ -272,9 +272,9 @@ status convert(
  * @return a status, as convert(value, target)'s.
  */
 template<typename Type>
-status convert(
-    const text&         _value,
-    integer_rule::value _rule,
+DStatus convert(
+    const DText&         _value,
+    DIntegerRule::value _rule,
     Type&               _target
 );
 /**
@@ -288,7 +288,7 @@ status convert(
  *         grow.
  */
 template<typename Type>
-status to_text(
+DStatus to_text(
     const Type&  _value,
     std::string& _out
 );
@@ -818,7 +818,7 @@ D_LONG_LONG_DIAG_POP
 
     template<typename Type,
              typename String>
-    struct string_abilities
+    struct DStringAbilities
     {
         enum
         {
@@ -833,7 +833,7 @@ D_LONG_LONG_DIAG_POP
 
     template<typename Type,
              typename String>
-    struct string_abilities
+    struct DStringAbilities
     {
         static char (&from_probe(const Type& _value))[1];
         static char (&from_probe(...))[2];
@@ -856,14 +856,14 @@ D_LONG_LONG_DIAG_POP
 
     template<typename Type>
     struct DTextAbilities
-        : public string_abilities<Type, std::string>
+        : public DStringAbilities<Type, std::string>
     {};
 
 #if (D_INTERNAL_ARG_PARSER_WIDE_ARGV == 1)
 
     template<typename Type>
     struct DWideAbilities
-        : public string_abilities<Type, std::wstring>
+        : public DStringAbilities<Type, std::wstring>
     {};
 
 #else
@@ -884,7 +884,7 @@ D_LONG_LONG_DIAG_POP
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
     // 3.1.11
-    // number_category
+    // DNumberCategory
     //   trait: from C++11, how a type that is neither text nor a number of the
     //   C library's is made from a number, as `value`: CLI11's
     //   number_constructible (both), integer_constructible (an `int`) and
@@ -892,7 +892,7 @@ D_LONG_LONG_DIAG_POP
     //   neither - C++20 would make `struct { int x, y; }` from an `int`, as
     //   CLI11 then does - so that it is read with its stream operators at
     //   every level.
-    struct number_kind
+    struct DNumberKind
     {
         enum value
         {
@@ -914,7 +914,7 @@ D_LONG_LONG_DIAG_POP
     };
 
     template<typename Type>
-    struct number_category
+    struct DNumberCategory
     {
         enum
         {
@@ -923,17 +923,17 @@ D_LONG_LONG_DIAG_POP
             from_double = ( (std::is_constructible<Type, double>::value) &&
                             (!aggregate_of<Type>::value) ),
             value       = (from_int && from_double)
-                          ? number_kind::both
+                          ? DNumberKind::both
                           : from_int
-                            ? number_kind::integer
+                            ? DNumberKind::integer
                             : from_double
-                              ? number_kind::real
-                              : number_kind::none
+                              ? DNumberKind::real
+                              : DNumberKind::none
         };
     };
 
     // 3.1.12
-    // stream_abilities
+    // DStreamAbilities
     //   trait: whether Type is read with operator>>, as `readable`, and
     //   written with operator<<, as `writable`: CLI11's is_istreamable and
     //   is_ostreamable, from C++11. Below, both are assumed, as the stream
@@ -973,7 +973,7 @@ D_LONG_LONG_DIAG_POP
     };
 
     template<typename Type>
-    struct stream_abilities
+    struct DStreamAbilities
     {
         enum
         {
@@ -985,7 +985,7 @@ D_LONG_LONG_DIAG_POP
 #else
 
     template<typename Type>
-    struct stream_abilities
+    struct DStreamAbilities
     {
         enum
         {
@@ -1033,7 +1033,7 @@ D_LONG_LONG_DIAG_POP
     //   std::string and a std::wstring is made from the wide one where the
     //   system's own text is wide (D_ENV_ARG_PARSER_WIDE_NATIVE), as CLI11
     //   makes it under MSVC, so that UTF-8 becomes a Windows path exactly.
-    struct type_kind
+    struct DTypeKind
     {
         enum value
         {
@@ -1067,8 +1067,8 @@ D_LONG_LONG_DIAG_POP
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
         enum
         {
-            value = (static_cast<int>(number_category<Type>::value) !=
-                     static_cast<int>(number_kind::none))
+            value = (static_cast<int>(DNumberCategory<Type>::value) !=
+                     static_cast<int>(DNumberKind::none))
         };
 #else
         enum { value = 0 };
@@ -1092,26 +1092,26 @@ D_LONG_LONG_DIAG_POP
         enum
         {
             value = (builtin_of<Type>::value >= 0)
-                    ? type_kind::builtin
+                    ? DTypeKind::builtin
                     : (is_container<Type>::value == 1)
-                      ? type_kind::container
+                      ? DTypeKind::container
                       : (enum_of<Type>::value == 1)
-                        ? type_kind::enumeration
+                        ? DTypeKind::enumeration
                         : (DTupleAccess<Type>::size > 0)
-                          ? type_kind::tuple
+                          ? DTypeKind::tuple
                           : (is_complex<Type>::value == 1)
-                            ? type_kind::complex
+                            ? DTypeKind::complex
                             : (is_optional<Type>::value == 1)
-                              ? type_kind::optional
+                              ? DTypeKind::optional
                               : (narrow_of<Type>::value == 1)
-                                ? type_kind::text_like
+                                ? DTypeKind::text_like
                                 : (DWideAbilities<Type>::from == 1)
-                                  ? type_kind::wide_text
+                                  ? DTypeKind::wide_text
                                   : (duration_of<Type>::value == 1)
-                                    ? type_kind::duration
+                                    ? DTypeKind::duration
                                     : (number_of<Type>::value == 1)
-                                      ? type_kind::number_like
-                                      : type_kind::stream
+                                      ? DTypeKind::number_like
+                                      : DTypeKind::stream
         };
     };
 
@@ -1129,19 +1129,19 @@ NS_END  // internal
 NS_INTERNAL
 
     // 3.2.1
-    // conversion_failure
+    // DConversionFailure
     //   class: the handler of guard for a converter or a writer: memory that
     //   ran out is status_code::out_of_memory, as the C library reports a
     //   refused allocation; any other exception is a conversion error, its
     //   what(), when it holds anything, kept as the reason when the
     //   conversion asked for one.
-    class conversion_failure
+    class DConversionFailure
     {
     public:
         typedef int result_type;
 
         explicit
-        conversion_failure(
+        DConversionFailure(
             const ::dj_arg_convert_context* _context
         ) D_NOEXCEPT;
 
@@ -1169,12 +1169,12 @@ NS_INTERNAL
     //   for reasons, for a conversion tried as one way among others, whose
     //   failure is no error - the configured integer rule without a
     //   context. None allocates or fails.
-    text first_value(
+    DText first_value(
         const ::dj_pack_text* _values,
         std::size_t           _count
     ) D_NOEXCEPT;
     bool is_separator(
-        const text& _value
+        const DText& _value
     ) D_NOEXCEPT;
     ::dj_arg_convert_context quiet_context(
         const ::dj_arg_convert_context* _context
@@ -1275,7 +1275,7 @@ NS_INTERNAL
     );
     template<typename Type>
     int stream_parse(
-        const text& _value,
+        const DText& _value,
         Type&       _target
     );
 
@@ -1462,8 +1462,8 @@ NS_INTERNAL
     {
         DTupleDescription();
 
-        std::string  name;
-        ::dj_arg_type descriptor;
+        std::string  m_name;
+        ::dj_arg_type m_descriptor;
 
     private:
         D_DELETED_FN(DTupleDescription(const DTupleDescription& _other))
@@ -1496,15 +1496,15 @@ NS_INTERNAL
 
     private:
         bool part(
-            const text&                   _value,
+            const DText&                   _value,
             typename Complex::value_type& _out
         ) const;
         bool imaginary(
-            text                          _value,
+            DText                          _value,
             typename Complex::value_type& _out
         ) const;
         bool one(
-            const text&                   _value,
+            const DText&                   _value,
             typename Complex::value_type& _real,
             typename Complex::value_type& _imag
         ) const;
@@ -1706,22 +1706,22 @@ NS_INTERNAL
     };
     template<typename Type,
              bool Able>
-    struct from_int
+    struct DFromInt
     {
         static
         bool store(
-            const text&                     _value,
+            const DText&                     _value,
             Type&                           _target,
             const ::dj_arg_convert_context& _context
         );
     };
 
     template<typename Type>
-    struct from_int<Type, false>
+    struct DFromInt<Type, false>
     {
         static
         bool store(
-            const text&                     _value,
+            const DText&                     _value,
             Type&                           _target,
             const ::dj_arg_convert_context& _context
         ) D_NOEXCEPT;
@@ -1729,22 +1729,22 @@ NS_INTERNAL
 
     template<typename Type,
              bool Able>
-    struct from_double
+    struct DFromDouble
     {
         static
         bool store(
-            const text&                     _value,
+            const DText&                     _value,
             Type&                           _target,
             const ::dj_arg_convert_context& _context
         );
     };
 
     template<typename Type>
-    struct from_double<Type, false>
+    struct DFromDouble<Type, false>
     {
         static
         bool store(
-            const text&                     _value,
+            const DText&                     _value,
             Type&                           _target,
             const ::dj_arg_convert_context& _context
         ) D_NOEXCEPT;
@@ -1756,7 +1756,7 @@ NS_INTERNAL
     {
         static
         int store(
-            const text& _value,
+            const DText& _value,
             Type&       _target
         );
     };
@@ -1766,7 +1766,7 @@ NS_INTERNAL
     {
         static
         int store(
-            const text& _value,
+            const DText& _value,
             Type&       _target
         ) D_NOEXCEPT;
     };
@@ -1920,7 +1920,7 @@ NS_INTERNAL
     //   made UTF-8, else as the std::string it converts to, else not at all
     //   - DWideFormatter's `get()` giving the function, or NULL.
     int widen_text(
-        const text&   _text,
+        const DText&   _text,
         std::wstring& _out
     );
     int narrow_text(
@@ -2073,17 +2073,17 @@ NS_INTERNAL
     //   holds after a parse is valid until the next parse, clear or release,
     //   as the descriptor's are.
     template<>
-    struct default_traits<text>
+    struct default_traits<DText>
     {
         static
         const ::dj_arg_type* descriptor() D_NOEXCEPT;
         static
         void* target(
-            text& _value
+            DText& _value
         ) D_NOEXCEPT;
         static
         const void* source(
-            const text& _value
+            const DText& _value
         ) D_NOEXCEPT;
     };
 
@@ -2274,7 +2274,7 @@ NS_INTERNAL
     struct default_traits<
                Type,
                typename enable_if<
-                   (is_kind<Type, type_kind::tuple>::value)>::type>
+                   (is_kind<Type, DTypeKind::tuple>::value)>::type>
         : public DValueAddress<Type>
     {
         // The description, names and descriptor, made the first time it is
@@ -2284,7 +2284,7 @@ NS_INTERNAL
         {
             static const DTupleDescription<Type> DESCRIPTION;
 
-            return &DESCRIPTION.descriptor;
+            return &DESCRIPTION.m_descriptor;
         }
     };
 
@@ -2296,7 +2296,7 @@ NS_INTERNAL
     struct default_traits<
                Type,
                typename enable_if<
-                   (is_kind<Type, type_kind::complex>::value)>::type>
+                   (is_kind<Type, DTypeKind::complex>::value)>::type>
         : public DValueAddress<Type>
     {
         // A descriptor of constants: one or two values, written as streamed.
@@ -2330,7 +2330,7 @@ NS_INTERNAL
     struct default_traits<
                Type,
                typename enable_if<
-                   (is_kind<Type, type_kind::text_like>::value)>::type>
+                   (is_kind<Type, DTypeKind::text_like>::value)>::type>
         : public DValueAddress<Type>
     {
         // Converted as text, written as the std::string it becomes, or not.
@@ -2368,7 +2368,7 @@ NS_INTERNAL
     struct default_traits<
                Type,
                typename enable_if<
-                   (is_kind<Type, type_kind::number_like>::value)>::type>
+                   (is_kind<Type, DTypeKind::number_like>::value)>::type>
         : public DValueAddress<Type>
     {
         // Converted through the numbers it is made from, written as streamed,
@@ -2378,14 +2378,14 @@ NS_INTERNAL
         {
             static const ::dj_arg_type DESCRIPTOR =
             {
-                (static_cast<int>(number_category<Type>::value) ==
-                 static_cast<int>(number_kind::integer))
+                (static_cast<int>(DNumberCategory<Type>::value) ==
+                 static_cast<int>(DNumberKind::integer))
                 ? "INT"
                 : "FLOAT",
                 &number_convert<Type>,
                 DStreamFormatter<
                     Type,
-                    (stream_abilities<Type>::writable != 0)>::get(),
+                    (DStreamAbilities<Type>::writable != 0)>::get(),
                 D_NULLPTR,
                 sizeof(Type),
                 1,
@@ -2407,7 +2407,7 @@ NS_INTERNAL
     struct default_traits<
                Type,
                typename enable_if<
-                   (is_kind<Type, type_kind::duration>::value)>::type>
+                   (is_kind<Type, DTypeKind::duration>::value)>::type>
         : public DValueAddress<Type>
     {
         // Converted and written as their counts; named as a number-like type
@@ -2417,8 +2417,8 @@ NS_INTERNAL
         {
             static const ::dj_arg_type DESCRIPTOR =
             {
-                (static_cast<int>(number_category<Type>::value) ==
-                 static_cast<int>(number_kind::integer))
+                (static_cast<int>(DNumberCategory<Type>::value) ==
+                 static_cast<int>(DNumberKind::integer))
                 ? "INT"
                 : "FLOAT",
                 &duration_convert<Type>,
@@ -2449,7 +2449,7 @@ NS_INTERNAL
     struct default_traits<
                Type,
                typename enable_if<
-                   (is_kind<Type, type_kind::optional>::value)>::type>
+                   (is_kind<Type, DTypeKind::optional>::value)>::type>
         : public DValueAddress<Type>
     {
         // The held type's descriptor, read for its name, sizes, count and
@@ -2508,7 +2508,7 @@ NS_INTERNAL
     struct default_traits<
                Type,
                typename enable_if<
-                   (is_kind<Type, type_kind::wide_text>::value)>::type>
+                   (is_kind<Type, DTypeKind::wide_text>::value)>::type>
         : public DValueAddress<Type>
     {
         // Converted as wide text, written as the UTF-8 of the std::wstring it
@@ -2603,12 +2603,12 @@ const char* type_name()
 // with a rule, a context holding it and nothing else.
 template<typename Type>
 inline
-status convert(
-    const text& _value,
+DStatus convert(
+    const DText& _value,
     Type&       _target
 )
 {
-    return status(d_arg_convert(type_traits<Type>::descriptor(),
+    return DStatus(d_arg_convert(type_traits<Type>::descriptor(),
                                 &_value,
                                 1u,
                                 type_traits<Type>::target(_target),
@@ -2617,9 +2617,9 @@ status convert(
 
 template<typename Type>
 inline
-status convert(
-    const text&         _value,
-    integer_rule::value _rule,
+DStatus convert(
+    const DText&         _value,
+    DIntegerRule::value _rule,
     Type&               _target
 )
 {
@@ -2627,7 +2627,7 @@ status convert(
                                               D_NULLPTR,
                                               D_NULLPTR };
 
-    return status(d_arg_convert(type_traits<Type>::descriptor(),
+    return DStatus(d_arg_convert(type_traits<Type>::descriptor(),
                                 &_value,
                                 1u,
                                 type_traits<Type>::target(_target),
@@ -2638,12 +2638,12 @@ status convert(
 //   d_arg_format into a string sink.
 template<typename Type>
 inline
-status to_text(
+DStatus to_text(
     const Type&  _value,
     std::string& _out
 )
 {
-    return status(d_arg_format(type_traits<Type>::descriptor(),
+    return DStatus(d_arg_format(type_traits<Type>::descriptor(),
                                type_traits<Type>::source(_value),
                                string_sink(_out)));
 }
@@ -2655,14 +2655,14 @@ status to_text(
 // own failures. The reason is appended only when there is a buffer for it,
 // and an append that fails leaves the status as it is.
 inline
-internal::conversion_failure::conversion_failure(
+internal::DConversionFailure::DConversionFailure(
     const ::dj_arg_convert_context* _context
 ) D_NOEXCEPT
     : m_context(_context)
 {}
 
 inline
-int internal::conversion_failure::operator()(
+int internal::DConversionFailure::operator()(
     const std::exception* _exception,
     bool                  _out_of_memory
 ) const
@@ -2693,20 +2693,20 @@ int internal::conversion_failure::operator()(
 //   The first value or nothing; empty or "%%"; the context's rule and
 // option, without its buffer.
 inline
-text internal::first_value(
+DText internal::first_value(
     const ::dj_pack_text* _values,
     std::size_t           _count
 ) D_NOEXCEPT
 {
     return ( (_count == 0u) ||
              (_values == D_NULLPTR) )
-           ? text()
-           : text(_values[0]);
+           ? DText()
+           : DText(_values[0]);
 }
 
 inline
 bool internal::is_separator(
-    const text& _value
+    const DText& _value
 ) D_NOEXCEPT
 {
     return ( (_value.empty()) ||
@@ -2746,7 +2746,7 @@ internal::DStringAssign::DStringAssign(
 inline
 int internal::DStringAssign::operator()() const
 {
-    const text value = internal::first_value(m_values,
+    const DText value = internal::first_value(m_values,
                                              m_count);
 
     // an empty value is the empty string, which needs no pointer
@@ -2777,7 +2777,7 @@ int internal::string_convert(
     return internal::guard(internal::DStringAssign(_values,
                                                    _count,
                                                    _target),
-                           internal::conversion_failure(_context));
+                           internal::DConversionFailure(_context));
 }
 
 inline
@@ -2816,7 +2816,7 @@ template<typename Type>
 inline
 int internal::DStreamRead<Type>::operator()() const
 {
-    const text value = internal::first_value(m_values,
+    const DText value = internal::first_value(m_values,
                                              m_count);
 
     // an empty value is the type's value-initialized object
@@ -2834,7 +2834,7 @@ int internal::DStreamRead<Type>::operator()() const
 template<typename Type>
 inline
 int internal::stream_parse(
-    const text& _value,
+    const DText& _value,
     Type&       _target
 )
 {
@@ -2870,7 +2870,7 @@ int internal::stream_convert(
     return internal::guard(internal::DStreamRead<Type>(_values,
                                                        _count,
                                                        _target),
-                           internal::conversion_failure(_context));
+                           internal::DConversionFailure(_context));
 }
 
 // internal::DStreamWrite / stream_format
@@ -2912,7 +2912,7 @@ int internal::stream_format(
 
     return internal::guard(internal::DStreamWrite<Type>(_value,
                                                         _sink),
-                           internal::conversion_failure(D_NULLPTR));
+                           internal::DConversionFailure(D_NULLPTR));
 }
 
 // internal::DContainerFill / container_convert
@@ -2969,7 +2969,7 @@ int internal::DContainerFill<Container>::single(
     // no values, or "{}" alone, is the empty container
     if ( (m_count == 0u) ||
          ( (m_count == 1u) &&
-           (text(m_values[0]) == "{}") ) )
+           (DText(m_values[0]) == "{}") ) )
     {
         m_target->swap(filled);
 
@@ -2977,7 +2977,7 @@ int internal::DContainerFill<Container>::single(
     }
 
     const bool skip_remaining = ( (m_count == 2u)                  &&
-                                  (text(m_values[0]) == "{}")      &&
+                                  (DText(m_values[0]) == "{}")      &&
                                   (internal::is_separator(m_values[1])) );
 
     // each value an element, converted as its own type converts
@@ -3124,7 +3124,7 @@ int internal::container_convert(
                                                                _count,
                                                                _target,
                                                                _context),
-                           internal::conversion_failure(_context));
+                           internal::DConversionFailure(_context));
 }
 
 // internal::container_format
@@ -3516,7 +3516,7 @@ int internal::tuple_convert(
                                                        _count,
                                                        _target,
                                                        _context),
-                           internal::conversion_failure(_context));
+                           internal::DConversionFailure(_context));
 }
 
 template<typename Tuple>
@@ -3571,18 +3571,18 @@ void internal::tuple_shape(
 template<typename Tuple>
 inline
 internal::DTupleDescription<Tuple>::DTupleDescription()
-    : name()
+    : m_name()
 {
     int minimum = 0;
     int maximum = 0;
 
-    internal::tuple_shape<Tuple>(name,
+    internal::tuple_shape<Tuple>(m_name,
                                  minimum,
                                  maximum);
 
     const ::dj_arg_type made =
     {
-        name.c_str(),
+        m_name.c_str(),
         internal::DTupleConverter<
             Tuple,
             (internal::DTupleAccess<Tuple>::writable != 0)>::get(),
@@ -3595,7 +3595,7 @@ internal::DTupleDescription<Tuple>::DTupleDescription()
         0u
     };
 
-    descriptor = made;
+    m_descriptor = made;
 }
 
 // internal::DComplexFill / complex_convert
@@ -3621,7 +3621,7 @@ internal::DComplexFill<Complex>::DComplexFill(
 template<typename Complex>
 inline
 bool internal::DComplexFill<Complex>::part(
-    const text&                   _value,
+    const DText&                   _value,
     typename Complex::value_type& _out
 ) const
 {
@@ -3640,7 +3640,7 @@ bool internal::DComplexFill<Complex>::part(
 template<typename Complex>
 inline
 bool internal::DComplexFill<Complex>::imaginary(
-    text                          _value,
+    DText                          _value,
     typename Complex::value_type& _out
 ) const
 {
@@ -3649,7 +3649,7 @@ bool internal::DComplexFill<Complex>::imaginary(
          ( (_value[_value.size() - 1u] == 'i') ||
            (_value[_value.size() - 1u] == 'j') ) )
     {
-        _value = text(_value.data(),
+        _value = DText(_value.data(),
                       _value.size() - 1u);
     }
 
@@ -3668,12 +3668,12 @@ int internal::DComplexFill<Complex>::operator()() const
 
     // two values: the real part and the imaginary
     if ( (m_count >= 2u) &&
-         (!text(m_values[1]).empty()) )
+         (!DText(m_values[1]).empty()) )
     {
         // either part not a number is no conversion
-        if ( (!part(text(m_values[0]),
+        if ( (!part(DText(m_values[0]),
                     real)) ||
-             (!imaginary(text(m_values[1]),
+             (!imaginary(DText(m_values[1]),
                          imag)) )
         {
             return D_ARG_ERROR_CONVERSION;
@@ -3685,7 +3685,7 @@ int internal::DComplexFill<Complex>::operator()() const
         return D_ARG_OK;
     }
 
-    const text value = internal::first_value(m_values,
+    const DText value = internal::first_value(m_values,
                                              m_count);
 
     // an empty value is zero, as CLI11's lexical_assign makes it
@@ -3714,7 +3714,7 @@ int internal::DComplexFill<Complex>::operator()() const
 template<typename Complex>
 inline
 bool internal::DComplexFill<Complex>::one(
-    const text&                   _value,
+    const DText&                   _value,
     typename Complex::value_type& _real,
     typename Complex::value_type& _imag
 ) const
@@ -3741,10 +3741,10 @@ bool internal::DComplexFill<Complex>::one(
     // a real part and an imaginary one
     if (sign < _value.size())
     {
-        return ( (part(text(_value.data(),
+        return ( (part(DText(_value.data(),
                             sign),
                        _real)) &&
-                 (imaginary(text(_value.data() + sign,
+                 (imaginary(DText(_value.data() + sign,
                                  _value.size() - sign),
                             _imag)) );
     }
@@ -3774,7 +3774,7 @@ int internal::complex_convert(
                                                            _count,
                                                            _target,
                                                            _context),
-                           internal::conversion_failure(_context));
+                           internal::DConversionFailure(_context));
 }
 
 // internal::DTextAssign / text_like_convert
@@ -3868,7 +3868,7 @@ int internal::text_like_convert(
     return internal::guard(internal::DTextAssign<Type>(_values,
                                                        _count,
                                                        _target),
-                           internal::conversion_failure(_context));
+                           internal::DConversionFailure(_context));
 }
 
 // internal::DTextWrite / text_like_format
@@ -3906,7 +3906,7 @@ int internal::text_like_format(
 
     return internal::guard(internal::DTextWrite<Type>(_value,
                                                       _sink),
-                           internal::conversion_failure(D_NULLPTR));
+                           internal::DConversionFailure(D_NULLPTR));
 }
 
 // internal::DTupleConverter / DStreamConverter / DStreamFormatter /
@@ -3996,7 +3996,7 @@ template<typename Type>
 inline
 int internal::DNumberFill<Type>::operator()() const
 {
-    const text value = internal::first_value(m_values,
+    const DText value = internal::first_value(m_values,
                                              m_count);
 
     // an empty value is the type's value-initialized object
@@ -4010,13 +4010,13 @@ int internal::DNumberFill<Type>::operator()() const
     const ::dj_arg_convert_context quiet = internal::quiet_context(m_context);
 
     // an `int`, then a `double`, as the type is made from them
-    if ( (internal::from_int<Type,
-                             (internal::number_category<Type>::from_int != 0)>::
+    if ( (internal::DFromInt<Type,
+                             (internal::DNumberCategory<Type>::from_int != 0)>::
               store(value,
                     *m_target,
                     quiet)) ||
-         (internal::from_double<Type,
-                                (internal::number_category<Type>::from_double
+         (internal::DFromDouble<Type,
+                                (internal::DNumberCategory<Type>::from_double
                                  != 0)>::
               store(value,
                     *m_target,
@@ -4026,7 +4026,7 @@ int internal::DNumberFill<Type>::operator()() const
     }
 
     return internal::DFromStream<Type,
-                                 (internal::stream_abilities<Type>::readable
+                                 (internal::DStreamAbilities<Type>::readable
                                   != 0)>::store(value,
                                                 *m_target);
 }
@@ -4037,8 +4037,8 @@ int internal::DNumberFill<Type>::operator()() const
 template<typename Type,
          bool Able>
 inline
-bool internal::from_int<Type, Able>::store(
-    const text&                     _value,
+bool internal::DFromInt<Type, Able>::store(
+    const DText&                     _value,
     Type&                           _target,
     const ::dj_arg_convert_context& _context
 )
@@ -4062,8 +4062,8 @@ bool internal::from_int<Type, Able>::store(
 
 template<typename Type>
 inline
-bool internal::from_int<Type, false>::store(
-    const text&                     _value,
+bool internal::DFromInt<Type, false>::store(
+    const DText&                     _value,
     Type&                           _target,
     const ::dj_arg_convert_context& _context
 ) D_NOEXCEPT
@@ -4078,8 +4078,8 @@ bool internal::from_int<Type, false>::store(
 template<typename Type,
          bool Able>
 inline
-bool internal::from_double<Type, Able>::store(
-    const text&                     _value,
+bool internal::DFromDouble<Type, Able>::store(
+    const DText&                     _value,
     Type&                           _target,
     const ::dj_arg_convert_context& _context
 )
@@ -4103,8 +4103,8 @@ bool internal::from_double<Type, Able>::store(
 
 template<typename Type>
 inline
-bool internal::from_double<Type, false>::store(
-    const text&                     _value,
+bool internal::DFromDouble<Type, false>::store(
+    const DText&                     _value,
     Type&                           _target,
     const ::dj_arg_convert_context& _context
 ) D_NOEXCEPT
@@ -4120,7 +4120,7 @@ template<typename Type,
          bool Able>
 inline
 int internal::DFromStream<Type, Able>::store(
-    const text& _value,
+    const DText& _value,
     Type&       _target
 )
 {
@@ -4131,7 +4131,7 @@ int internal::DFromStream<Type, Able>::store(
 template<typename Type>
 inline
 int internal::DFromStream<Type, false>::store(
-    const text& _value,
+    const DText& _value,
     Type&       _target
 ) D_NOEXCEPT
 {
@@ -4157,7 +4157,7 @@ int internal::number_convert(
                                                        _count,
                                                        _target,
                                                        _context),
-                           internal::conversion_failure(_context));
+                           internal::DConversionFailure(_context));
 }
 
 // internal::DDurationFill / duration_convert
@@ -4184,7 +4184,7 @@ int internal::DDurationFill<Duration>::operator()() const
 {
     typedef typename internal::duration_of<Duration>::count_type count_type;
 
-    const text value = internal::first_value(m_values,
+    const DText value = internal::first_value(m_values,
                                              m_count);
 
     // an empty value is the type's value-initialized object
@@ -4229,7 +4229,7 @@ int internal::duration_convert(
                                                              _count,
                                                              _target,
                                                              _context),
-                           internal::conversion_failure(_context));
+                           internal::DConversionFailure(_context));
 }
 
 // internal::DDurationWrite / duration_format
@@ -4269,7 +4269,7 @@ int internal::duration_format(
 
     return internal::guard(internal::DDurationWrite<Duration>(_value,
                                                               _sink),
-                           internal::conversion_failure(D_NULLPTR));
+                           internal::DConversionFailure(D_NULLPTR));
 }
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -4340,7 +4340,7 @@ int internal::optional_convert(
                                                              _count,
                                                              _target,
                                                              _context),
-                           internal::conversion_failure(_context));
+                           internal::DConversionFailure(_context));
 }
 
 template<typename Optional>
@@ -4375,7 +4375,7 @@ int internal::view_convert(
     const ::dj_arg_convert_context* _context
 ) D_NOEXCEPT
 {
-    const text value = internal::first_value(_values,
+    const DText value = internal::first_value(_values,
                                              _count);
 
     (void)_type;
@@ -4415,7 +4415,7 @@ int internal::view_format(
 // then written.
 inline
 int internal::widen_text(
-    const text&   _text,
+    const DText&   _text,
     std::wstring& _out
 )
 {
@@ -4444,7 +4444,7 @@ int internal::narrow_text(
     ::dj_pack_sink      _sink
 )
 {
-    internal::scratch written;
+    internal::DScratch written;
     const int         result = d_arg_utf8_from_wide(_text.data(),
                                                     _text.size(),
                                                     written.get());
@@ -4513,7 +4513,7 @@ int internal::wide_like_convert(
     return internal::guard(internal::DWideAssign<Type>(_values,
                                                        _count,
                                                        _target),
-                           internal::conversion_failure(_context));
+                           internal::DConversionFailure(_context));
 }
 
 // internal::DWideWrite / wide_like_format / DWideFormatter
@@ -4551,7 +4551,7 @@ int internal::wide_like_format(
 
     return internal::guard(internal::DWideWrite<Type>(_value,
                                                       _sink),
-                           internal::conversion_failure(D_NULLPTR));
+                           internal::DConversionFailure(D_NULLPTR));
 }
 
 template<typename Type,
@@ -4589,10 +4589,10 @@ const ::dj_arg_type* internal::default_traits<Type, Enable>::descriptor() D_NOEX
         "TEXT",
         internal::DStreamConverter<
             Type,
-            (internal::stream_abilities<Type>::readable != 0)>::get(),
+            (internal::DStreamAbilities<Type>::readable != 0)>::get(),
         internal::DStreamFormatter<
             Type,
-            (internal::stream_abilities<Type>::writable != 0)>::get(),
+            (internal::DStreamAbilities<Type>::writable != 0)>::get(),
         D_NULLPTR,
         sizeof(Type),
         1,
@@ -4612,7 +4612,7 @@ void* internal::default_traits<Type, Enable>::target(
 ) D_NOEXCEPT
 {
     D_INTERNAL_ARG_ASSERT_DEPENDENT(
-        (internal::stream_abilities<Type>::readable != 0),
+        (internal::DStreamAbilities<Type>::readable != 0),
         "a type an option converts into needs operator>>, or "
         "type_traits of its own" );
 
@@ -4632,22 +4632,22 @@ const void* internal::default_traits<Type, Enable>::source(
 // internal::default_traits<text>
 //   The TEXT descriptor; the dj_pack_text the text derives from.
 inline
-const ::dj_arg_type* internal::default_traits<text>::descriptor() D_NOEXCEPT
+const ::dj_arg_type* internal::default_traits<DText>::descriptor() D_NOEXCEPT
 {
     return d_arg_type_builtin(D_ARG_BUILTIN_TEXT);
 }
 
 inline
-void* internal::default_traits<text>::target(
-    text& _value
+void* internal::default_traits<DText>::target(
+    DText& _value
 ) D_NOEXCEPT
 {
     return static_cast< ::dj_pack_text*>(&_value);
 }
 
 inline
-const void* internal::default_traits<text>::source(
-    const text& _value
+const void* internal::default_traits<DText>::source(
+    const DText& _value
 ) D_NOEXCEPT
 {
     return static_cast<const ::dj_pack_text*>(&_value);

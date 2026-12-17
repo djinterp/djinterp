@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                 container_traits_tests_classification.cpp
 *
-*   Section XVI - DContainerClass, the combined snapshot uniting this header's
+*   Section 13 - DContainerClass, the combined snapshot uniting this header's
 * own axes with the re-exported ones.  These checks assert, member-for-member,
 * the axes this header OWNS (lifetime via is_compile_time, the interval-aware
 * bounds, the legacy storage split, uniqueness/multiplicity, and underlying vs
@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

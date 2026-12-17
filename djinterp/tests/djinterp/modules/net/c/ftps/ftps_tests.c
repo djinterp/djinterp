@@ -10,9 +10,9 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
-#include "./ftps_tests.h"  // the suite
+#include "./ftps_tests.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t
@@ -59,7 +59,7 @@ d_tests_ftps_held(
 
 // D_TESTS_FTPS_CHECK
 //   macro: one check of the open test, recorded with its condition's text,
-// file and line.
+// file and line.  A macro, so that the text and the line are the caller's.
 #define D_TESTS_FTPS_CHECK(c)                                                  \
     d_tests_ftps_held(d_test_suite_check(g_suite,                              \
                                          ((c) ? true : false),                 \

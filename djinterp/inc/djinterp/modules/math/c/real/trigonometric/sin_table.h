@@ -52,7 +52,8 @@ TABLE OF CONTENTS
 #include "../../precision/fixed_point.h"     // d_internal_math_exp_fixed_*_dbl,
                                              // d_internal_math_exp_pow2_dbl
 #include "../../core/float_order.h"          // d_internal_math_binade_of_dbl
-#include "../../core/math_common.h"          // D_MATH_FN, D_MATH_DBL_EVAL_WIDE
+#include "../../core/math_common.h"          // D_CONSTEXPR_CPP14_INLINE,
+                                             // D_MATH_DBL_EVAL_WIDE
 // d_internal_math_remainder_pure_dbl, d_internal_math_fmod_pure_dbl
 #include "../../core/remainder.h"
 
@@ -933,7 +934,7 @@ constexpr double dj_internal_math_sincos_table<Unused>::value[808];
 // d_internal_math_sincos_t_dbl
 //   the table's _index-th value. In C a function's own table, so that a
 // translation unit that never reaches it holds none.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_sincos_t_dbl(
     int _index
 )

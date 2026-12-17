@@ -1,177 +1,171 @@
 /*******************************************************************************
 * djinterp [container]                                             nary_tree.hpp
 *
-* N-ary tree container:
+* DNaryTree: an owning n-ary tree on five-link LCRS nodes.
 *   A heap-allocated, owning n-ary tree using the LCRS (left-child /
 * right-sibling) topology with auxiliary parent, last_child, and prev_sibling
-* links.  The five-pointer node layout enables O(1) append, prepend, detach,
-* insert_after, and insert_before - the full set of operations advertised by
-* the
+* links. The five-pointer node layout enables O(1) append, prepend, detach,
+* insert_after, and insert_before - the full set of operations advertised by the
 * framework's `o1_*_nary_tree` concepts.
-*
-*   Inherits `DTreeContainer` for entry-point storage, size tracking,
-* allocator
+*   Inherits `DTreeContainer` for entry-point storage, size tracking, allocator
 * management, and Rule-of-Five behavior, and `DOptionsContainerBase` for the
-* framework's per-axis options surface.  This file adds the n-ary topology,
-* hierarchical access, ADDRESSING, filtering, transformation, and the standard
+* framework's per-axis options surface. This file adds the n-ary topology,
+* hierarchical access, addressing, filtering, transformation, and the standard
 * subtree mutators.
-*
-* ============================================================================
-* WHAT CHANGED, AND WHY
-* ============================================================================
-*   This file predates most of the container subframework it belongs to.  Four
-* things were wrong with it, and each is a real defect rather than a matter of
-* taste:
-*
-*   1. IT CARRIED ITS OWN DNaryTreeNode. nary_tree_node.hpp defines that
-* class
-*      too, on top of DLinkedNode<T, 5>. Two definitions of one class template
-*      is an ODR violation the moment both headers reach one translation unit.
-*      GONE: the node now comes from nary_tree_node.hpp, which owns it.
-*
-*   2. IT CARRIED ITS OWN PRE-ORDER ITERATOR, a byte-for-byte copy of the one
-* in
-*      nary_tree_iterator.hpp - and `iterator` aliased the COPY, so the
-*    header
-*      that exists to supply this container's iterators supplied it none. Both
-*      copies dragged a std::vector STACK along, which an LCRS node needs not
-*    at
-*      all: the parent link IS the unwind.  GONE: the iterators come from
-*      nary_tree_iterator.hpp, which owns them, and are now O(1)-space,
-*      noexcept, allocation-free, and BIDIRECTIONAL - so this container gains
-*      rbegin()/rend(), post-order, leaf order, and level order for nothing.
-*
-*   3. depth(n) COUNTED PARENT LINKS, which is the LEVEL (lambda), not the
-* DEPTH. The spec reserves depth for a node's HEIGHT - measured downward, to
-* its deepest leaf.  They are different numbers on the same node and the tree
-* had no way to ask for the second.  level() and height() now both exist;
-* depth() is retained as a spelling of level().
-*
-*   4. IT HAD NO OPTIONS SURFACE, though container_options.hpp calls
-*      options_container_base "the canonical base mixin every container in the
-*      framework inherits". It does now, and it declares its position on every
-*      configurable axis.
-*
-* ============================================================================
-* THE SPEC: WHAT A TREE'S FILTER ACTUALLY MEANS
-* ============================================================================
-*   A hierarchical container is NOT a sequence, and the single most dangerous
-* thing one can do to it is filter it as though it were.
-*
-*   ADDRESSING. Every component of a tree has a unique PATH from the root, and
-* the word of LABELS along that path is its ADDRESS.  A tree is ADDRESSABLE
-* exactly when its labelling SEPARATES - the children of every node bear
+*   What changed, and why. This file predates most of the container subframework
+* it belongs to. Four things were wrong with it, and each is a real defect
+* rather than a matter of taste:
+*     1. It carried its own DNaryTreeNode. nary_tree_node.hpp defines that class
+*        too, on top of DLinkedNode<T, 5>. Two definitions of one class template
+*        is an ODR violation the moment both headers reach one translation unit.
+*        Gone: the node now comes from nary_tree_node.hpp, which owns it.
+*     2. It carried its own pre-order iterator, a byte-for-byte copy of the one
+*        in nary_tree_iterator.hpp - and `iterator` aliased the copy, so the
+*        header that exists to supply this container's iterators supplied it
+*        none. Both copies dragged a std::vector stack along, which an LCRS node
+*        needs not at all: the parent link is the unwind. Gone: the iterators
+*        come from nary_tree_iterator.hpp, which owns them, and are now
+*        O(1)-space, noexcept, allocation-free, and bidirectional - so this
+*        container gains rbegin()/rend(), post-order, leaf order, and level
+*        order for nothing.
+*     3. depth(n) counted parent links, which is the level (lambda), not the
+*        depth. The spec reserves depth for a node's height - measured downward,
+*        to its deepest leaf. They are different numbers on the same node and
+*        the tree had no way to ask for the second. level() and height() now
+*        both exist; depth() is retained as a spelling of level().
+*     4. It had no options surface, though container_options.hpp calls
+*        options_container_base "the canonical base mixin every container in the
+*        framework inherits". It does now, and it declares its position on every
+*        configurable axis.
+*   The spec: what a tree's filter actually means. A hierarchical container is
+* not a sequence, and the single most dangerous thing one can do to it is filter
+* it as though it were.
+*   Addressing. Every component of a tree has a unique path from the root, and
+* the word of labels along that path is its address. A tree is addressable
+* exactly when its labelling separates - the children of every node bear
 * distinct labels - which is the multiplicity restriction mu_1 read
-* sibling-wise.  An LCRS node carries a PAYLOAD, not a label, so a label is
-* DERIVED from the value (gamma = lab . val); see is_addressable().
-*
-*   FILTERING.  Removing a LEAF disturbs nothing.  Removing an INTERIOR node
-* severs every descent through it, and the addresses of its whole subtree
-* cease
-* to resolve. So a selection preserves the survivors' addresses IF AND ONLY IF
-* the retained set is PREFIX-CLOSED (ancestor-closed) - and a predicate on
-* VALUES is not in general ancestor-closed. "Keep exactly the nodes that
-* match"
-* is therefore NOT A TREE OPERATION AT ALL: it orphans whatever hung beneath a
-* node it dropped.  This container will not do it, and offers instead the two
-* readings that ARE prefix-closed, plus the flat read that asks no structural
+* sibling-wise. An LCRS node carries a payload, not a label, so a label is
+* derived from the value (gamma = lab . val); see is_addressable().
+*   Filtering. Removing a leaf disturbs nothing. Removing an interior node
+* severs every descent through it, and the addresses of its whole subtree cease
+* to resolve. So a selection preserves the survivors' addresses if and only if
+* the retained set is prefix-closed (ancestor-closed) - and a predicate on
+* values is not in general ancestor-closed. "Keep exactly the nodes that match"
+* is therefore not a tree operation at all: it orphans whatever hung beneath a
+* node it dropped. This container will not do it, and offers instead the two
+* readings that are prefix-closed, plus the flat read that asks no structural
 * question:
-*
-*     filter(pred) CONST. Returns a NEW TREE holding the ANCESTOR-CLOSURE of
-*                     the matching set: a node is kept if it, OR ANY
-*                   DESCENDANT,
-*                     matches.  Prefix-closed by construction.  `grep -r`
-*                     semantics.  This is the shape both has_native_filter
+*     filter(pred)    const; returns a new tree holding the ancestor-closure of
+*                     the matching set: a node is kept if it, or any descendant,
+*                     matches. Prefix-closed by construction. `grep -r`
+*                     semantics. This is the shape both has_native_filter
 *                     (container_filter_traits) and has_filter_method
-*                     (filter.hpp) probe for - a CONST member yielding a
-*                   RESULT
+*                     (filter.hpp) probe for - a const member yielding a result
 *                     - so it is what makes this container's filter strategy
-*                     NATIVE rather than external.
-*     prune(pred)     the same closure, applied IN PLACE.
-*     erase_if(pred)  in place, the DUAL: a matching node is removed TOGETHER
-*                     WITH ITS SUBTREE, since its children cannot outlive it.
+*                     native rather than external.
+*     prune(pred)     the same closure, applied in place.
+*     erase_if(pred)  in place, the dual: a matching node is removed together
+*                     with its subtree, since its children cannot outlive it.
 *                     Also prefix-closed - the dual of prune, not its
 *                     complement.
-*     select(pred)    a flat gather of the matching nodes.  Reads only; builds
+*     select(pred)    a flat gather of the matching nodes. Reads only; builds
 *                     no tree; raises no structural question.
-*
-*   TRANSFORMING. A map keeps every position and so keeps every ADDRESS - but
-* only while the labels hold still. Where the label is derived from the value,
-* a map that is not injective ON LABELS can COLLIDE two siblings onto one
-* label
-* and BREAK SEPARATION, costing the tree its addressability. That is not a new
-* hazard: it is the loss of mu_1 the Transformability axis already records,
-* seen
-* in its structural consequence.  transform_preserves_separation() decides it
-* BEFORE the map is applied.  transform() is likewise CONST and
-* result-returning - the shape has_native_transform detects - and
-* transform_in_place() is its destructive twin.
-*
-*   SEQUENCE BRIDGE.  filter.hpp is a SEQUENCE library: its operations are
-* std::function<vector<size_t>(const vector<T>&)>. A tree is not a sequence
-* and
-* does not satisfy is_filterable (it has no push_back and no insert, and
-* should
-* have neither - a tree has no "back"). values() / leaves() / nodes() flatten
-* it so filter.hpp's chains may run over its ELEMENTS; what comes back is a
-* SEQUENCE, and the tree's shape is not recoverable from it.  That is not a
-* limitation of the bridge.  It is what the spec says filtering a hierarchy
+*   Transforming. A map keeps every position and so keeps every address - but
+* only while the labels hold still. Where the label is derived from the value, a
+* map that is not injective on labels can collide two siblings onto one label
+* and break separation, costing the tree its addressability. That is not a new
+* hazard: it is the loss of mu_1 the Transformability axis already records, seen
+* in its structural consequence. transform_preserves_separation() decides it
+* before the map is applied. transform() is likewise const and result-returning
+* - the shape has_native_transform detects - and transform_in_place() is its
+* destructive twin.
+*   Sequence bridge. filter.hpp is a sequence library: its operations are
+* std::function<vector<size_t>(const vector<T>&)>. A tree is not a sequence and
+* does not satisfy is_filterable (it has no push_back and no insert, and should
+* have neither - a tree has no "back"). values() / leaves() / nodes() flatten it
+* so filter.hpp's chains may run over its elements; what comes back is a
+* sequence, and the tree's shape is not recoverable from it. That is not a
+* limitation of the bridge. It is what the spec says filtering a hierarchy
 * costs.
+*   Classification (the configurable axes of container_options.hpp):
+*     lifetime      mutable_storage    (a const& gives the immutable view free)
+*     ordering      ordered            (children keep insertion order)
+*     bounds        unbounded          (max_size sourced from the allocator)
+*     multiplicity  multi              (duplicate payloads allowed)
+*     structure     hierarchical       (the headline axis; also the opt-in tag)
+*     DStorageKind  dynamic_storage    (heap-allocated nodes)
+*     thread_safety none               (unless LockPolicy says otherwise)
+*     backing       fundamental        (not an overlay on another container)
+*     iterability   iterable           (four orders, three bidirectional)
+*   Template parameters:
+*     ValueType         - user-facing element type
+*     Allocator         - node allocator (default std::allocator<node_type>)
+*     LockPolicy        - threading policy (default void = no locking)
+*     OwnershipPolicy   - entry point ownership (default unique_owning_policy)
+*     Options...        - the framework's per-axis options
+*                         (container_options.hpp). A trailing pack, so every
+*                         existing instantiation keeps compiling untouched; the
+*                         three policy parameters stay positional because that
+*                         is where DNodeContainer puts them.
 *
-* CLASSIFICATION (the configurable axes of container_options.hpp):
-*   lifetime      mutable_storage    (a const& gives the immutable view free)
-*   ordering      ordered            (children keep insertion order)
-*   bounds        unbounded          (max_size sourced from the allocator)
-*   multiplicity  multi              (duplicate payloads allowed)
-*   structure     hierarchical       (the headline axis; also the opt-in tag)
-*   storage_kind  dynamic_storage    (heap-allocated nodes)
-*   thread_safety none               (unless LockPolicy says otherwise)
-*   backing       fundamental        (not an overlay on another container)
-*   iterability iterable (four orders, three of them bidirectional)
+* HOW TO USE
+* ----------
+*   Include it and build a DNaryTree<T> with append_child, prepend_child,
+* insert_after and insert_before, walk it in pre-, post-, leaf or level order,
+* and use filter, prune, erase_if, select and transform to reshape it.
 *
-* TEMPLATE PARAMETERS:
-*   ValueType         - user-facing element type
-*   Allocator         - node allocator (default std::allocator<node_type>)
-*   LockPolicy        - threading policy (default void = no locking)
-*   OwnershipPolicy   - entry point ownership (default unique_owning_policy)
-*   Options...       - the framework's per-axis options
-* (container_options.hpp). A trailing pack, so every existing instantiation
-* keeps compiling untouched; the three policy parameters stay positional
-* because
-* that is where DNodeContainer puts them.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Sibling Range View          (the descent relation, one level)
-      -------------------------------------------------------------
-
-II.   N-ary Tree
-      ----------
-      1.    axes and options surface
-      2.    iterators (four orders; three bidirectional)
-      3.    topology  (root / parent / children)
-      4.    measure   (level / height / depth)
-      5.    ADDRESSABILITY  (path / address / resolve / lca / separation)
-      6.    iteration + capacity
-      7.    mutation
-      8.    FILTERABILITY   (filter / prune / erase_if / select)
-      9.    TRANSFORMABILITY(transform / transform_in_place / ..._separation)
-      10.   sequence bridge (values / leaves / nodes)
-
-III.  Convenience Aliases
-      -------------------
+1.  SIBLING RANGE VIEW
+    ------------------
+2.  N-ARY TREE
+    ----------
+    1.  Re-exported aliases
+    2.  The STRUCTURE axis: the opt-in tag
+    3.  The options surface (C++17 and later)
+    4.  Iterators
+    5.  Constructors - forward to base
+    6.  Move semantics
+    7.  Copy semantics - explicitly deleted
+    8.  Destructor - sweeps the entire owned graph
+    9.  Topology
+    10. Measure: LEVEL is not DEPTH
+    11. Addressability
+    12. Iteration
+    13. Capacity
+    14. Mutation: root creation
+    15. Mutation: child insertion (O(1) - axis-aligned)
+    16. Mutation: sibling insertion (O(1) - axis-aligned)
+    17. Mutation: structural moves
+    18. Bulk operations
+    19. Filterability
+    20. Transformability
+    21. Sequence bridge
+    22. Node construction / destruction
+    23. Link helpers (private; preserve all five LCRS pointers)
+    24. Private: the prefix-closed selection helpers
+3.  CONVENIENCE ALIASES
+    -------------------
 */
 
-#ifndef DJINTERP_CONTAINER_TREE_NARY_NARY_TREE_HPP
-#define DJINTERP_CONTAINER_TREE_NARY_NARY_TREE_HPP 1
+#ifndef DJINTERP_CONTAINER_TREE_NARY_TREE_HPP
+#define DJINTERP_CONTAINER_TREE_NARY_TREE_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule): node_container.hpp, whose unique_owning_policy holds the nodes,
@@ -181,27 +175,32 @@ III.  Convenience Aliases
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <iterator>
-#include <memory>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t, std::ptrdiff_t
+#include <iterator>     // std::reverse_iterator, std::forward_iterator_tag
+#include <memory>       // std::allocator, std::allocator_traits
+#include <type_traits>  // std::enable_if, std::conditional, std::decay
+#include <utility>      // std::forward, std::declval
+#include <vector>       // std::vector
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../../meta/hierarchical.hpp" // the structure_category opt-in tag
+#include "../../../djinterp.hpp"                      // framework root
+#include "../../../meta/hierarchical.hpp"             // the structure_category
+                                                      // opt-in tag
 #include "../../../functional/functional_common.hpp"  // is_predicate
-#include "../../container_options.hpp"      // options_container_base, the axes
-#include "../tree_container.hpp"
-#include "./nary_tree_node.hpp"             // THE node.  No local copy.
-#include "./nary_tree_iterator.hpp"         // THE iterators.  No local copy.
+#include "../../container_options.hpp"                // options_container_base,
+                                                      // the axes
+#include "../tree_container.hpp"                      // DTreeContainer
+#include "./nary_tree_node.hpp"                       // THE node. No local
+                                                      // copy.
+#include "./nary_tree_iterator.hpp"                   // THE iterators. No local
+                                                      // copy.
 
 
 NS_DJINTERP
 
-// =========================================================================
-// I.   SIBLING RANGE VIEW
-// =========================================================================
+
+//==============================================================================
+// 1.  SIBLING RANGE VIEW
+//==============================================================================
 //   children(node) returns one of these - a forward range over the LCRS sibling
 // chain starting at node->first_child.  Holding the view by value is fine; it
 // stores a single pointer.
@@ -372,9 +371,10 @@ private:
     NodeType* m_first;
 };
 
-// =========================================================================
-// II.  N-ARY TREE
-// =========================================================================
+
+//==============================================================================
+// 2.  N-ARY TREE
+//==============================================================================
 
 // DNaryTree
 //   class: heap-allocated, owning n-ary tree using the LCRS topology with
@@ -383,10 +383,10 @@ private:
 // Rule-of-Five behavior, and options_container_base for the per-axis options
 // surface; layers hierarchical access, addressing, iteration in four orders,
 // O(1) subtree mutation, filtering, and transformation on top.
-template<typename ValueType,
-         typename Allocator        = std::allocator<DNaryTreeNode<ValueType>>,
-         typename LockPolicy       = void,
-         typename OwnershipPolicy = DUniqueOwningPolicy,
+template<typename    ValueType,
+         typename    Allocator       = std::allocator<DNaryTreeNode<ValueType>>,
+         typename    LockPolicy      = void,
+         typename    OwnershipPolicy = DUniqueOwningPolicy,
          typename... Options>
 class DNaryTree
     : public DTreeContainer<ValueType,
@@ -408,10 +408,9 @@ private:
     using alloc_traits = std::allocator_traits<Allocator>;
 
 public:
-    // -----------------------------------------------------------------
-    // re-exported aliases
-    // -----------------------------------------------------------------
 
+    // 2.1    Re-exported aliases
+    //--------------------------------------------------------------------------
     using typename base::value_type;
     using typename base::node_type;
     using typename base::allocator_type;
@@ -432,10 +431,8 @@ public:
     // std::size_t; the distinction is in the name and in what it counts.
     using level_type = std::size_t;
 
-    // -----------------------------------------------------------------
-    // 1.  the STRUCTURE axis: the opt-in tag
-    // -----------------------------------------------------------------
-
+    // 2.2    The STRUCTURE axis: the opt-in tag
+    //--------------------------------------------------------------------------
     // structure_category
     //   the OPT-IN structure tag (structure/hierarchical.hpp) that
     // hierarchical_container_traits consults alongside its structural probes.
@@ -443,9 +440,8 @@ public:
     // thing outright, so no heuristic has to infer it.
     using structure_category = DHierarchical;
 
-    // -----------------------------------------------------------------
-    // 1b. the options surface (C++17 and later)
-    // -----------------------------------------------------------------
+    // 2.3    The options surface (C++17 and later)
+    //--------------------------------------------------------------------------
     //   Each axis reads its configured position out of the option pack, falling
     // back to the tree's own natural value.  A user who passes an option this
     // container has no hook for is silently ignored, per container_options.hpp.
@@ -509,9 +505,8 @@ public:
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-    // -----------------------------------------------------------------
-    // 2.  iterators
-    // -----------------------------------------------------------------
+    // 2.4    Iterators
+    //--------------------------------------------------------------------------
     //   All four orders, from nary_tree_iterator.hpp.  Pre-, post-, and leaf
     // order are BIDIRECTIONAL (the five-link node affords it), carry no
     // auxiliary storage, and step in noexcept.  Level order enumerates the
@@ -545,15 +540,12 @@ public:
     using sibling_range_type       = DSiblingRange<node_type>;
     using const_sibling_range_type = DSiblingRange<const node_type>;
 
-    // -----------------------------------------------------------------
-    // constructors - forward to base
-    // -----------------------------------------------------------------
-
+    // 2.5    Constructors - forward to base
+    //--------------------------------------------------------------------------
     using base::base;
 
-    // -----------------------------------------------------------------
-    // move semantics
-    // -----------------------------------------------------------------
+    // 2.6    Move semantics
+    //--------------------------------------------------------------------------
     //
     //   nary_tree must declare its move operations EXPLICITLY.  The
     // user-declared destructor below suppresses implicit move generation per
@@ -574,8 +566,7 @@ public:
         : base(static_cast<base&&>(_other))
     {}
 
-    DNaryTree&
-    operator=(
+    DNaryTree& operator=(
         DNaryTree&& _other
     ) noexcept
     {
@@ -591,9 +582,8 @@ public:
         return *this;
     }
 
-    // -----------------------------------------------------------------
-    // copy semantics - explicitly deleted
-    // -----------------------------------------------------------------
+    // 2.7    Copy semantics - explicitly deleted
+    //--------------------------------------------------------------------------
     //   With the default unique_owning_policy a tree OWNS the entire node
     // graph. A defaulted copy would duplicate the entry POINTER, not the graph,
     // and both trees' destructors would then sweep the same nodes: a double
@@ -601,21 +591,23 @@ public:
     // not the framework's intent; other policies (shared, non-owning) that may
     // legitimately want copyable trees should provide a policy-aware clone()
     // rather than reaching for operator=.
-    DNaryTree(const DNaryTree&)            = delete;
-    DNaryTree& operator=(const DNaryTree&) = delete;
+    DNaryTree(
+        const DNaryTree&
+    ) = delete;
 
-    // -----------------------------------------------------------------
-    // destructor - sweeps the entire owned graph
-    // -----------------------------------------------------------------
+    DNaryTree& operator=(
+        const DNaryTree&
+    ) = delete;
+
+    // 2.8    Destructor - sweeps the entire owned graph
+    //--------------------------------------------------------------------------
     ~DNaryTree()
     {
         m_destroy_all();
     }
 
-    // -----------------------------------------------------------------
-    // 3.  topology
-    // -----------------------------------------------------------------
-
+    // 2.9    Topology
+    //--------------------------------------------------------------------------
     // root
     //   inherited as base::root() - the entry node, or nullptr.
     using base::root;
@@ -623,16 +615,16 @@ public:
 
     // parent
     //   the parent of _node, or nullptr if _node is the root or null.
-    D_CONSTEXPR node_type*
-    parent(
+    D_CONSTEXPR
+    node_type* parent(
         node_type* _node
     ) const noexcept
     {
         return ( (_node != nullptr) ? _node->parent() : nullptr );
     }
 
-    D_CONSTEXPR const node_type*
-    parent(
+    D_CONSTEXPR
+    const node_type* parent(
         const node_type* _node
     ) const noexcept
     {
@@ -642,8 +634,8 @@ public:
     // children
     //   a forward range over _node's direct children - the descent relation
     // |>, one level.  An empty range for a null or leaf node.
-    D_CONSTEXPR sibling_range_type
-    children(
+    D_CONSTEXPR
+    sibling_range_type children(
         node_type* _node
     ) noexcept
     {
@@ -651,8 +643,8 @@ public:
             (_node != nullptr) ? _node->first_child() : nullptr);
     }
 
-    D_CONSTEXPR const_sibling_range_type
-    children(
+    D_CONSTEXPR
+    const_sibling_range_type children(
         const node_type* _node
     ) const noexcept
     {
@@ -662,14 +654,14 @@ public:
 
     // children
     //   no-arg overload: the children of the root.
-    D_CONSTEXPR sibling_range_type
-    children() noexcept
+    D_CONSTEXPR
+    sibling_range_type children() noexcept
     {
         return children(base::entry_point());
     }
 
-    D_CONSTEXPR const_sibling_range_type
-    children() const noexcept
+    D_CONSTEXPR
+    const_sibling_range_type children() const noexcept
     {
         return const_sibling_range_type(
             (base::entry_point() != nullptr)
@@ -677,9 +669,8 @@ public:
                 : nullptr);
     }
 
-    // -----------------------------------------------------------------
-    // 4.  measure: LEVEL is not DEPTH
-    // -----------------------------------------------------------------
+    // 2.10   Measure: LEVEL is not DEPTH
+    //--------------------------------------------------------------------------
     //   Two numbers, both natural, both wanted, and they are not the same:
     //
     //     level(n)   counts UPWARD, root to node.  It is the spec's lambda, the
@@ -697,8 +688,7 @@ public:
     //   the LEVEL (lambda) of _node: the number of parent links from it to the
     // root, which is at level 0. O(level). This is the length of the node's
     // address; every iterator of nary_tree_iterator.hpp reports it for free.
-    level_type
-    level(
+    level_type level(
         const node_type* _node
     ) const noexcept
     {
@@ -708,8 +698,7 @@ public:
     // height
     //   the HEIGHT of _node: the longest descent below it, counted in links. A
     // leaf has height 0. This is what the spec calls DEPTH. O(subtree).
-    level_type
-    height(
+    level_type height(
         const node_type* _node
     ) const noexcept
     {
@@ -744,8 +733,7 @@ public:
     //   the height of the whole tree - the DEPTH of the container, in the
     // sense the structure axis means. An empty tree has height 0; so does a
     // lone root, and has_root() tells them apart.
-    level_type
-    height() const noexcept
+    level_type height() const noexcept
     {
         return height(root());
     }
@@ -754,17 +742,15 @@ public:
     //   the retained spelling of level(). It counts parent links upward, which
     // is the LEVEL; the spec reserves depth for the height. Kept so existing
     // callers compile; prefer level().
-    depth_type
-    depth(
+    depth_type depth(
         const node_type* _node
     ) const noexcept
     {
         return static_cast<depth_type>(level(_node));
     }
 
-    // -----------------------------------------------------------------
-    // 5.  ADDRESSABILITY
-    // -----------------------------------------------------------------
+    // 2.11   Addressability
+    //--------------------------------------------------------------------------
     //   A tree's components are in bijection with the PATHS to them, and a path
     // is named by the word of LABELS along it - its ADDRESS.  The root
     // contributes NO label: addressing starts from it, it is not a step taken.
@@ -784,11 +770,10 @@ public:
     // branching factor.
     template<typename Label,
              typename Labeller = DNaryIdentityLabel>
-    node_type*
-    find_child(
-        node_type*    _node,
+    node_type* find_child(
+        node_type*   _node,
         const Label& _label,
-        Labeller      _labeller = Labeller()
+        Labeller     _labeller = Labeller()
     ) const
     {
         return nary_find_child(_node, _label, _labeller);
@@ -803,10 +788,9 @@ public:
     // on whichever the sibling scan reaches first. is_addressable() decides.
     template<typename Iter,
              typename Labeller = DNaryIdentityLabel>
-    node_type*
-    resolve(
-        Iter      _begin,
-        Iter      _end,
+    node_type* resolve(
+        Iter     _begin,
+        Iter     _end,
         Labeller _labeller = Labeller()
     )
     {
@@ -829,10 +813,9 @@ public:
     //   resolves an address held in a vector of labels.
     template<typename Label,
              typename Labeller = DNaryIdentityLabel>
-    node_type*
-    resolve(
+    node_type* resolve(
         const std::vector<Label>& _address,
-        Labeller                   _labeller = Labeller()
+        Labeller                  _labeller = Labeller()
     )
     {
         return resolve(_address.begin(), _address.end(), _labeller);
@@ -843,8 +826,7 @@ public:
     // ROOT-FIRST, _node last. It names level(_node) + 1 components - one more
     // than the address has labels, the extra one being the root. Empty when
     // _node is null or is not in this tree.
-    std::vector<const node_type*>
-    path(
+    std::vector<const node_type*> path(
         const node_type* _node
     ) const
     {
@@ -876,8 +858,7 @@ public:
     // and that round trip is the contract this whole section is written to
     // keep.
     template<typename Labeller = DNaryIdentityLabel>
-    auto
-    address(
+    auto address(
         const node_type* _node,
         Labeller         _labeller = Labeller()
     ) const -> std::vector<
@@ -919,8 +900,7 @@ public:
     //   true if _ancestor is a STRICT ancestor of _descendant. By the spec
     // this is the PREFIX ORDER: addr(_ancestor) is a proper prefix of
     // addr(_descendant). Walking the chain decides it in O(level).
-    bool
-    is_ancestor(
+    bool is_ancestor(
         const node_type* _ancestor,
         const node_type* _descendant
     ) const noexcept
@@ -955,8 +935,7 @@ public:
     // of the two words. In a single-rooted tree the meet ALWAYS exists (at
     // worst it is the empty word, the root), so this cannot fail for two nodes
     // of one tree; it returns nullptr only for nodes of different trees.
-    const node_type*
-    lca(
+    const node_type* lca(
         const node_type* _a,
         const node_type* _b
     ) const noexcept
@@ -1012,8 +991,7 @@ public:
     //   true if the children of _node bear pairwise distinct labels - the
     // SEPARATION condition at one node. O(k^2) in the branching factor.
     template<typename Labeller = DNaryIdentityLabel>
-    bool
-    is_separating(
+    bool is_separating(
         const node_type* _node,
         Labeller         _labeller = Labeller()
     ) const
@@ -1032,8 +1010,7 @@ public:
     // destroy it (see transform_preserves_separation). Hence a runtime query,
     // not a trait. O(n * k^2).
     template<typename Labeller = DNaryIdentityLabel>
-    bool
-    is_addressable(
+    bool is_addressable(
         Labeller _labeller = Labeller()
     ) const
     {
@@ -1057,47 +1034,46 @@ public:
         return true;
     }
 
-    // -----------------------------------------------------------------
-    // 6.  iteration
-    // -----------------------------------------------------------------
+    // 2.12   Iteration
+    //--------------------------------------------------------------------------
     //   begin()/end() are PRE-ORDER, as before.  end() now carries the anchor,
     // which is what lets --end() land on the last node and so gives this
     // container rbegin()/rend() for the first time.  A default-constructed
     // iterator remains an end sentinel and compares equal to this one, so every
     // existing loop is untouched.
 
-    D_CONSTEXPR iterator
-    begin() noexcept
+    D_CONSTEXPR
+    iterator begin() noexcept
     {
         return iterator(base::entry_point());
     }
 
-    D_CONSTEXPR iterator
-    end() noexcept
+    D_CONSTEXPR
+    iterator end() noexcept
     {
         return iterator(base::entry_point(), DNaryIteratorEndTag());
     }
 
-    D_CONSTEXPR const_iterator
-    begin() const noexcept
+    D_CONSTEXPR
+    const_iterator begin() const noexcept
     {
         return const_iterator(base::entry_point());
     }
 
-    D_CONSTEXPR const_iterator
-    end() const noexcept
+    D_CONSTEXPR
+    const_iterator end() const noexcept
     {
         return const_iterator(base::entry_point(), DNaryIteratorEndTag());
     }
 
-    D_CONSTEXPR const_iterator
-    cbegin() const noexcept
+    D_CONSTEXPR
+    const_iterator cbegin() const noexcept
     {
         return begin();
     }
 
-    D_CONSTEXPR const_iterator
-    cend() const noexcept
+    D_CONSTEXPR
+    const_iterator cend() const noexcept
     {
         return end();
     }
@@ -1106,38 +1082,32 @@ public:
     //   reverse PRE-ORDER iteration. New: the pre-order iterator became
     // bidirectional when its stack went away and the five-link node's
     // last_child / prev_sibling were finally used.
-    reverse_iterator
-    rbegin() noexcept
+    reverse_iterator rbegin() noexcept
     {
         return reverse_iterator(end());
     }
 
-    reverse_iterator
-    rend() noexcept
+    reverse_iterator rend() noexcept
     {
         return reverse_iterator(begin());
     }
 
-    const_reverse_iterator
-    rbegin() const noexcept
+    const_reverse_iterator rbegin() const noexcept
     {
         return const_reverse_iterator(end());
     }
 
-    const_reverse_iterator
-    rend() const noexcept
+    const_reverse_iterator rend() const noexcept
     {
         return const_reverse_iterator(begin());
     }
 
-    const_reverse_iterator
-    crbegin() const noexcept
+    const_reverse_iterator crbegin() const noexcept
     {
         return rbegin();
     }
 
-    const_reverse_iterator
-    crend() const noexcept
+    const_reverse_iterator crend() const noexcept
     {
         return rend();
     }
@@ -1145,27 +1115,23 @@ public:
     // postorder_begin / postorder_end
     //   the order a FOLD over the tree bottoms out in: a node's children are
     // complete before the node is reached. Bidirectional.
-    postorder_iterator
-    postorder_begin() noexcept
+    postorder_iterator postorder_begin() noexcept
     {
         return postorder_iterator(base::entry_point());
     }
 
-    postorder_iterator
-    postorder_end() noexcept
+    postorder_iterator postorder_end() noexcept
     {
         return postorder_iterator(base::entry_point(),
                                   DNaryIteratorEndTag());
     }
 
-    const_postorder_iterator
-    postorder_begin() const noexcept
+    const_postorder_iterator postorder_begin() const noexcept
     {
         return const_postorder_iterator(base::entry_point());
     }
 
-    const_postorder_iterator
-    postorder_end() const noexcept
+    const_postorder_iterator postorder_end() const noexcept
     {
         return const_postorder_iterator(base::entry_point(),
                                         DNaryIteratorEndTag());
@@ -1175,26 +1141,22 @@ public:
     //   the FRONTIER: the tree's leaves, in document order. These are its
     // ELEMENTS in the sense of the spec - the node summand skipped.
     // Bidirectional.
-    leaf_iterator
-    leaf_begin() noexcept
+    leaf_iterator leaf_begin() noexcept
     {
         return leaf_iterator(base::entry_point());
     }
 
-    leaf_iterator
-    leaf_end() noexcept
+    leaf_iterator leaf_end() noexcept
     {
         return leaf_iterator(base::entry_point(), DNaryIteratorEndTag());
     }
 
-    const_leaf_iterator
-    leaf_begin() const noexcept
+    const_leaf_iterator leaf_begin() const noexcept
     {
         return const_leaf_iterator(base::entry_point());
     }
 
-    const_leaf_iterator
-    leaf_end() const noexcept
+    const_leaf_iterator leaf_end() const noexcept
     {
         return const_leaf_iterator(base::entry_point(),
                                    DNaryIteratorEndTag());
@@ -1205,63 +1167,52 @@ public:
     // and the only order that allocates - it is not a local walk of the
     // descent relation, so it must remember its frontier. Each iterator
     // reports the stratum it is on through level().
-    level_iterator
-    level_begin() noexcept
+    level_iterator level_begin() noexcept
     {
         return level_iterator(base::entry_point());
     }
 
-    level_iterator
-    level_end() noexcept
+    level_iterator level_end() noexcept
     {
         return level_iterator();
     }
 
-    const_level_iterator
-    level_begin() const noexcept
+    const_level_iterator level_begin() const noexcept
     {
         return const_level_iterator(base::entry_point());
     }
 
-    const_level_iterator
-    level_end() const noexcept
+    const_level_iterator level_end() const noexcept
     {
         return const_level_iterator();
     }
 
     // root_cursor
     //   an imperative navigator anchored at the root.
-    cursor
-    root_cursor() noexcept
+    cursor root_cursor() noexcept
     {
         return cursor(base::entry_point());
     }
 
-    const_cursor
-    root_cursor() const noexcept
+    const_cursor root_cursor() const noexcept
     {
         return const_cursor(base::entry_point());
     }
 
-    // -----------------------------------------------------------------
-    // capacity
-    // -----------------------------------------------------------------
-
+    // 2.13   Capacity
+    //--------------------------------------------------------------------------
     using base::empty;
     using base::size;
     using base::max_size;
 
-    // -----------------------------------------------------------------
-    // mutation: root creation
-    // -----------------------------------------------------------------
-
+    // 2.14   Mutation: root creation
+    //--------------------------------------------------------------------------
     // emplace_root
     //   constructs a root node from _args and installs it. Any prior tree is
     // discarded via clear(). Returns the new root pointer. The size counter is
     // reset to 1.
     template<typename... Args>
-    node_type*
-    emplace_root(
+    node_type* emplace_root(
         Args&&... _args
     )
     {
@@ -1276,18 +1227,15 @@ public:
         return n;
     }
 
-    // -----------------------------------------------------------------
-    // mutation: child insertion (O(1) - axis-aligned)
-    // -----------------------------------------------------------------
-
+    // 2.15   Mutation: child insertion (O(1) - axis-aligned)
+    //--------------------------------------------------------------------------
     // append_child
     //   constructs a new node from _args and links it as _parent's last child.
     // O(1). Returns the new node.
     template<typename... Args>
-    node_type*
-    append_child(
+    node_type* append_child(
         node_type* _parent,
-        Args&&... _args
+        Args&&...  _args
     )
     {
         node_type* n;
@@ -1303,10 +1251,9 @@ public:
     //   constructs a new node from _args and links it as _parent's first
     // child. O(1). Returns the new node.
     template<typename... Args>
-    node_type*
-    prepend_child(
+    node_type* prepend_child(
         node_type* _parent,
-        Args&&... _args
+        Args&&...  _args
     )
     {
         node_type* n;
@@ -1318,18 +1265,15 @@ public:
         return n;
     }
 
-    // -----------------------------------------------------------------
-    // mutation: sibling insertion (O(1) - axis-aligned)
-    // -----------------------------------------------------------------
-
+    // 2.16   Mutation: sibling insertion (O(1) - axis-aligned)
+    //--------------------------------------------------------------------------
     // insert_after
     //   constructs a new node from _args and links it as _sibling's immediate
     // next sibling. _sibling must not be the root. O(1). Returns the new node.
     template<typename... Args>
-    node_type*
-    insert_after(
+    node_type* insert_after(
         node_type* _sibling,
-        Args&&... _args
+        Args&&...  _args
     )
     {
         node_type* n;
@@ -1346,10 +1290,9 @@ public:
     // previous sibling. _sibling must not be the root. O(1). Returns the new
     // node.
     template<typename... Args>
-    node_type*
-    insert_before(
+    node_type* insert_before(
         node_type* _sibling,
-        Args&&... _args
+        Args&&...  _args
     )
     {
         node_type* n;
@@ -1361,16 +1304,13 @@ public:
         return n;
     }
 
-    // -----------------------------------------------------------------
-    // mutation: structural moves
-    // -----------------------------------------------------------------
-
+    // 2.17   Mutation: structural moves
+    //--------------------------------------------------------------------------
     // detach
     //   unlinks _node from its parent and siblings, leaving its own subtree
     // intact. Caller takes ownership of the returned pointer. O(1). Detaching
     // the root yields the entry pointer and resets the tree to empty.
-    node_type*
-    detach(
+    node_type* detach(
         node_type* _node
     )
     {
@@ -1396,8 +1336,7 @@ public:
     //   detaches _node and destroys it together with all of its descendants.
     // Equivalent to detach() followed by a sweep through every reachable
     // descendant.
-    void
-    remove_subtree(
+    void remove_subtree(
         node_type* _node
     )
     {
@@ -1418,8 +1357,7 @@ public:
     //   re-parents _node onto _new_parent as the new last child. Validates
     // against cycles (re-parenting onto self or any descendant). O(depth) for
     // the cycle check, O(1) for the relink.
-    bool
-    move_subtree(
+    bool move_subtree(
         node_type* _node,
         node_type* _new_parent
     )
@@ -1458,24 +1396,20 @@ public:
         return true;
     }
 
-    // -----------------------------------------------------------------
-    // bulk operations
-    // -----------------------------------------------------------------
-
+    // 2.18   Bulk operations
+    //--------------------------------------------------------------------------
     // clear
     //   destroys every node in the tree and resets the entry and size to
     // empty. Always safe; no-op on an empty tree.
-    void
-    clear() noexcept
+    void clear() noexcept
     {
         m_destroy_all();
 
         return;
     }
 
-    // -----------------------------------------------------------------
-    // 8.  FILTERABILITY
-    // -----------------------------------------------------------------
+    // 2.19   Filterability
+    //--------------------------------------------------------------------------
     //   READ THIS BEFORE USING IT.  A tree is not a sequence, and "keep exactly
     // the nodes that match" is not an operation on one.  Removing a LEAF
     // disturbs nothing; removing an INTERIOR node severs every descent through
@@ -1530,8 +1464,7 @@ public:
              typename std::enable_if<
                  is_predicate<Pred, const ValueType&>::value,
                  int>::type = 0>
-    DNaryTree
-    filter(
+    DNaryTree filter(
         Pred _pred
     ) const
     {
@@ -1556,8 +1489,7 @@ public:
              typename std::enable_if<
                  is_predicate<Pred, const ValueType&>::value,
                  int>::type = 0>
-    size_type
-    prune(
+    size_type prune(
         Pred _pred
     )
     {
@@ -1594,8 +1526,7 @@ public:
              typename std::enable_if<
                  is_predicate<Pred, const ValueType&>::value,
                  int>::type = 0>
-    size_type
-    erase_if(
+    size_type erase_if(
         Pred _pred
     )
     {
@@ -1629,8 +1560,7 @@ public:
              typename std::enable_if<
                  is_predicate<Pred, const ValueType&>::value,
                  int>::type = 0>
-    std::vector<node_type*>
-    select(
+    std::vector<node_type*> select(
         Pred _pred
     )
     {
@@ -1657,8 +1587,7 @@ public:
              typename std::enable_if<
                  is_predicate<Pred, const ValueType&>::value,
                  int>::type = 0>
-    std::vector<const node_type*>
-    select(
+    std::vector<const node_type*> select(
         Pred _pred
     ) const
     {
@@ -1689,8 +1618,7 @@ public:
              typename std::enable_if<
                  is_predicate<Pred, const ValueType&>::value,
                  int>::type = 0>
-    size_type
-    count_if(
+    size_type count_if(
         Pred _pred
     ) const
     {
@@ -1715,10 +1643,8 @@ public:
         return n;
     }
 
-    // -----------------------------------------------------------------
-    // 9.  TRANSFORMABILITY
-    // -----------------------------------------------------------------
-
+    // 2.20   Transformability
+    //--------------------------------------------------------------------------
     // transform
     //   const: a NEW TREE of the SAME SHAPE, every value rewritten to _fn(v).
     // Every position is kept and every arrangement with it, so every PATH -
@@ -1727,8 +1653,7 @@ public:
     //   WITH ONE EXCEPTION, and it is the spec's. Where the label is DERIVED
     // from the value (gamma = lab . val), an _fn that is not injective ON
     // LABELS can collide two siblings onto one label and BREAK SEPARATION -
-    // and a tree that does not separate is not addressable, whatever its
-    // shape.
+    // and a tree that does not separate is not addressable, whatever its shape.
     // This is not a new hazard: it is the loss of mu_1 that the
     // Transformability axis already records, seen here in its structural
     // consequence. Ask transform_preserves_separation() BEFORE applying _fn,
@@ -1740,8 +1665,7 @@ public:
              typename std::enable_if<
                  is_callable<Fn, const ValueType&>::value,
                  int>::type = 0>
-    DNaryTree
-    transform(
+    DNaryTree transform(
         Fn _fn
     ) const
     {
@@ -1767,8 +1691,7 @@ public:
              typename std::enable_if<
                  is_callable<Fn, const ValueType&>::value,
                  int>::type = 0>
-    void
-    transform_in_place(
+    void transform_in_place(
         Fn _fn
     )
     {
@@ -1799,9 +1722,8 @@ public:
     // * k^2).
     template<typename Fn,
              typename Labeller = DNaryIdentityLabel>
-    bool
-    transform_preserves_separation(
-        Fn        _fn,
+    bool transform_preserves_separation(
+        Fn       _fn,
         Labeller _labeller = Labeller()
     ) const
     {
@@ -1841,9 +1763,8 @@ public:
         return true;
     }
 
-    // -----------------------------------------------------------------
-    // 10. SEQUENCE BRIDGE
-    // -----------------------------------------------------------------
+    // 2.21   Sequence bridge
+    //--------------------------------------------------------------------------
     //   filter.hpp is a SEQUENCE library: its operations are
     // std::function<vector<size_t>(const vector<T>&)>, and its is_filterable -
     // like the framework's is_container_filterable - wants push_back or
@@ -1863,8 +1784,7 @@ public:
 
     // values
     //   every value in the tree, in pre-order (document order).
-    std::vector<value_type>
-    values() const
+    std::vector<value_type> values() const
     {
         std::vector<value_type> out;
         const node_type*        r = root();
@@ -1890,8 +1810,7 @@ public:
     //   the FRONTIER: the values at the tree's leaves, in document order.
     // These are its ELEMENTS in the sense of the spec - the node summand
     // skipped.
-    std::vector<value_type>
-    leaves() const
+    std::vector<value_type> leaves() const
     {
         std::vector<value_type> out;
         const node_type*        r = root();
@@ -1915,8 +1834,7 @@ public:
     //   every node handle, in pre-order. For callers that need the STRUCTURE
     // alongside the values - a level, an address, a parent - which a flat
     // vector of values throws away.
-    std::vector<node_type*>
-    nodes()
+    std::vector<node_type*> nodes()
     {
         std::vector<node_type*> out;
         node_type*              r = base::entry_point();
@@ -1936,8 +1854,7 @@ public:
         return out;
     }
 
-    std::vector<const node_type*>
-    nodes() const
+    std::vector<const node_type*> nodes() const
     {
         std::vector<const node_type*> out;
         const node_type*              r = root();
@@ -1960,13 +1877,11 @@ public:
     }
 
 private:
-    // -----------------------------------------------------------------
-    // node construction / destruction
-    // -----------------------------------------------------------------
 
+    // 2.22   Node construction / destruction
+    //--------------------------------------------------------------------------
     template<typename... Args>
-    node_type*
-    m_make_node(
+    node_type* m_make_node(
         Args&&... _args
     )
     {
@@ -1982,8 +1897,7 @@ private:
         return n;
     }
 
-    void
-    m_destroy_node(
+    void m_destroy_node(
         node_type* _node
     ) noexcept
     {
@@ -2006,8 +1920,7 @@ private:
     // an explicit work stack to keep stack depth bounded by
     // the heap, not the tree depth, which matters for pathologically deep
     // trees.
-    void
-    m_destroy_subtree(
+    void m_destroy_subtree(
         node_type* _node
     ) noexcept
     {
@@ -2049,8 +1962,7 @@ private:
     //     - unique_owning_policy: release the head from the
     //       unique_ptr (which does NOT destroy it) and sweep
     //       the entire graph through the allocator. This is
-    //       the only ownership mode that cleans descendants
-    //       reliably.
+    //       the only ownership mode that cleans descendants reliably.
     //     - any other policy: defer to base::clear(). For
     //       non_owning the caller is responsible for node
     //       lifetime. For shared_owning the head's refcount
@@ -2060,8 +1972,7 @@ private:
     //       this node design and the user should pick
     //       unique_owning_policy if they want automatic
     //       cleanup.
-    void
-    m_destroy_all() noexcept
+    void m_destroy_all() noexcept
     {
         node_type* r;
 
@@ -2087,12 +1998,10 @@ private:
         return;
     }
 
-    // -----------------------------------------------------------------
-    // link helpers (private; preserve all five LCRS pointers)
-    // -----------------------------------------------------------------
-
-    static void
-    m_link_as_first_child(
+    // 2.23   Link helpers (private; preserve all five LCRS pointers)
+    //--------------------------------------------------------------------------
+    static
+    void m_link_as_first_child(
         node_type* _parent,
         node_type* _child
     ) noexcept
@@ -2119,8 +2028,8 @@ private:
         return;
     }
 
-    static void
-    m_link_as_last_child(
+    static
+    void m_link_as_last_child(
         node_type* _parent,
         node_type* _child
     ) noexcept
@@ -2147,8 +2056,8 @@ private:
         return;
     }
 
-    static void
-    m_link_as_next_sibling(
+    static
+    void m_link_as_next_sibling(
         node_type* _anchor,
         node_type* _new_node
     ) noexcept
@@ -2177,8 +2086,8 @@ private:
         return;
     }
 
-    static void
-    m_link_as_prev_sibling(
+    static
+    void m_link_as_prev_sibling(
         node_type* _anchor,
         node_type* _new_node
     ) noexcept
@@ -2211,8 +2120,8 @@ private:
     //   removes _node from its current parent / sibling links, leaving its own
     // subtree intact. All four affected pointers (parent's first/last and the
     // two siblings' next/prev) are repaired. O(1).
-    static void
-    m_unlink_node(
+    static
+    void m_unlink_node(
         node_type* _node
     ) noexcept
     {
@@ -2253,8 +2162,8 @@ private:
     //   counts the number of nodes in _node's subtree (inclusive).
     // O(subtree_size). Used by detach() to keep the tree's size counter
     // consistent.
-    static size_type
-    m_subtree_size(
+    static
+    size_type m_subtree_size(
         const node_type* _node
     ) noexcept
     {
@@ -2289,10 +2198,8 @@ private:
         return n_count;
     }
 
-    // -----------------------------------------------------------------
-    // private: the prefix-closed selection helpers
-    // -----------------------------------------------------------------
-
+    // 2.24   Private: the prefix-closed selection helpers
+    //--------------------------------------------------------------------------
     // clone_closure
     //   clones into _out the ANCESTOR-CLOSURE of {n : _pred(n)} taken over
     // _src's subtree, hanging the result under _dst_parent (or as _out's root
@@ -2300,19 +2207,17 @@ private:
     // _src or anything beneath it matched.
     //
     //   The node is cloned FIRST and un-cloned if it turns out to have earned
-    // no place: whether a node survives is a question about its DESCENDANTS,
-    // so
+    // no place: whether a node survives is a question about its DESCENDANTS, so
     // it cannot be answered before they are walked, and cloning eagerly lets
     // that one walk do both jobs. The undo is O(1) - if nothing beneath _src
     // matched then every child clone was already removed, so the clone is a
     // leaf by the time we reach it. Total cost stays O(n).
     template<typename Pred>
-    bool
-    m_clone_closure(
+    bool m_clone_closure(
         const node_type* _src,
         DNaryTree&       _out,
         node_type*       _dst_parent,
-        Pred&           _pred
+        Pred&            _pred
     ) const
     {
         node_type*       d;
@@ -2352,12 +2257,11 @@ private:
     // through _fn and preserving sibling order - so the result has the SAME
     // SHAPE, and every address carries over.
     template<typename Fn>
-    void
-    m_clone_mapped(
+    void m_clone_mapped(
         const node_type* _src,
         DNaryTree&       _out,
         node_type*       _dst,
-        Fn&             _fn
+        Fn&              _fn
     ) const
     {
         const node_type* c;
@@ -2391,10 +2295,9 @@ private:
     // ancestor of a match. Hence every survivor keeps its path, and its
     // address still resolves.
     template<typename Pred>
-    bool
-    m_prune_node(
+    bool m_prune_node(
         node_type* _node,
-        Pred&     _pred
+        Pred&      _pred
     )
     {
         bool       any = false;
@@ -2430,10 +2333,9 @@ private:
     // because a child cannot outlive the parent that addresses it; a survivor
     // is descended into, because a match may still lie beneath it.
     template<typename Pred>
-    void
-    m_erase_children_if(
+    void m_erase_children_if(
         node_type* _node,
-        Pred&     _pred
+        Pred&      _pred
     )
     {
         node_type* c;
@@ -2462,11 +2364,10 @@ private:
 
     // reverse_range
     //   reverses a vector in place. Used to turn the leaf-first climb of a
-    // parent chain into the root-first order a path and an address are read
-    // in.
+    // parent chain into the root-first order a path and an address are read in.
     template<typename Container>
-    static void
-    m_reverse_range(
+    static
+    void m_reverse_range(
         Container& _c
     ) noexcept
     {
@@ -2489,24 +2390,26 @@ private:
 };
 
 // old name, until 0.9.0-rc.1
-template<typename ValueType,
-         typename Allocator        = std::allocator<DNaryTreeNode<ValueType>>,
-         typename LockPolicy       = void,
-         typename OwnershipPolicy = DUniqueOwningPolicy,
+template<typename    ValueType,
+         typename    Allocator       = std::allocator<DNaryTreeNode<ValueType>>,
+         typename    LockPolicy      = void,
+         typename    OwnershipPolicy = DUniqueOwningPolicy,
          typename... Options>
-using nary_tree = DNaryTree<ValueType, Allocator, LockPolicy, OwnershipPolicy, Options...>;
+using nary_tree =
+    DNaryTree<ValueType, Allocator, LockPolicy, OwnershipPolicy, Options...>;
 
-// =========================================================================
-// III. CONVENIENCE ALIASES
-// =========================================================================
+
+//==============================================================================
+// 3.  CONVENIENCE ALIASES
+//==============================================================================
 
 // DOwningNaryTree
 //   alias: nary_tree with unique_owning_policy. Move-only RAII semantics. This
 // is the same as the default - provided for symmetry with DNodeContainer's
 // family of aliases.
-template<typename ValueType,
-         typename Allocator   = std::allocator<DNaryTreeNode<ValueType>>,
-         typename LockPolicy = void,
+template<typename    ValueType,
+         typename    Allocator  = std::allocator<DNaryTreeNode<ValueType>>,
+         typename    LockPolicy = void,
          typename... Options>
 using DOwningNaryTree = DNaryTree<ValueType,
                                    Allocator,
@@ -2517,9 +2420,9 @@ using DOwningNaryTree = DNaryTree<ValueType,
 // DSharedNaryTree
 //   alias: nary_tree with shared_owning_policy. Copyable; multiple trees may
 // share refcounted ownership of a graph.
-template<typename ValueType,
-         typename Allocator   = std::allocator<DNaryTreeNode<ValueType>>,
-         typename LockPolicy = void,
+template<typename    ValueType,
+         typename    Allocator  = std::allocator<DNaryTreeNode<ValueType>>,
+         typename    LockPolicy = void,
          typename... Options>
 using DSharedNaryTree = DNaryTree<ValueType,
                                    Allocator,
@@ -2530,9 +2433,9 @@ using DSharedNaryTree = DNaryTree<ValueType,
 // DNonOwningNaryTree
 //   alias: nary_tree with non_owning_policy. The container does not destroy
 // nodes; useful when nodes live in an external arena or pool.
-template<typename ValueType,
-         typename Allocator   = std::allocator<DNaryTreeNode<ValueType>>,
-         typename LockPolicy = void,
+template<typename    ValueType,
+         typename    Allocator  = std::allocator<DNaryTreeNode<ValueType>>,
+         typename    LockPolicy = void,
          typename... Options>
 using DNonOwningNaryTree = DNaryTree<ValueType,
                                        Allocator,
@@ -2544,4 +2447,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_NARY_NARY_TREE_HPP
+#endif  // DJINTERP_CONTAINER_TREE_NARY_TREE_HPP

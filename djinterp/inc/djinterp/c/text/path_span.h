@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/c/text/path_span.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -75,6 +75,9 @@ TABLE OF CONTENTS
 
 D_EXTERN_C_BEGIN
 
+// forward declarations
+struct dj_path_grammar;
+
 
 //==============================================================================
 // 1.  TYPES
@@ -87,7 +90,6 @@ D_EXTERN_C_BEGIN
 //   type: measures the anchor a path's text begins with - "/" for a
 // filesystem, "https://host/" for a URL - and returns its length in bytes,
 // 0 for a relative path. _length bytes of _text are the path proper.
-struct dj_path_grammar;
 typedef size_t (*dj_path_anchor_fn)(const char*                   _text,
                                     size_t                        _length,
                                     const struct dj_path_grammar* _grammar);

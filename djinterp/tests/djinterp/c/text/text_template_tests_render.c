@@ -5,13 +5,13 @@
 * path:      /tests/djinterp/c/text/text_template_tests_render.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
 #include <stdlib.h>  // free
 // djinterp
-#include "./text_template_tests.h"                               // d_tests_text_template_render
+#include "./text_template_tests.h"                               // corresponding header
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 #include "../../../../inc/djinterp/c/text/text_template.h"       // dj_text_template_error
 #include "../../../../inc/djinterp/c/string_fn.h"                // d_strdup
@@ -32,7 +32,7 @@
  */
 static
 enum dj_text_template_error
-d_test_internal_render_fn(
+d_internal_render_fn(
     void*  _context,
     char** _out_result
 )
@@ -62,7 +62,7 @@ d_test_internal_render_fn(
  */
 static
 bool
-d_test_internal_render_list_fn(
+d_internal_render_list_fn(
     size_t                   _index,
     size_t                   _count,
     struct dj_text_template* _item_template,
@@ -358,7 +358,7 @@ d_tests_text_template_render(
         d_text_template_bind_function(
             tmpl,
             "FN",
-            d_test_internal_render_fn,
+            d_internal_render_fn,
             NULL);
         err = d_text_template_render(tmpl,
                                      "val=%FN%",
@@ -392,7 +392,7 @@ d_tests_text_template_render(
             "LIST",
             item_tmpl,
             3,
-            d_test_internal_render_list_fn,
+            d_internal_render_list_fn,
             NULL,
             &opts);
         err = d_text_template_render(tmpl,
@@ -756,7 +756,7 @@ d_tests_text_template_render_alloc(
         d_text_template_bind_function(
             tmpl,
             "FN",
-            d_test_internal_render_fn,
+            d_internal_render_fn,
             NULL);
         err = d_text_template_render_alloc(tmpl,
                                            "out=%FN%",

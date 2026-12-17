@@ -26,7 +26,7 @@
 *                                              node_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -129,11 +129,11 @@ bool nc_check_failed(
 //     The header under test does not answer cv- and reference-qualified types
 // uniformly, because its sections ask their questions differently:
 //
-//     sections I and III  write clean_t<_Type>, which strips everything, so
+//     sections 1 and 3  write clean_t<_Type>, which strips everything, so
 //                         all seven spellings agree            -> AGREE
-//     section II (most)   writes `const _Type&`, so the two volatile
+//     section 2 (most)   writes `const _Type&`, so the two volatile
 //                         spellings go dark                    -> CONST_PROBE
-//     section II (release) writes `_Type&`, so every const or volatile
+//     section 2 (release) writes `_Type&`, so every const or volatile
 //                         spelling goes dark                   -> MUTABLE_PROBE
 //
 //     One macro per contract, so the divergence is visible in the test source
@@ -543,7 +543,7 @@ struct DNctTemplateRoot
 };
 
 // DNctNonconstRoot
-//   struct: root() is NOT const-qualified.  The section II probe forms a
+//   struct: root() is NOT const-qualified.  The section 2 probe forms a
 // `const _Type&`, so the bare type reads dark while the reference spellings
 // read lit - the divergence tests_node_container_cv_ref_divergence pins.
 struct DNctNonconstRoot
@@ -555,7 +555,7 @@ struct DNctNonconstRoot
 
 // DNctConstRelease
 //   struct: release_entry() IS const-qualified, unlike the production one.
-// The section II mutable probe accepts it either way, so this fixture shows
+// The section 2 mutable probe accepts it either way, so this fixture shows
 // the mutable probe is a lower bound, not a requirement of non-constness.
 struct DNctConstRelease
 {

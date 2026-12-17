@@ -1,66 +1,64 @@
 /*******************************************************************************
 * djinterp [container]                                              registry.hpp
 *
+* DRegistry: a key-lookup-optimised map over a contiguous record store.
 *   registry - a key-lookup-optimised map/multimap over a contiguous record
-* store, the runtime, dynamic generalisation of the value-carrying option_set.
+* store, the runtime, dynamic generalisation of the value-carrying DOptionSet.
 * It wears the `map` overlay (Overlays: containers as restriction bundles):
-*
-*     keyed eta_{Key,Val} (static) a record projects a key; a "duplicate"
-*                                         is a repeated KEY, whatever its
-*                                       value.
-*     sorted varsigma (sequence-level)    records kept in non-decreasing key
-*                                         order, so lookup is a binary search.
-*     multiplicity on E_key               mu_1 (unique keys) is the MAP;
-*                                         mu_m>1 (keys may repeat) the
-*                                       MULTIMAP.
-*
-*   THE KEY COLUMN IS IMMUTABLE (the Mutability axis's KEY-CONST restriction).
-* Rows and value columns may be erased and value cells overwritten in place,
-* but
-* a stored key is never rewritten - so varsigma and mu hold BY CONSTRUCTION,
-* checked only at insert and never re-validated after a value write. A
-* registry
-* is therefore structure-mutable at the whole-record grade (no wholesale
-* element
-* overwrite, the key being frozen) with a key-const value coordinate that
-* stays
+*     keyed eta_{Key,Val} (static)      a record projects a key; a "duplicate"
+*                                       is a repeated key, whatever its value.
+*     sorted varsigma (sequence-level)  records kept in non-decreasing key
+*                                       order, so lookup is a binary search.
+*     multiplicity on E_key             mu_1 (unique keys) is the map; mu_m>1
+*                                       (keys may repeat) the multimap.
+*   The key column is immutable (the Mutability axis's key-const restriction).
+* Rows and value columns may be erased and value cells overwritten in place, but
+* a stored key is never rewritten - so varsigma and mu hold by construction,
+* checked only at insert and never re-validated after a value write. A registry
+* is therefore structure-mutable at the whole-record grade (no wholesale element
+* overwrite, the key being frozen) with a key-const value coordinate that stays
 * writable - exactly std::map's placement.
-*
-*   THE TRICHOTOMY.  A record's key and value regions are named by two OPEN
+*   The trichotomy. A record's key and value regions are named by two open
 * projections, so one class serves every entry shape:
-*     (A) DKvPair rows            - key = .key, value = .value (see
-*                                    kv_registry / kv_key / kv_value below).
-*     (B) projected-key records   - key at any tuple index / any accessor,
-*                                    value a disjoint sub-region
-*                                  (tuple_at<J>).
-*     (C) whole-record value - value IS the record (whole_record); here a
-*                                    value edit can move the key, so it is
-*                                  gated
-*                                    behind the guarded update() family.
+*     (A) DKvPair rows           - key = .key, value = .value (see kv_registry
+*                                  / kv_key / kv_value below).
+*     (B) projected-key records  - key at any tuple index / any accessor, value
+*                                  a disjoint sub-region (tuple_at<J>).
+*     (C) whole-record value     - value is the record (whole_record); here a
+*                                  value edit can move the key, so it is gated
+*                                  behind the guarded update() family.
 *   When the value region is disjoint from the key ((A)/(B)), KeyDisjoint is
 * true: the raw value-mutable surface (at/operator[]/set) is offered and edits
 * skip the re-key check entirely. When it is not ((C)), KeyDisjoint is false:
-* those raw setters are withdrawn and every edit routes through update(),
-* whose
-* rekey strategy (reject / reposition) decides a key move - both built from
-* the
+* those raw setters are withdrawn and every edit routes through update(), whose
+* rekey strategy (reject / reposition) decides a key move - both built from the
 * one common fold in registry_update.hpp.
-*
-*   REUSE.  The runtime lookup, ordered insert, and E_key equivalence live in
+*   Reuse. The runtime lookup, ordered insert, and E_key equivalence live in
 * registry_update.hpp (equal_under, the sorted-key kernel); this class is the
-* key-const surface over them plus the options mixin.  Options configure the
-* axes (container_opt_*) exactly as for any container.
+* key-const surface over them plus the options mixin. Options configure the axes
+* (container_opt_*) exactly as for any container.
+*   Portability. C++17 (std::invoke; if constexpr in the shared fold;
+* std::less<> transparent comparator; the options surface).
 *
-*   PORTABILITY:
-*   C++17 (std::invoke; if constexpr in the shared fold; std::less<>
-* transparent
-* comparator; the options surface).
+* HOW TO USE
+* ----------
+*   Include it and take a DKvRegistry<Key, Value> (or make_registry), or name
+* DRegistry by its record type and key and value projections; look up, insert
+* and erase by key, and edit a value with set, at or the update() family.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/registry/registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -68,23 +66,16 @@ TABLE OF CONTENTS
 =================
 1.  is_registry (detection trait)
     -----------------------------
-2.  registry (class)
+2.  REGISTRY (class)
     ----------------
-    1.    member types and overlay / axis markers
-    2.    construction
-    3.    record access (delegated, const)
-    4.    key queries (binary search over the sorted key order)
-    5.    value surface (key-const: read always; write when KeyDisjoint)
-    6.    structural mutation (insert / erase, invariant-preserving)
-    7.    value update (the guarded fold; guarded / relaxed entry points)
-3.  kv projections + kv_registry
+3.  KV PROJECTIONS + kv_registry
     ----------------------------
 4.  make_registry
     -------------
 */
 
-#ifndef DJINTERP_CONTAINER_REGISTRY_REGISTRY_HPP
-#define DJINTERP_CONTAINER_REGISTRY_REGISTRY_HPP 1
+#ifndef DJINTERP_CONTAINER_REGISTRY_HPP
+#define DJINTERP_CONTAINER_REGISTRY_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -93,18 +84,20 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>           // std::size_t, std::ptrdiff_t
 #include <functional>        // std::less, std::invoke
-#include <initializer_list>
-#include <stdexcept>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <initializer_list>  // std::initializer_list
+#include <stdexcept>         // std::out_of_range
+#include <type_traits>       // std::enable_if, std::false_type
+#include <utility>           // std::declval
+#include <vector>            // std::vector
 // djinterp
-#include "../../djinterp.hpp"           // framework root
-#include "./registry_update.hpp"        // update_at, rekey strategies, sorted-key kernel
-#include "../container_options.hpp"     // axis enums, options_container_base
-#include "../../meta/kv_pair.hpp"       // DKvPair (kv_registry)
+#include "../../djinterp.hpp"        // framework root
+#include "../container_failure.hpp"  // internal::container_fail
+#include "./registry_update.hpp"     // update_at, rekey strategies, sorted-key
+                                     // kernel
+#include "../container_options.hpp"  // axis enums, options_container_base
+#include "../../meta/kv_pair.hpp"    // DKvPair (kv_registry)
 
 
 NS_DJINTERP
@@ -164,7 +157,7 @@ inline constexpr bool is_registry_v = is_registry<Type>::value;
 
 
 //==============================================================================
-// 2.  registry (class)
+// 2.  REGISTRY (class)
 //==============================================================================
 
 // DRegistry
@@ -175,11 +168,11 @@ inline constexpr bool is_registry_v = is_registry<Type>::value;
 template<typename    Record,
          typename    KeyProj,
          typename    ValueProj,
-         typename    KeyCompare      = std::less<>,
-         bool        UniqueKeys      = true,
-         bool        KeyDisjoint     = false,
-         typename    RekeyPolicy     = DRejectRekey,
-         typename    SizeType        = std::size_t,
+         typename    KeyCompare     = std::less<>,
+         bool        UniqueKeys     = true,
+         bool        KeyDisjoint    = false,
+         typename    RekeyPolicy    = DRejectRekey,
+         typename    SizeType       = std::size_t,
          typename    DifferenceType = std::ptrdiff_t,
          typename... Options>
 class DRegistry
@@ -218,14 +211,17 @@ public:
     // overlay markers (the restriction bundle this container wears).
     static constexpr bool keyed            = true;          // eta
     static constexpr bool sorted_invariant = true;          // varsigma
-    static constexpr bool unique_keys      = UniqueKeys;   // mu_1 vs mu_m on E_key
-    static constexpr bool key_const        = true;          // key column immutable
-    static constexpr bool value_disjoint   = KeyDisjoint;  // value region misses the key
+    static constexpr bool unique_keys      = UniqueKeys;   // mu_1 vs mu_m on
+                                                           // E_key
+    static constexpr bool key_const        = true;          // key column
+                                                            // immutable
+    static constexpr bool value_disjoint   = KeyDisjoint;  // value region
+                                                           // misses the key
 
     // axis positions.
     static constexpr DContainerLifetime      lifetime      =
         DContainerLifetime::mutable_storage;
-    static constexpr DContainerStorageKind  storage_kind  =
+    static constexpr DContainerStorageKind   storage_kind  =
         DContainerStorageKind::dynamic_storage;
     static constexpr DContainerOrdering      ordering      =
         DContainerOrdering::sorted;
@@ -237,7 +233,8 @@ public:
         UniqueKeys ? DContainerMultiplicity::unique
                     : DContainerMultiplicity::multi;
     static constexpr DContainerStructure     structure     =
-        DContainerStructure::flat;           // a flat (depth-1) registry of records
+        DContainerStructure::flat;           // a flat (depth-1) registry of
+                                             // records
 
     // --- 2. construction ---
 
@@ -248,9 +245,10 @@ public:
           m_cmp()
     {}
 
-    explicit DRegistry(
-        KeyProj     _kproj,
-        ValueProj   _vproj,
+    explicit
+    DRegistry(
+        KeyProj    _kproj,
+        ValueProj  _vproj,
         KeyCompare _cmp = KeyCompare()
     )
         : m_records(),
@@ -279,20 +277,34 @@ public:
         }
     }
 
-    DRegistry(const DRegistry&)            = default;
-    DRegistry(DRegistry&&)                 = default;
-    DRegistry& operator=(const DRegistry&) = default;
-    DRegistry& operator=(DRegistry&&)      = default;
-    ~DRegistry()                          = default;
+    DRegistry(
+        const DRegistry&
+    ) = default;
+
+    DRegistry(
+        DRegistry&&
+    ) = default;
+
+    DRegistry& operator=(
+        const DRegistry&
+    ) = default;
+
+    DRegistry& operator=(
+        DRegistry&&
+    ) = default;
+
+    ~DRegistry() = default;
 
     // --- 3. record access (delegated, const) ---
 
-    D_NODISCARD size_type size() const noexcept
+    D_NODISCARD
+    size_type size() const noexcept
     {
         return static_cast<size_type>(m_records.size());
     }
 
-    D_NODISCARD bool empty() const noexcept
+    D_NODISCARD
+    bool empty() const noexcept
     {
         return m_records.empty();
     }
@@ -300,34 +312,44 @@ public:
     // record_at - the record at a position in key order (checked). Named
     // apart from at() so a size_type-keyed registry has no key/position
     // ambiguity.
-    D_NODISCARD const Record& record_at(size_type _i) const
+    D_NODISCARD
+    const Record& record_at(
+        size_type _i
+    ) const
     {
         return m_records.at(static_cast<std::size_t>(_i));
     }
 
     // key_of - the key a record projects.
-    D_NODISCARD key_type key_of(const Record& _rec) const
+    D_NODISCARD
+    key_type key_of(
+        const Record& _rec
+    ) const
     {
         return std::invoke(m_kproj, _rec);
     }
 
     // record iteration, in key order.
-    D_NODISCARD const_iterator begin() const noexcept
+    D_NODISCARD
+    const_iterator begin() const noexcept
     {
         return m_records.begin();
     }
 
-    D_NODISCARD const_iterator end() const noexcept
+    D_NODISCARD
+    const_iterator end() const noexcept
     {
         return m_records.end();
     }
 
-    D_NODISCARD const_iterator cbegin() const noexcept
+    D_NODISCARD
+    const_iterator cbegin() const noexcept
     {
         return m_records.cbegin();
     }
 
-    D_NODISCARD const_iterator cend() const noexcept
+    D_NODISCARD
+    const_iterator cend() const noexcept
     {
         return m_records.cend();
     }
@@ -335,7 +357,10 @@ public:
     // --- 4. key queries (binary search over the sorted key order) ---
 
     // index_of - position of the first record equivalent to _k, or npos.
-    D_NODISCARD size_type index_of(const key_type& _k) const
+    D_NODISCARD
+    size_type index_of(
+        const key_type& _k
+    ) const
     {
         const std::size_t pos =
             internal::reg_find(m_records, _k, m_kproj, m_cmp);
@@ -346,7 +371,10 @@ public:
 
     // find - pointer to the first record whose key is equivalent to _k, or
     // nullptr (records are const: the key must not be rewritten in place).
-    D_NODISCARD const Record* find(const key_type& _k) const
+    D_NODISCARD
+    const Record* find(
+        const key_type& _k
+    ) const
     {
         const std::size_t pos =
             internal::reg_find(m_records, _k, m_kproj, m_cmp);
@@ -357,14 +385,20 @@ public:
     }
 
     // contains - whether any record carries a key equivalent to _k.
-    D_NODISCARD bool contains(const key_type& _k) const
+    D_NODISCARD
+    bool contains(
+        const key_type& _k
+    ) const
     {
         return (find(_k) != nullptr);
     }
 
     // count - how many records carry a key equivalent to _k (0 or 1 when keys
     // are unique).
-    D_NODISCARD size_type count(const key_type& _k) const
+    D_NODISCARD
+    size_type count(
+        const key_type& _k
+    ) const
     {
         const std::size_t lo =
             internal::reg_lower_bound(m_records, _k, m_kproj, m_cmp);
@@ -383,13 +417,16 @@ public:
     // target the FIRST equivalent record.
 
     // at (value, read) - always available.
-    D_NODISCARD const mapped_type& at(const key_type& _k) const
+    D_NODISCARD
+    const mapped_type& at(
+        const key_type& _k
+    ) const
     {
         const size_type pos = index_of(_k);
 
         if (pos == npos)
         {
-            throw std::out_of_range(
+            internal::container_fail<std::out_of_range>(
                 "registry::at: no entry for the given key.");
         }
 
@@ -399,7 +436,10 @@ public:
 
     // try_get (value, read) - pointer to the value, or nullptr; always
     // available.
-    D_NODISCARD const mapped_type* try_get(const key_type& _k) const
+    D_NODISCARD
+    const mapped_type* try_get(
+        const key_type& _k
+    ) const
     {
         const std::size_t pos =
             internal::reg_find(m_records, _k, m_kproj, m_cmp);
@@ -410,15 +450,18 @@ public:
     }
 
     // at (value, write) - models A/B only (value disjoint from key).
-    template<bool KD = KeyDisjoint,
+    template<bool                                   KD = KeyDisjoint,
              typename std::enable_if<KD, int>::type = 0>
-    D_NODISCARD mapped_type& at(const key_type& _k)
+    D_NODISCARD
+    mapped_type& at(
+        const key_type& _k
+    )
     {
         const size_type pos = index_of(_k);
 
         if (pos == npos)
         {
-            throw std::out_of_range(
+            internal::container_fail<std::out_of_range>(
                 "registry::at: no entry for the given key.");
         }
 
@@ -429,18 +472,24 @@ public:
     // operator[] - writable value at an existing key (models A/B). Unlike
     // std::map it does NOT insert a missing key (there is no record factory in
     // the general core); it throws, as at() does.
-    template<bool KD = KeyDisjoint,
+    template<bool                                   KD = KeyDisjoint,
              typename std::enable_if<KD, int>::type = 0>
-    D_NODISCARD mapped_type& operator[](const key_type& _k)
+    D_NODISCARD
+    mapped_type& operator[](
+        const key_type& _k
+    )
     {
         return at(_k);
     }
 
     // try_get (value, write) - pointer to the writable value, or nullptr
     // (models A/B).
-    template<bool KD = KeyDisjoint,
+    template<bool                                   KD = KeyDisjoint,
              typename std::enable_if<KD, int>::type = 0>
-    D_NODISCARD mapped_type* try_get(const key_type& _k)
+    D_NODISCARD
+    mapped_type* try_get(
+        const key_type& _k
+    )
     {
         const std::size_t pos =
             internal::reg_find(m_records, _k, m_kproj, m_cmp);
@@ -452,7 +501,7 @@ public:
 
     // set - overwrite the value at an existing key in place (key-const value
     // write); returns whether the key was present (models A/B).
-    template<bool KD = KeyDisjoint,
+    template<bool                                   KD = KeyDisjoint,
              typename std::enable_if<KD, int>::type = 0>
     bool set(
         const key_type&    _k,
@@ -478,7 +527,9 @@ public:
     // record of an equivalent key is replaced (the key stays equivalent, so
     // this is a value overwrite, not a re-key); multimap: added after any
     // equal keys. Returns the position it occupies.
-    size_type insert(Record _rec)
+    size_type insert(
+        Record _rec
+    )
     {
         const std::size_t pos = internal::reg_insert(
             m_records, static_cast<Record&&>(_rec),
@@ -504,7 +555,9 @@ public:
 
     // erase - remove every record whose key is equivalent to _k; returns the
     // number removed (0 or 1 when keys are unique).
-    size_type erase(const key_type& _k)
+    size_type erase(
+        const key_type& _k
+    )
     {
         const std::size_t lo =
             internal::reg_lower_bound(m_records, _k, m_kproj, m_cmp);
@@ -519,7 +572,9 @@ public:
     }
 
     // erase_at - remove the record at position _i (in key order).
-    void erase_at(size_type _i)
+    void erase_at(
+        size_type _i
+    )
     {
         internal::reg_erase_at(m_records, static_cast<std::size_t>(_i));
 
@@ -590,8 +645,10 @@ public:
 
 private:
     storage_type m_records;   // records, invariant: sorted by projected key
-    KeyProj      m_kproj;     // key projection   record -> Key   (const coordinate)
-    ValueProj    m_vproj;     // value projection record -> Value (writable region)
+    KeyProj      m_kproj;     // key projection   record -> Key   (const
+                              // coordinate)
+    ValueProj    m_vproj;     // value projection record -> Value (writable
+                              // region)
     KeyCompare   m_cmp;       // strict-weak order on keys
 };
 
@@ -599,18 +656,20 @@ private:
 template<typename    Record,
          typename    KeyProj,
          typename    ValueProj,
-         typename    KeyCompare      = std::less<>,
-         bool        UniqueKeys      = true,
-         bool        KeyDisjoint     = false,
-         typename    RekeyPolicy     = DRejectRekey,
-         typename    SizeType        = std::size_t,
+         typename    KeyCompare     = std::less<>,
+         bool        UniqueKeys     = true,
+         bool        KeyDisjoint    = false,
+         typename    RekeyPolicy    = DRejectRekey,
+         typename    SizeType       = std::size_t,
          typename    DifferenceType = std::ptrdiff_t,
          typename... Options>
-using registry = DRegistry<Record, KeyProj, ValueProj, KeyCompare, UniqueKeys, KeyDisjoint, RekeyPolicy, SizeType, DifferenceType, Options...>;
+using registry =
+    DRegistry<Record, KeyProj, ValueProj, KeyCompare, UniqueKeys, KeyDisjoint,
+              RekeyPolicy, SizeType, DifferenceType, Options...>;
 
 
 //==============================================================================
-// 3.  kv projections + kv_registry
+// 3.  KV PROJECTIONS + kv_registry
 //==============================================================================
 
 // DKvKey / kv_value
@@ -654,8 +713,8 @@ using kv_value = DKvValue;
 // check).
 template<typename Key,
          typename Value,
-         typename KeyCompare   = std::less<>,
-         bool     UniqueKeys   = true,
+         typename KeyCompare  = std::less<>,
+         bool     UniqueKeys  = true,
          typename RekeyPolicy = DRejectRekey>
 using DKvRegistry = DRegistry<DKvPair<Key, Value>,
                              DKvKey,
@@ -668,10 +727,11 @@ using DKvRegistry = DRegistry<DKvPair<Key, Value>,
 // old name, until 0.9.0-rc.1
 template<typename Key,
          typename Value,
-         typename KeyCompare   = std::less<>,
-         bool     UniqueKeys   = true,
+         typename KeyCompare  = std::less<>,
+         bool     UniqueKeys  = true,
          typename RekeyPolicy = DRejectRekey>
-using kv_registry = DKvRegistry<Key, Value, KeyCompare, UniqueKeys, RekeyPolicy>;
+using kv_registry =
+    DKvRegistry<Key, Value, KeyCompare, UniqueKeys, RekeyPolicy>;
 
 
 //==============================================================================
@@ -683,7 +743,9 @@ using kv_registry = DKvRegistry<Key, Value, KeyCompare, UniqueKeys, RekeyPolicy>
 // key and value types.
 template<typename Key,
          typename Value>
-D_NODISCARD DKvRegistry<Key, Value> make_registry(
+D_NODISCARD
+DKvRegistry<Key, Value>
+make_registry(
     std::initializer_list<DKvPair<Key, Value>> _entries
 )
 {
@@ -696,16 +758,17 @@ D_NODISCARD DKvRegistry<Key, Value> make_registry(
 // whole-record-capable setting); pass true for a value region carved off the
 // key to enable the direct value setters and the in-place update fast path.
 template<bool     KeyDisjoint = false,
-         bool     UniqueKeys   = true,
+         bool     UniqueKeys  = true,
          typename Record,
          typename KeyProj,
          typename ValueProj>
-D_NODISCARD DRegistry<Record, KeyProj, ValueProj, std::less<>,
-                     UniqueKeys, KeyDisjoint>
+D_NODISCARD
+DRegistry<Record, KeyProj, ValueProj, std::less<>, UniqueKeys, KeyDisjoint>
 make_registry(
     std::initializer_list<Record> _records,
-    KeyProj                        _kproj,
-    ValueProj                      _vproj)
+    KeyProj                       _kproj,
+    ValueProj                     _vproj
+)
 {
     return DRegistry<Record, KeyProj, ValueProj, std::less<>,
                     UniqueKeys, KeyDisjoint>(_records, _kproj, _vproj);
@@ -715,4 +778,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_REGISTRY_REGISTRY_HPP
+#endif  // DJINTERP_CONTAINER_REGISTRY_HPP

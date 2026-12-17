@@ -1,60 +1,66 @@
 /*******************************************************************************
 * djinterp [container]                               element_relation_traits.hpp
 *
+* What a container's elements admit: equality, order, three-way.
 *   The element relation - the =tau (and <tau) the whole content hierarchy is
-* parameterised over.  Every content equality of the comparison model is taken
+* parameterised over. Every content equality of the comparison model is taken
 * relative to a relation on the leaf type tau: =set and =bag rest on element
-* equality, a sorted or ordered presentation on an element order.  Where the
-* other container traits read a container's SHAPE, this reads what its
-* elements
+* equality, a sorted or ordered presentation on an element order. Where the
+* other container traits read a container's shape, this reads what its elements
 * admit.
-*
 *   Three levels, following the formal account:
-*
-*     ELEMENT     does the value_type admit ==, <, the full relational set, or
-*                 <=> ?  The comparison DEGREE names the strongest it reaches.
+*     Element     does the value_type admit ==, <, the full relational set, or
+*                 <=> ?  The comparison degree names the strongest it reaches.
 *                 This is the relation the content equalities consume.
-*
-*     CONTAINER   does the container itself compare as a whole (a std::vector
-*                 against a std::vector)? This is the observational reading -
-*               an
+*     Container   does the container itself compare as a whole (a std::vector
+*                 against a std::vector)? This is the observational reading - an
 *                 == on the container is an operation its interface exposes.
-*
-*     CROSS for two DIFFERENT container types, are their elements the same
-*                 type, convertible, or cross-comparable? The prerequisite for
-*                 conversion and for comparing unlike containers element-wise.
-*
-*   DEGREE. The element (or container) comparison degree is the strongest rung
+*     Cross       for two different container types, are their elements the
+*                 same type, convertible, or cross-comparable? The
+*                 prerequisite for conversion and for comparing unlike
+*                 containers element-wise.
+*   Degree. The element (or container) comparison degree is the strongest rung
 * reached - none, then equality (==), then partial_order (<), then total_order
-* (the full relational set), then three_way (<=>).  A degree is what a value-
-* level comparison at a given content level requires: =set/=bag need equality,
-* a sorted invariant needs an order.
+* (the full relational set), then three_way (<=>). A degree is what a
+* value-level comparison at a given content level requires: =set/=bag need
+* equality, a sorted invariant needs an order.
+*   Portability. C++11 baseline; the <=> level is gated on three-way-comparison
+* support and is simply unreachable (never true) below it. `_v` companions
+* degrade with the language, as elsewhere.
 *
-*   PORTABILITY:
-*   C++11 baseline; the <=> level is gated on three-way-comparison support and
-* is
-* simply unreachable (never true) below it.  `_v` companions degrade with the
-* language, as elsewhere.
+* HOW TO USE
+* ----------
+*   Include it and ask element_comparison_degree_of,
+* has_equality_comparable_elements, has_totally_ordered_elements and the rest of
+* one container, or elements_same_type and elements_convertible of two.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/element_relation_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Element type + relation probes
+1.  ELEMENT TYPE + RELATION PROBES
     ------------------------------
-2.  Element relation (on the value_type)
+2.  ELEMENT RELATION (on the value_type)
     ------------------------------------
-3.  Comparison degree
+3.  COMPARISON DEGREE
     -----------------
-4.  Container-level comparison (the observational reading)
+4.  CONTAINER-LEVEL COMPARISON (the observational reading)
     ------------------------------------------------------
-5.  Cross-container element compatibility
+5.  CROSS-CONTAINER ELEMENT COMPATIBILITY
     -------------------------------------
 */
 
@@ -68,15 +74,15 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::false_type, std::true_type
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"                       // framework root
-#include "../../meta/trait_detect.hpp"              // D_VOID_T, D_TYPE_TRAIT_VALUE_BOOL
+#include "../../djinterp.hpp"           // framework root
+#include "../../meta/trait_detect.hpp"  // D_VOID_T, D_TYPE_TRAIT_VALUE_BOOL
 
 #if D_ENV_CPP_FEATURE_LANG_IMPL_THREE_WAY_COMPARISON
     // std
-    #include <compare>
+    #include <compare>  // the types <=> yields
 #endif
 
 
@@ -84,7 +90,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Element type + relation probes
+// 1.  ELEMENT TYPE + RELATION PROBES
 //==============================================================================
 
 NS_INTERNAL
@@ -114,42 +120,48 @@ NS_INTERNAL
 
     // relation probes on an element type Elem. The gate below keeps a void
     // element from ever reaching these, so each may assume a usable type.
-    template<typename Elem, typename = void>
+    template<typename Elem,
+             typename = void>
     struct element_equality_helper : std::false_type {};
     template<typename Elem>
     struct element_equality_helper<Elem,
         D_VOID_T<decltype(std::declval<const Elem&>()
                        == std::declval<const Elem&>())>> : std::true_type {};
 
-    template<typename Elem, typename = void>
+    template<typename Elem,
+             typename = void>
     struct element_inequality_helper : std::false_type {};
     template<typename Elem>
     struct element_inequality_helper<Elem,
         D_VOID_T<decltype(std::declval<const Elem&>()
                        != std::declval<const Elem&>())>> : std::true_type {};
 
-    template<typename Elem, typename = void>
+    template<typename Elem,
+             typename = void>
     struct element_less_helper : std::false_type {};
     template<typename Elem>
     struct element_less_helper<Elem,
         D_VOID_T<decltype(std::declval<const Elem&>()
                        <  std::declval<const Elem&>())>> : std::true_type {};
 
-    template<typename Elem, typename = void>
+    template<typename Elem,
+             typename = void>
     struct element_less_equal_helper : std::false_type {};
     template<typename Elem>
     struct element_less_equal_helper<Elem,
         D_VOID_T<decltype(std::declval<const Elem&>()
                        <= std::declval<const Elem&>())>> : std::true_type {};
 
-    template<typename Elem, typename = void>
+    template<typename Elem,
+             typename = void>
     struct element_greater_helper : std::false_type {};
     template<typename Elem>
     struct element_greater_helper<Elem,
         D_VOID_T<decltype(std::declval<const Elem&>()
                        >  std::declval<const Elem&>())>> : std::true_type {};
 
-    template<typename Elem, typename = void>
+    template<typename Elem,
+             typename = void>
     struct element_greater_equal_helper : std::false_type {};
     template<typename Elem>
     struct element_greater_equal_helper<Elem,
@@ -157,14 +169,16 @@ NS_INTERNAL
                        >= std::declval<const Elem&>())>> : std::true_type {};
 
 #if D_ENV_CPP_FEATURE_LANG_IMPL_THREE_WAY_COMPARISON
-    template<typename Elem, typename = void>
+    template<typename Elem,
+             typename = void>
     struct element_three_way_helper : std::false_type {};
     template<typename Elem>
     struct element_three_way_helper<Elem,
         D_VOID_T<decltype(std::declval<const Elem&>()
                        <=> std::declval<const Elem&>())>> : std::true_type {};
 #else
-    template<typename Elem, typename = void>
+    template<typename Elem,
+             typename = void>
     struct element_three_way_helper : std::false_type {};
 #endif
 
@@ -190,7 +204,7 @@ NS_END  // internal
 
 
 //==============================================================================
-// 2.  Element relation (on the value_type)
+// 2.  ELEMENT RELATION (on the value_type)
 //==============================================================================
 
 // element_type_of
@@ -273,7 +287,7 @@ D_TYPE_TRAIT_VALUE_BOOL(has_three_way_comparable_elements)
 
 
 //==============================================================================
-// 3.  Comparison degree
+// 3.  COMPARISON DEGREE
 //==============================================================================
 
 // DComparisonDegree
@@ -290,7 +304,8 @@ enum class DComparisonDegree
 // comparison_degree_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
-const char* comparison_degree_name(
+const char*
+comparison_degree_name(
     DComparisonDegree _d
 ) noexcept
 {
@@ -305,7 +320,8 @@ const char* comparison_degree_name(
 //   function: strength as an integer (none weakest, three_way strongest); the
 // enum is declared in that order, so the cast is the rank.
 constexpr
-int comparison_degree_rank(
+int
+comparison_degree_rank(
     DComparisonDegree _d
 ) noexcept
 {
@@ -315,7 +331,8 @@ int comparison_degree_rank(
 // comparison_degree_weaker
 //   function: the weaker of two degrees - the strongest rung BOTH reach.
 constexpr
-DComparisonDegree comparison_degree_weaker(
+DComparisonDegree
+comparison_degree_weaker(
     DComparisonDegree _a,
     DComparisonDegree _b
 ) noexcept
@@ -353,7 +370,7 @@ struct element_comparison_degree_of
 
 
 //==============================================================================
-// 4.  Container-level comparison (the observational reading)
+// 4.  CONTAINER-LEVEL COMPARISON (the observational reading)
 //==============================================================================
 
 // has_container_equality
@@ -378,14 +395,16 @@ NS_INTERNAL
         D_VOID_T<decltype(std::declval<const Type&>()
                        <= std::declval<const Type&>())>> : std::true_type {};
 
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct container_greater_helper : std::false_type {};
     template<typename Type>
     struct container_greater_helper<Type,
         D_VOID_T<decltype(std::declval<const Type&>()
                        >  std::declval<const Type&>())>> : std::true_type {};
 
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct container_greater_equal_helper : std::false_type {};
     template<typename Type>
     struct container_greater_equal_helper<Type,
@@ -393,14 +412,16 @@ NS_INTERNAL
                        >= std::declval<const Type&>())>> : std::true_type {};
 
 #if D_ENV_CPP_FEATURE_LANG_IMPL_THREE_WAY_COMPARISON
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct container_three_way_helper : std::false_type {};
     template<typename Type>
     struct container_three_way_helper<Type,
         D_VOID_T<decltype(std::declval<const Type&>()
                        <=> std::declval<const Type&>())>> : std::true_type {};
 #else
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct container_three_way_helper : std::false_type {};
 #endif
 
@@ -496,7 +517,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_ordered_comparable_container)
 
 
 //==============================================================================
-// 5.  Cross-container element compatibility
+// 5.  CROSS-CONTAINER ELEMENT COMPATIBILITY
 //==============================================================================
 
 // elements_same_type
@@ -532,16 +553,22 @@ NS_INTERNAL
     // cross_equality_helper / cross_less_helper: unlike-element probes,
     // applied only when both element types are present (the gate below
     // enforces it).
-    template<typename ElemL, typename ElemR, typename = void>
+    template<typename ElemL,
+             typename ElemR,
+             typename = void>
     struct cross_equality_helper : std::false_type {};
-    template<typename ElemL, typename ElemR>
+    template<typename ElemL,
+             typename ElemR>
     struct cross_equality_helper<ElemL, ElemR,
         D_VOID_T<decltype(std::declval<const ElemL&>()
                        == std::declval<const ElemR&>())>> : std::true_type {};
 
-    template<typename ElemL, typename ElemR, typename = void>
+    template<typename ElemL,
+             typename ElemR,
+             typename = void>
     struct cross_less_helper : std::false_type {};
-    template<typename ElemL, typename ElemR>
+    template<typename ElemL,
+             typename ElemR>
     struct cross_less_helper<ElemL, ElemR,
         D_VOID_T<decltype(std::declval<const ElemL&>()
                        <  std::declval<const ElemR&>())>> : std::true_type {};

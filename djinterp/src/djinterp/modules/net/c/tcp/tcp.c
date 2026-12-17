@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/tcp/tcp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // corresponding header
 // std
@@ -71,7 +71,7 @@ typedef int dj_tcp_native;
  */
 static
 dj_tcp_native
-d_tcp_os_handle(
+d_internal_os_handle(
     dj_tcp_socket _socket
 )
 {
@@ -89,7 +89,7 @@ d_tcp_os_handle(
  */
 static
 enum dj_net_error
-d_tcp_os_map(
+d_internal_os_map(
     int _code
 )
 {
@@ -150,9 +150,9 @@ d_tcp_os_map(
  */
 static
 enum dj_net_error
-d_tcp_os_error(void)
+d_internal_os_error(void)
 {
-    return d_tcp_os_map(errno);
+    return d_internal_os_map(errno);
 }
 
 /**
@@ -162,7 +162,7 @@ d_tcp_os_error(void)
  */
 static
 bool
-d_tcp_os_interrupted(void)
+d_internal_os_interrupted(void)
 {
     return (errno == EINTR);
 }
@@ -175,7 +175,7 @@ d_tcp_os_interrupted(void)
  */
 static
 bool
-d_tcp_os_in_progress(void)
+d_internal_os_in_progress(void)
 {
     return (errno == EINPROGRESS);
 }
@@ -189,7 +189,7 @@ d_tcp_os_in_progress(void)
  */
 static
 bool
-d_tcp_os_resolver_system(
+d_internal_os_resolver_system(
     int _code
 )
 {
@@ -203,7 +203,7 @@ d_tcp_os_resolver_system(
  */
 static
 bool
-d_tcp_os_startup(void)
+d_internal_os_startup(void)
 {
     return true;
 }
@@ -215,7 +215,7 @@ d_tcp_os_startup(void)
  */
 static
 void
-d_tcp_os_cloexec(
+d_internal_os_cloexec(
     dj_tcp_native _handle
 )
 {
@@ -243,7 +243,7 @@ d_tcp_os_cloexec(
  */
 static
 void
-d_tcp_os_no_sigpipe(
+d_internal_os_no_sigpipe(
     dj_tcp_native _handle
 )
 {
@@ -270,12 +270,12 @@ d_tcp_os_no_sigpipe(
  */
 static
 void
-d_tcp_os_prepare(
+d_internal_os_prepare(
     dj_tcp_native _handle
 )
 {
-    d_tcp_os_cloexec(_handle);
-    d_tcp_os_no_sigpipe(_handle);
+    d_internal_os_cloexec(_handle);
+    d_internal_os_no_sigpipe(_handle);
 
     return;
 }
@@ -288,7 +288,7 @@ d_tcp_os_prepare(
  */
 static
 dj_tcp_socket
-d_tcp_os_open(
+d_internal_os_open(
     int _family
 )
 {
@@ -302,7 +302,7 @@ d_tcp_os_open(
         return D_TCP_SOCKET_INVALID;
     }
 
-    d_tcp_os_prepare(handle);
+    d_internal_os_prepare(handle);
 
     return (dj_tcp_socket)handle;
 }
@@ -315,11 +315,11 @@ d_tcp_os_open(
  */
 static
 dj_tcp_socket
-d_tcp_os_accept(
+d_internal_os_accept(
     dj_tcp_socket _listening
 )
 {
-    const dj_tcp_native accepted = accept(d_tcp_os_handle(_listening),
+    const dj_tcp_native accepted = accept(d_internal_os_handle(_listening),
                                           NULL,
                                           NULL);
 
@@ -329,7 +329,7 @@ d_tcp_os_accept(
         return D_TCP_SOCKET_INVALID;
     }
 
-    d_tcp_os_prepare(accepted);
+    d_internal_os_prepare(accepted);
 
     return (dj_tcp_socket)accepted;
 }
@@ -343,11 +343,11 @@ d_tcp_os_accept(
  */
 static
 void
-d_tcp_os_close(
+d_internal_os_close(
     dj_tcp_socket _socket
 )
 {
-    (void)close(d_tcp_os_handle(_socket));
+    (void)close(d_internal_os_handle(_socket));
 
     return;
 }
@@ -365,7 +365,7 @@ d_tcp_os_close(
  */
 static
 struct dj_net_io_result
-d_tcp_os_receive(
+d_internal_os_receive(
     dj_tcp_socket _socket,
     void*         _buffer,
     size_t        _size
@@ -374,7 +374,7 @@ d_tcp_os_receive(
     // retry what a signal interrupted
     for (;;)
     {
-        const ssize_t received = recv(d_tcp_os_handle(_socket),
+        const ssize_t received = recv(d_internal_os_handle(_socket),
                                       _buffer,
                                       _size,
                                       0);
@@ -387,10 +387,10 @@ d_tcp_os_receive(
         }
 
         // anything but an interruption is the answer
-        if (!d_tcp_os_interrupted())
+        if (!d_internal_os_interrupted())
         {
             return d_net_io_result_make(0u,
-                                        d_tcp_os_error());
+                                        d_internal_os_error());
         }
     }
 }
@@ -407,7 +407,7 @@ d_tcp_os_receive(
  */
 static
 struct dj_net_io_result
-d_tcp_os_send(
+d_internal_os_send(
     dj_tcp_socket _socket,
     const void*   _data,
     size_t        _size
@@ -416,7 +416,7 @@ d_tcp_os_send(
     // retry what a signal interrupted
     for (;;)
     {
-        const ssize_t sent = send(d_tcp_os_handle(_socket),
+        const ssize_t sent = send(d_internal_os_handle(_socket),
                                   _data,
                                   _size,
                                   D_INTERNAL_TCP_SEND_FLAGS);
@@ -429,10 +429,10 @@ d_tcp_os_send(
         }
 
         // anything but an interruption is the answer
-        if (!d_tcp_os_interrupted())
+        if (!d_internal_os_interrupted())
         {
             return d_net_io_result_make(0u,
-                                        d_tcp_os_error());
+                                        d_internal_os_error());
         }
     }
 }
@@ -446,12 +446,12 @@ d_tcp_os_send(
  */
 static
 bool
-d_tcp_os_set_blocking(
+d_internal_os_set_blocking(
     dj_tcp_socket _socket,
     bool          _blocking
 )
 {
-    const dj_tcp_native handle = d_tcp_os_handle(_socket);
+    const dj_tcp_native handle = d_internal_os_handle(_socket);
     const int           flags  = fcntl(handle,
                                        F_GETFL,
                                        0);
@@ -481,7 +481,7 @@ d_tcp_os_set_blocking(
  */
 static
 int
-d_tcp_os_poll(
+d_internal_os_poll(
     struct pollfd* _watched,
     unsigned int   _count,
     int            _timeout_ms
@@ -502,7 +502,7 @@ d_tcp_os_poll(
  */
 static
 bool
-d_tcp_os_wake_open(
+d_internal_os_wake_open(
     struct dj_tcp_listener* _listener
 )
 {
@@ -515,8 +515,8 @@ d_tcp_os_wake_open(
         return false;
     }
 
-    d_tcp_os_cloexec(ends[0]);
-    d_tcp_os_cloexec(ends[1]);
+    d_internal_os_cloexec(ends[0]);
+    d_internal_os_cloexec(ends[1]);
     _listener->wake_read  = (dj_tcp_socket)ends[0];
     _listener->wake_write = (dj_tcp_socket)ends[1];
 
@@ -530,7 +530,7 @@ d_tcp_os_wake_open(
  */
 static
 void
-d_tcp_os_wake_signal(
+d_internal_os_wake_signal(
     struct dj_tcp_listener* _listener
 )
 {
@@ -539,9 +539,10 @@ d_tcp_os_wake_signal(
     // a listener without a pipe has no one to wake
     if (_listener->wake_write != D_TCP_SOCKET_INVALID)
     {
-        const ssize_t written = write(d_tcp_os_handle(_listener->wake_write),
-                                      &byte,
-                                      1u);
+        const ssize_t written =
+            write(d_internal_os_handle(_listener->wake_write),
+                  &byte,
+                  1u);
 
         (void)written;
     }
@@ -558,20 +559,20 @@ d_tcp_os_wake_signal(
  */
 static
 void
-d_tcp_os_wake_close(
+d_internal_os_wake_close(
     struct dj_tcp_listener* _listener
 )
 {
     // each end is closed only if it was opened
     if (_listener->wake_read != D_TCP_SOCKET_INVALID)
     {
-        d_tcp_os_close(_listener->wake_read);
+        d_internal_os_close(_listener->wake_read);
     }
 
     // likewise the write end
     if (_listener->wake_write != D_TCP_SOCKET_INVALID)
     {
-        d_tcp_os_close(_listener->wake_write);
+        d_internal_os_close(_listener->wake_write);
     }
 
     _listener->wake_read  = D_TCP_SOCKET_INVALID;
@@ -597,17 +598,17 @@ d_tcp_os_wake_close(
  */
 static
 enum dj_net_error
-d_tcp_os_await_accept(
+d_internal_os_await_accept(
     struct dj_tcp_listener* _listener,
     int                     _wait_ms
 )
 {
     struct pollfd watched[2] =
     {
-        { .fd      = d_tcp_os_handle(_listener->socket),
+        { .fd      = d_internal_os_handle(_listener->socket),
           .events  = POLLIN,
           .revents = 0 },
-        { .fd      = d_tcp_os_handle(_listener->wake_read),
+        { .fd      = d_internal_os_handle(_listener->wake_read),
           .events  = POLLIN,
           .revents = 0 }
     };
@@ -615,20 +616,20 @@ d_tcp_os_await_accept(
     // wait, retrying what a signal interrupts
     for (;;)
     {
-        const int ready = d_tcp_os_poll(watched,
-                                        2u,
-                                        _wait_ms);
+        const int ready = d_internal_os_poll(watched,
+                                             2u,
+                                             _wait_ms);
 
         // a failed wait is the system's error, unless a signal caused it
         if (ready < 0)
         {
             // an interrupted wait is resumed
-            if (d_tcp_os_interrupted())
+            if (d_internal_os_interrupted())
             {
                 continue;
             }
 
-            return d_tcp_os_error();
+            return d_internal_os_error();
         }
 
         // nothing arrived in time
@@ -668,21 +669,21 @@ d_tcp_os_await_accept(
  */
 static
 enum dj_net_error
-d_tcp_os_await_connect(
+d_internal_os_await_connect(
     dj_tcp_socket _socket,
     int           _wait_ms
 )
 {
-    struct pollfd watched = { .fd      = d_tcp_os_handle(_socket),
+    struct pollfd watched = { .fd      = d_internal_os_handle(_socket),
                               .events  = POLLOUT,
                               .revents = 0 };
 
     // wait, retrying what a signal interrupts
     for (;;)
     {
-        const int ready = d_tcp_os_poll(&watched,
-                                        1u,
-                                        _wait_ms);
+        const int ready = d_internal_os_poll(&watched,
+                                             1u,
+                                             _wait_ms);
 
         // finished, one way or the other
         if (ready > 0)
@@ -697,9 +698,9 @@ d_tcp_os_await_connect(
         }
 
         // anything but an interruption is the answer
-        if (!d_tcp_os_interrupted())
+        if (!d_internal_os_interrupted())
         {
-            return d_tcp_os_error();
+            return d_internal_os_error();
         }
     }
 }
@@ -718,7 +719,7 @@ d_tcp_os_await_connect(
  */
 static
 enum dj_net_error
-d_tcp_os_unix_address(
+d_internal_os_unix_address(
     const struct dj_net_endpoint* _endpoint,
     struct sockaddr_storage*      _address,
     socklen_t*                    _length
@@ -758,7 +759,7 @@ d_tcp_os_unix_address(
  */
 static
 bool
-d_tcp_os_endpoint_other(
+d_internal_os_endpoint_other(
     const struct sockaddr_storage* _address,
     socklen_t                      _length,
     struct dj_net_endpoint*        _out
@@ -796,7 +797,7 @@ d_tcp_os_endpoint_other(
  */
 static
 void
-d_tcp_os_remove_path(
+d_internal_os_remove_path(
     const struct dj_net_endpoint* _endpoint
 )
 {
@@ -813,7 +814,7 @@ d_tcp_os_remove_path(
  */
 static
 int
-d_tcp_os_shutdown_how(
+d_internal_os_shutdown_how(
     enum dj_net_shutdown _mode
 )
 {
@@ -840,12 +841,12 @@ d_tcp_os_shutdown_how(
  */
 static
 void
-d_tcp_os_listening(
+d_internal_os_listening(
     dj_tcp_socket _socket
 )
 {
-    (void)d_tcp_os_set_blocking(_socket,
-                                false);
+    (void)d_internal_os_set_blocking(_socket,
+                                     false);
 
     return;
 }
@@ -859,12 +860,12 @@ d_tcp_os_listening(
  */
 static
 bool
-d_tcp_os_set_timeout(
+d_internal_os_set_timeout(
     dj_tcp_socket _socket,
     long          _timeout_ms
 )
 {
-    const dj_tcp_native  handle = d_tcp_os_handle(_socket);
+    const dj_tcp_native  handle = d_internal_os_handle(_socket);
     const struct timeval limit  =
     {
         .tv_sec  = (time_t)(_timeout_ms / 1000),
@@ -897,7 +898,7 @@ d_tcp_os_set_timeout(
  */
 static
 enum dj_net_error
-d_tcp_os_expired(
+d_internal_os_expired(
     dj_tcp_socket     _socket,
     enum dj_net_error _error
 )
@@ -908,7 +909,7 @@ d_tcp_os_expired(
         return _error;
     }
 
-    const int flags = fcntl(d_tcp_os_handle(_socket),
+    const int flags = fcntl(d_internal_os_handle(_socket),
                             F_GETFL,
                             0);
 
@@ -937,7 +938,7 @@ d_tcp_os_count(
     int count = 0;
 
     // a refused request leaves the count unknown
-    if (ioctl(d_tcp_os_handle(_socket),
+    if (ioctl(d_internal_os_handle(_socket),
               FIONREAD,
               &count) != 0)
     {
@@ -999,11 +1000,11 @@ d_tcp_os_host_name(
 //   type: the Winsock handle, a SOCKET.
 typedef SOCKET dj_tcp_native;
 
-// d_tcp_winsock_once, d_tcp_winsock_started
+// dj_tcp_winsock_once, dj_tcp_winsock_started
 //   state: Winsock is started once, on first use, and never stopped; the
 // process's exit releases it.
-static INIT_ONCE d_tcp_winsock_once    = INIT_ONCE_STATIC_INIT;
-static bool      d_tcp_winsock_started = false;
+static INIT_ONCE dj_tcp_winsock_once    = INIT_ONCE_STATIC_INIT;
+static bool      dj_tcp_winsock_started = false;
 
 /**
  * @brief Narrows a dj_tcp_socket to the SOCKET it holds.
@@ -1013,7 +1014,7 @@ static bool      d_tcp_winsock_started = false;
  */
 static
 dj_tcp_native
-d_tcp_os_handle(
+d_internal_os_handle(
     dj_tcp_socket _socket
 )
 {
@@ -1029,7 +1030,7 @@ d_tcp_os_handle(
  */
 static
 enum dj_net_error
-d_tcp_os_map(
+d_internal_os_map(
     int _code
 )
 {
@@ -1084,9 +1085,9 @@ d_tcp_os_map(
  */
 static
 enum dj_net_error
-d_tcp_os_error(void)
+d_internal_os_error(void)
 {
-    return d_tcp_os_map(WSAGetLastError());
+    return d_internal_os_map(WSAGetLastError());
 }
 
 /**
@@ -1097,7 +1098,7 @@ d_tcp_os_error(void)
  */
 static
 bool
-d_tcp_os_interrupted(void)
+d_internal_os_interrupted(void)
 {
     return (WSAGetLastError() == WSAEINTR);
 }
@@ -1110,7 +1111,7 @@ d_tcp_os_interrupted(void)
  */
 static
 bool
-d_tcp_os_in_progress(void)
+d_internal_os_in_progress(void)
 {
     return (WSAGetLastError() == WSAEWOULDBLOCK);
 }
@@ -1124,7 +1125,7 @@ d_tcp_os_in_progress(void)
  */
 static
 bool
-d_tcp_os_resolver_system(
+d_internal_os_resolver_system(
     int _code
 )
 {
@@ -1154,8 +1155,8 @@ d_tcp_winsock_start(
     (void)_once;
     (void)_parameter;
     (void)_context;
-    d_tcp_winsock_started = (WSAStartup(WINSOCK_VERSION,
-                                        &data) == 0);
+    dj_tcp_winsock_started = (WSAStartup(WINSOCK_VERSION,
+                                         &data) == 0);
 
     return TRUE;
 }
@@ -1169,14 +1170,14 @@ d_tcp_winsock_start(
  */
 static
 bool
-d_tcp_os_startup(void)
+d_internal_os_startup(void)
 {
-    (void)InitOnceExecuteOnce(&d_tcp_winsock_once,
+    (void)InitOnceExecuteOnce(&dj_tcp_winsock_once,
                               d_tcp_winsock_start,
                               NULL,
                               NULL);
 
-    return d_tcp_winsock_started;
+    return dj_tcp_winsock_started;
 }
 
 /**
@@ -1187,7 +1188,7 @@ d_tcp_os_startup(void)
  */
 static
 void
-d_tcp_os_cloexec(
+d_internal_os_cloexec(
     dj_tcp_native _handle
 )
 {
@@ -1205,7 +1206,7 @@ d_tcp_os_cloexec(
  */
 static
 void
-d_tcp_os_no_sigpipe(
+d_internal_os_no_sigpipe(
     dj_tcp_native _handle
 )
 {
@@ -1221,12 +1222,12 @@ d_tcp_os_no_sigpipe(
  */
 static
 void
-d_tcp_os_prepare(
+d_internal_os_prepare(
     dj_tcp_native _handle
 )
 {
-    d_tcp_os_cloexec(_handle);
-    d_tcp_os_no_sigpipe(_handle);
+    d_internal_os_cloexec(_handle);
+    d_internal_os_no_sigpipe(_handle);
 
     return;
 }
@@ -1240,7 +1241,7 @@ d_tcp_os_prepare(
  */
 static
 dj_tcp_socket
-d_tcp_os_open(
+d_internal_os_open(
     int _family
 )
 {
@@ -1254,7 +1255,7 @@ d_tcp_os_open(
         return D_TCP_SOCKET_INVALID;
     }
 
-    d_tcp_os_prepare(handle);
+    d_internal_os_prepare(handle);
 
     return (dj_tcp_socket)handle;
 }
@@ -1268,11 +1269,11 @@ d_tcp_os_open(
  */
 static
 dj_tcp_socket
-d_tcp_os_accept(
+d_internal_os_accept(
     dj_tcp_socket _listening
 )
 {
-    const dj_tcp_native accepted = accept(d_tcp_os_handle(_listening),
+    const dj_tcp_native accepted = accept(d_internal_os_handle(_listening),
                                           NULL,
                                           NULL);
 
@@ -1282,7 +1283,7 @@ d_tcp_os_accept(
         return D_TCP_SOCKET_INVALID;
     }
 
-    d_tcp_os_prepare(accepted);
+    d_internal_os_prepare(accepted);
 
     return (dj_tcp_socket)accepted;
 }
@@ -1296,11 +1297,11 @@ d_tcp_os_accept(
  */
 static
 void
-d_tcp_os_close(
+d_internal_os_close(
     dj_tcp_socket _socket
 )
 {
-    (void)closesocket(d_tcp_os_handle(_socket));
+    (void)closesocket(d_internal_os_handle(_socket));
 
     return;
 }
@@ -1318,7 +1319,7 @@ d_tcp_os_close(
  */
 static
 struct dj_net_io_result
-d_tcp_os_receive(
+d_internal_os_receive(
     dj_tcp_socket _socket,
     void*         _buffer,
     size_t        _size
@@ -1326,7 +1327,7 @@ d_tcp_os_receive(
 {
     const int want     = (_size > (size_t)INT_MAX) ? INT_MAX
                                                    : (int)_size;
-    const int received = recv(d_tcp_os_handle(_socket),
+    const int received = recv(d_internal_os_handle(_socket),
                               (char*)_buffer,
                               want,
                               0);
@@ -1335,7 +1336,7 @@ d_tcp_os_receive(
     if (received == SOCKET_ERROR)
     {
         return d_net_io_result_make(0u,
-                                    d_tcp_os_error());
+                                    d_internal_os_error());
     }
 
     return d_net_io_result_make((size_t)received,
@@ -1354,7 +1355,7 @@ d_tcp_os_receive(
  */
 static
 struct dj_net_io_result
-d_tcp_os_send(
+d_internal_os_send(
     dj_tcp_socket _socket,
     const void*   _data,
     size_t        _size
@@ -1362,7 +1363,7 @@ d_tcp_os_send(
 {
     const int want = (_size > (size_t)INT_MAX) ? INT_MAX
                                                : (int)_size;
-    const int sent = send(d_tcp_os_handle(_socket),
+    const int sent = send(d_internal_os_handle(_socket),
                           (const char*)_data,
                           want,
                           0);
@@ -1371,7 +1372,7 @@ d_tcp_os_send(
     if (sent == SOCKET_ERROR)
     {
         return d_net_io_result_make(0u,
-                                    d_tcp_os_error());
+                                    d_internal_os_error());
     }
 
     return d_net_io_result_make((size_t)sent,
@@ -1387,7 +1388,7 @@ d_tcp_os_send(
  */
 static
 bool
-d_tcp_os_set_blocking(
+d_internal_os_set_blocking(
     dj_tcp_socket _socket,
     bool          _blocking
 )
@@ -1397,7 +1398,7 @@ d_tcp_os_set_blocking(
     u_long     mode    = (_blocking) ? 0u
                                      : 1u;
 
-    return (ioctlsocket(d_tcp_os_handle(_socket),
+    return (ioctlsocket(d_internal_os_handle(_socket),
                         request,
                         &mode) == 0);
 }
@@ -1413,7 +1414,7 @@ d_tcp_os_set_blocking(
  */
 static
 int
-d_tcp_os_poll(
+d_internal_os_poll(
     struct pollfd* _watched,
     unsigned int   _count,
     int            _timeout_ms
@@ -1434,7 +1435,7 @@ d_tcp_os_poll(
  */
 static
 bool
-d_tcp_os_wake_open(
+d_internal_os_wake_open(
     struct dj_tcp_listener* _listener
 )
 {
@@ -1450,7 +1451,7 @@ d_tcp_os_wake_open(
  */
 static
 void
-d_tcp_os_wake_signal(
+d_internal_os_wake_signal(
     struct dj_tcp_listener* _listener
 )
 {
@@ -1464,11 +1465,11 @@ d_tcp_os_wake_signal(
  *
  * @param[in,out] _listener  the listener.
  *
- * Nothing to close; see d_tcp_os_wake_open.
+ * Nothing to close; see d_internal_os_wake_open.
  */
 static
 void
-d_tcp_os_wake_close(
+d_internal_os_wake_close(
     struct dj_tcp_listener* _listener
 )
 {
@@ -1492,7 +1493,7 @@ d_tcp_os_wake_close(
  */
 static
 enum dj_net_error
-d_tcp_os_await_accept(
+d_internal_os_await_accept(
     struct dj_tcp_listener* _listener,
     int                     _wait_ms
 )
@@ -1503,17 +1504,18 @@ d_tcp_os_await_accept(
         return D_NET_OK;
     }
 
-    struct pollfd watched = { .fd      = d_tcp_os_handle(_listener->socket),
+    struct pollfd watched = { .fd      =
+        d_internal_os_handle(_listener->socket),
                               .events  = POLLIN,
                               .revents = 0 };
-    const int     ready   = d_tcp_os_poll(&watched,
-                                          1u,
-                                          _wait_ms);
+    const int     ready   = d_internal_os_poll(&watched,
+                                               1u,
+                                               _wait_ms);
 
     // a failed wait is the system's error
     if (ready < 0)
     {
-        return d_tcp_os_error();
+        return d_internal_os_error();
     }
 
     return (ready == 0) ? D_NET_ERROR_TIMED_OUT
@@ -1537,12 +1539,12 @@ d_tcp_os_await_accept(
  */
 static
 enum dj_net_error
-d_tcp_os_await_connect(
+d_internal_os_await_connect(
     dj_tcp_socket _socket,
     int           _wait_ms
 )
 {
-    const SOCKET   handle   = d_tcp_os_handle(_socket);
+    const SOCKET   handle   = d_internal_os_handle(_socket);
     struct timeval limit    =
     {
         .tv_sec  = (long)(_wait_ms / 1000),
@@ -1572,7 +1574,7 @@ d_tcp_os_await_connect(
     }
 
     return (ready == 0) ? D_NET_ERROR_TIMED_OUT
-                        : d_tcp_os_error();
+                        : d_internal_os_error();
 }
 
 /**
@@ -1588,7 +1590,7 @@ d_tcp_os_await_connect(
  */
 static
 enum dj_net_error
-d_tcp_os_unix_address(
+d_internal_os_unix_address(
     const struct dj_net_endpoint* _endpoint,
     struct sockaddr_storage*      _address,
     socklen_t*                    _length
@@ -1612,7 +1614,7 @@ d_tcp_os_unix_address(
  */
 static
 bool
-d_tcp_os_endpoint_other(
+d_internal_os_endpoint_other(
     const struct sockaddr_storage* _address,
     socklen_t                      _length,
     struct dj_net_endpoint*        _out
@@ -1632,7 +1634,7 @@ d_tcp_os_endpoint_other(
  */
 static
 void
-d_tcp_os_remove_path(
+d_internal_os_remove_path(
     const struct dj_net_endpoint* _endpoint
 )
 {
@@ -1649,7 +1651,7 @@ d_tcp_os_remove_path(
  */
 static
 int
-d_tcp_os_shutdown_how(
+d_internal_os_shutdown_how(
     enum dj_net_shutdown _mode
 )
 {
@@ -1676,7 +1678,7 @@ d_tcp_os_shutdown_how(
  */
 static
 void
-d_tcp_os_listening(
+d_internal_os_listening(
     dj_tcp_socket _socket
 )
 {
@@ -1694,12 +1696,12 @@ d_tcp_os_listening(
  */
 static
 bool
-d_tcp_os_set_timeout(
+d_internal_os_set_timeout(
     dj_tcp_socket _socket,
     long          _timeout_ms
 )
 {
-    const dj_tcp_native handle = d_tcp_os_handle(_socket);
+    const dj_tcp_native handle = d_internal_os_handle(_socket);
     const DWORD         limit  = (DWORD)_timeout_ms;
 
     return ( (setsockopt(handle,
@@ -1727,7 +1729,7 @@ d_tcp_os_set_timeout(
  */
 static
 enum dj_net_error
-d_tcp_os_expired(
+d_internal_os_expired(
     dj_tcp_socket     _socket,
     enum dj_net_error _error
 )
@@ -1756,7 +1758,7 @@ d_tcp_os_count(
     u_long     count   = 0u;
 
     // a refused request leaves the count unknown
-    if (ioctlsocket(d_tcp_os_handle(_socket),
+    if (ioctlsocket(d_internal_os_handle(_socket),
                     request,
                     &count) != 0)
     {
@@ -1809,9 +1811,9 @@ d_tcp_resolver_error(
 )
 {
     // the platform's catch-all defers to the system's own error
-    if (d_tcp_os_resolver_system(_code))
+    if (d_internal_os_resolver_system(_code))
     {
-        return d_tcp_os_error();
+        return d_internal_os_error();
     }
 
     switch (_code)
@@ -1860,7 +1862,7 @@ d_tcp_set_option(
     const int value = (_on) ? 1
                             : 0;
 
-    (void)setsockopt(d_tcp_os_handle(_socket),
+    (void)setsockopt(d_internal_os_handle(_socket),
                      _level,
                      _name,
                      (const char*)&value,
@@ -2007,9 +2009,9 @@ d_tcp_endpoint_from(
                                       _out);
     }
 
-    return d_tcp_os_endpoint_other(_address,
-                                   _length,
-                                   _out);
+    return d_internal_os_endpoint_other(_address,
+                                        _length,
+                                        _out);
 }
 
 /**
@@ -2026,7 +2028,7 @@ d_tcp_record_endpoints(
     struct dj_tcp_connection* _connection
 )
 {
-    const dj_tcp_native     handle  = d_tcp_os_handle(_connection->socket);
+    const dj_tcp_native     handle  = d_internal_os_handle(_connection->socket);
     struct sockaddr_storage address = { 0 };
     socklen_t               length  = (socklen_t)sizeof(address);
 
@@ -2102,16 +2104,16 @@ d_tcp_pending_error(
     socklen_t length = (socklen_t)sizeof(code);
 
     // an unreadable outcome is the system's error
-    if (getsockopt(d_tcp_os_handle(_socket),
+    if (getsockopt(d_internal_os_handle(_socket),
                    SOL_SOCKET,
                    SO_ERROR,
                    (char*)&code,
                    &length) != 0)
     {
-        return d_tcp_os_error();
+        return d_internal_os_error();
     }
 
-    return d_tcp_os_map(code);
+    return d_internal_os_map(code);
 }
 
 /**
@@ -2141,7 +2143,7 @@ d_tcp_connect_once(
 )
 {
     // connected at once
-    if (connect(d_tcp_os_handle(_socket),
+    if (connect(d_internal_os_handle(_socket),
                 _address,
                 _length) == 0)
     {
@@ -2149,17 +2151,17 @@ d_tcp_connect_once(
     }
 
     // under way: wait for the outcome
-    if ( (d_tcp_os_in_progress()) ||
-         (d_tcp_os_interrupted()) )
+    if ( (d_internal_os_in_progress()) ||
+         (d_internal_os_interrupted()) )
     {
-        const enum dj_net_error ready = d_tcp_os_await_connect(_socket,
-                                                               _wait_ms);
+        const enum dj_net_error ready = d_internal_os_await_connect(_socket,
+                                                                    _wait_ms);
 
         return (ready == D_NET_OK) ? d_tcp_pending_error(_socket)
                                            : ready;
     }
 
-    return d_tcp_os_error();
+    return d_internal_os_error();
 }
 
 /**
@@ -2192,10 +2194,10 @@ d_tcp_connect_socket(
 
     // a timed connect must not block
     if ( (timed) &&
-         (!d_tcp_os_set_blocking(_socket,
-                                 false)) )
+         (!d_internal_os_set_blocking(_socket,
+                                      false)) )
     {
-        return d_tcp_os_error();
+        return d_internal_os_error();
     }
 
     const enum dj_net_error result = d_tcp_connect_once(_socket,
@@ -2206,8 +2208,8 @@ d_tcp_connect_socket(
     // the socket blocks again
     if (timed)
     {
-        (void)d_tcp_os_set_blocking(_socket,
-                                    true);
+        (void)d_internal_os_set_blocking(_socket,
+                                         true);
     }
 
     return result;
@@ -2274,12 +2276,12 @@ d_tcp_connect_address(
     const struct dj_tcp_options* _options
 )
 {
-    const dj_tcp_socket candidate = d_tcp_os_open(_entry->ai_family);
+    const dj_tcp_socket candidate = d_internal_os_open(_entry->ai_family);
 
     // a family that cannot be opened fails this address
     if (candidate == D_TCP_SOCKET_INVALID)
     {
-        return d_tcp_os_error();
+        return d_internal_os_error();
     }
 
     // Nagle is disabled before the first byte
@@ -2288,16 +2290,16 @@ d_tcp_connect_address(
         d_tcp_set_no_delay(candidate);
     }
 
-    const enum dj_net_error result = d_tcp_connect_socket(
-                                         candidate,
-                                         _entry->ai_addr,
-                                         (socklen_t)_entry->ai_addrlen,
-                                         _options->connect_timeout_ms);
+    const enum dj_net_error result =
+        d_tcp_connect_socket(candidate,
+                             _entry->ai_addr,
+                             (socklen_t)_entry->ai_addrlen,
+                             _options->connect_timeout_ms);
 
     // a failed connect's socket is discarded
     if (result != D_NET_OK)
     {
-        d_tcp_os_close(candidate);
+        d_internal_os_close(candidate);
 
         return result;
     }
@@ -2380,9 +2382,9 @@ d_tcp_connect_unix(
 {
     struct sockaddr_storage address = { 0 };
     socklen_t               length  = 0;
-    const enum dj_net_error built   = d_tcp_os_unix_address(_endpoint,
-                                                            &address,
-                                                            &length);
+    const enum dj_net_error built   = d_internal_os_unix_address(_endpoint,
+                                                                 &address,
+                                                                 &length);
 
     // a path the platform cannot address fails before a socket exists
     if (built != D_NET_OK)
@@ -2390,24 +2392,24 @@ d_tcp_connect_unix(
         return built;
     }
 
-    const dj_tcp_socket candidate = d_tcp_os_open(address.ss_family);
+    const dj_tcp_socket candidate = d_internal_os_open(address.ss_family);
 
     // a socket that cannot be opened ends the attempt
     if (candidate == D_TCP_SOCKET_INVALID)
     {
-        return d_tcp_os_error();
+        return d_internal_os_error();
     }
 
-    const enum dj_net_error result = d_tcp_connect_socket(
-                                         candidate,
-                                         (const struct sockaddr*)&address,
-                                         length,
-                                         _options->connect_timeout_ms);
+    const enum dj_net_error result =
+        d_tcp_connect_socket(candidate,
+                             (const struct sockaddr*)&address,
+                             length,
+                             _options->connect_timeout_ms);
 
     // a failed connect's socket is discarded
     if (result != D_NET_OK)
     {
-        d_tcp_os_close(candidate);
+        d_internal_os_close(candidate);
 
         return result;
     }
@@ -2425,7 +2427,7 @@ passes once started.
 bool
 d_tcp_available(void)
 {
-    return d_tcp_os_startup();
+    return d_internal_os_startup();
 }
 
 /*
@@ -2437,7 +2439,7 @@ d_tcp_error_from_native(
     int _code
 )
 {
-    return d_tcp_os_map(_code);
+    return d_internal_os_map(_code);
 }
 
 /*
@@ -2452,7 +2454,7 @@ d_tcp_socket_cloexec(
     // no socket, nothing to mark
     if (_socket != D_TCP_SOCKET_INVALID)
     {
-        d_tcp_os_cloexec(d_tcp_os_handle(_socket));
+        d_internal_os_cloexec(d_internal_os_handle(_socket));
     }
 
     return;
@@ -2471,7 +2473,7 @@ d_tcp_socket_no_sigpipe(
     // no socket, nothing to mark
     if (_socket != D_TCP_SOCKET_INVALID)
     {
-        d_tcp_os_no_sigpipe(d_tcp_os_handle(_socket));
+        d_internal_os_no_sigpipe(d_internal_os_handle(_socket));
     }
 
     return;
@@ -2502,9 +2504,8 @@ d_tcp_limit(
         return D_NET_OK;
     }
 
-    const enum dj_net_error limited = d_tcp_connection_set_timeout(
-                                          _connection,
-                                          _timeout_ms);
+    const enum dj_net_error limited = d_tcp_connection_set_timeout(_connection,
+                                                                   _timeout_ms);
 
     // a connection that could hang is no connection
     if (limited != D_NET_OK)
@@ -2577,17 +2578,16 @@ d_tcp_connect(
     d_tcp_connection_init(_connection);
 
     // Winsock starts here on first use
-    if (!d_tcp_os_startup())
+    if (!d_internal_os_startup())
     {
         return D_NET_ERROR_NETWORK_DOWN;
     }
 
     const struct dj_tcp_options* chosen    = (_options) ? _options
                                                        : &defaults;
-    const enum dj_net_error      connected = d_tcp_connect_protocol(
-                                                 _connection,
-                                                 _endpoint,
-                                                 chosen);
+    const enum dj_net_error      connected = d_tcp_connect_protocol(_connection,
+                                                                    _endpoint,
+                                                                    chosen);
 
     // a connection that failed to open has nothing to limit
     if (connected != D_NET_OK)
@@ -2624,7 +2624,7 @@ d_tcp_connection_adopt(
         // a real socket is closed, not leaked
         if (_socket != D_TCP_SOCKET_INVALID)
         {
-            d_tcp_os_close(_socket);
+            d_internal_os_close(_socket);
         }
 
         return D_NET_ERROR_INVALID_ARGUMENT;
@@ -2670,15 +2670,15 @@ d_tcp_connection_read(
                                     D_NET_OK);
     }
 
-    struct dj_net_io_result result = d_tcp_os_receive(_connection->socket,
-                                                      _buffer,
-                                                      _size);
+    struct dj_net_io_result result = d_internal_os_receive(_connection->socket,
+                                                           _buffer,
+                                                           _size);
 
     // under a limit, the system's "nothing yet" is the limit expiring
     if (_connection->timeout_ms > 0)
     {
-        result.error = d_tcp_os_expired(_connection->socket,
-                                        result.error);
+        result.error = d_internal_os_expired(_connection->socket,
+                                             result.error);
     }
 
     return result;
@@ -2718,15 +2718,15 @@ d_tcp_connection_write(
                                     D_NET_OK);
     }
 
-    struct dj_net_io_result result = d_tcp_os_send(_connection->socket,
-                                                   _data,
-                                                   _size);
+    struct dj_net_io_result result = d_internal_os_send(_connection->socket,
+                                                        _data,
+                                                        _size);
 
     // under a limit, the system's "nothing yet" is the limit expiring
     if (_connection->timeout_ms > 0)
     {
-        result.error = d_tcp_os_expired(_connection->socket,
-                                        result.error);
+        result.error = d_internal_os_expired(_connection->socket,
+                                             result.error);
     }
 
     return result;
@@ -2754,7 +2754,7 @@ d_tcp_connection_shutdown(
         return D_NET_ERROR_CLOSED;
     }
 
-    const int how = d_tcp_os_shutdown_how(_mode);
+    const int how = d_internal_os_shutdown_how(_mode);
 
     // an unknown mode is refused
     if (how < 0)
@@ -2762,9 +2762,9 @@ d_tcp_connection_shutdown(
         return D_NET_ERROR_INVALID_ARGUMENT;
     }
 
-    return (shutdown(d_tcp_os_handle(_connection->socket),
+    return (shutdown(d_internal_os_handle(_connection->socket),
                      how) == 0) ? D_NET_OK
-                                : d_tcp_os_error();
+                                : d_internal_os_error();
 }
 
 /*
@@ -2794,10 +2794,10 @@ d_tcp_connection_set_timeout(
                                          : 0;
 
     // a limit the system refuses is not recorded
-    if (!d_tcp_os_set_timeout(_connection->socket,
-                              limit))
+    if (!d_internal_os_set_timeout(_connection->socket,
+                                   limit))
     {
-        return d_tcp_os_error();
+        return d_internal_os_error();
     }
 
     _connection->timeout_ms = limit;
@@ -2859,7 +2859,7 @@ d_tcp_connection_close(
         const dj_tcp_socket closing = _connection->socket;
 
         _connection->socket = D_TCP_SOCKET_INVALID;
-        d_tcp_os_close(closing);
+        d_internal_os_close(closing);
     }
 
     return;
@@ -2885,19 +2885,19 @@ d_tcp_bind_listen(
     int                    _backlog
 )
 {
-    const dj_tcp_native handle = d_tcp_os_handle(_socket);
+    const dj_tcp_native handle = d_internal_os_handle(_socket);
 
     // the address first
     if (bind(handle,
              _address,
              _length) != 0)
     {
-        return d_tcp_os_error();
+        return d_internal_os_error();
     }
 
     return (listen(handle,
                    _backlog) == 0) ? D_NET_OK
-                                   : d_tcp_os_error();
+                                   : d_internal_os_error();
 }
 
 /**
@@ -2920,12 +2920,12 @@ d_tcp_bind_address(
     const struct dj_tcp_options* _options
 )
 {
-    const dj_tcp_socket candidate = d_tcp_os_open(_entry->ai_family);
+    const dj_tcp_socket candidate = d_internal_os_open(_entry->ai_family);
 
     // a family that cannot be opened fails this address
     if (candidate == D_TCP_SOCKET_INVALID)
     {
-        return d_tcp_os_error();
+        return d_internal_os_error();
     }
 
     // SO_REUSEADDR as BSD sockets mean it; Winsock's would let this socket
@@ -2944,16 +2944,16 @@ d_tcp_bind_address(
         d_tcp_set_reuse_port(candidate);
     }
 
-    const enum dj_net_error bound = d_tcp_bind_listen(
-                                        candidate,
-                                        _entry->ai_addr,
-                                        (socklen_t)_entry->ai_addrlen,
-                                        _options->listen_backlog);
+    const enum dj_net_error bound =
+        d_tcp_bind_listen(candidate,
+                          _entry->ai_addr,
+                          (socklen_t)_entry->ai_addrlen,
+                          _options->listen_backlog);
 
     // a socket that failed to bind is discarded
     if (bound != D_NET_OK)
     {
-        d_tcp_os_close(candidate);
+        d_internal_os_close(candidate);
 
         return bound;
     }
@@ -3038,9 +3038,9 @@ d_tcp_listen_unix(
 {
     struct sockaddr_storage address = { 0 };
     socklen_t               length  = 0;
-    const enum dj_net_error built   = d_tcp_os_unix_address(_endpoint,
-                                                            &address,
-                                                            &length);
+    const enum dj_net_error built   = d_internal_os_unix_address(_endpoint,
+                                                                 &address,
+                                                                 &length);
 
     // a path the platform cannot address fails before a socket exists
     if (built != D_NET_OK)
@@ -3048,26 +3048,26 @@ d_tcp_listen_unix(
         return built;
     }
 
-    const dj_tcp_socket candidate = d_tcp_os_open(address.ss_family);
+    const dj_tcp_socket candidate = d_internal_os_open(address.ss_family);
 
     // a socket that cannot be opened ends the attempt
     if (candidate == D_TCP_SOCKET_INVALID)
     {
-        return d_tcp_os_error();
+        return d_internal_os_error();
     }
 
-    d_tcp_os_remove_path(_endpoint);
+    d_internal_os_remove_path(_endpoint);
 
-    const enum dj_net_error bound = d_tcp_bind_listen(
-                                        candidate,
-                                        (const struct sockaddr*)&address,
-                                        length,
-                                        _options->listen_backlog);
+    const enum dj_net_error bound =
+        d_tcp_bind_listen(candidate,
+                          (const struct sockaddr*)&address,
+                          length,
+                          _options->listen_backlog);
 
     // a socket that failed to bind is discarded
     if (bound != D_NET_OK)
     {
-        d_tcp_os_close(candidate);
+        d_internal_os_close(candidate);
 
         return bound;
     }
@@ -3133,7 +3133,7 @@ d_tcp_record_listener(
 
     // only TCP needs asking
     if ( (_listener->protocol == D_NET_PROTOCOL_TCP) &&
-         (getsockname(d_tcp_os_handle(_listener->socket),
+         (getsockname(d_internal_os_handle(_listener->socket),
                       (struct sockaddr*)&address,
                       &length) == 0) )
     {
@@ -3173,7 +3173,7 @@ d_tcp_listen(
 
     const struct dj_tcp_options* chosen = (_options) ? _options
                                                     : &defaults;
-    const enum dj_net_error      bound  = (d_tcp_os_startup())
+    const enum dj_net_error      bound  = (d_internal_os_startup())
                                         ? d_tcp_listen_protocol(_listener,
                                                                 _endpoint,
                                                                 chosen)
@@ -3186,9 +3186,9 @@ d_tcp_listen(
     }
 
     // without its wake pipe, the listener could not be closed from afar
-    if (!d_tcp_os_wake_open(_listener))
+    if (!d_internal_os_wake_open(_listener))
     {
-        const enum dj_net_error failed = d_tcp_os_error();
+        const enum dj_net_error failed = d_internal_os_error();
 
         d_tcp_listener_close(_listener);
 
@@ -3197,7 +3197,7 @@ d_tcp_listen(
 
     _listener->io_timeout_ms = chosen->io_timeout_ms;
     _listener->no_delay      = chosen->no_delay;
-    d_tcp_os_listening(_listener->socket);
+    d_internal_os_listening(_listener->socket);
     d_tcp_record_listener(_listener);
 
     return D_NET_OK;
@@ -3224,8 +3224,8 @@ d_tcp_welcome(
     dj_tcp_socket             _accepted
 )
 {
-    (void)d_tcp_os_set_blocking(_accepted,
-                                true);
+    (void)d_internal_os_set_blocking(_accepted,
+                                     true);
 
     // Nagle applies to TCP alone
     if ( (_listener->no_delay) &&
@@ -3264,7 +3264,7 @@ d_tcp_refused(
     int                           _wait_ms
 )
 {
-    const enum dj_net_error failed = d_tcp_os_error();
+    const enum dj_net_error failed = d_internal_os_error();
 
     // a close from another thread wins
     if (_listener->socket == D_TCP_SOCKET_INVALID)
@@ -3316,8 +3316,8 @@ d_tcp_accept_wait(
             return D_NET_ERROR_CLOSED;
         }
 
-        const enum dj_net_error ready = d_tcp_os_await_accept(_listener,
-                                                              wait);
+        const enum dj_net_error ready = d_internal_os_await_accept(_listener,
+                                                                   wait);
 
         // a woken, expired, or failed wait ends here
         if (ready != D_NET_OK)
@@ -3327,7 +3327,7 @@ d_tcp_accept_wait(
                        : ready;
         }
 
-        const dj_tcp_socket accepted = d_tcp_os_accept(_listener->socket);
+        const dj_tcp_socket accepted = d_internal_os_accept(_listener->socket);
 
         // a connection
         if (accepted != D_TCP_SOCKET_INVALID)
@@ -3339,7 +3339,7 @@ d_tcp_accept_wait(
 
         // an interruption, or a connection gone under an unlimited wait, goes
         // round again; anything else is the answer
-        if (!d_tcp_os_interrupted())
+        if (!d_internal_os_interrupted())
         {
             const enum dj_net_error refused = d_tcp_refused(_listener,
                                                             wait);
@@ -3375,7 +3375,7 @@ d_tcp_host_name(
     _buffer[0] = '\0';
 
     // Winsock starts here on first use
-    if (!d_tcp_os_startup())
+    if (!d_internal_os_startup())
     {
         return D_NET_ERROR_NETWORK_DOWN;
     }
@@ -3386,7 +3386,7 @@ d_tcp_host_name(
     if (!d_tcp_os_host_name(name,
                             sizeof(name) - 1u))
     {
-        return d_tcp_os_error();
+        return d_internal_os_error();
     }
 
     const size_t length = strlen(name);
@@ -3424,16 +3424,16 @@ d_tcp_listener_close(
     const dj_tcp_socket listening = _listener->socket;
 
     _listener->socket = D_TCP_SOCKET_INVALID;
-    d_tcp_os_wake_signal(_listener);
-    (void)shutdown(d_tcp_os_handle(listening),
-                   d_tcp_os_shutdown_how(D_NET_SHUTDOWN_BOTH));
-    d_tcp_os_close(listening);
-    d_tcp_os_wake_close(_listener);
+    d_internal_os_wake_signal(_listener);
+    (void)shutdown(d_internal_os_handle(listening),
+                   d_internal_os_shutdown_how(D_NET_SHUTDOWN_BOTH));
+    d_internal_os_close(listening);
+    d_internal_os_wake_close(_listener);
 
     // a unix-domain path the listener created goes with it
     if (_listener->owns_path)
     {
-        d_tcp_os_remove_path(&_listener->local);
+        d_internal_os_remove_path(&_listener->local);
         _listener->owns_path = false;
     }
 

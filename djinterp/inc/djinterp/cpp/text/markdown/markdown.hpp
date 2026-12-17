@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/text/markdown/markdown.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -869,7 +869,7 @@ NS_INTERNAL
              typename = void>
     struct has_markdown_backend_tag_helper
     {
-        D_STATIC_CONSTEXPR bool value = false;
+        static D_CONSTEXPR_VAR bool value = false;
     };
 
     // has_markdown_backend_tag_helper (specialization)
@@ -880,7 +880,7 @@ NS_INTERNAL
         void_t<typename Type::markdown_backend_tag>
     >
     {
-        D_STATIC_CONSTEXPR bool value = true;
+        static D_CONSTEXPR_VAR bool value = true;
     };
 
 NS_END  // internal
@@ -892,16 +892,16 @@ namespace markdown {
 template<typename    Type>
 struct is_markdown_backend
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         ::djinterp::internal::has_markdown_backend_tag_helper<
-            clean_t<Type>>::value;
+                clean_t<Type>>::value;
 };
 
 // is_markdown_backend_v
 //   constant: convenience accessor.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
-    D_STATIC_CONSTEXPR bool is_markdown_backend_v =
+    static D_CONSTEXPR_VAR bool is_markdown_backend_v =
         is_markdown_backend<Type>::value;
 #endif
 
@@ -914,8 +914,9 @@ NS_END  // djinterp
 //==============================================================================
 
 // djinterp
-#include "./markdown_template_traits.hpp"  // void_t, clean_t
-#include "./markdown_template.hpp"  // is_heading_block_kind, is_list_block_kind
+#include "./markdown_template_traits.hpp"    // void_t, clean_t
+#include "./markdown_template.hpp"           // is_heading_block_kind,
+                                             // is_list_block_kind
 #include "./markdown_template_concepts.hpp"  // DMarkdownString, DMarkdownSize
 
 #endif  // floor, for now

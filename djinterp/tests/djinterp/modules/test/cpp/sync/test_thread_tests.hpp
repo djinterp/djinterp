@@ -18,12 +18,13 @@
 *     factory   - make_test_thread / make_named_test_thread
 *     traits    - folded SFINAE trait surface (djinterp::test::traits)
 *     concepts  - folded C++20 concept layer (gated on concepts support)
+*     parity    - DTestThread beside its C face, test_thread.h
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/sync/test_thread_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEST_THREAD_TESTS_
@@ -61,6 +62,18 @@ namespace dt = ::djinterp::test;
 // failure, and yield the condition.  Variadic so a top-level comma inside a
 // trait/concept expression passes through whole.  Left OUTSIDE the fixture
 // guard: it depends on nothing from the header under test.
+// ht_failures
+//   the failed checks of the test running now, counted from any thread: a
+// check is a statement that goes on past its failure, so the count is what
+// fails the test (ht_run).
+inline
+std::atomic<int>& ht_failures()
+{
+    static std::atomic<int> count(0);
+
+    return count;
+}
+
 inline
 bool ht_check(
     bool        _cond,
@@ -72,9 +85,25 @@ bool ht_check(
     if (!_cond)
     {
         std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expr);
+
+        (void)ht_failures().fetch_add(1, std::memory_order_relaxed);
     }
 
     return _cond;
+}
+
+// ht_run
+//   runs a test as its spec row names it: it fails when the test returns
+// `false` or any of its checks failed, on its thread or on another.
+template<bool (*Test)()>
+bool ht_run()
+{
+    ht_failures().store(0, std::memory_order_relaxed);
+
+    const bool returned = Test();
+
+    return ( (returned) &&
+             (ht_failures().load(std::memory_order_relaxed) == 0) );
 }
 
 #define D_HT_CHECK(...)                                                        \
@@ -180,11 +209,12 @@ struct atomic_probe
     bool compare_exchange_weak(int&, int) { return true; }
 };
 
-// DCowIfaceProbe: snapshot() + publish() - the method-shaped COW lifecycle.
+// DCowIfaceProbe: snapshot() const + publish() - the method-shaped COW
+// lifecycle. A snapshot reads, so it is const, as the container traits ask.
 struct DCowIfaceProbe
 {
-    void snapshot() {}
-    void publish()  {}
+    void snapshot() const {}
+    void publish()        {}
 };
 
 // DTryLockProbe: bare try_lock().
@@ -387,6 +417,11 @@ bool tests_concepts_fully_described();
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
+// VI.  PARITY WITH THE C FACE          (test_thread_tests_parity.cpp)
+bool tests_thread_parity_lives();
+
+bool tests_thread_parity_moved();
+
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
 inline
@@ -406,88 +441,88 @@ dt::DModuleSpec thread_spec()
                     { "tests_thread_state_enum_values",
                       "test_thread_state enumerators are the five distinct "
                       "documented lifecycle values.",
-                      &tests_thread_state_enum_values },
+                      &ht_run<&tests_thread_state_enum_values> },
                     { "tests_thread_default_construct",
                       "default ctor yields id 0, empty name, idle, not "
                       "joinable, no captured exception.",
-                      &tests_thread_default_construct },
+                      &ht_run<&tests_thread_default_construct> },
                     { "tests_thread_construct_id_name_worker",
                       "(id,name,worker) ctor records id and name and starts "
                       "idle.",
-                      &tests_thread_construct_id_name_worker },
+                      &ht_run<&tests_thread_construct_id_name_worker> },
                     { "tests_thread_construct_id_worker",
                       "(id,worker) ctor records id with an empty name.",
-                      &tests_thread_construct_id_worker },
+                      &ht_run<&tests_thread_construct_id_worker> },
                     { "tests_thread_set_name",
                       "set_name replaces the human-readable name.",
-                      &tests_thread_set_name },
+                      &ht_run<&tests_thread_set_name> },
                     { "tests_thread_set_worker_before_start",
                       "set_worker binds a worker that a later start runs.",
-                      &tests_thread_set_worker_before_start },
+                      &ht_run<&tests_thread_set_worker_before_start> },
                     { "tests_thread_start_runs_worker",
                       "start spawns the worker; join then reports completed.",
-                      &tests_thread_start_runs_worker },
+                      &ht_run<&tests_thread_start_runs_worker> },
                     { "tests_thread_start_without_worker_noop",
                       "start with no bound worker is a no-op: stays idle, not "
                       "joinable.",
-                      &tests_thread_start_without_worker_noop },
+                      &ht_run<&tests_thread_start_without_worker_noop> },
                     { "tests_thread_start_twice_noop",
                       "a second start once non-idle has no effect (single "
                       "spawn).",
-                      &tests_thread_start_twice_noop },
+                      &ht_run<&tests_thread_start_twice_noop> },
                     { "tests_thread_state_query_transitions",
                       "is_idle/is_running/completed/failed track the state "
                       "across a run.",
-                      &tests_thread_state_query_transitions },
+                      &ht_run<&tests_thread_state_query_transitions> },
                     { "tests_thread_join_idempotent",
                       "join is safe when not joinable and after completion.",
-                      &tests_thread_join_idempotent },
+                      &ht_run<&tests_thread_join_idempotent> },
                     { "tests_thread_worker_receives_id",
                       "the worker is invoked with the thread's logical id.",
-                      &tests_thread_worker_receives_id },
+                      &ht_run<&tests_thread_worker_receives_id> },
                     { "tests_thread_exception_capture",
                       "a throwing worker leaves the thread failed with a "
                       "non-null exception_ptr.",
-                      &tests_thread_exception_capture },
+                      &ht_run<&tests_thread_exception_capture> },
                     { "tests_thread_exception_what",
                       "exception_what surfaces the thrown message.",
-                      &tests_thread_exception_what },
+                      &ht_run<&tests_thread_exception_what> },
                     { "tests_thread_exception_what_empty_on_success",
                       "exception_what is empty after a clean run.",
-                      &tests_thread_exception_what_empty_on_success },
+                      &ht_run<&tests_thread_exception_what_empty_on_success> },
                     { "tests_thread_rethrow_if_failed",
                       "rethrow_if_failed rethrows the captured exception.",
-                      &tests_thread_rethrow_if_failed },
+                      &ht_run<&tests_thread_rethrow_if_failed> },
                     { "tests_thread_rethrow_noop_on_success",
                       "rethrow_if_failed is a no-op after a clean run.",
-                      &tests_thread_rethrow_noop_on_success },
+                      &ht_run<&tests_thread_rethrow_noop_on_success> },
                     { "tests_thread_timing_monotonic",
                       "started_at <= stopped_at and elapsed is non-negative "
                       "after a run.",
-                      &tests_thread_timing_monotonic },
+                      &ht_run<&tests_thread_timing_monotonic> },
                     { "tests_thread_elapsed_zero_when_idle",
                       "elapsed is zero for a never-started thread.",
-                      &tests_thread_elapsed_zero_when_idle },
+                      &ht_run<&tests_thread_elapsed_zero_when_idle> },
                     { "tests_thread_detach_state",
                       "detach moves the thread to the detached state and it is "
                       "no longer joinable.",
-                      &tests_thread_detach_state },
+                      &ht_run<&tests_thread_detach_state> },
                     { "tests_thread_try_join_for_success",
                       "try_join_for returns true when the worker finishes "
                       "inside the window.",
-                      &tests_thread_try_join_for_success },
+                      &ht_run<&tests_thread_try_join_for_success> },
                     { "tests_thread_try_join_for_timeout",
                       "try_join_for returns false when the worker outlasts the "
                       "window; a following join still succeeds.",
-                      &tests_thread_try_join_for_timeout },
+                      &ht_run<&tests_thread_try_join_for_timeout> },
                     { "tests_thread_move_construct",
                       "move transfers id/name/state and resets the source to "
                       "idle.",
-                      &tests_thread_move_construct },
+                      &ht_run<&tests_thread_move_construct> },
                     { "tests_thread_move_while_running",
                       "a running thread moves safely; the source is left "
                       "empty, and starting it does nothing.",
-                      &tests_thread_move_while_running },
+                      &ht_run<&tests_thread_move_while_running> },
                 }
             },
             dt::DBlockSpec{
@@ -497,62 +532,62 @@ dt::DModuleSpec thread_spec()
                 {
                     { "tests_group_default_empty",
                       "a fresh group is empty with size 0.",
-                      &tests_group_default_empty },
+                      &ht_run<&tests_group_default_empty> },
                     { "tests_group_emplace_id_name_worker",
                       "emplace(id,name,worker) appends and returns a usable "
                       "reference.",
-                      &tests_group_emplace_id_name_worker },
+                      &ht_run<&tests_group_emplace_id_name_worker> },
                     { "tests_group_emplace_id_worker",
                       "emplace(id,worker) appends an anonymously-named thread.",
-                      &tests_group_emplace_id_worker },
+                      &ht_run<&tests_group_emplace_id_worker> },
                     { "tests_group_emplace_auto_id",
                       "emplace(worker) assigns the next sequential id.",
-                      &tests_group_emplace_auto_id },
+                      &ht_run<&tests_group_emplace_auto_id> },
                     { "tests_group_at_access",
                       "at() reaches members through both mutable and const "
                       "references.",
-                      &tests_group_at_access },
+                      &ht_run<&tests_group_at_access> },
                     { "tests_group_start_join_all",
                       "start_all/join_all run every member to completion.",
-                      &tests_group_start_join_all },
+                      &ht_run<&tests_group_start_join_all> },
                     { "tests_group_any_failed_false_on_success",
                       "any_failed is false when every member completed.",
-                      &tests_group_any_failed_false_on_success },
+                      &ht_run<&tests_group_any_failed_false_on_success> },
                     { "tests_group_any_failed_true_on_throw",
                       "any_failed is true when a member threw.",
-                      &tests_group_any_failed_true_on_throw },
+                      &ht_run<&tests_group_any_failed_true_on_throw> },
                     { "tests_group_all_completed_requires_nonempty",
                       "all_completed is true only for a non-empty, all-clean "
                       "group.",
-                      &tests_group_all_completed_requires_nonempty },
+                      &ht_run<&tests_group_all_completed_requires_nonempty> },
                     { "tests_group_failure_count",
                       "failure_count equals the number of throwing members.",
-                      &tests_group_failure_count },
+                      &ht_run<&tests_group_failure_count> },
                     { "tests_group_first_exception_in_id_order",
                       "first_exception returns the earliest failure in member "
                       "order.",
-                      &tests_group_first_exception_in_id_order },
+                      &ht_run<&tests_group_first_exception_in_id_order> },
                     { "tests_group_rethrow_first_failure",
                       "rethrow_first_failure rethrows the first captured "
                       "exception.",
-                      &tests_group_rethrow_first_failure },
+                      &ht_run<&tests_group_rethrow_first_failure> },
                     { "tests_group_rethrow_noop_when_clean",
                       "rethrow_first_failure is a no-op with no failures.",
-                      &tests_group_rethrow_noop_when_clean },
+                      &ht_run<&tests_group_rethrow_noop_when_clean> },
                     { "tests_group_clear",
                       "clear joins members and empties the group.",
-                      &tests_group_clear },
+                      &ht_run<&tests_group_clear> },
                     { "tests_group_range_iteration",
                       "range-for visits every member.",
-                      &tests_group_range_iteration },
+                      &ht_run<&tests_group_range_iteration> },
                     { "tests_group_try_join_all_for",
                       "try_join_all_for reports whether every member joined in "
                       "the window.",
-                      &tests_group_try_join_all_for },
+                      &ht_run<&tests_group_try_join_all_for> },
                     { "tests_group_emplace_after_start",
                       "emplace after a start moves no thread; the first "
                       "reference and its worker stay valid.",
-                      &tests_group_emplace_after_start },
+                      &ht_run<&tests_group_emplace_after_start> },
                 }
             },
             dt::DBlockSpec{
@@ -563,17 +598,17 @@ dt::DModuleSpec thread_spec()
                     { "tests_factory_make_test_thread",
                       "make_test_thread binds a worker with the given id and "
                       "an empty name.",
-                      &tests_factory_make_test_thread },
+                      &ht_run<&tests_factory_make_test_thread> },
                     { "tests_factory_make_named_test_thread",
                       "make_named_test_thread binds a worker with id and name.",
-                      &tests_factory_make_named_test_thread },
+                      &ht_run<&tests_factory_make_named_test_thread> },
                     { "tests_factory_make_and_run",
                       "a factory-built thread starts and runs its worker.",
-                      &tests_factory_make_and_run },
+                      &ht_run<&tests_factory_make_and_run> },
                     { "tests_factory_worker_forwarding",
                       "the callable is forwarded so its captured state is "
                       "observed on run.",
-                      &tests_factory_worker_forwarding },
+                      &ht_run<&tests_factory_worker_forwarding> },
                 }
             },
             dt::DBlockSpec{
@@ -584,80 +619,96 @@ dt::DModuleSpec thread_spec()
                     { "tests_traits_negative_all_false",
                       "a marker-free type trips no probe and is not "
                       "threadsafe-testable.",
-                      &tests_traits_negative_all_false },
+                      &ht_run<&tests_traits_negative_all_false> },
                     { "tests_traits_has_thread_safety_level",
                       "has_thread_safety_level detects the nested "
                       "thread_safety_level alias.",
-                      &tests_traits_has_thread_safety_level },
+                      &ht_run<&tests_traits_has_thread_safety_level> },
                     { "tests_traits_has_concurrency_strategy_tag",
                       "has_concurrency_strategy_tag detects the nested "
                       "concurrency_strategy_tag alias.",
-                      &tests_traits_has_concurrency_strategy_tag },
+                      &ht_run<&tests_traits_has_concurrency_strategy_tag> },
                     { "tests_traits_has_lock_policy_type",
                       "has_lock_policy_type detects the nested "
                       "lock_policy_type alias.",
-                      &tests_traits_has_lock_policy_type },
+                      &ht_run<&tests_traits_has_lock_policy_type> },
                     { "tests_traits_has_mutex_type",
                       "has_mutex_type (renamed re-export) detects the nested "
                       "mutex_type alias.",
-                      &tests_traits_has_mutex_type },
+                      &ht_run<&tests_traits_has_mutex_type> },
                     { "tests_traits_has_cow_state_type",
                       "has_cow_state_type detects the nested cow_state_type "
                       "alias.",
-                      &tests_traits_has_cow_state_type },
+                      &ht_run<&tests_traits_has_cow_state_type> },
                     { "tests_traits_has_rcu_protected_type",
                       "has_rcu_protected_type detects the nested "
                       "rcu_protected_type alias.",
-                      &tests_traits_has_rcu_protected_type },
+                      &ht_run<&tests_traits_has_rcu_protected_type> },
                     { "tests_traits_has_hazard_domain_type",
                       "has_hazard_domain_type detects the nested "
                       "hazard_domain_type alias.",
-                      &tests_traits_has_hazard_domain_type },
+                      &ht_run<&tests_traits_has_hazard_domain_type> },
                     { "tests_traits_has_try_lock_method",
                       "has_try_lock_method detects a callable try_lock().",
-                      &tests_traits_has_try_lock_method },
+                      &ht_run<&tests_traits_has_try_lock_method> },
                     { "tests_traits_has_atomic_load_store_cas",
                       "the load/store/compare_exchange method probes each fire "
                       "on the scalar atomic interface.",
-                      &tests_traits_has_atomic_load_store_cas },
+                      &ht_run<&tests_traits_has_atomic_load_store_cas> },
                     { "tests_traits_has_atomic_interface",
                       "has_atomic_interface is the load+store composite.",
-                      &tests_traits_has_atomic_interface },
+                      &ht_run<&tests_traits_has_atomic_interface> },
                     { "tests_traits_has_publish_and_cow_interface",
                       "has_publish_method and the snapshot+publish COW "
                       "composite fire on the method-shaped COW type.",
-                      &tests_traits_has_publish_and_cow_interface },
+                      &ht_run<&tests_traits_has_publish_and_cow_interface> },
                     { "tests_traits_full_lock_interface",
                       "has_full_lock_interface is the read_lock+write_lock "
                       "composite.",
-                      &tests_traits_full_lock_interface },
+                      &ht_run<&tests_traits_full_lock_interface> },
                     { "tests_traits_is_rcu_testable",
                       "is_rcu_testable follows the rcu_protected_type marker.",
-                      &tests_traits_is_rcu_testable },
+                      &ht_run<&tests_traits_is_rcu_testable> },
                     { "tests_traits_is_hazard_testable",
                       "is_hazard_testable follows the hazard_domain_type "
                       "marker.",
-                      &tests_traits_is_hazard_testable },
+                      &ht_run<&tests_traits_is_hazard_testable> },
                     { "tests_traits_is_cow_testable",
                       "is_cow_testable is satisfied by the cow_state_type "
                       "marker.",
-                      &tests_traits_is_cow_testable },
+                      &ht_run<&tests_traits_is_cow_testable> },
                     { "tests_traits_is_locked_testable",
                       "is_locked_testable is satisfied by the lock_policy_type "
                       "marker.",
-                      &tests_traits_is_locked_testable },
+                      &ht_run<&tests_traits_is_locked_testable> },
                     { "tests_traits_is_lock_free_testable",
                       "is_lock_free_testable holds for the atomic interface "
                       "and for RCU/hazard markers.",
-                      &tests_traits_is_lock_free_testable },
+                      &ht_run<&tests_traits_is_lock_free_testable> },
                     { "tests_traits_is_threadsafe_testable",
                       "is_threadsafe_testable holds for any recognised marker "
                       "and is false for none.",
-                      &tests_traits_is_threadsafe_testable },
+                      &ht_run<&tests_traits_is_threadsafe_testable> },
                     { "tests_traits_thread_test_class_flags",
                       "thread_test_class exposes per-axis flags consistent "
                       "with the individual probes.",
-                      &tests_traits_thread_test_class_flags },
+                      &ht_run<&tests_traits_thread_test_class_flags> },
+                }
+            },
+            dt::DBlockSpec{
+                "parity",
+                "DTestThread beside its C face, test_thread.h: the same "
+                "workers in each tier end alike.",
+                {
+                    { "tests_thread_parity_lives",
+                      "300 random threads, passing or failing, joined, "
+                      "joined with a timeout, or detached: one life in both "
+                      "faces.",
+                      &ht_run<&tests_thread_parity_lives> },
+                    { "tests_thread_parity_moved",
+                      "a thread moved while it runs ends as the C thread "
+                      "copied does; the one moved from is idle.",
+                      &ht_run<&tests_thread_parity_moved> },
                 }
             },
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
@@ -667,63 +718,63 @@ dt::DModuleSpec thread_spec()
                 {
                     { "tests_concepts_negative",
                       "a marker-free type satisfies none of the concepts.",
-                      &tests_concepts_negative },
+                      &ht_run<&tests_concepts_negative> },
                     { "tests_concepts_safety_level_aware",
                       "safety_level_aware_type holds for a thread_safety_level "
                       "alias.",
-                      &tests_concepts_safety_level_aware },
+                      &ht_run<&tests_concepts_safety_level_aware> },
                     { "tests_concepts_strategy_tagged",
                       "strategy_tagged_type holds for a "
                       "concurrency_strategy_tag alias.",
-                      &tests_concepts_strategy_tagged },
+                      &ht_run<&tests_concepts_strategy_tagged> },
                     { "tests_concepts_lock_policy_aware",
                       "lock_policy_aware_type holds for a lock_policy_type "
                       "alias.",
-                      &tests_concepts_lock_policy_aware },
+                      &ht_run<&tests_concepts_lock_policy_aware> },
                     { "tests_concepts_mutex_aware",
                       "mutex_aware_type holds for a mutex_type alias.",
-                      &tests_concepts_mutex_aware },
+                      &ht_run<&tests_concepts_mutex_aware> },
                     { "tests_concepts_cow_state_aware",
                       "cow_state_aware_type holds for a cow_state_type alias.",
-                      &tests_concepts_cow_state_aware },
+                      &ht_run<&tests_concepts_cow_state_aware> },
                     { "tests_concepts_rcu_protected_aware",
                       "rcu_protected_aware_type holds for an "
                       "rcu_protected_type alias.",
-                      &tests_concepts_rcu_protected_aware },
+                      &ht_run<&tests_concepts_rcu_protected_aware> },
                     { "tests_concepts_hazard_domain_aware",
                       "hazard_domain_aware_type holds for a hazard_domain_type "
                       "alias.",
-                      &tests_concepts_hazard_domain_aware },
+                      &ht_run<&tests_concepts_hazard_domain_aware> },
                     { "tests_concepts_try_lockable",
                       "try_lockable_type holds for a try_lock() method.",
-                      &tests_concepts_try_lockable },
+                      &ht_run<&tests_concepts_try_lockable> },
                     { "tests_concepts_atomic_capable",
                       "atomic_capable_type holds for the scalar atomic "
                       "interface.",
-                      &tests_concepts_atomic_capable },
+                      &ht_run<&tests_concepts_atomic_capable> },
                     { "tests_concepts_publishable_and_cow_capable",
                       "publishable_type and cow_capable_type hold for the "
                       "snapshot+publish type.",
-                      &tests_concepts_publishable_and_cow_capable },
+                      &ht_run<&tests_concepts_publishable_and_cow_capable> },
                     { "tests_concepts_lock_free_testable",
                       "lock_free_testable_type holds for the atomic interface.",
-                      &tests_concepts_lock_free_testable },
+                      &ht_run<&tests_concepts_lock_free_testable> },
                     { "tests_concepts_threadsafe_testable",
                       "threadsafe_testable_type holds for any recognised "
                       "marker.",
-                      &tests_concepts_threadsafe_testable },
+                      &ht_run<&tests_concepts_threadsafe_testable> },
                     { "tests_concepts_classified_thread_test",
                       "classified_thread_test_type follows thread_test_class's "
                       "is_threadsafe flag.",
-                      &tests_concepts_classified_thread_test },
+                      &ht_run<&tests_concepts_classified_thread_test> },
                     { "tests_concepts_race_testable",
                       "race_testable_type holds for a reader/writer, snapshot, "
                       "or atomic-load type.",
-                      &tests_concepts_race_testable },
+                      &ht_run<&tests_concepts_race_testable> },
                     { "tests_concepts_fully_described",
                       "fully_described_threadsafe_type holds for a type with "
                       "both an alias axis and a method axis.",
-                      &tests_concepts_fully_described },
+                      &ht_run<&tests_concepts_fully_described> },
                 }
             },
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS

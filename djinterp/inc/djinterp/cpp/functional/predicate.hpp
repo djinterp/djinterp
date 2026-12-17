@@ -1,59 +1,84 @@
 /*******************************************************************************
 * djinterp [functional]                                            predicate.hpp
 *
-* Template predicate combinators for the functional module (C++).
+* Predicate combinators: and, or, xor and not over any callables.
 *   Provides type-safe, SFINAE-constrained predicate combinators that compose
-* predicates with AND, OR, XOR, and NOT operations. Unlike the C version
-* which uses void* and function pointers, these combinators are fully typed
-* and work with any callable (lambdas, function objects, function pointers,
+* predicates with and, or, xor, and not operations. Unlike the C version which
+* uses void* and function pointers, these combinators are fully typed and work
+* with any callable (lambdas, function objects, function pointers,
 * std::function, etc.).
-*   Each combinator stores its predicates by value (decayed), supports
-* perfect forwarding at call sites in C++11+ mode, and propagates noexcept.
-*   In C++98 mode, perfect forwarding and variadic operator() are
-* unavailable. Each combinator instead exposes fixed-arity operator()
-* overloads (unary and binary) and takes its predicates by const&. The
-* variadic factories (all_of / any_of / none_of) and the trait-detection
-* block at the bottom of the file are gated to C++11+ only. See the
-* `cpp98 roadmap` workbook for the full feature inventory.
-*
-* USAGE:
-*   auto combo = predicate_and(is_positive, is_even);
-*   bool result = combo(42);   // true if both return true
-*   auto chain = predicate_or(
-*       predicate_not(is_negative),
-*       predicate_and(is_small, is_prime));
-*
-*   DUAL-DOMAIN (compile-time + runtime): each combinator stores its
-* predicates by value (decayed) and its operator() is constexpr, forwarding to
-* the stored predicates without inspecting the operand domain.  With
-* carrier-callable predicate leaves (see core/meta/carrier.hpp) the AND/OR/XOR/
-* NOT/NAND/NOR combinators and the variadic all_of / any_of / none_of therefore
-* evaluate AT COMPILE TIME over NTTP value carriers and over type carriers,
-* yielding a constexpr bool, as well as running unchanged at runtime:
+*   Each combinator stores its predicates by value (decayed), supports perfect
+* forwarding at call sites in C++11+ mode, and propagates noexcept.
+*   In C++98 mode, perfect forwarding and variadic operator() are unavailable.
+* Each combinator instead exposes fixed-arity operator() overloads (unary and
+* binary) and takes its predicates by const&. The variadic factories (all_of /
+* any_of / none_of) and the trait-detection block at the bottom of the file are
+* gated to C++11+ only. See the `cpp98 roadmap` workbook for the full feature
+* inventory.
+*   Dual-domain (compile-time + runtime): each combinator stores its predicates
+* by value (decayed) and its operator() is constexpr, forwarding to the stored
+* predicates without inspecting the operand domain. With carrier-callable
+* predicate leaves (see meta/carrier.hpp) the and / or / xor / not / nand / nor
+* combinators and the variadic all_of / any_of / none_of therefore evaluate at
+* compile time over NTTP value carriers and over type carriers, yielding a
+* constexpr bool, as well as running unchanged at runtime:
 *     predicate_and(is_even, is_positive)(val<10>)  -> true  (constexpr)
 *     predicate_not(is_pointer)(type_c<int>)        -> true  (constexpr)
-* predicate combinators stay carrier-agnostic; the carriers live at the call
-* site, so this header needs no dependency on carrier.hpp.
+*   The predicate combinators stay carrier-agnostic; the carriers live at the
+* call site, so this header needs no dependency on carrier.hpp.
+*
+* HOW TO USE
+* ----------
+*   Include it and combine predicates with predicate_and, predicate_or,
+* predicate_xor and predicate_not, or all_of, any_of and none_of.
+*     auto combo = predicate_and(is_positive, is_even);
+*     bool result = combo(42);   // true if both return true
+*     auto chain = predicate_or(
+*         predicate_not(is_negative),
+*         predicate_and(is_small, is_prime));
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it. It compiles at every level, C++98 by
+* fixed-arity forms; the variadic factories and trait detection need C++11, and
+* the concepts C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/predicate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  FACTORIES
+    ---------
+2.  VARIADIC HELPERS  (C++11+ only)
+    -------------------------------
+3.  TRAIT DETECTION  (C++11+ only)
+    ------------------------------
+    1.  Structural detection  (which combinator template a type came from)
+    2.  Behavioral detection  (is a type usable as a predicate over Args...)
+    3.  C++20 concepts
+*/
 
 #ifndef DJINTERP_FUNCTIONAL_PREDICATE_HPP
 #define DJINTERP_FUNCTIONAL_PREDICATE_HPP 1
 
 // std
-#include <cstddef>
-#include <utility>
+#include <utility>  // std::forward
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"  // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 // std
-#  include <type_traits>              // std::true_type, std::decay
+#  include <type_traits>  // std::true_type, std::decay
 // djinterp
 #  include "./functional_common.hpp"  // is_predicate, Predicate
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -211,8 +236,17 @@ NS_INTERNAL
         }
 #endif
 
-        D_CONSTEXPR const Predicate1& first()  const { return m_predicate1; }
-        D_CONSTEXPR const Predicate2& second() const { return m_predicate2; }
+        D_CONSTEXPR
+        const Predicate1& first() const
+        {
+            return m_predicate1;
+        }
+
+        D_CONSTEXPR
+        const Predicate2& second() const
+        {
+            return m_predicate2;
+        }
     };
 
     // predicate_xor_combinator
@@ -286,8 +320,17 @@ NS_INTERNAL
         }
 #endif
 
-        D_CONSTEXPR const Predicate1& first()  const { return m_predicate1; }
-        D_CONSTEXPR const Predicate2& second() const { return m_predicate2; }
+        D_CONSTEXPR
+        const Predicate1& first() const
+        {
+            return m_predicate1;
+        }
+
+        D_CONSTEXPR
+        const Predicate2& second() const
+        {
+            return m_predicate2;
+        }
     };
 
     // predicate_not_combinator
@@ -304,7 +347,9 @@ NS_INTERNAL
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
         template<typename PredicateFwd>
         explicit D_CONSTEXPR
-        predicate_not_combinator(PredicateFwd&& _predicate)
+        predicate_not_combinator(
+            PredicateFwd&& _predicate
+        )
             : m_pred(std::forward<PredicateFwd>(_predicate))
         {}
 
@@ -318,7 +363,9 @@ NS_INTERNAL
         }
 #else
         explicit
-        predicate_not_combinator(const Predicate& _predicate)
+        predicate_not_combinator(
+            const Predicate& _predicate
+        )
             : m_pred(_predicate)
         {}
 
@@ -341,7 +388,11 @@ NS_INTERNAL
         }
 #endif
 
-        D_CONSTEXPR const Predicate& inner() const { return m_pred; }
+        D_CONSTEXPR
+        const Predicate& inner() const
+        {
+            return m_pred;
+        }
     };
 
     // predicate_nand_combinator
@@ -379,8 +430,10 @@ NS_INTERNAL
                      m_predicate2(std::forward<Args>(_args)...));
         }
 #else
-        predicate_nand_combinator(const Predicate1& _predicate1,
-                                  const Predicate2& _predicate2)
+        predicate_nand_combinator(
+            const Predicate1& _predicate1,
+            const Predicate2& _predicate2
+        )
             : m_predicate1(_predicate1),
               m_predicate2(_predicate2)
         {}
@@ -422,8 +475,10 @@ NS_INTERNAL
         template<typename Predicate1Fwd,
                  typename Predicate2Fwd>
         D_CONSTEXPR
-        predicate_nor_combinator(Predicate1Fwd&& _predicate1,
-                                 Predicate2Fwd&& _predicate2)
+        predicate_nor_combinator(
+            Predicate1Fwd&& _predicate1,
+            Predicate2Fwd&& _predicate2
+        )
             : m_predicate1(std::forward<Predicate1Fwd>(_predicate1))
             , m_predicate2(std::forward<Predicate2Fwd>(_predicate2))
         {}
@@ -438,8 +493,10 @@ NS_INTERNAL
                      m_predicate2(std::forward<Args>(_args)...));
         }
 #else
-        predicate_nor_combinator(const Predicate1& _predicate1,
-                                 const Predicate2& _predicate2)
+        predicate_nor_combinator(
+            const Predicate1& _predicate1,
+            const Predicate2& _predicate2
+        )
             : m_predicate1(_predicate1),
               m_predicate2(_predicate2)
         {}
@@ -466,9 +523,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-///////////////////////////////////////////////////////////////////////////////
-///        FACTORIES                                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  FACTORIES
+//==============================================================================
 
 // predicate_and
 //   function: creates an AND combinator from two predicates.
@@ -491,9 +549,11 @@ predicate_and(
             std::forward<Predicate2>(_predicate2));
 }
 #else
+
 template<typename Predicate1,
          typename Predicate2>
-internal::predicate_and_combinator<Predicate1, Predicate2> predicate_and(
+internal::predicate_and_combinator<Predicate1, Predicate2>
+predicate_and(
     const Predicate1& _predicate1,
     const Predicate2& _predicate2
 )
@@ -525,9 +585,11 @@ predicate_or
             std::forward<Predicate2>(_predicate2));
 }
 #else
+
 template<typename Predicate1,
          typename Predicate2>
-internal::predicate_or_combinator<Predicate1, Predicate2> predicate_or(
+internal::predicate_or_combinator<Predicate1, Predicate2>
+predicate_or(
     const Predicate1& _predicate1,
     const Predicate2& _predicate2
 )
@@ -558,9 +620,11 @@ predicate_xor(
             std::forward<Predicate2>(_predicate2));
 }
 #else
+
 template<typename Predicate1,
          typename Predicate2>
-internal::predicate_xor_combinator<Predicate1, Predicate2> predicate_xor(
+internal::predicate_xor_combinator<Predicate1, Predicate2>
+predicate_xor(
     const Predicate1& _predicate1,
     const Predicate2& _predicate2
 )
@@ -576,7 +640,8 @@ internal::predicate_xor_combinator<Predicate1, Predicate2> predicate_xor(
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 template<typename Predicate>
 D_CONSTEXPR
-internal::predicate_not_combinator<typename std::decay<Predicate>::type> predicate_not(
+internal::predicate_not_combinator<typename std::decay<Predicate>::type>
+predicate_not(
     Predicate&& _predicate
 )
 {
@@ -585,8 +650,10 @@ internal::predicate_not_combinator<typename std::decay<Predicate>::type> predica
             std::forward<Predicate>(_predicate));
 }
 #else
+
 template<typename Predicate>
-internal::predicate_not_combinator<Predicate> predicate_not(
+internal::predicate_not_combinator<Predicate>
+predicate_not(
     const Predicate& _predicate
 )
 {
@@ -616,9 +683,11 @@ predicate_nand
             std::forward<Predicate2>(_predicate2));
 }
 #else
+
 template<typename Predicate1,
          typename Predicate2>
-internal::predicate_nand_combinator<Predicate1, Predicate2> predicate_nand(
+internal::predicate_nand_combinator<Predicate1, Predicate2>
+predicate_nand(
     const Predicate1& _predicate1,
     const Predicate2& _predicate2
 )
@@ -637,7 +706,10 @@ template<typename Predicate1,
 D_CONSTEXPR
 internal::predicate_nor_combinator<typename std::decay<Predicate1>::type,
                                    typename std::decay<Predicate2>::type>
-predicate_nor(Predicate1&& _predicate1, Predicate2&& _predicate2)
+predicate_nor(
+    Predicate1&& _predicate1,
+    Predicate2&& _predicate2
+)
 {
     return internal::predicate_nor_combinator<
         typename std::decay<Predicate1>::type,
@@ -646,9 +718,11 @@ predicate_nor(Predicate1&& _predicate1, Predicate2&& _predicate2)
             std::forward<Predicate2>(_predicate2));
 }
 #else
+
 template<typename Predicate1,
          typename Predicate2>
-internal::predicate_nor_combinator<Predicate1, Predicate2> predicate_nor(
+internal::predicate_nor_combinator<Predicate1, Predicate2>
+predicate_nor(
     const Predicate1& _predicate1,
     const Predicate2& _predicate2
 )
@@ -658,9 +732,10 @@ internal::predicate_nor_combinator<Predicate1, Predicate2> predicate_nor(
 }
 #endif
 
-///////////////////////////////////////////////////////////////////////////////
-///        VARIADIC HELPERS  (C++11+ only)                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  VARIADIC HELPERS  (C++11+ only)
+//==============================================================================
 // Variadic packs are RED in C++98; all_of / any_of / none_of are gated
 // to C++11+. In C++98 mode, callers must nest binary combinators by
 // hand:  predicate_and(p1, predicate_and(p2, p3)).
@@ -687,7 +762,7 @@ NS_INTERNAL
     // all_of_fold
     //   helper: computes the type of, and builds, the left-associated
     // predicate_and fold of a non-empty pack.
-    template<typename First,
+    template<typename    First,
              typename... Rest>
     struct all_of_fold;
 
@@ -708,8 +783,8 @@ NS_INTERNAL
     };
 
     // recursive case: fold (p1 AND p2) with the rest.
-    template<typename First,
-             typename Second,
+    template<typename    First,
+             typename    Second,
              typename... Rest>
     struct all_of_fold<First, Second, Rest...>
     {
@@ -722,8 +797,8 @@ NS_INTERNAL
         typedef all_of_fold<combined_type, Rest...> next_fold;
         typedef typename next_fold::type             type;
 
-        template<typename FirstFwd,
-                 typename SecondFwd,
+        template<typename    FirstFwd,
+                 typename    SecondFwd,
                  typename... RestFwd>
         static D_CONSTEXPR
         type apply(
@@ -741,7 +816,7 @@ NS_INTERNAL
 
     // any_of_fold
     //   helper: same shape as all_of_fold but folds with predicate_or.
-    template<typename First,
+    template<typename    First,
              typename... Rest>
     struct any_of_fold;
 
@@ -760,8 +835,8 @@ NS_INTERNAL
         }
     };
 
-    template<typename First,
-             typename Second,
+    template<typename    First,
+             typename    Second,
              typename... Rest>
     struct any_of_fold<First, Second, Rest...>
     {
@@ -772,8 +847,8 @@ NS_INTERNAL
         typedef any_of_fold<combined_type, Rest...> next_fold;
         typedef typename next_fold::type             type;
 
-        template<typename FirstFwd,
-                 typename SecondFwd,
+        template<typename    FirstFwd,
+                 typename    SecondFwd,
                  typename... RestFwd>
         static D_CONSTEXPR
         type apply(
@@ -795,10 +870,11 @@ NS_END  // internal
 //   function: creates a predicate that is true when all given predicates
 // are true. Evaluates left-to-right with short-circuiting.
 // all_of(p1, p2, p3)(x) = p1(x) && p2(x) && p3(x)
-template<typename First,
+template<typename    First,
          typename... Rest>
 D_CONSTEXPR
-typename internal::all_of_fold<First, Rest...>::type all_of(
+typename internal::all_of_fold<First, Rest...>::type
+all_of(
     First&&   _first,
     Rest&&... _rest
 )
@@ -812,10 +888,11 @@ typename internal::all_of_fold<First, Rest...>::type all_of(
 //   function: creates a predicate that is true when any given predicate
 // is true. Evaluates left-to-right with short-circuiting.
 // any_of(p1, p2, p3)(x) = p1(x) || p2(x) || p3(x)
-template<typename First,
+template<typename    First,
          typename... Rest>
 D_CONSTEXPR
-typename internal::any_of_fold<First, Rest...>::type any_of(
+typename internal::any_of_fold<First, Rest...>::type
+any_of(
     First&&   _first,
     Rest&&... _rest
 )
@@ -831,7 +908,8 @@ typename internal::any_of_fold<First, Rest...>::type any_of(
 // none_of(p1, p2)(x) = !p1(x) && !p2(x)
 template<typename... Predicates>
 D_CONSTEXPR
-auto none_of(
+auto
+none_of(
     Predicates&&... _preds
 ) -> decltype(predicate_not(any_of(std::forward<Predicates>(_preds)...)))
 {
@@ -840,9 +918,10 @@ auto none_of(
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-///////////////////////////////////////////////////////////////////////////////
-///        TRAIT DETECTION  (C++11+ only)                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  TRAIT DETECTION  (C++11+ only)
+//==============================================================================
 // Trait detection uses std::true_type / std::false_type / std::decay
 // (all C++11 type-traits machinery). Gated to C++11+. C++98 callers
 // who need an "is this a combinator" predicate can write one with the
@@ -850,9 +929,8 @@ auto none_of(
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// -----------------------------------------------------------------------------
-//  I.   STRUCTURAL DETECTION  (which combinator template a type came from)
-// -----------------------------------------------------------------------------
+// 3.1    Structural detection  (which combinator template a type came from)
+//------------------------------------------------------------------------------
 // These traits answer "is Type a specialization of <this> combinator
 // template?".  Each is a pure structural match on the class template; the
 // input is decayed first so that cv-qualified and reference forms answer
@@ -1051,9 +1129,8 @@ struct is_predicate_combinator
         is_predicate_combinator<Type>::value;
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 
-// -----------------------------------------------------------------------------
-//  II.  BEHAVIORAL DETECTION  (is a type usable as a predicate over Args...)
-// -----------------------------------------------------------------------------
+// 3.2    Behavioral detection  (is a type usable as a predicate over Args...)
+//------------------------------------------------------------------------------
 // Structural detection above only recognizes the combinators this header
 // builds. The behavioral question - can an arbitrary callable be invoked with
 // Args... and answer true or false - is the functional module's is_predicate,
@@ -1062,9 +1139,8 @@ struct is_predicate_combinator
 // on that contract; this header used to define its own is_predicate, which no
 // translation unit could include beside functional_common.hpp's.
 
-// -----------------------------------------------------------------------------
-//  III. C++20 CONCEPTS
-// -----------------------------------------------------------------------------
+// 3.3    C++20 concepts
+//------------------------------------------------------------------------------
 // Concept wrappers over the traits above, for use in requires-clauses and
 // abbreviated function templates. Available only on C++20 and later.
 

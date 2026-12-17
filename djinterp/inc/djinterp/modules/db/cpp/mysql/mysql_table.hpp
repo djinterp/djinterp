@@ -10,6 +10,24 @@
 * and upkeep through the layer: ANALYZE TABLE, OPTIMIZE TABLE and CHECK
 * TABLE.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/mysql/mysql_table.hpp"
+*     using namespace djinterp::db;
+*     mysql::mysql_table<> events(db, "events");
+*     events.set_optimizer_hint("MAX_EXECUTION_TIME(1000)");
+*     events.refresh();
+*     bool doc = events.is_json_column(2);
+*     events.analyze_table();
+*
+* OPTIONS
+* -------
+*   set_optimizer_hint writes a hint into refresh()'s query.
+*
+* CONFIGURATION
+* -------------
+*   C++17, and the connection's own; the table has no knob of its own.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/mysql/mysql_table.hpp
 * link(s):   TBA
@@ -26,8 +44,8 @@ TABLE OF CONTENTS
          1.  mysql_table
 */
 
-#ifndef DJINTERP_DB_MYSQL_MYSQL_TABLE_HPP
-#define DJINTERP_DB_MYSQL_MYSQL_TABLE_HPP 1
+#ifndef DJINTERP_DB_MYSQL_TABLE_HPP
+#define DJINTERP_DB_MYSQL_TABLE_HPP 1
 
 // djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
@@ -39,9 +57,9 @@ TABLE OF CONTENTS
 #include <string_view>  // std::string_view
 #include <utility>      // std::move
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
-#include "./mysql_common_table.hpp"  // mysql_common_table
-#include "./mysql.hpp"               // mysql_connection
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "./mysql_common_table.hpp"      // mysql_common_table
+#include "./mysql.hpp"                   // mysql_connection
 
 
 NS_DJINTERP
@@ -266,4 +284,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_MYSQL_MYSQL_TABLE_HPP
+#endif  // DJINTERP_DB_MYSQL_TABLE_HPP

@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/option/option_override_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_override_common.h"  // corresponding header
 
@@ -36,7 +36,7 @@
  */
 static
 int32_t
-elect(
+d_internal_elect(
     const struct dj_option* _from,
     const unsigned char*    _from_values,
     struct dj_option*       _out,
@@ -49,6 +49,7 @@ elect(
     // so a hook must not carry the source's.
     _out->value_offset = 0u;
 
+    // the slot, when asked for
     if (_out_bytes != NULL)
     {
         *_out_bytes = d_option_slot_const(_from,
@@ -72,7 +73,7 @@ elect(
  */
 static
 int32_t
-take_delta(
+d_internal_take_delta(
     const struct dj_option* _base,
     const unsigned char*    _base_values,
     const struct dj_option* _delta,
@@ -84,10 +85,10 @@ take_delta(
 {
     (void)_base; (void)_base_values; (void)_context;
 
-    return elect(_delta,
-                 _delta_values,
-                 _out,
-                 _out_bytes);
+    return d_internal_elect(_delta,
+                            _delta_values,
+                            _out,
+                            _out_bytes);
 }
 
 /**
@@ -104,7 +105,7 @@ take_delta(
  */
 static
 int32_t
-take_base(
+d_internal_take_base(
     const struct dj_option* _base,
     const unsigned char*    _base_values,
     const struct dj_option* _delta,
@@ -116,10 +117,10 @@ take_base(
 {
     (void)_delta; (void)_delta_values; (void)_context;
 
-    return elect(_base,
-                 _base_values,
-                 _out,
-                 _out_bytes);
+    return d_internal_elect(_base,
+                            _base_values,
+                            _out,
+                            _out_bytes);
 }
 
 /**
@@ -134,7 +135,7 @@ take_base(
  */
 static
 int32_t
-keep_single(
+d_internal_keep_single(
     const struct dj_option* _option,
     const unsigned char*    _values,
     struct dj_option*       _out,
@@ -144,10 +145,10 @@ keep_single(
 {
     (void)_context;
 
-    return elect(_option,
-                 _values,
-                 _out,
-                 _out_bytes);
+    return d_internal_elect(_option,
+                            _values,
+                            _out,
+                            _out_bytes);
 }
 
 /**
@@ -162,7 +163,7 @@ keep_single(
  */
 static
 int32_t
-drop_single(
+d_internal_drop_single(
     const struct dj_option* _option,
     const unsigned char*    _values,
     struct dj_option*       _out,
@@ -192,7 +193,7 @@ drop_single(
  */
 static
 int32_t
-reject_single(
+d_internal_reject_single(
     const struct dj_option* _option,
     const unsigned char*    _values,
     struct dj_option*       _out,
@@ -225,6 +226,7 @@ d_option_policy_is_valid(
     const struct dj_option_policy* _policy
 )
 {
+    // no policy is not valid
     if (_policy == NULL)
     {
         return false;
@@ -247,9 +249,9 @@ d_option_policy_replace(void)
 {
     struct dj_option_policy policy = { 0 };
 
-    policy.on_both       = &take_delta;
-    policy.on_base_only  = &keep_single;
-    policy.on_delta_only = &keep_single;
+    policy.on_both       = &d_internal_take_delta;
+    policy.on_base_only  = &d_internal_keep_single;
+    policy.on_delta_only = &d_internal_keep_single;
     policy.context       = NULL;
 
     return policy;
@@ -264,9 +266,9 @@ d_option_policy_keep(void)
 {
     struct dj_option_policy policy = { 0 };
 
-    policy.on_both       = &take_base;
-    policy.on_base_only  = &keep_single;
-    policy.on_delta_only = &keep_single;
+    policy.on_both       = &d_internal_take_base;
+    policy.on_base_only  = &d_internal_keep_single;
+    policy.on_delta_only = &d_internal_keep_single;
     policy.context       = NULL;
 
     return policy;
@@ -282,9 +284,9 @@ d_option_policy_subset(void)
 {
     struct dj_option_policy policy = { 0 };
 
-    policy.on_both       = &take_delta;
-    policy.on_base_only  = &keep_single;
-    policy.on_delta_only = &drop_single;
+    policy.on_both       = &d_internal_take_delta;
+    policy.on_base_only  = &d_internal_keep_single;
+    policy.on_delta_only = &d_internal_drop_single;
     policy.context       = NULL;
 
     return policy;
@@ -300,9 +302,9 @@ d_option_policy_strict(void)
 {
     struct dj_option_policy policy = { 0 };
 
-    policy.on_both       = &take_delta;
-    policy.on_base_only  = &keep_single;
-    policy.on_delta_only = &reject_single;
+    policy.on_both       = &d_internal_take_delta;
+    policy.on_base_only  = &d_internal_keep_single;
+    policy.on_delta_only = &d_internal_reject_single;
     policy.context       = NULL;
 
     return policy;
@@ -318,9 +320,9 @@ d_option_policy_filter(void)
 {
     struct dj_option_policy policy = { 0 };
 
-    policy.on_both       = &take_delta;
-    policy.on_base_only  = &drop_single;
-    policy.on_delta_only = &keep_single;
+    policy.on_both       = &d_internal_take_delta;
+    policy.on_base_only  = &d_internal_drop_single;
+    policy.on_delta_only = &d_internal_keep_single;
     policy.context       = NULL;
 
     return policy;
@@ -336,6 +338,7 @@ d_option_merge_mode_policy(
     int32_t _mode
 )
 {
+    // overwrite takes the delta's value
     if (_mode == D_OPTION_MERGE_OVERWRITE)
     {
         return d_option_policy_replace();
@@ -399,8 +402,8 @@ d_option_set_commutes(
 // 4.  THE ENGINE
 //==============================================================================
 
-//   emit: run one verdict into the output set. The cell says what to add; the
-// borrowed pointer says where its bytes are.
+//   d_internal_emit: run one verdict into the output set. The cell says what
+// to add; the borrowed pointer says where its bytes are.
 /**
  * @brief Applies a hook's verdict: an error stops the merge, a drop adds
  *        nothing, a keep adds the cell and its value.
@@ -414,18 +417,20 @@ d_option_set_commutes(
  */
 static
 struct dj_option_result
-emit(
+d_internal_emit(
     struct dj_option_set*   _out,
     int32_t                 _verdict,
     const struct dj_option* _cell,
     const void*             _bytes
 )
 {
+    // an error verdict fails the override
     if (D_OPTION_VERDICT_IS_ERROR(_verdict))
     {
         return d_option_fail(D_OPTION_VERDICT_STATUS(_verdict));
     }
 
+    // a drop writes nothing
     if (_verdict == D_OPTION_DROP)
     {
         return d_option_ok(0u);
@@ -451,7 +456,7 @@ emit(
  */
 static
 int32_t
-on_base(
+d_internal_on_base(
     const struct dj_option_set*    _base,
     uint32_t                       _i,
     const struct dj_option_set*    _delta,
@@ -504,6 +509,7 @@ d_option_set_override(
 {
     struct dj_option scratch = { 0 };
 
+    // the output and both sets are needed
     if ( (_out == NULL) ||
          (_base == NULL) ||
          (_delta == NULL) )
@@ -519,6 +525,7 @@ d_option_set_override(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // a policy must be valid
     if (!d_option_policy_is_valid(_policy))
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -530,18 +537,19 @@ d_option_set_override(
     for (uint32_t i = 0u; i < _base->count; ++i)
     {
         const void*   bytes   = NULL;
-        const int32_t verdict = on_base(_base,
-                                        i,
-                                        _delta,
-                                        _policy,
-                                        &scratch,
-                                        &bytes);
+        const int32_t verdict = d_internal_on_base(_base,
+                                                   i,
+                                                   _delta,
+                                                   _policy,
+                                                   &scratch,
+                                                   &bytes);
 
-        struct dj_option_result written = emit(_out,
-                                               verdict,
-                                               &scratch,
-                                               bytes);
+        struct dj_option_result written = d_internal_emit(_out,
+                                                          verdict,
+                                                          &scratch,
+                                                          bytes);
 
+        // a key that would not write fails the override
         if (!written.is_ok)
         {
             return written;
@@ -553,12 +561,14 @@ d_option_set_override(
     // C++ engine needs its SFINAE laziness wrapper and C needs nothing.
     for (uint32_t i = 0u; i < _delta->count; ++i)
     {
+        // keys the base holds were handled above
         if (d_option_set_contains(_base,
                                   _delta->options[i].key))
         {
             continue;
         }
 
+        // a policy with no rule for delta-only keys drops them
         if (_policy->on_delta_only == NULL)
         {
             continue;
@@ -571,11 +581,12 @@ d_option_set_override(
                                                  &bytes,
                                                  _policy->context);
 
-        struct dj_option_result written = emit(_out,
-                                               verdict,
-                                               &scratch,
-                                               bytes);
+        struct dj_option_result written = d_internal_emit(_out,
+                                                          verdict,
+                                                          &scratch,
+                                                          bytes);
 
+        // a key that would not write fails the override
         if (!written.is_ok)
         {
             return written;
@@ -599,6 +610,7 @@ d_option_set_merge(
 {
     uint32_t j = 0u;
 
+    // a target and a delta, not the same set, are needed
     if ( (_target == NULL) ||
          (_delta == NULL) ||
          (_target == _delta) )
@@ -608,6 +620,7 @@ d_option_set_merge(
 
     uint32_t touched = 0u;
 
+    // each delta key into the target, by the mode
     for (uint32_t i = 0u; i < _delta->count; ++i)
     {
         const struct dj_option* incoming = &_delta->options[i];
@@ -625,6 +638,7 @@ d_option_set_merge(
             const void* slot = d_option_slot_const(incoming,
                                                    _delta->values);
 
+            // a key with a slot takes the delta's value
             if (slot != NULL)
             {
                 struct dj_option_result written =
@@ -681,6 +695,7 @@ d_option_set_compose(
     const struct dj_option_policy* _policy
 )
 {
+    // the output, scratch and base are all needed
     if ( (_out == NULL) ||
          (_scratch == NULL) ||
          (_base == NULL) )
@@ -688,6 +703,7 @@ d_option_set_compose(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // deltas counted must be given
     if ( (_count > 0u) &&
          (_deltas == NULL) )
     {
@@ -713,8 +729,10 @@ d_option_set_compose(
         }
     }
 
+    // apply each delta in turn
     for (uint32_t i = 0u; i < _count; ++i)
     {
+        // a missing delta is skipped
         if (_deltas[i] == NULL)
         {
             continue;

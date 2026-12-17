@@ -1,36 +1,49 @@
 /*******************************************************************************
 * djinterp [meta]                                                passthrough.hpp
 *
-*   `DPassthroughMarker`: an inheritable empty base used as a structural
-* opt-in for any pipeline that supports "passthrough" semantics - a type
-* whose presence in some input stream should be preserved at its
-* original position without further transformation.
+* The passthrough marker: a type a pipeline keeps where it stands.
+*   `DPassthroughMarker`: an inheritable empty base used as a structural opt-in
+* for any pipeline that supports "passthrough" semantics - a type whose presence
+* in some input stream should be preserved at its original position without
+* further transformation.
+*   Generic and intentionally narrow: no domain knowledge. The unary trait
+* `is_passthrough` has the shape expected by the partition engine in
+* dtuple_wrap_partition.hpp's `_IsPassthrough` slot, so it can be passed
+* directly without an adapter.
+*   This module lives at the meta layer. Subframeworks that adopt passthrough
+* semantics should re-export under their own names (see e.g.
+* option_passthrough.hpp for the options subframework).
 *
-*   Generic and intentionally narrow: no domain knowledge.  The unary
-* trait `is_passthrough` has the shape expected by the partition
-* engine in dtuple_wrap_partition.hpp's `_IsPassthrough` slot, so it
-* can be passed directly without an adapter.
+* HOW TO USE
+* ----------
+*   Include it, derive a type from DPassthroughMarker, and test with
+* is_passthrough<T>::value, which partition_wrap_except takes as its
+* IsPassthrough.
 *
-*   This module lives at the meta layer.  Subframeworks that adopt
-* passthrough semantics should re-export under their own names (see
-* e.g. option_passthrough.hpp for the options subframework).
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/passthrough.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.27
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  DPassthroughMarker          (the inheritable empty base)
-    --------------------------------------------------------
-2.  is_passthrough              (trait + variable)
-    ----------------------------------------------
-3.  Passthrough                 (C++20 concept analog)
-    --------------------------------------------------
+1.  DPassthroughMarker
+    ------------------
+2.  is_passthrough
+    --------------
+3.  PASSTHROUGH
+    -----------
 */
 
 #ifndef DJINTERP_META_PASSTHROUGH_HPP
@@ -51,9 +64,9 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <type_traits>
+#include <type_traits>  // std::is_base_of
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"     // framework root
 #include "./type_utility.hpp"  // clean_t
 
 
@@ -68,8 +81,7 @@ NS_DJINTERP
 //   tag: empty inheritable base.  Any type inheriting from
 // DPassthroughMarker is detected as a passthrough by
 // `is_passthrough` / `is_passthrough_v`.  Imposes no further
-// contract - the meaning of "passthrough" is defined by the
-// consuming pipeline.
+// contract - the meaning of "passthrough" is defined by the consuming pipeline.
 struct DPassthroughMarker
 {};
 
@@ -99,7 +111,7 @@ D_CONSTEXPR bool is_passthrough_v = is_passthrough<Type>::value;
 
 
 //==============================================================================
-// 3.  Passthrough
+// 3.  PASSTHROUGH
 //==============================================================================
 
 #if defined(__cpp_concepts)

@@ -85,7 +85,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/util/document/layout/layout_interpret.hpp"  // DRenderAction
 #include "../../../../cpp/util/document/templates/document_attributes.hpp"  // DDocAttributes
 #include "../../../../cpp/util/document/templates/document_renderer.hpp"  // DPlainDocumentRenderer
-#include "../../../parse/cpp/parse.hpp"  // parse_result
+#include "../../../parse/cpp/parse.hpp"  // DParseResult
 #include "./test_report_runner.hpp"      // DReportBuilder, D_CHECK_EQ
 #include "./test_layout.hpp"             // render_report_layout
 
@@ -398,7 +398,7 @@ surfaces_equivalent()
                                       sig,
                                       body);
 
-    parse::parse_result<DLayoutDoc<DReportOp> > parsed =
+    parse::DParseResult<DLayoutDoc<DReportOp> > parsed =
         parse_document(report_dsl_source(),
                        report_grammar());
 

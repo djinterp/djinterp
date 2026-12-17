@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/parsegen/c/grammar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/grammar.h"  // corresponding header
 // std
@@ -344,6 +344,68 @@ d_parsegen_grammar_notation(
     return;
 }
 
+#if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
+
+/**
+ * @brief Grows one of a grammar's arrays by the shared growth policy.
+ *
+ * @param[in]     _data      the array.
+ * @param[in,out] _capacity  its capacity, raised on success.
+ * @param[in]     _required  how many elements it must hold.
+ * @param[in]     _size      the size of one element.
+ * @param[in]     _owned     the grammar's ownership flag for the array,
+ *                           non-zero when it owns it.
+ * @return the array's new address, or NULL when it could not grow.
+ */
+static void*
+d_parsegen_grammar_internal_grow(
+    void*     _data,
+    uint32_t* _capacity,
+    uint32_t  _required,
+    uint32_t  _size,
+    uint32_t  _owned
+)
+{
+    return d_parse_grow(_data,
+                        _capacity,
+                        _required,
+                        _size,
+                        (_owned != 0u) ? 1 : 0);
+}
+
+#else
+
+/**
+ * @brief Refuses to grow one of a grammar's arrays: without its heap, a grammar
+ *        holds what its caller's storage holds.
+ *
+ * @param[in] _data      the array.
+ * @param[in] _capacity  its capacity.
+ * @param[in] _required  how many elements it would have to hold.
+ * @param[in] _size      the size of one element.
+ * @param[in] _owned     the grammar's ownership flag for the array.
+ * @return NULL.
+ */
+static void*
+d_parsegen_grammar_internal_grow(
+    void*     _data,
+    uint32_t* _capacity,
+    uint32_t  _required,
+    uint32_t  _size,
+    uint32_t  _owned
+)
+{
+    (void)_data;
+    (void)_capacity;
+    (void)_required;
+    (void)_size;
+    (void)_owned;
+
+    return NULL;
+}
+
+#endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
+
 /**
  * @brief Appends a node, attributes it to the current origin, and folds the
  *        capabilities its kind implies into the grammar's set.
@@ -374,14 +436,13 @@ d_parsegen_grammar_internal_node(
     // make room, or refuse
     if (_grammar->node_count >= _grammar->node_capacity)
     {
-#if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
         void* const grown =
-            d_parse_grow(_grammar->nodes,
-                         &_grammar->node_capacity,
-                         _grammar->node_count + 1u,
-                         (uint32_t)sizeof(*_grammar->nodes),
-                         (_grammar->flags &
-                          D_PARSEGEN_GRAMMAR_OWNS_NODES) != 0u);
+            d_parsegen_grammar_internal_grow(_grammar->nodes,
+                                             &_grammar->node_capacity,
+                                             _grammar->node_count + 1u,
+                                             (uint32_t)sizeof(*_grammar->nodes),
+                                             (_grammar->flags &
+                                              D_PARSEGEN_GRAMMAR_OWNS_NODES));
 
         // check if memory allocation was successful
         if (!grown)
@@ -390,9 +451,6 @@ d_parsegen_grammar_internal_node(
         }
 
         _grammar->nodes = (struct dj_parsegen_node*)grown;
-#else
-        return D_PARSEGEN_NO_NODE;
-#endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
     }
 
     const uint32_t index = _grammar->node_count;
@@ -1009,14 +1067,13 @@ d_parsegen_rule_add(
     // make room, or refuse
     if (_grammar->rule_count >= _grammar->rule_capacity)
     {
-#if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
         void* const grown =
-            d_parse_grow(_grammar->rules,
-                         &_grammar->rule_capacity,
-                         _grammar->rule_count + 1u,
-                         (uint32_t)sizeof(*_grammar->rules),
-                         (_grammar->flags &
-                          D_PARSEGEN_GRAMMAR_OWNS_RULES) != 0u);
+            d_parsegen_grammar_internal_grow(_grammar->rules,
+                                             &_grammar->rule_capacity,
+                                             _grammar->rule_count + 1u,
+                                             (uint32_t)sizeof(*_grammar->rules),
+                                             (_grammar->flags &
+                                              D_PARSEGEN_GRAMMAR_OWNS_RULES));
 
         // check if memory allocation was successful
         if (!grown)
@@ -1025,9 +1082,6 @@ d_parsegen_rule_add(
         }
 
         _grammar->rules = (struct dj_parsegen_rule*)grown;
-#else
-        return -1;
-#endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
     }
 
     const uint32_t index = _grammar->rule_count;

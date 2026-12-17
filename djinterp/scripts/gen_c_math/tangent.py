@@ -32,7 +32,7 @@ TANGENT_KERNELS = r"""
 
 // d_internal_math_tan_of_ldbl
 //   tan(_x) as high + low, _x finite.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_tan_of_ldbl(
     long double _x
 )
@@ -70,7 +70,7 @@ d_internal_math_tan_of_ldbl(
 
 // d_internal_math_atan_of_ldbl
 //   atan(_x) as high + low, _x not NaN; an infinity gives +-pi/2.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_atan_of_ldbl(
     long double _x
 )
@@ -121,7 +121,7 @@ d_internal_math_atan_of_ldbl(
 
 // d_internal_math_atan2_of_ldbl
 //   atan2(_y, _x) as high + low, _y and _x finite and nonzero.
-D_MATH_FN struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_math_atan2_of_ldbl(
     long double _y,
     long double _x
@@ -164,7 +164,7 @@ TANGENT_TEMPLATE = r"""
 // the family (elementary.h's round_pair). NaN and an infinity give NaN; -0
 // stays -0. tan is the C library's.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_tan_c(
     @T@ _x
 )
@@ -190,7 +190,7 @@ d_math_@S@_tan_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_tan(
     @T@ _x
 )
@@ -209,7 +209,7 @@ d_math_@S@_tan(
 // infinity gives +-pi/2, rounded to the family; NaN gives NaN; -0 stays -0.
 // atan is the C library's.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_atan_c(
     @T@ _x
 )
@@ -229,7 +229,7 @@ d_math_@S@_atan_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_atan(
     @T@ _x
 )
@@ -256,7 +256,7 @@ d_math_@S@_atan(
 // GCC and Clang read it with copysign, a builtin either evaluates in a
 // constant expression; elsewhere it is 1 / _x, -inf for -0 at run time but no
 // constant expression.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_@S@_negative(
     @T@ _x
 )
@@ -278,7 +278,7 @@ d_internal_math_@S@_negative(
 //   _quarters pi/2 + atan(_u), or less it when _minus is true, rounded once
 // to the family and negated when _negative is true: atan2's values at the
 // zeros and infinities - pi/2, pi, pi/4, 3pi/4 - by the kernel of the rest.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_math_@S@_turns(
     long double _u,
     int         _quarters,
@@ -295,7 +295,7 @@ d_internal_math_@S@_turns(
                      : value;
 }
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_atan2_c(
     @T@ _y,
     @T@ _x
@@ -365,7 +365,7 @@ d_math_@S@_atan2_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_atan2(
     @T@ _y,
     @T@ _x
@@ -420,7 +420,7 @@ TABLE OF CONTENTS
 #include "./circular.h"      // d_math_tan_c_dbl, d_math_tan_dbl
 #include "./elementary.h"    // d_internal_math_sin_cos_of_ldbl, *_atan_reduced
 #include "./float_order.h"   // d_internal_math_pow2_ldbl
-#include "./math_common.h"   // D_MATH_FN
+#include "./math_common.h"   // D_CONSTEXPR_CPP14_INLINE
 """
 
 TANGENT_TAIL = r"""
@@ -441,12 +441,12 @@ TANGENT_D_TAN = r"""// 3.1    Tangent
 """
 
 TANGENT_OVERLOADS = [
-    ("D_MATH_FN", "@T@", "d_math_tan_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_tan_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_atan_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_atan_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_atan2_c_dbl", [("@T@", "_y"), ("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_atan2_dbl", [("@T@", "_y"), ("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_tan_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_tan_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_atan_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_atan_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_atan2_c_dbl", [("@T@", "_y"), ("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_atan2_dbl", [("@T@", "_y"), ("@T@", "_x")]),
 ]
 
 

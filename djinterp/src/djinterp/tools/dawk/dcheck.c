@@ -24,11 +24,10 @@
 * path:      /src/djinterp/tools/dawk/dcheck.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // corresponding header
 // std
-#include <stdint.h>  // SIZE_MAX, UINT32_MAX
 #include <stdio.h>   // FILE, fopen, printf
 #include <stdlib.h>  // malloc, calloc, free
 #include <string.h>  // strcmp, strrchr
@@ -57,6 +56,8 @@
 #include "../../../../inc/djinterp/tools/dawk/dtree.h"  // d_awk_source_tree_init
 #include "../../../../inc/djinterp/tools/dawk/dtokens.h"    // d_tokens_same
 #include "../../../../inc/djinterp/tools/dawk/drenumber.h"  // d_renumber_tree
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX, UINT32_MAX
 
 
 // dj_check_tally
@@ -884,8 +885,10 @@ d_internal_insertion(
     }
 
     // else nothing but blanks may follow where it goes
-    for (size_t at = head; ( (!replaces)         &&
-                             (_line[at] != '\0') ); ++at)
+    for (size_t at = head;
+         ( (!replaces)         &&
+           (_line[at] != '\0') );
+         ++at)
     {
         if ( (_line[at] != ' ')  &&
              (_line[at] != '\t') )
@@ -1006,20 +1009,20 @@ d_internal_claim_for(
     return;
 }
 
-// d_check_settings
+// dj_internal_check_settings
 //   the settings this driver registers.  Each is read somewhere below; a
 // setting nothing reads is not registered.
-static const char* const d_internal_resolve_choices[] = { "first", "all",
-                                                          "layers", NULL };
-static const char* const d_internal_mode_choices[]    = { "honour", "ignore",
-                                                          NULL };
-static const char* const d_internal_level_choices[]   = { "off", "advise",
-                                                          "warn", "error",
-                                                          NULL };
-static const char* const d_internal_files_choices[]   = { "headers", "all",
-                                                          "cmake", NULL };
+static const char* const dj_internal_resolve_choices[] = { "first", "all",
+                                                           "layers", NULL };
+static const char* const dj_internal_mode_choices[]    = { "honour", "ignore",
+                                                           NULL };
+static const char* const dj_internal_level_choices[]   = { "off", "advise",
+                                                           "warn", "error",
+                                                           NULL };
+static const char* const dj_internal_files_choices[]   = { "headers", "all",
+                                                           "cmake", NULL };
 
-static const struct dj_setting_def d_check_settings[] =
+static const struct dj_setting_def dj_internal_check_settings[] =
 {
     { "fix", D_SETTING_BOOL, "false", NULL, NULL, 0, 0, NULL,
       "apply repairs, rather than only report what fails" },
@@ -1027,13 +1030,13 @@ static const struct dj_setting_def d_check_settings[] =
       "with fix: make only the repairs a rule states with `repair`, and "
       "leave columns, widths and contents as they are" },
     { "cascade.resolve", D_SETTING_ENUM, "first",
-      d_internal_resolve_choices, NULL, 0, 0, "resolve",
+      dj_internal_resolve_choices, NULL, 0, 0, "resolve",
       "which declaration of a property wins: the first matching rule, every "
       "one, or the highest cascade layer (@layer, @import ... layer())" },
-    { "severity.mode", D_SETTING_ENUM, "honour", d_internal_mode_choices,
+    { "severity.mode", D_SETTING_ENUM, "honour", dj_internal_mode_choices,
       NULL, 0, 0, NULL,
       "honour severity declarations, or ignore them and use severity.default" },
-    { "severity.default", D_SETTING_ENUM, "error", d_internal_level_choices,
+    { "severity.default", D_SETTING_ENUM, "error", dj_internal_level_choices,
       NULL, 0, 0, NULL,
       "severity of a declaration that no severity rule covers" },
     { "report.refusals", D_SETTING_INT, "8", NULL, NULL, 0, 100000, NULL,
@@ -1048,7 +1051,7 @@ static const struct dj_setting_def d_check_settings[] =
     { "source.lines", D_SETTING_BOOL, "false", NULL, NULL, 0, 0, NULL,
       "build the text layer beneath each file (dline): a `text` node and a "
       "`line` node per physical line, for sheets that select line facts" },
-    { "source.files", D_SETTING_ENUM, "headers", d_internal_files_choices,
+    { "source.files", D_SETTING_ENUM, "headers", dj_internal_files_choices,
       NULL, 0, 0, NULL,
       "which files are checked: headers only (.h, .hpp), every C and C++ "
       "file, sources included, or the CMake files (CMakeLists.txt, *.cmake, "
@@ -1284,6 +1287,41 @@ d_internal_origin(
             return;
         }
     }
+
+    return;
+}
+
+/**
+ * @brief Writes "file:line", where a line of the combined sheet came from.
+ *
+ * @param[in]  _x      the expansion.
+ * @param[in]  _line   the combined sheet's line, counted from 1.
+ * @param[out] _where  receives the text.
+ * @param[in]  _size   the size of `_where`.
+ */
+static
+void
+d_internal_where(
+    const struct dj_internal_expansion* _x,
+    uint32_t                            _line,
+    char*                               _where,
+    size_t                              _size
+)
+{
+    const char* file  = NULL;
+    uint32_t    line  = 0;
+    const char* layer = NULL;
+
+    d_internal_origin(_x,
+                      _line,
+                      &file,
+                      &line,
+                      &layer);
+    (void)snprintf(_where,
+                   _size,
+                   "%s:%u",
+                   file,
+                   line);
 
     return;
 }
@@ -1627,6 +1665,55 @@ d_internal_expansion_free(
 }
 
 /**
+ * @brief The index in `_order` of the layer `_name`, copied in at the end when
+ *        it is new and there is room.
+ *
+ * @param[in,out] _order   the layer names in precedence order, each copied
+ *                         out whole.
+ * @param[in,out] _named   how many `_order` holds, counted up by a name
+ *                         copied in.
+ * @param[in]     _name    the name, not terminated.
+ * @param[in]     _length  the name's length, in characters.
+ * @return the name's index; `*_named` when it is new and there is no room.
+ */
+static
+size_t
+d_internal_layer_index(
+    char        _order[][64],
+    size_t*     _named,
+    const char* _name,
+    size_t      _length
+)
+{
+    // a name already in the order keeps its place
+    for (size_t at = 0; at < *_named; ++at)
+    {
+        if ( (strlen(_order[at]) == _length) &&
+             (strncmp(_order[at],
+                      _name,
+                      _length) == 0) )
+        {
+            return at;
+        }
+    }
+
+    const size_t index = *_named;
+
+    // a new name joins the end, when there is room for it
+    if ( (index < 128u) &&
+         (_length < 64u) )
+    {
+        (void)memcpy(_order[index],
+                     _name,
+                     _length);
+        _order[index][_length] = '\0';
+        ++*_named;
+    }
+
+    return index;
+}
+
+/**
  * @brief Gives every rule its layer rank.
  *
  * @param[in,out] _sheet  the combined sheet.
@@ -1636,9 +1723,6 @@ d_internal_expansion_free(
  * or an import's layer() - and later layers outrank earlier ones.  Unlayered
  * rules outrank every layer, as in CSS. Only called when layers are in force:
  * otherwise every rank stays zero and ranking reduces to first match.
- *
- * Long as the layers' names are gathered, ordered by precedence and given to
- * each rule in one pass, its macro beside it.
  */
 static
 void
@@ -1651,31 +1735,6 @@ d_internal_assign_layers(
     // the middle of a prelude does not know where its name ends
     char   order[128][64] = {0};
     size_t named          = 0;
-
-    // D_INTERNAL_LAYER_INDEX
-    //   macro: sets `out` to the index in `order` of the layer `name`, of
-    // `length` characters, copying the name in at the end when it is new
-    // and there is room.
-    #define D_INTERNAL_LAYER_INDEX(name, length, out)                         \
-        do                                                                    \
-        {                                                                     \
-            (out) = named;                                                    \
-            for (size_t k_ = 0; k_ < named; ++k_)                             \
-            {                                                                 \
-                if ((strlen(order[k_]) == (length)) &&                        \
-                    (strncmp(order[k_], (name), (length)) == 0))              \
-                {                                                             \
-                    (out) = k_;                                               \
-                    break;                                                    \
-                }                                                             \
-            }                                                                 \
-            if (((out) == named) && (named < 128u) && ((length) < 64u))       \
-            {                                                                 \
-                (void)memcpy(order[named], (name), (length));                 \
-                order[named][(length)] = '\0';                                \
-                ++named;                                                      \
-            }                                                                 \
-        } while (0)
 
     // declared order first: every @layer statement, in sheet order
     for (size_t at = 0; at < d_dss_at_rule_count(_sheet); ++at)
@@ -1719,12 +1778,10 @@ d_internal_assign_layers(
                 break;
             }
 
-            size_t unused = 0;
-
-            D_INTERNAL_LAYER_INDEX(start,
-                                   (size_t)(scan - start),
-                                   unused);
-            (void)unused;
+            (void)d_internal_layer_index(order,
+                                         &named,
+                                         start,
+                                         (size_t)(scan - start));
         }
     }
 
@@ -1748,11 +1805,10 @@ d_internal_assign_layers(
 
         if (layer)
         {
-            size_t index = 0;
-
-            D_INTERNAL_LAYER_INDEX(layer,
-                                   strlen(layer),
-                                   index);
+            const size_t index = d_internal_layer_index(order,
+                                                        &named,
+                                                        layer,
+                                                        strlen(layer));
 
             rank = (uint32_t)index + 1u;
         }
@@ -1761,8 +1817,6 @@ d_internal_assign_layers(
                                    at,
                                    rank);
     }
-
-    #undef D_INTERNAL_LAYER_INDEX
 
     return;
 }
@@ -1895,9 +1949,9 @@ main(
 
     if ( (!settings) ||
          (!d_settings_register(settings,
-                               d_check_settings,
-                               sizeof(d_check_settings)
-                               / sizeof(d_check_settings[0]))) )
+                               dj_internal_check_settings,
+                               sizeof(dj_internal_check_settings)
+                               / sizeof(dj_internal_check_settings[0]))) )
     {
         (void)fprintf(stderr,
                       "dcheck: cannot build the settings registry\n");
@@ -2037,20 +2091,6 @@ main(
     // "file:line" for a line of the combined sheet
     char where[D_CHECK_PATH_MAX + 32] = {0};
 
-    // D_INTERNAL_WHERE
-    //   macro: writes into `where` the "file:line" of the combined sheet's
-    // line `line_`.
-    #define D_INTERNAL_WHERE(line_)                                           \
-        do                                                                    \
-        {                                                                     \
-            const char* file_  = NULL;                                        \
-            uint32_t    at_    = 0;                                           \
-            const char* layer_ = NULL;                                        \
-            d_internal_origin(&expansion, (line_), &file_, &at_, &layer_);    \
-            (void)layer_;                                                     \
-            (void)snprintf(where, sizeof(where), "%s:%u", file_, at_);       \
-        } while (0)
-
     struct dj_dss_error        error = {0};
     struct dj_dss_sheet* const sheet = d_dss_parse(source,
                                                    read,
@@ -2058,7 +2098,10 @@ main(
 
     if (!sheet)
     {
-        D_INTERNAL_WHERE(error.line);
+        d_internal_where(&expansion,
+                         error.line,
+                         where,
+                         sizeof(where));
         (void)fprintf(stderr,
                       "%s:%u: %s\n",
                       where,
@@ -2112,7 +2155,10 @@ main(
 
             if (!space)
             {
-                D_INTERNAL_WHERE(at_rule->line);
+                d_internal_where(&expansion,
+                                 at_rule->line,
+                                 where,
+                                 sizeof(where));
                 (void)fprintf(stderr,
                               "%s: @set needs a name and a value\n",
                               where);
@@ -2138,7 +2184,10 @@ main(
                             problem,
                             sizeof(problem)))
         {
-            D_INTERNAL_WHERE(at_rule->line);
+            d_internal_where(&expansion,
+                             at_rule->line,
+                             where,
+                             sizeof(where));
             (void)fprintf(stderr,
                           "%s: %s\n",
                           where,
@@ -2212,7 +2261,10 @@ main(
                             &bad_line,
                             &bad_name))
     {
-        D_INTERNAL_WHERE(bad_line);
+        d_internal_where(&expansion,
+                         bad_line,
+                         where,
+                         sizeof(where));
         (void)fprintf(stderr,
                       "%s: selector '%s' is not supported and "
                       "would match nothing\n",
@@ -2236,7 +2288,10 @@ main(
                                &unknown_name,
                                &unknown_why))
         {
-            D_INTERNAL_WHERE(unknown_line);
+            d_internal_where(&expansion,
+                             unknown_line,
+                             where,
+                             sizeof(where));
             (void)fprintf(stderr,
                           "%s: property '%s' is refused: %s\n",
                           where,
@@ -2272,7 +2327,10 @@ main(
                                     declaration->first_value)->text),
                                     &unused)) )
             {
-                D_INTERNAL_WHERE(declaration->line);
+                d_internal_where(&expansion,
+                                 declaration->line,
+                                 where,
+                                 sizeof(where));
                 (void)fprintf(stderr,
                               "%s: severity must be off, advise, "
                               "warn or error\n",
@@ -2545,14 +2603,15 @@ main(
 
         for (uint32_t node = 0; node < (uint32_t)node_count; ++node)
         {
-            const size_t candidate_count = d_match_index_candidates(
-                index,
-                d_node_at(tree,
-                          node)->type,
-                candidates,
-                rule_count);
+            const size_t candidate_count =
+                d_match_index_candidates(index,
+                                         d_node_at(tree,
+                                                   node)->type,
+                                         candidates,
+                                         rule_count);
 
-            for (size_t which_rule = 0; which_rule < candidate_count;
+            for (size_t which_rule = 0;
+                 which_rule < candidate_count;
                  ++which_rule)
             {
                 const uint32_t at = candidates[which_rule];
@@ -2969,11 +3028,11 @@ main(
                                 }
                             }
 
-#ifndef D_AUDIT_DISABLED
-                            if (!d_audit_verify(line_text,
-                                                repaired,
-                                                &audit,
-                                                &why))
+                            if ( (D_AUDIT_ENABLED)           &&
+                                 (!d_audit_verify(line_text,
+                                                  repaired,
+                                                  &audit,
+                                                  &why)) )
                             {
                                 d_internal_refuse(&refused,
                                                   shown,
@@ -2983,10 +3042,6 @@ main(
                                                   why);
                                 continue;
                             }
-
-#else
-                            (void)why;
-#endif
 
                             if (d_edit_rewrite_line(record,
                                                     target->line,
@@ -3093,11 +3148,11 @@ main(
                                     continue;
                                 }
 
-#ifndef D_AUDIT_DISABLED
-                                if (!d_audit_verify(line_text,
-                                                    repaired,
-                                                    &audit,
-                                                    &why))
+                                if ( (D_AUDIT_ENABLED)           &&
+                                     (!d_audit_verify(line_text,
+                                                      repaired,
+                                                      &audit,
+                                                      &why)) )
                                 {
                                     d_internal_refuse(&refused,
                                                       shown,
@@ -3107,10 +3162,6 @@ main(
                                                       why);
                                     continue;
                                 }
-
-#else
-                                (void)why;
-#endif
 
                                 if (d_edit_rewrite_line(record,
                                                         target->line,
@@ -3148,11 +3199,11 @@ main(
                                              derived_or_null,
                                              &audit);
 
-#ifndef D_AUDIT_DISABLED
-                        if (!d_audit_verify(line_text,
-                                            repaired,
-                                            &audit,
-                                            &why))
+                        if ( (D_AUDIT_ENABLED)           &&
+                             (!d_audit_verify(line_text,
+                                              repaired,
+                                              &audit,
+                                              &why)) )
                         {
                             d_internal_refuse(&refused,
                                               shown,
@@ -3162,10 +3213,6 @@ main(
                                               why);
                             continue;
                         }
-
-#else
-                        (void)why;
-#endif
 
                         if (d_edit_rewrite_line(record,
                                                 target->line,
@@ -3298,9 +3345,8 @@ main(
                                            at)->name,
                          d_settings_value_at(settings,
                                              at),
-                         d_settings_source_name(
-                             d_settings_source_at(settings,
-                                                  at)));
+                         d_settings_source_name(d_settings_source_at(settings,
+                                                                     at)));
         }
     }
 

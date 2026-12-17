@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_pki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./net_tests_pki.h"  // corresponding header
 // std
@@ -27,9 +27,12 @@
 #include <string.h>   // memset
 // djinterp
 #include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_close_fd
-#include "../../../../../inc/djinterp/c/filesys/file_dir.h"   // d_dir_create, d_dir_entry_path, d_dir_remove_all
+#include "../../../../../inc/djinterp/c/filesys/file_dir.h"   // d_dir_create,
+                                                              // d_dir_entry_path,
+                                                              // d_dir_remove_all
 #include "../../../../../inc/djinterp/c/filesys/file_ops.h"   // d_file_remove
-#include "../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp, d_file_temp_create
+#include "../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp,
+                                                              // d_file_temp_create
 
 #if (D_ENV_TLS_HAS_OPENSSL == 1)
 
@@ -53,10 +56,10 @@ struct dj_tests_net_pki_extension
     const char* value;
 };
 
-// D_TESTS_NET_PKI_CA_EXTENSIONS
+// dj_internal_tests_net_pki_ca_extensions
 //   constant: what makes a certificate a CA.
 static const struct dj_tests_net_pki_extension
-D_TESTS_NET_PKI_CA_EXTENSIONS[] =
+dj_internal_tests_net_pki_ca_extensions[] =
 {
     { NID_basic_constraints,      "critical,CA:TRUE" },
     { NID_key_usage,              "critical,keyCertSign,cRLSign" },
@@ -64,10 +67,10 @@ D_TESTS_NET_PKI_CA_EXTENSIONS[] =
     { 0,                          NULL }
 };
 
-// D_TESTS_NET_PKI_SERVER_EXTENSIONS
+// dj_internal_tests_net_pki_server_extensions
 //   constant: a TLS server's certificate for localhost and 127.0.0.1.
 static const struct dj_tests_net_pki_extension
-D_TESTS_NET_PKI_SERVER_EXTENSIONS[] =
+dj_internal_tests_net_pki_server_extensions[] =
 {
     { NID_basic_constraints,        "critical,CA:FALSE" },
     { NID_key_usage,                "critical,digitalSignature" },
@@ -78,10 +81,10 @@ D_TESTS_NET_PKI_SERVER_EXTENSIONS[] =
     { 0,                            NULL }
 };
 
-// D_TESTS_NET_PKI_CLIENT_EXTENSIONS
+// dj_internal_tests_net_pki_client_extensions
 //   constant: a TLS client's certificate.
 static const struct dj_tests_net_pki_extension
-D_TESTS_NET_PKI_CLIENT_EXTENSIONS[] =
+dj_internal_tests_net_pki_client_extensions[] =
 {
     { NID_basic_constraints,        "critical,CA:FALSE" },
     { NID_key_usage,                "critical,digitalSignature" },
@@ -161,8 +164,10 @@ d_tests_net_pki_extend(
                    0);
 
     // each extension in order, until one fails
-    for (size_t i = 0; ( (added)                   &&
-                         (_extensions[i].nid != 0) ); ++i)
+    for (size_t i = 0;
+         ( (added)                   &&
+           (_extensions[i].nid != 0) );
+         ++i)
     {
         X509_EXTENSION* extension = X509V3_EXT_conf_nid(NULL,
                                                         &context,
@@ -409,14 +414,14 @@ d_tests_net_pki_authorities(
         .name       = "djinterp test CA",
         .serial     = 1,
         .validity   = { .from = -1, .until = 7 },
-        .extensions = D_TESTS_NET_PKI_CA_EXTENSIONS
+        .extensions = dj_internal_tests_net_pki_ca_extensions
     };
     const struct dj_tests_net_pki_profile rogue   =
     {
         .name       = "djinterp untrusted CA",
         .serial     = 2,
         .validity   = { .from = -1, .until = 7 },
-        .extensions = D_TESTS_NET_PKI_CA_EXTENSIONS
+        .extensions = dj_internal_tests_net_pki_ca_extensions
     };
 
     _parts->ca       = d_tests_net_pki_certificate(_parts->ca_key,
@@ -453,14 +458,14 @@ d_tests_net_pki_leaves(
         .name       = "localhost",
         .serial     = 3,
         .validity   = { .from = -1, .until = 7 },
-        .extensions = D_TESTS_NET_PKI_SERVER_EXTENSIONS
+        .extensions = dj_internal_tests_net_pki_server_extensions
     };
     const struct dj_tests_net_pki_profile client   =
     {
         .name       = "client.example",
         .serial     = 4,
         .validity   = { .from = -1, .until = 7 },
-        .extensions = D_TESTS_NET_PKI_CLIENT_EXTENSIONS
+        .extensions = dj_internal_tests_net_pki_client_extensions
     };
     struct dj_tests_net_pki_profile       expired  = server;
     struct dj_tests_net_pki_profile       impostor = server;

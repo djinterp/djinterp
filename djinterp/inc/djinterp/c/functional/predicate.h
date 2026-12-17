@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/c/functional/predicate.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -170,8 +170,7 @@ struct dj_predicate_not
 
 // 1.10
 // D_PREDICATE_OR_SIMPLE
-//   macro: creates an OR combinator from two plain `fn_predicate` (no
-// context).
+//   macro: creates an OR combinator from two plain `fn_predicate` (no context).
 #define D_PREDICATE_OR_SIMPLE(predicate1,                                      \
                               predicate2)                                      \
     ( (struct dj_predicate_or){ (predicate1),                                  \

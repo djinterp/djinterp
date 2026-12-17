@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/c/functional/result.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -200,8 +200,7 @@ d_result_view(
  *        non-zero width, since either may become the live one.
  *
  * @param[in] _result  the view to inspect; may be NULL.
- * @return A boolean value corresponding to either: - true, if the view is
- *         usable, or - false, otherwise.
+ * @return `true` if the view is usable, `false` otherwise.
  */
 bool
 d_result_is_valid(
@@ -216,8 +215,8 @@ d_result_is_valid(
  *
  * @param[in,out] _result  the view to write through.
  * @param[in]     _value   the value to copy in, of `value_size` bytes.
- * @return A boolean value corresponding to either: - true, if the value was
- *         stored, or - false, if the parameters were unusable.
+ * @return `true` if the value was stored; `false` if the parameters were
+ *         unusable.
  */
 bool
 d_result_ok(
@@ -232,8 +231,8 @@ d_result_ok(
  *
  * @param[in,out] _result  the view to write through.
  * @param[in]     _error   the error to copy in, of `error_size` bytes.
- * @return A boolean value corresponding to either: - true, if the error was
- *         stored, or - false, if the parameters were unusable.
+ * @return `true` if the error was stored; `false` if the parameters were
+ *         unusable.
  */
 bool
 d_result_err(
@@ -248,9 +247,8 @@ d_result_err(
  * @brief Reports whether the success arm is live.
  *
  * @param[in] _result  the view to inspect; may be NULL.
- * @return A boolean value corresponding to either: - true, if the success arm
- *         is live, or - false, if the error arm is live or the view was
- *         unusable.
+ * @return `true` if the success arm is live; `false` if the error arm is live
+ *         or the view was unusable.
  */
 bool
 d_result_is_ok(
@@ -264,9 +262,8 @@ d_result_is_ok(
  *        branch.
  *
  * @param[in] _result  the view to inspect; may be NULL.
- * @return A boolean value corresponding to either: - true, if the error arm is
- *         live or the view was unusable, or - false, if the success arm is
- *         live.
+ * @return `true` if the error arm is live or the view was unusable; `false` if
+ *         the success arm is live.
  */
 bool
 d_result_is_err(
@@ -280,9 +277,8 @@ d_result_is_err(
  * @param[in]  _result    the view to read.
  * @param[out] _out       destination of `value_size` bytes.
  * @param[in]  _fallback  the value written when the error arm is live.
- * @return A boolean value corresponding to either: - true, if the success value
- *         was written, or - false, if the fallback was written or the
- *         parameters were unusable.
+ * @return `true` if the success value was written; `false` if the fallback was
+ *         written or the parameters were unusable.
  */
 bool
 d_result_value_or(
@@ -297,9 +293,8 @@ d_result_value_or(
  *
  * @param[in]  _result  the view to read.
  * @param[out] _out     destination of `error_size` bytes.
- * @return A boolean value corresponding to either: - true, if the error was
- *         written, or - false, if the success arm was live or the parameters
- *         were unusable.
+ * @return `true` if the error was written; `false` if the success arm was live
+ *         or the parameters were unusable.
  */
 bool
 d_result_error(
@@ -322,9 +317,8 @@ d_result_error(
  * @param[out]    _out        the destination view.
  * @param[in]     _transform  the mapping applied to a success value.
  * @param[in,out] _context    context forwarded to `_transform`; may be NULL.
- * @return A boolean value corresponding to either: - true, if the destination
- *         was left definite, or - false, if the parameters were unusable or the
- *         transform failed.
+ * @return `true` if the destination was left definite; `false` if the
+ *         parameters were unusable or the transform failed.
  */
 bool
 d_result_map(
@@ -344,9 +338,8 @@ d_result_map(
  * @param[out]    _out        the destination view.
  * @param[in]     _transform  the mapping applied to an error.
  * @param[in,out] _context    context forwarded to `_transform`; may be NULL.
- * @return A boolean value corresponding to either: - true, if the destination
- *         was left definite, or - false, if the parameters were unusable or the
- *         transform failed.
+ * @return `true` if the destination was left definite; `false` if the
+ *         parameters were unusable or the transform failed.
  */
 bool
 d_result_map_err(
@@ -368,9 +361,8 @@ d_result_map_err(
  * @param[in]     _on_error  the mapping applied to an error.
  * @param[in,out] _context   context forwarded to whichever mapping runs; may be
  *                           NULL.
- * @return A boolean value corresponding to either: - true, if the destination
- *         was left definite, or - false, if the parameters were unusable or the
- *         mapping failed.
+ * @return `true` if the destination was left definite; `false` if the
+ *         parameters were unusable or the mapping failed.
  */
 bool
 d_result_bimap(
@@ -390,8 +382,8 @@ d_result_bimap(
  * @param[out]    _out      the destination view, handed to the arrow.
  * @param[in]     _arrow    the Kleisli arrow.
  * @param[in,out] _context  context forwarded to `_arrow`; may be NULL.
- * @return A boolean value corresponding to either: - true, if the destination
- *         was left definite, or - false, if the parameters were unusable.
+ * @return `true` if the destination was left definite; `false` if the
+ *         parameters were unusable.
  */
 bool
 d_result_bind(
@@ -412,9 +404,8 @@ d_result_bind(
  * @param[in]  _result  the view to convert.
  * @param[out] _out     the destination maybe view; its width must match the
  *                      success arm.
- * @return A boolean value corresponding to either: - true, if a success value
- *         was written, or - false, if the error arm was live or the parameters
- *         were unusable.
+ * @return `true` if a success value was written; `false` if the error arm was
+ *         live or the parameters were unusable.
  */
 bool
 d_result_to_maybe(
@@ -450,9 +441,8 @@ d_result_drive(
  * @param[in,out] _accumulator  caller-owned accumulator storage.
  * @param[in]     _step         the fold step.
  * @param[in,out] _context      context forwarded to `_step`; may be NULL.
- * @return A boolean value corresponding to either: - true, if a success value
- *         was folded, or - false, if the error arm was live or the parameters
- *         were unusable.
+ * @return `true` if a success value was folded; `false` if the error arm was
+ *         live or the parameters were unusable.
  */
 bool
 d_result_fold(

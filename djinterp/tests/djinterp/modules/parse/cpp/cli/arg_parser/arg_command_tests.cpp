@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_command_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./arg_command_tests.hpp"  // corresponding header
 // std
@@ -963,25 +963,25 @@ const char BORROWED[] =
  * @return the name; "?" for a value that is none.
  */
 const char* policy_name(
-    cli::multi_option_policy::value _policy
+    cli::DMultiOptionPolicy::value _policy
 )
 {
     // each policy CLI11 has
     switch (_policy)
     {
-        case cli::multi_option_policy::throw_error:
+        case cli::DMultiOptionPolicy::throw_error:
             return "Throw";
-        case cli::multi_option_policy::take_last:
+        case cli::DMultiOptionPolicy::take_last:
             return "TakeLast";
-        case cli::multi_option_policy::take_first:
+        case cli::DMultiOptionPolicy::take_first:
             return "TakeFirst";
-        case cli::multi_option_policy::join:
+        case cli::DMultiOptionPolicy::join:
             return "Join";
-        case cli::multi_option_policy::take_all:
+        case cli::DMultiOptionPolicy::take_all:
             return "TakeAll";
-        case cli::multi_option_policy::sum:
+        case cli::DMultiOptionPolicy::sum:
             return "Sum";
-        case cli::multi_option_policy::reverse:
+        case cli::DMultiOptionPolicy::reverse:
             return "Reverse";
         default:
             return "?";
@@ -995,27 +995,27 @@ const char* policy_name(
  * @return the name; "?" for a value that is none.
  */
 const char* priority_name(
-    cli::callback_priority::value _priority
+    cli::DCallbackPriority::value _priority
 )
 {
     // each priority CLI11 has
     switch (_priority)
     {
-        case cli::callback_priority::first_pre_help:
+        case cli::DCallbackPriority::first_pre_help:
             return "FirstPreHelp";
-        case cli::callback_priority::first:
+        case cli::DCallbackPriority::first:
             return "First";
-        case cli::callback_priority::pre_requirements_pre_help:
+        case cli::DCallbackPriority::pre_requirements_pre_help:
             return "PreRequirementsCheckPreHelp";
-        case cli::callback_priority::pre_requirements:
+        case cli::DCallbackPriority::pre_requirements:
             return "PreRequirementsCheck";
-        case cli::callback_priority::normal_pre_help:
+        case cli::DCallbackPriority::normal_pre_help:
             return "NormalPreHelp";
-        case cli::callback_priority::normal:
+        case cli::DCallbackPriority::normal:
             return "Normal";
-        case cli::callback_priority::last_pre_help:
+        case cli::DCallbackPriority::last_pre_help:
             return "LastPreHelp";
-        case cli::callback_priority::last:
+        case cli::DCallbackPriority::last:
             return "Last";
         default:
             return "?";
@@ -1029,23 +1029,23 @@ const char* priority_name(
  * @return the name; "?" for a value that is none.
  */
 const char* extras_name(
-    cli::extras_mode::value _mode
+    cli::DExtrasMode::value _mode
 )
 {
     // each mode CLI11 has
     switch (_mode)
     {
-        case cli::extras_mode::error:
+        case cli::DExtrasMode::error:
             return "Error";
-        case cli::extras_mode::error_immediately:
+        case cli::DExtrasMode::error_immediately:
             return "ErrorImmediately";
-        case cli::extras_mode::ignore:
+        case cli::DExtrasMode::ignore:
             return "Ignore";
-        case cli::extras_mode::assume_single:
+        case cli::DExtrasMode::assume_single:
             return "AssumeSingleArgument";
-        case cli::extras_mode::assume_multiple:
+        case cli::DExtrasMode::assume_multiple:
             return "AssumeMultipleArguments";
-        case cli::extras_mode::capture:
+        case cli::DExtrasMode::capture:
             return "Capture";
         default:
             return "?";
@@ -1059,19 +1059,19 @@ const char* extras_name(
  * @return the name; "?" for a value that is none.
  */
 const char* config_extras_name(
-    cli::config_extras_mode::value _mode
+    cli::DConfigExtrasMode::value _mode
 )
 {
     // each mode CLI11 has
     switch (_mode)
     {
-        case cli::config_extras_mode::error:
+        case cli::DConfigExtrasMode::error:
             return "Error";
-        case cli::config_extras_mode::ignore:
+        case cli::DConfigExtrasMode::ignore:
             return "Ignore";
-        case cli::config_extras_mode::ignore_all:
+        case cli::DConfigExtrasMode::ignore_all:
             return "IgnoreAll";
-        case cli::config_extras_mode::capture:
+        case cli::DConfigExtrasMode::capture:
             return "Capture";
         default:
             return "?";
@@ -1085,19 +1085,19 @@ const char* config_extras_name(
  * @return the name; "?" for a value that is none.
  */
 const char* prefix_name(
-    cli::prefix_mode::value _mode
+    cli::DPrefixMode::value _mode
 )
 {
     // each mode CLI11 has
     switch (_mode)
     {
-        case cli::prefix_mode::off:
+        case cli::DPrefixMode::off:
             return "Off";
-        case cli::prefix_mode::separator_only:
+        case cli::DPrefixMode::separator_only:
             return "SeparatorOnly";
-        case cli::prefix_mode::on:
+        case cli::DPrefixMode::on:
             return "On";
-        case cli::prefix_mode::positional_only:
+        case cli::DPrefixMode::positional_only:
             return "PositionalOnly";
         default:
             return "?";
@@ -1111,17 +1111,17 @@ const char* prefix_name(
  * @return the name; "?" for a value that is none.
  */
 const char* match_name(
-    cli::name_match::value _match
+    cli::DNameMatch::value _match
 )
 {
     // each match CLI11 has
     switch (_match)
     {
-        case cli::name_match::none:
+        case cli::DNameMatch::none:
             return "none";
-        case cli::name_match::exact:
+        case cli::DNameMatch::exact:
             return "exact";
-        case cli::name_match::prefix:
+        case cli::DNameMatch::prefix:
             return "prefix";
         default:
             return "?";
@@ -1225,7 +1225,7 @@ std::string option_name(
     const Handle& _option
 )
 {
-    return (_option == cli::option())
+    return (_option == cli::DOption())
            ? std::string("none")
            : std::string(_option->get_name());
 }
@@ -1241,7 +1241,7 @@ std::string command_name(
     const Handle& _command
 )
 {
-    return (_command == cli::command())
+    return (_command == cli::DCommand())
            ? std::string("none")
            : std::string(_command->get_name());
 }
@@ -1257,7 +1257,7 @@ std::string command_name(
 void write_option(
     run&               _run,
     const char*        _label,
-    const cli::option& _option
+    const cli::DOption& _option
 )
 {
     std::ostringstream line;
@@ -1291,7 +1291,7 @@ void write_option(
 void write_switches(
     run&                _run,
     const char*         _label,
-    const cli::command& _command
+    const cli::DCommand& _command
 )
 {
     std::ostringstream line;
@@ -1333,7 +1333,7 @@ void write_switches(
 void write_modes(
     run&                _run,
     const char*         _label,
-    const cli::command& _command
+    const cli::DCommand& _command
 )
 {
     std::ostringstream line;
@@ -1365,7 +1365,7 @@ void write_modes(
 void write_text(
     run&                _run,
     const char*         _label,
-    const cli::command& _command
+    const cli::DCommand& _command
 )
 {
     const std::vector<std::string> aliases = _command->get_aliases();
@@ -1398,7 +1398,7 @@ void write_text(
 void write_defaults(
     run&                        _run,
     const char*                 _label,
-    const cli::option_defaults& _defaults
+    const cli::DOptionDefaults& _defaults
 )
 {
     std::ostringstream line;
@@ -1677,7 +1677,7 @@ void add_handles(
     };
     int                      inner   = 0;
     std::string              grouped;
-    cli::command             sub     = _run.make_subcommand(_run.root(),
+    cli::DCommand             sub     = _run.make_subcommand(_run.root(),
                                                             "sub");
     cli::DOptionGroup        group   = _run.app().add_option_group(
                                            "Grouped",
@@ -1855,7 +1855,7 @@ void flags_values(
     static const char* const LAST[]    = { "--no-color", "--color" };
     static const char* const GIVEN[]   = { "--color=false" };
     bool                     color     = true;
-    cli::option              flag      = _run.watch(
+    cli::DOption              flag      = _run.watch(
                                              "color",
                                              _run.app().add_flag(
                                                  "--color,!--no-color",
@@ -2144,9 +2144,9 @@ void subcommands_found(
     run& _run
 )
 {
-    cli::command alpha = _run.make_subcommand(_run.root(),
+    cli::DCommand alpha = _run.make_subcommand(_run.root(),
                                               "alpha");
-    cli::command beta  = _run.watch("beta",
+    cli::DCommand beta  = _run.watch("beta",
                                     _run.root()->add_subcommand(
                                         "beta",
                                         "the second"));
@@ -2185,7 +2185,7 @@ void subcommands_found(
  */
 void write_matches(
     run&                _run,
-    const cli::command& _command,
+    const cli::DCommand& _command,
     const char* const*  _names,
     std::size_t         _count
 )
@@ -2224,7 +2224,7 @@ void subcommands_names(
         "alpha", "al", "first", "alp", "ALPHA", "al_pha", "fir"
     };
     static const char* const PREFIX[] = { "alp" };
-    cli::command             alpha    = _run.make_subcommand(_run.root(),
+    cli::DCommand             alpha    = _run.make_subcommand(_run.root(),
                                                              "alpha");
 
     alpha->alias("al")
@@ -2313,9 +2313,9 @@ void subcommands_reach(
 {
     static const char* const THROUGH[]  = { "alpha", "--top", "1" };
     static const char* const DISABLED[] = { "beta" };
-    cli::command             alpha      = _run.make_subcommand(_run.root(),
+    cli::DCommand             alpha      = _run.make_subcommand(_run.root(),
                                                                "alpha");
-    cli::command             beta       = _run.make_subcommand(_run.root(),
+    cli::DCommand             beta       = _run.make_subcommand(_run.root(),
                                                                "beta");
 
     (void)_run.make_option("top",
@@ -2363,10 +2363,10 @@ void groups_moves(
     {
         "--moved", "1", "--inside", "2", "gamma"
     };
-    cli::option              moved   = _run.make_option("moved",
+    cli::DOption              moved   = _run.make_option("moved",
                                                         _run.root(),
                                                         "--moved");
-    cli::command             gamma   = _run.make_subcommand(_run.root(),
+    cli::DCommand             gamma   = _run.make_subcommand(_run.root(),
                                                             "gamma");
     cli::DOptionGroup        group   = _run.app().add_option_group(
                                            "Grouped",
@@ -2469,13 +2469,13 @@ void groups_several(
 )
 {
     static const char* const GIVEN[] = { "--one", "1", "--two", "2" };
-    cli::option              one     = _run.make_option("one",
+    cli::DOption              one     = _run.make_option("one",
                                                         _run.root(),
                                                         "--one");
-    cli::option              two     = _run.make_option("two",
+    cli::DOption              two     = _run.make_option("two",
                                                         _run.root(),
                                                         "--two");
-    cli::option              three   = _run.make_option("three",
+    cli::DOption              three   = _run.make_option("three",
                                                         _run.root(),
                                                         "--three");
     cli::DOptionGroup        group   = _run.app().add_option_group(
@@ -2521,12 +2521,12 @@ void removal_options(
 )
 {
     static const char* const GIVEN[] = { "--kept", "1", "--gone", "2" };
-    cli::option              gone    = _run.app().add_option("--gone");
-    cli::option              kept    = _run.make_option("kept",
+    cli::DOption              gone    = _run.app().add_option("--gone");
+    cli::DOption              kept    = _run.make_option("kept",
                                                         _run.root(),
                                                         "--kept");
-    cli::command             sub     = _run.app().add_subcommand("sub");
-    cli::option              other   = sub->add_option("--other");
+    cli::DCommand             sub     = _run.app().add_subcommand("sub");
+    cli::DOption              other   = sub->add_option("--other");
 
     kept->needs(gone);
 
@@ -2554,10 +2554,10 @@ void removal_subcommands(
 )
 {
     static const char* const GIVEN[] = { "gone" };
-    cli::command             gone    = _run.app().add_subcommand("gone");
-    cli::command             kept    = _run.make_subcommand(_run.root(),
+    cli::DCommand             gone    = _run.app().add_subcommand("gone");
+    cli::DCommand             kept    = _run.make_subcommand(_run.root(),
                                                             "kept");
-    cli::command             inner   = kept->add_subcommand("inner");
+    cli::DCommand             inner   = kept->add_subcommand("inner");
 
     const bool removed = _run.app().remove_subcommand(gone);
     const bool foreign = _run.app().remove_subcommand(inner);
@@ -2600,7 +2600,7 @@ void names_set(
 {
     const text_made usage  = { "usage made" };
     const text_made footer = { "footer made" };
-    cli::command    sub    = _run.make_subcommand(_run.root(),
+    cli::DCommand    sub    = _run.make_subcommand(_run.root(),
                                                   "sub");
 
     write_text(_run,
@@ -2655,7 +2655,7 @@ void settings_bare(
 {
     _run.app().allow_windows_style_options(false);
 
-    cli::command      sub   = _run.app().add_subcommand("sub");
+    cli::DCommand      sub   = _run.app().add_subcommand("sub");
     cli::DOptionGroup group = _run.app().add_option_group("Group");
 
     write_switches(_run,
@@ -2706,7 +2706,7 @@ void settings_root(
     _run.app().immediate_callback();
     _run.app().disabled_by_default();
     _run.app().allow_extras();
-    _run.app().allow_config_extras(cli::config_extras_mode::capture);
+    _run.app().allow_config_extras(cli::DConfigExtrasMode::capture);
     _run.app().prefix_command();
     _run.app().require_subcommand(2);
     _run.app().require_option(1u,
@@ -2731,7 +2731,7 @@ void settings_handles(
     run& _run
 )
 {
-    cli::command      sub   = _run.app().add_subcommand("sub");
+    cli::DCommand      sub   = _run.app().add_subcommand("sub");
     cli::DOptionGroup group = _run.app().add_option_group("Group");
 
     sub->required()
@@ -2792,26 +2792,26 @@ void settings_modes(
     run& _run
 )
 {
-    cli::command sub = _run.app().add_subcommand("sub");
+    cli::DCommand sub = _run.app().add_subcommand("sub");
 
-    sub->allow_extras(cli::extras_mode::error_immediately)
-       ->allow_config_extras(cli::config_extras_mode::ignore_all)
-       ->prefix_command(cli::prefix_mode::separator_only)
+    sub->allow_extras(cli::DExtrasMode::error_immediately)
+       ->allow_config_extras(cli::DConfigExtrasMode::ignore_all)
+       ->prefix_command(cli::DPrefixMode::separator_only)
        ->require_subcommand(-2)
        ->require_option();
     write_modes(_run,
                 "first",
                 sub);
-    sub->allow_extras(cli::extras_mode::assume_single)
+    sub->allow_extras(cli::DExtrasMode::assume_single)
        ->allow_config_extras(true)
-       ->prefix_command(cli::prefix_mode::positional_only)
+       ->prefix_command(cli::DPrefixMode::positional_only)
        ->require_subcommand(0u,
                             4u)
        ->require_option(-3);
     write_modes(_run,
                 "second",
                 sub);
-    sub->allow_extras(cli::extras_mode::assume_multiple)
+    sub->allow_extras(cli::DExtrasMode::assume_multiple)
        ->allow_config_extras(false)
        ->prefix_command(false)
        ->require_subcommand()
@@ -2819,8 +2819,8 @@ void settings_modes(
     write_modes(_run,
                 "third",
                 sub);
-    sub->allow_extras(cli::extras_mode::ignore)
-       ->allow_config_extras(cli::config_extras_mode::error);
+    sub->allow_extras(cli::DExtrasMode::ignore)
+       ->allow_config_extras(cli::DConfigExtrasMode::error);
     write_modes(_run,
                 "fourth",
                 sub);
@@ -2852,7 +2852,7 @@ void settings_parses(
     _run.app().allow_extras();
     _run.parse(EXTRA,
                4u);
-    _run.app().allow_extras(cli::extras_mode::ignore);
+    _run.app().allow_extras(cli::DExtrasMode::ignore);
     _run.parse(EXTRA,
                4u);
     _run.app().allow_extras(false);
@@ -2891,7 +2891,7 @@ void defaults_set(
     run& _run
 )
 {
-    cli::option_defaults defaults = _run.app().option_defaults();
+    cli::DOptionDefaults defaults = _run.app().option_defaults();
 
     write_defaults(_run,
                    "made",
@@ -2904,8 +2904,8 @@ void defaults_set(
             ->ignore_case()
             ->ignore_underscore()
             ->delimiter(',')
-            ->multi_option_policy(cli::multi_option_policy::take_all)
-            ->callback_priority(cli::callback_priority::last);
+            ->multi_option_policy(cli::DMultiOptionPolicy::take_all)
+            ->callback_priority(cli::DCallbackPriority::last);
     write_defaults(_run,
                    "set",
                    defaults);
@@ -2926,7 +2926,7 @@ void defaults_policies(
     run& _run
 )
 {
-    cli::option_defaults defaults = _run.app().option_defaults();
+    cli::DOptionDefaults defaults = _run.app().option_defaults();
 
     defaults->take_last();
     write_defaults(_run,
@@ -2970,7 +2970,7 @@ void defaults_inherited(
     _run.app().option_defaults()->group("Parental")
                                 ->ignore_case();
 
-    cli::command sub = _run.app().add_subcommand("sub");
+    cli::DCommand sub = _run.app().add_subcommand("sub");
 
     write_defaults(_run,
                    "sub",
@@ -3017,9 +3017,9 @@ void callbacks_order(
     const DNotedCall         done    = { &_run, "alpha complete" };
     const DNotedCall         other   = { &_run, "beta callback" };
     const DPreparseNoted     before  = { &_run, "alpha preparse" };
-    cli::command             alpha   = _run.make_subcommand(_run.root(),
+    cli::DCommand             alpha   = _run.make_subcommand(_run.root(),
                                                             "alpha");
-    cli::command             beta    = _run.make_subcommand(_run.root(),
+    cli::DCommand             beta    = _run.make_subcommand(_run.root(),
                                                             "beta");
 
     _run.app().callback(root);
@@ -3049,9 +3049,9 @@ void callbacks_immediate(
     const DNotedCall         first   = { &_run, "alpha callback" };
     const DNotedCall         second  = { &_run, "beta callback" };
     const DNotedCall         done    = { &_run, "beta complete" };
-    cli::command             alpha   = _run.make_subcommand(_run.root(),
+    cli::DCommand             alpha   = _run.make_subcommand(_run.root(),
                                                             "alpha");
-    cli::command             beta    = _run.make_subcommand(_run.root(),
+    cli::DCommand             beta    = _run.make_subcommand(_run.root(),
                                                             "beta");
 
     _run.app().callback(root);
@@ -3095,13 +3095,13 @@ void relations_options(
     {
         "--needed", "1", "--excluded", "2", "sub"
     };
-    cli::option              needed   = _run.make_option("needed",
+    cli::DOption              needed   = _run.make_option("needed",
                                                          _run.root(),
                                                          "--needed");
-    cli::option              excluded = _run.make_option("excluded",
+    cli::DOption              excluded = _run.make_option("excluded",
                                                          _run.root(),
                                                          "--excluded");
-    cli::command             sub      = _run.make_subcommand(_run.root(),
+    cli::DCommand             sub      = _run.make_subcommand(_run.root(),
                                                              "sub");
 
     sub->needs(needed)
@@ -3139,11 +3139,11 @@ void relations_commands(
     static const char* const FIRST[] = { "first" };
     static const char* const PAIR[]  = { "first", "second" };
     static const char* const ALL[]   = { "first", "second", "third" };
-    cli::command             first   = _run.make_subcommand(_run.root(),
+    cli::DCommand             first   = _run.make_subcommand(_run.root(),
                                                             "first");
-    cli::command             second  = _run.make_subcommand(_run.root(),
+    cli::DCommand             second  = _run.make_subcommand(_run.root(),
                                                             "second");
-    cli::command             third   = _run.make_subcommand(_run.root(),
+    cli::DCommand             third   = _run.make_subcommand(_run.root(),
                                                             "third");
 
     first->needs(second)
@@ -3228,8 +3228,8 @@ void listed_defined(
  */
 void write_parsed(
     run&                _run,
-    const cli::command& _alpha,
-    const cli::command& _beta
+    const cli::DCommand& _alpha,
+    const cli::DCommand& _beta
 )
 {
     std::ostringstream line;
@@ -3278,9 +3278,9 @@ void listed_parsed(
     {
         "--first", "1", "left", "alpha", "--inner", "2", "extra", "beta"
     };
-    cli::command             alpha   = _run.make_subcommand(_run.root(),
+    cli::DCommand             alpha   = _run.make_subcommand(_run.root(),
                                                             "alpha");
-    cli::command             beta    = _run.make_subcommand(_run.root(),
+    cli::DCommand             beta    = _run.make_subcommand(_run.root(),
                                                             "beta");
 
     (void)_run.make_option("first",
@@ -3326,7 +3326,7 @@ void text_help(
 {
     cli::DOptionGroup group = _run.app().add_option_group("Grouped",
                                                           "grouped ones");
-    cli::command      sub   = _run.app().add_subcommand("sub",
+    cli::DCommand      sub   = _run.app().add_subcommand("sub",
                                                         "a subcommand");
 
     (void)_run.app().add_option("-n,--number",
@@ -3346,7 +3346,7 @@ void text_help(
     _run.note("help [" + escape(_run.app().help()) + "]");
     _run.note("all [" +
               escape(_run.app().help("outer",
-                                     cli::help_mode::all)) +
+                                     cli::DHelpMode::all)) +
               "]");
     _run.note("sub [" + escape(sub->help()) + "]");
     _run.note("usage=[" + escape(_run.app().get_usage()) +
@@ -3410,7 +3410,7 @@ void text_config(
 )
 {
     static const char* const GIVEN[] = { "--given", "3", "sub", "-x" };
-    cli::command             sub     = _run.app().add_subcommand("sub");
+    cli::DCommand             sub     = _run.app().add_subcommand("sub");
 
     (void)_run.app().add_option("--given",
                                 "a given value");
@@ -3458,9 +3458,9 @@ void triggers_on(
 {
     static const char* const EARLY[] = { "target" };
     static const char* const LATE[]  = { "enabler", "target" };
-    cli::command             enabler = _run.make_subcommand(_run.root(),
+    cli::DCommand             enabler = _run.make_subcommand(_run.root(),
                                                             "enabler");
-    cli::command             target  = _run.make_subcommand(_run.root(),
+    cli::DCommand             target  = _run.make_subcommand(_run.root(),
                                                             "target");
 
     cli::trigger_on(enabler,
@@ -3488,9 +3488,9 @@ void triggers_off(
 {
     static const char* const EARLY[] = { "first", "second" };
     static const char* const LATE[]  = { "stopper", "first" };
-    cli::command             stopper = _run.make_subcommand(_run.root(),
+    cli::DCommand             stopper = _run.make_subcommand(_run.root(),
                                                             "stopper");
-    std::vector<cli::command> targets;
+    std::vector<cli::DCommand> targets;
 
     targets.push_back(_run.make_subcommand(_run.root(),
                                            "first"));
@@ -3533,7 +3533,7 @@ void lifecycle_deprecated(
 )
 {
     static const char* const GIVEN[] = { "--old", "1", "--older", "2" };
-    cli::option              old     = _run.make_option("old",
+    cli::DOption              old     = _run.make_option("old",
                                                         _run.root(),
                                                         "--old");
 
@@ -3565,7 +3565,7 @@ void lifecycle_retired(
 )
 {
     static const char* const GIVEN[] = { "--gone", "x", "--retired", "y" };
-    cli::option              retired = _run.app().add_option("--retired");
+    cli::DOption              retired = _run.app().add_option("--retired");
 
     write_option(_run,
                  "gone",
@@ -3639,7 +3639,7 @@ void handles_none(
 )
 {
     const DNotedCall  never    = { &_run, "never" };
-    cli::command      none;
+    cli::DCommand      none;
     cli::DOptionGroup no_group;
 
     none.description("x")
@@ -3658,9 +3658,9 @@ void handles_none(
                "none",
                none);
 
-    const cli::option  option  = none.add_option("--x");
-    const cli::command sub     = none.add_subcommand("s");
-    const cli::option  moved   = no_group.add_option(cli::option());
+    const cli::DOption  option  = none.add_option("--x");
+    const cli::DCommand sub     = none.add_subcommand("s");
+    const cli::DOption  moved   = no_group.add_option(cli::DOption());
     std::ostringstream line;
 
     line << "none: valid=" << none.valid()
@@ -3673,8 +3673,8 @@ void handles_none(
          << " sub=" << sub.valid()
          << " moved=" << moved.valid()
          << " parent=" << none.get_parent().valid()
-         << " equal=" << (none == cli::command())
-         << "," << (no_group == cli::command());
+         << " equal=" << (none == cli::DCommand())
+         << "," << (no_group == cli::DCommand());
     _run.note(line.str());
 
     return;
@@ -3691,11 +3691,11 @@ void handles_records(
     run& _run
 )
 {
-    cli::command       root   = _run.app();
-    cli::command       sub    = _run.app().add_subcommand("sub");
-    cli::command       copy   = sub;
+    cli::DCommand       root   = _run.app();
+    cli::DCommand       sub    = _run.app().add_subcommand("sub");
+    cli::DCommand       copy   = sub;
     cli::DOptionGroup  group  = _run.app().add_option_group("G");
-    cli::command       base   = group;
+    cli::DCommand       base   = group;
     std::ostringstream line;
 
     copy->required();
@@ -3741,7 +3741,7 @@ void none_found(
 )
 {
     cli::DArgParser    other;
-    const cli::command foreign = other.add_subcommand("foreign");
+    const cli::DCommand foreign = other.add_subcommand("foreign");
     std::ostringstream line;
 
     (void)_run.app().add_subcommand("alpha");
@@ -3750,7 +3750,7 @@ void none_found(
          << " by index=" << _run.app().get_subcommand(5).valid()
          << " negative=" << _run.app().get_subcommand(-1).valid()
          << " foreign=" << _run.app().get_subcommand(foreign).valid()
-         << " bare=" << _run.app().get_subcommand(cli::command()).valid()
+         << " bare=" << _run.app().get_subcommand(cli::DCommand()).valid()
          << " pointer=" << _run.app().get_subcommand_ptr("nope").valid()
          << " group=" << _run.app().get_option_group("nope").valid()
          << " option=" << _run.app().get_option("--nope").valid()
@@ -3782,18 +3782,18 @@ struct DStatusNoted
 {
     run*                    m_run;
     const char*             m_text;
-    cli::status_code::value m_code;
+    cli::DStatusCode::value m_code;
 
     /**
      * @brief Notes the text.
      *
      * @return the status held.
      */
-    cli::status operator()() const
+    cli::DStatus operator()() const
     {
         m_run->note(m_text);
 
-        return cli::status(m_code);
+        return cli::DStatus(m_code);
     }
 };
 
@@ -3802,7 +3802,7 @@ struct DStatusNoted
 // with a message, or through fail_runtime() with an exit code.
 struct DCommandRefusal
 {
-    cli::command* m_command;
+    cli::DCommand* m_command;
     int           m_exit;
 
     /**
@@ -3810,10 +3810,10 @@ struct DCommandRefusal
      *
      * @return the status fail() or fail_runtime() records.
      */
-    cli::status operator()() const
+    cli::DStatus operator()() const
     {
         return (m_exit == 0)
-               ? m_command->fail(cli::status_code::validation_error,
+               ? m_command->fail(cli::DStatusCode::validation_error,
                                  "sub said no")
                : m_command->fail_runtime(m_exit);
     }
@@ -3832,7 +3832,7 @@ struct DPreparseRefusal
      * @param[in] _left  the arguments left.
      * @return ok, or a validation error.
      */
-    cli::status operator()(
+    cli::DStatus operator()(
         std::size_t _left
     ) const
     {
@@ -3840,8 +3840,8 @@ struct DPreparseRefusal
                     number(static_cast<unsigned long>(_left)));
 
         return (_left > 1u)
-               ? cli::status(cli::status_code::validation_error)
-               : cli::status();
+               ? cli::DStatus(cli::DStatusCode::validation_error)
+               : cli::DStatus();
     }
 };
 
@@ -3859,15 +3859,15 @@ struct DValueRefusal
      * @return ok, or a validation error.
      */
     template<typename Value>
-    cli::status operator()(
+    cli::DStatus operator()(
         const Value& _value
     ) const
     {
         m_run->note("value " + number(static_cast<long>(_value)));
 
         return (_value > 10)
-               ? cli::status(cli::status_code::validation_error)
-               : cli::status();
+               ? cli::DStatus(cli::DStatusCode::validation_error)
+               : cli::DStatus();
     }
 };
 
@@ -3887,12 +3887,12 @@ void statuses_commands(
     static const char* const REFUSE[]  = { "refuse" };
     static const char* const RUNTIME[] = { "runtime" };
     const DStatusNoted       ok        = {
-        &_run, "okay callback", cli::status_code::ok };
+        &_run, "okay callback", cli::DStatusCode::ok };
     const DStatusNoted       alone     = {
-        &_run, "alone callback", cli::status_code::requires_error };
-    cli::command             refuse    = _run.make_subcommand(_run.root(),
+        &_run, "alone callback", cli::DStatusCode::requires_error };
+    cli::DCommand             refuse    = _run.make_subcommand(_run.root(),
                                                               "refuse");
-    cli::command             runtime   = _run.make_subcommand(_run.root(),
+    cli::DCommand             runtime   = _run.make_subcommand(_run.root(),
                                                               "runtime");
     const DCommandRefusal    said_no   = { &refuse, 0 };
     const DCommandRefusal    ended     = { &runtime, 3 };
@@ -3935,9 +3935,9 @@ void statuses_functions(
     static const char* const COUNT[] = { "-vvvvvvvvvvv" };
     const DPreparseRefusal   before  = { &_run };
     const DStatusNoted       flagged = {
-        &_run, "flag callback", cli::status_code::excludes_error };
+        &_run, "flag callback", cli::DStatusCode::excludes_error };
     const DValueRefusal      values  = { &_run };
-    cli::command             sub     = _run.make_subcommand(_run.root(),
+    cli::DCommand             sub     = _run.make_subcommand(_run.root(),
                                                             "sub");
 
     sub->preparse_callback(before)
@@ -3990,10 +3990,10 @@ void pre_callback_order(
     const DNotedCall         done    = { &_run, "sub complete" };
     const DNotedCall         final   = { &_run, "sub final" };
     const DStatusNoted       refused = {
-        &_run, "other pre_callback", cli::status_code::validation_error };
-    cli::command             sub     = _run.make_subcommand(_run.root(),
+        &_run, "other pre_callback", cli::DStatusCode::validation_error };
+    cli::DCommand             sub     = _run.make_subcommand(_run.root(),
                                                             "sub");
-    cli::command             other   = _run.make_subcommand(_run.root(),
+    cli::DCommand             other   = _run.make_subcommand(_run.root(),
                                                             "other");
     const DNotedCall         never   = { &_run, "other final" };
 
@@ -4034,8 +4034,8 @@ struct DFailureText
      * @return the message.
      */
     std::string operator()(
-        const cli::command& _command,
-        const cli::error&   _error
+        const cli::DCommand& _command,
+        const cli::DError&   _error
     ) const
     {
         return std::string("FAILED in ") +
@@ -4096,10 +4096,10 @@ void borrowed(
     run& _run
 )
 {
-    static cli::formatter  narrow;
-    static cli::formatter  own;
+    static cli::DFormatter  narrow;
+    static cli::DFormatter  own;
     static cli::DConfigIni ini;
-    cli::command           sub   = _run.app().add_subcommand("sub");
+    cli::DCommand           sub   = _run.app().add_subcommand("sub");
     std::ostringstream     line;
 
     (void)_run.app().add_option("-n",

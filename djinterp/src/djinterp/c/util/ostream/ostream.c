@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/util/ostream/ostream.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // corresponding header
 // std
@@ -29,9 +29,9 @@
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
-#if !defined(INT64_MAX)
+#if !RE_STD_HAS_INT64
     #error "ostream.c needs a 64-bit integer type; every C99 build has one"
-#endif  // INT64_MAX
+#endif  // RE_STD_HAS_INT64
 
 // D_INTERNAL_OSTREAM_CLOSED
 //   constant: flags bit: d_ostream_close has run.
@@ -71,9 +71,9 @@ D_STATIC_ASSERT(sizeof(size_t) <= sizeof(uint64_t),
 D_STATIC_ASSERT((sizeof(size_t) * CHAR_BIT) % 2 == 0,
                 "d_ostream_written64 shifts by half of size_t's width twice");
 
-// DIGIT_PAIRS
+// dj_internal_digit_pairs
 //   constant: "00" to "99", so two digits are converted per division.
-static const char DIGIT_PAIRS[201] =
+static const char dj_internal_digit_pairs[201] =
     "00010203040506070809"
     "10111213141516171819"
     "20212223242526272829"
@@ -85,9 +85,9 @@ static const char DIGIT_PAIRS[201] =
     "80818283848586878889"
     "90919293949596979899";
 
-// HEX_DIGITS
+// dj_internal_hex_digits
 //   constant: the lower-case hexadecimal digits.
-static const char HEX_DIGITS[17] = "0123456789abcdef";
+static const char dj_internal_hex_digits[17] = "0123456789abcdef";
 
 // dj_internal_ostream_none
 //   the storage every empty window points at, so the window's pointer
@@ -661,7 +661,7 @@ d_internal_ostream_decimal_fill(
 
         at -= 2;
         memcpy(at,
-               DIGIT_PAIRS + (2u * pair),
+               dj_internal_digit_pairs + (2u * pair),
                2u);
         wide = quotient;
     }
@@ -675,7 +675,7 @@ d_internal_ostream_decimal_fill(
 
         at -= 2;
         memcpy(at,
-               DIGIT_PAIRS + (2u * pair),
+               dj_internal_digit_pairs + (2u * pair),
                2u);
         narrow = quotient;
     }
@@ -684,7 +684,7 @@ d_internal_ostream_decimal_fill(
     {
         at -= 2;
         memcpy(at,
-               DIGIT_PAIRS + (2u * (size_t)narrow),
+               dj_internal_digit_pairs + (2u * (size_t)narrow),
                2u);
     }
     else
@@ -730,7 +730,7 @@ d_internal_ostream_write_decimal(
                                 length);
     }
 
-    char local[D_INTERNAL_OSTREAM_DIGITS];
+    char local[D_INTERNAL_OSTREAM_DIGITS] = { 0 };
 
     local[0] = '-';
     d_internal_ostream_decimal_fill(local + length,
@@ -1179,9 +1179,10 @@ d_ostream_fill(
         return 0;
     }
 
-    unsigned char block[D_INTERNAL_OSTREAM_FILL_BLOCK];
-    size_t        left = _count;
+    size_t left = _count;
 
+    // filled before it is read
+    unsigned char block[D_INTERNAL_OSTREAM_FILL_BLOCK];
     memset(block,
            (unsigned char)_c,
            (left < sizeof(block)) ? left : sizeof(block));
@@ -1321,15 +1322,15 @@ d_ostream_write_hex(
     int32_t            _digits
 )
 {
-    char         text[2u * sizeof(size_t)];
-    const size_t most  = sizeof(text);
-    size_t       at    = most;
-    size_t       value = _value;
+    char         text[2u * sizeof(size_t)] = { 0 };
+    const size_t most                      = sizeof(text);
+    size_t       at                        = most;
+    size_t       value                     = _value;
 
     do
     {
         --at;
-        text[at] = HEX_DIGITS[value & 0xFu];
+        text[at] = dj_internal_hex_digits[value & 0xFu];
         value  >>= 4;
     } while (value != 0u);
 
@@ -1599,10 +1600,8 @@ d_ostream_as_sink(
     struct dj_ostream* _os
 )
 {
-    struct dj_pack_sink sink;
-
-    sink.write   = &d_internal_ostream_sink_write;
-    sink.context = _os;
+    struct dj_pack_sink sink = { .write   = &d_internal_ostream_sink_write,
+                                 .context = _os };
 
     return sink;
 }
@@ -1746,10 +1745,8 @@ d_ostream_init_fixed(
     int32_t                  _terminate
 )
 {
-    struct dj_pack_sink sink;
-
-    sink.write   = NULL;
-    sink.context = _fixed;
+    struct dj_pack_sink sink = { .write   = NULL,
+                                 .context = _fixed };
 
     if (_fixed == NULL)
     {
@@ -1922,7 +1919,7 @@ d_internal_ostream_fanout_query(
 
     for (size_t i = 0u; i < fanout->count; ++i)
     {
-        struct dj_ostream_info each;
+        struct dj_ostream_info each;  // filled before it is read
 
         (void)d_ostream_query(fanout->targets[i],
                               &each);
@@ -1993,10 +1990,8 @@ d_ostream_init_fanout(
     struct dj_ostream_fanout* _fanout
 )
 {
-    struct dj_pack_sink sink;
-
-    sink.write   = NULL;
-    sink.context = NULL;
+    struct dj_pack_sink sink = { .write   = NULL,
+                                 .context = NULL };
 
     if (d_internal_ostream_fanout_is_valid(_os,
                                            _fanout) != 0)

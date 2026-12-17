@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/net/cpp/client.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -104,9 +104,12 @@ concept connector = requires(Type&           _connector,
 
 // D_INTERNAL_NET_REQUIRES_CONNECTOR
 //   macro: constrains a template parameter to `connector` from C++20, and
-// leaves it unconstrained below, where concepts cannot be spelled.
+// leaves it unconstrained below, where concepts cannot be spelled. A macro, as
+// a requires-clause cannot be spelled below C++20.
 #define D_INTERNAL_NET_REQUIRES_CONNECTOR(Type) requires connector<Type>
 #else
+// D_INTERNAL_NET_REQUIRES_CONNECTOR
+//   macro: below C++20, constrains nothing. A macro, as the C++20 one is.
 #define D_INTERNAL_NET_REQUIRES_CONNECTOR(Type)
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 

@@ -1,77 +1,77 @@
 /*******************************************************************************
 * djinterp [container]                                           table_shape.hpp
 *
-*   The type-level SHAPE of a table - the structural half of the table model
+* DTableShape: a table's domain and column types, at the type level.
+*   The type-level shape of a table - the structural half of the table model
 * both declaration front ends (table_builder, table_parser) fold their input
-* into.  A table is a rank-k tuple T = (T_, I_T, Gamma) (containers.tex, The
+* into. A table is a rank-k tuple T = (T_, I_T, Gamma) (containers.tex, The
 * table); this header carries the first two layers for the leading case k = 2,
 * rectangular, at the type level:
-*
-*     - the DOMAIN I_T, a box {0..height-1} x {0..width-1}, and
-*     - the CELL-TYPE assignment, one type per column (tau_{r,c} = tau_c) -
+*     - the domain I_T, a box {0..height-1} x {0..width-1}, and
+*     - the cell-type assignment, one type per column (tau_{r,c} = tau_c) -
 *       the axis-typed / column-typed reading, of which the cell-homogeneous
 *       table (every tau_c equal) is the special case S = empty.
-*
-*   WHAT A SHAPE DECIDES.  A shape names width, height, and the column types,
-* and from those the framework reads which container the built table REALIZES
-* into (realization_kind): a static or dynamic height crossed with a
-* homogeneous
-* or heterogeneous column list picks static_table / table / record_table.  The
-* shape is thus the pivot between the surface DSL and the container trio -
-* the
-* builder computes a shape, and the realization kind names its backing.
-*
-*   STRUCTURE ONLY - NO CELL VALUES.  A shape describes the table's TYPE, not
-* its contents; the cell VALUES v_i are a separate layer of the model (their
-* compile-time encoding is a distinct concern; see the design notes).  Keeping
+*   What a shape decides. A shape names width, height, and the column types, and
+* from those the framework reads which container the built table realizes into
+* (realization_kind): a static or dynamic height crossed with a homogeneous or
+* heterogeneous column list picks static_table / table / record_table. The shape
+* is thus the pivot between the surface DSL and the container trio - the builder
+* computes a shape, and the realization kind names its backing.
+*   Structure only - no cell values. A shape describes the table's type, not its
+* contents; the cell values v_i are a separate layer of the model (their
+* compile-time encoding is a distinct concern; see the design notes). Keeping
 * values out here lets a shape be a pure, value-free type usable on any
 * standard.
-*
-*   RECTANGULAR, k = 2, FOR NOW. Jagged and sparse domains, and rank k > 2
-* (the
-* uniformly-nested F_1[..F_k[tau]..] realized by letting a column type be
-* itself
+*   Rectangular, k = 2, for now. Jagged and sparse domains, and rank k > 2 (the
+* uniformly-nested F_1[..F_k[tau]..] realized by letting a column type be itself
 * a table_shape), are planned siblings kept out of this first cut; the width /
 * height / column-type surface generalises to them without disturbing callers.
+*   Portability. C++11 baseline (the shape is std::size_t- and
+* type-parameterised; no auto NTTP). The _v shorthands are C++14; the concept
+* face is C++20.
 *
-*   PORTABILITY:
-*   C++11 baseline (the shape is std::size_t- and type-parameterised; no auto
-* NTTP).  The _v shorthands are C++14; the concept face is C++20.
+* HOW TO USE
+* ----------
+*   Include it and describe a table with DTableShape<Height, Cols...>, one type
+* per column; realization_kind names the container it builds into.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_TABLE_CONCEPTS (cfg_table.h) turns its concept face off; below C++11
+* it is empty. Its concepts need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/container/table/table_shape.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    dynamic_extent               (the runtime-height sentinel)
-      ----------------------------------------------------------
-
-II.   pack helpers                 (all_same / pack_type_at / first_type)
-      -------------------------------------------------------------------
-
-III.  table_shape                  (the rank-2 rectangular shape)
-      -----------------------------------------------------------
-
-IV.   realization_kind             (which container a shape backs onto)
-      -----------------------------------------------------------------
-
-V.    realization_of               (shape -> realization_kind)
-      --------------------------------------------------------
-
-VI.   is_table_shape               (detection trait)
-      ----------------------------------------------
-
-VII.  concepts                     (C++20 analogs)
-      --------------------------------------------
+1.  dynamic_extent
+    --------------
+2.  PACK HELPERS
+    ------------
+3.  table_shape
+    -----------
+4.  realization_kind
+    ----------------
+5.  realization_of
+    --------------
+6.  is_table_shape
+    --------------
+7.  CONCEPTS (C++20 analogs)
+    ------------------------
 */
 
-#ifndef DJINTERP_CONTAINER_TABLE_TABLE_SHAPE_HPP
-#define DJINTERP_CONTAINER_TABLE_TABLE_SHAPE_HPP 1
+#ifndef DJINTERP_CONTAINER_TABLE_SHAPE_HPP
+#define DJINTERP_CONTAINER_TABLE_SHAPE_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -80,20 +80,22 @@ VII.  concepts                     (C++20 analogs)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple, std::tuple_element
+#include <type_traits>  // std::true_type, std::false_type
 // djinterp
-#include "../../djinterp.hpp"   // framework root
-#include "../../../config/cpp/container/table/cfg_table.h"
+#include "../../djinterp.hpp"                              // framework root
 #include "../../../../re_std/cpp/span/dynamic_extent.hpp"  // dynamic_extent
+// config
+#include "../../../config/cpp/container/table/cfg_table.h"  // D_INTERNAL_TABLE_CONCEPTS
 
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   dynamic_extent
-// ===========================================================================
+
+//==============================================================================
+// 1.  dynamic_extent
+//==============================================================================
 
 // dynamic_extent
 //   value: the height sentinel for a runtime-sized table - a table whose row
@@ -104,9 +106,10 @@ NS_DJINTERP
 // std::dynamic_extent), the one array.hpp and re_std::span use too.
 using re_std::dynamic_extent;
 
-// ===========================================================================
-// II.  pack helpers
-// ===========================================================================
+
+//==============================================================================
+// 2.  PACK HELPERS
+//==============================================================================
 //   Small type-pack utilities used by the shape queries.  Local (rather than
 // pulled from dtuple) so a shape is a light, standalone type.
 
@@ -133,8 +136,7 @@ NS_INTERNAL
     {};
 
     // pack_type_at_t
-    //   type: the Index-th type of the pack (0-based), via the tuple
-    // protocol.
+    //   type: the Index-th type of the pack (0-based), via the tuple protocol.
     template<std::size_t Index,
              typename... Types>
     using pack_type_at_t =
@@ -159,9 +161,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// ===========================================================================
-// III. table_shape
-// ===========================================================================
+
+//==============================================================================
+// 3.  table_shape
+//==============================================================================
 
 // DTableShape
 //   type: the rank-2 rectangular shape of a table - a height and a list of
@@ -230,9 +233,10 @@ template<std::size_t Height,
          typename... Cols>
 using table_shape = DTableShape<Height, Cols...>;
 
-// ===========================================================================
-// IV.  realization_kind
-// ===========================================================================
+
+//==============================================================================
+// 4.  realization_kind
+//==============================================================================
 
 // DRealizationKind
 //   enum: the container family a shape realizes into. A static or dynamic
@@ -244,8 +248,7 @@ using table_shape = DTableShape<Height, Cols...>;
 //     dynamic_record -> record_table (dynamic, column-typed record) The
 // element-mutable but fixed-shape backing (fixed_table) and the bounded /
 // keyed / sorted overlays are further refinements the option surface selects
-// on top of this base classification; they do not change the family named
-// here.
+// on top of this base classification; they do not change the family named here.
 enum class DRealizationKind
 {
     static_homogeneous,
@@ -257,9 +260,10 @@ enum class DRealizationKind
 // old name, until 0.9.0-rc.1
 using realization_kind = DRealizationKind;
 
-// ===========================================================================
-// V.   realization_of
-// ===========================================================================
+
+//==============================================================================
+// 5.  realization_of
+//==============================================================================
 
 // realization_of
 //   trait: the realization_kind a table_shape backs onto - the pivot the
@@ -292,9 +296,10 @@ template<typename Shape>
 D_CONSTEXPR DRealizationKind realization_of_v = realization_of<Shape>::value;
 #endif
 
-// ===========================================================================
-// VI.  is_table_shape
-// ===========================================================================
+
+//==============================================================================
+// 6.  is_table_shape
+//==============================================================================
 
 NS_INTERNAL
 
@@ -327,9 +332,10 @@ template<typename Type>
 D_CONSTEXPR bool is_table_shape_v = is_table_shape<Type>::value;
 #endif
 
-// ===========================================================================
-// VII. concepts   (C++20 analogs)
-// ===========================================================================
+
+//==============================================================================
+// 7.  CONCEPTS (C++20 analogs)
+//==============================================================================
 
 #if D_INTERNAL_TABLE_CONCEPTS
 
@@ -344,4 +350,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TABLE_TABLE_SHAPE_HPP
+#endif  // DJINTERP_CONTAINER_TABLE_SHAPE_HPP

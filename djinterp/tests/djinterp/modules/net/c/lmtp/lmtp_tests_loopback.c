@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -442,13 +442,13 @@ d_tests_lmtp_loopback_unix(
     // the identity this end chose, and the round's
     options.helo_domain = NULL;
 
-    const bool held = D_TESTS_NET_ASSERT(
-                          ( (sent == D_SMTP_OK)          &&
-                            (d_tests_lmtp_delivered(&report,
-                                                    &server.boxes)) ),
-                          TEST,
-                          "each recipient's delivery crosses the socket",
-                          _suite);
+    const bool held =
+        D_TESTS_NET_ASSERT(( (sent == D_SMTP_OK)          &&
+                             (d_tests_lmtp_delivered(&report,
+                                                     &server.boxes)) ),
+                           TEST,
+                           "each recipient's delivery crosses the socket",
+                           _suite);
 
     d_tests_lmtp_server_stop(&server,
                              thread);

@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/document_dialect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -173,7 +173,7 @@ public:
     D_NODISCARD
     bool valid() const D_NOEXCEPT
     {
-        return (m_renderer != nullptr);
+        return (m_renderer != D_NULLPTR);
     }
 
     /**

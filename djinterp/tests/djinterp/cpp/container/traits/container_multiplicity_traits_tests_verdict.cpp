@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]           container_multiplicity_traits_tests_verdict.cpp
 *
-*   Section II - multiplicity_kind_of and multiplicity_bound_of, exercised across
+*   Section 2 - multiplicity_kind_of and multiplicity_bound_of, exercised across
 * all five kinds and the full precedence:
 *     non-countable            -> unknown
 *     opt-in multiplicity      -> the declared bound's kind (authoritative)
@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_multiplicity_traits_tests_verdict.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

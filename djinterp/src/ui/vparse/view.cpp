@@ -99,40 +99,40 @@ struct with
 // short_status
 //   a run's outcome in a few words, for the runs list.
 std::string short_status(
-    const run_record& _run
+    const DRunRecord& _run
 )
 {
-    const parse_pass& rec = _run.recognition;
+    const DParsePass& rec = _run.m_recognition;
 
-    if (!_run.read_ok)            { return "grammar not read"; }
-    if (!_run.built)              { return "not built"; }
-    if (!rec.ran)                 { return "did not run"; }
-    if (rec.error == "step limit") { return "hit the step limit"; }
+    if (!_run.m_read_ok)            { return "grammar not read"; }
+    if (!_run.m_built)              { return "not built"; }
+    if (!rec.m_ran)                 { return "did not run"; }
+    if (rec.m_error == "step limit") { return "hit the step limit"; }
 
-    if (rec.matched)
+    if (rec.m_matched)
     {
-        return "matched " + std::to_string(rec.consumed) + " chars";
+        return "matched " + std::to_string(rec.m_consumed) + " chars";
     }
 
-    if (rec.far.offset < 0)
+    if (rec.m_far.m_offset < 0)
     {
         return "no match";
     }
 
-    const std::pair<int, int> at = line_col(_run.request.input,
-                                            rec.far.offset);
+    const std::pair<int, int> at = line_col(_run.m_request.m_input,
+                                            rec.m_far.m_offset);
 
     return "no match, stopped at " + std::to_string(at.first) + ":" +
            std::to_string(at.second);
 }
 
 bool succeeded(
-    const run_record& _run
+    const DRunRecord& _run
 )
 {
-    return ( (_run.read_ok) &&
-             (_run.built) &&
-             (_run.recognition.matched) );
+    return ( (_run.m_read_ok) &&
+             (_run.m_built) &&
+             (_run.m_recognition.m_matched) );
 }
 
 //------------------------------------------------------------------ regions
@@ -191,11 +191,11 @@ element_template runs_list(
     // newest first
     for (std::size_t n = _wb.runs.size(); n-- > 0; )
     {
-        const run_record& run = _wb.runs[n];
+        const DRunRecord& run = _wb.runs[n];
         const long        at  = static_cast<long>(n);
         const std::string line =
-            "#" + std::to_string(run.id) + "  " +
-            ((run.request.frontend == "ebnf") ? "EBNF    " : "notation") +
+            "#" + std::to_string(run.m_id) + "  " +
+            ((run.m_request.m_frontend == "ebnf") ? "EBNF    " : "notation") +
             "  " + short_status(run);
 
         rows.push_back(row({
@@ -228,15 +228,15 @@ element_template files(
 
     for (std::size_t i = 0; i < _wb.saved.size(); ++i)
     {
-        const saved_run&  s    = _wb.saved[i];
-        const std::string line = s.session + "/" +
-                                 utf8_from_path(s.folder.filename()) +
-                                 "  " + s.frontend;
+        const DSavedRun&  s    = _wb.saved[i];
+        const std::string line = s.m_session + "/" +
+                                 utf8_from_path(s.m_folder.filename()) +
+                                 "  " + s.m_frontend;
 
         rows.push_back(selectable(line, false, "load_saved",
                                   static_cast<long>(i),
-                                  with("tooltip", s.result + "\n" +
-                                                  utf8_from_path(s.folder))));
+                                  with("tooltip", s.m_result + "\n" +
+                                                  utf8_from_path(s.m_folder))));
     }
 
     if (rows.empty())
@@ -265,15 +265,15 @@ element_template files(
 }
 
 element_template reading_tab(
-    const run_record& _run,
+    const DRunRecord& _run,
     const model&      _wb,
     int               _other,
     bool              _tape_above
 )
 {
-    if (_run.request.frontend == "ebnf")
+    if (_run.m_request.m_frontend == "ebnf")
     {
-        return listing_view("reading", _run.id, _other);
+        return listing_view("reading", _run.m_id, _other);
     }
 
     std::vector<element_template> parts;
@@ -282,7 +282,7 @@ element_template reading_tab(
     if (!_tape_above)
     {
         parts.push_back(panel("grammar_tape",
-                              { tape_view(_run.id, "grammar",
+                              { tape_view(_run.m_id, "grammar",
                                           _wb.reading_step,
                                           "reading_step") },
                               with("height", 0.4)("border", true)
@@ -291,9 +291,9 @@ element_template reading_tab(
 
     parts.push_back(
         tabs("reading_parts",
-             { tab("Captures", { listing_view("reading", _run.id, _other) }),
+             { tab("Captures", { listing_view("reading", _run.m_id, _other) }),
                tab("Trace",
-                   { listing_view("reading_trace", _run.id, _other,
+                   { listing_view("reading_trace", _run.m_id, _other,
                                   _wb.reading_step,
                                   "reading_step") },
                    _wb.force_tab == part_title("reading_trace")) }));
@@ -305,7 +305,7 @@ element_template reading_tab(
 //   the Heat tab: which measure to map, then the map, its hot spots, and the
 // profile, what the run counted rule by rule.
 element_template heat_tab(
-    const run_record& _run,
+    const DRunRecord& _run,
     const model&      _wb,
     int               _other
 )
@@ -322,12 +322,12 @@ element_template heat_tab(
                         : "steps: machine steps spent at each place",
                     with("tone", "muted")) }, 2),
         tabs("heat_parts",
-             { tab("Map", { heat_view(_run.id, _other, _wb.step,
+             { tab("Map", { heat_view(_run.m_id, _other, _wb.step,
                                       _wb.heat_arrivals, "step") }),
-               tab("Hot spots", { listing_view("heat", _run.id,
+               tab("Hot spots", { listing_view("heat", _run.m_id,
                                                _other) }),
                tab("Profile",
-                   { listing_view("profile", _run.id,
+                   { listing_view("profile", _run.m_id,
                                   _other) },
                    _wb.force_tab == part_title("profile")) }) });
 }
@@ -347,23 +347,23 @@ element_template detail(
                   with("tone", "muted")("wrap", true)) });
     }
 
-    const run_record& run   = _wb.runs[static_cast<std::size_t>(_wb.selected)];
+    const DRunRecord& run   = _wb.runs[static_cast<std::size_t>(_wb.selected)];
     const bool        other_ok =
         ( (_wb.compare >= 0) &&
           (static_cast<std::size_t>(_wb.compare) < _wb.runs.size()) &&
           (_wb.compare != _wb.selected) );
     const int         other = other_ok
-        ? _wb.runs[static_cast<std::size_t>(_wb.compare)].id : -1;
+        ? _wb.runs[static_cast<std::size_t>(_wb.compare)].m_id : -1;
 
     // the tape shows the grammar when the grammar is what went wrong
-    const bool grammar_tape = ( (!run.read_ok) &&
-                                (run.request.frontend != "ebnf") );
+    const bool grammar_tape = ( (!run.m_read_ok) &&
+                                (run.m_request.m_frontend != "ebnf") );
 
-    const parse_pass& rec = run.recognition;
+    const DParsePass& rec = run.m_recognition;
     const long        ip  =
         ( (_wb.step >= 0) &&
-          (static_cast<std::size_t>(_wb.step) < rec.trace.size()) )
-            ? rec.trace[static_cast<std::size_t>(_wb.step)].ip : -1;
+          (static_cast<std::size_t>(_wb.step) < rec.m_trace.size()) )
+            ? rec.m_trace[static_cast<std::size_t>(_wb.step)].m_ip : -1;
 
     std::vector<element_template> actions = {
         button(label("Edit this run"), true,
@@ -408,31 +408,31 @@ element_template detail(
     };
 
     return column({
-        row({ label("Run " + std::to_string(run.id),
+        row({ label("Run " + std::to_string(run.m_id),
                     with("tone", "heading")),
-              label(((run.request.frontend == "ebnf") ? "EBNF" : "notation") +
-                        std::string(", ") + run.when,
+              label(((run.m_request.m_frontend == "ebnf") ? "EBNF" : "notation") +
+                        std::string(", ") + run.m_when,
                     with("tone", "muted")) }),
         label(headline(run),
               with("tone", succeeded(run) ? "ok" : "error")("wrap", true)),
         row(std::move(actions)),
         panel("tape",
               { grammar_tape
-                    ? tape_view(run.id, "grammar", _wb.reading_step,
+                    ? tape_view(run.m_id, "grammar", _wb.reading_step,
                                 "reading_step")
-                    : tape_view(run.id, "input", _wb.step, "step") },
+                    : tape_view(run.m_id, "input", _wb.step, "step") },
               with("height", 0.3)("border", true)("resize", "y")),
         tabs("parts", {
-            page("Summary", { listing_view("summary", run.id, other) }),
-            page("Grammar", { listing_view("grammar", run.id, other) }),
+            page("Summary", { listing_view("summary", run.m_id, other) }),
+            page("Grammar", { listing_view("grammar", run.m_id, other) }),
             page("Reading", { reading_tab(run, _wb, other,
                                           grammar_tape) }),
-            page("Rules",   { listing_view("rules", run.id, other) }),
-            page("Plan",    { listing_view("plan", run.id, other) }),
-            page("Program", { listing_view("program", run.id, other, ip) }),
-            page("Matches", { listing_view("matches", run.id, other) }),
+            page("Rules",   { listing_view("rules", run.m_id, other) }),
+            page("Plan",    { listing_view("plan", run.m_id, other) }),
+            page("Program", { listing_view("program", run.m_id, other, ip) }),
+            page("Matches", { listing_view("matches", run.m_id, other) }),
             page("Heat",    { heat_tab(run, _wb, other) }),
-            page("Trace",   { listing_view("trace", run.id, other, _wb.step,
+            page("Trace",   { listing_view("trace", run.m_id, other, _wb.step,
                                            "step") }) }) });
 }
 
@@ -454,17 +454,17 @@ void set_status(
 //   the step worth opening a pass at: the last failure at the frontier when
 // the pass failed, otherwise the final step.
 long telling_step(
-    const parse_pass& _pass
+    const DParsePass& _pass
 )
 {
-    if ( (!_pass.matched) &&
-         (_pass.far.step >= 0) )
+    if ( (!_pass.m_matched) &&
+         (_pass.m_far.m_step >= 0) )
     {
-        return _pass.far.step;
+        return _pass.m_far.m_step;
     }
 
-    return _pass.trace.empty() ? 0
-                               : static_cast<long>(_pass.trace.size()) - 1;
+    return _pass.m_trace.empty() ? 0
+                               : static_cast<long>(_pass.m_trace.size()) - 1;
 }
 
 void select(
@@ -478,11 +478,11 @@ void select(
         return;
     }
 
-    const run_record& run = _wb.runs[static_cast<std::size_t>(_index)];
+    const DRunRecord& run = _wb.runs[static_cast<std::size_t>(_index)];
 
     _wb.selected     = static_cast<int>(_index);
-    _wb.step         = telling_step(run.recognition);
-    _wb.reading_step = telling_step(run.reading);
+    _wb.step         = telling_step(run.m_recognition);
+    _wb.reading_step = telling_step(run.m_reading);
 
     if (_wb.compare == _wb.selected)
     {
@@ -503,7 +503,7 @@ fs::path session_folder(
 
 bool save_one(
     model&            _wb,
-    const run_record& _run
+    const DRunRecord& _run
 )
 {
     std::string    error;
@@ -511,14 +511,14 @@ bool save_one(
 
     if (folder.empty())
     {
-        set_status(_wb, "Could not save run " + std::to_string(_run.id) +
+        set_status(_wb, "Could not save run " + std::to_string(_run.m_id) +
                         ": " + error, true);
 
         return false;
     }
 
     set_status(_wb, error.empty()
-                        ? "Saved run " + std::to_string(_run.id) + " to " +
+                        ? "Saved run " + std::to_string(_run.m_id) + " to " +
                               utf8_from_path(folder)
                         : error,
                !error.empty());
@@ -528,25 +528,25 @@ bool save_one(
 
 void add_run(
     model&             _wb,
-    const run_request& _request
+    const DRunRequest& _request
 )
 {
     _wb.runs.push_back(execute(_wb.next_id++, _request));
     select(_wb, static_cast<long>(_wb.runs.size()) - 1);
 
-    const run_record& run = _wb.runs.back();
+    const DRunRecord& run = _wb.runs.back();
 
     // open the part that explains a failure
-    if (!run.read_ok)
+    if (!run.m_read_ok)
     {
         _wb.force_tab = "Reading";
     }
-    else if (!run.built)
+    else if (!run.m_built)
     {
         _wb.force_tab = "Rules";
     }
 
-    set_status(_wb, "Run " + std::to_string(run.id) + ": " +
+    set_status(_wb, "Run " + std::to_string(run.m_id) + ": " +
                     short_status(run), !succeeded(run));
 
     if (_wb.save_each)
@@ -562,14 +562,14 @@ void run_now(
     model& _wb
 )
 {
-    run_request request;
-    request.frontend = _wb.frontend;
-    request.grammar  = _wb.grammar;
-    request.input    = _wb.input;
-    request.trace    = _wb.trace;
+    DRunRequest request;
+    request.m_frontend = _wb.frontend;
+    request.m_grammar  = _wb.grammar;
+    request.m_input    = _wb.input;
+    request.m_trace    = _wb.trace;
 
     const long limit = std::strtol(_wb.step_limit.c_str(), nullptr, 10);
-    request.step_limit = std::max(1L, (limit > 0) ? limit : 100000L);
+    request.m_step_limit = std::max(1L, (limit > 0) ? limit : 100000L);
 
     add_run(_wb, request);
 
@@ -581,7 +581,7 @@ void load_folder(
     const std::string& _folder
 )
 {
-    run_request request;
+    DRunRequest request;
     std::string error;
 
     // a folder whose run cannot be read back
@@ -594,16 +594,16 @@ void load_folder(
         return;
     }
 
-    _wb.frontend = request.frontend;
-    _wb.grammar  = request.grammar;
-    _wb.input    = request.input;
-    _wb.trace    = request.trace;
+    _wb.frontend = request.m_frontend;
+    _wb.grammar  = request.m_grammar;
+    _wb.input    = request.m_input;
+    _wb.trace    = request.m_trace;
 
     add_run(_wb, request);
 
     const bool ok = succeeded(_wb.runs.back());
     set_status(_wb, "Loaded " + _folder + " as run " +
-                    std::to_string(_wb.runs.back().id) + ": " +
+                    std::to_string(_wb.runs.back().m_id) + ": " +
                     short_status(_wb.runs.back()), !ok);
 
     return;
@@ -733,16 +733,16 @@ void update(
     else if ( (kind == "edit_run") &&
               (wb.selected >= 0) )
     {
-        const run_request& request =
-            wb.runs[static_cast<std::size_t>(wb.selected)].request;
+        const DRunRequest& request =
+            wb.runs[static_cast<std::size_t>(wb.selected)].m_request;
 
-        wb.frontend = request.frontend;
-        wb.grammar  = request.grammar;
-        wb.input    = request.input;
-        wb.trace    = request.trace;
+        wb.frontend = request.m_frontend;
+        wb.grammar  = request.m_grammar;
+        wb.input    = request.m_input;
+        wb.trace    = request.m_trace;
         set_status(wb, "The editors hold run " +
                        std::to_string(wb.runs[static_cast<std::size_t>(
-                           wb.selected)].id) + " again.", false);
+                           wb.selected)].m_id) + " again.", false);
     }
     else if (kind == "root")
     {
@@ -787,7 +787,7 @@ void update(
     {
         load_folder(wb,
                     utf8_from_path(
-                        wb.saved[static_cast<std::size_t>(index)].folder));
+                        wb.saved[static_cast<std::size_t>(index)].m_folder));
     }
     else if (kind == "load_folder")
     {
@@ -801,14 +801,14 @@ void update(
 find_run
   Runs are few; a scan is fine.
 */
-const run_record* find_run(
+const DRunRecord* find_run(
     const model& _model,
     int          _id
 )
 {
     for (const run_record& run : _model.runs)
     {
-        if (run.id == _id)
+        if (run.m_id == _id)
         {
             return &run;
         }

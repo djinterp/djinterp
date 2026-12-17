@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/test/c/sync/test_concurrent.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_concurrent.h"  // corresponding header
@@ -739,7 +739,8 @@ d_test_concurrent_run_reader_writer(
 
 /*
 d_test_pipeline_run
-  A pipelined block, its phases copied in, every slot the pipeline worker.
+  A pipelined block, its phases copied in, every slot the pipeline worker,
+and an owned context given back with the block.
 */
 bool
 d_test_pipeline_run(
@@ -751,13 +752,19 @@ d_test_pipeline_run(
     size_t                           i     = 0;
 
     // nowhere to report, nothing to run, or phases missing: the report of a
-    // run not started
+    // run not started, and an owned context goes back
     if ( (_report == NULL)                  ||
          (_options == NULL)                 ||
          (_options->thread_count == 0u)     ||
          ( (_options->phases == NULL) &&
            (_options->phase_count != 0u) ) )
     {
+        if ( (_options != NULL) &&
+             (_options->release != NULL) )
+        {
+            _options->release(_options->context);
+        }
+
         return d_test_concurrent_run(NULL,
                                      _report);
     }
@@ -770,9 +777,14 @@ d_test_pipeline_run(
                                        true,
                                        true);
 
-    // the block could not be had
+    // the block could not be had: an owned context goes back
     if (block == NULL)
     {
+        if (_options->release != NULL)
+        {
+            _options->release(_options->context);
+        }
+
         return false;
     }
 
@@ -784,6 +796,8 @@ d_test_pipeline_run(
     }
 
     block->phase_context = _options->context;
+    block->release       = _options->release;
+    block->owned         = _options->context;
 
     for (i = 0; i < block->count; ++i)
     {

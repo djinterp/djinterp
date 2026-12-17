@@ -12,6 +12,11 @@
 #   djinterp_c_test_sync: test.sync's C face, the managed threads and the
 # runs on them, over c/sync. A library of its own, so a suite that never
 # starts a thread links no thread library through DTest.
+#   djinterp_c_test_output: test.output's C face, the report model, the
+# runner's builder and the documents it writes: the content, the page design,
+# the PDF, the layout tree, the packaging and the layout's own test module,
+# over djinterp_c_document. A library of its
+# own, so that a suite that writes no report need not link it.
 # =============================================================================
 
 include("${CMAKE_CURRENT_LIST_DIR}/test_sources.cmake")
@@ -36,3 +41,21 @@ djinterp_add_library(djinterp_c_test_sync
     LINKS
         djinterp_c_test
         djinterp_c_sync)
+
+set(_djinterp_test_output_dir
+    "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/output")
+
+djinterp_add_library(djinterp_c_test_output
+    SOURCES
+        "${_djinterp_test_output_dir}/test_report.c"
+        "${_djinterp_test_output_dir}/test_report_runner.c"
+        "${_djinterp_test_output_dir}/test_report_content.c"
+        "${_djinterp_test_output_dir}/test_report_document.c"
+        "${_djinterp_test_output_dir}/test_report_pdf.c"
+        "${_djinterp_test_output_dir}/test_layout.c"
+        "${_djinterp_test_output_dir}/test_packaging.c"
+        "${_djinterp_test_output_dir}/test_layout_suite.c"
+    LINKS
+        djinterp_c_test
+        djinterp_c_document
+        djinterp_c_runtime)

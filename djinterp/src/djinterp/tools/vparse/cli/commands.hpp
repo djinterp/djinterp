@@ -22,7 +22,7 @@
 * path:      /src/djinterp/tools/vparse/cli/commands.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.26
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -30,25 +30,25 @@ TABLE OF CONTENTS
 =================
 1.  OPTION RECORDS
     --------------
-    1.  source_options
-    2.  run_options
-    3.  output_options
-    4.  save_options
-    5.  corpus_options
+    1.  DSourceOptions
+    2.  DRunOptions
+    3.  DOutputOptions
+    4.  DSaveOptions
+    5.  DCorpusOptions
 2.  SUBCOMMANDS
     -----------
     1.  The records
-         1.  check_command
-         2.  compile_command
-         3.  match_command
-         4.  run_command
-         5.  replay_command
-         6.  saved_command
-         7.  bench_command
-         8.  corpus_command
-         9.  compare_command
+         1.  DCheckCommand
+         2.  DCompileCommand
+         3.  DMatchCommand
+         4.  DRunCommand
+         5.  DReplayCommand
+         6.  DSavedCommand
+         7.  DBenchCommand
+         8.  DCorpusCommand
+         9.  DCompareCommand
     2.  The tree
-         1.  command_line
+         1.  DCommandLine
 3.  HANDLERS
     --------
     1.  subcommand::check
@@ -74,7 +74,7 @@ TABLE OF CONTENTS
 #include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_command,
                                                          // dj_arg_option
 // vparse
-#include "./cli.hpp"  // context
+#include "./cli.hpp"  // DContext
 
 namespace vparse
 {
@@ -91,70 +91,70 @@ namespace cli
 // 1.1    source_options
 //------------------------------------------------------------------------------
 // 1.1.1
-// source_options
-//   struct: the grammar a subcommand reads, and how: `grammar` is the
-// operand GRAMMAR; `frontend` is -f/--frontend; `ebnf` is --ebnf, the same
+// DSourceOptions
+//   struct: the grammar a subcommand reads, and how: `DGrammar` is the
+// operand GRAMMAR; `DFrontend` is -f/--frontend; `ebnf` is --ebnf, the same
 // as --frontend ebnf.
-struct source_options
+struct DSourceOptions
 {
-    struct dj_arg_option* grammar  = nullptr;
-    struct dj_arg_option* frontend = nullptr;
-    struct dj_arg_option* ebnf     = nullptr;
+    struct dj_arg_option* m_grammar  = nullptr;
+    struct dj_arg_option* m_frontend = nullptr;
+    struct dj_arg_option* m_ebnf     = nullptr;
 };
 
 // 1.2    run_options
 //------------------------------------------------------------------------------
 // 1.2.1
-// run_options
+// DRunOptions
 //   struct: how the machine runs: `step_limit` is --step-limit, `no_trace`
 // is --no-trace, and `memoize` is --memoize, the rules the program calls
 // through the memo, which collects its values (common.hpp's memo_of());
 // each is made only for a subcommand it means something to.
-struct run_options
+struct DRunOptions
 {
-    struct dj_arg_option* step_limit = nullptr;
-    struct dj_arg_option* no_trace   = nullptr;
-    struct dj_arg_option* memoize    = nullptr;
+    struct dj_arg_option* m_step_limit = nullptr;
+    struct dj_arg_option* m_no_trace   = nullptr;
+    struct dj_arg_option* m_memoize    = nullptr;
 };
 
 // 1.3    output_options
 //------------------------------------------------------------------------------
 // 1.3.1
-// output_options
+// DOutputOptions
 //   struct: what is printed: `format` is --format, text or json. `-q` is the
 // kit's, given anywhere on the command line (common.hpp's quiet()).
-struct output_options
+struct DOutputOptions
 {
-    struct dj_arg_option* format = nullptr;
+    struct dj_arg_option* m_format = nullptr;
 };
 
 // 1.4    save_options
 //------------------------------------------------------------------------------
 // 1.4.1
-// save_options
+// DSaveOptions
 //   struct: whether runs are saved, and where: `save` is --save, `root` is
 // --root, the folder session folders are made in.
-struct save_options
+struct DSaveOptions
 {
-    struct dj_arg_option* save = nullptr;
-    struct dj_arg_option* root = nullptr;
+    struct dj_arg_option* m_save = nullptr;
+    struct dj_arg_option* m_root = nullptr;
 };
 
 // 1.5    corpus_options
 //------------------------------------------------------------------------------
 // 1.5.1
-// corpus_options
+// DCorpusOptions
 //   struct: how a corpus is made from a grammar (corpus.hpp's settings):
 // `walks` is --walks, `depth` --depth, `length` --length, `repeats`
 // --repeats, `misses` --misses and `seed` --seed.
-struct corpus_options
+struct DCorpusOptions
 {
-    struct dj_arg_option* walks   = nullptr;
-    struct dj_arg_option* depth   = nullptr;
-    struct dj_arg_option* length  = nullptr;
-    struct dj_arg_option* repeats = nullptr;
-    struct dj_arg_option* misses  = nullptr;
-    struct dj_arg_option* seed    = nullptr;
+    struct dj_arg_option* m_walks   = nullptr;
+    struct dj_arg_option* m_depth   = nullptr;
+    struct dj_arg_option* m_length  = nullptr;
+    struct dj_arg_option* m_repeats = nullptr;
+    struct dj_arg_option* m_misses  = nullptr;
+    struct dj_arg_option* m_seed    = nullptr;
 };
 
 
@@ -165,151 +165,151 @@ struct corpus_options
 // 2.1    The records
 //------------------------------------------------------------------------------
 // 2.1.1
-// check_command
+// DCheckCommand
 //   struct: `vparse check GRAMMAR`. It takes --step-limit for its run over an
 // empty input, which is how a grammar that loops gives itself away;
 // `run.no_trace` is not made.
-struct check_command
+struct DCheckCommand
 {
-    struct dj_arg_command* command = nullptr;
-    source_options        source;
-    run_options           run;
-    output_options        output;
+    struct dj_arg_command* m_command = nullptr;
+    DSourceOptions        m_source;
+    DRunOptions           m_run;
+    DOutputOptions        m_output;
 };
 
 // 2.1.2
-// compile_command
+// DCompileCommand
 //   struct: `vparse compile GRAMMAR [-o FILE]`; `output_file` is
 // -o/--output. It runs nothing over an input, so it has no run options.
-struct compile_command
+struct DCompileCommand
 {
-    struct dj_arg_command* command     = nullptr;
-    source_options        source;
-    struct dj_arg_option*  output_file = nullptr;
+    struct dj_arg_command* m_command     = nullptr;
+    DSourceOptions        m_source;
+    struct dj_arg_option*  m_output_file = nullptr;
 };
 
 // 2.1.3
-// match_command
+// DMatchCommand
 //   struct: `vparse match GRAMMAR INPUT...`; `inputs` is the operand INPUT,
-// and `text` is -t/--text.
-struct match_command
+// and `DText` is -t/--text.
+struct DMatchCommand
 {
-    struct dj_arg_command* command = nullptr;
-    source_options        source;
-    struct dj_arg_option*  inputs  = nullptr;
-    struct dj_arg_option*  text    = nullptr;
-    run_options           run;
-    output_options        output;
-    save_options          save;
+    struct dj_arg_command* m_command = nullptr;
+    DSourceOptions        m_source;
+    struct dj_arg_option*  m_inputs  = nullptr;
+    struct dj_arg_option*  m_text    = nullptr;
+    DRunOptions           m_run;
+    DOutputOptions        m_output;
+    DSaveOptions          m_save;
 };
 
 // 2.1.4
-// run_command
+// DRunCommand
 //   struct: `vparse run GRAMMAR [INPUT]`; `inputs` is the operand INPUT,
 // which takes one at most - named as match's is, so that the two are read
-// alike - `text` is -t/--text, and `parts` is -p/--part.
-struct run_command
+// alike - `DText` is -t/--text, and `parts` is -p/--part.
+struct DRunCommand
 {
-    struct dj_arg_command* command = nullptr;
-    source_options        source;
-    struct dj_arg_option*  inputs  = nullptr;
-    struct dj_arg_option*  text    = nullptr;
-    struct dj_arg_option*  parts   = nullptr;
-    run_options           run;
-    output_options        output;
-    save_options          save;
+    struct dj_arg_command* m_command = nullptr;
+    DSourceOptions        m_source;
+    struct dj_arg_option*  m_inputs  = nullptr;
+    struct dj_arg_option*  m_text    = nullptr;
+    struct dj_arg_option*  m_parts   = nullptr;
+    DRunOptions           m_run;
+    DOutputOptions        m_output;
+    DSaveOptions          m_save;
 };
 
 // 2.1.5
-// replay_command
+// DReplayCommand
 //   struct: `vparse replay FOLDER`; `folder` is the operand FOLDER, and
 // `parts` is -p/--part.
-struct replay_command
+struct DReplayCommand
 {
-    struct dj_arg_command* command = nullptr;
-    struct dj_arg_option*  folder  = nullptr;
-    struct dj_arg_option*  parts   = nullptr;
-    output_options        output;
+    struct dj_arg_command* m_command = nullptr;
+    struct dj_arg_option*  m_folder  = nullptr;
+    struct dj_arg_option*  m_parts   = nullptr;
+    DOutputOptions        m_output;
 };
 
 // 2.1.6
-// saved_command
+// DSavedCommand
 //   struct: `vparse saved [--root DIR]`.
-struct saved_command
+struct DSavedCommand
 {
-    struct dj_arg_command* command = nullptr;
-    struct dj_arg_option*  root    = nullptr;
-    output_options        output;
+    struct dj_arg_command* m_command = nullptr;
+    struct dj_arg_option*  m_root    = nullptr;
+    DOutputOptions        m_output;
 };
 
 // 2.1.7
-// bench_command
+// DBenchCommand
 //   struct: `vparse bench GRAMMAR [INPUT...]`; `inputs` is the operand
-// INPUT, `text` is -t/--text, and `times` is --times, how many runs of each
+// INPUT, `DText` is -t/--text, and `times` is --times, how many runs of each
 // input are timed. With no input, or with --walks, the
 // grammar's own corpus is run too.
-struct bench_command
+struct DBenchCommand
 {
-    struct dj_arg_command* command = nullptr;
-    source_options        source;
-    struct dj_arg_option*  inputs  = nullptr;
-    struct dj_arg_option*  text    = nullptr;
-    corpus_options        corpus;
-    run_options           run;
-    struct dj_arg_option*  times   = nullptr;
-    output_options        output;
+    struct dj_arg_command* m_command = nullptr;
+    DSourceOptions        m_source;
+    struct dj_arg_option*  m_inputs  = nullptr;
+    struct dj_arg_option*  m_text    = nullptr;
+    DCorpusOptions        m_corpus;
+    DRunOptions           m_run;
+    struct dj_arg_option*  m_times   = nullptr;
+    DOutputOptions        m_output;
 };
 
 // 2.1.8
-// corpus_command
+// DCorpusCommand
 //   struct: `vparse corpus GRAMMAR [-o DIR]`; `folder` is -o/--output, the
 // folder each input is written to as a file of its own.
-struct corpus_command
+struct DCorpusCommand
 {
-    struct dj_arg_command* command = nullptr;
-    source_options        source;
-    corpus_options        corpus;
-    struct dj_arg_option*  folder  = nullptr;
-    output_options        output;
+    struct dj_arg_command* m_command = nullptr;
+    DSourceOptions        m_source;
+    DCorpusOptions        m_corpus;
+    struct dj_arg_option*  m_folder  = nullptr;
+    DOutputOptions        m_output;
 };
 
 // 2.1.9
-// compare_command
+// DCompareCommand
 //   struct: `vparse compare FIRST SECOND [INPUT...]`; `source.grammar` is
 // the operand FIRST, the program compared against, and `second` the
 // operand SECOND; --frontend and --ebnf read both. `inputs` is the operand
-// INPUT, and `text` is -t/--text; with no input, or with --walks, FIRST's
+// INPUT, and `DText` is -t/--text; with no input, or with --walks, FIRST's
 // own corpus is run too. --memoize is the second program's.
-struct compare_command
+struct DCompareCommand
 {
-    struct dj_arg_command* command = nullptr;
-    source_options        source;
-    struct dj_arg_option*  second  = nullptr;
-    struct dj_arg_option*  inputs  = nullptr;
-    struct dj_arg_option*  text    = nullptr;
-    corpus_options        corpus;
-    run_options           run;
-    output_options        output;
+    struct dj_arg_command* m_command = nullptr;
+    DSourceOptions        m_source;
+    struct dj_arg_option*  m_second  = nullptr;
+    struct dj_arg_option*  m_inputs  = nullptr;
+    struct dj_arg_option*  m_text    = nullptr;
+    DCorpusOptions        m_corpus;
+    DRunOptions           m_run;
+    DOutputOptions        m_output;
 };
 
 // 2.2    The tree
 //------------------------------------------------------------------------------
 // 2.2.1
-// command_line
+// DCommandLine
 //   struct: a record for each of the program's subcommands. The records point
 // into the kit's program and its parser (cli.cpp), so they live no longer
 // than the program, and the whole is never copied.
-struct command_line
+struct DCommandLine
 {
-    check_command   check;
-    compile_command compile;
-    match_command   match;
-    run_command     run;
-    replay_command  replay;
-    saved_command   saved;
-    bench_command   bench;
-    corpus_command  corpus;
-    compare_command compare;
+    DCheckCommand   m_check;
+    DCompileCommand m_compile;
+    DMatchCommand   m_match;
+    DRunCommand     m_run;
+    DReplayCommand  m_replay;
+    DSavedCommand   m_saved;
+    DBenchCommand   m_bench;
+    DCorpusCommand  m_corpus;
+    DCompareCommand m_compare;
 };
 
 
@@ -336,8 +336,8 @@ namespace subcommand
 // why, as an error, when it was not. PASSED when accepted, NOT_ACCEPTED -
 // its answer, no - otherwise.
 int check(
-    const check_command& _command,
-    const context&       _context
+    const DCheckCommand& _command,
+    const DContext&       _context
 );
 
 // 3.2    subcommand::compile
@@ -349,8 +349,8 @@ int check(
 // the file -o names, whole or not at all. PASSED when built, REFUSED
 // otherwise.
 int compile(
-    const compile_command& _command,
-    const context&         _context
+    const DCompileCommand& _command,
+    const DContext&         _context
 );
 
 // 3.3    subcommand::match
@@ -361,8 +361,8 @@ int compile(
 // it went, and how many matched. PASSED when every input matched, NO_MATCH
 // when one did not, REFUSED when the grammar was not read or not built.
 int match(
-    const match_command& _command,
-    const context&       _context
+    const DMatchCommand& _command,
+    const DContext&       _context
 );
 
 // 3.4    subcommand::run
@@ -374,8 +374,8 @@ int match(
 // NO_MATCH when it did not, REFUSED when the grammar was not read or not
 // built.
 int run(
-    const run_command& _command,
-    const context&     _context
+    const DRunCommand& _command,
+    const DContext&     _context
 );
 
 // 3.5    subcommand::replay
@@ -386,8 +386,8 @@ int run(
 // does, and prints it as subcommand::run prints a run; the same statuses,
 // and REFUSED when FOLDER is not a saved run.
 int replay(
-    const replay_command& _command,
-    const context&        _context
+    const DReplayCommand& _command,
+    const DContext&        _context
 );
 
 // 3.6    subcommand::saved
@@ -397,8 +397,8 @@ int replay(
 //   handler: lists the runs saved under --root, newest first. PASSED, also
 // when there are none.
 int saved(
-    const saved_command& _command,
-    const context&       _context
+    const DSavedCommand& _command,
+    const DContext&       _context
 );
 
 // 3.7    subcommand::bench
@@ -411,8 +411,8 @@ int saved(
 // when every run was made, matched or not; REFUSED when the grammar was not
 // read or not built, or --memoize names a rule it does not have.
 int bench(
-    const bench_command& _command,
-    const context&       _context
+    const DBenchCommand& _command,
+    const DContext&       _context
 );
 
 // 3.8    subcommand::corpus
@@ -424,8 +424,8 @@ int bench(
 // start rule no walk can end, which has no corpus; REFUSED when the grammar
 // was not read or not built.
 int corpus(
-    const corpus_command& _command,
-    const context&        _context
+    const DCorpusCommand& _command,
+    const DContext&        _context
 );
 
 // 3.9    subcommand::compare
@@ -437,8 +437,8 @@ int corpus(
 // over every one, NO_MATCH when they differ, REFUSED when either grammar
 // was not read or not built.
 int compare(
-    const compare_command& _command,
-    const context&         _context
+    const DCompareCommand& _command,
+    const DContext&         _context
 );
 
 }  // namespace subcommand

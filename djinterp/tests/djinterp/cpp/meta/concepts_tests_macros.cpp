@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                                      concepts_tests_macros.cpp
 *
-*   Tests for concepts.hpp section 0: the D_CONCEPT_HAS_* macro family.
+*   Tests for concepts.hpp section 1: the D_CONCEPT_HAS_* macro family.
 * Each macro emits a unary concept; this TU instantiates one concept per
 * macro using the `method_haver` / `method_lacker` fixtures and checks
 * both the positive (method present) and negative (method absent) sides.
@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_macros.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // djinterp

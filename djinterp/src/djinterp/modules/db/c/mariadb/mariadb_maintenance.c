@@ -28,11 +28,12 @@
 #include <string.h>  // strcmp
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*
-#include "../db_internal.h"  // d_internal_db_parse_integer
+#include "../db_internal.h"      // d_internal_db_parse_integer
 #include "../../../../../../inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h"  // D_INTERNAL_MARIADB
 #include "./mariadb_internal.h"  // mysql.h, the floor, the plumbing
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
+                                                             // uint64_t
 
 #if (D_INTERNAL_MARIADB == 1)
 

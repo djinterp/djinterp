@@ -61,7 +61,7 @@
 * path:      /inc/re_std/cpp/chrono/system_clock.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_SYSTEM_CLOCK_HPP
@@ -144,10 +144,37 @@ namespace re_std
 namespace chrono
 {
 
+namespace internal
+{
+
+    // clock_steadiness
+    //   struct: a clock's is_steady, a base of the clock. A class
+    // template's static member may be defined in a header, where a plain
+    // class's may not before C++17: two units that include the header would
+    // each define it, and not link.
+    template<bool Steady>
+    struct clock_steadiness
+    {
+        // is_steady
+        //   constant: whether the clock never goes back.
+        static RE_STD_CONSTEXPR const bool is_steady = Steady;
+    };
+
+    // out-of-class definition. Before C++17 an odr-used static const
+    // member still needs one; from C++17 the in-class initialiser is the
+    // definition and repeating it is deprecated. Same gate as ratio's.
+#if !RE_STD_LANG_IS_CPP17_OR_HIGHER
+    template<bool Steady>
+    const bool clock_steadiness<Steady>::is_steady;
+#endif
+
+}  // namespace internal
+
     // system_clock
     //   class: the wall clock, counting microseconds from the Unix epoch.
-    // Not steady - see the header comment.
-    class system_clock
+    // Not steady - see the header comment. Its is_steady, false, comes
+    // from its base.
+    class system_clock : public internal::clock_steadiness<false>
     {
     public:
         // rep / period / duration / time_point
@@ -157,10 +184,6 @@ namespace chrono
         typedef micro                           period;
         typedef chrono::duration<rep, period>   duration;
         typedef chrono::time_point<system_clock> time_point;
-
-        // is_steady
-        //   constant: false. This clock can jump, in either direction.
-        static RE_STD_CONSTEXPR const bool is_steady = false;
 
         // now
         //   function: the current wall-clock time. Resolution depends on
@@ -219,13 +242,6 @@ namespace chrono
                 duration_cast<duration>(seconds(static_cast<rep>(_t))));
         }
     };
-
-    // out-of-class definition. Before C++17 an odr-used static const
-    // member still needs one; from C++17 the in-class initialiser is the
-    // definition and repeating it is deprecated. Same gate as ratio's.
-#if !RE_STD_LANG_IS_CPP17_OR_HIGHER
-    const bool system_clock::is_steady;
-#endif
 
     // sys_time / sys_seconds / sys_days
     //   typedef: C++20 spellings for a system_clock time_point at a given

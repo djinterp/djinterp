@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_traits_tests_probes.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.14
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -278,17 +278,23 @@ bool tests_constexpr_probe()
     D_TT_CHECK(is_detected<p_literal_ce, fixtures::DLiteral>::value);
 
     // well-formed but NOT constant - the row that needs both probes to see
+    // (an error, not false, on MSVC itself: see the macro)
     D_TT_CHECK(is_detected<p_literal_expr, DRuntimeValued>::value);
-    D_TT_CHECK(!is_detected<p_literal_ce, DRuntimeValued>::value);
-
     D_TT_CHECK(is_detected<p_default_expr, fixtures::DNonliteral>::value);
+
+#if D_TT_CONSTEXPR_PROBE_SAYS_NO
+    D_TT_CHECK(!is_detected<p_literal_ce, DRuntimeValued>::value);
     D_TT_CHECK(!is_detected<p_default_ce, fixtures::DNonliteral>::value);
+#endif  // D_TT_CONSTEXPR_PROBE_SAYS_NO
 
     // ...stated as the three-way classification a caller actually wants
     D_TT_CHECK(is_detected<p_default_expr, fixtures::DEmpty>::value &&
                is_detected<p_default_ce, fixtures::DEmpty>::value);
+
+#if D_TT_CONSTEXPR_PROBE_SAYS_NO
     D_TT_CHECK(is_detected<p_default_expr, fixtures::DNonliteral>::value &&
                !is_detected<p_default_ce, fixtures::DNonliteral>::value);
+#endif  // D_TT_CONSTEXPR_PROBE_SAYS_NO
     D_TT_CHECK(!is_detected<p_default_expr, fixtures::DAbstract>::value &&
                !is_detected<p_default_ce, fixtures::DAbstract>::value);
 

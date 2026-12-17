@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/paradigm/observer/observer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -319,8 +319,7 @@ private:
 using scoped_connection = DScopedConnection;
 
 // DScopedConnections
-//   class: holds several connections and disconnects them all on
-// destruction.
+//   class: holds several connections and disconnects them all on destruction.
 class DScopedConnections
 {
 public:

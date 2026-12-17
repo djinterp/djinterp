@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/option/option_diff_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_diff_common.h"  // corresponding header
 // std
@@ -62,11 +62,13 @@ d_internal_option_diff_emit(
     // write while there is room; count regardless
     if (_sink->produced < _sink->capacity)
     {
+        // a keys buffer takes the key
         if (_sink->keys)
         {
             _sink->keys[_sink->produced] = _key;
         }
 
+        // an entries buffer takes the key and its verdict
         if (_sink->entries)
         {
             _sink->entries[_sink->produced].key      = _key;
@@ -95,6 +97,7 @@ d_internal_option_diff_finish(
     bool                                       _measuring
 )
 {
+    // more keys than a count can hold
     if (_sink->produced > (uint64_t)UINT32_MAX)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_CAPACITY);

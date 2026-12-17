@@ -40,7 +40,8 @@
 #include "../../../../../../inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_connection.h"  // D_INTERNAL_MARIADB, the timeout
 #include "./mariadb_internal.h"  // mysql.h, the floor, the plumbing
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
+                                                             // uint64_t
 
 #if (D_INTERNAL_MARIADB == 1)
 
@@ -642,6 +643,82 @@ d_internal_mariadb_setting_option(
 }
 
 /*
+d_internal_mariadb_set_text
+  A setting d_internal_mariadb_set gives a text, or, for a connect attribute
+and an option the client numbers, a text and a value: each checked as
+d_internal_mariadb_set says, then given to the client.
+*/
+static
+int d_internal_mariadb_set_text(
+    MYSQL*                           _native,
+    const struct dj_mariadb_setting* _setting,
+    enum mysql_option                _option
+)
+{
+    int refused = 0;
+
+    switch (_setting->name)
+    {
+        case D_MARIADB_SETTING_INIT_COMMAND:
+        case D_MARIADB_SETTING_SSL_KEY:
+        case D_MARIADB_SETTING_SSL_CERT:
+        case D_MARIADB_SETTING_SSL_CA:
+        case D_MARIADB_SETTING_DEFAULT_AUTH:
+        case D_MARIADB_SETTING_SERVER_PUBLIC_KEY:
+            // a text, which these cannot do without
+            if (!_setting->text)
+            {
+                return D_DB_INVALID_ARGUMENT;
+            }
+
+            refused = mysql_options(_native, _option, _setting->text);
+            break;
+
+        case D_MARIADB_SETTING_CHARSET:
+            // a name, which an empty one is not
+            if ( (!_setting->text) ||
+                 (_setting->text[0] == '\0') )
+            {
+                return D_DB_INVALID_ARGUMENT;
+            }
+
+            refused = mysql_options(_native, _option, _setting->text);
+            break;
+
+        case D_MARIADB_SETTING_CONNECT_ATTRIBUTE:
+            // a name and a value
+            if ( (!_setting->text) ||
+                 (!_setting->value) )
+            {
+                return D_DB_INVALID_ARGUMENT;
+            }
+
+            refused = mysql_options4(_native,
+                                     MYSQL_OPT_CONNECT_ATTR_ADD,
+                                     _setting->text,
+                                     _setting->value);
+            break;
+
+        case D_MARIADB_SETTING_NATIVE:
+            // an option the client numbers, as given
+            if (_setting->number > (unsigned long)INT_MAX)
+            {
+                return D_DB_INVALID_ARGUMENT;
+            }
+
+            refused = mysql_options(_native,
+                                    (enum mysql_option)(int)_setting->number,
+                                    _setting->value);
+            break;
+
+        default:
+            return D_DB_INVALID_ARGUMENT;
+    }
+
+    return (refused == 0) ? 0 : d_internal_mariadb_refused(_native);
+}
+
+/*
 d_internal_mariadb_set
   One setting, onto a connection not yet made, each option given its argument
 as the client documents it; or the CLIENT_* flags it adds, into `_flags`.
@@ -683,25 +760,10 @@ int d_internal_mariadb_set(
         case D_MARIADB_SETTING_SSL_CA:
         case D_MARIADB_SETTING_DEFAULT_AUTH:
         case D_MARIADB_SETTING_SERVER_PUBLIC_KEY:
-            // a text, which these cannot do without
-            if (!_setting->text)
-            {
-                return D_DB_INVALID_ARGUMENT;
-            }
-
-            refused = mysql_options(_native, option, _setting->text);
-            break;
-
         case D_MARIADB_SETTING_CHARSET:
-            // a name, which an empty one is not
-            if ( (!_setting->text) ||
-                 (_setting->text[0] == '\0') )
-            {
-                return D_DB_INVALID_ARGUMENT;
-            }
-
-            refused = mysql_options(_native, option, _setting->text);
-            break;
+        case D_MARIADB_SETTING_CONNECT_ATTRIBUTE:
+        case D_MARIADB_SETTING_NATIVE:
+            return d_internal_mariadb_set_text(_native, _setting, option);
 
         case D_MARIADB_SETTING_COMPRESS:
             refused = (_setting->number != 0ul)
@@ -719,20 +781,6 @@ int d_internal_mariadb_set(
 
             return d_internal_mariadb_ssl_mode(_native, _setting->number);
 
-        case D_MARIADB_SETTING_CONNECT_ATTRIBUTE:
-            // a name and a value
-            if ( (!_setting->text) ||
-                 (!_setting->value) )
-            {
-                return D_DB_INVALID_ARGUMENT;
-            }
-
-            refused = mysql_options4(_native,
-                                     MYSQL_OPT_CONNECT_ATTR_ADD,
-                                     _setting->text,
-                                     _setting->value);
-            break;
-
         case D_MARIADB_SETTING_CLIENT_FLAGS:
             // the one mode the layer keeps for itself
             if ((_setting->number & (unsigned long)CLIENT_MULTI_STATEMENTS) !=
@@ -744,18 +792,6 @@ int d_internal_mariadb_set(
             *_flags |= _setting->number;
 
             return 0;
-
-        case D_MARIADB_SETTING_NATIVE:
-            // an option the client numbers, as given
-            if (_setting->number > (unsigned long)INT_MAX)
-            {
-                return D_DB_INVALID_ARGUMENT;
-            }
-
-            refused = mysql_options(_native,
-                                    (enum mysql_option)(int)_setting->number,
-                                    _setting->value);
-            break;
 
         case D_MARIADB_SETTING_MAX_PACKET:
             return d_internal_mariadb_max_packet(_native, _setting->number);
@@ -1162,17 +1198,16 @@ int d_mariadb_adopt(
 
 /*
 d_mariadb_close
-  The connection goes only when the handle owns it; the handle always, with
-the attributes and init commands it kept, and the statements it kept to
-close later: one whose prepare failed, and those finalized while a run held
-the connection. A run still open ends first; its rest is read only from a
-connection the program keeps, which it gets back free - unless a call that
-does not block is under way, whose exchange nothing may interrupt. The statements
-prepared on the connection are left only to be finalized. The client
-statements the handle kept are closed after the connection, which leaves them
-with nothing to send; on a connection the handle does not own they tell the
-server, as finalizing would. That connection is told to drop the attributes,
-whose values it would point into.
+  The connection goes only when the handle owns it; the handle always, with the
+attributes and init commands it kept, and the statements it kept to close later:
+one whose prepare failed, and those finalized while a run held the connection. A
+run still open ends first; its rest is read only from a connection the program
+keeps, which it gets back free - unless a call that does not block is under way,
+whose exchange nothing may interrupt. The statements prepared on the connection
+are left only to be finalized. The client statements the handle kept are closed
+after the connection, which leaves them with nothing to send; on a connection
+the handle does not own they tell the server, as finalizing would. That
+connection is told to drop the attributes, whose values it would point into.
 */
 int d_mariadb_close(
     struct dj_mariadb* _db
@@ -2043,6 +2078,139 @@ int d_internal_mariadb_ping_advance(
 }
 
 /*
+d_internal_mariadb_reset_answer
+  Stage 3 of d_internal_mariadb_reset_advance: the reset's answer, which
+drops the client's attributes too; 0 goes on, at stage 4, DO 0, where the
+client did not read the server's status, or else at 6, the init commands.
+*/
+static
+int d_internal_mariadb_reset_answer(
+    struct dj_mariadb* _db
+)
+{
+    struct dj_internal_mariadb_async* const async = _db->async;
+
+    if (async->ret != 0)
+    {
+        d_internal_mariadb_replied(_db, false);
+
+        return d_internal_mariadb_refused(_db->native);
+    }
+
+    d_internal_mariadb_attributes_release(_db);
+    d_internal_mariadb_replied(_db,
+                               (D_INTERNAL_MARIADB_READS_SIMPLE_OK == 1));
+    async->command = 0u;
+    async->stage   = (D_INTERNAL_MARIADB_READS_SIMPLE_OK == 0) ? 4 : 6;
+
+    return 0;
+}
+
+/*
+d_internal_mariadb_init_command
+  Stage 6 of d_internal_mariadb_reset_advance: the next init command, each in
+its turn; or, none left, NULL, the stage then 8.
+*/
+static
+const char* d_internal_mariadb_init_command(
+    struct dj_mariadb* _db
+)
+{
+    struct dj_internal_mariadb_async* const async   = _db->async;
+    const char*                            command = _db->init_commands;
+
+    if (async->command >= _db->init_count)
+    {
+        async->stage = 8;
+
+        return NULL;
+    }
+
+    for (size_t i = 0u; i < async->command; ++i)
+    {
+        command += strlen(command) + 1u;
+    }
+
+    ++async->command;
+
+    return command;
+}
+
+/*
+d_internal_mariadb_reset_charset
+  Stage 8 of d_internal_mariadb_reset_advance: whether the client's character
+set is to be set again, the session's able to differ; its name kept for the
+step where it is.
+*/
+static
+bool d_internal_mariadb_reset_charset(
+    struct dj_mariadb* _db
+)
+{
+    struct dj_internal_mariadb_async* const async  = _db->async;
+    const char* const                      name   =
+        mysql_character_set_name(_db->native);
+    const size_t                           length = (name) ? strlen(name)
+                                                           : 0u;
+
+    if ( (length == 0u)                       ||
+         (length >= sizeof(async->charset))   ||
+         (d_internal_mariadb_reset_keeps(_db, name)) )
+    {
+        return false;
+    }
+
+    memcpy(async->charset, name, length + 1u);
+
+    return true;
+}
+
+/*
+d_internal_mariadb_reset_text
+  A statement for d_internal_mariadb_reset_advance to run, as its own stage:
+its text kept, the stage after the current one next. False where memory ran
+out.
+*/
+static
+bool d_internal_mariadb_reset_text(
+    struct dj_internal_mariadb_async* _async,
+    const char*                       _run
+)
+{
+    free(_async->text);
+    _async->text = NULL;
+
+    if (!d_internal_mariadb_keep_text(&_async->text, _run))
+    {
+        return false;
+    }
+
+    _async->length = (unsigned long)strlen(_async->text);
+    _async->sub    = 0;
+    ++_async->stage;
+
+    return true;
+}
+
+/*
+d_internal_mariadb_reset_end
+  Stage 9 of d_internal_mariadb_reset_advance: the character set's answer,
+which ends the reset.
+*/
+static
+int d_internal_mariadb_reset_end(
+    struct dj_mariadb* _db
+)
+{
+    const struct dj_internal_mariadb_async* const async = _db->async;
+
+    d_internal_mariadb_attributes_sent(_db);
+    d_internal_mariadb_replied(_db, (async->ret == 0));
+
+    return (async->ret == 0) ? 0 : d_internal_mariadb_refused(_db->native);
+}
+
+/*
 d_internal_mariadb_reset_advance
   0, the multi-statement mode off where a failed script left it on (stages
 0 and 1); 2, the reset begun; 3, its answer; 4, DO 0 run, where the client
@@ -2057,7 +2225,6 @@ int d_internal_mariadb_reset_advance(
 )
 {
     struct dj_internal_mariadb_async* const async  = _db->async;
-    MYSQL* const                           native = _db->native;
     int                                    result = 0;
 
     for (;;)
@@ -2086,23 +2253,14 @@ int d_internal_mariadb_reset_advance(
                 break;
 
             case 3:
-                // the reset, which drops the client's attributes too
-                if (async->ret != 0)
-                {
-                    d_internal_mariadb_replied(_db, false);
+                result = d_internal_mariadb_reset_answer(_db);
 
-                    return d_internal_mariadb_refused(native);
+                if (result == 0)
+                {
+                    continue;
                 }
 
-                d_internal_mariadb_attributes_release(_db);
-                d_internal_mariadb_replied(
-                    _db,
-                    (D_INTERNAL_MARIADB_READS_SIMPLE_OK == 1));
-                async->command = 0u;
-                async->stage   = (D_INTERNAL_MARIADB_READS_SIMPLE_OK == 0) ? 4
-                                                                           : 6;
-
-                continue;
+                return result;
 
             case 4:
                 run = "DO 0";
@@ -2110,53 +2268,28 @@ int d_internal_mariadb_reset_advance(
                 break;
 
             case 6:
-            {
-                const char* command = _db->init_commands;
+                run = d_internal_mariadb_init_command(_db);
 
-                // the init commands run, each in its turn
-                if (async->command >= _db->init_count)
+                if (!run)
                 {
-                    async->stage = 8;
-
                     continue;
                 }
 
-                for (size_t i = 0u; i < async->command; ++i)
-                {
-                    command += strlen(command) + 1u;
-                }
-
-                ++async->command;
-                run = command;
-
                 break;
-            }
 
             case 8:
-            {
-                const char* const name   = mysql_character_set_name(native);
-                const size_t      length = (name) ? strlen(name) : 0u;
-
                 // the client's character set, where the session's may differ
-                if ( (length == 0u)                       ||
-                     (length >= sizeof(async->charset))   ||
-                     (d_internal_mariadb_reset_keeps(_db, name)) )
+                if (!d_internal_mariadb_reset_charset(_db))
                 {
                     return 0;
                 }
 
-                memcpy(async->charset, name, length + 1u);
                 step = D_INTERNAL_MARIADB_STEP_CHARSET;
 
                 break;
-            }
 
             case 9:
-                d_internal_mariadb_attributes_sent(_db);
-                d_internal_mariadb_replied(_db, (async->ret == 0));
-
-                return (async->ret == 0) ? 0
-                                         : d_internal_mariadb_refused(native);
+                return d_internal_mariadb_reset_end(_db);
 
             default:
                 // a statement's run: 5 after DO 0, 7 after an init command
@@ -2175,17 +2308,10 @@ int d_internal_mariadb_reset_advance(
         // a statement to run, as its own stage
         if (run)
         {
-            free(async->text);
-            async->text = NULL;
-
-            if (!d_internal_mariadb_keep_text(&async->text, run))
+            if (!d_internal_mariadb_reset_text(async, run))
             {
                 return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
             }
-
-            async->length = (unsigned long)strlen(async->text);
-            async->sub    = 0;
-            ++async->stage;
 
             continue;
         }

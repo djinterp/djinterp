@@ -5,4 +5,4 @@ tests/dawk/fixtures/c_style/structure/shared.hpp:14:1: fixed-width integers come
 tests/dawk/fixtures/c_style/structure/shared.hpp:19:1: a section is numbered in decimal, never in Roman numerals
 tests/dawk/fixtures/c_style/structure/shared.hpp:22:1: a static assertion is spelled D_STATIC_ASSERT
 tests/dawk/fixtures/c_style/structure/shared.hpp:25:1: a section is numbered in decimal, never in Roman numerals
-tests/dawk/fixtures/c_style/structure/shared.hpp:27:1: an #endif closing #ifdef or #ifndef names its symbol
+tests/dawk/fixtures/c_style/structure/shared.hpp:30:1: an #endif closing #ifdef or #ifndef names its symbol

@@ -9,17 +9,17 @@
 #endif
 
 
-// d_first
+// dj_first
 //   variable: negative above: the #endif closes the includes.
-int d_first = 0;
+int dj_first = 0;
 
 #if D_FIXTURE_MORE
-// d_second
+// dj_second
 //   variable: under a conditional that holds no include.
-int d_second = 0;
+int dj_second = 0;
 #endif
 
 
-// d_third
+// dj_third
 //   variable: positive above: this #endif closes something else.
-int d_third = 0;
+int dj_third = 0;

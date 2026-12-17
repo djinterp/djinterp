@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/util/document/report_surfaces.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -79,7 +79,8 @@ TABLE OF CONTENTS
 #include <vector>            // std::vector
 // djinterp
 #include "../../djinterp.hpp"         // framework root
-#include "./report_dialect.hpp"       // DReportOp, builders, make_report_signature, render_document
+#include "./report_dialect.hpp"       // DReportOp, builders,
+                                      // make_report_signature, render_document
 #include "./layout/layout_build.hpp"  // DLayoutCursor
 #include "./layout/layout_spec.hpp"   // DSpecNode, to_layout
 #include "./layout/layout_parse.hpp"  // DLayoutGrammar, parse_document

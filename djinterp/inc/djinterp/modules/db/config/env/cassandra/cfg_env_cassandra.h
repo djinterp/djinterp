@@ -13,8 +13,27 @@
 * version and the edition are always manual: D_CFG_ENV_CASS_SERVER_VERSION or
 * D_ENV_CASS_DETECTED_SERVER_*, and D_ENV_CASS_DETECTED_DSE or
 * D_ENV_CASS_DETECTED_ASTRA.
-*   targets:  env/db/cassandra/env_cassandra.h -> D_CFG_ENV_*
+*   targets:  modules/db/env/cassandra/env_cassandra.h -> D_CFG_ENV_*
 *   requires: cfg_common.h (D_CFG_IS_BOOL, user overrides, testing preset)
+*
+* HOW TO USE
+* ----------
+*   Not included by a caller: env_cassandra.h includes it, and so does
+* dconfig.h. Set a knob before the first of them, with -D, in cfg_custom.h or in
+* the including file.
+*
+* OPTIONS
+* -------
+*   None: detection is fixed when the build compiles.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_USING_CASSANDRA: 0, the default, includes no vendor header, and
+* the client reads as absent; 1 includes the driver header named by
+* D_CFG_ENV_CASSANDRA_C_PATH (<cassandra.h>). D_CFG_ENV_CASS_CUSTOM: 0 detects
+* the version from the vendor's macros; 1 takes pre-defined results; 0 is the
+* default. D_CFG_ENV_CASS_SERVER_VERSION, undefined by default, names the target
+* server's version, as MAJOR*10000 + MINOR*100 + PATCH.
 *
 *
 * path:      /inc/djinterp/modules/db/config/env/cassandra/cfg_env_cassandra.h
@@ -45,7 +64,8 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_ENV_DB_CASSANDRA_CFG_ENV_CASSANDRA_H 1
 
 // djinterp
-#include "../../../../../config/cfg_common.h" // D_CFG_IS_BOOL, overrides, testing preset
+#include "../../../../../config/cfg_common.h"  // D_CFG_IS_BOOL, overrides,
+                                               // testing preset
 
 
 //==============================================================================

@@ -86,9 +86,9 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 // djinterp
 #include "../../../djinterp.h"  // framework root
-#include "../../../dstring.h"  // dj_string
+#include "../../../dstring.h"   // dj_string
 #include "../../../../modules/parse/c/expr/scan.h"  // d_parse_expr_scan, D_INTERNAL_PARSE_EXPR_SCAN
-#include "./layout.h"  // dj_layout_node
+#include "./layout.h"           // dj_layout_node
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 

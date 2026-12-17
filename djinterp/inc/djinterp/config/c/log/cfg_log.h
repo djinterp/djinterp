@@ -12,8 +12,7 @@
 *                 D_CFG_LOG_FACTS_MAX, D_CFG_LOG_DEPTH_MAX,
 *                 D_CFG_LOG_BODY_MAX, D_CFG_LOG_TEMPLATE_OPS,
 *                 D_CFG_LOG_CODES, D_CFG_LOG_MODULES_MAX,
-*                 D_CFG_LOG_GRADE_LEVEL, D_CFG_LOG_CLASSES_EXTRA,
-*                 D_CFG_LOG_CODES_BELOW,
+*                 D_CFG_LOG_GRADE_LEVEL, D_CFG_LOG_CODES_BELOW,
 *                 D_CFG_LOG_FORMATS, D_CFG_LOG_FORMAT,
 *                 D_CFG_LOG_CODE_STYLE, D_CFG_LOG_NESTING,
 *                 D_CFG_LOG_JSON_INTEGERS, D_CFG_LOG_JSON_NONFINITE,
@@ -46,7 +45,7 @@
 * path:      /inc/djinterp/config/c/log/cfg_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -71,8 +70,7 @@ TABLE OF CONTENTS
          1.  D_CFG_LOG_CODES
          2.  D_CFG_LOG_MODULES_MAX
          3.  D_CFG_LOG_GRADE_LEVEL
-         4.  D_CFG_LOG_CLASSES_EXTRA
-         5.  D_CFG_LOG_CODES_BELOW
+         4.  D_CFG_LOG_CODES_BELOW
     5.  Writers
          1.  D_CFG_LOG_FORMATS
          2.  D_CFG_LOG_FORMAT
@@ -81,7 +79,7 @@ TABLE OF CONTENTS
          5.  D_CFG_LOG_JSON_INTEGERS
          6.  D_CFG_LOG_JSON_NONFINITE
          7.  D_CFG_LOG_JSON_UTF8
-         7.  D_CFG_LOG_REAL_DIGITS
+         8.  D_CFG_LOG_REAL_DIGITS
     6.  OpenTelemetry's features
          1.  D_CFG_LOG_SCOPE
          2.  D_CFG_LOG_RESOURCE
@@ -99,6 +97,7 @@ TABLE OF CONTENTS
 2.  VALIDATION
     ----------
     1.  Ranges
+    2.  A knob that moved
 */
 
 #ifndef DJINTERP_CONFIG_C_LOG_CFG_LOG_H
@@ -243,18 +242,6 @@ TABLE OF CONTENTS
 #endif  // D_CFG_LOG_GRADE_LEVEL
 
 // 1.4.4
-// D_CFG_LOG_CLASSES_EXTRA
-//   configuration: a program's own classes, for its own code tables, after
-// the vocabulary (log.h, D_LOG_CLASSES): a macro of one parameter listing
-// them, each X(ID, "family.name"), the ID a row's class token:
-//     #define D_CFG_LOG_CLASSES_EXTRA(X) X(BILL_DECLINED, "bill.declined")
-// A name must not repeat the vocabulary's; the codes manifest refuses it,
-// and the tree's own tables use only the vocabulary. None by default.
-#ifndef D_CFG_LOG_CLASSES_EXTRA
-    #define D_CFG_LOG_CLASSES_EXTRA(X)
-#endif  // D_CFG_LOG_CLASSES_EXTRA
-
-// 1.4.5
 // D_CFG_LOG_CODES_BELOW
 //   configuration: 1 has the log register the code tables of the modules
 // below it (log_codes.h) from d_log_register and d_log_init, so
@@ -335,7 +322,7 @@ TABLE OF CONTENTS
     #define D_CFG_LOG_JSON_UTF8 0
 #endif  // D_CFG_LOG_JSON_UTF8
 
-// 1.5.7
+// 1.5.8
 // D_CFG_LOG_REAL_DIGITS
 //   configuration: the significant digits a record keeps of a real fact, and
 // log.real_digits' default: 0 all of them, written as the shortest text that
@@ -514,5 +501,14 @@ TABLE OF CONTENTS
       (D_CFG_LOG_MODULES_MAX < 1) )
     #error "D_CFG_LOG_SCOPES and _MODULES_MAX positive, _BINDINGS 16 or more"
 #endif
+
+// 2.2    A knob that moved
+//------------------------------------------------------------------------------
+//   the program's own classes are the message codes' since 2026.12.12
+// (cfg_msg.h), where the vocabulary is: a build that still sets the log's
+// knob is told, not left without its classes.
+#ifdef D_CFG_LOG_CLASSES_EXTRA
+    #error "D_CFG_LOG_CLASSES_EXTRA is now D_CFG_MSG_CLASSES_EXTRA (cfg_msg.h)"
+#endif  // D_CFG_LOG_CLASSES_EXTRA
 
 #endif  // DJINTERP_CONFIG_C_LOG_CFG_LOG_H

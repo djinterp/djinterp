@@ -17,11 +17,11 @@
 * path:      /tests/djinterp/cpp/option/option_diff_tests_ct_values.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "./option_diff_tests.hpp"
+#include "./option_diff_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -41,9 +41,11 @@ using DVAbcd = DOset<opt<diff_key::alpha, 1>,
 using DVAbce = DOset<opt<diff_key::alpha, 1>,
                     opt<diff_key::beta,  20>,
                     opt<diff_key::gamma, 30>,
-                    opt<diff_key::epsilon, 5>>;               // a:1 b:20 c:30 e:5
+                    // a:1 b:20 c:30 e:5
+                    opt<diff_key::epsilon, 5>>;
 using DVA1   = DOset<opt<diff_key::alpha, 1>>;
-using DVB1   = DOset<opt<diff_key::beta,  1>>;                 // disjoint from DVA1
+// disjoint from DVA1
+using DVB1   = DOset<opt<diff_key::beta,  1>>;
 using DAAbs  = DOset<DKeyOpt<diff_key::alpha>>;               // a: value-absent
 using DAPres = DOset<opt<diff_key::alpha, 7>>;               // a: 7
 using DVEmpty = DOset<>;
@@ -68,7 +70,8 @@ using kl = ::djinterp::DKeyList<_Keys...>;
         []() -> bool
         {
             constexpr bool ok = same_v<
-                ::djinterp::option_set_changed_keys_t<DVAbc, DVAbd, extract_tval>,
+                ::djinterp::option_set_changed_keys_t<DVAbc, DVAbd,
+                                                      extract_tval>,
                 kl<diff_key::beta> >;
             static_assert(ok, "changed(abc, abd) == {beta}");
             return ok;
@@ -80,7 +83,8 @@ using kl = ::djinterp::DKeyList<_Keys...>;
         []() -> bool
         {
             constexpr bool ok = same_v<
-                ::djinterp::option_set_unchanged_keys_t<DVAbc, DVAbd, extract_tval>,
+                ::djinterp::option_set_unchanged_keys_t<DVAbc, DVAbd,
+                                                        extract_tval>,
                 kl<diff_key::alpha> >;
             static_assert(ok, "unchanged(abc, abd) == {alpha}");
             return ok;
@@ -91,12 +95,15 @@ using kl = ::djinterp::DKeyList<_Keys...>;
         "changed and unchanged partition the common-key set exactly",
         []() -> bool
         {
-            // common(abc, abd) == {alpha, beta}; changed {beta} + unchanged {alpha}
+            // common(abc, abd) == {alpha, beta}; changed {beta} + unchanged
+            // {alpha}
             constexpr bool changed_ok = same_v<
-                ::djinterp::option_set_changed_keys_t<DVAbc, DVAbd, extract_tval>,
+                ::djinterp::option_set_changed_keys_t<DVAbc, DVAbd,
+                                                      extract_tval>,
                 kl<diff_key::beta> >;
             constexpr bool unchanged_ok = same_v<
-                ::djinterp::option_set_unchanged_keys_t<DVAbc, DVAbd, extract_tval>,
+                ::djinterp::option_set_unchanged_keys_t<DVAbc, DVAbd,
+                                                        extract_tval>,
                 kl<diff_key::alpha> >;
             static_assert(changed_ok && unchanged_ok, "partition of common");
             return (changed_ok && unchanged_ok);
@@ -108,7 +115,8 @@ using kl = ::djinterp::DKeyList<_Keys...>;
         []() -> bool
         {
             constexpr bool ok = same_v<
-                ::djinterp::option_set_changed_keys_t<DVAbcd, DVAbce, extract_tval>,
+                ::djinterp::option_set_changed_keys_t<DVAbcd, DVAbce,
+                                                      extract_tval>,
                 kl<diff_key::beta, diff_key::gamma> >;
             static_assert(ok, "changed(abcd, abce) == {beta,gamma}");
             return ok;
@@ -120,7 +128,8 @@ using kl = ::djinterp::DKeyList<_Keys...>;
         []() -> bool
         {
             constexpr bool ok = same_v<
-                ::djinterp::option_set_unchanged_keys_t<DVAbcd, DVAbce, extract_tval>,
+                ::djinterp::option_set_unchanged_keys_t<DVAbcd, DVAbce,
+                                                        extract_tval>,
                 kl<diff_key::alpha> >;
             static_assert(ok, "unchanged(abcd, abce) == {alpha}");
             return ok;
@@ -132,7 +141,8 @@ using kl = ::djinterp::DKeyList<_Keys...>;
         []() -> bool
         {
             constexpr bool ok = same_v<
-                ::djinterp::option_set_changed_keys_t<DVAbc, DVAbc, extract_tval>,
+                ::djinterp::option_set_changed_keys_t<DVAbc, DVAbc,
+                                                      extract_tval>,
                 kl<> >;
             static_assert(ok, "changed(abc, abc) == {}");
             return ok;
@@ -144,7 +154,8 @@ using kl = ::djinterp::DKeyList<_Keys...>;
         []() -> bool
         {
             constexpr bool ok = same_v<
-                ::djinterp::option_set_unchanged_keys_t<DVAbc, DVAbc, extract_tval>,
+                ::djinterp::option_set_unchanged_keys_t<DVAbc, DVAbc,
+                                                        extract_tval>,
                 kl<diff_key::alpha, diff_key::beta, diff_key::gamma> >;
             static_assert(ok, "unchanged(abc, abc) == {alpha,beta,gamma}");
             return ok;
@@ -159,7 +170,8 @@ using kl = ::djinterp::DKeyList<_Keys...>;
                 ::djinterp::option_set_changed_keys_t<DVA1, DVB1, extract_tval>,
                 kl<> >;
             constexpr bool unchanged_ok = same_v<
-                ::djinterp::option_set_unchanged_keys_t<DVA1, DVB1, extract_tval>,
+                ::djinterp::option_set_unchanged_keys_t<DVA1, DVB1,
+                                                        extract_tval>,
                 kl<> >;
             static_assert(changed_ok && unchanged_ok,
                           "changed/unchanged over disjoint == {}");
@@ -174,10 +186,12 @@ using kl = ::djinterp::DKeyList<_Keys...>;
         []() -> bool
         {
             constexpr bool changed_ok = same_v<
-                ::djinterp::option_set_changed_keys_t<DAAbs, DAAbs, extract_tval>,
+                ::djinterp::option_set_changed_keys_t<DAAbs, DAAbs,
+                                                      extract_tval>,
                 kl<> >;
             constexpr bool unchanged_ok = same_v<
-                ::djinterp::option_set_unchanged_keys_t<DAAbs, DAAbs, extract_tval>,
+                ::djinterp::option_set_unchanged_keys_t<DAAbs, DAAbs,
+                                                        extract_tval>,
                 kl<diff_key::alpha> >;
             static_assert(changed_ok && unchanged_ok, "absent == absent");
             return (changed_ok && unchanged_ok);
@@ -189,10 +203,12 @@ using kl = ::djinterp::DKeyList<_Keys...>;
         []() -> bool
         {
             constexpr bool changed_ok = same_v<
-                ::djinterp::option_set_changed_keys_t<DAPres, DAAbs, extract_tval>,
+                ::djinterp::option_set_changed_keys_t<DAPres, DAAbs,
+                                                      extract_tval>,
                 kl<diff_key::alpha> >;
             constexpr bool unchanged_ok = same_v<
-                ::djinterp::option_set_unchanged_keys_t<DAPres, DAAbs, extract_tval>,
+                ::djinterp::option_set_unchanged_keys_t<DAPres, DAAbs,
+                                                        extract_tval>,
                 kl<> >;
             static_assert(changed_ok && unchanged_ok, "present != absent");
             return (changed_ok && unchanged_ok);
@@ -217,7 +233,8 @@ using kl = ::djinterp::DKeyList<_Keys...>;
         []() -> bool
         {
             constexpr std::size_t n =
-                ::djinterp::option_set_diff_count_v<DVAbcd, DVAbce, extract_tval>;
+                ::djinterp::option_set_diff_count_v<DVAbcd, DVAbce,
+                                                    extract_tval>;
             static_assert(n == 4u, "diff_count(abcd, abce) == 4");
             return (n == 4u);
         } });
@@ -240,7 +257,8 @@ using kl = ::djinterp::DKeyList<_Keys...>;
         []() -> bool
         {
             constexpr std::size_t n =
-                ::djinterp::option_set_diff_count<DVAbc, DVAbc, extract_tval>::value;
+                ::djinterp::option_set_diff_count<DVAbc, DVAbc,
+                                                  extract_tval>::value;
             static_assert(n == 0u, "diff_count(abc, abc) == 0");
             return (n == 0u);
         } });
@@ -251,7 +269,8 @@ using kl = ::djinterp::DKeyList<_Keys...>;
         []() -> bool
         {
             constexpr std::size_t n =
-                ::djinterp::option_set_diff_count_v<DVAbc, DVEmpty, extract_tval>;
+                ::djinterp::option_set_diff_count_v<DVAbc, DVEmpty,
+                                                    extract_tval>;
             static_assert(n == 3u, "diff_count(abc, {}) == 3");
             return (n == 3u);
         } });
@@ -262,7 +281,8 @@ using kl = ::djinterp::DKeyList<_Keys...>;
         []() -> bool
         {
             constexpr std::size_t n =
-                ::djinterp::option_set_diff_count_v<DVEmpty, DVEmpty, extract_tval>;
+                ::djinterp::option_set_diff_count_v<DVEmpty, DVEmpty,
+                                                    extract_tval>;
             static_assert(n == 0u, "diff_count({}, {}) == 0");
             return (n == 0u);
         } });
@@ -275,7 +295,8 @@ using kl = ::djinterp::DKeyList<_Keys...>;
         []() -> bool
         {
             constexpr bool eq =
-                ::djinterp::option_set_value_equal_v<DVAbc, DVAbc, extract_tval>;
+                ::djinterp::option_set_value_equal_v<DVAbc, DVAbc,
+                                                     extract_tval>;
             static_assert(eq, "value_equal(abc, abc)");
             return eq;
         } });
@@ -286,7 +307,8 @@ using kl = ::djinterp::DKeyList<_Keys...>;
         []() -> bool
         {
             constexpr bool eq =
-                ::djinterp::option_set_value_equal<DVAbc, DVAbd, extract_tval>::value;
+                ::djinterp::option_set_value_equal<DVAbc, DVAbd,
+                                                   extract_tval>::value;
             static_assert(!eq, "!value_equal(abc, abd)");
             return !eq;
         } });
@@ -297,7 +319,8 @@ using kl = ::djinterp::DKeyList<_Keys...>;
         []() -> bool
         {
             constexpr bool eq =
-                ::djinterp::option_set_value_equal_v<DVEmpty, DVEmpty, extract_tval>;
+                ::djinterp::option_set_value_equal_v<DVEmpty, DVEmpty,
+                                                     extract_tval>;
             static_assert(eq, "value_equal({}, {})");
             return eq;
         } });

@@ -14,11 +14,11 @@
 * path:      /tests/djinterp/cpp/option/optionator_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "./optionator_tests.hpp"
+#include "./optionator_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -54,7 +54,8 @@ NS_TESTING
         {
             auto ch = ::djinterp::DOptionator<env>{} | stage<DSrcTag>();
             constexpr bool a = ::djinterp::is_optionator_v<int>;
-            constexpr bool b = ::djinterp::is_optionator_v<env>;   // a DOptionSet
+            // a DOptionSet
+            constexpr bool b = ::djinterp::is_optionator_v<env>;
             bool           c = ::djinterp::is_optionator_v<decltype(ch)>;
             static_assert(!a && !b, "non-optionators rejected");
             return (!a && !b && !c);
@@ -127,7 +128,8 @@ NS_TESTING
         "Optionator is satisfied by a head and by nothing else",
         []() -> bool
         {
-            constexpr bool yes = ::djinterp::optionator_type< ::djinterp::DOptionator<env> >;
+            constexpr bool yes =
+                ::djinterp::optionator_type< ::djinterp::DOptionator<env> >;
             constexpr bool no  = ::djinterp::optionator_type< int >;
             static_assert(yes && !no, "Optionator concept");
             return (yes && !no);
@@ -140,7 +142,8 @@ NS_TESTING
         {
             auto ch = ::djinterp::DOptionator<env>{} | stage<DSrcTag>();
             constexpr bool yes = ::djinterp::option_chain_type< decltype(ch) >;
-            constexpr bool no  = ::djinterp::option_chain_type< ::djinterp::DOptionator<env> >;
+            constexpr bool no =
+                ::djinterp::option_chain_type< ::djinterp::DOptionator<env> >;
             static_assert(yes && !no, "OptionChain concept");
             (void)ch;
             return (yes && !no);
@@ -152,7 +155,8 @@ NS_TESTING
         []() -> bool
         {
             constexpr bool yes = ::djinterp::configurable_stage_type< DSrcTag >;
-            constexpr bool no  = ::djinterp::configurable_stage_type< DUnconfiguredTag >;
+            constexpr bool no =
+                ::djinterp::configurable_stage_type< DUnconfiguredTag >;
             static_assert(yes && !no, "ConfigurableStage concept");
             return (yes && !no);
         } });

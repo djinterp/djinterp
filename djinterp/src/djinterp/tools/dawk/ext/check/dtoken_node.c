@@ -16,22 +16,22 @@
 * path:      /src/djinterp/tools/dawk/ext/check/dtoken_node.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dtoken_node.h"  // corresponding header
 // std
 #include <ctype.h>    // isalnum, isalpha, toupper
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
-#include <stdint.h>   // uint32_t
 #include <stdio.h>    // snprintf
 #include <stdlib.h>   // malloc, free
-#include <string.h>   // memcpy, memset, strlen
-
+#include <string.h>   // memcpy, memset, strcmp, strlen, strrchr
 // djinterp
 #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_group.h"  // grouping
 #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"  // items
 #include "../../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 // the recognizer grows its arrays and has no fixed-storage mode
 #if (D_INTERNAL_PARSE_HEAP != 1)
@@ -81,14 +81,14 @@
 #define D_INTERNAL_SCOPE_DEPTH_MAX 32
 
 // 1.1.7
-// D_INTERNAL_SCOPE_OPEN, D_INTERNAL_SCOPE_CLOSE, D_INTERNAL_SCOPE_MACROS
-//   constant: djinterp's namespace macros, for parse to read as a namespace's
+// dj_internal_scope_open, dj_internal_scope_close, dj_internal_scope_macros
+//   table: djinterp's namespace macros, for parse to read as a namespace's
 // opening and closing in C++.  c/djinterp_cpp.h defines D_NAMESPACE, NS_END
 // and the framework's own; a module defines its own beside its code, as
 // net_common.hpp does NS_NET, so a module that adds one adds it here too.
 // The list is djinterp's; a sheet setting can give another project its own
-// when one needs it (H18).
-static const char* const D_INTERNAL_SCOPE_OPEN[] =
+// when one needs it (ruled 2026.11.11).
+static const char* const dj_internal_scope_open[] =
 {
     "D_NAMESPACE",
     // c/djinterp_cpp.h
@@ -102,15 +102,15 @@ static const char* const D_INTERNAL_SCOPE_OPEN[] =
     "NS_PARSEGEN",  "NS_VPARSE",    "NS_WEB",
     NULL
 };
-static const char* const D_INTERNAL_SCOPE_CLOSE[] =
+static const char* const dj_internal_scope_close[] =
 {
     "NS_END",
     NULL
 };
-static const struct dj_syntax_options D_INTERNAL_SCOPE_MACROS =
+static const struct dj_syntax_options dj_internal_scope_macros =
 {
-    D_INTERNAL_SCOPE_OPEN,
-    D_INTERNAL_SCOPE_CLOSE
+    dj_internal_scope_open,
+    dj_internal_scope_close
 };
 
 // 1.2    Types
@@ -149,6 +149,7 @@ struct dj_internal_build
     uint8_t*                   cond_else;   // per open conditional: whether
                                             // its #else or an #elif is passed
     uint32_t                   cond_depth;  // open conditionals
+    bool                       corresponding;  // its header is included
 };
 
 // 1.2.2
@@ -725,8 +726,10 @@ d_internal_comment_names(
     const size_t      size   = _build->tokens[_macro].span.length;
 
     // every place the name stands as a whole word
-    for (size_t at = 0u; ( (size > 0u)           &&
-                           (at + size <= length) ); ++at)
+    for (size_t at = 0u;
+         ( (size > 0u)           &&
+           (at + size <= length) );
+         ++at)
     {
         const bool bounded_before =
             ( (at == 0u) ||
@@ -819,10 +822,12 @@ d_internal_blank_attribute(
  * @param[in] _name    the name.
  * @param[in] _length  its length.
  * @return `true` if some line of the comment holds the name and nothing
- *         else, or names a family the name belongs to (`PREFIX<...>`).
+ *         else, names it among others (`D_MIN / D_MAX`), or names a family
+ *         the name belongs to (`PREFIX<...>`).
  *
- * Long as each way a comment may name its item - plainly, with its class, with
- * its operator, as a family - is tried in turn.
+ * Long as each way a comment may name its item - plainly, among others, with
+ * its class, with its operator, as a destructor, as a family - is tried in
+ * turn.
  */
 static
 bool
@@ -882,6 +887,35 @@ d_internal_comment_line_is(
             return true;
         }
 
+        // a pair or a run named on one line, `D_MIN / D_MAX`: each name
+        // between the slashes
+        for (size_t piece = first; piece < last; )
+        {
+            size_t stop = piece;
+
+            // to the next ` / `, or the line's end
+            while ( (stop < last)                        &&
+                    ( (stop + 3u > last)               ||
+                      (memcmp(text + stop,
+                              " / ",
+                              3u) != 0) ) )
+            {
+                ++stop;
+            }
+
+            // a piece that is the name, on a line with more than one
+            if ( (stop - piece == _length)       &&
+                 (stop - first != last - first)  &&
+                 (memcmp(text + piece,
+                         _name,
+                         _length) == 0) )
+            {
+                return true;
+            }
+
+            piece = stop + 3u;
+        }
+
         // a member defined outside its class is named with its class,
         // `integer_value::to_string`, and an operator with its symbol,
         // `integer_value::operator+=`
@@ -891,6 +925,21 @@ d_internal_comment_line_is(
                      _length) == 0)  &&
              (text[last - _length - 1u] == ':')                    &&
              (text[last - _length - 2u] == ':') )
+        {
+            return true;
+        }
+
+        // a destructor with its tilde, `~integer_value`, and with its class,
+        // `integer_value::~integer_value`
+        if ( (last - first > _length)                    &&
+             (memcmp(text + last - _length,
+                     _name,
+                     _length) == 0)                      &&
+             (text[last - _length - 1u] == '~')          &&
+             ( (last - first == _length + 1u)          ||
+               ( (last - first > _length + 3u)       &&
+                 (text[last - _length - 2u] == ':')  &&
+                 (text[last - _length - 3u] == ':') ) ) )
         {
             return true;
         }
@@ -995,10 +1044,13 @@ d_internal_documented(
  *
  * @note Groups within the declarator (`[3]`, a parameter list) are passed
  *       over whole; a top-level `,` or `;`, or a closer, ends the declarator.
+ *       In C++ a `(` or `{` right after the name initializes it too:
+ *       `const DClient c(_key);`, `DSpan s{data, size};`.
  *
  * @param[in] _build  the build.
  * @param[in] _at     the declared name's token.
- * @return `true` if a top-level `=` follows before the declarator ends.
+ * @return `true` if a top-level `=` follows before the declarator ends, or,
+ *         in C++, a group opens right after the name.
  */
 static
 bool
@@ -1007,6 +1059,8 @@ d_internal_initialized(
     uint32_t                        _at
 )
 {
+    bool first = true;
+
     for (uint32_t at = _at + 1u; at < (uint32_t)_build->count; ++at)
     {
         const struct dj_token* const token   = &_build->tokens[at];
@@ -1024,6 +1078,20 @@ d_internal_initialized(
         {
             return false;
         }
+
+        // in C++, parentheses or a brace right after the name initialize it
+        if ( (first)                            &&
+             (spelled)                          &&
+             ( (strcmp(spelled,
+                       "(") == 0) ||
+               (strcmp(spelled,
+                       "{") == 0) )             &&
+             (d_internal_is_cpp(_build)) )
+        {
+            return true;
+        }
+
+        first = false;
 
         // a nested group is part of the declarator
         if ( (d_syntax_is_opener(token->kind)) &&
@@ -1096,6 +1164,37 @@ d_internal_stem(
     *_out_length = end - start;
 
     return _path + start;
+}
+
+/**
+ * @brief Reports whether a path names a header: .h, .hh, .hpp or .hxx.
+ *
+ * @param[in] _path  the path, terminated.
+ * @return true for a header's name; false for any other.
+ */
+static
+bool
+d_internal_is_header_name(
+    const char* _path
+)
+{
+    const char* const dot = strrchr(_path,
+                                    '.');
+
+    // no extension, no header
+    if (!dot)
+    {
+        return false;
+    }
+
+    return ( (strcmp(dot,
+                     ".h") == 0)   ||
+             (strcmp(dot,
+                     ".hh") == 0)  ||
+             (strcmp(dot,
+                     ".hpp") == 0) ||
+             (strcmp(dot,
+                     ".hxx") == 0) );
 }
 
 /**
@@ -1330,11 +1429,15 @@ d_internal_emit_directive(
                                   &file_stem_length)
                 : NULL;
 
-            // a project header, in quotes, sharing the file's stem
-            if ( (!angle)                                  &&
-                 (file_stem)                               &&
-                 (header_stem_length == file_stem_length)  &&
-                 (header_stem_length > 0u)                 &&
+            // a project header, in quotes, sharing the file's stem: the
+            // first such in a source, since smtp.cpp's smtp.hpp is its own
+            // and the C kernel's smtp.h after it is not; a header has none
+            if ( (!angle)                                           &&
+                 (file_stem)                                        &&
+                 (!_build->corresponding)                           &&
+                 (!d_internal_is_header_name(_build->source->name)) &&
+                 (header_stem_length == file_stem_length)           &&
+                 (header_stem_length > 0u)                          &&
                  (memcmp(header_stem,
                          file_stem,
                          file_stem_length) == 0) )
@@ -1343,6 +1446,7 @@ d_internal_emit_directive(
                                            node,
                                            "corresponding",
                                            NULL);
+                _build->corresponding = true;
             }
         }
     }
@@ -1589,7 +1693,7 @@ d_internal_extern_indents(
  *         `namespace` block (d_internal_namespace_indents), an `extern "C"`
  *         block (d_internal_extern_indents) or a namespace macro
  *         (d_internal_macro_scopes). A block down a case is parse's to count
- *         (lane F's F24).
+ *         (parse's decision 24).
  */
 static
 unsigned
@@ -1805,8 +1909,10 @@ d_internal_keyword_since(
     unsigned                           since   = 0u;
 
     // the dialect's keyword rows
-    for (size_t at = 0u; ( (dialect)                     &&
-                           (at < dialect->keyword_count) ); ++at)
+    for (size_t at = 0u;
+         ( (dialect)                     &&
+           (at < dialect->keyword_count) );
+         ++at)
     {
         const struct dj_lex_keyword* const row = &dialect->keywords[at];
 
@@ -1913,7 +2019,8 @@ d_internal_roman_value(
 
     // the usual spelling is the greedy one: each step as often as it fits,
     // largest first, and none more than three times
-    for (size_t which = 0u; which < (sizeof(values) / sizeof(values[0]));
+    for (size_t which = 0u;
+         which < (sizeof(values) / sizeof(values[0]));
          ++which)
     {
         const size_t length = strlen(letters[which]);
@@ -2975,10 +3082,12 @@ d_internal_param_count(
 /**
  * @brief Gathers a function definition's body facts in one scan of the body.
  *
- * Nesting counts braces opened inside the body, so a statement directly in
- * it is at level zero; the split test looks for any item beginning in the
- * body that sits inside a conditional, which is the shape the guide's
- * Conditional Compilation section forbids.
+ * Nesting counts the braces an item begins inside, from the body, so a
+ * statement directly in it is at level zero.  It is read where an item
+ * begins, not at every token: an initializer's braces, `= {0}`, hold no
+ * item, and are no level of the guide's Brace nesting.  The split test looks
+ * for any item beginning in the body that sits inside a conditional, which is
+ * the shape the guide's Conditional Compilation section forbids.
  *
  * @param[in]  _build      the build.
  * @param[in]  _k          the function definition's item index.
@@ -3016,8 +3125,16 @@ d_internal_fn_facts(
 
     for (uint32_t at = body + 1u; at < end; ++at)
     {
-        const uint32_t depth = _build->depth[at] - _build->depth[body] - 1u;
         const uint32_t owner = _build->items.item_of[at];
+
+        // only where an item begins: nothing else is a level
+        if ( (owner == D_SYNTAX_NONE) ||
+             (_build->items.items[owner].first != at) )
+        {
+            continue;
+        }
+
+        const uint32_t depth = _build->depth[at] - _build->depth[body] - 1u;
 
         // the deepest nesting so far
         if (depth > _out_facts->nesting)
@@ -3026,9 +3143,7 @@ d_internal_fn_facts(
         }
 
         // an item that begins here inside a conditional splits the body
-        if ( (owner != D_SYNTAX_NONE)                     &&
-             (_build->items.items[owner].first == at)     &&
-             (_build->items.items[owner].pp_depth > 0u) )
+        if (_build->items.items[owner].pp_depth > 0u)
         {
             _out_facts->pp_split = true;
         }
@@ -3406,9 +3521,9 @@ d_internal_contract(
  *         `D_NORETURN`; false otherwise.
  *
  * Parse's items carry no such flag, and which spellings count is the
- * checker's to say, so the head is read here (lane F, 11-05). Only the tokens
- * before the declared name are read: every spelling stands there, and a
- * parameter named `noreturn` says nothing about its function.
+ * checker's to say, so the head is read here (agreed with parse, 2026.11.05).
+ * Only the tokens before the declared name are read: every spelling stands
+ * there, and a parameter named `noreturn` says nothing about its function.
  */
 static
 bool
@@ -4405,7 +4520,7 @@ d_internal_release(
  * @brief Recognizes a grouped build's items.
  *
  * In C++, djinterp's namespace macros open and close namespaces as the
- * keyword does, so parse is told their spellings (D_INTERNAL_SCOPE_MACROS).
+ * keyword does, so parse is told their spellings (dj_internal_scope_macros).
  *
  * @param[in,out] _build  the build, lexed and grouped.
  * @return true when the items were recognized, false if memory ran out.
@@ -4421,7 +4536,7 @@ d_internal_recognize(
                                      &_build->groups,
                                      _build->source->text,
                                      (d_internal_is_cpp(_build))
-                                         ? &D_INTERNAL_SCOPE_MACROS
+                                         ? &dj_internal_scope_macros
                                          : NULL,
                                      &_build->items);
 }

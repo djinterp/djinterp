@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]           container_multiplicity_traits_tests_signals.cpp
 *
-*   Section I - the structural signals the verdict is read from: the
+*   Section 1 - the structural signals the verdict is read from: the
 * countability guard (a value_type AND a const size()), the closed-interval
 * signal (static lower_bound / upper_bound), the unique-insert signal (a single-
 * element insert returning a `.second`), and the opt-in `DMultiplicity` constant.
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_multiplicity_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

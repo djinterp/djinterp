@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/c/functional/transducer.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -317,8 +317,8 @@ d_transducer_tap(
  * @param[in]     _count       the number of stages; 0 makes the chain the
  *                             identity.
  * @param[in]     _sink        the terminal reducer.
- * @return A boolean value corresponding to either: - true, if the chain was
- *         initialised, or - false, if the parameters were unusable.
+ * @return `true` if the chain was initialised; `false` if the parameters were
+ *         unusable.
  */
 bool
 d_transducer_init(
@@ -346,8 +346,7 @@ d_transducer_reset(
  *        stage it claims must carry a step.
  *
  * @param[in] _transducer  the chain to inspect; may be NULL.
- * @return A boolean value corresponding to either: - true, if the chain is
- *         drivable, or - false, otherwise.
+ * @return `true` if the chain is drivable, `false` otherwise.
  */
 bool
 d_transducer_is_valid(
@@ -412,8 +411,8 @@ d_reducer_from_array_sink(
  * @param[in]     _capacity      the number of values the array can hold.
  * @param[in]     _element_size  the stride between slots in bytes; must be
  *                               non-zero.
- * @return A boolean value corresponding to either: - true, if the sink was
- *         initialised, or - false, if the parameters were unusable.
+ * @return `true` if the sink was initialised; `false` if the parameters were
+ *         unusable.
  */
 bool
 d_array_sink_init(

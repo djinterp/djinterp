@@ -1,30 +1,58 @@
 /*******************************************************************************
 * djinterp [container]                                         node_iterator.hpp
 *
-* Generic node iterators:
-* Provides constexpr-friendly, trait-driven iterators for polymorphic
-* and variant-based node topologies. Relies on value-semantic
-* polymorphism (std::variant) and policy-driven state management to
-* achieve zero-cost abstractions over complex graphs.
+* Policy-driven iterators over variant-based node arenas.
+*   Provides constexpr-friendly, trait-driven iterators for polymorphic and
+* variant-based node topologies. Relies on value-semantic polymorphism
+* (std::variant) and policy-driven state management to achieve zero-cost
+* abstractions over complex graphs.
+*   Traversal policies:
+*     - dfs_policy         - depth-first (pre-order) via LIFO stack
+*     - bfs_policy         - breadth-first (level-order) via FIFO queue
+*     - post_order_policy  - depth-first post-order via dual-stack
+*   Iterator types:
+*     - arena_iterator       - mutable forward iterator over variant arenas
+*     - const_arena_iterator - const forward iterator over variant arenas
 *
-* TRAVERSAL POLICIES:
-*   - dfs_policy     — depth-first (pre-order) via LIFO stack
-*   - bfs_policy     — breadth-first (level-order) via FIFO queue
-*   - post_order_policy — depth-first post-order via dual-stack
+* HOW TO USE
+* ----------
+*   Include it and walk an arena with DArenaIterator or DConstArenaIterator,
+* choosing DDfsPolicy, DBfsPolicy or DPostOrderPolicy for the order.
 *
-* ITERATOR TYPES:
-*   - arena_iterator       — mutable forward iterator over variant arenas
-*   - const_arena_iterator — const forward iterator over variant arenas
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/node/node_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
-#ifndef DJINTERP_CONTAINER_NODE_NODE_ITERATOR_HPP
-#define DJINTERP_CONTAINER_NODE_NODE_ITERATOR_HPP 1
+/*
+TABLE OF CONTENTS
+=================
+1.  TRAVERSAL POLICIES
+    ------------------
+2.  ITERATOR STATE WRAPPERS
+    -----------------------
+3.  ARENA ITERATOR
+    --------------
+    1.  constructors
+    2.  element access
+    3.  traversal
+    4.  comparison
+4.  CONVENIENCE ALIASES
+    -------------------
+*/
+
+#ifndef DJINTERP_CONTAINER_NODE_ITERATOR_HPP
+#define DJINTERP_CONTAINER_NODE_ITERATOR_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -33,19 +61,19 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <iterator>
-#include <variant>
-#include <vector>
+#include <iterator>  // std::forward_iterator_tag
+#include <variant>   // std::visit
+#include <vector>    // std::vector
 // djinterp
-#include "../../djinterp.hpp"
-#include "node_common.hpp"
+#include "../../djinterp.hpp"  // framework root
+#include "node_common.hpp"     // is_dynamic_node
 
 
 NS_DJINTERP
 
-    // =========================================================================
-    // I.   TRAVERSAL POLICIES
-    // =========================================================================
+    //==========================================================================
+    // 1.  TRAVERSAL POLICIES
+    //==========================================================================
 
     // DDfsPolicy
     //   struct: Depth-First Search (pre-order) policy. State requirement: LIFO
@@ -72,6 +100,7 @@ NS_DJINTERP
                 }
             }
             // Future extension: handle DTupleNode heterogeneous extraction
+            return;
         }
 
         template<typename State>
@@ -92,8 +121,7 @@ NS_DJINTERP
 
     // DBfsPolicy
     //   struct: Breadth-First Search (level-order) policy. State requirement:
-    // FIFO queue. Implemented via vector with a read-head for constexpr
-    // safety.
+    // FIFO queue. Implemented via vector with a read-head for constexpr safety.
     struct DBfsPolicy
     {
         template<typename State,
@@ -113,6 +141,7 @@ NS_DJINTERP
                     _state.m_queue.push_back(edge);
                 }
             }
+            return;
         }
 
         template<typename State>
@@ -155,6 +184,7 @@ NS_DJINTERP
                     _state.m_work.push_back(edge);
                 }
             }
+            return;
         }
 
         // build_output
@@ -179,6 +209,7 @@ NS_DJINTERP
                     extract(concrete_node, _state);
                 }, _arena.at(id));
             }
+            return;
         }
 
         template<typename State>
@@ -197,15 +228,14 @@ NS_DJINTERP
     // old name, until 0.9.0-rc.1
     using post_order_policy = DPostOrderPolicy;
 
-    // =========================================================================
-    // II.  ITERATOR STATE WRAPPERS
-    // =========================================================================
+    //==========================================================================
+    // 2.  ITERATOR STATE WRAPPERS
+    //==========================================================================
 
     NS_INTERNAL
 
         // bfs_state
-        //   struct: BFS requires a read-head to simulate a queue with a
-        // vector.
+        //   struct: BFS requires a read-head to simulate a queue with a vector.
         template<typename IndexType>
         struct bfs_state
         {
@@ -240,9 +270,9 @@ NS_DJINTERP
 
     NS_END  // internal
 
-    // =========================================================================
-    // III. ARENA ITERATOR
-    // =========================================================================
+    //==========================================================================
+    // 3.  ARENA ITERATOR
+    //==========================================================================
 
     // DArenaIterator
     //   class: a stateful, forward iterator that traverses an external arena
@@ -256,8 +286,8 @@ NS_DJINTERP
     //   IsConst — when true, yields const references
     template<typename ArenaType,
              typename ValueType,
-             typename Policy   = DDfsPolicy,
-             bool     IsConst = false>
+             typename Policy    = DDfsPolicy,
+             bool     IsConst   = false>
     class DArenaIterator
     {
     public:
@@ -293,10 +323,8 @@ NS_DJINTERP
             static_cast<index_type>(-1);
 
     public:
-        // -----------------------------------------------------------------
-        // constructors
-        // -----------------------------------------------------------------
-
+        // 3.1    constructors
+        //----------------------------------------------------------------------
         // arena_iterator
         //   constructor: default. Constructs an end() iterator.
         D_CONSTEXPR
@@ -308,8 +336,10 @@ NS_DJINTERP
         // arena_iterator
         //   constructor: constructs from an arena and a starting root ID.
         D_CONSTEXPR
-        DArenaIterator(arena_ptr  _arena,
-                       index_type _root_id)
+        DArenaIterator(
+            arena_ptr  _arena,
+            index_type _root_id
+        )
             : m_arena(_arena),
               m_current_id(_root_id)
         {
@@ -343,34 +373,36 @@ NS_DJINTERP
             }
         }
 
-        // -----------------------------------------------------------------
-        // element access
-        // -----------------------------------------------------------------
-
-        D_CONSTEXPR reference operator*() const
+        // 3.2    element access
+        //----------------------------------------------------------------------
+        D_CONSTEXPR
+        reference operator*() const
         {
             return std::visit([](auto& node) -> reference {
                 return node.data();
             }, m_arena->at(m_current_id));
         }
 
-        D_CONSTEXPR pointer operator->() const
+        D_CONSTEXPR
+        pointer operator->() const
         {
             return &operator*();
         }
 
-        // -----------------------------------------------------------------
-        // traversal
-        // -----------------------------------------------------------------
-
-        D_CONSTEXPR DArenaIterator& operator++()
+        // 3.3    traversal
+        //----------------------------------------------------------------------
+        D_CONSTEXPR
+        DArenaIterator& operator++()
         {
             m_advance();
 
             return *this;
         }
 
-        D_CONSTEXPR DArenaIterator operator++(int)
+        D_CONSTEXPR
+        DArenaIterator operator++(
+            int
+        )
         {
             DArenaIterator tmp = *this;
             m_advance();
@@ -378,24 +410,33 @@ NS_DJINTERP
             return tmp;
         }
 
-        // -----------------------------------------------------------------
-        // comparison
-        // -----------------------------------------------------------------
-
-        D_CONSTEXPR friend bool operator==(const DArenaIterator& _a,
-                                           const DArenaIterator& _b)
+        // 3.4    comparison
+        //----------------------------------------------------------------------
+        D_CONSTEXPR
+        friend
+        bool operator==(
+            const DArenaIterator& _a,
+            const DArenaIterator& _b
+        )
         {
             return (_a.m_current_id == _b.m_current_id);
         }
 
-        D_CONSTEXPR friend bool operator!=(const DArenaIterator& _a,
-                                           const DArenaIterator& _b)
+        D_CONSTEXPR
+        friend
+        bool operator!=(
+            const DArenaIterator& _a,
+            const DArenaIterator& _b
+        )
         {
             return !(_a == _b);
         }
 
     private:
-        D_CONSTEXPR void m_push_to_state(index_type _id)
+        D_CONSTEXPR
+        void m_push_to_state(
+            index_type _id
+        )
         {
             if constexpr (std::is_same_v<Policy, DBfsPolicy>)
             {
@@ -409,9 +450,11 @@ NS_DJINTERP
             {
                 m_state.push_back(_id);
             }
+            return;
         }
 
-        D_CONSTEXPR void m_advance()
+        D_CONSTEXPR
+        void m_advance()
         {
             if constexpr (std::is_same_v<Policy, DPostOrderPolicy>)
             {
@@ -441,6 +484,7 @@ NS_DJINTERP
                     Policy::extract(concrete_node, m_state);
                 }, m_arena->at(m_current_id));
             }
+            return;
         }
 
         arena_ptr  m_arena;
@@ -451,13 +495,14 @@ NS_DJINTERP
     // old name, until 0.9.0-rc.1
     template<typename ArenaType,
              typename ValueType,
-             typename Policy   = DDfsPolicy,
-             bool     IsConst = false>
-    using arena_iterator = DArenaIterator<ArenaType, ValueType, Policy, IsConst>;
+             typename Policy    = DDfsPolicy,
+             bool     IsConst   = false>
+    using arena_iterator =
+        DArenaIterator<ArenaType, ValueType, Policy, IsConst>;
 
-    // =========================================================================
-    // IV.  CONVENIENCE ALIASES
-    // =========================================================================
+    //==========================================================================
+    // 4.  CONVENIENCE ALIASES
+    //==========================================================================
 
     // DConstArenaIterator
     //   type: const variant of arena_iterator.
@@ -471,10 +516,11 @@ NS_DJINTERP
     template<typename ArenaType,
              typename ValueType,
              typename Policy = DDfsPolicy>
-    using const_arena_iterator = DConstArenaIterator<ArenaType, ValueType, Policy>;
+    using const_arena_iterator =
+        DConstArenaIterator<ArenaType, ValueType, Policy>;
 
 NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_NODE_NODE_ITERATOR_HPP
+#endif  // DJINTERP_CONTAINER_NODE_ITERATOR_HPP

@@ -47,7 +47,8 @@
                                            // d_internal_math_abs_*, _nan_*
 #include "../../core/float_order.h"        // d_internal_math_binade_of_*,
                                            // _pow2_*
-#include "../../core/math_common.h"        // D_MATH_FN, D_MATH_FN_KERNEL
+#include "../../core/math_common.h"        // D_CONSTEXPR_CPP14_INLINE,
+                                           // D_MATH_FN_KERNEL
 #include "../vector/vector.h"              // d_internal_vector_acc_*: the
                                            // compensated
                                            // sums
@@ -75,7 +76,7 @@
 // d_internal_complex_matrix_abs_lib_dbl
 //   |_z|, the modulus, by d_internal_decomp_hypot_dbl: neither
 // overflowing nor underflowing on the way, the same bits in both bodies.
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_complex_matrix_abs_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -110,7 +111,7 @@ d_internal_complex_matrix_abs_dbl(
 // |x|) / 2), each half taken first, then (t, y / (2 t)) where x >= 0, else
 // (|y| / (2 t), +-t) with y's sign - on the core's real roots, the same bits
 // in both bodies; 0 for 0.
-D_MATH_FN_RT struct dj_complex_dbl
+D_INLINE struct dj_complex_dbl
 d_internal_complex_matrix_sqrt_lib_dbl(
     struct dj_complex_dbl _z
 )
@@ -172,7 +173,7 @@ d_internal_complex_matrix_sqrt_dbl(
 //   sqrt(_x^2 + _y^2 + _z^2), as LAPACK's dlapy3: the largest magnitude
 // times the root of the sum of the squared ratios to it; the sum of the
 // magnitudes where that is zero.
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_complex_matrix_hypot3_lib_dbl(
     double _x,
     double _y,

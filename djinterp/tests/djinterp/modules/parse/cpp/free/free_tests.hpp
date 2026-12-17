@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/free/free_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_FREE_TESTS_
@@ -56,9 +56,9 @@ NS_TESTING
 ///                I.   PARSE VOCABULARY (aliases)                          ///
 ///////////////////////////////////////////////////////////////////////////////
 
-using ::djinterp::parse::parse_state;
-using ::djinterp::parse::parse_result;
-using ::djinterp::parse::parser;
+using ::djinterp::parse::DParseState;
+using ::djinterp::parse::DParseResult;
+using ::djinterp::parse::DParser;
 using ::djinterp::parse::DParseStatusFailure;
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -70,13 +70,13 @@ using ::djinterp::parse::DParseStatusFailure;
 // returning its parse_result.  Erases through a parser<R,E> handle so every
 // stratum wrapper is driven the same way.
 template<typename _P>
-parse_result<typename _P::result_type> run(
+DParseResult<typename _P::result_type> run(
     const _P&          _p,
     const std::string& _in
 )
 {
-    parser<typename _P::result_type, typename _P::input_type> _handle(_p);
-    parse_state<char> _st(_in.data(), _in.size(), 0);
+    DParser<typename _P::result_type, typename _P::input_type> _handle(_p);
+    DParseState<char> _st(_in.data(), _in.size(), 0);
 
     return _handle.parse(_st);
 }
@@ -90,13 +90,13 @@ std::size_t run_pos(
     const std::string& _in
 )
 {
-    parser<typename _P::result_type, typename _P::input_type> _handle(_p);
-    parse_state<char> _st(_in.data(), _in.size(), 0);
+    DParser<typename _P::result_type, typename _P::input_type> _handle(_p);
+    DParseState<char> _st(_in.data(), _in.size(), 0);
 
     // only how far it read is wanted here, not what it read
     (void)_handle.parse(_st);
 
-    return _st.offset;
+    return _st.m_offset;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -106,69 +106,69 @@ std::size_t run_pos(
 // atom_val
 //   parser: always succeeds with _v, consuming no input.
 template<typename _R>
-parser<_R, char> atom_val(
+DParser<_R, char> atom_val(
     _R _v
 )
 {
-    return parser<_R, char>(
-        [_v](parse_state<char>& /*_s*/) -> parse_result<_R>
+    return DParser<_R, char>(
+        [_v](DParseState<char>& /*_s*/) -> DParseResult<_R>
         {
-            return parse_result<_R>(_v);
+            return DParseResult<_R>(_v);
         });
 }
 
 // atom_char
 //   parser: consumes one element iff it equals _c; fails otherwise.
 inline
-parser<char, char> atom_char(
+DParser<char, char> atom_char(
     char _c
 )
 {
-    return parser<char, char>(
-        [_c](parse_state<char>& _s) -> parse_result<char>
+    return DParser<char, char>(
+        [_c](DParseState<char>& _s) -> DParseResult<char>
         {
             if ((!_s.at_end()) && (*_s.current() == _c))
             {
                 char _d = *_s.current();
                 _s.advance();
-                return parse_result<char>(_d);
+                return DParseResult<char>(_d);
             }
 
-            return parse_result<char>::make_error(
-                DParseStatusFailure, _s.offset, "atom_char: mismatch");
+            return DParseResult<char>::make_error(
+                DParseStatusFailure, _s.m_offset, "atom_char: mismatch");
         });
 }
 
 // atom_any
 //   parser: consumes one element (any) and returns it; fails at end of input.
 inline
-parser<char, char> atom_any()
+DParser<char, char> atom_any()
 {
-    return parser<char, char>(
-        [](parse_state<char>& _s) -> parse_result<char>
+    return DParser<char, char>(
+        [](DParseState<char>& _s) -> DParseResult<char>
         {
             if (!_s.at_end())
             {
                 char _d = *_s.current();
                 _s.advance();
-                return parse_result<char>(_d);
+                return DParseResult<char>(_d);
             }
 
-            return parse_result<char>::make_error(
-                DParseStatusFailure, _s.offset, "atom_any: end of input");
+            return DParseResult<char>::make_error(
+                DParseStatusFailure, _s.m_offset, "atom_any: end of input");
         });
 }
 
 // atom_fail
 //   parser: always fails without consuming input.
 template<typename _R>
-parser<_R, char> atom_fail()
+DParser<_R, char> atom_fail()
 {
-    return parser<_R, char>(
-        [](parse_state<char>& _s) -> parse_result<_R>
+    return DParser<_R, char>(
+        [](DParseState<char>& _s) -> DParseResult<_R>
         {
-            return parse_result<_R>::make_error(
-                DParseStatusFailure, _s.offset, "atom_fail");
+            return DParseResult<_R>::make_error(
+                DParseStatusFailure, _s.m_offset, "atom_fail");
         });
 }
 

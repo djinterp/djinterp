@@ -58,7 +58,7 @@ TABLE OF CONTENTS
                                                 // _round_pair_*
 #include "../../core/float_order.h"             // d_internal_math_pow2_*,
                                                 // _binade_of_*
-#include "../../core/math_common.h"             // D_MATH_FN
+#include "../../core/math_common.h"             // D_CONSTEXPR_CPP14_INLINE
 #include "../../../config/c/cfg_exponential.h"  // D_CFG_MATH_*_FAST
 // the parts before this one whose names it uses
 #include "./exponential_kernels.h"
@@ -84,7 +84,7 @@ TABLE OF CONTENTS
 //   +inf: HUGE_VAL, which C89 and C++98 both define and which is +inf wherever
 // the type has one - a constant, so that no overflow is evaluated to make it
 // (GCC refuses one in a constant expression).
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_infinity_ldbl(void)
 {
     return (long double)HUGE_VAL;
@@ -94,7 +94,7 @@ d_internal_math_infinity_ldbl(void)
 //   a kernel's (y + y_lo) 2^k (section 1.1 or 1.3), y within an ulp of
 // [1/sqrt(2), sqrt(2)], scaled by 2^k and rounded once to the family: +inf
 // past the largest finite value, +0 below half the least subnormal.
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_exp_scale_ldbl(
     struct dj_internal_math_exp_split_ldbl _split
 )
@@ -169,7 +169,7 @@ d_internal_math_exp_scale_ldbl(
 //   a positive, finite, nonzero _x as m 2^e with m in [1/sqrt(2), sqrt(2)],
 // exactly: a subnormal first scaled into the normal range, then the binade
 // found by its search (float_order.h).
-D_MATH_FN struct dj_internal_math_log_arg_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_log_arg_ldbl
 d_internal_math_log_arg_of_ldbl(
     long double _x
 )
@@ -199,7 +199,7 @@ d_internal_math_log_arg_of_ldbl(
 // once to the family. A result past the largest finite value is +inf, one
 // below half the least subnormal +0; NaN gives NaN. exp is the C library's.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_exp_pure_ldbl(
     long double _x
 )
@@ -227,7 +227,7 @@ d_internal_math_exp_pure_ldbl(
     return d_internal_math_exp_scale_ldbl(d_internal_math_exp_split_of_ldbl(x));
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_exp_lib_ldbl(
     long double _x
 )
@@ -269,7 +269,7 @@ d_math_exp_ldbl(
 // rounded once to the family. log(1) is +0, log(+-0) is -inf, +inf stays
 // +inf, and a negative value or NaN gives NaN. log is the C library's.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_log_pure_ldbl(
     long double _x
 )
@@ -303,7 +303,7 @@ d_internal_math_log_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_log_lib_ldbl(
     long double _x
 )
@@ -347,7 +347,7 @@ d_math_log_ldbl(
 // library's, from C++11 in C++; C++ before it has none, and there exp2 is
 // exp2_pure.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_exp2_pure_ldbl(
     long double _x
 )
@@ -376,7 +376,7 @@ d_internal_math_exp2_pure_ldbl(
         d_internal_math_exp2_split_of_ldbl(x));
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_exp2_lib_ldbl(
     long double _x
 )
@@ -423,7 +423,7 @@ d_math_exp2_ldbl(
 // +inf, and a negative value or NaN gives NaN. log2 and log10 are the C
 // library's; C++ before C++11 has no log2, and there log2 is log2_pure.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_log2_pure_ldbl(
     long double _x
 )
@@ -457,7 +457,7 @@ d_internal_math_log2_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_log2_lib_ldbl(
     long double _x
 )
@@ -494,7 +494,7 @@ d_math_log2_ldbl(
 #endif  // D_MATH_OURS
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_log10_pure_ldbl(
     long double _x
 )
@@ -528,7 +528,7 @@ d_internal_math_log10_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_log10_lib_ldbl(
     long double _x
 )
@@ -571,7 +571,7 @@ d_math_log10_ldbl(
 // stays +inf, -1 gives -inf, and a value below -1 or NaN gives NaN. log1p is
 // the C library's; C++ before C++11 has none, and there log1p is log1p_pure.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_log1p_pure_ldbl(
     long double _x
 )
@@ -602,7 +602,7 @@ d_internal_math_log1p_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_log1p_lib_ldbl(
     long double _x
 )
@@ -648,7 +648,7 @@ d_math_log1p_ldbl(
 // -1, -inf among them; NaN gives NaN. expm1 is the C library's; C++ before
 // C++11 has none, and there expm1 is expm1_pure.
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_expm1_pure_ldbl(
     long double _x
 )
@@ -684,7 +684,7 @@ d_internal_math_expm1_pure_ldbl(
     }
 }
 
-D_MATH_FN_RT long double
+D_INLINE long double
 d_internal_math_expm1_lib_ldbl(
     long double _x
 )

@@ -1,68 +1,71 @@
 /*******************************************************************************
 * djinterp [functional]                                              functor.hpp
 *
-* Functor protocol and the generic functorial map (C++).
-*   A functor here is a type constructor F<T> - a context holding values of
-* type T - together with one operation, map : (T -> U) -> F<T> -> F<U>, that
-* applies a plain function to the contained value(s) without disturbing the
-* surrounding context. maybe<T>, result<T, E>, lazy views, and producers are
-* all functors; this header gives that shared shape a single name so generic
-* code can map over any of them with one call, functor_map.
-*
+* Functors: mapping a function over a context, with functor_map.
+*   A functor here is a type constructor F<T> - a context holding values of type
+* T - together with one operation, map : (T -> U) -> F<T> -> F<U>, that applies
+* a plain function to the contained value(s) without disturbing the surrounding
+* context. maybe<T>, result<T, E>, lazy views, and producers are all functors;
+* this header gives that shared shape a single name so generic code can map over
+* any of them with one call, functor_map.
 *   Because C++ has no native type classes, a functor is recognized by
 * specializing functor_traits<F> with the map operation (and the inner
 * value_type). A concrete context that already exposes a .map() supplies a
 * one-line specialization; a context whose mapped type depends on the mapping
 * function (a view, a producer) specializes the same protocol and lets the
-* return type follow from the call. Specializations live in the concrete
-* type's own header, exactly as the monad_traits specializations do.
-*
+* return type follow from the call. Specializations live in the concrete type's
+* own header, exactly as the monad_traits specializations do.
 *   Every monad is a functor. Rather than make each monad re-state that, this
 * header carries a single blanket specialization (keyed on is_monad) that
 * derives map from monad_map - so maybe, result, and any future monad are
 * functors automatically, with no per-type wiring. functor.hpp therefore
-* references monad.hpp for that bridge; the two are sibling protocol headers
-* in the monadic layer.
-*
-*   The structural traits and the C++20 Functor concept in Section 0 describe
+* references monad.hpp for that bridge; the two are sibling protocol headers in
+* the monadic layer.
+*   The structural traits and the C++20 Functor concept in section 2 describe
 * the protocol vocabulary - functor-ness, the inner value type, and whether a
-* given (functor, function) pair is mappable - so generic code can constrain
-* and introspect without first naming a concrete functor.
+* given (functor, function) pair is mappable - so generic code can constrain and
+* introspect without first naming a concrete functor.
 *
-* USAGE:
-*   maybe<int> m = just(21);
-*   auto n = functor_map(m, [](int v) { return v * 2; });   // maybe<int> -> 42
+* HOW TO USE
+* ----------
+*   Include it and map with functor_map(fa, f); every monad is a functor
+* already, and other types specialize functor_traits.
+*     maybe<int> m = just(21);
+*     auto n = functor_map(m, [](int v) { return v * 2; });  // just(42)
 *
-*   // generic over ANY functor: maybe, result, view, producer, ...
-*   template<typename F, typename Fn>
-*   auto bump(F&& _fa, Fn _fn)
-*       -> decltype(functor_map(std::forward<F>(_fa), _fn))
-*   {
-*       return functor_map(std::forward<F>(_fa), _fn);
-*   }
+*     // generic over ANY functor: maybe, result, view, producer, ...
+*     template<typename F, typename Fn>
+*     auto bump(F&& _fa, Fn _fn)
+*         -> decltype(functor_map(std::forward<F>(_fa), _fn))
+*     {
+*         return functor_map(std::forward<F>(_fa), _fn);
+*     }
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/functor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
-      ---------------------------------------------
-
-I.    FUNCTOR PROTOCOL
-      ----------------
-      1.    functor_traits<F>                       (primary, undefined)
-      2.    functor_traits<F> [monad bridge]        (every monad is a functor)
-      3.    is_functor<T>                           (detection trait)
-
-II.   GENERIC FUNCTOR OPERATIONS
-      --------------------------
-      1.    functor_map                             (fmap, the one operation)
+1.  FUNCTOR PROTOCOL
+    ----------------
+2.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
+    ---------------------------------------------
+3.  GENERIC FUNCTOR OPERATIONS
+    --------------------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_FUNCTOR_HPP
@@ -75,19 +78,20 @@ II.   GENERIC FUNCTOR OPERATIONS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::decay, std::true_type, std::false_type
+#include <utility>      // std::forward, std::declval
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // void_t
-#include "./monad.hpp"
+#include "./monad.hpp"               // monad_map, is_monad, monad_rebind
 
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    FUNCTOR PROTOCOL                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  FUNCTOR PROTOCOL
+//==============================================================================
 
 // functor_traits
 //   trait: primary template, undefined by default. Each concrete
@@ -153,7 +157,10 @@ NS_INTERNAL
     {
     private:
         template<typename T>
-        static auto m_test(int)
+        static
+        auto m_test(
+            int
+        )
             -> decltype(
                 typename functor_traits<T>::is_specialized{},
                 std::true_type{});
@@ -176,8 +183,7 @@ NS_END  // internal
 template<typename Type>
 struct is_functor
     : internal::is_functor_helper<typename std::decay<Type>::type>::type
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_functor_v
@@ -186,9 +192,10 @@ template<typename Type>
 static constexpr bool is_functor_v = is_functor<Type>::value;
 #endif
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
+//==============================================================================
 //   Self-contained detection vocabulary for the functor protocol, built on
 // the core ::void_t SFINAE sink declared in djinterp.hpp. is_functor (above,
 // kept where the protocol is introduced) answers "does a functor_traits
@@ -248,9 +255,10 @@ struct functor_value_type
 template<typename Functor>
 using functor_value_type_t = typename functor_value_type<Functor>::type;
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   GENERIC FUNCTOR OPERATIONS                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  GENERIC FUNCTOR OPERATIONS
+//==============================================================================
 //   DUAL DOMAIN. functor_map is D_CONSTEXPR and delegates to
 // functor_traits<F>::map. For a monad context it folds exactly where monad_map
 // does (compile time under C++20 over a carrier-holding maybe / result, runtime
@@ -268,10 +276,15 @@ template<typename Functor,
          typename Function>
 D_NODISCARD
 D_CONSTEXPR
-auto functor_map(
+auto
+functor_map(
     Functor&&  _fa,
     Function&& _function
-) -> decltype(functor_traits<typename std::decay<Functor>::type>::map( std::forward<Functor>(_fa), std::forward<Function>(_function)))
+)
+-> decltype(
+    functor_traits<typename std::decay<Functor>::type>::map(
+        std::forward<Functor>(_fa),
+        std::forward<Function>(_function)))
 {
     return functor_traits<typename std::decay<Functor>::type>::map(
         std::forward<Functor>(_fa),

@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/event/event_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -373,21 +373,18 @@ NS_INTERNAL
         F&&    _f,
         Tuple& _t
     )
-        -> decltype(apply_impl(
-                        std::forward<F>(_f),
-                        _t,
-                        make_index_sequence<
-                            std::tuple_size<
-                                typename std::remove_reference<Tuple>::type
-                            >::value>{}))
+        -> decltype(apply_impl(std::forward<F>(_f),
+                               _t,
+                               make_index_sequence<std::tuple_size<
+                                   typename std::remove_reference<Tuple>::type
+                               >::value>{}))
     {
-        return apply_impl(
-                   std::forward<F>(_f),
-                   _t,
-                   make_index_sequence<
-                       std::tuple_size<
-                           typename std::remove_reference<Tuple>::type
-                       >::value>{});
+        return apply_impl(std::forward<F>(_f),
+                          _t,
+                          make_index_sequence<
+                              std::tuple_size<
+                                  typename std::remove_reference<Tuple>::type
+                              >::value>{});
     }
 
 NS_END  // internal

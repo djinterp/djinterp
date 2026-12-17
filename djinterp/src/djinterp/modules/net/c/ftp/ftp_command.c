@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_command.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_command.h"  // corresponding header
 // std
@@ -286,9 +286,9 @@ d_ftp_command_format_raw(
                                                             : 0u;
     const struct dj_pack_text argument        = { _argument,
                                                  argument_length };
-    const bool                verb_ok         = d_ftp_internal_is_verb(
-                                                    _verb,
-                                                    verb_length);
+    const bool                verb_ok         =
+        d_ftp_internal_is_verb(_verb,
+                               verb_length);
     const bool                breaks          = d_net_line_has_break(argument);
 
     // a well-formed verb, and no line break to smuggle in a second command

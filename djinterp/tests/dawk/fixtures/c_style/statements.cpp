@@ -8,7 +8,9 @@ struct d_counter
     d_counter()
     {}
 
-    void bump(int amount)
+    void bump(
+        int amount
+    )
     {
         if (amount > 0) m_count += amount;
         m_count += 1;

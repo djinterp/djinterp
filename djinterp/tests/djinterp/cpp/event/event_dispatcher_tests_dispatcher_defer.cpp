@@ -15,11 +15,11 @@
 * path:      /tests/djinterp/cpp/event/event_dispatcher_tests_dispatcher_defer.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "event_dispatcher_tests.hpp"
+#include "event_dispatcher_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

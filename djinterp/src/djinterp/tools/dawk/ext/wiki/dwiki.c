@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // corresponding header
 // std
@@ -23,7 +23,7 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/text/text_region.h"  // markers
 #include "./dwiki_driver.h"  // dj_wiki_driver
-#include "./dwiki_tables.h"  // d_internal_dwiki_entities
+#include "./dwiki_tables.h"  // dj_internal_dwiki_entities
 
 
 // D_INTERNAL_BEGIN
@@ -450,7 +450,7 @@ d_wiki_is_punctuation(
         return d_internal_is_ascii_punctuation(_character);
     }
 
-    return d_internal_in_ranges(d_internal_dwiki_punctuation,
+    return d_internal_in_ranges(dj_internal_dwiki_punctuation,
                                 D_INTERNAL_DWIKI_PUNCTUATION_COUNT,
                                 _character);
 }
@@ -474,7 +474,7 @@ d_wiki_is_space(
                  (_character == '\r') );
     }
 
-    return d_internal_in_ranges(d_internal_dwiki_space,
+    return d_internal_in_ranges(dj_internal_dwiki_space,
                                 D_INTERNAL_DWIKI_SPACE_COUNT,
                                 _character);
 }
@@ -500,7 +500,7 @@ d_wiki_is_word(
                  (_character == '_') );
     }
 
-    return d_internal_in_ranges(d_internal_dwiki_word,
+    return d_internal_in_ranges(dj_internal_dwiki_word,
                                 D_INTERNAL_DWIKI_WORD_COUNT,
                                 _character);
 }
@@ -527,7 +527,7 @@ d_wiki_lower(
     for (size_t index = 0; index < D_INTERNAL_DWIKI_LOWERS_COUNT; ++index)
     {
         const struct dj_internal_dwiki_lower* const run =
-            &d_internal_dwiki_lowers[index];
+            &dj_internal_dwiki_lowers[index];
 
         // the runs are sorted, so one past the character ends the search
         if (run->first > _character)
@@ -687,10 +687,10 @@ d_wiki_entity(
     while (low < high)
     {
         const size_t middle = low + ((high - low) / 2u);
-        const int    order  = d_internal_compare_entity(
-            d_internal_dwiki_entities[middle].name,
-            &_text[1],
-            at - 1u);
+        const int    order  =
+            d_internal_compare_entity(dj_internal_dwiki_entities[middle].name,
+                                      &_text[1],
+                                      at - 1u);
 
         // the names after it, or those to its middle
         if (order < 0)
@@ -704,8 +704,8 @@ d_wiki_entity(
         else
         {
             (void)d_wiki_buffer_add_text(_out,
-                                         d_internal_dwiki_entities[middle]
-                                             .text);
+                                         dj_internal_dwiki_entities[middle]
+                                              .text);
 
             return at + 1u;
         }
@@ -733,10 +733,10 @@ d_wiki_emoji(
             (low < high) )
     {
         const size_t middle = low + ((high - low) / 2u);
-        const int    order  = d_internal_compare_entity(
-            d_internal_dwiki_emoji[middle].name,
-            _name,
-            _length);
+        const int    order  =
+            d_internal_compare_entity(dj_internal_dwiki_emoji[middle].name,
+                                      _name,
+                                      _length);
 
         // the names after it, or those to its middle
         if (order < 0)
@@ -750,7 +750,7 @@ d_wiki_emoji(
         else
         {
             return d_wiki_buffer_add_text(_out,
-                                          d_internal_dwiki_emoji[middle].text);
+                                          dj_internal_dwiki_emoji[middle].text);
         }
     }
 
@@ -1900,8 +1900,9 @@ d_internal_name_anchors(
     bool ok = true;
 
     // each heading's anchor from its title
-    for (size_t index = 0; ( (ok)                           &&
-                             (index < _wiki->heading_count) );
+    for (size_t index = 0;
+         ( (ok)                           &&
+           (index < _wiki->heading_count) );
          ++index)
     {
         struct dj_wiki_buffer   base    = { NULL, 0u, 0u, false };
@@ -1924,8 +1925,9 @@ d_internal_name_anchors(
 
     // each heading after the first, numbered by those before it that share
     // its anchor, the latest first, as each is numbered in its turn
-    for (size_t index = _wiki->heading_count; ( (ok)         &&
-                                                (index > 0u) );
+    for (size_t index = _wiki->heading_count;
+         ( (ok)         &&
+           (index > 0u) );
          --index)
     {
         struct dj_wiki_heading* const heading = &_wiki->headings[index - 1u];
@@ -1971,6 +1973,9 @@ d_internal_name_anchors(
  *
  * @param[in,out] _wiki  the records.
  * @return true when made; false when memory runs out.
+ *
+ * Long as the sections are counted, made from their headings, and each given
+ * its end, in three passes.
  */
 static
 bool
@@ -2715,8 +2720,10 @@ d_wiki_find_definition(
     }
 
     // the first definition of it
-    for (size_t index = 0; ( (found == D_WIKI_NONE) &&
-                             (index < _wiki->link_count) ); ++index)
+    for (size_t index = 0;
+         ( (found == D_WIKI_NONE) &&
+           (index < _wiki->link_count) );
+         ++index)
     {
         const struct dj_wiki_link* const link = &_wiki->links[index];
         struct dj_wiki_buffer            have = { NULL, 0u, 0u, false };
@@ -3001,8 +3008,10 @@ d_wiki_anchors(
            sizeof(page));
 
     // a heading for each line
-    for (const char* line = at; ( (ok)            &&
-                                  (*line != '\0') ); ++count)
+    for (const char* line = at;
+         ( (ok)            &&
+           (*line != '\0') );
+         ++count)
     {
         const char* const ending = strchr(line,
                                           '\n');
@@ -3017,8 +3026,10 @@ d_wiki_anchors(
                            (page.headings != NULL) );
 
     // each line's title
-    for (size_t index = 0; ( (ok)            &&
-                             (index < count) ); ++index)
+    for (size_t index = 0;
+         ( (ok)            &&
+           (index < count) );
+         ++index)
     {
         const char* const ending = strchr(at,
                                           '\n');
@@ -3036,8 +3047,10 @@ d_wiki_anchors(
                                     driver)) );
 
     // the anchors, one to a line
-    for (size_t index = 0; ( (ok)            &&
-                             (index < count) ); ++index)
+    for (size_t index = 0;
+         ( (ok)            &&
+           (index < count) );
+         ++index)
     {
         (void)d_wiki_buffer_add_text(_out,
                                      page.headings[index].anchor);
@@ -3046,8 +3059,10 @@ d_wiki_anchors(
     }
 
     // the titles and anchors go
-    for (size_t index = 0; ( (page.headings) &&
-                             (index < count) ); ++index)
+    for (size_t index = 0;
+         ( (page.headings) &&
+           (index < count) );
+         ++index)
     {
         free(page.headings[index].title);
         free(page.headings[index].anchor);

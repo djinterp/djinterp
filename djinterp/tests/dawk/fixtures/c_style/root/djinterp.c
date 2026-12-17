@@ -2,4 +2,4 @@
 #include "../../inc/djinterp/c/djinterp.h"  // corresponding header
 
 
-int d_root_fixture;
+int dj_root_fixture;

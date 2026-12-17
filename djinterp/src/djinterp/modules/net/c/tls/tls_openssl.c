@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/net/c/tls/tls_openssl.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // corresponding header
 // std
@@ -39,8 +39,9 @@
 #include "../../../../../../inc/djinterp/modules/net/env/tls/env_tls.h"  // D_ENV_TLS_*
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // dj_tls_engine
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint16_t,
-                                                     // uint32_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t,
+                                                             // uint16_t,
+                                                             // uint32_t
 
 #if ( (D_INTERNAL_TLS_OPENSSL == 1) &&                                         \
       (D_ENV_SSL_TRUST_STORE == D_ENV_SSL_TRUST_WINDOWS) )
@@ -548,12 +549,12 @@ d_internal_tls_openssl_set_versions(
     const struct dj_tls_plan* _plan
 )
 {
-    const long lowest  = SSL_CTX_set_min_proto_version(
-                             _library,
-                             (uint16_t)_plan->min_version);
-    const long highest = SSL_CTX_set_max_proto_version(
-                             _library,
-                             (uint16_t)_plan->max_version);
+    const long lowest  =
+        SSL_CTX_set_min_proto_version(_library,
+                                      (uint16_t)_plan->min_version);
+    const long highest =
+        SSL_CTX_set_max_proto_version(_library,
+                                      (uint16_t)_plan->max_version);
 
     // either end of the window refused
     if ( (lowest != 1)  ||
@@ -1057,9 +1058,8 @@ d_internal_tls_openssl_use_identity(
     }
     else
     {
-        status = d_internal_tls_openssl_use_pem_chain(
-                     _library,
-                     _config->certificate_pem);
+        status = d_internal_tls_openssl_use_pem_chain(_library,
+                                                      _config->certificate_pem);
     }
 
     // the key, likewise
@@ -1074,9 +1074,8 @@ d_internal_tls_openssl_use_identity(
     }
     else if (status == D_TLS_OK)
     {
-        status = d_internal_tls_openssl_use_pem_key(
-                     _library,
-                     _config->private_key_pem);
+        status = d_internal_tls_openssl_use_pem_key(_library,
+                                                    _config->private_key_pem);
     }
 
     // the key must belong to the certificate
@@ -1322,9 +1321,9 @@ d_internal_tls_openssl_configure(
 )
 {
     SSL_CTX* const    library = _context->library;
-    enum dj_tls_error status  = d_internal_tls_openssl_set_versions(
-                                    library,
-                                    &_context->plan);
+    enum dj_tls_error status  =
+        d_internal_tls_openssl_set_versions(library,
+                                            &_context->plan);
 
     d_internal_tls_openssl_set_verification(library,
                                             &_context->plan);

@@ -25,7 +25,7 @@ NEAREST_INTEGER_TEMPLATE = r"""
 //   true for a value that floor, ceil, trunc and round all leave as it is:
 // NaN, a zero, and from 2^(P-1) up, where every value is an integer - the
 // infinities among them. 2^(P-1) is 1 / @EPS@, exactly.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_@S@_own_integer(
     @T@ _x
 )
@@ -44,7 +44,7 @@ d_internal_math_@S@_own_integer(
 // where P - 1 <= W. Past 2^W - a quad's long double, or a family under a
 // 32-bit dj_math_umax - _a is taken W bits at a time from the top: each part
 // a whole multiple of a power of 2^W, each difference exact.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_math_@S@_whole(
     @T@ _a
 )
@@ -103,7 +103,7 @@ d_internal_math_@S@_whole(
 // before C++11 has no trunc or round, so there their library bodies are
 // these.
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_floor_c(
     @T@ _x
 )
@@ -127,7 +127,7 @@ d_math_@S@_floor_c(
     }
 }
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_ceil_c(
     @T@ _x
 )
@@ -151,7 +151,7 @@ d_math_@S@_ceil_c(
     }
 }
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_trunc_c(
     @T@ _x
 )
@@ -169,7 +169,7 @@ d_math_@S@_trunc_c(
     }
 }
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_math_@S@_round_c(
     @T@ _x
 )
@@ -190,7 +190,7 @@ d_math_@S@_round_c(
     }
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_floor(
     @T@ _x
 )
@@ -202,7 +202,7 @@ d_math_@S@_floor(
 #endif
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_ceil(
     @T@ _x
 )
@@ -214,7 +214,7 @@ d_math_@S@_ceil(
 #endif
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_trunc(
     @T@ _x
 )
@@ -229,7 +229,7 @@ d_math_@S@_trunc(
 #endif
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_math_@S@_round(
     @T@ _x
 )
@@ -275,7 +275,7 @@ TABLE OF CONTENTS
 #include <float.h>           // FLT_EPSILON ... LDBL_EPSILON
 #include <math.h>            // floorf ... roundl
 // djinterp
-#include "./math_common.h"   // D_MATH_FN, dj_math_umax, D_MATH_UMAX_MAX
+#include "./math_common.h"   // D_CONSTEXPR_CPP14_INLINE, dj_math_umax, D_MATH_UMAX_MAX
 """
 
 NEAREST_INTEGER_TAIL = r"""
@@ -284,14 +284,14 @@ NEAREST_INTEGER_TAIL = r"""
 """
 
 NEAREST_INTEGER_OVERLOADS = [
-    ("D_MATH_FN", "@T@", "d_math_floor_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_ceil_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_trunc_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_round_c_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_floor_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_ceil_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_trunc_dbl", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_round_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_floor_c_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_ceil_c_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_trunc_c_dbl", [("@T@", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_math_round_c_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_floor_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_ceil_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_trunc_dbl", [("@T@", "_x")]),
+    ("D_INLINE", "@T@", "d_math_round_dbl", [("@T@", "_x")]),
 ]
 
 

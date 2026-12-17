@@ -17,8 +17,10 @@
 #   options: --fix      rewrite each file that breaks the rule
 #            --stats    counts by folder in place of the list
 #   PATH defaults to inc, src, tests and build/cmake/config/testing, the
-# tests' runners. Without --fix it lists each file it would change and exits
-# 1 if there is any.
+# tests' runners. A file named as a PATH is held to the walk's own test: one
+# of another kind, or test data, is left as it is, so a zip's whole list of
+# files can be given. Without --fix it lists each file it would change and
+# exits 1 if there is any.
 #*******************************************************************************
 import os
 import re
@@ -175,11 +177,15 @@ def is_data(path):
 
 
 def files(root, paths):
-    """Every source file under the paths, relative to root."""
+    """Every source file under the paths, relative to root; a path that
+    names a file is taken only where the walk would take it."""
     for path in paths:
         full = os.path.join(root, path)
         if os.path.isfile(full):
-            yield path
+            rel = os.path.relpath(full, root)
+            # another kind of file, or test data read byte for byte
+            if rel.endswith(EXTENSIONS) and not is_data(rel):
+                yield rel
             continue
         for folder, subfolders, names in os.walk(full):
             subfolders[:] = sorted(d for d in subfolders

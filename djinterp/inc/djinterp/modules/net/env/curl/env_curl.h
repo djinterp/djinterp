@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/net/env/curl/env_curl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -188,7 +188,8 @@ TABLE OF CONTENTS
 // D_ENV_CURL_VERSION_AT_LEAST
 //   macro: evaluates to 1 if the detected libcurl version is greater than or
 // equal to major.minor.patch. False when the version is unknown (0), so it
-// doubles as an "is libcurl present at this version" test.
+// doubles as an "is libcurl present at this version" test. A macro, so that #if
+// can test it.
 #ifndef D_ENV_CURL_VERSION_AT_LEAST
     #define D_ENV_CURL_VERSION_AT_LEAST(major, minor, patch)                   \
         ( D_ENV_CURL_VERSION_NUM >=                                            \

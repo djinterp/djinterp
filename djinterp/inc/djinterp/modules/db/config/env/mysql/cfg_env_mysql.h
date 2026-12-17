@@ -9,10 +9,29 @@
 * dconfig.h umbrella: reached from here, that re-entered env detection
 * before it had finished.
 *
-*   targets:  env/db/mysql/env_mysql.h, through env_mysql_common.h
+*   targets:  modules/db/env/mysql/env_mysql.h, through env_mysql_common.h
 *             -> D_CFG_ENV_USING_MYSQL, D_CFG_ENV_MYSQL_C_PATH,
 *                _CPP_PATH, _CUSTOM
 *   requires: cfg_common.h (D_CFG_IS_BOOL, D_CFG_CUSTOM, user overrides)
+*
+* HOW TO USE
+* ----------
+*   Not included by a caller: env_mysql_common.h includes it, for env_mysql.h,
+* and so does dconfig.h. Set a knob before the first of them, with -D, in
+* cfg_custom.h or in the including file.
+*
+* OPTIONS
+* -------
+*   None: detection is fixed when the build compiles.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_USING_MYSQL: 0, the default, includes no vendor header, and the
+* client reads as absent; 1 includes the client header named by
+* D_CFG_ENV_MYSQL_C_PATH (<mysql.h>), and in C++ the one named by
+* D_CFG_ENV_MYSQL_CPP_PATH (<mysqlx/xdevapi.h>). D_CFG_ENV_MYSQL_CUSTOM: 0
+* detects the version from the vendor's macros; 1 takes pre-defined results, and
+* is the default wherever one of them is defined first.
 *
 *
 * path:      /inc/djinterp/modules/db/config/env/mysql/cfg_env_mysql.h
@@ -42,7 +61,8 @@ TABLE OF CONTENTS
 // cfg_common.h, never the dconfig.h umbrella: it picks up user overrides
 // itself, and the umbrella, reached from here, re-entered env detection
 // before it had finished
-#include "../../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
+#include "../../../../../config/cfg_common.h"  // D_CFG_* helpers,
+                                               // user overrides
 
 
 //==============================================================================

@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/cpp/text/markup_string_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -125,6 +125,10 @@ TABLE OF CONTENTS
 
 
 NS_DJINTERP
+
+// forward declarations
+template<typename EscapePolicy>
+class DMarkupStringTemplate;
 
 
 //==============================================================================
@@ -488,10 +492,6 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-
-// (forward declaration - defined below)
-template<typename EscapePolicy>
-class DMarkupStringTemplate;
 
 
 //==============================================================================
@@ -1095,7 +1095,7 @@ public:
      */
     std::string render() const
     {
-        context_t   empty_ctx;
+        context_t empty_ctx;
 
         return this->render(empty_ctx);
     }

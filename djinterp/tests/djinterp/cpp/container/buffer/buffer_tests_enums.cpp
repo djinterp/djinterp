@@ -2,7 +2,7 @@
 * djinterp [container]                                    buffer_tests_enums.cpp
 *
 *   Unit tests for the buffer_growth_strategy and buffer_cursor_model
-* enumerations (sections I and II of buffer.hpp).  Both enums exist purely
+* enumerations (sections 1 and 2 of buffer.hpp).  Both enums exist purely
 * as compile-time classifiers; the assertions here confirm value distinctness,
 * underlying type stability, and switch-statement reachability.
 *
@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_enums.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

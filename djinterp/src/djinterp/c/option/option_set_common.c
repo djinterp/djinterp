@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/option/option_set_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_set_common.h"  // corresponding header
 
@@ -55,6 +55,7 @@ d_option_set_clear(
     struct dj_option_set* _set
 )
 {
+    // no set to clear
     if (_set == NULL)
     {
         return;
@@ -78,23 +79,27 @@ d_option_set_is_valid(
     const struct dj_option_set* _set
 )
 {
+    // no set is not valid
     if (_set == NULL)
     {
         return false;
     }
 
+    // counts past their capacities are not valid
     if ( (_set->count > _set->capacity) ||
          (_set->value_used > _set->value_capacity) )
     {
         return false;
     }
 
+    // options counted must be there
     if ( (_set->count > 0u) &&
          (_set->options == NULL) )
     {
         return false;
     }
 
+    // each option valid, within the values, and its key not repeated
     for (uint32_t i = 0u; i < _set->count; ++i)
     {
         const struct dj_option* option = &_set->options[i];
@@ -107,6 +112,7 @@ d_option_set_is_valid(
         //   the slot must lie inside the block it claims to address.
         if (option->value_size > 0u)
         {
+            // a value past the values used is not valid
             if (((uint64_t)option->value_offset +
                  (uint64_t)option->value_size) > (uint64_t)_set->value_used)
             {
@@ -156,23 +162,27 @@ d_option_set_add(
     uint32_t              _value_align
 )
 {
+    // a set is needed
     if (_set == NULL)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // a key already held is refused
     if (d_option_set_contains(_set,
                               _key))
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
     }
 
+    // every key in a set has one type
     if ( (_set->count > 0u) &&
          (_set->options[0].key_type != _key_type) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_KEY_TYPE_MISMATCH);
     }
 
+    // no room for another option
     if (_set->count >= _set->capacity)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_CAPACITY);
@@ -184,6 +194,7 @@ d_option_set_add(
     uint32_t align = ((_value_align == 0u) ? 1u : _value_align);
     uint32_t offset = (((_set->value_used + align) - 1u) / align) * align;
 
+    // no room for its value
     if (((uint64_t)offset + (uint64_t)_value_size) >
         (uint64_t)_set->value_capacity)
     {
@@ -199,6 +210,7 @@ d_option_set_add(
                                          _value_size,
                                          D_OPTION_FLAG_NONE);
 
+    // the value starts zeroed
     if (_value_size > 0u)
     {
         memset(_set->values + offset,
@@ -224,23 +236,27 @@ d_option_set_add_unary(
     dj_type_info16        _key_type
 )
 {
+    // a set is needed
     if (_set == NULL)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // a key already held is refused
     if (d_option_set_contains(_set,
                               _key))
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
     }
 
+    // every key in a set has one type
     if ( (_set->count > 0u) &&
          (_set->options[0].key_type != _key_type) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_KEY_TYPE_MISMATCH);
     }
 
+    // no room for another option
     if (_set->count >= _set->capacity)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_CAPACITY);
@@ -267,12 +283,14 @@ d_option_set_add_cell(
     const void*             _value
 )
 {
+    // a set and an option are both needed
     if ( (_set == NULL) ||
          (_option == NULL) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // a unary option takes no value
     if ((_option->flags & D_OPTION_FLAG_UNARY) != 0u)
     {
         return d_option_set_add_unary(_set,
@@ -286,6 +304,7 @@ d_option_set_add_cell(
     // passed, which is what d_option_set_add is for.
     uint32_t align = _option->value_size;
 
+    // no alignment past eight bytes
     if (align > 8u)
     {
         align = 8u;
@@ -303,6 +322,7 @@ d_option_set_add_cell(
         return result;
     }
 
+    // a value given is copied in
     if (_value != NULL)
     {
         struct dj_option* placed = &_set->options[result.payload.value];
@@ -329,6 +349,7 @@ d_option_set_remove(
 {
     uint32_t index = 0u;
 
+    // a set is needed
     if (_set == NULL)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -358,11 +379,13 @@ d_option_set_remove_at(
     uint32_t              _index
 )
 {
+    // a set is needed
     if (_set == NULL)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // an index past the count names nothing
     if (_index >= _set->count)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_KEY_ABSENT);
@@ -423,12 +446,14 @@ d_option_set_find(
     uint32_t*                   _out_index
 )
 {
+    // no set, or no options, holds nothing
     if ( (_set == NULL) ||
          (_set->options == NULL) )
     {
         return false;
     }
 
+    // the option with the key
     for (uint32_t i = 0u; i < _set->count; ++i)
     {
         if (_set->options[i].key == _key)
@@ -472,6 +497,7 @@ d_option_set_at(
     uint32_t              _index
 )
 {
+    // no set, or an index past the count, names nothing
     if ( (_set == NULL) ||
          (_index >= _set->count) )
     {
@@ -491,6 +517,7 @@ d_option_set_at_const(
     uint32_t                    _index
 )
 {
+    // no set, or an index past the count, names nothing
     if ( (_set == NULL) ||
          (_index >= _set->count) )
     {
@@ -514,6 +541,7 @@ d_option_set_key_at(
     const struct dj_option* option = d_option_set_at_const(_set,
                                                            _index);
 
+    // no option there, or nowhere to put its key
     if ( (option == NULL) ||
          (_out_key == NULL) )
     {
@@ -535,6 +563,7 @@ d_option_set_key_type(
     const struct dj_option_set* _set
 )
 {
+    // an empty set has no key type
     if ( (_set == NULL) ||
          (_set->count == 0u) )
     {
@@ -563,6 +592,7 @@ d_option_set_get(
 {
     uint32_t index = 0u;
 
+    // a set is needed
     if (_set == NULL)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -595,6 +625,7 @@ d_option_set_set(
 {
     uint32_t index = 0u;
 
+    // a set is needed
     if (_set == NULL)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -655,6 +686,7 @@ d_option_set_key_equal(
     const struct dj_option_set* _rhs
 )
 {
+    // both sets are needed
     if ( (_lhs == NULL) ||
          (_rhs == NULL) )
     {
@@ -668,6 +700,7 @@ d_option_set_key_equal(
         return false;
     }
 
+    // every key of one in the other
     for (uint32_t i = 0u; i < _lhs->count; ++i)
     {
         if (!d_option_set_contains(_rhs,
@@ -697,6 +730,7 @@ d_option_set_agrees(
 {
     uint32_t j = 0u;
 
+    // both sets are needed
     if ( (_lhs == NULL) ||
          (_rhs == NULL) )
     {
@@ -747,12 +781,14 @@ d_option_set_conflicts(
 {
     uint32_t j = 0u;
 
+    // both sets are needed
     if ( (_lhs == NULL) ||
          (_rhs == NULL) )
     {
         return false;
     }
 
+    // each key both sets hold, by value
     for (uint32_t i = 0u; i < _lhs->count; ++i)
     {
         if (!d_option_set_find(_rhs,
@@ -834,6 +870,7 @@ d_option_set_key_intersection(
     uint32_t                    _capacity
 )
 {
+    // both sets are needed
     if ( (_lhs == NULL) ||
          (_rhs == NULL) )
     {
@@ -842,6 +879,7 @@ d_option_set_key_intersection(
 
     uint32_t n = 0u;
 
+    // each key both sets hold
     for (uint32_t i = 0u; i < _lhs->count; ++i)
     {
         if (!d_option_set_contains(_rhs,
@@ -861,6 +899,7 @@ d_option_set_key_intersection(
         ++n;
     }
 
+    // the keys must fit where they go
     if ( (_out != NULL) &&
          (n > _capacity) )
     {
@@ -888,6 +927,7 @@ d_option_set_intersection(
 {
     uint32_t j = 0u;
 
+    // the output and both sets are needed
     if ( (_out == NULL) ||
          (_lhs == NULL) ||
          (_rhs == NULL) )
@@ -895,6 +935,7 @@ d_option_set_intersection(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // the output may not be an input
     if ( (_out == _lhs) ||
          (_out == _rhs) )
     {
@@ -903,6 +944,7 @@ d_option_set_intersection(
 
     d_option_set_clear(_out);
 
+    // each key both sets hold, with the left's value
     for (uint32_t i = 0u; i < _lhs->count; ++i)
     {
         if (!d_option_set_find(_rhs,
@@ -957,6 +999,7 @@ d_option_set_union(
     void*                       _context
 )
 {
+    // the output and both sets are needed
     if ( (_out == NULL) ||
          (_lhs == NULL) ||
          (_rhs == NULL) )
@@ -964,6 +1007,7 @@ d_option_set_union(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
+    // the output may not be an input
     if ( (_out == _lhs) ||
          (_out == _rhs) )
     {
@@ -985,6 +1029,7 @@ d_option_set_union(
 
     d_option_set_clear(_out);
 
+    // every option of the left
     for (uint32_t i = 0u; i < _lhs->count; ++i)
     {
         struct dj_option_result added =
@@ -999,6 +1044,7 @@ d_option_set_union(
         }
     }
 
+    // then each of the right's the left lacks
     for (uint32_t i = 0u; i < _rhs->count; ++i)
     {
         //   shared keys are already present, and the sets agree, so either
@@ -1042,12 +1088,14 @@ d_option_set_for_each(
     void*                       _context
 )
 {
+    // a set and a visitor are both needed
     if ( (_set == NULL) ||
          (_visit == NULL) )
     {
         return 0u;
     }
 
+    // visit each option until the visitor stops
     for (uint32_t i = 0u; i < _set->count; ++i)
     {
         if (!_visit(&_set->options[i],
@@ -1078,12 +1126,14 @@ d_option_set_fold(
     void*                       _context
 )
 {
+    // a set and a step are both needed
     if ( (_set == NULL) ||
          (_step == NULL) )
     {
         return false;
     }
 
+    // fold each option until a step fails
     for (uint32_t i = 0u; i < _set->count; ++i)
     {
         if (!_step(_accumulator,
@@ -1106,11 +1156,13 @@ d_option_set_is_canon(
     const struct dj_option_set* _set
 )
 {
+    // no set is not canonical
     if (_set == NULL)
     {
         return false;
     }
 
+    // canonical means keys in ascending order
     for (uint32_t i = 1u; i < _set->count; ++i)
     {
         if (_set->options[i - 1u].key > _set->options[i].key)
@@ -1135,6 +1187,7 @@ d_option_set_canon(
 {
     uint32_t j = 0u;
 
+    // a set is needed
     if (_set == NULL)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -1155,6 +1208,7 @@ d_option_set_canon(
 
         j = i;
 
+        // insertion sort: shift larger keys right
         while ( (j > 0u) &&
                 (_set->options[j - 1u].key > pivot.key) )
         {
@@ -1178,6 +1232,7 @@ d_option_set_byte_size(
     const struct dj_option_set* _set
 )
 {
+    // no set has no size
     if (_set == NULL)
     {
         return 0u;
@@ -1215,6 +1270,7 @@ d_internal_option_set_slot_align(
         align = _offset & (~_offset + 1u);
     }
 
+    // a size's lowest set bit bounds its alignment
     if ((_size & (~_size + 1u)) < align)
     {
         align = _size & (~_size + 1u);
@@ -1234,6 +1290,7 @@ d_option_set_compact(
     struct dj_option_set* _set
 )
 {
+    // a set is needed
     if (_set == NULL)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -1244,6 +1301,7 @@ d_option_set_compact(
     uint32_t       last    = 0u;
     int            started = 0;
 
+    // place the values in offset order, lowest first
     for (;;)
     {
         uint32_t next = _set->count;
@@ -1253,6 +1311,7 @@ d_option_set_compact(
         {
             const struct dj_option* const cell = &_set->options[i];
 
+            // the next value up from the last placed
             if ( (cell->value_size != 0u)                         &&
                  ( (started == 0) ||
                    (cell->value_offset > last) )                  &&
@@ -1264,6 +1323,7 @@ d_option_set_compact(
             }
         }
 
+        // every value placed
         if (next == _set->count)
         {
             break;
@@ -1278,6 +1338,7 @@ d_option_set_compact(
         last    = cell->value_offset;
         started = 1;
 
+        // move the value down when its place changed
         if (place != cell->value_offset)
         {
             memmove(_set->values + place,

@@ -15,7 +15,8 @@
 *     internal::os_slot        - key -> slot index over the flat tuple.
 *
 *   VALUE FACE (C++20 only - the values constructor is requires-clause guarded):
-*     values_type              - one slot per option (all-unit for a pure schema).
+*     values_type              - one slot per option (all-unit for a pure
+*                                schema).
 *     the values constructor    - seeds fields in slot order.
 *     get<K>() / set<K>()      - key-addressed field access.
 *     contains<K>()            - compile-time membership on the instance.
@@ -32,14 +33,14 @@
 * path:      /tests/djinterp/cpp/option/option_set_tests_values.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // std
-#include <tuple>
-#include <type_traits>
+#include <tuple>        // std::tuple, std::get
+#include <type_traits>  // std::is_same
 // djinterp
-#include "./option_set_tests.hpp"
+#include "./option_set_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -59,7 +60,7 @@ namespace  // internal-helper alias, local to this TU
 bool values_field_type()
 {
     constexpr bool ok =
-        std::is_same<field<int>::type, int>::value                             &&
+        std::is_same<field<int>::type, int>::value &&
         std::is_same<field<DOsNotOption>::type, DOsNotOption>::value;
 
     static_assert(ok, "field<T>::type == T");
@@ -86,13 +87,16 @@ bool values_unary_option_alias()
 bool values_option_field_cases()
 {
     constexpr bool ok =
-        std::is_same<option_field_t<DOption<os_key::a, field<int>>>, int>::value  &&
-        std::is_same<option_field_t<DOption<os_key::a>>, DUnit>::value             &&
-        std::is_same<option_field_t<DOption<os_key::a, int>>, DUnit>::value        &&
-        std::is_same<option_field_t<DUnaryOption<os_key::a>>, DUnit>::value       &&
-        std::is_same<option_field_t<DOption<os_key::a, field<double>, int>>, double>::value;
+        std::is_same<option_field_t<DOption<os_key::a, field<int>>>,
+                     int>::value &&
+        std::is_same<option_field_t<DOption<os_key::a>>, DUnit>::value &&
+        std::is_same<option_field_t<DOption<os_key::a, int>>, DUnit>::value &&
+        std::is_same<option_field_t<DUnaryOption<os_key::a>>, DUnit>::value &&
+        std::is_same<option_field_t<DOption<os_key::a, field<double>, int>>,
+                     double>::value;
 
-    static_assert(ok, "option_field: field<T>->T; unit for unary / non-field / field<unit>; first arg only");
+    static_assert(ok,
+                  "option_field: field<T>->T; unit for unary / non-field / field<unit>; first arg only");
     return ok;
 }
 
@@ -105,10 +109,11 @@ bool values_store_values()
         std::is_same<
             ic::store_values<std::tuple<DOption<os_key::a, field<int>>,
                                         DOption<os_key::b>>>::type,
-            std::tuple<int, DUnit>>::value                                       &&
+            std::tuple<int, DUnit>>::value &&
         std::is_same<ic::store_values<std::tuple<>>::type, std::tuple<>>::value;
 
-    static_assert(ok, "store_values: tuple<option...> -> tuple<field-type...> (unit for no field)");
+    static_assert(ok,
+                  "store_values: tuple<option...> -> tuple<field-type...> (unit for no field)");
     return ok;
 }
 
@@ -120,15 +125,16 @@ bool values_os_slot()
     constexpr bool ok =
         ic::os_slot<os_key::a,
                     std::tuple<DOption<os_key::a, field<int>>,
-                               DOption<os_key::b>>>::found                       &&
+                               DOption<os_key::b>>>::found &&
         (ic::os_slot<os_key::b,
                      std::tuple<DOption<os_key::a>,
-                                DOption<os_key::b>>>::index == 1u)               &&
+                                DOption<os_key::b>>>::index == 1u) &&
         !ic::os_slot<os_key::c,
                      std::tuple<DOption<os_key::a>,
                                 DOption<os_key::b>>>::found;
 
-    static_assert(ok, "os_slot: key -> slot index over the flat tuple (found + index / not-found)");
+    static_assert(ok,
+                  "os_slot: key -> slot index over the flat tuple (found + index / not-found)");
     return ok;
 }
 
@@ -147,12 +153,13 @@ bool values_values_type()
         std::is_same<
             DOptionSet<DOption<os_key::a, field<int>>,
                        DOption<os_key::b, field<double>>>::values_type,
-            std::tuple<int, double>>::value                                     &&
+            std::tuple<int, double>>::value &&
         std::is_same<
             DOptionSet<DOption<os_key::a>, DOption<os_key::b>>::values_type,
             std::tuple<DUnit, DUnit>>::value;
 
-    static_assert(ok, "values_type: field types per slot; all-unit for a pure schema");
+    static_assert(ok,
+                  "values_type: field types per slot; all-unit for a pure schema");
     return ok;
 }
 
@@ -193,7 +200,8 @@ bool values_default_value_initialized()
                (std::get<0>(s.values()) == 0);
     }();
 
-    static_assert(ok, "default ctor value-initializes slots; values() exposes them");
+    static_assert(ok,
+                  "default ctor value-initializes slots; values() exposes them");
     return ok;
 }
 
@@ -205,11 +213,12 @@ bool values_member_contains()
     using set = DOptionSet<DOption<os_key::a, field<int>>, DOption<os_key::b>>;
 
     constexpr bool ok =
-        set::contains<os_key::a>()                                             &&
-        set::contains<os_key::b>()                                             &&
+        set::contains<os_key::a>() &&
+        set::contains<os_key::b>() &&
         !set::contains<os_key::c>();
 
-    static_assert(ok, "member contains<K>(): true for declared keys, false otherwise");
+    static_assert(ok,
+                  "member contains<K>(): true for declared keys, false otherwise");
     return ok;
 }
 

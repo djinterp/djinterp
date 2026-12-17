@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]           container_conversion_traits_tests_aggregate.cpp
 *
-*   Section IV (aggregate + shorthands) - DConversionClass, the assembled
+*   Section 4 (aggregate + shorthands) - DConversionClass, the assembled
 * classification (tier, element compatibility, construction-path availability,
 * losslessness, and the shared content level the two admit), and the `_v`
 * variable-template companions of the tier predicates.
@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_aggregate.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

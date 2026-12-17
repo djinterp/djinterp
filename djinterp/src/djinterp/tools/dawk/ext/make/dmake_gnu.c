@@ -20,7 +20,7 @@
 * path:      /src/djinterp/tools/dawk/ext/make/dmake_gnu.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./dmake_internal.h"  // corresponding header
 // std
@@ -835,10 +835,10 @@ d_internal_rule_parts(
         _statement->order_only.start = d_make_skip_blanks(_text,
                                                           bar + 1u,
                                                           _stop);
-        _statement->order_only.end   = d_make_trim_end(
-                                           _text,
-                                           _statement->order_only.start,
-                                           _stop);
+        _statement->order_only.end   =
+            d_make_trim_end(_text,
+                            _statement->order_only.start,
+                            _stop);
     }
     else
     {
@@ -978,11 +978,11 @@ d_internal_rule(
                                           code);
     }
 
-    const size_t            index   = d_make_reader_statement(
-                                          _gnu->reader,
-                                          assigns ? D_MAKE_ASSIGNMENT
-                                                  : D_MAKE_RULE,
-                                          _line);
+    const size_t            index   =
+        d_make_reader_statement(_gnu->reader,
+                                assigns ? D_MAKE_ASSIGNMENT
+                                        : D_MAKE_RULE,
+                                _line);
 
     // memory that ran out
     if (index == D_MAKE_NONE)
@@ -1345,8 +1345,10 @@ d_make_read_gnu(
     bool                              read  = true;
 
     // each logical line, while reading goes on
-    for (size_t index = 0; ( (read)                 &&
-                             (index < lines->count) ); index++)
+    for (size_t index = 0;
+         ( (read)                 &&
+           (index < lines->count) );
+         index++)
     {
         const struct dj_make_line* const line = &lines->lines[index];
 
@@ -1379,10 +1381,9 @@ d_make_read_gnu(
     if ( (read) &&
          (gnu.define != D_MAKE_NONE) )
     {
-        read = d_make_reader_fail(
-                   _reader,
-                   _reader->make->statements[gnu.define].line,
-                   "missing 'endef', unterminated 'define'");
+        read = d_make_reader_fail(_reader,
+                                  _reader->make->statements[gnu.define].line,
+                                  "missing 'endef', unterminated 'define'");
     }
     else if ( (read) &&
               (gnu.open_count > 0u) )

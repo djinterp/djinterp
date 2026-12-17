@@ -1,82 +1,68 @@
 /*******************************************************************************
 * djinterp [functional]                                             consumer.hpp
 *
-* First-class consumers (sinks) for functional dataflow (C++).
-*   A consumer is any callable of signature `void(const A&)`. This module
-* lifts consumers into first-class values that can be combined, adapted,
-* filtered, mapped, and broadcast. Consumers complement producers and
-* accumulators: where accumulators absorb a stream and yield a value,
-* consumers absorb a stream and produce only side effects (logging,
-* writing, counting through an out-parameter, etc.).
-*   All combinators are fully typed and SFINAE-constrained. Type erasure
-* via std::function is opt-in (see DBoxedConsumer) for cases where a
-* concrete consumer type is required at compile time, e.g. for storage
-* in heterogeneous containers.
-*   The predicate SFINAE structural traits and C++20 concepts in
-* Section 0 describe the consumer vocabulary (consumer-ness, predicate-
-* ness, transformer-ness, boxability, and contramap result type) so the
-* combinators and downstream code can constrain and introspect on it.
+* Consumers: void(const A&) sinks as values that combine.
+*   A consumer is any callable of signature `void(const A&)`. This module lifts
+* consumers into first-class values that can be combined, adapted, filtered,
+* mapped, and broadcast. Consumers complement producers and accumulators: where
+* accumulators absorb a stream and yield a value, consumers absorb a stream and
+* produce only side effects (logging, writing, counting through an
+* out-parameter, etc.).
+*   All combinators are fully typed and SFINAE-constrained. Type erasure via
+* std::function is opt-in (see DBoxedConsumer) for cases where a concrete
+* consumer type is required at compile time, e.g. for storage in heterogeneous
+* containers.
+*   The predicate SFINAE structural traits and C++20 concepts in section 1
+* describe the consumer vocabulary (consumer-ness, predicate-ness,
+* transformer-ness, boxability, and contramap result type) so the combinators
+* and downstream code can constrain and introspect on it.
 *
-* USAGE:
-*   // primitives
-*   auto print = consumers::print_to(std::cout);
-*   auto store = consumers::write_to(my_vector);
-*   // adapters
-*   auto evens_only = consumers::filtered(print,
-*                                         [](int x){ return x % 2 == 0; });
-*   auto doubled    = consumers::mapped(print, [](int x){ return x * 2; });
-*   // broadcast
-*   auto both = consumers::tee(print, store);
-*   // batching: only fires every N elements
-*   auto batched_flush = consumers::batched(print, 100);
-*   // application
-*   for (int x : data) { both(x); }
+* HOW TO USE
+* ----------
+*   Include it and combine consumers with tee, adapt them with mapped, filtered,
+* take or drop, and erase their type with DBoxedConsumer where one concrete type
+* is needed.
+*     // primitives
+*     auto print = consumers::print_to(std::cout);
+*     auto store = consumers::write_to(my_vector);
+*     // adapters
+*     auto evens_only = consumers::filtered(print,
+*                                           [](int x){ return x % 2 == 0; });
+*     auto doubled    = consumers::mapped(print, [](int x){ return x * 2; });
+*     // broadcast
+*     auto both = consumers::tee(print, store);
+*     // batching: only fires every N elements
+*     auto batched_flush = consumers::batched(print, 100);
+*     // application
+*     for (int x : data) { both(x); }
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/consumer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
+1.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
     ---------------------------------------------
-1.  INTERNAL CONSUMER HELPER CLASSES
+2.  INTERNAL CONSUMER HELPER CLASSES
     --------------------------------
-    1.    DPrintToHelper
-    2.    DWriteToHelper
-    3.    DDiscardHelper
-    4.    DCountIntoHelper
-    5.    ref_consumer_helper                 (consumer<T>& as callable)
-    6.    DFilteredConsumerHelper
-    7.    DMappedConsumerHelper              (contramap)
-    8.    DTeeConsumerHelper                 (variadic broadcast)
-    9.    DBatchedConsumerHelper             (every-N invocation)
-    10.   DTakeConsumerHelper                (first-N then ignore)
-    11.   DDropConsumerHelper                (skip first-N)
-    12.   conditional_consumer_helper         (predicate branch)
-    13.   DFallbackConsumerHelper            (try primary, else secondary)
-2.  CONSUMER FACTORIES  (namespace consumers)
-    -----------------------------------------
-    1.    print_to                            (stream sink)
-    2.    write_to                            (container append)
-    3.    discard                             (null sink)
-    4.    count_into                          (increment counter)
-    5.    filtered                            (predicate gate)
-    6.    mapped                              (input transform / contramap)
-    7.    tee                                 (broadcast)
-    8.    batched
-    9.    take
-    10.   drop
-    11.   conditional
-    12.   fallback
-3.  TYPE ERASURE
+3.  CONSUMER FACTORIES
+    ------------------
+4.  TYPE ERASURE
     ------------
-    1.    DBoxedConsumer<T>                   (std::function<void(const T&)>)
-    2.    box                                 (any consumer -> DBoxedConsumer)
 */
 
 #ifndef DJINTERP_FUNCTIONAL_CONSUMER_HPP
@@ -85,19 +71,18 @@ TABLE OF CONTENTS
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
 // only where something needs it.
-#include "../../env/env.h"  // D_ENV_LANG_*
+#include "../../env/env.h"            // D_ENV_LANG_*
+#include "../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <iterator>
-#include <ostream>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <functional>   // std::function
+#include <tuple>        // std::get, std::tuple
+#include <type_traits>  // std::decay, std::integral_constant, std::false_type
+#include <utility>      // std::forward, std::declval, std::move
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // void_t
 #include "./functional_common.hpp"   // is_predicate
 NS_DJINTERP
@@ -106,17 +91,17 @@ NS_DJINTERP
 // writing, counting through an out-parameter - which is inherently a RUNTIME
 // act and has no constant-evaluation analog.  What lifts to compile time is
 // COMPOSITION: the adapters below (filtered / mapped / tee / batched / take /
-// drop / conditional) are D_CONSTEXPR_CPP14-constructible, so a consumer pipeline
-// can be assembled in a constant expression, and the values threaded through it
-// may be carrier leaves (val_t / type_t) as readily as ordinary values - only
-// the terminal effect is deferred to run time.  A consumer is thus the
-// value-domain RUNTIME sink of the dataflow; there is deliberately no
+// drop / conditional) are D_CONSTEXPR_CPP14-constructible, so a consumer
+// pipeline can be assembled in a constant expression, and the values threaded
+// through it may be carrier leaves (val_t / type_t) as readily as ordinary
+// values - only the terminal effect is deferred to run time.  A consumer is
+// thus the value-domain RUNTIME sink of the dataflow; there is deliberately no
 // type-level or compile-time "consumption", because a side effect cannot occur
 // during translation.
 
 
 //==============================================================================
-// 0.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
+// 1.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
 //==============================================================================
 //   Self-contained detection vocabulary for the consumer machinery.
 // Every predicate reduces to a `static constexpr bool value` (or, for
@@ -208,8 +193,7 @@ NS_INTERNAL
     {};
 
     // is_transformer_result_helper (callable branch)
-    //   trait: when callable, the value is whether the call result is
-    // non-void.
+    //   trait: when callable, the value is whether the call result is non-void.
     template<typename Function,
              typename Type>
     struct is_transformer_result_helper<true, Function, Type>
@@ -231,7 +215,9 @@ template<typename Consumer,
 struct consumer_result
 {
     using type =
-        typename internal::DConsumerCallResultHelper<void, Consumer, Type>::type;
+        typename internal::DConsumerCallResultHelper<void,
+                                                     Consumer,
+                                                     Type>::type;
 };
 
 // consumer_result_t
@@ -360,7 +346,7 @@ using contramap_input_t = typename contramap_input<Function, Input>::type;
 
 
 //==============================================================================
-// 1.  INTERNAL CONSUMER HELPER CLASSES
+// 2.  INTERNAL CONSUMER HELPER CLASSES
 //==============================================================================
 
 NS_INTERNAL
@@ -374,9 +360,10 @@ NS_INTERNAL
     class DPrintToHelper
     {
     public:
-        D_CONSTEXPR DPrintToHelper(
+        D_CONSTEXPR
+        DPrintToHelper(
             Stream& _stream,
-            Sep      _sep
+            Sep     _sep
         )
             : m_stream(&_stream),
               m_sep(std::move(_sep))
@@ -405,7 +392,8 @@ NS_INTERNAL
     class DWriteToHelper
     {
     public:
-        explicit D_CONSTEXPR DWriteToHelper(
+        explicit D_CONSTEXPR
+        DWriteToHelper(
             Container& _container
         )
             : m_container(&_container)
@@ -447,7 +435,8 @@ NS_INTERNAL
     class DCountIntoHelper
     {
     public:
-        explicit D_CONSTEXPR DCountIntoHelper(
+        explicit D_CONSTEXPR
+        DCountIntoHelper(
             std::size_t& _counter
         )
             : m_counter(&_counter)
@@ -478,7 +467,8 @@ NS_INTERNAL
     public:
         template<typename ConsumerFwd,
                  typename PredicateFwd>
-        D_CONSTEXPR DFilteredConsumerHelper(
+        D_CONSTEXPR
+        DFilteredConsumerHelper(
             ConsumerFwd&&  _consumer,
             PredicateFwd&& _predicate
         )
@@ -516,7 +506,8 @@ NS_INTERNAL
     public:
         template<typename ConsumerFwd,
                  typename FunctionFwd>
-        D_CONSTEXPR DMappedConsumerHelper(
+        D_CONSTEXPR
+        DMappedConsumerHelper(
             ConsumerFwd&& _consumer,
             FunctionFwd&& _function
         )
@@ -550,7 +541,8 @@ NS_INTERNAL
     {
     public:
         template<typename... ConsumersFwd>
-        explicit D_CONSTEXPR DTeeConsumerHelper(
+        explicit D_CONSTEXPR
+        DTeeConsumerHelper(
             ConsumersFwd&&... _consumers
         )
             : m_consumers(std::forward<ConsumersFwd>(_consumers)...)
@@ -571,10 +563,9 @@ NS_INTERNAL
     private:
         // invoke_all (recursive case)
         //   invokes the I-th consumer on _value then advances to I+1.
-        template<typename Value,
+        template<typename    Value,
                  std::size_t I>
-        typename std::enable_if<(I < sizeof...(Consumers))>::type
-        m_invoke_all(
+        typename std::enable_if<(I < sizeof...(Consumers))>::type m_invoke_all(
             const Value& _value,
             std::integral_constant<std::size_t, I>
         ) const
@@ -589,10 +580,9 @@ NS_INTERNAL
 
         // invoke_all (base case)
         //   terminates the recursion at the past-end index.
-        template<typename Value,
+        template<typename    Value,
                  std::size_t I>
-        typename std::enable_if<(I == sizeof...(Consumers))>::type
-        m_invoke_all(
+        typename std::enable_if<(I == sizeof...(Consumers))>::type m_invoke_all(
             const Value&,
             std::integral_constant<std::size_t, I>
         ) const
@@ -612,9 +602,10 @@ NS_INTERNAL
     {
     public:
         template<typename ConsumerFwd>
-        D_CONSTEXPR DBatchedConsumerHelper(
+        D_CONSTEXPR
+        DBatchedConsumerHelper(
             ConsumerFwd&& _consumer,
-            std::size_t    _stride
+            std::size_t   _stride
         )
             : m_consumer(std::forward<ConsumerFwd>(_consumer)),
               m_stride( (_stride < 1)
@@ -654,9 +645,10 @@ NS_INTERNAL
     {
     public:
         template<typename ConsumerFwd>
-        D_CONSTEXPR DTakeConsumerHelper(
+        D_CONSTEXPR
+        DTakeConsumerHelper(
             ConsumerFwd&& _consumer,
-            std::size_t    _n
+            std::size_t   _n
         )
             : m_consumer(std::forward<ConsumerFwd>(_consumer)),
               m_n(_n),
@@ -692,9 +684,10 @@ NS_INTERNAL
     {
     public:
         template<typename ConsumerFwd>
-        D_CONSTEXPR DDropConsumerHelper(
+        D_CONSTEXPR
+        DDropConsumerHelper(
             ConsumerFwd&& _consumer,
-            std::size_t    _n
+            std::size_t   _n
         )
             : m_consumer(std::forward<ConsumerFwd>(_consumer)),
               m_n(_n),
@@ -737,7 +730,8 @@ NS_INTERNAL
         template<typename PFwd,
                  typename TFwd,
                  typename FFwd>
-        D_CONSTEXPR conditional_consumer_helper(
+        D_CONSTEXPR
+        conditional_consumer_helper(
             PFwd&& _predicate,
             TFwd&& _if_true,
             FFwd&& _if_false
@@ -783,7 +777,8 @@ NS_INTERNAL
     public:
         template<typename PFwd,
                  typename SFwd>
-        D_CONSTEXPR DFallbackConsumerHelper(
+        D_CONSTEXPR
+        DFallbackConsumerHelper(
             PFwd&& _primary,
             SFwd&& _secondary
         )
@@ -796,6 +791,7 @@ NS_INTERNAL
             const Value& _value
         ) const
         {
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
             try
             {
                 m_primary(_value);
@@ -804,6 +800,10 @@ NS_INTERNAL
             {
                 m_secondary(_value);
             }
+#else
+            // without exceptions the primary cannot fail by throwing
+            m_primary(_value);
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
 
             return;
         }
@@ -817,14 +817,14 @@ NS_END  // internal
 
 
 //==============================================================================
-// 2.  CONSUMER FACTORIES
+// 3.  CONSUMER FACTORIES
 //==============================================================================
 
 // print_to
 //   function: builds a consumer that writes each value to the
 // given output stream, followed by _sep. _sep defaults to '\n'.
 template<typename Stream,
-            typename Sep>
+         typename Sep>
 D_CONSTEXPR
 internal::DPrintToHelper<Stream,
                             typename std::decay<Sep>::type>
@@ -855,11 +855,11 @@ print_to(
 
 // write_to
 //   function: builds a consumer that appends each input to the
-// given container via push_back. The container must outlive the
-// consumer.
+// given container via push_back. The container must outlive the consumer.
 template<typename Container>
 D_CONSTEXPR
-internal::DWriteToHelper<Container> write_to(
+internal::DWriteToHelper<Container>
+write_to(
     Container& _container
 )
 {
@@ -870,7 +870,8 @@ internal::DWriteToHelper<Container> write_to(
 //   function: builds a consumer that drops every input. Useful as
 // a default sink in branching constructs (conditional, fallback).
 D_CONSTEXPR inline
-internal::DDiscardHelper discard()
+internal::DDiscardHelper
+discard()
 {
     return internal::DDiscardHelper{};
 }
@@ -879,7 +880,8 @@ internal::DDiscardHelper discard()
 //   function: builds a consumer that increments _counter for each
 // input. The counter must outlive the consumer.
 inline
-internal::DCountIntoHelper count_into(
+internal::DCountIntoHelper
+count_into(
     std::size_t& _counter
 )
 {
@@ -890,7 +892,7 @@ internal::DCountIntoHelper count_into(
 //   function: wraps a consumer with a predicate gate. Only inputs
 // for which _predicate returns true are passed through.
 template<typename Consumer,
-            typename Predicate>
+         typename Predicate>
 D_CONSTEXPR internal::DFilteredConsumerHelper<
                 typename std::decay<Consumer>::type,
                 typename std::decay<Predicate>::type
@@ -911,7 +913,7 @@ filtered(
 //   function: wraps a consumer<B> with a transform f : A -> B,
 // producing a consumer<A>. This is the contramap operation.
 template<typename Consumer,
-            typename Function>
+         typename Function>
 D_CONSTEXPR internal::DMappedConsumerHelper<
                 typename std::decay<Consumer>::type,
                 typename std::decay<Function>::type
@@ -1047,7 +1049,7 @@ fallback(
 
 
 //==============================================================================
-// 3.  TYPE ERASURE
+// 4.  TYPE ERASURE
 //==============================================================================
 
 // DBoxedConsumer
@@ -1071,7 +1073,8 @@ using DBoxedConsumer = std::function<void(const Type&)>;
 template<typename Type,
          typename Consumer>
 inline
-DBoxedConsumer<Type> box(
+DBoxedConsumer<Type>
+box(
     Consumer&& _consumer
 )
 {

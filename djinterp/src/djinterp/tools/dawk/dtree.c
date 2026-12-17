@@ -16,14 +16,15 @@
 * path:      /src/djinterp/tools/dawk/dtree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dtree.h"  // corresponding header
 // std
 #include <stdlib.h>  // malloc, realloc, free, qsort
 #include <string.h>  // strcmp, strlen, memcpy
 // djinterp
-#include "../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names, d_fs_kind_of
+#include "../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names,
+                                                      // d_fs_kind_of
 
 
 // dj_internal_tree

@@ -52,7 +52,7 @@ TABLE OF CONTENTS
                                            // d_internal_math_abs_*, _nan_*
 #include "../../core/float_order.h"        // d_internal_math_binade_of_*,
                                            // _pow2_*
-#include "../../core/math_common.h"        // D_MATH_FN
+#include "../../core/math_common.h"        // D_CONSTEXPR_CPP14_INLINE
 // the parts before this one whose names it uses
 #include "./decomp_f.h"
 #include "./decomp_f_hessenberg_pure.h"
@@ -89,7 +89,7 @@ TABLE OF CONTENTS
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_decomp_lu(
     float*  _lu,
     size_t  _n,
@@ -100,7 +100,7 @@ d_decomp_lu(
     return d_decomp_lu_f(_lu, _n, _perm, _sign);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_lu_solve(
     const float*  _lu,
     const size_t* _perm,
@@ -112,7 +112,7 @@ d_decomp_lu_solve(
     return d_decomp_lu_solve_f(_lu, _perm, _n, _b, _x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_decomp_lu_det(
     const float* _lu,
     size_t       _n,
@@ -122,7 +122,7 @@ d_decomp_lu_det(
     return d_decomp_lu_det_f(_lu, _n, _sign);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_cholesky_solve(
     const float* _l,
     size_t       _n,
@@ -133,7 +133,7 @@ d_decomp_cholesky_solve(
     return d_decomp_cholesky_solve_f(_l, _n, _b, _x);
 }
 
-D_MATH_FN float
+D_CONSTEXPR_CPP14_INLINE float
 d_decomp_cholesky_det(
     const float* _l,
     size_t       _n
@@ -142,7 +142,7 @@ d_decomp_cholesky_det(
     return d_decomp_cholesky_det_f(_l, _n);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_forward_sub(
     const float* _l,
     size_t       _n,
@@ -153,7 +153,7 @@ d_decomp_forward_sub(
     return d_decomp_forward_sub_f(_l, _n, _b, _x);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_back_sub(
     const float* _u,
     size_t       _n,
@@ -164,7 +164,7 @@ d_decomp_back_sub(
     return d_decomp_back_sub_f(_u, _n, _b, _x);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_qt_mul(
     const float* _q,
     size_t       _m,
@@ -176,7 +176,7 @@ d_decomp_qt_mul(
     return d_decomp_qt_mul_f(_q, _m, _n, _b, _c);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_balance_back(
     float*        _v,
     size_t        _n,
@@ -190,7 +190,7 @@ d_decomp_balance_back(
     return d_decomp_balance_back_f(_v, _n, _m, _perm, _scale, _ilo, _ihi);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_qr_pure(
     float* _q,
     float* _r,
@@ -202,7 +202,7 @@ d_internal_decomp_qr_pure(
     return d_internal_decomp_qr_pure_f(_q, _r, _m, _n, _v);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_decomp_cholesky_pure(
     float*       _l,
     const float* _a,
@@ -212,7 +212,7 @@ d_internal_decomp_cholesky_pure(
     return d_internal_decomp_cholesky_pure_f(_l, _a, _n);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_svd_pure(
     float* _work,
     float* _u,
@@ -226,7 +226,7 @@ d_internal_decomp_svd_pure(
     return d_internal_decomp_svd_pure_f(_work, _u, _s, _v, _m, _n, _tol);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_sym_eigensystem_pure(
     float* _work,
     float* _values,
@@ -242,7 +242,7 @@ d_internal_decomp_sym_eigensystem_pure(
                                                     _threshold);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_hessenberg_pure(
     float* _h,
     size_t _n
@@ -251,7 +251,7 @@ d_internal_decomp_hessenberg_pure(
     return d_internal_decomp_hessenberg_pure_f(_h, _n);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_decomp_eigenvalues_pure(
     float* _h,
     size_t _n,
@@ -264,7 +264,7 @@ d_internal_decomp_eigenvalues_pure(
                                                 _tol);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_decomp_eigenvector_pure(
     const float* _a,
     size_t       _n,
@@ -279,7 +279,7 @@ d_internal_decomp_eigenvector_pure(
                                                 _y);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_balance_pure(
     float*  _a,
     size_t  _n,
@@ -292,7 +292,7 @@ d_internal_decomp_balance_pure(
     return d_internal_decomp_balance_pure_f(_a, _n, _perm, _scale, _ilo, _ihi);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_hessenberg_q_pure(
     float* _h,
     size_t _n,
@@ -304,7 +304,7 @@ d_internal_decomp_hessenberg_q_pure(
     return d_internal_decomp_hessenberg_q_pure_f(_h, _n, _ilo, _ihi, _q);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_decomp_schur_pure(
     float*               _h,
     size_t               _n,
@@ -320,7 +320,7 @@ d_internal_decomp_schur_pure(
                                           _max_iter, _tol);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_schur_vectors_pure(
     const float* _t,
     size_t       _n,
@@ -331,7 +331,7 @@ d_internal_decomp_schur_vectors_pure(
     return d_internal_decomp_schur_vectors_pure_f(_t, _n, _vr, _work);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_decomp_eigensystem_pure(
     float*               _a,
     size_t               _n,
@@ -509,7 +509,7 @@ d_decomp_eigensystem(
                                   _tol);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_decomp_lu(
     double* _lu,
     size_t  _n,
@@ -520,7 +520,7 @@ d_decomp_lu(
     return d_decomp_lu_dbl(_lu, _n, _perm, _sign);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_lu_solve(
     const double* _lu,
     const size_t* _perm,
@@ -532,7 +532,7 @@ d_decomp_lu_solve(
     return d_decomp_lu_solve_dbl(_lu, _perm, _n, _b, _x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_decomp_lu_det(
     const double* _lu,
     size_t        _n,
@@ -542,7 +542,7 @@ d_decomp_lu_det(
     return d_decomp_lu_det_dbl(_lu, _n, _sign);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_cholesky_solve(
     const double* _l,
     size_t        _n,
@@ -553,7 +553,7 @@ d_decomp_cholesky_solve(
     return d_decomp_cholesky_solve_dbl(_l, _n, _b, _x);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_decomp_cholesky_det(
     const double* _l,
     size_t        _n
@@ -562,7 +562,7 @@ d_decomp_cholesky_det(
     return d_decomp_cholesky_det_dbl(_l, _n);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_forward_sub(
     const double* _l,
     size_t        _n,
@@ -573,7 +573,7 @@ d_decomp_forward_sub(
     return d_decomp_forward_sub_dbl(_l, _n, _b, _x);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_back_sub(
     const double* _u,
     size_t        _n,
@@ -584,7 +584,7 @@ d_decomp_back_sub(
     return d_decomp_back_sub_dbl(_u, _n, _b, _x);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_qt_mul(
     const double* _q,
     size_t        _m,
@@ -596,7 +596,7 @@ d_decomp_qt_mul(
     return d_decomp_qt_mul_dbl(_q, _m, _n, _b, _c);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_balance_back(
     double*       _v,
     size_t        _n,
@@ -610,7 +610,7 @@ d_decomp_balance_back(
     return d_decomp_balance_back_dbl(_v, _n, _m, _perm, _scale, _ilo, _ihi);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_qr_pure(
     double* _q,
     double* _r,
@@ -622,7 +622,7 @@ d_internal_decomp_qr_pure(
     return d_internal_decomp_qr_pure_dbl(_q, _r, _m, _n, _v);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_decomp_cholesky_pure(
     double*       _l,
     const double* _a,
@@ -632,7 +632,7 @@ d_internal_decomp_cholesky_pure(
     return d_internal_decomp_cholesky_pure_dbl(_l, _a, _n);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_svd_pure(
     double* _work,
     double* _u,
@@ -646,7 +646,7 @@ d_internal_decomp_svd_pure(
     return d_internal_decomp_svd_pure_dbl(_work, _u, _s, _v, _m, _n, _tol);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_sym_eigensystem_pure(
     double* _work,
     double* _values,
@@ -662,7 +662,7 @@ d_internal_decomp_sym_eigensystem_pure(
                                                       _threshold);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_hessenberg_pure(
     double* _h,
     size_t  _n
@@ -671,7 +671,7 @@ d_internal_decomp_hessenberg_pure(
     return d_internal_decomp_hessenberg_pure_dbl(_h, _n);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_decomp_eigenvalues_pure(
     double* _h,
     size_t  _n,
@@ -684,7 +684,7 @@ d_internal_decomp_eigenvalues_pure(
                                                   _tol);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_decomp_eigenvector_pure(
     const double* _a,
     size_t        _n,
@@ -699,7 +699,7 @@ d_internal_decomp_eigenvector_pure(
                                                   _x, _y);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_balance_pure(
     double* _a,
     size_t  _n,
@@ -713,7 +713,7 @@ d_internal_decomp_balance_pure(
                                               _ihi);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_hessenberg_q_pure(
     double* _h,
     size_t  _n,
@@ -725,7 +725,7 @@ d_internal_decomp_hessenberg_q_pure(
     return d_internal_decomp_hessenberg_q_pure_dbl(_h, _n, _ilo, _ihi, _q);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_decomp_schur_pure(
     double*                _h,
     size_t                 _n,
@@ -747,7 +747,7 @@ d_internal_decomp_schur_pure(
                                             _tol);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_schur_vectors_pure(
     const double* _t,
     size_t        _n,
@@ -758,7 +758,7 @@ d_internal_decomp_schur_vectors_pure(
     return d_internal_decomp_schur_vectors_pure_dbl(_t, _n, _vr, _work);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_decomp_eigensystem_pure(
     double*                _a,
     size_t                 _n,
@@ -940,7 +940,7 @@ d_decomp_eigensystem(
                                     _tol);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_decomp_lu(
     long double* _lu,
     size_t       _n,
@@ -951,7 +951,7 @@ d_decomp_lu(
     return d_decomp_lu_ldbl(_lu, _n, _perm, _sign);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_lu_solve(
     const long double* _lu,
     const size_t*      _perm,
@@ -963,7 +963,7 @@ d_decomp_lu_solve(
     return d_decomp_lu_solve_ldbl(_lu, _perm, _n, _b, _x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_decomp_lu_det(
     const long double* _lu,
     size_t             _n,
@@ -973,7 +973,7 @@ d_decomp_lu_det(
     return d_decomp_lu_det_ldbl(_lu, _n, _sign);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_cholesky_solve(
     const long double* _l,
     size_t             _n,
@@ -984,7 +984,7 @@ d_decomp_cholesky_solve(
     return d_decomp_cholesky_solve_ldbl(_l, _n, _b, _x);
 }
 
-D_MATH_FN long double
+D_CONSTEXPR_CPP14_INLINE long double
 d_decomp_cholesky_det(
     const long double* _l,
     size_t             _n
@@ -993,7 +993,7 @@ d_decomp_cholesky_det(
     return d_decomp_cholesky_det_ldbl(_l, _n);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_forward_sub(
     const long double* _l,
     size_t             _n,
@@ -1004,7 +1004,7 @@ d_decomp_forward_sub(
     return d_decomp_forward_sub_ldbl(_l, _n, _b, _x);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_back_sub(
     const long double* _u,
     size_t             _n,
@@ -1015,7 +1015,7 @@ d_decomp_back_sub(
     return d_decomp_back_sub_ldbl(_u, _n, _b, _x);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_qt_mul(
     const long double* _q,
     size_t             _m,
@@ -1027,7 +1027,7 @@ d_decomp_qt_mul(
     return d_decomp_qt_mul_ldbl(_q, _m, _n, _b, _c);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_decomp_balance_back(
     long double*       _v,
     size_t             _n,
@@ -1041,7 +1041,7 @@ d_decomp_balance_back(
     return d_decomp_balance_back_ldbl(_v, _n, _m, _perm, _scale, _ilo, _ihi);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_qr_pure(
     long double* _q,
     long double* _r,
@@ -1053,7 +1053,7 @@ d_internal_decomp_qr_pure(
     return d_internal_decomp_qr_pure_ldbl(_q, _r, _m, _n, _v);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_decomp_cholesky_pure(
     long double*       _l,
     const long double* _a,
@@ -1063,7 +1063,7 @@ d_internal_decomp_cholesky_pure(
     return d_internal_decomp_cholesky_pure_ldbl(_l, _a, _n);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_svd_pure(
     long double* _work,
     long double* _u,
@@ -1077,7 +1077,7 @@ d_internal_decomp_svd_pure(
     return d_internal_decomp_svd_pure_ldbl(_work, _u, _s, _v, _m, _n, _tol);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_sym_eigensystem_pure(
     long double* _work,
     long double* _values,
@@ -1093,7 +1093,7 @@ d_internal_decomp_sym_eigensystem_pure(
                                                        _threshold);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_hessenberg_pure(
     long double* _h,
     size_t       _n
@@ -1102,7 +1102,7 @@ d_internal_decomp_hessenberg_pure(
     return d_internal_decomp_hessenberg_pure_ldbl(_h, _n);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_decomp_eigenvalues_pure(
     long double* _h,
     size_t       _n,
@@ -1115,7 +1115,7 @@ d_internal_decomp_eigenvalues_pure(
                                                    _tol);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_decomp_eigenvector_pure(
     const long double* _a,
     size_t             _n,
@@ -1130,7 +1130,7 @@ d_internal_decomp_eigenvector_pure(
                                                    _x, _y);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_balance_pure(
     long double* _a,
     size_t       _n,
@@ -1144,7 +1144,7 @@ d_internal_decomp_balance_pure(
                                                _ihi);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_hessenberg_q_pure(
     long double* _h,
     size_t       _n,
@@ -1156,7 +1156,7 @@ d_internal_decomp_hessenberg_q_pure(
     return d_internal_decomp_hessenberg_q_pure_ldbl(_h, _n, _ilo, _ihi, _q);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_decomp_schur_pure(
     long double*            _h,
     size_t                  _n,
@@ -1178,7 +1178,7 @@ d_internal_decomp_schur_pure(
                                              _tol);
 }
 
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_decomp_schur_vectors_pure(
     const long double* _t,
     size_t             _n,
@@ -1189,7 +1189,7 @@ d_internal_decomp_schur_vectors_pure(
     return d_internal_decomp_schur_vectors_pure_ldbl(_t, _n, _vr, _work);
 }
 
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_decomp_eigensystem_pure(
     long double*            _a,
     size_t                  _n,

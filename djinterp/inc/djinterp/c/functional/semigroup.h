@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/c/functional/semigroup.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -154,8 +154,8 @@ d_semigroup_make(
  *        width.
  *
  * @param[in] _semigroup  the semigroup to inspect; may be NULL.
- * @return A boolean value corresponding to either: - true, if the combine is
- *         set and the width is non-zero, or - false, otherwise.
+ * @return `true` if the combine is set and the width is non-zero, `false`
+ *         otherwise.
  */
 bool
 d_semigroup_is_valid(
@@ -174,8 +174,8 @@ d_semigroup_is_valid(
  *                            `_left`.
  * @param[in]     _left       the left operand.
  * @param[in]     _right      the right operand.
- * @return A boolean value corresponding to either: - true, if the combination
- *         was written, or - false, if the parameters were unusable.
+ * @return `true` if the combination was written; `false` if the parameters were
+ *         unusable.
  */
 bool
 d_mappend(
@@ -198,9 +198,8 @@ d_mappend(
  * @param[in]     _count        the number of elements; must be at least 1.
  * @param[in,out] _accumulator  destination for the combination, of `value_size`
  *                              bytes.
- * @return A boolean value corresponding to either: - true, if the array was
- *         combined into `_accumulator`, or - false, if the array was empty or
- *         the parameters were unusable.
+ * @return `true` if the array was combined into `_accumulator`; `false` if the
+ *         array was empty or the parameters were unusable.
  */
 bool
 d_semigroup_reduce(

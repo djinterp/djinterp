@@ -20,7 +20,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom_node.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.16
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_CPP_DOM_NODE_HPP
@@ -46,7 +46,7 @@ NS_DJINTERP
 // I.   cpp_dom_node
 // =============================================================================
 
-// cpp_dom_node
+// DCppDomNode
 //   struct: C++ DOM node payload.  Inherits all common fields
 // from dom_node and adds C++-specific identity and signature
 // data.
@@ -57,101 +57,101 @@ NS_DJINTERP
 // uint16_t counts below are cached hints that the tree builder
 // maintains; they are not authoritative (walk children to be
 // certain).
-struct cpp_dom_node : public dom_node
+struct DCppDomNode : public DDomNode
 {
     // ---- C++ identity ----
 
     // qualified_name
     //   field: fully qualified name including namespaces and
     // enclosing classes (e.g. "ns::my_class::do_work").
-    dom_string_id   qualified_name;
+    DDomStringId   m_qualified_name;
 
     // return_type
     //   field: return type spelling for functions / methods.
     // D_DOM_NULL_STRING for non-callable nodes.
-    dom_string_id   return_type;
+    DDomStringId   m_return_type;
 
     // signature
     //   field: full declaration text (type + name + params)
     // suitable for display or diffing.
-    dom_string_id   signature;
+    DDomStringId   m_signature;
 
     // mangled_name
     //   field: Itanium / MSVC mangled linker name.
     // D_DOM_NULL_STRING if unavailable.
-    dom_string_id   mangled_name;
+    DDomStringId   m_mangled_name;
 
     // underlying_type
     //   field: for typedefs and type aliases, the aliased type.
     // For enums, the underlying integer type.
     // D_DOM_NULL_STRING otherwise.
-    dom_string_id   underlying_type;
+    DDomStringId   m_underlying_type;
 
     // ---- cached child counts (hints) ----
 
     // param_count
     //   field: number of parameter_decl children.
-    re_std::uint16_t   param_count;
+    re_std::uint16_t   m_param_count;
 
     // template_param_count
     //   field: number of template_param children.
-    re_std::uint16_t   template_param_count;
+    re_std::uint16_t   m_template_param_count;
 
     // base_count
     //   field: number of base_specifier children.
-    re_std::uint16_t   base_count;
+    re_std::uint16_t   m_base_count;
 
     // member_count
     //   field: number of direct member children (fields +
     // methods + nested types).
-    re_std::uint16_t   member_count;
+    re_std::uint16_t   m_member_count;
 
     // ============================================================
     //  construction
     // ============================================================
 
-    cpp_dom_node()
-        : dom_node()
-        , qualified_name(D_DOM_NULL_STRING)
-        , return_type(D_DOM_NULL_STRING)
-        , signature(D_DOM_NULL_STRING)
-        , mangled_name(D_DOM_NULL_STRING)
-        , underlying_type(D_DOM_NULL_STRING)
-        , param_count(0)
-        , template_param_count(0)
-        , base_count(0)
-        , member_count(0)
+    DCppDomNode()
+        : DDomNode()
+        , m_qualified_name(D_DOM_NULL_STRING)
+        , m_return_type(D_DOM_NULL_STRING)
+        , m_signature(D_DOM_NULL_STRING)
+        , m_mangled_name(D_DOM_NULL_STRING)
+        , m_underlying_type(D_DOM_NULL_STRING)
+        , m_param_count(0)
+        , m_template_param_count(0)
+        , m_base_count(0)
+        , m_member_count(0)
     {
     }
 
-    cpp_dom_node(re_std::uint16_t  _kind,
-                 dom_string_id  _name)
-        : dom_node(_kind, _name)
-        , qualified_name(D_DOM_NULL_STRING)
-        , return_type(D_DOM_NULL_STRING)
-        , signature(D_DOM_NULL_STRING)
-        , mangled_name(D_DOM_NULL_STRING)
-        , underlying_type(D_DOM_NULL_STRING)
-        , param_count(0)
-        , template_param_count(0)
-        , base_count(0)
-        , member_count(0)
+    DCppDomNode(re_std::uint16_t  _kind,
+                 DDomStringId  _name)
+        : DDomNode(_kind, _name)
+        , m_qualified_name(D_DOM_NULL_STRING)
+        , m_return_type(D_DOM_NULL_STRING)
+        , m_signature(D_DOM_NULL_STRING)
+        , m_mangled_name(D_DOM_NULL_STRING)
+        , m_underlying_type(D_DOM_NULL_STRING)
+        , m_param_count(0)
+        , m_template_param_count(0)
+        , m_base_count(0)
+        , m_member_count(0)
     {
     }
 
-    cpp_dom_node(re_std::uint16_t  _kind,
-                 dom_string_id  _name,
-                 dom_string_id  _qualified_name)
-        : dom_node(_kind, _name)
-        , qualified_name(_qualified_name)
-        , return_type(D_DOM_NULL_STRING)
-        , signature(D_DOM_NULL_STRING)
-        , mangled_name(D_DOM_NULL_STRING)
-        , underlying_type(D_DOM_NULL_STRING)
-        , param_count(0)
-        , template_param_count(0)
-        , base_count(0)
-        , member_count(0)
+    DCppDomNode(re_std::uint16_t  _kind,
+                 DDomStringId  _name,
+                 DDomStringId  _qualified_name)
+        : DDomNode(_kind, _name)
+        , m_qualified_name(_qualified_name)
+        , m_return_type(D_DOM_NULL_STRING)
+        , m_signature(D_DOM_NULL_STRING)
+        , m_mangled_name(D_DOM_NULL_STRING)
+        , m_underlying_type(D_DOM_NULL_STRING)
+        , m_param_count(0)
+        , m_template_param_count(0)
+        , m_base_count(0)
+        , m_member_count(0)
     {
     }
 };

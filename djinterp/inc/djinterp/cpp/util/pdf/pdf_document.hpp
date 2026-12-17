@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_document.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -99,7 +99,7 @@ public:
      */
     DPdfDocument()
         : m_owned(),
-          m_backend(nullptr),
+          m_backend(D_NULLPTR),
           m_builtin(new DBuiltinPdfBackend()),
           m_open(false),
           m_has_page(false)
@@ -121,7 +121,7 @@ public:
     )
         : m_owned(),
           m_backend(&_backend),
-          m_builtin(nullptr),
+          m_builtin(D_NULLPTR),
           m_open(false),
           m_has_page(false)
     {}

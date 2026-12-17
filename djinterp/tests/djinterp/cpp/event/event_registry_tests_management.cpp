@@ -17,11 +17,11 @@
 * path:      /tests/djinterp/cpp/event/event_registry_tests_management.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "event_registry_tests.hpp"
+#include "event_registry_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

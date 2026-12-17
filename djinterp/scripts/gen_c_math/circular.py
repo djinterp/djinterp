@@ -278,7 +278,7 @@ TABLE OF CONTENTS
 #include "./fixed_point.h"       // d_internal_math_exp_fixed_*_dbl,
                                // d_internal_math_exp_pow2_dbl
 #include "./float_order.h"     // d_internal_math_binade_of_dbl
-#include "./math_common.h"     // D_MATH_FN, D_MATH_DBL_EVAL_WIDE
+#include "./math_common.h"     // D_CONSTEXPR_CPP14_INLINE, D_MATH_DBL_EVAL_WIDE
 #include "./remainder.h"       // d_math_remainder_c_dbl, d_math_fmod_c_dbl
 """
 
@@ -348,7 +348,7 @@ constexpr unsigned short dj_internal_math_two_over_pi_limbs<Unused>::value[80];
 //   2/pi's limb _index, its bits 16 _index + 1 to 16 _index + 16, for _index
 // from 0 to 79. In C a function's own table, so that a translation unit that
 // never reaches it holds none.
-D_MATH_FN unsigned long
+D_CONSTEXPR_CPP14_INLINE unsigned long
 d_internal_math_two_over_pi_limb_dbl(
     int _index
 )
@@ -365,7 +365,7 @@ d_internal_math_two_over_pi_limb_dbl(
 
 // d_internal_math_circ_dd_dbl
 //   the pair _high + _low, as given.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_internal_math_circ_dd_dbl(
     double _high,
     double _low
@@ -383,7 +383,7 @@ d_internal_math_circ_dd_dbl(
 //   c pi/2 as a pair for c from -2 to 4, its high part (_low false) the
 // double nearest, its low part (_low true) the double nearest the rest:
 // within 2^-107 of c pi/2, relatively; 0 for c 0. Each exact as written.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_half_pi_multiple_dbl(
     int  _c,
     bool _low
@@ -418,7 +418,7 @@ d_internal_math_half_pi_multiple_dbl(
 //   pi/2 2^224, rounded down, its sixteen limbs written by the generator
 // from pi's bits, the lowest first: a value, so that no call decodes digits
 // (S565).
-D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_fixed_dbl
 d_internal_math_half_pi_fixed_dbl(void)
 {
     const struct dj_internal_math_exp_fixed_dbl result =
@@ -460,7 +460,7 @@ struct dj_internal_math_fixed_angle_dbl
 // hold them read, 32 bits, and the 16 wanted shifted down (S603); below 1,
 // bits 1 to 16 shifted further. No call to itself, which a forced inline at
 // -O0 refuses (chunk 71).
-D_MATH_FN unsigned long
+D_CONSTEXPR_CPP14_INLINE unsigned long
 d_internal_math_two_over_pi_bits_dbl(
     int _i
 )
@@ -486,7 +486,7 @@ d_internal_math_two_over_pi_bits_dbl(
 // d_internal_math_reduce_fixed_dbl
 //   _x reduced by pi/2 in fixed point, _x finite and |_x| >= 2^-60: f within
 // 1 + 2^-11 units of 2^-224 of the exact fraction.
-D_MATH_FN struct dj_internal_math_fixed_angle_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_fixed_angle_dbl
 d_internal_math_reduce_fixed_dbl(
     double _x
 )
@@ -568,7 +568,7 @@ d_internal_math_reduce_fixed_dbl(
 // b - 53, m = floor(_v / 2^s) is gathered limb by limb from the top, each
 // partial sum an integer below 2^53 and so exact; the bit below 2^s and
 // whether any lies under it decide the rounding.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_circ_round_dbl(
     struct dj_internal_math_exp_fixed_dbl _v
 )
@@ -688,7 +688,7 @@ constexpr double dj_internal_math_two_over_pi_pieces<Unused>::value[56];
 // d_internal_math_two_over_pi_piece_dbl
 //   the pieces' _index-th value. In C a function's own table, so that a
 // translation unit that never reaches it holds none.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_two_over_pi_piece_dbl(
     int _index
 )
@@ -710,7 +710,7 @@ d_internal_math_two_over_pi_piece_dbl(
 // every build, as in a constant evaluation, where dd.h's product follows a
 // build that fuses (S570). _x.low _c.low is left out; within 8u^2
 // (proofs/reduce_fused.py).
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_internal_math_circ_product_dbl(
     struct dj_math_dd _x,
     struct dj_math_dd _c
@@ -990,7 +990,7 @@ struct dj_internal_math_circ_part_dbl
 // remains is those bits, or, where m took the one, 2^s less them, of the
 // other sign. Gathered as circ_round gathers it, with no division and no
 // conversion back. A zero part is +0.
-D_MATH_FN struct dj_internal_math_circ_part_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_circ_part_dbl
 d_internal_math_circ_peel_dbl(
     struct dj_internal_math_exp_fixed_dbl _v,
     bool                                  _negative
@@ -1098,7 +1098,7 @@ d_internal_math_reduction_of_fixed_dbl(
 // d_internal_math_angle_of_fixed_dbl
 //   the fixed path's _a as a pair, the first two parts of its value: within
 // 2^-105.99 of r, relatively.
-D_MATH_FN struct dj_internal_math_angle_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_angle_dbl
 d_internal_math_angle_of_fixed_dbl(
     struct dj_internal_math_fixed_angle_dbl _a
 )
@@ -1139,7 +1139,7 @@ d_internal_math_angle_of_fixed_dbl(
 // Waite's way below D_CFG_MATH_REDUCE_PAIR_LIMIT and Payne and Hanek's past
 // it. Called with the knob D_CFG_MATH_REDUCE_PATH, a constant, it is that
 // path's alone once inlined.
-D_MATH_FN struct dj_internal_math_angle_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_angle_dbl
 d_internal_math_reduce_path_dbl(
     double _x,
     int    _path
@@ -1164,7 +1164,7 @@ d_internal_math_reduce_path_dbl(
 }
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_math_reduce_half_pi_dbl(
     double _x,
     int*   _quadrant
@@ -1235,7 +1235,7 @@ struct dj_math_reduction_options_dbl
 //   _x reduced by pi/2 by Cody and Waite's way alone (section 1.4), |_x| below
 // 2^31: r as a pair within 2^-103 of x - k pi/2, relatively, and *_quadrant
 // k mod 4. Past 2^31, where its quotient and bound do not reach, NaN, q 0.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_math_reduce_half_pi_cody_waite_dbl(
     double _x,
     int*   _quadrant
@@ -1277,7 +1277,7 @@ d_math_reduce_half_pi_cody_waite_dbl(
 //   _x reduced by pi/2 by Payne and Hanek's way in doubles alone (section
 // 1.3), at any finite x: r as a pair within 2^-102 of x - k pi/2,
 // relatively, and *_quadrant k mod 4.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_math_reduce_half_pi_payne_hanek_dbl(
     double _x,
     int*   _quadrant
@@ -1318,7 +1318,7 @@ d_math_reduce_half_pi_payne_hanek_dbl(
 //   _x reduced by pi/2 by the fixed path alone (section 1.2), at any finite
 // x: r in fixed point, word[], within 3.08 units of 2^-224, and as three
 // doubles within 2^-158, relatively (section 1.5), its sign and quadrant.
-D_MATH_FN struct dj_math_reduction_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_math_reduction_dbl
 d_math_reduce_half_pi_fixed_dbl(
     double _x
 )
@@ -1363,7 +1363,7 @@ d_math_reduce_half_pi_fixed_dbl(
 // parts, word[] 0; the fixed precision, the fixed path's value both ways,
 // reduce_half_pi_fixed's. The path matters for the pair alone: the fixed
 // path is the one that reaches the others.
-D_MATH_FN struct dj_math_reduction_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_math_reduction_dbl
 d_math_reduce_half_pi_with_dbl(
     double                               _x,
     struct dj_math_reduction_options_dbl _options
@@ -1460,7 +1460,7 @@ d_math_reduce_half_pi_with_dbl(
 // d_internal_math_wrap_fixed_dbl
 //   _x's angle by the fixed path: in [-pi, pi] (_upper false) or [0, 2 pi)
 // (_upper true), rounded once.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_wrap_fixed_dbl(
     double _x,
     bool   _upper
@@ -1532,7 +1532,7 @@ struct dj_internal_math_wrap_result_dbl
 //   _x's angle from its reduction as a pair, by the path the knobs name: c
 // pi/2 + r within 2^-100 of it, relatively, whichever path gave r, rounded
 // where both ends of that interval round alike.
-D_MATH_FN struct dj_internal_math_wrap_result_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_wrap_result_dbl
 d_internal_math_wrap_pair_dbl(
     double _x,
     bool   _upper
@@ -1588,7 +1588,7 @@ d_internal_math_wrap_pair_dbl(
 //   _x's angle, in [-pi, pi] or [0, 2 pi), _x finite and outside its turn:
 // by the pair first, but where the knobs name the fixed path, which then
 // gives every angle itself.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_wrap_dbl(
     double _x,
     bool   _upper
@@ -1608,7 +1608,7 @@ d_internal_math_wrap_dbl(
     return d_internal_math_wrap_fixed_dbl(_x, _upper);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_wrap_pi_dbl(
     double _x
 )
@@ -1629,7 +1629,7 @@ d_math_wrap_pi_dbl(
     return d_internal_math_wrap_dbl(_x, false);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_wrap_two_pi_dbl(
     double _x
 )
@@ -1668,7 +1668,7 @@ d_math_wrap_two_pi_dbl(
 // same angle as 0, and is +0. NaN and the infinities give NaN (S514). Each
 // a constant expression from C++14.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_wrap_180_dbl(
     double _x
 )
@@ -1678,7 +1678,7 @@ d_math_wrap_180_dbl(
     return (r == -180.0) ? 180.0 : r;
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_wrap_360_dbl(
     double _x
 )
@@ -1756,7 +1756,7 @@ constexpr double dj_internal_math_sincos_table<Unused>::value[808];
 // d_internal_math_sincos_t_dbl
 //   the table's _index-th value. In C a function's own table, so that a
 // translation unit that never reaches it holds none.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_sincos_t_dbl(
     int _index
 )
@@ -1801,7 +1801,7 @@ struct dj_internal_math_sincos_result
 // r's sign, which a random argument would mispredict: the table's pairs are
 // read at an index _cos moves, and i = 0, whose pairs are 0 and 1, takes the
 // same text, its products and sums by 0 and 1 exact.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_internal_math_sincos_pair_dbl(
     struct dj_math_dd _r,
     bool              _cos,
@@ -1846,7 +1846,7 @@ d_internal_math_sincos_pair_dbl(
 // d_internal_math_sincos_pair_dbl gives at (_a, 0), but for a zero low
 // part's sign, and its bound. Called with _cos a constant, so that the
 // index's offset and the signs fold away.
-D_MATH_FN struct dj_math_dd
+D_CONSTEXPR_CPP14_INLINE struct dj_math_dd
 d_internal_math_sincos_small_pair_dbl(
     double _a,
     bool   _cos
@@ -1877,7 +1877,7 @@ d_internal_math_sincos_small_pair_dbl(
 // d_internal_math_sincos_decide_dbl
 //   the pair _v rounded where its bound, 2^-67 of its high part either side,
 // rounds one way; not decided where it does not.
-D_MATH_FN struct dj_internal_math_sincos_result
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_sincos_result
 d_internal_math_sincos_decide_dbl(
     struct dj_math_dd _v
 )
@@ -1905,7 +1905,7 @@ d_internal_math_sincos_decide_dbl(
 // exact, P1 and P2 of 33 bits, their difference kept by two_sum, k P3 below
 // it: r within 2^-98 of x - k pi/2, |r| <= 201.5/256. Where |r| < 2^-10 the
 // quadrant is -1: the caller takes the pairs' path, whose bound holds there.
-D_MATH_FN struct dj_internal_math_angle_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_angle_dbl
 d_internal_math_reduce_near_dbl(
     double _x
 )
@@ -1933,7 +1933,7 @@ d_internal_math_reduce_near_dbl(
 // pi/4; by the path the knobs name past it, which by default is the near
 // path below 2^20 where |r| >= 2^-10, the pairs' path below 2^31 and the far
 // path past it (cfg_circular.h).
-D_MATH_FN struct dj_internal_math_angle_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_angle_dbl
 d_internal_math_sincos_angle_dbl(
     double _x
 )
@@ -1966,7 +1966,7 @@ d_internal_math_sincos_angle_dbl(
 // d_internal_math_sincos_first_dbl
 //   the first phase from _a: sin x or, _cos true, cos x, decided where the
 // pair and its bound round alike; |x| >= 2^-26 for sin, 2^-27 for cos.
-D_MATH_FN struct dj_internal_math_sincos_result
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_sincos_result
 d_internal_math_sincos_first_dbl(
     struct dj_internal_math_angle_dbl _a,
     bool                          _cos
@@ -1998,7 +1998,7 @@ d_internal_math_sincos_first_dbl(
 
 // d_internal_math_sincos_series_dbl
 //   sin(_t) or, _cos true, cos(_t), in units of 2^-224, _t <= pi/4 2^224.
-D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_fixed_dbl
 d_internal_math_sincos_series_dbl(
     struct dj_internal_math_exp_fixed_dbl _t,
     bool                              _cos
@@ -2097,7 +2097,7 @@ d_internal_math_sincos_last_dbl(
 
 // d_internal_math_sincos_dbl
 //   sin(_x) or, _cos true, cos(_x), _x finite.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_sincos_dbl(
     double _x,
     bool   _cos
@@ -2147,7 +2147,7 @@ d_internal_math_sincos_dbl(
     return d_internal_math_sincos_last_dbl(_x, _cos);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_sin_c_dbl(
     double _x
 )
@@ -2162,7 +2162,7 @@ d_math_sin_c_dbl(
     return d_internal_math_sincos_dbl(_x, false);
 }
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_cos_c_dbl(
     double _x
 )
@@ -2180,7 +2180,7 @@ d_math_cos_c_dbl(
 // d_math_sincos_c_dbl
 //   sin(_x) into *_sin and cos(_x) into *_cos, each the bits sin_c and cos_c
 // give; the argument reduced once for the first phase of both.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_math_sincos_c_dbl(
     double  _x,
     double* _sin,
@@ -2251,7 +2251,7 @@ d_math_sincos_c_dbl(
 // time (chunk 71); where D_CFG_MATH_LIBRARY is 1, or double is evaluated
 // wider than double, the C library's, as exp's.
 
-D_MATH_FN_RT double
+D_INLINE double
 d_math_sin_dbl(
     double _x
 )
@@ -2265,7 +2265,7 @@ d_math_sin_dbl(
 #endif  // !D_MATH_DBL_EVAL_WIDE
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_math_cos_dbl(
     double _x
 )
@@ -2323,7 +2323,7 @@ CIRCULAR_TAN = r"""
 // its high part either side, rounds one way; not decided where it does not.
 // The small path's; the first phase below keeps the same expressions in its
 // own text, where the compiler schedules them a few instructions better.
-D_MATH_FN struct dj_internal_math_sincos_result
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_sincos_result
 d_internal_math_tan_quotient_dbl(
     struct dj_math_dd _n,
     struct dj_math_dd _d
@@ -2355,7 +2355,7 @@ d_internal_math_tan_quotient_dbl(
 // d_internal_math_tan_first_dbl
 //   the first phase from _a: tan x, decided where the quotient and its bound
 // round alike; |x| >= 2^-27.
-D_MATH_FN struct dj_internal_math_sincos_result
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_sincos_result
 d_internal_math_tan_first_dbl(
     struct dj_internal_math_angle_dbl _a
 )
@@ -2469,7 +2469,7 @@ d_internal_math_tan_last_dbl(
 // chunk 71); where D_CFG_MATH_LIBRARY is 1, or double is evaluated wider than
 // double, the C library's.
 
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_math_tan_c_dbl(
     double _x
 )
@@ -2520,7 +2520,7 @@ d_math_tan_c_dbl(
     return d_internal_math_tan_last_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_INLINE double
 d_math_tan_dbl(
     double _x
 )

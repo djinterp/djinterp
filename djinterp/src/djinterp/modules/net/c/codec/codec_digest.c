@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/net/c/codec/codec_digest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // corresponding header
 // std
@@ -24,10 +24,12 @@
 #include <stddef.h>   // size_t, NULL
 #include <string.h>   // memcpy, memmove, memset
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"          // framework root
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t, uint64_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
+                                                             // uint32_t,
+                                                             // uint64_t
 
 
 // D_INTERNAL_NET_DIGEST_LENGTH_AT
@@ -35,17 +37,17 @@
 // octets that end every padded message.
 #define D_INTERNAL_NET_DIGEST_LENGTH_AT (D_NET_DIGEST_BLOCK_SIZE - 8)
 
-// d_internal_net_md5_initial
+// dj_internal_net_md5_initial
 //   MD5's initial chaining value, A to D (RFC 1321 section 3.3).
-D_STATIC const uint32_t d_internal_net_md5_initial[4] =
+D_STATIC const uint32_t dj_internal_net_md5_initial[4] =
 {
     0x67452301u, 0xefcdab89u, 0x98badcfeu, 0x10325476u
 };
 
-// d_internal_net_md5_k
+// dj_internal_net_md5_k
 //   MD5's additive constants, floor(|sin(i + 1)| * 2^32) (RFC 1321 section
 // 3.4).
-D_STATIC const uint32_t d_internal_net_md5_k[64] =
+D_STATIC const uint32_t dj_internal_net_md5_k[64] =
 {
     0xd76aa478u, 0xe8c7b756u, 0x242070dbu, 0xc1bdceeeu,
     0xf57c0fafu, 0x4787c62au, 0xa8304613u, 0xfd469501u,
@@ -65,9 +67,9 @@ D_STATIC const uint32_t d_internal_net_md5_k[64] =
     0xf7537e82u, 0xbd3af235u, 0x2ad7d2bbu, 0xeb86d391u
 };
 
-// d_internal_net_md5_shift
+// dj_internal_net_md5_shift
 //   MD5's left rotations: each round repeats its four (RFC 1321 section 3.4).
-D_STATIC const unsigned char d_internal_net_md5_shift[4][4] =
+D_STATIC const unsigned char dj_internal_net_md5_shift[4][4] =
 {
     { 7, 12, 17, 22 },
     { 5,  9, 14, 20 },
@@ -75,10 +77,10 @@ D_STATIC const unsigned char d_internal_net_md5_shift[4][4] =
     { 6, 10, 15, 21 }
 };
 
-// d_internal_net_md5_order
+// dj_internal_net_md5_order
 //   how each MD5 round orders the message words: step i of a round takes word
 // (multiplier * i + offset) mod 16 (RFC 1321 section 3.4).
-D_STATIC const unsigned char d_internal_net_md5_order[4][2] =
+D_STATIC const unsigned char dj_internal_net_md5_order[4][2] =
 {
     { 1, 0 },
     { 5, 1 },
@@ -86,31 +88,31 @@ D_STATIC const unsigned char d_internal_net_md5_order[4][2] =
     { 7, 0 }
 };
 
-// d_internal_net_sha1_initial
+// dj_internal_net_sha1_initial
 //   SHA-1's initial hash value (FIPS 180-4 section 5.3.1).
-D_STATIC const uint32_t d_internal_net_sha1_initial[5] =
+D_STATIC const uint32_t dj_internal_net_sha1_initial[5] =
 {
     0x67452301u, 0xefcdab89u, 0x98badcfeu, 0x10325476u, 0xc3d2e1f0u
 };
 
-// d_internal_net_sha1_k
+// dj_internal_net_sha1_k
 //   SHA-1's constant for each of its four stages (FIPS 180-4 section 4.2.1).
-D_STATIC const uint32_t d_internal_net_sha1_k[4] =
+D_STATIC const uint32_t dj_internal_net_sha1_k[4] =
 {
     0x5a827999u, 0x6ed9eba1u, 0x8f1bbcdcu, 0xca62c1d6u
 };
 
-// d_internal_net_sha256_initial
+// dj_internal_net_sha256_initial
 //   SHA-256's initial hash value (FIPS 180-4 section 5.3.3).
-D_STATIC const uint32_t d_internal_net_sha256_initial[8] =
+D_STATIC const uint32_t dj_internal_net_sha256_initial[8] =
 {
     0x6a09e667u, 0xbb67ae85u, 0x3c6ef372u, 0xa54ff53au,
     0x510e527fu, 0x9b05688cu, 0x1f83d9abu, 0x5be0cd19u
 };
 
-// d_internal_net_sha256_k
+// dj_internal_net_sha256_k
 //   SHA-256's round constants (FIPS 180-4 section 4.2.2).
-D_STATIC const uint32_t d_internal_net_sha256_k[64] =
+D_STATIC const uint32_t dj_internal_net_sha256_k[64] =
 {
     0x428a2f98u, 0x71374491u, 0xb5c0fbcfu, 0xe9b5dba5u,
     0x3956c25bu, 0x59f111f1u, 0x923f82a4u, 0xab1c5ed5u,
@@ -265,14 +267,14 @@ d_internal_net_md5_compress(
     for (size_t i = 0; i < 64; i++)
     {
         const size_t        round = i / 16;
-        const unsigned char scale = d_internal_net_md5_order[round][0];
-        const unsigned char start = d_internal_net_md5_order[round][1];
-        const unsigned char shift = d_internal_net_md5_shift[round][i % 4];
+        const unsigned char scale = dj_internal_net_md5_order[round][0];
+        const unsigned char start = dj_internal_net_md5_order[round][1];
+        const unsigned char shift = dj_internal_net_md5_shift[round][i % 4];
         const uint32_t      mixed = d_internal_net_md5_mix(round,
                                                            v[1],
                                                            v[2],
                                                            v[3]);
-        const uint32_t      sum   = v[0] + mixed + d_internal_net_md5_k[i] +
+        const uint32_t      sum   = v[0] + mixed + dj_internal_net_md5_k[i] +
                                     words[((scale * i) + start) % 16];
 
         v[0] = v[3];
@@ -361,7 +363,7 @@ d_internal_net_sha1_compress(
                                                          v[2],
                                                          v[3]);
         const uint32_t temp    = rotated + mixed + v[4] +
-                                 d_internal_net_sha1_k[stage] + w[i];
+                                 dj_internal_net_sha1_k[stage] + w[i];
 
         memmove(v + 1,
                 v,
@@ -486,7 +488,7 @@ d_internal_net_sha256_compress(
         const uint32_t s1     = d_internal_net_sha256_big_sigma1(v[4]);
         const uint32_t choice = (v[4] & v[5]) ^ (~v[4] & v[6]);
         const uint32_t t1     = v[7] + s1 + choice +
-                                d_internal_net_sha256_k[i] + w[i];
+                                dj_internal_net_sha256_k[i] + w[i];
         const uint32_t s0     = d_internal_net_sha256_big_sigma0(v[0]);
         const uint32_t major  = (v[0] & v[1]) ^
                                 (v[0] & v[2]) ^
@@ -644,20 +646,20 @@ d_net_digest_init(
     {
         case D_NET_DIGEST_MD5:
             memcpy(_digest->state,
-                   d_internal_net_md5_initial,
-                   sizeof(d_internal_net_md5_initial));
+                   dj_internal_net_md5_initial,
+                   sizeof(dj_internal_net_md5_initial));
             break;
 
         case D_NET_DIGEST_SHA1:
             memcpy(_digest->state,
-                   d_internal_net_sha1_initial,
-                   sizeof(d_internal_net_sha1_initial));
+                   dj_internal_net_sha1_initial,
+                   sizeof(dj_internal_net_sha1_initial));
             break;
 
         case D_NET_DIGEST_SHA256:
             memcpy(_digest->state,
-                   d_internal_net_sha256_initial,
-                   sizeof(d_internal_net_sha256_initial));
+                   dj_internal_net_sha256_initial,
+                   sizeof(dj_internal_net_sha256_initial));
             break;
 
         default:

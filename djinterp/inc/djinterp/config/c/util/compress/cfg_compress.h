@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/config/c/util/compress/cfg_compress.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -98,7 +98,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_UTIL_COMPRESS_CFG_COMPRESS_H 1
 
 // djinterp
-#include "../../../cfg_common.h"                         // D_CFG_IS_BOOL, D_CFG_IS_ON, D_CFG_NORM
+#include "../../../cfg_common.h"  // D_CFG_IS_BOOL, D_CFG_IS_ON, D_CFG_NORM
 #include "../../../../env/util/compress/env_compress.h"  // D_ENV_COMPRESSION_HAVE_*
 
 

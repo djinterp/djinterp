@@ -17,6 +17,24 @@
 * which this header does not include. A vendor no layer stands behind yet
 * keeps a void*.
 *
+* HOW TO USE
+* ----------
+*     using traits = vendor_traits<database_type::postgresql>;
+*     static_assert(traits::default_port == 5432, "");
+*     struct pg_conn* handle = db.get_native_handle();
+*
+*   A vendor's connection derives from connection_template through
+* database_connection; a program reads the traits and borrows the handle.
+*
+* OPTIONS
+* -------
+*   None: every trait is fixed at compile time.
+*
+* CONFIGURATION
+* -------------
+*   C++17, below which the header compiles to nothing; it has no knob of its
+* own.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/database_connection_template.hpp
 * link(s):   TBA
@@ -56,8 +74,9 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
-#include "./database.hpp"      // vendor_traits, connection, connection_config
+#include "../../../cpp/djinterp.hpp"  // framework root
+#include "./database.hpp"             // vendor_traits, connection,
+                                      // connection_config
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
 

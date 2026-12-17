@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/container/array/array_filter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/array_filter.h"  // corresponding header
 
@@ -30,9 +30,10 @@
 #include "../../../../../inc/djinterp/c/dckdint.h"            // d_ckd_add,
                                                               // d_ckd_mul
 
-///////////////////////////////////////////////////////////////////////////////
-///             INTERNAL HELPERS                                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  INTERNAL HELPERS
+//==============================================================================
 
 // D_ARRAY_FILTER_ELEM
 //   macro: returns a pointer to the element at index _i within a contiguous
@@ -158,14 +159,13 @@ d_cf_copy_range(
     return res;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   SINGLE-OPERATION FILTER FUNCTIONS                     ///
-///////////////////////////////////////////////////////////////////////////////
 
-// ---------------------------------------------------------------------------
-// i.    take operations
-// ---------------------------------------------------------------------------
+//==============================================================================
+// 2.  SINGLE-OPERATION FILTER FUNCTIONS
+//==============================================================================
 
+// 2.1    Take operations
+//------------------------------------------------------------------------------
 /*
 d_contiguous_filter_take_first
   Returns a new result containing the first _n elements.
@@ -336,10 +336,8 @@ d_contiguous_filter_tail(
                                          1);
 }
 
-// ---------------------------------------------------------------------------
-// ii.   skip operations
-// ---------------------------------------------------------------------------
-
+// 2.2    Skip operations
+//------------------------------------------------------------------------------
 /*
 d_contiguous_filter_skip_first
   Returns all elements except the first _n.
@@ -434,10 +432,8 @@ d_contiguous_filter_rest(
                                           1);
 }
 
-// ---------------------------------------------------------------------------
-// iii.  range and slice operations
-// ---------------------------------------------------------------------------
-
+// 2.3    Range and slice operations
+//------------------------------------------------------------------------------
 /*
 d_contiguous_filter_range
   Returns elements in the half-open range [_start, _end). Clamps _end to _count.
@@ -567,10 +563,8 @@ d_contiguous_filter_slice(
     return res;
 }
 
-// ---------------------------------------------------------------------------
-// iv.   predicate-based operations
-// ---------------------------------------------------------------------------
-
+// 2.4    Predicate-based operations
+//------------------------------------------------------------------------------
 /*
 d_contiguous_filter_where
   Returns all elements for which _test returns true. Performs a two-pass
@@ -764,10 +758,8 @@ d_contiguous_filter_where_not(
     return res;
 }
 
-// ---------------------------------------------------------------------------
-// v.    index-based operations
-// ---------------------------------------------------------------------------
-
+// 2.5    Index-based operations
+//------------------------------------------------------------------------------
 /*
 d_contiguous_filter_at_indices
   Returns elements at the specified indices. Duplicate indices are honoured (the
@@ -860,10 +852,8 @@ d_contiguous_filter_at_indices(
     return res;
 }
 
-// ---------------------------------------------------------------------------
-// vi.   transformation operations
-// ---------------------------------------------------------------------------
-
+// 2.6    Transformation operations
+//------------------------------------------------------------------------------
 /*
 d_contiguous_filter_distinct
   Returns a copy of the data with duplicate elements removed. Preserves the
@@ -1017,9 +1007,10 @@ d_contiguous_filter_reverse(
     return res;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  IN-PLACE FILTER OPERATIONS                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  IN-PLACE FILTER OPERATIONS
+//==============================================================================
 
 /*
 d_contiguous_filter_in_place
@@ -1243,89 +1234,35 @@ d_contiguous_filter_in_place_distinct(
     return unique;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   CHAIN AND COMBINATOR APPLICATION                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  CHAIN AND COMBINATOR APPLICATION
+//==============================================================================
 
 /**
- * @brief Internal: applies a single dj_filter_operation to contiguous data,
- *        producing a new dj_contiguous_filter_result. Used as the inner step of
- *        chain execution.
+ * @brief Internal: applies a dj_filter_operation that selects elements by a
+ *        range, a test, a list of indices, distinctness or order; the second
+ *        half of d_cf_apply_single_op's dispatch.
  *
  * @param[in] _elements      source array.
  * @param[in] _count         number of elements.
  * @param[in] _element_size  element size in bytes.
- * @param[in] _op            filter operation to apply.
- * @return dj_contiguous_filter_result for the single operation.
+ * @param[in] _op            filter operation to apply, not NULL.
+ * @return dj_contiguous_filter_result for the single operation; a copy of
+ *         everything for D_FILTER_OP_NONE or an operation the first half
+ *         did not take.
  */
 static
 struct dj_contiguous_filter_result
-d_cf_apply_single_op(
+d_cf_apply_select_op(
     const void*                       _elements,
     size_t                            _count,
     size_t                            _element_size,
     const struct dj_filter_operation* _op
 )
 {
-    if (!_op)
-    {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
-    }
-
-    // one case for each operation: a dispatch, which runs long by its nature
     switch (_op->type)
     {
-        case D_FILTER_OP_TAKE_FIRST:
-            return d_contiguous_filter_take_first(_elements,
-                                                  _count,
-                                                  _element_size,
-                                                  _op->params.count);
-
-        case D_FILTER_OP_TAKE_LAST:
-            return d_contiguous_filter_take_last(_elements,
-                                                 _count,
-                                                 _element_size,
-                                                 _op->params.count);
-
-        case D_FILTER_OP_TAKE_NTH:
-            return d_contiguous_filter_take_nth(_elements,
-                                                _count,
-                                                _element_size,
-                                                _op->params.step);
-
-        case D_FILTER_OP_HEAD:
-            return d_contiguous_filter_head(_elements,
-                                            _count,
-                                            _element_size);
-
-        case D_FILTER_OP_TAIL:
-            return d_contiguous_filter_tail(_elements,
-                                            _count,
-                                            _element_size);
-
-        case D_FILTER_OP_SKIP_FIRST:
-            return d_contiguous_filter_skip_first(_elements,
-                                                  _count,
-                                                  _element_size,
-                                                  _op->params.count);
-
-        case D_FILTER_OP_SKIP_LAST:
-            return d_contiguous_filter_skip_last(_elements,
-                                                 _count,
-                                                 _element_size,
-                                                 _op->params.count);
-
-        case D_FILTER_OP_INIT:
-            return d_contiguous_filter_init(_elements,
-                                            _count,
-                                            _element_size);
-
-        case D_FILTER_OP_REST:
-            return d_contiguous_filter_rest(_elements,
-                                            _count,
-                                            _element_size);
-
         case D_FILTER_OP_RANGE:
             return d_contiguous_filter_range(_elements,
                                              _count,
@@ -1380,6 +1317,93 @@ d_cf_apply_single_op(
                                    _element_size,
                                    0,
                                    _count);
+    }
+}
+
+/**
+ * @brief Internal: applies a single dj_filter_operation to contiguous data,
+ *        producing a new dj_contiguous_filter_result. Used as the inner step of
+ *        chain execution.
+ *
+ * @param[in] _elements      source array.
+ * @param[in] _count         number of elements.
+ * @param[in] _element_size  element size in bytes.
+ * @param[in] _op            filter operation to apply.
+ * @return dj_contiguous_filter_result for the single operation.
+ */
+static
+struct dj_contiguous_filter_result
+d_cf_apply_single_op(
+    const void*                       _elements,
+    size_t                            _count,
+    size_t                            _element_size,
+    const struct dj_filter_operation* _op
+)
+{
+    if (!_op)
+    {
+        return d_cf_result_error(D_FILTER_RESULT_INVALID,
+                                 _element_size);
+    }
+
+    // the operations that keep elements by position; the rest select
+    switch (_op->type)
+    {
+        case D_FILTER_OP_TAKE_FIRST:
+            return d_contiguous_filter_take_first(_elements,
+                                                  _count,
+                                                  _element_size,
+                                                  _op->params.count);
+
+        case D_FILTER_OP_TAKE_LAST:
+            return d_contiguous_filter_take_last(_elements,
+                                                 _count,
+                                                 _element_size,
+                                                 _op->params.count);
+
+        case D_FILTER_OP_TAKE_NTH:
+            return d_contiguous_filter_take_nth(_elements,
+                                                _count,
+                                                _element_size,
+                                                _op->params.step);
+
+        case D_FILTER_OP_HEAD:
+            return d_contiguous_filter_head(_elements,
+                                            _count,
+                                            _element_size);
+
+        case D_FILTER_OP_TAIL:
+            return d_contiguous_filter_tail(_elements,
+                                            _count,
+                                            _element_size);
+
+        case D_FILTER_OP_SKIP_FIRST:
+            return d_contiguous_filter_skip_first(_elements,
+                                                  _count,
+                                                  _element_size,
+                                                  _op->params.count);
+
+        case D_FILTER_OP_SKIP_LAST:
+            return d_contiguous_filter_skip_last(_elements,
+                                                 _count,
+                                                 _element_size,
+                                                 _op->params.count);
+
+        case D_FILTER_OP_INIT:
+            return d_contiguous_filter_init(_elements,
+                                            _count,
+                                            _element_size);
+
+        case D_FILTER_OP_REST:
+            return d_contiguous_filter_rest(_elements,
+                                            _count,
+                                            _element_size);
+
+        default:
+            return d_cf_apply_select_op(_elements,
+                                        _count,
+                                        _element_size,
+                                        _op);
     }
 }
 
@@ -2003,9 +2027,10 @@ d_contiguous_filter_apply_difference(
     return result;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             V.    QUERY FUNCTIONS                                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  QUERY FUNCTIONS
+//==============================================================================
 
 /*
 d_contiguous_filter_count_where
@@ -2265,9 +2290,10 @@ d_contiguous_filter_find_last(
     return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             VI.   RESULT MANAGEMENT                                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 6.  RESULT MANAGEMENT
+//==============================================================================
 
 /*
 d_contiguous_filter_result_data
@@ -2407,9 +2433,10 @@ d_contiguous_filter_result_free(
     return;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             VIII. FLUENT BUILDER HELPERS                                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 7.  FLUENT BUILDER HELPERS
+//==============================================================================
 
 /*
 d_contiguous_filter_apply_builder

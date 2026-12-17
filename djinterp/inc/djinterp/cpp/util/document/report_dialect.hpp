@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/util/document/report_dialect.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -87,9 +87,11 @@ TABLE OF CONTENTS
 #include <vector>            // std::vector
 // djinterp
 #include "../../djinterp.hpp"                 // framework root
-#include "./layout/layout_interpret.hpp"      // DLayoutDoc, builders, signature, render pipeline
-#include "./templates/document_renderer.hpp"  // DDocumentRenderer, DPlainDocumentRenderer
-#include "./templates/title_page.hpp"         // DTitlePage (cover lowers by driving it)
+#include "./layout/layout_interpret.hpp"      // DLayoutDoc, builders,
+                                              // signature, render pipeline
+#include "./templates/document_renderer.hpp"  // DDocumentRenderer,
+                                              // DPlainDocumentRenderer
+#include "./templates/title_page.hpp"  // DTitlePage (cover lowers by driving it)
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
@@ -507,7 +509,7 @@ make_report_signature()
                                   false,
                                   false,
                                   "body",
-                                  nullptr));
+                                  D_NULLPTR));
     _sig.define(DReportOp::cover,
                 DLayoutDescriptor(0,
                                   false,

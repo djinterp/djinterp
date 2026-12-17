@@ -33,7 +33,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_mediawiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
 #include <stdio.h>   // snprintf
@@ -537,7 +537,8 @@ d_internal_protocol(
     };
 
     // each protocol MediaWiki links
-    for (size_t index = 0; index < (sizeof(protocols) / sizeof(protocols[0]));
+    for (size_t index = 0;
+         index < (sizeof(protocols) / sizeof(protocols[0]));
          ++index)
     {
         // a protocol the text begins with
@@ -1017,8 +1018,10 @@ d_internal_double_word(
     }
 
     // the two that close it, a word's length away at most
-    for (size_t close = _at + 2u; ( ((close + 1u) < _end) &&
-                                    ((close - _at) < 32u) ); ++close)
+    for (size_t close = _at + 2u;
+         ( ((close + 1u) < _end) &&
+           ((close - _at) < 32u) );
+         ++close)
     {
         // the first two after the open
         if ( (_text[close] == '_') &&
@@ -1314,6 +1317,7 @@ d_internal_find_close_tag(
     return D_WIKI_NONE;
 }
 
+// forward declarations
 /**
  * @brief A `<` the preprocessor reads at `_at`: a comment, a tag it drops, or
  *        an extension tag's element.
@@ -1334,6 +1338,28 @@ d_internal_angle(
     size_t                 _at,
     size_t                 _end,
     size_t                 _depth
+);
+
+/**
+ * @brief Writes what wikitext of a stream shows, `_from` to `_to`: links as
+ *        their labels, templates as nothing, emphasis' apostrophes, the HTML
+ *        tags the sanitizer keeps, magic words and marks gone, references read;
+ *        another tag is text.
+ *
+ * @param[in]     _stream  the stream.
+ * @param[in]     _from    where to start.
+ * @param[in]     _to      where to stop.
+ * @param[in,out] _out     the buffer written to.
+ *
+ * Long as a dispatch on what the byte read begins is.
+ */
+static
+void
+d_internal_plain(
+    const struct dj_internal_stream* _stream,
+    size_t                           _from,
+    size_t                           _to,
+    struct dj_wiki_buffer*           _out
 );
 
 /**
@@ -2140,7 +2166,8 @@ d_internal_one_line(
                                                     _start);
              ( (!within) &&
                (index < _mw->hidden_count) &&
-               (_mw->hidden[index].start < _end) ); ++index)
+               (_mw->hidden[index].start < _end) );
+             ++index)
         {
             within = ( (_mw->hidden[index].start <= at) &&
                        (at < _mw->hidden[index].end) );
@@ -2150,7 +2177,8 @@ d_internal_one_line(
         for (size_t index = wiki->template_count;
              ( (!within) &&
                (index > 0u) &&
-               (wiki->templates[index - 1u].start >= _start) ); --index)
+               (wiki->templates[index - 1u].start >= _start) );
+             --index)
         {
             within = ( (wiki->templates[index - 1u].start <= at) &&
                        (at < wiki->templates[index - 1u].end) );
@@ -3392,28 +3420,6 @@ d_internal_compare_offsets(
 //==============================================================================
 // 5.  PLAIN TEXT
 //==============================================================================
-
-/**
- * @brief Writes what wikitext of a stream shows, `_from` to `_to`: links as
- *        their labels, templates as nothing, emphasis' apostrophes, the HTML
- *        tags the sanitizer keeps, magic words and marks gone, references read;
- *        another tag is text.
- *
- * @param[in]     _stream  the stream.
- * @param[in]     _from    where to start.
- * @param[in]     _to      where to stop.
- * @param[in,out] _out     the buffer written to.
- *
- * Long as a dispatch on what the byte read begins is.
- */
-static
-void
-d_internal_plain(
-    const struct dj_internal_stream* _stream,
-    size_t                           _from,
-    size_t                           _to,
-    struct dj_wiki_buffer*           _out
-);
 
 
 //==============================================================================
@@ -5321,12 +5327,11 @@ d_internal_bare_links(
             continue;
         }
 
-        const size_t end = d_internal_url_trail(
-            text,
-            at + scheme,
-            d_internal_url_end(_stream,
-                               at + scheme,
-                               true));
+        const size_t end = d_internal_url_trail(text,
+                                                at + scheme,
+                                                d_internal_url_end(_stream,
+                                                                   at + scheme,
+                                                                   true));
 
         // a URL that is only its protocol is no link
         if (end == (at + scheme))
@@ -5419,8 +5424,9 @@ d_internal_stream_links(
                           &opens);
 
     // each piece
-    for (size_t index = 0; ( (!_stream->failed)    &&
-                             (index < opens.count) );
+    for (size_t index = 0;
+         ( (!_stream->failed)    &&
+           (index < opens.count) );
          ++index)
     {
         const struct dj_internal_opens piece = { opens.at, opens.count, index };
@@ -5442,8 +5448,9 @@ d_internal_stream_links(
     }
 
     // within each image
-    for (size_t index = 0; ( (!_stream->failed) &&
-                             ((index + 1u) < _stream->image_count) );
+    for (size_t index = 0;
+         ( (!_stream->failed) &&
+           ((index + 1u) < _stream->image_count) );
          index += 2u)
     {
         d_internal_external_links(_stream,
@@ -5917,10 +5924,10 @@ d_internal_is_comment_line(
     size_t*                      _out_end
 )
 {
-    const size_t                           at     = d_internal_first_non_space(
-        _mw->wiki,
-        _start,
-        _end);
+    const size_t                           at     =
+        d_internal_first_non_space(_mw->wiki,
+                                   _start,
+                                   _end);
     const struct dj_internal_hidden* const hidden = d_internal_hidden_at(_mw,
                                                                          at);
 
@@ -6360,12 +6367,11 @@ d_internal_add_heading(
     heading.block       = _block;
     heading.level       = _found->level;
     heading.start       = _found->start;
-    heading.end         = d_internal_line_after(
-        _mw->wiki,
-        d_wiki_line_of(_mw->wiki,
-                       _found->end,
-                       NULL) -
-        1u);
+    heading.end         = d_internal_line_after(_mw->wiki,
+                                                d_wiki_line_of(_mw->wiki,
+                                                               _found->end,
+                                                               NULL) -
+                                                1u);
     heading.title_start = _found->title_start;
     heading.title_end   = _found->title_end;
     heading.top         = _top;
@@ -6616,18 +6622,18 @@ d_internal_read_blocks(
         }
 
         // a block begins at its line, but for what may stand after space
-        const size_t block = d_internal_begin_block(
-            _mw,
-            kind,
-            ( (kind == D_WIKI_PARAGRAPH) ||
-              (kind == D_WIKI_PREFORMATTED) )
-                ? start
-                : d_internal_first_non_space(wiki,
-                                             start,
-                                             end),
-            line,
-            last,
-            (kind == D_WIKI_PREFORMATTED) ? 1u : 0u);
+        const size_t block =
+            d_internal_begin_block(_mw,
+                                   kind,
+                                   ( (kind == D_WIKI_PARAGRAPH) ||
+                                     (kind == D_WIKI_PREFORMATTED) )
+                                       ? start
+                                       : d_internal_first_non_space(wiki,
+                                                                    start,
+                                                                    end),
+                                   line,
+                                   last,
+                                   (kind == D_WIKI_PREFORMATTED) ? 1u : 0u);
 
         // memory that ran out
         if (block == D_WIKI_NONE)
@@ -6783,10 +6789,10 @@ d_internal_row_cells(
     const char* const text  = _mw->text;
     const size_t      end   = d_internal_line_end(_mw->wiki,
                                                   _line);
-    const size_t      start = d_internal_first_non_space(
-        _mw->wiki,
-        _mw->wiki->line_starts[_line],
-        end);
+    const size_t      start =
+        d_internal_first_non_space(_mw->wiki,
+                                   _mw->wiki->line_starts[_line],
+                                   end);
     const char        first = (start < end) ? text[start] : '\0';
     size_t            cell  = start + 1u;
 
@@ -6802,8 +6808,10 @@ d_internal_row_cells(
     }
 
     // each `||`, or `!!` among headers, that is no template's
-    for (size_t at = start + 1u; ( (!_mw->failed) &&
-                                   (at <= end) ); ++at)
+    for (size_t at = start + 1u;
+         ( (!_mw->failed) &&
+           (at <= end) );
+         ++at)
     {
         const bool split = ( ((at + 1u) < end)              &&
                              ( ( (text[at] == '|')      &&
@@ -6867,8 +6875,9 @@ d_internal_table_cells(
     struct dj_internal_offsets  found = { NULL, 0u, 0u };
 
     // each table
-    for (size_t index = 0; ( (!_mw->failed)              &&
-                             (index < wiki->block_count) );
+    for (size_t index = 0;
+         ( (!_mw->failed)              &&
+           (index < wiki->block_count) );
          ++index)
     {
         const struct dj_wiki_block* const block = &wiki->blocks[index];
@@ -7122,12 +7131,12 @@ d_internal_gallery(
 {
     size_t                    at          = _gallery->content;
     size_t                    caption_end = 0;
-    const size_t              caption     = d_internal_attribute(
-                                                _mw->text,
-                                                _gallery->attributes,
-                                                _gallery->attributes_end,
-                                                "caption",
-                                                &caption_end);
+    const size_t              caption     =
+        d_internal_attribute(_mw->text,
+                             _gallery->attributes,
+                             _gallery->attributes_end,
+                             "caption",
+                             &caption_end);
     struct dj_internal_stream stream      = {0};
 
     // its caption, wikitext read on its own
@@ -7216,8 +7225,9 @@ d_internal_read_streams(
     d_internal_free_stream(&stream);
 
     // each element's content, and what <includeonly> holds
-    for (size_t index = 0; ( (!_mw->failed)              &&
-                             (index < _mw->hidden_count) );
+    for (size_t index = 0;
+         ( (!_mw->failed)              &&
+           (index < _mw->hidden_count) );
          ++index)
     {
         const struct dj_internal_hidden* const hidden = &_mw->hidden[index];
@@ -7484,8 +7494,9 @@ d_internal_labels(
           d_internal_compare_length);
 
     // the labels
-    for (size_t index = 0; ( (!_mw->failed)             &&
-                             (index < wiki->link_count) );
+    for (size_t index = 0;
+         ( (!_mw->failed)             &&
+           (index < wiki->link_count) );
          ++index)
     {
         // each, the shortest first
@@ -7547,18 +7558,19 @@ d_internal_titles(
     }
 
     // each heading's title
-    for (size_t index = 0; ( (!_mw->failed)                &&
-                             (index < wiki->heading_count) );
+    for (size_t index = 0;
+         ( (!_mw->failed)                &&
+           (index < wiki->heading_count) );
          ++index)
     {
         struct dj_wiki_heading* const heading = &wiki->headings[index];
         struct dj_wiki_buffer         title   = { NULL, 0u, 0u, false };
-        const bool                    ok      = d_internal_plain_span(
-            _mw,
-            heading->title_start,
-            heading->title_end,
-            false,
-            &title);
+        const bool                    ok      =
+            d_internal_plain_span(_mw,
+                                  heading->title_start,
+                                  heading->title_end,
+                                  false,
+                                  &title);
         size_t                        start   = 0;
         size_t                        end     = title.length;
 
@@ -8218,16 +8230,17 @@ d_internal_number(
     bool         ok    = (keys != NULL);
 
     // each heading, in order
-    for (size_t index = 0; ( (ok)                           &&
-                             (index < _wiki->heading_count) );
+    for (size_t index = 0;
+         ( (ok)                           &&
+           (index < _wiki->heading_count) );
          ++index)
     {
         struct dj_wiki_heading* const heading = &_wiki->headings[index];
         struct dj_wiki_buffer         legacy  = { NULL, 0u, 0u, false };
-        const size_t                  number  = d_internal_keep_key(
-            keys,
-            &count,
-            heading->anchor);
+        const size_t                  number  =
+            d_internal_keep_key(keys,
+                                &count,
+                                heading->anchor);
 
         ok = ( (number != D_WIKI_NONE)        &&
                (d_internal_anchor_form(&legacy,
@@ -8694,8 +8707,10 @@ d_internal_write_code(
     bool highlight = (_language != NULL);
 
     // <syntaxhighlight> holds its code as it is, so not its own close
-    for (const char* at = _code; ( (highlight)   &&
-                                   (*at != '\0') ); ++at)
+    for (const char* at = _code;
+         ( (highlight)   &&
+           (*at != '\0') );
+         ++at)
     {
         highlight = !( (at[0] == '<') &&
                        (at[1] == '/') &&
@@ -9078,16 +9093,14 @@ d_internal_write_escape(
             case '\'': code = (at[1] == '\'') ? "&#39;" : NULL; break;
             case '~':  code = ( (at[1] == '~') &&
                                 (at[2] == '~') )
-                                  ? "&#126;" : NULL;
-                                  break;
+                                  ? "&#126;" : NULL; break;
             case '_':  code = (at[1] == '_') ? "&#95;" : NULL; break;
             case ':':  code = ( (line_start) ||
                                 ( (at[1] == '/') &&
                                   (at[2] == '/') ) ||
                                 (d_internal_ends_protocol(_text,
                                                           at)) )
-                                  ? "&#58;" : NULL;
-                                  break;
+                                  ? "&#58;" : NULL; break;
             default:   break;
         }
 
@@ -9166,8 +9179,10 @@ d_internal_write_option(
     }
 
     // a title's bytes
-    for (const char* at = _target; ( (scheme == 0u) &&
-                                     (*at != '\0') ); ++at)
+    for (const char* at = _target;
+         ( (scheme == 0u) &&
+           (*at != '\0') );
+         ++at)
     {
         // a byte no title may hold here
         if ( (!d_internal_is_title_byte(*at)) ||

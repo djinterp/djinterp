@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -59,7 +59,7 @@ TABLE OF CONTENTS
 I.    OPERATOR MODEL
       --------------
       1.    associativity / fixity
-      2.    operator_descriptor
+      2.    DOperatorDescriptor
       3.    operator_signature<OpId, Value, Container>
 
 II.   SIGNATURE FUNCTOR                    (expr_layer<OpId, Atom, Child>)
@@ -123,87 +123,87 @@ NS_DJINTERP
 //  1. associativity / fixity
 // =================================================================
 
-// associativity
+// DAssociativity
 //   typedef: how repeated infix operators of equal precedence group.
 // Drives both parenthesization (rendering) and precedence climbing
 // (parsing).
-typedef re_std::int32_t associativity;
+typedef re_std::int32_t DAssociativity;
 
 // DAssoc*
 //   constants: the associativity classes.
-constexpr associativity DAssocNone  = 0;   // non-associative (a op b op c ill-formed)
-constexpr associativity DAssocLeft  = 1;   // (a op b) op c
-constexpr associativity DAssocRight = 2;   // a op (b op c)
+constexpr DAssociativity DAssocNone  = 0;   // non-associative (a op b op c ill-formed)
+constexpr DAssociativity DAssocLeft  = 1;   // (a op b) op c
+constexpr DAssociativity DAssocRight = 2;   // a op (b op c)
 
-// fixity
+// DFixity
 //   typedef: where an operator sits relative to its operands.
-typedef re_std::int32_t fixity;
+typedef re_std::int32_t DFixity;
 
 // DFix*
 //   constants: the fixity classes.
-constexpr fixity DFixNullary  = 0;   // no operands (a constant symbol: pi, true)
-constexpr fixity DFixPrefix   = 1;   // op x        (-x, not x)
-constexpr fixity DFixInfix    = 2;   // x op y       (x + y, x and y)
-constexpr fixity DFixPostfix  = 3;   // x op         (x!, x++)
-constexpr fixity DFixMatchfix = 4;   // open x close (|x|, (x), [x])
+constexpr DFixity DFixNullary  = 0;   // no operands (a constant symbol: pi, true)
+constexpr DFixity DFixPrefix   = 1;   // op x        (-x, not x)
+constexpr DFixity DFixInfix    = 2;   // x op y       (x + y, x and y)
+constexpr DFixity DFixPostfix  = 3;   // x op         (x!, x++)
+constexpr DFixity DFixMatchfix = 4;   // open x close (|x|, (x), [x])
 
 // =================================================================
 //  2. operator_descriptor
 // =================================================================
 
-// operator_descriptor
+// DOperatorDescriptor
 //   struct: the metadata common to every operator in every expression
 // language - arity and the precedence / associativity / fixity a renderer
 // and a parser both need, plus algebraic flags a simplifier can consult.  It
 // carries no identity of its own: it is the *value* of a signature entry,
 // keyed by the operator id.  A literal type, so the compile-time face may
 // hold a constexpr table of these and the dynamic face a runtime one.
-struct operator_descriptor
+struct DOperatorDescriptor
 {
-    unsigned      arity;
-    int           precedence;
-    associativity assoc;
-    fixity        fix;
-    bool          commutative;
-    bool          associative;
-    bool          idempotent;
-    const char*   spelling;
+    unsigned      m_arity;
+    int           m_precedence;
+    DAssociativity m_assoc;
+    DFixity        m_fix;
+    bool          m_commutative;
+    bool          m_associative;
+    bool          m_idempotent;
+    const char*   m_spelling;
 
     // operator_descriptor (default)
     D_CONSTEXPR_CPP14
-    operator_descriptor()
-        : arity       (0)
-        , precedence  (0)
-        , assoc       (DAssocNone)
-        , fix         (DFixNullary)
-        , commutative (false)
-        , associative (false)
-        , idempotent  (false)
-        , spelling    ("")
+    DOperatorDescriptor()
+        : m_arity       (0)
+        , m_precedence  (0)
+        , m_assoc       (DAssocNone)
+        , m_fix         (DFixNullary)
+        , m_commutative (false)
+        , m_associative (false)
+        , m_idempotent  (false)
+        , m_spelling    ("")
     {}
 
     // operator_descriptor (full)
     //   the common fields carry defaults so a language names only what it
     // must; flags default off.
     D_CONSTEXPR_CPP14
-    operator_descriptor(
+    DOperatorDescriptor(
         unsigned      _arity,
         int           _precedence  = 0,
-        associativity _assoc       = DAssocLeft,
-        fixity        _fix         = DFixInfix,
+        DAssociativity _assoc       = DAssocLeft,
+        DFixity        _fix         = DFixInfix,
         const char*   _spelling    = "",
         bool          _commutative = false,
         bool          _associative = false,
         bool          _idempotent  = false
     )
-        : arity       (_arity)
-        , precedence  (_precedence)
-        , assoc       (_assoc)
-        , fix         (_fix)
-        , commutative (_commutative)
-        , associative (_associative)
-        , idempotent  (_idempotent)
-        , spelling    (_spelling)
+        : m_arity       (_arity)
+        , m_precedence  (_precedence)
+        , m_assoc       (_assoc)
+        , m_fix         (_fix)
+        , m_commutative (_commutative)
+        , m_associative (_associative)
+        , m_idempotent  (_idempotent)
+        , m_spelling    (_spelling)
     {}
 };
 
@@ -211,7 +211,7 @@ struct operator_descriptor
 //  3. operator_signature<OpId, Value, Container>
 // =================================================================
 
-// operator_signature
+// DOperatorSignature
 //   class: the described operator set of one expression language - simply
 // a sequence of key-value pairs, each an operator id mapped to its metadata.
 // Container-agnostic (any sequence of DKvPair rows: vector, deque, array,
@@ -221,9 +221,9 @@ struct operator_descriptor
 // Lookup is a first-match-wins walk - the intuition of the lookup family -
 // and a miss yields a null value or the lookup_npos index.
 template<typename OpId,
-         typename Value      = operator_descriptor,
+         typename Value      = DOperatorDescriptor,
          typename Container = std::vector<DKvPair<OpId, Value> > >
-class operator_signature
+class DOperatorSignature
 {
 public:
     using op_id_type     = OpId;
@@ -231,7 +231,7 @@ public:
     using entry_type     = DKvPair<OpId, Value>;
     using container_type = Container;
 
-    operator_signature()
+    DOperatorSignature()
         : m_entries()
     {}
 
@@ -240,7 +240,7 @@ public:
     // constexpr std::array of them, say - instead of building one entry at
     // a time.
     explicit
-    operator_signature(
+    DOperatorSignature(
         const container_type& _entries
     )
         : m_entries(_entries)
@@ -250,7 +250,7 @@ public:
     //   method: appends the entry (op -> value).  Returns *this for
     // chaining.  Requires a back-insertable container; the prebuilt-sequence
     // constructor covers fixed ones.
-    operator_signature&
+    DOperatorSignature&
     define
     (
         const OpId&  _op,
@@ -338,7 +338,7 @@ private:
 ///             II.   SIGNATURE FUNCTOR  (expr_layer<OpId, Atom, Child>)    ///
 ///////////////////////////////////////////////////////////////////////////////
 
-// expr_layer
+// DExprLayer
 //   class: one unrolled layer of an expression - the signature functor
 // whose fixed point is the term.  A layer is either a leaf carrying an atom,
 // or an application of an operator to a sequence of children of type Child
@@ -349,7 +349,7 @@ private:
 template<typename OpId,
          typename Atom,
          typename Child>
-class expr_layer
+class DExprLayer
 {
 public:
     using op_id_type    = OpId;
@@ -360,7 +360,7 @@ public:
     // expr_layer (default)
     //   a leaf carrying a default atom.  Required because mu and cofree box
     // a default-constructible layer.
-    expr_layer()
+    DExprLayer()
         : m_is_leaf  (true)
         , m_atom     ()
         , m_op       ()
@@ -371,11 +371,11 @@ public:
     //   factory: a leaf node carrying an atom.
     D_NODISCARD
     static
-    expr_layer leaf(
+    DExprLayer leaf(
         const Atom& _atom
     )
     {
-        expr_layer _layer;
+        DExprLayer _layer;
         _layer.m_is_leaf = true;
         _layer.m_atom    = _atom;
 
@@ -387,12 +387,12 @@ public:
     // empty, for a nullary operator).
     D_NODISCARD
     static
-    expr_layer apply(
+    DExprLayer apply(
         const OpId&          _op,
         const children_type& _children
     )
     {
-        expr_layer _layer;
+        DExprLayer _layer;
         _layer.m_is_leaf  = false;
         _layer.m_op       = _op;
         _layer.m_children = _children;
@@ -433,13 +433,13 @@ private:
 template<typename OpId,
          typename Atom,
          typename Child>
-struct functor_traits<expr_layer<OpId, Atom, Child>, void>
+struct functor_traits<DExprLayer<OpId, Atom, Child>, void>
 {
     using is_specialized = std::true_type;
     using value_type     = Child;
 
     template<typename To>
-    using rebind = expr_layer<OpId, Atom, To>;
+    using rebind = DExprLayer<OpId, Atom, To>;
 
     // map
     //   applies _function to each child, yielding a layer over the mapped
@@ -448,7 +448,7 @@ struct functor_traits<expr_layer<OpId, Atom, Child>, void>
     template<typename Layer,
              typename Function>
     static
-    expr_layer<OpId, Atom,
+    DExprLayer<OpId, Atom,
         typename std::decay<decltype(std::declval<Function&>()(
             std::declval<const Child&>()))>::type>
     map
@@ -459,7 +459,7 @@ struct functor_traits<expr_layer<OpId, Atom, Child>, void>
     {
         using to_type = typename std::decay<decltype(
             std::declval<Function&>()(std::declval<const Child&>()))>::type;
-        using result_layer = expr_layer<OpId, Atom, to_type>;
+        using result_layer = DExprLayer<OpId, Atom, to_type>;
 
         if (_layer.is_leaf())
         {
@@ -489,27 +489,27 @@ struct functor_traits<expr_layer<OpId, Atom, Child>, void>
 
 NS_INTERNAL
 
-    // expr_carrier
+    // DExprCarrier
     //   helper: binds OpId and Atom so expr_layer presents as the
     // single-argument template-template parameter mu (and cofree) require -
     // the same nested-alias device parser_layer uses for free.
     template<typename OpId,
              typename Atom>
-    struct expr_carrier
+    struct DExprCarrier
     {
         template<typename Child>
-        using layer = expr_layer<OpId, Atom, Child>;
+        using layer = DExprLayer<OpId, Atom, Child>;
     };
 
 NS_END  // internal
 
-// expression
+// DExpression
 //   alias: an expression over operator ids OpId and atoms Atom - the
 // least fixed point of expr_layer.  cata folds it, ana builds it, hylo
 // refolds it (all from recursion.hpp), with no further registration.
 template<typename OpId,
          typename Atom>
-using expression = mu<internal::expr_carrier<OpId, Atom>::template layer>;
+using DExpression = mu<internal::DExprCarrier<OpId, Atom>::template layer>;
 
 // =================================================================
 //  2. constructors
@@ -520,12 +520,12 @@ using expression = mu<internal::expr_carrier<OpId, Atom>::template layer>;
 template<typename OpId,
          typename Atom>
 D_NODISCARD
-expression<OpId, Atom> expr_leaf(
+DExpression<OpId, Atom> expr_leaf(
     const Atom& _atom
 )
 {
-    return expression<OpId, Atom>::In(
-        expression<OpId, Atom>::layer_type::leaf(_atom));
+    return DExpression<OpId, Atom>::In(
+        DExpression<OpId, Atom>::layer_type::leaf(_atom));
 }
 
 // expr_apply
@@ -533,13 +533,13 @@ expression<OpId, Atom> expr_leaf(
 template<typename OpId,
          typename Atom>
 D_NODISCARD
-expression<OpId, Atom> expr_apply(
+DExpression<OpId, Atom> expr_apply(
     const OpId&                                 _op,
-    const std::vector<expression<OpId, Atom> >& _children
+    const std::vector<DExpression<OpId, Atom> >& _children
 )
 {
-    return expression<OpId, Atom>::In(
-        expression<OpId, Atom>::layer_type::apply(_op, _children));
+    return DExpression<OpId, Atom>::In(
+        DExpression<OpId, Atom>::layer_type::apply(_op, _children));
 }
 
 // expr_apply (nullary)
@@ -547,12 +547,12 @@ expression<OpId, Atom> expr_apply(
 template<typename OpId,
          typename Atom>
 D_NODISCARD
-expression<OpId, Atom> expr_apply(
+DExpression<OpId, Atom> expr_apply(
     const OpId& _op
 )
 {
     return expr_apply<OpId, Atom>(
-        _op, std::vector<expression<OpId, Atom> >());
+        _op, std::vector<DExpression<OpId, Atom> >());
 }
 
 // expr_apply (unary)
@@ -560,12 +560,12 @@ expression<OpId, Atom> expr_apply(
 template<typename OpId,
          typename Atom>
 D_NODISCARD
-expression<OpId, Atom> expr_apply(
+DExpression<OpId, Atom> expr_apply(
     const OpId&                   _op,
-    const expression<OpId, Atom>& _child
+    const DExpression<OpId, Atom>& _child
 )
 {
-    std::vector<expression<OpId, Atom> > _children;
+    std::vector<DExpression<OpId, Atom> > _children;
     _children.push_back(_child);
 
     return expr_apply<OpId, Atom>(_op, _children);
@@ -576,13 +576,13 @@ expression<OpId, Atom> expr_apply(
 template<typename OpId,
          typename Atom>
 D_NODISCARD
-expression<OpId, Atom> expr_apply(
+DExpression<OpId, Atom> expr_apply(
     const OpId&                   _op,
-    const expression<OpId, Atom>& _left,
-    const expression<OpId, Atom>& _right
+    const DExpression<OpId, Atom>& _left,
+    const DExpression<OpId, Atom>& _right
 )
 {
-    std::vector<expression<OpId, Atom> > _children;
+    std::vector<DExpression<OpId, Atom> > _children;
     _children.reserve(2);
     _children.push_back(_left);
     _children.push_back(_right);
@@ -600,7 +600,7 @@ template<typename OpId,
          typename Atom>
 D_NODISCARD
 bool is_leaf(
-    const expression<OpId, Atom>& _expression
+    const DExpression<OpId, Atom>& _expression
 )
 {
     return _expression.out().is_leaf();
@@ -612,7 +612,7 @@ template<typename OpId,
          typename Atom>
 D_NODISCARD
 const Atom& atom_of(
-    const expression<OpId, Atom>& _expression
+    const DExpression<OpId, Atom>& _expression
 )
 {
     return _expression.out().atom();
@@ -625,7 +625,7 @@ template<typename OpId,
          typename Atom>
 D_NODISCARD
 const OpId& operator_of(
-    const expression<OpId, Atom>& _expression
+    const DExpression<OpId, Atom>& _expression
 )
 {
     return _expression.out().op();
@@ -636,8 +636,8 @@ const OpId& operator_of(
 template<typename OpId,
          typename Atom>
 D_NODISCARD
-const std::vector<expression<OpId, Atom> >& children_of(
-    const expression<OpId, Atom>& _expression
+const std::vector<DExpression<OpId, Atom> >& children_of(
+    const DExpression<OpId, Atom>& _expression
 )
 {
     return _expression.out().children();
@@ -653,7 +653,7 @@ const std::vector<expression<OpId, Atom> >& children_of(
 template<typename OpId,
          typename Atom,
          typename Annotation>
-class annotated_expression;
+class DAnnotatedExpression;
 
 NS_INTERNAL
 
@@ -674,17 +674,17 @@ NS_INTERNAL
         using type = Child;
     };
 
-    // annotated_carrier
+    // DAnnotatedCarrier
     //   helper: expr_layer as the single-argument functor the annotated
     // expression's cofree is over, its children's type through expr_child.
     // The plain term keeps expr_carrier.
     template<typename OpId,
              typename Atom>
-    struct annotated_carrier
+    struct DAnnotatedCarrier
     {
         template<typename Child>
         using layer =
-            expr_layer<OpId, Atom,
+            DExprLayer<OpId, Atom,
                        typename expr_child<OpId, Atom, Child>::type>;
     };
 
@@ -694,16 +694,16 @@ NS_INTERNAL
     struct expr_child<
         OpId,
         Atom,
-        std::shared_ptr<DCofree<annotated_carrier<OpId, Atom>::template layer,
+        std::shared_ptr<DCofree<DAnnotatedCarrier<OpId, Atom>::template layer,
                                 Annotation> > >
     {
         using type = std::shared_ptr<
-            ::djinterp::annotated_expression<OpId, Atom, Annotation> >;
+            ::djinterp::DAnnotatedExpression<OpId, Atom, Annotation> >;
     };
 
 NS_END  // internal
 
-// annotated_expression
+// DAnnotatedExpression
 //   class: an expression whose every node also carries an annotation of
 // type Annotation - the cofree comonad over the very same signature functor.
 // Attribute grammars, inferred-type decoration, source spans, and cached
@@ -721,13 +721,13 @@ NS_END  // internal
 template<typename OpId,
          typename Atom,
          typename Annotation>
-class annotated_expression
-    : public DCofree<internal::annotated_carrier<OpId, Atom>::template layer,
+class DAnnotatedExpression
+    : public DCofree<internal::DAnnotatedCarrier<OpId, Atom>::template layer,
                      Annotation>
 {
 public:
     using base_type  =
-        DCofree<internal::annotated_carrier<OpId, Atom>::template layer,
+        DCofree<internal::DAnnotatedCarrier<OpId, Atom>::template layer,
                 Annotation>;
     using layer_type = typename base_type::layer_type;
     using value_type = Annotation;
@@ -735,14 +735,14 @@ public:
     // annotated_expression (default)
     //   a node with a default annotation and a default layer, as the
     // cofree's.
-    annotated_expression()
+    DAnnotatedExpression()
         : base_type()
     {}
 
     // annotated_expression (from the cofree)
     //   the node the cofree is: a conversion, so a value the cofree's own
     // functions make is one of these again.
-    annotated_expression(
+    DAnnotatedExpression(
         const base_type& _node
     )
         : base_type(_node)
@@ -750,12 +750,12 @@ public:
 
     // make
     //   factory: a node with the given annotation and layer of children.
-    static annotated_expression make(
+    static DAnnotatedExpression make(
         const Annotation& _head,
         const layer_type& _layer
     )
     {
-        return annotated_expression(base_type::make(_head, _layer));
+        return DAnnotatedExpression(base_type::make(_head, _layer));
     }
 };
 
@@ -767,11 +767,11 @@ template<typename OpId,
          typename Annotation,
          typename Function>
 D_NODISCARD
-annotated_expression<OpId, Atom,
+DAnnotatedExpression<OpId, Atom,
                      typename std::decay<decltype(std::declval<Function&>()(
                          std::declval<const Annotation&>()))>::type>
 cofree_map(
-    const annotated_expression<OpId, Atom, Annotation>& _node,
+    const DAnnotatedExpression<OpId, Atom, Annotation>& _node,
     Function                                            _function
 );
 
@@ -780,12 +780,12 @@ template<typename OpId,
          typename Annotation,
          typename Function>
 D_NODISCARD
-annotated_expression<OpId, Atom,
+DAnnotatedExpression<OpId, Atom,
                      typename std::decay<decltype(std::declval<Function&>()(
-                         std::declval<const annotated_expression<
+                         std::declval<const DAnnotatedExpression<
                              OpId, Atom, Annotation>&>()))>::type>
 cofree_extend(
-    const annotated_expression<OpId, Atom, Annotation>& _node,
+    const DAnnotatedExpression<OpId, Atom, Annotation>& _node,
     Function                                            _function
 );
 
@@ -800,13 +800,13 @@ NS_INTERNAL
              typename Atom,
              typename Annotation,
              typename ChildFn>
-    annotated_expression<OpId, Atom, Result> annotated_rebuild(
-        const annotated_expression<OpId, Atom, Annotation>& _node,
+    DAnnotatedExpression<OpId, Atom, Result> annotated_rebuild(
+        const DAnnotatedExpression<OpId, Atom, Annotation>& _node,
         const Result&                                       _head,
         ChildFn&                                            _child
     )
     {
-        using result_type = annotated_expression<OpId, Atom, Result>;
+        using result_type = DAnnotatedExpression<OpId, Atom, Result>;
         using layer       = typename result_type::layer_type;
 
         if (_node.unwrap().is_leaf())
@@ -833,30 +833,30 @@ NS_INTERNAL
     // annotated_map_step, annotated_extend_step
     //   helpers: a child of cofree_map's and of cofree_extend's, recursing.
     template<typename Function>
-    struct annotated_map_step
+    struct DAnnotatedMapStep
     {
-        Function function;
+        Function m_function;
 
         template<typename Node>
         auto operator()(
             const Node& _child
-        ) -> decltype(::djinterp::cofree_map(_child, function))
+        ) -> decltype(::djinterp::cofree_map(_child, m_function))
         {
-            return ::djinterp::cofree_map(_child, function);
+            return ::djinterp::cofree_map(_child, m_function);
         }
     };
 
     template<typename Function>
-    struct annotated_extend_step
+    struct DAnnotatedExtendStep
     {
-        Function function;
+        Function m_function;
 
         template<typename Node>
         auto operator()(
             const Node& _child
-        ) -> decltype(::djinterp::cofree_extend(_child, function))
+        ) -> decltype(::djinterp::cofree_extend(_child, m_function))
         {
-            return ::djinterp::cofree_extend(_child, function);
+            return ::djinterp::cofree_extend(_child, m_function);
         }
     };
 
@@ -872,18 +872,18 @@ template<typename OpId,
          typename Annotation,
          typename Function>
 D_NODISCARD
-annotated_expression<OpId, Atom,
+DAnnotatedExpression<OpId, Atom,
                      typename std::decay<decltype(std::declval<Function&>()(
                          std::declval<const Annotation&>()))>::type>
 cofree_map(
-    const annotated_expression<OpId, Atom, Annotation>& _node,
+    const DAnnotatedExpression<OpId, Atom, Annotation>& _node,
     Function                                            _function
 )
 {
     using result_t = typename std::decay<decltype(
         std::declval<Function&>()(std::declval<const Annotation&>()))>::type;
 
-    internal::annotated_map_step<Function> _step = { _function };
+    internal::DAnnotatedMapStep<Function> _step = { _function };
 
     return internal::annotated_rebuild<result_t>(_node, _function(
                                                      _node.head()),
@@ -900,20 +900,20 @@ template<typename OpId,
          typename Annotation,
          typename Function>
 D_NODISCARD
-annotated_expression<OpId, Atom,
+DAnnotatedExpression<OpId, Atom,
                      typename std::decay<decltype(std::declval<Function&>()(
-                         std::declval<const annotated_expression<
+                         std::declval<const DAnnotatedExpression<
                              OpId, Atom, Annotation>&>()))>::type>
 cofree_extend(
-    const annotated_expression<OpId, Atom, Annotation>& _node,
+    const DAnnotatedExpression<OpId, Atom, Annotation>& _node,
     Function                                            _function
 )
 {
     using result_t = typename std::decay<decltype(
-        std::declval<Function&>()(std::declval<const annotated_expression<
+        std::declval<Function&>()(std::declval<const DAnnotatedExpression<
             OpId, Atom, Annotation>&>()))>::type;
 
-    internal::annotated_extend_step<Function> _step = { _function };
+    internal::DAnnotatedExtendStep<Function> _step = { _function };
 
     return internal::annotated_rebuild<result_t>(_node, _function(_node),
                                                  _step);
@@ -931,11 +931,11 @@ template<typename Result,
 D_NODISCARD
 Result annotated_cata(
     BinaryAlgebra                                       _algebra,
-    const annotated_expression<OpId, Atom, Annotation>& _value
+    const DAnnotatedExpression<OpId, Atom, Annotation>& _value
 )
 {
     using base_type =
-        typename annotated_expression<OpId, Atom, Annotation>::base_type;
+        typename DAnnotatedExpression<OpId, Atom, Annotation>::base_type;
 
     return ::djinterp::annotated_cata<Result>(
         _algebra, static_cast<const base_type&>(_value));
@@ -949,13 +949,13 @@ Result annotated_cata(
 template<typename OpId,
          typename Atom,
          typename Annotation>
-struct functor_traits<annotated_expression<OpId, Atom, Annotation>, void>
+struct functor_traits<DAnnotatedExpression<OpId, Atom, Annotation>, void>
 {
     using is_specialized = std::true_type;
     using value_type     = Annotation;
 
     template<typename To>
-    using rebind = annotated_expression<OpId, Atom, To>;
+    using rebind = DAnnotatedExpression<OpId, Atom, To>;
 
     template<typename Node,
              typename Function>
@@ -964,11 +964,11 @@ struct functor_traits<annotated_expression<OpId, Atom, Annotation>, void>
         Node&&   _node,
         Function _function
     ) -> decltype(::djinterp::cofree_map(
-                      static_cast<const annotated_expression<
+                      static_cast<const DAnnotatedExpression<
                           OpId, Atom, Annotation>&>(_node), _function))
     {
         return ::djinterp::cofree_map(
-            static_cast<const annotated_expression<OpId, Atom, Annotation>&>(
+            static_cast<const DAnnotatedExpression<OpId, Atom, Annotation>&>(
                 _node),
             _function);
     }
@@ -978,14 +978,14 @@ struct functor_traits<annotated_expression<OpId, Atom, Annotation>, void>
 template<typename OpId,
          typename Atom,
          typename Annotation>
-struct comonad_traits<annotated_expression<OpId, Atom, Annotation>, void>
+struct comonad_traits<DAnnotatedExpression<OpId, Atom, Annotation>, void>
 {
     using is_specialized = std::true_type;
     using value_type     = Annotation;
 
     static
     Annotation extract(
-        const annotated_expression<OpId, Atom, Annotation>& _node
+        const DAnnotatedExpression<OpId, Atom, Annotation>& _node
     )
     {
         return _node.head();
@@ -998,11 +998,11 @@ struct comonad_traits<annotated_expression<OpId, Atom, Annotation>, void>
         Node&&   _node,
         Function _function
     ) -> decltype(::djinterp::cofree_extend(
-                      static_cast<const annotated_expression<
+                      static_cast<const DAnnotatedExpression<
                           OpId, Atom, Annotation>&>(_node), _function))
     {
         return ::djinterp::cofree_extend(
-            static_cast<const annotated_expression<OpId, Atom, Annotation>&>(
+            static_cast<const DAnnotatedExpression<OpId, Atom, Annotation>&>(
                 _node),
             _function);
     }
@@ -1014,22 +1014,22 @@ struct comonad_traits<annotated_expression<OpId, Atom, Annotation>, void>
 template<typename OpId,
          typename Atom,
          typename Annotation>
-struct recursive_traits<annotated_expression<OpId, Atom, Annotation>, void>
+struct recursive_traits<DAnnotatedExpression<OpId, Atom, Annotation>, void>
 {
     using is_specialized = std::true_type;
 
     template<typename X>
     using base = DEnvLayer<Annotation,
-                           internal::annotated_carrier<OpId, Atom>::template
+                           internal::DAnnotatedCarrier<OpId, Atom>::template
                                layer,
                            X>;
 
     static
-    base<annotated_expression<OpId, Atom, Annotation> > project(
-        const annotated_expression<OpId, Atom, Annotation>& _node
+    base<DAnnotatedExpression<OpId, Atom, Annotation> > project(
+        const DAnnotatedExpression<OpId, Atom, Annotation>& _node
     )
     {
-        using node_type = annotated_expression<OpId, Atom, Annotation>;
+        using node_type = DAnnotatedExpression<OpId, Atom, Annotation>;
 
         return base<node_type>{
             _node.head(),
@@ -1055,7 +1055,7 @@ struct is_expr_layer : std::false_type
 template<typename OpId,
          typename Atom,
          typename Child>
-struct is_expr_layer<expr_layer<OpId, Atom, Child> > : std::true_type
+struct is_expr_layer<DExprLayer<OpId, Atom, Child> > : std::true_type
 {};
 
 NS_INTERNAL

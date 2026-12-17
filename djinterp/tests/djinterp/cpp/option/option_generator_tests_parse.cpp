@@ -14,11 +14,11 @@
 * path:      /tests/djinterp/cpp/option/option_generator_tests_parse.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "./option_generator_tests.hpp"
+#include "./option_generator_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -30,7 +30,8 @@ NS_TESTING
 // and an empty accumulator - exactly as DOptionGenerator drives it.
 template<auto... _Args>
 using parsed =
-    typename ::djinterp::internal::parse_stream<setting, std::tuple<>, _Args...>::type;
+    typename ::djinterp::internal::parse_stream<setting, std::tuple<>,
+                                                _Args...>::type;
 #endif
 
 ::djinterp::test::DBlockSpec option_generator_parse_block()
@@ -100,7 +101,8 @@ using parsed =
         []() -> bool
         {
             constexpr bool ok = same_v<
-                parsed<setting::width, 1, setting::height, 2, setting::depth, 3>,
+                parsed<setting::width, 1, setting::height, 2, setting::depth,
+                       3>,
                 std::tuple< osi::DKvSpec<setting::width, 1>,
                             osi::DKvSpec<setting::height, 2>,
                             osi::DKvSpec<setting::depth, 3> > >;

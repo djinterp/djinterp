@@ -11,11 +11,11 @@
 * path:      /tests/djinterp/cpp/option/option_diff_tests_ct_keys.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "./option_diff_tests.hpp"
+#include "./option_diff_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -51,7 +51,8 @@ using kl = ::djinterp::DKeyList<_Keys...>;
 {
     ::djinterp::test::DBlockSpec block;
     block.name       = "A.II  compile-time key-level diff";
-    block.descriptor = "added / removed / common keys + A.I key-list primitives";
+    block.descriptor =
+        "added / removed / common keys + A.I key-list primitives";
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -241,7 +242,8 @@ using kl = ::djinterp::DKeyList<_Keys...>;
             // base {alpha,beta}, derived {gamma,beta}
             constexpr bool added_ok = same_v<
                 ::djinterp::option_set_added_keys_t<DKAb, DKCb>,
-                kl<diff_key::gamma> >;                 // derived-only, derived order
+                // derived-only, derived order
+                kl<diff_key::gamma> >;
             constexpr bool removed_ok = same_v<
                 ::djinterp::option_set_removed_keys_t<DKAb, DKCb>,
                 kl<diff_key::alpha> >;                 // base-only, base order
@@ -303,7 +305,8 @@ using kl = ::djinterp::DKeyList<_Keys...>;
         "filter_dispatch _Want=false keeps source keys absent from Other",
         []() -> bool
         {
-            // source keys {a,b,c}, Other = DKAb -> keep those NOT in Other -> {c}
+            // source keys {a,b,c}, Other = DKAb -> keep those NOT in Other ->
+            // {c}
             constexpr bool ok = same_v<
                 typename ::djinterp::internal::key_list_filter_dispatch<
                     kl<diff_key::alpha, diff_key::beta, diff_key::gamma>,

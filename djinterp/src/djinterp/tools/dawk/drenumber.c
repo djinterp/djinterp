@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/drenumber.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/drenumber.h"  // corresponding header
 // std
@@ -24,7 +24,7 @@
 #include <stdlib.h>  // malloc, realloc, free, qsort
 #include <string.h>  // memcmp, memcpy, strcmp, strlen, strrchr
 // djinterp
-#include "../../../../inc/djinterp/c/filesys/file_open.h"               // streams
+#include "../../../../inc/djinterp/c/filesys/file_open.h"  // streams
 #include "../../../../inc/djinterp/tools/dawk/dfs.h"                    // walk
 #include "../../../../inc/djinterp/tools/dawk/ext/check/dext_source.h"  // C
 
@@ -752,8 +752,10 @@ d_internal_heading(
     bool       same    = (at > 0u);
 
     // a marker all letters, or all digits
-    for (size_t k = 0u; ( (same)   &&
-                          (k < at) ); ++k)
+    for (size_t k = 0u;
+         ( (same)   &&
+           (k < at) );
+         ++k)
     {
         same = (letters) ? (isalpha((unsigned char)_text[k]) != 0)
                          : (isdigit((unsigned char)_text[k]) != 0);
@@ -1345,8 +1347,10 @@ d_internal_sub_values(
         }
 
         // the section's subsection markers
-        for (size_t k = 0u; ( (k < _doc->sub_count) &&
-                              (count < 256u) ); ++k)
+        for (size_t k = 0u;
+             ( (k < _doc->sub_count) &&
+               (count < 256u) );
+             ++k)
         {
             if (_doc->subs[k].section == s)
             {
@@ -1381,9 +1385,9 @@ d_internal_sub_values(
         {
             if (_doc->subs[k].section == s)
             {
-                _doc->subs[k].value = d_internal_roman(
-                                          _doc->subs[k].marker,
-                                          _doc->subs[k].marker_length);
+                _doc->subs[k].value =
+                    d_internal_roman(_doc->subs[k].marker,
+                                     _doc->subs[k].marker_length);
             }
         }
     }
@@ -1602,9 +1606,9 @@ d_internal_toc_shifted(
                                  _line->length - take);
 }
 
-// d_internal_why
+// dj_internal_why
 //   variable: the words of a reason that carries numbers.
-static char d_internal_why[192];
+static char dj_internal_why[192];
 
 /**
  * @brief Whether a table's text names a section: the name alone, or the name
@@ -1660,8 +1664,10 @@ d_internal_toc_children(
     size_t      found        = 0u;
 
     // the indented entries under one section's entry
-    for (size_t at = 0u; ( (at < _count)  &&
-                           (found < 256u) ); ++at)
+    for (size_t at = 0u;
+         ( (at < _count)  &&
+           (found < 256u) );
+         ++at)
     {
         const struct dj_internal_view* const line   = &_lines->items[_rest[at]];
         size_t                               marker = 0u;
@@ -1804,15 +1810,15 @@ d_internal_toc_section(
                                   line->length - text,
                                   section)) )
     {
-        (void)snprintf(d_internal_why,
-                       sizeof(d_internal_why),
+        (void)snprintf(dj_internal_why,
+                       sizeof(dj_internal_why),
                        "the table of contents has %.*s where the body has "
                        "%.*s",
                        (int)(line->length),
                        line->text,
                        (int)section->name_length,
                        section->name);
-        *_why = d_internal_why;
+        *_why = dj_internal_why;
 
         return false;
     }
@@ -1833,13 +1839,13 @@ d_internal_toc_section(
     if ( (kind == D_INTERNAL_GROUP_ROMAN) &&
          (kids != subs) )
     {
-        (void)snprintf(d_internal_why,
-                       sizeof(d_internal_why),
+        (void)snprintf(dj_internal_why,
+                       sizeof(dj_internal_why),
                        "the table of contents and the body disagree under "
                        "%.*s",
                        (int)section->name_length,
                        section->name);
-        *_why = d_internal_why;
+        *_why = dj_internal_why;
 
         return false;
     }
@@ -1932,8 +1938,10 @@ d_internal_toc_convert(
     bool          ok       = ( (entries) &&
                                (rest) );
 
-    for (size_t at = _start + 3u; ( (ok)        &&
-                                    (at < _end) ); ++at)
+    for (size_t at = _start + 3u;
+         ( (ok)        &&
+           (at < _end) );
+         ++at)
     {
         const struct dj_internal_view* const line = &_lines->items[at];
         size_t                               m    = 0u;
@@ -1974,19 +1982,21 @@ d_internal_toc_convert(
     if ( (ok)                &&
          (count != numbered) )
     {
-        (void)snprintf(d_internal_why,
-                       sizeof(d_internal_why),
+        (void)snprintf(dj_internal_why,
+                       sizeof(dj_internal_why),
                        "the table of contents names %zu sections and the "
                        "body has %zu",
                        count,
                        numbered);
-        *_why = d_internal_why;
+        *_why = dj_internal_why;
         ok    = false;
     }
 
     // the table's three opening lines, as they were
-    for (size_t at = _start; ( (ok)               &&
-                               (at < _start + 3u) ); ++at)
+    for (size_t at = _start;
+         ( (ok)               &&
+           (at < _start + 3u) );
+         ++at)
     {
         ok = d_internal_lines_push(_out,
                                    _lines->items[at].text,
@@ -1994,8 +2004,10 @@ d_internal_toc_convert(
     }
 
     // each section's entry, written again
-    for (size_t e = 0u, s = 0u; ( (ok)        &&
-                                  (e < count) ); ++e, ++s)
+    for (size_t e = 0u, s = 0u;
+         ( (ok)        &&
+           (e < count) );
+         ++e, ++s)
     {
         const size_t stop  = (e + 1u < count) ? entries[e + 1u] : _end;
         size_t       under = 0u;
@@ -2199,8 +2211,10 @@ d_internal_write_body(
         if ( (_toc)            &&
              (k == _toc_start) )
         {
-            for (size_t at = 0u; ( (ok)               &&
-                                   (at < _toc->count) ); ++at)
+            for (size_t at = 0u;
+                 ( (ok)               &&
+                   (at < _toc->count) );
+                 ++at)
             {
                 ok = d_internal_lines_push(_out,
                                            _toc->items[at],
@@ -2355,8 +2369,10 @@ d_internal_write_entries(
     static const int indents[5] = { 0, 0, 4, 9, 14 };
     bool             ok         = true;
 
-    for (size_t k = _from; ( (ok)        &&
-                             (k < _stop) ); ++k)
+    for (size_t k = _from;
+         ( (ok)        &&
+           (k < _stop) );
+         ++k)
     {
         const struct dj_internal_view* const line       = &_lines->items[k];
         struct dj_internal_sub               sub        = {0};
@@ -2513,8 +2529,10 @@ d_internal_write_toc(
                 (d_internal_lines_printf(_toc,
                                          "=================")) );
 
-    for (size_t s = 0u; ( (ok)                      &&
-                          (s < _doc->section_count) ); ++s)
+    for (size_t s = 0u;
+         ( (ok)                      &&
+           (s < _doc->section_count) );
+         ++s)
     {
         const struct dj_internal_section* const section = &_doc->sections[s];
 
@@ -2690,14 +2708,18 @@ d_internal_add_toc(
                               &toc);
 
     // the lines again, the table after the header
-    for (size_t k = 0u; ( (ok)              &&
-                          (k < _out->count) ); ++k)
+    for (size_t k = 0u;
+         ( (ok)              &&
+           (k < _out->count) );
+         ++k)
     {
         // the table goes where the header ends
         if (k == at)
         {
-            for (size_t t = 0u; ( (ok)            &&
-                                  (t < toc.count) ); ++t)
+            for (size_t t = 0u;
+                 ( (ok)            &&
+                   (t < toc.count) );
+                 ++t)
             {
                 ok = d_internal_lines_push(&whole,
                                            toc.items[t],

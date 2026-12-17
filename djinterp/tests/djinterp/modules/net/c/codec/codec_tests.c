@@ -8,16 +8,16 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.14
 *******************************************************************************/
-#include "./codec_tests.h"  // the suite
+#include "./codec_tests.h"  // corresponding header
 // djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-// D_TESTS_CODEC_CASES
+// dj_internal_tests_codec_cases
 //   constant: every test, in the order run.
-static const struct dj_tests_codec_case D_TESTS_CODEC_CASES[] =
+static const struct dj_tests_codec_case dj_internal_tests_codec_cases[] =
 {
     { "digest sizes",             d_tests_codec_digest_sizes },
     { "MD5 known answers",        d_tests_codec_md5_known },
@@ -63,9 +63,10 @@ static const struct dj_tests_codec_case D_TESTS_CODEC_CASES[] =
 };
 
 // D_TESTS_CODEC_CASE_COUNT
-//   constant: how many tests D_TESTS_CODEC_CASES lists.
+//   constant: how many tests dj_internal_tests_codec_cases lists.
 #define D_TESTS_CODEC_CASE_COUNT                                               \
-    (sizeof(D_TESTS_CODEC_CASES) / sizeof(D_TESTS_CODEC_CASES[0]))
+    (sizeof(dj_internal_tests_codec_cases) /                                   \
+     sizeof(dj_internal_tests_codec_cases[0]))
 
 /*
 d_tests_codec
@@ -92,9 +93,9 @@ d_tests_codec(
     for (size_t i = 0u; i < D_TESTS_CODEC_CASE_COUNT; ++i)
     {
         (void)d_test_suite_test(_suite,
-                                D_TESTS_CODEC_CASES[i].name);
+                                dj_internal_tests_codec_cases[i].name);
 
-        const bool passed = D_TESTS_CODEC_CASES[i].run(_suite);
+        const bool passed = dj_internal_tests_codec_cases[i].run(_suite);
 
         all = (passed) && all;
     }

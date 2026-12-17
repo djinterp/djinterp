@@ -7,11 +7,11 @@
 * path:      /src/djinterp/c/util/sort/insertion_sort.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.10
-*                                                            revised: 2026.09.20
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/sort/insertion_sort.h"  // corresponding header
 // djinterp
-#include "../../../../../inc/djinterp/c/util/sort/sort_common.h"            // dj_sort_status
+#include "../../../../../inc/djinterp/c/util/sort/sort_common.h"  // dj_sort_status
 #include "../../../../../inc/djinterp/c/util/sort/insertion_sort_common.h"  // d_insertion_pass
 
 
@@ -34,12 +34,10 @@ d_insertion_sort(
     enum dj_sort_order               _order
 )
 {
-    enum dj_sort_status status;
-
-    status = d_sort_verify(_base,
-                           _count,
-                           _elem_size,
-                           _comparator);
+    enum dj_sort_status status = d_sort_verify(_base,
+                                               _count,
+                                               _elem_size,
+                                               _comparator);
 
     // a malformed request leaves the range untouched
     if (status != D_SORT_STATUS_OK)

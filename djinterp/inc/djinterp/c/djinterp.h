@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/c/djinterp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.11.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -219,11 +219,11 @@ TABLE OF CONTENTS
 
 // 1.2.12
 // D_KEYWORD_MESSAGE
-//   keyword: resolves to `message`.
+//   keyword: resolves to `msg`.
 // Used for variables, macros, namespaces, etc. that convey (usually string-
 // based) human-readable information that is conveyed to the user, often
 // (but not limited to) debugging and error-handling.
-#define D_KEYWORD_MESSAGE            message
+#define D_KEYWORD_MESSAGE            msg
 
 // 1.2.13
 // D_KEYWORD_OPTION
@@ -639,7 +639,9 @@ TABLE OF CONTENTS
 //   in C++ these are defined in djinterp.hpp. In C the concept does not exist
 // before C23 (and C23 constexpr is objects-only), so provide header-safe
 // fallbacks for shared C/C++ headers. Defined directly (not by naive
-// composition) to avoid a double-`static` in C.
+// composition) to avoid a double-`static` in C. C has no constexpr function
+// at any standard, so each level form is empty and each level compound is
+// D_INLINE: a header both languages compile spells its functions once.
 #if ( (!D_ENV_LANG_USING_CPP) &&                                              \
       (D_INTERNAL_CFG_CONSTEXPR == 1) )
     // D_CONSTEXPR
@@ -671,6 +673,39 @@ TABLE OF CONTENTS
     #ifndef D_STATIC_CONSTEXPR_INLINE
         #define D_STATIC_CONSTEXPR_INLINE   D_STATIC_INLINE
     #endif  // D_STATIC_CONSTEXPR_INLINE
+
+    // D_CONSTEXPR_CPP14, D_CONSTEXPR_CPP17, D_CONSTEXPR_CPP20,
+    // D_CONSTEXPR_CPP23
+    //   qualifier: empty: the levels of a constexpr function, which C has
+    // not.
+    #ifndef D_CONSTEXPR_CPP14
+        #define D_CONSTEXPR_CPP14
+    #endif  // D_CONSTEXPR_CPP14
+    #ifndef D_CONSTEXPR_CPP17
+        #define D_CONSTEXPR_CPP17
+    #endif  // D_CONSTEXPR_CPP17
+    #ifndef D_CONSTEXPR_CPP20
+        #define D_CONSTEXPR_CPP20
+    #endif  // D_CONSTEXPR_CPP20
+    #ifndef D_CONSTEXPR_CPP23
+        #define D_CONSTEXPR_CPP23
+    #endif  // D_CONSTEXPR_CPP23
+
+    // D_CONSTEXPR_CPP14_INLINE, D_CONSTEXPR_CPP17_INLINE,
+    // D_CONSTEXPR_CPP20_INLINE, D_CONSTEXPR_CPP23_INLINE
+    //   qualifier: D_INLINE, which in standard C is a `static inline`.
+    #ifndef D_CONSTEXPR_CPP14_INLINE
+        #define D_CONSTEXPR_CPP14_INLINE    D_INLINE
+    #endif  // D_CONSTEXPR_CPP14_INLINE
+    #ifndef D_CONSTEXPR_CPP17_INLINE
+        #define D_CONSTEXPR_CPP17_INLINE    D_INLINE
+    #endif  // D_CONSTEXPR_CPP17_INLINE
+    #ifndef D_CONSTEXPR_CPP20_INLINE
+        #define D_CONSTEXPR_CPP20_INLINE    D_INLINE
+    #endif  // D_CONSTEXPR_CPP20_INLINE
+    #ifndef D_CONSTEXPR_CPP23_INLINE
+        #define D_CONSTEXPR_CPP23_INLINE    D_INLINE
+    #endif  // D_CONSTEXPR_CPP23_INLINE
 #endif
 
 // 2.3.7

@@ -23,7 +23,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_markdown.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
 #include <stdlib.h>  // malloc, realloc, free
@@ -1068,6 +1068,7 @@ d_internal_add_job(
 
 // the definitions of a paragraph, and the leaves that hold inline content,
 // are read by what follows, as it is declared
+// forward declarations
 /**
  * @brief Takes the definitions from the start of a paragraph.
  *
@@ -1673,6 +1674,9 @@ d_internal_label_length(
  * @param[out] _out_start  receives where its text starts.
  * @param[out] _out_stop   receives where its text stops.
  * @return true for a destination; false otherwise.
+ *
+ * Long as both forms of a destination are read here: in angle brackets, and
+ * bare with its parentheses counted.
  */
 static
 bool
@@ -1901,6 +1905,9 @@ d_internal_find_reference(
  * @param[in]  _at     where to read.
  * @param[out] _parts  receives where its parts are.
  * @return where its line ends; 0 for no definition.
+ *
+ * Long as the label, the destination, the title and the rest of the line are
+ * each read in turn.
  */
 static
 size_t
@@ -2616,7 +2623,8 @@ d_internal_html_start(
     const size_t             left      = _length - _at;
 
     // 1: a tag whose content is literal
-    for (size_t index = 0; index < (sizeof(literal) / sizeof(literal[0]));
+    for (size_t index = 0;
+         index < (sizeof(literal) / sizeof(literal[0]));
          ++index)
     {
         const size_t span = strlen(literal[index]);
@@ -2671,7 +2679,8 @@ d_internal_html_start(
                           (at[1] == '/') ) ? 2u : 1u;
 
     // 6: a block's tag, open or closing
-    for (size_t index = 0; index < (sizeof(blocks) / sizeof(blocks[0]));
+    for (size_t index = 0;
+         index < (sizeof(blocks) / sizeof(blocks[0]));
          ++index)
     {
         const size_t span = strlen(blocks[index]);
@@ -2700,7 +2709,8 @@ d_internal_html_start(
         size_t rest = end;
 
         // type 7: a whole tag, alone on its line, but not type 1's
-        for (size_t index = 0; index < (sizeof(literal) / sizeof(literal[0]));
+        for (size_t index = 0;
+             index < (sizeof(literal) / sizeof(literal[0]));
              ++index)
         {
             const size_t span  = strlen(literal[index]);
@@ -2764,7 +2774,8 @@ d_internal_html_closes(
         {
             // each tag of type 1
             for (size_t index = 0;
-                 index < (sizeof(literal) / sizeof(literal[0])); ++index)
+                 index < (sizeof(literal) / sizeof(literal[0]));
+                 ++index)
             {
                 // its close on the line
                 if (d_internal_starts_with(&_text[at],
@@ -3486,6 +3497,9 @@ d_internal_start_item(
  *                         may be NULL.
  * @param[in]  _most       how many cells `_out_cells` has room for.
  * @return how many cells.
+ *
+ * Long as a row is read a cell at a time: its end found, its space trimmed and
+ * its span given.
  */
 static
 size_t
@@ -4001,7 +4015,8 @@ d_internal_continue(
                      ( (left > 0u) &&
                        (d_internal_is_space_or_tab(
                             d_internal_peek(_md,
-                                            _md->offset))) ); --left)
+                                            _md->offset))) );
+                     --left)
                 {
                     d_internal_advance(_md,
                                        1u,
@@ -4763,10 +4778,9 @@ d_internal_render(
                 // an empty one has no text to point into
                 if (node->length > 0u)
                 {
-                    (void)d_wiki_buffer_add(
-                        _out,
-                        &_line->decoded.text[node->decoded],
-                        node->length);
+                    (void)d_wiki_buffer_add(_out,
+                                            &_line->decoded.text[node->decoded],
+                                            node->length);
                 }
 
                 break;
@@ -5360,6 +5374,9 @@ d_internal_autolink(
  * @param[in] _length  the text's length.
  * @param[in] _at      where to read.
  * @return where it ends; 0 for none.
+ *
+ * Long as each kind of inline HTML is recognised in turn: a comment, an
+ * instruction, CDATA and a declaration, then a tag.
  */
 static
 size_t
@@ -6085,8 +6102,10 @@ d_internal_gollum_label(
     struct dj_wiki_buffer label = { NULL, 0u, 0u, false };
 
     // an image's text is its option alt=
-    for (size_t index = 1u; ( (_image)         &&
-                              (index < _count) ); ++index)
+    for (size_t index = 1u;
+         ( (_image)         &&
+           (index < _count) );
+         ++index)
     {
         // the option alt=
         if ( ((_parts[index][1] - _parts[index][0]) > 4u) &&
@@ -6458,10 +6477,10 @@ d_internal_link_after(
     {
         _parts->label_from = _at + 2u;
         _parts->label_to   = _at + label;
-        _parts->reference  = d_internal_find_reference(
-            _line->md,
-            &text[_parts->label_from],
-            _parts->label_to - _parts->label_from);
+        _parts->reference  =
+            d_internal_find_reference(_line->md,
+                                      &text[_parts->label_from],
+                                      _parts->label_to - _parts->label_from);
         _parts->end        = _at + 1u + label;
     }
     else if (!_opener->after)
@@ -7516,9 +7535,11 @@ d_internal_read_job(
                                               64u);
 
         // each cell, to as many as the header has
-        for (size_t cell = 0; ( (cell < count) &&
-                                (cell < _job->columns) &&
-                                (cell < 64u) ); ++cell)
+        for (size_t cell = 0;
+             ( (cell < count) &&
+               (cell < _job->columns) &&
+               (cell < 64u) );
+             ++cell)
         {
             d_internal_read_inline(_md,
                                    _job,
@@ -7834,7 +7855,8 @@ d_internal_read(
     // each line after any metadata; a last empty line is not one
     for (size_t index = d_internal_metadata(&md);
          ( (index < _wiki->line_count) &&
-           (!md.failed) ); ++index)
+           (!md.failed) );
+         ++index)
     {
         md.line       = index;
         md.line_start = _wiki->line_starts[index];
@@ -7883,8 +7905,9 @@ d_internal_read(
     }
 
     // a comment standing alone, and the links of other HTML blocks
-    for (size_t index = 0; ( (!md.failed)                 &&
-                             (index < _wiki->block_count) );
+    for (size_t index = 0;
+         ( (!md.failed)                 &&
+           (index < _wiki->block_count) );
          ++index)
     {
         // an HTML block
@@ -7907,8 +7930,9 @@ d_internal_read(
     }
 
     // each leaf's inline content, in order
-    for (size_t index = 0; ( (!md.failed)           &&
-                             (index < md.job_count) );
+    for (size_t index = 0;
+         ( (!md.failed)           &&
+           (index < md.job_count) );
          ++index)
     {
         d_internal_read_job(&md,
@@ -7916,8 +7940,9 @@ d_internal_read(
     }
 
     // a heading never read still has a title
-    for (size_t index = 0; ( (!md.failed)                   &&
-                             (index < _wiki->heading_count) );
+    for (size_t index = 0;
+         ( (!md.failed)                   &&
+           (index < _wiki->heading_count) );
          ++index)
     {
         // a heading with no title read has an empty one
@@ -8359,8 +8384,10 @@ d_internal_write_url_link(
                         (d_wiki_has_scheme(_url)) );
 
     // <url> needs no space, control, `<` or `>`
-    for (const char* at = _url; ( (autolink)    &&
-                                  (*at != '\0') ); ++at)
+    for (const char* at = _url;
+         ( (autolink)    &&
+           (*at != '\0') );
+         ++at)
     {
         autolink = ( ((unsigned char)*at > 0x20u) &&
                      (*at != '<')                 &&
@@ -8488,7 +8515,8 @@ d_internal_write_code(
     for (const char* at = (_language) ? _language : "";
          ( (*at != '\0') &&
            (*at != ' ')  &&
-           (*at != '\n') ); ++at)
+           (*at != '\n') );
+         ++at)
     {
         (void)d_wiki_buffer_add_char(_out,
                                      *at);
@@ -8719,8 +8747,10 @@ d_internal_write_table(
         size_t cells = 1u;
 
         // the header's cells: the table's columns
-        for (; ( (*at != '\0') &&
-                 (*at != '\n') ); ++at)
+        for (;
+             ( (*at != '\0') &&
+               (*at != '\n') );
+             ++at)
         {
             cells += (*at == '\t') ? 1u : 0u;
         }

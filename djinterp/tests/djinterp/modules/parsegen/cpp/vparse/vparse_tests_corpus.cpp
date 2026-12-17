@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_corpus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.10.17
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -77,7 +77,7 @@ const long ENOUGH = 100000000L;
  * @param[in] _text  the grammar.
  * @return its rules; none where the text is not a grammar.
  */
-vp::ruleset rules_of(
+vp::DRuleset rules_of(
     const char* _text
 )
 {
@@ -94,15 +94,15 @@ vp::ruleset rules_of(
  * @return each sample's text.
  */
 std::vector<std::string> texts_of(
-    const std::vector<vp::corpus::sample>& _samples
+    const std::vector<vp::corpus::DSample>& _samples
 )
 {
     std::vector<std::string> out;
 
     // each text, in order
-    for (const vp::corpus::sample& each : _samples)
+    for (const vp::corpus::DSample& each : _samples)
     {
-        out.push_back(each.text);
+        out.push_back(each.m_text);
     }
 
     return out;
@@ -171,28 +171,28 @@ tests_corpus_generate
 */
 bool tests_corpus_generate()
 {
-    const vp::ruleset    grammar = rules_of(EXPRESSIONS);
-    vp::corpus::settings how;
+    const vp::DRuleset    grammar = rules_of(EXPRESSIONS);
+    vp::corpus::DSettings how;
 
-    how.walks  = 40u;
-    how.length = 64u;
+    how.m_walks  = 40u;
+    how.m_length = 64u;
 
-    const std::vector<vp::corpus::sample> first  = vp::corpus::generate(grammar,
+    const std::vector<vp::corpus::DSample> first  = vp::corpus::generate(grammar,
                                                                          how);
-    const std::vector<vp::corpus::sample> again  = vp::corpus::generate(grammar,
+    const std::vector<vp::corpus::DSample> again  = vp::corpus::generate(grammar,
                                                                          how);
 
-    how.seed = 2u;
+    how.m_seed = 2u;
 
-    const std::vector<vp::corpus::sample> other  = vp::corpus::generate(grammar,
+    const std::vector<vp::corpus::DSample> other  = vp::corpus::generate(grammar,
                                                                          how);
-    const vp::peg::program                parser = vp::gen::compile(grammar);
+    const vp::peg::DProgram                parser = vp::gen::compile(grammar);
 
     // one seed, one corpus; two seeds, two
     if ( (first.empty())                         ||
          (texts_of(first) != texts_of(again))    ||
          (texts_of(first) == texts_of(other))    ||
-         (!first[0].derived) )
+         (!first[0].m_derived) )
     {
         return false;
     }
@@ -202,31 +202,31 @@ bool tests_corpus_generate()
     // each text once, each walk accepted and bounded, each miss near a text
     for (std::size_t at = 0u; at < first.size(); at++)
     {
-        const vp::corpus::sample& each = first[at];
-        bool                      near = each.derived;
+        const vp::corpus::DSample& each = first[at];
+        bool                      near = each.m_derived;
 
-        misses += each.derived ? 0u : 1u;
+        misses += each.m_derived ? 0u : 1u;
 
         // a text the corpus holds twice
         for (std::size_t before = 0u; before < at; before++)
         {
             // the same text
-            if (first[before].text == each.text)
+            if (first[before].m_text == each.m_text)
             {
                 return false;
             }
 
             near = ( (near) ||
-                     (distance(first[before].text,
-                               each.text) == 1u) );
+                     (distance(first[before].m_text,
+                               each.m_text) == 1u) );
         }
 
         // a walk the program refuses, or one grown far past the length
-        if ( (each.derived) &&
+        if ( (each.m_derived) &&
              ( (!vp::corpus::judge(parser,
-                                   each.text,
-                                   ENOUGH).ok) ||
-               (each.text.size() > (4u * how.length)) ) )
+                                   each.m_text,
+                                   ENOUGH).m_ok) ||
+               (each.m_text.size() > (4u * how.m_length)) ) )
         {
             return false;
         }
@@ -238,19 +238,19 @@ bool tests_corpus_generate()
         }
     }
 
-    vp::corpus::settings shallow;
+    vp::corpus::DSettings shallow;
 
-    shallow.depth = 0u;
+    shallow.m_depth = 0u;
 
     // at no depth, the shortest way out of every rule
-    for (const vp::corpus::sample& each : vp::corpus::generate(grammar,
+    for (const vp::corpus::DSample& each : vp::corpus::generate(grammar,
                                                                shallow))
     {
         // a walk longer than one digit
-        if ( (each.derived) &&
-             ( (each.text.size() != 1u) ||
-               (each.text[0] < '0') ||
-               (each.text[0] > '9') ) )
+        if ( (each.m_derived) &&
+             ( (each.m_text.size() != 1u) ||
+               (each.m_text[0] < '0') ||
+               (each.m_text[0] > '9') ) )
         {
             return false;
         }
@@ -279,88 +279,88 @@ tests_corpus_compare
 */
 bool tests_corpus_compare()
 {
-    const vp::ruleset    grammar = rules_of(EXPRESSIONS);
-    vp::corpus::settings how;
+    const vp::DRuleset    grammar = rules_of(EXPRESSIONS);
+    vp::corpus::DSettings how;
 
-    how.walks = 30u;
+    how.m_walks = 30u;
 
     const std::vector<std::string> inputs   =
         texts_of(vp::corpus::generate(grammar,
                                       how));
-    const vp::peg::program         nested   = vp::gen::compile(grammar);
-    const vp::peg::program         factored =
+    const vp::peg::DProgram         nested   = vp::gen::compile(grammar);
+    const vp::peg::DProgram         factored =
         vp::gen::compile(rules_of(FACTORED_EXPRESSIONS));
-    const vp::peg::program         dropped  =
+    const vp::peg::DProgram         dropped  =
         vp::gen::compile(rules_of(NO_MINUS));
-    const vp::corpus::comparison   same     = vp::corpus::compare(nested,
+    const vp::corpus::DComparison   same     = vp::corpus::compare(nested,
                                                                   factored,
                                                                   inputs,
                                                                   ENOUGH);
-    const vp::corpus::comparison   found    = vp::corpus::compare(nested,
+    const vp::corpus::DComparison   found    = vp::corpus::compare(nested,
                                                                   dropped,
                                                                   inputs,
                                                                   ENOUGH);
 
     // one language, and an alternative short of it
-    if ( (same.inputs != inputs.size())     ||
-         (!same.differences.empty())        ||
-         (same.matched == 0u)               ||
-         (found.differences.empty()) )
+    if ( (same.m_inputs != inputs.size())     ||
+         (!same.m_differences.empty())        ||
+         (same.m_matched == 0u)               ||
+         (found.m_differences.empty()) )
     {
         return false;
     }
 
     // each difference, run again
-    for (const vp::corpus::difference& each : found.differences)
+    for (const vp::corpus::DDifference& each : found.m_differences)
     {
-        const std::string&        input = inputs[each.index];
-        const vp::corpus::verdict full  = vp::corpus::judge(nested,
+        const std::string&        input = inputs[each.m_index];
+        const vp::corpus::DVerdict full  = vp::corpus::judge(nested,
                                                             input,
                                                             ENOUGH);
-        const vp::corpus::verdict less  = vp::corpus::judge(dropped,
+        const vp::corpus::DVerdict less  = vp::corpus::judge(dropped,
                                                             input,
                                                             ENOUGH);
 
         // the input named is not one the two disagree on
-        if ( (!full.ok)        ||
-             (less.ok)         ||
-             (!each.first.ok)  ||
-             (each.second.ok) )
+        if ( (!full.m_ok)        ||
+             (less.m_ok)         ||
+             (!each.m_first.m_ok)  ||
+             (each.m_second.m_ok) )
         {
             return false;
         }
     }
 
     const std::vector<std::string> deep     = { "((((1))))" };
-    const vp::corpus::comparison   short_of = vp::corpus::compare(nested,
+    const vp::corpus::DComparison   short_of = vp::corpus::compare(nested,
                                                                   factored,
                                                                   deep,
                                                                   10000L);
-    const vp::peg::layout          where    = vp::peg::layout_of(nested);
-    const vp::corpus::comparison   memo     =
+    const vp::peg::DLayout          where    = vp::peg::layout_of(nested);
+    const vp::corpus::DComparison   memo     =
         vp::corpus::compare(nested,
                             vp::peg::memoized(nested,
-                                              where.starts),
+                                              where.m_starts),
                             inputs,
                             ENOUGH);
 
     const std::vector<std::string> a        = { "a" };
-    const vp::corpus::comparison   loops    =
+    const vp::corpus::DComparison   loops    =
         vp::corpus::compare(vp::gen::compile(rules_of("S = S 'a' | 'a' ;")),
                             vp::gen::compile(rules_of("S = 'b' ;")),
                             a,
                             10000L);
 
-    return ( (short_of.differences.size() == 1u)            &&
-             (!short_of.differences[0].first.finished)      &&
-             (short_of.differences[0].second.finished)      &&
-             (short_of.differences[0].second.ok)            &&
-             (loops.differences.size() == 1u)               &&
-             (!loops.differences[0].first.ok)               &&
-             (!loops.differences[0].second.ok)              &&
-             (!loops.differences[0].first.finished)         &&
-             (memo.differences.empty())                     &&
-             (memo.second_steps < memo.first_steps) );
+    return ( (short_of.m_differences.size() == 1u)            &&
+             (!short_of.m_differences[0].m_first.m_finished)      &&
+             (short_of.m_differences[0].m_second.m_finished)      &&
+             (short_of.m_differences[0].m_second.m_ok)            &&
+             (loops.m_differences.size() == 1u)               &&
+             (!loops.m_differences[0].m_first.m_ok)               &&
+             (!loops.m_differences[0].m_second.m_ok)              &&
+             (!loops.m_differences[0].m_first.m_finished)         &&
+             (memo.m_differences.empty())                     &&
+             (memo.m_second_steps < memo.m_first_steps) );
 }
 
 }  // namespace testing

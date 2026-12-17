@@ -12,11 +12,11 @@
 * path:      /tests/djinterp/cpp/option/option_generator_tests_emit.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "./option_generator_tests.hpp"
+#include "./option_generator_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -26,7 +26,8 @@ NS_TESTING
 {
     ::djinterp::test::DBlockSpec block;
     block.name       = "III.  emitter";
-    block.descriptor = "emit_set: specs -> option_set type + value-seeding make()";
+    block.descriptor =
+        "emit_set: specs -> option_set type + value-seeding make()";
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -119,7 +120,8 @@ NS_TESTING
         {
             constexpr bool ok = same_v<
                 osi::emit_set<specs_mixed>::type::values_type,
-                std::tuple<int, ::djinterp::DUnit, ::djinterp::DFixedString<4>> >;
+                std::tuple<int, ::djinterp::DUnit,
+                           ::djinterp::DFixedString<4>> >;
             static_assert(ok, "emit values_type");
             return ok;
         } });

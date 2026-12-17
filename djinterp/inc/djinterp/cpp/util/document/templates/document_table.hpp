@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/document_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -78,9 +78,11 @@ TABLE OF CONTENTS
 #include <string>            // std::string, std::to_string
 #include <vector>            // std::vector
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
-#include "./document_attributes.hpp"  // DDocAttributes, doc_attr_*, DTextAlignment
-#include "./document_renderer.hpp"  // DDocumentRenderer, DPlainDocumentRenderer
+#include "../../../djinterp.hpp"      // framework root
+#include "./document_attributes.hpp"  // DDocAttributes, doc_attr_*,
+                                      // DTextAlignment
+#include "./document_renderer.hpp"    // DDocumentRenderer,
+                                      // DPlainDocumentRenderer
 
 
 NS_DJINTERP
@@ -439,7 +441,7 @@ private:
 
     // k_default_caption_level
     //   the heading level a caption is emitted at when none is given.
-    static constexpr size_type k_default_caption_level = size_type(3);
+    static D_CONSTEXPR_VAR size_type k_default_caption_level = size_type(3);
 
     // storage
 

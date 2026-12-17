@@ -16,11 +16,11 @@
 * path:      /tests/djinterp/cpp/event/event_table_tests_buckets.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "event_table_tests.hpp"
+#include "event_table_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -35,7 +35,8 @@ bool tests_entries_for_missing_null()
     DEventTable t;
     const DEventTable& ct = t;
 
-    ok = D_ET_CHECK(t.entries_for(KEY_A) == nullptr) && ok;    // mutable overload
+    // mutable overload
+    ok = D_ET_CHECK(t.entries_for(KEY_A) == nullptr) && ok;
     ok = D_ET_CHECK(ct.entries_for(KEY_A) == nullptr) && ok;   // const overload
 
     return ok;
@@ -57,6 +58,7 @@ bool tests_entries_for_present_contents()
     const std::vector<internal::DHandlerEntry>* lst = t.entries_for(KEY_A);
     ok = D_ET_CHECK(lst != nullptr) && ok;
 
+    // the contents, only where the key's entries were found.
     if (lst != nullptr)
     {
         ok = D_ET_CHECK(lst->size() == 2u) && ok;
@@ -95,7 +97,8 @@ bool tests_has_entries_for()
     // has_entries_for reports false even though the key still exists.
     t.remove(a);
     ok = D_ET_CHECK(!t.has_entries_for(KEY_A)) && ok;
-    ok = D_ET_CHECK(t.entries_for(KEY_A) != nullptr) && ok;  // key still present
+    // key still present
+    ok = D_ET_CHECK(t.entries_for(KEY_A) != nullptr) && ok;
 
     return ok;
 }
@@ -179,9 +182,8 @@ bool tests_for_each_entry()
     int enabled_seen = 0;
     t.for_each_entry(DEnabledVisitCounter{&enabled_seen});
     ok = D_ET_CHECK(enabled_seen == 2) && ok;
-    ok = D_ET_CHECK(
-        static_cast<std::size_t>(enabled_seen) == t.enabled_count()
-    ) && ok;
+    ok = D_ET_CHECK(static_cast<std::size_t>(enabled_seen) == t.enabled_count()
+                ) && ok;
 
     return ok;
 }

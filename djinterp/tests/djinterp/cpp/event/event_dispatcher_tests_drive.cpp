@@ -15,11 +15,11 @@
 * path:      /tests/djinterp/cpp/event/event_dispatcher_tests_drive.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "event_dispatcher_tests.hpp"
+#include "event_dispatcher_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -137,9 +137,11 @@ bool tests_drive_coherence_with_run()
 
     ok = D_ED_CHECK(dr.m_occurrences == rr.m_occurrences) && ok;
     ok = D_ED_CHECK(dr.m_consumed_count == rr.m_consumed_count) && ok;
-    ok = D_ED_CHECK(dr.m_consumed_count == 3u) && ok;   // each occurrence consumed
+    // each occurrence consumed
+    ok = D_ED_CHECK(dr.m_consumed_count == 3u) && ok;
     ok = D_ED_CHECK(sd == sr) && ok;                  // identical side effects
-    ok = D_ED_CHECK(sd == 6) && ok;                   // 1 + 2 + 3 (summing runs first)
+    // 1 + 2 + 3 (summing runs first)
+    ok = D_ED_CHECK(sd == 6) && ok;
 
     return ok;
 }

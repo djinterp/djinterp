@@ -67,8 +67,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"            // framework root
-#include "../../text/text_align.h"     // dj_text_align
+#include "../../djinterp.h"         // framework root
+#include "../../text/text_align.h"  // dj_text_align
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 

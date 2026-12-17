@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/cpp/util/archive/archive_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -330,7 +330,7 @@ struct DArchiveOptions
      */
     dj_archive_options lower() const
     {
-        dj_archive_options out;
+        dj_archive_options out;  // filled before it is read
 
         d_archive_options_init(&out);
 
@@ -387,10 +387,8 @@ private:
         const std::string& _s
     )
     {
-        dj_pack_text t;
-
-        t.data   = _s.empty() ? (const char*)0 : _s.data();
-        t.length = _s.size();
+        dj_pack_text t = { _s.empty() ? (const char*)0 : _s.data(),
+                           _s.size() };
 
         return t;
     }
@@ -716,24 +714,17 @@ NS_INTERNAL
         std::string&            _out
     )
     {
+        int seen[D_CODEC_ID_COUNT] = { 0 };
+        int level_named            = 0;
+
+        // filled before it is read
         enum dj_compress_knob cmoved[D_COMPRESS_KNOB_COUNT];
-        size_t                cn;
-        size_t                j;
-        int                   seen[D_CODEC_ID_COUNT];
-        int                   k;
-        int                   level_named = 0;
+        size_t cn = d_compress_options_diff(&_a,
+                                            &_b,
+                                            cmoved,
+                                            (size_t)D_COMPRESS_KNOB_COUNT);
 
-        for (k = 0; k < D_CODEC_ID_COUNT; ++k)
-        {
-            seen[k] = 0;
-        }
-
-        cn = d_compress_options_diff(&_a,
-                                     &_b,
-                                     cmoved,
-                                     (size_t)D_COMPRESS_KNOB_COUNT);
-
-        for (j = 0; j < cn; ++j)
+        for (size_t j = 0; j < cn; ++j)
         {
             if (cmoved[j] == D_COMPRESS_KNOB_LEVEL)
             {
@@ -804,19 +795,18 @@ describe_option_diff(
     const DArchiveOptions& _b
 )
 {
-    enum dj_archive_knob moved[D_ARCHIVE_KNOB_COUNT];
-    dj_archive_options   la = _a.lower();
-    dj_archive_options   lb = _b.lower();
+    dj_archive_options la = _a.lower();
+    dj_archive_options lb = _b.lower();
     std::string          out;
-    size_t               n;
-    size_t               i;
 
-    n = d_archive_options_diff(&la,
-                               &lb,
-                               moved,
-                               (size_t)D_ARCHIVE_KNOB_COUNT);
+    // filled before it is read
+    enum dj_archive_knob moved[D_ARCHIVE_KNOB_COUNT];
+    size_t n = d_archive_options_diff(&la,
+                                      &lb,
+                                      moved,
+                                      (size_t)D_ARCHIVE_KNOB_COUNT);
 
-    for (i = 0; i < n; ++i)
+    for (size_t i = 0; i < n; ++i)
     {
         if (moved[i] != D_ARCHIVE_KNOB_CODEC)
         {

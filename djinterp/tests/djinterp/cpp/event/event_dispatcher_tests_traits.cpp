@@ -20,11 +20,11 @@
 * path:      /tests/djinterp/cpp/event/event_dispatcher_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "event_dispatcher_tests.hpp"
+#include "event_dispatcher_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -97,10 +97,18 @@ bool tests_traits_clean_t_normalization()
 
     // cv/ref-qualified spellings normalize through clean_t and detect like the
     // bare type.
-    ok = D_ED_CHECK(event_dispatcher_traits<DEventDispatcher&>::is_event_dispatcher) && ok;
-    ok = D_ED_CHECK(event_dispatcher_traits<const DEventDispatcher&>::is_event_dispatcher) && ok;
-    ok = D_ED_CHECK(event_dispatcher_traits<DEventDispatcher&&>::is_event_dispatcher) && ok;
-    ok = D_ED_CHECK(event_dispatcher_traits<const DEventDispatcher>::is_event_dispatcher) && ok;
+    ok = D_ED_CHECK(
+        event_dispatcher_traits<DEventDispatcher&>::is_event_dispatcher)
+         && ok;
+    ok = D_ED_CHECK(
+        event_dispatcher_traits<const DEventDispatcher&>::is_event_dispatcher)
+         && ok;
+    ok = D_ED_CHECK(
+        event_dispatcher_traits<DEventDispatcher&&>::is_event_dispatcher)
+         && ok;
+    ok = D_ED_CHECK(
+        event_dispatcher_traits<const DEventDispatcher>::is_event_dispatcher)
+         && ok;
 
     return ok;
 }
@@ -111,14 +119,24 @@ bool tests_traits_typed_bind_fire_queue()
     bool ok = true;
 
     // typed structural detection holds for the real dispatcher...
-    ok = D_ED_CHECK((event_dispatcher_has_bind<DEventDispatcher, DEvInt, DSumming>::value)) && ok;
-    ok = D_ED_CHECK((event_dispatcher_has_fire<DEventDispatcher, DEvInt, int>::value)) && ok;
-    ok = D_ED_CHECK((event_dispatcher_has_queue<DEventDispatcher, DEvInt, int>::value)) && ok;
+    ok = D_ED_CHECK((event_dispatcher_has_bind<DEventDispatcher, DEvInt,
+                                               DSumming>::value))
+         && ok;
+    ok = D_ED_CHECK((event_dispatcher_has_fire<DEventDispatcher, DEvInt,
+                                               int>::value))
+         && ok;
+    ok = D_ED_CHECK((event_dispatcher_has_queue<DEventDispatcher, DEvInt,
+                                                int>::value))
+         && ok;
 
     // ...and fails for a type lacking the typed operations.
-    ok = D_ED_CHECK(!(event_dispatcher_has_bind<DNotDisp, DEvInt, DSumming>::value)) && ok;
-    ok = D_ED_CHECK(!(event_dispatcher_has_fire<DNotDisp, DEvInt, int>::value)) && ok;
-    ok = D_ED_CHECK(!(event_dispatcher_has_queue<DNotDisp, DEvInt, int>::value)) && ok;
+    ok = D_ED_CHECK(!(event_dispatcher_has_bind<DNotDisp, DEvInt,
+                                                DSumming>::value))
+         && ok;
+    ok = D_ED_CHECK(!(event_dispatcher_has_fire<DNotDisp, DEvInt, int>::value))
+         && ok;
+    ok = D_ED_CHECK(!(event_dispatcher_has_queue<DNotDisp, DEvInt, int>::value))
+         && ok;
 
     return ok;
 }

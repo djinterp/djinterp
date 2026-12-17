@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/tools/dawk/host/dawk_host_tests_scan.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./dawk_host_tests.h"  // corresponding header
 
@@ -18,9 +18,9 @@
 #include <string.h>  // memcpy, strcmp, strlen, strncmp
 
 
-// d_tests_dawk_scan_sink
+// dj_tests_dawk_scan_sink
 //   struct: a sink over storage of its own.
-struct d_tests_dawk_scan_sink
+struct dj_tests_dawk_scan_sink
 {
     struct dj_parse_diag_sink  sink;
     struct dj_parse_diagnostic items[4];
@@ -35,7 +35,7 @@ struct d_tests_dawk_scan_sink
 static
 void
 d_tests_dawk_scan_sink_init(
-    struct d_tests_dawk_scan_sink* _sink
+    struct dj_tests_dawk_scan_sink* _sink
 )
 {
     d_parse_diag_sink_init(&_sink->sink,
@@ -58,9 +58,9 @@ d_tests_dawk_scan_sink_init(
 static
 bool
 d_tests_dawk_scan(
-    const char*                    _text,
-    struct d_tests_dawk_scan_sink* _sink,
-    struct dj_awk_block_end*       _end
+    const char*                     _text,
+    struct dj_tests_dawk_scan_sink* _sink,
+    struct dj_awk_block_end*        _end
 )
 {
     d_tests_dawk_scan_sink_init(_sink);
@@ -91,8 +91,8 @@ d_tests_dawk_scan_closes(
     size_t      _column
 )
 {
-    struct d_tests_dawk_scan_sink sink = {0};
-    struct dj_awk_block_end       end  = {0};
+    struct dj_tests_dawk_scan_sink sink = {0};
+    struct dj_awk_block_end        end  = {0};
 
     return ( (d_tests_dawk_scan(_text,
                                 &sink,
@@ -124,7 +124,7 @@ d_tests_dawk_scan_fails(
     size_t                   _offset
 )
 {
-    struct d_tests_dawk_scan_sink     sink = {0};
+    struct dj_tests_dawk_scan_sink    sink = {0};
     struct dj_awk_block_end           end  = {0};
     const struct dj_parse_diagnostic* diag = NULL;
     const uint8_t                     flag =
@@ -322,7 +322,7 @@ d_tests_dawk_scan_lexical
 bool
 d_tests_dawk_scan_lexical(void)
 {
-    struct d_tests_dawk_scan_sink     sink = {0};
+    struct dj_tests_dawk_scan_sink    sink = {0};
     struct dj_awk_block_end           end  = {0};
     const struct dj_parse_diagnostic* diag = NULL;
 
@@ -376,7 +376,7 @@ bool
 d_tests_dawk_scan_span(void)
 {
     struct dj_parse_span              at   = { 3u, 100u, 0u, 5u, 9u };
-    struct d_tests_dawk_scan_sink     sink = {0};
+    struct dj_tests_dawk_scan_sink    sink = {0};
     struct dj_awk_block_end           end  = {0};
     const struct dj_parse_diagnostic* diag = NULL;
 
@@ -518,8 +518,8 @@ d_tests_dawk_scan_refused
 bool
 d_tests_dawk_scan_refused(void)
 {
-    struct d_tests_dawk_scan_sink sink = {0};
-    struct dj_awk_block_end       end  = {0};
+    struct dj_tests_dawk_scan_sink sink = {0};
+    struct dj_awk_block_end        end  = {0};
 
     d_tests_dawk_scan_sink_init(&sink);
     end.status = D_AWK_BLOCK_NO_MEMORY;

@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/c/container/buffer/text_buffer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.11.13
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -49,9 +49,7 @@ TABLE OF CONTENTS
     -----------
     1.  Types
          1.  dj_text_buffer
-    2.  Creation
-    3.  Creation and initialization
-    4.  Creation and initialization
+    2.  Creation and initialization
          1.  d_text_buffer_new
          2.  d_text_buffer_new_default_capacity
          3.  d_text_buffer_new_from_string
@@ -64,7 +62,7 @@ TABLE OF CONTENTS
          10. d_text_buffer_new_formatted
          11. d_text_buffer_find_char_from
          12. d_text_buffer_find_string_from
-    5.  Element access
+    3.  Element access
          1.  d_text_buffer_set_string
          2.  d_text_buffer_set_buffer
          3.  d_text_buffer_set_formatted
@@ -76,7 +74,7 @@ TABLE OF CONTENTS
          9.  d_text_buffer_get_range_string
          10. d_text_buffer_trim_front
          11. d_text_buffer_trim_back
-    6.  Insertion and removal
+    4.  Insertion and removal
          1.  d_text_buffer_append_string
          2.  d_text_buffer_append_string_n
          3.  d_text_buffer_append_buffer
@@ -96,14 +94,14 @@ TABLE OF CONTENTS
          17. d_text_buffer_append_formatted_chunked
          18. d_text_buffer_remove_char
          19. d_text_buffer_remove_range
-    7.  Search
+    5.  Search
          1.  d_text_buffer_find_char
          2.  d_text_buffer_find_string
          3.  d_text_buffer_find_last_char
          4.  d_text_buffer_find_last_string
          5.  d_text_buffer_contains_char
          6.  d_text_buffer_contains_string
-    8.  Capacity and state queries
+    6.  Capacity and state queries
          1.  d_text_buffer_ensure_capacity
          2.  d_text_buffer_total_length
          3.  d_text_buffer_has_chunks
@@ -113,11 +111,11 @@ TABLE OF CONTENTS
          7.  d_text_buffer_is_empty
          8.  d_text_buffer_length
          9.  d_text_buffer_capacity
-    9.  Mutation and reordering
+    7.  Mutation and reordering
          1.  d_text_buffer_reserve
          2.  d_text_buffer_reverse
          3.  d_text_buffer_clear
-    10. Conversion and reporting
+    8.  Conversion and reporting
          1.  d_text_buffer_resize_to_fit
          2.  d_text_buffer_to_upper
          3.  d_text_buffer_to_lower
@@ -125,7 +123,7 @@ TABLE OF CONTENTS
          5.  d_text_buffer_copy_to_buffer
          6.  d_text_buffer_copy_to_buffer_n
          7.  d_text_buffer_to_d_string
-    11. Operations
+    9.  Operations
          1.  d_text_buffer_consolidate
          2.  d_text_buffer_replace_char
          3.  d_text_buffer_replace_string
@@ -147,7 +145,7 @@ TABLE OF CONTENTS
          19. d_text_buffer_filter_chunked
          20. d_text_buffer_utilization
          21. d_text_buffer_hash
-    12. Destruction
+    10. Destruction
          1.  d_text_buffer_free
 */
 
@@ -199,15 +197,9 @@ struct dj_text_buffer
     struct dj_buffer_chunk_list chunks;    // overflow chunks (append mode)
 };
 
-// 1.2    Creation
+// 1.2    Creation and initialization
 //------------------------------------------------------------------------------
-
-// 1.3    Creation and initialization
-//------------------------------------------------------------------------------
-
-// 1.4    Creation and initialization
-//------------------------------------------------------------------------------
-// 1.4.1
+// 1.2.1
 /**
  * @brief Creates a new text buffer with the specified initial capacity.
  *
@@ -222,7 +214,7 @@ d_text_buffer_new(
     struct dj_text_buffer** _out
 );
 
-// 1.4.2
+// 1.2.2
 /**
  * @brief Creates a new text buffer using the default initial capacity.
  *
@@ -236,7 +228,7 @@ d_text_buffer_new_default_capacity(
     struct dj_text_buffer** _out
 );
 
-// 1.4.3
+// 1.2.3
 /**
  * @brief Creates a new text buffer initialized from a null-terminated string.
  *
@@ -252,7 +244,7 @@ d_text_buffer_new_from_string(
     struct dj_text_buffer** _out
 );
 
-// 1.4.4
+// 1.2.4
 /**
  * @brief Creates a new text buffer initialized from the first N characters of a
  *        string.
@@ -273,7 +265,7 @@ d_text_buffer_new_from_string_n(
     struct dj_text_buffer** _out
 );
 
-// 1.4.5
+// 1.2.5
 /**
  * @brief Creates a new text buffer by concatenating a list of strings.
  *
@@ -291,7 +283,7 @@ d_text_buffer_new_from_strings(
     ...
 );
 
-// 1.4.6
+// 1.2.6
 /**
  * @brief Creates a new text buffer holding a copy of _length characters.
  *
@@ -311,7 +303,7 @@ d_text_buffer_new_from_buffer(
     struct dj_text_buffer** _out
 );
 
-// 1.4.7
+// 1.2.7
 /**
  * @brief Creates a new text buffer by copying another text buffer.
  *
@@ -327,7 +319,7 @@ d_text_buffer_new_copy(
     struct dj_text_buffer**      _out
 );
 
-// 1.4.8
+// 1.2.8
 /**
  * @brief Creates a new text buffer by copying a range from another text buffer.
  *
@@ -348,7 +340,7 @@ d_text_buffer_new_copy_range(
     struct dj_text_buffer**      _out
 );
 
-// 1.4.9
+// 1.2.9
 /**
  * @brief Creates a new text buffer filled with a repeated character.
  *
@@ -366,7 +358,7 @@ d_text_buffer_new_fill(
     struct dj_text_buffer** _out
 );
 
-// 1.4.10
+// 1.2.10
 /**
  * @brief Creates a new text buffer initialized from formatted text.
  *
@@ -385,7 +377,7 @@ d_text_buffer_new_formatted(
     ...
 );
 
-// 1.4.11
+// 1.2.11
 /**
  * @brief Finds a character or substring in a text buffer.
  *
@@ -405,7 +397,7 @@ d_text_buffer_find_char_from(
     size_t*                      _out
 );
 
-// 1.4.12
+// 1.2.12
 /**
  * @brief Finds a character or substring in a text buffer.
  *
@@ -425,9 +417,9 @@ d_text_buffer_find_string_from(
     size_t*                      _out
 );
 
-// 1.5    Element access
+// 1.3    Element access
 //------------------------------------------------------------------------------
-// 1.5.1
+// 1.3.1
 /**
  * @brief Replaces the buffer contents with a null-terminated string.
  *
@@ -442,7 +434,7 @@ d_text_buffer_set_string(
     const char*            _string
 );
 
-// 1.5.2
+// 1.3.2
 /**
  * @brief Replaces the buffer contents with another text buffer's contents.
  *
@@ -459,7 +451,7 @@ d_text_buffer_set_buffer(
     size_t                 _length
 );
 
-// 1.5.3
+// 1.3.3
 /**
  * @brief Replaces the buffer contents with formatted text.
  *
@@ -477,7 +469,7 @@ d_text_buffer_set_formatted(
     ...
 );
 
-// 1.5.4
+// 1.3.4
 /**
  * @brief Removes _amount characters from the front of a text buffer.
  *
@@ -493,7 +485,7 @@ d_text_buffer_consume_front(
     size_t                 _amount
 );
 
-// 1.5.5
+// 1.3.5
 /**
  * @brief Removes _amount characters from the back of a text buffer.
  *
@@ -509,7 +501,7 @@ d_text_buffer_consume_back(
     size_t                 _amount
 );
 
-// 1.5.6
+// 1.3.6
 /**
  * @brief Gets a character from a text buffer.
  *
@@ -523,7 +515,7 @@ d_text_buffer_get_char(
     dj_index                     _index
 );
 
-// 1.5.7
+// 1.3.7
 /**
  * @brief Sets a character in a text buffer.
  *
@@ -540,7 +532,7 @@ d_text_buffer_set_char(
     char                   _character
 );
 
-// 1.5.8
+// 1.3.8
 /**
  * @brief Returns a pointer to the internal null-terminated string.
  *
@@ -557,7 +549,7 @@ d_text_buffer_get_string(
     char**                       _out
 );
 
-// 1.5.9
+// 1.3.9
 /**
  * @brief Creates a newly allocated string containing a range of characters.
  *
@@ -580,7 +572,7 @@ d_text_buffer_get_range_string(
     char**                       _out
 );
 
-// 1.5.10
+// 1.3.10
 /**
  * @brief Trims characters from a text buffer.
  *
@@ -592,7 +584,7 @@ d_text_buffer_trim_front(
     struct dj_text_buffer* _buffer
 );
 
-// 1.5.11
+// 1.3.11
 /**
  * @brief Trims characters from a text buffer.
  *
@@ -604,9 +596,9 @@ d_text_buffer_trim_back(
     struct dj_text_buffer* _buffer
 );
 
-// 1.6    Insertion and removal
+// 1.4    Insertion and removal
 //------------------------------------------------------------------------------
-// 1.6.1
+// 1.4.1
 /**
  * @brief Appends a null-terminated string to the end of a text buffer.
  *
@@ -622,7 +614,7 @@ d_text_buffer_append_string(
     const char*            _string
 );
 
-// 1.6.2
+// 1.4.2
 /**
  * @brief Appends data to the end of a text buffer.
  *
@@ -639,7 +631,7 @@ d_text_buffer_append_string_n(
     size_t                 _length
 );
 
-// 1.6.3
+// 1.4.3
 /**
  * @brief Appends data to the end of a text buffer.
  *
@@ -656,7 +648,7 @@ d_text_buffer_append_buffer(
     size_t                 _length
 );
 
-// 1.6.4
+// 1.4.4
 /**
  * @brief Appends data to the end of a text buffer.
  *
@@ -671,7 +663,7 @@ d_text_buffer_append_char(
     char                   _character
 );
 
-// 1.6.5
+// 1.4.5
 /**
  * @brief Appends _count copies of a character to the end of a text buffer.
  *
@@ -688,7 +680,7 @@ d_text_buffer_append_chars(
     size_t                 _count
 );
 
-// 1.6.6
+// 1.4.6
 /**
  * @brief Appends data to the end of a text buffer.
  *
@@ -706,7 +698,7 @@ d_text_buffer_append_formatted(
     ...
 );
 
-// 1.6.7
+// 1.4.7
 /**
  * @brief Appends data to the end of a text buffer.
  *
@@ -722,7 +714,7 @@ d_text_buffer_append_buffer_obj(
     const struct dj_text_buffer* _source
 );
 
-// 1.6.8
+// 1.4.8
 /**
  * @brief Prepends data to the beginning of a text buffer.
  *
@@ -737,7 +729,7 @@ d_text_buffer_prepend_string(
     const char*            _string
 );
 
-// 1.6.9
+// 1.4.9
 /**
  * @brief Prepends data to the beginning of a text buffer.
  *
@@ -754,7 +746,7 @@ d_text_buffer_prepend_buffer(
     size_t                 _length
 );
 
-// 1.6.10
+// 1.4.10
 /**
  * @brief Prepends data to the beginning of a text buffer.
  *
@@ -769,7 +761,7 @@ d_text_buffer_prepend_char(
     char                   _character
 );
 
-// 1.6.11
+// 1.4.11
 /**
  * @brief Inserts data into a text buffer at a given index.
  *
@@ -787,7 +779,7 @@ d_text_buffer_insert_string(
     const char*            _string
 );
 
-// 1.6.12
+// 1.4.12
 /**
  * @brief Inserts data into a text buffer at a given index.
  *
@@ -807,7 +799,7 @@ d_text_buffer_insert_buffer(
     size_t                 _length
 );
 
-// 1.6.13
+// 1.4.13
 /**
  * @brief Inserts data into a text buffer at a given index.
  *
@@ -825,7 +817,7 @@ d_text_buffer_insert_char(
     char                   _character
 );
 
-// 1.6.14
+// 1.4.14
 /**
  * @brief Appends data using chunked storage without immediate consolidation.
  *
@@ -845,7 +837,7 @@ d_text_buffer_append_string_chunked(
     size_t                 _chunk_capacity
 );
 
-// 1.6.15
+// 1.4.15
 /**
  * @brief Appends data using chunked storage without immediate consolidation.
  *
@@ -868,7 +860,7 @@ d_text_buffer_append_buffer_chunked(
     size_t                 _chunk_capacity
 );
 
-// 1.6.16
+// 1.4.16
 /**
  * @brief Appends data using chunked storage without immediate consolidation.
  *
@@ -888,7 +880,7 @@ d_text_buffer_append_char_chunked(
     size_t                 _chunk_capacity
 );
 
-// 1.6.17
+// 1.4.17
 /**
  * @brief Appends data using chunked storage without immediate consolidation.
  *
@@ -910,7 +902,7 @@ d_text_buffer_append_formatted_chunked(
     ...
 );
 
-// 1.6.18
+// 1.4.18
 /**
  * @brief Removes characters or ranges from a text buffer.
  *
@@ -925,7 +917,7 @@ d_text_buffer_remove_char(
     dj_index               _index
 );
 
-// 1.6.19
+// 1.4.19
 /**
  * @brief Removes characters or ranges from a text buffer.
  *
@@ -943,9 +935,9 @@ d_text_buffer_remove_range(
     dj_index               _end
 );
 
-// 1.7    Search
+// 1.5    Search
 //------------------------------------------------------------------------------
-// 1.7.1
+// 1.5.1
 /**
  * @brief Finds a character or substring in a text buffer.
  *
@@ -963,7 +955,7 @@ d_text_buffer_find_char(
     size_t*                      _out
 );
 
-// 1.7.2
+// 1.5.2
 /**
  * @brief Finds a character or substring in a text buffer.
  *
@@ -981,7 +973,7 @@ d_text_buffer_find_string(
     size_t*                      _out
 );
 
-// 1.7.3
+// 1.5.3
 /**
  * @brief Finds a character or substring in a text buffer.
  *
@@ -999,7 +991,7 @@ d_text_buffer_find_last_char(
     size_t*                      _out
 );
 
-// 1.7.4
+// 1.5.4
 /**
  * @brief Finds a character or substring in a text buffer.
  *
@@ -1017,7 +1009,7 @@ d_text_buffer_find_last_string(
     size_t*                      _out
 );
 
-// 1.7.5
+// 1.5.5
 /**
  * @brief Checks whether a text buffer contains a character or substring.
  *
@@ -1032,7 +1024,7 @@ d_text_buffer_contains_char(
     char                         _character
 );
 
-// 1.7.6
+// 1.5.6
 /**
  * @brief Checks whether a text buffer contains a character or substring.
  *
@@ -1047,9 +1039,9 @@ d_text_buffer_contains_string(
     const char*                  _string
 );
 
-// 1.8    Capacity and state queries
+// 1.6    Capacity and state queries
 //------------------------------------------------------------------------------
-// 1.8.1
+// 1.6.1
 /**
  * @brief Ensures the buffer has at least the specified capacity.
  *
@@ -1065,7 +1057,7 @@ d_text_buffer_ensure_capacity(
     size_t                 _required_capacity
 );
 
-// 1.8.2
+// 1.6.2
 /**
  * @brief Returns the total length including any chunked data.
  *
@@ -1077,7 +1069,7 @@ d_text_buffer_total_length(
     const struct dj_text_buffer* _buffer
 );
 
-// 1.8.3
+// 1.6.3
 /**
  * @brief Returns whether the buffer currently has chunked overflow data.
  *
@@ -1090,7 +1082,7 @@ d_text_buffer_has_chunks(
     const struct dj_text_buffer* _buffer
 );
 
-// 1.8.4
+// 1.6.4
 /**
  * @brief Counts occurrences of a character or substring in a text buffer.
  *
@@ -1104,7 +1096,7 @@ d_text_buffer_count_char(
     char                         _character
 );
 
-// 1.8.5
+// 1.6.5
 /**
  * @brief Counts occurrences of a character or substring in a text buffer.
  *
@@ -1118,7 +1110,7 @@ d_text_buffer_count_string(
     const char*                  _string
 );
 
-// 1.8.6
+// 1.6.6
 /**
  * @brief Counts the characters in a text buffer that satisfy a filter chain.
  *
@@ -1132,7 +1124,7 @@ d_text_buffer_count_matching(
     const struct dj_filter_chain* _chain
 );
 
-// 1.8.7
+// 1.6.7
 /**
  * @brief Returns whether the text buffer is empty.
  *
@@ -1145,7 +1137,7 @@ d_text_buffer_is_empty(
     const struct dj_text_buffer* _buffer
 );
 
-// 1.8.8
+// 1.6.8
 /**
  * @brief Returns the number of characters in the text buffer.
  *
@@ -1157,7 +1149,7 @@ d_text_buffer_length(
     const struct dj_text_buffer* _buffer
 );
 
-// 1.8.9
+// 1.6.9
 /**
  * @brief Returns the capacity of the text buffer in characters.
  *
@@ -1169,9 +1161,9 @@ d_text_buffer_capacity(
     const struct dj_text_buffer* _buffer
 );
 
-// 1.9    Mutation and reordering
+// 1.7    Mutation and reordering
 //------------------------------------------------------------------------------
-// 1.9.1
+// 1.7.1
 /**
  * @brief Ensures the buffer has at least the requested additional capacity.
  *
@@ -1188,7 +1180,7 @@ d_text_buffer_reserve(
     size_t                 _additional_capacity
 );
 
-// 1.9.2
+// 1.7.2
 /**
  * @brief Reverses buffer contents in-place.
  *
@@ -1200,7 +1192,7 @@ d_text_buffer_reverse(
     struct dj_text_buffer* _buffer
 );
 
-// 1.9.3
+// 1.7.3
 /**
  * @brief Clears the contents of a text buffer.
  *
@@ -1211,9 +1203,9 @@ d_text_buffer_clear(
     struct dj_text_buffer* _buffer
 );
 
-// 1.10   Conversion and reporting
+// 1.8   Conversion and reporting
 //------------------------------------------------------------------------------
-// 1.10.1
+// 1.8.1
 /**
  * @brief Resizes the internal storage to fit the current contents.
  *
@@ -1227,7 +1219,7 @@ d_text_buffer_resize_to_fit(
     struct dj_text_buffer* _buffer
 );
 
-// 1.10.2
+// 1.8.2
 /**
  * @brief Converts buffer contents to uppercase.
  *
@@ -1239,7 +1231,7 @@ d_text_buffer_to_upper(
     struct dj_text_buffer* _buffer
 );
 
-// 1.10.3
+// 1.8.3
 /**
  * @brief Converts buffer contents to lowercase.
  *
@@ -1251,7 +1243,7 @@ d_text_buffer_to_lower(
     struct dj_text_buffer* _buffer
 );
 
-// 1.10.4
+// 1.8.4
 /**
  * @brief Creates a newly allocated null-terminated string from a text buffer.
  *
@@ -1268,7 +1260,7 @@ d_text_buffer_to_cstring(
     char**                       _out
 );
 
-// 1.10.5
+// 1.8.5
 /**
  * @brief Copies buffer contents into a destination character buffer.
  *
@@ -1287,7 +1279,7 @@ d_text_buffer_copy_to_buffer(
     size_t                       _destination_size
 );
 
-// 1.10.6
+// 1.8.6
 /**
  * @brief Copies buffer contents into a destination character buffer.
  *
@@ -1307,7 +1299,7 @@ d_text_buffer_copy_to_buffer_n(
     size_t                       _max_chars
 );
 
-// 1.10.7
+// 1.8.7
 /**
  * @brief Creates a newly allocated dj_string from a text buffer.
  *
@@ -1323,9 +1315,9 @@ d_text_buffer_to_d_string(
     struct dj_string**           _out
 );
 
-// 1.11   Operations
+// 1.9   Operations
 //------------------------------------------------------------------------------
-// 1.11.1
+// 1.9.1
 /**
  * @brief Consolidates any chunked data into a single contiguous buffer.
  *
@@ -1338,7 +1330,7 @@ d_text_buffer_consolidate(
     struct dj_text_buffer* _buffer
 );
 
-// 1.11.2
+// 1.9.2
 /**
  * @brief Replaces characters or substrings in a text buffer.
  *
@@ -1354,7 +1346,7 @@ d_text_buffer_replace_char(
     char                   _new_char
 );
 
-// 1.11.3
+// 1.9.3
 /**
  * @brief Replaces characters or substrings in a text buffer.
  *
@@ -1372,7 +1364,7 @@ d_text_buffer_replace_string(
     const char*            _new_string
 );
 
-// 1.11.4
+// 1.9.4
 /**
  * @brief Replaces characters or substrings in a text buffer.
  *
@@ -1392,7 +1384,7 @@ d_text_buffer_replace_range(
     const char*            _replacement
 );
 
-// 1.11.5
+// 1.9.5
 /**
  * @brief Checks whether a text buffer starts with a given string.
  *
@@ -1407,7 +1399,7 @@ d_text_buffer_starts_with(
     const char*                  _prefix
 );
 
-// 1.11.6
+// 1.9.6
 /**
  * @brief Checks whether a text buffer ends with a given string.
  *
@@ -1422,7 +1414,7 @@ d_text_buffer_ends_with(
     const char*                  _suffix
 );
 
-// 1.11.7
+// 1.9.7
 /**
  * @brief Compares two buffers or a buffer and a string.
  *
@@ -1436,7 +1428,7 @@ d_text_buffer_compare(
     const struct dj_text_buffer* _buffer2
 );
 
-// 1.11.8
+// 1.9.8
 /**
  * @brief Compares two buffers or a buffer and a string.
  *
@@ -1450,7 +1442,7 @@ d_text_buffer_compare_string(
     const char*                  _string
 );
 
-// 1.11.9
+// 1.9.9
 /**
  * @brief Compares two buffers or a buffer and a string.
  *
@@ -1466,7 +1458,7 @@ d_text_buffer_compare_n(
     size_t                       _n
 );
 
-// 1.11.10
+// 1.9.10
 /**
  * @brief Checks whether two buffers hold the same text.
  *
@@ -1482,7 +1474,7 @@ d_text_buffer_equals(
     const struct dj_text_buffer* _buffer2
 );
 
-// 1.11.11
+// 1.9.11
 /**
  * @brief Checks whether a buffer holds the given string.
  *
@@ -1497,7 +1489,7 @@ d_text_buffer_equals_string(
     const char*                  _string
 );
 
-// 1.11.12
+// 1.9.12
 /**
  * @brief Trims characters from a text buffer.
  *
@@ -1509,7 +1501,7 @@ d_text_buffer_trim_whitespace(
     struct dj_text_buffer* _buffer
 );
 
-// 1.11.13
+// 1.9.13
 /**
  * @brief Trims characters from a text buffer.
  *
@@ -1523,7 +1515,7 @@ d_text_buffer_trim_chars(
     const char*            _chars
 );
 
-// 1.11.14
+// 1.9.14
 /**
  * @brief Pads a text buffer with a character.
  *
@@ -1540,7 +1532,7 @@ d_text_buffer_pad_left(
     char                   _pad_char
 );
 
-// 1.11.15
+// 1.9.15
 /**
  * @brief Pads a text buffer with a character.
  *
@@ -1557,7 +1549,7 @@ d_text_buffer_pad_right(
     char                   _pad_char
 );
 
-// 1.11.16
+// 1.9.16
 /**
  * @brief Filters characters according to a filter chain.
  *
@@ -1577,7 +1569,7 @@ d_text_buffer_filter(
     struct dj_text_buffer**       _out
 );
 
-// 1.11.17
+// 1.9.17
 /**
  * @brief Filters characters in place according to a filter chain.
  *
@@ -1592,7 +1584,7 @@ d_text_buffer_filter_in_place(
     const struct dj_filter_chain* _chain
 );
 
-// 1.11.18
+// 1.9.18
 /**
  * @brief Collects the indices of the characters that satisfy a filter chain.
  *
@@ -1613,7 +1605,7 @@ d_text_buffer_filter_indices(
     size_t*                       _out_count
 );
 
-// 1.11.19
+// 1.9.19
 /**
  * @brief Filters characters, including those in overflow chunks, according to a
  *        filter chain.
@@ -1634,7 +1626,7 @@ d_text_buffer_filter_chunked(
     struct dj_text_buffer**       _out
 );
 
-// 1.11.20
+// 1.9.20
 /**
  * @brief Returns the utilization ratio (count divided by capacity).
  *
@@ -1646,7 +1638,7 @@ d_text_buffer_utilization(
     const struct dj_text_buffer* _buffer
 );
 
-// 1.11.21
+// 1.9.21
 /**
  * @brief Computes a hash of a text buffer.
  *
@@ -1658,9 +1650,9 @@ d_text_buffer_hash(
     const struct dj_text_buffer* _buffer
 );
 
-// 1.12   Destruction
+// 1.10   Destruction
 //------------------------------------------------------------------------------
-// 1.12.1
+// 1.10.1
 /**
  * @brief Frees a text buffer and all associated memory.
  *

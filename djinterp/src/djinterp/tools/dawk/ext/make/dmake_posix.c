@@ -26,7 +26,7 @@
 * path:      /src/djinterp/tools/dawk/ext/make/dmake_posix.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./dmake_internal.h"  // corresponding header
 // std
@@ -575,11 +575,11 @@ d_internal_rule(
                                  "expected separator");
     }
 
-    const size_t index = d_make_reader_statement(
-                             _posix->reader,
-                             (colon == _comment) ? D_MAKE_EXPANSION
-                                                 : D_MAKE_RULE,
-                             _line);
+    const size_t index =
+        d_make_reader_statement(_posix->reader,
+                                (colon == _comment) ? D_MAKE_EXPANSION
+                                                    : D_MAKE_RULE,
+                                _line);
 
     // memory that ran out
     if (index == D_MAKE_NONE)

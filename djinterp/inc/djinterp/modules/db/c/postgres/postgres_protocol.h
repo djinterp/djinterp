@@ -58,6 +58,34 @@
 * for an argument that cannot be right; D_DB_UNSUPPORTED where libpq lacks
 * what is asked.
 *
+* HOW TO USE
+* ----------
+*     char*   channel;
+*     char*   payload;
+*     int     pid;
+*     int64_t rows;
+*     d_postgres_listen(db, "orders");
+*     if (d_postgres_next_notification(db, &channel, &payload, &pid) == 0)
+*         ...
+*     d_postgres_copy_in_start(db, "COPY t FROM STDIN");
+*     d_postgres_copy_in_data(db, "1\tone\n", 6);
+*     d_postgres_copy_in_end(db, NULL, &rows);
+*
+* OPTIONS
+* -------
+*   d_postgres_set_chunked_rows has the rows of the statements still to come
+* arrive a few at a time. d_postgres_enter_pipeline and d_postgres_exit_pipeline
+* turn a pipeline on and off, and d_postgres_pipeline_status reads its enum
+* dj_postgres_pipeline. Each call that waits on the server has a _start and a
+* _continue form, which answer D_DB_WAIT with a struct dj_db_pending saying what
+* to wait for.
+*
+* CONFIGURATION
+* -------------
+*   None beyond the layer's: cfg_postgres_common.h's D_CFG_POSTGRES builds the
+* layer over libpq (1) or as stubs that answer D_DB_UNSUPPORTED (0), by default
+* whether libpq-fe.h can be found. Chunks of more than one row need libpq 17.
+*
 *
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_protocol.h
 * link(s):   TBA
@@ -92,17 +120,18 @@ TABLE OF CONTENTS
     1.  Files in and out
 */
 
-#ifndef DJINTERP_C_DB_POSTGRES_POSTGRES_PROTOCOL_H
-#define DJINTERP_C_DB_POSTGRES_POSTGRES_PROTOCOL_H 1
+#ifndef DJINTERP_C_DB_POSTGRES_PROTOCOL_H
+#define DJINTERP_C_DB_POSTGRES_PROTOCOL_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./postgres_common.h"  // pg_conn, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "./postgres_common.h"       // pg_conn, the layer's results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's
-                                                 // floor; int64_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;
+                                                      // int64_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -578,4 +607,4 @@ D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_PROTOCOL_H
+#endif  // DJINTERP_C_DB_POSTGRES_PROTOCOL_H

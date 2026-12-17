@@ -52,6 +52,25 @@
 * functional_face.hpp does. Like the layers, it needs a 64-bit integer type,
 * and below that floor compiles to nothing.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/sqlite/sqlite_face.hpp"
+*     djinterp::db::face::sqlite db;
+*     if (db.open("app.db") == 0 && !db.has_table("main", "t"))
+*         db.execf("CREATE TABLE %w (x INTEGER)", "t");
+*
+*   A program includes a layer's face, which brings this one.
+*
+* OPTIONS
+* -------
+*   face::runtime_format leaves a format built at run time unchecked, call by
+* call.
+*
+* CONFIGURATION
+* -------------
+*   cfg_db_face.h's D_CFG_DB_FACE_FORMAT_CHECK, 1 by default, checks a literal
+* format against its arguments at compile time, from C++20.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/db_face.hpp
 * link(s):   TBA
@@ -125,8 +144,8 @@ TABLE OF CONTENTS
     2.  Moves
 */
 
-#ifndef DJINTERP_DB_DB_FACE_HPP
-#define DJINTERP_DB_DB_FACE_HPP 1
+#ifndef DJINTERP_DB_FACE_HPP
+#define DJINTERP_DB_FACE_HPP 1
 
 // std
 #include <algorithm>  // std::swap, below C++11
@@ -2534,4 +2553,4 @@ D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<rows>::value) &&
 
 #endif  // defined(INT64_MAX)
 
-#endif  // DJINTERP_DB_DB_FACE_HPP
+#endif  // DJINTERP_DB_FACE_HPP

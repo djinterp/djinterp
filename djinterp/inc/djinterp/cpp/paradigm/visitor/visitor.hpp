@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/paradigm/visitor/visitor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -55,34 +55,28 @@ TABLE OF CONTENTS
     ------------------------------------
     1.  feature gate macros
     2.  return type configuration
-
 2.  CLASSIC VISITOR (C++98+)
     ------------------------
-    1.  visitor_base
-    2.  visitable_base
-    3.  D_VISITABLE  (macro)
-    4.  D_VISITOR_OF  (macro, C++98 only)
-
+    1.  DVisitorBase
+    2.  DVisitableBase
+    3.  D_VISITABLE (macro)
 3.  ACYCLIC VISITOR (C++11+)
     ------------------------
     1.  DAcyclicVisitor
-    2.  visitor_of
-    3.  acyclic_visitable
-    4.  D_ACYCLIC_VISITABLE  (macro)
-
+    2.  DVisitorOf
+    3.  DAcyclicVisitable
+    4.  D_ACYCLIC_VISITABLE (macro)
 4.  STATIC VISITOR (C++11+)
     -----------------------
     1.  visit_result (internal)
-    2.  static_visitor
-    3.  static_visitable
-
+    2.  DStaticVisitor
+    3.  DStaticVisitable
 5.  VARIANT VISITOR (C++17+)
     ------------------------
-    1.  overloaded
+    1.  DOverloaded
     2.  make_visitor
     3.  variant_visit
     4.  variant_visit_with_index
-
 6.  CONCEPT-CONSTRAINED VISITOR (C++20+)
     ------------------------------------
     1.  visitable_type (concept)
@@ -106,8 +100,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"           // framework root
 #include "../../meta/type_utility.hpp"  // void_t
 // re_std
-#include "../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std::index_sequence,
-                                                                 // make_index_sequence
+#include "../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std's index sequences
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std
@@ -132,7 +125,6 @@ TABLE OF CONTENTS
 
 // 1.1    feature gate macros
 //------------------------------------------------------------------------------
-
 // D_VISITOR_HAS_VARIADIC_TEMPLATES
 //   macro: 1 if variadic templates are available (C++11+).
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -175,7 +167,6 @@ TABLE OF CONTENTS
 
 // 1.2    return type configuration
 //------------------------------------------------------------------------------
-
 // D_VISITOR_DEFAULT_RETURN_TYPE
 //   macro: default return type for visitor visit() methods.
 // Users may define this before including visitor.hpp to override.
@@ -190,10 +181,8 @@ NS_DJINTERP
 // 2.  CLASSIC VISITOR (C++98+)
 //==============================================================================
 
-// -----------------------------------------------------------------------------
-// visitor_base
-// -----------------------------------------------------------------------------
-
+// 2.1    DVisitorBase
+//------------------------------------------------------------------------------
 // DVisitorBase
 //   class: abstract base class for the classic (Gamma-style) visitor.
 // Parameterized on ReturnType to allow visitors that produce values.
@@ -220,10 +209,8 @@ public:
 template<typename ReturnType = D_VISITOR_DEFAULT_RETURN_TYPE>
 using visitor_base = DVisitorBase<ReturnType>;
 
-// -----------------------------------------------------------------------------
-// visitable_base
-// -----------------------------------------------------------------------------
-
+// 2.2    DVisitableBase
+//------------------------------------------------------------------------------
 // DVisitableBase
 //   class: abstract base class for elements in the classic visitor pattern.
 // Parameterized on ReturnType to match the visitor's return type.
@@ -262,6 +249,8 @@ public:
 template<typename ReturnType = D_VISITOR_DEFAULT_RETURN_TYPE>
 using visitable_base = DVisitableBase<ReturnType>;
 
+// 2.3    D_VISITABLE (macro)
+//------------------------------------------------------------------------------
 // D_VISITABLE
 //   macro: injects an accept() implementation into a concrete element
 // class. The element must inherit from visitable_base (or provide a
@@ -429,10 +418,8 @@ using concrete_visitor = DConcreteVisitor<ReturnType, ElementTypes...>;
 // dispatch. This allows new element types to be added without modifying
 // the visitor base, at the cost of a runtime dynamic_cast per visit.
 
-// -----------------------------------------------------------------------------
-// DAcyclicVisitor
-// -----------------------------------------------------------------------------
-
+// 3.1    DAcyclicVisitor
+//------------------------------------------------------------------------------
 // DAcyclicVisitor
 //   class: type-erased base for acyclic visitors. Concrete visitors
 // inherit from both DAcyclicVisitor and one or more DVisitorOf<T>
@@ -452,10 +439,8 @@ public:
 // old name, until 0.9.0-rc.1
 using acyclic_visitor = DAcyclicVisitor;
 
-// -----------------------------------------------------------------------------
-// visitor_of
-// -----------------------------------------------------------------------------
-
+// 3.2    DVisitorOf
+//------------------------------------------------------------------------------
 // DVisitorOf
 //   class: per-type acyclic visitor interface. Provides a single
 // virtual visit() method for ElementType. A concrete acyclic visitor
@@ -495,10 +480,8 @@ template<typename ElementType,
          typename ReturnType = D_VISITOR_DEFAULT_RETURN_TYPE>
 using visitor_of = DVisitorOf<ElementType, ReturnType>;
 
-// -----------------------------------------------------------------------------
-// acyclic_visitable
-// -----------------------------------------------------------------------------
-
+// 3.3    DAcyclicVisitable
+//------------------------------------------------------------------------------
 // DAcyclicVisitable
 //   class: base for elements in the acyclic visitor pattern. Uses
 // dynamic_cast internally to find the correct visitor_of<T> interface
@@ -546,6 +529,8 @@ public:
 template<typename ReturnType = D_VISITOR_DEFAULT_RETURN_TYPE>
 using acyclic_visitable = DAcyclicVisitable<ReturnType>;
 
+// 3.4    D_ACYCLIC_VISITABLE (macro)
+//------------------------------------------------------------------------------
 // D_ACYCLIC_VISITABLE
 //   macro: injects an accept() implementation for the acyclic visitor
 // pattern into a concrete element class. Uses dynamic_cast to locate
@@ -585,6 +570,8 @@ using acyclic_visitable = DAcyclicVisitable<ReturnType>;
 
 NS_INTERNAL
 
+    // 4.1    visit_result (internal)
+    //--------------------------------------------------------------------------
     // visit_result
     //   trait: deduces the return type of calling Visitor::visit(Element&).
     template<typename Visitor,
@@ -613,10 +600,8 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// -----------------------------------------------------------------------------
-// static_visitor
-// -----------------------------------------------------------------------------
-
+// 4.2    DStaticVisitor
+//------------------------------------------------------------------------------
 // DStaticVisitor
 //   class: CRTP base for compile-time visitors. Derived must implement
 // visit() overloads for each element type it wishes to handle.
@@ -686,10 +671,8 @@ public:
 template<typename Derived>
 using static_visitor = DStaticVisitor<Derived>;
 
-// -----------------------------------------------------------------------------
-// static_visitable
-// -----------------------------------------------------------------------------
-
+// 4.3    DStaticVisitable
+//------------------------------------------------------------------------------
 // DStaticVisitable
 //   class: CRTP base for elements that accept static visitors. Derived
 // is the concrete element type. Provides accept() which forwards to the
@@ -747,14 +730,11 @@ using static_visitable = DStaticVisitable<Derived>;
 // Combined with the overloaded lambda pattern, this is the most
 // ergonomic visitor form available in modern C++.
 
-// -----------------------------------------------------------------------------
-// overloaded
-// -----------------------------------------------------------------------------
-
+// 5.1    DOverloaded
+//------------------------------------------------------------------------------
 // DOverloaded
 //   class: aggregates multiple callable objects (typically lambdas) into
-// a single overload set. Uses C++17 variadic inheritance and fold
-// expressions.
+// a single overload set. Uses C++17 variadic inheritance and fold expressions.
 //
 // Usage:
 //   auto vis = overloaded {
@@ -779,10 +759,8 @@ using overloaded = DOverloaded<Fns...>;
     DOverloaded(Fns...) -> DOverloaded<Fns...>;
 #endif
 
-// -----------------------------------------------------------------------------
-// make_visitor
-// -----------------------------------------------------------------------------
-
+// 5.2    make_visitor
+//------------------------------------------------------------------------------
 // make_visitor
 /**
  * @brief Factory for overloaded lambda visitors.
@@ -804,10 +782,8 @@ make_visitor(
         std::forward<Fns>(_fns)...};
 }
 
-// -----------------------------------------------------------------------------
-// variant_visit
-// -----------------------------------------------------------------------------
-
+// 5.3    variant_visit
+//------------------------------------------------------------------------------
 // variant_visit
 /**
  * @brief Applies a visitor (overload set) to a variant.
@@ -913,6 +889,8 @@ NS_INTERNAL
 
 NS_END  // internal
 
+// 5.4    variant_visit_with_index
+//------------------------------------------------------------------------------
 // variant_visit_with_index
 /**
  * @brief Like variant_visit, but the visitor receives the alternative index as
@@ -957,6 +935,8 @@ variant_visit_with_index(
 
 #if D_VISITOR_HAS_CONCEPTS
 
+// 6.1    visitable_type (concept)
+//------------------------------------------------------------------------------
 // visitable_type
 //   concept: constrains types that expose an accept() method taking a
 // reference to a visitor. Matches both classic and acyclic visitables.
@@ -967,6 +947,8 @@ concept visitable_type = requires(T _t, Visitor& _v)
     _t.accept(_v);
 };
 
+// 6.2    visitor_for (concept)
+//------------------------------------------------------------------------------
 // visitor_for
 //   concept: constrains a visitor type that can visit all of the given
 // element types. Each element must be callable via visit().
@@ -975,6 +957,8 @@ template<typename    Visitor,
 concept visitor_for =
     (requires(Visitor& _v, Elements& _e) { _v.visit(_e); } && ...);
 
+// 6.3    acyclic_visitor_for (concept)
+//------------------------------------------------------------------------------
 // acyclic_visitor_for
 //   concept: constrains a type that is both an acyclic_visitor and
 // provides visitor_of<T> interfaces for all specified element types.

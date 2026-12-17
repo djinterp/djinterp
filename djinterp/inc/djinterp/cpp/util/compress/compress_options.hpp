@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/cpp/util/compress/compress_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -102,7 +102,7 @@ TABLE OF CONTENTS
 #include <cstddef>  // size_t
 #include <string>   // std::string
 // djinterp
-#include "../../djinterp.hpp"                          // framework root
+#include "../../djinterp.hpp"  // framework root
 #include "../../../c/util/compress/compress_common.h"  // the one definition of the knob set
 
 
@@ -543,17 +543,16 @@ describe_compress_option_diff(
     const DCompressOptions& _b
 )
 {
-    enum dj_compress_knob moved[D_COMPRESS_KNOB_COUNT];
     std::string           out;
-    size_t                n;
-    size_t                i;
 
-    n = d_compress_options_diff(&_a,
-                                &_b,
-                                moved,
-                                (size_t)D_COMPRESS_KNOB_COUNT);
+    // filled before it is read
+    enum dj_compress_knob moved[D_COMPRESS_KNOB_COUNT];
+    size_t n = d_compress_options_diff(&_a,
+                                       &_b,
+                                       moved,
+                                       (size_t)D_COMPRESS_KNOB_COUNT);
 
-    for (i = 0; i < n; ++i)
+    for (size_t i = 0; i < n; ++i)
     {
         if (!out.empty())
         {

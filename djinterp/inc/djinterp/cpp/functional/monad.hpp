@@ -1,80 +1,72 @@
 /*******************************************************************************
 * djinterp [functional]                                                monad.hpp
 *
-* Monad protocol and generic monadic operations (C++).
-*   Defines a trait-based protocol that maybe<T>, result<T, E>, and any
-* future monadic types can implement. A monad here is a type constructor
-* M<T> plus three operations: unit<T>(x) producing M<T>, bind(M<T>, f)
-* threading a value through f : T -> M<U>, and join(M<M<T>>) flattening
-* one layer. From these, map (functorial), kleisli composition, and
-* lift_m2 (applicative-style) are derived.
-*
+* The monad protocol: unit, bind and join, and what derives from them.
+*   Defines a trait-based protocol that maybe<T>, result<T, E>, and any future
+* monadic types can implement. A monad here is a type constructor M<T> plus
+* three operations: unit<T>(x) producing M<T>, bind(M<T>, f) threading a value
+* through f : T -> M<U>, and join(M<M<T>>) flattening one layer. From these, map
+* (functorial), kleisli composition, and lift_m2 (applicative-style) are
+* derived.
 *   Because C++ has no native type classes, monads are recognized by
-* specializing monad_traits<M> with the three primitive operations.
-* Each concrete monad supplies its own specialization in its own header.
+* specializing monad_traits<M> with the three primitive operations. Each
+* concrete monad supplies its own specialization in its own header.
+*   The predicate SFINAE structural traits and C++20 concepts in section 2
+* describe the protocol vocabulary - monad-ness, the value and rebind types,
+* Kleisli-arrow shape, bindability / mappability, and combinator shape - so
+* generic code can constrain and introspect on it without first naming a
+* concrete monad.
+*   Operator| is overloaded for (M<T>) | bind_with(f) and similar combinators,
+* enabling the same pipeline syntax already used by view.hpp.
 *
-*   The predicate SFINAE structural traits and C++20 concepts in
-* Section 0 describe the protocol vocabulary - monad-ness, the value
-* and rebind types, Kleisli-arrow shape, bindability / mappability, and
-* combinator shape - so generic code can constrain and introspect on
-* it without first naming a concrete monad.
+* HOW TO USE
+* ----------
+*   Include it and use monad_unit, monad_bind, monad_map, monad_join,
+* kleisli_compose and lift_m2, or the operator| combinators bind_with, map_with
+* and then_with; a type joins by specializing monad_traits.
+*     maybe<int> x = just(5);
 *
-*   Operator| is overloaded for (M<T>) | bind_with(f) and similar
-* combinators, enabling the same pipeline syntax already used by
-* view.hpp.
+*     auto r = x
+*            | bind_with([](int v) { return safe_divide(100, v); })  // maybe
+*            | map_with([](int v) { return v * 2; })                 // maybe
+*            | or_else_with(0);                                      // int
 *
-* USAGE:
-*   maybe<int> x = just(5);
+*     // Generic over any monad: works on maybe, result, future, ...
+*     template<typename Monad>
+*     Monad pure_chain(Monad _m)
+*     {
+*         return monad_map(_m, [](auto v) { return v + 1; });
+*     }
 *
-*   auto r = x
-*          | bind_with([](int v) { return safe_divide(100, v); }) // maybe<int>
-*          | map_with([](int v) { return v * 2; })                // maybe<int>
-*          | or_else_with(0);                                     // int
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   // Generic over any monad: works on maybe, result, future, ...
-*   template<typename Monad>
-*   Monad pure_chain(Monad _m)
-*   {
-*       return monad_map(_m, [](auto v) { return v + 1; });
-*   }
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/monad.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
-      ---------------------------------------------
-
-I.    MONAD PROTOCOL
-      --------------
-      1.    monad_traits<M>                         (primary, undefined)
-      2.    is_monad<T>                             (detection trait)
-
-II.   GENERIC MONADIC OPERATIONS
-      --------------------------
-      1.    monad_unit<M, T>                        (lift value to M<T>)
-      2.    monad_bind                              (>>= in Haskell)
-      3.    monad_map                               (fmap, functorial)
-      4.    monad_join                              (flatten one layer)
-      5.    monad_then                              (>> - sequence, discard)
-      6.    kleisli_compose                         (>=> - f then g)
-      7.    lift_m2                                 (binary applicative lift)
-
-III.  PIPELINE COMBINATORS
-      --------------------
-      1.    bind_with(f)                            (RHS of operator|)
-      2.    map_with(f)
-      3.    then_with(other)
-
-IV.   PIPELINE OPERATORS
-      ------------------
-      1.    operator|(monad, combinator)
+1.  MONAD PROTOCOL
+    --------------
+2.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
+    ---------------------------------------------
+3.  GENERIC MONADIC OPERATIONS
+    --------------------------
+4.  PIPELINE COMBINATORS
+    --------------------
+5.  PIPELINE OPERATORS
+    ------------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_MONAD_HPP
@@ -87,19 +79,20 @@ IV.   PIPELINE OPERATORS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::decay, std::false_type, std::true_type
+#include <utility>      // std::forward, std::declval
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // void_t
-#include "../meta/type_traits.hpp"
+#include "../meta/type_traits.hpp"   // void_t, through type_utility.hpp
 
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    MONAD PROTOCOL                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  MONAD PROTOCOL
+//==============================================================================
 
 // monad_traits
 //   trait: primary template, undefined by default. Each concrete
@@ -130,7 +123,10 @@ NS_INTERNAL
     {
     private:
         template<typename T>
-        static auto m_test(int)
+        static
+        auto m_test(
+            int
+        )
             -> decltype(
                 typename monad_traits<T>::is_specialized{},
                 std::true_type{});
@@ -154,17 +150,17 @@ template<typename Type>
 struct is_monad
     : internal::is_monad_helper<
           typename std::decay<Type>::type>::type
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 template<typename Type>
 static constexpr bool is_monad_v = is_monad<Type>::value;
 #endif
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
+//==============================================================================
 //   Self-contained detection vocabulary for the monad protocol, built
 // on the core ::void_t SFINAE sink declared in djinterp.hpp.  is_monad
 // (above, kept where the protocol is introduced) answers "does a
@@ -404,15 +400,13 @@ struct is_monad_combinator
         is_monadic_function<Function, Monad>::value;
 
     // bindable_with
-    //   concept: satisfied when monad_bind(Monad, Function) is
-    // well-formed.
+    //   concept: satisfied when monad_bind(Monad, Function) is well-formed.
     template<typename Monad,
              typename Function>
     concept bindable_with = is_bindable<Monad, Function>::value;
 
     // mappable_with
-    //   concept: satisfied when monad_map(Monad, Function) is
-    // well-formed.
+    //   concept: satisfied when monad_map(Monad, Function) is well-formed.
     template<typename Monad,
              typename Function>
     concept mappable_with = is_mappable<Monad, Function>::value;
@@ -427,9 +421,10 @@ struct is_monad_combinator
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   GENERIC MONADIC OPERATIONS                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  GENERIC MONADIC OPERATIONS
+//==============================================================================
 //   DUAL DOMAIN.  The operations below are D_CONSTEXPR and delegate to
 // monad_traits<M>::{unit, bind}.  When a concrete monad marks those hooks
 // constexpr (maybe and result mark theirs D_CONSTEXPR), these operations
@@ -450,7 +445,8 @@ template<typename Monad,
          typename Value>
 D_NODISCARD
 D_CONSTEXPR
-auto monad_unit(
+auto
+monad_unit(
     Value&& _value
 ) -> decltype(monad_traits<Monad>::unit(std::forward<Value>(_value)))
 {
@@ -465,10 +461,17 @@ auto monad_unit(
 //   The specific behavior is delegated to monad_traits<M>::bind.
 template<typename Monad,
          typename Function>
-D_NODISCARD D_CONSTEXPR auto monad_bind(
+D_NODISCARD
+D_CONSTEXPR
+auto
+monad_bind(
     Monad&&    _monad,
     Function&& _function
-) -> decltype(monad_traits<typename std::decay<Monad>::type>::bind( std::forward<Monad>(_monad), std::forward<Function>(_function)))
+)
+-> decltype(
+    monad_traits<typename std::decay<Monad>::type>::bind(
+        std::forward<Monad>(_monad),
+        std::forward<Function>(_function)))
 {
     return monad_traits<typename std::decay<Monad>::type>::bind(
         std::forward<Monad>(_monad),
@@ -484,10 +487,19 @@ template<typename Monad,
          typename Function>
 D_NODISCARD
 D_CONSTEXPR
-auto monad_map(
+auto
+monad_map(
     Monad&&    _monad,
     Function&& _function
-) -> typename monad_traits<typename std::decay<Monad>::type>::template rebind< typename std::decay<decltype( std::declval<Function&>()( std::declval<const typename monad_traits< typename std::decay<Monad>::type>::value_type&>()))>::type>
+)
+-> typename monad_traits<typename std::decay<Monad>::type>::template rebind<
+    typename std::decay<
+        decltype(
+            std::declval<Function&>()(
+                std::declval<
+                    const typename monad_traits<
+                        typename std::decay<
+                            Monad>::type>::value_type&>()))>::type>
 {
     using monad_t      = typename std::decay<Monad>::type;
     using traits       = monad_traits<monad_t>;
@@ -515,7 +527,8 @@ auto monad_map(
 template<typename OuterMonad>
 D_NODISCARD
 D_CONSTEXPR
-auto monad_join(
+auto
+monad_join(
     OuterMonad&& _monad
 ) -> typename monad_traits< typename std::decay<OuterMonad>::type>::value_type
 {
@@ -541,7 +554,8 @@ template<typename Monad1,
          typename Monad2>
 D_NODISCARD
 D_CONSTEXPR_CPP14
-auto monad_then(
+auto
+monad_then(
     Monad1&& _first,
     Monad2&& _second
 ) -> typename std::decay<Monad2>::type
@@ -583,7 +597,11 @@ NS_INTERNAL
         D_CONSTEXPR
         auto operator()(
             Input&& _input
-        ) const -> decltype(monad_bind( std::declval<const F&>()(std::forward<Input>(_input)), std::declval<const G&>()))
+        ) const
+        -> decltype( monad_bind(
+            std::declval<const F&>()(std::forward<Input>(_input)),
+            std::declval<const G&>()
+        ) )
         {
             return monad_bind(m_f(std::forward<Input>(_input)), m_g);
         }
@@ -641,11 +659,23 @@ template<typename MonadA,
          typename Function>
 D_NODISCARD
 D_CONSTEXPR_CPP14
-auto lift_m2(
+auto
+lift_m2(
     MonadA&&   _ma,
     MonadB&&   _mb,
     Function&& _function
-) -> typename monad_traits<typename std::decay<MonadA>::type>::template rebind< typename std::decay<decltype( std::declval<Function&>()( std::declval<const typename monad_traits< typename std::decay<MonadA>::type>::value_type&>(), std::declval<const typename monad_traits< typename std::decay<MonadB>::type>::value_type&>()))>::type>
+)
+-> typename monad_traits<typename std::decay<MonadA>::type>::template rebind<
+    typename std::decay<
+        decltype(
+            std::declval<Function&>()(
+                std::declval<
+                    const typename monad_traits<
+                        typename std::decay<MonadA>::type>::value_type&>(),
+                std::declval<
+                    const typename monad_traits<
+                        typename std::decay<
+                            MonadB>::type>::value_type&>()))>::type>
 {
     using ma_t    = typename std::decay<MonadA>::type;
     using mb_t    = typename std::decay<MonadB>::type;
@@ -671,9 +701,10 @@ auto lift_m2(
         });
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  PIPELINE COMBINATORS                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  PIPELINE COMBINATORS
+//==============================================================================
 
 NS_INTERNAL
 
@@ -686,21 +717,23 @@ NS_INTERNAL
     {
     public:
         template<typename FnFwd>
-        D_CONSTEXPR
-        explicit DBindCombinator(
+        D_CONSTEXPR explicit
+        DBindCombinator(
             FnFwd&& _function
         )
             : m_function(std::forward<FnFwd>(_function))
         {}
 
         // apply
-        //   forwards the monadic value to monad_bind with the
-        // stored function.
+        //   forwards the monadic value to monad_bind with the stored function.
         template<typename Monad>
         D_CONSTEXPR
         auto apply(
             Monad&& _monad
-        ) const -> decltype(monad_bind( std::forward<Monad>(_monad), std::declval<const Function&>()))
+        ) const
+        -> decltype(
+            monad_bind(std::forward<Monad>(_monad),
+                       std::declval<const Function&>()))
         {
             return monad_bind(
                 std::forward<Monad>(_monad), m_function);
@@ -719,8 +752,8 @@ NS_INTERNAL
     {
     public:
         template<typename FnFwd>
-        D_CONSTEXPR
-        explicit DMapCombinator(
+        D_CONSTEXPR explicit
+        DMapCombinator(
             FnFwd&& _function
         )
             : m_function(std::forward<FnFwd>(_function))
@@ -730,7 +763,10 @@ NS_INTERNAL
         D_CONSTEXPR
         auto apply(
             Monad&& _monad
-        ) const -> decltype(monad_map( std::forward<Monad>(_monad), std::declval<const Function&>()))
+        ) const
+        -> decltype(
+            monad_map(std::forward<Monad>(_monad),
+                      std::declval<const Function&>()))
         {
             return monad_map(
                 std::forward<Monad>(_monad), m_function);
@@ -748,8 +784,8 @@ NS_INTERNAL
     {
     public:
         template<typename MFwd>
-        D_CONSTEXPR
-        explicit DThenCombinator(
+        D_CONSTEXPR explicit
+        DThenCombinator(
             MFwd&& _monad
         )
             : m_monad(std::forward<MFwd>(_monad))
@@ -759,7 +795,10 @@ NS_INTERNAL
         D_CONSTEXPR
         auto apply(
             OtherMonad&& _other
-        ) const -> decltype(monad_then( std::forward<OtherMonad>(_other), std::declval<const Monad&>()))
+        ) const
+        -> decltype(
+            monad_then(std::forward<OtherMonad>(_other),
+                       std::declval<const Monad&>()))
         {
             return monad_then(std::forward<OtherMonad>(_other), m_monad);
         }
@@ -831,9 +870,9 @@ NS_END  // internal
 // must return a monad of the same kind).
 //   Usage:  m | bind_with([](int x) { return just(x + 1); })
 template<typename Function>
-D_NODISCARD
-D_CONSTEXPR
-internal::DBindCombinator<typename std::decay<Function>::type> bind_with(
+D_NODISCARD D_CONSTEXPR
+internal::DBindCombinator<typename std::decay<Function>::type>
+bind_with(
     Function&& _function
 )
 {
@@ -847,7 +886,9 @@ internal::DBindCombinator<typename std::decay<Function>::type> bind_with(
 // monad, applies _function to the inner value via monad_map.
 //   Usage:  m | map_with([](int x) { return x * 2; })
 template<typename Function>
-D_NODISCARD D_CONSTEXPR internal::DMapCombinator<typename std::decay<Function>::type> map_with(
+D_NODISCARD D_CONSTEXPR
+internal::DMapCombinator<typename std::decay<Function>::type>
+map_with(
     Function&& _function
 )
 {
@@ -861,7 +902,9 @@ D_NODISCARD D_CONSTEXPR internal::DMapCombinator<typename std::decay<Function>::
 // with _other (discarding the LHS value).
 //   Usage:  m1 | then_with(m2)
 template<typename Monad>
-D_NODISCARD D_CONSTEXPR internal::DThenCombinator<typename std::decay<Monad>::type> then_with(
+D_NODISCARD D_CONSTEXPR
+internal::DThenCombinator<typename std::decay<Monad>::type>
+then_with(
     Monad&& _other
 )
 {
@@ -870,9 +913,10 @@ D_NODISCARD D_CONSTEXPR internal::DThenCombinator<typename std::decay<Monad>::ty
             std::forward<Monad>(_other));
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   PIPELINE OPERATORS                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  PIPELINE OPERATORS
+//==============================================================================
 
 // operator| (monad | combinator)
 //   pipes a monadic value into a combinator. SFINAE-constrained

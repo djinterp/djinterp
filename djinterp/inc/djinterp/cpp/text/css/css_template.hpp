@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/cpp/text/css/css_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -163,7 +163,7 @@ NS_INTERNAL
 
         // tree
         std::vector<std::unique_ptr<DCssDefaultNode>>       children;
-        DCssDefaultNode*                                    parent = nullptr;
+        DCssDefaultNode*                                    parent = D_NULLPTR;
     };
 
     // DCssDefaultStylesheet
@@ -204,7 +204,7 @@ public:
      * @brief Constructs an empty facade, over no declaration.
      */
     DCssDeclaration()
-    :   m_node(nullptr)
+    :   m_node(D_NULLPTR)
     {}
 
     /**
@@ -229,7 +229,7 @@ public:
      */
     bool valid() const
     {
-        return (m_node != nullptr);
+        return (m_node != D_NULLPTR);
     }
 
     /**
@@ -251,7 +251,7 @@ public:
      */
     const DCssString& property() const
     {
-        return (m_node != nullptr) ? m_node->property : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->property : s_empty();
     }
 
     /**
@@ -273,7 +273,7 @@ public:
         const DCssString& _name
     )
     {
-        if (m_node != nullptr)
+        if (m_node != D_NULLPTR)
         {
             m_node->property = _name;
         }
@@ -291,7 +291,7 @@ public:
      */
     const DCssString& value() const
     {
-        return (m_node != nullptr) ? m_node->value : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->value : s_empty();
     }
 
     /**
@@ -313,7 +313,7 @@ public:
         const DCssString& _value
     )
     {
-        if (m_node != nullptr)
+        if (m_node != D_NULLPTR)
         {
             m_node->value = _value;
         }
@@ -330,8 +330,8 @@ public:
      */
     DCssImportance importance() const
     {
-        return (m_node != nullptr) ? m_node->importance
-                                   : DCssImportance::normal;
+        return (m_node != D_NULLPTR) ? m_node->importance
+                                     : DCssImportance::normal;
     }
 
     /**
@@ -354,7 +354,7 @@ public:
         bool _important
     )
     {
-        if (m_node != nullptr)
+        if (m_node != D_NULLPTR)
         {
             m_node->importance = _important
                 ? DCssImportance::important
@@ -371,7 +371,7 @@ public:
      */
     DCssOrigin origin() const
     {
-        return (m_node != nullptr) ? m_node->origin : DCssOrigin::author;
+        return (m_node != D_NULLPTR) ? m_node->origin : DCssOrigin::author;
     }
 
     /**
@@ -420,7 +420,7 @@ public:
      * @brief Constructs an empty facade, over no rule.
      */
     DCssRule()
-    :   m_node(nullptr)
+    :   m_node(D_NULLPTR)
     {}
 
     /**
@@ -444,7 +444,7 @@ public:
      */
     bool valid() const
     {
-        return (m_node != nullptr);
+        return (m_node != D_NULLPTR);
     }
 
     /**
@@ -466,8 +466,8 @@ public:
      */
     DCssRuleKind rule_kind() const
     {
-        return (m_node != nullptr) ? m_node->rule_kind
-                                   : DCssRuleKind::unknown;
+        return (m_node != D_NULLPTR) ? m_node->rule_kind
+                                     : DCssRuleKind::unknown;
     }
 
     /**
@@ -487,8 +487,8 @@ public:
      */
     DCssAtRuleKind at_rule_kind() const
     {
-        return (m_node != nullptr) ? m_node->at_rule_kind
-                                   : DCssAtRuleKind::unknown;
+        return (m_node != D_NULLPTR) ? m_node->at_rule_kind
+                                     : DCssAtRuleKind::unknown;
     }
 
     /**
@@ -590,7 +590,7 @@ public:
      */
     const DCssString& selector() const
     {
-        return (m_node != nullptr) ? m_node->selector : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->selector : s_empty();
     }
 
     /**
@@ -612,7 +612,7 @@ public:
         const DCssString& _sel
     )
     {
-        if (m_node != nullptr)
+        if (m_node != D_NULLPTR)
         {
             m_node->selector = _sel;
         }
@@ -628,7 +628,7 @@ public:
      */
     const std::vector<DCssString>& selectors() const
     {
-        return (m_node != nullptr) ? m_node->selectors : s_empty_vec();
+        return (m_node != D_NULLPTR) ? m_node->selectors : s_empty_vec();
     }
 
     /// at-rule access
@@ -640,7 +640,7 @@ public:
      */
     const DCssString& at_keyword() const
     {
-        return (m_node != nullptr) ? m_node->at_keyword : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->at_keyword : s_empty();
     }
 
     /**
@@ -662,7 +662,7 @@ public:
         const DCssString& _kw
     )
     {
-        if (m_node != nullptr)
+        if (m_node != D_NULLPTR)
         {
             m_node->at_keyword   = _kw;
             m_node->at_rule_kind = at_rule_kind_from_name(_kw.c_str());
@@ -679,7 +679,7 @@ public:
      */
     const DCssString& prelude() const
     {
-        return (m_node != nullptr) ? m_node->prelude : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->prelude : s_empty();
     }
 
     /**
@@ -701,7 +701,7 @@ public:
         const DCssString& _prelude
     )
     {
-        if (m_node != nullptr)
+        if (m_node != D_NULLPTR)
         {
             m_node->prelude = _prelude;
         }
@@ -716,7 +716,7 @@ public:
      */
     const DCssString& comment_text() const
     {
-        return (m_node != nullptr) ? m_node->comment_text : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->comment_text : s_empty();
     }
 
     /**
@@ -729,7 +729,7 @@ public:
         const DCssString& _text
     )
     {
-        if (m_node != nullptr)
+        if (m_node != D_NULLPTR)
         {
             m_node->comment_text = _text;
         }
@@ -746,7 +746,7 @@ public:
      */
     std::size_t declaration_count() const
     {
-        if (m_node == nullptr)
+        if (m_node == D_NULLPTR)
         {
             return 0;
         }
@@ -755,7 +755,7 @@ public:
         for (std::size_t i = 0; i < m_node->children.size(); ++i)
         {
             const node_type*    c = m_node->children[i].get();
-            if ( (c != nullptr) &&
+            if ( (c != D_NULLPTR) &&
                  (c->rule_kind == DCssRuleKind::declaration_block) )
             {
                 ++count;
@@ -777,7 +777,7 @@ public:
         std::size_t _index
     ) const
     {
-        if (m_node == nullptr)
+        if (m_node == D_NULLPTR)
         {
             return declaration_facade();
         }
@@ -786,7 +786,7 @@ public:
         for (std::size_t i = 0; i < m_node->children.size(); ++i)
         {
             node_type*  c = m_node->children[i].get();
-            if ( (c != nullptr) &&
+            if ( (c != D_NULLPTR) &&
                  (c->rule_kind == DCssRuleKind::declaration_block) )
             {
                 if (seen == _index)
@@ -811,7 +811,7 @@ public:
         const DCssString& _name
     ) const
     {
-        if (m_node == nullptr)
+        if (m_node == D_NULLPTR)
         {
             return declaration_facade();
         }
@@ -819,7 +819,7 @@ public:
         for (std::size_t i = 0; i < m_node->children.size(); ++i)
         {
             node_type*  c = m_node->children[i].get();
-            if ( (c != nullptr)                                    &&
+            if ( (c != D_NULLPTR)                                    &&
                  (c->rule_kind == DCssRuleKind::declaration_block) &&
                  (c->property == _name) )
             {
@@ -844,7 +844,7 @@ public:
         bool              _important = false
     )
     {
-        if (m_node == nullptr)
+        if (m_node == D_NULLPTR)
         {
             return declaration_facade();
         }
@@ -873,7 +873,7 @@ public:
         const DCssString& _name
     )
     {
-        if (m_node == nullptr)
+        if (m_node == D_NULLPTR)
         {
             return false;
         }
@@ -883,7 +883,7 @@ public:
              ++it)
         {
             node_type*  c = it->get();
-            if ( (c != nullptr)                                    &&
+            if ( (c != D_NULLPTR)                                    &&
                  (c->rule_kind == DCssRuleKind::declaration_block) &&
                  (c->property == _name) )
             {
@@ -1038,7 +1038,7 @@ public:
      */
     std::size_t rule_count() const
     {
-        if (m_node == nullptr)
+        if (m_node == D_NULLPTR)
         {
             return 0;
         }
@@ -1047,7 +1047,7 @@ public:
         for (std::size_t i = 0; i < m_node->children.size(); ++i)
         {
             const node_type*    c = m_node->children[i].get();
-            if ( (c != nullptr) &&
+            if ( (c != D_NULLPTR) &&
                  (c->rule_kind != DCssRuleKind::declaration_block) )
             {
                 ++count;
@@ -1068,7 +1068,7 @@ public:
         std::size_t _index
     ) const
     {
-        if (m_node == nullptr)
+        if (m_node == D_NULLPTR)
         {
             return DCssRule<Backend>();
         }
@@ -1077,7 +1077,7 @@ public:
         for (std::size_t i = 0; i < m_node->children.size(); ++i)
         {
             node_type*  c = m_node->children[i].get();
-            if ( (c != nullptr) &&
+            if ( (c != D_NULLPTR) &&
                  (c->rule_kind != DCssRuleKind::declaration_block) )
             {
                 if (seen == _index)
@@ -1102,7 +1102,7 @@ public:
         DCssRuleKind _kind = DCssRuleKind::style_rule
     )
     {
-        if (m_node == nullptr)
+        if (m_node == D_NULLPTR)
         {
             return DCssRule<Backend>();
         }
@@ -1415,7 +1415,7 @@ NS_INTERNAL
         for (std::size_t i = 0; i < _node.children.size(); ++i)
         {
             const DCssDefaultNode* c = _node.children[i].get();
-            if (c == nullptr)
+            if (c == D_NULLPTR)
             {
                 continue;
             }
@@ -1599,7 +1599,7 @@ NS_INTERNAL
         for (std::size_t i = 0; i < _root.children.size(); ++i)
         {
             const DCssDefaultNode* c = _root.children[i].get();
-            if (c == nullptr)
+            if (c == D_NULLPTR)
             {
                 continue;
             }

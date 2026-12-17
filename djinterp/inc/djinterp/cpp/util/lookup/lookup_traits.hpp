@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/cpp/util/lookup/lookup_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -337,7 +337,7 @@ template<typename    Row,
          std::size_t I>
 struct lookup_row_column_type<Row, I, true>
 {
-    static_assert(
+    D_STATIC_ASSERT(
         (I < std::tuple_size<clean_t<Row>>::value),
         "Non-type parameter `I` exceeds tuple arity of `Row`.");
 
@@ -435,7 +435,7 @@ NS_INTERNAL
      * @return std::get<key_column>(_row).
      */
     template<typename Row>
-    D_CONSTEXPR
+    D_CONSTEXPR_CPP14
     auto
     lookup_key_of_dispatch(
         const Row&     _row,
@@ -481,16 +481,16 @@ lookup_key_of(
  * @return the value.
  */
 template<typename Row>
-D_CONSTEXPR
+D_CONSTEXPR_CPP14
 auto
 lookup_value_of(
     const Row& _row
 ) -> decltype( std::get<lookup_row_value_column<Row>::value>(_row))
 {
-    static_assert(has_value_column<Row>::value,
-                  "lookup_value_of requires Row to expose a value "
-                  "column; check has_value_column<Row>::value first "
-                  "or use lookup_key_of for singular rows.");
+    D_STATIC_ASSERT(has_value_column<Row>::value,
+                    "lookup_value_of requires Row to expose a value "
+                    "column; check has_value_column<Row>::value first "
+                    "or use lookup_key_of for singular rows.");
 
     return std::get<lookup_row_value_column<Row>::value>(_row);
 }
@@ -524,9 +524,9 @@ NS_INTERNAL
         std::false_type /*is_tuple*/
     )
     {
-        static_assert((I == 0),
-                      "Non-type parameter `I` must be 0 for "
-                      "singular (non-tuple) rows.");
+        D_STATIC_ASSERT((I == 0),
+                        "Non-type parameter `I` must be 0 for "
+                        "singular (non-tuple) rows.");
 
         return _row;
     }
@@ -541,7 +541,7 @@ NS_INTERNAL
      */
     template<std::size_t I,
              typename    Row>
-    D_CONSTEXPR
+    D_CONSTEXPR_CPP14
     auto
     lookup_column_of_dispatch(
         const Row&     _row,
@@ -585,35 +585,35 @@ lookup_column_of(
 //==============================================================================
 
 template<typename Row>
-inline constexpr bool is_tuple_row_v =
+D_CONSTEXPR_INLINE_VAR bool is_tuple_row_v =
     is_tuple_row<Row>::value;
 
 template<typename Row>
-inline constexpr bool is_singular_row_v =
+D_CONSTEXPR_INLINE_VAR bool is_singular_row_v =
     is_singular_row<Row>::value;
 
 template<typename Row>
-inline constexpr std::size_t lookup_row_arity_v =
+D_CONSTEXPR_INLINE_VAR std::size_t lookup_row_arity_v =
     lookup_row_arity<Row>::value;
 
 template<typename Row>
-inline constexpr bool has_key_column_member_v =
+D_CONSTEXPR_INLINE_VAR bool has_key_column_member_v =
     has_key_column_member<Row>::value;
 
 template<typename Row>
-inline constexpr bool has_value_column_member_v =
+D_CONSTEXPR_INLINE_VAR bool has_value_column_member_v =
     has_value_column_member<Row>::value;
 
 template<typename Row>
-inline constexpr std::size_t lookup_row_key_column_v =
+D_CONSTEXPR_INLINE_VAR std::size_t lookup_row_key_column_v =
     lookup_row_key_column<Row>::value;
 
 template<typename Row>
-inline constexpr std::size_t lookup_row_value_column_v =
+D_CONSTEXPR_INLINE_VAR std::size_t lookup_row_value_column_v =
     lookup_row_value_column<Row>::value;
 
 template<typename Row>
-inline constexpr bool has_value_column_v =
+D_CONSTEXPR_INLINE_VAR bool has_value_column_v =
     has_value_column<Row>::value;
 
 NS_END  // djinterp

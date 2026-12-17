@@ -25,7 +25,7 @@ CPLX_FUNCTIONS_HEAD = r"""
 // d_internal_cplx_@S@_widen, d_internal_cplx_@S@_narrow
 //   _z's parts as long doubles, exactly, and a long double result's parts
 // rounded once to the family.
-D_MATH_FN struct dj_complex_ldbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_internal_cplx_@S@_widen(
     struct dj_cplx_@S@ _z
 )
@@ -34,7 +34,7 @@ d_internal_cplx_@S@_widen(
                                    (long double)_z.part[1]);
 }
 
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_internal_cplx_@S@_narrow(
     struct dj_complex_ldbl _z
 )
@@ -48,7 +48,7 @@ d_internal_cplx_@S@_narrow(
 //   function: the modulus, hypot(x, y), and the argument, atan2(y, x), in
 // (-pi, pi], the family's own (C99's cabs and carg): +inf for an infinite
 // part, the other a NaN or not.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_cplx_@S@_abs_c(
     struct dj_cplx_@S@ _z
 )
@@ -57,7 +57,7 @@ d_cplx_@S@_abs_c(
                               _z.part[1]);
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_cplx_@S@_abs(
     struct dj_cplx_@S@ _z
 )
@@ -66,7 +66,7 @@ d_cplx_@S@_abs(
                             _z.part[1]);
 }
 
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_cplx_@S@_arg_c(
     struct dj_cplx_@S@ _z
 )
@@ -75,7 +75,7 @@ d_cplx_@S@_arg_c(
                               _z.part[0]);
 }
 
-D_MATH_FN_RT @T@
+D_INLINE @T@
 d_cplx_@S@_arg(
     struct dj_cplx_@S@ _z
 )
@@ -106,7 +106,7 @@ CPLX_UNARY_DOC = {
 CPLX_UNARY = r"""
 // d_cplx_@S@_@F@_c, d_cplx_@S@_@F@
 //   function: @DOC@.
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_@F@_c(
     struct dj_cplx_@S@ _z
 )
@@ -115,7 +115,7 @@ d_cplx_@S@_@F@_c(
         d_internal_cplx_ld_@F@_c(d_internal_cplx_@S@_widen(_z)));
 }
 
-D_MATH_FN_RT struct dj_cplx_@S@
+D_INLINE struct dj_cplx_@S@
 d_cplx_@S@_@F@(
     struct dj_cplx_@S@ _z
 )
@@ -129,7 +129,7 @@ CPLX_POW = r"""
 //   function: the principal power, exp(w log z) (C99's cpow), with z^0 = 1,
 // whole powers by repeated squaring, and the real and imaginary cases exact
 // where their value is (section 3's pow).
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_pow_c(
     struct dj_cplx_@S@ _z,
     struct dj_cplx_@S@ _w
@@ -140,7 +140,7 @@ d_cplx_@S@_pow_c(
                                  d_internal_cplx_@S@_widen(_w)));
 }
 
-D_MATH_FN_RT struct dj_cplx_@S@
+D_INLINE struct dj_cplx_@S@
 d_cplx_@S@_pow(
     struct dj_cplx_@S@ _z,
     struct dj_cplx_@S@ _w
@@ -157,7 +157,7 @@ CPLX_COMPLEX = r"""
 // d_cplx_@S@_from_complex, d_cplx_@S@_to_complex
 //   function: a @T@ _Complex as a struct dj_cplx_@S@ and back, by a copy of
 // its bytes: the two have one layout (C99 6.2.5).
-D_MATH_FN_RT struct dj_cplx_@S@
+D_INLINE struct dj_cplx_@S@
 d_cplx_@S@_from_complex(
     @T@ _Complex _z
 )
@@ -171,7 +171,7 @@ d_cplx_@S@_from_complex(
     return result;
 }
 
-D_MATH_FN_RT @T@ _Complex
+D_INLINE @T@ _Complex
 d_cplx_@S@_to_complex(
     struct dj_cplx_@S@ _z
 )
@@ -228,7 +228,7 @@ CPLX_FIVE_DOC = {
 CPLX_FIVE = r"""
 // d_cplx_@S@_@F@_c, d_cplx_@S@_@F@
 //   function: @DOC@
-D_MATH_FN struct dj_cplx_@S@
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_@F@_c(
     struct dj_cplx_@S@ _z
 )
@@ -244,7 +244,7 @@ d_cplx_@S@_@F@_c(
         d_internal_cplx_ld_@F@_c(d_internal_cplx_@S@_widen(_z)));
 }
 
-D_MATH_FN_RT struct dj_cplx_@S@
+D_INLINE struct dj_cplx_@S@
 d_cplx_@S@_@F@(
     struct dj_cplx_@S@ _z
 )
@@ -308,7 +308,7 @@ TABLE OF CONTENTS
 #include "./exponential.h"       // ours of exp and log1p; the infinities
 #include "./float_order.h"       // d_internal_math_pow2_*, _binade_of_*
 #include "./hyperbolic.h"        // ours of sinh and atanh
-#include "./math_common.h"       // D_MATH_FN
+#include "./math_common.h"       // D_CONSTEXPR_CPP14_INLINE
 #include "./nearest_integer.h"   // ours of floor
 #include "./power.h"             // ours of hypot and pow
 #include "./tangent.h"           // ours of atan2; d_internal_math_negative_*
@@ -330,37 +330,37 @@ _CW = ("struct dj_cplx_@S@", "_w")
 _CX = ("@T@", "_x")
 _CY = ("@T@", "_y")
 CPLX_OVERLOADS = (
-    [("D_MATH_FN", "struct dj_cplx_@S@", "d_complex_make_dbl", [_CX, _CY]),
-     ("D_MATH_FN", "@T@", "d_complex_real_dbl", [_CZ]),
-     ("D_MATH_FN", "@T@", "d_complex_imag_dbl", [_CZ]),
-     ("D_MATH_FN", "struct dj_cplx_@S@", "d_complex_conj_dbl", [_CZ]),
-     ("D_MATH_FN", "struct dj_cplx_@S@", "d_complex_proj_dbl", [_CZ]),
-     ("D_MATH_FN", "struct dj_cplx_@S@", "d_complex_neg_dbl", [_CZ]),
-     ("D_MATH_FN", "struct dj_cplx_@S@", "d_complex_add_dbl", [_CZ, _CW]),
-     ("D_MATH_FN", "struct dj_cplx_@S@", "d_complex_sub_dbl", [_CZ, _CW]),
-     ("D_MATH_FN", "struct dj_cplx_@S@", "d_complex_mul_dbl", [_CZ, _CW]),
-     ("D_MATH_FN", "struct dj_cplx_@S@", "d_complex_div_dbl", [_CZ, _CW]),
-     ("D_MATH_FN", "struct dj_cplx_@S@", "d_complex_add_real_dbl", [_CZ, _CX]),
-     ("D_MATH_FN", "struct dj_cplx_@S@", "d_complex_sub_real_dbl", [_CZ, _CX]),
-     ("D_MATH_FN", "struct dj_cplx_@S@", "d_complex_real_sub_dbl", [_CX, _CZ]),
-     ("D_MATH_FN", "struct dj_cplx_@S@", "d_complex_mul_real_dbl", [_CZ, _CX]),
-     ("D_MATH_FN", "struct dj_cplx_@S@", "d_complex_div_real_dbl", [_CZ, _CX]),
-     ("D_MATH_FN", "struct dj_cplx_@S@", "d_complex_real_div_dbl", [_CX, _CZ]),
-     ("D_MATH_FN", "bool", "d_complex_equal_dbl", [_CZ, _CW]),
-     ("D_MATH_FN", "@T@", "d_complex_abs_c_dbl", [_CZ]),
-     ("D_MATH_FN_RT", "@T@", "d_complex_abs_dbl", [_CZ]),
-     ("D_MATH_FN", "@T@", "d_complex_arg_c_dbl", [_CZ]),
-     ("D_MATH_FN_RT", "@T@", "d_complex_arg_dbl", [_CZ])]
+    [("D_CONSTEXPR_CPP14_INLINE", "struct dj_cplx_@S@", "d_complex_make_dbl", [_CX, _CY]),
+     ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_complex_real_dbl", [_CZ]),
+     ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_complex_imag_dbl", [_CZ]),
+     ("D_CONSTEXPR_CPP14_INLINE", "struct dj_cplx_@S@", "d_complex_conj_dbl", [_CZ]),
+     ("D_CONSTEXPR_CPP14_INLINE", "struct dj_cplx_@S@", "d_complex_proj_dbl", [_CZ]),
+     ("D_CONSTEXPR_CPP14_INLINE", "struct dj_cplx_@S@", "d_complex_neg_dbl", [_CZ]),
+     ("D_CONSTEXPR_CPP14_INLINE", "struct dj_cplx_@S@", "d_complex_add_dbl", [_CZ, _CW]),
+     ("D_CONSTEXPR_CPP14_INLINE", "struct dj_cplx_@S@", "d_complex_sub_dbl", [_CZ, _CW]),
+     ("D_CONSTEXPR_CPP14_INLINE", "struct dj_cplx_@S@", "d_complex_mul_dbl", [_CZ, _CW]),
+     ("D_CONSTEXPR_CPP14_INLINE", "struct dj_cplx_@S@", "d_complex_div_dbl", [_CZ, _CW]),
+     ("D_CONSTEXPR_CPP14_INLINE", "struct dj_cplx_@S@", "d_complex_add_real_dbl", [_CZ, _CX]),
+     ("D_CONSTEXPR_CPP14_INLINE", "struct dj_cplx_@S@", "d_complex_sub_real_dbl", [_CZ, _CX]),
+     ("D_CONSTEXPR_CPP14_INLINE", "struct dj_cplx_@S@", "d_complex_real_sub_dbl", [_CX, _CZ]),
+     ("D_CONSTEXPR_CPP14_INLINE", "struct dj_cplx_@S@", "d_complex_mul_real_dbl", [_CZ, _CX]),
+     ("D_CONSTEXPR_CPP14_INLINE", "struct dj_cplx_@S@", "d_complex_div_real_dbl", [_CZ, _CX]),
+     ("D_CONSTEXPR_CPP14_INLINE", "struct dj_cplx_@S@", "d_complex_real_div_dbl", [_CX, _CZ]),
+     ("D_CONSTEXPR_CPP14_INLINE", "bool", "d_complex_equal_dbl", [_CZ, _CW]),
+     ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_complex_abs_c_dbl", [_CZ]),
+     ("D_INLINE", "@T@", "d_complex_abs_dbl", [_CZ]),
+     ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_complex_arg_c_dbl", [_CZ]),
+     ("D_INLINE", "@T@", "d_complex_arg_dbl", [_CZ])]
     + [entry
        for f in CPLX_UNARIES
-       for entry in (("D_MATH_FN", "struct dj_cplx_@S@", "d_complex_" + f + "_c_dbl", [_CZ]),
-                     ("D_MATH_FN_RT", "struct dj_cplx_@S@", "d_complex_" + f + "_dbl", [_CZ]))]
-    + [("D_MATH_FN", "struct dj_cplx_@S@", "d_complex_pow_c_dbl", [_CZ, _CW]),
-       ("D_MATH_FN_RT", "struct dj_cplx_@S@", "d_complex_pow_dbl", [_CZ, _CW])]
+       for entry in (("D_CONSTEXPR_CPP14_INLINE", "struct dj_cplx_@S@", "d_complex_" + f + "_c_dbl", [_CZ]),
+                     ("D_INLINE", "struct dj_cplx_@S@", "d_complex_" + f + "_dbl", [_CZ]))]
+    + [("D_CONSTEXPR_CPP14_INLINE", "struct dj_cplx_@S@", "d_complex_pow_c_dbl", [_CZ, _CW]),
+       ("D_INLINE", "struct dj_cplx_@S@", "d_complex_pow_dbl", [_CZ, _CW])]
     + [entry
        for f in CPLX_FIVE_UNARIES
-       for entry in (("D_MATH_FN", "struct dj_cplx_@S@", "d_complex_" + f + "_c_dbl", [_CZ]),
-                     ("D_MATH_FN_RT", "struct dj_cplx_@S@", "d_complex_" + f + "_dbl", [_CZ]))]
+       for entry in (("D_CONSTEXPR_CPP14_INLINE", "struct dj_cplx_@S@", "d_complex_" + f + "_c_dbl", [_CZ]),
+                     ("D_INLINE", "struct dj_cplx_@S@", "d_complex_" + f + "_dbl", [_CZ]))]
 )
 
 
@@ -2104,7 +2104,7 @@ def cplx_kernels(suffix, ctype, prefix, prose, section, sub, title, pure):
     body = body.replace("@SECTION@", str(section)).replace("@SUB@", str(sub))
     body = body.replace("@KS@", "_c" if pure else "")
     body = body.replace("@R@", "_c" if pure else "")
-    body = body.replace("@KQ@", "D_MATH_FN_KERNEL" if pure else "D_MATH_FN_RT")
+    body = body.replace("@KQ@", "D_MATH_FN_KERNEL" if pure else "D_INLINE")
     text = cplx_wide(instantiate(body, suffix, ctype, prefix, prose), suffix,
                      not pure)
     if pure:

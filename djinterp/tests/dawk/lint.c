@@ -14,7 +14,7 @@
 * path:      /tests/dawk/lint.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool, true, false
@@ -22,11 +22,11 @@
 #include <stdlib.h>   // malloc, calloc, free, getenv, atoi
 #include <string.h>   // strcmp, strstr
 // djinterp
-#include "../../inc/djinterp/c/text/text_intern.h"             // dj_text_intern
-#include "../../inc/djinterp/tools/dawk/dmatch.h"              // d_match_rule
-#include "../../inc/djinterp/tools/dawk/dproperty.h"           // d_property_evaluate
-#include "../../inc/djinterp/tools/dawk/dss.h"                 // d_dss_parse
-#include "../../inc/djinterp/tools/dawk/ext/check/dext_c.h"    // d_ext_c_build
+#include "../../inc/djinterp/c/text/text_intern.h"           // dj_text_intern
+#include "../../inc/djinterp/tools/dawk/dmatch.h"            // d_match_rule
+#include "../../inc/djinterp/tools/dawk/dproperty.h"  // d_property_evaluate
+#include "../../inc/djinterp/tools/dawk/dss.h"               // d_dss_parse
+#include "../../inc/djinterp/tools/dawk/ext/check/dext_c.h"  // d_ext_c_build
 #include "../../inc/djinterp/tools/dawk/ext/check/dext_cpp.h"  // d_ext_cpp_build
 
 
@@ -47,7 +47,7 @@ d_tests_lint_source_of(
     const char* _path
 )
 {
-    static struct dj_source source;
+    static struct dj_source source = {0};
 
     d_source_init(&source,
                   _text,
@@ -74,7 +74,7 @@ d_tests_lint_input_of(
     const char* _path
 )
 {
-    static struct dj_token_node_input input;
+    static struct dj_token_node_input input = {0};
 
     input.source = d_tests_lint_source_of(_text,
                                           _length,
@@ -191,6 +191,9 @@ main
 after it, then each rule's count.
   Returns 0 when the sheet parses, whatever it finds; 2 when too few names are
 given or the sheet does not parse.
+  Nested six deep where a failed declaration is reported by its property,
+inside the walk over each node, each rule and each declaration, for each file
+named.
 */
 int
 main(

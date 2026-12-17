@@ -336,7 +336,7 @@ add_options
 the host linked acts on, under their heading.
 */
 void add_options(
-    kit::command    _root,
+    kit::DCommand    _root,
     window_request& _request
 )
 {
@@ -480,7 +480,7 @@ reporting
 --sheets says, or where it was not given, as `bitwisedom.sheets` does.
 */
 bool reporting(
-    kit::command          _root,
+    kit::DCommand          _root,
     const window_request& _request
 )
 {
@@ -504,7 +504,7 @@ trouble where a sheet it was handed could not be opened.
 */
 int open_window(
     kit::DProgram&  _program,
-    kit::command    _root,
+    kit::DCommand    _root,
     window_request& _request
 )
 {
@@ -582,13 +582,13 @@ int run_gui(
     {
         const std::shared_ptr<window_request> request =
             std::make_shared<window_request>();
-        kit::command root(window);
+        kit::DCommand root(window);
 
         add_options(root,
                     *request);
         add_window_build(window);
         window.set_main(
-            [request](kit::DProgram& _program, kit::command _root)
+            [request](kit::DProgram& _program, kit::DCommand _root)
             {
                 return open_window(_program,
                                    _root,

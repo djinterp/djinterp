@@ -22,7 +22,7 @@
 * path:      /src/djinterp/tools/dawk/dlayout.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dlayout.h"  // corresponding header
 // std
@@ -585,8 +585,10 @@ d_layout_table_holds(
     bool holds = true;
 
     // every cell where its column starts
-    for (size_t row = 0; ( (holds)       &&
-                           (row < count) ); ++row)
+    for (size_t row = 0;
+         ( (holds)       &&
+           (row < count) );
+         ++row)
     {
         for (uint32_t cell = 0; cell < rows[row].cell_count; ++cell)
         {
@@ -759,8 +761,10 @@ d_layout_table_repair(
 
     bool ok = true;
 
-    for (size_t row = 0; ( (ok)          &&
-                           (row < count) ); ++row)
+    for (size_t row = 0;
+         ( (ok)          &&
+           (row < count) );
+         ++row)
     {
         char line[D_BANNER_LINE_MAX] = {0};
 
@@ -810,8 +814,10 @@ d_layout_table_repair(
 
     bool wrote = false;
 
-    for (size_t row = 0; ( (ok)          &&
-                           (row < count) ); ++row)
+    for (size_t row = 0;
+         ( (ok)          &&
+           (row < count) );
+         ++row)
     {
         char line[D_BANNER_LINE_MAX] = {0};
 

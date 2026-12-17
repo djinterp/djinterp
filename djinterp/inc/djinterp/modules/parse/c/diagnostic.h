@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/modules/parse/c/diagnostic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -797,7 +797,7 @@ d_parse_diag_fact_signed(
                                    ? (0ul - (unsigned long)_value)
                                    : (unsigned long)_value);
 
-    fact.negative = (_value < 0L) ? 1u : 0u;
+    fact.negative = (uint8_t)((_value < 0L) ? 1u : 0u);
 
     return fact;
 }

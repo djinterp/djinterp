@@ -192,7 +192,7 @@ date_valid(
 int
 date_given(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const std::string& _date,
     std::string&       _out
 )
@@ -272,7 +272,7 @@ write_or_say(
 bool
 json_or_text(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const std::string& _format,
     bool&              _json
 )
@@ -310,7 +310,7 @@ json_or_text(
 int
 word_given(
     kit::DProgram&                  _program,
-    kit::command                    _command,
+    kit::DCommand                    _command,
     const char*                     _option,
     const std::string&              _word,
     const std::vector<std::string>& _words,
@@ -357,7 +357,7 @@ word_given(
 int
 apply_settings(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const DGenRequest& _request,
     DGenSettings&      _gen
 )
@@ -610,7 +610,7 @@ check_one(
 int
 run_check(
     kit::DProgram&       _program,
-    kit::command         _command,
+    kit::DCommand         _command,
     const DCheckRequest& _request
 )
 {
@@ -784,7 +784,7 @@ row_object(
 int
 run_show(
     kit::DProgram&      _program,
-    kit::command        _command,
+    kit::DCommand        _command,
     const DShowRequest& _request
 )
 {
@@ -1120,7 +1120,7 @@ decoded_object(
 bool
 read_values(
     kit::DProgram&                  _program,
-    kit::command                    _command,
+    kit::DCommand                    _command,
     const std::vector<std::string>& _texts,
     std::vector<DWide>&             _values
 )
@@ -1165,7 +1165,7 @@ read_values(
 int
 run_decode(
     kit::DProgram&        _program,
-    kit::command          _command,
+    kit::DCommand          _command,
     const DDecodeRequest& _request
 )
 {
@@ -1383,7 +1383,7 @@ eval_one(
 int
 run_eval(
     kit::DProgram&      _program,
-    kit::command        _command,
+    kit::DCommand        _command,
     const DEvalRequest& _request
 )
 {
@@ -1471,7 +1471,7 @@ struct DConvertRequest
 int
 run_convert(
     kit::DProgram&         _program,
-    kit::command           _command,
+    kit::DCommand           _command,
     const DConvertRequest& _request
 )
 {
@@ -1623,7 +1623,7 @@ examples_text(
 int
 run_examples(
     kit::DProgram&          _program,
-    kit::command            _command,
+    kit::DCommand            _command,
     const DExamplesRequest& _request
 )
 {
@@ -1665,7 +1665,7 @@ run_examples(
 bool
 gen_files(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const DGenRequest& _request,
     const DSource&     _read,
     const DResolution& _resolved,
@@ -1709,7 +1709,7 @@ gen_files(
 int
 gen_write(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const DGenRequest& _request,
     const DSource&     _read,
     const DResolution& _resolved,
@@ -1767,7 +1767,7 @@ as help and the grammar say them.
 */
 void
 add_gen_options(
-    kit::command _command,
+    kit::DCommand _command,
     DGenRequest& _request
 )
 {
@@ -1836,7 +1836,7 @@ to.
 int
 run_gen(
     kit::DProgram&     _program,
-    kit::command       _command,
+    kit::DCommand       _command,
     const DGenRequest& _request
 )
 {
@@ -1926,10 +1926,10 @@ define_gen_check(
 )
 {
     const auto   gens = std::make_shared<DGenRequest>();
-    kit::command gen  = _program.add_command(
+    kit::DCommand gen  = _program.add_command(
         "gen",
         "write a sheet's header, in C or C++",
-        [gens](kit::DProgram& _p, kit::command _c)
+        [gens](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_gen(_p,
                            _c,
@@ -1947,10 +1947,10 @@ define_gen_check(
                     *gens);
 
     const auto   checks = std::make_shared<DCheckRequest>();
-    kit::command check  = _program.add_command(
+    kit::DCommand check  = _program.add_command(
         "check",
         "report every issue of every sheet; write nothing else",
-        [checks](kit::DProgram& _p, kit::command _c)
+        [checks](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_check(_p,
                              _c,
@@ -1979,10 +1979,10 @@ define_show_decode(
 )
 {
     const auto   shows = std::make_shared<DShowRequest>();
-    kit::command show  = _program.add_command(
+    kit::DCommand show  = _program.add_command(
         "show",
         "list every row as it resolves: name, kind, bits and value",
-        [shows](kit::DProgram& _p, kit::command _c)
+        [shows](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_show(_p,
                             _c,
@@ -1998,10 +1998,10 @@ define_show_decode(
                shows->format);
 
     const auto   decodes = std::make_shared<DDecodeRequest>();
-    kit::command decode  = _program.add_command(
+    kit::DCommand decode  = _program.add_command(
         "decode",
         "say what values hold: each bit set, each field's value and its name",
-        [decodes](kit::DProgram& _p, kit::command _c)
+        [decodes](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_decode(_p,
                               _c,
@@ -2035,10 +2035,10 @@ define_eval_convert(
 )
 {
     const auto   evals = std::make_shared<DEvalRequest>();
-    kit::command eval  = _program.add_command(
+    kit::DCommand eval  = _program.add_command(
         "eval",
         "evaluate C expressions over a sheet's symbols, every way",
-        [evals](kit::DProgram& _p, kit::command _c)
+        [evals](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_eval(_p,
                             _c,
@@ -2058,11 +2058,11 @@ define_eval_convert(
                evals->format);
 
     const auto   converts = std::make_shared<DConvertRequest>();
-    kit::command convert  = _program.add_command(
+    kit::DCommand convert  = _program.add_command(
         "convert",
         "write a sheet in another shape: a sheet file, a bitfield or an "
         "export",
-        [converts](kit::DProgram& _p, kit::command _c)
+        [converts](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_convert(_p,
                                _c,
@@ -2104,10 +2104,10 @@ define_examples(
 )
 {
     const auto   request = std::make_shared<DExamplesRequest>();
-    kit::command made    = _program.add_command(
+    kit::DCommand made    = _program.add_command(
         "examples",
         "list the built-in examples, by shelf",
-        [request](kit::DProgram& _p, kit::command _c)
+        [request](kit::DProgram& _p, kit::DCommand _c)
         {
             return run_examples(_p,
                                 _c,

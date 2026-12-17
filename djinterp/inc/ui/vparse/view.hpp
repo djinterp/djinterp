@@ -61,8 +61,8 @@ TABLE OF CONTENTS
 // uxoxo
 #include "uxoxo/element.hpp"  // element_template, event
 // vparse
-#include "../../djinterp/tools/vparse/run.hpp"    // run_record
-#include "../../djinterp/tools/vparse/store.hpp"  // saved_run
+#include "../../djinterp/tools/vparse/run.hpp"    // DRunRecord
+#include "../../djinterp/tools/vparse/store.hpp"  // DSavedRun
 
 
 namespace vparse
@@ -92,7 +92,7 @@ struct model
     std::string step_limit = "100000";
 
     // the runs
-    std::vector<run_record> runs;
+    std::vector<DRunRecord> runs;
     int                     next_id      = 1;
     int                     selected     = -1;
     int                     compare      = -1;
@@ -105,7 +105,7 @@ struct model
     std::string            root = "vparse_runs";
     std::string            session;
     bool                   save_each = false;
-    std::vector<saved_run> saved;
+    std::vector<DSavedRun> saved;
 
     // the status line
     std::string status;
@@ -152,7 +152,7 @@ void update(
 // 2.4.1
 // find_run
 //   function: the run with id _id, or nullptr.
-const run_record* find_run(
+const DRunRecord* find_run(
     const model& _model,
     int          _id
 );

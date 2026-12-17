@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/cpp/util/output/output_packaging.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.27
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -89,12 +89,13 @@ TABLE OF CONTENTS
 #include <sstream>     // std::ostringstream
 #include <string>      // std::string
 // djinterp
-#include "../../djinterp.hpp"  // framework root
-#include "../compress/compress.hpp"  // byte_blob, status, DCodecId, leaves
-#include "../archive/archive.hpp"  // DArchiveEntry, entry_list, format_id,
-                                   // leaves
+#include "../../djinterp.hpp"                // framework root
+#include "../compress/compress.hpp"          // byte_blob, status, DCodecId,
+                                             // leaves
+#include "../archive/archive.hpp"            // DArchiveEntry, entry_list,
+                                             // format_id, leaves
 #include "../compress/compress_options.hpp"  // DCompressOptions
-#include "../archive/archive_options.hpp"  // DArchiveOptions
+#include "../archive/archive_options.hpp"    // DArchiveOptions
 #include "../../../config/cpp/util/output/cfg_output_packaging.h"  // D_INTERNAL_OUTPUT_*: the defaults
 
 
@@ -398,7 +399,7 @@ public:
     bool write_item(
         const std::string& _name,
         const byte_blob&   _bytes
-    ) override
+    ) D_OVERRIDE
     {
         const std::string _dest = m_path ? m_path(_name) : _name;
 
@@ -458,7 +459,7 @@ public:
     bool write_item(
         const std::string& _name,
         const byte_blob&   _bytes
-    ) override
+    ) D_OVERRIDE
     {
         (void)_name;
 

@@ -1,20 +1,34 @@
 /*******************************************************************************
 * djinterp [meta]                                               fixed_string.hpp
 *
-*   fixed_string<N>: structural string-literal carrier suitable for use
-* as a C++20 class-type NTTP.  Raw const char[N] doesn't satisfy the
-* structural-type constraints for NTTPs; fixed_string<N> does (public
-* data, no user-provided assignment / move / destructor, no virtuals).
-*   Lives in /meta because it is consumed by multiple unrelated
-* subsystems (options, cli, ...) and belongs to neither.  N includes
-* the terminating null, matching the underlying array length of a
-* string literal.
+* A string literal as a structural type, usable as a C++20 NTTP.
+*   fixed_string<N>: structural string-literal carrier suitable for use as a
+* C++20 class-type NTTP. Raw const char[N] doesn't satisfy the structural-type
+* constraints for NTTPs; fixed_string<N> does (public data, no user-provided
+* assignment / move / destructor, no virtuals).
+*   Lives in /meta because it is consumed by multiple unrelated subsystems
+* (options, cli, ...) and belongs to neither. N includes the terminating null,
+* matching the underlying array length of a string literal.
+*
+* HOW TO USE
+* ----------
+*   Include it and take a DFixedString (fixed_string<N>) as a template
+* parameter, passing a string literal; in C++20 template<DFixedString S> deduces
+* N, which counts the terminating null.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/fixed_string.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef DJINTERP_META_FIXED_STRING_HPP
@@ -27,10 +41,10 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string_view>
+#include <cstddef>      // std::size_t
+#include <string_view>  // std::string_view
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"  // framework root
 
 
 NS_DJINTERP
@@ -88,7 +102,9 @@ using fixed_string = DFixedString<N>;
 
 // deduction guide
 template<std::size_t N>
-DFixedString(const char (&)[N]) -> DFixedString<N>;
+DFixedString(
+    const char (&)[N]
+) -> DFixedString<N>;
 
 NS_END  // djinterp
 

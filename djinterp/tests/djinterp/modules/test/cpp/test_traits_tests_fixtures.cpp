@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_traits_tests_fixtures.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.14
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
 #include <memory>       // std::addressof
@@ -400,18 +400,25 @@ bool tests_fixture_literal_nonliteral()
 
     D_TT_CHECK(lit.value == 7);
 
-    // nonliteral: constructible, and never constant
+    // nonliteral: constructible, and never constant (the constexpr probe of
+    // it is an error, not false, on MSVC itself: see the macro)
     D_TT_CHECK(std::is_default_constructible<fixtures::DNonliteral>::value);
     D_TT_CHECK(is_detected<p_default_expr, fixtures::DNonliteral>::value);
-    D_TT_CHECK(!is_detected<p_default_ce, fixtures::DNonliteral>::value);
     D_TT_CHECK(!std::is_trivially_destructible<fixtures::DNonliteral>::value);
+
+#if D_TT_CONSTEXPR_PROBE_SAYS_NO
+    D_TT_CHECK(!is_detected<p_default_ce, fixtures::DNonliteral>::value);
+#endif  // D_TT_CONSTEXPR_PROBE_SAYS_NO
 
     // the two probes agree about literal and disagree about nonliteral, which
     // is exactly the caveat, stated
     D_TT_CHECK(is_detected<p_default_expr, fixtures::DEmpty>::value ==
                is_detected<p_default_ce, fixtures::DEmpty>::value);
+
+#if D_TT_CONSTEXPR_PROBE_SAYS_NO
     D_TT_CHECK(is_detected<p_default_expr, fixtures::DNonliteral>::value !=
                is_detected<p_default_ce, fixtures::DNonliteral>::value);
+#endif  // D_TT_CONSTEXPR_PROBE_SAYS_NO
 
     return ok;
 }

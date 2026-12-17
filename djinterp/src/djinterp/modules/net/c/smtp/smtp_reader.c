@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/net/c/smtp/smtp_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_reader.h"  // corresponding header
 // std
@@ -133,10 +133,10 @@ d_internal_smtp_pull(
 )
 {
     size_t                        room   = 0;
-    char* const                   into   = d_net_line_buffer_room(
-                                               &_reader->lines,
-                                               _reader->buffer,
-                                               &room);
+    char* const                   into   =
+        d_net_line_buffer_room(&_reader->lines,
+                               _reader->buffer,
+                               &room);
     const struct dj_net_io_result result =
         d_net_connection_read(_reader->connection,
                               into,

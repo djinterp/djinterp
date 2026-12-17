@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/c/event/event_dispatcher_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -93,8 +93,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t, NULL, offsetof
 // djinterp
 #include "../djinterp.h"                                // framework root
-#include "../../config/c/event/cfg_event_dispatcher.h"  // the dispatcher's
-                                                        // knobs
+#include "../../config/c/event/cfg_event_dispatcher.h"  // its knobs
 #include "./event_common.h"                             // keys, payloads,
                                                         // verdicts
 #include "./event_handler_common.h"                     // dj_event_step

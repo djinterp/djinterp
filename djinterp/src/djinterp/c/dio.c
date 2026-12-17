@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/dio.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../inc/djinterp/c/dio.h"  // corresponding header
 // std
@@ -1702,7 +1702,9 @@ d_sprintf_s(
 /*
 d_vsprintf_s
   vsprintf_s where D_ENV_C_HAS_SCANF_S is set; otherwise vsnprintf, which
-truncates where vsprintf_s would report the overflow.
+truncates where vsprintf_s would report the overflow. vsprintf_s is never
+given a NULL buffer or a size of 0: its invalid-parameter handler would end
+the program, so -1 is returned instead.
 */
 int
 d_vsprintf_s(
@@ -1713,6 +1715,13 @@ d_vsprintf_s(
 )
 {
 #if D_ENV_C_HAS_SCANF_S
+
+    // no room to write: fail here, before vsprintf_s's handler would
+    if ( (_buffer == NULL) ||
+         (_size == 0) )
+    {
+        return -1;
+    }
 
     return vsprintf_s(_buffer,
                       _size,

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/text_intern_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -114,9 +114,10 @@ d_tests_text_intern_embedded_nul(void);
 // 2.1    The provider
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
-// d_tests_text_intern_lifecycle_rows
+// dj_internal_tests_text_intern_lifecycle_rows
 //   constant: the lifecycle block's rows.
-static const struct dj_test_case_spec d_tests_text_intern_lifecycle_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_text_intern_lifecycle_rows[] =
 {
     D_TEST_CASE(d_tests_text_intern_new,
                 "a new table is empty, and frees with or without names"),
@@ -124,9 +125,9 @@ static const struct dj_test_case_spec d_tests_text_intern_lifecycle_rows[] =
                 "every function takes NULL: queries answer none, adds fail")
 };
 
-// d_tests_text_intern_add_rows
+// dj_internal_tests_text_intern_add_rows
 //   constant: the adding and finding block's rows.
-static const struct dj_test_case_spec d_tests_text_intern_add_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_text_intern_add_rows[] =
 {
     D_TEST_CASE(d_tests_text_intern_dense,
                 "symbols are dense, in first-seen order; a name keeps its own"),
@@ -138,9 +139,10 @@ static const struct dj_test_case_spec d_tests_text_intern_add_rows[] =
                 "ten thousand names survive every rehash and arena growth")
 };
 
-// d_tests_text_intern_read_rows
+// dj_internal_tests_text_intern_read_rows
 //   constant: the reading block's rows.
-static const struct dj_test_case_spec d_tests_text_intern_read_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_text_intern_read_rows[] =
 {
     D_TEST_CASE(d_tests_text_intern_text,
                 "text and length give the name back, terminated; "
@@ -149,35 +151,36 @@ static const struct dj_test_case_spec d_tests_text_intern_read_rows[] =
                 "a name holding a NUL is its own, and length counts past it")
 };
 
-// d_tests_text_intern_blocks
+// dj_internal_tests_text_intern_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_text_intern_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_text_intern_blocks[] =
 {
     { "lifecycle",
       "making and freeing a table",
-      d_tests_text_intern_lifecycle_rows,
-      sizeof(d_tests_text_intern_lifecycle_rows) /
-          sizeof(d_tests_text_intern_lifecycle_rows[0]) },
+      dj_internal_tests_text_intern_lifecycle_rows,
+      sizeof(dj_internal_tests_text_intern_lifecycle_rows) /
+          sizeof(dj_internal_tests_text_intern_lifecycle_rows[0]) },
     { "add",
       "adding names, and finding them",
-      d_tests_text_intern_add_rows,
-      sizeof(d_tests_text_intern_add_rows) /
-          sizeof(d_tests_text_intern_add_rows[0]) },
+      dj_internal_tests_text_intern_add_rows,
+      sizeof(dj_internal_tests_text_intern_add_rows) /
+          sizeof(dj_internal_tests_text_intern_add_rows[0]) },
     { "read",
       "reading a symbol's name back",
-      d_tests_text_intern_read_rows,
-      sizeof(d_tests_text_intern_read_rows) /
-          sizeof(d_tests_text_intern_read_rows[0]) }
+      dj_internal_tests_text_intern_read_rows,
+      sizeof(dj_internal_tests_text_intern_read_rows) /
+          sizeof(dj_internal_tests_text_intern_read_rows[0]) }
 };
 
-// d_tests_text_intern_module
+// dj_internal_tests_text_intern_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_text_intern_module =
+static const struct dj_test_module_spec dj_internal_tests_text_intern_module =
 {
     "text_intern",
     "c/text: names stood for by small integers",
-    d_tests_text_intern_blocks,
-    sizeof(d_tests_text_intern_blocks) / sizeof(d_tests_text_intern_blocks[0])
+    dj_internal_tests_text_intern_blocks,
+    sizeof(dj_internal_tests_text_intern_blocks) /
+    sizeof(dj_internal_tests_text_intern_blocks[0])
 };
 
 /**
@@ -189,7 +192,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_text_intern_spec(void)
 {
-    return &d_tests_text_intern_module;
+    return &dj_internal_tests_text_intern_module;
 }
 
 #endif  // DTEST_SPEC_MODE

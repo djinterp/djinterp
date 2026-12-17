@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                  element_relation_traits_tests_degree.cpp
 *
-*   Section III - the comparison degree, the strongest rung a type reaches:
+*   Section 3 - the comparison degree, the strongest rung a type reaches:
 * none < equality < partial_order < total_order < three_way.  comparison_degree_name
 * spells it; comparison_degree_rank is the integer strength (the enum is declared in
 * order, so the cast is the rank); comparison_degree_weaker returns the strongest
@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/container/traits/element_relation_traits_tests_degree.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

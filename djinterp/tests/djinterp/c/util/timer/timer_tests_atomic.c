@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests_atomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
@@ -424,9 +424,9 @@ d_tests_timer_atomic_limited(void)
     return true;
 }
 
-// d_tests_timer_atomic_shared
+// dj_tests_timer_atomic_shared
 //   struct: what the threads share.
-struct d_tests_timer_atomic_shared
+struct dj_tests_timer_atomic_shared
 {
     struct dj_timer_atomic_us32  sum;
     struct dj_timer_atomic_us32  toggled;
@@ -438,7 +438,7 @@ struct d_tests_timer_atomic_shared
  * @brief A thread's work: D_TESTS_TIMER_STEPS adds, and as many tries at a
  *        start and a stop.
  *
- * @param[in,out] _shared  the struct d_tests_timer_atomic_shared.
+ * @param[in,out] _shared  the struct dj_tests_timer_atomic_shared.
  * @return D_THREAD_SUCCESS.
  */
 static
@@ -447,8 +447,8 @@ d_tests_timer_atomic_worker(
     void* _shared
 )
 {
-    struct d_tests_timer_atomic_shared* shared =
-        (struct d_tests_timer_atomic_shared*)_shared;
+    struct dj_tests_timer_atomic_shared* shared =
+        (struct dj_tests_timer_atomic_shared*)_shared;
     int i;
 
     for (i = 0; i < D_TESTS_TIMER_STEPS; ++i)
@@ -485,9 +485,9 @@ d_tests_timer_atomic_threads
 bool
 d_tests_timer_atomic_threads(void)
 {
-    static struct d_tests_timer_atomic_shared shared;
-    uint32_t                                  starts;
-    uint32_t                                  stops;
+    static struct dj_tests_timer_atomic_shared shared;
+    uint32_t                                   starts;
+    uint32_t                                   stops;
 
     d_timer_atomic_us32_init(&shared.sum);
     d_timer_atomic_us32_init(&shared.toggled);
@@ -512,10 +512,10 @@ d_tests_timer_atomic_threads(void)
     return true;
 }
 
-// d_tests_timer_wall_shared
+// dj_tests_timer_wall_shared
 //   struct: what the threads share: the timers, where the wall clock began,
 // and how often a timer read past it.
-struct d_tests_timer_wall_shared
+struct dj_tests_timer_wall_shared
 {
     struct dj_timer_atomic_us32  atomic;
     struct dj_timer_mutex_us32   locked;
@@ -533,15 +533,15 @@ struct d_tests_timer_wall_shared
  * @brief Whether a time read from `_ref` is past the wall clock since the
  *        threads began, in the timer's own unit.
  *
- * @param[in] _shared  the struct d_tests_timer_wall_shared.
+ * @param[in] _shared  the struct dj_tests_timer_wall_shared.
  * @param[in] _ref     a timer of it.
  * @return `true` when the timer reads more time than has passed.
  */
 static
 bool
 d_tests_timer_wall_past(
-    const struct d_tests_timer_wall_shared* _shared,
-    struct dj_timer_ref                     _ref
+    const struct dj_tests_timer_wall_shared* _shared,
+    struct dj_timer_ref                      _ref
 )
 {
     const uint64_t time = d_timer_ref_elapsed(_ref);
@@ -556,7 +556,7 @@ d_tests_timer_wall_past(
  * @brief A thread's work: D_TESTS_TIMER_STEPS starts and stops of every
  *        timer, each checked against the wall clock after its stop.
  *
- * @param[in,out] _shared  the struct d_tests_timer_wall_shared.
+ * @param[in,out] _shared  the struct dj_tests_timer_wall_shared.
  * @return D_THREAD_SUCCESS.
  */
 static
@@ -565,8 +565,8 @@ d_tests_timer_wall_worker(
     void* _shared
 )
 {
-    struct d_tests_timer_wall_shared* shared =
-        (struct d_tests_timer_wall_shared*)_shared;
+    struct dj_tests_timer_wall_shared* shared =
+        (struct dj_tests_timer_wall_shared*)_shared;
     int    i;
     size_t r;
 
@@ -613,7 +613,7 @@ mutex us32 timer through references.
 bool
 d_tests_timer_atomic_wall(void)
 {
-    static struct d_tests_timer_wall_shared shared;
+    static struct dj_tests_timer_wall_shared shared;
 
     d_timer_atomic_us32_init(&shared.atomic);
     D_TEST_REQUIRE(d_timer_mutex_us32_init(&shared.locked));

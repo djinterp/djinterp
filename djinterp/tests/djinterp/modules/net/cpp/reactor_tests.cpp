@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/cpp/reactor_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./reactor_tests.hpp"  // corresponding header
 
@@ -455,8 +455,10 @@ tests_reactor_echo()
     last.reset();
 
     // the server's closes of the three are counted before it stops
-    for (int i = 0; ( (i < 100) &&
-                      (live.tallied.closes < 3) ); ++i)
+    for (int i = 0;
+         ( (i < 100) &&
+           (live.tallied.closes < 3) );
+         ++i)
     {
         internal::pause_ms(10);
     }

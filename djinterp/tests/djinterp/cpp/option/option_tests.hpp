@@ -39,7 +39,7 @@
 * path:      /tests/djinterp/cpp/option/option_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -62,13 +62,12 @@ IV.   BLOCK PROVIDERS        (one DBlockSpec per section)
 #define DJINTERP_OPTION_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdint>
-#include <tuple>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::false_type, std::void_t, std::true_type
 // djinterp
 // djinterp (resolved via the project include path)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec / DBlockSpec / DTestSpec, run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DTest's specs and runners
 #ifndef DTEST_SPEC_MODE
 #include "djinterp/cpp/option/option.hpp"      // the header under test
 #endif  // !DTEST_SPEC_MODE
@@ -128,27 +127,32 @@ inline constexpr int opt_nttp_object = 7;
 template<typename _T, typename = void>
 struct has_key_type_member : std::false_type {};
 template<typename _T>
-struct has_key_type_member<_T, std::void_t<typename _T::key_type>> : std::true_type {};
+struct has_key_type_member<_T, std::void_t<typename _T::key_type>>
+    : std::true_type {};
 
 template<typename _T, typename = void>
 struct has_args_type_member : std::false_type {};
 template<typename _T>
-struct has_args_type_member<_T, std::void_t<typename _T::args_type>> : std::true_type {};
+struct has_args_type_member<_T, std::void_t<typename _T::args_type>>
+    : std::true_type {};
 
 template<typename _T, typename = void>
 struct has_key_value_member : std::false_type {};
 template<typename _T>
-struct has_key_value_member<_T, std::void_t<decltype(_T::key)>> : std::true_type {};
+struct has_key_value_member<_T,
+                            std::void_t<decltype(_T::key)>> : std::true_type {};
 
 template<typename _T, typename = void>
 struct has_has_args_member : std::false_type {};
 template<typename _T>
-struct has_has_args_member<_T, std::void_t<decltype(_T::has_args)>> : std::true_type {};
+struct has_has_args_member<_T, std::void_t<decltype(_T::has_args)>>
+    : std::true_type {};
 
 template<typename _T, typename = void>
 struct has_arg_count_member : std::false_type {};
 template<typename _T>
-struct has_arg_count_member<_T, std::void_t<decltype(_T::arg_count)>> : std::true_type {};
+struct has_arg_count_member<_T, std::void_t<decltype(_T::arg_count)>>
+    : std::true_type {};
 
 #endif  // !DTEST_SPEC_MODE
 
@@ -231,7 +235,8 @@ inline
     mod.blocks.push_back(tt::option_sentinels_block());   // I.   sentinels
     mod.blocks.push_back(tt::option_core_block());        // II.  DOption<> core
     mod.blocks.push_back(tt::option_is_option_block());   // III. is_option
-    mod.blocks.push_back(tt::option_concepts_block());    // IV.  concepts (C++20)
+    // IV.  concepts (C++20)
+    mod.blocks.push_back(tt::option_concepts_block());
 
     return mod;
 }

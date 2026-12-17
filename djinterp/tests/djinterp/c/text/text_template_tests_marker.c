@@ -5,12 +5,12 @@
 * path:      /tests/djinterp/c/text/text_template_tests_marker.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "./text_template_tests.h"                               // d_tests_text_template_set_markers
+#include "./text_template_tests.h"                               // corresponding header
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 #include "../../../../inc/djinterp/c/text/text_template.h"       // dj_text_template
 #include "../../../../inc/djinterp/c/string_fn.h"                // d_strequals

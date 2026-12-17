@@ -1,69 +1,71 @@
 /*******************************************************************************
 * djinterp [container]                              bounded_container_traits.hpp
 *
-*   SFINAE structural traits for the BOUNDEDNESS axis.  A container may be
+* Structural traits for the boundedness axis: capacity and domain.
+*   SFINAE structural traits for the boundedness axis. A container may be
 * bounded along two independent sub-axes (the spec, Boundedness):
-*
-*     CAPACITY. The capacity kappa in N-bar_{>=0} = {0,1,2,...} U {inf} is the
-*                 bound on total size - c is valid only if |c| <= kappa. The
-*               type
-*                 is BOUNDED (in size) iff kappa < inf and UNBOUNDED iff kappa
-*               = inf.
-*     DOMAIN. A container is domain-bounded by a closed interval I = [x,y,z]
+*     Capacity.   The capacity kappa in N-bar_{>=0} = {0,1,2,...} U {inf} is
+*                 the bound on total size - c is valid only if |c| <= kappa.
+*                 The type is bounded (in size) iff kappa < inf and unbounded
+*                 iff kappa = inf.
+*     Domain.     A container is domain-bounded by a closed interval I = [x,y,z]
 *                 iff every element value lies in its carrier <I>. Orthogonal
-*               to
-*                 capacity: a fixed array is size-bounded but domain-free,
-*               whereas
-*                 a closed interval is bounded on both.
-*
-*   CAPACITY DETECTION. The reliable POSITIVE evidence for kappa < inf is a
-* fixed
-* compile-time extent; a growable heap container (vector, list, deque, set,
-* ...)
-* is unbounded.  The promoting signals are:
+*                 to capacity: a fixed array is size-bounded but domain-free,
+*                 whereas a closed interval is bounded on both.
+*   Capacity detection. The reliable positive evidence for kappa < inf is a
+* fixed compile-time extent; a growable heap container (vector, list, deque,
+* set, ...) is unbounded. The promoting signals are:
 *     1. a static `extent` constant (djinterp fixed-capacity convention)
 *     2. a std::tuple_size specialization (std::array and fixed-size
-*   aggregates)
-*     3. static interval bounds (lower_bound / upper_bound -> finite
-*                                                carrier -> finite capacity)
+*        aggregates)
+*     3. static interval bounds (lower_bound / upper_bound -> finite carrier
+*        -> finite capacity)
 *     4. a capacity() accessor without reserve() (fixed, non-extensible
-*   capacity)
-*   max_size() is deliberately NOT a promoting signal: a growable std::vector
-* also
-* exposes max_size() (returning SIZE_MAX), so its presence does not separate
-* kappa = N
-* from kappa = inf.  It is retained below only as an informational accessor.
-*
-*   DOMAIN DETECTION. Static `lower_bound` / `upper_bound` mark a
-* closed-interval
-* domain (the spec's I = [x,y,z]); such a type is domain-bounded, and - its
-* carrier
-* being finite - capacity-bounded as well.
-*
+*        capacity)
+*   max_size() is deliberately not a promoting signal: a growable std::vector
+* also exposes max_size() (returning SIZE_MAX), so its presence does not
+* separate kappa = N from kappa = inf. It is retained below only as an
+* informational accessor.
+*   Domain detection. Static `lower_bound` / `upper_bound` mark a
+* closed-interval domain (the spec's I = [x,y,z]); such a type is
+* domain-bounded, and - its carrier being finite - capacity-bounded as well.
 *   The boundedness axis is orthogonal to the other intrinsic axes.
+*   Portability. C++11 baseline; `_v` companions degrade with the language as
+* the rest do.
 *
-*   PORTABILITY:
-*   C++11 baseline; `_v` companions degrade with the language as the rest do.
+* HOW TO USE
+* ----------
+*   Include it and ask is_bounded_container, is_unbounded_container,
+* is_domain_bounded_container or capacity_bound_of, or read
+* DBoundedContainerClass<T>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/bounded_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Structural signals
+1.  STRUCTURAL SIGNALS
     ------------------
-2.  Capacity classification
+2.  CAPACITY CLASSIFICATION
     -----------------------
-3.  Domain classification (orthogonal sub-axis)
+3.  DOMAIN CLASSIFICATION (orthogonal sub-axis)
     -------------------------------------------
-4.  Capacity-bound summary
+4.  CAPACITY-BOUND SUMMARY
     ----------------------
-5.  Aggregate snapshot
+5.  AGGREGATE SNAPSHOT
     ------------------
 */
 
@@ -77,12 +79,12 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple_size
+#include <type_traits>  // std::integral_constant
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"            // clean_t, NS_*, feature macros
+#include "../../djinterp.hpp"           // framework root
 #include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros
 
 
@@ -90,7 +92,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Structural signals
+// 1.  STRUCTURAL SIGNALS
 //==============================================================================
 
 // has_fixed_extent_signal
@@ -130,7 +132,8 @@ D_TYPE_TRAIT_TRUE(has_capacity_signal,
 //   trait: detects a reserve(size_type) call - the growability ANTI-signal
 // that disqualifies a capacity() accessor from meaning a FIXED capacity.
 D_TYPE_TRAIT_TRUE(has_reserve_signal,
-    decltype(std::declval<clean_t<Type>&>().reserve(std::declval<std::size_t>())))
+    decltype(std::declval<clean_t<Type>&>().reserve(
+        std::declval<std::size_t>())))
 
 // has_max_size_signal
 //   trait: detects a max_size() accessor on a const lvalue. Informational only
@@ -146,7 +149,7 @@ D_TYPE_TRAIT_TRUE(has_size_signal,
 
 
 //==============================================================================
-// 2.  Capacity classification
+// 2.  CAPACITY CLASSIFICATION
 //==============================================================================
 
 // is_bounded_container
@@ -189,7 +192,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_unbounded_container)
 
 
 //==============================================================================
-// 3.  Domain classification (orthogonal sub-axis)
+// 3.  DOMAIN CLASSIFICATION (orthogonal sub-axis)
 //==============================================================================
 
 // is_domain_bounded_container
@@ -205,7 +208,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_domain_bounded_container)
 
 
 //==============================================================================
-// 4.  Capacity-bound summary
+// 4.  CAPACITY-BOUND SUMMARY
 //==============================================================================
 
 // DCapacityBound
@@ -225,7 +228,8 @@ using capacity_bound = DCapacityBound;
 // capacity_bound_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
-const char* capacity_bound_name(
+const char*
+capacity_bound_name(
     DCapacityBound _b
 ) noexcept
 {
@@ -272,12 +276,11 @@ using capacity_bound_of_t = typename capacity_bound_of<Type>::type;
 
 
 //==============================================================================
-// 5.  Aggregate snapshot
+// 5.  AGGREGATE SNAPSHOT
 //==============================================================================
 
 // DBoundedContainerClass
-//   trait: one-shot snapshot of the boundedness axis for `Type`. Gathers
-// every
+//   trait: one-shot snapshot of the boundedness axis for `Type`. Gathers every
 // signal and verdict this header computes into a single instantiation, so
 // a caller that needs several of them pays for detection once rather than per
 // query.

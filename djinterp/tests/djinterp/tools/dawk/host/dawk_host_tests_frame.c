@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/tools/dawk/host/dawk_host_tests_frame.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./dawk_host_tests.h"  // corresponding header
 
@@ -42,8 +42,8 @@ D_OPTION_ENV_DECLARE(dj_tests_dawk_other_storage, 8u, 1u, 32u);
 static
 bool
 d_tests_dawk_frame_open(
-    struct d_tests_dawk_run* _run,
-    const char*              _source
+    struct dj_tests_dawk_run* _run,
+    const char*               _source
 )
 {
     // no interpreter, no frame
@@ -102,7 +102,7 @@ d_tests_dawk_variable_as_given
 bool
 d_tests_dawk_variable_as_given(void)
 {
-    struct d_tests_dawk_run run = {0};
+    struct dj_tests_dawk_run run = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { printf \"%d:%s|%d|%d|%d\", "
@@ -140,7 +140,7 @@ d_tests_dawk_variable_numeric
 bool
 d_tests_dawk_variable_numeric(void)
 {
-    struct d_tests_dawk_run run = {0};
+    struct dj_tests_dawk_run run = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { print (n < 9), (n == 10.0), "
@@ -173,7 +173,7 @@ d_tests_dawk_variable_refused
 bool
 d_tests_dawk_variable_refused(void)
 {
-    struct d_tests_dawk_run run = {0};
+    struct dj_tests_dawk_run run = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { printf \"[%s]\", a }"));
@@ -280,7 +280,7 @@ d_tests_dawk_frame_defaults
 bool
 d_tests_dawk_frame_defaults(void)
 {
-    struct d_tests_dawk_run run = {0};
+    struct dj_tests_dawk_run run = {0};
 
     d_option_env_clear(d_awk_frame());
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
@@ -316,7 +316,7 @@ bool
 d_tests_dawk_frame_bound(void)
 {
     struct dj_option_env* const frame = d_awk_frame();
-    struct d_tests_dawk_run     run   = {0};
+    struct dj_tests_dawk_run    run   = {0};
 
     D_TEST_REQUIRE(d_option_env_put(frame,
                                     "fs=:").is_ok);
@@ -375,7 +375,7 @@ bool
 d_tests_dawk_frame_as_given(void)
 {
     struct dj_option_env* const frame = d_awk_frame();
-    struct d_tests_dawk_run     run   = {0};
+    struct dj_tests_dawk_run    run   = {0};
 
     D_TEST_REQUIRE(d_option_env_put(frame,
                                     "ofs=\\t").is_ok);
@@ -413,7 +413,7 @@ bool
 d_tests_dawk_frame_once(void)
 {
     struct dj_option_env* const frame = d_awk_frame();
-    struct d_tests_dawk_run     run   = {0};
+    struct dj_tests_dawk_run    run   = {0};
     const char*                 fs    = NULL;
 
     D_TEST_REQUIRE(d_tests_dawk_frame_open(&run,
@@ -451,7 +451,7 @@ d_tests_dawk_frame_child(void)
     static struct dj_tests_dawk_child_storage storage;
     struct dj_option_env* const               frame = d_awk_frame();
     struct dj_option_env                      child = {0};
-    struct d_tests_dawk_run                   run   = {0};
+    struct dj_tests_dawk_run                  run   = {0};
     const char*                               fs    = NULL;
 
     D_TEST_REQUIRE(D_OPTION_ENV_VIEW(&child,
@@ -499,7 +499,7 @@ d_tests_dawk_frame_registry(void)
 {
     static struct dj_option_env_registry registry;
     struct dj_option_env* const          frame = d_awk_frame();
-    struct d_tests_dawk_run              run   = {0};
+    struct dj_tests_dawk_run             run   = {0};
 
     D_TEST_REQUIRE(d_option_env_registry_init(&registry,
                                               "test").is_ok);
@@ -551,7 +551,7 @@ d_tests_dawk_frame_refused(void)
                           "another frame's fs");
     static struct dj_tests_dawk_other_storage storage;
     struct dj_option_env                      other   = {0};
-    struct d_tests_dawk_run                   run     = {0};
+    struct dj_tests_dawk_run                  run     = {0};
 
     D_TEST_REQUIRE(D_OPTION_ENV_VIEW(&other,
                                      storage).is_ok);

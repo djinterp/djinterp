@@ -9,16 +9,16 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_hex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
 #include <string.h>  // memchr, memcmp, memset, strcmp
 // djinterp
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
-#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 /**
@@ -213,56 +213,56 @@ d_tests_codec_hex_buffers(
     size_t                     size    = 0;
     bool                       result  = true;
 
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_net_hex_encode(octets,
-                                     0u,
-                                     NULL,
-                                     0,
-                                     &length) == D_NET_CODEC_OK) &&
-                   (length == 4)                                 &&
-                   (d_net_hex_decode(digits,
-                                     NULL,
-                                     0,
-                                     &size) == D_NET_CODEC_OK)   &&
-                   (size == 2)                                   &&
-                   (d_net_hex_encode(octets,
-                                     0u,
-                                     out,
-                                     4,
-                                     &length) ==
-                    D_NET_CODEC_ERROR_BUFFER_TOO_SMALL)          &&
-                   (out[0] == '\0')                              &&
-                   (d_net_hex_decode(digits,
-                                     out + 1,
-                                     1,
-                                     &size) ==
-                    D_NET_CODEC_ERROR_BUFFER_TOO_SMALL)          &&
-                   (size == 2)                                   &&
-                   (strcmp(out + 1,
-                           "ept") == 0) ),
-                 TEST,
-                 "measures, and buffers too small",
-                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(
-                 ( (d_net_hex_encode(octets,
-                                     0x02u,
-                                     out,
-                                     sizeof(out),
-                                     NULL) ==
-                    D_NET_CODEC_ERROR_INVALID_ARGUMENT) &&
-                   (d_net_hex_decode(digits,
-                                     out,
-                                     sizeof(out),
-                                     NULL) ==
-                    D_NET_CODEC_ERROR_INVALID_ARGUMENT) &&
-                   (d_net_hex_decode(missing,
-                                     out,
-                                     sizeof(out),
-                                     &size) ==
-                    D_NET_CODEC_ERROR_INVALID_ARGUMENT) ),
-                 TEST,
-                 "missing arguments and unknown flags are refused",
-                 _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (d_net_hex_encode(octets,
+                                               0u,
+                                               NULL,
+                                               0,
+                                               &length) == D_NET_CODEC_OK) &&
+                             (length == 4)                                 &&
+                             (d_net_hex_decode(digits,
+                                               NULL,
+                                               0,
+                                               &size) == D_NET_CODEC_OK)   &&
+                             (size == 2)                                   &&
+                             (d_net_hex_encode(octets,
+                                               0u,
+                                               out,
+                                               4,
+                                               &length) ==
+                              D_NET_CODEC_ERROR_BUFFER_TOO_SMALL)          &&
+                             (out[0] == '\0')                              &&
+                             (d_net_hex_decode(digits,
+                                               out + 1,
+                                               1,
+                                               &size) ==
+                              D_NET_CODEC_ERROR_BUFFER_TOO_SMALL)          &&
+                             (size == 2)                                   &&
+                             (strcmp(out + 1,
+                                     "ept") == 0) ),
+                           TEST,
+                           "measures, and buffers too small",
+                           _suite) && result;
+    result =
+        D_TESTS_NET_ASSERT(( (d_net_hex_encode(octets,
+                                               0x02u,
+                                               out,
+                                               sizeof(out),
+                                               NULL) ==
+                              D_NET_CODEC_ERROR_INVALID_ARGUMENT) &&
+                             (d_net_hex_decode(digits,
+                                               out,
+                                               sizeof(out),
+                                               NULL) ==
+                              D_NET_CODEC_ERROR_INVALID_ARGUMENT) &&
+                             (d_net_hex_decode(missing,
+                                               out,
+                                               sizeof(out),
+                                               &size) ==
+                              D_NET_CODEC_ERROR_INVALID_ARGUMENT) ),
+                           TEST,
+                           "missing arguments and unknown flags are refused",
+                           _suite) && result;
 
     return result;
 }

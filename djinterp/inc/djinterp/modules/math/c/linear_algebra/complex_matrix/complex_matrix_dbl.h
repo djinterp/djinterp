@@ -56,7 +56,8 @@ TABLE OF CONTENTS
                                            // d_internal_math_abs_*, _nan_*
 #include "../../core/float_order.h"        // d_internal_math_binade_of_*,
                                            // _pow2_*
-#include "../../core/math_common.h"        // D_MATH_FN, D_MATH_FN_KERNEL
+#include "../../core/math_common.h"        // D_CONSTEXPR_CPP14_INLINE,
+                                           // D_MATH_FN_KERNEL
 #include "../vector/vector.h"              // d_internal_vector_acc_*: the
                                            // compensated
                                            // sums
@@ -119,7 +120,7 @@ d_internal_complex_matrix_div_dbl(
 
 // d_internal_complex_matrix_abs1_dbl
 //   |re| + |im| of _z: the magnitude LAPACK pivots by, needing no root.
-D_MATH_FN double
+D_CONSTEXPR_CPP14_INLINE double
 d_internal_complex_matrix_abs1_dbl(
     struct dj_complex_dbl _z
 )
@@ -132,7 +133,7 @@ d_internal_complex_matrix_abs1_dbl(
 
 // d_internal_complex_matrix_is_zero_dbl
 //   whether both parts of _z are zero.
-D_MATH_FN bool
+D_CONSTEXPR_CPP14_INLINE bool
 d_internal_complex_matrix_is_zero_dbl(
     struct dj_complex_dbl _z
 )
@@ -161,7 +162,7 @@ d_internal_complex_matrix_less_product_dbl(
 // products re re and -im im, the imaginary part's re im and im re, each
 // factor scaled first by 2^-_ka (_a's) or 2^-_kx (_x's) where either is not
 // 0.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_internal_complex_matrix_part_products_dbl(
     struct dj_internal_vector_acc_dbl* _acc,
     int                                _p,
@@ -251,7 +252,7 @@ d_internal_complex_matrix_naive_dbl(
 //   the reach of _z's parts, as vector.h's d_internal_vector_reach_of_dbl gives
 // a value's, the larger of it and _reach; *_largest the larger of it and _z's
 // parts' magnitudes.
-D_MATH_FN int
+D_CONSTEXPR_CPP14_INLINE int
 d_internal_complex_matrix_survey_dbl(
     struct dj_complex_dbl _z,
     int                   _reach,
@@ -612,7 +613,7 @@ d_complex_matrix_lu_solve_dbl(
 // d_complex_matrix_lu_det_dbl
 //   the determinant from the factors: the parity times U's diagonal, in
 // order.
-D_MATH_FN struct dj_complex_dbl
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_complex_matrix_lu_det_dbl(
     const struct dj_complex_dbl* _lu,
     size_t                       _n,

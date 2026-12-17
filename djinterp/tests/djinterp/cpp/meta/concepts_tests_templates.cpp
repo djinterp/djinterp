@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                                   concepts_tests_templates.cpp
 *
-*   Tests for concepts.hpp section II.7: template concepts.
+*   Tests for concepts.hpp section 3.7: template concepts.
 * Covers: has_nested_template_type_c, has_variadic_constructor_c,
 * template_parameter_base_of, is_template_c, is_template_with_args_c.
 *
@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_templates.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // djinterp

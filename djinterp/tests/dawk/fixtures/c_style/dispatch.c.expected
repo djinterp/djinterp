@@ -1,4 +1,4 @@
-tests/dawk/fixtures/c_style/dispatch.c:189:1: a function over 75 lines
-tests/dawk/fixtures/c_style/dispatch.c:281:1: a function over 75 lines
-tests/dawk/fixtures/c_style/dispatch.c:374:1: a conditional inside a function body
-tests/dawk/fixtures/c_style/dispatch.c:374:1: a function over 75 lines
+tests/dawk/fixtures/c_style/dispatch.c:245:1: a function over 100 lines
+tests/dawk/fixtures/c_style/dispatch.c:365:1: a function over 100 lines
+tests/dawk/fixtures/c_style/dispatch.c:486:1: a conditional inside a function body
+tests/dawk/fixtures/c_style/dispatch.c:486:1: a function over 100 lines

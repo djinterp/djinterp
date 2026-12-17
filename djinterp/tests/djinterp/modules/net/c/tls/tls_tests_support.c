@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // std
@@ -23,10 +23,10 @@
 // test gives up on it; far more than any of them needs.
 #define D_TESTS_TLS_ROUNDS 100000u
 
-// d_tests_tls_the_world
+// dj_internal_tests_tls_the_world
 //   the run's world, and whether it is open.
-static struct dj_tests_tls_world d_tests_tls_the_world;
-static bool                      d_tests_tls_world_ready = false;
+static struct dj_tests_tls_world dj_internal_tests_tls_the_world;
+static bool                      dj_internal_tests_tls_world_ready = false;
 
 /*
 d_tests_tls_client_config
@@ -40,7 +40,7 @@ d_tests_tls_client_config(
     d_tls_config_init(_config,
                       D_TLS_ROLE_CLIENT);
     _config->use_system_trust = false;
-    _config->ca_file          = d_tests_tls_the_world.pki.ca;
+    _config->ca_file          = dj_internal_tests_tls_the_world.pki.ca;
 
     return;
 }
@@ -91,36 +91,35 @@ d_tests_tls_world_open(void)
     struct dj_tls_config client = { .verify_hostname = true };
     struct dj_tls_config server = { .verify_hostname = false };
 
-    memset(&d_tests_tls_the_world,
+    memset(&dj_internal_tests_tls_the_world,
            0,
-           sizeof(d_tests_tls_the_world));
+           sizeof(dj_internal_tests_tls_the_world));
 
     // without the engine, or the certificates, there is nothing to test
     if ( (d_tls_engine_openssl() == NULL) ||
-         (!d_tests_net_pki_make(&d_tests_tls_the_world.pki)) )
+         (!d_tests_net_pki_make(&dj_internal_tests_tls_the_world.pki)) )
     {
         return false;
     }
 
     d_tests_tls_client_config(&client);
     d_tests_tls_server_config(&server,
-                              d_tests_tls_the_world.pki.server_cert,
-                              d_tests_tls_the_world.pki.server_key);
+                              dj_internal_tests_tls_the_world.pki.server_cert,
+                              dj_internal_tests_tls_the_world.pki.server_key);
 
-    d_tests_tls_world_ready = ( (d_tests_tls_context(
-                                     &d_tests_tls_the_world.client,
-                                     &client)) &&
-                                (d_tests_tls_context(
-                                     &d_tests_tls_the_world.server,
-                                     &server)) );
+    dj_internal_tests_tls_world_ready =
+        ( (d_tests_tls_context(&dj_internal_tests_tls_the_world.client,
+                               &client)) &&
+          (d_tests_tls_context(&dj_internal_tests_tls_the_world.server,
+                               &server)) );
 
     // half a world is no world
-    if (!d_tests_tls_world_ready)
+    if (!dj_internal_tests_tls_world_ready)
     {
         d_tests_tls_world_close();
     }
 
-    return d_tests_tls_world_ready;
+    return dj_internal_tests_tls_world_ready;
 }
 
 /*
@@ -130,10 +129,10 @@ d_tests_tls_world_close
 void
 d_tests_tls_world_close(void)
 {
-    d_tls_context_destroy(&d_tests_tls_the_world.client);
-    d_tls_context_destroy(&d_tests_tls_the_world.server);
-    d_tests_net_pki_remove(&d_tests_tls_the_world.pki);
-    d_tests_tls_world_ready = false;
+    d_tls_context_destroy(&dj_internal_tests_tls_the_world.client);
+    d_tls_context_destroy(&dj_internal_tests_tls_the_world.server);
+    d_tests_net_pki_remove(&dj_internal_tests_tls_the_world.pki);
+    dj_internal_tests_tls_world_ready = false;
 
     return;
 }
@@ -145,8 +144,9 @@ d_tests_tls_world
 struct dj_tests_tls_world*
 d_tests_tls_world(void)
 {
-    return (d_tests_tls_world_ready) ? &d_tests_tls_the_world
-                                     : NULL;
+    return (dj_internal_tests_tls_world_ready)
+           ? &dj_internal_tests_tls_the_world
+           : NULL;
 }
 
 /*

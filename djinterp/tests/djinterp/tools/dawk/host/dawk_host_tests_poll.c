@@ -8,14 +8,14 @@
 * path:      /tests/djinterp/tools/dawk/host/dawk_host_tests_poll.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./dawk_host_tests.h"  // corresponding header
 
 
-// d_tests_dawk_poll_state
+// dj_tests_dawk_poll_state
 //   struct: what a poll was asked, and from which question on it says stop.
-struct d_tests_dawk_poll_state
+struct dj_tests_dawk_poll_state
 {
     unsigned asked;
     unsigned stop_from;  // the first question answered "stop", from 1; 0
@@ -35,8 +35,8 @@ d_tests_dawk_poll(
     void* _user
 )
 {
-    struct d_tests_dawk_poll_state* const state =
-        (struct d_tests_dawk_poll_state*)_user;
+    struct dj_tests_dawk_poll_state* const state =
+        (struct dj_tests_dawk_poll_state*)_user;
 
     state->asked++;
 
@@ -54,8 +54,8 @@ d_tests_dawk_poll_every
 bool
 d_tests_dawk_poll_every(void)
 {
-    struct d_tests_dawk_run        run   = {0};
-    struct d_tests_dawk_poll_state state = { 0u, 0u };
+    struct dj_tests_dawk_run        run   = {0};
+    struct dj_tests_dawk_poll_state state = { 0u, 0u };
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { for (i = 0; i < 100; i++) "
@@ -98,8 +98,8 @@ d_tests_dawk_poll_stops
 bool
 d_tests_dawk_poll_stops(void)
 {
-    struct d_tests_dawk_run        run   = {0};
-    struct d_tests_dawk_poll_state state = { 0u, 3u };
+    struct dj_tests_dawk_run        run   = {0};
+    struct dj_tests_dawk_poll_state state = { 0u, 3u };
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { print \"start\"; "
@@ -143,9 +143,9 @@ d_tests_dawk_poll_records
 bool
 d_tests_dawk_poll_records(void)
 {
-    static char                    input[(D_AWK_POLL_EVERY * 4u) + 1u];
-    struct d_tests_dawk_run        run   = {0};
-    struct d_tests_dawk_poll_state state = { 0u, 1u };
+    static char                     input[(D_AWK_POLL_EVERY * 4u) + 1u];
+    struct dj_tests_dawk_run        run   = {0};
+    struct dj_tests_dawk_poll_state state = { 0u, 1u };
 
     // as many one-character lines as four questions' worth of statements
     for (size_t at = 0u; at < (D_AWK_POLL_EVERY * 4u); at += 2u)
@@ -183,8 +183,8 @@ d_tests_dawk_poll_none
 bool
 d_tests_dawk_poll_none(void)
 {
-    struct d_tests_dawk_run        run   = {0};
-    struct d_tests_dawk_poll_state state = { 0u, 1u };
+    struct dj_tests_dawk_run        run   = {0};
+    struct dj_tests_dawk_poll_state state = { 0u, 1u };
 
     D_TEST_EXPECT(!d_awk_interp_set_poll(NULL,
                                          d_tests_dawk_poll,

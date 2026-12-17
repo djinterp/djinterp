@@ -1,106 +1,103 @@
 /*******************************************************************************
 * djinterp [container]                                       enum_map_traits.hpp
 *
-* Compile-time structural traits for enum-keyed map containers.
-*   Extends map_traits.hpp with detection and classification specific to
-* maps whose key type is an enumeration.  Provides:
+* Enum introspection and traits for enum-keyed maps.
+*   Extends map_traits.hpp with detection and classification specific to maps
+* whose key type is an enumeration. Provides:
+*     1. Enum introspection traits (operate on the enum type itself):
+*        - scoped vs unscoped classification
+*        - underlying integral type extraction
+*        - cardinality detection via three protocols:
+*          (a) user specialization of enum_info<E>,
+*          (b) sentinel enumerator (_count / _last),
+*          (c) explicit first/last range.
+*        - dense enum detection (contiguous values from a known base)
+*     2. Enum-map traits (operate on the map container):
+*        - is the key type a known-cardinality enum?
+*        - is the map completeness-checkable (runtime predicate)?
+*        - DEnumMapStrategy: dense_array, sparse_sorted, sparse_hashed,
+*          sparse_linear - determines the optimal backing layout.
+*        - Strategy deduction based on enum and backing properties.
+*     3. Combined classification: enum_map_class<T> aggregates all
+*        detection into a single struct, following DContainerClass<T>.
+*   Enum cardinality protocol. The framework needs to know how many enumerators
+* exist. Three mechanisms are supported, checked in priority order:
+*     Priority 1: enum_info<E> specialization (user-provided).
+*       template<>
+*       struct enum_info<Color>
+*       {
+*           static constexpr std::size_t count = 3;
+*           static constexpr Color       first = Color::red;
+*           static constexpr Color       last  = Color::blue;
+*       };
+*     Priority 2: sentinel enumerator.
+*       enum Color { red, green, blue, _count };
+*       // detected via Color::_count or Color::count
+*     Priority 3: first/last range sentinels.
+*       enum Color { _first = 0, red = 0, green, blue, _last = 2 };
+*       // detected via Color::_first / Color::_last
+*   If none of these are available, cardinality is unknown and dense
+* optimization is disabled.
+*   Naming convention:
+*     Expression detectors:    enum_<method>_expr_t
+*     Tagged struct traits:    has_enum_<cap> / is_enum_<prop>
+*     Variable template _v:    has_enum_<cap>_v / is_enum_<prop>_v
+*     Tagless traits:          enum_map_can_<action>
+*                              enum_map_does_<category>
+*                              enum_map_is_<identity>
+*   Dependencies:
+*     djinterp.hpp               - namespace macros, clean_t
+*     type_traits.hpp            - detection idiom, conjunction, void_t
+*     container_traits.hpp       - has_key_type, iteration classification
+*     map_traits.hpp             - has_enum_key, is_map_structured
 *
-*   1. Enum introspection traits (operate on the enum type itself):
-*      - scoped vs unscoped classification
-*      - underlying integral type extraction
-*      - cardinality detection via three protocols:
-*        (a) user specialization of enum_info<E>,
-*        (b) sentinel enumerator (_count / _last),
-*        (c) explicit first/last range.
-*      - dense enum detection (contiguous values from a known base)
+* HOW TO USE
+* ----------
+*   Include it and tell it an enum's cardinality by specializing enum_info<E>
+* (or with a _count / _first / _last enumerator), then ask enum_count_of,
+* is_scoped_enum and the rest, or read DEnumMapClass<M>.
 *
-*   2. Enum-map traits (operate on the map container):
-*      - is the key type a known-cardinality enum?
-*      - is the map completeness-checkable (runtime predicate)?
-*      - DEnumMapStrategy: dense_array, sparse_sorted, sparse_hashed,
-*        sparse_linear - determines the optimal backing layout.
-*      - Strategy deduction based on enum and backing properties.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   3. Combined classification: enum_map_class<T> aggregates all
-*      detection into a single struct, following DContainerClass<T>.
-*
-* ENUM CARDINALITY PROTOCOL:
-*   The framework needs to know how many enumerators exist.  Three
-* mechanisms are supported, checked in priority order:
-*
-*   Priority 1: enum_info<E> specialization (user-provided).
-*     template<>
-*     struct enum_info<Color>
-*     {
-*         static constexpr std::size_t count = 3;
-*         static constexpr Color       first = Color::red;
-*         static constexpr Color       last  = Color::blue;
-*     };
-*
-*   Priority 2: sentinel enumerator.
-*     enum Color { red, green, blue, _count };
-*     // detected via Color::_count or Color::count
-*
-*   Priority 3: first/last range sentinels.
-*     enum Color { _first = 0, red = 0, green, blue, _last = 2 };
-*     // detected via Color::_first / Color::_last
-*
-*   If none of these are available, cardinality is unknown and
-* dense optimization is disabled.
-*
-* NAMING CONVENTION:
-*   Expression detectors:    enum_<method>_expr_t
-*   Tagged struct traits:    has_enum_<cap> / is_enum_<prop>
-*   Variable template _v:   has_enum_<cap>_v / is_enum_<prop>_v
-*   Tagless traits:          enum_map_can_<action>
-*                            enum_map_does_<category>
-*                            enum_map_is_<identity>
-*
-* DEPENDENCIES:
-*   djinterp.hpp               - namespace macros, clean_t
-*   type_traits.hpp            - detection idiom, conjunction, void_t
-*   container_traits.hpp       - has_key_type, iteration classification
-*   map_traits.hpp             - has_enum_key, is_map_structured
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/map/enum_map_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Enum Introspection Primitives
-      -----------------------------
-
-II.   Enum Cardinality Protocol (enum_info)
-      -------------------------------------
-
-III.  Sentinel Detection
-      ------------------
-
-IV.   Cardinality Resolution
-      ----------------------
-
-V.    Dense Enum Detection
-      --------------------
-
-VI.   Enum Map Strategy Enum
-      ----------------------
-
-VII.  Strategy Deduction
-      ------------------
-
-VIII. Tagged Struct Traits (has_/is_)
-      -------------------------------
-
-IX.   Tagless Constexpr Bool Traits (C++17)
-      -------------------------------------
-
-X.    Combined Classification (enum_map_class)
-      ----------------------------------------
+1.  ENUM INTROSPECTION PRIMITIVES
+    -----------------------------
+2.  ENUM CARDINALITY PROTOCOL (enum_info)
+    -------------------------------------
+3.  SENTINEL DETECTION
+    ------------------
+4.  CARDINALITY RESOLUTION
+    ----------------------
+5.  DENSE ENUM DETECTION
+    --------------------
+6.  ENUM MAP STRATEGY ENUM
+    ----------------------
+7.  STRATEGY DEDUCTION
+    ------------------
+8.  TAGGED STRUCT TRAITS (has_/is_)
+    -------------------------------
+9.  TAGLESS CONSTEXPR BOOL TRAITS (C++17)
+    -------------------------------------
+    1.  Enum type identity
+    2.  Enum-map container identity
+    3.  Enum-map capabilities
+10. COMBINED CLASSIFICATION (enum_map_class)
+    ----------------------------------------
 */
 
 #ifndef DJINTERP_CONTAINER_MAP_ENUM_MAP_TRAITS_HPP
@@ -113,22 +110,23 @@ X.    Combined Classification (enum_map_class)
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::false_type, std::true_type, std::void_t
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/type_traits.hpp"
-#include "../traits/container_traits.hpp"
-#include "./map_traits.hpp"
+#include "../../djinterp.hpp"              // framework root
+#include "../../meta/type_traits.hpp"      // clean_t, through type_utility.hpp
+#include "../traits/container_traits.hpp"  // has_hasher_type, has_size_accessor
+#include "./map_traits.hpp"                // is_map_structured
 
 
 NS_DJINTERP
 NS_CONTAINER
 NS_TRAITS
 
-// =============================================================================
-// I.   Enum Introspection Primitives
-// =============================================================================
+
+//==============================================================================
+// 1.  ENUM INTROSPECTION PRIMITIVES
+//==============================================================================
 // Traits that operate on an enum type directly, independent
 // of any container.
 
@@ -207,9 +205,10 @@ template<typename E>
 using enum_underlying_type_of_t =
     typename enum_underlying_type_of<E>::type;
 
-// =============================================================================
-// II.  Enum Cardinality Protocol            (enum_info)
-// =============================================================================
+
+//==============================================================================
+// 2.  ENUM CARDINALITY PROTOCOL (enum_info)
+//==============================================================================
 // The primary customization point for communicating enum
 // cardinality to the trait system.  Users specialize this
 // struct for their enum types.
@@ -243,8 +242,9 @@ template<typename E,
 struct has_enum_info_count : std::false_type
 {};
 
-// has_enum_info_count<E, std::void_t< decltype(enum_info<E>
-//   trait: the `std::void_t< decltype(enum_info<E` case; it reports true.
+// has_enum_info_count<E, std::void_t<decltype(enum_info<E>::count)>>
+//   trait: the case where `decltype(enum_info<E>::count)` is well-formed; it
+// reports true.
 template<typename E>
 struct has_enum_info_count<E,
     std::void_t<
@@ -263,8 +263,9 @@ template<typename E,
 struct has_enum_info_first : std::false_type
 {};
 
-// has_enum_info_first<E, std::void_t< decltype(enum_info<E>
-//   trait: the `std::void_t< decltype(enum_info<E` case; it reports true.
+// has_enum_info_first<E, std::void_t<decltype(enum_info<E>::first)>>
+//   trait: the case where `decltype(enum_info<E>::first)` is well-formed; it
+// reports true.
 template<typename E>
 struct has_enum_info_first<E,
     std::void_t<
@@ -283,8 +284,9 @@ template<typename E,
 struct has_enum_info_last : std::false_type
 {};
 
-// has_enum_info_last<E, std::void_t< decltype(enum_info<E>
-//   trait: the `std::void_t< decltype(enum_info<E` case; it reports true.
+// has_enum_info_last<E, std::void_t<decltype(enum_info<E>::last)>>
+//   trait: the case where `decltype(enum_info<E>::last)` is well-formed; it
+// reports true.
 template<typename E>
 struct has_enum_info_last<E,
     std::void_t<
@@ -324,9 +326,10 @@ template<typename E>
 inline constexpr bool has_full_enum_info_v =
     has_full_enum_info<E>::value;
 
-// =============================================================================
-// III. Sentinel Detection
-// =============================================================================
+
+//==============================================================================
+// 3.  SENTINEL DETECTION
+//==============================================================================
 // Detect common sentinel patterns in enum definitions:
 //   _count / count:   trailing enumerator giving cardinality.
 //   _first / _last:   range boundary sentinels.
@@ -452,9 +455,10 @@ template<typename E>
 inline constexpr bool has_any_enum_sentinel_v =
     has_any_enum_sentinel<E>::value;
 
-// =============================================================================
-// IV.  Cardinality Resolution
-// =============================================================================
+
+//==============================================================================
+// 4.  CARDINALITY RESOLUTION
+//==============================================================================
 // Resolves the enum cardinality from the highest-priority
 // available source.  The result is a constexpr std::size_t.
 //
@@ -503,7 +507,10 @@ NS_INTERNAL
     };
 
     template<typename E,
-             bool B2, bool B3, bool B4, bool B5>
+             bool     B2,
+             bool     B3,
+             bool     B4,
+             bool     B5>
     struct enum_count_resolver<
         E, true, B2, B3, B4, B5>
     {
@@ -512,7 +519,9 @@ NS_INTERNAL
     };
 
     template<typename E,
-             bool B3, bool B4, bool B5>
+             bool     B3,
+             bool     B4,
+             bool     B5>
     struct enum_count_resolver<
         E, false, true, B3, B4, B5>
     {
@@ -521,7 +530,8 @@ NS_INTERNAL
     };
 
     template<typename E,
-             bool B4, bool B5>
+             bool     B4,
+             bool     B5>
     struct enum_count_resolver<
         E, false, false, true, B4, B5>
     {
@@ -531,7 +541,7 @@ NS_INTERNAL
 
     // priority 4: sentinel range _first.._last
     template<typename E,
-             bool B5>
+             bool     B5>
     struct enum_count_resolver<
         E, false, false, false, true, B5>
     {
@@ -623,7 +633,8 @@ NS_INTERNAL
         static constexpr std::size_t value = 0;
     };
 
-    template<typename E, bool B2>
+    template<typename E,
+             bool     B2>
     struct enum_first_resolver<E, true, B2>
     {
         static constexpr std::size_t value =
@@ -651,9 +662,10 @@ template<typename E>
 inline constexpr std::size_t enum_first_of_v =
     enum_first_of<E>::value;
 
-// =============================================================================
-// V.   Dense Enum Detection
-// =============================================================================
+
+//==============================================================================
+// 5.  DENSE ENUM DETECTION
+//==============================================================================
 // A dense enum has contiguous underlying values from a known
 // base, enabling O(1) array-indexed lookup.  Requirements:
 //   1. Cardinality is known (and nonzero).
@@ -695,9 +707,10 @@ template<typename E>
 inline constexpr bool is_zero_based_dense_enum_v =
     is_zero_based_dense_enum<E>::value;
 
-// =============================================================================
-// VI.  Enum Map Strategy Enum
-// =============================================================================
+
+//==============================================================================
+// 6.  ENUM MAP STRATEGY ENUM
+//==============================================================================
 
 // DEnumMapStrategy
 //   enum: classifies the optimal backing layout for an enum-keyed map.
@@ -720,9 +733,10 @@ enum class DEnumMapStrategy
     sparse_linear = 3
 };
 
-// =============================================================================
-// VII. Strategy Deduction
-// =============================================================================
+
+//==============================================================================
+// 7.  STRATEGY DEDUCTION
+//==============================================================================
 
 // enum_map_strategy_for
 //   trait: deduces the optimal DEnumMapStrategy given an enum type and a
@@ -754,15 +768,15 @@ inline constexpr DEnumMapStrategy
     enum_map_strategy_for_v =
         enum_map_strategy_for<Enum, Backing>::value;
 
-// =============================================================================
-// VIII. Tagged Struct Traits                (has_/is_)
-// =============================================================================
+
+//==============================================================================
+// 8.  TAGGED STRUCT TRAITS (has_/is_)
+//==============================================================================
 // Traits that operate on a map container type to detect
 // enum-map-specific properties.
 
 // is_enum_keyed_map
-//   trait: true if the container is map-structured and its key_type is an
-// enum.
+//   trait: true if the container is map-structured and its key_type is an enum.
 template<typename Map>
 struct is_enum_keyed_map
 {
@@ -784,11 +798,8 @@ template<typename Map,
 struct has_known_key_cardinality : std::false_type
 {};
 
-// has_known_key_cardinality<Map, std::enable_if_t<
-// is_enum_keyed_map_v<clean_t<Map>> && has_known_enum_count_v< typename
-// clean_t<Map>
-//   trait: the `std::enable_if_t< is_enum_keyed_map_v<clean_t<Map>> &&
-// has_known_enum_count_v< typename clean_t<Map` case; it reports true.
+// has_known_key_cardinality (specialization)
+//   trait: the case its enable_if admits; it reports true.
 template<typename Map>
 struct has_known_key_cardinality<Map,
     std::enable_if_t<
@@ -810,10 +821,8 @@ template<typename Map,
 struct is_dense_enum_map : std::false_type
 {};
 
-// is_dense_enum_map<Map, std::enable_if_t< is_enum_keyed_map_v<clean_t<Map>>
-// && is_dense_enum_v< typename clean_t<Map>
-//   trait: the `std::enable_if_t< is_enum_keyed_map_v<clean_t<Map>> &&
-// is_dense_enum_v< typename clean_t<Map` case; it reports true.
+// is_dense_enum_map (specialization)
+//   trait: the case its enable_if admits; it reports true.
 template<typename Map>
 struct is_dense_enum_map<Map,
     std::enable_if_t<
@@ -912,14 +921,13 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// =============================================================================
-// IX.  Tagless Constexpr Bool Traits        (C++17)
-// =============================================================================
 
-// -------------------------------------------------------------------------
-// A.  enum type identity
-// -------------------------------------------------------------------------
+//==============================================================================
+// 9.  TAGLESS CONSTEXPR BOOL TRAITS (C++17)
+//==============================================================================
 
+// 9.1    Enum type identity
+//------------------------------------------------------------------------------
 // enum_is_scoped
 //   tagless trait: true if E is a scoped enum.
 template<typename E>
@@ -938,10 +946,8 @@ template<typename E>
 constexpr bool enum_is_zero_based =
     is_zero_based_dense_enum_v<E>;
 
-// -------------------------------------------------------------------------
-// B.  enum-map container identity
-// -------------------------------------------------------------------------
-
+// 9.2    Enum-map container identity
+//------------------------------------------------------------------------------
 // enum_map_is_enum_keyed
 //   tagless trait: true if the map has an enum key.
 template<typename Map>
@@ -960,10 +966,8 @@ template<typename Map>
 constexpr bool enum_map_is_completeness_checkable =
     is_completeness_checkable_v<Map>;
 
-// -------------------------------------------------------------------------
-// C.  enum-map capabilities
-// -------------------------------------------------------------------------
-
+// 9.3    Enum-map capabilities
+//------------------------------------------------------------------------------
 // enum_map_can_dense_index
 //   tagless trait: true if the map can use O(1) array indexing via the enum's
 // underlying value.
@@ -978,15 +982,15 @@ constexpr bool enum_map_can_dense_index<Map,
     >> = true;
 
 // enum_map_does_know_cardinality
-//   tagless trait: true if the enum key's cardinality is known at compile
-// time.
+//   tagless trait: true if the enum key's cardinality is known at compile time.
 template<typename Map>
 constexpr bool enum_map_does_know_cardinality =
     has_known_key_cardinality_v<Map>;
 
-// =============================================================================
-// X.   Combined Classification              (enum_map_class)
-// =============================================================================
+
+//==============================================================================
+// 10.  COMBINED CLASSIFICATION (enum_map_class)
+//==============================================================================
 
 // DEnumMapClass
 //   struct: complete compile-time classification of an enum-keyed map

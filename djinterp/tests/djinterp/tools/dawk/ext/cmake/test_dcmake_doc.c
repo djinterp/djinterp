@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/cmake/test_dcmake_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/cmake/dcmake_doc.h"  // corresponding header
 // std
@@ -29,8 +29,8 @@
                                                                 // d_text_write
 
 
-static int g_checks = 0;
-static int g_failed = 0;
+static int dj_internal_checks = 0;
+static int dj_internal_failed = 0;
 
 /**
  * @brief Counts one check, and names it when it fails.
@@ -45,12 +45,12 @@ d_tests_check(
     const char* _what
 )
 {
-    g_checks++;
+    dj_internal_checks++;
 
     // a failed check is named, so a green run says what it checked
     if (!_condition)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s\n",
                _what);
     }
@@ -82,7 +82,7 @@ d_tests_doc(
     {
         printf("  FAIL  the text did not read: %s\n",
                why);
-        g_failed++;
+        dj_internal_failed++;
     }
 
     return doc;
@@ -1451,8 +1451,8 @@ main(
     d_tests_saving((_argc > 1) ? _argv[1] : ".");
 
     printf("\n%d checks, %d failed\n",
-           g_checks,
-           g_failed);
+           dj_internal_checks,
+           dj_internal_failed);
 
-    return (g_failed == 0) ? 0 : 1;
+    return (dj_internal_failed == 0) ? 0 : 1;
 }

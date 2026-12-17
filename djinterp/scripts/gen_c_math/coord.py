@@ -26,7 +26,7 @@ COORD_TEMPLATE = r"""
 
 // d_coord_@S@_normalize_angle
 //   _angle in [0, 2 pi): its remainder by 2 pi, a negative one moved up.
-D_MATH_FN @T@
+D_CONSTEXPR_CPP14_INLINE @T@
 d_coord_@S@_normalize_angle(
     @T@ _angle
 )
@@ -46,7 +46,7 @@ d_coord_@S@_normalize_angle(
 // d_coord_@S@_polar_canonicalize
 //   _out = _p with r >= 0 (a negative r turned a half turn) and theta in
 // [0, 2 pi).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_coord_@S@_polar_canonicalize(
     @T@*       _out,
     const @T@* _p
@@ -70,7 +70,7 @@ d_coord_@S@_polar_canonicalize(
 
 // d_coord_@S@_cylindrical_canonicalize
 //   _out = _p with rho >= 0 and phi in [0, 2 pi).
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_coord_@S@_cylindrical_canonicalize(
     @T@*       _out,
     const @T@* _p
@@ -97,7 +97,7 @@ d_coord_@S@_cylindrical_canonicalize(
 //   _out = _p with r >= 0, theta in [0, pi] and phi in [0, 2 pi): a negative
 // r turned through the origin, a theta past pi folded back with phi a half
 // turn round.
-D_MATH_FN void
+D_CONSTEXPR_CPP14_INLINE void
 d_coord_@S@_spherical_canonicalize(
     @T@*       _out,
     const @T@* _p
@@ -155,7 +155,7 @@ d_coord_@S@_spherical_canonicalize(
 COORD_FORMS = r"""
 // d_coord_@S@_polar_to_cartesian@F@
 //   _out = (r cos theta, r sin theta).
-D_MATH_FN@RT@ void
+@FNQ@ void
 d_coord_@S@_polar_to_cartesian@F@(
     @T@*       _out,
     const @T@* _p
@@ -173,7 +173,7 @@ d_coord_@S@_polar_to_cartesian@F@(
 
 // d_coord_@S@_polar_from_cartesian@F@
 //   _out = (sqrt(x^2 + y^2), atan2(y, x)).
-D_MATH_FN@RT@ void
+@FNQ@ void
 d_coord_@S@_polar_from_cartesian@F@(
     @T@*       _out,
     const @T@* _c
@@ -193,7 +193,7 @@ d_coord_@S@_polar_from_cartesian@F@(
 
 // d_coord_@S@_polar_distance@F@
 //   sqrt(r1^2 + r2^2 - 2 r1 r2 cos(theta1 - theta2)), the law of cosines.
-D_MATH_FN@RT@ @T@
+@FNQ@ @T@
 d_coord_@S@_polar_distance@F@(
     const @T@* _a,
     const @T@* _b
@@ -215,7 +215,7 @@ d_coord_@S@_polar_distance@F@(
 
 // d_coord_@S@_cylindrical_to_cartesian@F@
 //   _out = (rho cos phi, rho sin phi, z).
-D_MATH_FN@RT@ void
+@FNQ@ void
 d_coord_@S@_cylindrical_to_cartesian@F@(
     @T@*       _out,
     const @T@* _p
@@ -235,7 +235,7 @@ d_coord_@S@_cylindrical_to_cartesian@F@(
 
 // d_coord_@S@_cylindrical_from_cartesian@F@
 //   _out = (sqrt(x^2 + y^2), atan2(y, x), z).
-D_MATH_FN@RT@ void
+@FNQ@ void
 d_coord_@S@_cylindrical_from_cartesian@F@(
     @T@*       _out,
     const @T@* _c
@@ -257,7 +257,7 @@ d_coord_@S@_cylindrical_from_cartesian@F@(
 
 // d_coord_@S@_cylindrical_to_spherical@F@
 //   _out = (sqrt(rho^2 + z^2), atan2(rho, z), phi).
-D_MATH_FN@RT@ void
+@FNQ@ void
 d_coord_@S@_cylindrical_to_spherical@F@(
     @T@*       _out,
     const @T@* _p
@@ -279,7 +279,7 @@ d_coord_@S@_cylindrical_to_spherical@F@(
 
 // d_coord_@S@_spherical_to_cylindrical@F@
 //   _out = (r sin theta, phi, r cos theta).
-D_MATH_FN@RT@ void
+@FNQ@ void
 d_coord_@S@_spherical_to_cylindrical@F@(
     @T@*       _out,
     const @T@* _p
@@ -299,7 +299,7 @@ d_coord_@S@_spherical_to_cylindrical@F@(
 
 // d_coord_@S@_cylindrical_distance@F@
 //   sqrt(r1^2 + r2^2 - 2 r1 r2 cos(phi1 - phi2) + (z1 - z2)^2).
-D_MATH_FN@RT@ @T@
+@FNQ@ @T@
 d_coord_@S@_cylindrical_distance@F@(
     const @T@* _a,
     const @T@* _b
@@ -324,7 +324,7 @@ d_coord_@S@_cylindrical_distance@F@(
 
 // d_coord_@S@_cylindrical_norm@F@
 //   sqrt(rho^2 + z^2), the distance from the origin.
-D_MATH_FN@RT@ @T@
+@FNQ@ @T@
 d_coord_@S@_cylindrical_norm@F@(
     const @T@* _p
 )
@@ -338,7 +338,7 @@ d_coord_@S@_cylindrical_norm@F@(
 
 // d_coord_@S@_spherical_to_cartesian@F@
 //   _out = (r sin theta cos phi, r sin theta sin phi, r cos theta).
-D_MATH_FN@RT@ void
+@FNQ@ void
 d_coord_@S@_spherical_to_cartesian@F@(
     @T@*       _out,
     const @T@* _p
@@ -363,7 +363,7 @@ d_coord_@S@_spherical_to_cartesian@F@(
 // z^2); the origin for the origin. The polar angle is an arc-tangent, not
 // acos(z / r): near a pole acos's slope is unbounded, and a float point a
 // thousandth of a radian from the pole lost two percent of its angle.
-D_MATH_FN@RT@ void
+@FNQ@ void
 d_coord_@S@_spherical_from_cartesian@F@(
     @T@*       _out,
     const @T@* _c
@@ -402,7 +402,7 @@ d_coord_@S@_spherical_from_cartesian@F@(
 
 // d_coord_@S@_spherical_distance@F@
 //   the distance between two points, through their cartesian forms.
-D_MATH_FN@RT@ @T@
+@FNQ@ @T@
 d_coord_@S@_spherical_distance@F@(
     const @T@* _a,
     const @T@* _b
@@ -431,7 +431,7 @@ d_coord_@S@_spherical_distance@F@(
 // d_coord_@S@_spherical_angular_distance@F@
 //   the angle between two directions, by the Vincenty form: atan2 of the
 // cross product's length over the dot product, accurate at every angle.
-D_MATH_FN@RT@ @T@
+@FNQ@ @T@
 d_coord_@S@_spherical_angular_distance@F@(
     const @T@* _a,
     const @T@* _b
@@ -465,7 +465,7 @@ d_coord_@S@_spherical_angular_distance@F@(
 
 // d_coord_@S@_spherical_scale_factors@F@
 //   _out = (1, r, r sin theta), the Lame coefficients.
-D_MATH_FN@RT@ void
+@FNQ@ void
 d_coord_@S@_spherical_scale_factors@F@(
     @T@*       _out,
     const @T@* _p
@@ -483,7 +483,7 @@ d_coord_@S@_spherical_scale_factors@F@(
 
 // d_coord_@S@_spherical_jacobian@F@
 //   r^2 sin theta, the volume element.
-D_MATH_FN@RT@ @T@
+@FNQ@ @T@
 d_coord_@S@_spherical_jacobian@F@(
     const @T@* _p
 )
@@ -495,7 +495,7 @@ d_coord_@S@_spherical_jacobian@F@(
 
 // d_coord_@S@_spherical_gradient_scale@F@
 //   _out = (1, 1 / r, 1 / (r sin theta)), 0 where the denominator is.
-D_MATH_FN@RT@ void
+@FNQ@ void
 d_coord_@S@_spherical_gradient_scale@F@(
     @T@*       _out,
     const @T@* _p
@@ -552,7 +552,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "./circular.h"      // d_math_sin_dbl, _cos_dbl and ours, double's
 #include "./elementary.h"    // d_math_sqrt_*, _sin_*, _cos_* and ours
-#include "./math_common.h"   // D_MATH_FN
+#include "./math_common.h"   // D_CONSTEXPR_CPP14_INLINE
 #include "./remainder.h"     // d_math_fmod_*
 #include "./tangent.h"       // d_math_atan2_* and ours
 """
@@ -568,12 +568,12 @@ _CC = ("const @T@*", "_c")
 _CA = ("const @T@*", "_a")
 _CB = ("const @T@*", "_b")
 COORD_OVERLOADS = [
-    ("D_MATH_FN", "@T@", "d_coord_normalize_angle_dbl", [("@T@", "_angle")]),
-    ("D_MATH_FN", "void", "d_coord_polar_canonicalize_dbl", [_CO, _CP]),
-    ("D_MATH_FN", "void", "d_coord_cylindrical_canonicalize_dbl", [_CO, _CP]),
-    ("D_MATH_FN", "void", "d_coord_spherical_canonicalize_dbl", [_CO, _CP]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_coord_normalize_angle_dbl", [("@T@", "_angle")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_coord_polar_canonicalize_dbl", [_CO, _CP]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_coord_cylindrical_canonicalize_dbl", [_CO, _CP]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_coord_spherical_canonicalize_dbl", [_CO, _CP]),
 ]
-for _f, _m in (("_c", "D_MATH_FN"), ("", "D_MATH_FN_RT")):
+for _f, _m in (("_c", "D_CONSTEXPR_CPP14_INLINE"), ("", "D_INLINE")):
     COORD_OVERLOADS += [
         (_m, "void", "d_coord_polar_to_cartesian" + _f + "_dbl", [_CO, _CP]),
         (_m, "void", "d_coord_polar_from_cartesian" + _f + "_dbl", [_CO, _CC]),
@@ -644,7 +644,7 @@ def coord():
         upper = prose.upper()
         forms = ""
         for f, rt in (("_c", ""), ("", "_RT")):
-            forms += COORD_FORMS.replace("@F@", f).replace("@RT@", rt)
+            forms += COORD_FORMS.replace("@F@", f).replace("@RT@", rt).replace("@FNQ@", "D_INLINE" if rt else "D_CONSTEXPR_CPP14_INLINE")
         body = COORD_TEMPLATE.replace("@FORMS@", forms)
         body = body.replace("@SECTION@", str(i + 1)).replace("@UPPER@", upper)
         text += instantiate(body, suffix, ctype, prefix, prose)

@@ -1,56 +1,63 @@
 /*******************************************************************************
 * djinterp [container]                          hierarchical_iterator_traits.hpp
 *
-* Hierarchical iterator traits for the djinterp container framework.
-*   Detects the tree navigation capabilities of a hierarchical
-* container or node type, classifying the supported traversal orders
-* and navigation primitives.
-*
+* Traits that classify a tree's navigation and traversal orders.
+*   Detects the tree navigation capabilities of a hierarchical container or node
+* type, classifying the supported traversal orders and navigation primitives.
 *   A hierarchical container is one where elements have parent/child
-* relationships (trees, DOM, AST, file systems, nested option
-* groups, etc.).  This module detects which navigation operations
-* the container or its node type supports:
+* relationships (trees, DOM, AST, file systems, nested option groups, etc.).
+* This module detects which navigation operations the container or its node type
+* supports:
+*     Topology:    parent(), children(), root()
+*     Siblings:    next_sibling(), prev_sibling()
+*     Leaf/root:   is_leaf(), is_root()
+*     Depth:       depth(), max_depth()
+*     Child count: child_count(), child_at(index)
+*   Based on the detected capabilities, classifies which traversal orders are
+* available (pre-order, post-order, in-order, level-order, leaf-only) and the
+* best iteration strategy.
+*   Dependencies:
+*     container_traits.hpp   - base hierarchy detection
 *
-*   Topology:    parent(), children(), root()
-*   Siblings:    next_sibling(), prev_sibling()
-*   Leaf/root:   is_leaf(), is_root()
-*   Depth:       depth(), max_depth()
-*   Child count: child_count(), child_at(index)
+* HOW TO USE
+* ----------
+*   Include it and ask is_navigable_node, has_next_sibling, supports_pre_order,
+* supports_level_order, container_hierarchical_strategy and the rest, or read
+* DHierarchicalIteratorClass<T>.
 *
-*   Based on the detected capabilities, classifies which traversal
-* orders are available (pre-order, post-order, in-order, level-
-* order, leaf-only) and the best iteration strategy.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-* DEPENDENCIES:
-*   container_traits.hpp   - base hierarchy detection
-*
-*            hierarchical_iterator_traits.hpp
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/iterator/hierarchical_iterator_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Node Topology Detection
+1.  NODE TOPOLOGY DETECTION
     -----------------------
-2.  Sibling Navigation Detection
+2.  SIBLING NAVIGATION DETECTION
     ----------------------------
-3.  Child Access Detection
+3.  CHILD ACCESS DETECTION
     ----------------------
-4.  Depth and Path Detection
+4.  DEPTH AND PATH DETECTION
     ------------------------
-5.  Traversal Order Classification
+5.  TRAVERSAL ORDER CLASSIFICATION
     ------------------------------
-6.  Iteration Strategy Classification
+6.  ITERATION STRATEGY CLASSIFICATION
     ---------------------------------
-7.  Convenience Predicates
+7.  CONVENIENCE PREDICATES
     ----------------------
-8.  Combined Classification
+8.  COMBINED CLASSIFICATION
     -----------------------
 */
 
@@ -64,18 +71,16 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::false_type, std::true_type, std::void_t
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/type_traits.hpp"
-#include "../traits/container_traits.hpp"
-#include "../traits/hierarchical_container_traits.hpp"  // is_hierarchical_container_v
+#include "../../djinterp.hpp"                           // framework root
+#include "../../meta/type_traits.hpp"                   // clean_t
+#include "../traits/container_traits.hpp"               // D_TYPE_TRAIT_DETECTED
+#include "../traits/hierarchical_container_traits.hpp"  // the hierarchy trait
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
-                                                   //   (used below; was
-                                                   // neither included nor
-                                                   // qualified)
+
 
 NS_DJINTERP
 NS_CONTAINER
@@ -83,7 +88,7 @@ NS_TRAITS
 
 
 //==============================================================================
-// 1.  Node Topology Detection
+// 1.  NODE TOPOLOGY DETECTION
 //==============================================================================
 // Core tree navigation: parent, children, root.
 // These delegate to the existing container_traits
@@ -135,7 +140,7 @@ inline constexpr bool is_navigable_node_v =
 
 
 //==============================================================================
-// 2.  Sibling Navigation Detection
+// 2.  SIBLING NAVIGATION DETECTION
 //==============================================================================
 
 // (has_sibling_accessor and has_prev_sibling_accessor
@@ -144,7 +149,8 @@ inline constexpr bool is_navigable_node_v =
 
 NS_INTERNAL
 
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_next_sibling_check : std::false_type
     {};
 
@@ -156,7 +162,8 @@ NS_INTERNAL
         : std::true_type
     {};
 
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_prev_sibling_check : std::false_type
     {};
 
@@ -219,13 +226,14 @@ inline constexpr bool
 
 
 //==============================================================================
-// 3.  Child Access Detection
+// 3.  CHILD ACCESS DETECTION
 //==============================================================================
 
 NS_INTERNAL
 
     // child_at(index) - positional child access
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_child_at_check : std::false_type
     {};
 
@@ -238,7 +246,8 @@ NS_INTERNAL
     {};
 
     // child_count()
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_child_count_check : std::false_type
     {};
 
@@ -251,7 +260,8 @@ NS_INTERNAL
     {};
 
     // is_leaf()
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_is_leaf_check : std::false_type
     {};
 
@@ -264,7 +274,8 @@ NS_INTERNAL
     {};
 
     // is_root()
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_is_root_check : std::false_type
     {};
 
@@ -358,13 +369,14 @@ inline constexpr bool
 
 
 //==============================================================================
-// 4.  Depth and Path Detection
+// 4.  DEPTH AND PATH DETECTION
 //==============================================================================
 
 NS_INTERNAL
 
     // depth()
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_depth_method_check : std::false_type
     {};
 
@@ -376,7 +388,8 @@ NS_INTERNAL
     {};
 
     // path()
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_path_check : std::false_type
     {};
 
@@ -388,7 +401,8 @@ NS_INTERNAL
     {};
 
     // level() (synonym for depth in some APIs)
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_level_check : std::false_type
     {};
 
@@ -435,7 +449,7 @@ inline constexpr bool has_path_method_v =
 
 
 //==============================================================================
-// 5.  Traversal Order Classification
+// 5.  TRAVERSAL ORDER CLASSIFICATION
 //==============================================================================
 
 // DTraversalOrder
@@ -461,8 +475,10 @@ enum class DTraversalCapability : re_std::uint8_t
     leaf_only   = 0x10
 };
 
-inline constexpr
-DTraversalCapability operator|(
+inline
+constexpr
+DTraversalCapability
+operator|(
     DTraversalCapability _a,
     DTraversalCapability _b
 ) noexcept
@@ -473,7 +489,8 @@ DTraversalCapability operator|(
 }
 
 inline constexpr
-bool has_traversal(
+bool
+has_traversal(
     DTraversalCapability _set,
     DTraversalCapability _flag
 ) noexcept
@@ -555,7 +572,7 @@ inline constexpr DTraversalCapability
 
 
 //==============================================================================
-// 6.  Iteration Strategy Classification
+// 6.  ITERATION STRATEGY CLASSIFICATION
 //==============================================================================
 
 // DHierarchicalStrategy
@@ -611,7 +628,8 @@ NS_END  // internal
 template<typename Type>
 struct container_hierarchical_strategy
 {
-    static constexpr DHierarchicalStrategy value = internal::hier_strategy_impl<Type>::value;
+    static constexpr DHierarchicalStrategy value =
+        internal::hier_strategy_impl<Type>::value;
 };
 
 template<typename Type>
@@ -622,7 +640,7 @@ inline constexpr DHierarchicalStrategy
 
 
 //==============================================================================
-// 7.  Convenience Predicates
+// 7.  CONVENIENCE PREDICATES
 //==============================================================================
 
 // is_tree_iterable
@@ -674,7 +692,7 @@ inline constexpr bool supports_level_order_v =
 
 
 //==============================================================================
-// 8.  Combined Classification
+// 8.  COMBINED CLASSIFICATION
 //==============================================================================
 
 template<typename Type>

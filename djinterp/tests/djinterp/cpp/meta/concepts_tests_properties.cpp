@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                                  concepts_tests_properties.cpp
 *
-*   Tests for concepts.hpp section II.3: type-property concepts.
+*   Tests for concepts.hpp section 3.3: type-property concepts.
 * Covers: is_const_c, is_volatile_c, is_trivial_c,
 * is_trivially_copyable_c, is_standard_layout_c, pod_type,
 * is_empty_c, is_polymorphic_c, is_abstract_c, is_final_c,
@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_properties.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // djinterp
@@ -43,7 +43,7 @@ bool concepts_tests_properties()
     using fixtures::aggregate_class;
 
     // -------------------------------------------------------------------
-    // II.3.a  CV-qualification concepts
+    // CV-qualification concepts
     // -------------------------------------------------------------------
 
     // is_const_c
@@ -64,7 +64,7 @@ bool concepts_tests_properties()
     DT_NOT_CONCEPT(is_volatile_c<const int>);              // const, not volatile
 
     // -------------------------------------------------------------------
-    // II.3.b  Triviality concepts
+    // Triviality concepts
     // -------------------------------------------------------------------
 
     // is_trivial_c
@@ -105,7 +105,7 @@ bool concepts_tests_properties()
               (is_trivial_c<polymorphic_class> && is_standard_layout_c<polymorphic_class>));
 
     // -------------------------------------------------------------------
-    // II.3.c  Lifetime / structure concepts
+    // Lifetime / structure concepts
     // -------------------------------------------------------------------
 
     // is_empty_c

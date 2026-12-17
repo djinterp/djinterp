@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_threadsafe_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEST_THREADSAFE_TESTS_
@@ -64,6 +64,18 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 // D_HU_CHECK - unique two-letter suffix (hU = umbrella).
+// hu_failures
+//   the failed checks of the test running now, counted from any thread: a
+// check is a statement that goes on past its failure, so the count is what
+// fails the test (hu_run).
+inline
+std::atomic<int>& hu_failures()
+{
+    static std::atomic<int> count(0);
+
+    return count;
+}
+
 inline
 bool hu_check(
     bool        _cond,
@@ -75,9 +87,25 @@ bool hu_check(
     if (!_cond)
     {
         std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expr);
+
+        (void)hu_failures().fetch_add(1, std::memory_order_relaxed);
     }
 
     return _cond;
+}
+
+// hu_run
+//   runs a test as its spec row names it: it fails when the test returns
+// `false` or any of its checks failed, on its thread or on another.
+template<bool (*Test)()>
+bool hu_run()
+{
+    hu_failures().store(0, std::memory_order_relaxed);
+
+    const bool returned = Test();
+
+    return ( (returned) &&
+             (hu_failures().load(std::memory_order_relaxed) == 0) );
 }
 
 #define D_HU_CHECK(...)                                                        \
@@ -174,39 +202,39 @@ dt::DModuleSpec threadsafe_spec()
                     { "tests_ureach_thread_module",
                       "DTestThread and DTestThreadGroup are reachable and "
                       "constructible.",
-                      &tests_ureach_thread_module },
+                      &hu_run<&tests_ureach_thread_module> },
                     { "tests_ureach_sync_module",
                       "the latch, barrier, gate, rendezvous, and "
                       "simultaneous-start primitives are reachable.",
-                      &tests_ureach_sync_module },
+                      &hu_run<&tests_ureach_sync_module> },
                     { "tests_ureach_concurrent_module",
                       "the concurrent runner, pipeline, and run reports are "
                       "reachable.",
-                      &tests_ureach_concurrent_module },
+                      &hu_run<&tests_ureach_concurrent_module> },
                     { "tests_ureach_stress_module",
                       "the stress runners, operation descriptor, and stress "
                       "report are reachable.",
-                      &tests_ureach_stress_module },
+                      &hu_run<&tests_ureach_stress_module> },
                     { "tests_ureach_race_module",
                       "the race probe, atomicity observer, linearization log, "
                       "and consistency checker are reachable.",
-                      &tests_ureach_race_module },
+                      &hu_run<&tests_ureach_race_module> },
                     { "tests_ureach_invariant_module",
                       "the invariant monitor and the monotonic and bounded "
                       "guards are reachable.",
-                      &tests_ureach_invariant_module },
+                      &hu_run<&tests_ureach_invariant_module> },
                     { "tests_ureach_deadlock_module",
                       "the deadlock watchdog and lock-order tracker are "
                       "reachable.",
-                      &tests_ureach_deadlock_module },
+                      &hu_run<&tests_ureach_deadlock_module> },
                     { "tests_ureach_enums",
                       "every public enumeration in the subframework is "
                       "reachable.",
-                      &tests_ureach_enums },
+                      &hu_run<&tests_ureach_enums> },
                     { "tests_ureach_factories",
                       "the thread factory helpers and execution patterns are "
                       "reachable and callable.",
-                      &tests_ureach_factories },
+                      &hu_run<&tests_ureach_factories> },
                 }
             },
             dt::DBlockSpec{
@@ -217,20 +245,20 @@ dt::DModuleSpec threadsafe_spec()
                     { "tests_utraits_namespace_reachable",
                       "the traits namespace resolves through the umbrella "
                       "without including the retired standalone headers.",
-                      &tests_utraits_namespace_reachable },
+                      &hu_run<&tests_utraits_namespace_reachable> },
                     { "tests_utraits_positive_and_negative",
                       "a marked type is classified and a marker-free type is "
                       "not.",
-                      &tests_utraits_positive_and_negative },
+                      &hu_run<&tests_utraits_positive_and_negative> },
                     { "tests_utraits_composites_reachable",
                       "the composite classifiers and the summary class "
                       "template are reachable.",
-                      &tests_utraits_composites_reachable },
+                      &hu_run<&tests_utraits_composites_reachable> },
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
                     { "tests_utraits_concepts_reachable",
                       "the C++20 concept layer is reachable and agrees with "
                       "the traits.",
-                      &tests_utraits_concepts_reachable },
+                      &hu_run<&tests_utraits_concepts_reachable> },
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
                 }
             },
@@ -242,19 +270,19 @@ dt::DModuleSpec threadsafe_spec()
                     { "tests_uprod_atomic_size",
                       "DAtomicSize is reachable and its load/store/fetch_add "
                       "interface works.",
-                      &tests_uprod_atomic_size },
+                      &hu_run<&tests_uprod_atomic_size> },
                     { "tests_uprod_exclusive_lock_policy",
                       "DExclusiveLockPolicy exposes its mutex and lock types "
                       "and its policy flags.",
-                      &tests_uprod_exclusive_lock_policy },
+                      &hu_run<&tests_uprod_exclusive_lock_policy> },
                     { "tests_uprod_condvar_and_once",
                       "DPortableCondvar and DPortableOnce are reachable and "
                       "usable.",
-                      &tests_uprod_condvar_and_once },
+                      &hu_run<&tests_uprod_condvar_and_once> },
                     { "tests_uprod_thread_helpers",
                       "the portable thread yield and hardware-concurrency "
                       "helpers are reachable.",
-                      &tests_uprod_thread_helpers },
+                      &hu_run<&tests_uprod_thread_helpers> },
                 }
             },
             dt::DBlockSpec{
@@ -264,19 +292,19 @@ dt::DModuleSpec threadsafe_spec()
                     { "tests_uintegration_thread_and_sync",
                       "a thread group coordinated by a latch completes "
                       "cleanly.",
-                      &tests_uintegration_thread_and_sync },
+                      &hu_run<&tests_uintegration_thread_and_sync> },
                     { "tests_uintegration_concurrent_and_invariant",
                       "an invariant guard observes a concurrent run without "
                       "violations.",
-                      &tests_uintegration_concurrent_and_invariant },
+                      &hu_run<&tests_uintegration_concurrent_and_invariant> },
                     { "tests_uintegration_stress_over_concurrent",
                       "a stress run reports through the concurrent run report "
                       "it wraps.",
-                      &tests_uintegration_stress_over_concurrent },
+                      &hu_run<&tests_uintegration_stress_over_concurrent> },
                     { "tests_uintegration_race_over_concurrent",
                       "a race probe drives the concurrent runner and finds no "
                       "evidence on correct code.",
-                      &tests_uintegration_race_over_concurrent },
+                      &hu_run<&tests_uintegration_race_over_concurrent> },
                 }
             },
         }

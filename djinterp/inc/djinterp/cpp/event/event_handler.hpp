@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/event/event_handler.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -366,8 +366,7 @@ NS_INTERNAL
              typename... Args>
     struct handler_nothrow_helper<
         typename std::enable_if<
-            noexcept(
-                std::declval<Callable&>()(std::declval<Args>()...))
+            noexcept(std::declval<Callable&>()(std::declval<Args>()...))
         >::type,
         Callable,
         std::tuple<Args...>>

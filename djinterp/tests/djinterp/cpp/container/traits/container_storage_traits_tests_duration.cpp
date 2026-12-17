@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]               container_storage_traits_tests_duration.cpp
 *
-*   Section II - storage_duration_of, the siting classifier, across all four
+*   Section 2 - storage_duration_of, the siting classifier, across all four
 * sitings and both resolution paths.  Shape inference feeds make_storage_duration
 * (static-only -> static, dynamic-only -> dynamic, BOTH -> hybrid, NEITHER ->
 * unknown); an opt-in storage_duration_category overrides it entirely.
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_storage_traits_tests_duration.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

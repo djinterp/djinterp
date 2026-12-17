@@ -94,11 +94,11 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"             // framework root
-#include "../../text/text_align.h"      // dj_text_align
-#include "./pdf_primitives.h"           // dj_pdf_font, dj_pdf_color, ...
-#include "./pdf_document.h"             // dj_pdf_document, dj_pdf_backend
-#include "./pdf_builtin_writer.h"       // dj_pdf_builtin
+#include "../../djinterp.h"         // framework root
+#include "../../text/text_align.h"  // dj_text_align
+#include "./pdf_primitives.h"       // dj_pdf_font, dj_pdf_color, ...
+#include "./pdf_document.h"         // dj_pdf_document, dj_pdf_backend
+#include "./pdf_builtin_writer.h"   // dj_pdf_builtin
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 

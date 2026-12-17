@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/text/number_to_string_la.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_la.h"  // corresponding header
 // std
@@ -40,7 +40,7 @@ enum
     NTS_LA_GENDER_NEUTER = 1
 };
 
-static const struct dj_nts_la_word UNITS_MASC[] =
+static const struct dj_nts_la_word dj_internal_units_masc[] =
 {
     D_INTERNAL_NTS_LA_WORD("nihil"),
     D_INTERNAL_NTS_LA_WORD("unus"),
@@ -54,7 +54,7 @@ static const struct dj_nts_la_word UNITS_MASC[] =
     D_INTERNAL_NTS_LA_WORD("novem")
 };
 
-static const struct dj_nts_la_word UNITS_NEUTER[] =
+static const struct dj_nts_la_word dj_internal_units_neuter[] =
 {
     D_INTERNAL_NTS_LA_WORD("nihil"),
     D_INTERNAL_NTS_LA_WORD("unum"),
@@ -68,7 +68,7 @@ static const struct dj_nts_la_word UNITS_NEUTER[] =
     D_INTERNAL_NTS_LA_WORD("novem")
 };
 
-static const struct dj_nts_la_word UNIT_ORDINALS[] =
+static const struct dj_nts_la_word dj_internal_unit_ordinals[] =
 {
     D_INTERNAL_NTS_LA_WORD("nullesimus"),
     D_INTERNAL_NTS_LA_WORD("primus"),
@@ -82,7 +82,7 @@ static const struct dj_nts_la_word UNIT_ORDINALS[] =
     D_INTERNAL_NTS_LA_WORD("nonus")
 };
 
-static const struct dj_nts_la_word TEENS[] =
+static const struct dj_nts_la_word dj_internal_teens[] =
 {
     D_INTERNAL_NTS_LA_WORD("decem"),
     D_INTERNAL_NTS_LA_WORD("undecim"),
@@ -96,7 +96,7 @@ static const struct dj_nts_la_word TEENS[] =
     D_INTERNAL_NTS_LA_WORD("undeviginti")
 };
 
-static const struct dj_nts_la_word TEEN_ORDINALS[] =
+static const struct dj_nts_la_word dj_internal_teen_ordinals[] =
 {
     D_INTERNAL_NTS_LA_WORD("decimus"),
     D_INTERNAL_NTS_LA_WORD("undecimus"),
@@ -110,7 +110,7 @@ static const struct dj_nts_la_word TEEN_ORDINALS[] =
     D_INTERNAL_NTS_LA_WORD("undevicesimus")
 };
 
-static const struct dj_nts_la_word TENS[] =
+static const struct dj_nts_la_word dj_internal_tens[] =
 {
     D_INTERNAL_NTS_LA_WORD(""),
     D_INTERNAL_NTS_LA_WORD(""),
@@ -124,7 +124,7 @@ static const struct dj_nts_la_word TENS[] =
     D_INTERNAL_NTS_LA_WORD("nonaginta")
 };
 
-static const struct dj_nts_la_word TENS_ORDINALS[] =
+static const struct dj_nts_la_word dj_internal_tens_ordinals[] =
 {
     D_INTERNAL_NTS_LA_WORD(""),
     D_INTERNAL_NTS_LA_WORD(""),
@@ -138,7 +138,7 @@ static const struct dj_nts_la_word TENS_ORDINALS[] =
     D_INTERNAL_NTS_LA_WORD("nonagesimus")
 };
 
-static const struct dj_nts_la_word HUNDREDS_MASC[] =
+static const struct dj_nts_la_word dj_internal_hundreds_masc[] =
 {
     D_INTERNAL_NTS_LA_WORD(""),
     D_INTERNAL_NTS_LA_WORD("centum"),
@@ -152,7 +152,7 @@ static const struct dj_nts_la_word HUNDREDS_MASC[] =
     D_INTERNAL_NTS_LA_WORD("nongenti")
 };
 
-static const struct dj_nts_la_word HUNDREDS_NEUTER[] =
+static const struct dj_nts_la_word dj_internal_hundreds_neuter[] =
 {
     D_INTERNAL_NTS_LA_WORD(""),
     D_INTERNAL_NTS_LA_WORD("centum"),
@@ -166,7 +166,7 @@ static const struct dj_nts_la_word HUNDREDS_NEUTER[] =
     D_INTERNAL_NTS_LA_WORD("nongenta")
 };
 
-static const struct dj_nts_la_word HUNDRED_ORDINALS[] =
+static const struct dj_nts_la_word dj_internal_hundred_ordinals[] =
 {
     D_INTERNAL_NTS_LA_WORD(""),
     D_INTERNAL_NTS_LA_WORD("centesimus"),
@@ -180,7 +180,7 @@ static const struct dj_nts_la_word HUNDRED_ORDINALS[] =
     D_INTERNAL_NTS_LA_WORD("nongentesimus")
 };
 
-static const struct dj_nts_la_word ADVERB_UNITS[] =
+static const struct dj_nts_la_word dj_internal_adverb_units[] =
 {
     D_INTERNAL_NTS_LA_WORD(""),
     D_INTERNAL_NTS_LA_WORD("semel"),
@@ -194,7 +194,7 @@ static const struct dj_nts_la_word ADVERB_UNITS[] =
     D_INTERNAL_NTS_LA_WORD("novies")
 };
 
-static const struct dj_nts_la_word ADVERB_TEENS[] =
+static const struct dj_nts_la_word dj_internal_adverb_teens[] =
 {
     D_INTERNAL_NTS_LA_WORD("decies"),
     D_INTERNAL_NTS_LA_WORD("undecies"),
@@ -208,7 +208,7 @@ static const struct dj_nts_la_word ADVERB_TEENS[] =
     D_INTERNAL_NTS_LA_WORD("undevicies")
 };
 
-static const struct dj_nts_la_word ADVERB_TENS[] =
+static const struct dj_nts_la_word dj_internal_adverb_tens[] =
 {
     D_INTERNAL_NTS_LA_WORD(""),
     D_INTERNAL_NTS_LA_WORD(""),
@@ -222,7 +222,7 @@ static const struct dj_nts_la_word ADVERB_TENS[] =
     D_INTERNAL_NTS_LA_WORD("nonagies")
 };
 
-static const struct dj_nts_la_word ADVERB_HUNDREDS[] =
+static const struct dj_nts_la_word dj_internal_adverb_hundreds[] =
 {
     D_INTERNAL_NTS_LA_WORD(""),
     D_INTERNAL_NTS_LA_WORD("centies"),
@@ -245,7 +245,7 @@ static const struct dj_nts_la_word ADVERB_HUNDREDS[] =
  */
 static
 size_t
-nts_la_whole_utf8(
+d_internal_whole_utf8(
     const char* _s,
     size_t      _len
 )
@@ -300,7 +300,7 @@ nts_la_whole_utf8(
  */
 static
 void
-nts_la_term(
+d_internal_term(
     char*  _dst,
     size_t _dst_cap,
     size_t _total
@@ -318,8 +318,8 @@ nts_la_term(
     }
     else
     {
-        size_t end = nts_la_whole_utf8(_dst,
-                                       _dst_cap - 1u);
+        size_t end = d_internal_whole_utf8(_dst,
+                                           _dst_cap - 1u);
 
         _dst[end] = '\0';
     }
@@ -342,7 +342,7 @@ nts_la_term(
  */
 static
 void
-nts_la_put_mem(
+d_internal_put_mem(
     char*       _dst,
     size_t      _dst_cap,
     size_t*     _total,
@@ -381,18 +381,18 @@ nts_la_put_mem(
  */
 static
 void
-nts_la_put_word(
+d_internal_put_word(
     char*                 _dst,
     size_t                _dst_cap,
     size_t*               _total,
     struct dj_nts_la_word _w
 )
 {
-    nts_la_put_mem(_dst,
-                   _dst_cap,
-                   _total,
-                   _w.s,
-                   _w.len);
+    d_internal_put_mem(_dst,
+                       _dst_cap,
+                       _total,
+                       _w.s,
+                       _w.len);
 
     return;
 }
@@ -408,7 +408,7 @@ nts_la_put_word(
  */
 static
 void
-nts_la_put_char(
+d_internal_put_char(
     char*   _dst,
     size_t  _dst_cap,
     size_t* _total,
@@ -438,16 +438,16 @@ nts_la_put_char(
  */
 static
 void
-nts_la_put_space(
+d_internal_put_space(
     char*   _dst,
     size_t  _dst_cap,
     size_t* _total
 )
 {
-    nts_la_put_char(_dst,
-                    _dst_cap,
-                    _total,
-                    ' ');
+    d_internal_put_char(_dst,
+                        _dst_cap,
+                        _total,
+                        ' ');
 
     return;
 }
@@ -464,7 +464,7 @@ nts_la_put_space(
  */
 static
 void
-nts_la_put_connector(
+d_internal_put_connector(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
@@ -473,17 +473,17 @@ nts_la_put_connector(
 {
     if (_flags & D_NTS_LA_FLAG_COMMAS)
     {
-        nts_la_put_mem(_dst,
-                       _dst_cap,
-                       _total,
-                       ", ",
-                       2u);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           ", ",
+                           2u);
     }
     else
     {
-        nts_la_put_space(_dst,
-                         _dst_cap,
-                         _total);
+        d_internal_put_space(_dst,
+                             _dst_cap,
+                             _total);
     }
 
     return;
@@ -500,7 +500,7 @@ nts_la_put_connector(
  */
 static
 uint64_t
-nts_la_abs_i64(
+d_internal_abs_i64(
     int64_t _value
 )
 {
@@ -518,13 +518,13 @@ nts_la_abs_i64(
  */
 static
 struct dj_nts_la_word
-nts_la_unit_cardinal(
+d_internal_unit_cardinal(
     unsigned _value,
     unsigned _gender
 )
 {
-    return (_gender == NTS_LA_GENDER_NEUTER) ? UNITS_NEUTER[_value]
-                                             : UNITS_MASC[_value];
+    return (_gender == NTS_LA_GENDER_NEUTER) ? dj_internal_units_neuter[_value]
+                                             : dj_internal_units_masc[_value];
 }
 
 /**
@@ -536,13 +536,14 @@ nts_la_unit_cardinal(
  */
 static
 struct dj_nts_la_word
-nts_la_hundred_cardinal(
+d_internal_hundred_cardinal(
     unsigned _value,
     unsigned _gender
 )
 {
-    return (_gender == NTS_LA_GENDER_NEUTER) ? HUNDREDS_NEUTER[_value]
-                                             : HUNDREDS_MASC[_value];
+    return (_gender == NTS_LA_GENDER_NEUTER)
+               ? dj_internal_hundreds_neuter[_value]
+               : dj_internal_hundreds_masc[_value];
 }
 
 /**
@@ -562,7 +563,7 @@ nts_la_hundred_cardinal(
  */
 static
 void
-nts_la_format_cardinal_lt1000(
+d_internal_format_cardinal_lt1000(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
@@ -571,101 +572,96 @@ nts_la_format_cardinal_lt1000(
     unsigned _flags
 )
 {
-    unsigned hundreds;
-    unsigned rem;
-    unsigned tens;
-    unsigned ones;
-
     // 0 to 9, "nihil" for 0
     if (_value < 10u)
     {
-        nts_la_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        nts_la_unit_cardinal(_value,
-                                             _gender));
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            d_internal_unit_cardinal(_value,
+                                                     _gender));
 
         return;
     }
 
     if (_value < 20u)
     {
-        nts_la_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        TEENS[_value - 10u]);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_teens[_value - 10u]);
 
         return;
     }
 
     if (_value < 100u)
     {
-        tens = _value / 10u;
-        ones = _value % 10u;
+        unsigned tens = _value / 10u;
+        unsigned ones = _value % 10u;
 
-        nts_la_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        TENS[tens]);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_tens[tens]);
         if (ones != 0u)
         {
             if (_flags & D_NTS_LA_FLAG_ET)
             {
-                nts_la_put_mem(_dst,
-                               _dst_cap,
-                               _total,
-                               " et ",
-                               4u);
+                d_internal_put_mem(_dst,
+                                   _dst_cap,
+                                   _total,
+                                   " et ",
+                                   4u);
             }
             else
             {
-                nts_la_put_space(_dst,
-                                 _dst_cap,
-                                 _total);
+                d_internal_put_space(_dst,
+                                     _dst_cap,
+                                     _total);
             }
 
-            nts_la_put_word(_dst,
-                            _dst_cap,
-                            _total,
-                            nts_la_unit_cardinal(ones,
-                                                 _gender));
+            d_internal_put_word(_dst,
+                                _dst_cap,
+                                _total,
+                                d_internal_unit_cardinal(ones,
+                                                         _gender));
         }
 
         return;
     }
 
-    hundreds = _value / 100u;
-    rem = _value % 100u;
+    unsigned hundreds = _value / 100u;
+    unsigned rem      = _value % 100u;
 
-    nts_la_put_word(_dst,
-                    _dst_cap,
-                    _total,
-                    nts_la_hundred_cardinal(hundreds,
-                                            _gender));
+    d_internal_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        d_internal_hundred_cardinal(hundreds,
+                                                    _gender));
     if (rem != 0u)
     {
         if ( (_flags & D_NTS_LA_FLAG_ET) &&
              (rem < 10u) )
         {
-            nts_la_put_mem(_dst,
-                           _dst_cap,
-                           _total,
-                           " et ",
-                           4u);
+            d_internal_put_mem(_dst,
+                               _dst_cap,
+                               _total,
+                               " et ",
+                               4u);
         }
         else
         {
-            nts_la_put_space(_dst,
-                             _dst_cap,
-                             _total);
+            d_internal_put_space(_dst,
+                                 _dst_cap,
+                                 _total);
         }
 
-        nts_la_format_cardinal_lt1000(_dst,
-                                      _dst_cap,
-                                      _total,
-                                      rem,
-                                      _gender,
-                                      _flags & ~(unsigned)D_NTS_LA_FLAG_ET);
+        d_internal_format_cardinal_lt1000(_dst,
+                                          _dst_cap,
+                                          _total,
+                                          rem,
+                                          _gender,
+                                          _flags & ~(unsigned)D_NTS_LA_FLAG_ET);
     }
 
     return;
@@ -688,7 +684,7 @@ nts_la_format_cardinal_lt1000(
  */
 static
 void
-nts_la_format_cardinal_recursive(
+d_internal_format_cardinal_recursive(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
@@ -697,45 +693,42 @@ nts_la_format_cardinal_recursive(
     unsigned _flags
 )
 {
-    uint64_t high;
-    unsigned low;
-
     if (_value < 1000u)
     {
-        nts_la_format_cardinal_lt1000(_dst,
-                                      _dst_cap,
-                                      _total,
-                                      (unsigned)_value,
-                                      _gender,
-                                      _flags);
+        d_internal_format_cardinal_lt1000(_dst,
+                                          _dst_cap,
+                                          _total,
+                                          (unsigned)_value,
+                                          _gender,
+                                          _flags);
 
         return;
     }
 
-    high = _value / 1000u;
-    low = (unsigned)(_value % 1000u);
+    uint64_t high = _value / 1000u;
+    unsigned low  = (unsigned)(_value % 1000u);
 
     if (high == 1u)
     {
-        nts_la_put_mem(_dst,
-                       _dst_cap,
-                       _total,
-                       "mille",
-                       5u);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           "mille",
+                           5u);
     }
     else
     {
-        nts_la_format_cardinal_recursive(_dst,
-                                         _dst_cap,
-                                         _total,
-                                         high,
-                                         NTS_LA_GENDER_NEUTER,
-                                         _flags);
-        nts_la_put_mem(_dst,
-                       _dst_cap,
-                       _total,
-                       " milia",
-                       6u);
+        d_internal_format_cardinal_recursive(_dst,
+                                             _dst_cap,
+                                             _total,
+                                             high,
+                                             NTS_LA_GENDER_NEUTER,
+                                             _flags);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           " milia",
+                           6u);
     }
 
     if (low != 0u)
@@ -743,26 +736,26 @@ nts_la_format_cardinal_recursive(
         if ( (_flags & D_NTS_LA_FLAG_ET) &&
              (low < 10u) )
         {
-            nts_la_put_mem(_dst,
-                           _dst_cap,
-                           _total,
-                           " et ",
-                           4u);
+            d_internal_put_mem(_dst,
+                               _dst_cap,
+                               _total,
+                               " et ",
+                               4u);
         }
         else
         {
-            nts_la_put_connector(_dst,
-                                 _dst_cap,
-                                 _total,
-                                 _flags);
+            d_internal_put_connector(_dst,
+                                     _dst_cap,
+                                     _total,
+                                     _flags);
         }
 
-        nts_la_format_cardinal_lt1000(_dst,
-                                      _dst_cap,
-                                      _total,
-                                      low,
-                                      _gender,
-                                      _flags & ~(unsigned)D_NTS_LA_FLAG_ET);
+        d_internal_format_cardinal_lt1000(_dst,
+                                          _dst_cap,
+                                          _total,
+                                          low,
+                                          _gender,
+                                          _flags & ~(unsigned)D_NTS_LA_FLAG_ET);
     }
 
     return;
@@ -780,18 +773,13 @@ nts_la_format_cardinal_recursive(
  */
 static
 void
-nts_la_format_adverb_lt1000(
+d_internal_format_adverb_lt1000(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
     unsigned _value
 )
 {
-    unsigned hundreds;
-    unsigned rem;
-    unsigned tens;
-    unsigned ones;
-
     if (_value == 0u)
     {
         return;
@@ -799,63 +787,63 @@ nts_la_format_adverb_lt1000(
 
     if (_value < 10u)
     {
-        nts_la_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        ADVERB_UNITS[_value]);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_adverb_units[_value]);
 
         return;
     }
 
     if (_value < 20u)
     {
-        nts_la_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        ADVERB_TEENS[_value - 10u]);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_adverb_teens[_value - 10u]);
 
         return;
     }
 
     if (_value < 100u)
     {
-        tens = _value / 10u;
-        ones = _value % 10u;
+        unsigned tens = _value / 10u;
+        unsigned ones = _value % 10u;
 
-        nts_la_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        ADVERB_TENS[tens]);
-        if (ones != 0u)
-        {
-            nts_la_put_space(_dst,
-                             _dst_cap,
-                             _total);
-            nts_la_put_word(_dst,
+        d_internal_put_word(_dst,
                             _dst_cap,
                             _total,
-                            ADVERB_UNITS[ones]);
+                            dj_internal_adverb_tens[tens]);
+        if (ones != 0u)
+        {
+            d_internal_put_space(_dst,
+                                 _dst_cap,
+                                 _total);
+            d_internal_put_word(_dst,
+                                _dst_cap,
+                                _total,
+                                dj_internal_adverb_units[ones]);
         }
 
         return;
     }
 
-    hundreds = _value / 100u;
-    rem = _value % 100u;
+    unsigned hundreds = _value / 100u;
+    unsigned rem      = _value % 100u;
 
-    nts_la_put_word(_dst,
-                    _dst_cap,
-                    _total,
-                    ADVERB_HUNDREDS[hundreds]);
+    d_internal_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        dj_internal_adverb_hundreds[hundreds]);
     if (rem != 0u)
     {
-        nts_la_put_space(_dst,
-                         _dst_cap,
-                         _total);
-        nts_la_format_adverb_lt1000(_dst,
-                                    _dst_cap,
-                                    _total,
-                                    rem);
+        d_internal_put_space(_dst,
+                             _dst_cap,
+                             _total);
+        d_internal_format_adverb_lt1000(_dst,
+                                        _dst_cap,
+                                        _total,
+                                        rem);
     }
 
     return;
@@ -875,16 +863,13 @@ nts_la_format_adverb_lt1000(
  */
 static
 void
-nts_la_format_adverb_recursive(
+d_internal_format_adverb_recursive(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
     uint64_t _value
 )
 {
-    uint64_t high;
-    unsigned low;
-
     if (_value == 0u)
     {
         return;
@@ -892,47 +877,47 @@ nts_la_format_adverb_recursive(
 
     if (_value < 1000u)
     {
-        nts_la_format_adverb_lt1000(_dst,
-                                    _dst_cap,
-                                    _total,
-                                    (unsigned)_value);
+        d_internal_format_adverb_lt1000(_dst,
+                                        _dst_cap,
+                                        _total,
+                                        (unsigned)_value);
 
         return;
     }
 
-    high = _value / 1000u;
-    low = (unsigned)(_value % 1000u);
+    uint64_t high = _value / 1000u;
+    unsigned low  = (unsigned)(_value % 1000u);
 
     if (high == 1u)
     {
-        nts_la_put_mem(_dst,
-                       _dst_cap,
-                       _total,
-                       "millies",
-                       7u);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           "millies",
+                           7u);
     }
     else
     {
-        nts_la_format_adverb_recursive(_dst,
-                                       _dst_cap,
-                                       _total,
-                                       high);
-        nts_la_put_mem(_dst,
-                       _dst_cap,
-                       _total,
-                       " millies",
-                       8u);
+        d_internal_format_adverb_recursive(_dst,
+                                           _dst_cap,
+                                           _total,
+                                           high);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           " millies",
+                           8u);
     }
 
     if (low != 0u)
     {
-        nts_la_put_space(_dst,
-                         _dst_cap,
-                         _total);
-        nts_la_format_adverb_lt1000(_dst,
-                                    _dst_cap,
-                                    _total,
-                                    low);
+        d_internal_put_space(_dst,
+                             _dst_cap,
+                             _total);
+        d_internal_format_adverb_lt1000(_dst,
+                                        _dst_cap,
+                                        _total,
+                                        low);
     }
 
     return;
@@ -950,87 +935,82 @@ nts_la_format_adverb_recursive(
  */
 static
 void
-nts_la_format_ordinal_lt1000(
+d_internal_format_ordinal_lt1000(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
     unsigned _value
 )
 {
-    unsigned hundreds;
-    unsigned rem;
-    unsigned tens;
-    unsigned ones;
-
     if (_value == 0u)
     {
-        nts_la_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        UNIT_ORDINALS[0]);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_unit_ordinals[0]);
 
         return;
     }
 
     if (_value < 10u)
     {
-        nts_la_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        UNIT_ORDINALS[_value]);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_unit_ordinals[_value]);
 
         return;
     }
 
     if (_value < 20u)
     {
-        nts_la_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        TEEN_ORDINALS[_value - 10u]);
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_teen_ordinals[_value - 10u]);
 
         return;
     }
 
     if (_value < 100u)
     {
-        tens = _value / 10u;
-        ones = _value % 10u;
+        unsigned tens = _value / 10u;
+        unsigned ones = _value % 10u;
 
-        nts_la_put_word(_dst,
-                        _dst_cap,
-                        _total,
-                        TENS_ORDINALS[tens]);
-        if (ones != 0u)
-        {
-            nts_la_put_space(_dst,
-                             _dst_cap,
-                             _total);
-            nts_la_put_word(_dst,
+        d_internal_put_word(_dst,
                             _dst_cap,
                             _total,
-                            UNIT_ORDINALS[ones]);
+                            dj_internal_tens_ordinals[tens]);
+        if (ones != 0u)
+        {
+            d_internal_put_space(_dst,
+                                 _dst_cap,
+                                 _total);
+            d_internal_put_word(_dst,
+                                _dst_cap,
+                                _total,
+                                dj_internal_unit_ordinals[ones]);
         }
 
         return;
     }
 
-    hundreds = _value / 100u;
-    rem = _value % 100u;
+    unsigned hundreds = _value / 100u;
+    unsigned rem      = _value % 100u;
 
-    nts_la_put_word(_dst,
-                    _dst_cap,
-                    _total,
-                    HUNDRED_ORDINALS[hundreds]);
+    d_internal_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        dj_internal_hundred_ordinals[hundreds]);
     if (rem != 0u)
     {
-        nts_la_put_space(_dst,
-                         _dst_cap,
-                         _total);
-        nts_la_format_ordinal_lt1000(_dst,
-                                     _dst_cap,
-                                     _total,
-                                     rem);
+        d_internal_put_space(_dst,
+                             _dst_cap,
+                             _total);
+        d_internal_format_ordinal_lt1000(_dst,
+                                         _dst_cap,
+                                         _total,
+                                         rem);
     }
 
     return;
@@ -1050,59 +1030,56 @@ nts_la_format_ordinal_lt1000(
  */
 static
 void
-nts_la_format_ordinal_recursive(
+d_internal_format_ordinal_recursive(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
     uint64_t _value
 )
 {
-    uint64_t thousands;
-    unsigned rem;
-
     if (_value < 1000u)
     {
-        nts_la_format_ordinal_lt1000(_dst,
-                                     _dst_cap,
-                                     _total,
-                                     (unsigned)_value);
+        d_internal_format_ordinal_lt1000(_dst,
+                                         _dst_cap,
+                                         _total,
+                                         (unsigned)_value);
 
         return;
     }
 
-    thousands = _value / 1000u;
-    rem = (unsigned)(_value % 1000u);
+    uint64_t thousands = _value / 1000u;
+    unsigned rem       = (unsigned)(_value % 1000u);
 
     if (thousands == 1u)
     {
-        nts_la_put_mem(_dst,
-                       _dst_cap,
-                       _total,
-                       "millesimus",
-                       10u);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           "millesimus",
+                           10u);
     }
     else
     {
-        nts_la_format_adverb_recursive(_dst,
-                                       _dst_cap,
-                                       _total,
-                                       thousands);
-        nts_la_put_mem(_dst,
-                       _dst_cap,
-                       _total,
-                       " millesimus",
-                       11u);
+        d_internal_format_adverb_recursive(_dst,
+                                           _dst_cap,
+                                           _total,
+                                           thousands);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           " millesimus",
+                           11u);
     }
 
     if (rem != 0u)
     {
-        nts_la_put_space(_dst,
-                         _dst_cap,
-                         _total);
-        nts_la_format_ordinal_lt1000(_dst,
-                                     _dst_cap,
-                                     _total,
-                                     rem);
+        d_internal_put_space(_dst,
+                             _dst_cap,
+                             _total);
+        d_internal_format_ordinal_lt1000(_dst,
+                                         _dst_cap,
+                                         _total,
+                                         rem);
     }
 
     return;
@@ -1120,7 +1097,7 @@ nts_la_format_ordinal_recursive(
  */
 static
 size_t
-nts_la_cardinal_i64_raw(
+d_internal_cardinal_i64_raw(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -1128,26 +1105,26 @@ nts_la_cardinal_i64_raw(
 )
 {
     size_t total = 0u;
-    uint64_t mag = nts_la_abs_i64(_value);
+    uint64_t mag = d_internal_abs_i64(_value);
 
     if (_value < 0)
     {
-        nts_la_put_mem(_dst,
-                       _dst_cap,
-                       &total,
-                       "minus ",
-                       6u);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           &total,
+                           "minus ",
+                           6u);
     }
 
-    nts_la_format_cardinal_recursive(_dst,
-                                     _dst_cap,
-                                     &total,
-                                     mag,
-                                     NTS_LA_GENDER_MASC,
-                                     _flags);
-    nts_la_term(_dst,
-                _dst_cap,
-                total);
+    d_internal_format_cardinal_recursive(_dst,
+                                         _dst_cap,
+                                         &total,
+                                         mag,
+                                         NTS_LA_GENDER_MASC,
+                                         _flags);
+    d_internal_term(_dst,
+                    _dst_cap,
+                    total);
 
     return total;
 }
@@ -1164,7 +1141,7 @@ nts_la_cardinal_i64_raw(
  */
 static
 size_t
-nts_la_ordinal_i64_raw(
+d_internal_ordinal_i64_raw(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -1172,32 +1149,32 @@ nts_la_ordinal_i64_raw(
 )
 {
     size_t total = 0u;
-    uint64_t mag = nts_la_abs_i64(_value);
+    uint64_t mag = d_internal_abs_i64(_value);
     (void)_flags;
 
     if (_value < 0)
     {
-        nts_la_put_mem(_dst,
-                       _dst_cap,
-                       &total,
-                       "minus ",
-                       6u);
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           &total,
+                           "minus ",
+                           6u);
     }
 
-    nts_la_format_ordinal_recursive(_dst,
-                                    _dst_cap,
-                                    &total,
-                                    mag);
-    nts_la_term(_dst,
-                _dst_cap,
-                total);
+    d_internal_format_ordinal_recursive(_dst,
+                                        _dst_cap,
+                                        &total,
+                                        mag);
+    d_internal_term(_dst,
+                    _dst_cap,
+                    total);
 
     return total;
 }
 
-// nts_la_program
+// dj_internal_program
 //   the program's flags, D_NTS_LA_FLAGS_PROGRAM's: the knob's until set.
-static unsigned nts_la_program = (unsigned)D_CFG_NTS_LA_FLAGS;
+static unsigned dj_internal_program = (unsigned)D_CFG_NTS_LA_FLAGS;
 
 // D_INTERNAL_NTS_LA_FLAGS_OWN
 //   constant: the module's own flags, the ones the program's flags keep.
@@ -1213,42 +1190,43 @@ static unsigned nts_la_program = (unsigned)D_CFG_NTS_LA_FLAGS;
  */
 static
 unsigned
-nts_la_flags(
+d_internal_flags(
     unsigned _flags
 )
 {
-    return (_flags & D_NTS_LA_FLAGS_PROGRAM) ? nts_la_program : _flags;
+    return (_flags & D_NTS_LA_FLAGS_PROGRAM) ? dj_internal_program : _flags;
 }
 
 /*
 nts_la_program_flags
-  Reads nts_la_program, the file's one copy of them; nothing locks it, as the
-header warns.
+  Reads dj_internal_program, the file's one copy of them; nothing locks it, as
+the header warns.
 */
 unsigned
 nts_la_program_flags(void)
 {
-    return nts_la_program;
+    return dj_internal_program;
 }
 
 /*
 nts_la_set_program_flags
   Keeps only the module's own flags, D_INTERNAL_NTS_LA_FLAGS_OWN, so a flag of
-another module, or D_NTS_LA_FLAGS_PROGRAM itself, never reaches nts_la_program.
+another module, or D_NTS_LA_FLAGS_PROGRAM itself, never reaches
+dj_internal_program.
 */
 void
 nts_la_set_program_flags(
     unsigned _flags
 )
 {
-    nts_la_program = _flags & D_INTERNAL_NTS_LA_FLAGS_OWN;
+    dj_internal_program = _flags & D_INTERNAL_NTS_LA_FLAGS_OWN;
 
     return;
 }
 
 /*
 nts_la_cardinal_i64
-  Resolves D_NTS_LA_FLAGS_PROGRAM, then writes with nts_la_cardinal_i64_raw.
+  Resolves D_NTS_LA_FLAGS_PROGRAM, then writes with d_internal_cardinal_i64_raw.
 */
 size_t
 nts_la_cardinal_i64(
@@ -1258,15 +1236,15 @@ nts_la_cardinal_i64(
     unsigned _flags
 )
 {
-    return nts_la_cardinal_i64_raw(_dst,
-                                   _dst_cap,
-                                   _value,
-                                   nts_la_flags(_flags));
+    return d_internal_cardinal_i64_raw(_dst,
+                                       _dst_cap,
+                                       _value,
+                                       d_internal_flags(_flags));
 }
 
 /*
 nts_la_ordinal_i64
-  Resolves D_NTS_LA_FLAGS_PROGRAM, then writes with nts_la_ordinal_i64_raw.
+  Resolves D_NTS_LA_FLAGS_PROGRAM, then writes with d_internal_ordinal_i64_raw.
 */
 size_t
 nts_la_ordinal_i64(
@@ -1276,19 +1254,19 @@ nts_la_ordinal_i64(
     unsigned _flags
 )
 {
-    return nts_la_ordinal_i64_raw(_dst,
-                                  _dst_cap,
-                                  _value,
-                                  nts_la_flags(_flags));
+    return d_internal_ordinal_i64_raw(_dst,
+                                      _dst_cap,
+                                      _value,
+                                      d_internal_flags(_flags));
 }
 
-// ROMAN
+// dj_internal_roman
 //   constant: the standard numerals, M for 1000 down to I.
 static const struct
 {
     uint64_t    value;
     const char* numerals;
-} ROMAN[] =
+} dj_internal_roman[] =
 {
     { UINT64_C(1000), "M" },
     { UINT64_C(900),  "CM" },
@@ -1305,7 +1283,7 @@ static const struct
     { UINT64_C(1),    "I" }
 };
 
-// APOSTROPHUS
+// dj_internal_apostrophus
 //   constant: the apostrophus's signs, in thousands: U+2188 for 100, U+2187
 // for 50, U+2182 for 10, U+2181 for 5 and U+2180 for 1, subtracting as the
 // standard numerals do.
@@ -1313,7 +1291,7 @@ static const struct
 {
     uint64_t    thousands;
     const char* signs;
-} APOSTROPHUS[] =
+} dj_internal_apostrophus[] =
 {
     { UINT64_C(100), "\xE2\x86\x88" },
     { UINT64_C(90),  "\xE2\x86\x82\xE2\x86\x88" },
@@ -1326,9 +1304,9 @@ static const struct
     { UINT64_C(1),   "\xE2\x86\x80" }
 };
 
-// nts_la_large_program
+// dj_internal_large_program
 //   the program's forms past 3999: the knobs' until set.
-static struct dj_nts_la_large nts_la_large_program =
+static struct dj_nts_la_large dj_internal_large_program =
 {
     D_CFG_NTS_LA_LARGE,
     D_CFG_NTS_LA_LARGE_FALLBACK,
@@ -1343,7 +1321,7 @@ static struct dj_nts_la_large nts_la_large_program =
  */
 static
 int
-nts_la_form_ok(
+d_internal_form_ok(
     int _form
 )
 {
@@ -1360,7 +1338,7 @@ nts_la_form_ok(
  */
 static
 int
-nts_la_fallback_ok(
+d_internal_fallback_ok(
     int _form
 )
 {
@@ -1376,7 +1354,7 @@ nts_la_fallback_ok(
  */
 static
 int
-nts_la_m_limit_ok(
+d_internal_m_limit_ok(
     unsigned _m_limit
 )
 {
@@ -1397,7 +1375,7 @@ nts_la_m_limit_ok(
  */
 static
 void
-nts_la_resolve(
+d_internal_resolve(
     unsigned                      _flags,
     const struct dj_nts_la_large* _large,
     struct dj_nts_la_large*       _out
@@ -1406,14 +1384,14 @@ nts_la_resolve(
     const int form     = (int)((_flags >> 4) & 7u);
     const int fallback = (int)((_flags >> 8) & 7u);
 
-    *_out = nts_la_large_program;
+    *_out = dj_internal_large_program;
 
-    if (nts_la_form_ok(form))
+    if (d_internal_form_ok(form))
     {
         _out->form = form;
     }
 
-    if (nts_la_fallback_ok(fallback))
+    if (d_internal_fallback_ok(fallback))
     {
         _out->fallback = fallback;
     }
@@ -1423,17 +1401,17 @@ nts_la_resolve(
         return;
     }
 
-    if (nts_la_form_ok(_large->form))
+    if (d_internal_form_ok(_large->form))
     {
         _out->form = _large->form;
     }
 
-    if (nts_la_fallback_ok(_large->fallback))
+    if (d_internal_fallback_ok(_large->fallback))
     {
         _out->fallback = _large->fallback;
     }
 
-    if (nts_la_m_limit_ok(_large->m_limit))
+    if (d_internal_m_limit_ok(_large->m_limit))
     {
         _out->m_limit = _large->m_limit;
     }
@@ -1454,7 +1432,7 @@ nts_la_resolve(
  */
 static
 void
-nts_la_put_roman(
+d_internal_put_roman(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
@@ -1462,33 +1440,33 @@ nts_la_put_roman(
     int      _overline
 )
 {
-    unsigned i;
-
-    for (i = 0u; i < (unsigned)(sizeof(ROMAN) /
-                                sizeof(ROMAN[0])); ++i)
+    for (unsigned i = 0u;
+         i < (unsigned)(sizeof(dj_internal_roman) /
+                        sizeof(dj_internal_roman[0]));
+         ++i)
     {
-        while (_mag >= ROMAN[i].value)
+        while (_mag >= dj_internal_roman[i].value)
         {
-            const char* c = ROMAN[i].numerals;
+            const char* c = dj_internal_roman[i].numerals;
 
             for (; *c != '\0'; ++c)
             {
-                nts_la_put_char(_dst,
-                                _dst_cap,
-                                _total,
+                d_internal_put_char(_dst,
+                                    _dst_cap,
+                                    _total,
                                 *c);
 
                 if (_overline)
                 {
-                    nts_la_put_mem(_dst,
-                                   _dst_cap,
-                                   _total,
-                                   "\xCC\x85",
-                                   2u);
+                    d_internal_put_mem(_dst,
+                                       _dst_cap,
+                                       _total,
+                                       "\xCC\x85",
+                                       2u);
                 }
             }
 
-            _mag -= ROMAN[i].value;
+            _mag -= dj_internal_roman[i].value;
         }
     }
 
@@ -1510,7 +1488,7 @@ nts_la_put_roman(
  */
 static
 void
-nts_la_put_thousands(
+d_internal_put_thousands(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
@@ -1518,32 +1496,32 @@ nts_la_put_thousands(
     int      _form
 )
 {
-    unsigned i;
-
     if (_form == D_NTS_LA_LARGE_VINCULUM)
     {
-        nts_la_put_roman(_dst,
-                         _dst_cap,
-                         _total,
-                         _thousands,
-                         1);
+        d_internal_put_roman(_dst,
+                             _dst_cap,
+                             _total,
+                             _thousands,
+                             1);
 
         return;
     }
 
     if (_form == D_NTS_LA_LARGE_APOSTROPHUS)
     {
-        for (i = 0u; i < (unsigned)(sizeof(APOSTROPHUS) /
-                                    sizeof(APOSTROPHUS[0])); ++i)
+        for (unsigned i = 0u;
+             i < (unsigned)(sizeof(dj_internal_apostrophus) /
+                            sizeof(dj_internal_apostrophus[0]));
+             ++i)
         {
-            while (_thousands >= APOSTROPHUS[i].thousands)
+            while (_thousands >= dj_internal_apostrophus[i].thousands)
             {
-                nts_la_put_mem(_dst,
-                               _dst_cap,
-                               _total,
-                               APOSTROPHUS[i].signs,
-                               strlen(APOSTROPHUS[i].signs));
-                _thousands -= APOSTROPHUS[i].thousands;
+                d_internal_put_mem(_dst,
+                                   _dst_cap,
+                                   _total,
+                                   dj_internal_apostrophus[i].signs,
+                                   strlen(dj_internal_apostrophus[i].signs));
+                _thousands -= dj_internal_apostrophus[i].thousands;
             }
         }
 
@@ -1552,10 +1530,10 @@ nts_la_put_thousands(
 
     for (; _thousands != 0u; --_thousands)
     {
-        nts_la_put_char(_dst,
-                        _dst_cap,
-                        _total,
-                        'M');
+        d_internal_put_char(_dst,
+                            _dst_cap,
+                            _total,
+                            'M');
     }
 
     return;
@@ -1572,16 +1550,16 @@ nts_la_put_thousands(
  */
 static
 void
-nts_la_put_digits(
+d_internal_put_digits(
     char*    _dst,
     size_t   _dst_cap,
     size_t*  _total,
     uint64_t _mag
 )
 {
-    char     digits[20];
     unsigned count = 0u;
 
+    char digits[20] = { 0 };
     do
     {
         digits[count++] = (char)('0' + (int)(_mag % 10u));
@@ -1590,10 +1568,10 @@ nts_la_put_digits(
 
     while (count != 0u)
     {
-        nts_la_put_char(_dst,
-                        _dst_cap,
-                        _total,
-                        digits[--count]);
+        d_internal_put_char(_dst,
+                            _dst_cap,
+                            _total,
+                            digits[--count]);
     }
 
     return;
@@ -1615,15 +1593,15 @@ nts_la_ordinal_abbrev_i64_with(
     const struct dj_nts_la_large* _large
 )
 {
-    struct dj_nts_la_large how;
-    size_t                 total     = 0u;
-    const uint64_t         mag       = nts_la_abs_i64(_value);
-    const uint64_t         thousands = mag / 1000u;
-    int                    form      = 0;  // 0: the standard numerals
+    size_t         total     = 0u;
+    const uint64_t mag       = d_internal_abs_i64(_value);
+    const uint64_t thousands = mag / 1000u;
+    int            form      = 0;  // 0: the standard numerals
 
-    nts_la_resolve(nts_la_flags(_flags),
-                   _large,
-                   &how);
+    struct dj_nts_la_large how;  // filled before it is read
+    d_internal_resolve(d_internal_flags(_flags),
+                       _large,
+                       &how);
 
     if (mag > UINT64_C(3999))
     {
@@ -1643,59 +1621,59 @@ nts_la_ordinal_abbrev_i64_with(
 
     if (form == D_NTS_LA_LARGE_REFUSE)
     {
-        nts_la_term(_dst,
-                    _dst_cap,
-                    0u);
+        d_internal_term(_dst,
+                        _dst_cap,
+                        0u);
 
         return 0u;
     }
 
     if (_value < 0)
     {
-        nts_la_put_char(_dst,
-                        _dst_cap,
-                        &total,
-                        '-');
+        d_internal_put_char(_dst,
+                            _dst_cap,
+                            &total,
+                            '-');
     }
 
     // 0 has no numeral: digits, as past the numerals' reach
     if ( (mag == 0u) ||
          (form == D_NTS_LA_LARGE_DIGITS) )
     {
-        nts_la_put_digits(_dst,
-                          _dst_cap,
-                          &total,
-                          mag);
+        d_internal_put_digits(_dst,
+                              _dst_cap,
+                              &total,
+                              mag);
     }
     else if (form == 0)
     {
-        nts_la_put_roman(_dst,
-                         _dst_cap,
-                         &total,
-                         mag,
-                         0);
+        d_internal_put_roman(_dst,
+                             _dst_cap,
+                             &total,
+                             mag,
+                             0);
     }
     else
     {
-        nts_la_put_thousands(_dst,
+        d_internal_put_thousands(_dst,
+                                 _dst_cap,
+                                 &total,
+                                 thousands,
+                                 form);
+        d_internal_put_roman(_dst,
                              _dst_cap,
                              &total,
-                             thousands,
-                             form);
-        nts_la_put_roman(_dst,
-                         _dst_cap,
-                         &total,
-                         mag % 1000u,
-                         0);
+                             mag % 1000u,
+                             0);
     }
 
-    nts_la_put_char(_dst,
+    d_internal_put_char(_dst,
+                        _dst_cap,
+                        &total,
+                        '.');
+    d_internal_term(_dst,
                     _dst_cap,
-                    &total,
-                    '.');
-    nts_la_term(_dst,
-                _dst_cap,
-                total);
+                    total);
 
     return total;
 }
@@ -1722,7 +1700,7 @@ nts_la_ordinal_abbrev_i64(
 
 /*
 nts_la_program_large
-  Copies nts_la_large_program; nothing locks it, as the header warns.
+  Copies dj_internal_large_program; nothing locks it, as the header warns.
 */
 void
 nts_la_program_large(
@@ -1731,7 +1709,7 @@ nts_la_program_large(
 {
     if (_out != NULL)
     {
-        *_out = nts_la_large_program;
+        *_out = dj_internal_large_program;
     }
 
     return;
@@ -1747,7 +1725,7 @@ nts_la_set_program_large(
     const struct dj_nts_la_large* _large
 )
 {
-    struct dj_nts_la_large next = nts_la_large_program;
+    struct dj_nts_la_large next = dj_internal_large_program;
 
     if (_large == NULL)
     {
@@ -1756,7 +1734,7 @@ nts_la_set_program_large(
 
     if (_large->form != D_NTS_LA_LARGE_PROGRAM)
     {
-        if (!nts_la_form_ok(_large->form))
+        if (!d_internal_form_ok(_large->form))
         {
             return 0;
         }
@@ -1766,7 +1744,7 @@ nts_la_set_program_large(
 
     if (_large->fallback != D_NTS_LA_LARGE_PROGRAM)
     {
-        if (!nts_la_fallback_ok(_large->fallback))
+        if (!d_internal_fallback_ok(_large->fallback))
         {
             return 0;
         }
@@ -1776,7 +1754,7 @@ nts_la_set_program_large(
 
     if (_large->m_limit != 0u)
     {
-        if (!nts_la_m_limit_ok(_large->m_limit))
+        if (!d_internal_m_limit_ok(_large->m_limit))
         {
             return 0;
         }
@@ -1784,7 +1762,7 @@ nts_la_set_program_large(
         next.m_limit = _large->m_limit;
     }
 
-    nts_la_large_program = next;
+    dj_internal_large_program = next;
 
     return 1;
 }

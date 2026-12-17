@@ -78,7 +78,7 @@
 * path:      /inc/djinterp/cpp/util/document/document_bundle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.27
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -423,9 +423,9 @@ write(
     // archive: every document is an entry of one container
     if (_cfg.pack == pack_mode::archive)
     {
-        entry_list  _entries;
-        byte_blob _blob;
-        status      _s = status_ok;
+        entry_list _entries;
+        byte_blob  _blob;
+        status     _s = status_ok;
 
         _entries.reserve(_total);
 

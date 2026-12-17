@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/c/container/array/circular_array.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.08
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -39,7 +39,6 @@ TABLE OF CONTENTS
 2.  CONSTRUCTOR FUNCTIONS
     ---------------------
     1.  Creation and initialization
-    2.  Creation and initialization
          1.  d_circular_array_new
          2.  d_circular_array_new_default_capacity
          3.  d_circular_array_new_from_arr
@@ -47,7 +46,7 @@ TABLE OF CONTENTS
          5.  d_circular_array_new_copy
          6.  d_circular_array_new_copy_resized
          7.  d_circular_array_new_fill
-    3.  Element access
+    2.  Element access
          1.  d_circular_array_get
          2.  d_circular_array_set
          3.  d_circular_array_front
@@ -62,29 +61,29 @@ TABLE OF CONTENTS
          12. d_circular_array_pop_front_to
          13. d_circular_array_pop_back_to
          14. d_circular_array_push_front_overwrite
-    4.  Insertion and removal
+    3.  Insertion and removal
          1.  d_circular_array_push
          2.  d_circular_array_push_all
          3.  d_circular_array_pop
          4.  d_circular_array_pop_to
          5.  d_circular_array_push_overwrite
          6.  d_circular_array_push_all_overwrite
-    5.  Search
+    4.  Search
          1.  d_circular_array_contains
          2.  d_circular_array_find
          3.  d_circular_array_find_last
          4.  d_circular_array_count_value
-    6.  Capacity and state queries
+    5.  Capacity and state queries
          1.  d_circular_array_is_empty
          2.  d_circular_array_is_full
          3.  d_circular_array_count
          4.  d_circular_array_capacity
          5.  d_circular_array_available_space
          6.  d_circular_array_element_size
-    7.  Iteration
+    6.  Iteration
          1.  d_circular_array_foreach
          2.  d_circular_array_foreach_reverse
-    8.  Mutation and reordering
+    7.  Mutation and reordering
          1.  d_circular_array_clear
          2.  d_circular_array_fill
          3.  d_circular_array_rotate_left
@@ -93,10 +92,10 @@ TABLE OF CONTENTS
          6.  d_circular_array_swap
          7.  d_circular_array_sort
          8.  d_circular_array_linearize
-    9.  Conversion and reporting
+    8.  Conversion and reporting
          1.  d_circular_array_to_linear_array
          2.  d_circular_array_copy_to
-    10. Destruction
+    9.  Destruction
          1.  d_circular_array_free
          2.  d_circular_array_free_deep
 */
@@ -179,10 +178,7 @@ struct dj_circular_array
 
 // 2.1    Creation and initialization
 //------------------------------------------------------------------------------
-
-// 2.2    Creation and initialization
-//------------------------------------------------------------------------------
-// 2.2.1
+// 2.1.1
 /**
  * @brief Creates and initializes a new empty circular array with memory
  *        allocated for the specified capacity and element size.
@@ -203,7 +199,7 @@ d_circular_array_new(
     struct dj_circular_array** _out
 );
 
-// 2.2.2
+// 2.1.2
 /**
  * @brief Creates a new circular array with the default capacity.
  *
@@ -220,7 +216,7 @@ d_circular_array_new_default_capacity(
     struct dj_circular_array** _out
 );
 
-// 2.2.3
+// 2.1.3
 /**
  * @brief Creates and initializes a new circular array from an existing array.
  *        The array will have the specified capacity and will be pre-populated
@@ -250,7 +246,7 @@ d_circular_array_new_from_arr(
     struct dj_circular_array** _out
 );
 
-// 2.2.4
+// 2.1.4
 /**
  * @brief Creates a new circular array from variadic arguments.
  *
@@ -274,7 +270,7 @@ d_circular_array_new_from_args(
     ...
 );
 
-// 2.2.5
+// 2.1.5
 /**
  * @brief Creates a complete copy of an existing circular array.
  *
@@ -292,7 +288,7 @@ d_circular_array_new_copy(
     struct dj_circular_array**      _out
 );
 
-// 2.2.6
+// 2.1.6
 /**
  * @brief Creates a copy of an existing circular array with a different
  *        capacity.
@@ -316,7 +312,7 @@ d_circular_array_new_copy_resized(
     struct dj_circular_array**      _out
 );
 
-// 2.2.7
+// 2.1.7
 /**
  * @brief Creates a new circular array filled with a specified value.
  *
@@ -338,9 +334,9 @@ d_circular_array_new_fill(
     struct dj_circular_array** _out
 );
 
-// 2.3    Element access
+// 2.2    Element access
 //------------------------------------------------------------------------------
-// 2.3.1
+// 2.2.1
 /**
  * @brief Returns a pointer to the element at the specified logical index.
  *
@@ -359,7 +355,7 @@ d_circular_array_get(
     void**                          _out
 );
 
-// 2.3.2
+// 2.2.2
 /**
  * @brief Sets the value at the specified logical index.
  *
@@ -377,7 +373,7 @@ d_circular_array_set(
     const void*               _value
 );
 
-// 2.3.3
+// 2.2.3
 /**
  * @brief Returns a pointer to the front (oldest) element.
  *
@@ -393,7 +389,7 @@ d_circular_array_front(
     void**                          _out
 );
 
-// 2.3.4
+// 2.2.4
 /**
  * @brief Returns a pointer to the back (newest) element.
  *
@@ -409,7 +405,7 @@ d_circular_array_back(
     void**                          _out
 );
 
-// 2.3.5
+// 2.2.5
 /**
  * @brief Returns a pointer to the front element without removing it. Alias for
  *        d_circular_array_front.
@@ -426,7 +422,7 @@ d_circular_array_peek(
     void**                          _out
 );
 
-// 2.3.6
+// 2.2.6
 /**
  * @brief Returns a pointer to the back element without removing it. Alias for
  *        d_circular_array_back.
@@ -443,7 +439,7 @@ d_circular_array_peek_back(
     void**                          _out
 );
 
-// 2.3.7
+// 2.2.7
 /**
  * @brief Adds an element to the front of the circular array.
  *
@@ -459,7 +455,7 @@ d_circular_array_push_front(
     const void*               _element
 );
 
-// 2.3.8
+// 2.2.8
 /**
  * @brief Adds an element to the back of the circular array.
  *
@@ -475,7 +471,7 @@ d_circular_array_push_back(
     const void*               _element
 );
 
-// 2.3.9
+// 2.2.9
 /**
  * @brief Pushes multiple elements to the front of the circular array. Atomic
  *        operation - either all elements are pushed or none. Elements are added
@@ -495,7 +491,7 @@ d_circular_array_push_all_front(
     size_t                    _count
 );
 
-// 2.3.10
+// 2.2.10
 /**
  * @brief Removes and returns a pointer to the front element.
  *
@@ -512,7 +508,7 @@ d_circular_array_pop_front(
     void**                    _out
 );
 
-// 2.3.11
+// 2.2.11
 /**
  * @brief Removes and returns a pointer to the back element.
  *
@@ -529,7 +525,7 @@ d_circular_array_pop_back(
     void**                    _out
 );
 
-// 2.3.12
+// 2.2.12
 /**
  * @brief Removes the front element and copies it to the output buffer.
  *
@@ -545,7 +541,7 @@ d_circular_array_pop_front_to(
     void*                     _out_value
 );
 
-// 2.3.13
+// 2.2.13
 /**
  * @brief Removes the back element and copies it to the output buffer.
  *
@@ -561,7 +557,7 @@ d_circular_array_pop_back_to(
     void*                     _out_value
 );
 
-// 2.3.14
+// 2.2.14
 /**
  * @brief Pushes an element to the front, overwriting the newest if full.
  *
@@ -577,9 +573,9 @@ d_circular_array_push_front_overwrite(
     const void*               _element
 );
 
-// 2.4    Insertion and removal
+// 2.3    Insertion and removal
 //------------------------------------------------------------------------------
-// 2.4.1
+// 2.3.1
 /**
  * @brief Adds an element to the back of the circular array. Alias for
  *        d_circular_array_push_back.
@@ -596,7 +592,7 @@ d_circular_array_push(
     const void*               _element
 );
 
-// 2.4.2
+// 2.3.2
 /**
  * @brief Pushes multiple elements to the back of the circular array. Atomic
  *        operation - either all elements are pushed or none.
@@ -615,7 +611,7 @@ d_circular_array_push_all(
     size_t                    _count
 );
 
-// 2.4.3
+// 2.3.3
 /**
  * @brief Removes and returns a pointer to the front element. Alias for
  *        d_circular_array_pop_front.
@@ -632,7 +628,7 @@ d_circular_array_pop(
     void**                    _out
 );
 
-// 2.4.4
+// 2.3.4
 /**
  * @brief Removes the front element and copies it to the output buffer.
  *
@@ -648,7 +644,7 @@ d_circular_array_pop_to(
     void*                     _out_value
 );
 
-// 2.4.5
+// 2.3.5
 /**
  * @brief Pushes an element to the back, overwriting the oldest if full.
  *
@@ -664,7 +660,7 @@ d_circular_array_push_overwrite(
     const void*               _element
 );
 
-// 2.4.6
+// 2.3.6
 /**
  * @brief Pushes multiple elements, overwriting oldest elements if necessary.
  *
@@ -684,9 +680,9 @@ d_circular_array_push_all_overwrite(
     size_t                    _count
 );
 
-// 2.5    Search
+// 2.4    Search
 //------------------------------------------------------------------------------
-// 2.5.1
+// 2.4.1
 /**
  * @brief Checks if the circular array contains the specified value.
  *
@@ -703,7 +699,7 @@ d_circular_array_contains(
     fn_comparator                   _comparator
 );
 
-// 2.5.2
+// 2.4.2
 /**
  * @brief Finds the first occurrence of the specified value.
  *
@@ -723,7 +719,7 @@ d_circular_array_find(
     size_t*                         _out
 );
 
-// 2.5.3
+// 2.4.3
 /**
  * @brief Finds the last occurrence of the specified value.
  *
@@ -743,7 +739,7 @@ d_circular_array_find_last(
     size_t*                         _out
 );
 
-// 2.5.4
+// 2.4.4
 /**
  * @brief Counts occurrences of the specified value.
  *
@@ -759,9 +755,9 @@ d_circular_array_count_value(
     fn_comparator                   _comparator
 );
 
-// 2.6    Capacity and state queries
+// 2.5    Capacity and state queries
 //------------------------------------------------------------------------------
-// 2.6.1
+// 2.5.1
 /**
  * @brief Checks if the circular array contains no elements.
  *
@@ -774,7 +770,7 @@ d_circular_array_is_empty(
     const struct dj_circular_array* _circular_array
 );
 
-// 2.6.2
+// 2.5.2
 /**
  * @brief Checks if the circular array has reached capacity.
  *
@@ -787,7 +783,7 @@ d_circular_array_is_full(
     const struct dj_circular_array* _circular_array
 );
 
-// 2.6.3
+// 2.5.3
 /**
  * @brief Returns the number of elements in the circular array.
  *
@@ -799,7 +795,7 @@ d_circular_array_count(
     const struct dj_circular_array* _circular_array
 );
 
-// 2.6.4
+// 2.5.4
 /**
  * @brief Returns the capacity of the circular array.
  *
@@ -811,7 +807,7 @@ d_circular_array_capacity(
     const struct dj_circular_array* _circular_array
 );
 
-// 2.6.5
+// 2.5.5
 /**
  * @brief Returns the number of available slots in the circular array.
  *
@@ -823,7 +819,7 @@ d_circular_array_available_space(
     const struct dj_circular_array* _circular_array
 );
 
-// 2.6.6
+// 2.5.6
 /**
  * @brief Returns the element size of the circular array.
  *
@@ -835,9 +831,9 @@ d_circular_array_element_size(
     const struct dj_circular_array* _circular_array
 );
 
-// 2.7    Iteration
+// 2.6    Iteration
 //------------------------------------------------------------------------------
-// 2.7.1
+// 2.6.1
 /**
  * @brief Applies a function to each element in order (front to back).
  *
@@ -850,7 +846,7 @@ d_circular_array_foreach(
     fn_apply                  _apply_fn
 );
 
-// 2.7.2
+// 2.6.2
 /**
  * @brief Applies a function to each element in reverse order (back to front).
  *
@@ -863,9 +859,9 @@ d_circular_array_foreach_reverse(
     fn_apply                  _apply_fn
 );
 
-// 2.8    Mutation and reordering
+// 2.7    Mutation and reordering
 //------------------------------------------------------------------------------
-// 2.8.1
+// 2.7.1
 /**
  * @brief Resets the circular array to empty state without deallocating memory.
  *
@@ -878,7 +874,7 @@ d_circular_array_clear(
     struct dj_circular_array* _circular_array
 );
 
-// 2.8.2
+// 2.7.2
 /**
  * @brief Fills all capacity with the specified value.
  *
@@ -893,7 +889,7 @@ d_circular_array_fill(
     const void*               _fill_value
 );
 
-// 2.8.3
+// 2.7.3
 /**
  * @brief Rotates elements left by the specified amount.
  *
@@ -908,7 +904,7 @@ d_circular_array_rotate_left(
     size_t                    _amount
 );
 
-// 2.8.4
+// 2.7.4
 /**
  * @brief Rotates elements right by the specified amount.
  *
@@ -923,7 +919,7 @@ d_circular_array_rotate_right(
     size_t                    _amount
 );
 
-// 2.8.5
+// 2.7.5
 /**
  * @brief Reverses the order of elements in the circular array.
  *
@@ -936,7 +932,7 @@ d_circular_array_reverse(
     struct dj_circular_array* _circular_array
 );
 
-// 2.8.6
+// 2.7.6
 /**
  * @brief Swaps two elements at the specified indices.
  *
@@ -954,7 +950,7 @@ d_circular_array_swap(
     dj_index                  _index_b
 );
 
-// 2.8.7
+// 2.7.7
 /**
  * @brief Sorts the elements using the provided comparator. Note: This
  *        linearizes the buffer as a side effect.
@@ -968,7 +964,7 @@ d_circular_array_sort(
     fn_comparator             _comparator
 );
 
-// 2.8.8
+// 2.7.8
 /**
  * @brief Rearranges internal storage so head is at index 0.
  *
@@ -982,9 +978,9 @@ d_circular_array_linearize(
     struct dj_circular_array* _circular_array
 );
 
-// 2.9    Conversion and reporting
+// 2.8    Conversion and reporting
 //------------------------------------------------------------------------------
-// 2.9.1
+// 2.8.1
 /**
  * @brief Creates a new linear array containing copies of all elements.
  *
@@ -1001,7 +997,7 @@ d_circular_array_to_linear_array(
     void**                          _out
 );
 
-// 2.9.2
+// 2.8.2
 /**
  * @brief Copies elements to an existing buffer.
  *
@@ -1019,9 +1015,9 @@ d_circular_array_copy_to(
     size_t                          _dest_capacity
 );
 
-// 2.10   Destruction
+// 2.9   Destruction
 //------------------------------------------------------------------------------
-// 2.10.1
+// 2.9.1
 /**
  * @brief Deallocates all memory associated with the circular array.
  *
@@ -1033,7 +1029,7 @@ d_circular_array_free(
     struct dj_circular_array* _circular_array
 );
 
-// 2.10.2
+// 2.9.2
 /**
  * @brief Deallocates circular array using a custom function to free each
  *        element.

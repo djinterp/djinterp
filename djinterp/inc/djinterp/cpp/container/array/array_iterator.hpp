@@ -1,10 +1,8 @@
 /*******************************************************************************
 * djinterp [container]                                        array_iterator.hpp
 *
-* Array-specific iterator adapters.
-*   Thin zero-overhead wrappers for patterns unique to contiguous
-* array storage:
-*
+* Circular, chunk and window iterators over contiguous storage.
+*   Thin zero-overhead wrappers for patterns unique to contiguous array storage:
 *     DCircularIterator<T>   - wraps around a fixed-capacity buffer,
 *                              enabling ring-buffer iteration from any
 *                              head position.
@@ -17,47 +15,55 @@
 *                              make_window_end) yields only full
 *                              windows: none when the sequence is
 *                              shorter than the window.
+*   Preconditions: a chunk or window size of at least 1, and a circular
+* iterator's capacity of at least 1.
+*   All iterators are constexpr-capable and satisfy at least the ForwardIterator
+* structural requirements.
+*   Portability. C++11 baseline. Mutating constexpr operations require C++14
+* relaxed constexpr; on C++11, the iterator is constexpr-constructible but
+* mutators degrade to non-constexpr (handled by the same D_CONSTEXPR macro used
+* in constexpr_iterator.hpp).
 *
-*   Preconditions: a chunk or window size of at least 1, and a
-* circular iterator's capacity of at least 1.
+* HOW TO USE
+* ----------
+*   Include it and wrap a buffer with DCircularIterator for ring traversal,
+* DChunkIterator for fixed-size chunks (each a DChunkRef), or DWindowIterator
+* (make_window_iterator / make_window_end) for overlapping windows.
 *
-*   All iterators are constexpr-capable and satisfy at least the
-* ForwardIterator structural requirements.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   PORTABILITY:
-*   C++11 baseline.  Mutating constexpr operations require C++14
-* relaxed constexpr; on C++11, the iterator is constexpr-
-* constructible but mutators degrade to non-constexpr (handled by
-* the same D_CONSTEXPR macro used in constexpr_iterator.hpp).
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/array/array_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.    vocabulary: DChunkRef / DWindowRef
-      ----------------------------------
-
-2.    DCircularIterator
-      -----------------
-
-3.    DChunkIterator
-      --------------
-
-4.    DWindowIterator
-      ---------------
-
-5.    factory functions
-      -----------------
+1.  CONSTEXPR FEATURE GATE (mutators)
+    ---------------------------------
+2.  VOCABULARY: DChunkRef / DWindowRef
+    ----------------------------------
+3.  DCircularIterator
+    -----------------
+4.  DChunkIterator
+    --------------
+5.  DWindowIterator
+    ---------------
+6.  FACTORY FUNCTIONS
+    -----------------
 */
 
-#ifndef DJINTERP_CONTAINER_ARRAY_ARRAY_ITERATOR_HPP
-#define DJINTERP_CONTAINER_ARRAY_ARRAY_ITERATOR_HPP 1
+#ifndef DJINTERP_CONTAINER_ARRAY_ITERATOR_HPP
+#define DJINTERP_CONTAINER_ARRAY_ITERATOR_HPP 1
 
 // FLOOR, FOR NOW: below C++14 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -66,16 +72,16 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <iterator>
-#include <type_traits>
+#include <cstddef>   // std::size_t, std::ptrdiff_t
+#include <iterator>  // std::iterator_traits, std::forward_iterator_tag
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"  // framework root
 
 
-// ===========================================================================
-//  Constexpr feature gate (mutators)
-// ===========================================================================
+//==============================================================================
+// 1.  CONSTEXPR FEATURE GATE (mutators)
+//==============================================================================
+
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     #define D_INTERNAL_AIT_CONSTEXPR D_CONSTEXPR
 #else
@@ -84,9 +90,10 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   Vocabulary: DChunkRef / DWindowRef
-// ===========================================================================
+
+//==============================================================================
+// 2.  VOCABULARY: DChunkRef / DWindowRef
+//==============================================================================
 // Lightweight non-owning views yielded by DChunkIterator
 // and DWindowIterator on dereference.
 
@@ -133,9 +140,10 @@ struct DChunkRef
     using DWindowRef = DChunkRef<Type>;
 #endif
 
-// ===========================================================================
-// II.  DCircularIterator
-// ===========================================================================
+
+//==============================================================================
+// 3.  DCircularIterator
+//==============================================================================
 
 // DCircularIterator
 //   class: iterates over a contiguous buffer with wrap- around semantics.
@@ -390,9 +398,10 @@ private:
     std::size_t  m_index;
 };
 
-// ===========================================================================
-// III. DChunkIterator
-// ===========================================================================
+
+//==============================================================================
+// 4.  DChunkIterator
+//==============================================================================
 
 // DChunkIterator
 //   class: groups a flat contiguous range into non- overlapping chunks of
@@ -503,9 +512,10 @@ private:
     std::size_t m_chunk_size;
 };
 
-// ===========================================================================
-// IV.  DWindowIterator
-// ===========================================================================
+
+//==============================================================================
+// 5.  DWindowIterator
+//==============================================================================
 
 // DWindowIterator
 //   class: slides a fixed-width window across a contiguous range, yielding
@@ -608,15 +618,17 @@ private:
     std::size_t m_window_size;
 };
 
-// ===========================================================================
-// V.   Factory Functions
-// ===========================================================================
+
+//==============================================================================
+// 6.  FACTORY FUNCTIONS
+//==============================================================================
 
 // make_circular_iterator
 //   factory: constructs a DCircularIterator over a fixed buffer.
 template<typename Type>
 D_CONSTEXPR
-DCircularIterator<Type> make_circular_iterator(
+DCircularIterator<Type>
+make_circular_iterator(
     const Type* _base,
     std::size_t _capacity,
     std::size_t _head,
@@ -633,7 +645,8 @@ DCircularIterator<Type> make_circular_iterator(
 //   factory: constructs the begin DChunkIterator.
 template<typename Iterator>
 D_CONSTEXPR
-DChunkIterator<Iterator> make_chunk_iterator(
+DChunkIterator<Iterator>
+make_chunk_iterator(
     Iterator    _begin,
     Iterator    _end,
     std::size_t _chunk_size
@@ -648,7 +661,8 @@ DChunkIterator<Iterator> make_chunk_iterator(
 //   factory: constructs the past-the-end DChunkIterator.
 template<typename Iterator>
 D_CONSTEXPR
-DChunkIterator<Iterator> make_chunk_end(
+DChunkIterator<Iterator>
+make_chunk_end(
     Iterator    _end,
     std::size_t _chunk_size
 ) D_NOEXCEPT
@@ -664,7 +678,8 @@ DChunkIterator<Iterator> make_chunk_end(
 // iterator as make_window_end and the range is empty.
 template<typename Iterator>
 D_CONSTEXPR
-DWindowIterator<Iterator> make_window_iterator(
+DWindowIterator<Iterator>
+make_window_iterator(
     Iterator    _begin,
     Iterator    _end,
     std::size_t _window_size
@@ -685,7 +700,8 @@ DWindowIterator<Iterator> make_window_iterator(
 // + 1).
 template<typename Iterator>
 D_INTERNAL_AIT_CONSTEXPR
-DWindowIterator<Iterator> make_window_end(
+DWindowIterator<Iterator>
+make_window_end(
     Iterator    _begin,
     Iterator    _end,
     std::size_t _window_size
@@ -718,4 +734,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_ARRAY_ARRAY_ITERATOR_HPP
+#endif  // DJINTERP_CONTAINER_ARRAY_ITERATOR_HPP

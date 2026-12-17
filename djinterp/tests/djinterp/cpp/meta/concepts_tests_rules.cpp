@@ -1,12 +1,12 @@
 /*******************************************************************************
 * djinterp [meta]                                       concepts_tests_rules.cpp
 *
-*   Tests for concepts.hpp section II.5: class-definition rule concepts.
+*   Tests for concepts.hpp section 3.5: class-definition rule concepts.
 * Covers: follows_rule_of_zero_c, follows_rule_of_three_c,
 * follows_rule_of_five_c.
 *
 *   Important semantic difference from the type_traits side:
-*   The concepts in section II.5 are defined as conjunctions of
+*   The concepts in section 3.5 are defined as conjunctions of
 * `std::is_*_constructible` / `std::is_*_assignable` /
 * `std::is_destructible` checks, which are *existence* predicates -
 * they ask "is this operation a valid expression?", not "did the user
@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_rules.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // djinterp

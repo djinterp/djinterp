@@ -5,10 +5,10 @@
 *   The runner takes on the four awkward parts of writing a concurrent test by
 * hand. Starting every thread at once: threads made through std::thread do not
 * start together, as scheduling jitters, so the runner holds each worker at a
-* gate (DSimultaneousStart) until all have checked in, then opens it. Joining
-* within a timeout: real concurrent bugs deadlock, and a join with no timeout
-* deadlocks the framework beside the bug, so the runner enforces a hard
-* timeout and reports the threads still alive as failures. Gathering
+* starting line (c/sync's dj_start_line) until all have checked in, then fires
+* it. Joining within a timeout: real concurrent bugs deadlock, and a join with
+* no timeout deadlocks the framework beside the bug, so the runner enforces a
+* hard timeout and reports the threads still alive as failures. Gathering
 * exceptions: each worker can throw on its own, so the runner gathers every
 * captured exception into a report for each thread and makes one DTestObject
 * that sums the run up. Gathering results: many concurrent tests compute a
@@ -25,6 +25,15 @@
 *     DPipelineRunner    the threads move through phases together, with a
 *                        barrier between each
 *
+*   It runs on its C face, test_concurrent.h: a run is d_test_concurrent_run
+* and a pipeline d_test_pipeline_run, each worker or phase called through the
+* C, which counts, times and joins the threads; a worker that throws is a
+* worker that failed, and its exception is kept beside the C's record. A run
+* that times out returns at its timeout: the threads that live on hold the
+* run's own copy of their callables, and what those capture by reference must
+* outlive them (capture by value, or by a shared pointer). A pipeline thread
+* whose phase throws leaves the barrier, so the others go on. It links
+* djinterp_c_test_sync.
 *   It needs C++11. Below it only a stub of the report is left, and code that
 * needs concurrency must compile under C++11 or later.
 *
@@ -48,7 +57,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_concurrent.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -79,17 +88,18 @@ TABLE OF CONTENTS
 #include <exception>  // std::exception_ptr
 #include <string>     // std::string
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    #include <chrono>      // std::chrono::duration
-    #include <functional>  // std::function
-    #include <memory>      // std::make_shared
-    #include <vector>      // std::vector
+    #include <chrono>        // std::chrono::duration
+    #include <functional>    // std::function
+    #include <memory>        // std::shared_ptr, std::make_shared
+    #include <system_error>  // std::system_error, std::make_error_code
+    #include <vector>        // std::vector
 #endif
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
 #include "../test_common.hpp"            // DTestTypeId
 #include "../test_object.hpp"            // DBasicTest
-#include "./test_thread.hpp"             // DTestThread, DTestThreadGroup
-#include "./test_sync.hpp"               // DSimultaneousStart, DTestBarrier
+#include "./test_thread.hpp"             // DTestThread, DTestThreadState
+#include "../../c/sync/test_concurrent.h"  // d_test_concurrent_run
 
 
 NS_DJINTERP
@@ -228,6 +238,297 @@ struct DConcurrentRunReport
     std::vector<DThreadReport> threads;          // each thread's report
     std::exception_ptr         first_exception;  // the first one thrown
 };
+
+NS_INTERNAL
+
+    // the C outcomes are the C++ ones, value for value
+    static_assert( (static_cast<int>(DConcurrentRunOutcome::success) ==
+                    D_TEST_CONCURRENT_SUCCESS) &&
+                   (static_cast<int>(DConcurrentRunOutcome::thread_threw) ==
+                    D_TEST_CONCURRENT_FAILED) &&
+                   (static_cast<int>(DConcurrentRunOutcome::timed_out) ==
+                    D_TEST_CONCURRENT_TIMED_OUT) &&
+                   (static_cast<int>(DConcurrentRunOutcome::not_started) ==
+                    D_TEST_CONCURRENT_NOT_STARTED) &&
+                   (static_cast<int>(DConcurrentRunOutcome::unknown) ==
+                    D_TEST_CONCURRENT_UNKNOWN),
+                   "DConcurrentRunOutcome must match the C outcomes");
+
+    // DConcurrentShared
+    //   struct: what a run's threads share with the runner: each thread's
+    // worker, or the pipeline's phases, and what each thread threw. The C run
+    // owns a counted reference, given back when its last thread is done; the
+    // runner keeps its own, to read the exceptions of the threads that
+    // failed.
+    struct DConcurrentShared
+    {
+        using worker_fn = DTestThread::worker_fn;
+        using phase_fn  = std::function<void(std::size_t, std::size_t)>;
+
+        std::vector<worker_fn>          workers;     // thread i's
+        std::vector<phase_fn>           phases;      // a pipeline's
+        std::vector<std::exception_ptr> exceptions;  // thread i's, if any
+    };
+
+    // DConcurrentHandle
+    //   type: a counted reference to a run's shared state; the C run is
+    // handed one on the heap, and gives it back with concurrent_release.
+    using DConcurrentHandle = std::shared_ptr<DConcurrentShared>;
+
+    // DConcurrentCReport
+    //   struct: a C run's report, given back when this goes.
+    struct DConcurrentCReport
+    {
+        DConcurrentCReport() = default;
+
+        DConcurrentCReport(
+            const DConcurrentCReport&
+        ) = delete;
+
+        DConcurrentCReport& operator=(
+            const DConcurrentCReport&
+        ) = delete;
+
+        /**
+         * @brief Gives back the C report's thread records.
+         */
+        ~DConcurrentCReport()
+        {
+            d_test_concurrent_report_free(&report);
+        }
+
+        struct dj_test_concurrent_report report =
+            D_TEST_CONCURRENT_REPORT_INIT;  // the C's
+    };
+
+    /**
+     * @brief A run's worker, as the C calls it: thread `_id`'s callable,
+     *        whose exception is kept and turned into a failure.
+     *
+     * @param[in] _id      the thread's id.
+     * @param[in] _handle  the run's DConcurrentHandle.
+     * @return `false` when the callable threw.
+     */
+    inline
+    bool
+    concurrent_worker(
+        std::size_t _id,
+        void*       _handle
+    ) D_NOEXCEPT
+    {
+        DConcurrentShared& shared =
+            **static_cast<DConcurrentHandle*>(_handle);
+
+        try
+        {
+            shared.workers[_id](_id);
+        }
+        catch (...)
+        {
+            shared.exceptions[_id] = std::current_exception();
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * @brief A pipeline's phase, as the C calls it: phase `_phase` for
+     *        thread `_id`, whose exception is kept and turned into a
+     *        failure, which takes the thread out of the barrier.
+     *
+     * @param[in] _id      the thread's id.
+     * @param[in] _phase   the phase's index.
+     * @param[in] _handle  the run's DConcurrentHandle.
+     * @return `false` when the phase threw.
+     */
+    inline
+    bool
+    concurrent_phase(
+        std::size_t _id,
+        std::size_t _phase,
+        void*       _handle
+    ) D_NOEXCEPT
+    {
+        DConcurrentShared& shared =
+            **static_cast<DConcurrentHandle*>(_handle);
+
+        try
+        {
+            shared.phases[_phase](_id,
+                                  _phase);
+        }
+        catch (...)
+        {
+            shared.exceptions[_id] = std::current_exception();
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * @brief Gives back the C run's reference, once it and every thread it
+     *        started are done with it.
+     *
+     * @param[in] _handle  the run's DConcurrentHandle, on the heap.
+     */
+    inline
+    void
+    concurrent_release(
+        void* _handle
+    ) D_NOEXCEPT
+    {
+        delete static_cast<DConcurrentHandle*>(_handle);
+
+        return;
+    }
+
+    /**
+     * @brief Gives a join's timeout as the C takes it: zero waits for ever,
+     *        and one below zero is the shortest wait there is.
+     *
+     * @param[in] _timeout  the timeout.
+     * @return the nanoseconds.
+     */
+    inline
+    uint64_t
+    concurrent_timeout_ns(
+        DTestThread::duration_type _timeout
+    ) D_NOEXCEPT
+    {
+        const std::chrono::nanoseconds::rep ns =
+            std::chrono::duration_cast<std::chrono::nanoseconds>(
+                _timeout).count();
+
+        // already passed
+        if (ns < 0)
+        {
+            return 1u;
+        }
+
+        return static_cast<uint64_t>(ns);
+    }
+
+    /**
+     * @brief Gives the message of a captured exception, for reports.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _captured  the exception.
+     * @return the message; empty for none, and "unknown exception" for one
+     *         that is not a std::exception.
+     */
+    inline
+    std::string
+    concurrent_what(
+        const std::exception_ptr& _captured
+    )
+    {
+        // nothing was captured
+        if (!_captured)
+        {
+            return std::string();
+        }
+
+        try
+        {
+            std::rethrow_exception(_captured);
+        }
+        catch (const std::exception& e)
+        {
+            return std::string(e.what());
+        }
+        catch (...)
+        {
+            return std::string("unknown exception");
+        }
+    }
+
+    /**
+     * @brief Turns a C run's report into a DConcurrentRunReport, each failed
+     *        thread with its exception.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _c           the C run's report.
+     * @param[in] _exceptions  what each thread threw, by its id.
+     * @return the report.
+     */
+    inline
+    DConcurrentRunReport
+    concurrent_report(
+        const struct dj_test_concurrent_report& _c,
+        const std::vector<std::exception_ptr>&  _exceptions
+    )
+    {
+        DConcurrentRunReport report{};
+
+        report.outcome         = static_cast<DConcurrentRunOutcome>(_c.outcome);
+        report.thread_count    = _c.thread_count;
+        report.completed_count = _c.completed_count;
+        report.failed_count    = _c.failed_count;
+        report.surviving_count = _c.surviving_count;
+        report.wall_clock      =
+            std::chrono::duration_cast<DTestThread::duration_type>(
+                std::chrono::nanoseconds(_c.wall_ns));
+        report.threads.reserve(_c.thread_count);
+
+        // each thread
+        for (std::size_t i = 0; i < _c.thread_count; ++i)
+        {
+            const struct dj_test_thread_report& t   = _c.threads[i];
+            DThreadReport                       row{};
+
+            row.id          = t.id;
+            row.name        = (t.name != NULL) ? std::string(t.name)
+                                               : std::string();
+            row.final_state = static_cast<DTestThreadState>(t.final_state);
+            row.failed      = t.failed;
+            row.elapsed     =
+                std::chrono::duration_cast<DTestThread::duration_type>(
+                    std::chrono::nanoseconds(t.elapsed_ns));
+
+            // it threw: the first exception is kept
+            if ( (t.failed) &&
+                 (t.id < _exceptions.size()) )
+            {
+                row.exception_message = concurrent_what(_exceptions[t.id]);
+
+                // none was kept yet
+                if (!report.first_exception)
+                {
+                    report.first_exception = _exceptions[t.id];
+                }
+            }
+
+            report.threads.push_back(static_cast<DThreadReport&&>(row));
+        }
+
+        return report;
+    }
+
+    /**
+     * @brief Throws for a run the C could not start though its options were
+     *        whole: a thread, or the memory for one, could not be had.
+     *
+     * @param[in] _what  the runner.
+     */
+    D_NORETURN
+    inline
+    void
+    concurrent_cannot_start(
+        const char* _what
+    )
+    {
+        throw std::system_error(
+            std::make_error_code(std::errc::resource_unavailable_try_again),
+            _what);
+    }
+
+NS_END  // internal
 
 
 //==============================================================================
@@ -435,12 +736,16 @@ public:
      *
      * @return the report; its outcome is not_started when there is no
      *         thread to run or a thread has no worker.
+     * @throws std::system_error when a thread, or the memory for one, could
+     *         not be had.
+     *
+     * A run that times out returns then: the threads that live on run to
+     * their ends on their own, with their own copy of the workers.
      */
     DConcurrentRunReport run()
     {
         DConcurrentRunReport report{};
-        const size_type      total      = thread_count();
-        bool                 all_joined = true;
+        const size_type      total = thread_count();
 
         // nothing to run, or a thread without a worker
         if (!m_workers_ready(total))
@@ -450,46 +755,39 @@ public:
             return report;
         }
 
-        report.thread_count = total;
+        const internal::DConcurrentHandle shared =
+            std::make_shared<internal::DConcurrentShared>();
+        internal::DConcurrentCReport      c{};
+        struct dj_test_concurrent_options options =
+            D_TEST_CONCURRENT_OPTIONS_INIT;
 
-        DTestThreadGroup   group{};
-        DSimultaneousStart start(total);
+        // each thread's worker, and a place for what it throws
+        shared->workers.reserve(total);
 
-        m_spawn(group,
-                start,
-                total);
-
-        const auto wall_start = clock_type::now();
-
-        group.start_all();
-
-        // open the gate once every thread has reached it
-        if (m_use_simultaneous_start)
+        for (size_type i = 0; i < total; ++i)
         {
-            start.wait_until_ready();
-            start.signal();
+            shared->workers.push_back(m_worker_for(i));
         }
 
-        // join, within the timeout when there is one
-        if (m_join_timeout != duration_type::zero())
+        shared->exceptions.resize(total);
+
+        options.thread_count    = total;
+        options.worker          = &internal::concurrent_worker;
+        options.join_timeout_ns =
+            internal::concurrent_timeout_ns(m_join_timeout);
+        options.simultaneous    = m_use_simultaneous_start;
+        options.release         = &internal::concurrent_release;
+        options.context         = new internal::DConcurrentHandle(shared);
+
+        // the C gave the handle back, and started nothing
+        if (!d_test_concurrent_run(&options,
+                                   &c.report))
         {
-            all_joined = group.try_join_all_for(m_join_timeout);
-        }
-        else
-        {
-            group.join_all();
+            internal::concurrent_cannot_start("DConcurrentRunner");
         }
 
-        report.wall_clock = clock_type::now() - wall_start;
-
-        m_collect(group,
-                  total,
-                  report);
-
-        report.outcome = m_outcome_of(report,
-                                      all_joined);
-
-        return report;
+        return internal::concurrent_report(c.report,
+                                           shared->exceptions);
     }
 
 private:
@@ -544,146 +842,6 @@ private:
         }
 
         return true;
-    }
-
-    /**
-     * @brief Makes the threads in `_group`, each worker wrapped in the
-     *        handshake of a simultaneous start when that is on.
-     *
-     * @warning Allocates.
-     *
-     * @param[in,out] _group  the group the threads join.
-     * @param[in,out] _start  the gate; it must outlive the threads.
-     * @param[in]     _total  how many threads.
-     */
-    void m_spawn(
-        DTestThreadGroup&   _group,
-        DSimultaneousStart& _start,
-        size_type           _total
-    ) const
-    {
-        DSimultaneousStart* const gate = &_start;
-
-        // each thread, with its worker
-        for (size_type i = 0; i < _total; ++i)
-        {
-            const worker_fn user_worker = m_worker_for(i);
-
-            // the worker waits at the gate first
-            if (m_use_simultaneous_start)
-            {
-                const worker_fn wrapped = [gate, user_worker](size_type _id)
-                {
-                    gate->ready_and_go();
-
-                    user_worker(_id);
-                };
-
-                _group.emplace(i,
-                               wrapped);
-            }
-            else
-            {
-                _group.emplace(i,
-                               user_worker);
-            }
-        }
-
-        return;
-    }
-
-    /**
-     * @brief Gathers each thread's state into `_report`: its own report, and
-     *        the counts of those that finished, threw and live on.
-     *
-     * @warning Allocates.
-     *
-     * @param[in,out] _group   the threads.
-     * @param[in]     _total   how many.
-     * @param[in,out] _report  the report.
-     */
-    static
-    void m_collect(
-        DTestThreadGroup&     _group,
-        size_type             _total,
-        DConcurrentRunReport& _report
-    )
-    {
-        // each thread
-        for (size_type i = 0; i < _total; ++i)
-        {
-            DTestThread&  thread = _group.at(i);
-            DThreadReport row{};
-
-            row.id          = thread.id();
-            row.name        = thread.name();
-            row.final_state = thread.state();
-            row.failed      = thread.failed();
-            row.elapsed     = thread.elapsed();
-
-            // it threw: the first exception is kept
-            if (thread.failed())
-            {
-                row.exception_message = thread.exception_what();
-                ++_report.failed_count;
-
-                // none was kept yet
-                if (!_report.first_exception)
-                {
-                    _report.first_exception = thread.exception();
-                }
-            }
-
-            // it finished
-            if (thread.completed())
-            {
-                ++_report.completed_count;
-            }
-
-            // it lives on
-            if (thread.is_running())
-            {
-                ++_report.surviving_count;
-            }
-
-            _report.threads.push_back(static_cast<DThreadReport&&>(row));
-        }
-
-        return;
-    }
-
-    /**
-     * @brief Gives a run's outcome from its counts.
-     *
-     * @param[in] _report      the report, gathered.
-     * @param[in] _all_joined  whether every thread joined in time.
-     * @return timed_out, thread_threw, success or unknown, in that order.
-     */
-    static
-    DConcurrentRunOutcome m_outcome_of(
-        const DConcurrentRunReport& _report,
-        bool                        _all_joined
-    ) D_NOEXCEPT
-    {
-        // a thread outlived the timeout
-        if (!_all_joined)
-        {
-            return DConcurrentRunOutcome::timed_out;
-        }
-
-        // a thread threw
-        if (_report.failed_count > 0)
-        {
-            return DConcurrentRunOutcome::thread_threw;
-        }
-
-        // every thread finished
-        if (_report.completed_count == _report.thread_count)
-        {
-            return DConcurrentRunOutcome::success;
-        }
-
-        return DConcurrentRunOutcome::unknown;
     }
 
     size_type              m_thread_count;            // the one worker's
@@ -899,33 +1057,58 @@ public:
 
     /**
      * @brief Runs every phase on every thread, with a barrier between each.
+     *        A thread whose phase throws runs no more phases, and leaves the
+     *        barrier, so the others go on without it.
      *
      * @warning Allocates.
      *
-     * @return the report of the whole pipeline.
+     * @return the report of the whole pipeline; its outcome is not_started
+     *         when there is no thread.
+     * @throws std::system_error when a thread, or the memory for one, could
+     *         not be had.
      */
     DConcurrentRunReport run()
     {
-        DConcurrentRunner            runner(m_thread_count);
-        const auto                   barrier =
-            std::make_shared<DTestBarrier>(m_thread_count);
-        const std::vector<phase_fn>& phases = m_phases;
+        DConcurrentRunReport report{};
 
-        runner.set_join_timeout(m_join_timeout);
-
-        runner.set_worker([barrier, &phases](std::size_t _tid)
+        // no thread to run
+        if (m_thread_count == 0)
         {
-            // each phase, then the barrier
-            for (std::size_t p = 0; p < phases.size(); ++p)
-            {
-                phases[p](_tid,
-                          p);
+            report.outcome = DConcurrentRunOutcome::not_started;
 
-                barrier->arrive_and_wait();
-            }
-        });
+            return report;
+        }
 
-        return runner.run();
+        const internal::DConcurrentHandle   shared =
+            std::make_shared<internal::DConcurrentShared>();
+        const std::vector<dj_test_phase_fn> steps(m_phases.size(),
+                                                  &internal::concurrent_phase);
+        internal::DConcurrentCReport        c{};
+        struct dj_test_pipeline_options     options =
+            D_TEST_PIPELINE_OPTIONS_INIT;
+
+        // the phases, the threads' own copy, and a place for what each throws
+        shared->phases = m_phases;
+        shared->exceptions.resize(m_thread_count);
+
+        options.thread_count    = m_thread_count;
+        options.phases          = steps.empty() ? NULL
+                                                : steps.data();
+        options.phase_count     = steps.size();
+        options.join_timeout_ns =
+            internal::concurrent_timeout_ns(m_join_timeout);
+        options.release         = &internal::concurrent_release;
+        options.context         = new internal::DConcurrentHandle(shared);
+
+        // the C gave the handle back, and started nothing
+        if (!d_test_pipeline_run(&options,
+                                 &c.report))
+        {
+            internal::concurrent_cannot_start("DPipelineRunner");
+        }
+
+        return internal::concurrent_report(c.report,
+                                           shared->exceptions);
     }
 
 private:

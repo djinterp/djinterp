@@ -13,4 +13,4 @@
 #include "./other.h"      // positive: after re_std's
 
 
-int d_value = 0;
+int dj_value = 0;

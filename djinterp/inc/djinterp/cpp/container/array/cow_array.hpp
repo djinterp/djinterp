@@ -1,33 +1,28 @@
 /*******************************************************************************
 * djinterp [container]                                             cow_array.hpp
 *
-* Copy-on-write concurrent array.
-*   Composes the canonical `DArray<Options...>` inside a DCowState,
-* exposing snapshot-based read access and clone-on-write semantics.
-*
-*   Readers receive DImmutableSnapshot handles that share the
-* underlying storage via reference counting.  When a writer mutates,
-* the storage is cloned only if any snapshot still holds it -
-* readers never see a torn state, and they never block writers.
-*
-*   `DCowArray<Options...>` follows the framework options-container
-* contract: a single template parameter pack consumed by the wrapped
-* `DArray<>`, with the lock policy that protects the DCowState read
-* from the same pack's lock-policy option (default:
-* D_CFG_CONTAINER_DEFAULT_LOCK_POLICY, which is `DDefaultLockPolicy`
-* unless a project changes it).  The lock covers the moment a snapshot
-* shares the storage and the moment a writer decides whether to
-* clone it; without it a snapshot can share a block that a writer is
-* still writing.  Name `DContainerOptLockPolicy<DNullLockPolicy>`
-* for an array that one thread uses.
+* DCowArray: a copy-on-write array read through shared snapshots.
+*   Composes the canonical `DArray<Options...>` inside a DCowState, exposing
+* snapshot-based read access and clone-on-write semantics.
+*   Readers receive DImmutableSnapshot handles that share the underlying storage
+* via reference counting. When a writer mutates, the storage is cloned only if
+* any snapshot still holds it - readers never see a torn state, and they never
+* block writers.
+*   `DCowArray<Options...>` follows the framework options-container contract: a
+* single template parameter pack consumed by the wrapped `DArray<>`, with the
+* lock policy that protects the DCowState read from the same pack's lock-policy
+* option (default: D_CFG_CONTAINER_DEFAULT_LOCK_POLICY, which is
+* `DDefaultLockPolicy` unless a project changes it). The lock covers the moment
+* a snapshot shares the storage and the moment a writer decides whether to clone
+* it; without it a snapshot can share a block that a writer is still writing.
+* Name `DContainerOptLockPolicy<DNullLockPolicy>` for an array that one thread
+* uses.
 *
 * HOW TO USE
 * ----------
-*   Include this header and name the array as DArray's options, with a
-* lock policy if not the default: DCowArray<DArrayOptType<int>,
-* DArrayOptExtent<4>>.  Read through a snapshot, which stays valid and
-* unchanged while writers go on; write through the write access, which
-* clones the storage when a snapshot still shares it.
+*   Include it, name a DCowArray by its array options (and a lock policy, if not
+* the default), take snapshots for reading, and write through it; storage is
+* cloned only while a snapshot still holds it.
 *
 * OPTIONS
 * -------
@@ -35,15 +30,15 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_CONTAINER_DEFAULT_LOCK_POLICY  the policy when the options name
-*                                        none (cfg_array.h)
-*   D_CFG_CONTAINER_REQUIRE_LOCK_POLICY  1: the options must name one
+*   D_CFG_CONTAINER_DEFAULT_LOCK_POLICY (cfg_array.h) names the lock policy used
+* when the options name none; with D_CFG_CONTAINER_REQUIRE_LOCK_POLICY at 1 an
+* array that names none does not compile. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/array/cow_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*

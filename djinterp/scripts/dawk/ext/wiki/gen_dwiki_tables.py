@@ -19,7 +19,7 @@
 # path:      /scripts/dawk/ext/wiki/gen_dwiki_tables.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-#                                                            revised: 2026.12.06
+#                                                            revised: 2026.12.08
 # ******************************************************************************
 import html.entities
 import sys
@@ -91,9 +91,12 @@ def emoji_names():
 
 
 def emit_count(name, count, out, note=""):
+    # the table is dj_, the macro D_: "dj is for everything except macro and
+    # function names"
+    macro = "D_" + name[len("dj_"):].upper()
     out.write("\n// %s_COUNT\n//   constant: how many rows %s holds%s.\n"
-              % (name.upper(), name, note))
-    out.write("#define %s_COUNT %du\n\n" % (name.upper(), count))
+              % (macro, name, note))
+    out.write("#define %s_COUNT %du\n\n" % (macro, count))
 
 
 def emit_ranges(name, rows, out):
@@ -135,7 +138,9 @@ def main():
     out.write(" * Every range above U+007F, sorted and disjoint.\n */\n")
     out.write("#ifndef DJINTERP_TOOLS_DAWK_EXT_WIKI_DWIKI_TABLES_H\n")
     out.write("#define DJINTERP_TOOLS_DAWK_EXT_WIKI_DWIKI_TABLES_H 1\n\n")
-    out.write("// std\n#include <stdint.h>\n\n")
+    out.write("// re_std\n"
+              "#include \"../../../../../../inc/re_std/c/cstdint/dstdint.h\""
+              "  // int32_t, uint32_t\n\n")
     out.write("// D_INTERNAL_DWIKI_UNICODE_VERSION\n"
               "//   constant: the Unicode version the tables follow, Python's"
               " unicodedata's.\n")
@@ -147,14 +152,14 @@ def main():
     out.write("struct dj_internal_dwiki_entity\n{\n    const char* name;\n"
               "    const char* text;\n};\n\n")
     out.write("static const struct dj_internal_dwiki_entity "
-              "d_internal_dwiki_entities[] =\n{\n")
+              "dj_internal_dwiki_entities[] =\n{\n")
     for name, cp in entities:
         out.write("    { \"%s\", \"%s\" },\n" % (name, utf8(chr(cp))))
     out.write("};\n")
-    emit_count("d_internal_dwiki_entities", len(entities), out)
-    emit_ranges("d_internal_dwiki_punctuation", punctuation, out)
-    emit_ranges("d_internal_dwiki_word", word, out)
-    emit_ranges("d_internal_dwiki_space", space, out)
+    emit_count("dj_internal_dwiki_entities", len(entities), out)
+    emit_ranges("dj_internal_dwiki_punctuation", punctuation, out)
+    emit_ranges("dj_internal_dwiki_word", word, out)
+    emit_ranges("dj_internal_dwiki_space", space, out)
     out.write("// dj_internal_dwiki_lower\n"
               "//   struct: a run of characters whose simple lower case is each"
               " one's\n//   code point plus `delta`: from `first` to `last`,"
@@ -163,20 +168,20 @@ def main():
               "    uint32_t last;\n    uint32_t step;\n    int32_t  delta;\n"
               "};\n\n")
     out.write("static const struct dj_internal_dwiki_lower "
-              "d_internal_dwiki_lowers[] =\n{\n")
+              "dj_internal_dwiki_lowers[] =\n{\n")
     for first, last, step, delta in lower:
         out.write("    { 0x%06X, 0x%06X, %d, %d },\n"
                   % (first, last, step, delta))
     out.write("};\n")
-    emit_count("d_internal_dwiki_lowers", len(lower), out)
+    emit_count("dj_internal_dwiki_lowers", len(lower), out)
     out.write("static const struct dj_internal_dwiki_entity "
-              "d_internal_dwiki_emoji[] =\n{\n")
+              "dj_internal_dwiki_emoji[] =\n{\n")
     for name, text in emoji:
         out.write("    { \"%s\", \"%s\" },\n" % (name, utf8(text)))
     if not emoji:
         out.write("    { \"\", \"\" },\n")
     out.write("};\n")
-    emit_count("d_internal_dwiki_emoji", len(emoji), out,
+    emit_count("dj_internal_dwiki_emoji", len(emoji), out,
                "; 0 when no\n//   emoji database was at hand, its one row"
                " then a placeholder")
     out.write("#endif  /* DJINTERP_TOOLS_DAWK_EXT_WIKI_DWIKI_TABLES_H */\n")

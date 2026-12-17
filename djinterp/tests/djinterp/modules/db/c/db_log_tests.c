@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/db/c/db_log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./db_log_tests.h"  // corresponding header
 // std
@@ -41,7 +41,7 @@ static struct dj_test_suite* g_suite = NULL;
 struct dj_tests_db_log_row
 {
     int32_t                   number;
-    const struct dj_log_code* code;
+    const struct dj_msg_code* code;
     uint16_t                  class_id;
     uint16_t                  grade;
 };
@@ -54,7 +54,7 @@ in their order.
 */
 static
 void d_tests_db_log_rows(
-    const struct dj_log_module*        _module,
+    const struct dj_msg_module*        _module,
     const struct dj_tests_db_log_row* _rows,
     size_t                             _count
 )
@@ -63,7 +63,7 @@ void d_tests_db_log_rows(
 
     for (size_t i = 0u; i < _count; ++i)
     {
-        const struct dj_log_code* code = _rows[i].code;
+        const struct dj_msg_code* code = _rows[i].code;
 
         D_TESTS_DB_LOG_CHECK( (code->number == _rows[i].number)     &&
                                (code->module == _module)             &&
@@ -87,10 +87,10 @@ d_tests_db_log_templates
 */
 static
 void d_tests_db_log_templates(
-    const struct dj_log_module* _module
+    const struct dj_msg_module* _module
 )
 {
-    const struct dj_log_code*       bad = NULL;
+    const struct dj_msg_code*       bad = NULL;
     struct dj_ostream_template_error error;
 
     D_TESTS_DB_LOG_CHECK(d_log_module_check(_module, &bad, &error) ==
@@ -120,17 +120,17 @@ void d_tests_db_log_own(void)
     static const struct dj_tests_db_log_row rows[] =
     {
         { D_DB_UNSUPPORTED, &dj_log_code_db_unsupported,
-          D_LOG_CLASS_OPERATION_UNSUPPORTED, D_LOG_GRADE_REJECTED },
+          D_MSG_CLASS_OPERATION_UNSUPPORTED, D_MSG_GRADE_REJECTED },
         { D_DB_EXISTS, &dj_log_code_db_exists,
-          D_LOG_CLASS_CONSTRAINT_VIOLATED, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_CONSTRAINT_VIOLATED, D_MSG_GRADE_FAILED },
         { D_DB_NOT_FOUND, &dj_log_code_db_not_found,
-          D_LOG_CLASS_LOOKUP_NOT_FOUND, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_LOOKUP_NOT_FOUND, D_MSG_GRADE_FAILED },
         { D_DB_INVALID_ARGUMENT, &dj_log_code_db_invalid_argument,
-          D_LOG_CLASS_ARGUMENT_INVALID, D_LOG_GRADE_REJECTED },
+          D_MSG_CLASS_ARGUMENT_INVALID, D_MSG_GRADE_REJECTED },
         { D_DB_MISMATCH, &dj_log_code_db_mismatch,
-          D_LOG_CLASS_TYPE_MISMATCH, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_TYPE_MISMATCH, D_MSG_GRADE_FAILED },
         { D_DB_WAIT, &dj_log_code_db_wait,
-          D_LOG_CLASS_IO_WOULD_BLOCK, D_LOG_GRADE_SOFT }
+          D_MSG_CLASS_IO_WOULD_BLOCK, D_MSG_GRADE_SOFT }
     };
 
     (void)d_test_suite_block(g_suite, "db_log");
@@ -160,25 +160,25 @@ void d_tests_db_log_vendor(void)
     static const struct dj_tests_db_log_row rows[] =
     {
         { D_DB_VENDOR_KIND_CONNECTION, &dj_log_code_db_vendor_connection,
-          D_LOG_CLASS_IO_FAILED, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_IO_FAILED, D_MSG_GRADE_FAILED },
         { D_DB_VENDOR_KIND_AUTH, &dj_log_code_db_vendor_auth,
-          D_LOG_CLASS_ACCESS_UNAUTHENTICATED, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_ACCESS_UNAUTHENTICATED, D_MSG_GRADE_FAILED },
         { D_DB_VENDOR_KIND_CONSTRAINT, &dj_log_code_db_vendor_constraint,
-          D_LOG_CLASS_CONSTRAINT_VIOLATED, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_CONSTRAINT_VIOLATED, D_MSG_GRADE_FAILED },
         { D_DB_VENDOR_KIND_SYNTAX, &dj_log_code_db_vendor_syntax,
-          D_LOG_CLASS_SYNTAX_UNEXPECTED, D_LOG_GRADE_REJECTED },
+          D_MSG_CLASS_SYNTAX_UNEXPECTED, D_MSG_GRADE_REJECTED },
         { D_DB_VENDOR_KIND_NOT_FOUND, &dj_log_code_db_vendor_not_found,
-          D_LOG_CLASS_LOOKUP_NOT_FOUND, D_LOG_GRADE_REJECTED },
+          D_MSG_CLASS_LOOKUP_NOT_FOUND, D_MSG_GRADE_REJECTED },
         { D_DB_VENDOR_KIND_BUSY, &dj_log_code_db_vendor_busy,
-          D_LOG_CLASS_SYNC_BUSY, D_LOG_GRADE_SOFT },
+          D_MSG_CLASS_SYNC_BUSY, D_MSG_GRADE_SOFT },
         { D_DB_VENDOR_KIND_DATA, &dj_log_code_db_vendor_data,
-          D_LOG_CLASS_VALUE_RANGE, D_LOG_GRADE_REJECTED },
+          D_MSG_CLASS_VALUE_RANGE, D_MSG_GRADE_REJECTED },
         { D_DB_VENDOR_KIND_UNSUPPORTED, &dj_log_code_db_vendor_unsupported,
-          D_LOG_CLASS_OPERATION_UNSUPPORTED, D_LOG_GRADE_REJECTED },
+          D_MSG_CLASS_OPERATION_UNSUPPORTED, D_MSG_GRADE_REJECTED },
         { D_DB_VENDOR_KIND_INTERNAL, &dj_log_code_db_vendor_internal,
-          D_LOG_CLASS_GENERIC_CALLEE, D_LOG_GRADE_FAILED },
+          D_MSG_CLASS_GENERIC_CALLEE, D_MSG_GRADE_FAILED },
         { D_DB_VENDOR_KIND_DENIED, &dj_log_code_db_vendor_denied,
-          D_LOG_CLASS_ACCESS_DENIED, D_LOG_GRADE_FAILED }
+          D_MSG_CLASS_ACCESS_DENIED, D_MSG_GRADE_FAILED }
     };
 
     (void)d_test_suite_test(g_suite, "the kinds");

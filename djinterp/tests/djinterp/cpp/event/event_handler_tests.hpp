@@ -30,22 +30,19 @@
 * path:      /tests/djinterp/cpp/event/event_handler_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef DJINTERP_EVENT_HANDLER_TESTS_
 #define DJINTERP_EVENT_HANDLER_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdint>
-#include <cstdio>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <cstdio>       // std::printf
+#include <tuple>        // std::tuple, for the sections
+#include <type_traits>  // std::is_same, for the sections
 // djinterp
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/event/event_handler.hpp>
+#include <djinterp/cpp/event/event_handler.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"   // spec mode: enriched authoring surface + run_module / run_suite
@@ -55,7 +52,8 @@
 NS_DJINTERP
 NS_TESTING
 
-#ifndef DTEST_SPEC_MODE  // fixtures + check helper: normal (section-file) mode only
+// fixtures + check helper: normal (section-file) mode only
+#ifndef DTEST_SPEC_MODE
 
 // =========================================================================
 //  shared check helper
@@ -73,6 +71,7 @@ bool event_handler_check(
     int         _line
 )
 {
+    // a failed check names its file, line and expression.
     if (!_condition)
     {
         std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
@@ -275,6 +274,7 @@ struct DCaptureInt
         int _a
     ) const
     {
+        // keep the argument, where there is a slot for it.
         if (slot)
         {
             *slot = _a;
@@ -293,6 +293,7 @@ struct DCaptureSum
         double _b
     ) const
     {
+        // keep the sum, where there is a slot for it.
         if (slot)
         {
             *slot = _a + static_cast<int>(_b);
@@ -314,6 +315,7 @@ struct DRecPass
         int
     ) const
     {
+        // count the call, where there is a counter.
         if (n)
         {
             ++*n;
@@ -333,6 +335,7 @@ struct DRecConsume
         int
     ) const
     {
+        // count the call, where there is a counter.
         if (n)
         {
             ++*n;
@@ -352,6 +355,7 @@ struct DRecVoid
         int
     ) const
     {
+        // count the call, where there is a counter.
         if (n)
         {
             ++*n;
@@ -410,6 +414,7 @@ struct DMoveProbe
     DMoveProbe(DMoveProbe&& _o) noexcept
         : moves(_o.moves)
     {
+        // count the move, where there is a counter.
         if (moves)
         {
             ++*moves;

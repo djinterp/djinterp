@@ -81,7 +81,7 @@
 * path:      /inc/djinterp/c/container/table/table.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.01
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -211,11 +211,11 @@ D_INLINE
 struct dj_table_alloc
 d_table_alloc_stdlib(void)
 {
-    struct dj_table_alloc result;
-
-    result.reallocate = d_table_internal_stdlib_realloc;
-    result.release    = d_table_internal_stdlib_free;
-    result.context    = NULL;
+    struct dj_table_alloc result = {
+        d_table_internal_stdlib_realloc,  // reallocate
+        d_table_internal_stdlib_free,     // release
+        NULL                              // context
+    };
 
     return result;
 }

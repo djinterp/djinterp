@@ -1,71 +1,76 @@
 /*******************************************************************************
 * djinterp [functional]                                          traversable.hpp
 *
-* Traversable protocol: traverse and traverse_sequence (C++).
+* Traversables: walking a structure through an applicative effect.
 *   A traversable is a structure T<A> that can be walked left-to-right while
 * running an applicative effect at each element, collecting the results back
-* into the same shape: traverse(ta, f) takes f : A -> F<B> over an applicative
-* F and yields F<T<B>>. It is the capstone of this layer - it needs a structure
+* into the same shape: traverse(ta, f) takes f : A -> F<B> over an applicative F
+* and yields F<T<B>>. It is the capstone of this layer - it needs a structure
 * that is both a Functor (to rebuild the shape) and a Foldable (to walk the
 * elements), and an Applicative F (to thread and combine the effects), all of
 * which the surrounding headers provide. traverse_sequence is the special case
 * traverse(ta, identity): it turns T<F<A>> inside out into F<T<A>>.
-*
-*   The whole point is to run effects and invert the nesting. Traversing a
-* maybe with a result-producing function turns maybe<A> into result<maybe<B>,E>
-* - the error is hoisted out, the optional preserved. Sequencing a vector of
-* maybes, vector<maybe<A>>, yields maybe<vector<A>> that is just(...) only if
-* every element was a value. For the effect F this layer ships maybe and result
-* (the applicatives, via the monad bridge); the traversable structures are
-* maybe, result, and - materialising their elements - the lazy sequences view
-* and producer.
-*
+*   The whole point is to run effects and invert the nesting. Traversing a maybe
+* with a result-producing function turns maybe<A> into result<maybe<B>,E> - the
+* error is hoisted out, the optional preserved. Sequencing a vector of maybes,
+* vector<maybe<A>>, yields maybe<vector<A>> that is just(...) only if every
+* element was a value. For the effect F this layer ships maybe and result (the
+* applicatives, via the monad bridge); the traversable structures are maybe,
+* result, and - materialising their elements - the lazy sequences view and
+* producer.
 *   Because C++ has no native type classes, a traversable is recognized by
-* specializing traversable_traits<T> with a single traverse.
-* traverse_sequence is then
-* derived once, generically. Specializations live in each structure's own
-* header (maybe / result over their zero-or-one element; view / producer by
+* specializing traversable_traits<T> with a single traverse. traverse_sequence
+* is then derived once, generically. Specializations live in each structure's
+* own header (maybe / result over their zero-or-one element; view / producer by
 * folding the sequence and materialising into F<std::vector<B>>).
-*
-*   F (the effect) cannot be deduced from the value of an empty structure -
-* a nothing or an empty sequence never calls f - so it is recovered from the
+*   F (the effect) cannot be deduced from the value of an empty structure - a
+* nothing or an empty sequence never calls f - so it is recovered from the
 * *type* of f's result, decltype(f(declval<A>())) = F<B>; the empty case then
-* uses pure to inject the empty shape. This is why traverse works even when f
-* is never invoked.
+* uses pure to inject the empty shape. This is why traverse works even when f is
+* never invoked.
 *
-* USAGE:
-*   using namespace djinterp;
-*   // traverse a maybe with a result-producing function (hoist the error):
-*   maybe<int> m = just(4);
-*   result<maybe<int>, const char*> r =
-*       traverse(m, [](int x) -> result<int, const char*> {
-*           return x > 0 ? ok<int, const char*>(x * 2)
-*                        : err<int, const char*>("neg");
-*       });                                   // ok(just(8))
+* HOW TO USE
+* ----------
+*   Include it and traverse(ta, f), or traverse_sequence(tfa) to turn T<F<A>>
+* into F<T<A>>; a structure joins by specializing traversable_traits.
+*     using namespace djinterp;
+*     // traverse a maybe with a result-producing function (hoist the error):
+*     maybe<int> m = just(4);
+*     result<maybe<int>, const char*> r =
+*         traverse(m, [](int x) -> result<int, const char*> {
+*             return x > 0 ? ok<int, const char*>(x * 2)
+*                          : err<int, const char*>("neg");
+*         });                                   // ok(just(8))
 *
-*   // traverse_sequence over a vector of maybes (all-or-nothing):
-*   std::vector<maybe<int> > v{ just(1), just(2), just(3) };
-*   maybe<std::vector<int> > s = traverse_sequence(v);     // just({1,2,3})
+*     // traverse_sequence over a vector of maybes (all-or-nothing):
+*     std::vector<maybe<int> > v{ just(1), just(2), just(3) };
+*     maybe<std::vector<int> > s = traverse_sequence(v);     // just({1,2,3})
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/traversable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    TRAVERSABLE PROTOCOL
-      --------------------
-      1.    traversable_traits<T>                   (primary, undefined)
-      2.    is_traversable<T>                       (detection trait)
-
-II.   GENERIC TRAVERSABLE OPERATIONS
-      ------------------------------
-      1.    traverse                                (the one obligation, delegated)
-      2.    traverse_sequence                       (traverse with identity)
+1.  TRAVERSABLE PROTOCOL
+    --------------------
+2.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
+    ---------------------------------------------
+3.  GENERIC TRAVERSABLE OPERATIONS
+    ------------------------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_TRAVERSABLE_HPP
@@ -78,22 +83,23 @@ II.   GENERIC TRAVERSABLE OPERATIONS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <type_traits>  // std::decay, std::true_type, std::false_type
+#include <utility>      // std::declval, std::forward
+#include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // void_t
-#include "./functor.hpp"
-#include "./applicative.hpp"
-#include "./foldable.hpp"
+#include "./functor.hpp"             // monad_rebind, through monad.hpp
+#include "./applicative.hpp"         // applicative_value_type_t, lift_a2, pure
+#include "./foldable.hpp"            // void_t, through type_utility.hpp
 
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    TRAVERSABLE PROTOCOL                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  TRAVERSABLE PROTOCOL
+//==============================================================================
 
 // traversable_traits
 //   trait: primary template, undefined by default. Each concrete
@@ -125,7 +131,10 @@ NS_INTERNAL
     {
     private:
         template<typename T>
-        static auto m_test(int)
+        static
+        auto m_test(
+            int
+        )
             -> decltype(
                 typename traversable_traits<T>::is_specialized{},
                 std::true_type{});
@@ -148,8 +157,7 @@ NS_END  // internal
 template<typename Type>
 struct is_traversable
     : internal::is_traversable_helper<typename std::decay<Type>::type>::type
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_traversable_v
@@ -158,9 +166,10 @@ template<typename Type>
 static constexpr bool is_traversable_v = is_traversable<Type>::value;
 #endif
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS
+//==============================================================================
 //   The inner value type of a traversable, mirroring functor_value_type /
 // foldable_value_type, plus the C++20 concept. Internal helpers carry a unique
 // traversable_ prefix to keep the umbrella build collision-free.
@@ -239,8 +248,8 @@ using traversable_value_type_t =
 
 // traversable_traits<std::vector<Type>>
 //   instance: the canonical container traversable, companion to the
-// std::vector foldable instance. A vector is walked left-to-right, f : A -> F<B>
-// is run at each element, and the results are combined with lift_a2 into
+// std::vector foldable instance. A vector is walked left-to-right, f : A ->
+// F<B> is run at each element, and the results are combined with lift_a2 into
 // F<std::vector<B>>. Provided here because std::vector has no djinterp header.
 // Written in the explicit two-argument `<T, void>` form.
 template<typename Type>
@@ -257,10 +266,10 @@ struct traversable_traits<std::vector<Type>, void>
     typename monad_rebind<
         decltype(std::declval<Function&>()(std::declval<const Type&>())),
         std::vector<applicative_value_type_t<decltype(
-            std::declval<Function&>()(std::declval<const Type&>()))> > >::type
-    traverse(
+            std::declval<Function&>()(
+                std::declval<const Type&>()))> > >::type traverse(
         const std::vector<Type>& _xs,
-        Function                  _function
+        Function                 _function
     )
     {
         using effect_t = decltype(
@@ -295,9 +304,10 @@ struct traversable_traits<std::vector<Type>, void>
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   GENERIC TRAVERSABLE OPERATIONS                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  GENERIC TRAVERSABLE OPERATIONS
+//==============================================================================
 //   traverse delegates to traversable_traits<T>::traverse; traverse_sequence is
 // traverse with the identity function. Both fold at compile time under C++20
 // wherever the instance's traverse (and the applicative effect F) do, and run
@@ -313,10 +323,15 @@ template<typename Traversable,
          typename Function>
 D_NODISCARD
 D_CONSTEXPR
-auto traverse(
+auto
+traverse(
     Traversable&& _ta,
     Function      _function
-) -> decltype(traversable_traits<typename std::decay<Traversable>::type>::traverse( std::forward<Traversable>(_ta), _function))
+)
+-> decltype(
+    traversable_traits<typename std::decay<Traversable>::type>::traverse(
+        std::forward<Traversable>(_ta),
+        _function))
 {
     return traversable_traits<typename std::decay<Traversable>::type>::traverse(
         std::forward<Traversable>(_ta),
@@ -330,9 +345,13 @@ auto traverse(
 template<typename Traversable>
 D_NODISCARD
 D_CONSTEXPR
-auto traverse_sequence(
+auto
+traverse_sequence(
     Traversable&& _ta
-) -> decltype(::djinterp::traverse( std::forward<Traversable>(_ta), internal::traversable_identity_helper()))
+)
+-> decltype(
+    ::djinterp::traverse(std::forward<Traversable>(_ta),
+                         internal::traversable_identity_helper()))
 {
     return ::djinterp::traverse(
         std::forward<Traversable>(_ta),

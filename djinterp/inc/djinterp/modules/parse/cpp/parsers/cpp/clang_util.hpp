@@ -24,7 +24,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/clang_util.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_CLANG_UTIL_HPP
@@ -152,12 +152,12 @@ typedef void (*cursor_enrich_fn)(
 // clang_visitor_context
 //   struct: callback context passed through clang_visitChildren
 // as CXClientData.
-struct clang_visitor_context
+struct DClangVisitorContext
 {
-    parse_context*      ctx;
-    arena::node_id      parent_id;
-    cursor_filter_fn    filter;
-    cursor_enrich_fn    enrich;
+    DParseContext*      m_ctx;
+    arena::node_id      m_parent_id;
+    cursor_filter_fn    m_filter;
+    cursor_enrich_fn    m_enrich;
 };
 
 CXChildVisitResult clang_visit_cursor(
@@ -183,7 +183,7 @@ bool clang_parse_tu(
 
 arena::node_id clang_walk_tu(
     CXTranslationUnit _tu,
-    parse_context&    _ctx,
+    DParseContext&    _ctx,
     const char*       _filename,
     cursor_filter_fn  _filter,
     cursor_enrich_fn  _enrich

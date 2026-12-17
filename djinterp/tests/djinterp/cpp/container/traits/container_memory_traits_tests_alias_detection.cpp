@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]         container_memory_traits_tests_alias_detection.cpp
 *
-*   Section I - has_memory_strategy_alias: detection of a container's explicit
+*   Section 1 - has_memory_strategy_alias: detection of a container's explicit
 * `using memory_strategy = S;` member, the highest-priority declaration of how
 * it acquires storage.  Detected by presence of the nested alias, independent of
 * what S resolves to (a non-strategy alias is still an alias); crucially,
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests_alias_detection.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

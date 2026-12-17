@@ -5,9 +5,9 @@
 * single enum-parameterized template.
 *   Properties of the dialect (whether to emit the XML declaration, whether to
 * sort attributes for canonicalization, whether to allow XML 1.1 character set,
-* etc.) are exposed as `D_STATIC_CONSTEXPR` constants and `static D_CONSTEXPR`
-* functions whose values fold at compile time when the template is
-* instantiated - zero runtime cost.
+* etc.) are exposed as `static D_CONSTEXPR_VAR` constants and
+* `static D_CONSTEXPR` functions whose values fold at compile time when the
+* template is instantiated - zero runtime cost.
 *
 *   The enum `DXmlDialectFlag` is the canonical, greppable list of every
 * recognized XML profile. The template `DXmlDialect<Flag>` derives every
@@ -21,7 +21,7 @@
 *
 *   Extensibility. Third parties wanting a custom dialect can either use the
 * `DXmlDialectFlag::custom` flag (and intercept it in the helpers), or define
-* their own struct exposing the same `D_STATIC_CONSTEXPR` surface and pass it
+* their own struct exposing the same static constant members and pass it
 * wherever an `DXmlDialect<Flag>` would be accepted. The trait
 * `is_xml_dialect<Type>` recognizes both forms.
 *
@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/text/xml/xml_dialect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -163,7 +163,7 @@ NS_INTERNAL
      * @param[in] _flag  the dialect, unused.
      * @return UTF-8.
      */
-    D_CONSTEXPR_INLINE
+    D_CONSTEXPR_CPP14_INLINE
     DXmlEncoding
     xml_dialect_default_encoding_helper(
         DXmlDialectFlag _flag
@@ -260,7 +260,7 @@ NS_INTERNAL
      * @param[in] _name  the name.
      * @return false for a null or empty name, or a bad character.
      */
-    D_CONSTEXPR_INLINE
+    D_CONSTEXPR_CPP14_INLINE
     bool
     xml_dialect_is_valid_element_name_helper(
         DXmlDialectFlag _flag,
@@ -268,7 +268,7 @@ NS_INTERNAL
     )
     {
         // null / empty rejected
-        if ( (_name == nullptr) ||
+        if ( (_name == D_NULLPTR) ||
              (_name[0] == '\0') )
         {
             return false;
@@ -330,7 +330,7 @@ NS_END  // internal
 
 // DXmlDialect
 //   struct: compile-time policy capturing the rules of an XML
-// dialect / profile. Every property is `D_STATIC_CONSTEXPR`;
+// dialect / profile. Every property is `static D_CONSTEXPR_VAR`;
 // instantiating this template for a specific flag produces a
 // type whose properties fold to constants at compile time.
 // Use the convenience aliases below for the common dialects.
@@ -343,7 +343,7 @@ struct DXmlDialect
     //   constant: the dialect flag this instantiation represents.
     // Lets callers pattern-match at compile time via if-constexpr
     // or static_assert.
-    D_STATIC_CONSTEXPR DXmlDialectFlag flag = Flag;
+    static D_CONSTEXPR_VAR DXmlDialectFlag flag = Flag;
 
     /// version & encoding
 
@@ -389,74 +389,74 @@ struct DXmlDialect
     // emit_xml_declaration
     //   constant: whether to emit `<?xml ... ?>` at the document
     // start. Canonical XML profiles omit it.
-    D_STATIC_CONSTEXPR bool emit_xml_declaration = (
+    static D_CONSTEXPR_VAR bool emit_xml_declaration = (
         ! internal::is_canonical_xml_dialect_helper(Flag)
     );
 
     // emit_standalone_attribute
     //   constant: whether the standalone="..." pseudo-attribute
     // is emitted in the XML declaration. C14N forbids it.
-    D_STATIC_CONSTEXPR bool emit_standalone_attribute = (
+    static D_CONSTEXPR_VAR bool emit_standalone_attribute = (
         ! internal::is_canonical_xml_dialect_helper(Flag)
     );
 
     // self_close_empty
     //   constant: whether to self-close empty elements as `<x/>`.
     // True for all standard XML.
-    D_STATIC_CONSTEXPR bool self_close_empty = true;
+    static D_CONSTEXPR_VAR bool self_close_empty = true;
 
     // require_quoted_attrs
     //   constant: whether attribute values must be quoted.
     // Always true for XML.
-    D_STATIC_CONSTEXPR bool require_quoted_attrs = true;
+    static D_CONSTEXPR_VAR bool require_quoted_attrs = true;
 
     // attr_quote_char
     //   constant: the quote character used for attribute values.
     // C14N mandates double quotes; other dialects allow either
     // and we pick the standard double quote for predictability.
-    D_STATIC_CONSTEXPR char attr_quote_char = '"';
+    static D_CONSTEXPR_VAR char attr_quote_char = '"';
 
     // require_lowercase_tags
     //   constant: whether tag names must be lowercase. XHTML
     // requires this; pure XML is case-sensitive but does not
     // mandate a particular case.
-    D_STATIC_CONSTEXPR bool require_lowercase_tags = (
+    static D_CONSTEXPR_VAR bool require_lowercase_tags = (
         (Flag == DXmlDialectFlag::xhtml_compatible)
     );
 
     // emit_bom
     //   constant: whether to prepend a UTF-8 byte-order mark.
-    D_STATIC_CONSTEXPR bool emit_bom = false;
+    static D_CONSTEXPR_VAR bool emit_bom = false;
 
     /// canonicalization rules
 
     // sort_attributes
     //   constant: whether attributes must be emitted in lexical
     // order. Required by C14N profiles.
-    D_STATIC_CONSTEXPR bool sort_attributes = (
+    static D_CONSTEXPR_VAR bool sort_attributes = (
         internal::is_canonical_xml_dialect_helper(Flag)
     );
 
     // normalize_line_endings
     //   constant: whether to normalize all line endings to LF
     // before emission. Required by C14N.
-    D_STATIC_CONSTEXPR bool normalize_line_endings = (
+    static D_CONSTEXPR_VAR bool normalize_line_endings = (
         internal::is_canonical_xml_dialect_helper(Flag)
     );
 
     // normalize_whitespace_in_attrs
     //   constant: whether to collapse whitespace in non-CDATA
     // attribute values. Required by C14N.
-    D_STATIC_CONSTEXPR bool normalize_whitespace_in_attrs = (
+    static D_CONSTEXPR_VAR bool normalize_whitespace_in_attrs = (
         internal::is_canonical_xml_dialect_helper(Flag)
     );
 
     // emit_namespace_declarations
     //   constant: whether xmlns attributes are required on
     // namespaced elements.
-    D_STATIC_CONSTEXPR bool emit_namespace_declarations =
+    static D_CONSTEXPR_VAR bool emit_namespace_declarations =
         ( (Flag != DXmlDialectFlag::custom) &&
-          (Flag != DXmlDialectFlag::unspecified) );
+              (Flag != DXmlDialectFlag::unspecified) );
 
     /// character set rules
 
@@ -464,14 +464,14 @@ struct DXmlDialect
     //   constant: whether the broader XML 1.1 character class
     // is allowed (NEL line endings, expanded restricted-char
     // handling).
-    D_STATIC_CONSTEXPR bool allow_xml_1_1_chars = (
+    static D_CONSTEXPR_VAR bool allow_xml_1_1_chars = (
         (Flag == DXmlDialectFlag::xml_1_1)
     );
 
     // allow_dtd_subset
     //   constant: whether internal DTD subsets are allowed.
     // Canonical XML profiles forbid them.
-    D_STATIC_CONSTEXPR bool allow_dtd_subset = (
+    static D_CONSTEXPR_VAR bool allow_dtd_subset = (
         ! internal::is_canonical_xml_dialect_helper(Flag)
     );
 
@@ -479,7 +479,7 @@ struct DXmlDialect
     //   constant: whether <?...?> processing instructions are
     // allowed in document content. Canonical exclusive profiles
     // restrict their handling but do not forbid emission.
-    D_STATIC_CONSTEXPR bool allow_processing_instructions = true;
+    static D_CONSTEXPR_VAR bool allow_processing_instructions = true;
 
     /// validation predicates (delegate to internal helpers for
     /// the larger tables)
@@ -549,7 +549,7 @@ NS_INTERNAL
              typename = void>
     struct has_xml_dialect_flag_helper
     {
-        D_STATIC_CONSTEXPR bool value = false;
+        static D_CONSTEXPR_VAR bool value = false;
     };
 
     // has_xml_dialect_flag_helper (specialization)
@@ -566,7 +566,7 @@ NS_INTERNAL
         >::type
     >
     {
-        D_STATIC_CONSTEXPR bool value = true;
+        static D_CONSTEXPR_VAR bool value = true;
     };
 
 NS_END  // internal
@@ -579,7 +579,7 @@ NS_END  // internal
 template<typename    Type>
 struct is_xml_dialect
 {
-    D_STATIC_CONSTEXPR bool value =
+    static D_CONSTEXPR_VAR bool value =
         internal::has_xml_dialect_flag_helper<clean_t<Type>>::value;
 };
 
@@ -587,7 +587,7 @@ struct is_xml_dialect
 //   constant: convenience accessor for is_xml_dialect<Type>::value.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
-    D_STATIC_CONSTEXPR bool is_xml_dialect_v =
+    static D_CONSTEXPR_VAR bool is_xml_dialect_v =
         is_xml_dialect<Type>::value;
 #endif
 

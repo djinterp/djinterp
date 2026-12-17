@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                   element_relation_traits_tests_cross.cpp
 *
-*   Section V - element compatibility across two DIFFERENT container types, the
+*   Section 5 - element compatibility across two DIFFERENT container types, the
 * prerequisite for conversion and for comparing unlike containers element-wise.
 * elements_same_type / _convertible / _mutually_convertible relate the two
 * value_types; DCrossElementsEqualityComparable / _ordered ask whether an element
@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/element_relation_traits_tests_cross.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

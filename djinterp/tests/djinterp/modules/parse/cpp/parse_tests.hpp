@@ -88,7 +88,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_PARSE_TESTS_
@@ -380,17 +380,17 @@ bool pa_is_digit(
 // DParseStatusMalformed on a non-digit, each carrying the offset at which
 // the failure occurred.
 inline
-dp::parse_result<int> pa_parse_digit(
-    dp::parse_state<char>& _state
+dp::DParseResult<int> pa_parse_digit(
+    dp::DParseState<char>& _state
 )
 {
     const char* c;
 
     if (_state.at_end())
     {
-        return dp::parse_result<int>::make_error(
+        return dp::DParseResult<int>::make_error(
             dp::DParseStatusEndOfInput,
-            _state.offset,
+            _state.m_offset,
             "expected a digit, found end of input");
     }
 
@@ -398,45 +398,45 @@ dp::parse_result<int> pa_parse_digit(
 
     if (!pa_is_digit(*c))
     {
-        return dp::parse_result<int>::make_error(
+        return dp::DParseResult<int>::make_error(
             dp::DParseStatusMalformed,
-            _state.offset,
+            _state.m_offset,
             "expected a digit");
     }
 
     _state.advance();
 
-    return dp::parse_result<int>(static_cast<int>(*c - '0'));
+    return dp::DParseResult<int>(static_cast<int>(*c - '0'));
 }
 
 // pa_parse_literal
 //   function: consumes one specific character.  Used to show that a failing
 // parser reports the offset it stopped at without consuming input.
 inline
-dp::parse_result<char> pa_parse_literal(
-    dp::parse_state<char>& _state,
+dp::DParseResult<char> pa_parse_literal(
+    dp::DParseState<char>& _state,
     char                   _expected
 )
 {
     if (_state.at_end())
     {
-        return dp::parse_result<char>::make_error(
+        return dp::DParseResult<char>::make_error(
             dp::DParseStatusEndOfInput,
-            _state.offset,
+            _state.m_offset,
             "expected a literal, found end of input");
     }
 
     if (*_state.current() != _expected)
     {
-        return dp::parse_result<char>::make_error(
+        return dp::DParseResult<char>::make_error(
             dp::DParseStatusMalformed,
-            _state.offset,
+            _state.m_offset,
             "unexpected character");
     }
 
     _state.advance();
 
-    return dp::parse_result<char>(_expected);
+    return dp::DParseResult<char>(_expected);
 }
 
 // pa_parse_number
@@ -444,21 +444,21 @@ dp::parse_result<char> pa_parse_literal(
 // bound is deliberately small (9999) so the DParseStatusOverflow arm is
 // reachable from a short input.
 inline
-dp::parse_result<int> pa_parse_number(
-    dp::parse_state<char>& _state
+dp::DParseResult<int> pa_parse_number(
+    dp::DParseState<char>& _state
 )
 {
     std::size_t start;
     int         accumulator;
 
-    start       = _state.offset;
+    start       = _state.m_offset;
     accumulator = 0;
 
     // a number is at least one digit; reject an empty run outright
     if ( (_state.at_end()) ||
          (!pa_is_digit(*_state.current())) )
     {
-        return dp::parse_result<int>::make_error(
+        return dp::DParseResult<int>::make_error(
             dp::DParseStatusMalformed,
             start,
             "expected at least one digit");
@@ -473,16 +473,16 @@ dp::parse_result<int> pa_parse_number(
 
         if (accumulator > 9999)
         {
-            return dp::parse_result<int>::make_error(
+            return dp::DParseResult<int>::make_error(
                 dp::DParseStatusOverflow,
-                _state.offset,
+                _state.m_offset,
                 "numeric literal exceeds the accumulator bound");
         }
 
         _state.advance();
     }
 
-    return dp::parse_result<int>(accumulator);
+    return dp::DParseResult<int>(accumulator);
 }
 
 // pa_attempt
@@ -493,20 +493,20 @@ dp::parse_result<int> pa_parse_number(
 template<typename _Parser>
 inline
 auto pa_attempt(
-    dp::parse_state<char>& _state,
+    dp::DParseState<char>& _state,
     _Parser                _parser
 ) -> decltype(_parser(_state))
 {
     std::size_t saved;
 
-    saved = _state.offset;
+    saved = _state.m_offset;
 
     decltype(_parser(_state)) outcome = _parser(_state);
 
     // match-or-restore: a failed branch rewinds the residual
     if (!outcome.ok())
     {
-        _state.offset = saved;
+        _state.m_offset = saved;
     }
 
     return outcome;
@@ -517,7 +517,7 @@ auto pa_attempt(
 // is left of Sigma* after a parse rather than inspecting offsets by hand.
 inline
 std::string pa_remaining_text(
-    const dp::parse_state<char>& _state
+    const dp::DParseState<char>& _state
 )
 {
     if (_state.at_end())
@@ -525,7 +525,7 @@ std::string pa_remaining_text(
         return std::string();
     }
 
-    return std::string(_state.data + _state.offset,
+    return std::string(_state.m_data + _state.m_offset,
                        _state.remaining());
 }
 
@@ -544,7 +544,7 @@ template<typename _Value>
 struct pa_result_error_payload_collides
     : std::is_same<
           typename std::decay<_Value>::type,
-          ::djinterp::parse::parse_error>::type
+          ::djinterp::parse::DParseError>::type
 {};
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)

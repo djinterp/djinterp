@@ -1,57 +1,57 @@
 /*******************************************************************************
 * djinterp [container]                             constexpr_iterator_traits.hpp
 *
-* djinterp constexpr_iterator_traits.hpp
-*
 * Compile-time iterability classification traits.
-*   Detects whether a type can be iterated at compile time, either by
-* exposing constexpr-friendly begin/end methods, by exposing dedicated
+*   Detects whether a type can be iterated at compile time, either by exposing
+* constexpr-friendly begin/end methods, by exposing dedicated
 * constexpr_begin/constexpr_end accessors, or by declaring a nested
 * constexpr_iterator type alias.
-*
 *   The umbrella concept "constexpr-iterable" is defined as:
-*     A) iterable, AND
+*     A) iterable, and
 *     B) at compile time
+*   Detection is purely structural: types declare their constexpr iteration
+* capability through their public interface. No tag types or base classes are
+* required.
+*   Portability. C++11 baseline. Variable template `_v` aliases are gated behind
+* D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES (C++14+). The detection idiom uses
+* void_t (C++17 std, polyfilled to void_t for earlier standards).
 *
-*   Detection is purely structural: types declare their constexpr
-* iteration capability through their public interface.  No tag types
-* or base classes are required.
+* HOW TO USE
+* ----------
+*   Include it and ask is_constexpr_iterable<T>, has_constexpr_begin_method,
+* has_constexpr_iterator_alias and the rest, or read
+* constexpr_iterator_class<T>.
 *
-*   PORTABILITY:
-*   C++11 baseline.  Variable template `_v` aliases are gated behind
-* D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES (C++14+).  The detection
-* idiom uses void_t (C++17 std, polyfilled to void_t for
-* earlier standards).
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*            constexpr_iterator_traits.hpp
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/iterator/constexpr_iterator_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Method Detection (constexpr_begin / constexpr_end)
-      --------------------------------------------------
-
-II.   Nested Type Detection (constexpr_iterator)
-      ------------------------------------------
-
-III.  Iteration Probes (compile-time well-formedness of begin/end)
-      ------------------------------------------------------------
-
-IV.   has_constexpr_iteration
-      -----------------------
-
-V.    is_constexpr_iterable
-      ---------------------
-
-VI.   Combined Classification
-      -----------------------
+1.  METHOD DETECTION
+    ----------------
+2.  NESTED TYPE DETECTION
+    ---------------------
+3.  ITERATION PROBES
+    ----------------
+4.  has_constexpr_iteration
+    -----------------------
+5.  is_constexpr_iterable
+    ---------------------
+6.  COMBINED CLASSIFICATION
+    -----------------------
 */
 
 #ifndef DJINTERP_CONTAINER_ITERATOR_CONSTEXPR_ITERATOR_TRAITS_HPP
@@ -64,21 +64,20 @@ VI.   Combined Classification
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <iterator>
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::false_type, std::true_type
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/type_traits.hpp"
-#include "./iterator_traits.hpp"
+#include "../../djinterp.hpp"          // framework root
+#include "../../meta/type_traits.hpp"  // void_t, through type_utility.hpp
+#include "./iterator_traits.hpp"       // is_iterable
 
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   Method Detection
-// ===========================================================================
+
+//==============================================================================
+// 1.  METHOD DETECTION
+//==============================================================================
 // Structural detection of constexpr_begin() / constexpr_end()
 // member functions.  Containers wishing to opt into compile-
 // time iteration may expose either of these accessors in
@@ -135,9 +134,10 @@ struct has_constexpr_end_method<Type, void_t<
         has_constexpr_end_method<Type>::value;
 #endif
 
-// ===========================================================================
-// II.  Nested Type Detection
-// ===========================================================================
+
+//==============================================================================
+// 2.  NESTED TYPE DETECTION
+//==============================================================================
 
 // has_constexpr_iterator_alias
 //   trait: detects a nested type alias `DConstexprIterator`.
@@ -164,9 +164,10 @@ struct has_constexpr_iterator_alias<Type, void_t<
         has_constexpr_iterator_alias<Type>::value;
 #endif
 
-// ===========================================================================
-// III. Iteration Probes
-// ===========================================================================
+
+//==============================================================================
+// 3.  ITERATION PROBES
+//==============================================================================
 // Probes that are well-formed in a constant-evaluated context.
 // We do NOT attempt to invoke std::begin/std::end at compile
 // time directly here - instead we rely on the structural
@@ -196,9 +197,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// ===========================================================================
-// IV.  has_constexpr_iteration
-// ===========================================================================
+
+//==============================================================================
+// 4.  has_constexpr_iteration
+//==============================================================================
 
 // has_constexpr_iteration
 //   trait: true if the container exposes a compile-time
@@ -225,9 +227,10 @@ public:
         has_constexpr_iteration<Type>::value;
 #endif
 
-// ===========================================================================
-// V.   is_constexpr_iterable
-// ===========================================================================
+
+//==============================================================================
+// 5.  is_constexpr_iterable
+//==============================================================================
 
 // is_constexpr_iterable
 //   trait: true if the type satisfies BOTH:
@@ -261,9 +264,10 @@ public:
         is_constexpr_iterable<Type>::value;
 #endif
 
-// ===========================================================================
-// VI.  Combined Classification
-// ===========================================================================
+
+//==============================================================================
+// 6.  COMBINED CLASSIFICATION
+//==============================================================================
 
 // constexpr_iterator_class
 //   struct: aggregate compile-time classification of a type's

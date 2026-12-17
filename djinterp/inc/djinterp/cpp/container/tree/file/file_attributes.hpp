@@ -1,53 +1,119 @@
 /*******************************************************************************
 * djinterp [container]                                       file_attributes.hpp
 *
-* Portable file attribute and metadata types:
+* Platform-independent file attributes, timestamps and metadata.
 *   This header provides platform-independent representations of file
-* attributes, timestamps, text encoding, and extended metadata.  On
-* Windows it maps to NTFS file attributes, WIN32_FIND_DATA, and the
-* Shell property system.  On POSIX it maps to struct stat, extended
-* attributes (xattr), and MIME detection.
+* attributes, timestamps, text encoding, and extended metadata. On Windows it
+* maps to NTFS file attributes, WIN32_FIND_DATA, and the Shell property system.
+* On POSIX it maps to struct stat, extended attributes (xattr), and MIME
+* detection.
+*   The design is enum-centric - attribute flags are bitfields, metadata
+* categories are strongly-typed enumerations, and text encodings are a closed
+* enum. All types are trivially copyable and fixed-size, suitable for storage in
+* arena_node payloads.
+*   Metadata population is OS-selectable, mirroring file_tree<>. The backend is
+* a policy chosen by an operating_system selector and gated by cfg_filesys.h:
+* the native backend is always available, and naming a foreign one (e.g. the
+* Win32 populator on Linux) is a compile error unless the matching
+* D_CFG_FILESYS_ALLOW_* flag is set. This keeps the attribute layer consistent
+* with the file_tree layer and prevents compiling code that can never run on the
+* current host.
+*   Contents:
+*     - file_encoding          text encoding identification
+*     - file_attr_flag         NTFS/POSIX attribute bitfield
+*     - file_detail            extended metadata category enum
+*     - file_detail_group      grouping of detail categories
+*     - file_timestamps        creation, modification, access times
+*     - file_metadata          composite descriptor
+*     - win32_attr_populator   Win32 metadata backend (policy)
+*     - posix_attr_populator   POSIX metadata backend (policy)
+*     - null_attr_populator    no-op backend (policy)
+*     - basic_file_attributes  population class, templated on a populator
+*     - file_attributes<OS>    OS-selectable alias over basic_file_attributes
+*     - file_attributes        back-compat alias = detected-backend form
+*   Platform support:
+*     - Win32    GetFileAttributesExW, GetFileInformationByHandle
+*     - POSIX    lstat, listxattr (Linux), listxattr+XATTR_NOFOLLOW (macOS)
 *
-*   The design is enum-centric — attribute flags are bitfields,
-* metadata categories are strongly-typed enumerations, and text
-* encodings are a closed enum.  All types are trivially copyable
-* and fixed-size, suitable for storage in arena_node payloads.
+* HOW TO USE
+* ----------
+*   Include it and read a file's attributes with
+* DFileAttributes<DOperatingSystem::X> (or the detected-backend form), getting
+* its file_attr_flag bits, DFileTimestamps and DFileMetadata.
 *
-*   Metadata population is OS-selectable, mirroring file_tree<>.  The
-* backend is a policy chosen by an operating_system selector and gated
-* by cfg_filesys.h: the native backend is always available, and naming
-* a foreign one (e.g. the Win32 populator on Linux) is a compile error
-* unless the matching D_CFG_FILESYS_ALLOW_* flag is set.  This keeps the
-* attribute layer consistent with the file_tree layer and prevents
-* compiling code that can never run on the current host.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-* Contents:
-*   - file_encoding          text encoding identification
-*   - file_attr_flag         NTFS/POSIX attribute bitfield
-*   - file_detail            extended metadata category enum
-*   - file_detail_group      grouping of detail categories
-*   - file_timestamps        creation, modification, access times
-*   - file_metadata          composite descriptor
-*   - win32_attr_populator   Win32 metadata backend (policy)
-*   - posix_attr_populator   POSIX metadata backend (policy)
-*   - null_attr_populator    no-op backend (policy)
-*   - basic_file_attributes  population class, templated on a populator
-*   - file_attributes<OS>    OS-selectable alias over basic_file_attributes
-*   - file_attributes        back-compat alias = detected-backend form
-*
-* Platform support:
-*   - Win32    GetFileAttributesExW, GetFileInformationByHandle
-*   - POSIX    lstat, listxattr (Linux), listxattr+XATTR_NOFOLLOW (macOS)
+* CONFIGURATION
+* -------------
+*   The D_CFG_FILESYS_ALLOW_* knobs (cfg_filesys.h) admit a foreign populator;
+* the native one is always on. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/file/file_attributes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
-#ifndef DJINTERP_CONTAINER_TREE_FILE_FILE_ATTRIBUTES_HPP
-#define DJINTERP_CONTAINER_TREE_FILE_FILE_ATTRIBUTES_HPP 1
+/*
+TABLE OF CONTENTS
+=================
+1.  PLATFORM HEADERS
+    ----------------
+2.  file_encoding
+    -------------
+3.  file_encoding UTILITIES
+    -----------------------
+4.  file_attr_flag
+    --------------
+    1.  NTFS-mapped flags (low 16 bits)
+    2.  POSIX-only flags (bits 16-23)
+    3.  Synthetic / derived (bits 24-31)
+5.  file_detail
+    -----------
+    1.  Core / filesystem (0x00-)
+    2.  Document (0x01-)
+    3.  Image / photo (0x02-)
+    4.  Audio / music (0x03-)
+    5.  Video (0x04-)
+    6.  Contact / communication (0x05-)
+    7.  Email / message (0x06-)
+    8.  Gps / location (0x07-)
+    9.  Version / executable (0x08-)
+    10. Sentinel
+6.  file_detail_group
+    -----------------
+7.  file_timestamps
+    ---------------
+8.  file_metadata
+    -------------
+    1.  Core
+    2.  Permissions (POSIX)
+    3.  Identity
+    4.  Padding / reserved
+    5.  Flag queries
+9.  basic_file_attributes (population)
+    ----------------------------------
+    1.  Populate
+    2.  Encoding detection
+10. win32_attr_populator
+    --------------------
+    1.  Win32 constants
+11. posix_attr_populator
+    --------------------
+    1.  Posix implementation
+12. null_attr_populator
+    -------------------
+13. attr_populator (operating_system -> populator policy)
+    -----------------------------------------------------
+14. file_attributes
+    ---------------
+*/
+
+#ifndef DJINTERP_CONTAINER_TREE_FILE_ATTRIBUTES_HPP
+#define DJINTERP_CONTAINER_TREE_FILE_ATTRIBUTES_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -56,21 +122,23 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <cstring>
-#include <string>
+#include <cstddef>  // std::size_t
+#include <cstring>  // std::strlen
+#include <string>   // std::wstring, std::string
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../../../config/cpp/container/tree/file/cfg_filesys.h"
-#include "./fs_os.hpp"
+#include "../../../djinterp.hpp"  // framework root
+#include "./fs_os.hpp"            // DOperatingSystem
+// config
+#include "../../../../config/cpp/container/tree/file/cfg_filesys.h"  // D_FILESYS_*
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
-                                                      // uint16_t, uint32_t,
-                                                      // uint64_t
+                                                          // uint16_t, uint32_t,
+                                                          // uint64_t
 
-// ================================================================
-//  platform headers
-// ================================================================
+
+//==============================================================================
+// 1.  PLATFORM HEADERS
+//==============================================================================
 // Pull in the system headers required by each ENABLED populator
 // backend.  The native backend is always enabled (cfg_filesys.h);
 // foreign backends only when the user has opted in, in which case the
@@ -83,28 +151,29 @@
 #if D_FILESYS_ENABLE_WINDOWS && defined(_WIN32)
     #ifndef WIN32_LEAN_AND_MEAN
         #define WIN32_LEAN_AND_MEAN
-    #endif
+    #endif  // WIN32_LEAN_AND_MEAN
     // windows
-    #include <windows.h>
+    #include <windows.h>  // GetFileAttributesExW, MultiByteToWideChar
 #endif
 
 #if ( D_FILESYS_ENABLE_POSIX || D_FILESYS_ENABLE_BSD   || \
       D_FILESYS_ENABLE_LINUX || D_FILESYS_ENABLE_APPLE || \
       D_FILESYS_ENABLE_IOS ) && !defined(_WIN32)
     // posix
-    #include <sys/stat.h>
-    #include <unistd.h>
+    #include <sys/stat.h>  // lstat, stat, S_ISDIR, S_ISLNK
+    #include <unistd.h>    // ssize_t
     #if defined(__linux__) || defined(__APPLE__)
         // linux
-        #include <sys/xattr.h>
+        #include <sys/xattr.h>  // listxattr, XATTR_NOFOLLOW
     #endif
 #endif
 
 NS_DJINTERP
 
-// ================================================================
-//  file_encoding
-// ================================================================
+
+//==============================================================================
+// 2.  file_encoding
+//==============================================================================
 
 // DFileEncoding
 //   enum: identifies the text encoding of a file's content. Detection is
@@ -141,14 +210,16 @@ enum DFileEncoding : re_std::uint8_t
 // old name, until 0.9.0-rc.1
 using file_encoding = DFileEncoding;
 
-// ================================================================
-//  file_encoding utilities
-// ================================================================
+
+//==============================================================================
+// 3.  file_encoding UTILITIES
+//==============================================================================
 
 // file_encoding_name
 //   returns a human-readable name for the given encoding.
 D_STATIC_INLINE
-const char* file_encoding_name(
+const char*
+file_encoding_name(
     DFileEncoding _enc
 )
 {
@@ -176,7 +247,8 @@ const char* file_encoding_name(
 // file_encoding_is_unicode
 //   returns true if the encoding is a Unicode variant.
 D_STATIC_INLINE
-bool file_encoding_is_unicode(
+bool
+file_encoding_is_unicode(
     DFileEncoding _enc
 )
 {
@@ -188,7 +260,8 @@ bool file_encoding_is_unicode(
 //   examines the first bytes of a buffer and returns the encoding indicated by
 // a byte-order mark, or file_encoding_unknown if no BOM is found.
 D_STATIC_INLINE
-DFileEncoding detect_bom(
+DFileEncoding
+detect_bom(
     const unsigned char* _data,
     std::size_t          _len
 )
@@ -238,9 +311,10 @@ DFileEncoding detect_bom(
     return file_encoding_unknown;
 }
 
-// ================================================================
-//  file_attr_flag
-// ================================================================
+
+//==============================================================================
+// 4.  file_attr_flag
+//==============================================================================
 
 // DFileAttrFlag
 //   enum: bitfield of file attributes. The values are chosen
@@ -252,10 +326,9 @@ DFileEncoding detect_bom(
 // stat::st_mode.
 enum DFileAttrFlag : re_std::uint32_t
 {
-    // --------------------------------------------------------
-    //  NTFS-mapped flags (low 16 bits)
-    // --------------------------------------------------------
 
+    // 4.1    NTFS-mapped flags (low 16 bits)
+    //--------------------------------------------------------------------------
     // file_attr_readonly
     //   flag: file is read-only. NTFS: FILE_ATTRIBUTE_READONLY (0x1) POSIX:
     // !(st_mode & S_IWUSR)
@@ -325,10 +398,8 @@ enum DFileAttrFlag : re_std::uint32_t
     //   flag: file is encrypted (EFS). NTFS: FILE_ATTRIBUTE_ENCRYPTED (0x4000)
     file_attr_encrypted         = 0x00004000,
 
-    // --------------------------------------------------------
-    //  POSIX-only flags (bits 16–23)
-    // --------------------------------------------------------
-
+    // 4.2    POSIX-only flags (bits 16-23)
+    //--------------------------------------------------------------------------
     // file_attr_setuid
     //   flag: set-user-ID bit is set.
     // POSIX: st_mode & S_ISUID
@@ -357,10 +428,8 @@ enum DFileAttrFlag : re_std::uint32_t
     //   flag: entry is a Unix domain socket. POSIX: S_ISSOCK(st_mode)
     file_attr_socket            = 0x00200000,
 
-    // --------------------------------------------------------
-    //  synthetic / derived (bits 24–31)
-    // --------------------------------------------------------
-
+    // 4.3    Synthetic / derived (bits 24-31)
+    //--------------------------------------------------------------------------
     // file_attr_executable
     //   flag: file is executable.
     // POSIX: st_mode & (S_IXUSR | S_IXGRP | S_IXOTH)
@@ -386,9 +455,10 @@ using file_attr_flag = DFileAttrFlag;
 #define D_FILE_ATTR_HAS(_flags, _flag) \
     ( ((_flags) & (_flag)) != 0 )
 
-// ================================================================
-//  file_detail
-// ================================================================
+
+//==============================================================================
+// 5.  file_detail
+//==============================================================================
 
 // DFileDetail
 //   enum: identifies a category of extended file metadata from the Windows
@@ -401,9 +471,9 @@ using file_attr_flag = DFileAttrFlag;
 // Explorer "Choose Details" dialog.
 enum DFileDetail : re_std::uint16_t
 {
-    // --------------------------------------------------------
-    //  core / filesystem (0x00–)
-    // --------------------------------------------------------
+
+    // 5.1    Core / filesystem (0x00-)
+    //--------------------------------------------------------------------------
     file_detail_name                    = 0x0001,
     file_detail_size                    = 0x0002,
     file_detail_type                    = 0x0003,
@@ -422,9 +492,8 @@ enum DFileDetail : re_std::uint16_t
     file_detail_perceived_type          = 0x0010,
     file_detail_kind                    = 0x0011,
 
-    // --------------------------------------------------------
-    //  document (0x01–)
-    // --------------------------------------------------------
+    // 5.2    Document (0x01-)
+    //--------------------------------------------------------------------------
     file_detail_title                   = 0x0100,
     file_detail_subject                 = 0x0101,
     file_detail_categories              = 0x0102,
@@ -442,9 +511,8 @@ enum DFileDetail : re_std::uint16_t
     file_detail_total_editing_time      = 0x010E,
     file_detail_template                = 0x010F,
 
-    // --------------------------------------------------------
-    //  image / photo (0x02–)
-    // --------------------------------------------------------
+    // 5.3    Image / photo (0x02-)
+    //--------------------------------------------------------------------------
     file_detail_dimensions              = 0x0200,
     file_detail_width                   = 0x0201,
     file_detail_height                  = 0x0202,
@@ -471,9 +539,8 @@ enum DFileDetail : re_std::uint16_t
     file_detail_light_source            = 0x0217,
     file_detail_max_aperture            = 0x0218,
 
-    // --------------------------------------------------------
-    //  audio / music (0x03–)
-    // --------------------------------------------------------
+    // 5.4    Audio / music (0x03-)
+    //--------------------------------------------------------------------------
     file_detail_album                   = 0x0300,
     file_detail_album_artist            = 0x0301,
     file_detail_album_id                = 0x0302,
@@ -499,9 +566,8 @@ enum DFileDetail : re_std::uint16_t
     file_detail_is_protected            = 0x0316,
     file_detail_encoded_by              = 0x0317,
 
-    // --------------------------------------------------------
-    //  video (0x04–)
-    // --------------------------------------------------------
+    // 5.5    Video (0x04-)
+    //--------------------------------------------------------------------------
     file_detail_frame_width             = 0x0400,
     file_detail_frame_height            = 0x0401,
     file_detail_frame_rate              = 0x0402,
@@ -512,9 +578,8 @@ enum DFileDetail : re_std::uint16_t
     file_detail_producer                = 0x0407,
     file_detail_writer                  = 0x0408,
 
-    // --------------------------------------------------------
-    //  contact / communication (0x05–)
-    // --------------------------------------------------------
+    // 5.6    Contact / communication (0x05-)
+    //--------------------------------------------------------------------------
     file_detail_account_name            = 0x0500,
     file_detail_anniversary             = 0x0501,
     file_detail_assistant_name          = 0x0502,
@@ -549,9 +614,8 @@ enum DFileDetail : re_std::uint16_t
     file_detail_suffix                  = 0x051F,
     file_detail_web_page                = 0x0520,
 
-    // --------------------------------------------------------
-    //  email / message (0x06–)
-    // --------------------------------------------------------
+    // 5.7    Email / message (0x06-)
+    //--------------------------------------------------------------------------
     file_detail_attachments             = 0x0600,
     file_detail_bcc_address             = 0x0601,
     file_detail_cc_address              = 0x0602,
@@ -565,16 +629,14 @@ enum DFileDetail : re_std::uint16_t
     file_detail_is_read                 = 0x060A,
     file_detail_to_address              = 0x060B,
 
-    // --------------------------------------------------------
-    //  GPS / location (0x07–)
-    // --------------------------------------------------------
+    // 5.8    Gps / location (0x07-)
+    //--------------------------------------------------------------------------
     file_detail_gps_latitude            = 0x0700,
     file_detail_gps_longitude           = 0x0701,
     file_detail_gps_altitude            = 0x0702,
 
-    // --------------------------------------------------------
-    //  version / executable (0x08–)
-    // --------------------------------------------------------
+    // 5.9    Version / executable (0x08-)
+    //--------------------------------------------------------------------------
     file_detail_file_version            = 0x0800,
     file_detail_product_name            = 0x0801,
     file_detail_product_version         = 0x0802,
@@ -584,18 +646,18 @@ enum DFileDetail : re_std::uint16_t
     file_detail_language                = 0x0806,
     file_detail_link_target             = 0x0807,
 
-    // --------------------------------------------------------
-    //  sentinel
-    // --------------------------------------------------------
+    // 5.10   Sentinel
+    //--------------------------------------------------------------------------
     file_detail_none                    = 0x0000
 };
 
 // old name, until 0.9.0-rc.1
 using file_detail = DFileDetail;
 
-// ================================================================
-//  file_detail_group
-// ================================================================
+
+//==============================================================================
+// 6.  file_detail_group
+//==============================================================================
 
 // DFileDetailGroup
 //   enum: the domain group that a file_detail belongs to. Derived by masking
@@ -620,7 +682,8 @@ using file_detail_group = DFileDetailGroup;
 // file_detail_to_group
 //   returns the group of a file_detail value.
 D_STATIC_INLINE
-DFileDetailGroup file_detail_to_group(
+DFileDetailGroup
+file_detail_to_group(
     DFileDetail _detail
 )
 {
@@ -639,7 +702,8 @@ DFileDetailGroup file_detail_to_group(
 // file_detail_group_name
 //   returns a human-readable name for the given group.
 D_STATIC_INLINE
-const char* file_detail_group_name(
+const char*
+file_detail_group_name(
     DFileDetailGroup _group
 )
 {
@@ -658,9 +722,10 @@ const char* file_detail_group_name(
     }
 }
 
-// ================================================================
-//  file_timestamps
-// ================================================================
+
+//==============================================================================
+// 7.  file_timestamps
+//==============================================================================
 
 // DFileTimestamps
 //   struct: platform-independent timestamp representation. All values are in
@@ -686,9 +751,10 @@ struct DFileTimestamps
 // old name, until 0.9.0-rc.1
 using file_timestamps = DFileTimestamps;
 
-// ================================================================
-//  file_metadata
-// ================================================================
+
+//==============================================================================
+// 8.  file_metadata
+//==============================================================================
 
 // DFileMetadata
 //   struct: composite descriptor holding all portable file attributes.
@@ -697,31 +763,28 @@ using file_timestamps = DFileTimestamps;
 // file_entry.
 struct DFileMetadata
 {
-    // --------------------------------------------------------
-    //  core
-    // --------------------------------------------------------
+
+    // 8.1    Core
+    //--------------------------------------------------------------------------
     re_std::uint64_t    size;
     DFileTimestamps     m_timestamps;
     re_std::uint32_t    m_attr_flags;     // OR'd file_attr_flag
     DFileEncoding       m_encoding;
 
-    // --------------------------------------------------------
-    //  permissions (POSIX)
-    // --------------------------------------------------------
+    // 8.2    Permissions (POSIX)
+    //--------------------------------------------------------------------------
     re_std::uint16_t    m_mode;           // raw st_mode (0 on Win)
     re_std::uint32_t    m_uid;            // owner user id
     re_std::uint32_t    m_gid;            // owner group id
 
-    // --------------------------------------------------------
-    //  identity
-    // --------------------------------------------------------
+    // 8.3    Identity
+    //--------------------------------------------------------------------------
     re_std::uint64_t    m_inode;          // st_ino (POSIX) / file index (Win)
     re_std::uint32_t    m_link_count;     // st_nlink / number of hard links
     re_std::uint64_t    m_device;         // st_dev (POSIX) / vol. serial (Win)
 
-    // --------------------------------------------------------
-    //  padding / reserved
-    // --------------------------------------------------------
+    // 8.4    Padding / reserved
+    //--------------------------------------------------------------------------
     re_std::uint8_t     m_pad[3];
 
     // file_metadata (default)
@@ -740,10 +803,8 @@ struct DFileMetadata
           m_pad          {}
     {}
 
-    // --------------------------------------------------------
-    //  flag queries
-    // --------------------------------------------------------
-
+    // 8.5    Flag queries
+    //--------------------------------------------------------------------------
     // has_flag
     //   returns true if the specified attribute flag is set.
     bool has_flag(
@@ -754,36 +815,61 @@ struct DFileMetadata
     }
 
     // is_readonly
-    bool is_readonly()  const { return has_flag(file_attr_readonly);  }
+    bool is_readonly() const
+    {
+        return has_flag(file_attr_readonly);
+    }
 
     // is_hidden
-    bool is_hidden()    const { return has_flag(file_attr_hidden);    }
+    bool is_hidden() const
+    {
+        return has_flag(file_attr_hidden);
+    }
 
     // is_system
-    bool is_system()    const { return has_flag(file_attr_system);    }
+    bool is_system() const
+    {
+        return has_flag(file_attr_system);
+    }
 
     // is_directory
-    bool is_directory()  const { return has_flag(file_attr_directory);  }
+    bool is_directory() const
+    {
+        return has_flag(file_attr_directory);
+    }
 
     // is_symlink
-    bool is_symlink()   const { return has_flag(file_attr_symlink);   }
+    bool is_symlink() const
+    {
+        return has_flag(file_attr_symlink);
+    }
 
     // is_compressed
-    bool is_compressed() const { return has_flag(file_attr_compressed); }
+    bool is_compressed() const
+    {
+        return has_flag(file_attr_compressed);
+    }
 
     // is_encrypted
-    bool is_encrypted() const { return has_flag(file_attr_encrypted); }
+    bool is_encrypted() const
+    {
+        return has_flag(file_attr_encrypted);
+    }
 
     // is_executable
-    bool is_executable() const { return has_flag(file_attr_executable); }
+    bool is_executable() const
+    {
+        return has_flag(file_attr_executable);
+    }
 };
 
 // old name, until 0.9.0-rc.1
 using file_metadata = DFileMetadata;
 
-// ================================================================
-//  basic_file_attributes (population)
-// ================================================================
+
+//==============================================================================
+// 9.  basic_file_attributes (population)
+//==============================================================================
 
 // DBasicFileAttributes
 //   class: metadata population, parameterized on a populator policy. The
@@ -798,10 +884,8 @@ public:
 
     using populator_type = Populator;
 
-    // --------------------------------------------------------
-    //  populate
-    // --------------------------------------------------------
-
+    // 9.1    Populate
+    //--------------------------------------------------------------------------
     // populate
     //   fills _out with metadata from the file at _path. Returns true on
     // success, false on failure.
@@ -826,10 +910,8 @@ public:
         return populate(_path.c_str(), _out);
     }
 
-    // --------------------------------------------------------
-    //  encoding detection
-    // --------------------------------------------------------
-
+    // 9.2    Encoding detection
+    //--------------------------------------------------------------------------
     // detect_encoding
     //   performs BOM detection on the first _len bytes of _data. Returns the
     // detected encoding, or file_encoding_unknown if no BOM is found. A more
@@ -925,9 +1007,10 @@ public:
 template<typename Populator>
 using basic_file_attributes = DBasicFileAttributes<Populator>;
 
-// ================================================================
-//  win32_attr_populator
-// ================================================================
+
+//==============================================================================
+// 10.  win32_attr_populator
+//==============================================================================
 
 #if D_FILESYS_ENABLE_WINDOWS && defined(_WIN32)
 
@@ -936,10 +1019,9 @@ using basic_file_attributes = DBasicFileAttributes<Populator>;
 // GetFileInformationByHandle).
 struct DWin32AttrPopulator
 {
-    // ============================================
-    //  Win32 constants
-    // ============================================
 
+    // 10.1   Win32 constants
+    //--------------------------------------------------------------------------
     // WINDOWS_TICK
     //   constant: number of 100-ns intervals per second.
     static D_CONSTEXPR re_std::uint64_t WINDOWS_TICK
@@ -1136,9 +1218,10 @@ using win32_attr_populator = DWin32AttrPopulator;
 
 #endif  // D_FILESYS_ENABLE_WINDOWS && _WIN32
 
-// ================================================================
-//  posix_attr_populator
-// ================================================================
+
+//==============================================================================
+// 11.  posix_attr_populator
+//==============================================================================
 
 #if ( D_FILESYS_ENABLE_POSIX || D_FILESYS_ENABLE_BSD   || \
       D_FILESYS_ENABLE_LINUX || D_FILESYS_ENABLE_APPLE || \
@@ -1151,10 +1234,9 @@ using win32_attr_populator = DWin32AttrPopulator;
 // added separately.
 struct DPosixAttrPopulator
 {
-    // ============================================
-    //  POSIX implementation
-    // ============================================
 
+    // 11.1   Posix implementation
+    //--------------------------------------------------------------------------
     // timespec_to_ns
     //   converts a struct timespec to nanoseconds since epoch.
     D_STATIC_INLINE
@@ -1232,10 +1314,10 @@ struct DPosixAttrPopulator
             S_ISCHR(st.st_mode))  { flags |= file_attr_device;     }
         #ifdef S_ISFIFO
         if (S_ISFIFO(st.st_mode)) { flags |= file_attr_pipe;       }
-        #endif
+        #endif  // S_ISFIFO
         #ifdef S_ISSOCK
         if (S_ISSOCK(st.st_mode)) { flags |= file_attr_socket;     }
-        #endif
+        #endif  // S_ISSOCK
 
         if (!(st.st_mode & S_IWUSR))
         {
@@ -1251,7 +1333,7 @@ struct DPosixAttrPopulator
         if (st.st_mode & S_ISGID) { flags |= file_attr_setgid; }
         #ifdef S_ISVTX
         if (st.st_mode & S_ISVTX) { flags |= file_attr_sticky; }
-        #endif
+        #endif  // S_ISVTX
 
         // hidden: POSIX convention — name starts with '.'.
         // Caller must check this separately as we only have the path here, not
@@ -1312,9 +1394,10 @@ using posix_attr_populator = DPosixAttrPopulator;
 
 #endif  // posix family enabled && !_WIN32
 
-// ================================================================
-//  null_attr_populator
-// ================================================================
+
+//==============================================================================
+// 12.  null_attr_populator
+//==============================================================================
 
 // DNullAttrPopulator
 //   policy: the fallback populator. Compiles everywhere and reports failure
@@ -1323,9 +1406,8 @@ using posix_attr_populator = DPosixAttrPopulator;
 // disabled-selector static_assert below so diagnostics stay focused.
 struct DNullAttrPopulator
 {
-    static bool
-    populate_impl
-    (
+    static
+    bool populate_impl(
         const char*    /*_path*/,
         DFileMetadata& /*_out*/
     )
@@ -1337,9 +1419,10 @@ struct DNullAttrPopulator
 // old name, until 0.9.0-rc.1
 using null_attr_populator = DNullAttrPopulator;
 
-// ================================================================
-//  attr_populator  (operating_system -> populator policy)
-// ================================================================
+
+//==============================================================================
+// 13.  attr_populator (operating_system -> populator policy)
+//==============================================================================
 
 // disabled_attr_backend_selected
 //   trait: dependent-false helper so the primary attr_populator template
@@ -1484,9 +1567,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// ================================================================
-//  file_attributes
-// ================================================================
+
+//==============================================================================
+// 14.  file_attributes
+//==============================================================================
 
 // DFileAttributes
 //   alias: the public, OS-parameterized attribute populator. Selects the
@@ -1524,4 +1608,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_FILE_FILE_ATTRIBUTES_HPP
+#endif  // DJINTERP_CONTAINER_TREE_FILE_ATTRIBUTES_HPP

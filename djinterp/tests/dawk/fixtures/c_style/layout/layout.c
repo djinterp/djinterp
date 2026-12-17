@@ -13,7 +13,7 @@ d_joined(int _a,
 
 /*
 d_wide
-  positive: more than five parameters.
+  negative: six parameters; parameters have no limit (decision 116).
 */
 int
 d_wide(
@@ -69,8 +69,38 @@ d_deep(
 }
 
 /*
+d_deep_initializer
+  negative: four levels, an initializer's braces at the fourth.
+*/
+int
+d_deep_initializer(
+    int _a
+)
+{
+    int total = 0;
+
+    for (int a = 0; a < _a; ++a)
+    {
+        for (int b = 0; b < _a; ++b)
+        {
+            for (int c = 0; c < _a; ++c)
+            {
+                if (c > b)
+                {
+                    int pair[2] = {0};
+
+                    total += pair[0] + a;
+                }
+            }
+        }
+    }
+
+    return total;
+}
+
+/*
 d_long
-  positive: more than seventy-five lines (decision 57).
+  positive: more than a hundred lines.
 */
 int
 d_long(
@@ -145,6 +175,31 @@ d_long(
     total = total + 63;
     total = total + 64;
     total = total + 65;
+    total = total + 66;
+    total = total + 67;
+    total = total + 68;
+    total = total + 69;
+    total = total + 70;
+    total = total + 71;
+    total = total + 72;
+    total = total + 73;
+    total = total + 74;
+    total = total + 75;
+    total = total + 76;
+    total = total + 77;
+    total = total + 78;
+    total = total + 79;
+    total = total + 80;
+    total = total + 81;
+    total = total + 82;
+    total = total + 83;
+    total = total + 84;
+    total = total + 85;
+    total = total + 86;
+    total = total + 87;
+    total = total + 88;
+    total = total + 89;
+    total = total + 90;
 
     return total;
 }

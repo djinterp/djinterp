@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/util/document/document_format_policy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -83,9 +83,9 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"     // framework root
 #include "./document_format.hpp"  // DDocumentFormat (the selector)
-#include "./document.hpp"         // document, and (transitively)
-                                  // DBoxedPrintPolicy, DXmlPrintPolicy,
-                                  // DPrintOptions
+#include "./document.hpp"         // document,
+                                  // and (transitively) DBoxedPrintPolicy,
+                                  // DXmlPrintPolicy, DPrintOptions
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 

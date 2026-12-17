@@ -1,44 +1,51 @@
 /*******************************************************************************
 * djinterp [container]                                          map_concepts.hpp
 *
-*  djinterp map classification concepts
-*   C++20 concepts layered on top of map_traits.hpp.  These concepts
-* provide readable `requires` constraints for map-like containers,
-* including structural map identity, ordering, overlay detection,
-* lookup capability, and mutation capability.
-*
+* C++20 concepts for map-like containers.
+*   C++20 concepts layered on top of map_traits.hpp. These concepts provide
+* readable `requires` constraints for map-like containers, including structural
+* map identity, ordering, overlay detection, lookup capability, and mutation
+* capability.
 *   This header is intentionally thin: it does not re-implement detection.
-* Instead, each concept forwards to the corresponding public trait,
-* variable template, or tagless capability from the map trait layer.
+* Instead, each concept forwards to the corresponding public trait, variable
+* template, or tagless capability from the map trait layer.
+*
+* HOW TO USE
+* ----------
+*   Include it and constrain a template with map_container, unique_key_map,
+* sorted_map, findable_map, insertable_map and the rest; each forwards to its
+* trait in map_traits.hpp.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++20 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/map/map_concepts.hpp
 * link(s):   TBA
 * author(s): OpenAI ChatGPT                                  created: 2026.04.06
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.    Feature Gate
-      ------------
-
-2.    Core Map Identity Concepts
-      --------------------------
-
-3.    Lookup Concepts
-      ---------------
-
-4.    Mutation Concepts
-      -----------------
-
-5.    Supplementary Detection Concepts
-      --------------------------------
+1.  CORE MAP IDENTITY CONCEPTS
+    --------------------------
+2.  LOOKUP CONCEPTS
+    ---------------
+3.  MUTATION CONCEPTS
+    -----------------
+4.  SUPPLEMENTARY DETECTION CONCEPTS
+    --------------------------------
 */
 
-#ifndef DJINTERP_CONTAINER_MAP_MAP_CONCEPTS_HPP
-#define DJINTERP_CONTAINER_MAP_MAP_CONCEPTS_HPP 1
+#ifndef DJINTERP_CONTAINER_MAP_CONCEPTS_HPP
+#define DJINTERP_CONTAINER_MAP_CONCEPTS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -46,11 +53,10 @@ TABLE OF CONTENTS
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-// std
-#include <type_traits>
-// djinterp
-#include "map_traits.hpp"
 
+// std
+// djinterp
+#include "map_traits.hpp"  // map_backing_type_expr_t, map_key_comp_expr_t
 
 // below C++20 concepts this header is empty: a facility above its tier
 // is absent, never an #error
@@ -60,9 +66,10 @@ NS_DJINTERP
 NS_CONTAINER
 NS_TRAITS
 
-// =============================================================================
-// I.   Core Map Identity Concepts
-// =============================================================================
+
+//==============================================================================
+// 1.  CORE MAP IDENTITY CONCEPTS
+//==============================================================================
 
 // map_container
 //   concept: constrains map-like types exposing key_type and mapped_type.
@@ -125,9 +132,10 @@ template<typename Type>
 concept homogeneous_value_map =
     has_homogeneous_values_v<clean_t<Type>>;
 
-// =============================================================================
-// II.  Lookup Concepts
-// =============================================================================
+
+//==============================================================================
+// 2.  LOOKUP CONCEPTS
+//==============================================================================
 
 // findable_map
 //   concept: constrains map-like types exposing find(key).
@@ -189,9 +197,10 @@ template<typename Type>
 concept ordered_lookup_map =
     map_does_ordered_lookup<clean_t<Type>>;
 
-// =============================================================================
-// III. Mutation Concepts
-// =============================================================================
+
+//==============================================================================
+// 3.  MUTATION CONCEPTS
+//==============================================================================
 
 // insertable_map
 //   concept: constrains map-like types exposing insert(value_type).
@@ -223,9 +232,10 @@ template<typename Type>
 concept full_mutation_map =
     map_does_full_mutation<clean_t<Type>>;
 
-// =============================================================================
-// IV.  Supplementary Detection Concepts
-// =============================================================================
+
+//==============================================================================
+// 4.  SUPPLEMENTARY DETECTION CONCEPTS
+//==============================================================================
 
 // key_compare_map
 //   concept: constrains map-like types exposing key_comp().
@@ -271,4 +281,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_MAP_MAP_CONCEPTS_HPP
+#endif  // DJINTERP_CONTAINER_MAP_CONCEPTS_HPP

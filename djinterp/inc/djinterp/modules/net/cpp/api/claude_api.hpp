@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/net/cpp/api/claude_api.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -95,7 +95,8 @@ TABLE OF CONTENTS
 #include "../../../../c/sync/dmutex.h"  // d_thread_sleep, for the polling wait
 #include "../../c/net_common.h"         // d_net_ascii_is_*
 #include "../../c/codec/codec_line.h"   // d_net_line_next, d_net_line_chomp
-#include "./claude.hpp"                 // DClient, DMessageRequest, json helpers
+#include "./claude.hpp"                 // DClient, DMessageRequest,
+                                        // json helpers
 
 NS_DJINTERP
 NS_NET
@@ -1255,14 +1256,14 @@ public:
      */
     D_NODISCARD
     DResponse list(
-        int       _limit = 20
-          ) const
-          {
-              char        digits[24] = {};
-        const int length = std::sprintf(digits,
-                                        "%d",
-                                        _limit);
-        const std::string url =
+        int _limit = 20
+    ) const
+    {
+        char              digits[24] = {};
+        const int         length     = std::sprintf(digits,
+                                                    "%d",
+                                                    _limit);
+        const std::string url        =
             batches_url() + "?limit=" +
             std::string(digits,
                         static_cast<std::size_t>(length));

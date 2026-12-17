@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/cpp/api/claude_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "./claude_tests.hpp"  // corresponding header
 // std
@@ -585,9 +585,8 @@ tests_claude_stream()
 
     const net::DTransportError::value streamed =
         client.stream(request,
-                      claude::DSseParser::event_fn(
-                          internal::DEvents(&names,
-                                            &text)),
+                      claude::DSseParser::event_fn(internal::DEvents(&names,
+                                                                     &text)),
                       meta);
 
     internal::finish(api);

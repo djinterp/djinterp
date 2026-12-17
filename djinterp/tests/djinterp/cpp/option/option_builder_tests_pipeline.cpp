@@ -25,14 +25,14 @@
 * path:      /tests/djinterp/cpp/option/option_builder_tests_pipeline.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // std
-#include <tuple>
-#include <type_traits>
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::is_same
 // djinterp
-#include "option_builder_tests.hpp"
+#include "option_builder_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -50,7 +50,7 @@ bool pipeline_partition_stage()
                                     ob_key<ob_enum::a>, DObSlot<5>,
                                     ob_key<ob_enum::b>, DObSlot<7>>,
             std::tuple<DOption<ob_enum::a, DObSlot<5>>,
-                       DOption<ob_enum::b, DObSlot<7>>>>::value                  &&
+                       DOption<ob_enum::b, DObSlot<7>>>>::value &&
         std::is_same<
             partition_wrap_except_t<option_partition_wrap, 2, is_passthrough,
                                     ob_key<ob_enum::a>, DObSlot<5>, DObPass,
@@ -59,7 +59,8 @@ bool pipeline_partition_stage()
                        DObPass,
                        DOption<ob_enum::b, DObSlot<7>>>>::value;
 
-    static_assert(ok, "partition stage: chunks wrapped via option_partition_wrap; passthrough survives");
+    static_assert(ok,
+                  "partition stage: chunks wrapped via option_partition_wrap; passthrough survives");
     return ok;
 }
 
@@ -69,7 +70,7 @@ bool pipeline_single_chunk()
 {
     constexpr bool ok =
         std::is_same<option_set_from_flat_t<2, ob_key<ob_enum::a>, DObSlot<5>>,
-                     DOptionSet<DOption<ob_enum::a, DObSlot<5>>>>::value         &&
+                     DOptionSet<DOption<ob_enum::a, DObSlot<5>>>>::value &&
         (option_set_from_flat_t<2, ob_key<ob_enum::a>, DObSlot<5>>::size == 1);
 
     static_assert(ok, "pipeline: one chunk -> one option");
@@ -88,10 +89,11 @@ bool pipeline_multiple_chunks()
     constexpr bool ok =
         std::is_same<result,
             DOptionSet<DOption<ob_enum::a, DObSlot<5>, DObDesc<1>>,
-                       DOption<ob_enum::b, DObSlot<7>, DObDesc<2>>>>::value      &&
+                       DOption<ob_enum::b, DObSlot<7>, DObDesc<2>>>>::value &&
         (result::size == 2);
 
-    static_assert(ok, "pipeline: several chunks -> several options (documented _N=3 example)");
+    static_assert(ok,
+                  "pipeline: several chunks -> several options (documented _N=3 example)");
     return ok;
 }
 
@@ -102,8 +104,10 @@ bool pipeline_n1_key_only()
 {
     constexpr bool ok =
         std::is_same<
-            option_set_from_flat_t<1, ob_key<ob_enum::a>, ob_key<ob_enum::b>, ob_key<ob_enum::c>>,
-            DOptionSet<DOption<ob_enum::a>, DOption<ob_enum::b>, DOption<ob_enum::c>>>::value;
+            option_set_from_flat_t<1, ob_key<ob_enum::a>, ob_key<ob_enum::b>,
+                                   ob_key<ob_enum::c>>,
+            DOptionSet<DOption<ob_enum::a>, DOption<ob_enum::b>,
+                       DOption<ob_enum::c>>>::value;
 
     static_assert(ok, "pipeline: _N == 1 -> one key-only option per slot");
     return ok;
@@ -116,15 +120,17 @@ bool pipeline_n1_key_only()
 bool pipeline_passthrough_survives()
 {
     using result = option_set_from_flat_t<2,
-        ob_key<ob_enum::a>, DObSlot<5>, DObPass, ob_key<ob_enum::b>, DObSlot<7>>;
+        ob_key<ob_enum::a>, DObSlot<5>, DObPass, ob_key<ob_enum::b>,
+        DObSlot<7>>;
 
     constexpr bool ok =
-        (result::size == 2)                                                    &&
+        (result::size == 2) &&
         std::is_same<result::flat_options_t,
                      std::tuple<DOption<ob_enum::a, DObSlot<5>>,
                                 DOption<ob_enum::b, DObSlot<7>>>>::value;
 
-    static_assert(ok, "pipeline: a boundary passthrough survives partition, then flattens in the set");
+    static_assert(ok,
+                  "pipeline: a boundary passthrough survives partition, then flattens in the set");
     return ok;
 }
 
@@ -136,10 +142,13 @@ bool pipeline_tuple_input()
     constexpr bool ok =
         std::is_same<
             option_set_from_flat_t<2, std::tuple<ob_key<ob_enum::a>, DObSlot<5>,
-                                                 ob_key<ob_enum::b>, DObSlot<7>>>,
-            DOptionSet<DOption<ob_enum::a, DObSlot<5>>, DOption<ob_enum::b, DObSlot<7>>>>::value;
+                                                 ob_key<ob_enum::b>,
+                                                 DObSlot<7>>>,
+            DOptionSet<DOption<ob_enum::a, DObSlot<5>>,
+                       DOption<ob_enum::b, DObSlot<7>>>>::value;
 
-    static_assert(ok, "pipeline: a single std::tuple schema is accepted like a bare pack");
+    static_assert(ok,
+                  "pipeline: a single std::tuple schema is accepted like a bare pack");
     return ok;
 }
 
@@ -148,7 +157,7 @@ bool pipeline_tuple_input()
 bool pipeline_empty_schema()
 {
     constexpr bool ok =
-        std::is_same<option_set_from_flat_t<2>, DOptionSet<>>::value           &&
+        std::is_same<option_set_from_flat_t<2>, DOptionSet<>>::value &&
         option_set_from_flat_t<2>::empty;
 
     static_assert(ok, "pipeline: empty schema -> empty option_set");

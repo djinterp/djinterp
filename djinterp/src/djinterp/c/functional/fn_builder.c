@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/functional/fn_builder.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/fn_builder.h"  // corresponding header
 // std
@@ -25,6 +25,11 @@
 #include "../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
 
 
+/*
+d_fn_builder_new
+  The builder and its first block of steps are made together, all or nothing:
+if the steps cannot be had, the builder goes too.
+*/
 struct dj_fn_builder*
 d_fn_builder_new(void)
 {

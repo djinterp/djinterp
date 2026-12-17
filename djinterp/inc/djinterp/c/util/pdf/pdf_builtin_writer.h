@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/c/util/pdf/pdf_builtin_writer.h
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -122,9 +122,19 @@ struct dj_pdf_builtin_options
     int32_t level;                  // Flate's, 1 to 9; 0 takes the knob's
 };
 
-// the backend's records: declared here, defined by the backend
+// dj_pdf_builtin_page
+//   struct: a page's size and its operations, in order. Its layout is
+// private to the backend.
 struct dj_pdf_builtin_page;
+
+// dj_pdf_builtin_meta
+//   struct: one information key and its value. Its layout is private to the
+// backend.
 struct dj_pdf_builtin_meta;
+
+// dj_pdf_builtin_image
+//   struct: an image as drawn, its samples copied. Its layout is private to
+// the backend.
 struct dj_pdf_builtin_image;
 
 // dj_pdf_builtin

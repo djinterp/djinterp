@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/markup_document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -112,8 +112,7 @@ TABLE OF CONTENTS
                                                      // D_OVERRIDE
 #include "../../../text/markup_string_template.hpp"  // DXmlEscapePolicy,
                                                      // DHtmlEscapePolicy
-#include "../../output/output_stream.hpp"            // DOutputStream:
-                                                     // write_to
+#include "../../output/output_stream.hpp"            // DOutputStream: write_to
 
 
 NS_DJINTERP
@@ -248,15 +247,7 @@ struct DMarkupProfile
 // the profile spells presentation as CSS.  Private to the markup renderer -
 // no other renderer reads it, which is exactly the open-vocabulary rule the
 // hint bag is built on.  Follows document_attributes.hpp's linkage pattern.
-#if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
-
-    inline constexpr const char* markup_attr_height = "markup_height";
-
-#else
-
-    static constexpr const char* markup_attr_height = "markup_height";
-
-#endif  // D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
+D_CONSTEXPR_INLINE_VAR const char* markup_attr_height = "markup_height";
 
 /**
  * @brief Makes the generic XML profile: a declaration, a `document` root,
@@ -1453,7 +1444,8 @@ private:
                          "title");
 
         // whatever else the dialect declared
-        for (_i = size_type(0); _i < m_profile.extra_attribute_keys.size();
+        for (_i = size_type(0);
+             _i < m_profile.extra_attribute_keys.size();
              ++_i)
         {
             append_attribute(_out,

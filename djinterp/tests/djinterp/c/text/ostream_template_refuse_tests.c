@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/text/ostream_template_refuse_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 #include "./ostream_template_refuse_tests.h"  // corresponding header
@@ -46,10 +46,10 @@
                                   #expr,                                       \
                                   __LINE__)
 
-// d_tests_template_refuse_suite
+// dj_internal_tests_template_refuse_suite
 //   the suite being built, for the checks; set by
 // d_tests_template_refuse_all.
-static struct dj_test_suite* d_tests_template_refuse_suite;
+static struct dj_test_suite* dj_internal_tests_template_refuse_suite;
 
 /**
  * @brief Records one check against the open test.
@@ -67,7 +67,7 @@ d_tests_template_refuse_check(
     int         _line
 )
 {
-    return d_test_suite_check(d_tests_template_refuse_suite,
+    return d_test_suite_check(dj_internal_tests_template_refuse_suite,
                               (_ok != 0),
                               _expression,
                               __FILE__,
@@ -87,9 +87,9 @@ d_tests_template_refuse_open(
     const char* _descriptor
 )
 {
-    (void)d_test_suite_test(d_tests_template_refuse_suite,
+    (void)d_test_suite_test(dj_internal_tests_template_refuse_suite,
                             _name);
-    (void)d_test_suite_describe(d_tests_template_refuse_suite,
+    (void)d_test_suite_describe(dj_internal_tests_template_refuse_suite,
                                 _descriptor);
 
     return;
@@ -361,7 +361,7 @@ d_tests_template_refuse_all(
     struct dj_test_suite* _suite
 )
 {
-    d_tests_template_refuse_suite = _suite;
+    dj_internal_tests_template_refuse_suite = _suite;
 
     (void)d_test_suite_module(_suite,
                               "ostream_template_refuse");
@@ -375,7 +375,7 @@ d_tests_template_refuse_all(
     d_tests_template_refuse_kept();
     d_tests_template_refuse_overridden();
 
-    d_tests_template_refuse_suite = NULL;
+    dj_internal_tests_template_refuse_suite = NULL;
 
     return;
 }

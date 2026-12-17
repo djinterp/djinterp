@@ -1,110 +1,98 @@
 /*******************************************************************************
 * djinterp [container]                                           node_common.hpp
 *
-* Common node definitions and node structural traits:
-*   This header is the single home for the framework's concrete node types
-* AND the compile-time structural traits that inspect them.  It is the union
-* of two former headers:
-*
-*     node.hpp        -> the node TYPES  (DLeafNode, DDynamicNode, DTupleNode)
-*     node_traits.hpp -> the node TRAITS (has_next, is_dynamic_node, ...)
-*
+* The framework's node types and the traits that inspect nodes.
+*   This header is the single home for the framework's concrete node types and
+* the compile-time structural traits that inspect them. It is the union of two
+* former headers:
+*     node.hpp        -> the node types  (DLeafNode, DDynamicNode, DTupleNode)
+*     node_traits.hpp -> the node traits (has_next, is_dynamic_node, ...)
 *   Keeping the vertex/node types next to the traits that classify them makes
 * this the natural place to express the monograph's node-level vocabulary -
 * nodes as a vertex paired with an edge collection, and the classification of
-* vertices by the arity of that collection (edgeless / fixed / n-ary /
-* hybrid).  The container-level counterparts (ownership, entry points, graph
-* shape) live in node_container_traits.hpp.
+* vertices by the arity of that collection (edgeless / fixed / n-ary / hybrid).
+* The container-level counterparts (ownership, entry points, graph shape) live
+* in node_container_traits.hpp.
+*   Part A - node types:
+*     DLeafNode<T>                  terminal, zero-link vertex (payload only)
+*     DDynamicNode<T, Alloc, Cont>  n-ary vertex, edges in a dynamic container
+*     DTupleNode<T, Edges...>       heterogeneous fixed vertex, edges in a tuple
+*   Part B - node structural traits (merged from node_traits.hpp). Purely
+* structural, SFINAE-based detection. Every trait takes the node type as its
+* primary parameter (never the container), and answers a concrete, falsifiable
+* question about a node's interface. No taxonomy or tag type is imposed on the
+* node; policy is left to the consumer.
+*     member/method/unified field access ... has_next, has_left, ...
+*     node handle form ..................... node_is_raw_pointer, ...
+*     composite structural queries ......... is_binary_node, is_nary_node, ...
+*     polymorphism / self-reference ........ node_is_polymorphic, node_is_self
+*     topology detection ................... has_edges, is_dynamic_node, ...
+*     link utilities ....................... is_null_link, node_link_count
+*   Part C - vertex classification (monograph "Vertices"):
+*     DVertexArity + vertex_arity_of ....... edgeless / fixed / n-ary / hybrid
+*     payload classification ............... is_payloaded_vertex, ...
+*   Naming conventions:
+*     djinterp::has_next<my_node>::value
+*     djinterp::is_doubly_linked_v<my_node>
+*     djinterp::vertex_arity_of_v<my_node>
 *
-* PART A - NODE TYPES
-*   DLeafNode<T>                     terminal, zero-link vertex (payload only)
-*   DDynamicNode<T, Alloc, Cont> n-ary vertex, edges in a dynamic container
-*   DTupleNode<T, Edges...> heterogeneous fixed vertex, edges in a tuple
+* HOW TO USE
+* ----------
+*   Include it and use DLeafNode, DDynamicNode or DTupleNode, and ask has_next,
+* is_doubly_linked, node_is_smart_pointer, vertex_arity_of and the rest of a
+* node type.
 *
-* PART B - NODE STRUCTURAL TRAITS (merged from node_traits.hpp)
-*   Purely structural, SFINAE-based detection.  Every trait takes the NODE
-* type as its primary parameter (never the container), and answers a
-* concrete, falsifiable question about a node's interface.  No taxonomy or
-* tag type is imposed on the node; policy is left to the consumer.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*     member/method/unified field access ....... has_next, has_left, ...
-*     node handle form ......................... node_is_raw_pointer, ...
-*     composite structural queries ............. is_binary_node, is_nary_node,
-*   ...
-*     polymorphism / self-reference ............ node_is_polymorphic,
-*   node_is_self
-*     topology detection ....................... has_edges, is_dynamic_node,
-*   ...
-*     link utilities ........................... is_null_link, node_link_count
-*
-* PART C - VERTEX CLASSIFICATION (monograph "Vertices")
-*   DVertexArity + vertex_arity_of edgeless / fixed / n-ary / hybrid
-*   payload classification                      is_payloaded_vertex, ...
-*
-* NAMING CONVENTIONS:
-*   djinterp::has_next<my_node>::value
-*   djinterp::is_doubly_linked_v<my_node>
-*   djinterp::vertex_arity_of_v<my_node>
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/node/node_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-
-      PART A - NODE TYPES
-
-I.    DLeafNode
-      ---------
-
-II.   DDynamicNode
-      ------------
-
-III.  DTupleNode
-      ----------
-
-      PART B - NODE STRUCTURAL TRAITS
-
-IV.   Node Member Detection (field access)
-      ------------------------------------
-
-V.    Node Method Detection (callable form)
-      -------------------------------------
-
-VI.   Unified Access Detection (field OR method)
-      ------------------------------------------
-
-VII.  Node Handle Form Detection
-      --------------------------
-
-VIII. Composite Structural Queries
-      ----------------------------
-
-IX.   Polymorphism Detection
-      ----------------------
-
-X.    Self-Referential Node Detection
-      -------------------------------
-
-XI.   Topology Detection
-      ------------------
-
-XII.  Link Utilities
-      --------------
-
-      PART C - VERTEX CLASSIFICATION
-
-XIII. Vertex Arity Regimes and Payload
-      --------------------------------
+1.  DLeafNode
+    ---------
+2.  DDynamicNode
+    ------------
+    1.  Constructors (stateless / std::allocator)
+    2.  Allocator-extended constructors (stateful / arenas)
+    3.  Accessors
+3.  DTupleNode
+    ----------
+4.  NODE MEMBER DETECTION (field access)
+    ------------------------------------
+5.  NODE METHOD DETECTION (callable form)
+    -------------------------------------
+6.  UNIFIED ACCESS DETECTION (field OR method)
+    ------------------------------------------
+7.  NODE HANDLE FORM DETECTION
+    --------------------------
+8.  COMPOSITE STRUCTURAL QUERIES
+    ----------------------------
+9.  POLYMORPHISM DETECTION
+    ----------------------
+10. SELF-REFERENTIAL NODE DETECTION
+    -------------------------------
+11. TOPOLOGY DETECTION
+    ------------------
+12. LINK UTILITIES
+    --------------
+13. VERTEX ARITY REGIMES AND PAYLOAD
+    --------------------------------
 */
 
-#ifndef DJINTERP_CONTAINER_NODE_NODE_COMMON_HPP
-#define DJINTERP_CONTAINER_NODE_NODE_COMMON_HPP 1
+#ifndef DJINTERP_CONTAINER_NODE_COMMON_HPP
+#define DJINTERP_CONTAINER_NODE_COMMON_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -113,15 +101,15 @@ XIII. Vertex Arity Regimes and Payload
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <memory>
-#include <tuple>
-#include <type_traits>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <memory>       // std::allocator, std::allocator_traits
+#include <tuple>        // std::get, std::tuple
+#include <type_traits>  // std::false_type, std::true_type
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/type_traits.hpp"
-#include "../traits/container_traits.hpp"
+#include "../../djinterp.hpp"              // framework root
+#include "../../meta/type_traits.hpp"      // void_t, through type_utility.hpp
+#include "../traits/container_traits.hpp"  // has_data_method
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
@@ -143,9 +131,10 @@ NS_DJINTERP
 // realise the three principal arity regimes: DLeafNode is edgeless,
 // DTupleNode is a fixed heterogeneous vertex, and DDynamicNode is n-ary.
 
-// ===========================================================================
-// I.   DLeafNode
-// ===========================================================================
+
+//==============================================================================
+// 1.  DLeafNode
+//==============================================================================
 
 // DLeafNode
 //   class: Terminal/Zero-link node. Contains purely data.
@@ -165,12 +154,16 @@ public:
     {}
 
     D_CONSTEXPR explicit
-    DLeafNode(const value_type& _val)
+    DLeafNode(
+        const value_type& _val
+    )
         : m_data(_val)
     {}
 
     D_CONSTEXPR explicit
-    DLeafNode(value_type&& _val)
+    DLeafNode(
+        value_type&& _val
+    )
         : m_data(static_cast<value_type&&>(_val))
     {}
 
@@ -190,9 +183,10 @@ private:
     value_type m_data;
 };
 
-// ===========================================================================
-// II.  DDynamicNode
-// ===========================================================================
+
+//==============================================================================
+// 2.  DDynamicNode
+//==============================================================================
 
 // DDynamicNode
 //   class: Dynamic Homogeneous node. Edges are stored in a standard
@@ -217,10 +211,8 @@ public:
     // The final dynamically-sized edge container
     using container_type = ContainerType<link_type, edge_allocator>;
 
-    // -----------------------------------------------------------------
-    // constructors (stateless / std::allocator)
-    // -----------------------------------------------------------------
-
+    // 2.1    Constructors (stateless / std::allocator)
+    //--------------------------------------------------------------------------
     D_CONSTEXPR
     DDynamicNode()
         : m_data{},
@@ -228,66 +220,76 @@ public:
     {}
 
     D_CONSTEXPR explicit
-    DDynamicNode(const value_type& _val)
+    DDynamicNode(
+        const value_type& _val
+    )
         : m_data(_val),
           m_edges{}
     {}
 
     D_CONSTEXPR explicit
-    DDynamicNode(value_type&& _val)
+    DDynamicNode(
+        value_type&& _val
+    )
         : m_data(static_cast<value_type&&>(_val)),
           m_edges{}
     {}
 
-    // -----------------------------------------------------------------
-    // allocator-extended constructors (stateful / arenas)
-    // -----------------------------------------------------------------
-
+    // 2.2    Allocator-extended constructors (stateful / arenas)
+    //--------------------------------------------------------------------------
     D_CONSTEXPR
-    DDynamicNode(std::allocator_arg_t,
-                 const allocator_type& _alloc)
+    DDynamicNode(
+        std::allocator_arg_t,
+        const allocator_type& _alloc
+    )
         : m_data{},
           m_edges(_alloc)
     {}
 
     D_CONSTEXPR
-    DDynamicNode(std::allocator_arg_t,
-                 const allocator_type& _alloc,
-                 const value_type&     _val)
+    DDynamicNode(
+        std::allocator_arg_t,
+        const allocator_type& _alloc,
+        const value_type&     _val
+    )
         : m_data(_val),
           m_edges(_alloc)
     {}
 
-    // -----------------------------------------------------------------
-    // accessors
-    // -----------------------------------------------------------------
-
-    D_CONSTEXPR value_type& data()
+    // 2.3    Accessors
+    //--------------------------------------------------------------------------
+    D_CONSTEXPR
+    value_type& data()
     {
         return m_data;
     }
 
-    D_CONSTEXPR const value_type& data() const
+    D_CONSTEXPR
+    const value_type& data() const
     {
         return m_data;
     }
 
-    D_CONSTEXPR container_type& edges()
+    D_CONSTEXPR
+    container_type& edges()
     {
         return m_edges;
     }
 
-    D_CONSTEXPR const container_type& edges() const
+    D_CONSTEXPR
+    const container_type& edges() const
     {
         return m_edges;
     }
 
-    D_CONSTEXPR std::size_t edge_count() const
+    D_CONSTEXPR
+    std::size_t edge_count() const
     {
         return m_edges.size();
     }
 
-    D_CONSTEXPR bool is_leaf() const
+    D_CONSTEXPR
+    bool is_leaf() const
     {
         return m_edges.empty();
     }
@@ -297,9 +299,10 @@ private:
     container_type m_edges;
 };
 
-// ===========================================================================
-// III. DTupleNode
-// ===========================================================================
+
+//==============================================================================
+// 3.  DTupleNode
+//==============================================================================
 
 // DTupleNode
 //   class: Static Heterogeneous node. Edges are distinct types evaluated
@@ -324,13 +327,17 @@ public:
     {}
 
     D_CONSTEXPR explicit
-    DTupleNode(const value_type& _val)
+    DTupleNode(
+        const value_type& _val
+    )
         : m_data(_val),
           m_edges{}
     {}
 
     D_CONSTEXPR explicit
-    DTupleNode(value_type&& _val)
+    DTupleNode(
+        value_type&& _val
+    )
         : m_data(static_cast<value_type&&>(_val)),
           m_edges{}
     {}
@@ -374,9 +381,10 @@ private:
 // #  PART B - NODE STRUCTURAL TRAITS  (merged from node_traits.hpp)
 // ###########################################################################
 
-// ===========================================================================
-// IV.  NODE MEMBER DETECTION (field access)
-// ===========================================================================
+
+//==============================================================================
+// 4.  NODE MEMBER DETECTION (field access)
+//==============================================================================
 // Each trait probes for the existence of a specific data member on the
 // node type N. Detection is purely syntactic; no semantic verification
 // is performed. Every trait evaluates to std::true_type or std::false_type.
@@ -525,8 +533,9 @@ template<typename N,
 struct has_children_type : std::false_type
 {};
 
-// has_children_type<N, void_t<typename clean_t<N>
-//   trait: the `void_t<typename clean_t<N` case; it reports true.
+// has_children_type<N, void_t<typename clean_t<N>::children_type>>
+//   trait: the case where `typename clean_t<N>::children_type` is well-formed;
+// it reports true.
 template<typename N>
 struct has_children_type<N,
     void_t<typename clean_t<N>::children_type>>
@@ -548,8 +557,9 @@ template<typename N,
 struct has_adjacency_type : std::false_type
 {};
 
-// has_adjacency_type<N, void_t<typename clean_t<N>
-//   trait: the `void_t<typename clean_t<N` case; it reports true.
+// has_adjacency_type<N, void_t<typename clean_t<N>::adjacency_type>>
+//   trait: the case where `typename clean_t<N>::adjacency_type` is well-formed;
+// it reports true.
 template<typename N>
 struct has_adjacency_type<N,
     void_t<typename clean_t<N>::adjacency_type>>
@@ -564,9 +574,10 @@ struct has_adjacency_type<N,
         has_adjacency_type<N>::value;
 #endif
 
-// ===========================================================================
-// V.   NODE METHOD DETECTION (callable form)
-// ===========================================================================
+
+//==============================================================================
+// 5.  NODE METHOD DETECTION (callable form)
+//==============================================================================
 // Detects member functions by attempting a call expression. This is
 // necessary for node types whose API is method-based (e.g. DLinkedNode
 // derivatives with overloaded const/non-const accessors).
@@ -675,9 +686,10 @@ struct has_prev_method<N,
 // and lives in the same djinterp namespace; the node layer reuses it rather
 // than redefining it, so no node-local duplicate is declared here.
 
-// ===========================================================================
-// VI.  UNIFIED ACCESS DETECTION (field OR method)
-// ===========================================================================
+
+//==============================================================================
+// 6.  UNIFIED ACCESS DETECTION (field OR method)
+//==============================================================================
 // These accept either form — data members or methods — so composite
 // traits work uniformly across POD-style nodes and method-based nodes
 // (e.g. DLinkedNode derivatives).
@@ -790,9 +802,10 @@ struct has_prev_access
     D_CONSTEXPR bool has_prev_access_v = has_prev_access<N>::value;
 #endif
 
-// ===========================================================================
-// VII. NODE HANDLE FORM DETECTION
-// ===========================================================================
+
+//==============================================================================
+// 7.  NODE HANDLE FORM DETECTION
+//==============================================================================
 // Classifies the structural form of a type H used as a node
 // handle — the thing a container or another node holds to refer
 // to a node. This is the type of the `next`, `left`, `parent`,
@@ -972,8 +985,9 @@ template<typename H,
 struct node_is_handle : std::false_type
 {};
 
-// node_is_handle<H, void_t<typename clean_t<H>
-//   trait: the `void_t<typename clean_t<H` case; it reports true.
+// node_is_handle<H, void_t<typename clean_t<H>::element_type>>
+//   trait: the case where `typename clean_t<H>::element_type` is well-formed;
+// it reports true.
 template<typename H>
 struct node_is_handle<H,
     void_t<typename clean_t<H>::element_type>>
@@ -987,9 +1001,10 @@ struct node_is_handle<H,
     D_CONSTEXPR bool node_is_handle_v = node_is_handle<H>::value;
 #endif
 
-// ===========================================================================
-// VIII. COMPOSITE STRUCTURAL QUERIES
-// ===========================================================================
+
+//==============================================================================
+// 8.  COMPOSITE STRUCTURAL QUERIES
+//==============================================================================
 // Higher-level traits combining multiple member detections to answer
 // common structural questions about a node type. Uses the unified
 // access traits so that both field-based (POD) and method-based
@@ -1155,9 +1170,10 @@ struct is_leaf_capable
     D_CONSTEXPR bool is_leaf_capable_v = is_leaf_capable<N>::value;
 #endif
 
-// ===========================================================================
-// IX.  POLYMORPHISM DETECTION
-// ===========================================================================
+
+//==============================================================================
+// 9.  POLYMORPHISM DETECTION
+//==============================================================================
 
 // node_is_polymorphic
 //   trait: evaluates to true if N has at least one virtual method (i.e.
@@ -1180,8 +1196,7 @@ struct node_is_polymorphic
 
 // node_derives_from
 //   trait: evaluates to true if N derives from Base. Two-parameter trait for
-// verifying a node against a known base class (e.g. node_base,
-// tree_node_base).
+// verifying a node against a known base class (e.g. node_base, tree_node_base).
 template<typename N,
          typename Base>
 struct node_derives_from
@@ -1200,9 +1215,10 @@ struct node_derives_from
         node_derives_from<N, Base>::value;
 #endif
 
-// ===========================================================================
-// X.   SELF-REFERENTIAL NODE DETECTION
-// ===========================================================================
+
+//==============================================================================
+// 10.  SELF-REFERENTIAL NODE DETECTION
+//==============================================================================
 // Integration with djinterp::self / djinterp::resolve_self.
 
 // node_is_self
@@ -1222,9 +1238,10 @@ struct node_is_self
     D_CONSTEXPR bool node_is_self_v = node_is_self<N>::value;
 #endif
 
-// ===========================================================================
-// XI.  TOPOLOGY DETECTION
-// ===========================================================================
+
+//==============================================================================
+// 11.  TOPOLOGY DETECTION
+//==============================================================================
 // Probes for node structural types (dynamic containers, heterogeneous
 // tuples) to power constexpr traversal logic.
 
@@ -1276,8 +1293,9 @@ template<typename N,
 struct is_heterogeneous_node : std::false_type
 {};
 
-// is_heterogeneous_node<N, void_t<typename clean_t<N>
-//   trait: the `void_t<typename clean_t<N` case; it reports true.
+// is_heterogeneous_node<N, void_t<typename clean_t<N>::edge_tuple_type>>
+//   trait: the case where `typename clean_t<N>::edge_tuple_type` is
+// well-formed; it reports true.
 template<typename N>
 struct is_heterogeneous_node<N,
     void_t<typename clean_t<N>::edge_tuple_type>>
@@ -1315,8 +1333,9 @@ NS_INTERNAL
     struct has_num_links : std::false_type
     {};
 
-    // has_num_links<N, void_t<decltype(clean_t<N>
-    //   trait: the `void_t<decltype(clean_t<N` case; it reports true.
+    // has_num_links<N, void_t<decltype(clean_t<N>::num_links)>>
+    //   trait: the case where `decltype(clean_t<N>::num_links)` is well-formed;
+    // it reports true.
     template<typename N>
     struct has_num_links<N, void_t<decltype(clean_t<N>::num_links)>>
         : std::true_type
@@ -1332,9 +1351,10 @@ NS_INTERNAL
         : std::integral_constant<std::size_t, dynamic_link_extent>
     {};
 
-    // node_link_count_helper — num_links present node_link_count_helper<N,
-    // void_t<decltype(clean_t<N>
-    //   trait: the `void_t<decltype(clean_t<N` case; it reports `clean_t<N`.
+    // node_link_count_helper — num_links present
+    // node_link_count_helper<N, void_t<decltype(clean_t<N>::num_links)>, Dummy>
+    //   trait: the case where N declares num_links; it reports
+    // `clean_t<N>::num_links`.
     template<typename N,
              typename Dummy>
     struct node_link_count_helper<N,
@@ -1345,9 +1365,9 @@ NS_INTERNAL
 
     // node_link_count_helper — only edge_groups present
     //   (num_links takes priority via partial ordering)
-    // node_link_count_helper<N, typename std::enable_if< !has_num_links<N>
-    //   trait: the `typename std::enable_if< !has_num_links<N` case; it
-    // reports `clean_t<N`.
+    // node_link_count_helper (specialization)
+    //   trait: the case where N declares edge_groups but not num_links; it
+    // reports `clean_t<N>::edge_groups`.
     template<typename N>
     struct node_link_count_helper<N,
         typename std::enable_if<
@@ -1369,8 +1389,9 @@ struct node_link_count
     : std::integral_constant<std::size_t, dynamic_link_extent>
 {};
 
-// node_link_count<N, void_t<decltype(clean_t<N>
-//   trait: the `void_t<decltype(clean_t<N` case; it reports `clean_t<N`.
+// node_link_count<N, void_t<decltype(clean_t<N>::num_links)>>
+//   trait: the case where N declares num_links; it reports
+// `clean_t<N>::num_links`.
 template<typename N>
 struct node_link_count<N,
     void_t<decltype(clean_t<N>::num_links)>>
@@ -1394,8 +1415,9 @@ struct node_edge_group_count
     : std::integral_constant<std::size_t, 0>
 {};
 
-// node_edge_group_count<N, void_t<decltype(clean_t<N>
-//   trait: the `void_t<decltype(clean_t<N` case; it reports `clean_t<N`.
+// node_edge_group_count<N, void_t<decltype(clean_t<N>::edge_groups)>>
+//   trait: the case where N declares edge_groups; it reports
+// `clean_t<N>::edge_groups`.
 template<typename N>
 struct node_edge_group_count<N,
     void_t<decltype(clean_t<N>::edge_groups)>>
@@ -1410,9 +1432,10 @@ struct node_edge_group_count<N,
         node_edge_group_count<N>::value;
 #endif
 
-// ===========================================================================
-// XII. LINK UTILITIES
-// ===========================================================================
+
+//==============================================================================
+// 12.  LINK UTILITIES
+//==============================================================================
 
 NS_INTERNAL
 
@@ -1422,7 +1445,8 @@ NS_INTERNAL
     // raw pointer form
     template<typename L>
     D_CONSTEXPR
-    auto is_null_link_test(
+    auto
+    is_null_link_test(
         const L& _link,
         int
     ) -> std::enable_if_t<std::is_pointer<L>::value, bool>
@@ -1433,7 +1457,8 @@ NS_INTERNAL
     // smart pointer form (has operator bool)
     template<typename L>
     D_CONSTEXPR
-    auto is_null_link_test(
+    auto
+    is_null_link_test(
         const L& _link,
         long
     ) -> std::enable_if_t< node_is_smart_pointer<L>::value, bool>
@@ -1444,7 +1469,8 @@ NS_INTERNAL
     // index form: sentinel is max value
     template<typename L>
     D_CONSTEXPR
-    auto is_null_link_test(
+    auto
+    is_null_link_test(
         const L& _link,
         ...
     ) -> std::enable_if_t<node_is_index<L>::value, bool>
@@ -1459,7 +1485,8 @@ NS_END  // internal
 // pointers (nullptr), smart pointers (!ptr), and indices (== -1 sentinel).
 template<typename LinkType>
 D_CONSTEXPR
-bool is_null_link(
+bool
+is_null_link(
     const LinkType& _link
 )
 {
@@ -1470,9 +1497,10 @@ bool is_null_link(
 // #  PART C - VERTEX CLASSIFICATION  (monograph "Vertices")
 // ###########################################################################
 
-// ===========================================================================
-// XIII. VERTEX ARITY REGIMES AND PAYLOAD
-// ===========================================================================
+
+//==============================================================================
+// 13.  VERTEX ARITY REGIMES AND PAYLOAD
+//==============================================================================
 //   The monograph classifies a vertex by the ARITY of its node - the
 // capacity of the edge collection K_N - into four regimes:
 //
@@ -1490,8 +1518,7 @@ bool is_null_link(
 // a finite node_link_count (num_links / edge_groups), whereas an n-ary
 // vertex exposes an edges() container with no compile-time bound.  This is
 // why is_dynamic_node alone (which only detects edges()) is insufficient -
-// DLinkedNode exposes edges() over a fixed std::array yet is fixed, not
-// n-ary.
+// DLinkedNode exposes edges() over a fixed std::array yet is fixed, not n-ary.
 
 // DVertexArity
 //   enum: the arity regime of a node's vertex (monograph "Vertices").
@@ -1711,4 +1738,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_NODE_NODE_COMMON_HPP
+#endif  // DJINTERP_CONTAINER_NODE_COMMON_HPP

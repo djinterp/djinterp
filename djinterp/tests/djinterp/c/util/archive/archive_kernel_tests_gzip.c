@@ -14,9 +14,9 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_gzip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.11.26
+*                                                            revised: 2026.12.15
 *******************************************************************************/
-#include "./archive_kernel_tests.h"  // the suite's helpers
+#include "./archive_kernel_tests.h"  // corresponding header
 // std
 #include <stdlib.h>  // free
 #include <string.h>  // memcmp, memcpy, strlen
@@ -33,10 +33,10 @@
 #endif
 
 
-// d_tests_ak_gzip_n
+// dj_internal_tests_ak_gzip_n
 //   constant: "hello, gzip\n" as `gzip -N` wrote it, from a file hello.txt
 // whose time was 1700000000 (2023-11-14 22:13:20 UTC), on a Unix (OS 3).
-static const unsigned char d_tests_ak_gzip_n[42] =
+static const unsigned char dj_internal_tests_ak_gzip_n[42] =
 {
     0x1f, 0x8b, 0x08, 0x08, 0x00, 0xf1, 0x53, 0x65, 0x00, 0x03, 0x68, 0x65,
     0x6c, 0x6c, 0x6f, 0x2e, 0x74, 0x78, 0x74, 0x00, 0xcb, 0x48, 0xcd, 0xc9,
@@ -44,18 +44,18 @@ static const unsigned char d_tests_ak_gzip_n[42] =
     0x82, 0xa4, 0x0c, 0x00, 0x00, 0x00
 };
 
-// d_tests_ak_gzip_text
+// dj_internal_tests_ak_gzip_text
 //   constant: the payload every test here compresses.
-static const char d_tests_ak_gzip_text[] = "hello, gzip\n";
+static const char dj_internal_tests_ak_gzip_text[] = "hello, gzip\n";
 
-// d_tests_ak_gzip_bytes, d_tests_ak_gzip_size
+// dj_internal_tests_ak_gzip_bytes, dj_internal_tests_ak_gzip_size
 //   the bytes the collecting sink has taken.
-static unsigned char d_tests_ak_gzip_bytes[512];
-static size_t        d_tests_ak_gzip_size = 0u;
+static unsigned char dj_internal_tests_ak_gzip_bytes[512];
+static size_t        dj_internal_tests_ak_gzip_size = 0u;
 
 /**
- * @brief A sink write that keeps what fits in d_tests_ak_gzip_bytes, and takes
- *        nothing more.
+ * @brief A sink write that keeps what fits in
+ *        dj_internal_tests_ak_gzip_bytes, and takes nothing more.
  *
  * @param[in] _context  unused.
  * @param[in] _data     the bytes.
@@ -72,15 +72,16 @@ d_tests_ak_gzip_collect(
 {
     (void)_context;
 
-    if (_size > (sizeof(d_tests_ak_gzip_bytes) - d_tests_ak_gzip_size))
+    if (_size > (sizeof(dj_internal_tests_ak_gzip_bytes) -
+                 dj_internal_tests_ak_gzip_size))
     {
         return 0u;
     }
 
-    memcpy(d_tests_ak_gzip_bytes + d_tests_ak_gzip_size,
+    memcpy(dj_internal_tests_ak_gzip_bytes + dj_internal_tests_ak_gzip_size,
            _data,
            _size);
-    d_tests_ak_gzip_size += _size;
+    dj_internal_tests_ak_gzip_size += _size;
 
     return _size;
 }
@@ -98,7 +99,7 @@ d_tests_ak_gzip_sink(void)
 {
     struct dj_pack_sink sink;
 
-    d_tests_ak_gzip_size = 0u;
+    dj_internal_tests_ak_gzip_size = 0u;
     sink.write           = &d_tests_ak_gzip_collect;
     sink.context         = NULL;
 
@@ -174,7 +175,7 @@ d_tests_ak_gzip_codec(void)
     unsigned char         plain[512];
     size_t                plain_size = 0u;
     char                  name[64];
-    size_t                n = strlen(d_tests_ak_gzip_text);
+    size_t                n = strlen(dj_internal_tests_ak_gzip_text);
 
     d_tests_ak_open("gzip_header_codec",
                     "the gzip pair writes and reads FNAME, MTIME and OS; with "
@@ -183,7 +184,7 @@ d_tests_ak_gzip_codec(void)
     // refusals: a malformed header is so whatever the build has
     bad.name = d_pack_text_from_span("a\0b",
                                      3u);
-    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(d_tests_ak_gzip_text,
+    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(dj_internal_tests_ak_gzip_text,
                                              n,
                                              NULL,
                                              &bad,
@@ -192,7 +193,7 @@ d_tests_ak_gzip_codec(void)
                      D_PACK_STATUS_INVALID_ARGUMENT);
     bad.name = d_pack_text_from_cstr("ok");
     bad.os   = 256;
-    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(d_tests_ak_gzip_text,
+    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(dj_internal_tests_ak_gzip_text,
                                              n,
                                              NULL,
                                              &bad,
@@ -206,53 +207,53 @@ d_tests_ak_gzip_codec(void)
     }
 
     D_TESTS_AK_CHECK(d_compress_to_sink(D_CODEC_ID_GZIP,
-                                        d_tests_ak_gzip_text,
+                                        dj_internal_tests_ak_gzip_text,
                                         n,
                                         NULL,
                                         d_tests_ak_gzip_sink(),
                                         NULL) == D_PACK_STATUS_OK);
-    plain_size = d_tests_ak_gzip_size;
+    plain_size = dj_internal_tests_ak_gzip_size;
     memcpy(plain,
-           d_tests_ak_gzip_bytes,
+           dj_internal_tests_ak_gzip_bytes,
            plain_size);
 
-    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(d_tests_ak_gzip_text,
+    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(dj_internal_tests_ak_gzip_text,
                                              n,
                                              NULL,
                                              NULL,
                                              d_tests_ak_gzip_sink(),
                                              NULL) == D_PACK_STATUS_OK);
-    D_TESTS_AK_CHECK( (d_tests_ak_gzip_size == plain_size) &&
-                      (memcmp(d_tests_ak_gzip_bytes,
+    D_TESTS_AK_CHECK( (dj_internal_tests_ak_gzip_size == plain_size) &&
+                      (memcmp(dj_internal_tests_ak_gzip_bytes,
                               plain,
                               plain_size) == 0) );
-    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(d_tests_ak_gzip_text,
+    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(dj_internal_tests_ak_gzip_text,
                                              n,
                                              NULL,
                                              &header,
                                              d_tests_ak_gzip_sink(),
                                              NULL) == D_PACK_STATUS_OK);
-    D_TESTS_AK_CHECK( (d_tests_ak_gzip_size == plain_size) &&
-                      (memcmp(d_tests_ak_gzip_bytes,
+    D_TESTS_AK_CHECK( (dj_internal_tests_ak_gzip_size == plain_size) &&
+                      (memcmp(dj_internal_tests_ak_gzip_bytes,
                               plain,
                               plain_size) == 0) );
 
     // a name and a time, round trip
     header.name  = d_pack_text_from_cstr("notes.txt");
     header.mtime = 1700000000u;
-    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(d_tests_ak_gzip_text,
+    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(dj_internal_tests_ak_gzip_text,
                                              n,
                                              NULL,
                                              &header,
                                              d_tests_ak_gzip_sink(),
                                              NULL) == D_PACK_STATUS_OK);
-    D_TESTS_AK_CHECK(d_tests_ak_gzip_bytes[9] == plain[9]);
+    D_TESTS_AK_CHECK(dj_internal_tests_ak_gzip_bytes[9] == plain[9]);
     {
         unsigned char stream[512];
-        size_t        size = d_tests_ak_gzip_size;
+        size_t        size = dj_internal_tests_ak_gzip_size;
 
         memcpy(stream,
-               d_tests_ak_gzip_bytes,
+               dj_internal_tests_ak_gzip_bytes,
                size);
         D_TESTS_AK_CHECK(d_decompress_gzip_to_sink(stream,
                                                    size,
@@ -267,66 +268,70 @@ d_tests_ak_gzip_codec(void)
                       (read.mtime == 1700000000u)       &&
                       (read.os == (int32_t)plain[9])    &&
                       (!read.name_truncated) );
-    D_TESTS_AK_CHECK( (d_tests_ak_gzip_size == n) &&
-                      (memcmp(d_tests_ak_gzip_bytes,
-                              d_tests_ak_gzip_text,
+    D_TESTS_AK_CHECK( (dj_internal_tests_ak_gzip_size == n) &&
+                      (memcmp(dj_internal_tests_ak_gzip_bytes,
+                              dj_internal_tests_ak_gzip_text,
                               n) == 0) );
 
     // an OS byte given
     header.os = D_GZIP_OS_UNKNOWN;
-    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(d_tests_ak_gzip_text,
+    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(dj_internal_tests_ak_gzip_text,
                                              n,
                                              NULL,
                                              &header,
                                              d_tests_ak_gzip_sink(),
                                              NULL) == D_PACK_STATUS_OK);
-    D_TESTS_AK_CHECK(d_tests_ak_gzip_bytes[9] == 255u);
+    D_TESTS_AK_CHECK(dj_internal_tests_ak_gzip_bytes[9] == 255u);
 
     // gzip -N's file
-    D_TESTS_AK_CHECK(d_decompress_gzip_to_sink(d_tests_ak_gzip_n,
-                                               sizeof(d_tests_ak_gzip_n),
-                                               &read,
-                                               name,
-                                               sizeof(name),
-                                               d_tests_ak_gzip_sink(),
-                                               NULL) == D_PACK_STATUS_OK);
+    D_TESTS_AK_CHECK(d_decompress_gzip_to_sink(
+                         dj_internal_tests_ak_gzip_n,
+                         sizeof(dj_internal_tests_ak_gzip_n),
+                         &read,
+                         name,
+                         sizeof(name),
+                         d_tests_ak_gzip_sink(),
+                         NULL) == D_PACK_STATUS_OK);
     D_TESTS_AK_CHECK( (d_tests_ak_gzip_is(read.name,
                                           "hello.txt")) &&
                       (read.mtime == 1700000000u)       &&
                       (read.os == 3) );
-    D_TESTS_AK_CHECK( (d_tests_ak_gzip_size == n) &&
-                      (memcmp(d_tests_ak_gzip_bytes,
-                              d_tests_ak_gzip_text,
+    D_TESTS_AK_CHECK( (dj_internal_tests_ak_gzip_size == n) &&
+                      (memcmp(dj_internal_tests_ak_gzip_bytes,
+                              dj_internal_tests_ak_gzip_text,
                               n) == 0) );
 
     // the name's room: cut, none, just enough
-    D_TESTS_AK_CHECK(d_decompress_gzip_to_sink(d_tests_ak_gzip_n,
-                                               sizeof(d_tests_ak_gzip_n),
-                                               &read,
-                                               name,
-                                               5u,
-                                               d_tests_ak_gzip_sink(),
-                                               NULL) == D_PACK_STATUS_OK);
+    D_TESTS_AK_CHECK(d_decompress_gzip_to_sink(
+                         dj_internal_tests_ak_gzip_n,
+                         sizeof(dj_internal_tests_ak_gzip_n),
+                         &read,
+                         name,
+                         5u,
+                         d_tests_ak_gzip_sink(),
+                         NULL) == D_PACK_STATUS_OK);
     D_TESTS_AK_CHECK( (d_tests_ak_gzip_is(read.name,
                                           "hell")) &&
                       (read.name_truncated) );
-    D_TESTS_AK_CHECK(d_decompress_gzip_to_sink(d_tests_ak_gzip_n,
-                                               sizeof(d_tests_ak_gzip_n),
-                                               &read,
-                                               NULL,
-                                               0u,
-                                               d_tests_ak_gzip_sink(),
-                                               NULL) == D_PACK_STATUS_OK);
+    D_TESTS_AK_CHECK(d_decompress_gzip_to_sink(
+                         dj_internal_tests_ak_gzip_n,
+                         sizeof(dj_internal_tests_ak_gzip_n),
+                         &read,
+                         NULL,
+                         0u,
+                         d_tests_ak_gzip_sink(),
+                         NULL) == D_PACK_STATUS_OK);
     D_TESTS_AK_CHECK( (read.name.length == 0u) &&
                       (read.name_truncated)    &&
                       (read.mtime == 1700000000u) );
-    D_TESTS_AK_CHECK(d_decompress_gzip_to_sink(d_tests_ak_gzip_n,
-                                               sizeof(d_tests_ak_gzip_n),
-                                               &read,
-                                               name,
-                                               10u,
-                                               d_tests_ak_gzip_sink(),
-                                               NULL) == D_PACK_STATUS_OK);
+    D_TESTS_AK_CHECK(d_decompress_gzip_to_sink(
+                         dj_internal_tests_ak_gzip_n,
+                         sizeof(dj_internal_tests_ak_gzip_n),
+                         &read,
+                         name,
+                         10u,
+                         d_tests_ak_gzip_sink(),
+                         NULL) == D_PACK_STATUS_OK);
     D_TESTS_AK_CHECK( (d_tests_ak_gzip_is(read.name,
                                           "hello.txt")) &&
                       (!read.name_truncated) );
@@ -358,7 +363,7 @@ d_tests_ak_gzip_gz(void)
     enum dj_pack_status       status;
     unsigned char*            gz;
     size_t                    gz_size = 0u;
-    size_t                    n = strlen(d_tests_ak_gzip_text);
+    size_t                    n = strlen(dj_internal_tests_ak_gzip_text);
 
     d_tests_ak_open("gz_names_and_times",
                     "a .gz stores its entry's name and time only when asked, "
@@ -370,7 +375,7 @@ d_tests_ak_gzip_gz(void)
     }
 
     entry       = d_tests_ak_file("docs/notes.txt",
-                                  d_tests_ak_gzip_text,
+                                  dj_internal_tests_ak_gzip_text,
                                   n);
     entry.mtime = 1700000000;
     d_archive_options_init(&opt);
@@ -384,15 +389,15 @@ d_tests_ak_gzip_gz(void)
                            &status);
     D_TESTS_AK_CHECK(status == D_PACK_STATUS_OK);
     D_TESTS_AK_CHECK(d_compress_to_sink(D_CODEC_ID_GZIP,
-                                        d_tests_ak_gzip_text,
+                                        dj_internal_tests_ak_gzip_text,
                                         n,
                                         NULL,
                                         d_tests_ak_gzip_sink(),
                                         NULL) == D_PACK_STATUS_OK);
     D_TESTS_AK_CHECK( (gz != NULL)                      &&
-                      (gz_size == d_tests_ak_gzip_size) &&
+                      (gz_size == dj_internal_tests_ak_gzip_size) &&
                       (memcmp(gz,
-                              d_tests_ak_gzip_bytes,
+                              dj_internal_tests_ak_gzip_bytes,
                               gz_size) == 0) );
     D_TESTS_AK_CHECK(d_tests_ak_read(D_FORMAT_ID_GZ,
                                      gz,
@@ -429,7 +434,7 @@ d_tests_ak_gzip_gz(void)
                       (got[0].mtime == 1700000000)      &&
                       (got[0].data.size == n)           &&
                       (memcmp(got[0].data.data,
-                              d_tests_ak_gzip_text,
+                              dj_internal_tests_ak_gzip_text,
                               n) == 0) );
     D_TESTS_AK_CHECK(layout.arena_size == (strlen("notes.txt") + 1u + n));
     free(got);
@@ -459,8 +464,8 @@ d_tests_ak_gzip_gz(void)
 
     // gzip -N's file, as a .gz
     D_TESTS_AK_CHECK(d_tests_ak_read(D_FORMAT_ID_GZ,
-                                     d_tests_ak_gzip_n,
-                                     sizeof(d_tests_ak_gzip_n),
+                                     dj_internal_tests_ak_gzip_n,
+                                     sizeof(dj_internal_tests_ak_gzip_n),
                                      &got,
                                      &layout,
                                      &status));
@@ -498,7 +503,7 @@ d_tests_ak_gzip_tar_gz(void)
     size_t                    tgz_size = 0u;
     struct dj_pack_sink       drop;
     char                      name[64];
-    size_t                    n = strlen(d_tests_ak_gzip_text);
+    size_t                    n = strlen(dj_internal_tests_ak_gzip_text);
 
     drop.write   = &d_tests_ak_gzip_drop;
     drop.context = NULL;
@@ -513,11 +518,11 @@ d_tests_ak_gzip_tar_gz(void)
     }
 
     entries[0]       = d_tests_ak_file("a.txt",
-                                       d_tests_ak_gzip_text,
+                                       dj_internal_tests_ak_gzip_text,
                                        n);
     entries[0].mtime = 1600000000;
     entries[1]       = d_tests_ak_file("b.txt",
-                                       d_tests_ak_gzip_text,
+                                       dj_internal_tests_ak_gzip_text,
                                        n);
     entries[1].mtime = 1700000000;
     d_archive_options_init(&opt);
@@ -574,7 +579,7 @@ d_tests_ak_gzip_tar_gz(void)
                                       layout.entry_count,
                                       "b.txt",
                                       5u,
-                                      d_tests_ak_gzip_text,
+                                      dj_internal_tests_ak_gzip_text,
                                       n)) );
     free(got);
     free(tgz);
@@ -641,13 +646,15 @@ d_tests_ak_gzip_os_byte(
     const struct dj_gzip_header*      _header
 )
 {
-    return ( (d_compress_gzip_to_sink(d_tests_ak_gzip_text,
-                                      strlen(d_tests_ak_gzip_text),
+    return ( (d_compress_gzip_to_sink(dj_internal_tests_ak_gzip_text,
+                                      strlen(dj_internal_tests_ak_gzip_text),
                                       _options,
                                       _header,
                                       d_tests_ak_gzip_sink(),
                                       NULL) == D_PACK_STATUS_OK) &&
-             (d_tests_ak_gzip_size > 9u) ) ? (int)d_tests_ak_gzip_bytes[9] : -1;
+             (dj_internal_tests_ak_gzip_size > 9u) )
+               ? (int)dj_internal_tests_ak_gzip_bytes[9]
+               : -1;
 }
 
 /*
@@ -715,7 +722,7 @@ d_tests_ak_gzip_os_codec(void)
                                                  &opt,
                                                  NULL) != D_PACK_STATUS_OK);
     bad.os = -3;
-    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(d_tests_ak_gzip_text,
+    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(dj_internal_tests_ak_gzip_text,
                                              1u,
                                              NULL,
                                              &bad,
@@ -729,13 +736,14 @@ d_tests_ak_gzip_os_codec(void)
     }
 
     // the default, every way the codec is reached
-    D_TESTS_AK_CHECK( (d_compress_to_sink(D_CODEC_ID_GZIP,
-                                          d_tests_ak_gzip_text,
-                                          strlen(d_tests_ak_gzip_text),
-                                          NULL,
-                                          d_tests_ak_gzip_sink(),
-                                          NULL) == D_PACK_STATUS_OK) &&
-                      (d_tests_ak_gzip_bytes[9] == 255u) );
+    D_TESTS_AK_CHECK( (d_compress_to_sink(
+                           D_CODEC_ID_GZIP,
+                           dj_internal_tests_ak_gzip_text,
+                           strlen(dj_internal_tests_ak_gzip_text),
+                           NULL,
+                           d_tests_ak_gzip_sink(),
+                           NULL) == D_PACK_STATUS_OK) &&
+                      (dj_internal_tests_ak_gzip_bytes[9] == 255u) );
     D_TESTS_AK_CHECK(d_tests_ak_gzip_os_byte(NULL,
                                              NULL) == 255);
     D_TESTS_AK_CHECK(d_tests_ak_gzip_os_byte(NULL,
@@ -787,14 +795,14 @@ d_tests_ak_gzip_os_archive(void)
     enum dj_pack_status       status;
     unsigned char*            out;
     size_t                    size = 0u;
-    size_t                    n = strlen(d_tests_ak_gzip_text);
+    size_t                    n = strlen(dj_internal_tests_ak_gzip_text);
 
     d_tests_ak_open("gzip_os_archive",
                     "a .gz and a .tar.gz carry OS 255 by default; gz.os wins "
                     "over the codec block's gzip.os");
 
     entry = d_tests_ak_file("a.txt",
-                            d_tests_ak_gzip_text,
+                            dj_internal_tests_ak_gzip_text,
                             n);
     d_archive_options_init(&opt);
 

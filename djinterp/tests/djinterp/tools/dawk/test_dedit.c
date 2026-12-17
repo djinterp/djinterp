@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dedit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dedit.h"  // corresponding header
 // std
@@ -24,9 +24,9 @@
 #include <string.h>  // memcmp, strlen
 
 
-static int  g_checks = 0;
-static int  g_failed = 0;
-static char g_path[1024];
+static int  dj_internal_checks = 0;
+static int  dj_internal_failed = 0;
+static char dj_internal_path[1024];
 
 /**
  * @brief Counts one check, and names it when it fails.
@@ -44,12 +44,12 @@ d_tests_check(
     const char* _ends
 )
 {
-    g_checks++;
+    dj_internal_checks++;
 
     // a failure names the check and the line ends it ran with
     if (!_condition)
     {
-        g_failed++;
+        dj_internal_failed++;
         printf("  FAIL  %s (%s)\n",
                _what,
                _ends);
@@ -79,8 +79,10 @@ d_tests_spell(
     size_t used = 0u;
 
     // the text, each line end in the spelling asked for
-    for (size_t at = 0u; ( (_text[at] != '\0')     &&
-                           (used + 3u < _out_size) ); ++at)
+    for (size_t at = 0u;
+         ( (_text[at] != '\0')     &&
+           (used + 3u < _out_size) );
+         ++at)
     {
         if (_text[at] == '\n')
         {
@@ -115,7 +117,7 @@ d_tests_write(
 )
 {
     char        spelt[4096] = "";
-    FILE* const out         = fopen(g_path,
+    FILE* const out         = fopen(dj_internal_path,
                                     "wb");
 
     // a file that cannot be written
@@ -156,7 +158,7 @@ d_tests_holds(
 {
     char        spelt[4096] = "";
     char        read[4096]  = "";
-    FILE* const in          = fopen(g_path,
+    FILE* const in          = fopen(dj_internal_path,
                                     "rb");
 
     // a file that cannot be read
@@ -202,7 +204,7 @@ d_tests_replace(
     // one line becomes two
     (void)d_tests_write(start,
                         _eol);
-    d_tests_check( (d_edit_replace_lines(g_path,
+    d_tests_check( (d_edit_replace_lines(dj_internal_path,
                                          2u,
                                          2u,
                                          "2a\n2b")) &&
@@ -214,7 +216,7 @@ d_tests_replace(
     // three lines become one
     (void)d_tests_write(start,
                         _eol);
-    d_tests_check( (d_edit_replace_lines(g_path,
+    d_tests_check( (d_edit_replace_lines(dj_internal_path,
                                          1u,
                                          3u,
                                          "123")) &&
@@ -226,7 +228,7 @@ d_tests_replace(
     // the last line has no terminator, and gains none
     (void)d_tests_write("one\ntwo",
                         _eol);
-    d_tests_check( (d_edit_replace_lines(g_path,
+    d_tests_check( (d_edit_replace_lines(dj_internal_path,
                                          2u,
                                          2u,
                                          "2")) &&
@@ -238,19 +240,19 @@ d_tests_replace(
     // runs that do not lie within the file
     (void)d_tests_write(start,
                         _eol);
-    d_tests_check( (!d_edit_replace_lines(g_path,
+    d_tests_check( (!d_edit_replace_lines(dj_internal_path,
                                           4u,
                                           5u,
                                           "x"))     &&
-                   (!d_edit_replace_lines(g_path,
+                   (!d_edit_replace_lines(dj_internal_path,
                                           5u,
                                           5u,
                                           "x"))     &&
-                   (!d_edit_replace_lines(g_path,
+                   (!d_edit_replace_lines(dj_internal_path,
                                           3u,
                                           2u,
                                           "x"))     &&
-                   (!d_edit_replace_lines(g_path,
+                   (!d_edit_replace_lines(dj_internal_path,
                                           0u,
                                           1u,
                                           "x"))     &&
@@ -295,11 +297,11 @@ d_tests_shift(
     // right, and back
     (void)d_tests_write(start,
                         _eol);
-    d_tests_check( (d_edit_may_shift_lines(g_path,
+    d_tests_check( (d_edit_may_shift_lines(dj_internal_path,
                                            2u,
                                            4u,
                                            4))  &&
-                   (d_edit_shift_lines(g_path,
+                   (d_edit_shift_lines(dj_internal_path,
                                        2u,
                                        4u,
                                        4))      &&
@@ -307,7 +309,7 @@ d_tests_shift(
                                   _eol)),
                    "shift: right by four, the empty line kept empty",
                    _name);
-    d_tests_check( (d_edit_shift_lines(g_path,
+    d_tests_check( (d_edit_shift_lines(dj_internal_path,
                                        2u,
                                        4u,
                                        -4)) &&
@@ -317,11 +319,11 @@ d_tests_shift(
                    _name);
 
     // further left than a line's spaces go
-    d_tests_check( (!d_edit_may_shift_lines(g_path,
+    d_tests_check( (!d_edit_may_shift_lines(dj_internal_path,
                                             2u,
                                             4u,
                                             -8)) &&
-                   (!d_edit_shift_lines(g_path,
+                   (!d_edit_shift_lines(dj_internal_path,
                                         2u,
                                         4u,
                                         -8))     &&
@@ -344,7 +346,7 @@ d_tests_shift(
                    line);
     (void)d_tests_write(text,
                         _eol);
-    d_tests_check( (!d_edit_shift_lines(g_path,
+    d_tests_check( (!d_edit_shift_lines(dj_internal_path,
                                         1u,
                                         1u,
                                         8)) &&
@@ -352,7 +354,7 @@ d_tests_shift(
                                   _eol)),
                    "shift: past the eightieth character is refused",
                    _name);
-    d_tests_check(d_edit_shift_lines(g_path,
+    d_tests_check(d_edit_shift_lines(dj_internal_path,
                                      1u,
                                      1u,
                                      4),
@@ -362,11 +364,11 @@ d_tests_shift(
     // a run that runs past the last line
     (void)d_tests_write(start,
                         _eol);
-    d_tests_check( (!d_edit_may_shift_lines(g_path,
+    d_tests_check( (!d_edit_may_shift_lines(dj_internal_path,
                                             4u,
                                             9u,
                                             4)) &&
-                   (!d_edit_may_shift_lines(g_path,
+                   (!d_edit_may_shift_lines(dj_internal_path,
                                             0u,
                                             1u,
                                             4)) &&
@@ -399,13 +401,13 @@ d_tests_insert(
     // between two lines, above the first, and past the last
     (void)d_tests_write(start,
                         _eol);
-    d_tests_check( (d_edit_insert_line(g_path,
+    d_tests_check( (d_edit_insert_line(dj_internal_path,
                                        2u,
                                        ""))  &&
-                   (d_edit_insert_line(g_path,
+                   (d_edit_insert_line(dj_internal_path,
                                        1u,
                                        "0")) &&
-                   (d_edit_insert_line(g_path,
+                   (d_edit_insert_line(dj_internal_path,
                                        5u,
                                        "3")) &&
                    (d_tests_holds("0\none\n\ntwo\n3\n",
@@ -416,7 +418,7 @@ d_tests_insert(
     // two past the last line
     (void)d_tests_write(start,
                         _eol);
-    d_tests_check( (!d_edit_insert_line(g_path,
+    d_tests_check( (!d_edit_insert_line(dj_internal_path,
                                         4u,
                                         "x")) &&
                    (d_tests_holds(start,
@@ -440,8 +442,8 @@ main(
 {
     const char* const work = (_argc > 1) ? _argv[1] : ".";
 
-    (void)snprintf(g_path,
-                   sizeof(g_path),
+    (void)snprintf(dj_internal_path,
+                   sizeof(dj_internal_path),
                    "%s/test_dedit.txt",
                    work);
 
@@ -458,10 +460,10 @@ main(
     d_tests_insert("\r\n",
                    "CRLF");
 
-    (void)remove(g_path);
+    (void)remove(dj_internal_path);
     printf("%d checks, %d failed\n",
-           g_checks,
-           g_failed);
+           dj_internal_checks,
+           dj_internal_failed);
 
-    return (g_failed == 0) ? 0 : 1;
+    return (dj_internal_failed == 0) ? 0 : 1;
 }

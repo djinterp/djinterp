@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/test/c/sync/test_concurrent.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -293,6 +293,9 @@ typedef bool (*dj_test_phase_fn)(size_t _id,
 //   struct: a pipeline. Every thread runs phases[0], then waits at a barrier
 // for the rest, then phases[1], and so on. A thread whose phase fails leaves
 // the barrier for good and runs no more phases.
+//   With `release` set, the pipeline owns `context` as a run owns its own:
+// it calls `release` on it once, when the pipeline and every thread it
+// started are done with it, even a thread that outlived the join.
 struct dj_test_pipeline_options
 {
     size_t                  thread_count;     // how many threads
@@ -300,11 +303,12 @@ struct dj_test_pipeline_options
     size_t                  phase_count;      // how many
     void*                   context;          // every phase's context
     uint64_t                join_timeout_ns;  // 0 waits for ever
+    dj_test_release_fn      release;          // owns `context`
 };
 
 // D_TEST_PIPELINE_OPTIONS_INIT
-//   constant: one thread, no phases, no timeout.
-#define D_TEST_PIPELINE_OPTIONS_INIT  { 1u, NULL, 0u, NULL, 0u }
+//   constant: one thread, no phases, no timeout, no context owned.
+#define D_TEST_PIPELINE_OPTIONS_INIT  { 1u, NULL, 0u, NULL, 0u, NULL }
 
 /**
  * @brief Runs a pipeline's phases in lock step on every thread.
@@ -314,7 +318,8 @@ struct dj_test_pipeline_options
  * @param[in]  _options  the pipeline.
  * @param[out] _report   the report.
  * @return as d_test_concurrent_run; `false` too for no thread. No phases is
- *         a run whose every worker completes at once.
+ *         a run whose every worker completes at once. An owned context is
+ *         released either way, at once when no thread started.
  */
 bool
 d_test_pipeline_run(

@@ -1,103 +1,80 @@
 /*******************************************************************************
 * djinterp [functional]                                           transducer.hpp
 *
-* Composable, source-and-sink-agnostic transformations (C++14+).
-*   A transducer is a function from one reducer to another: it takes a
-* reducer (a step function of shape (Acc, Value) -> Acc) and returns a
-* new reducer that performs some transformation before forwarding to the
-* original. Because transducers operate at the reducer level, the same
-* transducer can be applied to ANY source (container, producer, view,
-* stream) and ANY sink (vector, accumulator, consumer) without
-* rewriting.
-*
-*   This module is the bridge between view.hpp (eager-source, eager-sink)
-* and the more general producer / accumulator / consumer story: the same
-* `map(f) | filter(p) | take_transducer(n)` chain works in all three
-* regimes when
+* Transducers: reducer-to-reducer transformations that compose.
+*   A transducer is a function from one reducer to another: it takes a reducer
+* (a step function of shape (Acc, Value) -> Acc) and returns a new reducer that
+* performs some transformation before forwarding to the original. Because
+* transducers operate at the reducer level, the same transducer can be applied
+* to any source (container, producer, view, stream) and any sink (vector,
+* accumulator, consumer) without rewriting.
+*   This module is the bridge between view.hpp (eager-source, eager-sink) and
+* the more general producer / accumulator / consumer story: the same `map(f) |
+* filter(p) | take_transducer(n)` chain works in all three regimes when
 * expressed as a transducer.
+*   The protocol is intentionally simple: a transducer is any callable that
+* takes a reducer (any callable of shape (Acc&, const Value&) -> void) and
+* returns a new reducer. Composition is ordinary function composition; we
+* provide `compose(t1, t2, ...)` plus operator| pipeline syntax.
+*   Termination signalling uses a DReducingState<Acc> wrapper that downstream
+* steps can mark as done to short-circuit (matching take_while behavior).
+*   Requires C++14: the helper classes here use generic lambdas (auto
+* parameters) and deduced return types to abstract over the downstream reducer's
+* value type without making each transducer doubly generic over both
+* downstream-type and value-type. The rest of the djinterp functional module
+* compiles on C++11. If C++14 is unavailable, this header is suppressed and the
+* rest of the framework remains usable; expressing the same dataflow in C++11
+* means using view.hpp + accumulator.hpp + producer.hpp directly.
 *
-*   The protocol is intentionally simple: a transducer is any callable
-* that takes a reducer (any callable of shape (Acc&, const Value&) -> void)
-* and returns a new reducer. Composition is ordinary function composition;
-* we provide `compose(t1, t2, ...)` plus operator| pipeline syntax.
+* HOW TO USE
+* ----------
+*   Include it, build transducers (map, filter, take_transducer and the rest),
+* compose them with compose or operator|, and run them with a driver over any
+* source.
+*     auto xform = transducers::map([](int x) { return x * x; })
+*                | transducers::filter([](int x) { return x % 2 == 0; })
+*                | transducers::take_transducer(5);
 *
-*   Termination signalling uses a DReducingState<Acc> wrapper that
-* downstream steps can mark as done to short-circuit (matching take_while
-* behavior).
+*     // apply to a container -> vector
+*     auto v = transduce_into_vector<int>(xform, std::vector<int>{1,2,3,4,5,6});
 *
-*   REQUIRES C++14: the helper classes here use generic lambdas (auto
-* parameters) and deduced return types to abstract over the downstream
-* reducer's value type without making each transducer doubly generic
-* over both downstream-type and value-type. The rest of the djinterp
-* functional module compiles on C++11. If C++14 is unavailable, this
-* header is suppressed and the rest of the framework remains usable;
-* expressing the same dataflow in C++11 means using view.hpp +
-* accumulator.hpp + producer.hpp directly.
+*     // apply to a container -> accumulator
+*     auto s = transduce_into_accumulator(xform, sum<int>(), source_data);
 *
-* USAGE:
-*   auto xform = transducers::map([](int x) { return x * x; })
-*              | transducers::filter([](int x) { return x % 2 == 0; })
-*              | transducers::take_transducer(5);
+*     // apply to a producer -> consumer
+*     transduce_producer_to_consumer(xform, my_producer, my_consumer);
 *
-*   // apply to a container -> vector
-*   auto v = transduce_into_vector<int>(xform, std::vector<int>{1,2,3,4,5,6});
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   // apply to a container -> accumulator
-*   auto s = transduce_into_accumulator(xform, sum<int>(), source_data);
-*
-*   // apply to a producer -> consumer
-*   transduce_producer_to_consumer(xform, my_producer, my_consumer);
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++14 (generic lambdas) it is empty.
+* Its concepts need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/transducer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  REDUCED WRAPPER
+1.  TRANSDUCER MARKER BASE
+    ----------------------
+2.  REDUCED WRAPPER
     ---------------
-    1.    reduced<Acc>                           (short-circuit signal)
-    2.    is_reduced<T>
-    3.    unwrap_reduced(r)
-2.  CORE TRANSDUCERS  (namespace transducers)
-    -----------------------------------------
-    1.    map(f)                                  (transform each value)
-    2.    filter(p)                               (drop non-matching)
-    3.    filter_not(p)
-    4.    take_transducer(n)                      (first-n then short-circuit)
-    5.    drop_transducer(n)
-    6.    take_while(p)
-    7.    drop_while(p)
-    8.    distinct()
-    9.    tap(side_effect)                        (peek without changing)
-    10.   flat_map(f)                             (one-to-many expansion)
-    11.   partition_by(key_fn)                    (chunk while key unchanged)
-3.  COMPOSITION
+3.  CORE TRANSDUCERS
+    ----------------
+4.  COMPOSITION
     -----------
-    1.    compose(t1, t2, ...)                    (n-ary composition)
-    2.    operator|(transducer, transducer)
-4.  DRIVERS / RUNNERS
+5.  DRIVERS / RUNNERS
     -----------------
-    1.    transduce(xform, reducer, init, container)
-    2.    transduce_into_vector<T>(xform, container)
-    3.    transduce_into_accumulator(xform, acc, container)
-    4.    transduce_producer_to_consumer(xform, producer, consumer)
-    5.    into_reducer(xform, downstream)         (apply transducer to reducer)
-5.  STRUCTURAL TRAITS & CONCEPTS
+6.  STRUCTURAL TRAITS & CONCEPTS
     ----------------------------
-    1.    is_reducing_state<T>                     (a DReducingState<Acc>)
-    2.    reducing_state_acc_t<T>                  (its accumulator type)
-    3.    is_reducer<Fn, Acc, Value>               ((state&, const value&)->void)
-    4.    is_transducer (marker, pre-existing)     (derives DTransducerBase)
-    5.    transduces_reducer<X, Reducer>           (X applied to a reducer
-    yields a reducer)
-    6.    transducer_result_t<X, Reducer>          (the produced reducer type)
-    7.    *_v aliases  (C++14)                      (variable-template shorthands)
-    8.    reducer_c / transducer_c / reducing_state_c (C++20)
 */
 
 #ifndef DJINTERP_FUNCTIONAL_TRANSDUCER_HPP
@@ -110,14 +87,13 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <iterator>
-#include <memory>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <memory>       // std::make_shared
+#include <type_traits>  // std::decay, std::enable_if, std::is_same
+#include <utility>      // std::forward, std::move
+#include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // clean
 //   RENAMED. functional_traits.hpp and its companion functional_concepts.hpp
 // were merged into functional_common.hpp (see that header's own note: it
@@ -125,7 +101,7 @@ TABLE OF CONTENTS
 // so the 29 uses of Predicate below had no declaration. functional.md still
 // documents the old two-header split at its sections 46, 50, 73, 87, 94, 554
 // and 563 and needs the same correction.
-#include "./functional_common.hpp"
+#include "./functional_common.hpp"  // Predicate
 
 // transducer.hpp requires C++14 (generic lambdas and return type
 // deduction). On C++11 the header is suppressed; the rest of the
@@ -142,9 +118,9 @@ NS_DJINTERP
 // runtime stream and a constant-evaluated fold alike.  The stateless and
 // bounded transducers here - map, filter, take_transducer, drop_transducer,
 // take_while, drop_while,
-// flat_map (cat), and any composition of them - are D_CONSTEXPR_CPP14: applied to a
-// constexpr step over a DReducingState<Acc> they fold during translation (a
-// compile-time sum over a fixed sequence, say), and applied at run time they
+// flat_map (cat), and any composition of them - are D_CONSTEXPR_CPP14: applied
+// to a constexpr step over a DReducingState<Acc> they fold during translation
+// (a compile-time sum over a fixed sequence, say), and applied at run time they
 // process a live stream unchanged.  distinct (it buffers seen values in an
 // allocating set) and tap (its purpose is a side effect) remain runtime-only.
 //   Scope of the lift: a transducer folds a HOMOGENEOUS value stream - a single
@@ -154,9 +130,10 @@ NS_DJINTERP
 // transducer is the value-domain bridge between that compile-time face and the
 // runtime view face (see view.hpp).
 
-///////////////////////////////////////////////////////////////////////////////
-///                         TRANSDUCER MARKER BASE                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  TRANSDUCER MARKER BASE
+//==============================================================================
 
 // DTransducerBase
 //   struct: CRTP-style marker that all transducer helpers in
@@ -168,8 +145,7 @@ NS_DJINTERP
 // they participate in pipeline composition.
 template<typename Derived>
 struct DTransducerBase
-{
-};
+{};
 
 NS_INTERNAL
 
@@ -185,6 +161,7 @@ NS_INTERNAL
         std::true_type m_test(
             const DTransducerBase<T>*
         );
+
         static
         std::false_type m_test(
             ...
@@ -198,18 +175,16 @@ NS_END  // internal
 
 // is_transducer
 //   trait: true if Type derives from DTransducerBase. Used by
-// the pipeline operator| to constrain composition to genuine
-// transducers.
+// the pipeline operator| to constrain composition to genuine transducers.
 template<typename Type>
 struct is_transducer
     : internal::is_transducer_helper<
           typename std::decay<Type>::type>::type
-{
-};
+{};
 
 
 //==============================================================================
-// 1.  REDUCED WRAPPER
+// 2.  REDUCED WRAPPER
 //==============================================================================
 
 // DReduced
@@ -224,8 +199,7 @@ struct is_transducer
 // (Acc&, const Value&) -> void and works across all sources.
 //
 //   The reduced<Acc> type itself is provided as a convenience
-// wrapper for callers who want to extract or check termination
-// explicitly.
+// wrapper for callers who want to extract or check termination explicitly.
 template<typename Acc>
 class DReduced
 {
@@ -303,7 +277,8 @@ public:
     // is_done
     //   whether termination has been signalled. Drivers check
     // this after each step and stop iteration when true.
-    D_NODISCARD D_CONSTEXPR bool is_done() const noexcept
+    D_NODISCARD D_CONSTEXPR
+    bool is_done() const noexcept
     {
         return m_done;
     }
@@ -328,7 +303,7 @@ private:
 
 
 //==============================================================================
-// 2.  CORE TRANSDUCERS
+// 3.  CORE TRANSDUCERS
 //==============================================================================
 
 NS_INTERNAL
@@ -615,8 +590,7 @@ NS_INTERNAL
     // narrows to the correct vector type via reinterpret-style
     // access on first use; this is unsafe in general, so we
     // instead require a slightly less ergonomic but safer
-    // approach: distinct() must be parameterised by the value
-    // type explicitly.
+    // approach: distinct() must be parameterised by the value type explicitly.
     //
     //   For an inferred-type variant, the caller can use
     // filter(predicate) over a hashable container with a custom
@@ -788,7 +762,9 @@ NS_END  // internal
 // reducer, transforms each value via _function before
 // forwarding to the downstream.
 template<typename Function>
-D_NODISCARD D_CONSTEXPR internal::DMapTransducerHelper<typename std::decay<Function>::type> map(
+D_NODISCARD D_CONSTEXPR
+internal::DMapTransducerHelper<typename std::decay<Function>::type>
+map(
     Function&& _function
 )
 {
@@ -801,7 +777,9 @@ D_NODISCARD D_CONSTEXPR internal::DMapTransducerHelper<typename std::decay<Funct
 //   function: builds a transducer that drops values for
 // which _predicate is false.
 template<typename Predicate>
-D_NODISCARD D_CONSTEXPR internal::DFilterTransducerHelper<typename std::decay<Predicate>::type> filter(
+D_NODISCARD D_CONSTEXPR
+internal::DFilterTransducerHelper<typename std::decay<Predicate>::type>
+filter(
     Predicate&& _predicate
 )
 {
@@ -815,7 +793,9 @@ D_NODISCARD D_CONSTEXPR internal::DFilterTransducerHelper<typename std::decay<Pr
 // which _predicate is true (i.e. keeps the complement).
 // Implemented as filter with a wrapped predicate.
 template<typename Predicate>
-D_NODISCARD D_CONSTEXPR auto filter_not(
+D_NODISCARD D_CONSTEXPR
+auto
+filter_not(
     Predicate _predicate
 )
 {
@@ -828,7 +808,9 @@ D_NODISCARD D_CONSTEXPR auto filter_not(
 // take_transducer
 //   function: builds a transducer that forwards at most _n
 // values and then signals termination.
-D_NODISCARD D_CONSTEXPR internal::DTakeTransducerHelper take_transducer(
+D_NODISCARD D_CONSTEXPR
+internal::DTakeTransducerHelper
+take_transducer(
     std::size_t _n
 )
 {
@@ -838,7 +820,9 @@ D_NODISCARD D_CONSTEXPR internal::DTakeTransducerHelper take_transducer(
 // drop_transducer
 //   function: builds a transducer that silently skips the
 // first _n values.
-D_NODISCARD D_CONSTEXPR internal::DDropTransducerHelper drop_transducer(
+D_NODISCARD D_CONSTEXPR
+internal::DDropTransducerHelper
+drop_transducer(
     std::size_t _n
 )
 {
@@ -850,7 +834,9 @@ D_NODISCARD D_CONSTEXPR internal::DDropTransducerHelper drop_transducer(
 // while _predicate holds, then signals termination at the
 // first failure.
 template<typename Predicate>
-D_NODISCARD D_CONSTEXPR internal::DTakeWhileTransducerHelper<typename std::decay<Predicate>::type> take_while(
+D_NODISCARD D_CONSTEXPR
+internal::DTakeWhileTransducerHelper<typename std::decay<Predicate>::type>
+take_while(
     Predicate&& _predicate
 )
 {
@@ -863,7 +849,9 @@ D_NODISCARD D_CONSTEXPR internal::DTakeWhileTransducerHelper<typename std::decay
 //   function: builds a transducer that drops initial values
 // matching _predicate, then forwards every subsequent value.
 template<typename Predicate>
-D_NODISCARD D_CONSTEXPR internal::DDropWhileTransducerHelper<typename std::decay<Predicate>::type> drop_while(
+D_NODISCARD D_CONSTEXPR
+internal::DDropWhileTransducerHelper<typename std::decay<Predicate>::type>
+drop_while(
     Predicate&& _predicate
 )
 {
@@ -883,7 +871,9 @@ D_NODISCARD D_CONSTEXPR internal::DDropWhileTransducerHelper<typename std::decay
 // reducer with its own seen-set (held by shared_ptr inside
 // the closure).
 template<typename Value>
-D_NODISCARD D_CONSTEXPR internal::DDistinctTransducerHelper<Value> distinct()
+D_NODISCARD D_CONSTEXPR
+internal::DDistinctTransducerHelper<Value>
+distinct()
 {
     return internal::DDistinctTransducerHelper<Value>{};
 }
@@ -893,7 +883,9 @@ D_NODISCARD D_CONSTEXPR internal::DDistinctTransducerHelper<Value> distinct()
 // unchanged, first invoking _side_effect on it. Useful for
 // logging, counting, and other peek-style operations.
 template<typename SideEffect>
-D_NODISCARD D_CONSTEXPR internal::DTapTransducerHelper<typename std::decay<SideEffect>::type> tap(
+D_NODISCARD D_CONSTEXPR
+internal::DTapTransducerHelper<typename std::decay<SideEffect>::type>
+tap(
     SideEffect&& _side_effect
 )
 {
@@ -908,7 +900,9 @@ D_NODISCARD D_CONSTEXPR internal::DTapTransducerHelper<typename std::decay<SideE
 // forwards each element of the container individually to
 // the downstream. The function must return an iterable.
 template<typename Function>
-D_NODISCARD D_CONSTEXPR internal::DFlatMapTransducerHelper<typename std::decay<Function>::type> flat_map(
+D_NODISCARD D_CONSTEXPR
+internal::DFlatMapTransducerHelper<typename std::decay<Function>::type>
+flat_map(
     Function&& _function
 )
 {
@@ -919,7 +913,7 @@ D_NODISCARD D_CONSTEXPR internal::DFlatMapTransducerHelper<typename std::decay<F
 
 
 //==============================================================================
-// 3.  COMPOSITION
+// 4.  COMPOSITION
 //==============================================================================
 
 // compose (two transducers)
@@ -952,18 +946,23 @@ compose
 // from the left: compose(compose(a, b), c, ...). The fold uses
 // recursive variadic template instantiation; for very long
 // chains, prefer chaining with operator| instead.
-template<typename T1,
-         typename T2,
-         typename T3,
+template<typename    T1,
+         typename    T2,
+         typename    T3,
          typename... Rest>
 D_NODISCARD
 D_CONSTEXPR
-auto compose(
+auto
+compose(
     T1&&      _t1,
     T2&&      _t2,
     T3&&      _t3,
     Rest&&... _rest
-) -> decltype(compose( compose(std::forward<T1>(_t1), std::forward<T2>(_t2)), std::forward<T3>(_t3), std::forward<Rest>(_rest)...))
+)
+-> decltype(
+    compose(compose(std::forward<T1>(_t1), std::forward<T2>(_t2)),
+            std::forward<T3>(_t3),
+            std::forward<Rest>(_rest)...))
 {
     return compose(
         compose(std::forward<T1>(_t1), std::forward<T2>(_t2)),
@@ -1006,18 +1005,18 @@ auto operator|
 
 
 //==============================================================================
-// 4.  DRIVERS / RUNNERS
+// 5.  DRIVERS / RUNNERS
 //==============================================================================
 
 // into_reducer
 //   function: applies a transducer to a downstream reducer,
 // producing the wrapped reducer. This is the primitive that
-// every driver uses internally; exposed for callers building
-// custom drivers.
+// every driver uses internally; exposed for callers building custom drivers.
 template<typename Transducer,
          typename Downstream>
 D_NODISCARD
-auto into_reducer(
+auto
+into_reducer(
     const Transducer& _transducer,
     Downstream        _downstream
 ) -> decltype(_transducer(_downstream))
@@ -1039,7 +1038,8 @@ template<typename Transducer,
          typename Acc,
          typename Container>
 D_NODISCARD
-Acc transduce(
+Acc
+transduce(
     const Transducer& _transducer,
     Reducer           _reducer,
     Acc               _init,
@@ -1070,7 +1070,8 @@ template<typename OutValue,
          typename Transducer,
          typename Container>
 D_NODISCARD
-std::vector<OutValue> transduce_into_vector(
+std::vector<OutValue>
+transduce_into_vector(
     const Transducer& _transducer,
     const Container&  _container
 )
@@ -1098,7 +1099,8 @@ template<typename Transducer,
          typename Accumulator,
          typename Container>
 D_NODISCARD
-auto transduce_into_accumulator(
+auto
+transduce_into_accumulator(
     const Transducer& _transducer,
     Accumulator       _accumulator,
     const Container&  _container
@@ -1143,7 +1145,8 @@ auto transduce_into_accumulator(
 template<typename Transducer,
          typename Producer,
          typename Consumer>
-void transduce_producer_to_consumer(
+void
+transduce_producer_to_consumer(
     const Transducer& _transducer,
     Producer&         _producer,
     Consumer&         _consumer
@@ -1184,7 +1187,7 @@ void transduce_producer_to_consumer(
 
 
 //==============================================================================
-// 5.  STRUCTURAL TRAITS & CONCEPTS
+// 6.  STRUCTURAL TRAITS & CONCEPTS
 //==============================================================================
 //   Structural detection for the three shapes this module trades in:
 //
@@ -1233,8 +1236,7 @@ struct is_reducing_state
     : std::integral_constant<bool,
           internal::reducing_state_probe<
               typename clean<Type>::type>::value>
-{
-};
+{};
 
 // reducing_state_acc_t
 //   alias: the accumulator type carried by a DReducingState<Acc>. Ill-formed
@@ -1260,8 +1262,7 @@ struct is_reducer
               Fn,
               DReducingState<Acc>&,
               const Value&>::value>
-{
-};
+{};
 
 // transduces_reducer
 //   trait: true when Transducer, applied to a Reducer, yields a callable
@@ -1276,8 +1277,7 @@ template<typename Transducer,
 struct transduces_reducer
     : std::integral_constant<bool,
           is_invocable_with<Transducer, Reducer>::value>
-{
-};
+{};
 
 // transducer_result_t
 //   alias: the reducer type produced by applying Transducer to Reducer, or

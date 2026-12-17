@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]             container_transform_traits_tests_strategy.cpp
 *
-*   Section II - the mapping strategy, the strongest realization a type's
+*   Section 2 - the mapping strategy, the strongest realization a type's
 * iterability grants.  Priority: native (its own transform()) first, then a
 * source-only container maps externally, then a transformable one by its iterator
 * strength - indexed (contiguous: data() + random access), bidirectional, or
@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests_strategy.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

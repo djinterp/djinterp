@@ -46,7 +46,7 @@
                                            // d_internal_math_abs_*, _nan_*
 #include "../../core/float_order.h"        // d_internal_math_binade_of_*,
                                            // _pow2_*
-#include "../../core/math_common.h"        // D_MATH_FN
+#include "../../core/math_common.h"        // D_CONSTEXPR_CPP14_INLINE
 // the parts before this one whose names it uses
 #include "./decomp_dbl.h"
 #include "./decomp_dbl_hessenberg_pure.h"
@@ -77,7 +77,7 @@
 // _values[1]: a real one's imaginary part exactly +0, a complex pair's
 // sqrt(|b|) sqrt(|c|) and its negation, so that the two are exactly
 // conjugate, the positive first.
-D_MATH_FN_RT void
+D_INLINE void
 d_internal_decomp_standard_pair_lib_dbl(
     double*                _a,
     double*                _b,
@@ -1010,7 +1010,7 @@ d_internal_decomp_schur_dbl(
 // diagonal, each pair positive first, the rows outside _ilo.._ihi their
 // diagonal entries. Returns whether all were found; if not, the rows not
 // reached take their diagonal entries.
-D_MATH_FN_RT bool
+D_INLINE bool
 d_internal_decomp_schur_lib_dbl(
     double*                _h,
     size_t                 _n,
@@ -1632,7 +1632,7 @@ d_decomp_schur_vectors_dbl(
 // ...: the root of the sum of their parts' squares, scaled where that
 // passes the range or underflows as d_internal_decomp_norm_dbl scales
 // it (S256).
-D_MATH_FN_RT double
+D_INLINE double
 d_internal_decomp_cnorm_lib_dbl(
     const struct dj_complex_dbl* _x,
     size_t                       _count,
@@ -2154,7 +2154,7 @@ d_decomp_eigensystem_dbl(
 // found; a spent budget gives the diagonal for what is left unsolved; a NaN
 // or an infinity in _h gives NaN for every eigenvalue. All three return
 // false.
-D_MATH_FN_RT bool
+D_INLINE bool
 d_internal_decomp_eigenvalues_lib_dbl(
     double* _h,
     size_t  _n,
@@ -2289,7 +2289,7 @@ d_decomp_eigenvalues_dbl(
 // scratch. Returns false where there is nothing to find - _a or _lambda
 // not finite, _a zero, the shifted matrix singular at every shift tried, or
 // an iterate overflowing or vanishing - and _x is then no eigenvector.
-D_MATH_FN_RT bool
+D_INLINE bool
 d_internal_decomp_eigenvector_lib_dbl(
     const double* _a,
     size_t        _n,

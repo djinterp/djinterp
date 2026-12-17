@@ -1,28 +1,46 @@
 /*******************************************************************************
 * djinterp [container]                                       file_tree_linux.hpp
 *
-* Linux file tree scanner:
-*   Defines linux_scanner, which builds on the BSD d_type fast path and
-* upgrades the per-entry metadata call from fstatat to statx where the
-* kernel and libc provide it (Linux 4.11+, glibc 2.28+).  statx lets the
-* scanner request only the fields file_entry needs via a mask
-* (STATX_TYPE | STATX_SIZE), and - unlike stat - can return the file
-* birth time (STATX_BTIME) that plain POSIX cannot.
+* DLinuxScanner: the Linux backend, d_type plus statx.
+*   Defines linux_scanner, which builds on the BSD d_type fast path and upgrades
+* the per-entry metadata call from fstatat to statx where the kernel and libc
+* provide it (Linux 4.11+, glibc 2.28+). statx lets the scanner request only the
+* fields file_entry needs via a mask (STATX_TYPE | STATX_SIZE), and - unlike
+* stat - can return the file birth time (STATX_BTIME) that plain POSIX cannot.
+*   statx availability is probed at compile time via <sys/stat.h> / __NR_statx.
+* When it is unavailable the scanner degrades to the BSD d_type + fstatat path,
+* so the header compiles and runs on older kernels and on non-glibc libcs.
 *
-*   statx availability is probed at compile time via <sys/stat.h> /
-* __NR_statx.  When it is unavailable the scanner degrades to the BSD
-* d_type + fstatat path, so the header compiles and runs on older
-* kernels and on non-glibc libcs.
+* HOW TO USE
+* ----------
+*   Used by file_tree.hpp on Linux; name it with
+* DFileTree<DOperatingSystem::linux_generic>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_FILESYS_ALLOW_LINUX (cfg_filesys.h) enables this backend on a foreign
+* host; the native backend is always on. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_linux.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
-#ifndef DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_LINUX_HPP
-#define DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_LINUX_HPP 1
+/*
+TABLE OF CONTENTS
+=================
+1.  linux_scanner
+    -------------
+*/
+
+#ifndef DJINTERP_CONTAINER_TREE_FILE_TREE_LINUX_HPP
+#define DJINTERP_CONTAINER_TREE_FILE_TREE_LINUX_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -31,20 +49,19 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "./file_tree_common.hpp"
+#include "./file_tree_common.hpp"  // file_type_unknown, DFileType, DFileNodeId
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
 #if D_FILESYS_ENABLE_LINUX
 
-#include "./file_tree_bsd.hpp"     // d_type fast path + fallback
+#include "./file_tree_bsd.hpp"  // d_type fast path + fallback
 
-#include <dirent.h>
-#include <fcntl.h>
-#include <sys/stat.h>
-#include <unistd.h>
-#include <cstring>
-#include <string>
+#include <dirent.h>    // opendir, readdir, closedir, DT_DIR
+#include <fcntl.h>     // AT_SYMLINK_NOFOLLOW
+#include <sys/stat.h>  // statx, fstatat, S_ISDIR, S_ISREG
+#include <cstring>     // std::strlen
+#include <string>      // std::string
 
 // statx availability probe.
 #if defined(__linux__) && defined(STATX_TYPE) && defined(AT_STATX_SYNC_AS_STAT)
@@ -55,9 +72,10 @@
 
 NS_DJINTERP
 
-// ================================================================
-//  linux_scanner
-// ================================================================
+
+//==============================================================================
+// 1.  linux_scanner
+//==============================================================================
 
 // DLinuxScanner
 //   policy: Linux directory walk. Consults d_type, then issues a masked statx
@@ -172,7 +190,7 @@ struct DLinuxScanner
             DFileType type = DBsdScanner::type_from_dtype(ent->d_type);
 #else
             file_type type = file_type_unknown;
-#endif
+#endif  // DT_DIR
             re_std::uint64_t sz = 0;
 
             if (type == file_type_unknown ||
@@ -220,4 +238,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_LINUX_HPP
+#endif  // DJINTERP_CONTAINER_TREE_FILE_TREE_LINUX_HPP

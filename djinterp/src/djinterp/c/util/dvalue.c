@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/util/dvalue.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/dvalue.h"  // corresponding header
 // std
@@ -111,7 +111,7 @@ struct dj_value_table
  */
 static
 bool
-d_value_internal_utf8(
+d_internal_utf8(
     const unsigned char* _bytes,
     size_t               _length
 )
@@ -196,7 +196,7 @@ d_value_internal_utf8(
  */
 static
 char*
-d_value_internal_dup(
+d_internal_dup(
     const void* _bytes,
     size_t      _length
 )
@@ -239,7 +239,7 @@ d_value_internal_dup(
  */
 static
 size_t
-d_value_internal_hash(
+d_internal_hash(
     const char* _key,
     size_t      _length
 )
@@ -264,7 +264,7 @@ d_value_internal_hash(
  */
 static
 struct dj_value_list*
-d_value_internal_list_new(
+d_internal_list_new(
     size_t _capacity
 )
 {
@@ -308,7 +308,7 @@ d_value_internal_list_new(
  */
 static
 struct dj_value_table*
-d_value_internal_table_new(
+d_internal_table_new(
     size_t _capacity
 )
 {
@@ -345,7 +345,7 @@ d_value_internal_table_new(
 
 /**
  * @brief Frees what a scalar value holds; a container's box goes on `_pending`
- *        instead, for d_value_internal_free_tree to free.
+ *        instead, for d_internal_free_tree to free.
  *
  * @param[in,out] _value    the value.
  * @param[in,out] _pending  the boxes still to free or fill; a box goes on its
@@ -355,7 +355,7 @@ d_value_internal_table_new(
  */
 static
 void
-d_value_internal_release(
+d_internal_release(
     struct dj_value*               _value,
     struct dj_value_internal_box** _pending
 )
@@ -402,7 +402,7 @@ d_value_internal_release(
  */
 static
 void
-d_value_internal_free_tree(
+d_internal_free_tree(
     struct dj_value_internal_box* _root
 )
 {
@@ -426,8 +426,8 @@ d_value_internal_free_tree(
                 if (table->entries[i].live)
                 {
                     free(table->entries[i].key);
-                    d_value_internal_release(&table->entries[i].value,
-                                             &pending);
+                    d_internal_release(&table->entries[i].value,
+                                       &pending);
                 }
             }
 
@@ -443,8 +443,8 @@ d_value_internal_free_tree(
 
             for (size_t i = 0u; i < list->count; ++i)
             {
-                d_value_internal_release(&list->items[i],
-                                         &pending);
+                d_internal_release(&list->items[i],
+                                   &pending);
             }
 
             free(list->items);
@@ -467,7 +467,7 @@ d_value_internal_free_tree(
  */
 static
 size_t
-d_value_internal_slot(
+d_internal_slot(
     const struct dj_value_table* _table,
     const char*                  _key,
     size_t                       _length,
@@ -526,7 +526,7 @@ d_value_internal_slot(
  */
 static
 bool
-d_value_internal_index(
+d_internal_index(
     struct dj_value_table* _table,
     size_t                 _slot_count
 )
@@ -589,7 +589,7 @@ d_value_internal_index(
  */
 static
 void
-d_value_internal_squeeze(
+d_internal_squeeze(
     struct dj_value_table* _table
 )
 {
@@ -648,7 +648,7 @@ d_value_internal_squeeze(
  */
 static
 size_t
-d_value_internal_after(
+d_internal_after(
     const struct dj_value_table* _table,
     size_t                       _seq
 )
@@ -691,7 +691,7 @@ d_value_internal_after(
  */
 static
 struct dj_value*
-d_value_internal_walk(
+d_internal_walk(
     const struct dj_value* _table,
     size_t*                _cursor,
     const char**           _out_key,
@@ -709,7 +709,7 @@ d_value_internal_walk(
     }
 
     table = _table->as.table;
-    at    = d_value_internal_after(table,
+    at    = d_internal_after(table,
                                    *_cursor);
 
     if (at >= table->used)
@@ -775,12 +775,12 @@ d_value_clear(
         return;
     }
 
-    d_value_internal_release(_value,
-                             &pending);
+    d_internal_release(_value,
+                       &pending);
 
     if (pending)
     {
-        d_value_internal_free_tree(pending);
+        d_internal_free_tree(pending);
     }
 
     d_value_init(_value);
@@ -803,7 +803,7 @@ d_value_clear(
  */
 static
 bool
-d_value_internal_copy_one(
+d_internal_copy_one(
     struct dj_value*               _out,
     const struct dj_value*         _value,
     struct dj_value_internal_box** _pending
@@ -812,8 +812,8 @@ d_value_internal_copy_one(
     switch (_value->tag)
     {
         case D_VALUE_TEXT:
-            _out->as.text.data = d_value_internal_dup(_value->as.text.data,
-                                                      _value->as.text.length);
+            _out->as.text.data = d_internal_dup(_value->as.text.data,
+                                                _value->as.text.length);
 
             if (!_out->as.text.data)
             {
@@ -824,7 +824,7 @@ d_value_internal_copy_one(
             break;
 
         case D_VALUE_BYTES:
-            _out->as.bytes.data = (uint8_t*)d_value_internal_dup(
+            _out->as.bytes.data = (uint8_t*)d_internal_dup(
                                                 _value->as.bytes.data,
                                                 _value->as.bytes.length);
 
@@ -839,7 +839,7 @@ d_value_internal_copy_one(
         case D_VALUE_LIST:
         {
             struct dj_value_list* list =
-                d_value_internal_list_new(_value->as.list->count);
+                d_internal_list_new(_value->as.list->count);
 
             if (!list)
             {
@@ -856,7 +856,7 @@ d_value_internal_copy_one(
         case D_VALUE_TABLE:
         {
             struct dj_value_table* table =
-                d_value_internal_table_new(_value->as.table->live);
+                d_internal_table_new(_value->as.table->live);
 
             if (!table)
             {
@@ -895,7 +895,7 @@ d_value_internal_copy_one(
  */
 static
 bool
-d_value_internal_fill(
+d_internal_fill(
     struct dj_value_internal_box*  _box,
     struct dj_value_internal_box** _pending
 )
@@ -911,9 +911,9 @@ d_value_internal_fill(
         {
             d_value_init(&list->items[list->count]);
 
-            if (!d_value_internal_copy_one(&list->items[list->count],
-                                           &source->items[i],
-                                           _pending))
+            if (!d_internal_copy_one(&list->items[list->count],
+                                     &source->items[i],
+                                     _pending))
             {
                 return false;
             }
@@ -942,8 +942,8 @@ d_value_internal_fill(
             }
 
             to         = &table->entries[table->used];
-            to->key    = d_value_internal_dup(from->key,
-                                              from->length);
+            to->key    = d_internal_dup(from->key,
+                                        from->length);
             to->length = from->length;
             to->hash   = from->hash;
             to->seq    = table->next_seq;
@@ -959,9 +959,9 @@ d_value_internal_fill(
             ++table->live;
             ++table->next_seq;
 
-            if (!d_value_internal_copy_one(&to->value,
-                                           &from->value,
-                                           _pending))
+            if (!d_internal_copy_one(&to->value,
+                                     &from->value,
+                                     _pending))
             {
                 return false;
             }
@@ -978,8 +978,8 @@ d_value_internal_fill(
             slots *= 2u;
         }
 
-        return d_value_internal_index(table,
-                                      slots);
+        return d_internal_index(table,
+                                slots);
     }
 }
 
@@ -994,7 +994,6 @@ d_value_copy(
     const struct dj_value* _value
 )
 {
-    struct dj_value               copy;
     struct dj_value_internal_box* pending = NULL;
     bool                          made    = true;
 
@@ -1004,10 +1003,11 @@ d_value_copy(
         return false;
     }
 
+    struct dj_value copy;  // filled before it is read
     d_value_init(&copy);
-    made = d_value_internal_copy_one(&copy,
-                                     _value,
-                                     &pending);
+    made = d_internal_copy_one(&copy,
+                               _value,
+                               &pending);
 
     // each shell, filled; its own shells join the stack
     while ( (made) &&
@@ -1016,8 +1016,8 @@ d_value_copy(
         struct dj_value_internal_box* box = pending;
 
         pending = box->next;
-        made    = d_value_internal_fill(box,
-                                        &pending);
+        made    = d_internal_fill(box,
+                                  &pending);
     }
 
     if (!made)
@@ -1045,8 +1045,6 @@ d_value_move(
     struct dj_value* _value
 )
 {
-    struct dj_value moved;
-
     if ( (!_out)   ||
          (!_value) ||
          (_out == _value) )
@@ -1054,7 +1052,7 @@ d_value_move(
         return;
     }
 
-    moved = *_value;
+    struct dj_value moved = *_value;
     d_value_init(_value);
     d_value_clear(_out);
     *_out = moved;
@@ -1149,14 +1147,14 @@ d_value_set_text(
     }
 
     if ( (_length > 0u) &&
-         (!d_value_internal_utf8((const unsigned char*)_text,
-                                 _length)) )
+         (!d_internal_utf8((const unsigned char*)_text,
+                           _length)) )
     {
         return false;
     }
 
-    copy = d_value_internal_dup(_text,
-                                _length);
+    copy = d_internal_dup(_text,
+                          _length);
 
     if (!copy)
     {
@@ -1192,8 +1190,8 @@ d_value_set_bytes(
         return false;
     }
 
-    copy = (uint8_t*)d_value_internal_dup(_bytes,
-                                          _length);
+    copy = (uint8_t*)d_internal_dup(_bytes,
+                                    _length);
 
     if (!copy)
     {
@@ -1224,7 +1222,7 @@ d_value_set_list(
         return false;
     }
 
-    list = d_value_internal_list_new(0u);
+    list = d_internal_list_new(0u);
 
     if (!list)
     {
@@ -1254,7 +1252,7 @@ d_value_set_table(
         return false;
     }
 
-    table = d_value_internal_table_new(0u);
+    table = d_internal_table_new(0u);
 
     if (!table)
     {
@@ -1634,11 +1632,11 @@ d_value_table_find(
     }
 
     table = _table->as.table;
-    at    = d_value_internal_slot(table,
-                                  _key,
-                                  _length,
-                                  d_value_internal_hash(_key,
-                                                        _length));
+    at    = d_internal_slot(table,
+                            _key,
+                            _length,
+                            d_internal_hash(_key,
+                                            _length));
 
     return (at == SIZE_MAX) ? NULL
                             : &table->entries[table->slots[at] - 1u].value;
@@ -1667,11 +1665,11 @@ d_value_table_get(
     }
 
     table = _table->as.table;
-    at    = d_value_internal_slot(table,
-                                  _key,
-                                  _length,
-                                  d_value_internal_hash(_key,
-                                                        _length));
+    at    = d_internal_slot(table,
+                            _key,
+                            _length,
+                            d_internal_hash(_key,
+                                            _length));
 
     return (at == SIZE_MAX) ? NULL
                             : &table->entries[table->slots[at] - 1u].value;
@@ -1688,7 +1686,7 @@ d_value_table_get(
  */
 static
 bool
-d_value_internal_entry_room(
+d_internal_entry_room(
     struct dj_value_table* _table
 )
 {
@@ -1704,7 +1702,7 @@ d_value_internal_entry_room(
     if ( (_table->used > 0u) &&
          ((_table->used - _table->live) * 2u >= _table->used) )
     {
-        d_value_internal_squeeze(_table);
+        d_internal_squeeze(_table);
 
         return true;
     }
@@ -1748,7 +1746,7 @@ d_value_internal_entry_room(
  */
 static
 bool
-d_value_internal_slot_room(
+d_internal_slot_room(
     struct dj_value_table* _table
 )
 {
@@ -1778,8 +1776,8 @@ d_value_internal_slot_room(
         slots *= 2u;
     }
 
-    return d_value_internal_index(_table,
-                                  slots);
+    return d_internal_index(_table,
+                            slots);
 }
 
 /*
@@ -1810,12 +1808,12 @@ d_value_table_insert(
     }
 
     table = _table->as.table;
-    hash  = d_value_internal_hash(_key,
-                                  _length);
-    at    = d_value_internal_slot(table,
-                                  _key,
-                                  _length,
-                                  hash);
+    hash  = d_internal_hash(_key,
+                            _length);
+    at    = d_internal_slot(table,
+                            _key,
+                            _length,
+                            hash);
 
     // a key already there
     if (at != SIZE_MAX)
@@ -1824,8 +1822,8 @@ d_value_table_insert(
     }
 
     // its copy
-    key = d_value_internal_dup(_key,
-                               _length);
+    key = d_internal_dup(_key,
+                         _length);
 
     if (!key)
     {
@@ -1836,7 +1834,7 @@ d_value_table_insert(
     // dealt again from 0, and a walk under way loses its place
     if (table->next_seq == SIZE_MAX)
     {
-        d_value_internal_squeeze(table);
+        d_internal_squeeze(table);
 
         for (size_t i = 0u; i < table->used; ++i)
         {
@@ -1847,8 +1845,8 @@ d_value_table_insert(
     }
 
     // room for the entry, and in the index
-    if ( (!d_value_internal_entry_room(table)) ||
-         (!d_value_internal_slot_room(table)) )
+    if ( (!d_internal_entry_room(table)) ||
+         (!d_internal_slot_room(table)) )
     {
         free(key);
 
@@ -1909,11 +1907,11 @@ d_value_table_delete(
     }
 
     table = _table->as.table;
-    at    = d_value_internal_slot(table,
-                                  _key,
-                                  _length,
-                                  d_value_internal_hash(_key,
-                                                        _length));
+    at    = d_internal_slot(table,
+                            _key,
+                            _length,
+                            d_internal_hash(_key,
+                                            _length));
 
     if (at == SIZE_MAX)
     {
@@ -1960,10 +1958,10 @@ d_value_table_next(
     size_t*          _out_length
 )
 {
-    return d_value_internal_walk(_table,
-                                 _cursor,
-                                 _out_key,
-                                 _out_length);
+    return d_internal_walk(_table,
+                           _cursor,
+                           _out_key,
+                           _out_length);
 }
 
 /*
@@ -1978,10 +1976,10 @@ d_value_table_walk(
     size_t*                _out_length
 )
 {
-    return d_value_internal_walk(_table,
-                                 _cursor,
-                                 _out_key,
-                                 _out_length);
+    return d_internal_walk(_table,
+                           _cursor,
+                           _out_key,
+                           _out_length);
 }
 
 
@@ -2027,7 +2025,7 @@ struct dj_value_internal_stack
  */
 static
 int
-d_value_internal_same(
+d_internal_same(
     const struct dj_value* _a,
     const struct dj_value* _b
 )
@@ -2083,7 +2081,7 @@ d_value_internal_same(
  */
 static
 int
-d_value_internal_push(
+d_internal_push(
     struct dj_value_internal_stack* _stack,
     const struct dj_value*          _a,
     const struct dj_value*          _b
@@ -2168,7 +2166,7 @@ d_value_internal_push(
  */
 static
 int
-d_value_internal_pair(
+d_internal_pair(
     struct dj_value_internal_stack* _stack,
     const struct dj_value*          _a,
     const struct dj_value*          _b,
@@ -2183,16 +2181,16 @@ d_value_internal_pair(
          ( (_a->tag == D_VALUE_TABLE) &&
            (_b->tag == D_VALUE_TABLE) ) )
     {
-        return d_value_internal_push(_stack,
-                                     _a,
-                                     _b);
+        return d_internal_push(_stack,
+                               _a,
+                               _b);
     }
 
     result = (_scalar) ? _scalar(_a,
                                  _b,
                                  _context)
-                       : d_value_internal_same(_a,
-                                               _b);
+                       : d_internal_same(_a,
+                                         _b);
 
     return ( (result == 0) ||
              (result == 1) ) ? result : -1;
@@ -2215,7 +2213,7 @@ d_value_internal_pair(
  */
 static
 int
-d_value_internal_step(
+d_internal_step(
     struct dj_value_internal_frame* _top,
     bool                            _ordered,
     const struct dj_value**         _a,
@@ -2265,10 +2263,10 @@ d_value_internal_step(
     // unordered: its partner by name
     if (!_ordered)
     {
-        at = d_value_internal_slot(tb,
-                                   ea->key,
-                                   ea->length,
-                                   ea->hash);
+        at = d_internal_slot(tb,
+                             ea->key,
+                             ea->length,
+                             ea->hash);
 
         if (at == SIZE_MAX)
         {
@@ -2317,10 +2315,9 @@ d_value_equal_with(
     unsigned int           _flags
 )
 {
-    struct dj_value_internal_stack stack;
-    const bool                     ordered =
+    const bool ordered =
         ((_flags & D_VALUE_EQUAL_RECORD_ORDERED) != 0u);
-    int                            result  = 1;
+    int        result  = 1;
 
     if ( (!_a) ||
          (!_b) )
@@ -2328,15 +2325,16 @@ d_value_equal_with(
         return -1;
     }
 
-    stack.frames   = stack.inline_frames;
-    stack.count    = 0u;
-    stack.capacity = D_VALUE_INTERNAL_FRAMES;
+    struct dj_value_internal_stack stack = { 0 };
+    stack.frames                         = stack.inline_frames;
+    stack.count                          = 0u;
+    stack.capacity                       = D_VALUE_INTERNAL_FRAMES;
 
-    result = d_value_internal_pair(&stack,
-                                   _a,
-                                   _b,
-                                   _scalar,
-                                   _context);
+    result = d_internal_pair(&stack,
+                             _a,
+                             _b,
+                             _scalar,
+                             _context);
 
     while ( (result == 1) &&
             (stack.count > 0u) )
@@ -2344,10 +2342,10 @@ d_value_equal_with(
         const struct dj_value* a    = NULL;
         const struct dj_value* b    = NULL;
         const int              step =
-            d_value_internal_step(&stack.frames[stack.count - 1u],
-                                  ordered,
-                                  &a,
-                                  &b);
+            d_internal_step(&stack.frames[stack.count - 1u],
+                            ordered,
+                            &a,
+                            &b);
 
         if (step == 2)
         {
@@ -2357,11 +2355,11 @@ d_value_equal_with(
         }
 
         result = (step == 1)
-                     ? d_value_internal_pair(&stack,
-                                             a,
-                                             b,
-                                             _scalar,
-                                             _context)
+                     ? d_internal_pair(&stack,
+                                       a,
+                                       b,
+                                       _scalar,
+                                       _context)
                      : 0;
     }
 
@@ -2384,7 +2382,7 @@ d_value_equal_with(
  */
 static
 bool
-d_value_internal_equal_deep(
+d_internal_equal_deep(
     const struct dj_value* _a,
     const struct dj_value* _b
 )
@@ -2393,8 +2391,8 @@ d_value_internal_equal_deep(
          ( (_a->tag != D_VALUE_LIST) &&
            (_a->tag != D_VALUE_TABLE) ) )
     {
-        return (d_value_internal_same(_a,
-                                      _b) == 1);
+        return (d_internal_same(_a,
+                                _b) == 1);
     }
 
     if (_a->tag == D_VALUE_LIST)
@@ -2406,8 +2404,8 @@ d_value_internal_equal_deep(
 
         for (size_t i = 0u; i < _a->as.list->count; ++i)
         {
-            if (!d_value_internal_equal_deep(&_a->as.list->items[i],
-                                             &_b->as.list->items[i]))
+            if (!d_internal_equal_deep(&_a->as.list->items[i],
+                                       &_b->as.list->items[i]))
             {
                 return false;
             }
@@ -2443,8 +2441,8 @@ d_value_internal_equal_deep(
                    (memcmp(ta->entries[ia].key,
                            tb->entries[ib].key,
                            ta->entries[ia].length) != 0) )          ||
-                 (!d_value_internal_equal_deep(&ta->entries[ia].value,
-                                               &tb->entries[ib].value)) )
+                 (!d_internal_equal_deep(&ta->entries[ia].value,
+                                         &tb->entries[ib].value)) )
             {
                 return false;
             }
@@ -2482,8 +2480,8 @@ d_value_equal(
                                 D_VALUE_EQUAL_RECORD_ORDERED);
 
     return (result >= 0) ? (result == 1)
-                         : d_value_internal_equal_deep(_a,
-                                                       _b);
+                         : d_internal_equal_deep(_a,
+                                                 _b);
 }
 
 #endif  // RE_STD_HAS_INT64

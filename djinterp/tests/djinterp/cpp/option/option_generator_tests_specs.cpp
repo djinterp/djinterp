@@ -13,11 +13,11 @@
 * path:      /tests/djinterp/cpp/option/option_generator_tests_specs.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "./option_generator_tests.hpp"
+#include "./option_generator_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -65,7 +65,8 @@ NS_TESTING
         []() -> bool
         {
             constexpr bool ok = same_v<
-                osi::DKvSpec<setting::name, ::djinterp::DFixedString("box")>::option_t,
+                osi::DKvSpec<setting::name,
+                             ::djinterp::DFixedString("box")>::option_t,
                 ::djinterp::DOption<setting::name,
                     ::djinterp::field< ::djinterp::DFixedString<4> >> >;
             static_assert(ok, "kv_spec<name,\"box\">::option_t");
@@ -101,7 +102,8 @@ NS_TESTING
         []() -> bool
         {
             constexpr bool ok =
-                ( osi::DKvSpec<setting::name, ::djinterp::DFixedString("box")>::initial().view()
+                ( osi::DKvSpec<setting::name, ::djinterp::DFixedString("box")>
+                      ::initial().view()
                   == std::string_view("box") ) &&
                 same_v< decltype(osi::DKvSpec<setting::name,
                             ::djinterp::DFixedString("box")>::initial()),
@@ -147,7 +149,8 @@ NS_TESTING
         []() -> bool
         {
             constexpr bool ok = same_v<
-                osi::first_arg_type<setting::width, 1024, setting::height>::type,
+                osi::first_arg_type<setting::width, 1024,
+                                    setting::height>::type,
                 setting >;
             static_assert(ok, "first_arg_type<width,1024,height> == setting");
             return ok;
@@ -169,9 +172,11 @@ NS_TESTING
         "only the first token decides the key type; later tokens are ignored",
         []() -> bool
         {
-            // trailing tokens are various non-key types - none affects the result
+            // trailing tokens are various non-key types - none affects the
+            // result
             constexpr bool ok = same_v<
-                osi::first_arg_type<setting::width, 'c', 3, true>::type, setting >;
+                osi::first_arg_type<setting::width, 'c', 3, true>::type,
+                setting >;
             static_assert(ok, "first_arg_type keys off _First only");
             return ok;
         } });

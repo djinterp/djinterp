@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_generate.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -25,10 +25,10 @@ namespace testing
 bool tests_generate_anchor()
 {
     const std::string D = "0123456789";
-    vp::ruleset g;
-    g.rules.push_back(vp::rule{ "S", { { vp::cls(D), vp::cls(D, true) } } });
+    vp::DRuleset g;
+    g.m_rules.push_back(vp::DRule{ "S", { { vp::cls(D), vp::cls(D, true) } } });
 
-    vp::peg::program prog = vp::gen::compile(g);
+    vp::peg::DProgram prog = vp::gen::compile(g);
     if (!same(prog, digits_program())) { return false; }
 
     if (!accept(prog, "12345"))        { return false; }
@@ -46,12 +46,12 @@ bool tests_generate_multirule()
     const std::string D = "0123456789";
     const std::string L = "abcdefghijklmnopqrstuvwxyz";
 
-    vp::ruleset g;
-    g.rules.push_back(vp::rule{ "S", { { vp::ref("A"), vp::ref("B") } } });
-    g.rules.push_back(vp::rule{ "A", { { vp::cls(D), vp::cls(D, true) } } });
-    g.rules.push_back(vp::rule{ "B", { { vp::cls(L), vp::cls(L, true) } } });
+    vp::DRuleset g;
+    g.m_rules.push_back(vp::DRule{ "S", { { vp::ref("A"), vp::ref("B") } } });
+    g.m_rules.push_back(vp::DRule{ "A", { { vp::cls(D), vp::cls(D, true) } } });
+    g.m_rules.push_back(vp::DRule{ "B", { { vp::cls(L), vp::cls(L, true) } } });
 
-    vp::peg::program prog = vp::gen::compile(g);
+    vp::peg::DProgram prog = vp::gen::compile(g);
     if (prog.size() != 19)         { return false; }
 
     if (!accept(prog, "12ab"))     { return false; }

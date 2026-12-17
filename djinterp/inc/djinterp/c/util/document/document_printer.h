@@ -80,8 +80,8 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 #include <stdio.h>   // FILE
 // djinterp
-#include "../../djinterp.h"  // framework root
-#include "../../dstring.h"  // dj_string
+#include "../../djinterp.h"     // framework root
+#include "../../dstring.h"      // dj_string
 #include "./document_writer.h"  // dj_doc_writer
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t

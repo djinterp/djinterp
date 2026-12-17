@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/net_url_encoding.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // djinterp
@@ -27,25 +27,25 @@
  */
 static
 dj_net_url_allows
-d_net_url_part_class(
+d_internal_url_part_class(
     enum dj_net_url_part _part
 )
 {
     switch (_part)
     {
         case D_NET_URL_PART_USERINFO:
-            return d_net_url_allows_userinfo;
+            return d_internal_url_allows_userinfo;
         case D_NET_URL_PART_HOST:
-            return d_net_url_allows_name;
+            return d_internal_url_allows_name;
         case D_NET_URL_PART_PATH:
-            return d_net_url_allows_path;
+            return d_internal_url_allows_path;
         case D_NET_URL_PART_SEGMENT:
-            return d_net_url_is_pchar;
+            return d_internal_url_is_pchar;
         case D_NET_URL_PART_QUERY:
         case D_NET_URL_PART_FRAGMENT:
-            return d_net_url_allows_query;
+            return d_internal_url_allows_query;
         case D_NET_URL_PART_COMPONENT:
-            return d_net_url_is_unreserved;
+            return d_internal_url_is_unreserved;
         default:
             return NULL;
     }
@@ -65,7 +65,7 @@ d_net_url_encode(
     size_t*              _length
 )
 {
-    const dj_net_url_allows keeps = d_net_url_part_class(_part);
+    const dj_net_url_allows keeps = d_internal_url_part_class(_part);
 
     // parameter validation
     if ( (!keeps)   ||
@@ -91,18 +91,18 @@ d_net_url_encode(
         if ( (c != '%') &&
              (keeps(c)) )
         {
-            d_net_url_put_char(&out,
-                               c);
+            d_internal_url_put_char(&out,
+                                    c);
 
             continue;
         }
 
-        d_net_url_put_escape(&out,
-                             (unsigned char)c);
+        d_internal_url_put_escape(&out,
+                                  (unsigned char)c);
     }
 
-    return d_net_url_finish(&out,
-                            _length);
+    return d_internal_url_finish(&out,
+                                 _length);
 }
 
 /*
@@ -154,10 +154,10 @@ d_net_url_decode(
             i += 2u;
         }
 
-        d_net_url_put_char(&out,
-                           c);
+        d_internal_url_put_char(&out,
+                                c);
     }
 
-    return d_net_url_finish(&out,
-                            _length);
+    return d_internal_url_finish(&out,
+                                 _length);
 }

@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/c/util/dregex/dregex_sizes_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./dregex_sizes_tests.h"  // corresponding header
 // djinterp
@@ -26,14 +26,19 @@
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
 
-// g_suite
+// dj_internal_suite
 //   state: the suite every check goes to, set by the section.
-static struct dj_test_suite* g_suite = NULL;
+static struct dj_test_suite* dj_internal_suite = NULL;
 
 // D_TESTS_DREGEX_SIZES_CHECK
-//   macro: records one check, named by what it checks, with its line.
+//   macro: records one check, named by what it checks, with its line.  A
+//   macro, so that __FILE__ and __LINE__ are the check's own.
 #define D_TESTS_DREGEX_SIZES_CHECK(_passed, _what)                            \
-    (void)d_test_suite_check(g_suite, (_passed), (_what), __FILE__, __LINE__)
+    (void)d_test_suite_check(dj_internal_suite,                               \
+                             (_passed),                                       \
+                             (_what),                                         \
+                             __FILE__,                                        \
+                             __LINE__)
 
 /**
  * @brief The parse tree's pool, full at a capacity whose double wraps, and at
@@ -45,7 +50,7 @@ static
 void
 d_tests_node_pool(void)
 {
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "the node pool");
 
     const size_t capacities[2] =
@@ -90,7 +95,7 @@ static
 void
 d_tests_class_pool(void)
 {
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "the class pool");
 
     const size_t capacities[2] =
@@ -133,7 +138,7 @@ static
 void
 d_tests_program(void)
 {
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "the program");
 
     const size_t capacities[2] =
@@ -179,7 +184,7 @@ static
 void
 d_tests_scratch(void)
 {
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "the scratch buffers");
 
     const size_t slots[2] =
@@ -243,7 +248,7 @@ static
 void
 d_tests_capture_state(void)
 {
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "the capture state");
 
     struct
@@ -337,7 +342,7 @@ d_tests_dregex_sizes(
     struct dj_test_suite* _suite
 )
 {
-    g_suite = _suite;
+    dj_internal_suite = _suite;
 
     (void)d_test_suite_module(_suite,
                               "dregex_sizes");
@@ -352,7 +357,7 @@ d_tests_dregex_sizes(
     d_tests_scratch();
     d_tests_capture_state();
 
-    g_suite = NULL;
+    dj_internal_suite = NULL;
 
     return;
 }

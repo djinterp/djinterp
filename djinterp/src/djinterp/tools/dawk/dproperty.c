@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/dawk/dproperty.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dproperty.h"  // corresponding header
 // std
@@ -620,8 +620,10 @@ d_property_derive(
         };
 
         // the banner label for the meaning
-        for (size_t at = 0; ( (meaning) &&
-                              (at < 5u) ); ++at)
+        for (size_t at = 0;
+             ( (meaning) &&
+               (at < 5u) );
+             ++at)
         {
             if ( (strcmp(meaning,
                          labels[at].meaning) == 0) &&
@@ -1172,14 +1174,14 @@ d_property_repair(
     return false;
 }
 
-// d_internal_lint_properties
+// dj_internal_lint_properties
 //   constant: every property a lint sheet may declare, sorted by name.  The
 // evaluable ones share d_property_evaluate, which dispatches within; the
 // modifiers - severity, initial, immutable - min-gap, which a table layout
 // reads beside its display, and repair, which drepair.c reads beside a
 // violation, go through it too and come back unevaluated, exactly as before
 // the registry.
-static const struct dj_schema_property d_internal_lint_properties[] =
+static const struct dj_schema_property dj_internal_lint_properties[] =
 {
     { "content",      false, NULL, NULL, d_property_evaluate, NULL },
     { "display",      false, NULL, NULL, d_property_evaluate, NULL },
@@ -1206,9 +1208,9 @@ d_property_schema(void)
 {
     static const struct dj_schema schema =
     {
-        d_internal_lint_properties,
-        sizeof(d_internal_lint_properties) /
-        sizeof(d_internal_lint_properties[0])
+        dj_internal_lint_properties,
+        sizeof(dj_internal_lint_properties) /
+        sizeof(dj_internal_lint_properties[0])
     };
 
     return &schema;

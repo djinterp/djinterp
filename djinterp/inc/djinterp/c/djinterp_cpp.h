@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/c/djinterp_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -71,7 +71,12 @@ TABLE OF CONTENTS
          5.  D_CONSTEXPR_CPP14
          6.  D_CONSTEXPR_CPP17
          7.  D_CONSTEXPR_CPP20
-         8.  D_CONSTEXPR_REQ
+         8.  D_CONSTEXPR_CPP23
+         9.  D_CONSTEXPR_REQ
+         10. D_CONSTEXPR_CPP14_INLINE
+         11. D_CONSTEXPR_CPP17_INLINE
+         12. D_CONSTEXPR_CPP20_INLINE
+         13. D_CONSTEXPR_CPP23_INLINE
     2.  Variable qualifiers
          1.  D_INLINE_VAR
          2.  D_CONSTEXPR_INLINE_VAR
@@ -234,7 +239,7 @@ TABLE OF CONTENTS
 
 // 1.2.12
 // NS_MESSAGE
-//   namespace: the `message` namespace for variables, macros,
+//   namespace: the `msg` namespace for variables, macros,
 // and types that convey (usually string-based) human-readable
 // information. Often (but not limited to) debugging and
 // error-handling.
@@ -280,11 +285,17 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
 // the compounds (order: static constexpr inline) are composed from D_STATIC /
 // D_INLINE (from djinterp.h) and D_CONSTEXPR below; each honors its own
-// toggle. The level forms (D_CONSTEXPR_CPP14, _CPP17, _CPP20) are D_CONSTEXPR
-// from their level up, so D_CFG_TESTING_STRIP_CONSTEXPR strips them too. This
-// is the kit's only definition of each: a module does not keep a private copy
-// (decision 4.2). Valid in C++ because D_INLINE carries no `static` here. (The
-// non-constexpr D_STATIC_INLINE lives in djinterp.h.)
+// toggle. D_CONSTEXPR is the family's floor: C++11's rules, under which a
+// constexpr function is one return statement. A function whose body needs a
+// later standard's rules takes that standard's level form (D_CONSTEXPR_CPP14,
+// _CPP17, _CPP20, _CPP23): D_CONSTEXPR from the level up, and empty below, so
+// D_CFG_TESTING_STRIP_CONSTEXPR strips them too. A level is the oldest
+// standard whose rules the body meets; no spelling can choose it for the body.
+// This is the kit's only definition of each: a module does not keep a private
+// copy (decision 4.2). Valid in C++ because D_INLINE carries no `static` here.
+// (The non-constexpr D_STATIC_INLINE lives in djinterp.h; djinterp.h gives C
+// the family as fallbacks, empty or D_INLINE, for headers both languages
+// compile.)
 
 // 2.1.1
 // D_CONSTEXPR
@@ -364,11 +375,22 @@ TABLE OF CONTENTS
 // 2.1.7
 // D_CONSTEXPR_CPP20
 //   qualifier: D_CONSTEXPR from C++20, empty below: for a function that needs
-// C++20's constexpr (virtual calls, try blocks, transient allocation,
-// trivial default initialization, a changed union member).
+// C++20's constexpr language rules (virtual calls, try blocks, transient
+// allocation, trivial default initialization, a changed union member). One
+// that needs C++20's constexpr standard-library members tests their own
+// __cpp_lib_ macros as well.
+//   The level is met where the standard is C++20 or where the compiler's own
+// constexpr reports C++20's: __cpp_constexpr at 201907L and
+// __cpp_constexpr_dynamic_alloc at 201907L. 201907L, not SD-6's final
+// 202002L, because a compiler with all of C++20's constexpr can report the
+// earlier value: Clang through 20 does (P2493R0 moved the full set to 202002L
+// after compilers had shipped). Neither source over-reports; either can lag.
 #if (D_INTERNAL_CFG_CONSTEXPR == 1)
     #ifndef D_CONSTEXPR_CPP20
-        #if D_ENV_LANG_IS_CPP20_OR_HIGHER
+        #if ( (D_ENV_LANG_IS_CPP20_OR_HIGHER) ||                               \
+              ( (D_ENV_CPP_FEATURE_LANG_CONSTEXPR_VAL >= 201907L) &&           \
+                (D_ENV_CPP_FEATURE_LANG_CONSTEXPR_DYNAMIC_ALLOC_VAL >=         \
+                     201907L) ) )
             #define D_CONSTEXPR_CPP20       D_CONSTEXPR
         #else
             #define D_CONSTEXPR_CPP20
@@ -377,6 +399,26 @@ TABLE OF CONTENTS
 #endif
 
 // 2.1.8
+// D_CONSTEXPR_CPP23
+//   qualifier: D_CONSTEXPR from C++23, empty below: for a function that needs
+// C++23's constexpr language rules: goto and labels; a variable of static or
+// thread storage, or of a non-literal type, on a path no constant evaluation
+// takes; a static constexpr local a constant evaluation reads.
+//   The level is met where the standard is C++23 or where __cpp_constexpr
+// reports C++23's, 202211L: GCC 13 gives -std=c++23 a __cplusplus of 202100L,
+// which env reads as C++20, while its constexpr is C++23's.
+#if (D_INTERNAL_CFG_CONSTEXPR == 1)
+    #ifndef D_CONSTEXPR_CPP23
+        #if ( (D_ENV_LANG_IS_CPP23_OR_HIGHER) ||                               \
+              (D_ENV_CPP_FEATURE_LANG_CONSTEXPR_VAL >= 202211L) )
+            #define D_CONSTEXPR_CPP23       D_CONSTEXPR
+        #else
+            #define D_CONSTEXPR_CPP23
+        #endif
+    #endif  // D_CONSTEXPR_CPP23
+#endif
+
+// 2.1.9
 // D_CONSTEXPR_REQ
 //   qualifier: `constexpr` from C++11 in every build - the testing switch
 // that strips D_CONSTEXPR (D_CFG_TESTING_STRIP_CONSTEXPR) leaves it alone -
@@ -392,6 +434,46 @@ TABLE OF CONTENTS
             #define D_CONSTEXPR_REQ         inline
         #endif
     #endif  // D_CONSTEXPR_REQ
+#endif
+
+// 2.1.10
+// D_CONSTEXPR_CPP14_INLINE
+//   qualifier: D_CONSTEXPR_CPP14 D_INLINE: a function defined in a header whose
+// body needs C++14's rules (locals, loops, several statements). Below C++14
+// the level form is empty and D_INLINE keeps the function inline, so two units
+// that include the header still link; in C, djinterp.h makes it D_INLINE, so a
+// header both languages compile spells it once.
+#if (D_INTERNAL_CFG_CONSTEXPR == 1)
+    #ifndef D_CONSTEXPR_CPP14_INLINE
+        #define D_CONSTEXPR_CPP14_INLINE    D_CONSTEXPR_CPP14 D_INLINE
+    #endif  // D_CONSTEXPR_CPP14_INLINE
+#endif
+
+// 2.1.11
+// D_CONSTEXPR_CPP17_INLINE
+//   qualifier: D_CONSTEXPR_CPP17 D_INLINE, as 2.1.10 is for C++14.
+#if (D_INTERNAL_CFG_CONSTEXPR == 1)
+    #ifndef D_CONSTEXPR_CPP17_INLINE
+        #define D_CONSTEXPR_CPP17_INLINE    D_CONSTEXPR_CPP17 D_INLINE
+    #endif  // D_CONSTEXPR_CPP17_INLINE
+#endif
+
+// 2.1.12
+// D_CONSTEXPR_CPP20_INLINE
+//   qualifier: D_CONSTEXPR_CPP20 D_INLINE, as 2.1.10 is for C++14.
+#if (D_INTERNAL_CFG_CONSTEXPR == 1)
+    #ifndef D_CONSTEXPR_CPP20_INLINE
+        #define D_CONSTEXPR_CPP20_INLINE    D_CONSTEXPR_CPP20 D_INLINE
+    #endif  // D_CONSTEXPR_CPP20_INLINE
+#endif
+
+// 2.1.13
+// D_CONSTEXPR_CPP23_INLINE
+//   qualifier: D_CONSTEXPR_CPP23 D_INLINE, as 2.1.10 is for C++14.
+#if (D_INTERNAL_CFG_CONSTEXPR == 1)
+    #ifndef D_CONSTEXPR_CPP23_INLINE
+        #define D_CONSTEXPR_CPP23_INLINE    D_CONSTEXPR_CPP23 D_INLINE
+    #endif  // D_CONSTEXPR_CPP23_INLINE
 #endif
 
 // 2.2    Variable qualifiers

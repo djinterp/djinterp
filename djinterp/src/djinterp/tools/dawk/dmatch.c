@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dmatch.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // corresponding header
 // std
@@ -77,6 +77,9 @@ d_internal_same_name(
  * A numeric operator on a non-numeric value never matches, rather than
  * comparing as text: the two readings disagree and the silent one is the wrong
  * one to pick.
+ *
+ * Long as a dispatch on the predicate's operator is, each operator compared on
+ * numbers or on text in a few lines.
  */
 static
 bool
@@ -278,6 +281,7 @@ d_internal_position(
     return;
 }
 
+// forward declarations
 /**
  * @brief Whether a relative selector, anchored at a node, finds a match.
  *
@@ -1037,8 +1041,10 @@ d_internal_unsupported_in(
                           _selector);
 
     // the head compound, then each step's
-    for (uint32_t part = 0; ( (selector)                     &&
-                              (part <= selector->step_count) ); ++part)
+    for (uint32_t part = 0;
+         ( (selector)                     &&
+           (part <= selector->step_count) );
+         ++part)
     {
         const uint32_t compound_index = (part == 0)
             ? selector->head
@@ -1172,8 +1178,10 @@ d_internal_subject_type(
                           subject);
 
     // the subject compound's type, if it names one
-    for (uint32_t at = 0u; ( (compound)                    &&
-                             (at < compound->simple_count) ); ++at)
+    for (uint32_t at = 0u;
+         ( (compound)                    &&
+           (at < compound->simple_count) );
+         ++at)
     {
         const struct dj_dss_simple* const simple =
             d_dss_simple_at(_sheet,
@@ -1269,9 +1277,9 @@ d_match_index_new(
 
             for (uint32_t which = 0u; which < rule->selector_count; ++which)
             {
-                const uint32_t type = d_internal_subject_type(
-                    _sheet,
-                    rule->first_selector + which);
+                const uint32_t type =
+                    d_internal_subject_type(_sheet,
+                                            rule->first_selector + which);
                 bool           seen = false;
 
                 // a type two selectors share is one bucket entry
@@ -1419,8 +1427,10 @@ d_match_rule_specificity(
     bool     matched = false;
     uint32_t best    = 0u;
 
-    for (uint32_t at = 0u; ( (_rule)                      &&
-                             (at < _rule->selector_count) ); ++at)
+    for (uint32_t at = 0u;
+         ( (_rule)                      &&
+           (at < _rule->selector_count) );
+         ++at)
     {
         // every selector: the best of the matching ones is the rule's rank
         if (d_match_selector(_sheet,

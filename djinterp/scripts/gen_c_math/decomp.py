@@ -11,7 +11,7 @@ DECOMP_EIGEN_FORMS = r"""
 // s = _y / r, formed on the pair divided by its larger magnitude, so that
 // the sum of squares neither overflows nor underflows. (1, 0, 0) for
 // (0, 0).
-D_MATH_FN@RT@ struct dj_internal_decomp_@S@_rotation
+@FNQ@ struct dj_internal_decomp_@S@_rotation
 d_internal_decomp_@S@_rotation_of@F@(
     @T@ _x,
     @T@ _y
@@ -51,7 +51,7 @@ d_internal_decomp_@S@_rotation_of@F@(
 // bottom up is rotated into the one above it, the rotation applied to both
 // rows and both columns - a similarity, so the eigenvalues stay. The
 // entries below the subdiagonal end exactly zero. Q is not formed.
-D_MATH_FN@RT@ void
+@FNQ@ void
 d_decomp_@S@_hessenberg@F@(
     @T@*   _h,
     size_t _n
@@ -123,7 +123,7 @@ d_decomp_@S@_hessenberg@F@(
 // root of 1 and the smaller's ratio to it squared, so that nothing on the
 // way overflows or underflows; the larger magnitude itself where the
 // smaller is zero or the larger infinite; a NaN for a NaN.
-D_MATH_FN@RT@ @T@
+@FNQ@ @T@
 d_internal_decomp_@S@_hypot@F@(
     @T@ _x,
     @T@ _y
@@ -165,7 +165,7 @@ d_internal_decomp_@S@_hypot@F@(
 // entries scaled exactly by a power of two to a largest magnitude in [1, 2),
 // scaled back (S256); with a NaN or an infinity among them, or all zero, the
 // sum's own root.
-D_MATH_FN@RT@ @T@
+@FNQ@ @T@
 d_internal_decomp_@S@_norm@F@(
     const @T@* _x,
     size_t     _count,
@@ -567,7 +567,7 @@ d_decomp_@S@_balance@F@(
 // its epsilon, the vector is lifted first and beta lowered after. *_alpha
 // becomes beta, _x becomes v's tail, and tau is returned: 0, H = I, where x
 // is zero.
-D_MATH_FN@RT@ @T@
+@FNQ@ @T@
 d_internal_decomp_@S@_reflector@F@(
     @T@*   _alpha,
     @T@*   _x,
@@ -790,7 +790,7 @@ d_decomp_@S@_hessenberg_q@F@(
 // _values[1]: a real one's imaginary part exactly +0, a complex pair's
 // sqrt(|b|) sqrt(|c|) and its negation, so that the two are exactly
 // conjugate, the positive first.
-D_MATH_FN@RT@ void
+@FNQ@ void
 d_internal_decomp_@S@_standard_pair@F@(
     @T@*                _a,
     @T@*                _b,
@@ -1655,7 +1655,7 @@ d_internal_decomp_@S@_schur@F@(
 // diagonal, each pair positive first, the rows outside _ilo.._ihi their
 // diagonal entries. Returns whether all were found; if not, the rows not
 // reached take their diagonal entries.
-D_MATH_FN@RT@ bool
+@FNQ@ bool
 d_decomp_@S@_schur@F@(
     @T@*                _h,
     size_t              _n,
@@ -2216,7 +2216,7 @@ d_decomp_@S@_schur_vectors@F@(
 // ...: the root of the sum of their parts' squares, scaled where that
 // passes the range or underflows as d_internal_decomp_@S@_norm@F@ scales
 // it (S256).
-D_MATH_FN@RT@ @T@
+@FNQ@ @T@
 d_internal_decomp_@S@_cnorm@F@(
     const struct dj_cplx_@S@* _x,
     size_t                    _count,
@@ -2654,7 +2654,7 @@ d_decomp_@S@_eigen@F@(
 // found; a spent budget gives the diagonal for what is left unsolved; a NaN
 // or an infinity in _h gives NaN for every eigenvalue. All three return
 // false.
-D_MATH_FN@RT@ bool
+@FNQ@ bool
 d_decomp_@S@_eigenvalues@F@(
     @T@*   _h,
     size_t _n,
@@ -2760,7 +2760,7 @@ d_decomp_@S@_eigenvalues@F@(
 // scratch. Returns false where there is nothing to find - _a or _lambda
 // not finite, _a zero, the shifted matrix singular at every shift tried, or
 // an iterate overflowing or vanishing - and _x is then no eigenvector.
-D_MATH_FN@RT@ bool
+@FNQ@ bool
 d_decomp_@S@_eigenvector@F@(
     const @T@* _a,
     size_t     _n,
@@ -2966,7 +2966,7 @@ TABLE OF CONTENTS
 #include "./elementary.h"      // d_math_sqrt_*, d_internal_math_sqrt_pure_*,
                                // d_internal_math_abs_*, _nan_*
 #include "./float_order.h"     // d_internal_math_binade_of_*, _pow2_*
-#include "./math_common.h"     // D_MATH_FN
+#include "./math_common.h"     // D_CONSTEXPR_CPP14_INLINE
 """
 
 DECOMP_TAIL = r"""
@@ -2975,17 +2975,17 @@ DECOMP_TAIL = r"""
 """
 
 DECOMP_OVERLOADS = [
-    ("D_MATH_FN", "bool", "d_decomp_lu_dbl", [("@T@*", "_lu"), ("size_t", "_n"), ("size_t*", "_perm"), ("@T@*", "_sign")]),
-    ("D_MATH_FN", "void", "d_decomp_lu_solve_dbl", [("const @T@*", "_lu"), ("const size_t*", "_perm"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_x")]),
-    ("D_MATH_FN", "@T@", "d_decomp_lu_det_dbl", [("const @T@*", "_lu"), ("size_t", "_n"), ("@T@", "_sign")]),
-    ("D_MATH_FN", "void", "d_decomp_cholesky_solve_dbl", [("const @T@*", "_l"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_x")]),
-    ("D_MATH_FN", "@T@", "d_decomp_cholesky_det_dbl", [("const @T@*", "_l"), ("size_t", "_n")]),
-    ("D_MATH_FN", "void", "d_decomp_forward_sub_dbl", [("const @T@*", "_l"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_x")]),
-    ("D_MATH_FN", "void", "d_decomp_back_sub_dbl", [("const @T@*", "_u"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_x")]),
-    ("D_MATH_FN", "void", "d_decomp_qt_mul_dbl", [("const @T@*", "_q"), ("size_t", "_m"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_c")]),
-    ("D_MATH_FN", "void", "d_decomp_balance_back_dbl", [("@T@*", "_v"), ("size_t", "_n"), ("size_t", "_m"), ("const size_t*", "_perm"), ("const @T@*", "_scale"), ("size_t", "_ilo"), ("size_t", "_ihi")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "bool", "d_decomp_lu_dbl", [("@T@*", "_lu"), ("size_t", "_n"), ("size_t*", "_perm"), ("@T@*", "_sign")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_decomp_lu_solve_dbl", [("const @T@*", "_lu"), ("const size_t*", "_perm"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_decomp_lu_det_dbl", [("const @T@*", "_lu"), ("size_t", "_n"), ("@T@", "_sign")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_decomp_cholesky_solve_dbl", [("const @T@*", "_l"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "@T@", "d_decomp_cholesky_det_dbl", [("const @T@*", "_l"), ("size_t", "_n")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_decomp_forward_sub_dbl", [("const @T@*", "_l"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_decomp_back_sub_dbl", [("const @T@*", "_u"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_x")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_decomp_qt_mul_dbl", [("const @T@*", "_q"), ("size_t", "_m"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_c")]),
+    ("D_CONSTEXPR_CPP14_INLINE", "void", "d_decomp_balance_back_dbl", [("@T@*", "_v"), ("size_t", "_n"), ("size_t", "_m"), ("const size_t*", "_perm"), ("const @T@*", "_scale"), ("size_t", "_ilo"), ("size_t", "_ihi")]),
 ]
-for _f, _m in (("_c", "D_MATH_FN"), ("", "D_MATH_FN_RT")):
+for _f, _m in (("_c", "D_CONSTEXPR_CPP14_INLINE"), ("", "D_INLINE")):
     DECOMP_OVERLOADS += [
         (_m, "void", "d_decomp_qr" + _f + "_dbl", [("@T@*", "_q"), ("@T@*", "_r"), ("size_t", "_m"), ("size_t", "_n"), ("@T@*", "_v")]),
         (_m, "bool", "d_decomp_cholesky" + _f + "_dbl", [("@T@*", "_l"), ("const @T@*", "_a"), ("size_t", "_n")]),
@@ -3029,8 +3029,8 @@ def decomp():
         forms = ""
         eigen_forms = ""
         for f, rt in (("_c", ""), ("", "_RT")):
-            forms += DECOMP_FORMS.replace("@F@", f).replace("@RT@", rt)
-            eigen_forms += DECOMP_EIGEN_FORMS.replace("@F@", f).replace("@RT@", rt)
+            forms += DECOMP_FORMS.replace("@F@", f).replace("@RT@", rt).replace("@FNQ@", "D_INLINE" if rt else "D_CONSTEXPR_CPP14_INLINE")
+            eigen_forms += DECOMP_EIGEN_FORMS.replace("@F@", f).replace("@RT@", rt).replace("@FNQ@", "D_INLINE" if rt else "D_CONSTEXPR_CPP14_INLINE")
         body = DECOMP_TEMPLATE.replace("@FORMS@", forms)
         body = body.replace("@EIGEN_FORMS@", eigen_forms + DECOMP_POP)
         body = body.replace("@SECTION@", str(i + 1)).replace("@UPPER@", upper)

@@ -32,10 +32,21 @@
 //   constant: a space before the parenthesis makes it object-like.
 #define D_MACROS_PAREN (3)
 
-int  d_macros_a(void);
+// d_macros_<a-d>
+//   positive: d_macros_c follows d_macros_b with no empty line, and
+// d_macros_d's contract follows d_macros_c the same way.
+int
+d_macros_a(void);
 
-int  d_macros_b(void);
-int  d_macros_c(void);
+int
+d_macros_b(void);
+int
+d_macros_c(void);
+/**
+ * @brief Clears the fixture's state.
+ */
+void
+d_macros_d(void);
 
 
 #endif  // D_MACROS_FIXTURE

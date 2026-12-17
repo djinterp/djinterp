@@ -23,8 +23,8 @@
 #include <string>  // std::string
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb.h"  // d_mariadb_*
-#include "../../../../../../inc/djinterp/modules/db/cpp/mysql/mysql_common.hpp"
-                                       // mysql_common_connection's members
+#include "../../../../../../inc/djinterp/modules/db/cpp/mysql/mysql_common.hpp"  // mysql_common_connection's members
+
 
 NS_DJINTERP
 NS_DB

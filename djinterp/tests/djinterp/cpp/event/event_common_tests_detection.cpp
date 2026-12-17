@@ -13,11 +13,11 @@
 * path:      /tests/djinterp/cpp/event/event_common_tests_detection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "event_common_tests.hpp"
+#include "event_common_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -38,9 +38,8 @@ bool tests_has_payload_type()
     ok = D_EC_CHECK(!internal::has_payload_type<DEvPlain>::value) && ok;
 
     // cv/reference qualifiers are stripped before detection.
-    ok = D_EC_CHECK(
-        internal::has_payload_type<const DEvUnary&>::value
-    ) && ok;
+    ok = D_EC_CHECK(internal::has_payload_type<const DEvUnary&>::value
+                ) && ok;
 
     return ok;
 }
@@ -68,28 +67,25 @@ bool tests_event_payload_select()
     bool ok = true;
 
     // the payload_type is the payload.
-    ok = D_EC_CHECK(
-        (std::is_same<
-            internal::event_payload<DEvUnary>::type,
-            std::tuple<int>
-        >::value)
-    ) && ok;
+    ok = D_EC_CHECK((std::is_same<
+                        internal::event_payload<DEvUnary>::type,
+                        std::tuple<int>
+                    >::value)
+                ) && ok;
 
     // an args_type beside the payload_type is not read.
-    ok = D_EC_CHECK(
-        (std::is_same<
-            internal::event_payload<DEvBoth>::type,
-            std::tuple<int>
-        >::value)
-    ) && ok;
+    ok = D_EC_CHECK((std::is_same<
+                        internal::event_payload<DEvBoth>::type,
+                        std::tuple<int>
+                    >::value)
+                ) && ok;
 
     // qualifiers stripped before selection.
-    ok = D_EC_CHECK(
-        (std::is_same<
-            internal::event_payload<const DEvUnary&>::type,
-            std::tuple<int>
-        >::value)
-    ) && ok;
+    ok = D_EC_CHECK((std::is_same<
+                        internal::event_payload<const DEvUnary&>::type,
+                        std::tuple<int>
+                    >::value)
+                ) && ok;
 
     return ok;
 }

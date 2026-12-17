@@ -1,5 +1,5 @@
 ########################################################################
-#  cpp_style.dss -- the rules only the C++ guide states.
+#  cpp_style.dss - the rules only the C++ guide states.
 #
 #  c_style.dss carries what both guides say in the same words, and
 #  judges C++ files by them too; this sheet adds what the C++ guide
@@ -12,7 +12,7 @@
 #
 #  The template rules read a template head token by token: the builder
 #  gives a head no node of its own, so `keyword[kind=kw-template] ...`
-#  -- the template keyword earlier among the same siblings -- is what
+#  - the template keyword earlier among the same siblings - is what
 #  keeps a rule inside one.
 ########################################################################
 
@@ -44,8 +44,8 @@ file[lang="c++"][path$=".hpp"]:not([path*="re_std/"]) fn-def keyword[kind=kw-thr
 #  ── language levels ───────────────────────────────────────────────
 #  "Test the level with D_ENV_LANG_IS_CPPnn_OR_HIGHER, which env
 #  defines at every level (0 below nn, and 0 in C), not with __cplusplus
-#  directly."  Whether the unit is C++ at all -- `#ifdef __cplusplus`,
-#  `defined(__cplusplus)` -- is no level; `macro` marks that operand.
+#  directly."  Whether the unit is C++ at all - `#ifdef __cplusplus`,
+#  `defined(__cplusplus)` - is no level; `macro` marks that operand.
 file[lang="c++"] directive:is([name=if], [name=elif]) > identifier[text=__cplusplus]:not([macro]) {
     violation: "a level is tested with D_ENV_LANG_IS_CPPnn_OR_HIGHER, not __cplusplus";
     severity:  warn;

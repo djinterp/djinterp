@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_type_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.10.19
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./arg_type_tests.hpp"  // corresponding header
 // std
@@ -1254,7 +1254,7 @@ std::string shown(
 void write_bound(
     run&               _run,
     const char*        _label,
-    const cli::option& _option
+    const cli::DOption& _option
 )
 {
     std::ostringstream line;
@@ -1281,14 +1281,14 @@ void write_bound(
  * @return the option.
  */
 template<typename Type>
-cli::option bind(
+cli::DOption bind(
     run&        _run,
     const char* _label,
     const char* _names,
     Type&       _variable
 )
 {
-    const cli::option option = _run.watch(_label,
+    const cli::DOption option = _run.watch(_label,
                                           _run.app().add_option(_names,
                                                                 _variable));
 
@@ -1328,7 +1328,7 @@ void write_value(
 void write_default(
     run&               _run,
     const char*        _label,
-    const cli::option& _option
+    const cli::DOption& _option
 )
 {
     _run.note(std::string(_label) +
@@ -2121,7 +2121,7 @@ void defaults_values(
     run& _run
 )
 {
-    cli::option defaulted = _run.app().add_option("--defaulted");
+    cli::DOption defaulted = _run.app().add_option("--defaulted");
 
     defaulted->default_val(42);
     write_default(_run,
@@ -2169,7 +2169,7 @@ void defaults_containers(
     std::set<std::string>                     unique;
     std::map<std::string, int>                map;
     std::vector<std::pair<std::string, int> > pairs;
-    cli::option                               defaulted =
+    cli::DOption                               defaulted =
         _run.app().add_option("--defaulted");
 
     values.push_back(1);
@@ -2227,10 +2227,10 @@ void defaults_read(
         "--list", "1", "2", "3"
     };
     int                      count   = 3;
-    cli::option              counted = _run.app().add_option("--count",
+    cli::DOption              counted = _run.app().add_option("--count",
                                                              count);
-    const cli::option        word    = _run.app().add_option("--word");
-    const cli::option        list    = _run.app().add_option("--list")
+    const cli::DOption        word    = _run.app().add_option("--word");
+    const cli::DOption        list    = _run.app().add_option("--list")
                                                 ->expected(1,
                                                            3);
 
@@ -2449,8 +2449,8 @@ void kinds_defaults(
 {
     const std::array<int, 2> two       = {{ 4, 5 }};
     tag_t                    tag(std::string("t"));
-    cli::option              defaulted = _run.app().add_option("--defaulted");
-    cli::option              tagged    = _run.app().add_option("--tag",
+    cli::DOption              defaulted = _run.app().add_option("--defaulted");
+    cli::DOption              tagged    = _run.app().add_option("--tag",
                                                                tag);
 
     defaulted->default_val(std::make_tuple(1,
@@ -2538,11 +2538,11 @@ void kinds_cpp17(
                "--values",
                values);
 
-    cli::option viewed = bind(_run,
+    cli::DOption viewed = bind(_run,
                               "view",
                               "--view",
                               view);
-    cli::option pathed = bind(_run,
+    cli::DOption pathed = bind(_run,
                               "path",
                               "--path",
                               path);
@@ -2748,7 +2748,7 @@ void names_each(
                      "char");
     write_type<const char*>(_run,
                             "const char*");
-    write_type<cli::text>(_run,
+    write_type<cli::DText>(_run,
                           "text");
     write_type<std::string>(_run,
                             "std::string");
@@ -2798,7 +2798,7 @@ void write_converted(
     Type&       _target
 )
 {
-    const cli::status converted = cli::convert(cli::text(_value),
+    const cli::DStatus converted = cli::convert(cli::DText(_value),
                                                _target);
 
     _run.note("[" + escape(_value) + "] -> " + converted.get_name() + " " +
@@ -2823,7 +2823,7 @@ void write_text(
 )
 {
     std::string       out("~");
-    const cli::status written = cli::to_text(_value,
+    const cli::DStatus written = cli::to_text(_value,
                                              out);
 
     _run.note(std::string(_label) + " -> " + written.get_name() + " [" +
@@ -2892,8 +2892,8 @@ void converted_values(
                     "{}",
                     numbers);
 
-    const cli::status octal = cli::convert(cli::text("010"),
-                                           cli::integer_rule::c,
+    const cli::DStatus octal = cli::convert(cli::DText("010"),
+                                           cli::DIntegerRule::c,
                                            whole);
 
     _run.note(std::string("[010] under C's rule -> ") + octal.get_name() +
@@ -3267,11 +3267,11 @@ void caller_traits_used(
     held.m_items.push_back(1);
     held.m_items.push_back(2);
 
-    cli::option measured = bind(_run,
+    cli::DOption measured = bind(_run,
                                 "length",
                                 "--length",
                                 length);
-    cli::option bagged   = bind(_run,
+    cli::DOption bagged   = bind(_run,
                                 "bag",
                                 "--bag",
                                 held)->expected(0,
@@ -3395,10 +3395,10 @@ void departed_written(
 {
     unsigned char tiny      = 65u;
     bool          truth     = true;
-    cli::option   defaulted = _run.app().add_option("--defaulted");
-    cli::option   small     = _run.app().add_option("--tiny",
+    cli::DOption   defaulted = _run.app().add_option("--defaulted");
+    cli::DOption   small     = _run.app().add_option("--tiny",
                                                     tiny);
-    cli::option   flagged   = _run.app().add_option("--truth",
+    cli::DOption   flagged   = _run.app().add_option("--truth",
                                                     truth);
 
     defaulted->default_val(0.1);
@@ -3451,7 +3451,7 @@ void departed_rule(
                                 decimal);
     (void)_run.app().add_option("--octal",
                                 octal)
-                    ->integer_rule(cli::integer_rule::c);
+                    ->integer_rule(cli::DIntegerRule::c);
     _run.parse(GIVEN,
                4u);
     write_value(_run,
@@ -3567,11 +3567,11 @@ void departed_unwritten(
     tag_t                         tag(std::string("old"));
     std::chrono::seconds          seconds(1);
     std::chrono::duration<double> span(1.0);
-    cli::option                   counted = _run.app().add_option("--seconds",
+    cli::DOption                   counted = _run.app().add_option("--seconds",
                                                                   seconds);
-    cli::option                   spanned = _run.app().add_option("--span",
+    cli::DOption                   spanned = _run.app().add_option("--span",
                                                                   span);
-    cli::option                   tagged  = _run.app().add_option("--tag",
+    cli::DOption                   tagged  = _run.app().add_option("--tag",
                                                                   tag);
 
     counted->default_val(std::chrono::seconds(9));
@@ -3627,9 +3627,9 @@ void departed_optional(
 {
     std::optional<int> maybe;
     std::optional<int> held(3);
-    cli::option        defaulted = _run.app().add_option("--maybe",
+    cli::DOption        defaulted = _run.app().add_option("--maybe",
                                                          maybe);
-    cli::option        captured  = _run.app().add_option("--held",
+    cli::DOption        captured  = _run.app().add_option("--held",
                                                          held);
 
     defaulted->default_val(std::optional<int>(7));
@@ -3684,7 +3684,7 @@ void departed_wide(
     wide += L'd';
     wide += static_cast<wchar_t>(0xe9);
 
-    cli::option option = _run.app().add_option("--wide",
+    cli::DOption option = _run.app().add_option("--wide",
                                                wide);
 
     option->capture_default_str();

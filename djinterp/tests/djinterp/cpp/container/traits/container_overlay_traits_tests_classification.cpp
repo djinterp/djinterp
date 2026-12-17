@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]         container_overlay_traits_tests_classification.cpp
 *
-*   Section VI - DOverlayContainerClass, the assembled overlay snapshot (the
+*   Section 6 - DOverlayContainerClass, the assembled overlay snapshot (the
 * five borne restrictions, the order-blind bit, and the canonical overlay with
 * its name), checked member-for-member against the standalone traits across a
 * representative of every canonical kind - including the sorted (not order-blind)
@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_overlay_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

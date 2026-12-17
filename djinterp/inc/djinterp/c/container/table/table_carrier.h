@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/c/container/table/table_carrier.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.02
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -125,8 +125,7 @@ struct dj_table
 //   struct: the caller's storage strategy. Structural mutation needs memory;
 // this module refuses to choose where it comes from, so every growing
 // operation takes one of these and there is no default anywhere in the core. A
-// table
-// over a fixed buffer passes a zeroed dj_table_alloc and gets
+// table over a fixed buffer passes a zeroed dj_table_alloc and gets
 // D_TABLE_STATUS_CAPACITY instead of a hidden malloc - which is what BOUNDED
 // means, made mechanical.
 struct dj_table_alloc
@@ -710,11 +709,11 @@ D_INLINE
 struct dj_table_alloc
 d_table_alloc_none(void)
 {
-    struct dj_table_alloc result;
-
-    result.reallocate = NULL;
-    result.release    = NULL;
-    result.context    = NULL;
+    struct dj_table_alloc result = {
+        NULL,  // reallocate
+        NULL,  // release
+        NULL   // context
+    };
 
     return result;
 }
@@ -750,11 +749,13 @@ d_table_alloc_can_grow(
  * @param[in,out] _table  the table whose buffer may grow.
  * @param[in]     _rows   the row count to make room for.
  * @param[in]     _alloc  the caller's storage strategy.
- * @return A dj_table_status value corresponding to either: - D_TABLE_STATUS_OK,
- *         if the room exists or was made, or - D_TABLE_STATUS_INVALID_ARGUMENT,
- *         if _table was null, or - D_TABLE_STATUS_OVERFLOW, if the byte count
- *         would overflow, or - D_TABLE_STATUS_CAPACITY or
- *         D_TABLE_STATUS_NO_MEMORY, per d_table_internal_ensure_bytes.
+ * @retval D_TABLE_STATUS_OK                the room exists or was made.
+ * @retval D_TABLE_STATUS_INVALID_ARGUMENT  _table was null.
+ * @retval D_TABLE_STATUS_OVERFLOW          the byte count would overflow.
+ * @retval D_TABLE_STATUS_CAPACITY          passed on from
+ *                                          d_table_internal_ensure_bytes.
+ * @retval D_TABLE_STATUS_NO_MEMORY         passed on from
+ *                                          d_table_internal_ensure_bytes.
  */
 enum dj_table_status
 d_table_reserve_rows(
@@ -799,13 +800,17 @@ d_table_push_row(
  * @param[in]     _row    the cells of the new row; null means a zeroed row.
  * @param[in]     _width  the number of cells in _row.
  * @param[in]     _alloc  the caller's storage strategy.
- * @return A dj_table_status value corresponding to either: - D_TABLE_STATUS_OK,
- *         if the row was inserted, or - D_TABLE_STATUS_INVALID_ARGUMENT, if
- *         _table was null, or - D_TABLE_STATUS_DOMAIN, if _at exceeded the row
- *         count, or - D_TABLE_STATUS_SHAPE, if _width disagreed with the
- *         table's width, or - D_TABLE_STATUS_CAPACITY,
- *         D_TABLE_STATUS_NO_MEMORY, or D_TABLE_STATUS_OVERFLOW, per
- *         d_table_internal_ensure_bytes.
+ * @retval D_TABLE_STATUS_OK                the row was inserted.
+ * @retval D_TABLE_STATUS_INVALID_ARGUMENT  _table was null.
+ * @retval D_TABLE_STATUS_DOMAIN            _at exceeded the row count.
+ * @retval D_TABLE_STATUS_SHAPE             _width disagreed with the table's
+ *                                          width.
+ * @retval D_TABLE_STATUS_CAPACITY          passed on from
+ *                                          d_table_internal_ensure_bytes.
+ * @retval D_TABLE_STATUS_NO_MEMORY         passed on from
+ *                                          d_table_internal_ensure_bytes.
+ * @retval D_TABLE_STATUS_OVERFLOW          passed on from
+ *                                          d_table_internal_ensure_bytes.
  */
 enum dj_table_status
 d_table_insert_row(
@@ -824,10 +829,9 @@ d_table_insert_row(
  *
  * @param[in,out] _table  the table to erase from.
  * @param[in]     _at     the row to remove.
- * @return A dj_table_status value corresponding to either: - D_TABLE_STATUS_OK,
- *         if the row was removed, or - D_TABLE_STATUS_INVALID_ARGUMENT, if
- *         _table was null, or - D_TABLE_STATUS_DOMAIN, if _at was not a valid
- *         row index.
+ * @retval D_TABLE_STATUS_OK                the row was removed.
+ * @retval D_TABLE_STATUS_INVALID_ARGUMENT  _table was null.
+ * @retval D_TABLE_STATUS_DOMAIN            _at was not a valid row index.
  */
 enum dj_table_status
 d_table_erase_row(
@@ -840,9 +844,9 @@ d_table_erase_row(
  * @brief Removes the last row.
  *
  * @param[in,out] _table  the table to shorten.
- * @return A dj_table_status value corresponding to either: - D_TABLE_STATUS_OK,
- *         if a row was removed, or - D_TABLE_STATUS_INVALID_ARGUMENT, if _table
- *         was null, or - D_TABLE_STATUS_DOMAIN, if the table had no rows.
+ * @retval D_TABLE_STATUS_OK                a row was removed.
+ * @retval D_TABLE_STATUS_INVALID_ARGUMENT  _table was null.
+ * @retval D_TABLE_STATUS_DOMAIN            the table had no rows.
  */
 enum dj_table_status
 d_table_pop_row(
@@ -863,15 +867,20 @@ d_table_pop_row(
  *                         zeroed cells.
  * @param[in]     _height  the number of cells in _column.
  * @param[in]     _alloc   the caller's storage strategy.
- * @return A dj_table_status value corresponding to either: - D_TABLE_STATUS_OK,
- *         if the column was inserted, or - D_TABLE_STATUS_INVALID_ARGUMENT, if
- *         _table was null, or - D_TABLE_STATUS_RANK, if _table is not a
- *         row-and-column table, or - D_TABLE_STATUS_DOMAIN, if _at exceeded the
- *         column count, or - D_TABLE_STATUS_SHAPE, if _height disagreed with
- *         the row count, or - D_TABLE_STATUS_OVERFLOW, if the wider table's
- *         size does not fit, or - D_TABLE_STATUS_CAPACITY,
- *         D_TABLE_STATUS_NO_MEMORY, or D_TABLE_STATUS_OVERFLOW, per
- *         d_table_internal_ensure_bytes.
+ * @retval D_TABLE_STATUS_OK                the column was inserted.
+ * @retval D_TABLE_STATUS_INVALID_ARGUMENT  _table was null.
+ * @retval D_TABLE_STATUS_RANK              _table is not a row-and-column
+ *                                          table.
+ * @retval D_TABLE_STATUS_DOMAIN            _at exceeded the column count.
+ * @retval D_TABLE_STATUS_SHAPE             _height disagreed with the row
+ *                                          count.
+ * @retval D_TABLE_STATUS_OVERFLOW          the wider table's size does not fit,
+ *                                          or passed on from
+ *                                          d_table_internal_ensure_bytes.
+ * @retval D_TABLE_STATUS_CAPACITY          passed on from
+ *                                          d_table_internal_ensure_bytes.
+ * @retval D_TABLE_STATUS_NO_MEMORY         passed on from
+ *                                          d_table_internal_ensure_bytes.
  */
 enum dj_table_status
 d_table_insert_column(
@@ -889,10 +898,9 @@ d_table_insert_column(
  *
  * @param[in,out] _table  the table to narrow.
  * @param[in]     _at     the column to remove.
- * @return A dj_table_status value corresponding to either: - D_TABLE_STATUS_OK,
- *         if the column was removed, or - D_TABLE_STATUS_INVALID_ARGUMENT, if
- *         _table was null, or - D_TABLE_STATUS_DOMAIN, if _at was not a valid
- *         column index.
+ * @retval D_TABLE_STATUS_OK                the column was removed.
+ * @retval D_TABLE_STATUS_INVALID_ARGUMENT  _table was null.
+ * @retval D_TABLE_STATUS_DOMAIN            _at was not a valid column index.
  */
 enum dj_table_status
 d_table_erase_column(
@@ -912,11 +920,14 @@ d_table_erase_column(
  * @param[in]     _cols   the new column extent.
  * @param[in]     _fill   the cell new positions take; null means zeroed cells.
  * @param[in]     _alloc  the caller's storage strategy.
- * @return A dj_table_status value corresponding to either: - D_TABLE_STATUS_OK,
- *         if the table was reshaped, or - D_TABLE_STATUS_INVALID_ARGUMENT, if
- *         _table was null, or - D_TABLE_STATUS_CAPACITY,
- *         D_TABLE_STATUS_NO_MEMORY, or D_TABLE_STATUS_OVERFLOW, per
- *         d_table_internal_ensure_bytes.
+ * @retval D_TABLE_STATUS_OK                the table was reshaped.
+ * @retval D_TABLE_STATUS_INVALID_ARGUMENT  _table was null.
+ * @retval D_TABLE_STATUS_CAPACITY          passed on from
+ *                                          d_table_internal_ensure_bytes.
+ * @retval D_TABLE_STATUS_NO_MEMORY         passed on from
+ *                                          d_table_internal_ensure_bytes.
+ * @retval D_TABLE_STATUS_OVERFLOW          passed on from
+ *                                          d_table_internal_ensure_bytes.
  */
 enum dj_table_status
 d_table_resize(
@@ -934,9 +945,8 @@ d_table_resize(
  *
  * @param[in,out] _table  the table to overwrite.
  * @param[in]     _value  the cell to replicate; null means zeroed cells.
- * @return A dj_table_status value corresponding to either: - D_TABLE_STATUS_OK,
- *         if the cells were written, or - D_TABLE_STATUS_INVALID_ARGUMENT, if
- *         _table was null.
+ * @retval D_TABLE_STATUS_OK                the cells were written.
+ * @retval D_TABLE_STATUS_INVALID_ARGUMENT  _table was null.
  */
 enum dj_table_status
 d_table_fill(
@@ -954,10 +964,10 @@ d_table_fill(
  * @param[in]     _a        one row index.
  * @param[in]     _b        the other row index.
  * @param[in,out] _scratch  a buffer of at least one row's bytes, or null.
- * @return A dj_table_status value corresponding to either: - D_TABLE_STATUS_OK,
- *         if the rows were exchanged, or - D_TABLE_STATUS_INVALID_ARGUMENT, if
- *         _table was null, or - D_TABLE_STATUS_DOMAIN, if either index was not
- *         a valid row index.
+ * @retval D_TABLE_STATUS_OK                the rows were exchanged.
+ * @retval D_TABLE_STATUS_INVALID_ARGUMENT  _table was null.
+ * @retval D_TABLE_STATUS_DOMAIN            either index was not a valid row
+ *                                          index.
  */
 enum dj_table_status
 d_table_swap_rows(
@@ -1015,9 +1025,8 @@ d_table_release(
  *
  * @param[in] _a  one table; may be null.
  * @param[in] _b  the other table; may be null.
- * @return An integer value corresponding to either: - 1, if both are null, or
- *         both have the same domain and cell width and the same cells in use,
- *         or - 0, otherwise.
+ * @return `1` if both are null, or both have the same domain and cell width and
+ *         the same cells in use, `0` otherwise.
  */
 int
 d_table_bytes_equal(

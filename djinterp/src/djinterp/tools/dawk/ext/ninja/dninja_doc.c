@@ -20,7 +20,7 @@
 * path:      /src/djinterp/tools/dawk/ext/ninja/dninja_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja_doc.h"  // corresponding header
 // std
@@ -29,7 +29,7 @@
 #include <stdlib.h>  // malloc, calloc, realloc, free
 #include <string.h>  // memcmp, memcpy, memset, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"      // d_fs_make_parent
+#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_make_parent
 #include "../../../../../../inc/djinterp/c/text/text_source.h"  // d_text_read,
                                                                 // d_text_write
 
@@ -1445,11 +1445,11 @@ d_internal_raw_is(
     }
 
     const struct dj_ninja_value* const value = &_ninja->values[_value];
-    const bool                         same  = d_internal_same_text(
-        &_ninja->text[value->start],
-        value->end - value->start,
-        text.text,
-        text.length);
+    const bool                         same  =
+        d_internal_same_text(&_ninja->text[value->start],
+                             value->end - value->start,
+                             text.text,
+                             text.length);
 
     d_internal_buffer_free(&text);
 
@@ -3003,8 +3003,10 @@ d_internal_statements_change(
                   (candidate.new_after == (_first + made)) );
 
     // each made reads as written
-    for (size_t at = 0; ( (kept)      &&
-                          (at < made) ); ++at)
+    for (size_t at = 0;
+         ( (kept)      &&
+           (at < made) );
+         ++at)
     {
         kept = d_internal_alike(&candidate.records,
                                 _first + at,
@@ -3244,15 +3246,14 @@ d_ninja_doc_remove_statements(
         return false;
     }
 
-    return d_internal_statements_change(
-        _doc,
-        _first,
-        (_last - _first) + 1u,
-        NULL,
-        _doc->records.statements[_first].start,
-        _doc->records.statements[_last].end,
-        "",
-        0u);
+    return d_internal_statements_change(_doc,
+                                        _first,
+                                        (_last - _first) + 1u,
+                                        NULL,
+                                        _doc->records.statements[_first].start,
+                                        _doc->records.statements[_last].end,
+                                        "",
+                                        0u);
 }
 
 

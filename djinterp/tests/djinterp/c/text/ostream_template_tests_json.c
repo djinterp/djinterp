@@ -11,9 +11,9 @@
 * path:      /tests/djinterp/c/text/ostream_template_tests_json.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
-#include "./ostream_template_tests.h"  // the shared checks and helpers
+#include "./ostream_template_tests.h"  // corresponding header
 // std
 #include <float.h>   // DBL_MAX, DBL_MIN
 #include <locale.h>  // setlocale, LC_NUMERIC
@@ -256,7 +256,7 @@ d_tests_template_json_bad(
         {
             if (++bad <= 5u)
             {
-                (void)d_test_suite_note(d_tests_template_suite,
+                (void)d_test_suite_note(dj_tests_template_suite,
                                         "%s: [%s] for %.17g",
                                         _locale,
                                         text,
@@ -309,7 +309,7 @@ d_tests_template_json_random(void)
         if (setlocale(LC_NUMERIC,
                       locales[i]) == NULL)
         {
-            (void)d_test_suite_note(d_tests_template_suite,
+            (void)d_test_suite_note(dj_tests_template_suite,
                                     "left out: locale %s not installed",
                                     locales[i]);
 

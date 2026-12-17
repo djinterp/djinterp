@@ -3,7 +3,7 @@
 *
 * djinterp SQLite connection module:
 *   The SQLite connection, sqlite_connection, over the SQLite layer's C++
-* face (modules/db/c/sqlite/sqlite_face.hpp), whose connection it holds: every
+* face (modules/db/cpp/sqlite/sqlite_face.hpp), whose connection it holds: every
 * operation is the layer's, and core/db adds exceptions, result sets that
 * outlive their query, and prepared statements that close with the
 * connection. With it, the data types SQLite has and how they map to
@@ -24,6 +24,35 @@
 * for env's detection (D_CFG_ENV_USING_SQLITE), which the client's
 * capabilities read. Its trailing sections carry SQLite's
 * capability-detection traits and C++20 concepts.
+*
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/sqlite/sqlite.hpp"
+*     using namespace djinterp::db;
+*     sqlite::sqlite_connection db("app.db");
+*     db.connect();
+*     db.enable_wal();
+*     if (!db.has_table("t"))
+*         db.execute("CREATE TABLE t (x INTEGER)");
+*     auto rows = db.execute_query("SELECT x FROM t");
+*     db.disconnect();
+*
+*   ":memory:" opens a database in memory. Link sqlite.cpp, database.cpp and the
+* SQLite layer.
+*
+* OPTIONS
+* -------
+*   sqlite_connect_config: the file, its open flags, the journal mode, the
+* default transaction mode, the busy timeout, foreign keys, WAL, the VFS and any
+* pragma; begin_deferred, begin_immediate and begin_exclusive choose a
+* transaction's locking.
+*
+* CONFIGURATION
+* -------------
+*   C++17. The client's capabilities read env_sqlite.h, whose detection a
+* program asks for with D_CFG_ENV_USING_SQLITE (cfg_env_sqlite.h); without it
+* each reads false. The layer's knobs (cfg_sqlite_common.h,
+* cfg_sqlite_connection.h) set up each connection.
 *
 *
 * path:      /inc/djinterp/modules/db/cpp/sqlite/sqlite.hpp
@@ -121,14 +150,15 @@ TABLE OF CONTENTS
     5.  Former names
 */
 
-#ifndef DJINTERP_DB_SQLITE_SQLITE_HPP
-#define DJINTERP_DB_SQLITE_SQLITE_HPP 1
+#ifndef DJINTERP_DB_SQLITE_HPP
+#define DJINTERP_DB_SQLITE_HPP 1
 
 // djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t, uint32_t,
-                                                   // uint16_t, int64_t
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
+                                                          // uint32_t, uint16_t,
+                                                          // int64_t
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -137,13 +167,14 @@ TABLE OF CONTENTS
 #include <string>  // std::string
 #include <vector>  // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp"          // framework root
-#include "sqlite_face.hpp"  // face::sqlite, the layer
-#include "../../env/sqlite/env_sqlite.h"            // D_ENV_SQLITE_*
-#include "../../../../cpp/meta/type_utility.hpp"    // clean_t
-#include "../database_connection.hpp"            // database_connection
-#include "../database_statement.hpp"             // prepared_statement,
-                                                 // failure_kind
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "sqlite_face.hpp"                        // face::sqlite, the layer
+#include "./sqlite_codes.hpp"                     // its enums' values
+#include "../../env/sqlite/env_sqlite.h"          // D_ENV_SQLITE_*
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t
+#include "../database_connection.hpp"             // database_connection
+#include "../database_statement.hpp"              // prepared_statement,
+                                                  // failure_kind
 
 
 NS_DJINTERP
@@ -394,23 +425,21 @@ sqlite_affinity sqlite_column_type_to_affinity(
 //------------------------------------------------------------------------------
 // 3.1.1
 // sqlite_open_flag
-//   enumeration: flags for sqlite3_open_v2().
+//   enumeration: flags for sqlite3_open_v2(). Values: sqlite_codes.hpp, 1.
 enum class sqlite_open_flag : int
 {
-    readonly        = 0x00000001,   // SQLITE_OPEN_READONLY
-    readwrite       = 0x00000002,   // SQLITE_OPEN_READWRITE
-    create          = 0x00000004,   // SQLITE_OPEN_CREATE
-    uri             = 0x00000040,   // SQLITE_OPEN_URI
-    memory          = 0x00000080,   // SQLITE_OPEN_MEMORY
-    nomutex         = 0x00008000,   // SQLITE_OPEN_NOMUTEX
-    fullmutex       = 0x00010000,   // SQLITE_OPEN_FULLMUTEX
-    shared_cache    = 0x00020000,   // SQLITE_OPEN_SHAREDCACHE
-    private_cache   = 0x00040000,   // SQLITE_OPEN_PRIVATECACHE
-    nofollow        = 0x01000000,   // SQLITE_OPEN_NOFOLLOW (3.31+)
-
-    // common combinations
-    read_only       = 0x00000001,
-    read_write      = 0x00000002 | 0x00000004
+    readonly      = D_SQLITE_OPEN_FLAG_READONLY_V,
+    readwrite     = D_SQLITE_OPEN_FLAG_READWRITE_V,
+    create        = D_SQLITE_OPEN_FLAG_CREATE_V,
+    uri           = D_SQLITE_OPEN_FLAG_URI_V,
+    memory        = D_SQLITE_OPEN_FLAG_MEMORY_V,
+    nomutex       = D_SQLITE_OPEN_FLAG_NOMUTEX_V,
+    fullmutex     = D_SQLITE_OPEN_FLAG_FULLMUTEX_V,
+    shared_cache  = D_SQLITE_OPEN_FLAG_SHARED_CACHE_V,
+    private_cache = D_SQLITE_OPEN_FLAG_PRIVATE_CACHE_V,
+    nofollow      = D_SQLITE_OPEN_FLAG_NOFOLLOW_V,
+    read_only     = D_SQLITE_OPEN_FLAG_READ_ONLY_V,
+    read_write    = D_SQLITE_OPEN_FLAG_READ_WRITE_V
 };
 
 // 3.2    Operators
@@ -2711,4 +2740,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_SQLITE_SQLITE_HPP
+#endif  // DJINTERP_DB_SQLITE_HPP

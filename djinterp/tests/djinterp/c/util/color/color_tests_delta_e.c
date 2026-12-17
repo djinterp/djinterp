@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/util/color/color_tests_delta_e.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 #include "./color_tests.h"  // corresponding header
 // std
@@ -23,23 +23,23 @@
 #include "../../../../../inc/djinterp/c/util/color/color_convert.h"  // d_color_convert_rgb_to_lab
 
 
-// d_tests_color_de_pair
+// dj_tests_color_de_pair
 //   struct: one reference pair and its published difference.
-struct d_tests_color_de_pair
+struct dj_tests_color_de_pair
 {
     struct dj_color_lab first;
     struct dj_color_lab second;
     double              delta_e;
 };
 
-// d_tests_color_de_pairs
+// dj_internal_tests_color_de_pairs
 //   constant: the 34 test pairs of G. Sharma, W. Wu and E. N. Dalal, "The
 // CIEDE2000 Color-Difference Formula: Implementation Notes, Supplementary
 // Test Data, and Mathematical Observations", Color Research and Application
 // 30(1), 21-30, 2005 (the authors' ciede2000testdata.txt). They exercise
 // the hue-angle wrap, achromatic colors, the mean-hue cases and the rotation
 // term, which the standard's own worked examples do not.
-static const struct d_tests_color_de_pair d_tests_color_de_pairs[] =
+static const struct dj_tests_color_de_pair dj_internal_tests_color_de_pairs[] =
 {
     /*  1 */ { {  50.0000f,   2.6772f, -79.7751f },
               {  50.0000f,   0.0000f, -82.7485f },
@@ -148,7 +148,8 @@ static const struct d_tests_color_de_pair d_tests_color_de_pairs[] =
 // D_TESTS_COLOR_DE_PAIR_COUNT
 //   constant: the number of reference pairs.
 #define D_TESTS_COLOR_DE_PAIR_COUNT                                           \
-    (sizeof(d_tests_color_de_pairs) / sizeof(d_tests_color_de_pairs[0]))
+    (sizeof(dj_internal_tests_color_de_pairs) /                               \
+     sizeof(dj_internal_tests_color_de_pairs[0]))
 
 /*
 d_tests_color_delta_e_reference
@@ -168,7 +169,8 @@ d_tests_color_delta_e_reference(void)
 
     for (i = 0; i < D_TESTS_COLOR_DE_PAIR_COUNT; ++i)
     {
-        const struct d_tests_color_de_pair* pair = &d_tests_color_de_pairs[i];
+        const struct dj_tests_color_de_pair* pair =
+            &dj_internal_tests_color_de_pairs[i];
         const float got = d_color_delta_e(pair->first,
                                           pair->second);
 
@@ -201,7 +203,8 @@ d_tests_color_delta_e_symmetric(void)
 
     for (i = 0; i < D_TESTS_COLOR_DE_PAIR_COUNT; ++i)
     {
-        const struct d_tests_color_de_pair* pair = &d_tests_color_de_pairs[i];
+        const struct dj_tests_color_de_pair* pair =
+            &dj_internal_tests_color_de_pairs[i];
         const float forward = d_color_delta_e(pair->first,
                                               pair->second);
         const float back    = d_color_delta_e(pair->second,
@@ -241,7 +244,8 @@ d_tests_color_delta_e_identity(void)
 
     for (i = 0; i < D_TESTS_COLOR_DE_PAIR_COUNT; ++i)
     {
-        const struct d_tests_color_de_pair* pair = &d_tests_color_de_pairs[i];
+        const struct dj_tests_color_de_pair* pair =
+            &dj_internal_tests_color_de_pairs[i];
 
         D_TEST_REQUIRE(d_color_delta_e(pair->first,
                                        pair->first) == 0.0f);

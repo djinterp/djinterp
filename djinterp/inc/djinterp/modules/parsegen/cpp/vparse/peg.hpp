@@ -21,7 +21,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/peg.hpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.10.17
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_PEG_HPP
@@ -38,8 +38,8 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "./machine.hpp"            // machine, op_set
-#include "../../../parse/cpp/parse.hpp" // parse_state, and the carrier's results
+#include "./machine.hpp"            // DMachine, DOpSet
+#include "../../../parse/cpp/parse.hpp" // DParseState, and the carrier's results
 
 
 NS_DJINTERP
@@ -47,9 +47,9 @@ NS_PARSEGEN
 NS_VPARSE
 
 // the parse carrier vparse builds on (djinterp::parse)
-using ::djinterp::parse::parse_state;
-using ::djinterp::parse::parse_result;
-using ::djinterp::parse::parse_error;
+using ::djinterp::parse::DParseState;
+using ::djinterp::parse::DParseResult;
+using ::djinterp::parse::DParseError;
 using ::djinterp::parse::DParseStatus;
 using ::djinterp::parse::DParseStatusSuccess;
 using ::djinterp::parse::DParseStatusFailure;
@@ -75,26 +75,26 @@ enum
 //   struct: one PEG instruction (arg is a jump target or a capture tag).
 struct DInstr
 {
-    int         op;
-    int         arg = -1;
-    char        ch  = 0;
-    std::string set;
+    int         m_op;
+    int         m_arg = -1;
+    char        m_ch  = 0;
+    std::string m_set;
 };
 
-// program
+// DProgram
 //   type: a flat PEG instruction stream.
-using program = std::vector<DInstr>;
+using DProgram = std::vector<DInstr>;
 
-// capture
+// DCapture
 //   struct: one tagged span - the tag and the half-open input range.
-struct capture
+struct DCapture
 {
-    int tag;
-    int start;
-    int end;
+    int m_tag;
+    int m_start;
+    int m_end;
 };
 
-// layout
+// DLayout
 //   struct: where a program's rules are. Both frontends lay the rules out
 // after the end-of-input gate (which ends one past the first MATCH), in
 // order, each ending in its one RETURN; a program is `regular` when every
@@ -102,14 +102,14 @@ struct capture
 // not, the rules start where its calls land. `owner` is, for each address,
 // the index in `starts` of the rule whose code it is: the last that starts
 // at or before it, and -1 before the first, the gate among them.
-struct layout
+struct DLayout
 {
-    std::vector<int> starts;
-    std::vector<int> owner;
-    bool             regular = false;
+    std::vector<int> m_starts;
+    std::vector<int> m_owner;
+    bool             m_regular = false;
 };
 
-// profile
+// DProfile
 //   struct: what a run did, counted as it ran rather than read back from a
 // trace. A step is an instruction dispatched, the one that ended the run
 // among them, as the trace lists them; each is counted at the cursor before
@@ -124,53 +124,53 @@ struct layout
 // before, and its steps are those the rule ran for it, from the rule's first
 // instruction to its RETURN, to the failure that unwound it, or to the end
 // of the run - the steps a memo would save.
-struct profile
+struct DProfile
 {
     // DRuleCounts
     //   struct: one rule's counts, the rule named by its first address.
     struct DRuleCounts
     {
-        int         start        = -1;
-        std::size_t steps        = 0u;
-        std::size_t arrivals     = 0u;
-        std::size_t revisits     = 0u;
-        std::size_t calls        = 0u;
-        std::size_t repeats      = 0u;
-        std::size_t repeat_steps = 0u;
-        std::size_t hits         = 0u;
+        int         m_start        = -1;
+        std::size_t m_steps        = 0u;
+        std::size_t m_arrivals     = 0u;
+        std::size_t m_revisits     = 0u;
+        std::size_t m_calls        = 0u;
+        std::size_t m_repeats      = 0u;
+        std::size_t m_repeat_steps = 0u;
+        std::size_t m_hits         = 0u;
     };
 
     // per rule, in layout order; per position of the input, 0 to its length
-    std::vector<DRuleCounts> rules;
-    std::vector<std::size_t> revisits_at;
+    std::vector<DRuleCounts> m_rules;
+    std::vector<std::size_t> m_revisits_at;
 
     // the run as a whole, the gate's steps among `steps`
-    std::size_t              steps        = 0u;
-    std::size_t              gate_steps   = 0u;
-    std::size_t              touched      = 0u;
-    std::size_t              revisits     = 0u;
+    std::size_t              m_steps        = 0u;
+    std::size_t              m_gate_steps   = 0u;
+    std::size_t              m_touched      = 0u;
+    std::size_t              m_revisits     = 0u;
 
     // the most each stack held at once
-    std::size_t              peak_calls   = 0u;
-    std::size_t              peak_back    = 0u;
-    std::size_t              peak_marks   = 0u;
-    std::size_t              peak_caps    = 0u;
+    std::size_t              m_peak_calls   = 0u;
+    std::size_t              m_peak_back    = 0u;
+    std::size_t              m_peak_marks   = 0u;
+    std::size_t              m_peak_caps    = 0u;
 
     // the memo: the results it held at the end, which is the most it held,
     // and the calls it answered and the calls it did not
-    std::size_t              memo_entries = 0u;
-    std::size_t              memo_hits    = 0u;
-    std::size_t              memo_misses  = 0u;
+    std::size_t              m_memo_entries = 0u;
+    std::size_t              m_memo_hits    = 0u;
+    std::size_t              m_memo_misses  = 0u;
 };
 
-// sinks
+// DSinks
 //   struct: where run() puts what it found besides its verdict, each left
 // alone while it is null: the capture spans, on a match, and the profile,
 // whatever the outcome.
-struct sinks
+struct DSinks
 {
-    std::vector<capture>* captures = nullptr;
-    profile*              counts   = nullptr;
+    std::vector<DCapture>* m_captures = nullptr;
+    DProfile*              m_counts   = nullptr;
 };
 
 // MEMO_COST
@@ -179,12 +179,12 @@ struct sinks
 // over the time a step takes, as measured on 2026.10.17.
 const std::size_t MEMO_COST = 4u;
 
-op_set make_ops();
+DOpSet make_ops();
 bool run(
-    parse_state<char>&    _state,
-    const program&        _prog,
-    const op_set&         _ops,
-    std::vector<capture>* _caps = nullptr
+    DParseState<char>&    _state,
+    const DProgram&        _prog,
+    const DOpSet&         _ops,
+    std::vector<DCapture>* _caps = nullptr
 );
 std::string fmt(
     const DInstr& _ins
@@ -202,11 +202,11 @@ std::string fmt(
 // error describe the run and ext is cleared. The four-argument run() above is
 // this with a default machine.
 bool run(
-    machine&              _machine,
-    parse_state<char>&    _state,
-    const program&        _prog,
-    const op_set&         _ops,
-    std::vector<capture>* _caps = nullptr
+    DMachine&              _machine,
+    DParseState<char>&    _state,
+    const DProgram&        _prog,
+    const DOpSet&         _ops,
+    std::vector<DCapture>* _caps = nullptr
 );
 
 /**
@@ -228,11 +228,11 @@ bool run(
  * @return whether the program matched.
  */
 bool run(
-    machine&           _machine,
-    parse_state<char>& _state,
-    const program&     _prog,
-    const op_set&      _ops,
-    const sinks&       _sinks
+    DMachine&           _machine,
+    DParseState<char>& _state,
+    const DProgram&     _prog,
+    const DOpSet&      _ops,
+    const DSinks&       _sinks
 );
 
 /**
@@ -242,8 +242,8 @@ bool run(
  * @return the start of each rule, in address order, the rule each address
  *         belongs to, and whether every call lands on a rule's start.
  */
-layout layout_of(
-    const program& _prog
+DLayout layout_of(
+    const DProgram& _prog
 );
 
 /**
@@ -260,8 +260,8 @@ layout layout_of(
  * @return `_prog` with every CALL to one of them made a MEMO to the same
  *         address; the same size, so no address moves.
  */
-program memoized(
-    const program&          _prog,
+DProgram memoized(
+    const DProgram&          _prog,
     const std::vector<int>& _starts
 );
 
@@ -278,7 +278,7 @@ program memoized(
  * @return the chosen rules' first addresses, in layout order.
  */
 std::vector<int> worth_memoizing(
-    const profile& _profile
+    const DProfile& _profile
 );
 
 /**
@@ -292,8 +292,8 @@ std::vector<int> worth_memoizing(
  *         position, as far as the longer input.
  */
 void accumulate(
-    profile&       _total,
-    const profile& _run
+    DProfile&       _total,
+    const DProfile& _run
 );
 
 }  // namespace peg

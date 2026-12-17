@@ -20,7 +20,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_argv.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.10.17
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -29,7 +29,7 @@ TABLE OF CONTENTS
 1.  VOCABULARY
     ----------
     1.  Split flags
-         1.  split_flags
+         1.  DSplitFlags
 2.  SPLITTING
     ---------
     1.  Lines
@@ -71,7 +71,7 @@ TABLE OF CONTENTS
 #include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
 #include "../../../../../env/env.h"             // language levels
 #include "./arg_command.hpp"              // raise_out_of_memory
-#include "./arg_common.hpp"               // status, text, quoting, scratch
+#include "./arg_common.hpp"               // DStatus, DText, DQuoting, DScratch
 #include "./arg_type.hpp"                 // widen_text
 #include "../../../c/cli/arg_parser/arg_argv.h"                                     // d_arg_split_line and kin
 // re_std
@@ -93,12 +93,12 @@ namespace cli
 // 1.1    Split flags
 //------------------------------------------------------------------------------
 // 1.1.1
-// split_flags
+// DSplitFlags
 //   enum: the D_ARG_SPLIT_* switches split_line takes, combined with `|`:
 // the line starts with a program's name; CLI11's rules for a command taking
 // Windows-style options; line breaks separating words by the C runtime's
 // rules.
-struct split_flags
+struct DSplitFlags
 {
     enum value
     {
@@ -136,10 +136,10 @@ struct split_flags
  *         std::bad_alloc, as the vector throws it, when the vector cannot
  *         hold the words, the vector then as it was.
  */
-status split_line(
-    const text&               _line,
+DStatus split_line(
+    const DText&               _line,
     std::vector<std::string>& _out,
-    quoting::value            _quoting = quoting::cli11,
+    DQuoting::value            _quoting = DQuoting::cli11,
     re_std::uint32_t          _flags = 0u,
     std::string*              _error = D_NULLPTR
 );
@@ -150,8 +150,8 @@ status split_line(
 // back as one argument; d_arg_quote_word. std::bad_alloc when it cannot be
 // held; empty for rules that are not a quoting::value.
 std::string quote_word(
-    const text&    _word,
-    quoting::value _quoting = quoting::cli11
+    const DText&    _word,
+    DQuoting::value _quoting = DQuoting::cli11
 );
 
 // 2.2    Program names
@@ -164,7 +164,7 @@ std::string quote_word(
 // the line after it; d_arg_split_program_name. std::bad_alloc when either
 // cannot be held.
 std::pair<std::string, std::string> split_program_name(
-    const text& _line
+    const DText& _line
 );
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
@@ -187,10 +187,10 @@ std::pair<std::string, std::string> split_program_name(
  * @return status_code::ok; file_error for a file that could not be read; or
  *         a status of split_line.
  */
-status read_response_file(
+DStatus read_response_file(
     DCString                  _path,
     std::vector<std::string>& _out,
-    quoting::value            _quoting = quoting::native_response,
+    DQuoting::value            _quoting = DQuoting::native_response,
     std::string*              _error = D_NULLPTR
 );
 
@@ -239,7 +239,7 @@ std::string narrow(
  *         std::wstring throws it, when the text cannot be held.
  */
 std::wstring widen(
-    const text& _text
+    const DText& _text
 );
 
 // a run of bytes and its length, as CLI11's widen(const char*, size) takes
@@ -258,8 +258,8 @@ std::wstring widen(
  *         well-formed UTF-8. std::bad_alloc is thrown, as std::wstring
  *         throws it, when the text cannot be held.
  */
-status widen(
-    const text&   _text,
+DStatus widen(
+    const DText&   _text,
     std::wstring& _out
 );
 
@@ -303,10 +303,10 @@ NS_INTERNAL
     //   only once all are made - std::bad_alloc, as the vector throws it,
     //   leaving it as it was - and the description of the call's failure to
     //   a string; the call's status.
-    status append_strings(
+    DStatus append_strings(
         int                       _status,
         const DOwnedStrings&      _words,
-        const scratch&            _described,
+        const DScratch&            _described,
         std::vector<std::string>& _out,
         std::string*              _error
     );
@@ -323,16 +323,16 @@ NS_END  // internal
 // split_line / read_response_file
 //   The C calls into an owned list, then the words appended.
 inline
-status split_line(
-    const text&               _line,
+DStatus split_line(
+    const DText&               _line,
     std::vector<std::string>& _out,
-    quoting::value            _quoting,
+    DQuoting::value            _quoting,
     re_std::uint32_t          _flags,
     std::string*              _error
 )
 {
     internal::DOwnedStrings words;
-    internal::scratch       described;
+    internal::DScratch       described;
     const int               result = d_arg_split_line(
                                          _line,
                                          static_cast<int>(_quoting),
@@ -350,15 +350,15 @@ status split_line(
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
 inline
-status read_response_file(
+DStatus read_response_file(
     DCString                  _path,
     std::vector<std::string>& _out,
-    quoting::value            _quoting,
+    DQuoting::value            _quoting,
     std::string*              _error
 )
 {
     internal::DOwnedStrings words;
-    internal::scratch       described;
+    internal::DScratch       described;
     const int               result = d_arg_read_response_file(
                                          _path.get(),
                                          static_cast<int>(_quoting),
@@ -379,11 +379,11 @@ status read_response_file(
 // std::bad_alloc.
 inline
 std::string quote_word(
-    const text&    _word,
-    quoting::value _quoting
+    const DText&    _word,
+    DQuoting::value _quoting
 )
 {
-    internal::scratch written;
+    internal::DScratch written;
     const int         result = d_arg_quote_word(_word,
                                                 static_cast<int>(_quoting),
                                                 written.get());
@@ -395,11 +395,11 @@ std::string quote_word(
 
 inline
 std::pair<std::string, std::string> split_program_name(
-    const text& _line
+    const DText& _line
 )
 {
-    internal::scratch   name;
-    ::dj_pack_text       rest   = text();
+    internal::DScratch   name;
+    ::dj_pack_text       rest   = DText();
     const int           result = d_arg_split_program_name(_line,
                                                           name.get(),
                                                           &rest);
@@ -408,7 +408,7 @@ std::pair<std::string, std::string> split_program_name(
 
     return (result == D_ARG_OK)
            ? std::pair<std::string, std::string>(name.str(),
-                                                 text(rest).str())
+                                                 DText(rest).str())
            : std::pair<std::string, std::string>();
 }
 
@@ -425,7 +425,7 @@ std::string narrow(
     std::size_t    _length
 )
 {
-    internal::scratch written;
+    internal::DScratch written;
     const int         result = d_arg_utf8_from_wide(_text,
                                                     _length,
                                                     written.get());
@@ -460,7 +460,7 @@ std::string narrow(
 // not convert, or into the caller's.
 inline
 std::wstring widen(
-    const text& _text
+    const DText& _text
 )
 {
     std::wstring wide;
@@ -477,17 +477,17 @@ std::wstring widen(
     std::size_t _length
 )
 {
-    return widen(text(_text,
+    return widen(DText(_text,
                       _length));
 }
 
 inline
-status widen(
-    const text&   _text,
+DStatus widen(
+    const DText&   _text,
     std::wstring& _out
 )
 {
-    return status(internal::widen_text(_text,
+    return DStatus(internal::widen_text(_text,
                                        _out));
 }
 
@@ -536,10 +536,10 @@ const char* internal::DOwnedStrings::operator[](
 // by swap when it is empty, else into a copy that replaces it, so that a
 // std::bad_alloc on the way leaves it as it was.
 inline
-status internal::append_strings(
+DStatus internal::append_strings(
     int                       _status,
     const DOwnedStrings&      _words,
-    const scratch&            _described,
+    const DScratch&            _described,
     std::vector<std::string>& _out,
     std::string*              _error
 )
@@ -554,7 +554,7 @@ status internal::append_strings(
     // a failure leaves the vector as it was
     if (_status != D_ARG_OK)
     {
-        return status(_status);
+        return DStatus(_status);
     }
 
     std::vector<std::string> words;
@@ -584,7 +584,7 @@ status internal::append_strings(
         _out.swap(combined);
     }
 
-    return status();
+    return DStatus();
 }
 
 }  // namespace cli

@@ -1,113 +1,94 @@
 /*******************************************************************************
 * djinterp [container]                            container_transform_traits.hpp
 *
-*   The Transformability axis: whether a container may be TRANSFORMED -
-* rewritten
-* position by position by a map on its element type, every element replaced by
-* its
-* image - and what of its anatomy survives.  Transformability is the twin of
-* Filterability: the same composite alignment of a READ capability
-* (iterability,
-* to visit each element) and a BUILD capability (mutability, to gather the
-* images),
-* exercised now over a map f : tau -> sigma rather than a predicate.
-*
-*   A type is TRANSFORMABLE when mapping is closed up to its element type -
-* the
+* The transformability axis: whether a container maps, and what survives.
+*   The Transformability axis: whether a container may be transformed -
+* rewritten position by position by a map on its element type, every element
+* replaced by its image - and what of its anatomy survives. Transformability is
+* the twin of Filterability: the same composite alignment of a read capability
+* (iterability, to visit each element) and a build capability (mutability, to
+* gather the images), exercised now over a map f : tau -> sigma rather than a
+* predicate.
+*   A type is transformable when mapping is closed up to its element type - the
 * image is a container of its shape over sigma (its own type when sigma = tau,
-* its
-* constructor rebound to sigma otherwise), which needs both read and build. A
-* type
-* that can be read but not grown is a TRANSFORM SOURCE only: it feeds a
-* mapping
-* whose result is built in another type.  The STRATEGY names the strongest
-* realization the type's iterability grants (native, indexed, bidirectional,
-* forward, external); the STAGE names when a mapping may run (compile-time, as
-* a
-* functional transformation, or runtime).
-*
-*   The weight of the axis is PRESERVATION, and it is the exact complement of
-* selection's.  Because mapping keeps every position and its arrangement but
-* REWRITES the value at it, it preserves the value-INDEPENDENT anatomy and may
-* break the value-DEPENDENT: arrangement (order, structure) carries over, and
-* size
-* is preserved entirely - both the capacity CEILING and any capacity FLOOR,
-* since
-* no count changes - while sortedness need not survive (a map may invert an
-* order)
-* and uniqueness need not survive (a non-injective map may collide distinct
-* values). Selection keeps sortedness and uniqueness but breaks the floor;
-* mapping
-* keeps the floor but breaks sortedness and uniqueness. Each keeps what the
-* other
-* drops.
-*
+* its constructor rebound to sigma otherwise), which needs both read and build.
+* A type that can be read but not grown is a transform source only: it feeds a
+* mapping whose result is built in another type. The strategy names the
+* strongest realization the type's iterability grants (native, indexed,
+* bidirectional, forward, external); the stage names when a mapping may run
+* (compile-time, as a functional transformation, or runtime).
+*   The weight of the axis is preservation, and it is the exact complement of
+* selection's. Because mapping keeps every position and its arrangement but
+* rewrites the value at it, it preserves the value-independent anatomy and may
+* break the value-dependent: arrangement (order, structure) carries over, and
+* size is preserved entirely - both the capacity ceiling and any capacity floor,
+* since no count changes - while sortedness need not survive (a map may invert
+* an order) and uniqueness need not survive (a non-injective map may collide
+* distinct values). Selection keeps sortedness and uniqueness but breaks the
+* floor; mapping keeps the floor but breaks sortedness and uniqueness. Each
+* keeps what the other drops.
 *   These preservation traits are read of a container: arrangement gives
-* transform_preserves_order = is_ordered (the result is ordered when the
-* source is);
-* size gives ceiling AND floor preserved, unconditionally; and sortedness and
-* uniqueness are unconditionally NOT preserved, since the type cannot
-* constrain an
-* arbitrary map to be monotone or injective.
-*
-*   RESULT TYPE. transform_result_type<C, Sigma> is the container a mapping
-* into
-* Sigma builds. Where C is a simple element-parametric constructor it is
-* rebound
+* transform_preserves_order = is_ordered (the result is ordered when the source
+* is); size gives ceiling and floor preserved, unconditionally; and sortedness
+* and uniqueness are unconditionally not preserved, since the type cannot
+* constrain an arbitrary map to be monotone or injective.
+*   Result type. transform_result_type<C, Sigma> is the container a mapping into
+* Sigma builds. Where C is a simple element-parametric constructor it is rebound
 * by rebind_element (its first type argument replaced by Sigma); otherwise - a
-* standard container, whose allocator is coupled to its element type, or a
-* non type-pack template such as a fixed array - a std::vector<Sigma> is
-* offered
-* instead. rebind is confined to this result helper ON PURPOSE: the
-* capability,
-* strategy, stage, and preservation traits reason about the container alone
-* and
+* standard container, whose allocator is coupled to its element type, or a non
+* type-pack template such as a fixed array - a std::vector<Sigma> is offered
+* instead. rebind is confined to this result helper on purpose: the capability,
+* strategy, stage, and preservation traits reason about the container alone and
 * never form a rebound type, so an element type that cannot be safely rebound
-* costs
-* only the precision of the result, never the axis. (This mirrors functor.hpp,
-* which likewise keeps rebind out of the functor protocol, mapped result types
-* being function-dependent.)
+* costs only the precision of the result, never the axis. (This mirrors
+* functor.hpp, which likewise keeps rebind out of the functor protocol, mapped
+* result types being function-dependent.)
+*   Portability. C++11 baseline; `_v` companions degrade with the language, as
+* elsewhere.
+*   Note (stage source). The stage mirrors filter's is_compile_time(...) form
+* but reads the compile-time lifetime from the meta-level lifetime_of rather
+* than the container-trait container_lifetime, because
+* constexpr_container_traits.hpp cannot at present be included alongside
+* iterator_category_traits.hpp (the two iterator-category layers define
+* overlapping symbols). The two classifiers agree on every container tested;
+* swapping in container_lifetime is a one-line change once that overlap is
+* reconciled.
 *
-*   PORTABILITY:
-*   C++11 baseline; `_v` companions degrade with the language, as elsewhere.
+* HOW TO USE
+* ----------
+*   Include it and ask is_container_transformable, is_transform_source,
+* has_native_transform, transform_stage_of and the transform_preserves_* traits,
+* or name the image with transform_result_type_t<C, Sigma>.
 *
-*   NOTE (stage source). The stage mirrors filter's is_compile_time(...) form
-* but
-* reads the compile-time lifetime from the meta-level lifetime_of rather than
-* the
-* container-trait container_lifetime, because constexpr_container_traits.hpp
-* cannot
-* at present be included alongside iterator_category_traits.hpp (the two
-* iterator-
-* category layers define overlapping symbols). The two classifiers agree on
-* every
-* container tested; swapping in container_lifetime is a one-line change once
-* that
-* overlap is reconciled.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*            container_transform_traits.hpp
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/container_transform_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.02
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Capability detection
+1.  CAPABILITY DETECTION
     --------------------
-2.  Strategy (the realization)
+2.  STRATEGY (the realization)
     --------------------------
-3.  Stage (when a mapping may run)
+3.  STAGE (when a mapping may run)
     ------------------------------
-4.  Preservation (the weight of the axis)
+4.  PRESERVATION (the weight of the axis)
     -------------------------------------
-5.  Result type and element rebind
+5.  RESULT TYPE AND ELEMENT REBIND
     ------------------------------
-6.  Combined classification
+6.  COMBINED CLASSIFICATION
     -----------------------
 */
 
@@ -121,25 +102,33 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <type_traits>  // std::true_type, std::false_type
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"                       // framework root
-#include "../../meta/trait_detect.hpp"              // D_VOID_T, D_TYPE_TRAIT_VALUE_BOOL
-#include "../../meta/lifetime.hpp"                  // lifetime_of, is_compile_time (stage)
-#include "./iterable_container_traits.hpp"          // is_iterable_container (read)
-#include "./element_relation_traits.hpp"            // element_type_of_t, has_element_type_helper (read)
-#include "./read_write_container_traits.hpp"        // build_capable_helper (build)
-#include "../iterator/iterator_category_traits.hpp"           // data accessor + iterator category
-#include "./ordered_container_traits.hpp"                 // is_ordered_container (order)
+#include "../../djinterp.hpp"                        // framework root
+#include "../../meta/trait_detect.hpp"               // D_VOID_T,
+                                                     // D_TYPE_TRAIT_VALUE_BOOL
+#include "../../meta/lifetime.hpp"                   // lifetime_of,
+                                                     // is_compile_time (stage)
+#include "./iterable_container_traits.hpp"           // is_iterable_container
+                                                     // (read)
+#include "./element_relation_traits.hpp"             // element_type_of_t,
+                                                     // has_element_type_helper
+                                                     // (read)
+#include "./read_write_container_traits.hpp"         // build_capable_helper
+                                                     // (build)
+#include "../iterator/iterator_category_traits.hpp"  // data accessor + iterator
+                                                     // category
+#include "./ordered_container_traits.hpp"            // is_ordered_container
+                                                     // (order)
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Capability detection
+// 1.  CAPABILITY DETECTION
 //==============================================================================
 
 NS_INTERNAL
@@ -152,7 +141,8 @@ NS_INTERNAL
     //   helper: the container exposes its own transform(map) primitive, taking
     // a value_type(const value_type&) map (the element-preserving
     // representative).
-    template<typename Container, typename = void>
+    template<typename Container,
+             typename = void>
     struct native_transform_helper : std::false_type {};
     template<typename Container>
     struct native_transform_helper<Container,
@@ -212,7 +202,7 @@ D_TYPE_TRAIT_VALUE_BOOL(has_native_transform)
 
 
 //==============================================================================
-// 2.  Strategy (the realization)
+// 2.  STRATEGY (the realization)
 //==============================================================================
 
 // DTransformStrategy
@@ -231,7 +221,8 @@ enum class DTransformStrategy
 // transform_strategy_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
-const char* transform_strategy_name(
+const char*
+transform_strategy_name(
     DTransformStrategy _s
 ) noexcept
 {
@@ -245,9 +236,8 @@ const char* transform_strategy_name(
 
 // DContainerTransformStrategy
 //   trait: the mapping strategy for a container - native first, then a
-// source-only
-// container maps externally, and a transformable one by the strongest category
-// its iterator grants (indexed, bidirectional, forward).
+// source-only container maps externally, and a transformable one by the
+// strongest category its iterator grants (indexed, bidirectional, forward).
 template<typename Type>
 struct DContainerTransformStrategy
 {
@@ -282,7 +272,7 @@ public:
 
 
 //==============================================================================
-// 3.  Stage (when a mapping may run)
+// 3.  STAGE (when a mapping may run)
 //==============================================================================
 
 // DTransformStage
@@ -298,7 +288,8 @@ enum class DTransformStage
 
 // transform_stage_name
 constexpr
-const char* transform_stage_name(
+const char*
+transform_stage_name(
     DTransformStage _s
 ) noexcept
 {
@@ -338,7 +329,7 @@ public:
 
 
 //==============================================================================
-// 4.  Preservation (the weight of the axis)
+// 4.  PRESERVATION (the weight of the axis)
 //==============================================================================
 
 // transform_preserves_order
@@ -426,7 +417,7 @@ struct transform_preserves_uniqueness : std::false_type {};
 
 
 //==============================================================================
-// 5.  Result type and element rebind
+// 5.  RESULT TYPE AND ELEMENT REBIND
 //==============================================================================
 
 NS_INTERNAL
@@ -436,14 +427,16 @@ NS_INTERNAL
     // whose parameters are types - the shape rebind_element can act on.
     template<typename Container>
     struct is_type_pack_template_helper : std::false_type {};
-    template<template<typename...> class Tmpl, typename... Args>
+    template<template<typename...> class Tmpl,
+             typename...                 Args>
     struct is_type_pack_template_helper<Tmpl<Args...>> : std::true_type {};
 
     // has_allocator_helper
     //   helper: whether the container couples an allocator to its element type
     // - the mark of a standard container, whose first-argument rebind alone
     // would leave the allocator mistyped.
-    template<typename Container, typename = void>
+    template<typename Container,
+             typename = void>
     struct has_allocator_helper : std::false_type {};
     // has_allocator_helper specialization
     //   helper: the detected case - selected when the type declares the
@@ -456,7 +449,8 @@ NS_INTERNAL
     // rebind_element_impl
     //   helper: the container's constructor with its FIRST type argument
     // replaced by Sigma; void for a non type-pack template.
-    template<typename Container, typename Sigma>
+    template<typename Container,
+             typename Sigma>
     struct rebind_element_impl
     {
         using type = void;
@@ -510,22 +504,24 @@ NS_INTERNAL
     // std::vector of Sigma; a non-source has no result.
     template<typename Container,
              typename Sigma,
-             bool Source       = is_transform_source<Container>::value,
-             bool Rebindable   =
+             bool     Source     = is_transform_source<Container>::value,
+             bool     Rebindable =
                  internal::cleanly_rebindable_helper<Container>::value>
     struct transform_result_type_helper
     {
         using type = void;
     };
 
-    template<typename Container, typename Sigma>
+    template<typename Container,
+             typename Sigma>
     struct transform_result_type_helper<Container, Sigma, true, true>
     {
         using type =
             typename internal::rebind_element_impl<Container, Sigma>::type;
     };
 
-    template<typename Container, typename Sigma>
+    template<typename Container,
+             typename Sigma>
     struct transform_result_type_helper<Container, Sigma, true, false>
     {
         using type = std::vector<Sigma>;
@@ -554,7 +550,7 @@ using transform_result_type_t =
 
 
 //==============================================================================
-// 6.  Combined classification
+// 6.  COMBINED CLASSIFICATION
 //==============================================================================
 
 // DContainerTransformClass

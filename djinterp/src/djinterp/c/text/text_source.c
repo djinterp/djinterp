@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/text/text_source.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_source.h"  // corresponding header
 // std
@@ -20,7 +20,7 @@
 #include <stdlib.h>  // malloc, realloc, free
 #include <string.h>  // memcpy, memchr, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/dckdint.h"            // d_ckd_add, d_ckd_mul
+#include "../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
 #include "../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
 
 
@@ -53,8 +53,6 @@ d_internal_text_source_index(
     const size_t      total = _source->length;
     size_t            lines = 0u;
     size_t            at    = 0u;
-    size_t            bytes;
-    size_t            line;
 
     // each line runs to its newline, or to the end of the text
     while (at < total)
@@ -75,6 +73,7 @@ d_internal_text_source_index(
         return true;
     }
 
+    size_t bytes;  // filled before it is read
     if (d_ckd_mul(&bytes,
                   lines,
                   sizeof(size_t)))
@@ -89,15 +88,14 @@ d_internal_text_source_index(
         return false;
     }
 
+    size_t line = 0u;
     for (at = 0u, line = 0u; line < lines; ++line)
     {
-        const char* newline;
-
         _source->starts[line] = at;
-        newline = (const char*)memchr(text + at,
-                                      '\n',
-                                      total - at);
-        at      = (newline) ? (size_t)(newline - text) + 1u : total;
+        const char* newline = (const char*)memchr(text + at,
+                                                  '\n',
+                                                  total - at);
+        at = (newline) ? (size_t)(newline - text) + 1u : total;
     }
 
     return true;
@@ -153,9 +151,7 @@ d_text_source_new(
     size_t      _length
 )
 {
-    struct dj_text_source* source;
-    char*                  copy;
-    size_t                 bytes;
+    size_t bytes;  // filled before it is read
 
     // parameter validation first
     if ( ( (!_text) &&
@@ -167,7 +163,7 @@ d_text_source_new(
         return NULL;
     }
 
-    copy = (char*)malloc(bytes);
+    char* copy = (char*)malloc(bytes);
 
     if (!copy)
     {
@@ -181,10 +177,10 @@ d_text_source_new(
                _length);
     }
 
-    copy[_length] = '\0';
-    source        = d_internal_text_source_make(copy,
-                                                _length,
-                                                copy);
+    copy[_length]                 = '\0';
+    struct dj_text_source* source = d_internal_text_source_make(copy,
+                                                                _length,
+                                                                copy);
 
     if (!source)
     {
@@ -225,19 +221,18 @@ d_text_source_read(
     const char* _path
 )
 {
-    struct dj_text_source* source;
-    size_t                 length;
-    char* const            text = d_text_read(_path,
-                                              &length);
+    size_t      length;  // filled before it is read
+    char* const text = d_text_read(_path,
+                                   &length);
 
     if (!text)
     {
         return NULL;
     }
 
-    source = d_internal_text_source_make(text,
-                                         length,
-                                         text);
+    struct dj_text_source* source = d_internal_text_source_make(text,
+                                                                length,
+                                                                text);
 
     if (!source)
     {
@@ -311,9 +306,6 @@ d_text_source_line(
     size_t*                      _out_end
 )
 {
-    size_t start;
-    size_t end;
-
     // parameter validation first
     if ( (!_source)    ||
          (_line == 0u) ||
@@ -322,8 +314,9 @@ d_text_source_line(
         return false;
     }
 
-    start = _source->starts[_line - 1u];
+    size_t start = _source->starts[_line - 1u];
 
+    size_t end = 0u;
     if (_line < _source->lines)
     {
         end = _source->starts[_line] - 1u;
@@ -365,9 +358,6 @@ d_text_source_locate(
     size_t*                      _out_column
 )
 {
-    size_t line;
-    size_t column;
-
     // parameter validation first
     if ( (!_source) ||
          (_offset > _source->length) )
@@ -375,6 +365,8 @@ d_text_source_locate(
         return false;
     }
 
+    size_t line   = 0u;
+    size_t column = 0u;
     if ( (_source->lines == 0u) ||
          ( (_offset == _source->length) &&
            (_source->text[_offset - 1u] == '\n') ) )
@@ -431,18 +423,16 @@ d_text_read(
     size_t*     _out_length
 )
 {
-    FILE*  handle;
     size_t capacity = 4096u;
     size_t used     = 0u;
-    char*  text;
 
     if (_out_length)
     {
         *_out_length = 0u;
     }
 
-    handle = (_path) ? d_file_open_stream(_path,
-                                          "rb") : NULL;
+    FILE* handle = (_path) ? d_file_open_stream(_path,
+                                                "rb") : NULL;
 
     // a file that cannot be opened has no text
     if (!handle)
@@ -450,14 +440,10 @@ d_text_read(
         return NULL;
     }
 
-    text = (char*)malloc(capacity + 1u);
+    char* text = (char*)malloc(capacity + 1u);
 
     while (text)
     {
-        size_t grown;
-        size_t bytes;
-        char*  larger;
-
         used += fread(&text[used],
                       1u,
                       capacity - used,
@@ -475,6 +461,8 @@ d_text_read(
             break;
         }
 
+        size_t grown;  // filled before it is read
+        size_t bytes;  // filled before it is read
         if ( (d_ckd_mul(&grown,
                         capacity,
                         2u)) ||
@@ -488,8 +476,8 @@ d_text_read(
             break;
         }
 
-        larger = (char*)realloc(text,
-                                bytes);
+        char* larger = (char*)realloc(text,
+                                      bytes);
 
         if (!larger)
         {
@@ -607,9 +595,6 @@ d_text_write(
     size_t      _capacity
 )
 {
-    size_t span;
-    char*  part;
-
     // parameter validation first
     if ( (!_path) ||
          ( (!_text) &&
@@ -623,6 +608,7 @@ d_text_write(
         return false;
     }
 
+    size_t span;  // filled before it is read
     if (d_ckd_add(&span,
                   strlen(_path),
                   sizeof(".part")))
@@ -635,7 +621,7 @@ d_text_write(
         return false;
     }
 
-    part = (char*)malloc(span);
+    char* part = (char*)malloc(span);
 
     // the temporary's name needs room of its own
     if (!part)

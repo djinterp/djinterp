@@ -7,7 +7,7 @@
 * path:      /src/djinterp/c/functional/sequence.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/sequence.h"  // corresponding header
 // std
@@ -124,8 +124,8 @@ d_internal_sequence_sift(
  *
  * @param[in,out] _state    the seen-buffer state.
  * @param[in]     _element  the element to test.
- * @return A boolean value corresponding to either: - true, if the element had
- *         not been seen, or - false, if it had, or the state is unusable.
+ * @return `true` if the element had not been seen; `false` if it had, or the
+ *         state is unusable.
  */
 static
 bool

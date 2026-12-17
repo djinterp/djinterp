@@ -1,126 +1,90 @@
 /*******************************************************************************
 * djinterp [functional]                                            extractor.hpp
 *
-* First-class extractors / projections (C++).
-*   An extractor is a callable of signature `Target(const Source&)` that
-* reads ("projects") some feature out of a value. Comparators, accumulators,
-* and views all consume key functions; this module elevates those key
-* functions to first-class values with their own combinators: composition,
-* fan-out (produce a tuple), defaulting, predicate-gating, post-mapping,
-* and try-extract (exceptions captured into maybe<T>).
-*
-*   Where accumulators absorb a stream into a value and producers spin a
-* stream from nothing, an extractor reads a single value from a single
-* value. It is the smallest unit in the dataflow vocabulary: a read-only
-* "lens" over its source.
-*
+* Extractors: Target(const Source&) projections as values.
+*   An extractor is a callable of signature `Target(const Source&)` that reads
+* ("projects") some feature out of a value. Comparators, accumulators, and views
+* all consume key functions; this module elevates those key functions to
+* first-class values with their own combinators: composition, fan-out (produce a
+* tuple), defaulting, predicate-gating, post-mapping, and try-extract
+* (exceptions captured into maybe<T>).
+*   Where accumulators absorb a stream into a value and producers spin a stream
+* from nothing, an extractor reads a single value from a single value. It is the
+* smallest unit in the dataflow vocabulary: a read-only "lens" over its source.
 *   Every primitive helper carries D_CONSTEXPR, so an extractor built from
 * constexpr callables is itself usable in a constant expression. The
-* container-driving free functions at the bottom (extract_all,
-* extract_into_map, group_by_extractor) are runtime-only because the
-* containers they produce are not constexpr-allocatable in C++11; under
-* C++20 with constexpr <vector> and <map> they become constexpr too,
-* without source changes.
+* container-driving free functions at the bottom (extract_all, extract_into_map,
+* group_by_extractor) are runtime-only because the containers they produce are
+* not constexpr-allocatable in C++11; under C++20 with constexpr <vector> and
+* <map> they become constexpr too, without source changes.
 *
-* USAGE:
-*   struct person { std::string name; int age; std::string dept; };
+* HOW TO USE
+* ----------
+*   Include it and build extractors with the extractors:: factories (from_member
+* and the rest), combine them with then_extract, fanout, filtered and mapped,
+* and drive containers with extract_all and group_by_extractor.
+*     struct person { std::string name; int age; std::string dept; };
 *
-*   auto e_age  = extractors::from_member(&person::age);
-*   auto e_name = extractors::from_member(&person::name);
+*     auto e_age  = extractors::from_member(&person::age);
+*     auto e_name = extractors::from_member(&person::name);
 *
-*   int n = e_age(some_person);
+*     int n = e_age(some_person);
 *
-*   // composed: read p.name, then its length
-*   auto e_name_len =
-*       extractors::then_extract(e_name,
-*                                [](const std::string& s) { return s.size(); });
+*     // composed: read p.name, then its length
+*     auto e_name_len =
+*         extractors::then_extract(e_name,
+*                                  [](const std::string& s)
+*                                  { return s.size(); });
 *
-*   // fan-out: a (age, dept) tuple per person
-*   auto e_age_and_dept = extractors::fanout(e_age,
-*                                            extractors::from_member(
-*                                                &person::dept));
+*     // fan-out: a (age, dept) tuple per person
+*     auto e_age_and_dept = extractors::fanout(e_age,
+*                                              extractors::from_member(
+*                                                  &person::dept));
 *
-*   // safe extraction with predicate -> maybe<int>
-*   auto e_adult_age = extractors::filtered(e_age,
-*                                           [](int a) { return a >= 18; });
+*     // safe extraction with predicate -> maybe<int>
+*     auto e_adult_age = extractors::filtered(e_age,
+*                                             [](int a) { return a >= 18; });
 *
-*   // pipeline form
-*   auto pipeline_ext = extractors::from_member(&person::name)
-*                     | extractors::mapped([](const std::string& s)
-*                                          { return s.size(); });
+*     // pipeline form
+*     auto pipeline_ext = extractors::from_member(&person::name)
+*                       | extractors::mapped([](const std::string& s)
+*                                            { return s.size(); });
 *
-*   // container drivers
-*   auto names = extract_all(e_name, my_people);
-*   auto by_dept = group_by_extractor(
-*                      extractors::from_member(&person::dept),
-*                      my_people);
+*     // container drivers
+*     auto names = extract_all(e_name, my_people);
+*     auto by_dept = group_by_extractor(
+*                        extractors::from_member(&person::dept),
+*                        my_people);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/extractor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    INTERNAL EXTRACTOR HELPER CLASSES
-      ---------------------------------
-      1.    DIdentityHelper                       (return source unchanged)
-      2.    DConstantHelper                       (return stored value)
-      3.    DFunctionHelper                       (wrap arbitrary callable)
-      4.    DMemberHelper                         (pointer-to-data-member)
-      5.    index_helper                          (std::get<N>)
-      6.    DComposedHelper                       (e2(e1(x)))
-      7.    DFanout2Helper                        (tuple of two outputs)
-      8.    DFanout3Helper                        (tuple of three outputs)
-      9.    DMappedHelper                         (post-transform output)
-      10.   DFilteredHelper                       (predicate gate -> maybe)
-      11.   DGuardedHelper                        (source-side guard -> maybe)
-      12.   DDefaultedHelper                      (replace nothing with default)
-      13.   DTryHelper                            (catch -> maybe)
-      14.   DThenExtractAdapter                  (pipeline RHS)
-      15.   DMappedAdapter                        (pipeline RHS)
-      16.   DFilteredAdapter                      (pipeline RHS)
-
-II.   FACTORIES (namespace extractors)
-      --------------------------------
-      1.    make_identity<Source>()
-      2.    constant(value)
-      3.    from_function(fn)
-      4.    from_member(memptr)
-      5.    from_index<N>()
-      6.    then_extract(inner, outer)            (also single-arg adapter form)
-      7.    fanout(e1, e2) / fanout(e1, e2, e3)
-      8.    mapped(e, fn)                         (also single-arg adapter form)
-      9.    filtered(e, p)                        (also single-arg adapter form)
-      10.   guarded(e, guard_on_source)
-      11.   defaulted(maybe_extractor, default)
-      12.   try_extract(e)
-
-III.  PIPELINE OPERATORS
-      ------------------
-      1.    operator|(extractor, DThenExtractAdapter)
-      2.    operator|(extractor, DMappedAdapter)
-      3.    operator|(extractor, DFilteredAdapter)
-
-IV.   CONTAINER DRIVERS  (runtime-only)
-      ---------------------------------
-      1.    extract_all(e, container)             -> vector<Target>
-      2.    extract_first(e, container)           -> maybe<Target>
-      3.    extract_unique(e, container)          -> vector<Target>
-      4.    extract_into_map(key_e, value_e, c)   -> map<Key, Value>
-      5.    group_by_extractor(e, container)      -> map<Key, vector<Source>>
-
-V.    STRUCTURAL TRAITS & CONCEPTS
-      ----------------------------
-      1.    is_extractor<Fn, Source>            (unary, non-void result)
-      2.    extractor_result_t<Fn, Source>      (decayed result type)
-      3.    is_maybe<Type>                        (is a maybe<T> specialization)
-      4.    is_maybe_extractor<Fn, Source>      (extractor yielding maybe<T>)
-      5.    *_v aliases  (C++14)                   (variable-template shorthands)
-      6.    extractor_c / maybe_extractor_c (C++20) (concept parallels)
+1.  INTERNAL EXTRACTOR HELPER CLASSES
+    ---------------------------------
+2.  FACTORIES
+    ---------
+3.  PIPELINE OPERATORS
+    ------------------
+4.  CONTAINER DRIVERS  (runtime-only)
+    ---------------------------------
+5.  STRUCTURAL TRAITS & CONCEPTS
+    ----------------------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_EXTRACTOR_HPP
@@ -129,21 +93,22 @@ V.    STRUCTURAL TRAITS & CONCEPTS
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
 // only where something needs it.
-#include "../../env/env.h"  // D_ENV_LANG_*
+#include "../../env/env.h"            // D_ENV_LANG_*
+#include "../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <iterator>
-#include <map>
-#include <tuple>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <iterator>     // std::begin, std::end
+#include <map>          // std::map
+#include <tuple>        // std::get, std::make_tuple, std::tuple
+#include <type_traits>  // std::decay, std::is_void, std::is_same
+#include <utility>      // std::forward, std::declval
+#include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // clean
-#include "./maybe.hpp"
+#include "./maybe.hpp"               // DMaybe, just, nothing, is_maybe
 
 
 NS_DJINTERP
@@ -163,9 +128,10 @@ NS_DJINTERP
 // no source change.  is_maybe / is_maybe_v are reused from maybe.hpp here, not
 // redefined.
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    INTERNAL EXTRACTOR HELPER CLASSES                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  INTERNAL EXTRACTOR HELPER CLASSES
+//==============================================================================
 
 NS_INTERNAL
 
@@ -316,7 +282,9 @@ NS_INTERNAL
         D_CONSTEXPR
         auto operator()(
             const Source& _value
-        ) const -> decltype( std::declval<const Outer&>()( std::declval<const Inner&>()(_value)))
+        ) const
+        -> decltype(
+            std::declval<const Outer&>()( std::declval<const Inner&>()(_value)))
         {
             return m_outer(m_inner(_value));
         }
@@ -349,7 +317,12 @@ NS_INTERNAL
         D_CONSTEXPR
         auto operator()(
             const Source& _value
-        ) const -> std::tuple< typename std::decay< decltype(std::declval<const Extractor1&>()(_value)) >::type, typename std::decay< decltype(std::declval<const Extractor2&>()(_value)) >::type>
+        ) const
+        -> std::tuple<
+            typename std::decay<
+                decltype(std::declval<const Extractor1&>()(_value))>::type,
+            typename std::decay<
+                decltype(std::declval<const Extractor2&>()(_value))>::type>
         {
             return std::make_tuple(m_e1(_value), m_e2(_value));
         }
@@ -389,7 +362,14 @@ NS_INTERNAL
         D_CONSTEXPR
         auto operator()(
             const Source& _value
-        ) const -> std::tuple< typename std::decay< decltype(std::declval<const Extractor1&>()(_value)) >::type, typename std::decay< decltype(std::declval<const Extractor2&>()(_value)) >::type, typename std::decay< decltype(std::declval<const Extractor3&>()(_value)) >::type>
+        ) const
+        -> std::tuple<
+            typename std::decay<
+                decltype(std::declval<const Extractor1&>()(_value))>::type,
+            typename std::decay<
+                decltype(std::declval<const Extractor2&>()(_value))>::type,
+            typename std::decay<
+                decltype(std::declval<const Extractor3&>()(_value))>::type>
         {
             return std::make_tuple(m_e1(_value),
                                    m_e2(_value),
@@ -428,7 +408,10 @@ NS_INTERNAL
         D_CONSTEXPR
         auto operator()(
             const Source& _value
-        ) const -> decltype( std::declval<const MapFn&>()( std::declval<const Extractor&>()(_value)))
+        ) const
+        -> decltype(
+            std::declval<const MapFn&>()(
+                std::declval<const Extractor&>()(_value)))
         {
             return m_fn(m_e(_value));
         }
@@ -451,7 +434,8 @@ NS_INTERNAL
     public:
         template<typename EFwd,
                  typename PFwd>
-        D_CONSTEXPR DFilteredHelper(
+        D_CONSTEXPR
+        DFilteredHelper(
             EFwd&& _e,
             PFwd&& _pred
         )
@@ -463,7 +447,10 @@ NS_INTERNAL
         D_CONSTEXPR
         auto operator()(
             const Source& _value
-        ) const -> DMaybe<typename std::decay< decltype(std::declval<const Extractor&>()(_value)) >::type>
+        ) const
+        -> DMaybe<
+            typename std::decay<
+                decltype(std::declval<const Extractor&>()(_value))>::type>
         {
             using extracted_t = typename std::decay<
                 decltype(m_e(_value))>::type;
@@ -491,7 +478,8 @@ NS_INTERNAL
     public:
         template<typename EFwd,
                  typename GFwd>
-        D_CONSTEXPR DGuardedHelper(
+        D_CONSTEXPR
+        DGuardedHelper(
             EFwd&& _e,
             GFwd&& _guard
         )
@@ -503,7 +491,10 @@ NS_INTERNAL
         D_CONSTEXPR
         auto operator()(
             const Source& _value
-        ) const -> DMaybe<typename std::decay< decltype(std::declval<const Extractor&>()(_value)) >::type>
+        ) const
+        -> DMaybe<
+            typename std::decay<
+                decltype(std::declval<const Extractor&>()(_value))>::type>
         {
             using extracted_t = typename std::decay<
                 decltype(m_e(_value))>::type;
@@ -574,8 +565,12 @@ NS_INTERNAL
         template<typename Source>
         auto operator()(
             const Source& _value
-        ) const -> DMaybe<typename std::decay< decltype(std::declval<const Extractor&>()(_value)) >::type>
+        ) const
+        -> DMaybe<
+            typename std::decay<
+                decltype(std::declval<const Extractor&>()(_value))>::type>
         {
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
             using extracted_t = typename std::decay<
                 decltype(m_e(_value))>::type;
 
@@ -587,6 +582,10 @@ NS_INTERNAL
             {
                 return nothing<extracted_t>();
             }
+#else
+            // without exceptions the extractor cannot fail by throwing
+            return just(m_e(_value));
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
         }
 
     private:
@@ -689,9 +688,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   FACTORIES                                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  FACTORIES
+//==============================================================================
 
 // make_identity
 //   function: returns an extractor that yields its source
@@ -699,7 +699,9 @@ NS_END  // internal
 // higher-order constructions (e.g. fanout(make_identity<T>(), e)
 // for "the source itself plus a derived feature").
 template<typename Source>
-D_NODISCARD D_CONSTEXPR internal::DIdentityHelper<Source> make_identity()
+D_NODISCARD D_CONSTEXPR
+internal::DIdentityHelper<Source>
+make_identity()
 {
     return internal::DIdentityHelper<Source>{};
 }
@@ -707,14 +709,16 @@ D_NODISCARD D_CONSTEXPR internal::DIdentityHelper<Source> make_identity()
 // constant
 //   function: returns an extractor that ignores its source
 // and always yields the supplied value. The source type is
-// erased; the same constant extractor can be applied to any
-// input.
+// erased; the same constant extractor can be applied to any input.
 template<typename Target>
-D_NODISCARD D_CONSTEXPR internal::DConstantHelper<typename std::decay<Target>::type> constant(
+D_NODISCARD D_CONSTEXPR
+internal::DConstantHelper<typename std::decay<Target>::type>
+constant(
     Target&& _value
 )
 {
-    return internal::DConstantHelper<typename std::decay<Target>::type>(std::forward<Target>(_value));
+    return internal::DConstantHelper<typename std::decay<Target>::type>(
+        std::forward<Target>(_value));
 }
 
 // from_function
@@ -723,11 +727,14 @@ D_NODISCARD D_CONSTEXPR internal::DConstantHelper<typename std::decay<Target>::t
 // and combinators below. The callable is stored by value
 // (decayed), preserving constexpr-ability.
 template<typename Fn>
-D_NODISCARD D_CONSTEXPR internal::DFunctionHelper<typename std::decay<Fn>::type> from_function(
+D_NODISCARD D_CONSTEXPR
+internal::DFunctionHelper<typename std::decay<Fn>::type>
+from_function(
     Fn&& _fn
 )
 {
-    return internal::DFunctionHelper<typename std::decay<Fn>::type>(std::forward<Fn>(_fn));
+    return internal::DFunctionHelper<typename std::decay<Fn>::type>(
+                                         std::forward<Fn>(_fn));
 }
 
 // from_member
@@ -736,8 +743,10 @@ D_NODISCARD D_CONSTEXPR internal::DFunctionHelper<typename std::decay<Fn>::type>
 //
 //   Example: extractors::from_member(&person::age)
 template<typename Class,
-            typename Member>
-D_NODISCARD D_CONSTEXPR internal::DMemberHelper<Class, Member> from_member(
+         typename Member>
+D_NODISCARD D_CONSTEXPR
+internal::DMemberHelper<Class, Member>
+from_member(
     Member Class::* _member_ptr
 )
 {
@@ -751,7 +760,9 @@ D_NODISCARD D_CONSTEXPR internal::DMemberHelper<Class, Member> from_member(
 // parameter so the result type can be computed at compile
 // time.
 template<std::size_t N>
-D_NODISCARD D_CONSTEXPR internal::index_helper<N> from_index()
+D_NODISCARD D_CONSTEXPR
+internal::index_helper<N>
+from_index()
 {
     return internal::index_helper<N>{};
 }
@@ -763,8 +774,9 @@ D_NODISCARD D_CONSTEXPR internal::index_helper<N> from_index()
 // stages are first-class extractors rather than a post-
 // transformation function.
 template<typename Inner,
-            typename Outer>
-D_NODISCARD D_CONSTEXPR internal::DComposedHelper<typename std::decay<Inner>::type,
+         typename Outer>
+D_NODISCARD D_CONSTEXPR internal::DComposedHelper<typename std::decay<
+    Inner>::type,
                             typename std::decay<Outer>::type>
 then_extract(
     Inner&& _inner,
@@ -783,7 +795,9 @@ then_extract(
 // `inner | then_extract(outer)` composes the two. Overload
 // resolution picks this form when no inner is supplied.
 template<typename Outer>
-D_NODISCARD D_CONSTEXPR internal::DThenExtractAdapter<typename std::decay<Outer>::type> then_extract(
+D_NODISCARD D_CONSTEXPR
+internal::DThenExtractAdapter<typename std::decay<Outer>::type>
+then_extract(
     Outer&& _outer
 )
 {
@@ -796,7 +810,7 @@ D_NODISCARD D_CONSTEXPR internal::DThenExtractAdapter<typename std::decay<Outer>
 //   function: builds an extractor that applies two extractors
 // to the same source and yields a std::tuple<T1, T2>.
 template<typename E1,
-            typename E2>
+         typename E2>
 D_NODISCARD D_CONSTEXPR internal::DFanout2Helper<typename std::decay<E1>::type,
                             typename std::decay<E2>::type>
 fanout(
@@ -816,8 +830,8 @@ fanout(
 // std::tuple<T1, T2, T3>. Wider arities can be assembled by
 // nesting; the tuples will nest accordingly.
 template<typename E1,
-            typename E2,
-            typename E3>
+         typename E2,
+         typename E3>
 D_NODISCARD D_CONSTEXPR internal::DFanout3Helper<typename std::decay<E1>::type,
                             typename std::decay<E2>::type,
                             typename std::decay<E3>::type>
@@ -843,8 +857,9 @@ fanout(
 // is a plain lambda; `then_extract` reads better when both
 // stages are first-class extractors.
 template<typename Extractor,
-            typename Fn>
-D_NODISCARD D_CONSTEXPR internal::DMappedHelper<typename std::decay<Extractor>::type,
+         typename Fn>
+D_NODISCARD D_CONSTEXPR internal::DMappedHelper<typename std::decay<
+    Extractor>::type,
                         typename std::decay<Fn>::type>
 mapped(
     Extractor&& _e,
@@ -861,7 +876,9 @@ mapped(
 // mapped (single-arg, adapter form)
 //   function: pipeline form for `e | mapped(f)`.
 template<typename Fn>
-D_NODISCARD D_CONSTEXPR internal::DMappedAdapter<typename std::decay<Fn>::type> mapped(
+D_NODISCARD D_CONSTEXPR
+internal::DMappedAdapter<typename std::decay<Fn>::type>
+mapped(
     Fn&& _fn
 )
 {
@@ -876,8 +893,9 @@ D_NODISCARD D_CONSTEXPR internal::DMappedAdapter<typename std::decay<Fn>::type> 
 // extractor produces maybe<T>; nothing is returned when the
 // predicate is false.
 template<typename Extractor,
-            typename Predicate>
-D_NODISCARD D_CONSTEXPR internal::DFilteredHelper<typename std::decay<Extractor>::type,
+         typename Predicate>
+D_NODISCARD D_CONSTEXPR internal::DFilteredHelper<typename std::decay<
+    Extractor>::type,
                             typename std::decay<Predicate>::type>
 filtered(
     Extractor&& _e,
@@ -894,7 +912,9 @@ filtered(
 // filtered (single-arg, adapter form)
 //   function: pipeline form for `e | filtered(p)`.
 template<typename Predicate>
-D_NODISCARD D_CONSTEXPR internal::DFilteredAdapter<typename std::decay<Predicate>::type> filtered(
+D_NODISCARD D_CONSTEXPR
+internal::DFilteredAdapter<typename std::decay<Predicate>::type>
+filtered(
     Predicate&& _pred
 )
 {
@@ -909,8 +929,9 @@ D_NODISCARD D_CONSTEXPR internal::DFilteredAdapter<typename std::decay<Predicate
 // extracted value. Useful when the extractor itself is only
 // safe to invoke on sources passing the guard.
 template<typename Extractor,
-            typename Guard>
-D_NODISCARD D_CONSTEXPR internal::DGuardedHelper<typename std::decay<Extractor>::type,
+         typename Guard>
+D_NODISCARD D_CONSTEXPR internal::DGuardedHelper<typename std::decay<
+    Extractor>::type,
                             typename std::decay<Guard>::type>
 guarded(
     Extractor&& _e,
@@ -929,8 +950,9 @@ guarded(
 // total extractor by substituting a stored default whenever
 // the inner returns nothing. Inverse of filtered/guarded.
 template<typename Extractor,
-            typename Default>
-D_NODISCARD D_CONSTEXPR internal::DDefaultedHelper<typename std::decay<Extractor>::type,
+         typename Default>
+D_NODISCARD D_CONSTEXPR internal::DDefaultedHelper<typename std::decay<
+    Extractor>::type,
                             typename std::decay<Default>::type>
 defaulted(
     Extractor&& _e,
@@ -951,7 +973,8 @@ defaulted(
 // evaluation pre-C++26.
 template<typename Extractor>
 D_NODISCARD
-internal::DTryHelper<typename std::decay<Extractor>::type> try_extract(
+internal::DTryHelper<typename std::decay<Extractor>::type>
+try_extract(
     Extractor&& _e
 )
 {
@@ -960,9 +983,10 @@ internal::DTryHelper<typename std::decay<Extractor>::type> try_extract(
             std::forward<Extractor>(_e));
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  PIPELINE OPERATORS                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  PIPELINE OPERATORS
+//==============================================================================
 // The operator| overloads below are tightly constrained on the right-hand
 //   side to the three named adapter types, so they cannot conflict with
 //   the pipeline operators in view.hpp, comparator.hpp, monad.hpp, or any
@@ -973,7 +997,10 @@ internal::DTryHelper<typename std::decay<Extractor>::type> try_extract(
 // equivalent to then_extract(inner, outer).
 template<typename Inner,
          typename Outer>
-D_NODISCARD D_CONSTEXPR auto operator|(
+D_NODISCARD
+D_CONSTEXPR
+auto
+operator|(
     Inner&&                              _inner,
     internal::DThenExtractAdapter<Outer> _adapter
 ) -> decltype(_adapter.apply(std::forward<Inner>(_inner)))
@@ -985,7 +1012,10 @@ D_NODISCARD D_CONSTEXPR auto operator|(
 //   function: pipeline composition. Yields a DMappedHelper.
 template<typename Extractor,
          typename MapFn>
-D_NODISCARD D_CONSTEXPR auto operator|(
+D_NODISCARD
+D_CONSTEXPR
+auto
+operator|(
     Extractor&&                     _e,
     internal::DMappedAdapter<MapFn> _adapter
 ) -> decltype(_adapter.apply(std::forward<Extractor>(_e)))
@@ -998,7 +1028,10 @@ D_NODISCARD D_CONSTEXPR auto operator|(
 // which returns maybe<T>.
 template<typename Extractor,
          typename Predicate>
-D_NODISCARD D_CONSTEXPR auto operator|(
+D_NODISCARD
+D_CONSTEXPR
+auto
+operator|(
     Extractor&&                           _e,
     internal::DFilteredAdapter<Predicate> _adapter
 ) -> decltype(_adapter.apply(std::forward<Extractor>(_e)))
@@ -1006,9 +1039,10 @@ D_NODISCARD D_CONSTEXPR auto operator|(
     return _adapter.apply(std::forward<Extractor>(_e));
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   CONTAINER DRIVERS  (runtime-only)                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  CONTAINER DRIVERS  (runtime-only)
+//==============================================================================
 // The functions below build std::vector / std::map results, so they are
 //   inherently runtime in C++11/14/17.  Under C++20 with constexpr <vector>
 //   and <map> they participate in constant evaluation as well, without
@@ -1017,14 +1051,17 @@ D_NODISCARD D_CONSTEXPR auto operator|(
 
 // extract_all
 //   function: applies _e to every element of _container and
-// collects the extracted values into a std::vector in container
-// order.
+// collects the extracted values into a std::vector in container order.
 template<typename Extractor,
          typename Container>
-D_NODISCARD auto extract_all(
+D_NODISCARD
+auto
+extract_all(
     const Extractor& _e,
     const Container& _container
-) -> std::vector<typename std::decay< decltype(_e(*std::begin(_container))) >::type>
+)
+-> std::vector<
+    typename std::decay< decltype(_e(*std::begin(_container))) >::type>
 {
     using value_t = typename std::decay<
         decltype(_e(*std::begin(_container)))>::type;
@@ -1044,7 +1081,9 @@ D_NODISCARD auto extract_all(
 // at least one element; otherwise nothing.
 template<typename Extractor,
          typename Container>
-D_NODISCARD auto extract_first(
+D_NODISCARD
+auto
+extract_first(
     const Extractor& _e,
     const Container& _container
 ) -> DMaybe<typename std::decay< decltype(_e(*std::begin(_container))) >::type>
@@ -1069,10 +1108,14 @@ D_NODISCARD auto extract_first(
 // extract_into_map / group_by_extractor.
 template<typename Extractor,
          typename Container>
-D_NODISCARD auto extract_unique(
+D_NODISCARD
+auto
+extract_unique(
     const Extractor& _e,
     const Container& _container
-) -> std::vector<typename std::decay< decltype(_e(*std::begin(_container))) >::type>
+)
+-> std::vector<
+    typename std::decay< decltype(_e(*std::begin(_container))) >::type>
 {
     using value_t = typename std::decay<
         decltype(_e(*std::begin(_container)))>::type;
@@ -1109,11 +1152,16 @@ D_NODISCARD auto extract_unique(
 template<typename KeyExtractor,
          typename ValueExtractor,
          typename Container>
-D_NODISCARD auto extract_into_map(
+D_NODISCARD
+auto
+extract_into_map(
     const KeyExtractor&   _key_e,
     const ValueExtractor& _value_e,
     const Container&      _container
-) -> std::map<typename std::decay< decltype(_key_e(*std::begin(_container))) >::type, typename std::decay< decltype(_value_e(*std::begin(_container))) >::type>
+)
+-> std::map<
+    typename std::decay< decltype(_key_e(*std::begin(_container))) >::type,
+    typename std::decay< decltype(_value_e(*std::begin(_container))) >::type>
 {
     using key_t = typename std::decay<
         decltype(_key_e(*std::begin(_container)))>::type;
@@ -1137,12 +1185,18 @@ D_NODISCARD auto extract_into_map(
 // preserved within each value.
 template<typename Extractor,
          typename Container>
-D_NODISCARD auto group_by_extractor(
+D_NODISCARD
+auto
+group_by_extractor(
     const Extractor& _e,
     const Container& _container
-) -> std::map<typename std::decay< decltype(_e(*std::begin(_container))) >::type, std::vector<typename std::decay< decltype(*std::begin(_container)) >::type>>
+)
+-> std::map<
+    typename std::decay< decltype(_e(*std::begin(_container))) >::type,
+    std::vector<typename std::decay< decltype(*std::begin(_container)) >::type>>
 {
-    using key_t = typename std::decay<decltype(_e(*std::begin(_container)))>::type;
+    using key_t =
+        typename std::decay<decltype(_e(*std::begin(_container)))>::type;
     using val_t = typename std::decay<decltype(*std::begin(_container))>::type;
 
     std::map<key_t, std::vector<val_t>> result;
@@ -1155,9 +1209,10 @@ D_NODISCARD auto group_by_extractor(
     return result;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             V.    STRUCTURAL TRAITS & CONCEPTS                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  STRUCTURAL TRAITS & CONCEPTS
+//==============================================================================
 //   Compile-time structural detection for the shape this module produces and
 // consumes. An extractor is a unary callable Target(const Source&) reading
 // a feature out of a source; the partial forms (filtered / guarded /
@@ -1225,10 +1280,9 @@ using extractor_result_t = typename clean<
 //   trait: true when Fn is callable as (const Source&) with a non-void
 // result, i.e. it models the extractor contract Target(const Source&).
 // Every factory (make_identity, constant, from_function, from_member,
-// from_index)
-// and every combinator (then_extract, fanout, mapped, filtered, guarded,
-// defaulted, try_extract) yields a type that models is_extractor over its
-// source.
+// from_index) and every combinator (then_extract, fanout, mapped, filtered,
+// guarded, defaulted, try_extract) yields a type that models is_extractor over
+// its source.
 template<typename Fn,
          typename Source>
 struct is_extractor

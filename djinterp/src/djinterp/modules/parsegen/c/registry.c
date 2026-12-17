@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/parsegen/c/registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/registry.h"  // corresponding header
 // std
@@ -160,6 +160,60 @@ d_parsegen_registry_release(
     return;
 }
 
+#if (D_INTERNAL_PARSEGEN_REGISTRY_HEAP == 1)
+
+/**
+ * @brief Grows an owned stage table so one more stage fits.
+ *
+ * @param[in,out] _registry  the registry to grow.
+ * @return 0 on success; -1 when the registry does not own its table or the
+ *         reallocation was refused.
+ */
+static int
+d_parsegen_registry_internal_grow(
+    struct dj_parsegen_registry* _registry
+)
+{
+    void* const grown =
+        d_parse_grow(_registry->stages,
+                     &_registry->capacity,
+                     _registry->count + 1u,
+                     (uint32_t)sizeof(*_registry->stages),
+                     (_registry->flags &
+                      D_PARSEGEN_REGISTRY_OWNS_STAGES) != 0u);
+
+    // check if memory allocation was successful
+    if (!grown)
+    {
+        return -1;
+    }
+
+    _registry->stages = (struct dj_parsegen_stage*)grown;
+
+    return 0;
+}
+
+#else
+
+/**
+ * @brief Refuses to grow the stage table: without the registry's heap, a
+ *        registry holds what its caller's table holds.
+ *
+ * @param[in] _registry  the registry.
+ * @return -1.
+ */
+static int
+d_parsegen_registry_internal_grow(
+    struct dj_parsegen_registry* _registry
+)
+{
+    (void)_registry;
+
+    return -1;
+}
+
+#endif  // D_INTERNAL_PARSEGEN_REGISTRY_HEAP
+
 /*
 d_parsegen_registry_add
   Looks for the same kind and name first and overwrites that entry; otherwise
@@ -197,27 +251,10 @@ d_parsegen_registry_add(
     }
 
     // make room, or refuse
-    if (_registry->count >= _registry->capacity)
+    if ( (_registry->count >= _registry->capacity) &&
+         (d_parsegen_registry_internal_grow(_registry) != 0) )
     {
-#if (D_INTERNAL_PARSEGEN_REGISTRY_HEAP == 1)
-        void* const grown =
-            d_parse_grow(_registry->stages,
-                         &_registry->capacity,
-                         _registry->count + 1u,
-                         (uint32_t)sizeof(*_registry->stages),
-                         (_registry->flags &
-                          D_PARSEGEN_REGISTRY_OWNS_STAGES) != 0u);
-
-        // check if memory allocation was successful
-        if (!grown)
-        {
-            return -1;
-        }
-
-        _registry->stages = (struct dj_parsegen_stage*)grown;
-#else
         return -1;
-#endif  // D_INTERNAL_PARSEGEN_REGISTRY_HEAP
     }
 
     _registry->stages[_registry->count] = *_stage;

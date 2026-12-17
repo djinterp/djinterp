@@ -114,7 +114,7 @@
 * path:      /inc/djinterp/c/util/compress/compress_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -195,7 +195,8 @@ TABLE OF CONTENTS
 #include "../../../config/c/util/compress/cfg_compress.h"  // D_INTERNAL_COMPRESS_*
 #include "../sink_common.h"  // dj_pack_sink, dj_pack_text/bytes
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t, INT32_MIN
+#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
+                                                   // INT32_MIN
 
 
 //   cfg_qualifiers.h lets a project take ownership of the D_EXTERN_C family by

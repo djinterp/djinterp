@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/free/free_tests_monad.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp
@@ -34,7 +34,7 @@ tests_free_pure
 static
 bool tests_free_pure()
 {
-    const parse_result<int> r = run(dp::free_pure<int>(42), "abc");
+    const DParseResult<int> r = run(dp::free_pure<int>(42), "abc");
 
     return ( r.ok() &&
              (r.value() == 42) &&
@@ -50,7 +50,7 @@ tests_free_lift_match
 static
 bool tests_free_lift_match()
 {
-    const parse_result<char> r = run(dp::free_lift(atom_char('a')), "abc");
+    const DParseResult<char> r = run(dp::free_lift(atom_char('a')), "abc");
 
     return ( r.ok() &&
              (r.value() == 'a') &&
@@ -79,13 +79,13 @@ bool tests_free_bind_sequence()
 {
     struct then_b
     {
-        dp::free_parser<char, char> operator()(char) const
+        dp::DFreeParser<char, char> operator()(char) const
         {
             return dp::free_lift(atom_char('b'));
         }
     };
 
-    const parse_result<char> ok   = run(dp::free_bind(dp::free_lift(atom_char('a')), then_b()), "ab");
+    const DParseResult<char> ok   = run(dp::free_bind(dp::free_lift(atom_char('a')), then_b()), "ab");
     const bool               both = ok.ok() && (ok.value() == 'b') &&
                                     (run_pos(dp::free_bind(dp::free_lift(atom_char('a')), then_b()), "ab") == 2);
 
@@ -106,7 +106,7 @@ bool tests_free_bind_threading()
 {
     struct dbl
     {
-        dp::free_parser<int, char> operator()(int _x) const
+        dp::DFreeParser<int, char> operator()(int _x) const
         {
             return dp::free_pure<int>(_x * 2);
         }
@@ -126,7 +126,7 @@ bool tests_free_bind_uses_parsed_value()
 {
     struct code_of
     {
-        dp::free_parser<int, char> operator()(char _c) const
+        dp::DFreeParser<int, char> operator()(char _c) const
         {
             return dp::free_pure<int>(static_cast<int>(_c));
         }
@@ -146,20 +146,20 @@ bool tests_free_bind_nested()
 {
     struct then_c
     {
-        dp::free_parser<char, char> operator()(char) const
+        dp::DFreeParser<char, char> operator()(char) const
         {
             return dp::free_lift(atom_char('c'));
         }
     };
     struct then_bc
     {
-        dp::free_parser<char, char> operator()(char) const
+        dp::DFreeParser<char, char> operator()(char) const
         {
             return dp::free_bind(dp::free_lift(atom_char('b')), then_c());
         }
     };
 
-    const parse_result<char> r =
+    const DParseResult<char> r =
         run(dp::free_bind(dp::free_lift(atom_char('a')), then_bc()), "abc");
 
     return ( r.ok() &&
@@ -199,13 +199,13 @@ tests_lift_to_program_to_parser
 static
 bool tests_lift_to_program_to_parser()
 {
-    dp::parser<char, char> p =
+    dp::DParser<char, char> p =
         dp::to_parser<char, char>(dp::lift_to_program(atom_char('a')));
 
-    parse_state<char> st("a", 1, 0);
-    const parse_result<char> r = p.parse(st);
+    DParseState<char> st("a", 1, 0);
+    const DParseResult<char> r = p.parse(st);
 
-    return ( r.ok() && (r.value() == 'a') && (st.offset == 1) );
+    return ( r.ok() && (r.value() == 'a') && (st.m_offset == 1) );
 }
 
 /*
@@ -230,7 +230,7 @@ tests_free_default_fails
 static
 bool tests_free_default_fails()
 {
-    dp::free_parser<int, char> fp;
+    dp::DFreeParser<int, char> fp;
 
     return (!run(fp, "abc").ok());
 }

@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_captures.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.10.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -28,7 +28,7 @@ bool tests_captures_backtrack()
     const std::string D = "0123456789";
 
     // MARK ; [0-9]+ ; CAP #7 ; MATCH   (no end-of-input gate)
-    program p = { ins(MARK), ins(SET, -1, 0, D),
+    DProgram p = { ins(MARK), ins(SET, -1, 0, D),
                   ins(CHOICE, 5), ins(SET, -1, 0, D),
                   ins(COMMIT, 2), ins(CAP, 7),
                   ins(MATCH) };
@@ -38,11 +38,11 @@ bool tests_captures_backtrack()
 
     for (const expect& c : cases)
     {
-        pr::parse_state<char>     st(c.in.data(), c.in.size(), 0);
-        std::vector<capture>      caps;
+        pr::DParseState<char>     st(c.in.data(), c.in.size(), 0);
+        std::vector<DCapture>      caps;
         if (!run(st, p, peg_ops(), &caps))                         { return false; }
-        if ((caps.size() != 1) || (caps[0].tag != 7))              { return false; }
-        if (c.in.substr(caps[0].start, caps[0].end - caps[0].start) != c.want)
+        if ((caps.size() != 1) || (caps[0].m_tag != 7))              { return false; }
+        if (c.in.substr(caps[0].m_start, caps[0].m_end - caps[0].m_start) != c.want)
         {
             return false;
         }
@@ -58,24 +58,24 @@ bool tests_captures_generated()
     const std::string D = "0123456789";
     const std::string L = "abcdefghijklmnopqrstuvwxyz";
 
-    vp::ruleset g;
-    g.rules.push_back(vp::rule{ "S",
+    vp::DRuleset g;
+    g.m_rules.push_back(vp::DRule{ "S",
         { { vp::ref("Digits", false, 1) }, { vp::ref("Lowers", false, 2) } } });
-    g.rules.push_back(vp::rule{ "Digits", { { vp::cls(D), vp::cls(D, true) } } });
-    g.rules.push_back(vp::rule{ "Lowers", { { vp::cls(L), vp::cls(L, true) } } });
+    g.m_rules.push_back(vp::DRule{ "Digits", { { vp::cls(D), vp::cls(D, true) } } });
+    g.m_rules.push_back(vp::DRule{ "Lowers", { { vp::cls(L), vp::cls(L, true) } } });
 
-    vp::peg::program prog = vp::gen::compile(g);
+    vp::peg::DProgram prog = vp::gen::compile(g);
 
     struct expect { std::string in; int tag; std::string want; };
     const expect cases[] = { { "123", 1, "123" }, { "abc", 2, "abc" } };
 
     for (const expect& c : cases)
     {
-        pr::parse_state<char>         st(c.in.data(), c.in.size(), 0);
-        std::vector<vp::peg::capture> caps;
+        pr::DParseState<char>         st(c.in.data(), c.in.size(), 0);
+        std::vector<vp::peg::DCapture> caps;
         if (!vp::peg::run(st, prog, peg_ops(), &caps))             { return false; }
-        if ((caps.size() != 1) || (caps[0].tag != c.tag))         { return false; }
-        if (c.in.substr(caps[0].start, caps[0].end - caps[0].start) != c.want)
+        if ((caps.size() != 1) || (caps[0].m_tag != c.tag))         { return false; }
+        if (c.in.substr(caps[0].m_start, caps[0].m_end - caps[0].m_start) != c.want)
         {
             return false;
         }
@@ -93,40 +93,40 @@ bool tests_captures_trace()
     const std::string D = "0123456789";
     const std::string L = "abcdefghijklmnopqrstuvwxyz";
 
-    vp::ruleset g;
-    g.rules.push_back(vp::rule{ "S",
+    vp::DRuleset g;
+    g.m_rules.push_back(vp::DRule{ "S",
         { { vp::ref("Digits", false, 1) },
           { vp::ref("Lowers", false, 2) } } });
-    g.rules.push_back(vp::rule{ "Digits",
+    g.m_rules.push_back(vp::DRule{ "Digits",
         { { vp::cls(D), vp::cls(D, true) } } });
-    g.rules.push_back(vp::rule{ "Lowers",
+    g.m_rules.push_back(vp::DRule{ "Lowers",
         { { vp::cls(L), vp::cls(L, true) } } });
 
-    const vp::peg::program prog = vp::gen::compile(g);
+    const vp::peg::DProgram prog = vp::gen::compile(g);
     const std::string      in   = "abc";
 
     // a traced run: same answer as the default run, one line per dispatch
-    pr::parse_state<char>         st(in.data(), in.size(), 0);
-    std::vector<vp::peg::capture> caps;
+    pr::DParseState<char>         st(in.data(), in.size(), 0);
+    std::vector<vp::peg::DCapture> caps;
     std::vector<std::string>      trace;
-    vp::machine                   m;
-    m.trace = &trace;
+    vp::DMachine                   m;
+    m.m_trace = &trace;
 
     if (!vp::peg::run(m, st, prog, peg_ops(), &caps))
     {
         return false;
     }
 
-    if ( (static_cast<long>(trace.size()) != (m.steps + 1))    ||
+    if ( (static_cast<long>(trace.size()) != (m.m_steps + 1))    ||
          (trace.back().find("| MATCH") == std::string::npos) ||
-         (st.offset != in.size())                            ||
-         (m.ext != nullptr) )
+         (st.m_offset != in.size())                            ||
+         (m.m_ext != nullptr) )
     {
         return false;
     }
 
-    pr::parse_state<char>         plain(in.data(), in.size(), 0);
-    std::vector<vp::peg::capture> plain_caps;
+    pr::DParseState<char>         plain(in.data(), in.size(), 0);
+    std::vector<vp::peg::DCapture> plain_caps;
 
     if (!vp::peg::run(plain, prog, peg_ops(), &plain_caps))
     {
@@ -134,9 +134,9 @@ bool tests_captures_trace()
     }
 
     if ( (plain_caps.size() != caps.size())     ||
-         (plain_caps[0].tag != caps[0].tag)     ||
-         (plain_caps[0].start != caps[0].start) ||
-         (plain_caps[0].end != caps[0].end) )
+         (plain_caps[0].m_tag != caps[0].m_tag)     ||
+         (plain_caps[0].m_start != caps[0].m_start) ||
+         (plain_caps[0].m_end != caps[0].m_end) )
     {
         return false;
     }
@@ -157,18 +157,18 @@ bool tests_captures_trace()
     }
 
     // the step limit stops the run, fails it, and leaves the offset put
-    pr::parse_state<char> limited(in.data(), in.size(), 0);
-    vp::machine           short_machine;
-    short_machine.step_limit = 3;
+    pr::DParseState<char> limited(in.data(), in.size(), 0);
+    vp::DMachine           short_machine;
+    short_machine.m_step_limit = 3;
 
     if (vp::peg::run(short_machine, limited, prog, peg_ops()))
     {
         return false;
     }
 
-    return ( (limited.offset == 0)                  &&
-             (short_machine.error == "step limit") &&
-             (short_machine.steps == 3) );
+    return ( (limited.m_offset == 0)                  &&
+             (short_machine.m_error == "step limit") &&
+             (short_machine.m_steps == 3) );
 }
 
 }  // namespace testing

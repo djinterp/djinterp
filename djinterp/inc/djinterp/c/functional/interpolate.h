@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/c/functional/interpolate.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -310,8 +310,8 @@ d_interp_chain_init(
  * @param[in]  _key_length  its length in bytes.
  * @param[out] _out_value   receives the replacement on a hit.
  * @param[out] _out_length  receives its length on a hit.
- * @return A boolean value corresponding to either: - true, if some frame
- *         answered, or - false, if every frame missed. A miss is not an error.
+ * @return `true` if some frame answered; `false` if every frame missed. A miss
+ *         is not an error.
  */
 bool
 d_interp_chain_resolve(
@@ -350,8 +350,7 @@ d_interp_sink_init(
  * @param[in,out] _sink    the sink to append to.
  * @param[in]     _bytes   the bytes to append.
  * @param[in]     _length  how many.
- * @return A boolean value corresponding to either: - true, if every byte fit,
- *         or - false, if some or all overflowed.
+ * @return `true` if every byte fit; `false` if some or all overflowed.
  */
 bool
 d_interp_sink_append(
@@ -376,9 +375,8 @@ d_interp_sink_append(
  *                          every key misses.
  * @param[in,out] _sink     the output buffer.
  * @param[in,out] _report   receives what the pass observed; may be NULL.
- * @return A boolean value corresponding to either: - true, if the pass
- *         completed with nothing overflowing, or - false, if the sink
- *         overflowed or the parameters were unusable.
+ * @return `true` if the pass completed with nothing overflowing; `false` if the
+ *         sink overflowed or the parameters were unusable.
  */
 bool
 d_interpolate(

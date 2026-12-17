@@ -1,56 +1,68 @@
 /*******************************************************************************
 * djinterp [functional]                                                curry.hpp
 *
-* Function currying, uncurrying, and related combinators (C++).
-*   Provides type-safe, SFINAE-constrained currying for callables of any
-* arity. Unlike fixed-arity-only solutions, curry() auto-detects whether
-* enough arguments have been supplied and either invokes the function or
-* returns a new curried object awaiting more arguments.
-*   For callables whose arity cannot be inferred (e.g. overloaded
-* operator(), templates), curry_n<N>(f) takes an explicit arity.
-*   Complementary primitives are provided: identity, always (a.k.a.
-* constant), flip (swap first two arguments), uncurry (convert curried
-* form back to multi-argument), and never (constant-false predicate).
-*
-* USAGE:
-*   auto add = [](int a, int b, int c){ return a + b + c; };
-*   auto c   = curry(add);
-*   auto r1  = c(1)(2)(3);          // 6
-*   auto r2  = c(1, 2)(3);          // 6
-*   auto r3  = c(1, 2, 3);          // 6
-*
-*   // explicit arity (recommended for overloaded callables)
-*   auto cn  = curry_n<3>(add);
-*   auto r4  = cn(1)(2)(3);
-*
-*   // flip first two args
-*   auto sub      = [](int a, int b){ return a - b; };
-*   auto flipped  = flip(sub);
-*   flipped(3, 10);                 // 7  (10 - 3)
-*
-*   // constant
-*   auto five = always(5);
-*   five();                         // 5
-*   five(1, 2, "x");                // 5  (ignores all args)
-*
-*   DUAL-DOMAIN (compile-time + runtime): the curry helpers store the callable
+* Currying for callables of any arity, and its companions.
+*   Provides type-safe, SFINAE-constrained currying for callables of any arity.
+* Unlike fixed-arity-only solutions, curry() auto-detects whether enough
+* arguments have been supplied and either invokes the function or returns a new
+* curried object awaiting more arguments.
+*   For callables whose arity cannot be inferred (e.g. overloaded operator(),
+* templates), curry_n<N>(f) takes an explicit arity.
+*   Complementary primitives are provided: identity, always (a.k.a. constant),
+* flip (swap first two arguments), uncurry (convert curried form back to
+* multi-argument), and never (constant-false predicate).
+*   Dual-domain (compile-time + runtime): the curry helpers store the callable
 * and accumulated arguments by value (decayed) and every operator()/dispatch is
-* constexpr, forwarding without inspecting the operand domain.  With
-* carrier-callable functions (see core/meta/carrier.hpp) curry / curry_n / flip /
-* uncurry / always therefore FOLD AT COMPILE TIME over NTTP value carriers and
+* constexpr, forwarding without inspecting the operand domain. With
+* carrier-callable functions (see meta/carrier.hpp) curry / curry_n / flip /
+* uncurry / always therefore fold at compile time over NTTP value carriers and
 * type carriers, as well as running unchanged at runtime:
-*     curry_n<2>(addv)(val<3>)(val<4>)()       -> val_t<7>      (constexpr)
+*     curry_n<2>(addv)(val<3>)(val<4>)()        -> val_t<7>  (constexpr)
 *     curry(pair_fn)(type_c<int>)(type_c<char>) -> type_t<pair<int,char>>
-* (auto-curry invokes on the final argument; the explicit curry_n terminal is
-* invoked with a trailing () or via its implicit conversion to the result type.)
-* Section II adds the arity concepts to the module's predicate traits, which
+*   Auto-curry invokes on the final argument; the explicit curry_n terminal is
+* invoked with a trailing () or through its implicit conversion to the result
+* type.
+*   Section 2 adds the arity concepts to the module's predicate traits, which
 * are functional_common.hpp's (is_predicate and its arity forms).
+*
+* HOW TO USE
+* ----------
+*   Include it and curry(f), or curry_n<N>(f) where the arity cannot be read;
+* identity, always, flip, uncurry and never come with it.
+*     auto add = [](int a, int b, int c){ return a + b + c; };
+*     auto c   = curry(add);
+*     auto r1  = c(1)(2)(3);          // 6
+*     auto r2  = c(1, 2)(3);          // 6
+*     auto r3  = c(1, 2, 3);          // 6
+*
+*     // explicit arity (recommended for overloaded callables)
+*     auto cn  = curry_n<3>(add);
+*     auto r4  = cn(1)(2)(3);
+*
+*     // flip first two args
+*     auto sub      = [](int a, int b){ return a - b; };
+*     auto flipped  = flip(sub);
+*     flipped(3, 10);                 // 7  (10 - 3)
+*
+*     // constant
+*     auto five = always(5);
+*     five();                         // 5
+*     five(1, 2, "x");                // 5  (ignores all args)
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
+* C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/curry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -58,33 +70,16 @@ TABLE OF CONTENTS
 =================
 1.  INTERNAL MACHINERY
     ------------------
-    1.    index_seq / make_index_seq          (C++11 index_sequence fallback)
-    2.    apply_tuple                         (tuple-to-args invocation)
-    3.    DCurryHelper                        (variadic curry accumulator)
-    4.    curry_n_helper                      (fixed-arity curry accumulator)
-    5.    DFlipHelper                         (argument swap)
-    6.    DAlwaysHelper                       (constant function)
-    7.    DUncurryHelper                      (curried -> n-ary)
-2.  PREDICATE CONCEPTS                 (C++20; the traits are
-    ------------------                  functional_common.hpp's)
-    1.    nullary_predicate                   (arity-0 predicate)
-    2.    unary_predicate                     (arity-1 predicate)
-    3.    binary_predicate                    (arity-2 predicate)
+2.  PREDICATE CONCEPTS
+    ------------------
 3.  CURRY FACTORIES
     ---------------
-    1.    curry                               (auto-arity)
-    2.    curry_n                             (fixed-arity, by template)
 4.  UNCURRYING
     ----------
-    1.    uncurry                             (back to multi-arg form)
 5.  ARGUMENT TRANSFORMATIONS
     ------------------------
-    1.    flip                                (swap first two args)
 6.  CONSTANT-VALUED COMBINATORS
     ---------------------------
-    1.    identity                            (returns its argument)
-    2.    always (constant)                   (returns a fixed value)
-    3.    never                               (always-false predicate)
 */
 
 #ifndef DJINTERP_FUNCTIONAL_CURRY_HPP
@@ -97,18 +92,18 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple, std::tuple_cat, std::make_tuple
+#include <type_traits>  // std::decay, std::conditional, std::true_type
+#include <utility>      // std::forward, std::declval
 // djinterp
-#include "../djinterp.hpp"
-#include "../meta/type_traits.hpp"
+#include "../djinterp.hpp"          // framework root
 #include "./functional_common.hpp"  // is_predicate and its arity forms,
                                     // Predicate
+#include "../meta/type_traits.hpp"  // is_invocable
 // re_std
-#include "../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std::index_sequence,
-                                                              // make_index_sequence
+#include "../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std::make_index_sequence
+
 
 NS_DJINTERP
 
@@ -154,11 +149,14 @@ NS_INTERNAL
              typename       Tuple,
              std::size_t... Is>
     D_CONSTEXPR
-    auto apply_tuple_helper(
+    auto
+    apply_tuple_helper(
         Fn&&    _fn,
         Tuple&& _tuple,
         index_seq<Is...>
-    ) -> decltype(std::forward<Fn>(_fn)( std::get<Is>(std::forward<Tuple>(_tuple))...))
+    )
+    -> decltype(
+        std::forward<Fn>(_fn)( std::get<Is>(std::forward<Tuple>(_tuple))...))
     {
         return std::forward<Fn>(_fn)(
             std::get<Is>(std::forward<Tuple>(_tuple))...);
@@ -170,7 +168,8 @@ NS_INTERNAL
     template<typename Fn,
              typename Tuple>
     D_CONSTEXPR_CPP14
-    auto apply_tuple(
+    auto
+    apply_tuple(
         Fn&&    _fn,
         Tuple&& _tuple
     )
@@ -244,7 +243,11 @@ NS_INTERNAL
         D_CONSTEXPR
         auto operator()(
             Arg&& _arg
-        ) const -> typename std::conditional< is_invocable<Fn, Args..., Arg>::value, invoke_result_of<Arg>, extend_result_of<Arg> >::type::type
+        ) const
+        -> typename std::conditional<
+            is_invocable<Fn, Args..., Arg>::value,
+            invoke_result_of<Arg>,
+            extend_result_of<Arg> >::type::type
         {
             return m_dispatch(
                 std::forward<Arg>(_arg),
@@ -257,9 +260,10 @@ NS_INTERNAL
         template<typename F = Fn>
         D_CONSTEXPR
         auto operator()() const
-        -> decltype(internal::apply_tuple(
-               std::declval<const F&>(),
-               std::declval<const std::tuple<Args...>&>()))
+        -> decltype(internal:: apply_tuple(
+            std::declval<const F&>(),
+            std::declval<const std::tuple<Args...>&>()
+        ) )
         {
             return internal::apply_tuple(m_fn, m_args);
         }
@@ -275,7 +279,11 @@ NS_INTERNAL
             A0&&      _a0,
             A1&&      _a1,
             Rest&&... _rest
-        ) const -> typename std::conditional< is_invocable<Fn, Args..., A0, A1, Rest...>::value, invoke_result_of<A0, A1, Rest...>, extend_result_of<A0, A1, Rest...> >::type::type
+        ) const
+        -> typename std::conditional<
+            is_invocable<Fn, Args..., A0, A1, Rest...>::value,
+            invoke_result_of<A0, A1, Rest...>,
+            extend_result_of<A0, A1, Rest...> >::type::type
         {
             return m_call_multi(
                 typename is_invocable<
@@ -294,7 +302,12 @@ NS_INTERNAL
         auto m_dispatch(
             Arg&& _arg,
             std::true_type
-        ) const -> decltype(internal::apply_tuple( std::declval<const Fn&>(), std::tuple_cat( std::declval<const std::tuple<Args...>&>(), std::make_tuple(std::forward<Arg>(_arg)))))
+        ) const
+        -> decltype(
+            internal::apply_tuple(
+                std::declval<const Fn&>(),
+                std::tuple_cat(std::declval<const std::tuple<Args...>&>(),
+                               std::make_tuple(std::forward<Arg>(_arg)))))
         {
             return internal::apply_tuple(
                 m_fn,
@@ -328,7 +341,14 @@ NS_INTERNAL
         auto m_call_multi(
             std::true_type,
             NewArgs&&... _new_args
-        ) const -> decltype(internal::apply_tuple( std::declval<const Fn&>(), std::tuple_cat( std::declval<const std::tuple<Args...>&>(), std::forward_as_tuple( std::forward<NewArgs>(_new_args)...))))
+        ) const
+        -> decltype(
+            internal::apply_tuple(
+                std::declval<const Fn&>(),
+                std::tuple_cat(
+                    std::declval<const std::tuple<Args...>&>(),
+                    std::forward_as_tuple(
+                        std::forward<NewArgs>(_new_args)...))))
         {
             return internal::apply_tuple(
                 m_fn,
@@ -344,8 +364,7 @@ NS_INTERNAL
         D_CONSTEXPR
         DCurryHelper<Fn,
                      Args...,
-                     typename std::decay<NewArgs>::type...>
-        m_call_multi(
+                     typename std::decay<NewArgs>::type...> m_call_multi(
             std::false_type,
             NewArgs&&... _new_args
         ) const
@@ -462,7 +481,11 @@ NS_INTERNAL
         // operator() (no arguments)
         //   invokes the stored function with the accumulated args.
         D_CONSTEXPR
-        auto operator()() const -> decltype(internal::apply_tuple( std::declval<const Fn&>(), std::declval<const std::tuple<Args...>&>()))
+        auto operator()() const -> decltype(
+            internal:: apply_tuple(
+            std::declval<const Fn&>(),
+            std::declval<const std::tuple<Args...>&>()
+        ) )
         {
             return internal::apply_tuple(m_fn, m_args);
         }
@@ -507,16 +530,19 @@ NS_INTERNAL
         auto operator()(
             A&& _a,
             B&& _b
-        ) const -> decltype(std::declval<const Fn&>()( std::forward<B>(_b), std::forward<A>(_a)))
+        ) const
+        -> decltype(
+            std::declval<const Fn&>()(std::forward<B>(_b),
+                                      std::forward<A>(_a)))
         {
             return m_fn(std::forward<B>(_b), std::forward<A>(_a));
         }
 
         // operator() (three or more arguments)
         //   swaps only the first two; the remainder pass through.
-        template<typename A,
-                 typename B,
-                 typename C,
+        template<typename    A,
+                 typename    B,
+                 typename    C,
                  typename... Rest>
         D_CONSTEXPR
         auto operator()(
@@ -524,7 +550,12 @@ NS_INTERNAL
             B&&       _b,
             C&&       _c,
             Rest&&... _rest
-        ) const -> decltype(std::declval<const Fn&>()( std::forward<B>(_b), std::forward<A>(_a), std::forward<C>(_c), std::forward<Rest>(_rest)...))
+        ) const
+        -> decltype(
+            std::declval<const Fn&>()(std::forward<B>(_b),
+                                      std::forward<A>(_a),
+                                      std::forward<C>(_c),
+                                      std::forward<Rest>(_rest)...))
         {
             return m_fn(std::forward<B>(_b),
                         std::forward<A>(_a),
@@ -602,7 +633,19 @@ NS_INTERNAL
             A&&       _a,
             B&&       _b,
             Rest&&... _rest
-        ) const -> decltype(DUncurryHelper<decltype( std::declval<const Fn&>()( std::forward<A>(_a)))>( std::declval<const Fn&>()(std::forward<A>(_a)))( std::forward<B>(_b), std::forward<Rest>(_rest)...))
+        ) const
+        -> decltype(
+            DUncurryHelper<
+                decltype(std::declval<
+                             const Fn&>()(
+                                 std::forward<
+                                     A>(_a)))>(
+                                            std::declval<
+                                                const Fn&>()(
+                                                    std::forward<A>(_a)))(
+                                                        std::forward<B>(_b),
+                                                        std::forward<
+                                                            Rest>(_rest)...))
         {
             return DUncurryHelper<decltype(
                 m_fn(std::forward<A>(_a)))>(
@@ -671,7 +714,8 @@ concept binary_predicate = Predicate<Fn, A, B>;
 // multiple arities), prefer curry_n<N> to disambiguate.
 template<typename Fn>
 D_CONSTEXPR
-internal::DCurryHelper<typename std::decay<Fn>::type> curry(
+internal::DCurryHelper<typename std::decay<Fn>::type>
+curry(
     Fn&& _fn
 )
 {
@@ -687,7 +731,8 @@ internal::DCurryHelper<typename std::decay<Fn>::type> curry(
 template<std::size_t N,
          typename    Fn>
 D_CONSTEXPR
-internal::curry_n_helper<N, typename std::decay<Fn>::type> curry_n(
+internal::curry_n_helper<N, typename std::decay<Fn>::type>
+curry_n(
     Fn&& _fn
 )
 {
@@ -708,7 +753,8 @@ internal::curry_n_helper<N, typename std::decay<Fn>::type> curry_n(
 // degenerates to a plain call.
 template<typename Fn>
 D_CONSTEXPR
-internal::DUncurryHelper<typename std::decay<Fn>::type> uncurry(
+internal::DUncurryHelper<typename std::decay<Fn>::type>
+uncurry(
     Fn&& _fn
 )
 {
@@ -728,7 +774,8 @@ internal::DUncurryHelper<typename std::decay<Fn>::type> uncurry(
 // `cmp(b, a)` but you have `cmp(a, b)`).
 template<typename Fn>
 D_CONSTEXPR
-internal::DFlipHelper<typename std::decay<Fn>::type> flip(
+internal::DFlipHelper<typename std::decay<Fn>::type>
+flip(
     Fn&& _fn
 )
 {
@@ -784,7 +831,8 @@ NS_END  // internal
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     static constexpr internal::DIdentityFnHelper identity{};
 #else
-    static const internal::DIdentityFnHelper identity = internal::DIdentityFnHelper{};
+    static const internal::DIdentityFnHelper identity =
+        internal::DIdentityFnHelper{};
 #endif
 
 // always
@@ -793,7 +841,8 @@ NS_END  // internal
 //   always(x)(...)  ==  x
 template<typename Value>
 D_CONSTEXPR
-internal::DAlwaysHelper<typename std::decay<Value>::type> always(
+internal::DAlwaysHelper<typename std::decay<Value>::type>
+always(
     Value&& _value
 )
 {
@@ -807,7 +856,8 @@ internal::DAlwaysHelper<typename std::decay<Value>::type> always(
 // "always returns the same value" function.
 template<typename Value>
 D_CONSTEXPR
-internal::DAlwaysHelper<typename std::decay<Value>::type> constant(
+internal::DAlwaysHelper<typename std::decay<Value>::type>
+constant(
     Value&& _value
 )
 {

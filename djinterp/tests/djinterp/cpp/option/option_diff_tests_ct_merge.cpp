@@ -19,21 +19,24 @@
 * path:      /tests/djinterp/cpp/option/option_diff_tests_ct_merge.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // djinterp
-#include "./option_diff_tests.hpp"
+#include "./option_diff_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
 NS_TESTING
 
 // merge fixtures
-using m_base  = DOset<opt<diff_key::alpha, 1>, opt<diff_key::beta, 2>>;   // a:1 b:2
-using DMDelta = DOset<opt<diff_key::beta, 99>, opt<diff_key::gamma, 3>>;  // b:99 c:3
+// a:1 b:2
+using m_base  = DOset<opt<diff_key::alpha, 1>, opt<diff_key::beta, 2>>;
+// b:99 c:3
+using DMDelta = DOset<opt<diff_key::beta, 99>, opt<diff_key::gamma, 3>>;
 using m_empty = DOset<>;
-using DMDOnly = DOset<opt<diff_key::gamma, 3>>;                         // disjoint w/ a
+// disjoint w/ a
+using DMDOnly = DOset<opt<diff_key::gamma, 3>>;
 
 // the individual options, for identity assertions on the merge result
 using DBaseA  = opt<diff_key::alpha, 1>;
@@ -45,7 +48,8 @@ using DDeltaC = opt<diff_key::gamma, 3>;
 {
     ::djinterp::test::DBlockSpec block;
     block.name       = "A.V  compile-time merge bridge";
-    block.descriptor = "merge_mode -> policy map + diff_merge_t (override engine)";
+    block.descriptor =
+        "merge_mode -> policy map + diff_merge_t (override engine)";
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -120,7 +124,8 @@ using DDeltaC = opt<diff_key::gamma, 3>;
         {
             constexpr bool ok = std::is_same_v<
                 ::djinterp::diff_merge_t<m_base, DMDelta>,
-                ::djinterp::diff_merge_t<m_base, DMDelta, DMergeMode::overwrite> >;
+                ::djinterp::diff_merge_t<m_base, DMDelta,
+                                         DMergeMode::overwrite> >;
             static_assert(ok, "diff_merge_t<> default == overwrite");
             return ok;
         } });
@@ -133,11 +138,14 @@ using DDeltaC = opt<diff_key::gamma, 3>;
         []() -> bool
         {
             using merged =
-                ::djinterp::diff_merge_t<m_base, DMDelta, DMergeMode::overwrite>;
+                ::djinterp::diff_merge_t<m_base, DMDelta,
+                                         DMergeMode::overwrite>;
             constexpr bool b_is_delta = std::is_same_v<
-                ::djinterp::option_set_find_t<merged, diff_key::beta>, DDeltaB >;
+                ::djinterp::option_set_find_t<merged, diff_key::beta>,
+                DDeltaB >;
             constexpr bool a_is_base = std::is_same_v<
-                ::djinterp::option_set_find_t<merged, diff_key::alpha>, DBaseA >;
+                ::djinterp::option_set_find_t<merged, diff_key::alpha>,
+                DBaseA >;
             static_assert(b_is_delta && a_is_base,
                           "overwrite: b<-delta, a<-base");
             return (b_is_delta && a_is_base);
@@ -149,9 +157,11 @@ using DDeltaC = opt<diff_key::gamma, 3>;
         []() -> bool
         {
             using merged =
-                ::djinterp::diff_merge_t<m_base, DMDelta, DMergeMode::overwrite>;
+                ::djinterp::diff_merge_t<m_base, DMDelta,
+                                         DMergeMode::overwrite>;
             constexpr bool c_is_delta = std::is_same_v<
-                ::djinterp::option_set_find_t<merged, diff_key::gamma>, DDeltaC >;
+                ::djinterp::option_set_find_t<merged, diff_key::gamma>,
+                DDeltaC >;
             constexpr bool has_all =
                 ( ::djinterp::option_set_contains_v<merged, diff_key::alpha> &&
                   ::djinterp::option_set_contains_v<merged, diff_key::beta>  &&
@@ -168,11 +178,13 @@ using DDeltaC = opt<diff_key::gamma, 3>;
         []() -> bool
         {
             using merged =
-                ::djinterp::diff_merge_t<m_base, DMDelta, DMergeMode::add_new_only>;
+                ::djinterp::diff_merge_t<m_base, DMDelta,
+                                         DMergeMode::add_new_only>;
             constexpr bool b_is_base = std::is_same_v<
                 ::djinterp::option_set_find_t<merged, diff_key::beta>, DBaseB >;
             constexpr bool c_added = std::is_same_v<
-                ::djinterp::option_set_find_t<merged, diff_key::gamma>, DDeltaC >;
+                ::djinterp::option_set_find_t<merged, diff_key::gamma>,
+                DDeltaC >;
             static_assert(b_is_base && c_added,
                           "add_new_only: b kept, c still added");
             return (b_is_base && c_added);
@@ -184,8 +196,10 @@ using DDeltaC = opt<diff_key::gamma, 3>;
         []() -> bool
         {
             constexpr bool ok = std::is_same_v<
-                ::djinterp::diff_merge_t<m_base, DMDelta, DMergeMode::keep_existing>,
-                ::djinterp::diff_merge_t<m_base, DMDelta, DMergeMode::add_new_only> >;
+                ::djinterp::diff_merge_t<m_base, DMDelta,
+                                         DMergeMode::keep_existing>,
+                ::djinterp::diff_merge_t<m_base, DMDelta,
+                                         DMergeMode::add_new_only> >;
             static_assert(ok, "keep_existing == add_new_only");
             return ok;
         } });
@@ -217,12 +231,14 @@ using DDeltaC = opt<diff_key::gamma, 3>;
         []() -> bool
         {
             using merged =
-                ::djinterp::diff_merge_t<m_empty, DMDelta, DMergeMode::overwrite>;
+                ::djinterp::diff_merge_t<m_empty, DMDelta,
+                                         DMergeMode::overwrite>;
             constexpr bool has_delta =
                 ( ::djinterp::option_set_contains_v<merged, diff_key::beta> &&
                   ::djinterp::option_set_contains_v<merged, diff_key::gamma> );
             constexpr bool b_is_delta = std::is_same_v<
-                ::djinterp::option_set_find_t<merged, diff_key::beta>, DDeltaB >;
+                ::djinterp::option_set_find_t<merged, diff_key::beta>,
+                DDeltaB >;
             static_assert(has_delta && b_is_delta, "merge into {} == delta");
             return (has_delta && b_is_delta);
         } });
@@ -233,9 +249,11 @@ using DDeltaC = opt<diff_key::gamma, 3>;
         []() -> bool
         {
             using merged =
-                ::djinterp::diff_merge_t<m_base, m_empty, DMergeMode::overwrite>;
+                ::djinterp::diff_merge_t<m_base, m_empty,
+                                         DMergeMode::overwrite>;
             constexpr bool a_kept = std::is_same_v<
-                ::djinterp::option_set_find_t<merged, diff_key::alpha>, DBaseA >;
+                ::djinterp::option_set_find_t<merged, diff_key::alpha>,
+                DBaseA >;
             constexpr bool b_kept = std::is_same_v<
                 ::djinterp::option_set_find_t<merged, diff_key::beta>, DBaseB >;
             static_assert(a_kept && b_kept, "merge with {} delta == base");

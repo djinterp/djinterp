@@ -46,11 +46,12 @@
 * path:      /src/djinterp/c/util/archive/archive_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/archive/archive_common.h"  // corresponding header
 // std
 #include <string.h>  // strcmp, strlen, memcmp
+#include <time.h>    // time, for an entry with no mtime
 // djinterp
 #include "../../../../../inc/djinterp/env/util/archive/env_archive.h"  // D_ENV_ARCHIVE_HAVE_BUILTIN_ZIP
 #include "../../../../../inc/djinterp/config/c/util/archive/cfg_archive.h"  // D_INTERNAL_ARCHIVE_USE_CLOCK
@@ -58,10 +59,6 @@
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, INT64_MAX
-// std, once the configuration has said whether the clock is read
-#if D_INTERNAL_ARCHIVE_USE_CLOCK
-    #include <time.h>  // time, for an entry with no mtime
-#endif
 
 
 /*
@@ -190,15 +187,13 @@ d_format_id_from_name(
     enum dj_format_id* _out_format
 )
 {
-    int i;
-
     if ( (_name == NULL) ||
          (_out_format == NULL) )
     {
         return 0;
     }
 
-    for (i = 0; i < D_FORMAT_ID_COUNT; ++i)
+    for (int i = 0; i < D_FORMAT_ID_COUNT; ++i)
     {
         if (strcmp(_name,
                    dj_internal_format_names[i]) == 0)
@@ -256,18 +251,15 @@ d_format_id_from_suffix(
     static const char* const compound[]  = { ".tar.gz", ".tgz" };
     static const int         compound_n  = 2;
 
-    size_t len;
-    int    i;
-
     if ( (_path == NULL) ||
          (_out_format == NULL) )
     {
         return 0;
     }
 
-    len = strlen(_path);
+    size_t len = strlen(_path);
 
-    for (i = 0; i < compound_n; ++i)
+    for (int i = 0; i < compound_n; ++i)
     {
         size_t sl = strlen(compound[i]);
 
@@ -281,7 +273,7 @@ d_format_id_from_suffix(
         }
     }
 
-    for (i = 0; i < D_FORMAT_ID_COUNT; ++i)
+    for (int i = 0; i < D_FORMAT_ID_COUNT; ++i)
     {
         size_t sl = strlen(dj_internal_format_suffixes[i]);
 
@@ -492,10 +484,8 @@ d_internal_archive_knob_text(
     enum dj_archive_knob             _knob
 )
 {
-    struct dj_pack_text empty;
-
-    empty.data   = NULL;
-    empty.length = 0u;
+    struct dj_pack_text empty = { .data   = NULL,
+                                  .length = 0u };
 
     if (_options == NULL)
     {
@@ -551,15 +541,13 @@ d_archive_options_equal(
     const struct dj_archive_options* _b
 )
 {
-    int i;
-
     if ( (_a == NULL) ||
          (_b == NULL) )
     {
         return (_a == _b) ? 1 : 0;
     }
 
-    for (i = 0; i < D_ARCHIVE_KNOB_COUNT; ++i)
+    for (int i = 0; i < D_ARCHIVE_KNOB_COUNT; ++i)
     {
         enum dj_archive_knob k = (enum dj_archive_knob)i;
 
@@ -657,7 +645,6 @@ d_archive_options_diff(
 )
 {
     size_t found = 0;
-    int    i;
 
     if ( (_a == NULL) ||
          (_b == NULL) )
@@ -665,7 +652,7 @@ d_archive_options_diff(
         return 0;
     }
 
-    for (i = 0; i < D_ARCHIVE_KNOB_COUNT; ++i)
+    for (int i = 0; i < D_ARCHIVE_KNOB_COUNT; ++i)
     {
         enum dj_archive_knob k       = (enum dj_archive_knob)i;
         int                  differs = 0;
@@ -744,15 +731,15 @@ d_internal_resolve_zip(
     struct dj_archive_options* _work
 )
 {
-#if ( D_INTERNAL_ARCHIVE_ZIP_METHOD < 0 )
+    // what this build has, for a D_CFG_ARCHIVE_ZIP_METHOD of -1
+    const int32_t detected = d_codec_can_compress(D_CODEC_ID_DEFLATE)
+                                 ? D_ZIP_METHOD_DEFLATE
+                                 : D_ZIP_METHOD_STORE;
+
     d_internal_knob_default(&_work->zip.method,
-                            d_codec_can_compress(D_CODEC_ID_DEFLATE)
-                            ? D_ZIP_METHOD_DEFLATE
-                            : D_ZIP_METHOD_STORE);
-#else
-    d_internal_knob_default(&_work->zip.method,
-                            D_INTERNAL_ARCHIVE_ZIP_METHOD);
-#endif
+                            (D_INTERNAL_ARCHIVE_ZIP_METHOD < 0)
+                                ? detected
+                                : (int32_t)D_INTERNAL_ARCHIVE_ZIP_METHOD);
 
     if (_work->store_only)
     {
@@ -886,15 +873,13 @@ d_archive_options_resolve(
     struct dj_archive_options*       _out
 )
 {
-    struct dj_archive_options work;
-    enum dj_pack_status       status;
-
     if ( (_out == NULL) ||
          (!D_FORMAT_ID_IS_VALID(_format)) )
     {
         return D_PACK_STATUS_INVALID_ARGUMENT;
     }
 
+    struct dj_archive_options work;  // filled before it is read
     if (_in == NULL)
     {
         d_archive_options_init(&work);
@@ -921,9 +906,10 @@ d_archive_options_resolve(
     d_internal_knob_default(&work.codec.level,
                             work.level);
 
-    status = d_compress_options_resolve(d_format_default_codec(_format),
-                                        &work.codec,
-                                        &work.codec);
+    enum dj_pack_status status =
+        d_compress_options_resolve(d_format_default_codec(_format),
+                                   &work.codec,
+                                   &work.codec);
 
     if (status == D_PACK_STATUS_OK)
     {
@@ -1362,9 +1348,8 @@ d_format_writable_list(
 )
 {
     size_t found = 0;
-    int    i;
 
-    for (i = 0; i < D_FORMAT_ID_COUNT; ++i)
+    for (int i = 0; i < D_FORMAT_ID_COUNT; ++i)
     {
         if (!d_format_is_writable((enum dj_format_id)i))
         {
@@ -1401,7 +1386,6 @@ d_archive_entry_name_is_valid(
     struct dj_pack_text _name
 )
 {
-    size_t i;
     size_t seg_start = 0;
 
     if ( (_name.data == NULL) ||
@@ -1423,7 +1407,7 @@ d_archive_entry_name_is_valid(
         return 0;
     }
 
-    for (i = 0; i <= _name.length; ++i)
+    for (size_t i = 0; i <= _name.length; ++i)
     {
         int at_end = (i == _name.length);
 
@@ -1462,20 +1446,19 @@ d_archive_entry_is_valid(
     {
         return 0;
     }
-#if D_INTERNAL_ARCHIVE_CHECK_ENTRY_NAMES
-    // D_CFG_ARCHIVE_CHECK_ENTRY_NAMES: no empty, absolute or `..` name
-    if (!d_archive_entry_name_is_valid(_entry->name))
+
+    // D_CFG_ARCHIVE_CHECK_ENTRY_NAMES: no empty, absolute or `..` name; with
+    // the traversal guard off, a name must still be there
+    const int named = (D_INTERNAL_ARCHIVE_CHECK_ENTRY_NAMES)
+                          ? d_archive_entry_name_is_valid(_entry->name)
+                          : ( (_entry->name.data != NULL) &&
+                              (_entry->name.length != 0u) );
+
+    if (!named)
     {
         return 0;
     }
-#else
-    // the traversal guard is off; a name must still be there
-    if ( (_entry->name.data == NULL) ||
-         (_entry->name.length == 0u) )
-    {
-        return 0;
-    }
-#endif
+
     if ( (_entry->is_directory) &&
          (_entry->data.size != 0u) )
     {
@@ -1616,7 +1599,6 @@ d_format_detect(
     };
 
     size_t n = sizeof(order) / sizeof(order[0]);
-    size_t i;
 
     if ( (_data == NULL) ||
          (_out_format == NULL) )
@@ -1624,7 +1606,7 @@ d_format_detect(
         return 0;
     }
 
-    for (i = 0; i < n; ++i)
+    for (size_t i = 0; i < n; ++i)
     {
         if (d_format_signature_matches(order[i],
                                        _data,
@@ -1816,36 +1798,25 @@ d_internal_dos_datetime(
     uint32_t* _out_time
 )
 {
-    int64_t  days;
-    int64_t  secs;
-    int64_t  era;
-    int64_t  doe;
-    int64_t  yoe;
-    int64_t  y;
-    int64_t  doy;
-    int64_t  mp;
-    int64_t  d;
-    int64_t  m;
-
     if (_unix < D_ARCHIVE_ZIP_EPOCH)
     {
         _unix = D_ARCHIVE_ZIP_EPOCH;
     }
 
-    days = _unix / 86400;
-    secs = _unix % 86400;
+    int64_t days = _unix / 86400;
+    int64_t secs = _unix % 86400;
 
     // days-to-civil, shifted so the era begins on 0000-03-01
-    days += 719468;
-    era   = ((days >= 0) ? days : (days - 146096)) / 146097;
-    doe   = days - (era * 146097);
-    yoe   = (doe - (doe / 1460) + (doe / 36524) - (doe / 146096)) / 365;
-    y     = yoe + (era * 400);
-    doy   = doe - ((365 * yoe) + (yoe / 4) - (yoe / 100));
-    mp    = ((5 * doy) + 2) / 153;
-    d     = doy - (((153 * mp) + 2) / 5) + 1;
-    m     = (mp < 10) ? (mp + 3) : (mp - 9);
-    y    += (m <= 2) ? 1 : 0;
+    days       += 719468;
+    int64_t era = ((days >= 0) ? days : (days - 146096)) / 146097;
+    int64_t doe = days - (era * 146097);
+    int64_t yoe = (doe - (doe / 1460) + (doe / 36524) - (doe / 146096)) / 365;
+    int64_t y   = yoe + (era * 400);
+    int64_t doy = doe - ((365 * yoe) + (yoe / 4) - (yoe / 100));
+    int64_t mp  = ((5 * doy) + 2) / 153;
+    int64_t d   = doy - (((153 * mp) + 2) / 5) + 1;
+    int64_t m   = (mp < 10) ? (mp + 3) : (mp - 9);
+    y          += (m <= 2) ? 1 : 0;
 
     *_out_date = (uint32_t)(((y - 1980) << 9) | (m << 5) | d);
     *_out_time = (uint32_t)(((secs / 3600) << 11)          |
@@ -1878,16 +1849,13 @@ d_internal_entry_mtime(
          (_entry == NULL)                    ||
          (_entry->mtime == 0) )
     {
-#if D_INTERNAL_ARCHIVE_USE_CLOCK
-        time_t now = time(NULL);
+        // the clock, unless D_CFG_ARCHIVE_REPRODUCIBLE pins the epoch; the
+        // epoch too when the clock fails
+        const time_t now = (D_INTERNAL_ARCHIVE_USE_CLOCK) ? time(NULL)
+                                                          : (time_t)-1;
 
-        if (now != (time_t)-1)
-        {
-            return (int64_t)now;
-        }
-#endif
-
-        return (int64_t)D_ARCHIVE_EPOCH_DEFAULT;
+        return (now != (time_t)-1) ? (int64_t)now
+                                   : (int64_t)D_ARCHIVE_EPOCH_DEFAULT;
     }
 
     return _entry->mtime;
@@ -2064,9 +2032,9 @@ d_internal_emit_zeros(
     size_t              _size
 )
 {
-    unsigned char zeros[D_INTERNAL_TAR_BLOCK];
-    size_t        left = _size;
+    size_t left = _size;
 
+    unsigned char zeros[D_INTERNAL_TAR_BLOCK];  // filled before it is read
     memset(zeros,
            0,
            sizeof(zeros));
@@ -2176,8 +2144,6 @@ d_internal_tar_split_name(
     size_t*             _out_prefix_len
 )
 {
-    size_t split;
-
     if (_name.length <= 100u)
     {
         *_out_name_off   = 0u;
@@ -2194,7 +2160,7 @@ d_internal_tar_split_name(
 
     // walk backwards for the last '/' that leaves <= 100 bytes after it and
     // <= 155 before it
-    split = _name.length;
+    size_t split = _name.length;
 
     while (split > 0u)
     {
@@ -2242,9 +2208,8 @@ d_internal_tar_tail(
 )
 {
     size_t start = (_name.length > _width) ? (_name.length - _width) : 0u;
-    size_t i;
 
-    for (i = start; (i + 1u) < _name.length; ++i)
+    for (size_t i = start; (i + 1u) < _name.length; ++i)
     {
         if ( (_name.data[i] == '/') &&
              ((i + 2u) < _name.length) )
@@ -2275,17 +2240,16 @@ d_internal_decimal(
     uint64_t _value
 )
 {
-    char   rev[20];
     size_t n = 0;
-    size_t i;
 
+    char rev[20] = { 0 };
     do
     {
         rev[n++] = (char)('0' + (int)(_value % 10u));
         _value  /= 10u;
     } while (_value != 0u);
 
-    for (i = 0; i < n; ++i)
+    for (size_t i = 0; i < n; ++i)
     {
         _dst[i] = rev[n - 1u - i];
     }
@@ -2339,8 +2303,8 @@ d_internal_pax_record_length(
     size_t _value_len
 )
 {
-    char   digits[20];
     size_t body  = _key_len + _value_len + 3u;     // ' ', '=' and '\n'
+    char   digits[20];  // filled before it is read
     size_t width = d_internal_decimal(digits,
                                       (uint64_t)body);
     size_t total = body + width;
@@ -2395,8 +2359,6 @@ d_internal_tar_plan_member(
     struct dj_internal_tar_plan*     _plan
 )
 {
-    char digits[21];
-
     _plan->mode       = d_internal_entry_mode(_entry,
                                               _options) & 07777u;
     _plan->mtime      = d_internal_entry_mtime(_entry,
@@ -2422,6 +2384,7 @@ d_internal_tar_plan_member(
                                                          _entry->name.length);
     }
 
+    char digits[21];  // filled before it is read
     if (_plan->pax_size)
     {
         _plan->pax_len += d_internal_pax_record_length(
@@ -2477,7 +2440,6 @@ d_internal_tar_finish_header(
 {
     uint64_t when = 0u;
     uint32_t sum  = 0u;
-    size_t   i;
 
     if (_mtime > 0)
     {
@@ -2522,7 +2484,7 @@ d_internal_tar_finish_header(
            ' ',
            8);
 
-    for (i = 0; i < D_INTERNAL_TAR_BLOCK; ++i)
+    for (size_t i = 0; i < D_INTERNAL_TAR_BLOCK; ++i)
     {
         sum += (uint32_t)_block[i];
     }
@@ -2553,25 +2515,23 @@ d_internal_pax_emit_record(
     size_t              _value_len
 )
 {
-    char                head[48];
-    size_t              key_len = strlen(_key);
-    size_t              n;
-    enum dj_pack_status status;
+    size_t key_len = strlen(_key);
 
-    n           = d_internal_decimal(head,
-                                     (uint64_t) d_internal_pax_record_length(
-                                                    key_len,
-                                                    _value_len));
-    head[n++]   = ' ';
+    char   head[48];  // filled before it is read
+    size_t n = d_internal_decimal(head,
+                                  (uint64_t) d_internal_pax_record_length(
+                                                 key_len,
+                                                 _value_len));
+    head[n++] = ' ';
     memcpy(head + n,
            _key,
            key_len);
     n          += key_len;
     head[n++]   = '=';
 
-    status = d_internal_emit(_sink,
-                             head,
-                             n);
+    enum dj_pack_status status = d_internal_emit(_sink,
+                                                 head,
+                                                 n);
 
     if (status == D_PACK_STATUS_OK)
     {
@@ -2612,15 +2572,13 @@ d_internal_tar_emit_pax(
     const struct dj_internal_tar_plan* _plan
 )
 {
-    unsigned char       block[D_INTERNAL_TAR_BLOCK];
-    char                digits[21];
-    size_t              off = 0;
-    size_t              len = d_internal_tar_tail(_entry->name,
-                                                  90u,
-                                                  &off);
-    size_t              pad = _plan->pax_len % D_INTERNAL_TAR_BLOCK;
-    enum dj_pack_status status;
+    size_t off = 0;
+    size_t len = d_internal_tar_tail(_entry->name,
+                                     90u,
+                                     &off);
+    size_t pad = _plan->pax_len % D_INTERNAL_TAR_BLOCK;
 
+    unsigned char block[D_INTERNAL_TAR_BLOCK];  // filled before it is read
     memset(block,
            0,
            sizeof(block));
@@ -2636,9 +2594,9 @@ d_internal_tar_emit_pax(
                                  _plan->mtime,
                                  'x');
 
-    status = d_internal_emit(_sink,
-                             block,
-                             D_INTERNAL_TAR_BLOCK);
+    enum dj_pack_status status = d_internal_emit(_sink,
+                                                 block,
+                                                 D_INTERNAL_TAR_BLOCK);
 
     if ( (status == D_PACK_STATUS_OK) &&
          (_plan->pax_path) )
@@ -2649,6 +2607,7 @@ d_internal_tar_emit_pax(
                                             _entry->name.length);
     }
 
+    char digits[21];  // filled before it is read
     if ( (status == D_PACK_STATUS_OK) &&
          (_plan->pax_size) )
     {
@@ -2699,14 +2658,10 @@ d_internal_tar_emit_member(
     const struct dj_archive_options* _options
 )
 {
-    unsigned char               block[D_INTERNAL_TAR_BLOCK];
-    struct dj_internal_tar_plan plan;
-    size_t                      pad;
-    enum dj_pack_status         status;
-
-    status = d_internal_tar_plan_member(_entry,
-                                        _options,
-                                        &plan);
+    struct dj_internal_tar_plan plan;  // filled before it is read
+    enum dj_pack_status         status = d_internal_tar_plan_member(_entry,
+                                                                    _options,
+                                                                    &plan);
 
     if ( (status == D_PACK_STATUS_OK) &&
          (plan.pax_len != 0u) )
@@ -2721,6 +2676,7 @@ d_internal_tar_emit_member(
         return status;
     }
 
+    unsigned char block[D_INTERNAL_TAR_BLOCK];  // filled before it is read
     memset(block,
            0,
            sizeof(block));
@@ -2752,10 +2708,10 @@ d_internal_tar_emit_member(
         return status;
     }
 
-    status = d_internal_emit(_sink,
-                             _entry->data.data,
-                             _entry->data.size);
-    pad    = _entry->data.size % D_INTERNAL_TAR_BLOCK;
+    status     = d_internal_emit(_sink,
+                                 _entry->data.data,
+                                 _entry->data.size);
+    size_t pad = _entry->data.size % D_INTERNAL_TAR_BLOCK;
 
     if ( (status == D_PACK_STATUS_OK) &&
          (pad != 0u) )
@@ -2787,19 +2743,16 @@ d_internal_tar_create(
     struct dj_pack_sink              _sink
 )
 {
-    enum dj_pack_status status;
-    size_t              i;
-
-    for (i = 0; i < _count; ++i)
+    for (size_t i = 0; i < _count; ++i)
     {
         if (!d_archive_entry_is_valid(&_entries[i]))
         {
             return D_PACK_STATUS_INVALID_ARGUMENT;
         }
 
-        status = d_internal_tar_emit_member(_sink,
-                                            &_entries[i],
-                                            _options);
+        enum dj_pack_status status = d_internal_tar_emit_member(_sink,
+                                                                &_entries[i],
+                                                                _options);
 
         if (status != D_PACK_STATUS_OK)
         {
@@ -2832,11 +2785,9 @@ d_internal_tar_size(
     size_t*                          _out_size
 )
 {
-    struct dj_pack_sink counter;
-
-    *_out_size      = 0u;
-    counter.write   = &d_internal_count_write;
-    counter.context = _out_size;
+    *_out_size                  = 0u;
+    struct dj_pack_sink counter = { .write   = &d_internal_count_write,
+                                    .context = _out_size };
 
     return d_internal_tar_create(_entries,
                                  _count,
@@ -2977,7 +2928,6 @@ d_internal_tar_header_ok(
                                            8u);
     uint32_t sum    = 0u;
     int32_t  ssum   = 0;
-    size_t   i;
 
     if (memcmp(_h + D_INTERNAL_TAR_OFF_MAGIC,
                "ustar",
@@ -2986,7 +2936,7 @@ d_internal_tar_header_ok(
         return 0;
     }
 
-    for (i = 0; i < D_INTERNAL_TAR_BLOCK; ++i)
+    for (size_t i = 0; i < D_INTERNAL_TAR_BLOCK; ++i)
     {
         int in_field = ( (i >= D_INTERNAL_TAR_OFF_CHKSUM) &&
                          (i < (D_INTERNAL_TAR_OFF_CHKSUM + 8u)) );
@@ -3336,7 +3286,6 @@ d_internal_tar_on_header(
 )
 {
     const unsigned char* h = _r->block;
-    uint64_t             size;
 
     // two zero records end the archive; one is enough to recognise it.
     if (h[0] == 0u)
@@ -3353,8 +3302,8 @@ d_internal_tar_on_header(
         return;
     }
 
-    size = d_internal_get_octal(h + D_INTERNAL_TAR_OFF_SIZE,
-                                12u);
+    uint64_t size = d_internal_get_octal(h + D_INTERNAL_TAR_OFF_SIZE,
+                                         12u);
 
     switch (h[D_INTERNAL_TAR_OFF_TYPE])
     {
@@ -3636,7 +3585,6 @@ d_internal_tar_feed_region(
 )
 {
     size_t take = ((uint64_t)_size < _r->left) ? _size : (size_t)_r->left;
-    size_t i;
 
     if ( (_r->state == D_INTERNAL_TAR_DATA) &&
          (_r->dst != NULL) )
@@ -3648,7 +3596,7 @@ d_internal_tar_feed_region(
     }
     else if (_r->state == D_INTERNAL_TAR_PAX)
     {
-        for (i = 0;
+        for (size_t i = 0;
              ( (i < take) &&
                (_r->status == D_PACK_STATUS_OK) );
              ++i)
@@ -3660,7 +3608,7 @@ d_internal_tar_feed_region(
     else if (_r->state == D_INTERNAL_TAR_LONG)
     {
         // the name runs to its NUL; the rest of the region is padding
-        for (i = 0;
+        for (size_t i = 0;
              ( (i < take) &&
                (!_r->name_done) );
              ++i)
@@ -3717,7 +3665,7 @@ d_internal_tar_feed(
             (_r->status == D_PACK_STATUS_OK) &&
             (_r->state != D_INTERNAL_TAR_END) )
     {
-        size_t take;
+        size_t take = 0u;
 
         if (_r->state == D_INTERNAL_TAR_HEAD)
         {
@@ -3792,9 +3740,7 @@ d_internal_all_zero(
     size_t               _size
 )
 {
-    size_t i;
-
-    for (i = 0; i < _size; ++i)
+    for (size_t i = 0; i < _size; ++i)
     {
         if (_p[i] != 0u)
         {
@@ -3870,9 +3816,6 @@ d_internal_tar_read(
     struct dj_archive_layout*      _out
 )
 {
-    struct dj_pack_sink sink;
-    enum dj_pack_status status;
-
     if (_format == D_FORMAT_ID_TAR)
     {
         d_internal_tar_feed(_r,
@@ -3883,13 +3826,13 @@ d_internal_tar_read(
                                             _out);
     }
 
-    sink.write   = &d_internal_tar_reader_write;
-    sink.context = _r;
-    status       = d_decompress_to_sink(D_CODEC_ID_GZIP,
-                                        _in,
-                                        _in_size,
-                                        sink,
-                                        NULL);
+    struct dj_pack_sink sink   = { .write   = &d_internal_tar_reader_write,
+                                   .context = _r };
+    enum dj_pack_status status = d_decompress_to_sink(D_CODEC_ID_GZIP,
+                                                      _in,
+                                                      _in_size,
+                                                      sink,
+                                                      NULL);
 
     // the walk's own failure is the cause when it stopped the inflater
     if (_r->status != D_PACK_STATUS_OK)
@@ -3934,24 +3877,22 @@ d_internal_tar_find(
     size_t*             _out_size
 )
 {
-    struct dj_internal_tar_reader r;
-    enum dj_pack_status           status;
-
+    struct dj_internal_tar_reader r;  // filled before it is read
     d_internal_tar_reader_init(&r,
                                NULL,
                                0u,
                                NULL,
                                0u);
 
-    r.finding = 1;
-    r.target  = _name;
-    r.out     = (unsigned char*)_out;
-    r.out_cap = _out_capacity;
-    status    = d_internal_tar_read(_format,
-                                    _in,
-                                    _in_size,
-                                    &r,
-                                    NULL);
+    r.finding                  = 1;
+    r.target                   = _name;
+    r.out                      = (unsigned char*)_out;
+    r.out_cap                  = _out_capacity;
+    enum dj_pack_status status = d_internal_tar_read(_format,
+                                                     _in,
+                                                     _in_size,
+                                                     &r,
+                                                     NULL);
 
     if (status != D_PACK_STATUS_OK)
     {
@@ -4040,8 +3981,6 @@ d_internal_zip_entry_method(
     const struct dj_archive_options* _options
 )
 {
-    enum dj_codec_id codec;
-
     if ( (_entry->is_directory)    ||
          (_entry->data.size == 0u) ||
          (_options->store_only) )
@@ -4049,7 +3988,8 @@ d_internal_zip_entry_method(
         return D_ZIP_METHOD_STORE;
     }
 
-    codec = d_internal_zip_codec_for_method(_options->zip.method);
+    enum dj_codec_id codec =
+        d_internal_zip_codec_for_method(_options->zip.method);
 
     if (!d_codec_can_compress(codec))
     {
@@ -4075,11 +4015,9 @@ d_internal_zip_emit_name(
     size_t                         _slash
 )
 {
-    enum dj_pack_status status;
-
-    status = d_internal_emit(_sink,
-                             _entry->name.data,
-                             _entry->name.length);
+    enum dj_pack_status status = d_internal_emit(_sink,
+                                                 _entry->name.data,
+                                                 _entry->name.length);
 
     if ( (status == D_PACK_STATUS_OK) &&
          (_slash != 0u) )
@@ -4148,7 +4086,6 @@ d_internal_zip_entry_plan(
     struct dj_internal_zip_plan*     _plan
 )
 {
-    struct dj_pack_sink counter;
     enum dj_pack_status status = D_PACK_STATUS_OK;
 
     _plan->method = d_internal_zip_entry_method(_entry,
@@ -4159,6 +4096,7 @@ d_internal_zip_entry_plan(
     _plan->csize  = _entry->data.size;
     _plan->slash  = d_internal_zip_slash(_entry);
 
+    struct dj_pack_sink counter = { 0 };
     if (_plan->method != D_ZIP_METHOD_STORE)
     {
         _plan->csize    = 0u;
@@ -4332,9 +4270,7 @@ d_internal_zip_emit_local(
     const unsigned char*               _scratch
 )
 {
-    unsigned char       hdr[D_INTERNAL_ZIP_LOCAL_SIZE];
-    enum dj_pack_status status;
-
+    unsigned char hdr[D_INTERNAL_ZIP_LOCAL_SIZE];  // filled before it is read
     memset(hdr,
            0,
            sizeof(hdr));
@@ -4346,9 +4282,9 @@ d_internal_zip_emit_local(
                               _options,
                               _plan);
 
-    status = d_internal_emit(_sink,
-                             hdr,
-                             D_INTERNAL_ZIP_LOCAL_SIZE);
+    enum dj_pack_status status = d_internal_emit(_sink,
+                                                 hdr,
+                                                 D_INTERNAL_ZIP_LOCAL_SIZE);
 
     if (status == D_PACK_STATUS_OK)
     {
@@ -4409,18 +4345,15 @@ d_internal_zip_emit_central(
     size_t                             _offset
 )
 {
-    unsigned char       hdr[D_INTERNAL_ZIP_CENTRAL_SIZE];
-    uint32_t            attr;
-    enum dj_pack_status status;
-
-    attr = (d_internal_entry_mode(_entry,
-                                  _options) & 07777u) << 16;
+    uint32_t attr = (d_internal_entry_mode(_entry,
+                                           _options) & 07777u) << 16;
 
     if (_entry->is_directory)
     {
         attr |= 0x40000000u | 0x10u;
     }
 
+    unsigned char hdr[D_INTERNAL_ZIP_CENTRAL_SIZE];  // filled before it is read
     memset(hdr,
            0,
            sizeof(hdr));
@@ -4439,9 +4372,9 @@ d_internal_zip_emit_central(
     d_internal_put_le32(hdr + 42,
                         (uint32_t)_offset);
 
-    status = d_internal_emit(_sink,
-                             hdr,
-                             D_INTERNAL_ZIP_CENTRAL_SIZE);
+    enum dj_pack_status status = d_internal_emit(_sink,
+                                                 hdr,
+                                                 D_INTERNAL_ZIP_CENTRAL_SIZE);
 
     if (status == D_PACK_STATUS_OK)
     {
@@ -4480,24 +4413,23 @@ d_internal_zip_stage_size(
 )
 {
     size_t largest = 0u;
-    size_t i;
 
-    for (i = 0; i < _count; ++i)
+    for (size_t i = 0; i < _count; ++i)
     {
-        int32_t             method = d_internal_zip_entry_method(&_entries[i],
-                                                                 _options);
-        size_t              bound  = 0u;
-        enum dj_pack_status status;
+        int32_t method = d_internal_zip_entry_method(&_entries[i],
+                                                     _options);
+        size_t  bound  = 0u;
 
         if (method == D_ZIP_METHOD_STORE)
         {
             continue;
         }
 
-        status = d_compress_bound(d_internal_zip_codec_for_method(method),
-                                  _entries[i].data.size,
-                                  &_options->codec,
-                                  &bound);
+        enum dj_pack_status status =
+            d_compress_bound(d_internal_zip_codec_for_method(method),
+                             _entries[i].data.size,
+                             &_options->codec,
+                             &bound);
 
         if (status != D_PACK_STATUS_OK)
         {
@@ -4538,18 +4470,16 @@ d_internal_zip_local_pass(
     size_t*                          _out_end
 )
 {
-    unsigned char*              scratch = NULL;
-    size_t                      offset  = 0u;
-    struct dj_internal_zip_plan plan;
-    enum dj_pack_status         status;
-    size_t                      i;
+    unsigned char* scratch = NULL;
+    size_t         offset  = 0u;
 
     if (_stage != NULL)
     {
         scratch = _stage + (_count * D_INTERNAL_ZIP_PLAN_SIZE);
     }
 
-    for (i = 0; i < _count; ++i)
+    struct dj_internal_zip_plan plan;  // filled before it is read
+    for (size_t i = 0; i < _count; ++i)
     {
         const struct dj_archive_entry* e = &_entries[i];
 
@@ -4558,7 +4488,7 @@ d_internal_zip_local_pass(
             return D_PACK_STATUS_INVALID_ARGUMENT;
         }
 
-        status = (scratch != NULL)
+        enum dj_pack_status status = (scratch != NULL)
             ? d_internal_zip_entry_plan_staged(
                   e,
                   _options,
@@ -4631,13 +4561,12 @@ d_internal_zip_central_pass(
     size_t*                          _out_size
 )
 {
-    size_t                      offset = 0u;
-    size_t                      size   = 0u;
-    struct dj_internal_zip_plan plan;
-    enum dj_pack_status         status = D_PACK_STATUS_OK;
-    size_t                      i;
+    size_t              offset = 0u;
+    size_t              size   = 0u;
+    enum dj_pack_status status = D_PACK_STATUS_OK;
 
-    for (i = 0; i < _count; ++i)
+    struct dj_internal_zip_plan plan;  // filled before it is read
+    for (size_t i = 0; i < _count; ++i)
     {
         const struct dj_archive_entry* e = &_entries[i];
 
@@ -4704,10 +4633,8 @@ d_internal_zip_create(
     struct dj_pack_sink              _sink
 )
 {
-    unsigned char       hdr[D_INTERNAL_ZIP_EOCD_SIZE];
-    size_t              cd_offset = 0u;
-    size_t              cd_size   = 0u;
-    enum dj_pack_status status;
+    size_t cd_offset = 0u;
+    size_t cd_size   = 0u;
 
     if ( (_count > 0xFFFFu) ||
          (_options->comment.length > 0xFFFFu) )
@@ -4715,13 +4642,14 @@ d_internal_zip_create(
         return D_PACK_STATUS_UNSUPPORTED;
     }
 
-    status = d_internal_zip_local_pass(_entries,
-                                       _count,
-                                       _options,
-                                       (unsigned char*)_stage,
-                                       _stage_cap,
-                                       _sink,
-                                       &cd_offset);
+    enum dj_pack_status status =
+        d_internal_zip_local_pass(_entries,
+                                  _count,
+                                  _options,
+                                  (unsigned char*)_stage,
+                                  _stage_cap,
+                                  _sink,
+                                  &cd_offset);
 
     if (status == D_PACK_STATUS_OK)
     {
@@ -4744,6 +4672,7 @@ d_internal_zip_create(
         return D_PACK_STATUS_UNSUPPORTED;
     }
 
+    unsigned char hdr[D_INTERNAL_ZIP_EOCD_SIZE];  // filled before it is read
     memset(hdr,
            0,
            sizeof(hdr));
@@ -4798,22 +4727,19 @@ d_internal_zip_find_eocd(
     size_t*              _out_off
 )
 {
-    size_t limit;
-    size_t i;
-
     if (_in_size < D_INTERNAL_ZIP_EOCD_SIZE)
     {
         return 0;
     }
 
-    limit = D_INTERNAL_ZIP_EOCD_SIZE + 65535u;
+    size_t limit = D_INTERNAL_ZIP_EOCD_SIZE + 65535u;
 
     if (limit > _in_size)
     {
         limit = _in_size;
     }
 
-    for (i = D_INTERNAL_ZIP_EOCD_SIZE; i <= limit; ++i)
+    for (size_t i = D_INTERNAL_ZIP_EOCD_SIZE; i <= limit; ++i)
     {
         const unsigned char* p = _in + (_in_size - i);
 
@@ -4909,7 +4835,6 @@ d_internal_zip_record_read(
 )
 {
     const unsigned char* c = _p + _pos;
-    size_t               local;
 
     if ( (_pos > _in_size)                                 ||
          ((_in_size - _pos) < D_INTERNAL_ZIP_CENTRAL_SIZE) ||
@@ -4930,7 +4855,7 @@ d_internal_zip_record_read(
     _rec->length   = D_INTERNAL_ZIP_CENTRAL_SIZE + _rec->name_len +
                      (size_t)d_internal_get_le16(c + 30) +
                      (size_t)d_internal_get_le16(c + 32);
-    local          = (size_t)d_internal_get_le32(c + 42);
+    size_t local = (size_t)d_internal_get_le32(c + 42);
 
     if ( ((_in_size - _pos) < _rec->length) ||
          (local > _in_size)                 ||
@@ -5059,27 +4984,26 @@ d_internal_zip_walk(
     struct dj_archive_layout* _out
 )
 {
-    const unsigned char*          p        = (const unsigned char*)_in;
-    unsigned char*                arena    = (unsigned char*)_arena;
-    int                           writing  = ( (_entries != NULL) &&
-                                               (arena != NULL) );
-    int                           overflow = ( (!writing) &&
-                                               ( (_entries != NULL) ||
-                                                 (arena != NULL) ) );
-    size_t                        total    = 0u;
-    size_t                        pos      = 0u;
-    size_t                        used     = 0u;
-    size_t                        i;
-    struct dj_internal_zip_record rec;
-    enum dj_pack_status           status;
+    const unsigned char* p        = (const unsigned char*)_in;
+    unsigned char*       arena    = (unsigned char*)_arena;
+    int                  writing  = ( (_entries != NULL) &&
+                                      (arena != NULL) );
+    int                  overflow = ( (!writing) &&
+                                      ( (_entries != NULL) ||
+                                        (arena != NULL) ) );
+    size_t               total    = 0u;
+    size_t               pos      = 0u;
+    size_t               used     = 0u;
 
-    _out->entry_count = 0u;
-    _out->arena_size  = 0u;
-    status            = d_internal_zip_directory(p,
-                                                 _in_size,
-                                                 &total,
-                                                 &pos);
+    _out->entry_count          = 0u;
+    _out->arena_size           = 0u;
+    enum dj_pack_status status = d_internal_zip_directory(p,
+                                                          _in_size,
+                                                          &total,
+                                                          &pos);
 
+    struct dj_internal_zip_record rec;  // filled before it is read
+    size_t                        i = 0u;
     for (i = 0;
          ( (i < total) &&
            (status == D_PACK_STATUS_OK) );
@@ -5175,19 +5099,17 @@ d_internal_zip_find(
     size_t*             _out_size
 )
 {
-    const unsigned char*          p     = (const unsigned char*)_in;
-    size_t                        total = 0u;
-    size_t                        pos   = 0u;
-    size_t                        i;
-    struct dj_internal_zip_record rec;
-    enum dj_pack_status           status;
+    const unsigned char* p     = (const unsigned char*)_in;
+    size_t               total = 0u;
+    size_t               pos   = 0u;
 
-    status = d_internal_zip_directory(p,
-                                      _in_size,
-                                      &total,
-                                      &pos);
+    enum dj_pack_status status = d_internal_zip_directory(p,
+                                                          _in_size,
+                                                          &total,
+                                                          &pos);
 
-    for (i = 0;
+    struct dj_internal_zip_record rec;  // filled before it is read
+    for (size_t i = 0;
          ( (i < total) &&
            (status == D_PACK_STATUS_OK) );
          ++i)
@@ -5322,7 +5244,6 @@ d_internal_tee_write(
 )
 {
     struct dj_internal_tee* t = (struct dj_internal_tee*)_context;
-    size_t                  taken;
 
     if ( (t == NULL) ||
          (t->inner.write == NULL) )
@@ -5330,10 +5251,10 @@ d_internal_tee_write(
         return 0;
     }
 
-    taken     = t->inner.write(t->inner.context,
-                               _data,
-                               _size);
-    t->total += taken;
+    size_t taken = t->inner.write(t->inner.context,
+                                  _data,
+                                  _size);
+    t->total    += taken;
 
     return taken;
 }
@@ -5357,16 +5278,14 @@ d_internal_archive_prepare(
     struct dj_archive_options*       _out
 )
 {
-    enum dj_pack_status status;
-
     if (!D_FORMAT_ID_IS_VALID(_format))
     {
         return D_PACK_STATUS_INVALID_ARGUMENT;
     }
 
-    status = d_archive_options_resolve(_format,
-                                       _in,
-                                       _out);
+    enum dj_pack_status status = d_archive_options_resolve(_format,
+                                                           _in,
+                                                           _out);
 
     if (status != D_PACK_STATUS_OK)
     {
@@ -5454,7 +5373,6 @@ d_internal_gz_header_of(
 )
 {
     const struct dj_gzip_header none = D_GZIP_HEADER_NONE;
-    size_t                      i;
 
     *_header = none;
 
@@ -5470,6 +5388,7 @@ d_internal_gz_header_of(
         return 0;
     }
 
+    size_t i = 0u;
     if (_options->gz.store_name)
     {
         if (_options->gz.original_name.length > 0u)
@@ -5520,7 +5439,6 @@ d_internal_gz_name_size(
 {
     const unsigned char* p  = (const unsigned char*)_in;
     size_t               at = 10u;
-    size_t               i;
 
     if ( (p == NULL)      ||
          (_in_size < 10u) ||
@@ -5543,7 +5461,7 @@ d_internal_gz_name_size(
         at = 12u + ((size_t)p[10] | ((size_t)p[11] << 8));
     }
 
-    for (i = at; i < _in_size; ++i)
+    for (size_t i = at; i < _in_size; ++i)
     {
         if (p[i] == 0u)
         {
@@ -5583,23 +5501,19 @@ d_internal_tar_gz_create(
     struct dj_pack_sink              _sink
 )
 {
-    const struct dj_pack_text  empty  = D_PACK_TEXT_NONE;
-    struct dj_pack_buffer_sink tar;
-    struct dj_pack_sink        sink;
-    struct dj_gzip_header      header;
-    int64_t                    newest = 0;
-    size_t                     i;
-    enum dj_pack_status        status;
+    const struct dj_pack_text empty  = D_PACK_TEXT_NONE;
+    int64_t                   newest = 0;
 
+    struct dj_pack_buffer_sink tar;  // filled before it is read
     d_pack_buffer_sink_init(&tar,
                             _stage,
                             _stage_cap);
-    sink.write   = &d_internal_archive_buffer_write;
-    sink.context = &tar;
-    status       = d_internal_tar_create(_entries,
-                                         _count,
-                                         _options,
-                                         sink);
+    struct dj_pack_sink sink   = { .write   = &d_internal_archive_buffer_write,
+                                   .context = &tar };
+    enum dj_pack_status status = d_internal_tar_create(_entries,
+                                                       _count,
+                                                       _options,
+                                                       sink);
 
     if (status != D_PACK_STATUS_OK)
     {
@@ -5614,11 +5528,12 @@ d_internal_tar_gz_create(
     }
 
     // the stream's time is the newest member's; its name only the knob's
-    for (i = 0u; i < _count; ++i)
+    for (size_t i = 0u; i < _count; ++i)
     {
         newest = (_entries[i].mtime > newest) ? _entries[i].mtime : newest;
     }
 
+    struct dj_gzip_header header;  // filled before it is read
     return d_internal_gz_header_of(_options,
                                    empty,
                                    newest,
@@ -5715,7 +5630,7 @@ d_internal_archive_write(
     struct dj_pack_sink              _sink
 )
 {
-    struct dj_gzip_header header;
+    struct dj_gzip_header header;  // filled before it is read
 
     switch (_format)
     {
@@ -5810,11 +5725,7 @@ d_internal_create_checked(
     size_t*                          _out_size
 )
 {
-    struct dj_archive_options resolved;
-    struct dj_pack_sink       counted;
-    struct dj_internal_tee    tally;
-    size_t                    need = 0u;
-    enum dj_pack_status       status;
+    size_t need = 0u;
 
     if ( (_sink.write == NULL) ||
          ( (_entries == NULL) &&
@@ -5825,10 +5736,11 @@ d_internal_create_checked(
         return D_PACK_STATUS_INVALID_ARGUMENT;
     }
 
+    struct dj_archive_options resolved;  // filled before it is read
     // the request first, all of it, then what this build can do
-    status = d_internal_archive_prepare(_format,
-                                        _options,
-                                        &resolved);
+    enum dj_pack_status status = d_internal_archive_prepare(_format,
+                                                            _options,
+                                                            &resolved);
 
     if (status == D_PACK_STATUS_OK)
     {
@@ -5874,17 +5786,17 @@ d_internal_create_checked(
         return status;
     }
 
-    tally.inner     = _sink;
-    tally.total     = 0u;
-    counted.write   = &d_internal_tee_write;
-    counted.context = &tally;
-    status          = d_internal_archive_write(_format,
-                                               _entries,
-                                               _count,
-                                               &resolved,
-                                               (need != 0u) ? _stage : NULL,
-                                               _stage_cap,
-                                               counted);
+    struct dj_internal_tee tally   = { .inner = _sink,
+                                       .total = 0u };
+    struct dj_pack_sink    counted = { .write   = &d_internal_tee_write,
+                                       .context = &tally };
+    status = d_internal_archive_write(_format,
+                                      _entries,
+                                      _count,
+                                      &resolved,
+                                      (need != 0u) ? _stage : NULL,
+                                      _stage_cap,
+                                      counted);
 
     if ( (status == D_PACK_STATUS_OK) &&
          (_out_size != NULL) )
@@ -5930,29 +5842,26 @@ d_internal_create_buffer(
     size_t*                          _out_size
 )
 {
-    struct dj_pack_buffer_sink dest;
-    struct dj_pack_sink        sink;
-    enum dj_pack_status        status;
-
     if (_out_size == NULL)
     {
         return D_PACK_STATUS_INVALID_ARGUMENT;
     }
 
+    struct dj_pack_buffer_sink dest;  // filled before it is read
     d_pack_buffer_sink_init(&dest,
                             _out,
                             _out_capacity);
-    sink.write   = &d_internal_archive_buffer_write;
-    sink.context = &dest;
-    status       = d_internal_create_checked(_format,
-                                             _entries,
-                                             _count,
-                                             _options,
-                                             _staged,
-                                             _stage,
-                                             _stage_cap,
-                                             sink,
-                                             NULL);
+    struct dj_pack_sink sink   = { .write   = &d_internal_archive_buffer_write,
+                                   .context = &dest };
+    enum dj_pack_status status = d_internal_create_checked(_format,
+                                                           _entries,
+                                                           _count,
+                                                           _options,
+                                                           _staged,
+                                                           _stage,
+                                                           _stage_cap,
+                                                           sink,
+                                                           NULL);
 
     if (status != D_PACK_STATUS_OK)
     {
@@ -5989,9 +5898,6 @@ d_archive_stage_size(
     size_t*                          _out_stage_size
 )
 {
-    struct dj_archive_options resolved;
-    enum dj_pack_status       status;
-
     if ( (_out_stage_size == NULL) ||
          ( (_entries == NULL) &&
            (_entry_count != 0u) ) )
@@ -5999,10 +5905,11 @@ d_archive_stage_size(
         return D_PACK_STATUS_INVALID_ARGUMENT;
     }
 
+    struct dj_archive_options resolved;  // filled before it is read
     // the request first, as the create calls check it; then the build
-    status = d_internal_archive_prepare(_format,
-                                        _options,
-                                        &resolved);
+    enum dj_pack_status status = d_internal_archive_prepare(_format,
+                                                            _options,
+                                                            &resolved);
 
     if (status == D_PACK_STATUS_OK)
     {
@@ -6159,9 +6066,8 @@ d_internal_tar_bound(
 )
 {
     size_t total = 2u * D_INTERNAL_TAR_BLOCK;
-    size_t i;
 
-    for (i = 0; i < _count; ++i)
+    for (size_t i = 0; i < _count; ++i)
     {
         size_t size = _entries[i].data.size;
 
@@ -6198,7 +6104,6 @@ d_archive_bound(
 )
 {
     size_t total = 0u;
-    size_t i;
 
     (void)_options;
 
@@ -6229,7 +6134,7 @@ d_archive_bound(
         return D_PACK_STATUS_OK;
     }
 
-    for (i = 0; i < _entry_count; ++i)
+    for (size_t i = 0; i < _entry_count; ++i)
     {
         size_t              payload = 0;
         enum dj_pack_status s       = d_compress_bound(
@@ -6286,14 +6191,12 @@ d_internal_gz_read(
     struct dj_archive_layout* _out
 )
 {
-    struct dj_pack_buffer_sink payload;
-    struct dj_gzip_header      header;
-    size_t                     name_size = d_internal_gz_name_size(_in,
-                                                                   _in_size);
-    char*                      name      = NULL;
-    unsigned char*             arena     = (unsigned char*)_arena;
-    enum dj_pack_status        status;
+    size_t         name_size = d_internal_gz_name_size(_in,
+                                                       _in_size);
+    char*          name      = NULL;
+    unsigned char* arena     = (unsigned char*)_arena;
 
+    struct dj_pack_buffer_sink payload;  // filled before it is read
     // the name first, then the payload; with no room for the name, measure
     if ( (arena != NULL) &&
          (_arena_size >= name_size) )
@@ -6310,13 +6213,15 @@ d_internal_gz_read(
                                 0u);
     }
 
-    status = d_decompress_gzip_to_sink(_in,
-                                       _in_size,
-                                       &header,
-                                       name,
-                                       (name != NULL) ? name_size : 0u,
-                                       d_pack_sink_from_buffer(&payload),
-                                       NULL);
+    struct dj_gzip_header header;  // filled before it is read
+    enum dj_pack_status   status =
+        d_decompress_gzip_to_sink(_in,
+                                  _in_size,
+                                  &header,
+                                  name,
+                                  (name != NULL) ? name_size : 0u,
+                                  d_pack_sink_from_buffer(&payload),
+                                  NULL);
     _out->entry_count = 1u;
     _out->arena_size  = name_size + payload.needed;
 
@@ -6377,10 +6282,6 @@ d_internal_archive_read(
     struct dj_archive_layout*        _out
 )
 {
-    struct dj_archive_options     resolved;
-    struct dj_internal_tar_reader reader;
-    enum dj_pack_status           status;
-
     if ( (_out == NULL) ||
          ( (_in == NULL) &&
            (_in_size != 0u) ) )
@@ -6388,9 +6289,10 @@ d_internal_archive_read(
         return D_PACK_STATUS_INVALID_ARGUMENT;
     }
 
-    status = d_internal_archive_prepare(_format,
-                                        _options,
-                                        &resolved);
+    struct dj_archive_options resolved;  // filled before it is read
+    enum dj_pack_status       status = d_internal_archive_prepare(_format,
+                                                                  _options,
+                                                                  &resolved);
 
     if (status == D_PACK_STATUS_OK)
     {
@@ -6403,6 +6305,7 @@ d_internal_archive_read(
         return status;
     }
 
+    struct dj_internal_tar_reader reader;  // filled before it is read
     switch (_format)
     {
         case D_FORMAT_ID_TAR:
@@ -6523,9 +6426,6 @@ d_archive_extract_entry(
     size_t*                          _out_size
 )
 {
-    struct dj_archive_options resolved;
-    enum dj_pack_status       status;
-
     if ( (_out_size == NULL)  ||
          (_name.data == NULL) ||
          (_name.length == 0u) ||
@@ -6537,9 +6437,10 @@ d_archive_extract_entry(
         return D_PACK_STATUS_INVALID_ARGUMENT;
     }
 
-    status = d_internal_archive_prepare(_format,
-                                        _options,
-                                        &resolved);
+    struct dj_archive_options resolved;  // filled before it is read
+    enum dj_pack_status       status = d_internal_archive_prepare(_format,
+                                                                  _options,
+                                                                  &resolved);
 
     if (status == D_PACK_STATUS_OK)
     {

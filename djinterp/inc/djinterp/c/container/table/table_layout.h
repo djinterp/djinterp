@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/c/container/table/table_layout.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.02
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -370,10 +370,10 @@ D_INLINE
 struct dj_table_layout
 d_table_layout_none(void)
 {
-    struct dj_table_layout result;
-
-    result.merges = NULL;
-    result.count  = 0;
+    struct dj_table_layout result = {
+        NULL,  // merges
+        0      // count
+    };
 
     return result;
 }
@@ -706,12 +706,14 @@ d_table_layout_is_anchor2(
  * @param[in] _pieces  the candidate pieces.
  * @param[in] _count   how many.
  * @param[in] _whole   the region they must partition.
- * @return A dj_table_status value corresponding to either: - D_TABLE_STATUS_OK,
- *         if the pieces partition _whole, or - D_TABLE_STATUS_INVALID_ARGUMENT,
- *         if _pieces was null with a non-zero count, - D_TABLE_STATUS_SHAPE, if
- *         fewer than two pieces were offered, or - D_TABLE_STATUS_RANK, if a
- *         piece has another rank, or - D_TABLE_STATUS_COVER, if a piece escapes
- *         _whole, two pieces overlap, or the extents do not sum to |R_C|.
+ * @retval D_TABLE_STATUS_OK                the pieces partition _whole.
+ * @retval D_TABLE_STATUS_INVALID_ARGUMENT  _pieces was null with a non-zero
+ *                                          count.
+ * @retval D_TABLE_STATUS_SHAPE             fewer than two pieces were offered.
+ * @retval D_TABLE_STATUS_RANK              a piece has another rank.
+ * @retval D_TABLE_STATUS_COVER             a piece escapes _whole, two pieces
+ *                                          overlap, or the extents do not sum
+ *                                          to |R_C|.
  */
 enum dj_table_status
 d_table_region_partitions(
@@ -739,12 +741,11 @@ d_table_region_partitions(
  * @param[in]     _which        the index of the merge to split.
  * @param[in]     _pieces       the partition of that merge's region.
  * @param[in]     _piece_count  how many pieces.
- * @return A dj_table_status value corresponding to either: - D_TABLE_STATUS_OK,
- *         if the cover was refined, or - D_TABLE_STATUS_INVALID_ARGUMENT, if a
- *         required argument was null, or - D_TABLE_STATUS_DOMAIN, if _which
- *         names no merge, or - D_TABLE_STATUS_CAPACITY, if the array cannot
- *         hold the result, or - whatever d_table_region_partitions refuses the
- *         partition with.
+ * @retval D_TABLE_STATUS_OK                the cover was refined.
+ * @retval D_TABLE_STATUS_INVALID_ARGUMENT  a required argument was null.
+ * @retval D_TABLE_STATUS_DOMAIN            _which names no merge.
+ * @retval D_TABLE_STATUS_CAPACITY          the array cannot hold the result.
+ * Otherwise, whatever d_table_region_partitions refuses the partition with.
  */
 enum dj_table_status
 d_table_layout_split(
@@ -767,12 +768,13 @@ d_table_layout_split(
  * @param[in]     _capacity  the array's capacity in regions.
  * @param[in]     _region    the region to merge.
  * @param[in]     _domain    the atomic domain the cover lies over.
- * @return A dj_table_status value corresponding to either: - D_TABLE_STATUS_OK,
- *         if the cell was added, or - D_TABLE_STATUS_INVALID_ARGUMENT, if a
- *         required argument was null, or - D_TABLE_STATUS_SHAPE, if the region
- *         is a singleton (nothing to merge), or - D_TABLE_STATUS_DOMAIN, if it
- *         leaves I_T, or - D_TABLE_STATUS_COVER, if it meets a cell already
- *         declared, or - D_TABLE_STATUS_CAPACITY, if the array is full.
+ * @retval D_TABLE_STATUS_OK                the cell was added.
+ * @retval D_TABLE_STATUS_INVALID_ARGUMENT  a required argument was null.
+ * @retval D_TABLE_STATUS_SHAPE             the region is a singleton (nothing
+ *                                          to merge).
+ * @retval D_TABLE_STATUS_DOMAIN            it leaves I_T.
+ * @retval D_TABLE_STATUS_COVER             it meets a cell already declared.
+ * @retval D_TABLE_STATUS_CAPACITY          the array is full.
  */
 enum dj_table_status
 d_table_layout_merge(
@@ -817,11 +819,11 @@ d_table_index_fibre(
  *
  * @param[in] _layout  the cover to check.
  * @param[in] _domain  the atomic domain the cover lies over.
- * @return A dj_table_status value corresponding to either: - D_TABLE_STATUS_OK,
- *         if the merges give a partition, or - D_TABLE_STATUS_INVALID_ARGUMENT,
- *         if _layout was null, or - D_TABLE_STATUS_DOMAIN, if a merge left I_T
- *         or was empty, or - D_TABLE_STATUS_SHAPE, if two merges shared an
- *         atomic position.
+ * @retval D_TABLE_STATUS_OK                the merges give a partition.
+ * @retval D_TABLE_STATUS_INVALID_ARGUMENT  _layout was null.
+ * @retval D_TABLE_STATUS_DOMAIN            a merge left I_T or was empty.
+ * @retval D_TABLE_STATUS_SHAPE             two merges shared an atomic
+ *                                          position.
  */
 enum dj_table_status
 d_table_layout_validate(

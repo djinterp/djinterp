@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_known_hosts.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_known_hosts.h"  // corresponding header
 // std
@@ -29,7 +29,8 @@
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // d_ssh_name_list_contains
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"  // d_ssh_internal_*
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, SIZE_MAX
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
+                                                             // SIZE_MAX
 
 
 // D_SSH_INTERNAL_BASE64
@@ -44,9 +45,9 @@ enum
     D_SSH_INTERNAL_FIELD_MAX = 320     // a hosts field this module writes
 };
 
-// d_ssh_internal_blob_capacity
+// dj_ssh_internal_blob_capacity
 //   room for the decoded key of the longest line a scan accepts.
-D_STATIC const size_t d_ssh_internal_blob_capacity =
+D_STATIC const size_t dj_ssh_internal_blob_capacity =
     ((D_SSH_INTERNAL_LINE_MAX / 4) * 3) + 2;
 
 /*
@@ -360,7 +361,7 @@ d_ssh_internal_scan_init(
     _scan->key      = _key;
     _scan->key_size = _key_size;
     _scan->line     = malloc((size_t)D_SSH_INTERNAL_LINE_MAX + 2);
-    _scan->blob     = malloc(d_ssh_internal_blob_capacity);
+    _scan->blob     = malloc(dj_ssh_internal_blob_capacity);
 
     if ( (!_scan->line) ||
          (!_scan->blob) )
@@ -507,7 +508,7 @@ d_ssh_internal_scan_key(
     return ( (d_net_base64_decode(encoded,
                                   D_SSH_INTERNAL_BASE64,
                                   _scan->blob,
-                                  d_ssh_internal_blob_capacity,
+                                  dj_ssh_internal_blob_capacity,
                                   _size) == D_NET_CODEC_OK)   &&
              (d_ssh_key_type(_scan->blob,
                              *_size,
@@ -846,9 +847,9 @@ d_ssh_internal_hosts_field(
 
     uint8_t                 salt[D_NET_DIGEST_SHA1_SIZE] = { 0 };
     uint8_t                 mac[D_NET_DIGEST_SHA1_SIZE]  = { 0 };
-    const enum dj_ssh_error status                       = d_ssh_random(
-        salt,
-        sizeof(salt));
+    const enum dj_ssh_error status                       =
+        d_ssh_random(salt,
+                     sizeof(salt));
 
     if (status != D_SSH_OK)
     {

@@ -1,63 +1,60 @@
 /*******************************************************************************
 * djinterp [container]                                           keyed_table.hpp
 *
-*   keyed_table - the KEYED relational overlay (Overlays: containers as
+* DKeyedTable: records kept sorted by a projected key, as a map or multimap.
+*   keyed_table - the keyed relational overlay (Overlays: containers as
 * restriction bundles), the axis-typed table realised as an array of records.
 * Where the cell-homogeneous tables carry one element type at every cell, a
-* relational row is a heterogeneous RECORD - the value type is a product
-* tau = Key x Val - and the overlay keys it through a projection key: tau ->
-* Key.
-* This is the RowType form the cell-homogeneous modules deferred.
-*
-*   THE BUNDLE. Over a backing sequence of RowType records this container
-* wears:
-*
-*     keyed  eta_{Key,Val} (static)      the value type is a record and a
-*                                         projection extracts its key; the
-*                                         duplicate-equivalence is re-based
-*                                       onto
-*                                         the key (E -> E_key), so a
-*                                       "duplicate"
-*                                         is a repeated KEY, whatever its
-*                                       value.
-*     sorted varsigma (sequence-level) records are kept in non-decreasing key
-*                                         order, so a comparator supplies the
-*                                       one
-*                                         monotone enumeration and lookup is a
-*                                         binary search.
-*     multiplicity on E_key               mu_1 (unique keys) gives the MAP;
-*                                         mu_m>1 (keys may repeat) the
-*                                       MULTIMAP.
-*
-*   Thus keyed_table<..., true> = {eta, mu_1^{E_key}, varsigma} - a sorted
-* map,
-*        keyed_table<..., false> = {eta, mu_m^{E_key}, varsigma}  - a sorted
-*   multimap.  The horizontal strengthening of the overlay lattice (map <=
-*   multimap) is exactly the UniqueKeys flag.
-*
-*   PRESERVATION. insert places a record at its sorted key position (or, for a
+* relational row is a heterogeneous record - the value type is a product tau =
+* Key x Val - and the overlay keys it through a projection key: tau -> Key. This
+* is the RowType form the cell-homogeneous modules deferred.
+*   The bundle. Over a backing sequence of RowType records this container wears:
+*     keyed eta_{Key,Val} (static)      the value type is a record and a
+*                                       projection extracts its key; the
+*                                       duplicate-equivalence is re-based onto
+*                                       the key (E -> E_key), so a "duplicate"
+*                                       is a repeated key, whatever its value.
+*     sorted varsigma (sequence-level)  records are kept in non-decreasing key
+*                                       order, so a comparator supplies the one
+*                                       monotone enumeration and lookup is a
+*                                       binary search.
+*     multiplicity on E_key             mu_1 (unique keys) gives the map;
+*                                       mu_m>1 (keys may repeat) the multimap.
+*   Thus keyed_table<..., true> = {eta, mu_1^{E_key}, varsigma}, a sorted map,
+* and keyed_table<..., false> = {eta, mu_m^{E_key}, varsigma}, a sorted
+* multimap. The horizontal strengthening of the overlay lattice (map <=
+* multimap) is exactly the UniqueKeys flag.
+*   Preservation. insert places a record at its sorted key position (or, for a
 * map, replaces the record of an equal key); erase removes without disturbing
 * the order of the rest. Records are exposed read-only (rewriting a stored key
 * would break eta and varsigma), so the surface is keyed lookup +
-* order-preserving
-* structural change - the discipline an overlay demands.
-*
-*   BACKING INDEPENDENCE.  The overlay names no backing beyond a contiguous
-* record store; its identity is the restriction set. It exposes key_type, so
-* the
+* order-preserving structural change - the discipline an overlay demands.
+*   Backing independence. The overlay names no backing beyond a contiguous
+* record store; its identity is the restriction set. It exposes key_type, so the
 * framework reads it as a keyed (associative) container rather than a bare
-* ordered
-* sequence, and reports varsigma through the opt-in sorted_invariant marker.
+* ordered sequence, and reports varsigma through the opt-in sorted_invariant
+* marker.
+*   Portability. C++17 (std::invoke for projection by functor or
+* pointer-to-member; the options surface).
 *
-*   PORTABILITY:
-*   C++17 (std::invoke for projection by functor OR pointer-to-member; the
-* options surface).
+* HOW TO USE
+* ----------
+*   Include it and name a DKeyedTable by its record type, key projection and
+* comparator (and whether keys are unique); insert, erase and look up by key.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/table/keyed_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -67,11 +64,6 @@ TABLE OF CONTENTS
     --------------------------------
 2.  keyed_table (class)
     -------------------
-    1.    member types and overlay / axis markers
-    2.    construction
-    3.    record access (delegated, const)
-    4.    key queries (binary search over the sorted key order)
-    5.    structural mutation (invariant-preserving)
 3.  make_keyed_table
     ----------------
 */
@@ -86,15 +78,15 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <initializer_list>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>           // std::ptrdiff_t, std::size_t
+#include <functional>        // std::less, std::invoke
+#include <initializer_list>  // std::initializer_list
+#include <type_traits>       // std::false_type, std::true_type
+#include <utility>           // std::declval
+#include <vector>            // std::vector
 // djinterp
-#include "../../djinterp.hpp"                     // NS_*, D_CONSTEXPR, clean_t
-#include "../container_options.hpp"                // axis enums, options base
+#include "../../djinterp.hpp"        // framework root
+#include "../container_options.hpp"  // axis enums, options base
 
 
 NS_DJINTERP
@@ -175,7 +167,8 @@ public:
     using record_type      = RowType;
     using size_type        = SizeType;
     using difference_type  = DifferenceType;
-    using reference        = const RowType&;   // records are read-only under eta/varsigma
+    using reference        = const RowType&;   // records are read-only under
+                                               // eta/varsigma
     using const_reference  = const RowType&;
     using pointer          = const RowType*;
     using const_pointer    = const RowType*;
@@ -196,12 +189,13 @@ public:
     // overlay markers (the restriction bundle this container wears).
     static constexpr bool keyed            = true;          // eta
     static constexpr bool sorted_invariant = true;          // varsigma
-    static constexpr bool unique_keys      = UniqueKeys;   // mu_1 vs mu_m on E_key
+    static constexpr bool unique_keys      = UniqueKeys;   // mu_1 vs mu_m on
+                                                           // E_key
 
     // axis positions.
     static constexpr DContainerLifetime      lifetime      =
         DContainerLifetime::mutable_storage;
-    static constexpr DContainerStorageKind  storage_kind  =
+    static constexpr DContainerStorageKind   storage_kind  =
         DContainerStorageKind::dynamic_storage;
     static constexpr DContainerOrdering      ordering      =
         DContainerOrdering::sorted;
@@ -221,8 +215,9 @@ public:
           m_cmp()
     {}
 
-    explicit DKeyedTable(
-        KeyProj     _proj,
+    explicit
+    DKeyedTable(
+        KeyProj    _proj,
         KeyCompare _cmp = KeyCompare()
     )
         : m_rows(),
@@ -248,58 +243,85 @@ public:
         }
     }
 
-    DKeyedTable(const DKeyedTable&)            = default;
-    DKeyedTable(DKeyedTable&&)                 = default;
-    DKeyedTable& operator=(const DKeyedTable&) = default;
-    DKeyedTable& operator=(DKeyedTable&&)      = default;
-    ~DKeyedTable()                             = default;
+    DKeyedTable(
+        const DKeyedTable&
+    ) = default;
+
+    DKeyedTable(
+        DKeyedTable&&
+    ) = default;
+
+    DKeyedTable& operator=(
+        const DKeyedTable&
+    ) = default;
+
+    DKeyedTable& operator=(
+        DKeyedTable&&
+    ) = default;
+
+    ~DKeyedTable() = default;
 
     // --- 3. record access (delegated, const) ---
 
-    D_NODISCARD size_type size() const noexcept
+    D_NODISCARD
+    size_type size() const noexcept
     {
         return static_cast<size_type>(m_rows.size());
     }
 
-    D_NODISCARD bool empty() const noexcept
+    D_NODISCARD
+    bool empty() const noexcept
     {
         return m_rows.empty();
     }
 
     // record at a position in key order (unchecked / checked).
-    D_NODISCARD const_reference operator[](size_type _i) const
+    D_NODISCARD
+    const_reference operator[](
+        size_type _i
+    ) const
     {
         return m_rows[static_cast<std::size_t>(_i)];
     }
 
-    D_NODISCARD const_reference at(size_type _i) const
+    D_NODISCARD
+    const_reference at(
+        size_type _i
+    ) const
     {
         return m_rows.at(static_cast<std::size_t>(_i));
     }
 
     // key_of - the key a record projects.
-    D_NODISCARD key_type key_of(const RowType& _rec) const
+    D_NODISCARD
+    key_type key_of(
+        const RowType& _rec
+    ) const
     {
         return std::invoke(m_proj, _rec);
     }
 
     // record iteration, in key order.
-    D_NODISCARD const_iterator begin() const noexcept
+    D_NODISCARD
+    const_iterator begin() const noexcept
     {
         return m_rows.begin();
     }
 
-    D_NODISCARD const_iterator end() const noexcept
+    D_NODISCARD
+    const_iterator end() const noexcept
     {
         return m_rows.end();
     }
 
-    D_NODISCARD const_iterator cbegin() const noexcept
+    D_NODISCARD
+    const_iterator cbegin() const noexcept
     {
         return m_rows.cbegin();
     }
 
-    D_NODISCARD const_iterator cend() const noexcept
+    D_NODISCARD
+    const_iterator cend() const noexcept
     {
         return m_rows.cend();
     }
@@ -308,7 +330,10 @@ public:
 
     // lower_bound - position of the first record whose key is not less than
     // _k.
-    D_NODISCARD size_type lower_bound(const key_type& _k) const
+    D_NODISCARD
+    size_type lower_bound(
+        const key_type& _k
+    ) const
     {
         size_type lo = 0;
         size_type hi = size();
@@ -331,7 +356,10 @@ public:
     }
 
     // upper_bound - position of the first record whose key is greater than _k.
-    D_NODISCARD size_type upper_bound(const key_type& _k) const
+    D_NODISCARD
+    size_type upper_bound(
+        const key_type& _k
+    ) const
     {
         size_type lo = 0;
         size_type hi = size();
@@ -354,7 +382,10 @@ public:
     }
 
     // find - pointer to a record whose key is equivalent to _k, or nullptr.
-    D_NODISCARD const RowType* find(const key_type& _k) const
+    D_NODISCARD
+    const RowType* find(
+        const key_type& _k
+    ) const
     {
         const size_type pos = lower_bound(_k);
 
@@ -369,7 +400,10 @@ public:
     }
 
     // index_of - position of a record equivalent to _k in key order, or npos.
-    D_NODISCARD size_type index_of(const key_type& _k) const
+    D_NODISCARD
+    size_type index_of(
+        const key_type& _k
+    ) const
     {
         const size_type pos = lower_bound(_k);
 
@@ -383,14 +417,20 @@ public:
     }
 
     // contains_key - whether any record carries a key equivalent to _k.
-    D_NODISCARD bool contains_key(const key_type& _k) const
+    D_NODISCARD
+    bool contains_key(
+        const key_type& _k
+    ) const
     {
         return (find(_k) != nullptr);
     }
 
     // count_key - how many records carry a key equivalent to _k (0 or 1 when
     // keys are unique).
-    D_NODISCARD size_type count_key(const key_type& _k) const
+    D_NODISCARD
+    size_type count_key(
+        const key_type& _k
+    ) const
     {
         return (upper_bound(_k) - lower_bound(_k));
     }
@@ -400,7 +440,9 @@ public:
     // insert - place _rec at its sorted key position. For a map (unique keys)
     // a record of an equivalent key is replaced; for a multimap the new record
     // is added after any equal keys. Returns the position it occupies.
-    size_type insert(RowType _rec)
+    size_type insert(
+        RowType _rec
+    )
     {
         const key_type k = key_of(_rec);
 
@@ -436,7 +478,9 @@ public:
     }
 
     // erase_at - remove the record at position _i (in key order).
-    void erase_at(size_type _i)
+    void erase_at(
+        size_type _i
+    )
     {
         m_rows.erase(m_rows.begin() + static_cast<std::ptrdiff_t>(_i));
 
@@ -445,7 +489,9 @@ public:
 
     // erase_key - remove every record whose key is equivalent to _k; returns
     // the number removed (0 or 1 when keys are unique).
-    size_type erase_key(const key_type& _k)
+    size_type erase_key(
+        const key_type& _k
+    )
     {
         const size_type lo = lower_bound(_k);
         const size_type hi = upper_bound(_k);
@@ -479,7 +525,9 @@ template<typename    RowType,
          typename    SizeType       = std::size_t,
          typename    DifferenceType = std::ptrdiff_t,
          typename... Options>
-using keyed_table = DKeyedTable<RowType, KeyProj, KeyCompare, UniqueKeys, SizeType, DifferenceType, Options...>;
+using keyed_table =
+    DKeyedTable<RowType, KeyProj, KeyCompare, UniqueKeys, SizeType,
+                DifferenceType, Options...>;
 
 
 //==============================================================================
@@ -491,7 +539,9 @@ using keyed_table = DKeyedTable<RowType, KeyProj, KeyCompare, UniqueKeys, SizeTy
 // the given key projection, deducing the record and projection types.
 template<typename RowType,
          typename KeyProj>
-D_NODISCARD DKeyedTable<RowType, KeyProj> make_keyed_table(
+D_NODISCARD
+DKeyedTable<RowType, KeyProj>
+make_keyed_table(
     std::initializer_list<RowType> _records,
     KeyProj                        _proj
 )
@@ -503,7 +553,9 @@ D_NODISCARD DKeyedTable<RowType, KeyProj> make_keyed_table(
 //   function: the multimap counterpart (keys may repeat).
 template<typename RowType,
          typename KeyProj>
-D_NODISCARD DKeyedTable<RowType, KeyProj, std::less<>, false> make_multikeyed_table(
+D_NODISCARD
+DKeyedTable<RowType, KeyProj, std::less<>, false>
+make_multikeyed_table(
     std::initializer_list<RowType> _records,
     KeyProj                        _proj
 )

@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -94,6 +94,12 @@ d_tests_test_sync_pipeline_lock_step(void);
 bool
 d_tests_test_sync_pipeline_failure(void);
 
+bool
+d_tests_test_sync_run_owned(void);
+
+bool
+d_tests_test_sync_pipeline_owned(void);
+
 // 1.3    Stress
 //------------------------------------------------------------------------------
 
@@ -111,6 +117,9 @@ d_tests_test_sync_stress_chaos(void);
 
 bool
 d_tests_test_sync_stress_refused(void);
+
+bool
+d_tests_test_sync_stress_owned(void);
 
 // 1.4    Races
 //------------------------------------------------------------------------------
@@ -227,7 +236,13 @@ static const struct dj_test_case_spec d_tests_test_sync_run_rows[] =
       d_tests_test_sync_pipeline_lock_step },
     { "d_tests_test_sync_pipeline_failure",
       "a thread whose phase fails leaves the barrier; the rest finish",
-      d_tests_test_sync_pipeline_failure }
+      d_tests_test_sync_pipeline_failure },
+    { "d_tests_test_sync_run_owned",
+      "a run gives an owned context back once, after its last thread",
+      d_tests_test_sync_run_owned },
+    { "d_tests_test_sync_pipeline_owned",
+      "a pipeline gives an owned context back once, after its last thread",
+      d_tests_test_sync_pipeline_owned }
 };
 
 // d_tests_test_sync_stress_rows
@@ -248,7 +263,10 @@ static const struct dj_test_case_spec d_tests_test_sync_stress_rows[] =
       d_tests_test_sync_stress_chaos },
     { "d_tests_test_sync_stress_refused",
       "no operation, no thread or a kind with no action is refused",
-      d_tests_test_sync_stress_refused }
+      d_tests_test_sync_stress_refused },
+    { "d_tests_test_sync_stress_owned",
+      "each run gives an owned context back once, after its threads",
+      d_tests_test_sync_stress_owned }
 };
 
 // d_tests_test_sync_race_rows

@@ -1,20 +1,20 @@
 /*******************************************************************************
 * djinterp [container]          container_memory_traits_tests_classification.cpp
 *
-*   Section V - container_memory_class, the assembled memory snapshot (resolved
+*   Section 5 - container_memory_class, the assembled memory snapshot (resolved
 * discipline and its name, the discipline predicates, the paired siting and its
 * name, and the cross-axis consistency bit), checked member-for-member against
 * the standalone traits across a representative of every discipline - plus a
 * hybrid-siting type (to spell "hybrid_storage") and the inconsistent type (to
 * see siting_consistent go false in the aggregate).  The `_v` variable-template
-* companions of the section-III/IV bool traits are verified here too, gated
+* companions of the section-3/4 bool traits are verified here too, gated
 * exactly as the header emits them.
 *
 *
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

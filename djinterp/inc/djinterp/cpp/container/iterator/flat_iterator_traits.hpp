@@ -1,49 +1,56 @@
 /*******************************************************************************
 * djinterp [container]                                  flat_iterator_traits.hpp
 *
-* Flat iterator traits for the djinterp container framework.
-*   Detects whether a container's structure can be flattened into a
-* single linear sequence, and classifies the best flattening
-* strategy.
-*
+* Traits that classify how a container flattens to one sequence.
+*   Detects whether a container's structure can be flattened into a single
+* linear sequence, and classifies the best flattening strategy.
 *   Flattenable containers fall into two categories:
-*
 *     1. Nested:        value_type is itself iterable (e.g.
 *                       vector<vector<int>>, deque<string>).
 *                       Flattening concatenates inner ranges.
-*
 *     2. Hierarchical:  container exposes children() returning
 *                       child nodes (tree, graph, DOM).
 *                       Flattening traverses DFS or BFS.
+*   A container that is already flat and non-nested is trivially "flattenable"
+* (identity - just iterate normally).
+*   Dependencies:
+*     container_traits.hpp   - hierarchy detection, iterability
+*     iterator_traits.hpp    - iterator level detection
 *
-*   A container that is already flat and non-nested is trivially
-* "flattenable" (identity - just iterate normally).
+* HOW TO USE
+* ----------
+*   Include it and ask is_flattenable<C>, DNestingDepth, DFlattenStrategy or
+* leaf_element_type_t, or read DFlatIteratorClass<C>.
 *
-* DEPENDENCIES:
-*   container_traits.hpp   - hierarchy detection, iterability
-*   iterator_traits.hpp    - iterator level detection
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/iterator/flat_iterator_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Nested Iterable Detection
+1.  NESTED ITERABLE DETECTION
     -------------------------
-2.  Hierarchical Flatten Detection
+2.  HIERARCHICAL FLATTEN DETECTION
     ------------------------------
-3.  Flatten Strategy Classification
+3.  FLATTEN STRATEGY CLASSIFICATION
     -------------------------------
-4.  Leaf Type Extraction
+4.  LEAF TYPE EXTRACTION
     --------------------
-5.  Convenience Predicates
+5.  CONVENIENCE PREDICATES
     ----------------------
-6.  Combined Classification
+6.  COMBINED CLASSIFICATION
     -----------------------
 */
 
@@ -57,15 +64,15 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <iterator>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <iterator>     // std::begin, std::end
+#include <type_traits>  // std::void_t, std::false_type, std::true_type
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/type_traits.hpp"
-#include "../traits/container_traits.hpp"
-#include "./iterator_traits.hpp"
-#include "../traits/hierarchical_container_traits.hpp"  // is_hierarchical_container_v
+#include "../../djinterp.hpp"                           // framework root
+#include "../../meta/type_traits.hpp"                   // clean_t
+#include "../traits/container_traits.hpp"               // D_TYPE_TRAIT_DETECTED
+#include "./iterator_traits.hpp"                        // D_TYPE_TRAIT_DETECTED
+#include "../traits/hierarchical_container_traits.hpp"  // the hierarchy trait
 #include "../traits/flat_container_traits.hpp"          // is_flat_container_v
 
 
@@ -75,7 +82,7 @@ NS_TRAITS
 
 
 //==============================================================================
-// 1.  Nested Iterable Detection
+// 1.  NESTED ITERABLE DETECTION
 //==============================================================================
 // Detects whether the container's value_type is itself an
 // iterable range, enabling recursive flattening of nested
@@ -83,7 +90,8 @@ NS_TRAITS
 
 NS_INTERNAL
 
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct flat_safe_value_type
     {
         using type = void;
@@ -103,7 +111,8 @@ NS_INTERNAL
     // is_iterable_element
     //   helper: true if the container's value_type is itself iterable via
     // begin()/end().
-    template<typename Elem, typename = void>
+    template<typename Elem,
+             typename = void>
     struct is_iterable_element : std::false_type
     {};
 
@@ -123,7 +132,8 @@ NS_INTERNAL
         >> : std::true_type
     {};
 
-    template<typename Elem, typename = void>
+    template<typename Elem,
+             typename = void>
     struct nested_value_type
     {
         using type = void;
@@ -146,7 +156,8 @@ NS_INTERNAL
         typename nested_value_type<Elem>::type;
 
     // depth-2 nesting: value_type's value_type is
-    template<typename Elem, typename = void>
+    template<typename Elem,
+             typename = void>
     struct is_deeply_nested : std::false_type
     {};
 
@@ -247,7 +258,7 @@ inline constexpr std::size_t nesting_depth_v =
 
 
 //==============================================================================
-// 2.  Hierarchical Flatten Detection
+// 2.  HIERARCHICAL FLATTEN DETECTION
 //==============================================================================
 // Detects whether a hierarchical container can be
 // flattened via DFS or BFS traversal of its children().
@@ -299,7 +310,7 @@ using ::djinterp::has_child_count_method_v;
 
 
 //==============================================================================
-// 3.  Flatten Strategy Classification
+// 3.  FLATTEN STRATEGY CLASSIFICATION
 //==============================================================================
 
 // DFlattenStrategy
@@ -372,7 +383,7 @@ inline constexpr DFlattenStrategy
 
 
 //==============================================================================
-// 4.  Leaf Type Extraction
+// 4.  LEAF TYPE EXTRACTION
 //==============================================================================
 // Extracts the innermost (leaf) element type after full
 // recursive flattening.
@@ -425,7 +436,7 @@ using leaf_element_type_t =
 
 
 //==============================================================================
-// 5.  Convenience Predicates
+// 5.  CONVENIENCE PREDICATES
 //==============================================================================
 
 // is_flattenable
@@ -469,7 +480,7 @@ inline constexpr bool needs_recursive_flatten_v =
 
 
 //==============================================================================
-// 6.  Combined Classification
+// 6.  COMBINED CLASSIFICATION
 //==============================================================================
 
 template<typename Type>

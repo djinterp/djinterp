@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/util/color/color_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -138,9 +138,9 @@ d_tests_color_rgb_delta_e(void);
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_color_delta_e_rows
+// dj_internal_tests_color_delta_e_rows
 //   constant: the perceptual-difference block's rows.
-static const struct dj_test_case_spec d_tests_color_delta_e_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_color_delta_e_rows[] =
 {
     { "d_tests_color_delta_e_reference",
       "Sharma, Wu and Dalal's 34 pairs, each within the data's precision",
@@ -162,25 +162,26 @@ static const struct dj_test_case_spec d_tests_color_delta_e_rows[] =
       d_tests_color_rgb_delta_e }
 };
 
-// d_tests_color_blocks
+// dj_internal_tests_color_blocks
 //   constant: the suite's blocks.
-static const struct dj_test_block_spec d_tests_color_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_color_blocks[] =
 {
     { "delta_e",
       "color.h's CIEDE2000 difference",
-      d_tests_color_delta_e_rows,
-      sizeof(d_tests_color_delta_e_rows) /
-          sizeof(d_tests_color_delta_e_rows[0]) }
+      dj_internal_tests_color_delta_e_rows,
+      sizeof(dj_internal_tests_color_delta_e_rows) /
+          sizeof(dj_internal_tests_color_delta_e_rows[0]) }
 };
 
-// d_tests_color_module
+// dj_internal_tests_color_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_color_module =
+static const struct dj_test_module_spec dj_internal_tests_color_module =
 {
     "color",
     "c/util/color: the CIEDE2000 color difference",
-    d_tests_color_blocks,
-    sizeof(d_tests_color_blocks) / sizeof(d_tests_color_blocks[0])
+    dj_internal_tests_color_blocks,
+    sizeof(dj_internal_tests_color_blocks) /
+    sizeof(dj_internal_tests_color_blocks[0])
 };
 
 /**
@@ -192,7 +193,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_color_spec(void)
 {
-    return &d_tests_color_module;
+    return &dj_internal_tests_color_module;
 }
 
 #endif  // DTEST_SPEC_MODE

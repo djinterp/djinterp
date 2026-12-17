@@ -10,6 +10,25 @@
 * commits the first. Transactions apply to transactional engines - InnoDB,
 * which both servers use by default - and not to MyISAM.
 *
+* HOW TO USE
+* ----------
+*     d_mariadb_begin_transaction(db, D_MARIADB_TRANSACTION_READ_WRITE);
+*     d_mariadb_create_savepoint(db, "step");
+*     if (d_mariadb_exec(db, sql) != 0)
+*         d_mariadb_rollback_to_savepoint(db, "step");
+*     d_mariadb_commit(db);
+*
+* OPTIONS
+* -------
+*   enum dj_mariadb_transaction_mode: READ_WRITE, READ_ONLY, or
+* CONSISTENT_SNAPSHOT, which starts the transaction WITH CONSISTENT SNAPSHOT.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mariadb_common.h's D_CFG_MARIADB builds the layer over a MySQL-protocol
+* client (1) or as stubs that answer D_DB_UNSUPPORTED (0), by default whether
+* the client's mysql.h can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_transaction.h
 * link(s):   TBA
@@ -31,12 +50,12 @@ TABLE OF CONTENTS
     1.  Savepoints
 */
 
-#ifndef DJINTERP_C_DB_MARIADB_MARIADB_TRANSACTION_H
-#define DJINTERP_C_DB_MARIADB_MARIADB_TRANSACTION_H 1
+#ifndef DJINTERP_C_DB_MARIADB_TRANSACTION_H
+#define DJINTERP_C_DB_MARIADB_TRANSACTION_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./mariadb_common.h"  // dj_mariadb, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "./mariadb_common.h"        // dj_mariadb, the layer's results
 
 
 D_EXTERN_C_BEGIN
@@ -114,4 +133,4 @@ int d_mariadb_rollback_to_savepoint(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_MARIADB_MARIADB_TRANSACTION_H
+#endif  // DJINTERP_C_DB_MARIADB_TRANSACTION_H

@@ -3,17 +3,18 @@
 *
 *   Section TU: DChaosRunner - the weighted op-mix runner.
 *
-*   Op selection is a seeded mt19937_64 draw per thread (seed ^ tid), so a
-* given (seed, thread count, iteration count, weight table) reproduces the
-* same per-op totals within a process regardless of scheduling.  That makes
-* the determinism assertion exact; the distribution assertions use margins
-* wide enough that they are not statistical coin flips.
+*   Op selection is a seeded draw per thread (the C face's splitmix64, from
+* the seed and the thread's id), so a given (seed, thread count, iteration
+* count, weight table) reproduces the same per-op totals within a process
+* regardless of scheduling.  That makes the determinism assertion exact; the
+* distribution assertions use margins wide enough that they are not
+* statistical coin flips.
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/sync/test_stress_tests_chaos.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 // std
@@ -249,7 +250,7 @@ bool tests_schaos_run_zero_weight_treated_as_one()
 bool tests_schaos_seed_determinism()
 {
     // same seed + same configuration => identical per-op totals.  Each
-    // thread draws from its own mt19937_64(seed ^ tid) and performs exactly
+    // thread draws from its own generator (seed and tid) and performs exactly
     // `iterations` draws, so scheduling cannot perturb the result.
     dt::DChaosRunner first;
     first.set_thread_count(2);

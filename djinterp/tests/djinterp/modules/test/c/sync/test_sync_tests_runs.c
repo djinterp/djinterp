@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests_runs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #include "./test_sync_tests.h"  // corresponding header
@@ -44,6 +44,16 @@ struct d_tests_sync_kinds
 {
     dj_atomic_int reader_ids;  // one bit an id
     dj_atomic_int writer_ids;  // one bit an id
+};
+
+// d_tests_sync_owned
+//   struct: a context a run or a pipeline owns: its held worker's gate and
+// latch, and how many times it was given back.
+struct d_tests_sync_owned
+{
+    struct d_tests_sync_run_hold hold;      // thread 0 waits here
+    struct dj_latch              released;  // counted down by the release
+    dj_atomic_int                releases;  // the releases
 };
 
 /*
@@ -187,6 +197,93 @@ d_tests_sync_phase(
 }
 
 /*
+d_tests_sync_owned_release
+  Gives back an owned context: counts the release, and says it happened.
+*/
+static void
+d_tests_sync_owned_release(
+    void* _owned
+)
+{
+    struct d_tests_sync_owned* owned = (struct d_tests_sync_owned*)_owned;
+
+    (void)d_atomic_fetch_add_int(&owned->releases,
+                                 1);
+    d_latch_count_down(&owned->released,
+                       1u);
+
+    return;
+}
+
+/*
+d_tests_sync_owned_held
+  As d_tests_sync_run_held, on an owned context.
+*/
+static bool
+d_tests_sync_owned_held(
+    size_t _id,
+    void*  _owned
+)
+{
+    return d_tests_sync_run_held(_id,
+                                 &((struct d_tests_sync_owned*)_owned)->hold);
+}
+
+/*
+d_tests_sync_owned_phase
+  A pipeline's one phase on an owned context: thread 0 is held, as
+d_tests_sync_owned_held holds it.
+*/
+static bool
+d_tests_sync_owned_phase(
+    size_t _id,
+    size_t _phase,
+    void*  _owned
+)
+{
+    (void)_phase;
+
+    return d_tests_sync_owned_held(_id,
+                                   _owned);
+}
+
+/*
+d_tests_sync_owned_init
+  A closed gate, a latch for the held thread and one for the release, and no
+release yet.
+*/
+static bool
+d_tests_sync_owned_init(
+    struct d_tests_sync_owned* _owned
+)
+{
+    d_atomic_init_int(&_owned->releases,
+                      0);
+
+    return ( (d_gate_init(&_owned->hold.gate))          &&
+             (d_latch_init(&_owned->hold.done,
+                           1u))                         &&
+             (d_latch_init(&_owned->released,
+                           1u)) );
+}
+
+/*
+d_tests_sync_owned_free
+  Gives back the gate and the latches.
+*/
+static void
+d_tests_sync_owned_free(
+    struct d_tests_sync_owned* _owned
+)
+{
+    d_latch_destroy(&_owned->released);
+    d_latch_destroy(&_owned->hold.done);
+    d_gate_destroy(&_owned->hold.gate);
+
+    return;
+}
+
+/*
 d_tests_sync_phases_init
   No phase ended, none begun early.
 */
@@ -233,7 +330,7 @@ d_tests_test_sync_run_counts(void)
 
     D_TEST_REQUIRE(d_test_concurrent_run_simultaneous(8u,
                                                       d_tests_sync_run_bump,
-                                                      &count,
+                                                      (void*)&count,
                                                       10000000000u,
                                                       &r));
     D_TEST_EXPECT(d_test_concurrent_report_success(&r));
@@ -503,6 +600,103 @@ d_tests_test_sync_pipeline_failure(void)
     D_TEST_EXPECT(d_atomic_load_int(&record.early) == 0);
 
     d_test_concurrent_report_free(&r);
+
+    return true;
+}
+
+/*
+d_tests_test_sync_run_owned
+  Tests the following:
+  - a refused run gives an owned context back at once, once
+  - a run that timed out keeps it while its held thread lives on: it is
+    given back once, only after that thread is let go and ends
+*/
+bool
+d_tests_test_sync_run_owned(void)
+{
+    struct dj_test_concurrent_options o = D_TEST_CONCURRENT_OPTIONS_INIT;
+    struct dj_test_concurrent_report  r = D_TEST_CONCURRENT_REPORT_INIT;
+    struct d_tests_sync_owned         owned;
+
+    D_TEST_REQUIRE(d_tests_sync_owned_init(&owned));
+
+    // refused: no thread
+    o.thread_count = 0u;
+    o.worker       = d_tests_sync_owned_held;
+    o.context      = &owned;
+    o.release      = d_tests_sync_owned_release;
+    D_TEST_EXPECT(!d_test_concurrent_run(&o,
+                                        &r));
+    D_TEST_EXPECT(d_atomic_load_int(&owned.releases) == 1);
+
+    d_tests_sync_owned_free(&owned);
+    D_TEST_REQUIRE(d_tests_sync_owned_init(&owned));
+
+    // timed out, thread 0 held
+    o.thread_count    = 3u;
+    o.join_timeout_ns = 20000000u;
+    D_TEST_REQUIRE(d_test_concurrent_run(&o,
+                                         &r));
+    D_TEST_EXPECT(r.outcome == D_TEST_CONCURRENT_TIMED_OUT);
+    D_TEST_EXPECT(d_atomic_load_int(&owned.releases) == 0);
+
+    d_test_concurrent_report_free(&r);
+
+    // let go: the release follows its end
+    d_gate_open(&owned.hold.gate);
+    d_latch_wait(&owned.released);
+    D_TEST_EXPECT(d_atomic_load_int(&owned.releases) == 1);
+
+    d_tests_sync_owned_free(&owned);
+
+    return true;
+}
+
+/*
+d_tests_test_sync_pipeline_owned
+  Tests the following:
+  - a refused pipeline gives an owned context back at once, once
+  - a pipeline that timed out keeps it while its held thread lives on: it
+    is given back once, only after that thread is let go and ends
+*/
+bool
+d_tests_test_sync_pipeline_owned(void)
+{
+    struct dj_test_pipeline_options  o         = D_TEST_PIPELINE_OPTIONS_INIT;
+    struct dj_test_concurrent_report r         = D_TEST_CONCURRENT_REPORT_INIT;
+    const dj_test_phase_fn           phases[1] = { d_tests_sync_owned_phase };
+    struct d_tests_sync_owned        owned;
+
+    D_TEST_REQUIRE(d_tests_sync_owned_init(&owned));
+
+    // refused: phases missing
+    o.thread_count = 3u;
+    o.phase_count  = 1u;
+    o.context      = &owned;
+    o.release      = d_tests_sync_owned_release;
+    D_TEST_EXPECT(!d_test_pipeline_run(&o,
+                                      &r));
+    D_TEST_EXPECT(d_atomic_load_int(&owned.releases) == 1);
+
+    d_tests_sync_owned_free(&owned);
+    D_TEST_REQUIRE(d_tests_sync_owned_init(&owned));
+
+    // timed out, thread 0 held in its one phase
+    o.phases          = phases;
+    o.join_timeout_ns = 20000000u;
+    D_TEST_REQUIRE(d_test_pipeline_run(&o,
+                                       &r));
+    D_TEST_EXPECT(r.outcome == D_TEST_CONCURRENT_TIMED_OUT);
+    D_TEST_EXPECT(d_atomic_load_int(&owned.releases) == 0);
+
+    d_test_concurrent_report_free(&r);
+
+    // let go: the release follows its end
+    d_gate_open(&owned.hold.gate);
+    d_latch_wait(&owned.released);
+    D_TEST_EXPECT(d_atomic_load_int(&owned.releases) == 1);
+
+    d_tests_sync_owned_free(&owned);
 
     return true;
 }

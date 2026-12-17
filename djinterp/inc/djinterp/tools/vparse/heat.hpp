@@ -17,7 +17,7 @@
 * path:      /inc/djinterp/tools/vparse/heat.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.10.15
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -25,7 +25,7 @@ TABLE OF CONTENTS
 =================
 1.  THE HEAT SPACE
     --------------
-    1.  heat_space
+    1.  DHeatSpace
 2.  OPERATIONS
     ----------
     1.  Building
@@ -56,7 +56,7 @@ TABLE OF CONTENTS
 #include "djinterp/tools/ui/draw.hpp"                  // field_overlay, field_cell
 #include "djinterp/tools/ui/sources/visit_source.hpp"  // visit_source
 // vparse
-#include "./run.hpp"  // run_record, listing
+#include "./run.hpp"  // DRunRecord, DListing
 
 
 namespace vparse
@@ -74,51 +74,51 @@ namespace ui = ::djinterp::ui;
 // 1.1    heat_space
 //------------------------------------------------------------------------------
 // 1.1.1
-// heat_space
+// DHeatSpace
 //   struct: a run's steps and arrivals per (column, row), the call stack at
 // every step, and totals over the whole run. Row 0 is the last rule, so the
 // start rule is drawn at the top.
-struct heat_space
+struct DHeatSpace
 {
-    // frame
+    // DFrame
     //   struct: one call on the stack - the called rule's row, the column it
     // started at, and the frame below it (-1 at the bottom).
-    struct frame
+    struct DFrame
     {
-        int row;
-        int col;
-        int parent;
-        int depth;
+        int m_row;
+        int m_col;
+        int m_parent;
+        int m_depth;
     };
 
-    heat_space(
+    DHeatSpace(
         std::vector<ui::DAxis> _axes,
         std::size_t           _steps
     )
-        : steps(_axes, _steps),
-          entries(_axes, _steps)
+        : m_steps(_axes, _steps),
+          m_entries(_axes, _steps)
     {}
 
-    std::size_t              bucket = 1;
-    std::vector<std::string> columns;
-    std::vector<std::string> rows;
-    ui::DVisitSource         steps;
-    ui::DVisitSource         entries;
+    std::size_t              m_bucket = 1;
+    std::vector<std::string> m_columns;
+    std::vector<std::string> m_rows;
+    ui::DVisitSource         m_steps;
+    ui::DVisitSource         m_entries;
 
     // per trace step: the cell's column and row, -1 for the end-of-input gate
-    std::vector<int>         step_col;
-    std::vector<int>         step_row;
+    std::vector<int>         m_step_col;
+    std::vector<int>         m_step_row;
 
     // per trace step: the innermost open call as it runs, -1 for none
-    std::vector<int>         step_top;
-    std::vector<frame>       frames;
+    std::vector<int>         m_step_top;
+    std::vector<DFrame>       m_frames;
 
-    std::size_t              touched     = 0;
-    std::size_t              revisits    = 0;
-    std::size_t              max_steps   = 0;
-    std::size_t              max_entries = 0;
-    int                      hot_col     = -1;
-    int                      hot_row     = -1;
+    std::size_t              m_touched     = 0;
+    std::size_t              m_revisits    = 0;
+    std::size_t              m_max_steps   = 0;
+    std::size_t              m_max_entries = 0;
+    int                      m_hot_col     = -1;
+    int                      m_hot_row     = -1;
 };
 
 
@@ -132,8 +132,8 @@ struct heat_space
 // build_heat
 //   function: the heat space of _run's recognition pass, from its trace. A run
 // with no trace, or that did not run, gives an empty space.
-heat_space build_heat(
-    const run_record& _run
+DHeatSpace build_heat(
+    const DRunRecord& _run
 );
 
 // 2.2    Drawing
@@ -149,7 +149,7 @@ ui::DColormap heat_colors();
 //   function: the heatmap lens's scene of _space at trace step _step, counting
 // arrivals when _entries is set and steps otherwise.
 ui::DScene heat_scene(
-    const heat_space& _space,
+    const DHeatSpace& _space,
     bool              _entries,
     std::size_t       _step
 );
@@ -159,8 +159,8 @@ ui::DScene heat_scene(
 //   function: what to draw over the map at _step: the call stack as a trail,
 // the machine's cell, and - for a failed run - where it got furthest.
 ui::DFieldOverlay heat_overlay(
-    const heat_space& _space,
-    const run_record& _run,
+    const DHeatSpace& _space,
+    const DRunRecord& _run,
     std::size_t       _step
 );
 
@@ -170,8 +170,8 @@ ui::DFieldOverlay heat_overlay(
 // and axes captioned and, for a failed run, the frontier marked. The machine's
 // position is not drawn: at the end of a run it summarizes nothing.
 std::string heat_svg(
-    const heat_space& _space,
-    const run_record& _run
+    const DHeatSpace& _space,
+    const DRunRecord& _run
 );
 
 // 2.3    Reporting
@@ -180,16 +180,16 @@ std::string heat_svg(
 // heat_listing
 //   function: every cell the run touched, most-arrived-at first: the rule,
 // where, the text there, arrivals and steps. This is the saved heat part.
-listing heat_listing(
-    const heat_space& _space,
-    const run_record& _run
+DListing heat_listing(
+    const DHeatSpace& _space,
+    const DRunRecord& _run
 );
 
 // 2.3.2
 // heat_summary
 //   function: one line on repeated work, for the run's summary.
 std::string heat_summary(
-    const heat_space& _space
+    const DHeatSpace& _space
 );
 
 }  // namespace workbench

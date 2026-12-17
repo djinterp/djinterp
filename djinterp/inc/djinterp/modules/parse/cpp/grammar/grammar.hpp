@@ -39,15 +39,15 @@
 * path:      /inc/djinterp/modules/parse/cpp/grammar/grammar.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  production
+1.  DProduction
     ----------
-2.  grammar
+2.  DGrammar
     -------
 3.  member-typedef detectors
     ------------------------
@@ -89,7 +89,7 @@ NS_PARSE
 // 1.  production
 //==============================================================================
 
-// production
+// DProduction
 //   struct: a single context-free production
 //
 //       LHS → RHS₁ RHS₂ … RHSₙ
@@ -104,7 +104,7 @@ NS_PARSE
 // are summed into F's sum at that nonterminal.
 template<typename    LHS,
          typename... RHS>
-struct production
+struct DProduction
 {
     using lhs = LHS;
     using rhs = std::tuple<RHS...>;
@@ -122,12 +122,12 @@ struct production
 
 NS_INTERNAL
 
-    // start_symbol_resolver
+    // DStartSymbolResolver
     //   trait: primary template — explicit start symbol supplied.
     template<typename Nonterminals,
              typename Explicit,
              typename = void>
-    struct start_symbol_resolver
+    struct DStartSymbolResolver
     {
         using type = Explicit;
     };
@@ -137,7 +137,7 @@ NS_INTERNAL
     // and Nonterminals is tuple-shaped — default to the first
     // nonterminal.
     template<typename Nonterminals>
-    struct start_symbol_resolver<
+    struct DStartSymbolResolver<
         Nonterminals,
         void,
         void_t<typename std::tuple_element<0, Nonterminals>::type>>
@@ -148,7 +148,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// grammar
+// DGrammar
 //   struct: a formal grammar G = (N, Σ, P, S).  The grammar tuple
 // is the textual presentation; section III below carries the
 // value-level polynomial-functor presentation that participates in
@@ -157,13 +157,13 @@ template<typename Nonterminals,
          typename Terminals,
          typename Productions,
          typename StartSymbol = void>
-struct grammar
+struct DGrammar
 {
     using nonterminals = Nonterminals;
     using terminals    = Terminals;
     using productions  = Productions;
     using start_symbol =
-        typename internal::start_symbol_resolver<
+        typename internal::DStartSymbolResolver<
             Nonterminals,
             StartSymbol>::type;
 };

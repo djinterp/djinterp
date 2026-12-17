@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/util/counter/counter_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -471,9 +471,9 @@ d_tests_counter_ref_none(void);
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_counter_type_rows
+// dj_internal_tests_counter_type_rows
 //   constant: the types block's rows.
-static const struct dj_test_case_spec d_tests_counter_type_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_counter_type_rows[] =
 {
     { "d_tests_counter_type_enum",
       "a type's bits give its width and sign; the X-macro has every type",
@@ -486,9 +486,10 @@ static const struct dj_test_case_spec d_tests_counter_type_rows[] =
       d_tests_counter_type_zero }
 };
 
-// d_tests_counter_unbounded_rows
+// dj_internal_tests_counter_unbounded_rows
 //   constant: the unbounded block's rows.
-static const struct dj_test_case_spec d_tests_counter_unbounded_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_counter_unbounded_rows[] =
 {
     { "d_tests_counter_unbounded_init",
       "init sets the start and the value; reset returns to the start",
@@ -510,9 +511,9 @@ static const struct dj_test_case_spec d_tests_counter_unbounded_rows[] =
       d_tests_counter_unbounded_null }
 };
 
-// d_tests_counter_bounded_rows
+// dj_internal_tests_counter_bounded_rows
 //   constant: the bounded block's rows.
-static const struct dj_test_case_spec d_tests_counter_bounded_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_counter_bounded_rows[] =
 {
     { "d_tests_counter_bounded_zero",
       "a zero-filled bounded counter spans its type's whole range",
@@ -534,9 +535,9 @@ static const struct dj_test_case_spec d_tests_counter_bounded_rows[] =
       d_tests_counter_bounded_null }
 };
 
-// d_tests_counter_atomic_rows
+// dj_internal_tests_counter_atomic_rows
 //   constant: the atomic block's rows.
-static const struct dj_test_case_spec d_tests_counter_atomic_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_counter_atomic_rows[] =
 {
     { "d_tests_counter_atomic_init",
       "init and a snapshot reproduce the plain counter, static zero is 0",
@@ -558,9 +559,9 @@ static const struct dj_test_case_spec d_tests_counter_atomic_rows[] =
       d_tests_counter_atomic_null }
 };
 
-// d_tests_counter_mutex_rows
+// dj_internal_tests_counter_mutex_rows
 //   constant: the guarded block's rows.
-static const struct dj_test_case_spec d_tests_counter_mutex_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_counter_mutex_rows[] =
 {
     { "d_tests_counter_mutex_lifetime",
       "init makes it ready, destroy and a failed init leave it inert",
@@ -582,9 +583,9 @@ static const struct dj_test_case_spec d_tests_counter_mutex_rows[] =
       d_tests_counter_mutex_null }
 };
 
-// d_tests_counter_event_rows
+// dj_internal_tests_counter_event_rows
 //   constant: the events block's rows.
-static const struct dj_test_case_spec d_tests_counter_event_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_counter_event_rows[] =
 {
     { "d_tests_counter_event_init",
       "init aims one binding type at a counter of any type and kind",
@@ -606,9 +607,9 @@ static const struct dj_test_case_spec d_tests_counter_event_rows[] =
       d_tests_counter_event_null }
 };
 
-// d_tests_counter_ref_rows
+// dj_internal_tests_counter_ref_rows
 //   constant: the any-counter block's rows.
-static const struct dj_test_case_spec d_tests_counter_ref_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_counter_ref_rows[] =
 {
     { "d_tests_counter_ref_make",
       "each kind's _ref carries its table, the counter and its type",
@@ -630,55 +631,56 @@ static const struct dj_test_case_spec d_tests_counter_ref_rows[] =
       d_tests_counter_ref_none }
 };
 
-// d_tests_counter_blocks
+// dj_internal_tests_counter_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_counter_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_counter_blocks[] =
 {
     { "type",
       "counter.h's types and the layout every kind shares",
-      d_tests_counter_type_rows,
-      sizeof(d_tests_counter_type_rows) /
-          sizeof(d_tests_counter_type_rows[0]) },
+      dj_internal_tests_counter_type_rows,
+      sizeof(dj_internal_tests_counter_type_rows) /
+          sizeof(dj_internal_tests_counter_type_rows[0]) },
     { "unbounded",
       "counter.h's unbounded counters",
-      d_tests_counter_unbounded_rows,
-      sizeof(d_tests_counter_unbounded_rows) /
-          sizeof(d_tests_counter_unbounded_rows[0]) },
+      dj_internal_tests_counter_unbounded_rows,
+      sizeof(dj_internal_tests_counter_unbounded_rows) /
+          sizeof(dj_internal_tests_counter_unbounded_rows[0]) },
     { "bounded",
       "counter.h's bounded counters",
-      d_tests_counter_bounded_rows,
-      sizeof(d_tests_counter_bounded_rows) /
-          sizeof(d_tests_counter_bounded_rows[0]) },
+      dj_internal_tests_counter_bounded_rows,
+      sizeof(dj_internal_tests_counter_bounded_rows) /
+          sizeof(dj_internal_tests_counter_bounded_rows[0]) },
     { "atomic",
       "counter_atomic.h's lock-free counters",
-      d_tests_counter_atomic_rows,
-      sizeof(d_tests_counter_atomic_rows) /
-          sizeof(d_tests_counter_atomic_rows[0]) },
+      dj_internal_tests_counter_atomic_rows,
+      sizeof(dj_internal_tests_counter_atomic_rows) /
+          sizeof(dj_internal_tests_counter_atomic_rows[0]) },
     { "mutex",
       "counter_mutex.h's guarded counters",
-      d_tests_counter_mutex_rows,
-      sizeof(d_tests_counter_mutex_rows) /
-          sizeof(d_tests_counter_mutex_rows[0]) },
+      dj_internal_tests_counter_mutex_rows,
+      sizeof(dj_internal_tests_counter_mutex_rows) /
+          sizeof(dj_internal_tests_counter_mutex_rows[0]) },
     { "event",
       "counter_event.h's handlers, bound on the event core",
-      d_tests_counter_event_rows,
-      sizeof(d_tests_counter_event_rows) /
-          sizeof(d_tests_counter_event_rows[0]) },
+      dj_internal_tests_counter_event_rows,
+      sizeof(dj_internal_tests_counter_event_rows) /
+          sizeof(dj_internal_tests_counter_event_rows[0]) },
     { "ref",
       "counter.h's interface over any counter",
-      d_tests_counter_ref_rows,
-      sizeof(d_tests_counter_ref_rows) /
-          sizeof(d_tests_counter_ref_rows[0]) }
+      dj_internal_tests_counter_ref_rows,
+      sizeof(dj_internal_tests_counter_ref_rows) /
+          sizeof(dj_internal_tests_counter_ref_rows[0]) }
 };
 
-// d_tests_counter_module
+// dj_internal_tests_counter_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_counter_module =
+static const struct dj_test_module_spec dj_internal_tests_counter_module =
 {
     "counter",
     "c/util/counter: the typed counters, atomic, guarded, by event and by ref",
-    d_tests_counter_blocks,
-    sizeof(d_tests_counter_blocks) / sizeof(d_tests_counter_blocks[0])
+    dj_internal_tests_counter_blocks,
+    sizeof(dj_internal_tests_counter_blocks) /
+    sizeof(dj_internal_tests_counter_blocks[0])
 };
 
 /**
@@ -690,7 +692,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_counter_spec(void)
 {
-    return &d_tests_counter_module;
+    return &dj_internal_tests_counter_module;
 }
 
 #endif  // DTEST_SPEC_MODE

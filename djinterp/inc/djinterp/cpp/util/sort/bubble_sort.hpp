@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/util/sort/bubble_sort.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -125,9 +125,7 @@ NS_INTERNAL
         typedef typename std::iterator_traits<RandomIterator>::difference_type
             difference_type;
 
-        difference_type end;
-
-        end = _last - _first;
+        difference_type end = _last - _first;
 
         // a range of 0 or 1 elements is already sorted
         while (end > 1)

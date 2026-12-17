@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/gen.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 // djinterp
 #include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"
@@ -26,35 +26,35 @@ namespace gen {
 
 namespace {
 
-// state
+// DState
 //   struct: the generator's per-run state.  Output program, rule-address
 // labels, pending reference fixups, the open-star-loop stack, per-rule
 // alternative bookkeeping (open CHOICEs + exit COMMITs), and start bookkeeping.
-struct state
+struct DState
 {
-    struct DFixup { int addr; std::string name; };
+    struct DFixup { int m_addr; std::string m_name; };
 
-    peg::program                          out;
-    std::unordered_map<std::string, int>  labels;
-    std::vector<DFixup>                    fixups;
-    std::vector<int>                      open;
-    std::vector<int>                      alt_choice;
-    std::vector<int>                      alt_exits;
-    std::string                           start;
-    int                                   start_call = -1;
-    const DGenInstr*                      cur = nullptr;
+    peg::DProgram                          m_out;
+    std::unordered_map<std::string, int>  m_labels;
+    std::vector<DFixup>                    m_fixups;
+    std::vector<int>                      m_open;
+    std::vector<int>                      m_alt_choice;
+    std::vector<int>                      m_alt_exits;
+    std::string                           m_start;
+    int                                   m_start_call = -1;
+    const DGenInstr*                      m_cur = nullptr;
 };
 
-inline state& self(machine& _m) { return *static_cast<state*>(_m.ext); }
+inline DState& self(DMachine& _m) { return *static_cast<DState*>(_m.m_ext); }
 
 inline
 int emit(
-    state&             _s,
+    DState&             _s,
     const peg::DInstr& _ins
 )
 {
-    int addr = static_cast<int>(_s.out.size());
-    _s.out.push_back(_ins);
+    int addr = static_cast<int>(_s.m_out.size());
+    _s.m_out.push_back(_ins);
     return addr;
 }
 
@@ -66,19 +66,19 @@ peg::DInstr make_instr(
     const std::string& _set = std::string()
 )
 {
-    peg::DInstr ins; ins.op = _op; ins.arg = _arg; ins.ch = _ch; ins.set = _set;
+    peg::DInstr ins; ins.m_op = _op; ins.m_arg = _arg; ins.m_ch = _ch; ins.m_set = _set;
     return ins;
 }
 
 // op_preamble
 //   voperator: CALL(start, placeholder) + the !. end-of-input test + MATCH.
 void op_preamble(
-    machine& _m
+    DMachine& _m
 )
 {
-    state& s = self(_m);
-    s.start      = s.cur->text;
-    s.start_call = emit(s, make_instr(peg::CALL, -1));
+    DState& s = self(_m);
+    s.m_start      = s.m_cur->m_text;
+    s.m_start_call = emit(s, make_instr(peg::CALL, -1));
     emit(s, make_instr(peg::CHOICE, 5));
     emit(s, make_instr(peg::ANY));
     emit(s, make_instr(peg::COMMIT, 4));
@@ -90,25 +90,25 @@ void op_preamble(
 // op_rule_begin
 //   voperator: record the rule start; reset the alternative-exit list.
 void op_rule_begin(
-    machine& _m
+    DMachine& _m
 )
 {
-    state& s = self(_m);
-    s.labels[s.cur->text] = static_cast<int>(s.out.size());
-    s.alt_exits.clear();
+    DState& s = self(_m);
+    s.m_labels[s.m_cur->m_text] = static_cast<int>(s.m_out.size());
+    s.m_alt_exits.clear();
     return;
 }
 
 // op_rule_end
 //   voperator: resolve alternative exits to here; emit RETURN.
 void op_rule_end(
-    machine& _m
+    DMachine& _m
 )
 {
-    state& s = self(_m);
-    int end = static_cast<int>(s.out.size());
-    for (int a : s.alt_exits) { s.out[a].arg = end; }
-    s.alt_exits.clear();
+    DState& s = self(_m);
+    int end = static_cast<int>(s.m_out.size());
+    for (int a : s.m_alt_exits) { s.m_out[a].m_arg = end; }
+    s.m_alt_exits.clear();
     emit(s, make_instr(peg::RETURN));
     return;
 }
@@ -116,11 +116,11 @@ void op_rule_end(
 // op_alt_choice
 //   voperator: open an alternative - emit CHOICE(placeholder).
 void op_alt_choice(
-    machine& _m
+    DMachine& _m
 )
 {
-    state& s = self(_m);
-    s.alt_choice.push_back(emit(s, make_instr(peg::CHOICE, -1)));
+    DState& s = self(_m);
+    s.m_alt_choice.push_back(emit(s, make_instr(peg::CHOICE, -1)));
     return;
 }
 
@@ -128,92 +128,92 @@ void op_alt_choice(
 //   voperator: close a non-last alternative - COMMIT to the rule exit
 // (recorded), and patch the opening CHOICE to the next alternative.
 void op_alt_commit(
-    machine& _m
+    DMachine& _m
 )
 {
-    state& s = self(_m);
+    DState& s = self(_m);
     int commit = emit(s, make_instr(peg::COMMIT, -1));
-    s.alt_exits.push_back(commit);
-    int choice = s.alt_choice.back(); s.alt_choice.pop_back();
-    s.out[choice].arg = static_cast<int>(s.out.size());
+    s.m_alt_exits.push_back(commit);
+    int choice = s.m_alt_choice.back(); s.m_alt_choice.pop_back();
+    s.m_out[choice].m_arg = static_cast<int>(s.m_out.size());
     return;
 }
 
 // op_emit_char / op_emit_set / op_emit_ref
 void op_emit_char(
-    machine& _m
+    DMachine& _m
 )
 {
-    state& s = self(_m); emit(s, make_instr(peg::CHAR, -1, s.cur->ch)); return;
+    DState& s = self(_m); emit(s, make_instr(peg::CHAR, -1, s.m_cur->m_ch)); return;
 }
 void op_emit_set(
-    machine& _m
+    DMachine& _m
 )
 {
-    state& s = self(_m); emit(s, make_instr(peg::SET, -1, 0, s.cur->text)); return;
+    DState& s = self(_m); emit(s, make_instr(peg::SET, -1, 0, s.m_cur->m_text)); return;
 }
 void op_emit_ref(
-    machine& _m
+    DMachine& _m
 )
 {
-    state& s = self(_m);
+    DState& s = self(_m);
     int addr = emit(s, make_instr(peg::CALL, -1));
-    s.fixups.push_back(state::DFixup{ addr, s.cur->text });
+    s.m_fixups.push_back(DState::DFixup{ addr, s.m_cur->m_text });
     return;
 }
 
 // op_emit_any - match any one char
 void op_emit_any(
-    machine& _m
+    DMachine& _m
 )
 {
-    state& s = self(_m); emit(s, make_instr(peg::ANY)); return;
+    DState& s = self(_m); emit(s, make_instr(peg::ANY)); return;
 }
 
 // op_emit_mark / op_emit_cap - captures in the generated parser
 void op_emit_mark(
-    machine& _m
+    DMachine& _m
 )
 {
-    state& s = self(_m); emit(s, make_instr(peg::MARK)); return;
+    DState& s = self(_m); emit(s, make_instr(peg::MARK)); return;
 }
 void op_emit_cap(
-    machine& _m
+    DMachine& _m
 )
 {
-    state& s = self(_m); emit(s, make_instr(peg::CAP, s.cur->tag)); return;
+    DState& s = self(_m); emit(s, make_instr(peg::CAP, s.m_cur->m_tag)); return;
 }
 
 // op_star_begin / op_star_end - a zero-or-more loop
 void op_star_begin(
-    machine& _m
+    DMachine& _m
 )
 {
-    state& s = self(_m);
-    s.open.push_back(emit(s, make_instr(peg::CHOICE, -1)));
+    DState& s = self(_m);
+    s.m_open.push_back(emit(s, make_instr(peg::CHOICE, -1)));
     return;
 }
 void op_star_end(
-    machine& _m
+    DMachine& _m
 )
 {
-    state& s = self(_m);
-    int choice = s.open.back(); s.open.pop_back();
+    DState& s = self(_m);
+    int choice = s.m_open.back(); s.m_open.pop_back();
     emit(s, make_instr(peg::COMMIT, choice));
-    s.out[choice].arg = static_cast<int>(s.out.size());
+    s.m_out[choice].m_arg = static_cast<int>(s.m_out.size());
     return;
 }
 
 // op_finish
 //   voperator: resolve the start CALL and every rule-reference fixup.
 void op_finish(
-    machine& _m
+    DMachine& _m
 )
 {
-    state& s = self(_m);
-    if (s.start_call >= 0) { s.out[s.start_call].arg = s.labels[s.start]; }
-    for (const state::DFixup& f : s.fixups) { s.out[f.addr].arg = s.labels[f.name]; }
-    _m.halted = true; _m.ok = true;
+    DState& s = self(_m);
+    if (s.m_start_call >= 0) { s.m_out[s.m_start_call].m_arg = s.m_labels[s.m_start]; }
+    for (const DState::DFixup& f : s.m_fixups) { s.m_out[f.m_addr].m_arg = s.m_labels[f.m_name]; }
+    _m.m_halted = true; _m.m_ok = true;
     return;
 }
 
@@ -221,9 +221,9 @@ void op_finish(
 
 // make_ops
 //   function: build the generator's operator registry.
-op_set make_ops()
+DOpSet make_ops()
 {
-    op_set ops;
+    DOpSet ops;
     ops.def(G_PREAMBLE,   "PREAMBLE",   &op_preamble);
     ops.def(G_RULE_BEGIN, "RULE_BEGIN", &op_rule_begin);
     ops.def(G_RULE_END,   "RULE_END",   &op_rule_end);
@@ -246,88 +246,88 @@ op_set make_ops()
 // optional star loop around the recognizer.
 static
 void emit_term(
-    gen_program& _p,
-    const term&  _t
+    DGenProgram& _p,
+    const DTerm&  _t
 )
 {
-    if (_t.cap != 0) { DGenInstr m; m.op = G_EMIT_MARK; _p.push_back(m); }
-    if (_t.star)     { DGenInstr sb; sb.op = G_STAR_BEGIN; _p.push_back(sb); }
+    if (_t.m_cap != 0) { DGenInstr m; m.m_op = G_EMIT_MARK; _p.push_back(m); }
+    if (_t.m_star)     { DGenInstr sb; sb.m_op = G_STAR_BEGIN; _p.push_back(sb); }
 
     DGenInstr e;
-    if (_t.kind == T_CHAR)      { e.op = G_EMIT_CHAR; e.ch = _t.ch; }
-    else if (_t.kind == T_SET)  { e.op = G_EMIT_SET;  e.text = _t.set; }
-    else if (_t.kind == T_ANY)  { e.op = G_EMIT_ANY; }
-    else                        { e.op = G_EMIT_REF;  e.text = _t.ref; }
+    if (_t.m_kind == T_CHAR)      { e.m_op = G_EMIT_CHAR; e.m_ch = _t.m_ch; }
+    else if (_t.m_kind == T_SET)  { e.m_op = G_EMIT_SET;  e.m_text = _t.m_set; }
+    else if (_t.m_kind == T_ANY)  { e.m_op = G_EMIT_ANY; }
+    else                        { e.m_op = G_EMIT_REF;  e.m_text = _t.m_ref; }
     _p.push_back(e);
 
-    if (_t.star)     { DGenInstr se; se.op = G_STAR_END; _p.push_back(se); }
-    if (_t.cap != 0) { DGenInstr c; c.op = G_EMIT_CAP; c.tag = _t.cap; _p.push_back(c); }
+    if (_t.m_star)     { DGenInstr se; se.m_op = G_STAR_END; _p.push_back(se); }
+    if (_t.m_cap != 0) { DGenInstr c; c.m_op = G_EMIT_CAP; c.m_tag = _t.m_cap; _p.push_back(c); }
     return;
 }
 
 // plan
 //   function: linearise a ruleset into a generation program.
-gen_program plan(
-    const ruleset& _grammar
+DGenProgram plan(
+    const DRuleset& _grammar
 )
 {
-    gen_program p;
+    DGenProgram p;
 
-    if (!_grammar.rules.empty())
+    if (!_grammar.m_rules.empty())
     {
-        DGenInstr pre; pre.op = G_PREAMBLE; pre.text = _grammar.rules.front().name;
+        DGenInstr pre; pre.m_op = G_PREAMBLE; pre.m_text = _grammar.m_rules.front().m_name;
         p.push_back(pre);
     }
 
-    for (const rule& r : _grammar.rules)
+    for (const DRule& r : _grammar.m_rules)
     {
-        DGenInstr rb; rb.op = G_RULE_BEGIN; rb.text = r.name; p.push_back(rb);
+        DGenInstr rb; rb.m_op = G_RULE_BEGIN; rb.m_text = r.m_name; p.push_back(rb);
 
-        for (std::size_t ai = 0; ai < r.alts.size(); ++ai)
+        for (std::size_t ai = 0; ai < r.m_alts.size(); ++ai)
         {
-            const bool last = (ai + 1 == r.alts.size());
-            if (!last) { DGenInstr ac; ac.op = G_ALT_CHOICE; p.push_back(ac); }
-            for (const term& t : r.alts[ai]) { emit_term(p, t); }
-            if (!last) { DGenInstr acm; acm.op = G_ALT_COMMIT; p.push_back(acm); }
+            const bool last = (ai + 1 == r.m_alts.size());
+            if (!last) { DGenInstr ac; ac.m_op = G_ALT_CHOICE; p.push_back(ac); }
+            for (const DTerm& t : r.m_alts[ai]) { emit_term(p, t); }
+            if (!last) { DGenInstr acm; acm.m_op = G_ALT_COMMIT; p.push_back(acm); }
         }
 
-        DGenInstr re; re.op = G_RULE_END; p.push_back(re);
+        DGenInstr re; re.m_op = G_RULE_END; p.push_back(re);
     }
 
-    DGenInstr fin; fin.op = G_FINISH; p.push_back(fin);
+    DGenInstr fin; fin.m_op = G_FINISH; p.push_back(fin);
     return p;
 }
 
 // generate
 //   function: run the generation program on the machine; return the parser.
-peg::program generate(
-    const gen_program& _plan,
-    const op_set&      _ops
+peg::DProgram generate(
+    const DGenProgram& _plan,
+    const DOpSet&      _ops
 )
 {
-    machine m; state st;
-    m.ext = &st;
+    DMachine m; DState st;
+    m.m_ext = &st;
     int pc = 0;
 
-    while ((!m.halted) && (pc < static_cast<int>(_plan.size())))
+    while ((!m.m_halted) && (pc < static_cast<int>(_plan.size())))
     {
         const DGenInstr& d = _plan[pc];
-        st.cur = &d;
-        const DVoperator* h = _ops.find(d.op);
-        if (!h) { m.halted = true; break; }
+        st.m_cur = &d;
+        const DVoperator* h = _ops.find(d.m_op);
+        if (!h) { m.m_halted = true; break; }
         (*h)(m);
         pc += 1;
     }
-    return st.out;
+    return st.m_out;
 }
 
 // compile
 //   function: the whole pipeline in one call.
-peg::program compile(
-    const ruleset& _grammar
+peg::DProgram compile(
+    const DRuleset& _grammar
 )
 {
-    op_set ops = make_ops();
+    DOpSet ops = make_ops();
     return generate(plan(_grammar), ops);
 }
 

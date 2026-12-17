@@ -44,7 +44,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -673,6 +673,17 @@ struct DRuntimeValued
 
     int value;
 };
+
+// D_TT_CONSTEXPR_PROBE_SAYS_NO
+//   macro: 1 where a D_TEST_CONSTEXPR_PROBE over an expression that is
+// well-formed but not constant answers false. MSVC itself (cl, not clang-cl)
+// makes it an error (C2975) instead, so the checks of that row are left out
+// there; the rows of a constant and of an ill-formed expression stay.
+#if defined(D_ENV_COMPILER_MSVC)
+    #define D_TT_CONSTEXPR_PROBE_SAYS_NO 0
+#else
+    #define D_TT_CONSTEXPR_PROBE_SAYS_NO 1
+#endif
 
 // DProbeHolder
 //   struct: a probe declared at CLASS scope.  The declarators emit alias

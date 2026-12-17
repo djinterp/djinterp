@@ -27,7 +27,14 @@
 * the same order on each thread (the threads interleave differently each
 * time, but each thread's own stream of operations is deterministic).
 *
-*   It needs C++11 for <thread> and <random>.
+*   It runs on its C face, test_stress.h: each run is a C stress run, which
+* counts the operations in a block of its own, each operation called through
+* the C; an operation that throws ends its thread as a failure, and its
+* exception is kept. A mix draws through the C's generator, so a seed picks
+* the same operations in both. A run that times out returns at its timeout,
+* its living threads on their own copy of the operations; what those
+* capture by reference must outlive them. It links djinterp_c_test_sync.
+*   It needs C++11.
 *
 * HOW TO USE
 * ----------
@@ -47,7 +54,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_stress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -81,20 +88,20 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    #include <atomic>      // std::atomic, std::memory_order_relaxed
     #include <chrono>      // std::chrono::duration_cast
+    #include <climits>     // UINT_MAX
+    #include <exception>   // std::exception_ptr, std::current_exception
     #include <functional>  // std::function
-    #include <random>      // std::mt19937_64
-    #include <thread>      // std::thread, std::this_thread::sleep_for
+    #include <memory>      // std::shared_ptr, std::make_shared
     #include <vector>      // std::vector
 #endif
 // djinterp
-#include "../../../../cpp/djinterp.hpp"      // framework root
-#include "../../../../cpp/sync/atomic.hpp"  // DAtomicSize
-#include "../test_common.hpp"               // DTestTypeId
-#include "../test_object.hpp"               // DBasicTest
-#include "./test_thread.hpp"                // DTestThread
-#include "./test_concurrent.hpp"            // DConcurrentRunner
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../test_common.hpp"            // DTestTypeId
+#include "../test_object.hpp"            // DBasicTest
+#include "./test_thread.hpp"             // DTestThread
+#include "./test_concurrent.hpp"         // DConcurrentRunReport
+#include "../../c/sync/test_stress.h"    // d_test_stress_run
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
@@ -103,9 +110,6 @@ NS_DJINTERP
 NS_TEST
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-
-// the foundation's counter this module counts with, named in this namespace
-using djinterp::DAtomicSize;
 
 
 //==============================================================================
@@ -209,56 +213,221 @@ struct DStressReport
 
 NS_INTERNAL
 
+    // DStressShared
+    //   struct: what a stress run's threads share with the runner: the
+    // operation, or the mix's operations, with a place for each kind's
+    // context and name, and what each thread threw. The C run owns a counted
+    // reference, given back when its last thread is done; the runner keeps
+    // its own, to read the exceptions of the threads that failed.
+    struct DStressShared
+    {
+        using operation_fn = std::function<void(std::size_t, std::size_t)>;
+
+        // DKind
+        //   struct: one kind's context, as the C hands it back.
+        struct DKind
+        {
+            DStressShared* shared;  // the state it is part of
+            std::size_t    index;   // which operation
+        };
+
+        std::vector<operation_fn>       operations;  // the one, or each kind
+        std::vector<std::string>        names;       // each kind's name
+        std::vector<DKind>              kinds;       // each kind's context
+        std::vector<std::exception_ptr> exceptions;  // thread i's, if any
+    };
+
+    // DStressHandle
+    //   type: a counted reference to a stress run's shared state; the C run
+    // is handed one on the heap, and gives it back with stress_release.
+    using DStressHandle = std::shared_ptr<DStressShared>;
+
+    // DStressCReport
+    //   struct: a C stress run's report, given back when this goes.
+    struct DStressCReport
+    {
+        DStressCReport() = default;
+
+        DStressCReport(
+            const DStressCReport&
+        ) = delete;
+
+        DStressCReport& operator=(
+            const DStressCReport&
+        ) = delete;
+
+        /**
+         * @brief Gives back the C report's counts and records.
+         */
+        ~DStressCReport()
+        {
+            d_test_stress_report_free(&report);
+        }
+
+        struct dj_test_stress_report report =
+            D_TEST_STRESS_REPORT_INIT;  // the C's
+    };
+
     /**
-     * @brief Sets each counter to zero.
+     * @brief Runs operation `_index` of `_shared` for thread `_id`, keeping
+     *        what it throws as the thread's failure.
      *
-     * @param[in,out] _counters  the counters.
+     * @param[in,out] _shared     the run's shared state.
+     * @param[in]     _index      the operation's place.
+     * @param[in]     _id         the thread's id.
+     * @param[in]     _iteration  the iteration's index.
+     * @return `false` when it threw.
+     */
+    inline
+    bool
+    stress_call(
+        DStressShared& _shared,
+        std::size_t    _index,
+        std::size_t    _id,
+        std::size_t    _iteration
+    ) D_NOEXCEPT
+    {
+        try
+        {
+            _shared.operations[_index](_id,
+                                       _iteration);
+        }
+        catch (...)
+        {
+            _shared.exceptions[_id] = std::current_exception();
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * @brief The operation of a fixed or a timed run, as the C calls it.
+     *
+     * @param[in] _id         the thread's id.
+     * @param[in] _iteration  the iteration's index.
+     * @param[in] _handle     the run's DStressHandle.
+     * @return `false` when the operation threw.
+     */
+    inline
+    bool
+    stress_operation(
+        std::size_t _id,
+        std::size_t _iteration,
+        void*       _handle
+    ) D_NOEXCEPT
+    {
+        return stress_call(**static_cast<DStressHandle*>(_handle),
+                           0,
+                           _id,
+                           _iteration);
+    }
+
+    /**
+     * @brief A kind of a mix, as the C calls it.
+     *
+     * @param[in] _id         the thread's id.
+     * @param[in] _iteration  the iteration's index.
+     * @param[in] _kind       the kind's DStressShared::DKind.
+     * @return `false` when the kind threw.
+     */
+    inline
+    bool
+    stress_kind(
+        std::size_t _id,
+        std::size_t _iteration,
+        void*       _kind
+    ) D_NOEXCEPT
+    {
+        const DStressShared::DKind* const kind =
+            static_cast<const DStressShared::DKind*>(_kind);
+
+        return stress_call(*kind->shared,
+                           kind->index,
+                           _id,
+                           _iteration);
+    }
+
+    /**
+     * @brief Gives back the C run's reference, once it and every thread it
+     *        started are done with it.
+     *
+     * @param[in] _handle  the run's DStressHandle, on the heap.
      */
     inline
     void
-    stress_zero_helper(
-        std::vector<DAtomicSize>& _counters
-    )
+    stress_release(
+        void* _handle
+    ) D_NOEXCEPT
     {
-        // each counter
-        for (std::size_t i = 0; i < _counters.size(); ++i)
-        {
-            _counters[i].store(0,
-                               std::memory_order_relaxed);
-        }
+        delete static_cast<DStressHandle*>(_handle);
 
         return;
     }
 
     /**
-     * @brief Copies each thread's count into `_report`, adding each to the
-     *        total.
+     * @brief Makes a stress run's shared state for `_threads` threads.
      *
      * @warning Allocates.
      *
-     * @param[in,out] _per_thread  each thread's count.
-     * @param[in,out] _report      the report.
+     * @param[in] _threads  how many threads.
+     * @return the state, with a place for each thread's exception.
      */
     inline
-    void
-    stress_tally_helper(
-        std::vector<DAtomicSize>& _per_thread,
-        DStressReport&            _report
+    DStressHandle
+    stress_shared(
+        std::size_t _threads
     )
     {
-        _report.ops_per_thread.reserve(_per_thread.size());
+        const DStressHandle shared = std::make_shared<DStressShared>();
 
-        // each thread's count
-        for (std::size_t i = 0; i < _per_thread.size(); ++i)
+        shared->exceptions.resize(_threads);
+
+        return shared;
+    }
+
+    /**
+     * @brief Turns a C stress run's report into a DStressReport: the run
+     *        beneath, with each failed thread's exception, and the counts.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _c       the C stress run's report.
+     * @param[in] _shared  the run's shared state.
+     * @return the report; its kinds' names are the shared state's.
+     */
+    inline
+    DStressReport
+    stress_report(
+        const struct dj_test_stress_report& _c,
+        const DStressShared&                _shared
+    )
+    {
+        DStressReport report{};
+
+        report.underlying = concurrent_report(_c.run,
+                                              _shared.exceptions);
+        report.total_ops  = _c.total_ops;
+        report.wall_clock =
+            std::chrono::duration_cast<DTestThread::duration_type>(
+                std::chrono::nanoseconds(_c.wall_ns));
+
+        if (_c.ops_per_thread != NULL)
         {
-            const std::size_t count =
-                _per_thread[i].load(std::memory_order_relaxed);
-
-            _report.ops_per_thread.push_back(count);
-            _report.total_ops += count;
+            report.ops_per_thread.assign(
+                _c.ops_per_thread,
+                _c.ops_per_thread + _c.run.thread_count);
         }
 
-        return;
+        // each kind's count and name
+        for (std::size_t i = 0; i < _c.kind_count; ++i)
+        {
+            report.ops_per_kind.push_back(_c.ops_per_kind[i]);
+            report.op_names.push_back(_shared.names[i]);
+        }
+
+        return report;
     }
 
 NS_END  // internal
@@ -415,6 +584,8 @@ public:
      *
      * @return the report; empty when there is no thread, no iteration or no
      *         operation.
+     * @throws std::system_error when a thread, or the memory for one, could
+     *         not be had.
      */
     DStressReport run()
     {
@@ -428,40 +599,30 @@ public:
             return report;
         }
 
-        const size_type    iterations = m_iterations;
-        const operation_fn op         = m_operation;
-        DConcurrentRunner  runner(m_thread_count);
+        const internal::DStressHandle shared =
+            internal::stress_shared(m_thread_count);
+        internal::DStressCReport      c{};
+        struct dj_test_stress_options options = D_TEST_STRESS_OPTIONS_INIT;
 
-        // each thread's count, atomic so a worker can add to it; the
-        // contention is outside the code under test
-        std::vector<DAtomicSize> per_thread(m_thread_count);
+        shared->operations.push_back(m_operation);
 
-        internal::stress_zero_helper(per_thread);
+        options.thread_count    = m_thread_count;
+        options.iterations      = m_iterations;
+        options.operation       = &internal::stress_operation;
+        options.join_timeout_ns =
+            internal::concurrent_timeout_ns(m_join_timeout);
+        options.release         = &internal::stress_release;
+        options.context         = new internal::DStressHandle(shared);
 
-        runner.set_join_timeout(m_join_timeout);
-
-        runner.set_worker([iterations, op, &per_thread](size_type _tid)
+        // the C gave the handle back, and started nothing
+        if (!d_test_stress_run(&options,
+                               &c.report))
         {
-            // each iteration
-            for (size_type i = 0; i < iterations; ++i)
-            {
-                op(_tid,
-                   i);
+            internal::concurrent_cannot_start("DStressRunner");
+        }
 
-                per_thread[_tid].fetch_add(1,
-                                           std::memory_order_relaxed);
-            }
-        });
-
-        const auto wall_start = clock_type::now();
-
-        report.underlying = runner.run();
-        report.wall_clock = clock_type::now() - wall_start;
-
-        internal::stress_tally_helper(per_thread,
-                                      report);
-
-        return report;
+        return internal::stress_report(c.report,
+                                       *shared);
     }
 
 private:
@@ -594,10 +755,12 @@ public:
      * @warning Allocates.
      *
      * @return the report; empty when there is no thread or no operation.
+     * @throws std::system_error when a thread, or the memory for one, could
+     *         not be had.
      *
-     * A watchdog thread raises the stop when the duration is spent; the
-     * workers run through the runner on the calling thread's path. The join's
-     * timeout is the duration and the grace, when there is a grace.
+     * Each thread runs the operation until the duration has passed since it
+     * began. The join's timeout is the duration and the grace, when there is
+     * a grace; with none, it waits for ever.
      */
     DStressReport run()
     {
@@ -610,61 +773,35 @@ public:
             return report;
         }
 
-        const operation_fn       op       = m_operation;
-        const duration_type      duration = m_duration;
-        std::vector<DAtomicSize> per_thread(m_thread_count);
-        std::atomic<bool>        stop_flag(false);
-        DConcurrentRunner        runner(m_thread_count);
+        const internal::DStressHandle       shared =
+            internal::stress_shared(m_thread_count);
+        const std::chrono::nanoseconds      duration =
+            std::chrono::duration_cast<std::chrono::nanoseconds>(m_duration);
+        internal::DStressCReport            c{};
+        struct dj_test_timed_stress_options options =
+            D_TEST_TIMED_STRESS_OPTIONS_INIT;
 
-        internal::stress_zero_helper(per_thread);
+        shared->operations.push_back(m_operation);
 
-        // the join waits the duration and the grace
-        if (m_join_grace != duration_type::zero())
+        options.thread_count  = m_thread_count;
+        options.duration_ns   = (duration.count() > 0)
+                                    ? static_cast<uint64_t>(duration.count())
+                                    : 0u;
+        options.operation     = &internal::stress_operation;
+        options.join_grace_ns =
+            internal::concurrent_timeout_ns(m_join_grace);
+        options.release       = &internal::stress_release;
+        options.context       = new internal::DStressHandle(shared);
+
+        // the C gave the handle back, and started nothing
+        if (!d_test_stress_run_timed(&options,
+                                     &c.report))
         {
-            runner.set_join_timeout(duration + m_join_grace);
+            internal::concurrent_cannot_start("DTimedStress");
         }
 
-        runner.set_worker([op, &per_thread, &stop_flag](size_type _tid)
-        {
-            size_type iteration = 0;
-
-            // until the stop
-            while (!stop_flag.load(std::memory_order_acquire))
-            {
-                op(_tid,
-                   iteration);
-
-                per_thread[_tid].fetch_add(1,
-                                           std::memory_order_relaxed);
-
-                ++iteration;
-            }
-        });
-
-        std::thread watchdog([&stop_flag, duration]()
-        {
-            std::this_thread::sleep_for(duration);
-
-            stop_flag.store(true,
-                            std::memory_order_release);
-        });
-
-        const auto wall_start = clock_type::now();
-
-        report.underlying = runner.run();
-
-        // the stop is raised even when the run ended before the duration (a
-        // worker threw, say)
-        stop_flag.store(true,
-                        std::memory_order_release);
-        watchdog.join();
-
-        report.wall_clock = clock_type::now() - wall_start;
-
-        internal::stress_tally_helper(per_thread,
-                                      report);
-
-        return report;
+        return internal::stress_report(c.report,
+                                       *shared);
     }
 
 private:
@@ -730,9 +867,11 @@ struct DStressOp
 // DChaosRunner
 //   class: a stress driver in which each thread, on each iteration, draws an
 // operation at random from a weighted menu, the same draws for the same
-// seed. Each thread has its own std::mt19937_64, seeded from the master seed
-// and the thread's id, so each thread's stream of operations is
-// deterministic; how the streams interleave is, by design, not.
+// seed. Each thread draws from its own generator, the C face's (a
+// splitmix64), seeded from the master seed and the thread's id, so each
+// thread's stream of operations is deterministic, and the same as a C mix's
+// of the same seed and weights; how the streams interleave is, by design,
+// not.
 //
 //     DChaosRunner chaos;
 //     chaos.set_thread_count(8);
@@ -888,146 +1027,96 @@ public:
      * @warning Allocates.
      *
      * @return the report; empty when there is no thread, no iteration or no
-     *         operation.
+     *         operation, or when the weights add up to more than UINT_MAX.
+     * @throws std::system_error when a thread, or the memory for one, could
+     *         not be had.
      */
     DStressReport run()
     {
         DStressReport report{};
 
-        // nothing to run
+        // nothing to run, or weights past what the draws count
         if ( (m_thread_count == 0) ||
              (m_iterations == 0) ||
-             (m_ops.empty()) )
+             (m_ops.empty()) ||
+             (!m_weights_countable()) )
         {
             return report;
         }
 
-        const size_type               iterations   = m_iterations;
-        const re_std::uint64_t        seed         = m_seed;
-        const std::vector<DStressOp>& ops          = m_ops;
-        const std::vector<unsigned>   cumulative   = m_cumulative_weights();
-        const unsigned                total_weight = cumulative.back();
-        DConcurrentRunner             runner(m_thread_count);
+        const internal::DStressHandle  shared =
+            internal::stress_shared(m_thread_count);
+        std::vector<dj_test_stress_op> kinds(m_ops.size());
+        internal::DStressCReport       c{};
+        struct dj_test_chaos_options   options = D_TEST_CHAOS_OPTIONS_INIT;
 
-        // each thread's count and each operation's, the latter shared, as the
-        // threads draw apart but the totals are one
-        std::vector<DAtomicSize> per_thread(m_thread_count);
-        std::vector<DAtomicSize> per_op(ops.size());
+        shared->operations.reserve(m_ops.size());
+        shared->names.reserve(m_ops.size());
+        shared->kinds.reserve(m_ops.size());
 
-        internal::stress_zero_helper(per_thread);
-        internal::stress_zero_helper(per_op);
-
-        runner.set_join_timeout(m_join_timeout);
-
-        runner.set_worker([iterations,
-                           seed,
-                           &ops,
-                           &cumulative,
-                           total_weight,
-                           &per_thread,
-                           &per_op](size_type _tid)
+        // each kind: its action and name in the shared state, the C's
+        // context pointing there
+        for (size_type i = 0; i < m_ops.size(); ++i)
         {
-            std::mt19937_64 rng(seed ^ static_cast<re_std::uint64_t>(_tid));
-            std::uniform_int_distribution<unsigned> dist(0,
-                                                         total_weight - 1);
-
-            // each draw, and the operation it picks
-            for (size_type i = 0; i < iterations; ++i)
-            {
-                const size_type picked = m_pick(cumulative,
-                                                dist(rng));
-
-                ops[picked].action(_tid,
-                                   i);
-
-                per_op[picked].fetch_add(1,
-                                         std::memory_order_relaxed);
-                per_thread[_tid].fetch_add(1,
-                                           std::memory_order_relaxed);
-            }
-        });
-
-        const auto wall_start = clock_type::now();
-
-        report.underlying = runner.run();
-        report.wall_clock = clock_type::now() - wall_start;
-
-        internal::stress_tally_helper(per_thread,
-                                      report);
-
-        // each operation's count and name
-        for (size_type i = 0; i < ops.size(); ++i)
-        {
-            report.ops_per_kind.push_back(
-                per_op[i].load(std::memory_order_relaxed));
-            report.op_names.push_back(ops[i].name);
+            shared->operations.push_back(m_ops[i].action);
+            shared->names.push_back(m_ops[i].name);
+            shared->kinds.push_back(
+                internal::DStressShared::DKind{ shared.get(), i });
         }
 
-        return report;
+        for (size_type i = 0; i < m_ops.size(); ++i)
+        {
+            kinds[i].name    = shared->names[i].c_str();
+            kinds[i].weight  = m_ops[i].weight;
+            kinds[i].action  = &internal::stress_kind;
+            kinds[i].context = &shared->kinds[i];
+        }
+
+        options.thread_count    = m_thread_count;
+        options.iterations      = m_iterations;
+        options.seed            = m_seed;
+        options.ops             = kinds.data();
+        options.op_count        = kinds.size();
+        options.join_timeout_ns =
+            internal::concurrent_timeout_ns(m_join_timeout);
+        options.release         = &internal::stress_release;
+        options.owned           = new internal::DStressHandle(shared);
+
+        // the C gave the handle back, and started nothing
+        if (!d_test_stress_run_chaos(&options,
+                                     &c.report))
+        {
+            internal::concurrent_cannot_start("DChaosRunner");
+        }
+
+        return internal::stress_report(c.report,
+                                       *shared);
     }
 
 private:
     /**
-     * @brief Gives the menu's weights as running totals, for a draw that
-     *        searches in O(log N); a weight of 0 counts as 1.
+     * @brief Says whether the menu's weights, a weight of 0 counting as 1,
+     *        add up to no more than the draws can count (UINT_MAX).
      *
-     * @warning Allocates.
-     *
-     * @return the running totals, one an operation.
-     * @pre The menu is not empty.
+     * @return `true` when they do.
      */
-    std::vector<unsigned> m_cumulative_weights() const
+    bool m_weights_countable() const D_NOEXCEPT
     {
-        std::vector<unsigned> cumulative{};
-        unsigned              running = 0;
-
-        cumulative.reserve(m_ops.size());
+        unsigned long long total = 0;
 
         // each operation's weight, added on
         for (const DStressOp& op : m_ops)
         {
-            running += (op.weight > 0) ? op.weight : 1u;
+            total += (op.weight > 0) ? op.weight : 1u;
 
-            cumulative.push_back(running);
-        }
-
-        return cumulative;
-    }
-
-    /**
-     * @brief Gives the operation a draw picks: the first whose running total
-     *        passes the roll, by binary search.
-     *
-     * @param[in] _cumulative  the running totals.
-     * @param[in] _roll        the draw, below the last total.
-     * @return the operation's place, no further than the last.
-     */
-    static
-    size_type m_pick(
-        const std::vector<unsigned>& _cumulative,
-        unsigned                     _roll
-    ) D_NOEXCEPT
-    {
-        size_type low  = 0;
-        size_type high = _cumulative.size();
-
-        // halve the range until it closes
-        while (low < high)
-        {
-            const size_type mid = low + ((high - low) / 2);
-
-            // the roll is at or past this total
-            if (_cumulative[mid] <= _roll)
+            // past counting
+            if (total > UINT_MAX)
             {
-                low = mid + 1;
-            }
-            else
-            {
-                high = mid;
+                return false;
             }
         }
 
-        return (low < _cumulative.size()) ? low : (_cumulative.size() - 1);
+        return true;
     }
 
     size_type              m_thread_count;  // how many threads

@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/title_page.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -77,9 +77,11 @@ TABLE OF CONTENTS
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
-#include "./document_attributes.hpp"  // DDocAttributes, doc_attr_*, DTextAlignment
-#include "./document_renderer.hpp"  // DDocumentRenderer, DPlainDocumentRenderer
+#include "../../../djinterp.hpp"      // framework root
+#include "./document_attributes.hpp"  // DDocAttributes, doc_attr_*,
+                                      // DTextAlignment
+#include "./document_renderer.hpp"    // DDocumentRenderer,
+                                      // DPlainDocumentRenderer
 
 
 NS_DJINTERP
@@ -92,22 +94,15 @@ NS_DJINTERP
 // register a renderer style under each of these names to theme the cover; any
 // left unregistered fall back to the renderer's own heading / body styling.
 
-#if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
-
-    // title_page_style_title / _subtitle / _field
-    //   the style names carried by the title heading, the subtitle paragraph,
-    // and each labelled field respectively.
-    inline constexpr const char* title_page_style_title    = "title_page.title";
-    inline constexpr const char* title_page_style_subtitle = "title_page.subtitle";
-    inline constexpr const char* title_page_style_field    = "title_page.field";
-
-#else
-
-    static constexpr const char* title_page_style_title    = "title_page.title";
-    static constexpr const char* title_page_style_subtitle = "title_page.subtitle";
-    static constexpr const char* title_page_style_field    = "title_page.field";
-
-#endif  // D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
+// title_page_style_title / _subtitle / _field
+//   the style names carried by the title heading, the subtitle paragraph,
+// and each labelled field respectively.
+D_CONSTEXPR_INLINE_VAR const char* title_page_style_title =
+    "title_page.title";
+D_CONSTEXPR_INLINE_VAR const char* title_page_style_subtitle =
+    "title_page.subtitle";
+D_CONSTEXPR_INLINE_VAR const char* title_page_style_field =
+    "title_page.field";
 
 
 //==============================================================================
@@ -415,11 +410,11 @@ private:
 
     // k_default_top_gap
     //   the blank space above the title when none is set (points).
-    static constexpr double k_default_top_gap = 96.0;
+    static D_CONSTEXPR_VAR double k_default_top_gap = 96.0;
 
     // k_banner_gap
     //   the blank space bracketing the banner (points).
-    static constexpr double k_banner_gap = 18.0;
+    static D_CONSTEXPR_VAR double k_banner_gap = 18.0;
 
     // storage
 

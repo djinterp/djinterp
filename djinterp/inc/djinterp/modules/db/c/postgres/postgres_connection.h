@@ -23,6 +23,33 @@
 * request, which asks the server to stop what a connection runs: the call
 * starts, says what to wait for, and is continued until it is done.
 *
+* HOW TO USE
+* ----------
+*     struct pg_conn* db;
+*     char*           why;
+*     if (d_postgres_connect_string("host=db.example dbname=shop", &db,
+*                                   &why) != 0)
+*         fprintf(stderr, "%s\n", why), d_db_free(why);
+*     else
+*         d_postgres_close(db);
+*
+* OPTIONS
+* -------
+*   A connection is named by struct dj_postgres_options, a conninfo string, or
+* libpq's keywords and values (d_postgres_connect_with). d_postgres_cancel asks
+* the server to stop what the connection runs. Each call that waits on the
+* server has a _start and a _continue form, which answer D_DB_WAIT with a struct
+* dj_db_pending saying what to wait for.
+*
+* CONFIGURATION
+* -------------
+*   cfg_postgres_connection.h's D_CFG_POSTGRES_CONNECT_TIMEOUT_S (10),
+* D_CFG_POSTGRES_CLIENT_ENCODING ("UTF8") and D_CFG_POSTGRES_CLIENT_MIN_MESSAGES
+* ("warning") are the first values the layer gives libpq, so a conninfo or
+* libpq's environment that names one wins. cfg_postgres_common.h's
+* D_CFG_POSTGRES builds the layer over libpq (1) or as stubs that answer
+* D_DB_UNSUPPORTED (0), by default whether libpq-fe.h can be found.
+*
 *
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_connection.h
 * link(s):   TBA
@@ -44,14 +71,14 @@ TABLE OF CONTENTS
     6.  Cancelling
 */
 
-#ifndef DJINTERP_C_DB_POSTGRES_POSTGRES_CONNECTION_H
-#define DJINTERP_C_DB_POSTGRES_POSTGRES_CONNECTION_H 1
+#ifndef DJINTERP_C_DB_POSTGRES_CONNECTION_H
+#define DJINTERP_C_DB_POSTGRES_CONNECTION_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./postgres_common.h"  // pg_conn, the layer's results
+#include "../../../../c/djinterp.h"  // framework root
+#include "./postgres_common.h"       // pg_conn, the layer's results
 
 
 D_EXTERN_C_BEGIN
@@ -440,4 +467,4 @@ int d_postgres_cancel_finish(
 
 D_EXTERN_C_END
 
-#endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_CONNECTION_H
+#endif  // DJINTERP_C_DB_POSTGRES_CONNECTION_H

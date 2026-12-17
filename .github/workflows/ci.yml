@@ -60,6 +60,27 @@ jobs:
           else
             base="$(git rev-parse HEAD~1)"
           fi
+          # a forced push leaves the commit before it out of the clone and off
+          # HEAD's history: fetch it by its id, then check from HEAD's commit
+          # with its tree (the same history signed again), else from where
+          # the two part
+          if [ "$EVENT" != "pull_request" ] && [ "$base" = "$BEFORE" ]; then
+            if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+              git fetch --no-tags --quiet origin "$base" || true
+            fi
+            if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+              base="$(git rev-parse HEAD~1)"
+            elif ! git merge-base --is-ancestor "$base" HEAD; then
+              tree="$(git rev-parse "$base^{tree}")"
+              same="$(git log --first-parent --format='%H %T' HEAD |
+                      awk -v t="$tree" '!f && $2 == t { print $1; f = 1 }')"
+              if [ -n "$same" ]; then
+                base="$same"
+              else
+                base="$(git merge-base "$base" HEAD || git rev-parse HEAD~1)"
+              fi
+            fi
+          fi
           echo "rev=$base" >> "$GITHUB_OUTPUT"
           git log --format='%B' "$base..HEAD" > "$RUNNER_TEMP/messages.txt"
 

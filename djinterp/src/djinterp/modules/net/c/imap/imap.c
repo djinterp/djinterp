@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/imap/imap.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/imap/imap.h"  // corresponding header
 // std
@@ -27,11 +27,16 @@
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_*
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // d_net_base64_*
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t,
-                                                     // uint16_t, uint32_t,
-                                                     // uint64_t, INT64_C,
-                                                     // UINT32_MAX, UINT64_MAX,
-                                                     // UINT64_C
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t,
+                                                             // int64_t,
+                                                             // uint16_t,
+                                                             // uint32_t,
+                                                             // uint64_t,
+                                                             // INT64_C,
+                                                             // UINT64_C,
+                                                             // UINT32_MAX,
+                                                             // UINT64_MAX
+
 
 // imap.h restates env_imap.h's backend identifiers rather than include the
 // detection layer; these make the identity a checked fact, not a comment
@@ -537,9 +542,9 @@ struct dj_imap_internal_utf8_row
     unsigned char high;    // the highest permitted second octet
 };
 
-// d_imap_internal_utf8_rows
+// dj_imap_internal_utf8_rows
 //   table: every valid multi-octet lead, in ascending order.
-static const struct dj_imap_internal_utf8_row d_imap_internal_utf8_rows[] =
+static const struct dj_imap_internal_utf8_row dj_imap_internal_utf8_rows[] =
 {
     { 0xC2, 0xDF, 2, 0x80, 0xBF },
     { 0xE0, 0xE0, 3, 0xA0, 0xBF },  // no overlong three-octet forms
@@ -566,7 +571,7 @@ d_imap_internal_utf8_next(
 )
 {
     const size_t                            rows  =
-        D_ARRAY_STATIC_SIZE(d_imap_internal_utf8_rows);
+        D_ARRAY_STATIC_SIZE(dj_imap_internal_utf8_rows);
     const struct dj_imap_internal_utf8_row* row   = NULL;
     uint32_t                                value = 0;
 
@@ -582,10 +587,10 @@ d_imap_internal_utf8_next(
     for (size_t i = 0; i < rows; ++i)
     {
         // the lead octet's row says how long the sequence is
-        if ( (_data[0] >= d_imap_internal_utf8_rows[i].first) &&
-             (_data[0] <= d_imap_internal_utf8_rows[i].last) )
+        if ( (_data[0] >= dj_imap_internal_utf8_rows[i].first) &&
+             (_data[0] <= dj_imap_internal_utf8_rows[i].last) )
         {
-            row = &d_imap_internal_utf8_rows[i];
+            row = &dj_imap_internal_utf8_rows[i];
 
             break;
         }
@@ -636,10 +641,10 @@ d_imap_internal_utf8_is_valid(
     while (position < _text.length)
     {
         uint32_t     code_point = 0;
-        const size_t used       = d_imap_internal_utf8_next(
-            data + position,
-            _text.length - position,
-            &code_point);
+        const size_t used       =
+            d_imap_internal_utf8_next(data + position,
+                                      _text.length - position,
+                                      &code_point);
 
         // an octet that starts no valid sequence
         if (used == 0)
@@ -761,22 +766,22 @@ d_imap_internal_table_find(
     return false;
 }
 
-// d_imap_internal_backend_names
+// dj_imap_internal_backend_names
 //   table: the backend names, indexed by dj_imap_backend; the spellings of
 // D_ENV_IMAP_BACKEND_NAME.
-static const char* const d_imap_internal_backend_names[] =
+static const char* const dj_imap_internal_backend_names[] =
 {
     "none", "native", "libcurl", "libetpan", "GNU Mailutils", "VMime"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(d_imap_internal_backend_names) ==
+D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_imap_internal_backend_names) ==
                     D_IMAP_BACKEND_COUNT,
                 "one name per backend");
 
-// d_imap_internal_backend_available
+// dj_imap_internal_backend_available
 //   table: whether this translation unit's environment could build each
 // backend, indexed by dj_imap_backend. Evaluated as C, so VMime reads 0.
-static const bool d_imap_internal_backend_available[] =
+static const bool dj_imap_internal_backend_available[] =
 {
     false,
     (D_ENV_IMAP_CAN_NATIVE != 0),
@@ -786,7 +791,7 @@ static const bool d_imap_internal_backend_available[] =
     (D_ENV_IMAP_VMIME_AVAILABLE != 0)
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(d_imap_internal_backend_available) ==
+D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_imap_internal_backend_available) ==
                     D_IMAP_BACKEND_COUNT,
                 "one availability answer per backend");
 
@@ -800,7 +805,7 @@ d_imap_backend_name(
     enum dj_imap_backend _backend
 )
 {
-    return d_imap_internal_table_name(d_imap_internal_backend_names,
+    return d_imap_internal_table_name(dj_imap_internal_backend_names,
                                       D_IMAP_BACKEND_COUNT,
                                       (int)_backend,
                                       "unknown");
@@ -822,7 +827,7 @@ d_imap_backend_is_available(
         return false;
     }
 
-    return d_imap_internal_backend_available[_backend];
+    return dj_imap_internal_backend_available[_backend];
 }
 
 /*
@@ -835,10 +840,10 @@ d_imap_backend_default(void)
     return (enum dj_imap_backend)D_ENV_IMAP_BACKEND;
 }
 
-// d_imap_internal_error_names
+// dj_imap_internal_error_names
 //   table: each error's enumerator suffix, lower-cased, indexed by
 // dj_imap_error.
-static const char* const d_imap_internal_error_names[] =
+static const char* const dj_imap_internal_error_names[] =
 {
     "ok",
     "invalid_argument", "sink", "buffer_too_small", "malformed",
@@ -849,13 +854,13 @@ static const char* const d_imap_internal_error_names[] =
     "out_of_memory", "unknown"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(d_imap_internal_error_names) ==
+D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_imap_internal_error_names) ==
                     D_IMAP_ERROR_COUNT,
                 "one name per error");
 
-// d_imap_internal_error_messages
+// dj_imap_internal_error_messages
 //   table: a short sentence for each error, indexed by dj_imap_error.
-static const char* const d_imap_internal_error_messages[] =
+static const char* const dj_imap_internal_error_messages[] =
 {
     "no error",
     "invalid argument",
@@ -884,7 +889,7 @@ static const char* const d_imap_internal_error_messages[] =
     "internal error"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(d_imap_internal_error_messages) ==
+D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_imap_internal_error_messages) ==
                     D_IMAP_ERROR_COUNT,
                 "one message per error");
 
@@ -897,7 +902,7 @@ d_imap_error_name(
     enum dj_imap_error _error
 )
 {
-    return d_imap_internal_table_name(d_imap_internal_error_names,
+    return d_imap_internal_table_name(dj_imap_internal_error_names,
                                       D_IMAP_ERROR_COUNT,
                                       (int)_error,
                                       "unknown");
@@ -912,7 +917,7 @@ d_imap_error_message(
     enum dj_imap_error _error
 )
 {
-    return d_imap_internal_table_name(d_imap_internal_error_messages,
+    return d_imap_internal_table_name(dj_imap_internal_error_messages,
                                       D_IMAP_ERROR_COUNT,
                                       (int)_error,
                                       "unknown");
@@ -1001,21 +1006,21 @@ d_imap_error_to_net(
     return D_NET_ERROR_UNKNOWN;
 }
 
-// d_imap_internal_state_names
+// dj_imap_internal_state_names
 //   table: the state descriptions, indexed by dj_imap_state.
-static const char* const d_imap_internal_state_names[] =
+static const char* const dj_imap_internal_state_names[] =
 {
     "disconnected", "not authenticated", "authenticated", "selected", "logout"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(d_imap_internal_state_names) ==
+D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_imap_internal_state_names) ==
                     D_IMAP_STATE_COUNT,
                 "one name per state");
 
-// d_imap_internal_command_names
+// dj_imap_internal_command_names
 //   table: the command keywords, indexed by dj_imap_command; the empty first
 // entry stands for D_IMAP_COMMAND_UNKNOWN.
-static const char* const d_imap_internal_command_names[] =
+static const char* const dj_imap_internal_command_names[] =
 {
     "",
     "CAPABILITY", "NOOP", "LOGOUT", "ID",
@@ -1026,7 +1031,7 @@ static const char* const d_imap_internal_command_names[] =
     "COPY", "MOVE", "UID", "SORT", "THREAD"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(d_imap_internal_command_names) ==
+D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_imap_internal_command_names) ==
                     D_IMAP_COMMAND_COUNT,
                 "one keyword per command");
 
@@ -1039,7 +1044,7 @@ d_imap_state_name(
     enum dj_imap_state _state
 )
 {
-    return d_imap_internal_table_name(d_imap_internal_state_names,
+    return d_imap_internal_table_name(dj_imap_internal_state_names,
                                       D_IMAP_STATE_COUNT,
                                       (int)_state,
                                       "unknown");
@@ -1054,7 +1059,7 @@ d_imap_command_name(
     enum dj_imap_command _command
 )
 {
-    return d_imap_internal_table_name(d_imap_internal_command_names,
+    return d_imap_internal_table_name(dj_imap_internal_command_names,
                                       D_IMAP_COMMAND_COUNT,
                                       (int)_command,
                                       "");
@@ -1078,7 +1083,7 @@ d_imap_command_from_name(
         return D_IMAP_COMMAND_UNKNOWN;
     }
 
-    if (d_imap_internal_table_find(d_imap_internal_command_names,
+    if (d_imap_internal_table_find(dj_imap_internal_command_names,
                                    D_IMAP_COMMAND_COUNT,
                                    _name,
                                    &index))
@@ -1280,28 +1285,28 @@ d_imap_tag_matches(
                    tag.length) == 0);
 }
 
-// d_imap_internal_security_names
+// dj_imap_internal_security_names
 //   table: the security-mode descriptions, indexed by dj_imap_security.
-static const char* const d_imap_internal_security_names[] =
+static const char* const dj_imap_internal_security_names[] =
 {
     "tls", "starttls", "opportunistic", "none"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(d_imap_internal_security_names) ==
+D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_imap_internal_security_names) ==
                     D_IMAP_SECURITY_COUNT,
                 "one name per security mode");
 
-// d_imap_internal_auth_names
+// dj_imap_internal_auth_names
 //   table: the SASL mechanism names, indexed by dj_imap_auth_mechanism; the
 // first entry describes the LOGIN command and is never matched by a lookup.
-static const char* const d_imap_internal_auth_names[] =
+static const char* const dj_imap_internal_auth_names[] =
 {
     "login-command", "PLAIN", "LOGIN", "CRAM-MD5", "DIGEST-MD5",
     "SCRAM-SHA-1", "SCRAM-SHA-1-PLUS", "SCRAM-SHA-256", "SCRAM-SHA-256-PLUS",
     "XOAUTH2", "OAUTHBEARER", "GSSAPI", "EXTERNAL", "NTLM", "ANONYMOUS"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(d_imap_internal_auth_names) ==
+D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_imap_internal_auth_names) ==
                     D_IMAP_AUTH_COUNT,
                 "one name per mechanism");
 
@@ -1314,7 +1319,7 @@ d_imap_security_name(
     enum dj_imap_security _security
 )
 {
-    return d_imap_internal_table_name(d_imap_internal_security_names,
+    return d_imap_internal_table_name(dj_imap_internal_security_names,
                                       D_IMAP_SECURITY_COUNT,
                                       (int)_security,
                                       "unknown");
@@ -1356,7 +1361,7 @@ d_imap_auth_name(
     enum dj_imap_auth_mechanism _mechanism
 )
 {
-    return d_imap_internal_table_name(d_imap_internal_auth_names,
+    return d_imap_internal_table_name(dj_imap_internal_auth_names,
                                       D_IMAP_AUTH_COUNT,
                                       (int)_mechanism,
                                       "");
@@ -1382,7 +1387,7 @@ d_imap_auth_from_name(
         return false;
     }
 
-    if (!d_imap_internal_table_find(d_imap_internal_auth_names + 1,
+    if (!d_imap_internal_table_find(dj_imap_internal_auth_names + 1,
                                     D_IMAP_AUTH_COUNT - 1,
                                     _name,
                                     &index))
@@ -1395,9 +1400,9 @@ d_imap_auth_from_name(
     return true;
 }
 
-// d_imap_internal_capability_names
+// dj_imap_internal_capability_names
 //   table: the capability wire names, indexed by dj_imap_capability.
-static const char* const d_imap_internal_capability_names[] =
+static const char* const dj_imap_internal_capability_names[] =
 {
     "IMAP4rev1", "IMAP4rev2", "STARTTLS", "LOGINDISABLED", "SASL-IR", "IDLE",
     "NAMESPACE", "UIDPLUS", "MOVE", "UNSELECT", "ENABLE", "CONDSTORE",
@@ -1410,7 +1415,7 @@ static const char* const d_imap_internal_capability_names[] =
     "UNAUTHENTICATE", "LIST-MYRIGHTS", "REPLACE"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(d_imap_internal_capability_names) ==
+D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_imap_internal_capability_names) ==
                     D_IMAP_CAPABILITY_COUNT,
                 "one wire name per capability");
 
@@ -1423,7 +1428,7 @@ d_imap_capability_name(
     enum dj_imap_capability _capability
 )
 {
-    return d_imap_internal_table_name(d_imap_internal_capability_names,
+    return d_imap_internal_table_name(dj_imap_internal_capability_names,
                                       D_IMAP_CAPABILITY_COUNT,
                                       (int)_capability,
                                       "");
@@ -1487,7 +1492,7 @@ d_imap_capability_from_name(
         return false;
     }
 
-    if (!d_imap_internal_table_find(d_imap_internal_capability_names,
+    if (!d_imap_internal_table_find(dj_imap_internal_capability_names,
                                     D_IMAP_CAPABILITY_COUNT,
                                     _name,
                                     &index))
@@ -1547,12 +1552,11 @@ d_imap_internal_capability_add(
     {
         _caps->set |= D_IMAP_CAPABILITY_BIT(D_IMAP_CAPABILITY_APPENDLIMIT);
 
-        return d_imap_internal_parse_decimal(
-                   d_imap_internal_span(_atom.data,
-                                        12,
-                                        _atom.length),
-                   D_IMAP_NUMBER64_MAX,
-                   &_caps->append_limit);
+        return d_imap_internal_parse_decimal(d_imap_internal_span(_atom.data,
+                                                                  12,
+                                                                  _atom.length),
+                                             D_IMAP_NUMBER64_MAX,
+                                             &_caps->append_limit);
     }
 
     // else a capability by name
@@ -1634,10 +1638,10 @@ d_imap_capabilities_parse(
     return D_IMAP_OK;
 }
 
-// d_imap_internal_auth_preference
+// dj_imap_internal_auth_preference
 //   table: every mechanism, strongest first; the order d_imap_auth_select()
 // documents.
-static const enum dj_imap_auth_mechanism d_imap_internal_auth_preference[] =
+static const enum dj_imap_auth_mechanism dj_imap_internal_auth_preference[] =
 {
     D_IMAP_AUTH_SCRAM_SHA_256_PLUS, D_IMAP_AUTH_SCRAM_SHA_256,
     D_IMAP_AUTH_SCRAM_SHA_1_PLUS,   D_IMAP_AUTH_SCRAM_SHA_1,
@@ -1649,24 +1653,24 @@ static const enum dj_imap_auth_mechanism d_imap_internal_auth_preference[] =
     D_IMAP_AUTH_ANONYMOUS
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(d_imap_internal_auth_preference) ==
+D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_imap_internal_auth_preference) ==
                     D_IMAP_AUTH_COUNT,
                 "every mechanism has exactly one rank");
 
-// d_imap_internal_auth_cleartext
+// dj_imap_internal_auth_cleartext
 //   constant: the mechanisms that reveal the secret itself to
 // anyone reading the connection.
-static const uint32_t d_imap_internal_auth_cleartext =
+static const uint32_t dj_imap_internal_auth_cleartext =
     D_IMAP_AUTH_BIT(D_IMAP_AUTH_LOGIN_COMMAND) |
     D_IMAP_AUTH_BIT(D_IMAP_AUTH_PLAIN)         |
     D_IMAP_AUTH_BIT(D_IMAP_AUTH_LOGIN)         |
     D_IMAP_AUTH_BIT(D_IMAP_AUTH_XOAUTH2)       |
     D_IMAP_AUTH_BIT(D_IMAP_AUTH_OAUTHBEARER);
 
-// d_imap_internal_auth_binding
+// dj_imap_internal_auth_binding
 //   constant: the channel-binding mechanisms, which bind to a TLS channel
 // and so cannot run without one.
-static const uint32_t d_imap_internal_auth_binding =
+static const uint32_t dj_imap_internal_auth_binding =
     D_IMAP_AUTH_BIT(D_IMAP_AUTH_SCRAM_SHA_1_PLUS) |
     D_IMAP_AUTH_BIT(D_IMAP_AUTH_SCRAM_SHA_256_PLUS);
 
@@ -1765,19 +1769,19 @@ d_imap_auth_select(
     candidates = ( (_options->auth_mechanisms != 0u)
                        ? _options->auth_mechanisms
                        : D_IMAP_AUTH_DEFAULT_SET ) & _supported;
-    needs_tls  = d_imap_internal_auth_binding;
+    needs_tls  = dj_imap_internal_auth_binding;
 
     // cleartext mechanisms wait for TLS unless allowed without it
     if ((_options->flags & D_IMAP_OPTION_ALLOW_CLEARTEXT_AUTH) == 0u)
     {
-        needs_tls |= d_imap_internal_auth_cleartext;
+        needs_tls |= dj_imap_internal_auth_cleartext;
     }
 
     // in preference order, the first that fits
     for (size_t i = 0; i < D_IMAP_AUTH_COUNT; ++i)
     {
         const enum dj_imap_auth_mechanism mechanism =
-            d_imap_internal_auth_preference[i];
+            dj_imap_internal_auth_preference[i];
 
         // one asked for, offered, and with its credentials at hand
         if ( ((candidates & D_IMAP_AUTH_BIT(mechanism)) == 0u) ||
@@ -1968,22 +1972,22 @@ d_imap_options_port(
                (enum dj_imap_security)_options->security);
 }
 
-// d_imap_internal_flag_names
+// dj_imap_internal_flag_names
 //   table: the flag names with their backslash or dollar, indexed by
 // dj_imap_flag.
-static const char* const d_imap_internal_flag_names[] =
+static const char* const dj_imap_internal_flag_names[] =
 {
     "\\Seen", "\\Answered", "\\Flagged", "\\Deleted", "\\Draft", "\\Recent",
     "\\*", "$Forwarded", "$MDNSent", "$Junk", "$NotJunk", "$Phishing"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(d_imap_internal_flag_names) ==
+D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_imap_internal_flag_names) ==
                     D_IMAP_FLAG_COUNT,
                 "one name per flag");
 
-// d_imap_internal_mailbox_attribute_names
+// dj_imap_internal_mailbox_attribute_names
 //   table: the mailbox attribute names, indexed by dj_imap_mailbox_attribute.
-static const char* const d_imap_internal_mailbox_attribute_names[] =
+static const char* const dj_imap_internal_mailbox_attribute_names[] =
 {
     "\\Noinferiors", "\\Noselect", "\\Marked", "\\Unmarked", "\\HasChildren",
     "\\HasNoChildren", "\\NonExistent", "\\Subscribed", "\\Remote", "\\All",
@@ -1991,19 +1995,19 @@ static const char* const d_imap_internal_mailbox_attribute_names[] =
     "\\Important"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(d_imap_internal_mailbox_attribute_names) ==
+D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_imap_internal_mailbox_attribute_names) ==
                     D_IMAP_MAILBOX_ATTRIBUTE_COUNT,
                 "one name per mailbox attribute");
 
-// d_imap_internal_status_item_names
+// dj_imap_internal_status_item_names
 //   table: the STATUS item keywords, indexed by dj_imap_status_item.
-static const char* const d_imap_internal_status_item_names[] =
+static const char* const dj_imap_internal_status_item_names[] =
 {
     "MESSAGES", "RECENT", "UIDNEXT", "UIDVALIDITY", "UNSEEN", "DELETED",
     "SIZE", "HIGHESTMODSEQ"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(d_imap_internal_status_item_names) ==
+D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_imap_internal_status_item_names) ==
                     D_IMAP_STATUS_ITEM_COUNT,
                 "one keyword per STATUS item");
 
@@ -2016,7 +2020,7 @@ d_imap_flag_name(
     enum dj_imap_flag _flag
 )
 {
-    return d_imap_internal_table_name(d_imap_internal_flag_names,
+    return d_imap_internal_table_name(dj_imap_internal_flag_names,
                                       D_IMAP_FLAG_COUNT,
                                       (int)_flag,
                                       "");
@@ -2031,7 +2035,7 @@ d_imap_mailbox_attribute_name(
     enum dj_imap_mailbox_attribute _attribute
 )
 {
-    return d_imap_internal_table_name(d_imap_internal_mailbox_attribute_names,
+    return d_imap_internal_table_name(dj_imap_internal_mailbox_attribute_names,
                                       D_IMAP_MAILBOX_ATTRIBUTE_COUNT,
                                       (int)_attribute,
                                       "");
@@ -2046,7 +2050,7 @@ d_imap_status_item_name(
     enum dj_imap_status_item _item
 )
 {
-    return d_imap_internal_table_name(d_imap_internal_status_item_names,
+    return d_imap_internal_table_name(dj_imap_internal_status_item_names,
                                       D_IMAP_STATUS_ITEM_COUNT,
                                       (int)_item,
                                       "");
@@ -2066,7 +2070,7 @@ d_imap_flag_from_name(
 
     if ( (!_flag) ||
          (!d_imap_internal_text_is_valid(_name)) ||
-         (!d_imap_internal_table_find(d_imap_internal_flag_names,
+         (!d_imap_internal_table_find(dj_imap_internal_flag_names,
                                       D_IMAP_FLAG_COUNT,
                                       _name,
                                       &index)) )
@@ -2093,7 +2097,7 @@ d_imap_mailbox_attribute_from_name(
 
     if ( (!_attribute) ||
          (!d_imap_internal_text_is_valid(_name)) ||
-         (!d_imap_internal_table_find(d_imap_internal_mailbox_attribute_names,
+         (!d_imap_internal_table_find(dj_imap_internal_mailbox_attribute_names,
                                       D_IMAP_MAILBOX_ATTRIBUTE_COUNT,
                                       _name,
                                       &index)) )
@@ -2120,7 +2124,7 @@ d_imap_status_item_from_name(
 
     if ( (!_item) ||
          (!d_imap_internal_text_is_valid(_name)) ||
-         (!d_imap_internal_table_find(d_imap_internal_status_item_names,
+         (!d_imap_internal_table_find(dj_imap_internal_status_item_names,
                                       D_IMAP_STATUS_ITEM_COUNT,
                                       _name,
                                       &index)) )
@@ -2373,7 +2377,7 @@ d_imap_flags_parse(
 )
 {
     return d_imap_internal_parse_name_list(_list,
-                                           d_imap_internal_flag_names,
+                                           dj_imap_internal_flag_names,
                                            D_IMAP_FLAG_COUNT,
                                            _set,
                                            _unknown);
@@ -2400,7 +2404,7 @@ d_imap_flags_write(
     }
 
     return d_imap_internal_write_name_list(_sink,
-                                           d_imap_internal_flag_names,
+                                           dj_imap_internal_flag_names,
                                            D_IMAP_FLAG_COUNT,
                                            _set);
 }
@@ -2418,7 +2422,7 @@ d_imap_mailbox_attributes_parse(
 {
     return d_imap_internal_parse_name_list(
                _list,
-               d_imap_internal_mailbox_attribute_names,
+               dj_imap_internal_mailbox_attribute_names,
                D_IMAP_MAILBOX_ATTRIBUTE_COUNT,
                _set,
                _unknown);
@@ -2447,7 +2451,7 @@ d_imap_status_items_write(
     }
 
     return d_imap_internal_write_name_list(_sink,
-                                           d_imap_internal_status_item_names,
+                                           dj_imap_internal_status_item_names,
                                            D_IMAP_STATUS_ITEM_COUNT,
                                            _items);
 }
@@ -2514,10 +2518,10 @@ d_imap_internal_skip_value(
     return D_IMAP_OK;
 }
 
-// d_imap_internal_status_fields
+// dj_imap_internal_status_fields
 //   table: where each 32-bit STATUS item is filed in the record, by item
 // (decision 115 of the register); SIZE and HIGHESTMODSEQ follow them.
-static const size_t d_imap_internal_status_fields[] =
+static const size_t dj_imap_internal_status_fields[] =
 {
     offsetof(struct dj_imap_status_data,
              messages),
@@ -2533,8 +2537,8 @@ static const size_t d_imap_internal_status_fields[] =
              deleted)
 };
 
-D_STATIC_ASSERT( (sizeof(d_imap_internal_status_fields) /
-                  sizeof(d_imap_internal_status_fields[0])) ==
+D_STATIC_ASSERT( (sizeof(dj_imap_internal_status_fields) /
+                  sizeof(dj_imap_internal_status_fields[0])) ==
                  (D_IMAP_STATUS_DELETED + 1),
                  "every 32-bit STATUS item has its field");
 
@@ -2563,7 +2567,7 @@ d_imap_internal_status_store(
     uint32_t* const narrow =
         ((unsigned int)_item <= (unsigned int)D_IMAP_STATUS_DELETED)
             ? (uint32_t*)(void*)((char*)_data +
-                                 d_imap_internal_status_fields[_item])
+                                 dj_imap_internal_status_fields[_item])
             : NULL;
 
     // a number past what the item's field can hold
@@ -3535,8 +3539,10 @@ d_imap_internal_mutf7_run(
     bool               any   = false;
     enum dj_imap_error error = D_IMAP_OK;
 
-    for (; ( (i < _text.length)     &&
-             (_text.data[i] != '-') ); ++i)
+    for (;
+         ( (i < _text.length)     &&
+           (_text.data[i] != '-') );
+         ++i)
     {
         const int value = d_net_base64_value(_text.data[i],
                                              D_NET_BASE64_MODIFIED);
@@ -4121,22 +4127,22 @@ d_imap_seqset_contains(
     return false;
 }
 
-// d_imap_internal_months
+// dj_imap_internal_months
 //   table: the English month abbreviations IMAP dates use, January first.
-static const char* const d_imap_internal_months[] =
+static const char* const dj_imap_internal_months[] =
 {
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(d_imap_internal_months) == 12,
+D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_imap_internal_months) == 12,
                 "one abbreviation per month");
 
-// d_imap_internal_unix_min, d_imap_internal_unix_max
+// dj_imap_internal_unix_min, dj_imap_internal_unix_max
 //   constants: the Unix times of 0000-01-01T00:00:00 and 9999-12-31T23:59:59,
 // the span a four-digit year can express.
-static const int64_t d_imap_internal_unix_min = INT64_C(-62167219200);
-static const int64_t d_imap_internal_unix_max = INT64_C(253402300799);
+static const int64_t dj_imap_internal_unix_min = INT64_C(-62167219200);
+static const int64_t dj_imap_internal_unix_max = INT64_C(253402300799);
 
 /*
 d_imap_internal_month_length
@@ -4289,8 +4295,8 @@ d_imap_datetime_from_unix(
     // a zone within a day, and a time IMAP's years can name
     if ( (_zone < -1439) ||
          (_zone > 1439) ||
-         (_seconds < d_imap_internal_unix_min - 86400) ||
-         (_seconds > d_imap_internal_unix_max + 86400) )
+         (_seconds < dj_imap_internal_unix_min - 86400) ||
+         (_seconds > dj_imap_internal_unix_max + 86400) )
     {
         return D_IMAP_ERROR_RANGE;
     }
@@ -4298,8 +4304,8 @@ d_imap_datetime_from_unix(
     local = _seconds + ((int64_t)_zone * 60);
 
     // the local time, too
-    if ( (local < d_imap_internal_unix_min) ||
-         (local > d_imap_internal_unix_max) )
+    if ( (local < dj_imap_internal_unix_min) ||
+         (local > dj_imap_internal_unix_max) )
     {
         return D_IMAP_ERROR_RANGE;
     }
@@ -4389,7 +4395,7 @@ d_imap_internal_append_date(
                                    1);
     _line[(*_used)++] = '-';
     memcpy(_line + *_used,
-           d_imap_internal_months[_datetime.month - 1],
+           dj_imap_internal_months[_datetime.month - 1],
            3);
     *_used           += 3;
     _line[(*_used)++] = '-';
@@ -4623,7 +4629,7 @@ d_imap_internal_cursor_month(
     for (int32_t i = 0; i < 12; ++i)
     {
         if (d_net_ascii_ieq_cstr(word,
-                                 d_imap_internal_months[i]))
+                                 dj_imap_internal_months[i]))
         {
             *_month            = i + 1;
             _cursor->position += 3;
@@ -4863,22 +4869,22 @@ d_imap_datetime_parse(
     return error;
 }
 
-// d_imap_internal_condition_names
+// dj_imap_internal_condition_names
 //   table: the condition keywords, indexed by dj_imap_condition; the empty
 // first entry stands for NONE.
-static const char* const d_imap_internal_condition_names[] =
+static const char* const dj_imap_internal_condition_names[] =
 {
     "", "OK", "NO", "BAD", "PREAUTH", "BYE"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(d_imap_internal_condition_names) ==
+D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_imap_internal_condition_names) ==
                     D_IMAP_CONDITION_COUNT,
                 "one keyword per condition");
 
-// d_imap_internal_code_names
+// dj_imap_internal_code_names
 //   table: the response-code atoms, indexed by dj_imap_code; NONE and OTHER
 // have no single wire name and are empty.
-static const char* const d_imap_internal_code_names[] =
+static const char* const dj_imap_internal_code_names[] =
 {
     "", "",
     "ALERT", "BADCHARSET", "CAPABILITY", "PARSE", "PERMANENTFLAGS",
@@ -4894,7 +4900,7 @@ static const char* const d_imap_internal_code_names[] =
     "USEATTR", "MAILBOXID"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(d_imap_internal_code_names) ==
+D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_imap_internal_code_names) ==
                     D_IMAP_CODE_COUNT,
                 "one atom per response code");
 
@@ -4907,7 +4913,7 @@ d_imap_condition_name(
     enum dj_imap_condition _condition
 )
 {
-    return d_imap_internal_table_name(d_imap_internal_condition_names,
+    return d_imap_internal_table_name(dj_imap_internal_condition_names,
                                       D_IMAP_CONDITION_COUNT,
                                       (int)_condition,
                                       "");
@@ -4926,7 +4932,7 @@ d_imap_condition_from_name(
     size_t index = 0;
 
     if ( (!d_imap_internal_text_is_valid(_name)) ||
-         (!d_imap_internal_table_find(d_imap_internal_condition_names,
+         (!d_imap_internal_table_find(dj_imap_internal_condition_names,
                                       D_IMAP_CONDITION_COUNT,
                                       _name,
                                       &index)) )
@@ -4946,7 +4952,7 @@ d_imap_code_name(
     enum dj_imap_code _code
 )
 {
-    return d_imap_internal_table_name(d_imap_internal_code_names,
+    return d_imap_internal_table_name(dj_imap_internal_code_names,
                                       D_IMAP_CODE_COUNT,
                                       (int)_code,
                                       "");
@@ -4971,7 +4977,7 @@ d_imap_code_from_name(
     }
 
     // a code this version knows; any other is the other kind
-    if (d_imap_internal_table_find(d_imap_internal_code_names,
+    if (d_imap_internal_table_find(dj_imap_internal_code_names,
                                    D_IMAP_CODE_COUNT,
                                    _name,
                                    &index))
@@ -4982,10 +4988,10 @@ d_imap_code_from_name(
     return D_IMAP_CODE_OTHER;
 }
 
-// d_imap_internal_condition_errors
+// dj_imap_internal_condition_errors
 //   table: the error each status condition is, by condition (decision 115 of
 // the register).
-static const enum dj_imap_error d_imap_internal_condition_errors[] =
+static const enum dj_imap_error dj_imap_internal_condition_errors[] =
 {
     [D_IMAP_CONDITION_NONE]    = D_IMAP_OK,
     [D_IMAP_CONDITION_OK]      = D_IMAP_OK,
@@ -4995,8 +5001,8 @@ static const enum dj_imap_error d_imap_internal_condition_errors[] =
     [D_IMAP_CONDITION_BYE]     = D_IMAP_ERROR_BYE
 };
 
-D_STATIC_ASSERT( (sizeof(d_imap_internal_condition_errors) /
-                  sizeof(d_imap_internal_condition_errors[0])) ==
+D_STATIC_ASSERT( (sizeof(dj_imap_internal_condition_errors) /
+                  sizeof(dj_imap_internal_condition_errors[0])) ==
                  (D_IMAP_CONDITION_BYE + 1),
                  "every condition has its error");
 
@@ -5012,7 +5018,7 @@ d_imap_error_from_condition(
 )
 {
     return ((unsigned int)_condition <= (unsigned int)D_IMAP_CONDITION_BYE)
-               ? d_imap_internal_condition_errors[_condition]
+               ? dj_imap_internal_condition_errors[_condition]
                : D_IMAP_OK;
 }
 
@@ -5404,11 +5410,11 @@ d_imap_internal_parse_tagged(
     struct dj_imap_response* _response
 )
 {
-    const size_t           tag_end     = d_imap_internal_scan(
-                                             _line,
-                                             0,
-                                             _end,
-                                             d_imap_internal_is_tag_char);
+    const size_t           tag_end     =
+        d_imap_internal_scan(_line,
+                             0,
+                             _end,
+                             d_imap_internal_is_tag_char);
     size_t                 keyword_end = 0;
     enum dj_imap_condition condition   = D_IMAP_CONDITION_NONE;
 
@@ -5998,10 +6004,10 @@ d_imap_internal_lex_atom(
                                       end);
 }
 
-// d_imap_internal_punctuation_tokens
+// dj_imap_internal_punctuation_tokens
 //   table: the token each single-octet punctuation mark makes, by octet; END,
 // 0, for every other (decision 115 of the register).
-static const unsigned char d_imap_internal_punctuation_tokens[256] =
+static const unsigned char dj_imap_internal_punctuation_tokens[256] =
 {
     ['('] = D_IMAP_TOKEN_LPAREN,
     [')'] = D_IMAP_TOKEN_RPAREN,
@@ -6027,7 +6033,7 @@ d_imap_internal_punctuation(
 )
 {
     const enum dj_imap_token_kind kind =
-        (enum dj_imap_token_kind)d_imap_internal_punctuation_tokens[_c];
+        (enum dj_imap_token_kind)dj_imap_internal_punctuation_tokens[_c];
 
     // brackets are punctuation only outside astring context
     if ( ( (kind == D_IMAP_TOKEN_LBRACKET)  ||
@@ -6404,12 +6410,12 @@ d_imap_list_parse(
 
     d_imap_lexer_init(&lexer,
                       _data);
-    error = d_imap_internal_lex_name_list(
-                &lexer,
-                d_imap_internal_mailbox_attribute_names,
-                D_IMAP_MAILBOX_ATTRIBUTE_COUNT,
-                &entry.attributes,
-                &entry.unknown);
+    error =
+        d_imap_internal_lex_name_list(&lexer,
+                                      dj_imap_internal_mailbox_attribute_names,
+                                      D_IMAP_MAILBOX_ATTRIBUTE_COUNT,
+                                      &entry.attributes,
+                                      &entry.unknown);
 
     if (error == D_IMAP_OK)
     {

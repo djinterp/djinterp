@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/dawk/daudit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/daudit.h"  // corresponding header
 // std
@@ -490,8 +490,10 @@ d_audit_verify(
                 bool rest_ok = true;
 
                 // what follows the insertion must be blank
-                for (const char* at = rest; ( (*at)     &&
-                                              (rest_ok) ); ++at)
+                for (const char* at = rest;
+                     ( (*at)     &&
+                       (rest_ok) );
+                     ++at)
                 {
                     rest_ok = d_internal_blank(*at);
                 }

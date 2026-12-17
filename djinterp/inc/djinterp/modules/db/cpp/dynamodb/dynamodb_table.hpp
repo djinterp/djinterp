@@ -38,6 +38,24 @@
 *   PORTABILITY:
 *   Requires C++17 or later.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/db/cpp/dynamodb/dynamodb_table.hpp"
+*     using namespace djinterp::db;
+*     dynamodb::dynamodb_table<> people(connection, "people");
+*
+*   A preview: the class compiles over dynamodb_connection, a preview whose
+* operations no source defines yet, so a program cannot run it.
+*
+* OPTIONS
+* -------
+*   query_partition reads one partition key's items, a page at a time by
+* LastEvaluatedKey.
+*
+* CONFIGURATION
+* -------------
+*   C++17, and the connection's own; the table has no knob of its own.
+*
 *
 * path:      /inc/djinterp/modules/db/cpp/dynamodb/dynamodb_table.hpp
 * link(s):   TBA
@@ -45,29 +63,29 @@
 *                                                            revised: 2026.10.02
 *******************************************************************************/
 
-#ifndef DJINTERP_DB_DYNAMODB_DYNAMODB_TABLE_HPP
-#define DJINTERP_DB_DYNAMODB_DYNAMODB_TABLE_HPP
+#ifndef DJINTERP_DB_DYNAMODB_TABLE_HPP
+#define DJINTERP_DB_DYNAMODB_TABLE_HPP 1
 
 // djinterp
-#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t, int64_t
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
+                                                          // int64_t
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <map>
-#include <optional>
-#include <stdexcept>
-#include <string>
-#include <utility>
-#include <variant>
-#include <vector>
+#include <cstddef>   // std::size_t
+#include <map>       // std::map
+#include <optional>  // std::optional, std::nullopt
+#include <string>    // std::string, std::to_string
+#include <utility>   // std::move
+#include <variant>   // std::holds_alternative, std::get
+#include <vector>    // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp"
-#include "../database.hpp"
-#include "./dynamodb.hpp"
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../database.hpp"               // connection_exception, value
+#include "./dynamodb.hpp"                // dynamodb_connection
 
 
 NS_DJINTERP
@@ -867,4 +885,4 @@ NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_DB_DYNAMODB_DYNAMODB_TABLE_HPP
+#endif  // DJINTERP_DB_DYNAMODB_TABLE_HPP

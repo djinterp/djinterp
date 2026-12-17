@@ -40,13 +40,13 @@
 * path:      /inc/djinterp/modules/parse/cpp/token/token.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  token
+1.  DToken
     -----
 2.  operator==  /  operator!=
     -------------------------
@@ -89,7 +89,7 @@ NS_PARSE
 // 1.  token
 //==============================================================================
 
-// token
+// DToken
 //   struct: a discriminated lexeme — the (kind, value) pair that
 // constitutes the most abstract notion of a token.  The kind is
 // drawn from a finite set of categories (the user-supplied
@@ -109,25 +109,25 @@ NS_PARSE
 //               carry no payload.
 template<typename KindType,
          typename ValueType>
-struct token
+struct DToken
 {
     using kind_type  = KindType;
     using value_type = ValueType;
 
-    kind_type   kind;
-    value_type  value;
+    kind_type   m_kind;
+    value_type  m_value;
 
-    token()
-        : kind(),
-          value()
+    DToken()
+        : m_kind(),
+          m_value()
     {}
 
-    token(
+    DToken(
         const kind_type&  _kind,
         const value_type& _value
     )
-        : kind (_kind),
-          value(_value)
+        : m_kind (_kind),
+          m_value(_value)
     {}
 };
 
@@ -144,8 +144,8 @@ template<typename KindType,
          typename ValueType>
 inline
 bool operator==(
-    const token<KindType, ValueType>& _a,
-    const token<KindType, ValueType>& _b
+    const DToken<KindType, ValueType>& _a,
+    const DToken<KindType, ValueType>& _b
 )
 {
     return ( (_a.kind  == _b.kind ) &&
@@ -158,8 +158,8 @@ template<typename KindType,
          typename ValueType>
 inline
 bool operator!=(
-    const token<KindType, ValueType>& _a,
-    const token<KindType, ValueType>& _b
+    const DToken<KindType, ValueType>& _a,
+    const DToken<KindType, ValueType>& _b
 )
 {
     return (!(_a == _b));

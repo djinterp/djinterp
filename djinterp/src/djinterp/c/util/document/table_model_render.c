@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/document/table_model_render.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/table_model_render.h"  // corresponding header
 // std
@@ -34,10 +34,10 @@
 //   constant: room for a count spelled in full.
 #define D_INTERNAL_DOC_TM_NUMBER  32u
 
-// d_internal_doc_tm
+// dj_internal_doc_tm
 //   struct: one table's run: what it reads and writes through, the bag and
 // the string reused for each call, and whether every call so far worked.
-struct d_internal_doc_tm
+struct dj_internal_doc_tm
 {
     const struct dj_doc_table_model*          model;
     const struct dj_doc_renderer*             renderer;
@@ -93,7 +93,7 @@ d_internal_doc_tm_label_at(
  */
 static void
 d_internal_doc_tm_joined(
-    struct d_internal_doc_tm*         _tm,
+    struct dj_internal_doc_tm*        _tm,
     const struct dj_doc_header_stack* _stack,
     size_t                            _position
 )
@@ -145,8 +145,8 @@ d_internal_doc_tm_joined(
  */
 static void
 d_internal_doc_tm_aligned(
-    struct d_internal_doc_tm* _tm,
-    size_t                    _column
+    struct dj_internal_doc_tm* _tm,
+    size_t                     _column
 )
 {
     d_doc_attributes_free(&_tm->bag);
@@ -175,9 +175,9 @@ d_internal_doc_tm_aligned(
  */
 static void
 d_internal_doc_tm_span(
-    struct d_internal_doc_tm* _tm,
-    const char*               _key,
-    size_t                    _span
+    struct dj_internal_doc_tm* _tm,
+    const char*                _key,
+    size_t                     _span
 )
 {
     char number[D_INTERNAL_DOC_TM_NUMBER];  // filled when the span counts
@@ -209,7 +209,7 @@ d_internal_doc_tm_span(
  */
 static void
 d_internal_doc_tm_cell(
-    struct d_internal_doc_tm*       _tm,
+    struct dj_internal_doc_tm*      _tm,
     const char*                     _text,
     size_t                          _length,
     const struct dj_doc_attributes* _attrs
@@ -238,10 +238,10 @@ d_internal_doc_tm_cell(
  */
 static const char*
 d_internal_doc_tm_raw(
-    const struct d_internal_doc_tm* _tm,
-    size_t                          _row,
-    size_t                          _col,
-    size_t*                         _length
+    const struct dj_internal_doc_tm* _tm,
+    size_t                           _row,
+    size_t                           _col,
+    size_t*                          _length
 )
 {
     const char* text = NULL;
@@ -273,9 +273,9 @@ d_internal_doc_tm_raw(
  */
 static struct dj_doc_cover
 d_internal_doc_tm_owner(
-    const struct d_internal_doc_tm* _tm,
-    size_t                          _row,
-    size_t                          _col
+    const struct dj_internal_doc_tm* _tm,
+    size_t                           _row,
+    size_t                           _col
 )
 {
     struct dj_doc_cover cover;  // filled below
@@ -309,8 +309,8 @@ d_internal_doc_tm_owner(
  */
 static void
 d_internal_doc_tm_header_row(
-    struct d_internal_doc_tm* _tm,
-    int32_t                   _row_heads
+    struct dj_internal_doc_tm* _tm,
+    int32_t                    _row_heads
 )
 {
     const struct dj_doc_header_stack* heads = &_tm->model->column_headers;
@@ -371,7 +371,7 @@ d_internal_doc_tm_header_row(
  */
 static void
 d_internal_doc_tm_group_row(
-    struct d_internal_doc_tm*         _tm,
+    struct dj_internal_doc_tm*        _tm,
     const struct dj_doc_header_level* _level,
     int32_t                           _row_heads
 )
@@ -449,9 +449,9 @@ d_internal_doc_tm_group_row(
  */
 static void
 d_internal_doc_tm_body_row(
-    struct d_internal_doc_tm* _tm,
-    size_t                    _row,
-    int32_t                   _row_heads
+    struct dj_internal_doc_tm* _tm,
+    size_t                     _row,
+    int32_t                    _row_heads
 )
 {
     struct dj_doc_cover cover;  // filled for each position
@@ -593,7 +593,7 @@ d_doc_render_table_model(
 {
     const struct dj_doc_table_render_options defaults =
         d_doc_table_render_options_init();
-    struct d_internal_doc_tm tm;  // filled below
+    struct dj_internal_doc_tm tm;  // filled below
     int32_t                  row_heads = 0;
     size_t                   l         = 0u;
     size_t                   r         = 0u;

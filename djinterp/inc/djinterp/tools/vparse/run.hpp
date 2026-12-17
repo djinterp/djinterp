@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/tools/vparse/run.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.10.27
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
@@ -35,16 +35,16 @@ TABLE OF CONTENTS
 =================
 1.  PARTS OF A RUN
     --------------
-    1.  trace_step
-    2.  span
-    3.  frontier
-    4.  parse_pass
-    5.  listing
+    1.  DTraceStep
+    2.  DSpan
+    3.  DFrontier
+    4.  DParsePass
+    5.  DListing
 2.  THE RUN
     -------
-    1.  run_request
-    2.  run_record
-    3.  refusal
+    1.  DRunRequest
+    2.  DRunRecord
+    3.  DRefusal
 3.  OPERATIONS
     ----------
     1.  Running
@@ -76,9 +76,9 @@ TABLE OF CONTENTS
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
-#include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"      // gen_program, plan
-#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"      // program, capture
-#include "djinterp/modules/parsegen/cpp/vparse/ruleset.hpp"  // ruleset
+#include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"      // DGenProgram, plan
+#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"      // DProgram, DCapture
+#include "djinterp/modules/parsegen/cpp/vparse/ruleset.hpp"  // DRuleset
 
 
 namespace vparse
@@ -88,9 +88,9 @@ namespace workbench
 
 namespace vp = ::djinterp::parsegen::vparse;
 
-// heat_space
+// DHeatSpace
 //   struct: where a run spent its work; defined in workbench_heat.hpp.
-struct heat_space;
+struct DHeatSpace;
 
 
 //==============================================================================
@@ -100,82 +100,82 @@ struct heat_space;
 // 1.1    trace_step
 //------------------------------------------------------------------------------
 // 1.1.1
-// trace_step
+// DTraceStep
 //   struct: the machine's state before one dispatch, parsed from the line
 // peg::run writes to machine::trace. The instruction is program[ip].
-struct trace_step
+struct DTraceStep
 {
-    int ip    = 0;
-    int off   = 0;
-    int calls = 0;
-    int back  = 0;
-    int marks = 0;
-    int caps  = 0;
+    int m_ip    = 0;
+    int m_off   = 0;
+    int m_calls = 0;
+    int m_back  = 0;
+    int m_marks = 0;
+    int m_caps  = 0;
 };
 
 // 1.2    span
 //------------------------------------------------------------------------------
 // 1.2.1
-// span
+// DSpan
 //   struct: a rule that matched text [start, end), nested depth levels deep.
-struct span
+struct DSpan
 {
-    std::string rule;
-    int         start = 0;
-    int         end   = 0;
-    int         depth = 0;
+    std::string m_rule;
+    int         m_start = 0;
+    int         m_end   = 0;
+    int         m_depth = 0;
 };
 
 // 1.3    frontier
 //------------------------------------------------------------------------------
 // 1.3.1
-// frontier
+// DFrontier
 //   struct: where a failing parse got furthest - the offset, the rules that
 // were active there (outermost first), what the failing steps expected, and
 // the trace step of the last failure there.
-struct frontier
+struct DFrontier
 {
-    int                      offset = -1;
-    std::vector<std::string> stack;
-    std::vector<std::string> expected;
-    int                      step   = -1;
+    int                      m_offset = -1;
+    std::vector<std::string> m_stack;
+    std::vector<std::string> m_expected;
+    int                      m_step   = -1;
 };
 
 // 1.4    parse_pass
 //------------------------------------------------------------------------------
 // 1.4.1
-// parse_pass
+// DParsePass
 //   struct: one PEG run over one text, what it counted as it ran, and what
 // its trace shows.
-struct parse_pass
+struct DParsePass
 {
-    bool                          ran      = false;
-    bool                          matched  = false;
-    std::size_t                   consumed = 0;
-    long                          steps    = 0;
-    std::string                   error;
-    std::vector<vp::peg::capture> captures;
-    vp::peg::profile              counts;
-    std::vector<trace_step>       trace;
-    std::vector<span>             matches;   // pre-order: parents first
-    frontier                      far;
-    double                        ms = 0.0;
+    bool                          m_ran      = false;
+    bool                          m_matched  = false;
+    std::size_t                   m_consumed = 0;
+    long                          m_steps    = 0;
+    std::string                   m_error;
+    std::vector<vp::peg::DCapture> m_captures;
+    vp::peg::DProfile              m_counts;
+    std::vector<DTraceStep>       m_trace;
+    std::vector<DSpan>             m_matches;   // pre-order: parents first
+    DFrontier                      m_far;
+    double                        m_ms = 0.0;
 };
 
 // 1.5    listing
 //------------------------------------------------------------------------------
 // 1.5.1
-// listing
+// DListing
 //   struct: one part of a run as rows of text. keys are what two runs are
 // compared by (a row's text without its position), marks tint a row (0 plain,
 // 1 muted, 2 error, 3 a rule entry), and note explains an empty listing.
-struct listing
+struct DListing
 {
-    std::vector<std::string>              columns;
-    std::vector<std::vector<std::string>> rows;
-    std::vector<std::string>              keys;
-    std::vector<int>                      marks;
-    std::string                           note;
+    std::vector<std::string>              m_columns;
+    std::vector<std::vector<std::string>> m_rows;
+    std::vector<std::string>              m_keys;
+    std::vector<int>                      m_marks;
+    std::string                           m_note;
 };
 
 
@@ -186,82 +186,82 @@ struct listing
 // 2.1    run_request
 //------------------------------------------------------------------------------
 // 2.1.1
-// run_request
+// DRunRequest
 //   struct: what to run. frontend is "notation" or "ebnf"; memoize is which
 // rules the program calls through the memo - "none", "all", "auto", or
 // rule names separated by commas (memo_rules); origin says where the request
 // came from (typed in, or a saved run's folder).
-struct run_request
+struct DRunRequest
 {
-    std::string frontend   = "notation";
-    std::string grammar;
-    std::string input;
-    bool        trace      = true;
-    long        step_limit = 100000;
-    std::string memoize    = "none";
-    std::string origin;
+    std::string m_frontend   = "notation";
+    std::string m_grammar;
+    std::string m_input;
+    bool        m_trace      = true;
+    long        m_step_limit = 100000;
+    std::string m_memoize    = "none";
+    std::string m_origin;
 };
 
 // 2.2    run_record
 //------------------------------------------------------------------------------
 // 2.2.1
-// run_record
+// DRunRecord
 //   struct: a finished run, every stage kept.
-struct run_record
+struct DRunRecord
 {
-    int         id = 0;
-    std::string when;
-    run_request request;
+    int         m_id = 0;
+    std::string m_when;
+    DRunRequest m_request;
 
     // reading the grammar
-    bool                     read_ok = false;
-    std::string              read_error;
-    parse_pass               reading;       // notation: the meta-grammar run
-    vp::peg::program         reader;        // notation: the meta-program
-    std::vector<std::string> reader_entry;  // its rule names by address
-    vp::ruleset              rules;         // notation
-    std::vector<std::string> rule_names;    // both front ends, in order
-    std::vector<std::string> ebnf_rules;    // EBNF: "name = definition"
-    std::vector<std::string> ebnf_tree;     // EBNF: the syntax tree, indented
-    double                   read_ms = 0.0;
+    bool                     m_read_ok = false;
+    std::string              m_read_error;
+    DParsePass               m_reading;       // notation: the meta-grammar run
+    vp::peg::DProgram         m_reader;        // notation: the meta-program
+    std::vector<std::string> m_reader_entry;  // its rule names by address
+    vp::DRuleset              m_rules;         // notation
+    std::vector<std::string> m_rule_names;    // both front ends, in order
+    std::vector<std::string> m_ebnf_rules;    // EBNF: "name = definition"
+    std::vector<std::string> m_ebnf_tree;     // EBNF: the syntax tree, indented
+    double                   m_read_ms = 0.0;
 
     // building the program
-    bool                     built = false;
-    std::string              build_error;
-    vp::gen::gen_program     plan;          // notation only
-    vp::peg::program         program;
-    std::vector<std::string> entry;         // rule name by address, or ""
-    double                   build_ms = 0.0;
+    bool                     m_built = false;
+    std::string              m_build_error;
+    vp::gen::DGenProgram     m_plan;          // notation only
+    vp::peg::DProgram         m_program;
+    std::vector<std::string> m_entry;         // rule name by address, or ""
+    double                   m_build_ms = 0.0;
 
     // the memo: the rules the program calls through it, in program order,
     // and, where "auto" chose them, the steps the program took without it
-    std::vector<std::string> memoized;
-    long                     unmemoized_steps = -1;
+    std::vector<std::string> m_memoized;
+    long                     m_unmemoized_steps = -1;
 
     // running the program over the input
-    parse_pass recognition;
+    DParsePass m_recognition;
 
     // where the recognition pass spent its work (null without a trace)
-    std::shared_ptr<const heat_space> heat;
+    std::shared_ptr<const DHeatSpace> m_heat;
 
     // every part as a listing, keyed by part name (trace parts excepted)
-    std::map<std::string, listing> parts;
+    std::map<std::string, DListing> m_parts;
 };
 
 // 2.3    refusal
 //------------------------------------------------------------------------------
 // 2.3.1
-// refusal
+// DRefusal
 //   struct: why a run's grammar was refused, for a diagnostic that puts the
 // place first, as a compiler writes one: the 1-based line and column in the
 // grammar where its reader stopped, both 0 where there is no place - the
 // reader's step limit, the EBNF reader, a program that was not built - and
 // the headline's sentence, the place taken out of it.
-struct refusal
+struct DRefusal
 {
-    int         line   = 0;
-    int         column = 0;
-    std::string sentence;
+    int         m_line   = 0;
+    int         m_column = 0;
+    std::string m_sentence;
 };
 
 
@@ -276,9 +276,9 @@ struct refusal
 //   function: runs _request through every stage and returns the record, with
 // its listings built. Never throws for a bad grammar or input; problems are
 // recorded in the run.
-run_record execute(
+DRunRecord execute(
     int                _id,
-    const run_request& _request
+    const DRunRequest& _request
 );
 
 // 3.1.2
@@ -289,7 +289,7 @@ run_record execute(
 // rule has is written to _unknown, when it is given, and none is then
 // returned. "auto" names no rule: execute() chooses its rules from a run.
 std::vector<int> memo_rules(
-    const run_record&  _run,
+    const DRunRecord&  _run,
     const std::string& _setting,
     std::string*       _unknown
 );
@@ -309,7 +309,7 @@ std::string frontend_for_file(
 // headline
 //   function: the run's outcome as one sentence.
 std::string headline(
-    const run_record& _run
+    const DRunRecord& _run
 );
 
 // 3.2.2
@@ -324,15 +324,15 @@ std::string part_title(
 // part_listing
 //   function: the listing for _part. The trace parts are built here on demand
 // (they can run to a hundred thousand rows); the rest come from run.parts.
-listing part_listing(
-    const run_record&  _run,
+DListing part_listing(
+    const DRunRecord&  _run,
     const std::string& _part
 );
 
 // trace_row
 //   function: one row of a trace listing, built without building the rest.
 std::vector<std::string> trace_row(
-    const run_record&  _run,
+    const DRunRecord&  _run,
     const std::string& _part,
     std::size_t        _row
 );
@@ -340,7 +340,7 @@ std::vector<std::string> trace_row(
 // trace_rows
 //   function: how many rows a trace part has.
 std::size_t trace_rows(
-    const run_record&  _run,
+    const DRunRecord&  _run,
     const std::string& _part
 );
 
@@ -368,8 +368,8 @@ std::string disassemble(
 // refusal_of
 //   function: the refusal of a run whose grammar was refused; for any other
 // run, its headline, with no place.
-refusal refusal_of(
-    const run_record& _run
+DRefusal refusal_of(
+    const DRunRecord& _run
 );
 
 }  // namespace workbench

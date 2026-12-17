@@ -1,33 +1,50 @@
 /*******************************************************************************
 * djinterp [container]                                       file_tree_apple.hpp
 *
-* Apple (macOS) file tree scanner:
-*   Defines apple_scanner, which uses getattrlistbulk to read directory
-* entries and their attributes in batches - returning the name, object
-* type, and data size for many entries in a single syscall, the pattern
-* purpose-built for tree indexing on Apple platforms.
+* DAppleScanner: the Darwin backend, batched by getattrlistbulk.
+*   Defines apple_scanner, which uses getattrlistbulk to read directory entries
+* and their attributes in batches - returning the name, object type, and data
+* size for many entries in a single syscall, the pattern purpose-built for tree
+* indexing on Apple platforms.
+*   getattrlistbulk operates on an open directory fd and is drained in a loop
+* until it returns 0. Each pass yields a packed buffer of variable length
+* attribute records, which the scanner walks field by field.
+*   When the bulk API is unavailable (e.g. building against an old SDK), the
+* scanner degrades to the BSD d_type path, which is correct on Darwin since its
+* dirent populates d_type.
+*   Note: iOS shares the Darwin kernel but runs sandboxed; see
+* file_tree_ios.hpp, which reuses this scanner under a sandbox-aware wrapper.
 *
-*   getattrlistbulk operates on an open directory fd and is drained in a
-* loop until it returns 0.  Each pass yields a packed buffer of variable
-* length attribute records, which the scanner walks field by field.
+* HOW TO USE
+* ----------
+*   Used by file_tree.hpp on macOS; name it with
+* DFileTree<DOperatingSystem::apple>.
 *
-*   When the bulk API is unavailable (e.g. building against an old SDK),
-* the scanner degrades to the BSD d_type path, which is correct on
-* Darwin since its dirent populates d_type.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-* NOTE: iOS shares the Darwin kernel but runs sandboxed; see
-* file_tree_ios.hpp, which reuses this scanner under a sandbox-aware
-* wrapper.
+* CONFIGURATION
+* -------------
+*   D_CFG_FILESYS_ALLOW_APPLE (cfg_filesys.h) enables this backend on a foreign
+* host; the native backend is always on. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_apple.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
-#ifndef DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_APPLE_HPP
-#define DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_APPLE_HPP 1
+/*
+TABLE OF CONTENTS
+=================
+1.  apple_scanner
+    -------------
+*/
+
+#ifndef DJINTERP_CONTAINER_TREE_FILE_TREE_APPLE_HPP
+#define DJINTERP_CONTAINER_TREE_FILE_TREE_APPLE_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -36,25 +53,25 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "./file_tree_common.hpp"
+#include "./file_tree_common.hpp"  // DFileNodeId, file_type
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
-                                                      // uint64_t
+                                                          // uint64_t
 
 #if D_FILESYS_ENABLE_APPLE
 
-#include "./file_tree_bsd.hpp"     // fallback on Darwin
+#include "./file_tree_bsd.hpp"  // fallback on Darwin
 
-#include <fcntl.h>
-#include <unistd.h>
-#include <cstring>
-#include <string>
+#include <fcntl.h>   // open, O_RDONLY, O_DIRECTORY
+#include <unistd.h>  // close
+#include <cstring>   // std::memset, std::strlen
+#include <string>    // std::string
 
 #if defined(__APPLE__)
     // apple
-    #include <sys/attr.h>
-    #include <sys/vnode.h>
-    #include <unistd.h>
+    #include <sys/attr.h>   // getattrlistbulk, attrlist, ATTR_CMN_NAME
+    #include <sys/vnode.h>  // VDIR, VREG
+    #include <unistd.h>     // close
     // getattrlistbulk is available on macOS 10.10+.
     #if defined(__MAC_OS_X_VERSION_MIN_REQUIRED) && \
         (__MAC_OS_X_VERSION_MIN_REQUIRED >= 101000)
@@ -68,9 +85,10 @@
 
 NS_DJINTERP
 
-// ================================================================
-//  apple_scanner
-// ================================================================
+
+//==============================================================================
+// 1.  apple_scanner
+//==============================================================================
 
 // DAppleScanner
 //   policy: Darwin directory walk. Prefers getattrlistbulk batch enumeration;
@@ -250,4 +268,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_APPLE_HPP
+#endif  // DJINTERP_CONTAINER_TREE_FILE_TREE_APPLE_HPP

@@ -26,7 +26,7 @@
 * path:      /tests/djinterp/cpp/filesys/file_tests_link.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // std
@@ -179,8 +179,11 @@ void tests_fs_link(
                                 return false;
                             }
 
+                            // the text as stored: Windows stores '/' as '\\',
+                            // the one separator it follows (file_link.h)
                             told = read_symlink(link, ec);
-                            ok   = (told == DPath("./sample.txt"));
+                            ok   = (told == DPath("." D_FILE_PATH_SEP_STR
+                                                  "sample.txt"));
 
                             remove(link, ec);
 

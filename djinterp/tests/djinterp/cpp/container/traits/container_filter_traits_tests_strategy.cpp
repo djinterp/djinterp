@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                container_filter_traits_tests_strategy.cpp
 *
-*   Section II - the DFilterStrategy vocabulary and DContainerFilterStrategy,
+*   Section 2 - the DFilterStrategy vocabulary and DContainerFilterStrategy,
 * the strongest selection realization a type's iterability grants.  The
 * precedence is exercised end to end: a non-source is `unsupported`; a source
 * with its own primitive is `native`; a source that cannot build is `external`;
@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests_strategy.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/parse/c/program.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/program.h"  // corresponding header
 // std
@@ -176,6 +176,25 @@ d_parse_program_internal_grow(
     return 0;
 }
 
+#else
+
+/**
+ * @brief Refuses to grow the instruction array: without the program's heap,
+ *        a program holds what its caller's array holds.
+ *
+ * @param[in] _program  the program.
+ * @return -1.
+ */
+static int
+d_parse_program_internal_grow(
+    struct dj_parse_program* _program
+)
+{
+    (void)_program;
+
+    return -1;
+}
+
 #endif  // D_INTERNAL_PARSE_PROGRAM_HEAP
 
 /*
@@ -260,14 +279,11 @@ d_parse_program_emit(
     // make room, or refuse
     if (_program->count >= _program->capacity)
     {
-#if (D_INTERNAL_PARSE_PROGRAM_HEAP == 1)
+        // a build without the program's heap refuses here
         if (d_parse_program_internal_grow(_program) != 0)
         {
             return -1;
         }
-#else
-        return -1;
-#endif  // D_INTERNAL_PARSE_PROGRAM_HEAP
     }
 
     const uint32_t pc = _program->count;
@@ -1074,6 +1090,77 @@ d_parse_program_internal_read_body(
     return true;
 }
 
+#if (D_INTERNAL_PARSE_PROGRAM_HEAP == 1)
+
+/**
+ * @brief Gives a program being read its own storage, sized from the header.
+ *
+ * @param[in,out] _program  the program, released.
+ * @param[in]     _header   the header read, whose count sizes the code.
+ * @param[in,out] _diag     where the failure is reported; may be NULL.
+ * @return true when the storage was had; false, reported, when it was not.
+ *
+ * At least one instruction's room, so an empty program still owns its code.
+ */
+static bool
+d_parse_program_internal_read_storage(
+    struct dj_parse_program*                 _program,
+    const struct dj_internal_program_header* _header,
+    struct dj_parse_diag_sink*               _diag
+)
+{
+    // storage for the instructions, at least one
+    if (d_parse_program_init_heap(_program,
+                                  (uint16_t)_header->family,
+                                  (_header->count > 0u) ? _header->count
+                                                        : 1u) != 0)
+    {
+        (void)d_parse_diag_emit(_diag,
+                                (int)D_PARSE_SEVERITY_ERROR,
+                                (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
+                                (uint16_t)D_PARSE_DIAG_OUT_OF_MEMORY,
+                                d_parse_span_unknown(),
+                                "could not allocate the program");
+
+        return false;
+    }
+
+    return true;
+}
+
+#else
+
+/**
+ * @brief Reports that a program cannot be read: without the program's heap
+ *        there is nowhere to read it into.
+ *
+ * @param[in,out] _program  the program, released.
+ * @param[in]     _header   the header read.
+ * @param[in,out] _diag     where the refusal is reported; may be NULL.
+ * @return false, D_PARSE_DIAG_CAPACITY reported.
+ */
+static bool
+d_parse_program_internal_read_storage(
+    struct dj_parse_program*                 _program,
+    const struct dj_internal_program_header* _header,
+    struct dj_parse_diag_sink*               _diag
+)
+{
+    (void)_program;
+    (void)_header;
+
+    (void)d_parse_diag_emit(_diag,
+                            (int)D_PARSE_SEVERITY_ERROR,
+                            (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
+                            (uint16_t)D_PARSE_DIAG_CAPACITY,
+                            d_parse_span_unknown(),
+                            "reading a program needs heap-backed storage");
+
+    return false;
+}
+
+#endif  // D_INTERNAL_PARSE_PROGRAM_HEAP
+
 /*
 d_parse_program_read
   Releases the program first, so any failure leaves it empty. The header is
@@ -1111,31 +1198,13 @@ d_parse_program_read(
         return -1;
     }
 
-#if (D_INTERNAL_PARSE_PROGRAM_HEAP == 1)
-    // storage for the instructions, at least one
-    if (d_parse_program_init_heap(_program,
-                                  (uint16_t)header.family,
-                                  (header.count > 0u) ? header.count : 1u) != 0)
+    // storage for the instructions, where the build has the heap
+    if (!d_parse_program_internal_read_storage(_program,
+                                               &header,
+                                               _diag))
     {
-        (void)d_parse_diag_emit(_diag,
-                                (int)D_PARSE_SEVERITY_ERROR,
-                                (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
-                                (uint16_t)D_PARSE_DIAG_OUT_OF_MEMORY,
-                                d_parse_span_unknown(),
-                                "could not allocate the program");
-
         return -1;
     }
-#else
-    (void)d_parse_diag_emit(_diag,
-                            (int)D_PARSE_SEVERITY_ERROR,
-                            (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
-                            (uint16_t)D_PARSE_DIAG_CAPACITY,
-                            d_parse_span_unknown(),
-                            "reading a program needs heap-backed storage");
-
-    return -1;
-#endif  // D_INTERNAL_PARSE_PROGRAM_HEAP
 
     // a body that does not read leaves the program valid and empty
     if (!d_parse_program_internal_read_body(_program,

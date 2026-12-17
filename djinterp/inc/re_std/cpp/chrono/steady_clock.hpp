@@ -51,7 +51,7 @@
 * path:      /inc/re_std/cpp/chrono/steady_clock.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_STEADY_CLOCK_HPP
@@ -99,8 +99,11 @@ namespace chrono
 
     // steady_clock
     //   class: monotonic interval clock, counting nanoseconds from an
-    // unspecified epoch.
+    // unspecified epoch. Its is_steady comes from its base: true only where
+    // a monotonic source compiled in. See the header comment: this is
+    // reported honestly rather than asserted.
     class steady_clock
+        : public internal::clock_steadiness<(RE_STD_HAS_MONOTONIC_CLOCK != 0)>
     {
     public:
         // rep / period / duration / time_point
@@ -109,13 +112,6 @@ namespace chrono
         typedef nano                            period;
         typedef chrono::duration<rep, period>   duration;
         typedef chrono::time_point<steady_clock> time_point;
-
-        // is_steady
-        //   constant: true only where a monotonic source compiled in.
-        // See the header comment - this is reported honestly rather than
-        // asserted.
-        static RE_STD_CONSTEXPR const bool is_steady =
-            (RE_STD_HAS_MONOTONIC_CLOCK != 0);
 
         // now
         //   function: the current reading. Meaningful only as a
@@ -144,11 +140,6 @@ namespace chrono
 #endif
         }
     };
-
-    // out-of-class definition; see system_clock.hpp for the gate.
-#if !RE_STD_LANG_IS_CPP17_OR_HIGHER
-    const bool steady_clock::is_steady;
-#endif
 
 }  // namespace chrono
 

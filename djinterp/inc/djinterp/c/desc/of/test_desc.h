@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/c/desc/of/test_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 
 /*
@@ -173,6 +173,9 @@ struct dj_test_desc_options_record
     int           paused_tests;
     size_t        array_diffs;
     const char*   report_junit;
+    int           document;
+    int           split;
+    const char*   output_file;
 };
 
 // dj_test_desc_case_record
@@ -230,6 +233,8 @@ struct dj_test_desc_module_record
                            dj_test_desc_##record_##_record,                    \
                            field_)
 
+#if D_INTERNAL_DESC_OF_TEST
+
 /**
  * @brief DTest's layout rows as the caller is built: each described type's
  *        size, and the offset and width of each field its describer reads,
@@ -245,7 +250,6 @@ d_desc_of_test_layout_here(
     const struct dj_desc_of_layout** _rows
 )
 {
-#if D_INTERNAL_DESC_OF_TEST
     static const struct dj_desc_of_layout rows[] =
     {
         D_DESC_OF_LAYOUT_SIZE(dj_test_summary, dj_test_desc_summary_record),
@@ -281,6 +285,9 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_suite_options, options, paused_tests),
         D_TEST_DESC_ROW(dj_test_suite_options, options, array_diffs),
         D_TEST_DESC_ROW(dj_test_suite_options, options, report_junit),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, document),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, split),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, output_file),
         D_DESC_OF_LAYOUT_SIZE(dj_test_case_spec, dj_test_desc_case_record),
         D_TEST_DESC_ROW(dj_test_case_spec, case, name),
         D_TEST_DESC_ROW(dj_test_case_spec, case, descriptor),
@@ -305,23 +312,39 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_module_spec, module, teardown)
     };
 
-    // the rows, where asked
+    // the rows, when asked for
     if (_rows != NULL)
     {
         *_rows = rows;
     }
 
     return sizeof(rows) / sizeof(rows[0]);
+}
+
 #else
-    // no rows in this build
+
+/**
+ * @brief DTest's layout rows, in a build without DTest's describers: none.
+ *
+ * @param[out] _rows  set to null. May be null.
+ * @return 0.
+ */
+D_INLINE
+size_t
+d_desc_of_test_layout_here(
+    const struct dj_desc_of_layout** _rows
+)
+{
+    // no rows, when asked for
     if (_rows != NULL)
     {
         *_rows = NULL;
     }
 
     return 0u;
-#endif
 }
+
+#endif  // D_INTERNAL_DESC_OF_TEST
 
 #undef D_TEST_DESC_ROW
 

@@ -1,47 +1,52 @@
 /*******************************************************************************
 * djinterp [container]                           constexpr_iterator_concepts.hpp
 *
-* djinterp constexpr_iterator_concepts.hpp
-*
-* Compile-time iterability concepts.
-*   C++20 concepts layered on top of the constexpr_iterator trait
-* layer.  Provides readable `requires` constraints for:
-*
+* C++20 concepts for compile-time iterability.
+*   C++20 concepts layered on top of the constexpr_iterator trait layer.
+* Provides readable `requires` constraints for:
 *     constexpr_iterable        - the umbrella concept
 *     constexpr_begin_capable   - has constexpr_begin()
 *     constexpr_end_capable     - has constexpr_end()
 *     constexpr_iter_alias      - has nested constexpr_iterator
-*
-*   This header is intentionally thin: it does not re-implement
-* detection.  Each concept forwards to the corresponding public
-* trait or variable template from
+*   This header is intentionally thin: it does not re-implement detection. Each
+* concept forwards to the corresponding public trait or variable template from
 * constexpr_iterator_traits.hpp.
+*   Portability. The whole header is a no-op when concepts are unavailable. On
+* C++17 and earlier, callers should constrain templates with the underlying
+* SFINAE traits directly (e.g. via std::enable_if on
+* is_constexpr_iterable<Type>::value).
 *
-*   PORTABILITY:
-*   The whole header is a no-op when concepts are unavailable.
-* On C++17 and earlier, callers should constrain templates with
-* the underlying SFINAE traits directly (e.g. via std::enable_if
-* on is_constexpr_iterable<Type>::value).
+* HOW TO USE
+* ----------
+*   Include it and constrain a template with constexpr_iterable,
+* constexpr_begin_capable, constexpr_end_capable or constexpr_iter_alias; each
+* forwards to its trait in constexpr_iterator_traits.hpp.
 *
-*            constexpr_iterator_concepts.hpp
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++20 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/iterator/constexpr_iterator_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Feature Gate
+1.  FEATURE GATE
     ------------
-2.  Method-Level Concepts
+2.  METHOD-LEVEL CONCEPTS
     ---------------------
-3.  Type-Alias Concept
+3.  TYPE-ALIAS CONCEPT
     ------------------
-4.  Aggregate Concept
+4.  AGGREGATE CONCEPT
     -----------------
 */
 
@@ -54,19 +59,22 @@ TABLE OF CONTENTS
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+
 // std
-#include <type_traits>
 // djinterp
-#include "../../djinterp.hpp"
-#include "./constexpr_iterator_traits.hpp"
+#include "../../djinterp.hpp"               // framework root
+#include "./constexpr_iterator_traits.hpp"  // has_constexpr_begin_method,
+                                            // has_constexpr_end_method,
+                                            // has_constexpr_iteration
 
 
 //==============================================================================
-// 1.  Feature Gate
+// 1.  FEATURE GATE
 //==============================================================================
 // Concepts are a C++20 language feature.  This entire header
 // is empty in older standards; callers should fall back to
 // SFINAE traits directly.
+
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 NS_DJINTERP
@@ -74,7 +82,7 @@ NS_CONCEPTS
 
 
 //==============================================================================
-// 2.  Method-Level Concepts
+// 2.  METHOD-LEVEL CONCEPTS
 //==============================================================================
 
 // constexpr_begin_capable
@@ -91,7 +99,7 @@ concept constexpr_end_capable =
 
 
 //==============================================================================
-// 3.  Type-Alias Concept
+// 3.  TYPE-ALIAS CONCEPT
 //==============================================================================
 
 // constexpr_iter_alias
@@ -103,7 +111,7 @@ concept constexpr_iter_alias =
 
 
 //==============================================================================
-// 4.  Aggregate Concept
+// 4.  AGGREGATE CONCEPT
 //==============================================================================
 
 // constexpr_iterable

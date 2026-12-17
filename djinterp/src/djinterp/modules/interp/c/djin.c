@@ -4,6 +4,8 @@
 *   Djins (djin.h): their records checked, kept in a program's set, their
 * settings' frames registered in the program's registry, and the set and a
 * djin written out as text for the program's `list` and `describe`.
+*   A command's blocks are checked as its record is: a raw block needs the
+* function that finds its end, and no other kind has one.
 *   Nothing here allocates. The set lives in the caller's room, and the text
 * goes straight to the caller's sink, a column at a time, so a writer needs
 * only the widths it measures first.
@@ -12,7 +14,7 @@
 * path:      /src/djinterp/modules/interp/c/djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/c/djin.h"  // corresponding header
 // std
@@ -115,11 +117,40 @@ d_internal_djin_is_line(
 }
 
 /**
+ * @brief Tells whether a command's blocks are in shape: none, or a block of
+ *        the language, without a `block_end`; or a raw block, with one.
+ *
+ * @param[in] _command  the command, not null.
+ * @return true when its `block` is a dj_djin_block_kind, and its `block_end`
+ *         is set for a raw block and for no other kind.
+ */
+static
+bool
+d_internal_djin_blocks_valid(
+    const struct dj_djin_command* _command
+)
+{
+    switch (_command->block)
+    {
+        case D_DJIN_BLOCK_NONE:
+        case D_DJIN_BLOCK_LANGUAGE:
+            return (_command->block_end == NULL);
+
+        case D_DJIN_BLOCK_RAW:
+            return (_command->block_end != NULL);
+
+        default:
+            return false;
+    }
+}
+
+/**
  * @brief Tells whether a djin's commands are in shape.
  *
  * @param[in] _djin  the djin, not null.
  * @return true when each command's record is as large as this build's, has a
- *         command name and a one-line summary, and no name comes twice.
+ *         command name, a one-line summary and its blocks in shape, and no
+ *         name comes twice.
  */
 static
 bool
@@ -139,11 +170,12 @@ d_internal_djin_commands_valid(
     {
         const struct dj_djin_command* const command = &_djin->commands[i];
 
-        // its record, its name and its summary
+        // its record, its name, its summary and its blocks
         if ( (command->size < (uint32_t)sizeof(struct dj_djin_command)) ||
              (!d_internal_djin_is_word(command->name,
                                        '-'))                            ||
-             (!d_internal_djin_is_line(command->summary)) )
+             (!d_internal_djin_is_line(command->summary))               ||
+             (!d_internal_djin_blocks_valid(command)) )
         {
             return false;
         }
@@ -975,7 +1007,35 @@ d_djin_write_list(
 }
 
 /**
- * @brief Writes a djin's commands, a line each, the names in a column.
+ * @brief Names the blocks a command takes, as its description's row ends:
+ *        " [block]" for a block of the language, " [raw block]" for a raw
+ *        one, and nothing for none.
+ *
+ * @param[in] _command  the command, not null.
+ * @return the words, a static string.
+ */
+static
+const char*
+d_internal_djin_block_words(
+    const struct dj_djin_command* _command
+)
+{
+    switch (_command->block)
+    {
+        case D_DJIN_BLOCK_LANGUAGE:
+            return " [block]";
+
+        case D_DJIN_BLOCK_RAW:
+            return " [raw block]";
+
+        default:
+            return "";
+    }
+}
+
+/**
+ * @brief Writes a djin's commands, a line each, the names in a column, a
+ *        command that takes blocks saying so after its summary.
  *
  * @param[in] _djin  the djin.
  * @param[in] _sink  the sink.
@@ -1015,16 +1075,22 @@ d_internal_djin_write_commands(
     // each command a row
     for (size_t i = 0; i < _djin->command_count; ++i)
     {
-        // its name, padded, and its summary
+        const struct dj_djin_command* const command = &_djin->commands[i];
+        const char* const summary                   = command->summary;
+
+        // its name, padded, its summary, and the blocks it takes
         if ( (!d_internal_djin_put(_sink,
                                    "  ",
-                                   2))      ||
+                                   2))                    ||
              (!d_internal_djin_cell(_sink,
-                                    _djin->commands[i].name,
+                                    command->name,
                                     width,
-                                    false)) ||
+                                    false))               ||
+             (!d_internal_djin_put(_sink,
+                                   summary,
+                                   strlen(summary)))      ||
              (!d_internal_djin_cell(_sink,
-                                    _djin->commands[i].summary,
+                                    d_internal_djin_block_words(command),
                                     0,
                                     true)) )
         {

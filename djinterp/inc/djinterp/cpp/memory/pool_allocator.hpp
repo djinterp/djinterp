@@ -16,6 +16,9 @@
 * arena must outlive every container that was given one - and every copy of
 * every iterator into it. Nothing here can check that.
 *   It compiles at C++11, C++14, C++17, C++20, C++23 and C++26.
+*   With exceptions off (-fno-exceptions), an allocation that would throw
+* calls std::abort() instead, through mem_common.hpp's fail_allocation and
+* fail_array_length; the @throws below hold where exceptions are on.
 *
 * HOW TO USE
 * ----------
@@ -53,7 +56,7 @@
 * path:      /inc/djinterp/cpp/memory/pool_allocator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.13
 *******************************************************************************/
 
 /*
@@ -507,7 +510,7 @@ public:
     {
         if (_count > max_size())
         {
-            throw std::bad_array_new_length();
+            internal::fail_array_length();
         }
 
         void* const storage = ( (_count == 1) &&
@@ -520,7 +523,7 @@ public:
 
         if (!storage)
         {
-            throw std::bad_alloc();
+            internal::fail_allocation();
         }
 
         return static_cast<pointer>(storage);
@@ -712,7 +715,7 @@ public:
 
         if (!storage)
         {
-            throw std::bad_alloc();
+            internal::fail_allocation();
         }
 
         return static_cast<pointer>(storage);

@@ -1,34 +1,45 @@
 /*******************************************************************************
 * djinterp [meta]                                                cpp_named14.hpp
 *
-* C++14 named requirement type traits:
-*   Extends the C++11 named requirement traits with variable template
-* helpers (the `_v` suffix convention). These provide a more concise syntax
-* for querying trait values without the `::value` member access.
+* The C++14 named-requirement traits: the _v variable templates.
+*   Extends the C++11 named requirement traits with variable template helpers
+* (the `_v` suffix convention). These provide a more concise syntax for querying
+* trait values without the `::value` member access.
+*   Additions over C++11:
+*     - is_default_constructible_v<T>            (variable template)
+*     - is_move_constructible_v<T>               (variable template)
+*     - is_copy_constructible_v<T>               (variable template)
+*     - is_move_assignable_v<T>                  (variable template)
+*     - is_copy_assignable_v<T>                  (variable template)
+*     - is_destructible_v<T>                     (variable template)
+*     - is_nothrow_*_v<T> variants               (variable templates)
+*     - is_scalar_v<T>                           (variable template)
+*     - is_trivially_copyable_v<T>               (variable template)
+*     - is_trivial_v<T>                          (variable template)
+*     - is_standard_layout_v<T>                  (variable template)
+*     - is_pod_v<T>                              (variable template)
+*   Feature dependencies:
+*     D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES   - _v helper availability
+*     D_ENV_CPP_FEATURE_LANG_RVALUE_REFERENCES    - move trait availability
 *
-* ADDITIONS OVER C++11:
-*   - is_default_constructible_v<T>            (variable template)
-*   - is_move_constructible_v<T>               (variable template)
-*   - is_copy_constructible_v<T>               (variable template)
-*   - is_move_assignable_v<T>                  (variable template)
-*   - is_copy_assignable_v<T>                  (variable template)
-*   - is_destructible_v<T>                     (variable template)
-*   - is_nothrow_*_v<T> variants               (variable templates)
-*   - is_scalar_v<T>                           (variable template)
-*   - is_trivially_copyable_v<T>               (variable template)
-*   - is_trivial_v<T>                          (variable template)
-*   - is_standard_layout_v<T>                  (variable template)
-*   - is_pod_v<T>                              (variable template)
+* HOW TO USE
+* ----------
+*   Include it and read re_std::is_copy_constructible_v<T> and the other _v
+* forms.
 *
-* FEATURE DEPENDENCIES:
-*   D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES   - _v helper availability
-*   D_ENV_CPP_FEATURE_LANG_RVALUE_REFERENCES    - move trait availability
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named14.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -69,10 +80,10 @@ TABLE OF CONTENTS
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "cpp_named14.hpp can only be used in C++ compilation mode"
-#endif
+#endif  // __cplusplus
 
 // include C++11 layer
-#include "cpp_named11.hpp"
+#include "cpp_named11.hpp"  // the C++11 layer, which this one extends
 
 // C++14 additions are active for C++14 and all later standards
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
@@ -489,7 +500,7 @@ D_INLINE_VAR constexpr bool is_random_number_distribution_v =
 
 
 //==============================================================================
-// 10. CONCURRENCY _v HELPERS (C++14)
+// 10.  CONCURRENCY _v HELPERS (C++14)
 //==============================================================================
 
 // is_basic_lockable_v
@@ -548,7 +559,7 @@ D_INLINE_VAR constexpr bool is_shared_timed_mutex_v =
 
 
 //==============================================================================
-// 11. TYPE TRAIT META-TRAIT _v HELPERS (C++14)
+// 11.  TYPE TRAIT META-TRAIT _v HELPERS (C++14)
 //==============================================================================
 
 // is_unary_type_trait_v
@@ -571,7 +582,7 @@ D_INLINE_VAR constexpr bool is_transformation_trait_v =
 
 
 //==============================================================================
-// 12. CLOCK, CHARTRAITS, MISC _v HELPERS (C++14)
+// 12.  CLOCK, CHARTRAITS, MISC _v HELPERS (C++14)
 //==============================================================================
 
 // is_clock_v

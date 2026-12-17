@@ -21,7 +21,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/corpus.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.10.17
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_CORPUS_HPP
@@ -39,7 +39,7 @@
 // djinterp
 #include "./ebnf.hpp"     // ebnf::rules, the tree a walk follows
 #include "./peg.hpp"      // peg::program
-#include "./ruleset.hpp"  // ruleset
+#include "./ruleset.hpp"  // DRuleset
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
@@ -53,63 +53,63 @@ NS_VPARSE
 namespace corpus
 {
 
-// settings
+// DSettings
 //   struct: how a corpus is made: how many walks, how deep a walk goes in
 // rules before it takes the shortest way out, how long a walk's text grows
 // before it does the same, how many times a repetition repeats at most, how
 // many near-misses each walk is copied to, and the seed.
-struct settings
+struct DSettings
 {
-    std::size_t      walks   = 50u;
-    std::size_t      depth   = 8u;
-    std::size_t      length  = 256u;
-    std::size_t      repeats = 3u;
-    std::size_t      misses  = 1u;
-    re_std::uint64_t seed    = 1u;
+    std::size_t      m_walks   = 50u;
+    std::size_t      m_depth   = 8u;
+    std::size_t      m_length  = 256u;
+    std::size_t      m_repeats = 3u;
+    std::size_t      m_misses  = 1u;
+    re_std::uint64_t m_seed    = 1u;
 };
 
-// sample
+// DSample
 //   struct: one input of a corpus: its text, and whether a walk derived it
 // or it is a near-miss copied from one.
-struct sample
+struct DSample
 {
-    std::string text;
-    bool        derived = true;
+    std::string m_text;
+    bool        m_derived = true;
 };
 
-// verdict
+// DVerdict
 //   struct: what one program said of one input: whether it matched, how far
 // it read, how many steps it took, and whether it finished within the step
 // limit.
-struct verdict
+struct DVerdict
 {
-    bool        ok       = false;
-    std::size_t consumed = 0u;
-    long        steps    = 0;
-    bool        finished = true;
+    bool        m_ok       = false;
+    std::size_t m_consumed = 0u;
+    long        m_steps    = 0;
+    bool        m_finished = true;
 };
 
-// difference
+// DDifference
 //   struct: an input two programs said different things of, by its place in
 // the corpus, and what each said.
-struct difference
+struct DDifference
 {
-    std::size_t index = 0u;
-    verdict     first;
-    verdict     second;
+    std::size_t m_index = 0u;
+    DVerdict     m_first;
+    DVerdict     m_second;
 };
 
-// comparison
+// DComparison
 //   struct: two programs over one corpus: how many inputs, how many both
 // matched, the inputs they said different things of, in corpus order, and
 // each program's steps over the whole corpus.
-struct comparison
+struct DComparison
 {
-    std::size_t             inputs       = 0u;
-    std::size_t             matched      = 0u;
-    std::vector<difference> differences;
-    long                    first_steps  = 0;
-    long                    second_steps = 0;
+    std::size_t             m_inputs       = 0u;
+    std::size_t             m_matched      = 0u;
+    std::vector<DDifference> m_differences;
+    long                    m_first_steps  = 0;
+    long                    m_second_steps = 0;
 };
 
 /**
@@ -124,9 +124,9 @@ struct comparison
  * @return the walks' texts and their near-misses, each text once, in the
  *         order first made.
  */
-std::vector<sample> generate(
-    const ebnf::rules& _rules,
-    const settings&    _settings
+std::vector<DSample> generate(
+    const ebnf::DRules& _rules,
+    const DSettings&    _settings
 );
 
 /**
@@ -137,9 +137,9 @@ std::vector<sample> generate(
  * @return the corpus generate() makes from the same rules, as EBNF's tree
  *         spells them.
  */
-std::vector<sample> generate(
-    const ruleset&  _grammar,
-    const settings& _settings
+std::vector<DSample> generate(
+    const DRuleset&  _grammar,
+    const DSettings& _settings
 );
 
 /**
@@ -152,9 +152,9 @@ std::vector<sample> generate(
  * @param[in] _step_limit  the steps either may take over one input.
  * @return each difference, and each program's steps.
  */
-comparison compare(
-    const peg::program&             _first,
-    const peg::program&             _second,
+DComparison compare(
+    const peg::DProgram&             _first,
+    const peg::DProgram&             _second,
     const std::vector<std::string>& _inputs,
     long                            _step_limit
 );
@@ -167,8 +167,8 @@ comparison compare(
  * @param[in] _step_limit  the steps it may take.
  * @return what it said.
  */
-verdict judge(
-    const peg::program& _program,
+DVerdict judge(
+    const peg::DProgram& _program,
     const std::string&  _input,
     long                _step_limit
 );

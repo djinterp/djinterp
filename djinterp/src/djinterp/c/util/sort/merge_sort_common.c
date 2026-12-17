@@ -7,7 +7,7 @@
 * path:      /src/djinterp/c/util/sort/merge_sort_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.10
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/sort/merge_sort_common.h"  // corresponding header
 // std
@@ -80,10 +80,6 @@ d_merge_runs(
     enum dj_sort_order               _order
 )
 {
-    size_t left;
-    size_t right;
-    size_t out;
-
     // an empty span has nothing to merge
     if (_end <= _begin)
     {
@@ -114,9 +110,9 @@ d_merge_runs(
         return;
     }
 
-    left  = _begin;
-    right = _mid;
-    out   = _begin;
+    size_t left  = _begin;
+    size_t right = _mid;
+    size_t out   = _begin;
 
     // interleave while both runs have elements left
     while ( (left < _mid) &&
@@ -206,10 +202,6 @@ d_merge_pass(
     enum dj_sort_order               _order
 )
 {
-    size_t begin;
-    size_t mid;
-    size_t end;
-
     // a zero width would not advance, and an empty range has no runs
     if ( (_width == 0) ||
          (_count == 0) )
@@ -218,10 +210,10 @@ d_merge_pass(
     }
 
     // each iteration is independent of every other one
-    for (begin = 0; begin < _count; begin += (2 * _width))
+    for (size_t begin = 0; begin < _count; begin += (2 * _width))
     {
-        mid = begin + _width;
-        end = begin + (2 * _width);
+        size_t mid = begin + _width;
+        size_t end = begin + (2 * _width);
 
         // a short or absent partner run clamps to the end of the range
         if (mid > _count)

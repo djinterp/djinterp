@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                  iterable_container_traits_tests_mode.cpp
 *
-*   Section III, type level - the mode a container's traversal actually grants.
+*   Section 3, type level - the mode a container's traversal actually grants.
 * provides_const_iteration asks whether begin() AND end() are callable on a CONST
 * lvalue; provides_mutable_iteration asks whether a value_type may be written
 * through *begin(); iteration_mode_of resolves the two into none / const_only /
@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/container/traits/iterable_container_traits_tests_mode.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
 // djinterp

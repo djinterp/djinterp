@@ -1,28 +1,48 @@
 /*******************************************************************************
 * djinterp [container]                                     file_tree_windows.hpp
 *
-* Windows file tree scanner:
-*   Defines windows_scanner and windows10_scanner.  The Win32 directory
-* APIs return size, type, and timestamps inline with enumeration, so -
-* unlike the POSIX baseline - no second metadata call per entry is
-* needed.  windows_scanner uses FindFirstFileExW / FindNextFileW;
-* windows10_scanner additionally passes FindExInfoBasic and
-* FIND_FIRST_EX_LARGE_FETCH to skip 8.3 short-name generation and pull
-* larger batches per call, which measurably speeds enumeration on
-* modern Windows.
+* DWindowsScanner and DWindows10Scanner: the Win32 backends.
+*   Defines windows_scanner and windows10_scanner. The Win32 directory APIs
+* return size, type, and timestamps inline with enumeration, so - unlike the
+* POSIX baseline - no second metadata call per entry is needed. windows_scanner
+* uses FindFirstFileExW / FindNextFileW; windows10_scanner additionally passes
+* FindExInfoBasic and FIND_FIRST_EX_LARGE_FETCH to skip 8.3 short-name
+* generation and pull larger batches per call, which measurably speeds
+* enumeration on modern Windows.
+*   All names are converted from UTF-16 to UTF-8 at the API boundary before
+* being interned, matching the core's UTF-8 storage contract.
 *
-*   All names are converted from UTF-16 to UTF-8 at the API boundary
-* before being interned, matching the core's UTF-8 storage contract.
+* HOW TO USE
+* ----------
+*   Used by file_tree.hpp on Windows; name one with
+* DFileTree<DOperatingSystem::windows> or
+* DFileTree<DOperatingSystem::windows10>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_FILESYS_ALLOW_WINDOWS (cfg_filesys.h) enables this backend on a
+* foreign host; the native backend is always on. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_windows.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.12
 *******************************************************************************/
 
-#ifndef DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_WINDOWS_HPP
-#define DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_WINDOWS_HPP 1
+/*
+TABLE OF CONTENTS
+=================
+1.  windows_scanner
+    ---------------
+*/
+
+#ifndef DJINTERP_CONTAINER_TREE_FILE_TREE_WINDOWS_HPP
+#define DJINTERP_CONTAINER_TREE_FILE_TREE_WINDOWS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -31,7 +51,7 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "./file_tree_common.hpp"
+#include "./file_tree_common.hpp"  // DFileNodeId, file_type
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
@@ -40,19 +60,20 @@
 #if defined(_WIN32)
     #ifndef WIN32_LEAN_AND_MEAN
         #define WIN32_LEAN_AND_MEAN
-    #endif
+    #endif  // WIN32_LEAN_AND_MEAN
     // windows
-    #include <windows.h>
+    #include <windows.h>  // FindFirstFileExW, FindNextFileW
 #endif
 
 // std
-#include <string>
+#include <string>  // std::string, std::wstring
 
 NS_DJINTERP
 
-// ================================================================
-//  windows_scanner
-// ================================================================
+
+//==============================================================================
+// 1.  windows_scanner
+//==============================================================================
 
 // windows_scanner
 //   policy: Win32 directory walk via FindFirstFileExW. Pulls type and size
@@ -285,4 +306,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_WINDOWS_HPP
+#endif  // DJINTERP_CONTAINER_TREE_FILE_TREE_WINDOWS_HPP
