@@ -12,13 +12,14 @@
 * over certificates net_tests_pki.c makes for the run; without it the suite
 * reports that it skipped. An engine whose operations a switch can make
 * answer what the contract forbids tests how the kernel holds an engine to
-* it. Each test returns true when every assertion held.
+* it. The alerts' names and meanings, pure lookups, are tested with or without
+* an engine. Each test returns true when every assertion held.
 *
 *
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -37,7 +38,8 @@ TABLE OF CONTENTS
     2.  Sessions
     3.  Sessions as connections
     4.  Engines
-    5.  The section
+    5.  Alerts
+    6.  The section
 */
 
 #ifndef DJINTERP_NET_TLS_TLS_TESTS_H
@@ -367,7 +369,14 @@ d_tests_tls_engine_steps(
     struct dj_test_suite* _suite
 );
 
-// 2.5    The section
+// 2.5    Alerts
+//------------------------------------------------------------------------------
+bool
+d_tests_tls_alerts(
+    struct dj_test_suite* _suite
+);
+
+// 2.6    The section
 //------------------------------------------------------------------------------
 bool
 d_tests_tls(

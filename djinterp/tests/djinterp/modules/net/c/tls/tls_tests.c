@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // djinterp
@@ -75,9 +75,11 @@ d_tests_tls_cases(
 
 /*
 d_tests_tls
-  The suite's section: opens its module, and the run's world, an OpenSSL-family
-  engine and certificates made for the run, then the cases.
+  The suite's section: opens its module, tests the alerts, then opens the
+  run's world, an OpenSSL-family engine and certificates made for the run, and
+  runs the cases.
   Tests the following:
+  - the alerts (d_tests_tls_alerts), which need no world
   - the cases (d_tests_tls_cases), once the world is made
   - without the world, one skipped test that says so, not a passed one
 */
@@ -93,7 +95,13 @@ d_tests_tls(
                                 "view, over an OpenSSL-family engine and "
                                 "certificates the run makes");
 
-    // no engine, or no certificates: nothing to test with
+    // the alerts: lookups, which need neither an engine nor certificates
+    (void)d_test_suite_test(_suite,
+                            "alerts");
+
+    const bool alerts = d_tests_tls_alerts(_suite);
+
+    // no engine, or no certificates: nothing more to test with
     if (!d_tests_tls_world_open())
     {
         (void)d_test_suite_test(_suite,
@@ -102,12 +110,13 @@ d_tests_tls(
                                 "no OpenSSL-family engine, or no "
                                 "certificates");
 
-        return true;
+        return alerts;
     }
 
     const bool all = d_tests_tls_cases(_suite);
 
     d_tests_tls_world_close();
 
-    return all;
+    return ( (alerts) &&
+             (all) );
 }
