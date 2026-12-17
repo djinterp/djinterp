@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_command.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_command.h"  // corresponding header
 // std
@@ -112,13 +112,13 @@ static const struct dj_ftp_internal_command_info COMMANDS[D_FTP_COMMAND_COUNT] =
 //==============================================================================
 
 /*
-d_ftp_internal_is_verb
+d_internal_is_verb
   File-local: reports whether `_length` bytes form a command verb: a letter,
 then letters or digits, D_FTP_VERB_MAX at most.
 */
 D_STATIC
 bool
-d_ftp_internal_is_verb(
+d_internal_is_verb(
     const char* _text,
     size_t      _length
 )
@@ -145,13 +145,13 @@ d_ftp_internal_is_verb(
 }
 
 /*
-d_ftp_internal_command_index
+d_internal_command_index
   File-local: the table row of a command, or 0 (UNKNOWN) for a value outside
 the enumeration. Comparing as unsigned also catches negative values.
 */
 D_STATIC
 size_t
-d_ftp_internal_command_index(
+d_internal_command_index(
     enum dj_ftp_command _command
 )
 {
@@ -175,7 +175,7 @@ d_ftp_command_name(
     enum dj_ftp_command _command
 )
 {
-    return COMMANDS[d_ftp_internal_command_index(_command)].name;
+    return COMMANDS[d_internal_command_index(_command)].name;
 }
 
 /*
@@ -223,7 +223,7 @@ d_ftp_command_policy(
     enum dj_ftp_command _command
 )
 {
-    return COMMANDS[d_ftp_internal_command_index(_command)].policy;
+    return COMMANDS[d_internal_command_index(_command)].policy;
 }
 
 /*
@@ -235,7 +235,7 @@ d_ftp_command_uses_data(
     enum dj_ftp_command _command
 )
 {
-    return COMMANDS[d_ftp_internal_command_index(_command)].uses_data;
+    return COMMANDS[d_internal_command_index(_command)].uses_data;
 }
 
 /*
@@ -286,9 +286,8 @@ d_ftp_command_format_raw(
                                                             : 0u;
     const struct dj_pack_text argument        = { _argument,
                                                  argument_length };
-    const bool                verb_ok         =
-        d_ftp_internal_is_verb(_verb,
-                               verb_length);
+    const bool                verb_ok         = d_internal_is_verb(_verb,
+                                                                   verb_length);
     const bool                breaks          = d_net_line_has_break(argument);
 
     // a well-formed verb, and no line break to smuggle in a second command
@@ -371,8 +370,8 @@ d_ftp_command_parse(
     const size_t verb_length = verb_end - start;
 
     // letters and digits only, within the limit
-    if (!d_ftp_internal_is_verb(line.data + start,
-                                verb_length))
+    if (!d_internal_is_verb(line.data + start,
+                            verb_length))
     {
         return D_FTP_ERROR_MALFORMED;
     }

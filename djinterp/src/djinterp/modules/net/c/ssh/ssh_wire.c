@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_wire.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // corresponding header
 // std
@@ -34,13 +34,13 @@
 D_STATIC const unsigned char dj_ssh_internal_empty[1] = { 0 };
 
 /*
-d_ssh_internal_fits32
+d_internal_fits32
   File-local: whether a size fits a uint32 length field. Widening first keeps
 the comparison meaningful, and warning-free, where size_t is 32 bits.
 */
 D_STATIC
 bool
-d_ssh_internal_fits32(
+d_internal_fits32(
     size_t _size
 )
 {
@@ -50,14 +50,14 @@ d_ssh_internal_fits32(
 }
 
 /*
-d_ssh_internal_take
+d_internal_take
   File-local: consumes `_count` bytes and returns where they start - the
 empty view for zero bytes of an empty buffer - or returns NULL, marking the
 reader failed, if it had already failed or fewer bytes remain.
 */
 D_STATIC
 const unsigned char*
-d_ssh_internal_take(
+d_internal_take(
     struct dj_ssh_reader* _reader,
     size_t                _count
 )
@@ -87,12 +87,12 @@ d_ssh_internal_take(
 }
 
 /*
-d_ssh_internal_reader_fail
+d_internal_reader_fail
   File-local: marks a reader failed, if there is one, and returns false.
 */
 D_STATIC
 bool
-d_ssh_internal_reader_fail(
+d_internal_reader_fail(
     struct dj_ssh_reader* _reader
 )
 {
@@ -145,13 +145,13 @@ d_ssh_read_byte(
     // no place for the value: the reader fails
     if (!_value)
     {
-        return d_ssh_internal_reader_fail(_reader);
+        return d_internal_reader_fail(_reader);
     }
 
     *_value = 0;
 
-    const unsigned char* const bytes = d_ssh_internal_take(_reader,
-                                                           1);
+    const unsigned char* const bytes = d_internal_take(_reader,
+                                                       1);
 
     // too few bytes left; the take has failed the reader
     if (!bytes)
@@ -177,7 +177,7 @@ d_ssh_read_boolean(
     // no place for the value: the reader fails
     if (!_value)
     {
-        return d_ssh_internal_reader_fail(_reader);
+        return d_internal_reader_fail(_reader);
     }
 
     uint8_t    byte = 0;
@@ -201,13 +201,13 @@ d_ssh_read_uint32(
 {
     if (!_value)
     {
-        return d_ssh_internal_reader_fail(_reader);
+        return d_internal_reader_fail(_reader);
     }
 
     *_value = 0;
 
-    const unsigned char* const bytes = d_ssh_internal_take(_reader,
-                                                           4);
+    const unsigned char* const bytes = d_internal_take(_reader,
+                                                       4);
 
     if (!bytes)
     {
@@ -231,13 +231,13 @@ d_ssh_read_uint64(
 {
     if (!_value)
     {
-        return d_ssh_internal_reader_fail(_reader);
+        return d_internal_reader_fail(_reader);
     }
 
     *_value = 0;
 
-    const unsigned char* const bytes = d_ssh_internal_take(_reader,
-                                                           8);
+    const unsigned char* const bytes = d_internal_take(_reader,
+                                                       8);
 
     if (!bytes)
     {
@@ -276,7 +276,7 @@ d_ssh_read_string(
     if ( (!_data) ||
          (!_size) )
     {
-        return d_ssh_internal_reader_fail(_reader);
+        return d_internal_reader_fail(_reader);
     }
 
     uint32_t length = 0;
@@ -287,8 +287,8 @@ d_ssh_read_string(
         return false;
     }
 
-    const unsigned char* const bytes = d_ssh_internal_take(_reader,
-                                                           (size_t)length);
+    const unsigned char* const bytes = d_internal_take(_reader,
+                                                       (size_t)length);
 
     // a length past what is left fails the reader
     if (!bytes)
@@ -330,7 +330,7 @@ d_ssh_read_mpint(
         return ( (d_ssh_read_string(_reader,
                                     _bytes,
                                     _size))            &&
-                 (d_ssh_internal_reader_fail(_reader)) );
+                 (d_internal_reader_fail(_reader)) );
     }
 
     const unsigned char* bytes = NULL;
@@ -352,7 +352,7 @@ d_ssh_read_mpint(
              (size > 1)         &&
              ((bytes[1] & 0x80) != 0) ) ) )
     {
-        return d_ssh_internal_reader_fail(_reader);
+        return d_internal_reader_fail(_reader);
     }
 
     *_bytes    = bytes;
@@ -388,7 +388,7 @@ d_ssh_read_name_list(
     if ( (!_list) ||
          (!_length) )
     {
-        return d_ssh_internal_reader_fail(_reader);
+        return d_internal_reader_fail(_reader);
     }
 
     const unsigned char* bytes = NULL;
@@ -405,7 +405,7 @@ d_ssh_read_name_list(
     if (!d_ssh_internal_name_list_valid((const char*)bytes,
                                         size))
     {
-        return d_ssh_internal_reader_fail(_reader);
+        return d_internal_reader_fail(_reader);
     }
 
     *_list   = (const char*)bytes;
@@ -448,12 +448,12 @@ d_ssh_reader_done(
 }
 
 /*
-d_ssh_internal_writer_fail
+d_internal_writer_fail
   File-local: marks a writer failed, if there is one, and returns false.
 */
 D_STATIC
 bool
-d_ssh_internal_writer_fail(
+d_internal_writer_fail(
     struct dj_ssh_writer* _writer
 )
 {
@@ -466,14 +466,14 @@ d_ssh_internal_writer_fail(
 }
 
 /*
-d_ssh_internal_reserve
+d_internal_reserve
   File-local: makes room for `_extra` more bytes. The capacity doubles, so a
 run of small writes costs amortized constant time; near the limit it settles
 for exactly enough. Failure marks the writer.
 */
 D_STATIC
 bool
-d_ssh_internal_reserve(
+d_internal_reserve(
     struct dj_ssh_writer* _writer,
     size_t                _extra
 )
@@ -488,7 +488,7 @@ d_ssh_internal_reserve(
     // the total must be representable before anything is allocated
     if (_extra > (SIZE_MAX - _writer->size))
     {
-        return d_ssh_internal_writer_fail(_writer);
+        return d_internal_writer_fail(_writer);
     }
 
     const size_t needed = _writer->size + _extra;
@@ -513,7 +513,7 @@ d_ssh_internal_reserve(
     // no larger buffer: the writer fails, keeping what it wrote
     if (!data)
     {
-        return d_ssh_internal_writer_fail(_writer);
+        return d_internal_writer_fail(_writer);
     }
 
     _writer->data     = data;
@@ -523,19 +523,19 @@ d_ssh_internal_reserve(
 }
 
 /*
-d_ssh_internal_append
+d_internal_append
   File-local: appends bytes after reserving room for them.
 */
 D_STATIC
 bool
-d_ssh_internal_append(
+d_internal_append(
     struct dj_ssh_writer* _writer,
     const void*           _data,
     size_t                _size
 )
 {
-    if (!d_ssh_internal_reserve(_writer,
-                                _size))
+    if (!d_internal_reserve(_writer,
+                            _size))
     {
         return false;
     }
@@ -607,9 +607,9 @@ d_ssh_write_byte(
 {
     const unsigned char byte = (unsigned char)_value;
 
-    return d_ssh_internal_append(_writer,
-                                 &byte,
-                                 1);
+    return d_internal_append(_writer,
+                             &byte,
+                             1);
 }
 
 /*
@@ -641,9 +641,9 @@ d_ssh_write_uint32(
     d_ssh_internal_store32(bytes,
                            _value);
 
-    return d_ssh_internal_append(_writer,
-                                 bytes,
-                                 sizeof(bytes));
+    return d_internal_append(_writer,
+                             bytes,
+                             sizeof(bytes));
 }
 
 /*
@@ -661,9 +661,9 @@ d_ssh_write_uint64(
     d_ssh_internal_store64(bytes,
                            _value);
 
-    return d_ssh_internal_append(_writer,
-                                 bytes,
-                                 sizeof(bytes));
+    return d_internal_append(_writer,
+                             bytes,
+                             sizeof(bytes));
 }
 
 /*
@@ -681,11 +681,11 @@ d_ssh_write_string(
     // the bytes must exist, and their count must fit the uint32 prefix
     if ( ( (!_data) &&
            (_size > 0) )                          ||
-         (!d_ssh_internal_fits32(_size))          ||
-         (!d_ssh_internal_reserve(_writer,
-                                  _size + 4)) )
+         (!d_internal_fits32(_size))          ||
+         (!d_internal_reserve(_writer,
+                              _size + 4)) )
     {
-        return d_ssh_internal_writer_fail(_writer);
+        return d_internal_writer_fail(_writer);
     }
 
     unsigned char length[4];  // filled before it is read
@@ -693,12 +693,12 @@ d_ssh_write_string(
     d_ssh_internal_store32(length,
                            (uint32_t)_size);
 
-    return ( (d_ssh_internal_append(_writer,
-                                    length,
-                                    sizeof(length))) &&
-             (d_ssh_internal_append(_writer,
-                                    _data,
-                                    _size)) );
+    return ( (d_internal_append(_writer,
+                                length,
+                                sizeof(length))) &&
+             (d_internal_append(_writer,
+                                _data,
+                                _size)) );
 }
 
 /*
@@ -713,7 +713,7 @@ d_ssh_write_cstring(
 {
     if (!_text)
     {
-        return d_ssh_internal_writer_fail(_writer);
+        return d_internal_writer_fail(_writer);
     }
 
     return d_ssh_write_string(_writer,
@@ -738,7 +738,7 @@ d_ssh_write_mpint(
     if ( (!_magnitude) &&
          (_size > 0) )
     {
-        return d_ssh_internal_writer_fail(_writer);
+        return d_internal_writer_fail(_writer);
     }
 
     const unsigned char* bytes = _magnitude;
@@ -757,11 +757,11 @@ d_ssh_write_mpint(
 
     // a length SSH's 32 bits can carry, and room for it
     if ( (size > (SIZE_MAX - 5))                          ||
-         (!d_ssh_internal_fits32(size + pad))             ||
-         (!d_ssh_internal_reserve(_writer,
-                                  size + pad + 4)) )
+         (!d_internal_fits32(size + pad))             ||
+         (!d_internal_reserve(_writer,
+                              size + pad + 4)) )
     {
-        return d_ssh_internal_writer_fail(_writer);
+        return d_internal_writer_fail(_writer);
     }
 
     const unsigned char zero = 0;
@@ -770,15 +770,15 @@ d_ssh_write_mpint(
     d_ssh_internal_store32(length,
                            (uint32_t)(size + pad));
 
-    return ( (d_ssh_internal_append(_writer,
-                                    length,
-                                    sizeof(length))) &&
-             (d_ssh_internal_append(_writer,
-                                    &zero,
-                                    pad))            &&
-             (d_ssh_internal_append(_writer,
-                                    bytes,
-                                    size)) );
+    return ( (d_internal_append(_writer,
+                                length,
+                                sizeof(length))) &&
+             (d_internal_append(_writer,
+                                &zero,
+                                pad))            &&
+             (d_internal_append(_writer,
+                                bytes,
+                                size)) );
 }
 
 /*
@@ -796,7 +796,7 @@ d_ssh_write_name_list(
          (!d_ssh_internal_name_list_valid(_list,
                                           strlen(_list))) )
     {
-        return d_ssh_internal_writer_fail(_writer);
+        return d_internal_writer_fail(_writer);
     }
 
     return d_ssh_write_cstring(_writer,
@@ -817,12 +817,12 @@ d_ssh_write_raw(
     if ( (!_data) &&
          (_size > 0) )
     {
-        return d_ssh_internal_writer_fail(_writer);
+        return d_internal_writer_fail(_writer);
     }
 
-    return d_ssh_internal_append(_writer,
-                                 _data,
-                                 _size);
+    return d_internal_append(_writer,
+                             _data,
+                             _size);
 }
 
 /*

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_key.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_key.h"  // corresponding header
 // std
@@ -175,7 +175,7 @@ d_ssh_fingerprint(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_random_fill(
+d_internal_random_fill(
     unsigned char* _buffer,
     size_t         _size
 )
@@ -219,7 +219,7 @@ d_ssh_internal_random_fill(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_random_fill(
+d_internal_random_fill(
     unsigned char* _buffer,
     size_t         _size
 )
@@ -245,7 +245,7 @@ d_ssh_internal_random_fill(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_random_fill(
+d_internal_random_fill(
     unsigned char* _buffer,
     size_t         _size
 )
@@ -291,7 +291,7 @@ d_ssh_internal_random_fill(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_random_fill(
+d_internal_random_fill(
     unsigned char* _buffer,
     size_t         _size
 )
@@ -327,7 +327,7 @@ d_ssh_internal_random_fill(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_random_fill(
+d_internal_random_fill(
     unsigned char* _buffer,
     size_t         _size
 )
@@ -363,6 +363,6 @@ d_ssh_random(
         return D_SSH_OK;
     }
 
-    return d_ssh_internal_random_fill((unsigned char*)_buffer,
-                                      _size);
+    return d_internal_random_fill((unsigned char*)_buffer,
+                                  _size);
 }

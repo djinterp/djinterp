@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_channel.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_channel.h"  // corresponding header
 // std
@@ -35,7 +35,7 @@
  */
 D_STATIC
 const struct dj_net_connection_vtable*
-d_ssh_internal_view_table(void);
+d_internal_view_table(void);
 
 /**
  * @brief Opens a session channel, or a direct-tcpip one when `_host` is set,
@@ -56,7 +56,7 @@ d_ssh_internal_view_table(void);
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_channel_open(
+d_internal_channel_open(
     struct dj_ssh_session* _session,
     const char*            _host,
     unsigned int           _port,
@@ -67,7 +67,7 @@ d_ssh_internal_channel_open(
            0,
            sizeof(*_channel));
     (void)d_net_connection_init(&_channel->base,
-                                d_ssh_internal_view_table());
+                                d_internal_view_table());
     _channel->exit_status = -1;
 
     // channels open only on an authenticated session
@@ -114,7 +114,7 @@ d_ssh_internal_channel_open(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_channel_ready(
+d_internal_channel_ready(
     const struct dj_ssh_channel* _channel
 )
 {
@@ -144,7 +144,7 @@ d_ssh_internal_channel_ready(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_channel_settle(
+d_internal_channel_settle(
     struct dj_ssh_channel* _channel,
     enum dj_ssh_error      _status
 )
@@ -177,13 +177,13 @@ d_ssh_internal_channel_settle(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_channel_request(
+d_internal_channel_request(
     struct dj_ssh_channel* _channel,
     const char*            _type,
     const char*            _value
 )
 {
-    const enum dj_ssh_error ready = d_ssh_internal_channel_ready(_channel);
+    const enum dj_ssh_error ready = d_internal_channel_ready(_channel);
 
     if (ready != D_SSH_OK)
     {
@@ -207,8 +207,8 @@ d_ssh_internal_channel_request(
         _channel->requested = true;
     }
 
-    return d_ssh_internal_channel_settle(_channel,
-                                         status);
+    return d_internal_channel_settle(_channel,
+                                     status);
 }
 
 /*
@@ -227,10 +227,10 @@ d_ssh_channel_open(
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
 
-    return d_ssh_internal_channel_open(_session,
-                                       NULL,
-                                       0,
-                                       _channel);
+    return d_internal_channel_open(_session,
+                                   NULL,
+                                   0,
+                                   _channel);
 }
 
 /*
@@ -255,10 +255,10 @@ d_ssh_channel_open_tcpip(
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
 
-    return d_ssh_internal_channel_open(_session,
-                                       _host,
-                                       _port,
-                                       _channel);
+    return d_internal_channel_open(_session,
+                                   _host,
+                                   _port,
+                                   _channel);
 }
 
 /*
@@ -280,7 +280,7 @@ d_ssh_channel_request_pty(
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
 
-    const enum dj_ssh_error ready = d_ssh_internal_channel_ready(_channel);
+    const enum dj_ssh_error ready = d_internal_channel_ready(_channel);
 
     if (ready != D_SSH_OK)
     {
@@ -304,8 +304,8 @@ d_ssh_channel_request_pty(
                                                _columns,
                                                _rows);
 
-    return d_ssh_internal_channel_settle(_channel,
-                                         status);
+    return d_internal_channel_settle(_channel,
+                                     status);
 }
 
 /*
@@ -325,9 +325,9 @@ d_ssh_channel_exec(
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
 
-    return d_ssh_internal_channel_request(_channel,
-                                          "exec",
-                                          _command);
+    return d_internal_channel_request(_channel,
+                                      "exec",
+                                      _command);
 }
 
 /*
@@ -347,9 +347,9 @@ d_ssh_channel_subsystem(
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
 
-    return d_ssh_internal_channel_request(_channel,
-                                          "subsystem",
-                                          _name);
+    return d_internal_channel_request(_channel,
+                                      "subsystem",
+                                      _name);
 }
 
 /*
@@ -366,9 +366,9 @@ d_ssh_channel_shell(
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
 
-    return d_ssh_internal_channel_request(_channel,
-                                          "shell",
-                                          NULL);
+    return d_internal_channel_request(_channel,
+                                      "shell",
+                                      NULL);
 }
 
 /*
@@ -404,7 +404,7 @@ d_ssh_channel_read(
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
 
-    const enum dj_ssh_error ready = d_ssh_internal_channel_ready(_channel);
+    const enum dj_ssh_error ready = d_internal_channel_ready(_channel);
 
     if (ready != D_SSH_OK)
     {
@@ -427,8 +427,8 @@ d_ssh_channel_read(
         status     = D_SSH_ERROR_TRANSPORT;
     }
 
-    return d_ssh_internal_channel_settle(_channel,
-                                         status);
+    return d_internal_channel_settle(_channel,
+                                     status);
 }
 
 /*
@@ -451,7 +451,7 @@ d_ssh_channel_write(
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
 
-    const enum dj_ssh_error ready = d_ssh_internal_channel_ready(_channel);
+    const enum dj_ssh_error ready = d_internal_channel_ready(_channel);
 
     if (ready != D_SSH_OK)
     {
@@ -487,8 +487,8 @@ d_ssh_channel_write(
 
         if (status != D_SSH_OK)
         {
-            return d_ssh_internal_channel_settle(_channel,
-                                                 status);
+            return d_internal_channel_settle(_channel,
+                                             status);
         }
 
         done += sent;
@@ -511,7 +511,7 @@ d_ssh_channel_send_eof(
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
 
-    const enum dj_ssh_error ready = d_ssh_internal_channel_ready(_channel);
+    const enum dj_ssh_error ready = d_internal_channel_ready(_channel);
 
     if (ready != D_SSH_OK)
     {
@@ -532,8 +532,8 @@ d_ssh_channel_send_eof(
         _channel->eof_sent = true;
     }
 
-    return d_ssh_internal_channel_settle(_channel,
-                                         status);
+    return d_internal_channel_settle(_channel,
+                                     status);
 }
 
 /*
@@ -633,7 +633,7 @@ d_ssh_channel_free(
            0,
            sizeof(*_channel));
     (void)d_net_connection_init(&_channel->base,
-                                d_ssh_internal_view_table());
+                                d_internal_view_table());
     _channel->exit_status = -1;
 
     return;
@@ -651,13 +651,13 @@ d_ssh_channel_free(
  *
  * File-local: what a read, write or shutdown through the view that failed with
  * `_status` reports, in net.h's terms. A failed channel answers with the status
- * that failed it, which d_ssh_internal_channel_settle kept; any other keeps
+ * that failed it, which d_internal_channel_settle kept; any other keeps
  * `_status`, and one the channel can no longer carry - closed, past EOF, in a
  * session gone - is a closed connection.
  */
 D_STATIC
 enum dj_net_error
-d_ssh_internal_view_error(
+d_internal_view_error(
     struct dj_ssh_channel* _channel,
     enum dj_ssh_error      _status
 )
@@ -687,7 +687,7 @@ d_ssh_internal_view_error(
  */
 D_STATIC
 struct dj_net_io_result
-d_ssh_internal_view_read(
+d_internal_view_read(
     struct dj_net_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -711,8 +711,8 @@ d_ssh_internal_view_read(
     }
 
     return d_net_io_result_make(0u,
-                                d_ssh_internal_view_error(channel,
-                                                          status));
+                                d_internal_view_error(channel,
+                                                      status));
 }
 
 /**
@@ -729,7 +729,7 @@ d_ssh_internal_view_read(
  */
 D_STATIC
 struct dj_net_io_result
-d_ssh_internal_view_write(
+d_internal_view_write(
     struct dj_net_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -744,21 +744,21 @@ d_ssh_internal_view_write(
                ? d_net_io_result_make(_size,
                                       D_NET_OK)
                : d_net_io_result_make(0u,
-                                      d_ssh_internal_view_error(channel,
-                                                                status));
+                                      d_internal_view_error(channel,
+                                                            status));
 }
 
 /*
-d_ssh_internal_view_is_open
+d_internal_view_is_open
   File-local: open for as long as the channel can carry data.
 */
 D_STATIC
 bool
-d_ssh_internal_view_is_open(
+d_internal_view_is_open(
     const struct dj_net_connection* _connection
 )
 {
-    return (d_ssh_internal_channel_ready(
+    return (d_internal_channel_ready(
                 (const struct dj_ssh_channel*)_connection) == D_SSH_OK);
 }
 
@@ -773,7 +773,7 @@ d_ssh_internal_view_is_open(
  */
 D_STATIC
 void
-d_ssh_internal_view_close(
+d_internal_view_close(
     struct dj_net_connection* _connection
 )
 {
@@ -799,7 +799,7 @@ d_ssh_internal_view_close(
  */
 D_STATIC
 enum dj_net_error
-d_ssh_internal_view_shutdown(
+d_internal_view_shutdown(
     struct dj_net_connection* _connection,
     enum dj_net_shutdown      _mode
 )
@@ -807,10 +807,10 @@ d_ssh_internal_view_shutdown(
     struct dj_ssh_channel* const channel = (struct dj_ssh_channel*)_connection;
 
     // a channel gone, or failed, says so
-    if (d_ssh_internal_channel_ready(channel) != D_SSH_OK)
+    if (d_internal_channel_ready(channel) != D_SSH_OK)
     {
-        return d_ssh_internal_view_error(channel,
-                                         D_SSH_ERROR_STATE);
+        return d_internal_view_error(channel,
+                                     D_SSH_ERROR_STATE);
     }
 
     // reading needs nothing from the server
@@ -822,27 +822,27 @@ d_ssh_internal_view_shutdown(
     const enum dj_ssh_error status = d_ssh_channel_send_eof(channel);
 
     return (status == D_SSH_OK) ? D_NET_OK
-                                : d_ssh_internal_view_error(channel,
-                                                            status);
+                                : d_internal_view_error(channel,
+                                                        status);
 }
 
 /*
-d_ssh_internal_view_table
+d_internal_view_table
   File-local: the table every channel's base points at. No endpoints, which
 are the session's socket's; no destroy, the storage being the caller's;
 and no available, which no engine counts.
 */
 D_STATIC
 const struct dj_net_connection_vtable*
-d_ssh_internal_view_table(void)
+d_internal_view_table(void)
 {
     static const struct dj_net_connection_vtable CHANNEL_OPERATIONS =
     {
-        d_ssh_internal_view_read,
-        d_ssh_internal_view_write,
-        d_ssh_internal_view_is_open,
-        d_ssh_internal_view_close,
-        d_ssh_internal_view_shutdown,
+        d_internal_view_read,
+        d_internal_view_write,
+        d_internal_view_is_open,
+        d_internal_view_close,
+        d_internal_view_shutdown,
         NULL,
         NULL,
         NULL,

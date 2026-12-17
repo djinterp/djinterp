@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_transfer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_transfer.h"  // corresponding header
 // std
@@ -41,7 +41,7 @@
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_type_append_control(
+d_internal_type_append_control(
     const struct dj_ftp_type* _type,
     struct dj_ftp_buffer*     _local
 )
@@ -97,8 +97,8 @@ d_ftp_type_format(
         case D_FTP_TYPE_EBCDIC:
             d_ftp_internal_append_char(&local,
                                        (char)_type->data_type);
-            error = d_ftp_internal_type_append_control(_type,
-                                                       &local);
+            error = d_internal_type_append_control(_type,
+                                                   &local);
             break;
 
         case D_FTP_TYPE_IMAGE:
@@ -143,7 +143,7 @@ d_ftp_type_format(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_type_local(
+d_internal_type_local(
     struct dj_pack_text _text,
     struct dj_ftp_type* _out
 )
@@ -181,7 +181,7 @@ d_ftp_internal_type_local(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_type_control(
+d_internal_type_control(
     struct dj_pack_text         _text,
     enum dj_ftp_format_control* _out
 )
@@ -253,8 +253,8 @@ d_ftp_type_parse(
     // L and a byte size; I alone; or A or E, with an optional control
     if (code == 'l')
     {
-        error = d_ftp_internal_type_local(text,
-                                          &type);
+        error = d_internal_type_local(text,
+                                      &type);
     }
     else if (code == 'i')
     {
@@ -266,8 +266,8 @@ d_ftp_type_parse(
         type.data_type = (code == 'a') ? D_FTP_TYPE_ASCII : D_FTP_TYPE_EBCDIC;
         type.format    = D_FTP_FORMAT_NON_PRINT;
         error          = (text.length > 1u)
-                         ? d_ftp_internal_type_control(text,
-                                                       &type.format)
+                         ? d_internal_type_control(text,
+                                                   &type.format)
                          : D_FTP_OK;
     }
 
@@ -453,7 +453,7 @@ d_ftp_ascii_to_network(
 }
 
 /*
-d_ftp_internal_ascii_resolve
+d_internal_ascii_resolve
   File-local: resolves a held CR by the byte after it, writing one byte: CR
 LF is a newline and CR NUL a bare CR, both consuming the byte; any other
 byte keeps the CR and is itself examined next. Returns whether the byte
@@ -461,7 +461,7 @@ was consumed.
 */
 D_STATIC
 bool
-d_ftp_internal_ascii_resolve(
+d_internal_ascii_resolve(
     struct dj_ftp_ascii_state* _state,
     char                       _byte,
     struct dj_ftp_buffer*      _out
@@ -521,9 +521,9 @@ d_ftp_ascii_from_network(
         // a held CR is resolved by the byte after it
         if (_state->pending_cr)
         {
-            index += (d_ftp_internal_ascii_resolve(_state,
-                                                   c,
-                                                   _out)) ? 1u : 0u;
+            index += (d_internal_ascii_resolve(_state,
+                                               c,
+                                               _out)) ? 1u : 0u;
 
             continue;
         }

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/sftp/sftp_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_common.h"  // corresponding header
 // std
@@ -262,14 +262,14 @@ d_sftp_attributes_init(
 }
 
 /*
-d_sftp_internal_skip_extended
+d_internal_skip_extended
   File-local: skips the extended pairs, a type and its data each. The server
 counts them, so a hostile count cannot loop past the packet: each pair
 needs bytes, and the reader fails at the end of them.
 */
 D_STATIC
 bool
-d_sftp_internal_skip_extended(
+d_internal_skip_extended(
     struct dj_ssh_reader* _reader
 )
 {
@@ -298,13 +298,13 @@ d_sftp_internal_skip_extended(
 }
 
 /*
-d_sftp_internal_read_fields
+d_internal_read_fields
   File-local: reads the fields `_record->flags` says are present, in flag
 order, then skips any extended pairs.
 */
 D_STATIC
 bool
-d_sftp_internal_read_fields(
+d_internal_read_fields(
     struct dj_ssh_reader*      _reader,
     struct dj_sftp_attributes* _record
 )
@@ -345,7 +345,7 @@ d_sftp_internal_read_fields(
 
     return ( (ok) &&
              ( ((flags & D_SFTP_ATTR_EXTENDED) == 0u) ||
-               (d_sftp_internal_skip_extended(_reader)) ) );
+               (d_internal_skip_extended(_reader)) ) );
 }
 
 /*
@@ -372,8 +372,8 @@ d_sftp_read_attributes(
                              &record.flags))                     &&
           ((record.flags & ~(ATTRIBUTE_FIELDS |
                              D_SFTP_ATTR_EXTENDED)) == 0u)       &&
-          (d_sftp_internal_read_fields(_reader,
-                                       &record)) );
+          (d_internal_read_fields(_reader,
+                                  &record)) );
 
     // a failure marks the reader, as every ssh_wire read does
     if (!ok)
@@ -462,13 +462,13 @@ d_sftp_write_attributes(
 }
 
 /*
-d_sftp_internal_file_type
+d_internal_file_type
   File-local: reports whether a record's permissions carry file type
 `_type`; without permissions, no type is known.
 */
 D_STATIC
 bool
-d_sftp_internal_file_type(
+d_internal_file_type(
     const struct dj_sftp_attributes* _attributes,
     uint32_t                         _type
 )
@@ -487,8 +487,8 @@ d_sftp_attributes_is_directory(
     const struct dj_sftp_attributes* _record
 )
 {
-    return d_sftp_internal_file_type(_record,
-                                     FILE_TYPE_DIRECTORY);
+    return d_internal_file_type(_record,
+                                FILE_TYPE_DIRECTORY);
 }
 
 /*
@@ -500,8 +500,8 @@ d_sftp_attributes_is_regular(
     const struct dj_sftp_attributes* _record
 )
 {
-    return d_sftp_internal_file_type(_record,
-                                     FILE_TYPE_REGULAR);
+    return d_internal_file_type(_record,
+                                FILE_TYPE_REGULAR);
 }
 
 /*
@@ -513,8 +513,8 @@ d_sftp_attributes_is_symlink(
     const struct dj_sftp_attributes* _record
 )
 {
-    return d_sftp_internal_file_type(_record,
-                                     FILE_TYPE_SYMLINK);
+    return d_internal_file_type(_record,
+                                FILE_TYPE_SYMLINK);
 }
 
 

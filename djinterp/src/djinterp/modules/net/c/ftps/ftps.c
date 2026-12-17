@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/ftps/ftps.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftps/ftps.h"  // corresponding header
 // std
@@ -37,13 +37,13 @@
 //==============================================================================
 
 /*
-d_ftps_internal_session
+d_internal_session
   File-local: the session over `_connection`, which is the client's control
 connection or its data connection.
 */
 D_STATIC
 struct dj_tls_session*
-d_ftps_internal_session(
+d_internal_session(
     struct dj_ftps_client*          _client,
     const struct dj_ftp_connection* _connection
 )
@@ -53,12 +53,12 @@ d_ftps_internal_session(
 }
 
 /*
-d_ftps_internal_io
+d_internal_io
   File-local: the kernel's status as the FTP client reads one.
 */
 D_STATIC
 enum dj_ftp_io
-d_ftps_internal_io(
+d_internal_io(
     enum dj_tls_error _status
 )
 {
@@ -78,14 +78,14 @@ d_ftps_internal_io(
 }
 
 /*
-d_ftps_internal_honours
+d_internal_honours
   File-local: whether the context checks at least what the options require:
 a client's plan that verifies the chain, or pins, when verify_peer is set,
 and the host name too when verify_host is.
 */
 D_STATIC
 bool
-d_ftps_internal_honours(
+d_internal_honours(
     const void*                  _layer,
     const struct dj_ftp_options* _options
 )
@@ -112,7 +112,7 @@ d_ftps_internal_honours(
 }
 
 /*
-d_ftps_internal_secure
+d_internal_secure
   File-local: a session over the connection's transport, naming the host,
 which the kernel checks the certificate against and, for a name, sends as
 SNI; a data connection's is offered the control session to resume. A
@@ -121,7 +121,7 @@ leaves no session behind.
 */
 D_STATIC
 enum dj_ftp_io
-d_ftps_internal_secure(
+d_internal_secure(
     void*                           _layer,
     struct dj_ftp_connection*       _connection,
     const struct dj_ftp_connection* _resume,
@@ -130,9 +130,8 @@ d_ftps_internal_secure(
 )
 {
     struct dj_ftps_client* const  client  = (struct dj_ftps_client*)_layer;
-    struct dj_tls_session* const  session =
-        d_ftps_internal_session(client,
-                                _connection);
+    struct dj_tls_session* const  session = d_internal_session(client,
+                                                               _connection);
     const struct dj_pack_text     host    = { _host, strlen(_host) };
     enum dj_tls_error             status  =
         d_tls_session_init(session,
@@ -145,8 +144,8 @@ d_ftps_internal_secure(
          (_resume) )
     {
         status = d_tls_session_resume(session,
-                                      d_ftps_internal_session(client,
-                                                              _resume));
+                                      d_internal_session(client,
+                                                         _resume));
     }
 
     // the handshake runs only on a session that could be made
@@ -164,16 +163,16 @@ d_ftps_internal_secure(
         d_tls_session_destroy(session);
     }
 
-    return d_ftps_internal_io(status);
+    return d_internal_io(status);
 }
 
 /*
-d_ftps_internal_read
+d_internal_read
   File-local: reads through the connection's session.
 */
 D_STATIC
 enum dj_ftp_io
-d_ftps_internal_read(
+d_internal_read(
     void*                     _layer,
     struct dj_ftp_connection* _connection,
     void*                     _buffer,
@@ -183,25 +182,24 @@ d_ftps_internal_read(
 )
 {
     const enum dj_tls_error status =
-        d_tls_session_read(d_ftps_internal_session(
-                               (struct dj_ftps_client*)_layer,
-                               _connection),
+        d_tls_session_read(d_internal_session((struct dj_ftps_client*)_layer,
+                                              _connection),
                            _buffer,
                            _capacity,
                            _out_read);
 
     *_status = (int32_t)status;
 
-    return d_ftps_internal_io(status);
+    return d_internal_io(status);
 }
 
 /*
-d_ftps_internal_write
+d_internal_write
   File-local: writes all of `_data` through the connection's session.
 */
 D_STATIC
 enum dj_ftp_io
-d_ftps_internal_write(
+d_internal_write(
     void*                     _layer,
     struct dj_ftp_connection* _connection,
     const void*               _data,
@@ -210,7 +208,7 @@ d_ftps_internal_write(
 )
 {
     const enum dj_tls_error status =
-        d_tls_session_write_all(d_ftps_internal_session(
+        d_tls_session_write_all(d_internal_session(
                                     (struct dj_ftps_client*)_layer,
                                     _connection),
                                 _data,
@@ -219,7 +217,7 @@ d_ftps_internal_write(
 
     *_status = (int32_t)status;
 
-    return d_ftps_internal_io(status);
+    return d_internal_io(status);
 }
 
 /**
@@ -236,47 +234,46 @@ d_ftps_internal_write(
  */
 D_STATIC
 enum dj_ftp_io
-d_ftps_internal_shutdown(
+d_internal_shutdown(
     void*                     _layer,
     struct dj_ftp_connection* _connection,
     int32_t*                  _status
 )
 {
     const enum dj_tls_error status =
-        d_tls_session_shutdown(d_ftps_internal_session(
+        d_tls_session_shutdown(d_internal_session(
                                    (struct dj_ftps_client*)_layer,
                                    _connection));
 
     *_status = (int32_t)status;
 
-    return d_ftps_internal_io(status);
+    return d_internal_io(status);
 }
 
 /*
-d_ftps_internal_drop
+d_internal_drop
   File-local: releases the connection's session, saying nothing.
 */
 D_STATIC
 void
-d_ftps_internal_drop(
+d_internal_drop(
     void*                     _layer,
     struct dj_ftp_connection* _connection
 )
 {
-    d_tls_session_destroy(d_ftps_internal_session(
-                              (struct dj_ftps_client*)_layer,
-                              _connection));
+    d_tls_session_destroy(d_internal_session((struct dj_ftps_client*)_layer,
+                                             _connection));
 
     return;
 }
 
 /*
-d_ftps_internal_transport_error
+d_internal_transport_error
   File-local: what the session's transport last reported.
 */
 D_STATIC
 enum dj_net_error
-d_ftps_internal_transport_error(
+d_internal_transport_error(
     const void*                     _layer,
     const struct dj_ftp_connection* _connection
 )
@@ -295,13 +292,13 @@ d_ftps_internal_transport_error(
 static const struct dj_ftp_security_ops dj_internal_ftps_tls =
 {
     "TLS",
-    d_ftps_internal_honours,
-    d_ftps_internal_secure,
-    d_ftps_internal_read,
-    d_ftps_internal_write,
-    d_ftps_internal_shutdown,
-    d_ftps_internal_drop,
-    d_ftps_internal_transport_error
+    d_internal_honours,
+    d_internal_secure,
+    d_internal_read,
+    d_internal_write,
+    d_internal_shutdown,
+    d_internal_drop,
+    d_internal_transport_error
 };
 
 

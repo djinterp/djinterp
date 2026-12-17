@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/imap/imap.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/imap/imap.h"  // corresponding header
 // std
@@ -74,13 +74,13 @@ D_STATIC_ASSERT(D_IMAP_SEQ_STAR == 0,
 // internal helpers: ASCII
 
 /*
-d_imap_internal_is_digit
+d_internal_is_digit
   An ASCII decimal digit, as the scanners' predicates take an octet: the
 codec's class, which never consults the locale as isdigit() would.
 */
 D_STATIC
 bool
-d_imap_internal_is_digit(
+d_internal_is_digit(
     unsigned char _c
 )
 {
@@ -88,14 +88,14 @@ d_imap_internal_is_digit(
 }
 
 /*
-d_imap_internal_is_atom_char
+d_internal_is_atom_char
   ATOM-CHAR: printable US-ASCII other than the space and the atom-specials
 ( ) { % * " \ ], per RFC 9051. Octets above 0x7F are excluded; the writers
 never put them in an atom, and the lexer admits them on its own terms.
 */
 D_STATIC
 bool
-d_imap_internal_is_atom_char(
+d_internal_is_atom_char(
     unsigned char _c
 )
 {
@@ -111,42 +111,42 @@ d_imap_internal_is_atom_char(
 }
 
 /*
-d_imap_internal_is_astring_char
+d_internal_is_astring_char
   ASTRING-CHAR: an ATOM-CHAR or "]", which an astring admits even though an
 atom does not.
 */
 D_STATIC
 bool
-d_imap_internal_is_astring_char(
+d_internal_is_astring_char(
     unsigned char _c
 )
 {
     return ( (_c == ']') ||
-             (d_imap_internal_is_atom_char(_c)) );
+             (d_internal_is_atom_char(_c)) );
 }
 
 /*
-d_imap_internal_is_tag_char
+d_internal_is_tag_char
   A tag is 1*<any ASTRING-CHAR except "+">; the "+" is reserved because a line
 beginning with it is a continuation request.
 */
 D_STATIC
 bool
-d_imap_internal_is_tag_char(
+d_internal_is_tag_char(
     unsigned char _c
 )
 {
     return ( (_c != '+') &&
-             (d_imap_internal_is_astring_char(_c)) );
+             (d_internal_is_astring_char(_c)) );
 }
 
 /*
-d_imap_internal_is_space
+d_internal_is_space
   The one separator IMAP puts between tokens.
 */
 D_STATIC
 bool
-d_imap_internal_is_space(
+d_internal_is_space(
     unsigned char _c
 )
 {
@@ -160,14 +160,14 @@ typedef bool (*dj_imap_internal_octet_test)(unsigned char _c);
 // internal helpers: spans and numbers
 
 /*
-d_imap_internal_text_is_valid
+d_internal_text_is_valid
   A span is usable when it has data or claims none; a NULL pointer with a
 nonzero length is the one malformed shape, and every public entry point
 rejects it before reading.
 */
 D_STATIC
 bool
-d_imap_internal_text_is_valid(
+d_internal_text_is_valid(
     struct dj_pack_text _text
 )
 {
@@ -176,14 +176,14 @@ d_imap_internal_text_is_valid(
 }
 
 /*
-d_imap_internal_span
+d_internal_span
   The view [_start, _end) of a buffer. Callers guarantee the order of the
 bounds. A NULL buffer (only ever empty) stays NULL rather than being offset,
 since even a zero offset from a null pointer is undefined in C.
 */
 D_STATIC
 struct dj_pack_text
-d_imap_internal_span(
+d_internal_span(
     const char* _data,
     size_t      _start,
     size_t      _end
@@ -213,7 +213,7 @@ d_imap_internal_span(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_parse_decimal(
+d_internal_parse_decimal(
     struct dj_pack_text _text,
     uint64_t            _max,
     uint64_t*           _value
@@ -232,7 +232,7 @@ d_imap_internal_parse_decimal(
     {
         const unsigned char c = (unsigned char)_text.data[i];
 
-        if (!d_imap_internal_is_digit(c))
+        if (!d_internal_is_digit(c))
         {
             return D_IMAP_ERROR_MALFORMED;
         }
@@ -252,7 +252,7 @@ d_imap_internal_parse_decimal(
 }
 
 /*
-d_imap_internal_format_decimal
+d_internal_format_decimal
   Writes a value's decimal digits into `_digits`, which holds 20 (the most a
 uint64_t needs), zero-padded on the left to `_width` (at most 20). Digits come
 out least significant first, so they are generated into scratch space and
@@ -260,7 +260,7 @@ reversed into place. Returns the digit count.
 */
 D_STATIC
 size_t
-d_imap_internal_format_decimal(
+d_internal_format_decimal(
     char     _digits[20],
     uint64_t _value,
     size_t   _width
@@ -295,13 +295,13 @@ d_imap_internal_format_decimal(
 }
 
 /*
-d_imap_internal_append_decimal
+d_internal_append_decimal
   Appends a value's digits to a line being assembled in a fixed buffer and
 advances `*_used`. Each caller sizes its buffer for the widest line it builds.
 */
 D_STATIC
 void
-d_imap_internal_append_decimal(
+d_internal_append_decimal(
     char*    _buffer,
     size_t*  _used,
     uint64_t _value,
@@ -309,9 +309,9 @@ d_imap_internal_append_decimal(
 )
 {
     char         digits[20];  // filled before it is read
-    const size_t count = d_imap_internal_format_decimal(digits,
-                                                        _value,
-                                                        _width);
+    const size_t count = d_internal_format_decimal(digits,
+                                                   _value,
+                                                   _width);
 
     memcpy(_buffer + *_used,
            digits,
@@ -336,7 +336,7 @@ d_imap_internal_append_decimal(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_emit(
+d_internal_emit(
     struct dj_pack_sink _sink,
     const void*         _data,
     size_t              _size
@@ -368,7 +368,7 @@ d_imap_internal_emit(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_emit_after(
+d_internal_emit_after(
     enum dj_imap_error  _error,
     struct dj_pack_sink _sink,
     const void*         _data,
@@ -381,9 +381,9 @@ d_imap_internal_emit_after(
         return _error;
     }
 
-    return d_imap_internal_emit(_sink,
-                                _data,
-                                _size);
+    return d_internal_emit(_sink,
+                           _data,
+                           _size);
 }
 
 // dj_imap_internal_writer
@@ -400,12 +400,12 @@ struct dj_imap_internal_writer
 };
 
 /*
-d_imap_internal_writer_init
+d_internal_writer_init
   Starts a write with an empty buffer and no error.
 */
 D_STATIC
 void
-d_imap_internal_writer_init(
+d_internal_writer_init(
     struct dj_imap_internal_writer* _writer,
     struct dj_pack_sink             _sink
 )
@@ -418,32 +418,32 @@ d_imap_internal_writer_init(
 }
 
 /*
-d_imap_internal_writer_flush
+d_internal_writer_flush
   Hands the buffer to the sink and empties it. After a failure the buffer is
 discarded unsent, which is safe because the error already dooms the write.
 */
 D_STATIC
 void
-d_imap_internal_writer_flush(
+d_internal_writer_flush(
     struct dj_imap_internal_writer* _writer
 )
 {
-    _writer->error = d_imap_internal_emit_after(_writer->error,
-                                                _writer->sink,
-                                                _writer->buffer,
-                                                _writer->used);
+    _writer->error = d_internal_emit_after(_writer->error,
+                                           _writer->sink,
+                                           _writer->buffer,
+                                           _writer->used);
     _writer->used  = 0;
 
     return;
 }
 
 /*
-d_imap_internal_writer_put
+d_internal_writer_put
   Appends one character, flushing first when the buffer is full.
 */
 D_STATIC
 void
-d_imap_internal_writer_put(
+d_internal_writer_put(
     struct dj_imap_internal_writer* _writer,
     char                            _c
 )
@@ -451,7 +451,7 @@ d_imap_internal_writer_put(
     // a full buffer goes to the sink before the next octet
     if (_writer->used == sizeof(_writer->buffer))
     {
-        d_imap_internal_writer_flush(_writer);
+        d_internal_writer_flush(_writer);
     }
 
     _writer->buffer[_writer->used] = _c;
@@ -461,13 +461,13 @@ d_imap_internal_writer_put(
 }
 
 /*
-d_imap_internal_writer_write
+d_internal_writer_write
   Appends a run of characters through the same path as single ones, so the
 buffer boundary needs no special case.
 */
 D_STATIC
 void
-d_imap_internal_writer_write(
+d_internal_writer_write(
     struct dj_imap_internal_writer* _writer,
     const char*                     _data,
     size_t                          _length
@@ -475,32 +475,32 @@ d_imap_internal_writer_write(
 {
     for (size_t i = 0; i < _length; ++i)
     {
-        d_imap_internal_writer_put(_writer,
-                                   _data[i]);
+        d_internal_writer_put(_writer,
+                              _data[i]);
     }
 
     return;
 }
 
 /*
-d_imap_internal_writer_decimal
+d_internal_writer_decimal
   Appends a value in decimal, unpadded.
 */
 D_STATIC
 void
-d_imap_internal_writer_decimal(
+d_internal_writer_decimal(
     struct dj_imap_internal_writer* _writer,
     uint64_t                        _value
 )
 {
     char         digits[20];  // filled before it is read
-    const size_t count = d_imap_internal_format_decimal(digits,
-                                                        _value,
-                                                        1);
+    const size_t count = d_internal_format_decimal(digits,
+                                                   _value,
+                                                   1);
 
-    d_imap_internal_writer_write(_writer,
-                                 digits,
-                                 count);
+    d_internal_writer_write(_writer,
+                            digits,
+                            count);
 
     return;
 }
@@ -516,11 +516,11 @@ d_imap_internal_writer_decimal(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_writer_finish(
+d_internal_writer_finish(
     struct dj_imap_internal_writer* _writer
 )
 {
-    d_imap_internal_writer_flush(_writer);
+    d_internal_writer_flush(_writer);
 
     return _writer->error;
 }
@@ -557,14 +557,14 @@ static const struct dj_imap_internal_utf8_row dj_imap_internal_utf8_rows[] =
 };
 
 /*
-d_imap_internal_utf8_next
+d_internal_utf8_next
   Decodes one scalar value from non-empty input, returning the octets it used,
 or 0 for an invalid or truncated sequence. The lead's row fixes the length and
 the second octet's range; the lead contributes its low (7 - count) bits.
 */
 D_STATIC
 size_t
-d_imap_internal_utf8_next(
+d_internal_utf8_next(
     const unsigned char* _data,
     size_t               _length,
     uint32_t*            _code_point
@@ -625,12 +625,12 @@ d_imap_internal_utf8_next(
 }
 
 /*
-d_imap_internal_utf8_is_valid
+d_internal_utf8_is_valid
   Whether a whole span is strict UTF-8, walking it one sequence at a time.
 */
 D_STATIC
 bool
-d_imap_internal_utf8_is_valid(
+d_internal_utf8_is_valid(
     struct dj_pack_text _text
 )
 {
@@ -641,10 +641,9 @@ d_imap_internal_utf8_is_valid(
     while (position < _text.length)
     {
         uint32_t     code_point = 0;
-        const size_t used       =
-            d_imap_internal_utf8_next(data + position,
-                                      _text.length - position,
-                                      &code_point);
+        const size_t used       = d_internal_utf8_next(data + position,
+                                                       _text.length - position,
+                                                       &code_point);
 
         // an octet that starts no valid sequence
         if (used == 0)
@@ -659,13 +658,13 @@ d_imap_internal_utf8_is_valid(
 }
 
 /*
-d_imap_internal_writer_utf8
+d_internal_writer_utf8
   Appends one scalar value in UTF-8. Callers pass only scalar values: never a
 surrogate, never above U+10FFFF.
 */
 D_STATIC
 void
-d_imap_internal_writer_utf8(
+d_internal_writer_utf8(
     struct dj_imap_internal_writer* _writer,
     uint32_t                        _code_point
 )
@@ -701,9 +700,9 @@ d_imap_internal_writer_utf8(
         count     = 4;
     }
 
-    d_imap_internal_writer_write(_writer,
-                                 octets,
-                                 count);
+    d_internal_writer_write(_writer,
+                            octets,
+                            count);
 
     return;
 }
@@ -711,14 +710,14 @@ d_imap_internal_writer_utf8(
 // internal helpers: name tables
 
 /*
-d_imap_internal_table_name
+d_internal_table_name
   Indexes a name table by enumerator value, answering `_fallback` outside it.
 Every table is sized by a static assertion against its COUNT constant, so an
 in-range value always has an entry.
 */
 D_STATIC
 const char*
-d_imap_internal_table_name(
+d_internal_table_name(
     const char* const* _table,
     size_t             _count,
     int                _value,
@@ -736,14 +735,14 @@ d_imap_internal_table_name(
 }
 
 /*
-d_imap_internal_table_find
+d_internal_table_find
   The inverse: a case-insensitive linear search, skipping empty entries, which
 stand for values without a wire name. The vocabularies are small enough that a
 scan beats any index built for them.
 */
 D_STATIC
 bool
-d_imap_internal_table_find(
+d_internal_table_find(
     const char* const*  _table,
     size_t              _count,
     struct dj_pack_text _name,
@@ -805,10 +804,10 @@ d_imap_backend_name(
     enum dj_imap_backend _backend
 )
 {
-    return d_imap_internal_table_name(dj_imap_internal_backend_names,
-                                      D_IMAP_BACKEND_COUNT,
-                                      (int)_backend,
-                                      "unknown");
+    return d_internal_table_name(dj_imap_internal_backend_names,
+                                 D_IMAP_BACKEND_COUNT,
+                                 (int)_backend,
+                                 "unknown");
 }
 
 /*
@@ -902,10 +901,10 @@ d_imap_error_name(
     enum dj_imap_error _error
 )
 {
-    return d_imap_internal_table_name(dj_imap_internal_error_names,
-                                      D_IMAP_ERROR_COUNT,
-                                      (int)_error,
-                                      "unknown");
+    return d_internal_table_name(dj_imap_internal_error_names,
+                                 D_IMAP_ERROR_COUNT,
+                                 (int)_error,
+                                 "unknown");
 }
 
 /*
@@ -917,10 +916,10 @@ d_imap_error_message(
     enum dj_imap_error _error
 )
 {
-    return d_imap_internal_table_name(dj_imap_internal_error_messages,
-                                      D_IMAP_ERROR_COUNT,
-                                      (int)_error,
-                                      "unknown");
+    return d_internal_table_name(dj_imap_internal_error_messages,
+                                 D_IMAP_ERROR_COUNT,
+                                 (int)_error,
+                                 "unknown");
 }
 
 /*
@@ -1044,10 +1043,10 @@ d_imap_state_name(
     enum dj_imap_state _state
 )
 {
-    return d_imap_internal_table_name(dj_imap_internal_state_names,
-                                      D_IMAP_STATE_COUNT,
-                                      (int)_state,
-                                      "unknown");
+    return d_internal_table_name(dj_imap_internal_state_names,
+                                 D_IMAP_STATE_COUNT,
+                                 (int)_state,
+                                 "unknown");
 }
 
 /*
@@ -1059,10 +1058,10 @@ d_imap_command_name(
     enum dj_imap_command _command
 )
 {
-    return d_imap_internal_table_name(dj_imap_internal_command_names,
-                                      D_IMAP_COMMAND_COUNT,
-                                      (int)_command,
-                                      "");
+    return d_internal_table_name(dj_imap_internal_command_names,
+                                 D_IMAP_COMMAND_COUNT,
+                                 (int)_command,
+                                 "");
 }
 
 /*
@@ -1078,15 +1077,15 @@ d_imap_command_from_name(
     size_t index = 0;
 
     // a name that is not text names no command
-    if (!d_imap_internal_text_is_valid(_name))
+    if (!d_internal_text_is_valid(_name))
     {
         return D_IMAP_COMMAND_UNKNOWN;
     }
 
-    if (d_imap_internal_table_find(dj_imap_internal_command_names,
-                                   D_IMAP_COMMAND_COUNT,
-                                   _name,
-                                   &index))
+    if (d_internal_table_find(dj_imap_internal_command_names,
+                              D_IMAP_COMMAND_COUNT,
+                              _name,
+                              &index))
     {
         return (enum dj_imap_command)index;
     }
@@ -1158,7 +1157,7 @@ d_imap_tagger_init(
 )
 {
     if ( (!_tagger) ||
-         (!d_imap_internal_text_is_valid(_prefix)) ||
+         (!d_internal_text_is_valid(_prefix)) ||
          (_prefix.length > D_IMAP_TAG_PREFIX_MAX) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
@@ -1167,7 +1166,7 @@ d_imap_tagger_init(
     // a prefix of tag characters only
     for (size_t i = 0; i < _prefix.length; ++i)
     {
-        if (!d_imap_internal_is_tag_char((unsigned char)_prefix.data[i]))
+        if (!d_internal_is_tag_char((unsigned char)_prefix.data[i]))
         {
             return D_IMAP_ERROR_INVALID_ARGUMENT;
         }
@@ -1223,10 +1222,10 @@ d_imap_tagger_next(
     memcpy(_tag->text,
            _tagger->prefix,
            used);
-    d_imap_internal_append_decimal(_tag->text,
-                                   &used,
-                                   counter,
-                                   4);
+    d_internal_append_decimal(_tag->text,
+                              &used,
+                              counter,
+                              4);
     _tag->text[used] = '\0';
     _tag->length     = (uint32_t)used;
 
@@ -1319,10 +1318,10 @@ d_imap_security_name(
     enum dj_imap_security _security
 )
 {
-    return d_imap_internal_table_name(dj_imap_internal_security_names,
-                                      D_IMAP_SECURITY_COUNT,
-                                      (int)_security,
-                                      "unknown");
+    return d_internal_table_name(dj_imap_internal_security_names,
+                                 D_IMAP_SECURITY_COUNT,
+                                 (int)_security,
+                                 "unknown");
 }
 
 /*
@@ -1361,10 +1360,10 @@ d_imap_auth_name(
     enum dj_imap_auth_mechanism _mechanism
 )
 {
-    return d_imap_internal_table_name(dj_imap_internal_auth_names,
-                                      D_IMAP_AUTH_COUNT,
-                                      (int)_mechanism,
-                                      "");
+    return d_internal_table_name(dj_imap_internal_auth_names,
+                                 D_IMAP_AUTH_COUNT,
+                                 (int)_mechanism,
+                                 "");
 }
 
 /*
@@ -1382,15 +1381,15 @@ d_imap_auth_from_name(
 
     // nowhere to put the mechanism, or no name
     if ( (!_mechanism) ||
-         (!d_imap_internal_text_is_valid(_name)) )
+         (!d_internal_text_is_valid(_name)) )
     {
         return false;
     }
 
-    if (!d_imap_internal_table_find(dj_imap_internal_auth_names + 1,
-                                    D_IMAP_AUTH_COUNT - 1,
-                                    _name,
-                                    &index))
+    if (!d_internal_table_find(dj_imap_internal_auth_names + 1,
+                               D_IMAP_AUTH_COUNT - 1,
+                               _name,
+                               &index))
     {
         return false;
     }
@@ -1428,10 +1427,10 @@ d_imap_capability_name(
     enum dj_imap_capability _capability
 )
 {
-    return d_imap_internal_table_name(dj_imap_internal_capability_names,
-                                      D_IMAP_CAPABILITY_COUNT,
-                                      (int)_capability,
-                                      "");
+    return d_internal_table_name(dj_imap_internal_capability_names,
+                                 D_IMAP_CAPABILITY_COUNT,
+                                 (int)_capability,
+                                 "");
 }
 
 /*
@@ -1487,15 +1486,15 @@ d_imap_capability_from_name(
     size_t index = 0;
 
     if ( (!_capability) ||
-         (!d_imap_internal_text_is_valid(_name)) )
+         (!d_internal_text_is_valid(_name)) )
     {
         return false;
     }
 
-    if (!d_imap_internal_table_find(dj_imap_internal_capability_names,
-                                    D_IMAP_CAPABILITY_COUNT,
-                                    _name,
-                                    &index))
+    if (!d_internal_table_find(dj_imap_internal_capability_names,
+                               D_IMAP_CAPABILITY_COUNT,
+                               _name,
+                               &index))
     {
         return false;
     }
@@ -1519,7 +1518,7 @@ d_imap_capability_from_name(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_capability_add(
+d_internal_capability_add(
     struct dj_imap_capabilities* _caps,
     struct dj_pack_text          _atom
 )
@@ -1531,9 +1530,9 @@ d_imap_internal_capability_add(
     if (d_net_ascii_istarts(_atom,
                             "AUTH="))
     {
-        if (d_imap_auth_from_name(d_imap_internal_span(_atom.data,
-                                                       5,
-                                                       _atom.length),
+        if (d_imap_auth_from_name(d_internal_span(_atom.data,
+                                                  5,
+                                                  _atom.length),
                                   &mechanism))
         {
             _caps->auth |= D_IMAP_AUTH_BIT(mechanism);
@@ -1552,11 +1551,11 @@ d_imap_internal_capability_add(
     {
         _caps->set |= D_IMAP_CAPABILITY_BIT(D_IMAP_CAPABILITY_APPENDLIMIT);
 
-        return d_imap_internal_parse_decimal(d_imap_internal_span(_atom.data,
-                                                                  12,
-                                                                  _atom.length),
-                                             D_IMAP_NUMBER64_MAX,
-                                             &_caps->append_limit);
+        return d_internal_parse_decimal(d_internal_span(_atom.data,
+                                                        12,
+                                                        _atom.length),
+                                        D_IMAP_NUMBER64_MAX,
+                                        &_caps->append_limit);
     }
 
     // else a capability by name
@@ -1591,7 +1590,7 @@ d_imap_capabilities_parse(
     enum dj_imap_error          error = D_IMAP_OK;
 
     if ( (!_caps) ||
-         (!d_imap_internal_text_is_valid(_list)) )
+         (!d_internal_text_is_valid(_list)) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
@@ -1624,8 +1623,8 @@ d_imap_capabilities_parse(
             return D_IMAP_ERROR_MALFORMED;
         }
 
-        error = d_imap_internal_capability_add(&caps,
-                                               token.text);
+        error = d_internal_capability_add(&caps,
+                                          token.text);
 
         if (error != D_IMAP_OK)
         {
@@ -1675,7 +1674,7 @@ static const uint32_t dj_imap_internal_auth_binding =
     D_IMAP_AUTH_BIT(D_IMAP_AUTH_SCRAM_SHA_256_PLUS);
 
 /*
-d_imap_internal_auth_has_credentials
+d_internal_auth_has_credentials
   Whether the options hold what a mechanism consumes: nothing for the three
 that draw on context (a Kerberos ticket, a client certificate, or nothing at
 all); a token for OAUTHBEARER, and a username too for XOAUTH2, whose initial
@@ -1683,7 +1682,7 @@ response names the user; a username and password for every other mechanism.
 */
 D_STATIC
 bool
-d_imap_internal_auth_has_credentials(
+d_internal_auth_has_credentials(
     const struct dj_imap_options* _options,
     enum dj_imap_auth_mechanism   _mechanism
 )
@@ -1717,14 +1716,14 @@ d_imap_internal_auth_has_credentials(
 }
 
 /*
-d_imap_internal_auth_is_offered
+d_internal_auth_is_offered
   Whether the server allows a mechanism: an AUTH= entry for SASL, and for the
 LOGIN command the absence of LOGINDISABLED, since RFC 3501 has no positive
 advertisement for it.
 */
 D_STATIC
 bool
-d_imap_internal_auth_is_offered(
+d_internal_auth_is_offered(
     struct dj_imap_capabilities _caps,
     enum dj_imap_auth_mechanism _mechanism
 )
@@ -1785,10 +1784,10 @@ d_imap_auth_select(
 
         // one asked for, offered, and with its credentials at hand
         if ( ((candidates & D_IMAP_AUTH_BIT(mechanism)) == 0u) ||
-             (!d_imap_internal_auth_is_offered(_caps,
-                                               mechanism)) ||
-             (!d_imap_internal_auth_has_credentials(_options,
-                                                    mechanism)) )
+             (!d_internal_auth_is_offered(_caps,
+                                          mechanism)) ||
+             (!d_internal_auth_has_credentials(_options,
+                                               mechanism)) )
         {
             continue;
         }
@@ -1833,13 +1832,13 @@ d_imap_options_init(
 }
 
 /*
-d_imap_internal_host_is_valid
+d_internal_host_is_valid
   A host is non-empty text with no space or control character. Octets above
 0x7F pass, so an internationalized name can reach a backend that converts it.
 */
 D_STATIC
 bool
-d_imap_internal_host_is_valid(
+d_internal_host_is_valid(
     struct dj_pack_text _host
 )
 {
@@ -1866,17 +1865,17 @@ d_imap_internal_host_is_valid(
 }
 
 /*
-d_imap_internal_credential_is_valid
+d_internal_credential_is_valid
   A credential may hold anything but NUL, which SASL PLAIN uses as its field
 separator and which no LOGIN argument can carry.
 */
 D_STATIC
 bool
-d_imap_internal_credential_is_valid(
+d_internal_credential_is_valid(
     struct dj_pack_text _credential
 )
 {
-    if (!d_imap_internal_text_is_valid(_credential))
+    if (!d_internal_text_is_valid(_credential))
     {
         return false;
     }
@@ -1918,13 +1917,13 @@ d_imap_options_validate(
 
     if ( (_options->security < 0) ||
          (_options->security >= D_IMAP_SECURITY_COUNT) ||
-         (!d_imap_internal_host_is_valid(_options->host)) ||
+         (!d_internal_host_is_valid(_options->host)) ||
          ((_options->auth_mechanisms & ~known_mechanisms) != 0u) ||
          ((_options->flags & ~known_flags) != 0u) ||
-         (!d_imap_internal_credential_is_valid(_options->username)) ||
-         (!d_imap_internal_credential_is_valid(_options->password)) ||
-         (!d_imap_internal_credential_is_valid(_options->token)) ||
-         (!d_imap_internal_credential_is_valid(_options->authzid)) ||
+         (!d_internal_credential_is_valid(_options->username)) ||
+         (!d_internal_credential_is_valid(_options->password)) ||
+         (!d_internal_credential_is_valid(_options->token)) ||
+         (!d_internal_credential_is_valid(_options->authzid)) ||
          ( (_options->password.length != 0) &&
            (_options->username.length == 0) ) )
     {
@@ -2020,10 +2019,10 @@ d_imap_flag_name(
     enum dj_imap_flag _flag
 )
 {
-    return d_imap_internal_table_name(dj_imap_internal_flag_names,
-                                      D_IMAP_FLAG_COUNT,
-                                      (int)_flag,
-                                      "");
+    return d_internal_table_name(dj_imap_internal_flag_names,
+                                 D_IMAP_FLAG_COUNT,
+                                 (int)_flag,
+                                 "");
 }
 
 /*
@@ -2035,10 +2034,10 @@ d_imap_mailbox_attribute_name(
     enum dj_imap_mailbox_attribute _attribute
 )
 {
-    return d_imap_internal_table_name(dj_imap_internal_mailbox_attribute_names,
-                                      D_IMAP_MAILBOX_ATTRIBUTE_COUNT,
-                                      (int)_attribute,
-                                      "");
+    return d_internal_table_name(dj_imap_internal_mailbox_attribute_names,
+                                 D_IMAP_MAILBOX_ATTRIBUTE_COUNT,
+                                 (int)_attribute,
+                                 "");
 }
 
 /*
@@ -2050,10 +2049,10 @@ d_imap_status_item_name(
     enum dj_imap_status_item _item
 )
 {
-    return d_imap_internal_table_name(dj_imap_internal_status_item_names,
-                                      D_IMAP_STATUS_ITEM_COUNT,
-                                      (int)_item,
-                                      "");
+    return d_internal_table_name(dj_imap_internal_status_item_names,
+                                 D_IMAP_STATUS_ITEM_COUNT,
+                                 (int)_item,
+                                 "");
 }
 
 /*
@@ -2069,11 +2068,11 @@ d_imap_flag_from_name(
     size_t index = 0;
 
     if ( (!_flag) ||
-         (!d_imap_internal_text_is_valid(_name)) ||
-         (!d_imap_internal_table_find(dj_imap_internal_flag_names,
-                                      D_IMAP_FLAG_COUNT,
-                                      _name,
-                                      &index)) )
+         (!d_internal_text_is_valid(_name)) ||
+         (!d_internal_table_find(dj_imap_internal_flag_names,
+                                 D_IMAP_FLAG_COUNT,
+                                 _name,
+                                 &index)) )
     {
         return false;
     }
@@ -2096,11 +2095,11 @@ d_imap_mailbox_attribute_from_name(
     size_t index = 0;
 
     if ( (!_attribute) ||
-         (!d_imap_internal_text_is_valid(_name)) ||
-         (!d_imap_internal_table_find(dj_imap_internal_mailbox_attribute_names,
-                                      D_IMAP_MAILBOX_ATTRIBUTE_COUNT,
-                                      _name,
-                                      &index)) )
+         (!d_internal_text_is_valid(_name)) ||
+         (!d_internal_table_find(dj_imap_internal_mailbox_attribute_names,
+                                 D_IMAP_MAILBOX_ATTRIBUTE_COUNT,
+                                 _name,
+                                 &index)) )
     {
         return false;
     }
@@ -2123,11 +2122,11 @@ d_imap_status_item_from_name(
     size_t index = 0;
 
     if ( (!_item) ||
-         (!d_imap_internal_text_is_valid(_name)) ||
-         (!d_imap_internal_table_find(dj_imap_internal_status_item_names,
-                                      D_IMAP_STATUS_ITEM_COUNT,
-                                      _name,
-                                      &index)) )
+         (!d_internal_text_is_valid(_name)) ||
+         (!d_internal_table_find(dj_imap_internal_status_item_names,
+                                 D_IMAP_STATUS_ITEM_COUNT,
+                                 _name,
+                                 &index)) )
     {
         return false;
     }
@@ -2154,7 +2153,7 @@ d_imap_status_item_from_name(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_lex_name_list(
+d_internal_lex_name_list(
     struct dj_imap_lexer* _lexer,
     const char* const*    _table,
     size_t                _count,
@@ -2200,10 +2199,10 @@ d_imap_internal_lex_name_list(
         }
 
         // a name the table knows sets its bit; any other is counted
-        if (d_imap_internal_table_find(_table,
-                                       _count,
-                                       token.text,
-                                       &index))
+        if (d_internal_table_find(_table,
+                                  _count,
+                                  token.text,
+                                  &index))
         {
             *_set |= (uint32_t)1 << index;
         }
@@ -2224,7 +2223,7 @@ d_imap_internal_lex_name_list(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_expect_line_end(
+d_internal_expect_line_end(
     struct dj_imap_lexer* _lexer
 )
 {
@@ -2259,7 +2258,7 @@ d_imap_internal_expect_line_end(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_parse_name_list(
+d_internal_parse_name_list(
     struct dj_pack_text _list,
     const char* const*  _table,
     size_t              _count,
@@ -2273,7 +2272,7 @@ d_imap_internal_parse_name_list(
     enum dj_imap_error   error   = D_IMAP_OK;
 
     if ( (!_set) ||
-         (!d_imap_internal_text_is_valid(_list)) )
+         (!d_internal_text_is_valid(_list)) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
@@ -2281,16 +2280,16 @@ d_imap_internal_parse_name_list(
     d_imap_lexer_init(&lexer,
                       _list);
 
-    error = d_imap_internal_lex_name_list(&lexer,
-                                          _table,
-                                          _count,
-                                          &set,
-                                          &unknown);
+    error = d_internal_lex_name_list(&lexer,
+                                     _table,
+                                     _count,
+                                     &set,
+                                     &unknown);
 
     // then the line's end
     if (error == D_IMAP_OK)
     {
-        error = d_imap_internal_expect_line_end(&lexer);
+        error = d_internal_expect_line_end(&lexer);
     }
 
     if (error != D_IMAP_OK)
@@ -2323,7 +2322,7 @@ d_imap_internal_parse_name_list(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_write_name_list(
+d_internal_write_name_list(
     struct dj_pack_sink _sink,
     const char* const*  _table,
     size_t              _count,
@@ -2333,10 +2332,10 @@ d_imap_internal_write_name_list(
     struct dj_imap_internal_writer writer = { 0 };
     bool                           first  = true;
 
-    d_imap_internal_writer_init(&writer,
-                                _sink);
-    d_imap_internal_writer_put(&writer,
-                               '(');
+    d_internal_writer_init(&writer,
+                           _sink);
+    d_internal_writer_put(&writer,
+                          '(');
 
     // each name in the set, in the table's order
     for (size_t i = 0; i < _count; ++i)
@@ -2349,20 +2348,20 @@ d_imap_internal_write_name_list(
         // a space between names
         if (!first)
         {
-            d_imap_internal_writer_put(&writer,
-                                       ' ');
+            d_internal_writer_put(&writer,
+                                  ' ');
         }
 
-        d_imap_internal_writer_write(&writer,
-                                     _table[i],
-                                     strlen(_table[i]));
+        d_internal_writer_write(&writer,
+                                _table[i],
+                                strlen(_table[i]));
         first = false;
     }
 
-    d_imap_internal_writer_put(&writer,
-                               ')');
+    d_internal_writer_put(&writer,
+                          ')');
 
-    return d_imap_internal_writer_finish(&writer);
+    return d_internal_writer_finish(&writer);
 }
 
 /*
@@ -2376,11 +2375,11 @@ d_imap_flags_parse(
     uint32_t*           _unknown
 )
 {
-    return d_imap_internal_parse_name_list(_list,
-                                           dj_imap_internal_flag_names,
-                                           D_IMAP_FLAG_COUNT,
-                                           _set,
-                                           _unknown);
+    return d_internal_parse_name_list(_list,
+                                      dj_imap_internal_flag_names,
+                                      D_IMAP_FLAG_COUNT,
+                                      _set,
+                                      _unknown);
 }
 
 /*
@@ -2403,10 +2402,10 @@ d_imap_flags_write(
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
 
-    return d_imap_internal_write_name_list(_sink,
-                                           dj_imap_internal_flag_names,
-                                           D_IMAP_FLAG_COUNT,
-                                           _set);
+    return d_internal_write_name_list(_sink,
+                                      dj_imap_internal_flag_names,
+                                      D_IMAP_FLAG_COUNT,
+                                      _set);
 }
 
 /*
@@ -2420,12 +2419,11 @@ d_imap_mailbox_attributes_parse(
     uint32_t*           _unknown
 )
 {
-    return d_imap_internal_parse_name_list(
-               _list,
-               dj_imap_internal_mailbox_attribute_names,
-               D_IMAP_MAILBOX_ATTRIBUTE_COUNT,
-               _set,
-               _unknown);
+    return d_internal_parse_name_list(_list,
+                                      dj_imap_internal_mailbox_attribute_names,
+                                      D_IMAP_MAILBOX_ATTRIBUTE_COUNT,
+                                      _set,
+                                      _unknown);
 }
 
 /*
@@ -2450,10 +2448,10 @@ d_imap_status_items_write(
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
 
-    return d_imap_internal_write_name_list(_sink,
-                                           dj_imap_internal_status_item_names,
-                                           D_IMAP_STATUS_ITEM_COUNT,
-                                           _items);
+    return d_internal_write_name_list(_sink,
+                                      dj_imap_internal_status_item_names,
+                                      D_IMAP_STATUS_ITEM_COUNT,
+                                      _items);
 }
 
 /**
@@ -2470,7 +2468,7 @@ d_imap_status_items_write(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_skip_value(
+d_internal_skip_value(
     struct dj_imap_lexer* _lexer
 )
 {
@@ -2558,7 +2556,7 @@ D_STATIC_ASSERT( (sizeof(dj_imap_internal_status_fields) /
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_status_store(
+d_internal_status_store(
     struct dj_imap_status_data* _data,
     enum dj_imap_status_item    _item,
     uint64_t                    _value
@@ -2610,7 +2608,7 @@ d_imap_internal_status_store(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_status_pair(
+d_internal_status_pair(
     struct dj_imap_lexer*       _lexer,
     struct dj_pack_text         _name,
     struct dj_imap_status_data* _data
@@ -2624,7 +2622,7 @@ d_imap_internal_status_pair(
     if (!d_imap_status_item_from_name(_name,
                                       &item))
     {
-        return d_imap_internal_skip_value(_lexer);
+        return d_internal_skip_value(_lexer);
     }
 
     error = d_imap_lexer_next(_lexer,
@@ -2648,9 +2646,9 @@ d_imap_internal_status_pair(
         return D_IMAP_ERROR_MALFORMED;
     }
 
-    return d_imap_internal_status_store(_data,
-                                        item,
-                                        token.number);
+    return d_internal_status_store(_data,
+                                   item,
+                                   token.number);
 }
 
 /**
@@ -2667,7 +2665,7 @@ d_imap_internal_status_pair(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_status_pairs(
+d_internal_status_pairs(
     struct dj_imap_lexer*       _lexer,
     struct dj_imap_status_data* _data
 )
@@ -2700,9 +2698,9 @@ d_imap_internal_status_pairs(
         }
         else
         {
-            error = d_imap_internal_status_pair(_lexer,
-                                                token.text,
-                                                _data);
+            error = d_internal_status_pair(_lexer,
+                                           token.text,
+                                           _data);
         }
     }
 
@@ -2727,7 +2725,7 @@ d_imap_status_data_parse(
     enum dj_imap_error                      error = D_IMAP_OK;
 
     if ( (!_data) ||
-         (!d_imap_internal_text_is_valid(_list)) )
+         (!d_internal_text_is_valid(_list)) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
@@ -2748,13 +2746,13 @@ d_imap_status_data_parse(
 
     if (error == D_IMAP_OK)
     {
-        error = d_imap_internal_status_pairs(&lexer,
-                                             &data);
+        error = d_internal_status_pairs(&lexer,
+                                        &data);
     }
 
     if (error == D_IMAP_OK)
     {
-        error = d_imap_internal_expect_line_end(&lexer);
+        error = d_internal_expect_line_end(&lexer);
     }
 
     if (error == D_IMAP_OK)
@@ -2777,7 +2775,7 @@ struct dj_imap_internal_string_class
 };
 
 /*
-d_imap_internal_classify
+d_internal_classify
   Classifies a string for the writers. Control characters send a string to a
 literal even though the grammar would quote them (see imap.h section 9.2).
 Octets above 0x7F are quotable only as valid UTF-8 under D_IMAP_STRING_UTF8.
@@ -2785,7 +2783,7 @@ Octets above 0x7F are quotable only as valid UTF-8 under D_IMAP_STRING_UTF8.
 */
 D_STATIC
 struct dj_imap_internal_string_class
-d_imap_internal_classify(
+d_internal_classify(
     struct dj_pack_text _value,
     uint32_t            _flags
 )
@@ -2813,7 +2811,7 @@ d_imap_internal_classify(
             result.atom     = false;
             result.quotable = false;
         }
-        else if ( (!d_imap_internal_is_astring_char(c)) &&
+        else if ( (!d_internal_is_astring_char(c)) &&
                   ( (!wildcards) ||
                     ( (c != '%') &&
                       (c != '*') ) ) )
@@ -2824,7 +2822,7 @@ d_imap_internal_classify(
 
     if ( (eight_bit) &&
          ( ((_flags & D_IMAP_STRING_UTF8) == 0u) ||
-           (!d_imap_internal_utf8_is_valid(_value)) ) )
+           (!d_internal_utf8_is_valid(_value)) ) )
     {
         result.quotable = false;
     }
@@ -2840,13 +2838,13 @@ d_imap_internal_classify(
 }
 
 /*
-d_imap_internal_literal_form
+d_internal_literal_form
   Non-synchronizing when LITERAL+ allows any size, or LITERAL- allows this
 one; synchronizing otherwise.
 */
 D_STATIC
 enum dj_imap_string_form
-d_imap_internal_literal_form(
+d_internal_literal_form(
     uint64_t _size,
     uint32_t _flags
 )
@@ -2874,14 +2872,14 @@ d_imap_internal_literal_form(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_write_quoted(
+d_internal_write_quoted(
     struct dj_pack_sink _sink,
     struct dj_pack_text _value
 )
 {
-    enum dj_imap_error error = d_imap_internal_emit(_sink,
-                                                    "\"",
-                                                    1);
+    enum dj_imap_error error = d_internal_emit(_sink,
+                                               "\"",
+                                               1);
     size_t             start = 0;
 
     for (size_t i = 0; i < _value.length; ++i)
@@ -2890,27 +2888,27 @@ d_imap_internal_write_quoted(
         if ( (_value.data[i] == '"') ||
              (_value.data[i] == '\\') )
         {
-            error = d_imap_internal_emit_after(error,
-                                               _sink,
-                                               _value.data + start,
-                                               i - start);
-            error = d_imap_internal_emit_after(error,
-                                               _sink,
-                                               "\\",
-                                               1);
+            error = d_internal_emit_after(error,
+                                          _sink,
+                                          _value.data + start,
+                                          i - start);
+            error = d_internal_emit_after(error,
+                                          _sink,
+                                          "\\",
+                                          1);
             start = i;
         }
     }
 
-    error = d_imap_internal_emit_after(error,
-                                       _sink,
-                                       _value.data + start,
-                                       _value.length - start);
+    error = d_internal_emit_after(error,
+                                  _sink,
+                                  _value.data + start,
+                                  _value.length - start);
 
-    return d_imap_internal_emit_after(error,
-                                      _sink,
-                                      "\"",
-                                      1);
+    return d_internal_emit_after(error,
+                                 _sink,
+                                 "\"",
+                                 1);
 }
 
 /**
@@ -2926,7 +2924,7 @@ d_imap_internal_write_quoted(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_write_literal_prefix(
+d_internal_write_literal_prefix(
     struct dj_pack_sink      _sink,
     uint64_t                 _size,
     enum dj_imap_string_form _form
@@ -2936,10 +2934,10 @@ d_imap_internal_write_literal_prefix(
     size_t used = 0;
 
     line[used++] = '{';
-    d_imap_internal_append_decimal(line,
-                                   &used,
-                                   _size,
-                                   1);
+    d_internal_append_decimal(line,
+                              &used,
+                              _size,
+                              1);
 
     // "+" marks a literal that waits for no go-ahead
     if (_form == D_IMAP_STRING_LITERAL_NONSYNC)
@@ -2951,9 +2949,9 @@ d_imap_internal_write_literal_prefix(
     line[used++] = '\r';
     line[used++] = '\n';
 
-    return d_imap_internal_emit(_sink,
-                                line,
-                                used);
+    return d_internal_emit(_sink,
+                           line,
+                           used);
 }
 
 /*
@@ -2971,13 +2969,13 @@ d_imap_astring_form(
     struct dj_imap_internal_string_class kind = { 0 };
 
     if ( (!_form) ||
-         (!d_imap_internal_text_is_valid(_value)) )
+         (!d_internal_text_is_valid(_value)) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
 
-    kind = d_imap_internal_classify(_value,
-                                    _flags);
+    kind = d_internal_classify(_value,
+                               _flags);
 
     // a NUL goes in no string IMAP can carry
     if (kind.has_nul)
@@ -2996,8 +2994,8 @@ d_imap_astring_form(
     }
     else
     {
-        *_form = d_imap_internal_literal_form(_value.length,
-                                              _flags);
+        *_form = d_internal_literal_form(_value.length,
+                                         _flags);
     }
 
     return D_IMAP_OK;
@@ -3049,21 +3047,21 @@ d_imap_astring_write(
     // an atom goes as it is
     if (form == D_IMAP_STRING_ATOM)
     {
-        return d_imap_internal_emit(_sink,
-                                    _value.data,
-                                    _value.length);
+        return d_internal_emit(_sink,
+                               _value.data,
+                               _value.length);
     }
 
     // a quoted string goes escaped
     if (form == D_IMAP_STRING_QUOTED)
     {
-        return d_imap_internal_write_quoted(_sink,
-                                            _value);
+        return d_internal_write_quoted(_sink,
+                                       _value);
     }
 
-    return d_imap_internal_write_literal_prefix(_sink,
-                                                _value.length,
-                                                form);
+    return d_internal_write_literal_prefix(_sink,
+                                           _value.length,
+                                           form);
 }
 
 /*
@@ -3079,20 +3077,20 @@ d_imap_quoted_write(
 )
 {
     if ( (!_sink.write) ||
-         (!d_imap_internal_text_is_valid(_value)) )
+         (!d_internal_text_is_valid(_value)) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
 
     // a value no quoted string can carry
-    if (!d_imap_internal_classify(_value,
-                                  _flags).quotable)
+    if (!d_internal_classify(_value,
+                             _flags).quotable)
     {
         return D_IMAP_ERROR_ENCODING;
     }
 
-    return d_imap_internal_write_quoted(_sink,
-                                        _value);
+    return d_internal_write_quoted(_sink,
+                                   _value);
 }
 
 /*
@@ -3121,17 +3119,17 @@ d_imap_literal_prefix_write(
         return D_IMAP_ERROR_RANGE;
     }
 
-    form = d_imap_internal_literal_form(_size,
-                                        _flags);
+    form = d_internal_literal_form(_size,
+                                   _flags);
 
     if (_form)
     {
         *_form = form;
     }
 
-    return d_imap_internal_write_literal_prefix(_sink,
-                                                _size,
-                                                form);
+    return d_internal_write_literal_prefix(_sink,
+                                           _size,
+                                           form);
 }
 
 /*
@@ -3150,7 +3148,7 @@ d_imap_quoted_unescape(
     size_t             i     = 0;
 
     if ( (!_sink.write) ||
-         (!d_imap_internal_text_is_valid(_content)) )
+         (!d_internal_text_is_valid(_content)) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
@@ -3173,18 +3171,18 @@ d_imap_quoted_unescape(
             return D_IMAP_ERROR_MALFORMED;
         }
 
-        error = d_imap_internal_emit_after(error,
-                                           _sink,
-                                           _content.data + start,
-                                           i - start);
+        error = d_internal_emit_after(error,
+                                      _sink,
+                                      _content.data + start,
+                                      i - start);
         start = i + 1;
         i    += 2;
     }
 
-    return d_imap_internal_emit_after(error,
-                                      _sink,
-                                      _content.data + start,
-                                      _content.length - start);
+    return d_internal_emit_after(error,
+                                 _sink,
+                                 _content.data + start,
+                                 _content.length - start);
 }
 
 // dj_imap_internal_mutf7_encoder
@@ -3201,13 +3199,13 @@ struct dj_imap_internal_mutf7_encoder
 };
 
 /*
-d_imap_internal_mutf7_unit
+d_internal_mutf7_unit
   Adds one UTF-16 code unit to the open run, opening it with "&" if needed,
 and writes every whole sextet now available.
 */
 D_STATIC
 void
-d_imap_internal_mutf7_unit(
+d_internal_mutf7_unit(
     struct dj_imap_internal_mutf7_encoder* _encoder,
     uint32_t                               _unit
 )
@@ -3215,8 +3213,8 @@ d_imap_internal_mutf7_unit(
     // the first non-ASCII unit opens a run with '&'
     if (!_encoder->shifted)
     {
-        d_imap_internal_writer_put(&_encoder->writer,
-                                   '&');
+        d_internal_writer_put(&_encoder->writer,
+                              '&');
         _encoder->shifted = true;
     }
 
@@ -3230,9 +3228,9 @@ d_imap_internal_mutf7_unit(
 
         _encoder->count -= 6;
         sextet           = (_encoder->bits >> _encoder->count) & 0x3Fu;
-        d_imap_internal_writer_put(&_encoder->writer,
-                                   d_net_base64_digit(sextet,
-                                                      D_NET_BASE64_MODIFIED));
+        d_internal_writer_put(&_encoder->writer,
+                              d_net_base64_digit(sextet,
+                                                 D_NET_BASE64_MODIFIED));
     }
 
     // keep only the bits still owed, so the next shift loses none
@@ -3251,7 +3249,7 @@ d_imap_internal_mutf7_unit(
  */
 D_STATIC
 void
-d_imap_internal_mutf7_close(
+d_internal_mutf7_close(
     struct dj_imap_internal_mutf7_encoder* _encoder
 )
 {
@@ -3267,13 +3265,13 @@ d_imap_internal_mutf7_close(
         const uint32_t sextet =
             (_encoder->bits << (6 - _encoder->count)) & 0x3Fu;
 
-        d_imap_internal_writer_put(&_encoder->writer,
-                                   d_net_base64_digit(sextet,
-                                                      D_NET_BASE64_MODIFIED));
+        d_internal_writer_put(&_encoder->writer,
+                              d_net_base64_digit(sextet,
+                                                 D_NET_BASE64_MODIFIED));
     }
 
-    d_imap_internal_writer_put(&_encoder->writer,
-                               '-');
+    d_internal_writer_put(&_encoder->writer,
+                          '-');
     _encoder->bits    = 0;
     _encoder->count   = 0;
     _encoder->shifted = false;
@@ -3282,7 +3280,7 @@ d_imap_internal_mutf7_close(
 }
 
 /*
-d_imap_internal_mutf7_direct
+d_internal_mutf7_direct
   Writes a printable character as itself: "&" as "&-", and, when the output
 is headed into a quoted string, '"' and '\' behind a backslash. Those two can
 only appear here, never inside a BASE64 run, which is why escaping at this one
@@ -3290,30 +3288,30 @@ point is enough to make the whole output quotable.
 */
 D_STATIC
 void
-d_imap_internal_mutf7_direct(
+d_internal_mutf7_direct(
     struct dj_imap_internal_mutf7_encoder* _encoder,
     char                                   _c
 )
 {
-    d_imap_internal_mutf7_close(_encoder);
+    d_internal_mutf7_close(_encoder);
 
     // within a quoted name, quote and backslash are escaped
     if ( (_encoder->escape) &&
          ( (_c == '"') ||
            (_c == '\\') ) )
     {
-        d_imap_internal_writer_put(&_encoder->writer,
-                                   '\\');
+        d_internal_writer_put(&_encoder->writer,
+                              '\\');
     }
 
-    d_imap_internal_writer_put(&_encoder->writer,
-                               _c);
+    d_internal_writer_put(&_encoder->writer,
+                          _c);
 
     // '&' itself is written "&-"
     if (_c == '&')
     {
-        d_imap_internal_writer_put(&_encoder->writer,
-                                   '-');
+        d_internal_writer_put(&_encoder->writer,
+                              '-');
     }
 
     return;
@@ -3334,7 +3332,7 @@ d_imap_internal_mutf7_direct(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_mutf7_encode(
+d_internal_mutf7_encode(
     struct dj_pack_sink _sink,
     struct dj_pack_text _utf8,
     bool                _escape
@@ -3345,8 +3343,8 @@ d_imap_internal_mutf7_encode(
     const unsigned char* data     = (const unsigned char*)_utf8.data;
     size_t               position = 0;
 
-    d_imap_internal_writer_init(&encoder.writer,
-                                _sink);
+    d_internal_writer_init(&encoder.writer,
+                           _sink);
     encoder.bits    = 0;
     encoder.count   = 0;
     encoder.shifted = false;
@@ -3357,46 +3355,46 @@ d_imap_internal_mutf7_encode(
     {
         uint32_t code_point = 0;
 
-        position += d_imap_internal_utf8_next(data + position,
-                                              _utf8.length - position,
-                                              &code_point);
+        position += d_internal_utf8_next(data + position,
+                                         _utf8.length - position,
+                                         &code_point);
 
         // printable ASCII goes as itself; the rest joins a run
         if ( (code_point >= 0x20u) &&
              (code_point <= 0x7Eu) )
         {
-            d_imap_internal_mutf7_direct(&encoder,
-                                         (char)code_point);
+            d_internal_mutf7_direct(&encoder,
+                                    (char)code_point);
         }
         else if (code_point < 0x10000u)
         {
-            d_imap_internal_mutf7_unit(&encoder,
-                                       code_point);
+            d_internal_mutf7_unit(&encoder,
+                                  code_point);
         }
         else
         {
             const uint32_t offset = code_point - 0x10000u;
 
-            d_imap_internal_mutf7_unit(&encoder,
-                                       0xD800u | (offset >> 10));
-            d_imap_internal_mutf7_unit(&encoder,
-                                       0xDC00u | (offset & 0x3FFu));
+            d_internal_mutf7_unit(&encoder,
+                                  0xD800u | (offset >> 10));
+            d_internal_mutf7_unit(&encoder,
+                                  0xDC00u | (offset & 0x3FFu));
         }
     }
 
-    d_imap_internal_mutf7_close(&encoder);
+    d_internal_mutf7_close(&encoder);
 
-    return d_imap_internal_writer_finish(&encoder.writer);
+    return d_internal_writer_finish(&encoder.writer);
 }
 
 /*
-d_imap_internal_name_is_encodable
+d_internal_name_is_encodable
   Mailbox input must be valid UTF-8 without NUL. Checked in full before the
 encoder writes anything, so bad input never leaves a partial name behind.
 */
 D_STATIC
 bool
-d_imap_internal_name_is_encodable(
+d_internal_name_is_encodable(
     struct dj_pack_text _name
 )
 {
@@ -3409,7 +3407,7 @@ d_imap_internal_name_is_encodable(
         return false;
     }
 
-    return d_imap_internal_utf8_is_valid(_name);
+    return d_internal_utf8_is_valid(_name);
 }
 
 /*
@@ -3423,19 +3421,19 @@ d_imap_mutf7_encode(
 )
 {
     if ( (!_sink.write) ||
-         (!d_imap_internal_text_is_valid(_utf8)) )
+         (!d_internal_text_is_valid(_utf8)) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
 
-    if (!d_imap_internal_name_is_encodable(_utf8))
+    if (!d_internal_name_is_encodable(_utf8))
     {
         return D_IMAP_ERROR_ENCODING;
     }
 
-    return d_imap_internal_mutf7_encode(_sink,
-                                        _utf8,
-                                        false);
+    return d_internal_mutf7_encode(_sink,
+                                   _utf8,
+                                   false);
 }
 
 /**
@@ -3454,7 +3452,7 @@ d_imap_mutf7_encode(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_mutf7_accept(
+d_internal_mutf7_accept(
     struct dj_imap_internal_writer* _writer,
     uint32_t                        _unit,
     uint32_t*                       _high
@@ -3485,10 +3483,10 @@ d_imap_internal_mutf7_accept(
             return D_IMAP_ERROR_ENCODING;
         }
 
-        d_imap_internal_writer_utf8(_writer,
-                                    0x10000u +
-                                    ((*_high - 0xD800u) << 10) +
-                                    (_unit - 0xDC00u));
+        d_internal_writer_utf8(_writer,
+                               0x10000u +
+                               ((*_high - 0xD800u) << 10) +
+                               (_unit - 0xDC00u));
         *_high = 0;
 
         return D_IMAP_OK;
@@ -3503,8 +3501,8 @@ d_imap_internal_mutf7_accept(
         return D_IMAP_ERROR_ENCODING;
     }
 
-    d_imap_internal_writer_utf8(_writer,
-                                _unit);
+    d_internal_writer_utf8(_writer,
+                           _unit);
 
     return D_IMAP_OK;
 }
@@ -3526,7 +3524,7 @@ d_imap_internal_mutf7_accept(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_mutf7_run(
+d_internal_mutf7_run(
     struct dj_imap_internal_writer* _writer,
     struct dj_pack_text             _text,
     size_t*                         _position
@@ -3560,9 +3558,9 @@ d_imap_internal_mutf7_run(
         if (count >= 16)
         {
             count -= 16;
-            error  = d_imap_internal_mutf7_accept(_writer,
-                                                  (bits >> count) & 0xFFFFu,
-                                                  &high);
+            error  = d_internal_mutf7_accept(_writer,
+                                             (bits >> count) & 0xFFFFu,
+                                             &high);
             bits  &= (1u << count) - 1u;
             any    = true;
 
@@ -3605,7 +3603,7 @@ d_imap_internal_mutf7_run(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_mutf7_decode(
+d_internal_mutf7_decode(
     struct dj_pack_sink _sink,
     struct dj_pack_text _text,
     bool                _escaped
@@ -3616,8 +3614,8 @@ d_imap_internal_mutf7_decode(
     bool                           after_run = false;
     enum dj_imap_error             error     = D_IMAP_OK;
 
-    d_imap_internal_writer_init(&writer,
-                                _sink);
+    d_internal_writer_init(&writer,
+                           _sink);
 
     while ( (i < _text.length) &&
             (error == D_IMAP_OK) )
@@ -3633,9 +3631,9 @@ d_imap_internal_mutf7_decode(
              (!lone) )
         {
             error     = (after_run) ? D_IMAP_ERROR_ENCODING
-                                    : d_imap_internal_mutf7_run(&writer,
-                                                                _text,
-                                                                &i);
+                                    : d_internal_mutf7_run(&writer,
+                                                           _text,
+                                                           &i);
             after_run = true;
 
             continue;
@@ -3657,8 +3655,8 @@ d_imap_internal_mutf7_decode(
             error = D_IMAP_ERROR_ENCODING;
         }
 
-        d_imap_internal_writer_put(&writer,
-                                   (char)c);
+        d_internal_writer_put(&writer,
+                              (char)c);
         i        += (lone) ? 2u : 1u;
         after_run = false;
     }
@@ -3668,7 +3666,7 @@ d_imap_internal_mutf7_decode(
         return error;
     }
 
-    return d_imap_internal_writer_finish(&writer);
+    return d_internal_writer_finish(&writer);
 }
 
 /*
@@ -3682,18 +3680,18 @@ d_imap_mutf7_decode(
 )
 {
     if ( (!_sink.write) ||
-         (!d_imap_internal_text_is_valid(_mutf7)) )
+         (!d_internal_text_is_valid(_mutf7)) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
 
-    return d_imap_internal_mutf7_decode(_sink,
-                                        _mutf7,
-                                        false);
+    return d_internal_mutf7_decode(_sink,
+                                   _mutf7,
+                                   false);
 }
 
 /*
-d_imap_internal_name_needs_quotes
+d_internal_name_needs_quotes
   Whether a name's modified UTF-7 form must be quoted. That form's direct
 characters are exactly the name's printable US-ASCII characters, and its
 BASE64 runs use only atom-safe characters ("&", "-", letters, digits, "+",
@@ -3701,7 +3699,7 @@ BASE64 runs use only atom-safe characters ("&", "-", letters, digits, "+",
 */
 D_STATIC
 bool
-d_imap_internal_name_needs_quotes(
+d_internal_name_needs_quotes(
     struct dj_pack_text _name,
     uint32_t            _flags
 )
@@ -3723,7 +3721,7 @@ d_imap_internal_name_needs_quotes(
         // a character an atom cannot hold; list wildcards may pass
         if ( (c >= 0x20) &&
              (c <= 0x7E) &&
-             (!d_imap_internal_is_astring_char(c)) &&
+             (!d_internal_is_astring_char(c)) &&
              ( (!wildcards) ||
                ( (c != '%') &&
                  (c != '*') ) ) )
@@ -3753,7 +3751,7 @@ d_imap_mailbox_write(
     enum dj_imap_error error  = D_IMAP_OK;
 
     if ( (!_sink.write) ||
-         (!d_imap_internal_text_is_valid(_name)) )
+         (!d_internal_text_is_valid(_name)) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
@@ -3768,13 +3766,13 @@ d_imap_mailbox_write(
     }
 
     // a name with a NUL is no name
-    if (!d_imap_internal_name_is_encodable(_name))
+    if (!d_internal_name_is_encodable(_name))
     {
         return D_IMAP_ERROR_ENCODING;
     }
 
-    quoted = d_imap_internal_name_needs_quotes(_name,
-                                               _flags);
+    quoted = d_internal_name_needs_quotes(_name,
+                                          _flags);
 
     if (_form)
     {
@@ -3783,16 +3781,16 @@ d_imap_mailbox_write(
 
     if (quoted)
     {
-        error = d_imap_internal_emit(_sink,
-                                     "\"",
-                                     1);
+        error = d_internal_emit(_sink,
+                                "\"",
+                                1);
     }
 
     if (error == D_IMAP_OK)
     {
-        error = d_imap_internal_mutf7_encode(_sink,
-                                             _name,
-                                             quoted);
+        error = d_internal_mutf7_encode(_sink,
+                                        _name,
+                                        quoted);
     }
 
     // an unquoted name needs no closing quote
@@ -3801,10 +3799,10 @@ d_imap_mailbox_write(
         return error;
     }
 
-    return d_imap_internal_emit_after(error,
-                                      _sink,
-                                      "\"",
-                                      1);
+    return d_internal_emit_after(error,
+                                 _sink,
+                                 "\"",
+                                 1);
 }
 
 /*
@@ -3817,7 +3815,7 @@ d_imap_mailbox_is_inbox(
     struct dj_pack_text _name
 )
 {
-    if (!d_imap_internal_text_is_valid(_name))
+    if (!d_internal_text_is_valid(_name))
     {
         return false;
     }
@@ -3827,12 +3825,12 @@ d_imap_mailbox_is_inbox(
 }
 
 /*
-d_imap_internal_writer_seq_number
+d_internal_writer_seq_number
   Writes one sequence number, or "*" for D_IMAP_SEQ_STAR.
 */
 D_STATIC
 void
-d_imap_internal_writer_seq_number(
+d_internal_writer_seq_number(
     struct dj_imap_internal_writer* _writer,
     uint32_t                        _value
 )
@@ -3840,13 +3838,13 @@ d_imap_internal_writer_seq_number(
     // "*", the largest number in use
     if (_value == D_IMAP_SEQ_STAR)
     {
-        d_imap_internal_writer_put(_writer,
-                                   '*');
+        d_internal_writer_put(_writer,
+                              '*');
     }
     else
     {
-        d_imap_internal_writer_decimal(_writer,
-                                       _value);
+        d_internal_writer_decimal(_writer,
+                                  _value);
     }
 
     return;
@@ -3873,32 +3871,32 @@ d_imap_seqset_write(
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
 
-    d_imap_internal_writer_init(&writer,
-                                _sink);
+    d_internal_writer_init(&writer,
+                           _sink);
 
     for (size_t i = 0; i < _count; ++i)
     {
         // a comma between ranges
         if (i > 0)
         {
-            d_imap_internal_writer_put(&writer,
-                                       ',');
+            d_internal_writer_put(&writer,
+                                  ',');
         }
 
-        d_imap_internal_writer_seq_number(&writer,
-                                          _ranges[i].first);
+        d_internal_writer_seq_number(&writer,
+                                     _ranges[i].first);
 
         // a range whose ends agree is a single number
         if (_ranges[i].last != _ranges[i].first)
         {
-            d_imap_internal_writer_put(&writer,
-                                       ':');
-            d_imap_internal_writer_seq_number(&writer,
-                                              _ranges[i].last);
+            d_internal_writer_put(&writer,
+                                  ':');
+            d_internal_writer_seq_number(&writer,
+                                         _ranges[i].last);
         }
     }
 
-    return d_imap_internal_writer_finish(&writer);
+    return d_internal_writer_finish(&writer);
 }
 
 /**
@@ -3915,7 +3913,7 @@ d_imap_seqset_write(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_seq_number(
+d_internal_seq_number(
     struct dj_pack_text _text,
     size_t*             _position,
     uint32_t*           _value
@@ -3936,16 +3934,16 @@ d_imap_internal_seq_number(
     }
 
     while ( (end < _text.length) &&
-            (d_imap_internal_is_digit((unsigned char)_text.data[end])) )
+            (d_internal_is_digit((unsigned char)_text.data[end])) )
     {
         ++end;
     }
 
-    error = d_imap_internal_parse_decimal(d_imap_internal_span(_text.data,
-                                                               *_position,
-                                                               end),
-                                          D_IMAP_NUMBER_MAX,
-                                          &value);
+    error = d_internal_parse_decimal(d_internal_span(_text.data,
+                                                     *_position,
+                                                     end),
+                                     D_IMAP_NUMBER_MAX,
+                                     &value);
 
     if (error != D_IMAP_OK)
     {
@@ -3976,15 +3974,15 @@ d_imap_internal_seq_number(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_seq_range(
+d_internal_seq_range(
     struct dj_pack_text       _text,
     size_t*                   _position,
     struct dj_imap_seq_range* _range
 )
 {
-    enum dj_imap_error error = d_imap_internal_seq_number(_text,
-                                                          _position,
-                                                          &_range->first);
+    enum dj_imap_error error = d_internal_seq_number(_text,
+                                                     _position,
+                                                     &_range->first);
 
     if (error != D_IMAP_OK)
     {
@@ -3998,9 +3996,9 @@ d_imap_internal_seq_range(
          (_text.data[*_position] == ':') )
     {
         ++*_position;
-        error = d_imap_internal_seq_number(_text,
-                                           _position,
-                                           &_range->last);
+        error = d_internal_seq_number(_text,
+                                      _position,
+                                      &_range->last);
     }
 
     return error;
@@ -4024,7 +4022,7 @@ d_imap_seqset_parse(
     size_t count    = 0;
 
     if ( (!_count) ||
-         (!d_imap_internal_text_is_valid(_text)) ||
+         (!d_internal_text_is_valid(_text)) ||
          ( (!_ranges) &&
            (_capacity != 0) ) )
     {
@@ -4035,9 +4033,9 @@ d_imap_seqset_parse(
     for (;;)
     {
         struct dj_imap_seq_range range = { 0 };
-        const enum dj_imap_error error = d_imap_internal_seq_range(_text,
-                                                                   &position,
-                                                                   &range);
+        const enum dj_imap_error error = d_internal_seq_range(_text,
+                                                              &position,
+                                                              &range);
 
         if (error != D_IMAP_OK)
         {
@@ -4073,12 +4071,12 @@ d_imap_seqset_parse(
 }
 
 /*
-d_imap_internal_seq_resolve
+d_internal_seq_resolve
   A range end with "*" resolved to the largest number in use.
 */
 D_STATIC
 uint32_t
-d_imap_internal_seq_resolve(
+d_internal_seq_resolve(
     uint32_t _value,
     uint32_t _largest
 )
@@ -4109,10 +4107,10 @@ d_imap_seqset_contains(
 
     for (size_t i = 0; i < _count; ++i)
     {
-        const uint32_t first = d_imap_internal_seq_resolve(_ranges[i].first,
-                                                           _largest);
-        const uint32_t last  = d_imap_internal_seq_resolve(_ranges[i].last,
-                                                           _largest);
+        const uint32_t first = d_internal_seq_resolve(_ranges[i].first,
+                                                      _largest);
+        const uint32_t last  = d_internal_seq_resolve(_ranges[i].last,
+                                                      _largest);
         const uint32_t low   = (first < last) ? first : last;
         const uint32_t high  = (first < last) ? last : first;
 
@@ -4145,12 +4143,12 @@ static const int64_t dj_imap_internal_unix_min = INT64_C(-62167219200);
 static const int64_t dj_imap_internal_unix_max = INT64_C(253402300799);
 
 /*
-d_imap_internal_month_length
+d_internal_month_length
   Days in a month of the proleptic Gregorian calendar; `_month` is 1..12.
 */
 D_STATIC
 int32_t
-d_imap_internal_month_length(
+d_internal_month_length(
     int32_t _year,
     int32_t _month
 )
@@ -4175,13 +4173,13 @@ d_imap_internal_month_length(
 }
 
 /*
-d_imap_internal_date_is_valid
+d_internal_date_is_valid
   A four-digit year, a month, and a day that month has. The month is checked
 before it indexes the length table.
 */
 D_STATIC
 bool
-d_imap_internal_date_is_valid(
+d_internal_date_is_valid(
     struct dj_imap_datetime _datetime
 )
 {
@@ -4190,22 +4188,22 @@ d_imap_internal_date_is_valid(
              (_datetime.month >= 1) &&
              (_datetime.month <= 12) &&
              (_datetime.day >= 1) &&
-             (_datetime.day <= d_imap_internal_month_length(_datetime.year,
-                                                            _datetime.month)) );
+             (_datetime.day <= d_internal_month_length(_datetime.year,
+                                                       _datetime.month)) );
 }
 
 /*
-d_imap_internal_datetime_is_valid
+d_internal_datetime_is_valid
   A valid date, a time of day admitting a leap second, and a zone within a
 day of UTC.
 */
 D_STATIC
 bool
-d_imap_internal_datetime_is_valid(
+d_internal_datetime_is_valid(
     struct dj_imap_datetime _datetime
 )
 {
-    return ( (d_imap_internal_date_is_valid(_datetime)) &&
+    return ( (d_internal_date_is_valid(_datetime)) &&
              (_datetime.hour >= 0) &&
              (_datetime.hour <= 23) &&
              (_datetime.minute >= 0) &&
@@ -4217,7 +4215,7 @@ d_imap_internal_datetime_is_valid(
 }
 
 /*
-d_imap_internal_days_from_civil
+d_internal_days_from_civil
   Days from 1970-01-01 to a proleptic Gregorian date, by Howard Hinnant's
 era decomposition: counting the year from March puts the leap day last, so
 every 400-year era has the same shape and no table of month offsets is
@@ -4225,7 +4223,7 @@ needed. Exact for every year this module admits.
 */
 D_STATIC
 int64_t
-d_imap_internal_days_from_civil(
+d_internal_days_from_civil(
     int64_t _year,
     int64_t _month,
     int64_t _day
@@ -4242,12 +4240,12 @@ d_imap_internal_days_from_civil(
 }
 
 /*
-d_imap_internal_civil_from_days
+d_internal_civil_from_days
   The inverse, by the same decomposition. Writes the date fields only.
 */
 D_STATIC
 void
-d_imap_internal_civil_from_days(
+d_internal_civil_from_days(
     int64_t                  _days,
     struct dj_imap_datetime* _datetime
 )
@@ -4320,8 +4318,8 @@ d_imap_datetime_from_unix(
         second_of_day += 86400;
     }
 
-    d_imap_internal_civil_from_days(days,
-                                    &result);
+    d_internal_civil_from_days(days,
+                               &result);
     result.hour   = (int32_t)(second_of_day / 3600);
     result.minute = (int32_t)((second_of_day / 60) % 60);
     result.second = (int32_t)(second_of_day % 60);
@@ -4349,14 +4347,14 @@ d_imap_datetime_to_unix(
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
 
-    if (!d_imap_internal_datetime_is_valid(_datetime))
+    if (!d_internal_datetime_is_valid(_datetime))
     {
         return D_IMAP_ERROR_RANGE;
     }
 
-    days = d_imap_internal_days_from_civil(_datetime.year,
-                                           _datetime.month,
-                                           _datetime.day);
+    days = d_internal_days_from_civil(_datetime.year,
+                                      _datetime.month,
+                                      _datetime.day);
 
     *_seconds = (days * 86400) +
                 ((int64_t)_datetime.hour * 3600) +
@@ -4368,14 +4366,14 @@ d_imap_datetime_to_unix(
 }
 
 /*
-d_imap_internal_append_date
+d_internal_append_date
   Appends "d-Mon-yyyy" to a line under assembly: the day space-padded to two
 characters when `_padded` (date-time's date-day-fixed), bare otherwise (a
 SEARCH date). The date has been validated, so the month indexes safely.
 */
 D_STATIC
 void
-d_imap_internal_append_date(
+d_internal_append_date(
     char*                   _line,
     size_t*                 _used,
     struct dj_imap_datetime _datetime,
@@ -4389,32 +4387,32 @@ d_imap_internal_append_date(
         _line[(*_used)++] = ' ';
     }
 
-    d_imap_internal_append_decimal(_line,
-                                   _used,
-                                   (uint64_t)_datetime.day,
-                                   1);
+    d_internal_append_decimal(_line,
+                              _used,
+                              (uint64_t)_datetime.day,
+                              1);
     _line[(*_used)++] = '-';
     memcpy(_line + *_used,
            dj_imap_internal_months[_datetime.month - 1],
            3);
     *_used           += 3;
     _line[(*_used)++] = '-';
-    d_imap_internal_append_decimal(_line,
-                                   _used,
-                                   (uint64_t)_datetime.year,
-                                   4);
+    d_internal_append_decimal(_line,
+                              _used,
+                              (uint64_t)_datetime.year,
+                              4);
 
     return;
 }
 
 /*
-d_imap_internal_append_time
+d_internal_append_time
   Appends "hh:mm:ss +zzzz", the zone as a sign and four digits of hours and
 minutes; UTC is written "+0000".
 */
 D_STATIC
 void
-d_imap_internal_append_time(
+d_internal_append_time(
     char*                   _line,
     size_t*                 _used,
     struct dj_imap_datetime _datetime
@@ -4424,26 +4422,26 @@ d_imap_internal_append_time(
         (_datetime.zone < 0) ? -_datetime.zone : _datetime.zone;
     const int32_t hhmm = ((zone / 60) * 100) + (zone % 60);
 
-    d_imap_internal_append_decimal(_line,
-                                   _used,
-                                   (uint64_t)_datetime.hour,
-                                   2);
+    d_internal_append_decimal(_line,
+                              _used,
+                              (uint64_t)_datetime.hour,
+                              2);
     _line[(*_used)++] = ':';
-    d_imap_internal_append_decimal(_line,
-                                   _used,
-                                   (uint64_t)_datetime.minute,
-                                   2);
+    d_internal_append_decimal(_line,
+                              _used,
+                              (uint64_t)_datetime.minute,
+                              2);
     _line[(*_used)++] = ':';
-    d_imap_internal_append_decimal(_line,
-                                   _used,
-                                   (uint64_t)_datetime.second,
-                                   2);
+    d_internal_append_decimal(_line,
+                              _used,
+                              (uint64_t)_datetime.second,
+                              2);
     _line[(*_used)++] = ' ';
     _line[(*_used)++] = (_datetime.zone < 0) ? '-' : '+';
-    d_imap_internal_append_decimal(_line,
-                                   _used,
-                                   (uint64_t)hhmm,
-                                   4);
+    d_internal_append_decimal(_line,
+                              _used,
+                              (uint64_t)hhmm,
+                              4);
 
     return;
 }
@@ -4467,19 +4465,19 @@ d_imap_date_write(
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
 
-    if (!d_imap_internal_date_is_valid(_datetime))
+    if (!d_internal_date_is_valid(_datetime))
     {
         return D_IMAP_ERROR_RANGE;
     }
 
-    d_imap_internal_append_date(line,
-                                &used,
-                                _datetime,
-                                false);
+    d_internal_append_date(line,
+                           &used,
+                           _datetime,
+                           false);
 
-    return d_imap_internal_emit(_sink,
-                                line,
-                                used);
+    return d_internal_emit(_sink,
+                           line,
+                           used);
 }
 
 /*
@@ -4500,25 +4498,25 @@ d_imap_datetime_write(
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
 
-    if (!d_imap_internal_datetime_is_valid(_datetime))
+    if (!d_internal_datetime_is_valid(_datetime))
     {
         return D_IMAP_ERROR_RANGE;
     }
 
     line[used++] = '"';
-    d_imap_internal_append_date(line,
-                                &used,
-                                _datetime,
-                                true);
+    d_internal_append_date(line,
+                           &used,
+                           _datetime,
+                           true);
     line[used++] = ' ';
-    d_imap_internal_append_time(line,
-                                &used,
-                                _datetime);
+    d_internal_append_time(line,
+                           &used,
+                           _datetime);
     line[used++] = '"';
 
-    return d_imap_internal_emit(_sink,
-                                line,
-                                used);
+    return d_internal_emit(_sink,
+                           line,
+                           used);
 }
 
 // dj_imap_internal_cursor
@@ -4530,12 +4528,12 @@ struct dj_imap_internal_cursor
 };
 
 /*
-d_imap_internal_cursor_peek
+d_internal_cursor_peek
   The next octet, or -1 at the end.
 */
 D_STATIC
 int
-d_imap_internal_cursor_peek(
+d_internal_cursor_peek(
     const struct dj_imap_internal_cursor* _cursor
 )
 {
@@ -4549,17 +4547,17 @@ d_imap_internal_cursor_peek(
 }
 
 /*
-d_imap_internal_cursor_take
+d_internal_cursor_take
   Consumes the next octet if it is `_c`.
 */
 D_STATIC
 bool
-d_imap_internal_cursor_take(
+d_internal_cursor_take(
     struct dj_imap_internal_cursor* _cursor,
     char                            _c
 )
 {
-    if (d_imap_internal_cursor_peek(_cursor) != (unsigned char)_c)
+    if (d_internal_cursor_peek(_cursor) != (unsigned char)_c)
     {
         return false;
     }
@@ -4570,13 +4568,13 @@ d_imap_internal_cursor_take(
 }
 
 /*
-d_imap_internal_cursor_number
+d_internal_cursor_number
   Consumes between `_min` and `_max` digits (at most four, so the value fits)
 and reports whether at least `_min` were there.
 */
 D_STATIC
 bool
-d_imap_internal_cursor_number(
+d_internal_cursor_number(
     struct dj_imap_internal_cursor* _cursor,
     size_t                          _min,
     size_t                          _max,
@@ -4585,7 +4583,7 @@ d_imap_internal_cursor_number(
 {
     int32_t value = 0;
     size_t  count = 0;
-    int     c     = d_imap_internal_cursor_peek(_cursor);
+    int     c     = d_internal_cursor_peek(_cursor);
 
     // digits while they last, to the most asked for
     while ( (count < _max) &&
@@ -4594,7 +4592,7 @@ d_imap_internal_cursor_number(
         value = (value * 10) + (c - '0');
         ++_cursor->position;
         ++count;
-        c = d_imap_internal_cursor_peek(_cursor);
+        c = d_internal_cursor_peek(_cursor);
     }
 
     *_value = value;
@@ -4603,12 +4601,12 @@ d_imap_internal_cursor_number(
 }
 
 /*
-d_imap_internal_cursor_month
+d_internal_cursor_month
   Consumes a three-letter month abbreviation in any case.
 */
 D_STATIC
 bool
-d_imap_internal_cursor_month(
+d_internal_cursor_month(
     struct dj_imap_internal_cursor* _cursor,
     int32_t*                        _month
 )
@@ -4621,9 +4619,9 @@ d_imap_internal_cursor_month(
         return false;
     }
 
-    word = d_imap_internal_span(_cursor->text.data,
-                                _cursor->position,
-                                _cursor->position + 3);
+    word = d_internal_span(_cursor->text.data,
+                           _cursor->position,
+                           _cursor->position + 3);
 
     // the twelve names, in either case
     for (int32_t i = 0; i < 12; ++i)
@@ -4642,13 +4640,13 @@ d_imap_internal_cursor_month(
 }
 
 /*
-d_imap_internal_cursor_date
+d_internal_cursor_date
   "d-Mon-yyyy" with a one- or two-digit day; with `_padded`, one leading
 space may pad a one-digit day, as date-time writes it.
 */
 D_STATIC
 bool
-d_imap_internal_cursor_date(
+d_internal_cursor_date(
     struct dj_imap_internal_cursor* _cursor,
     struct dj_imap_datetime*        _datetime,
     bool                            _padded
@@ -4657,53 +4655,53 @@ d_imap_internal_cursor_date(
     // date-time's day may start with a space
     if (_padded)
     {
-        (void)d_imap_internal_cursor_take(_cursor,
-                                          ' ');
+        (void)d_internal_cursor_take(_cursor,
+                                     ' ');
     }
 
-    return ( (d_imap_internal_cursor_number(_cursor,
-                                            1,
-                                            2,
-                                            &_datetime->day)) &&
-             (d_imap_internal_cursor_take(_cursor,
-                                          '-')) &&
-             (d_imap_internal_cursor_month(_cursor,
-                                           &_datetime->month)) &&
-             (d_imap_internal_cursor_take(_cursor,
-                                          '-')) &&
-             (d_imap_internal_cursor_number(_cursor,
-                                            4,
-                                            4,
-                                            &_datetime->year)) );
+    return ( (d_internal_cursor_number(_cursor,
+                                       1,
+                                       2,
+                                       &_datetime->day)) &&
+             (d_internal_cursor_take(_cursor,
+                                     '-')) &&
+             (d_internal_cursor_month(_cursor,
+                                      &_datetime->month)) &&
+             (d_internal_cursor_take(_cursor,
+                                     '-')) &&
+             (d_internal_cursor_number(_cursor,
+                                       4,
+                                       4,
+                                       &_datetime->year)) );
 }
 
 /*
-d_imap_internal_cursor_time
+d_internal_cursor_time
   "hh:mm:ss", two digits each.
 */
 D_STATIC
 bool
-d_imap_internal_cursor_time(
+d_internal_cursor_time(
     struct dj_imap_internal_cursor* _cursor,
     struct dj_imap_datetime*        _datetime
 )
 {
-    return ( (d_imap_internal_cursor_number(_cursor,
-                                            2,
-                                            2,
-                                            &_datetime->hour)) &&
-             (d_imap_internal_cursor_take(_cursor,
-                                          ':')) &&
-             (d_imap_internal_cursor_number(_cursor,
-                                            2,
-                                            2,
-                                            &_datetime->minute)) &&
-             (d_imap_internal_cursor_take(_cursor,
-                                          ':')) &&
-             (d_imap_internal_cursor_number(_cursor,
-                                            2,
-                                            2,
-                                            &_datetime->second)) );
+    return ( (d_internal_cursor_number(_cursor,
+                                       2,
+                                       2,
+                                       &_datetime->hour)) &&
+             (d_internal_cursor_take(_cursor,
+                                     ':')) &&
+             (d_internal_cursor_number(_cursor,
+                                       2,
+                                       2,
+                                       &_datetime->minute)) &&
+             (d_internal_cursor_take(_cursor,
+                                     ':')) &&
+             (d_internal_cursor_number(_cursor,
+                                       2,
+                                       2,
+                                       &_datetime->second)) );
 }
 
 /**
@@ -4719,7 +4717,7 @@ d_imap_internal_cursor_time(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_cursor_zone(
+d_internal_cursor_zone(
     struct dj_imap_internal_cursor* _cursor,
     int32_t*                        _zone
 )
@@ -4728,21 +4726,21 @@ d_imap_internal_cursor_zone(
     int32_t hhmm = 0;
 
     // a zone's sign
-    if (d_imap_internal_cursor_take(_cursor,
-                                    '-'))
+    if (d_internal_cursor_take(_cursor,
+                               '-'))
     {
         sign = -1;
     }
-    else if (!d_imap_internal_cursor_take(_cursor,
-                                          '+'))
+    else if (!d_internal_cursor_take(_cursor,
+                                     '+'))
     {
         return D_IMAP_ERROR_MALFORMED;
     }
 
-    if (!d_imap_internal_cursor_number(_cursor,
-                                       4,
-                                       4,
-                                       &hhmm))
+    if (!d_internal_cursor_number(_cursor,
+                                  4,
+                                  4,
+                                  &hhmm))
     {
         return D_IMAP_ERROR_MALFORMED;
     }
@@ -4773,28 +4771,28 @@ d_imap_date_parse(
     bool                           quoted = false;
 
     if ( (!_datetime) ||
-         (!d_imap_internal_text_is_valid(_text)) )
+         (!d_internal_text_is_valid(_text)) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
 
     cursor.text     = _text;
     cursor.position = 0;
-    quoted          = d_imap_internal_cursor_take(&cursor,
-                                                  '"');
+    quoted          = d_internal_cursor_take(&cursor,
+                                             '"');
 
-    if ( (!d_imap_internal_cursor_date(&cursor,
-                                       &result,
-                                       false)) ||
+    if ( (!d_internal_cursor_date(&cursor,
+                                  &result,
+                                  false)) ||
          ( (quoted) &&
-           (!d_imap_internal_cursor_take(&cursor,
-                                         '"')) ) ||
+           (!d_internal_cursor_take(&cursor,
+                                    '"')) ) ||
          (cursor.position != _text.length) )
     {
         return D_IMAP_ERROR_MALFORMED;
     }
 
-    if (!d_imap_internal_date_is_valid(result))
+    if (!d_internal_date_is_valid(result))
     {
         return D_IMAP_ERROR_RANGE;
     }
@@ -4821,34 +4819,34 @@ d_imap_datetime_parse(
     bool                           quoted = false;
 
     if ( (!_datetime) ||
-         (!d_imap_internal_text_is_valid(_text)) )
+         (!d_internal_text_is_valid(_text)) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
 
     cursor.text     = _text;
     cursor.position = 0;
-    quoted          = d_imap_internal_cursor_take(&cursor,
-                                                  '"');
+    quoted          = d_internal_cursor_take(&cursor,
+                                             '"');
 
-    if ( (d_imap_internal_cursor_date(&cursor,
-                                      &result,
-                                      true)) &&
-         (d_imap_internal_cursor_take(&cursor,
-                                      ' ')) &&
-         (d_imap_internal_cursor_time(&cursor,
-                                      &result)) &&
-         (d_imap_internal_cursor_take(&cursor,
-                                      ' ')) )
+    if ( (d_internal_cursor_date(&cursor,
+                                 &result,
+                                 true)) &&
+         (d_internal_cursor_take(&cursor,
+                                 ' ')) &&
+         (d_internal_cursor_time(&cursor,
+                                 &result)) &&
+         (d_internal_cursor_take(&cursor,
+                                 ' ')) )
     {
-        error = d_imap_internal_cursor_zone(&cursor,
-                                            &result.zone);
+        error = d_internal_cursor_zone(&cursor,
+                                       &result.zone);
     }
 
     if ( (error == D_IMAP_OK) &&
          ( ( (quoted) &&
-             (!d_imap_internal_cursor_take(&cursor,
-                                           '"')) ) ||
+             (!d_internal_cursor_take(&cursor,
+                                      '"')) ) ||
            (cursor.position != _text.length) ) )
     {
         error = D_IMAP_ERROR_MALFORMED;
@@ -4856,7 +4854,7 @@ d_imap_datetime_parse(
 
     // a date that the calendar has
     if ( (error == D_IMAP_OK) &&
-         (!d_imap_internal_datetime_is_valid(result)) )
+         (!d_internal_datetime_is_valid(result)) )
     {
         error = D_IMAP_ERROR_RANGE;
     }
@@ -4913,10 +4911,10 @@ d_imap_condition_name(
     enum dj_imap_condition _condition
 )
 {
-    return d_imap_internal_table_name(dj_imap_internal_condition_names,
-                                      D_IMAP_CONDITION_COUNT,
-                                      (int)_condition,
-                                      "");
+    return d_internal_table_name(dj_imap_internal_condition_names,
+                                 D_IMAP_CONDITION_COUNT,
+                                 (int)_condition,
+                                 "");
 }
 
 /*
@@ -4931,11 +4929,11 @@ d_imap_condition_from_name(
 {
     size_t index = 0;
 
-    if ( (!d_imap_internal_text_is_valid(_name)) ||
-         (!d_imap_internal_table_find(dj_imap_internal_condition_names,
-                                      D_IMAP_CONDITION_COUNT,
-                                      _name,
-                                      &index)) )
+    if ( (!d_internal_text_is_valid(_name)) ||
+         (!d_internal_table_find(dj_imap_internal_condition_names,
+                                 D_IMAP_CONDITION_COUNT,
+                                 _name,
+                                 &index)) )
     {
         return D_IMAP_CONDITION_NONE;
     }
@@ -4952,10 +4950,10 @@ d_imap_code_name(
     enum dj_imap_code _code
 )
 {
-    return d_imap_internal_table_name(dj_imap_internal_code_names,
-                                      D_IMAP_CODE_COUNT,
-                                      (int)_code,
-                                      "");
+    return d_internal_table_name(dj_imap_internal_code_names,
+                                 D_IMAP_CODE_COUNT,
+                                 (int)_code,
+                                 "");
 }
 
 /*
@@ -4970,17 +4968,17 @@ d_imap_code_from_name(
 {
     size_t index = 0;
 
-    if ( (!d_imap_internal_text_is_valid(_name)) ||
+    if ( (!d_internal_text_is_valid(_name)) ||
          (_name.length == 0) )
     {
         return D_IMAP_CODE_NONE;
     }
 
     // a code this version knows; any other is the other kind
-    if (d_imap_internal_table_find(dj_imap_internal_code_names,
-                                   D_IMAP_CODE_COUNT,
-                                   _name,
-                                   &index))
+    if (d_internal_table_find(dj_imap_internal_code_names,
+                              D_IMAP_CODE_COUNT,
+                              _name,
+                              &index))
     {
         return (enum dj_imap_code)index;
     }
@@ -5023,13 +5021,13 @@ d_imap_error_from_condition(
 }
 
 /*
-d_imap_internal_scan
+d_internal_scan
   The end of the run of characters `_accept` admits, starting at `_start` and
 stopping at `_end`. Keywords, code names, and tags are all such runs.
 */
 D_STATIC
 size_t
-d_imap_internal_scan(
+d_internal_scan(
     struct dj_pack_text         _text,
     size_t                      _start,
     size_t                      _end,
@@ -5048,13 +5046,13 @@ d_imap_internal_scan(
 }
 
 /*
-d_imap_internal_line_end
+d_internal_line_end
   The offset of the first CR or LF, or the length. A status response's text
 ends there; untagged data does not, since literals follow line breaks.
 */
 D_STATIC
 size_t
-d_imap_internal_line_end(
+d_internal_line_end(
     struct dj_pack_text _line
 )
 {
@@ -5072,13 +5070,13 @@ d_imap_internal_line_end(
 }
 
 /*
-d_imap_internal_rest
+d_internal_rest
   Everything from `_start` to the end of the input, less one final line
 break, CRLF or bare LF. A `_start` past that end yields an empty view.
 */
 D_STATIC
 struct dj_pack_text
-d_imap_internal_rest(
+d_internal_rest(
     struct dj_pack_text _text,
     size_t              _start
 )
@@ -5099,9 +5097,9 @@ d_imap_internal_rest(
         }
     }
 
-    return d_imap_internal_span(_text.data,
-                                (_start < end) ? _start : end,
-                                end);
+    return d_internal_span(_text.data,
+                           (_start < end) ? _start : end,
+                           end);
 }
 
 /**
@@ -5119,7 +5117,7 @@ d_imap_internal_rest(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_parse_code(
+d_internal_parse_code(
     struct dj_pack_text      _line,
     size_t*                  _position,
     size_t                   _end,
@@ -5127,10 +5125,10 @@ d_imap_internal_parse_code(
 )
 {
     size_t start = *_position + 1;
-    size_t i     = d_imap_internal_scan(_line,
-                                        start,
-                                        _end,
-                                        d_imap_internal_is_atom_char);
+    size_t i     = d_internal_scan(_line,
+                                   start,
+                                   _end,
+                                   d_internal_is_atom_char);
 
     // a code's name may not be empty
     if (i == start)
@@ -5138,9 +5136,9 @@ d_imap_internal_parse_code(
         return D_IMAP_ERROR_MALFORMED;
     }
 
-    _response->code_name = d_imap_internal_span(_line.data,
-                                                start,
-                                                i);
+    _response->code_name = d_internal_span(_line.data,
+                                           start,
+                                           i);
     _response->code      =
         (int32_t)d_imap_code_from_name(_response->code_name);
 
@@ -5157,9 +5155,9 @@ d_imap_internal_parse_code(
             ++i;
         }
 
-        _response->code_argument = d_imap_internal_span(_line.data,
-                                                        start,
-                                                        i);
+        _response->code_argument = d_internal_span(_line.data,
+                                                   start,
+                                                   i);
     }
 
     if ( (i >= _end) ||
@@ -5190,7 +5188,7 @@ d_imap_internal_parse_code(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_parse_resp_text(
+d_internal_parse_resp_text(
     struct dj_pack_text      _line,
     size_t                   _start,
     size_t                   _end,
@@ -5210,10 +5208,10 @@ d_imap_internal_parse_resp_text(
     if ( (i < _end) &&
          (_line.data[i] == '[') )
     {
-        error = d_imap_internal_parse_code(_line,
-                                           &i,
-                                           _end,
-                                           _response);
+        error = d_internal_parse_code(_line,
+                                      &i,
+                                      _end,
+                                      _response);
 
         if ( (i < _end) &&
              (_line.data[i] == ' ') )
@@ -5222,22 +5220,22 @@ d_imap_internal_parse_resp_text(
         }
     }
 
-    _response->text = d_imap_internal_span(_line.data,
-                                           i,
-                                           _end);
+    _response->text = d_internal_span(_line.data,
+                                      i,
+                                      _end);
 
     return error;
 }
 
 /*
-d_imap_internal_data_after
+d_internal_data_after
   The data following a keyword: its one separating space skipped, then
 everything to the end of the input, literals included, less a final line
 break.
 */
 D_STATIC
 struct dj_pack_text
-d_imap_internal_data_after(
+d_internal_data_after(
     struct dj_pack_text _line,
     size_t              _keyword_end
 )
@@ -5250,8 +5248,8 @@ d_imap_internal_data_after(
         ++start;
     }
 
-    return d_imap_internal_rest(_line,
-                                start);
+    return d_internal_rest(_line,
+                           start);
 }
 
 /**
@@ -5269,7 +5267,7 @@ d_imap_internal_data_after(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_parse_number_prefix(
+d_internal_parse_number_prefix(
     struct dj_pack_text      _line,
     size_t                   _end,
     size_t*                  _position,
@@ -5277,10 +5275,10 @@ d_imap_internal_parse_number_prefix(
 )
 {
     const size_t start  = *_position;
-    const size_t i      = d_imap_internal_scan(_line,
-                                               start,
-                                               _end,
-                                               d_imap_internal_is_digit);
+    const size_t i      = d_internal_scan(_line,
+                                          start,
+                                          _end,
+                                          d_internal_is_digit);
     uint64_t     number = 0;
 
     // no number: the keyword follows directly
@@ -5289,11 +5287,11 @@ d_imap_internal_parse_number_prefix(
         return D_IMAP_OK;
     }
 
-    if (d_imap_internal_parse_decimal(d_imap_internal_span(_line.data,
-                                                           start,
-                                                           i),
-                                      D_IMAP_NUMBER_MAX,
-                                      &number) != D_IMAP_OK)
+    if (d_internal_parse_decimal(d_internal_span(_line.data,
+                                                 start,
+                                                 i),
+                                 D_IMAP_NUMBER_MAX,
+                                 &number) != D_IMAP_OK)
     {
         return D_IMAP_ERROR_RANGE;
     }
@@ -5327,7 +5325,7 @@ d_imap_internal_parse_number_prefix(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_parse_untagged(
+d_internal_parse_untagged(
     struct dj_pack_text      _line,
     size_t                   _end,
     struct dj_imap_response* _response
@@ -5347,29 +5345,29 @@ d_imap_internal_parse_untagged(
         return D_IMAP_ERROR_MALFORMED;
     }
 
-    error = d_imap_internal_parse_number_prefix(_line,
-                                                _end,
-                                                &i,
-                                                _response);
+    error = d_internal_parse_number_prefix(_line,
+                                           _end,
+                                           &i,
+                                           _response);
 
     if (error != D_IMAP_OK)
     {
         return error;
     }
 
-    keyword_end = d_imap_internal_scan(_line,
-                                       i,
-                                       _end,
-                                       d_imap_internal_is_atom_char);
+    keyword_end = d_internal_scan(_line,
+                                  i,
+                                  _end,
+                                  d_internal_is_atom_char);
 
     if (keyword_end == i)
     {
         return D_IMAP_ERROR_MALFORMED;
     }
 
-    _response->keyword = d_imap_internal_span(_line.data,
-                                              i,
-                                              keyword_end);
+    _response->keyword = d_internal_span(_line.data,
+                                         i,
+                                         keyword_end);
     condition          = (_response->has_number)
                              ? D_IMAP_CONDITION_NONE
                              : d_imap_condition_from_name(_response->keyword);
@@ -5379,14 +5377,14 @@ d_imap_internal_parse_untagged(
     {
         _response->condition = (int32_t)condition;
 
-        return d_imap_internal_parse_resp_text(_line,
-                                               keyword_end,
-                                               _end,
-                                               _response);
+        return d_internal_parse_resp_text(_line,
+                                          keyword_end,
+                                          _end,
+                                          _response);
     }
 
-    _response->rest = d_imap_internal_data_after(_line,
-                                                 keyword_end);
+    _response->rest = d_internal_data_after(_line,
+                                            keyword_end);
 
     return D_IMAP_OK;
 }
@@ -5404,17 +5402,17 @@ d_imap_internal_parse_untagged(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_parse_tagged(
+d_internal_parse_tagged(
     struct dj_pack_text      _line,
     size_t                   _end,
     struct dj_imap_response* _response
 )
 {
     const size_t           tag_end     =
-        d_imap_internal_scan(_line,
-                             0,
-                             _end,
-                             d_imap_internal_is_tag_char);
+        d_internal_scan(_line,
+                        0,
+                        _end,
+                        d_internal_is_tag_char);
     size_t                 keyword_end = 0;
     enum dj_imap_condition condition   = D_IMAP_CONDITION_NONE;
 
@@ -5428,16 +5426,16 @@ d_imap_internal_parse_tagged(
         return D_IMAP_ERROR_MALFORMED;
     }
 
-    keyword_end        = d_imap_internal_scan(_line,
-                                              tag_end + 1,
-                                              _end,
-                                              d_imap_internal_is_atom_char);
-    _response->tag     = d_imap_internal_span(_line.data,
-                                              0,
-                                              tag_end);
-    _response->keyword = d_imap_internal_span(_line.data,
-                                              tag_end + 1,
-                                              keyword_end);
+    keyword_end        = d_internal_scan(_line,
+                                         tag_end + 1,
+                                         _end,
+                                         d_internal_is_atom_char);
+    _response->tag     = d_internal_span(_line.data,
+                                         0,
+                                         tag_end);
+    _response->keyword = d_internal_span(_line.data,
+                                         tag_end + 1,
+                                         keyword_end);
     condition          = d_imap_condition_from_name(_response->keyword);
 
     // a tagged response ends a command: OK, NO or BAD
@@ -5450,10 +5448,10 @@ d_imap_internal_parse_tagged(
 
     _response->condition = (int32_t)condition;
 
-    return d_imap_internal_parse_resp_text(_line,
-                                           keyword_end,
-                                           _end,
-                                           _response);
+    return d_internal_parse_resp_text(_line,
+                                      keyword_end,
+                                      _end,
+                                      _response);
 }
 
 /*
@@ -5474,12 +5472,12 @@ d_imap_response_parse(
     enum dj_imap_error                   error  = D_IMAP_OK;
 
     if ( (!_response) ||
-         (!d_imap_internal_text_is_valid(_line)) )
+         (!d_internal_text_is_valid(_line)) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
 
-    end = d_imap_internal_line_end(_line);
+    end = d_internal_line_end(_line);
 
     if (end == 0)
     {
@@ -5490,22 +5488,22 @@ d_imap_response_parse(
     if (_line.data[0] == '+')
     {
         result.kind = D_IMAP_RESPONSE_CONTINUATION;
-        error       = d_imap_internal_parse_resp_text(_line,
-                                                      1,
-                                                      end,
-                                                      &result);
+        error       = d_internal_parse_resp_text(_line,
+                                                 1,
+                                                 end,
+                                                 &result);
     }
     else if (_line.data[0] == '*')
     {
-        error = d_imap_internal_parse_untagged(_line,
-                                               end,
-                                               &result);
+        error = d_internal_parse_untagged(_line,
+                                          end,
+                                          &result);
     }
     else
     {
-        error = d_imap_internal_parse_tagged(_line,
-                                             end,
-                                             &result);
+        error = d_internal_parse_tagged(_line,
+                                        end,
+                                        &result);
     }
 
     if (error == D_IMAP_OK)
@@ -5538,12 +5536,12 @@ d_imap_lexer_init(
 }
 
 /*
-d_imap_internal_input
+d_internal_input
   The lexer's whole input as a span, for the shared scanning helpers.
 */
 D_STATIC
 struct dj_pack_text
-d_imap_internal_input(
+d_internal_input(
     const struct dj_imap_lexer* _lexer
 )
 {
@@ -5570,7 +5568,7 @@ d_imap_internal_input(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_lex_finish(
+d_internal_lex_finish(
     struct dj_imap_lexer*   _lexer,
     struct dj_imap_token*   _token,
     enum dj_imap_token_kind _kind,
@@ -5579,9 +5577,9 @@ d_imap_internal_lex_finish(
 )
 {
     _token->kind     = (int32_t)_kind;
-    _token->text     = d_imap_internal_span(_lexer->data,
-                                            _start,
-                                            _end);
+    _token->text     = d_internal_span(_lexer->data,
+                                       _start,
+                                       _end);
     _lexer->position = _end;
 
     return D_IMAP_OK;
@@ -5600,7 +5598,7 @@ d_imap_internal_lex_finish(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_lex_crlf(
+d_internal_lex_crlf(
     struct dj_imap_lexer* _lexer,
     size_t                _start,
     struct dj_imap_token* _token
@@ -5624,11 +5622,11 @@ d_imap_internal_lex_crlf(
         ++end;
     }
 
-    return d_imap_internal_lex_finish(_lexer,
-                                      _token,
-                                      D_IMAP_TOKEN_CRLF,
-                                      _start,
-                                      end);
+    return d_internal_lex_finish(_lexer,
+                                 _token,
+                                 D_IMAP_TOKEN_CRLF,
+                                 _start,
+                                 end);
 }
 
 /**
@@ -5647,7 +5645,7 @@ d_imap_internal_lex_crlf(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_lex_quoted(
+d_internal_lex_quoted(
     struct dj_imap_lexer* _lexer,
     size_t                _start,
     struct dj_imap_token* _token
@@ -5662,11 +5660,11 @@ d_imap_internal_lex_quoted(
         // the closing quote
         if (c == '"')
         {
-            (void)d_imap_internal_lex_finish(_lexer,
-                                             _token,
-                                             D_IMAP_TOKEN_QUOTED,
-                                             _start + 1,
-                                             i);
+            (void)d_internal_lex_finish(_lexer,
+                                        _token,
+                                        D_IMAP_TOKEN_QUOTED,
+                                        _start + 1,
+                                        i);
             _lexer->position = i + 1;
 
             return D_IMAP_OK;
@@ -5707,7 +5705,7 @@ d_imap_internal_lex_quoted(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_lex_expect(
+d_internal_lex_expect(
     const struct dj_imap_lexer* _lexer,
     size_t*                     _position,
     char                        _c
@@ -5745,19 +5743,19 @@ d_imap_internal_lex_expect(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_lex_literal_head(
+d_internal_lex_literal_head(
     const struct dj_imap_lexer* _lexer,
     size_t*                     _position,
     uint64_t*                   _count,
     uint32_t*                   _flags
 )
 {
-    struct dj_pack_text input = d_imap_internal_input(_lexer);
+    struct dj_pack_text input = d_internal_input(_lexer);
     const size_t        start = *_position + 1;
-    size_t              i     = d_imap_internal_scan(input,
-                                                     start,
-                                                     _lexer->length,
-                                                     d_imap_internal_is_digit);
+    size_t              i     = d_internal_scan(input,
+                                                start,
+                                                _lexer->length,
+                                                d_internal_is_digit);
     enum dj_imap_error  error = D_IMAP_OK;
 
     if (i >= _lexer->length)
@@ -5765,11 +5763,11 @@ d_imap_internal_lex_literal_head(
         return D_IMAP_ERROR_INCOMPLETE;
     }
 
-    error = d_imap_internal_parse_decimal(d_imap_internal_span(_lexer->data,
-                                                               start,
-                                                               i),
-                                          D_IMAP_NUMBER64_MAX,
-                                          _count);
+    error = d_internal_parse_decimal(d_internal_span(_lexer->data,
+                                                     start,
+                                                     i),
+                                     D_IMAP_NUMBER64_MAX,
+                                     _count);
 
     // "+": a literal that waits for no go-ahead
     if ( (error == D_IMAP_OK) &&
@@ -5781,9 +5779,9 @@ d_imap_internal_lex_literal_head(
 
     if (error == D_IMAP_OK)
     {
-        error = d_imap_internal_lex_expect(_lexer,
-                                           &i,
-                                           '}');
+        error = d_internal_lex_expect(_lexer,
+                                      &i,
+                                      '}');
     }
 
     // the line break's CR is optional; its LF is not
@@ -5796,9 +5794,9 @@ d_imap_internal_lex_literal_head(
 
     if (error == D_IMAP_OK)
     {
-        error = d_imap_internal_lex_expect(_lexer,
-                                           &i,
-                                           '\n');
+        error = d_internal_lex_expect(_lexer,
+                                      &i,
+                                      '\n');
     }
 
     if (error == D_IMAP_OK)
@@ -5826,7 +5824,7 @@ d_imap_internal_lex_literal_head(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_lex_literal(
+d_internal_lex_literal(
     struct dj_imap_lexer* _lexer,
     size_t                _start,
     struct dj_imap_token* _token
@@ -5844,10 +5842,10 @@ d_imap_internal_lex_literal(
         ++body;
     }
 
-    error = d_imap_internal_lex_literal_head(_lexer,
-                                             &body,
-                                             &count,
-                                             &_token->flags);
+    error = d_internal_lex_literal_head(_lexer,
+                                        &body,
+                                        &count,
+                                        &_token->flags);
 
     if (error != D_IMAP_OK)
     {
@@ -5857,11 +5855,11 @@ d_imap_internal_lex_literal(
     available      = _lexer->length - body;
     _token->kind   = D_IMAP_TOKEN_LITERAL;
     _token->number = count;
-    _token->text   = d_imap_internal_span(_lexer->data,
-                                          body,
-                                          body + ( (count < available)
-                                                       ? (size_t)count
-                                                       : available ));
+    _token->text   = d_internal_span(_lexer->data,
+                                     body,
+                                     body + ( (count < available)
+                                                  ? (size_t)count
+                                                  : available ));
 
     // the literal's octets not all here yet
     if (available < count)
@@ -5886,7 +5884,7 @@ d_imap_internal_lex_literal(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_lex_flag(
+d_internal_lex_flag(
     struct dj_imap_lexer* _lexer,
     size_t                _start,
     struct dj_imap_token* _token
@@ -5901,31 +5899,31 @@ d_imap_internal_lex_flag(
 
     end = (_lexer->data[_start + 1] == '*')
               ? (_start + 2)
-              : d_imap_internal_scan(d_imap_internal_input(_lexer),
-                                     _start + 1,
-                                     _lexer->length,
-                                     d_imap_internal_is_atom_char);
+              : d_internal_scan(d_internal_input(_lexer),
+                                _start + 1,
+                                _lexer->length,
+                                d_internal_is_atom_char);
 
     if (end == _start + 1)
     {
         return D_IMAP_ERROR_MALFORMED;
     }
 
-    return d_imap_internal_lex_finish(_lexer,
-                                      _token,
-                                      D_IMAP_TOKEN_FLAG,
-                                      _start,
-                                      end);
+    return d_internal_lex_finish(_lexer,
+                                 _token,
+                                 D_IMAP_TOKEN_FLAG,
+                                 _start,
+                                 end);
 }
 
 /*
-d_imap_internal_lex_atom_char
+d_internal_lex_atom_char
   What an atom may hold while lexing: brackets only in astring context, and
 octets above 0x7F always, because some servers send UTF-8 unquoted.
 */
 D_STATIC
 bool
-d_imap_internal_lex_atom_char(
+d_internal_lex_atom_char(
     unsigned char _c,
     uint32_t      _flags
 )
@@ -5938,7 +5936,7 @@ d_imap_internal_lex_atom_char(
     }
 
     return ( (_c >= 0x80) ||
-             (d_imap_internal_is_atom_char(_c)) );
+             (d_internal_is_atom_char(_c)) );
 }
 
 /**
@@ -5957,7 +5955,7 @@ d_imap_internal_lex_atom_char(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_lex_atom(
+d_internal_lex_atom(
     struct dj_imap_lexer* _lexer,
     size_t                _start,
     uint32_t              _flags,
@@ -5969,8 +5967,8 @@ d_imap_internal_lex_atom(
     struct dj_pack_text     text = { 0 };
 
     while ( (end < _lexer->length) &&
-            (d_imap_internal_lex_atom_char((unsigned char)_lexer->data[end],
-                                           _flags)) )
+            (d_internal_lex_atom_char((unsigned char)_lexer->data[end],
+                                      _flags)) )
     {
         ++end;
     }
@@ -5980,14 +5978,14 @@ d_imap_internal_lex_atom(
         return D_IMAP_ERROR_MALFORMED;
     }
 
-    text = d_imap_internal_span(_lexer->data,
-                                _start,
-                                end);
+    text = d_internal_span(_lexer->data,
+                           _start,
+                           end);
 
     // an atom of digits is a number
-    if (d_imap_internal_parse_decimal(text,
-                                      UINT64_MAX,
-                                      &_token->number) == D_IMAP_OK)
+    if (d_internal_parse_decimal(text,
+                                 UINT64_MAX,
+                                 &_token->number) == D_IMAP_OK)
     {
         kind = D_IMAP_TOKEN_NUMBER;
     }
@@ -5997,11 +5995,11 @@ d_imap_internal_lex_atom(
         kind = D_IMAP_TOKEN_NIL;
     }
 
-    return d_imap_internal_lex_finish(_lexer,
-                                      _token,
-                                      kind,
-                                      _start,
-                                      end);
+    return d_internal_lex_finish(_lexer,
+                                 _token,
+                                 kind,
+                                 _start,
+                                 end);
 }
 
 // dj_imap_internal_punctuation_tokens
@@ -6020,14 +6018,14 @@ D_STATIC_ASSERT(D_IMAP_TOKEN_END == 0,
                 "an octet the punctuation table does not name makes END");
 
 /*
-d_imap_internal_punctuation
+d_internal_punctuation
   The token a single punctuation octet makes, or END for an octet that
 starts something longer: one load from the table, then the brackets'
 context.
 */
 D_STATIC
 enum dj_imap_token_kind
-d_imap_internal_punctuation(
+d_internal_punctuation(
     unsigned char _c,
     uint32_t      _flags
 )
@@ -6062,7 +6060,7 @@ d_imap_internal_punctuation(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_lex_dispatch(
+d_internal_lex_dispatch(
     struct dj_imap_lexer* _lexer,
     size_t                _start,
     uint32_t              _flags,
@@ -6074,23 +6072,23 @@ d_imap_internal_lex_dispatch(
     if ( (c == '\r') ||
          (c == '\n') )
     {
-        return d_imap_internal_lex_crlf(_lexer,
-                                        _start,
-                                        _token);
+        return d_internal_lex_crlf(_lexer,
+                                   _start,
+                                   _token);
     }
 
     if (c == '"')
     {
-        return d_imap_internal_lex_quoted(_lexer,
-                                          _start,
-                                          _token);
+        return d_internal_lex_quoted(_lexer,
+                                     _start,
+                                     _token);
     }
 
     if (c == '\\')
     {
-        return d_imap_internal_lex_flag(_lexer,
-                                        _start,
-                                        _token);
+        return d_internal_lex_flag(_lexer,
+                                   _start,
+                                   _token);
     }
 
     // "{", or "~{", opens a literal
@@ -6099,21 +6097,21 @@ d_imap_internal_lex_dispatch(
            (_start + 1 < _lexer->length) &&
            (_lexer->data[_start + 1] == '{') ) )
     {
-        return d_imap_internal_lex_literal(_lexer,
-                                           _start,
-                                           _token);
+        return d_internal_lex_literal(_lexer,
+                                      _start,
+                                      _token);
     }
 
-    return d_imap_internal_lex_atom(_lexer,
-                                    _start,
-                                    _flags,
-                                    _token);
+    return d_internal_lex_atom(_lexer,
+                               _start,
+                               _flags,
+                               _token);
 }
 
 /*
 d_imap_lexer_next
   Skips spaces, then reads the end of input, a punctuation octet, or whatever
-d_imap_internal_lex_dispatch() finds. Every sub-lexer moves the position only
+d_internal_lex_dispatch() finds. Every sub-lexer moves the position only
 on success, so after INCOMPLETE the same lexer can simply be asked again once
 more input is appended to its buffer.
 */
@@ -6136,39 +6134,39 @@ d_imap_lexer_next(
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
 
-    start = d_imap_internal_scan(d_imap_internal_input(_lexer),
-                                 _lexer->position,
-                                 _lexer->length,
-                                 d_imap_internal_is_space);
+    start = d_internal_scan(d_internal_input(_lexer),
+                            _lexer->position,
+                            _lexer->length,
+                            d_internal_is_space);
 
     _token->number = 0;
     _token->flags  = 0;
 
     if (start >= _lexer->length)
     {
-        return d_imap_internal_lex_finish(_lexer,
-                                          _token,
-                                          D_IMAP_TOKEN_END,
-                                          start,
-                                          start);
+        return d_internal_lex_finish(_lexer,
+                                     _token,
+                                     D_IMAP_TOKEN_END,
+                                     start,
+                                     start);
     }
 
-    kind = d_imap_internal_punctuation((unsigned char)_lexer->data[start],
-                                       _flags);
+    kind = d_internal_punctuation((unsigned char)_lexer->data[start],
+                                  _flags);
 
     if (kind != D_IMAP_TOKEN_END)
     {
-        return d_imap_internal_lex_finish(_lexer,
-                                          _token,
-                                          kind,
-                                          start,
-                                          start + 1);
+        return d_internal_lex_finish(_lexer,
+                                     _token,
+                                     kind,
+                                     start,
+                                     start + 1);
     }
 
-    return d_imap_internal_lex_dispatch(_lexer,
-                                        start,
-                                        _flags,
-                                        _token);
+    return d_internal_lex_dispatch(_lexer,
+                                   start,
+                                   _flags,
+                                   _token);
 }
 
 /*
@@ -6186,9 +6184,9 @@ d_imap_lexer_rest(
          (_lexer->data) &&
          (_lexer->position <= _lexer->length) )
     {
-        rest = d_imap_internal_span(_lexer->data,
-                                    _lexer->position,
-                                    _lexer->length);
+        rest = d_internal_span(_lexer->data,
+                               _lexer->position,
+                               _lexer->length);
     }
 
     return rest;
@@ -6233,9 +6231,9 @@ d_imap_string_decode(
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
 
-    return d_imap_internal_emit(_sink,
-                                _token->text.data,
-                                _token->text.length);
+    return d_internal_emit(_sink,
+                           _token->text.data,
+                           _token->text.length);
 }
 
 /*
@@ -6270,12 +6268,12 @@ d_imap_mailbox_decode(
     // without UTF8=ACCEPT, names are modified UTF-7
     if ((_flags & D_IMAP_STRING_UTF8) == 0u)
     {
-        return d_imap_internal_mutf7_decode(_sink,
-                                            _token->text,
-                                            escaped);
+        return d_internal_mutf7_decode(_sink,
+                                       _token->text,
+                                       escaped);
     }
 
-    if (!d_imap_internal_name_is_encodable(_token->text))
+    if (!d_internal_name_is_encodable(_token->text))
     {
         return D_IMAP_ERROR_ENCODING;
     }
@@ -6296,7 +6294,7 @@ d_imap_mailbox_decode(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_list_delimiter(
+d_internal_list_delimiter(
     struct dj_imap_lexer* _lexer,
     int32_t*              _delimiter
 )
@@ -6359,7 +6357,7 @@ d_imap_internal_list_delimiter(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_list_name(
+d_internal_list_name(
     struct dj_imap_lexer* _lexer,
     struct dj_imap_token* _name
 )
@@ -6403,30 +6401,29 @@ d_imap_list_parse(
     enum dj_imap_error                     error = D_IMAP_OK;
 
     if ( (!_entry) ||
-         (!d_imap_internal_text_is_valid(_data)) )
+         (!d_internal_text_is_valid(_data)) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
     }
 
     d_imap_lexer_init(&lexer,
                       _data);
-    error =
-        d_imap_internal_lex_name_list(&lexer,
-                                      dj_imap_internal_mailbox_attribute_names,
-                                      D_IMAP_MAILBOX_ATTRIBUTE_COUNT,
-                                      &entry.attributes,
-                                      &entry.unknown);
+    error = d_internal_lex_name_list(&lexer,
+                                     dj_imap_internal_mailbox_attribute_names,
+                                     D_IMAP_MAILBOX_ATTRIBUTE_COUNT,
+                                     &entry.attributes,
+                                     &entry.unknown);
 
     if (error == D_IMAP_OK)
     {
-        error = d_imap_internal_list_delimiter(&lexer,
-                                               &entry.delimiter);
+        error = d_internal_list_delimiter(&lexer,
+                                          &entry.delimiter);
     }
 
     if (error == D_IMAP_OK)
     {
-        error = d_imap_internal_list_name(&lexer,
-                                          &entry.name);
+        error = d_internal_list_name(&lexer,
+                                     &entry.name);
     }
 
     if (error != D_IMAP_OK)
@@ -6435,12 +6432,11 @@ d_imap_list_parse(
     }
 
     rest           = d_imap_lexer_rest(&lexer);
-    entry.extended = d_imap_internal_rest(rest,
-                                          d_imap_internal_scan(
-                                              rest,
-                                              0,
-                                              rest.length,
-                                              d_imap_internal_is_space));
+    entry.extended = d_internal_rest(rest,
+                                     d_internal_scan(rest,
+                                                     0,
+                                                     rest.length,
+                                                     d_internal_is_space));
     *_entry        = entry;
 
     return D_IMAP_OK;
@@ -6459,7 +6455,7 @@ d_imap_list_parse(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_search_modseq(
+d_internal_search_modseq(
     struct dj_imap_lexer* _lexer,
     uint64_t*             _modseq
 )
@@ -6493,7 +6489,7 @@ d_imap_internal_search_modseq(
 
     *_modseq = value.number;
 
-    return d_imap_internal_expect_line_end(_lexer);
+    return d_internal_expect_line_end(_lexer);
 }
 
 /**
@@ -6515,7 +6511,7 @@ d_imap_internal_search_modseq(
  */
 D_STATIC
 enum dj_imap_error
-d_imap_internal_search_numbers(
+d_internal_search_numbers(
     struct dj_imap_lexer* _lexer,
     uint32_t*             _ids,
     size_t                _capacity,
@@ -6544,8 +6540,8 @@ d_imap_internal_search_numbers(
         // a MODSEQ in parentheses ends the list
         if (token.kind == D_IMAP_TOKEN_LPAREN)
         {
-            return d_imap_internal_search_modseq(_lexer,
-                                                 _modseq);
+            return d_internal_search_modseq(_lexer,
+                                            _modseq);
         }
 
         if (token.kind != D_IMAP_TOKEN_NUMBER)
@@ -6588,7 +6584,7 @@ d_imap_search_parse(
     enum dj_imap_error   error  = D_IMAP_OK;
 
     if ( (!_count) ||
-         (!d_imap_internal_text_is_valid(_data)) ||
+         (!d_internal_text_is_valid(_data)) ||
          ( (!_ids) &&
            (_capacity != 0) ) )
     {
@@ -6597,11 +6593,11 @@ d_imap_search_parse(
 
     d_imap_lexer_init(&lexer,
                       _data);
-    error = d_imap_internal_search_numbers(&lexer,
-                                           _ids,
-                                           _capacity,
-                                           &count,
-                                           &modseq);
+    error = d_internal_search_numbers(&lexer,
+                                      _ids,
+                                      _capacity,
+                                      &count,
+                                      &modseq);
 
     if (error != D_IMAP_OK)
     {

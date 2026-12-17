@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_listing_unix.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // corresponding header
 // std
@@ -65,13 +65,13 @@ struct dj_ftp_internal_columns
 //==============================================================================
 
 /*
-d_ftp_internal_month
+d_internal_month
   File-local: the month (1-12) a three-letter English abbreviation names,
 case-insensitively, or 0.
 */
 D_STATIC
 unsigned
-d_ftp_internal_month(
+d_internal_month(
     struct dj_pack_text _token
 )
 {
@@ -95,13 +95,13 @@ d_ftp_internal_month(
 }
 
 /*
-d_ftp_internal_unix_type
+d_internal_unix_type
   File-local: reads the file-type character opening a permission field.
 Block and character devices, pipes, sockets, and Solaris doors are OTHER.
 */
 D_STATIC
 bool
-d_ftp_internal_unix_type(
+d_internal_unix_type(
     char                    _character,
     enum dj_ftp_entry_type* _out_type
 )
@@ -140,7 +140,7 @@ d_ftp_internal_unix_type(
 }
 
 /*
-d_ftp_internal_unix_bits
+d_internal_unix_bits
   File-local: reads the nine permission characters, three per class, into
 mode bits. Each position has its own alphabet: r, w, x, s, and t grant the
 permission itself, and s, S, t, and T set their class's special bit -
@@ -148,7 +148,7 @@ setuid, setgid, or sticky - as does l, setgid as mandatory locking.
 */
 D_STATIC
 bool
-d_ftp_internal_unix_bits(
+d_internal_unix_bits(
     const char* _characters,
     uint32_t*   _out_mode
 )
@@ -234,10 +234,10 @@ d_ftp_internal_unix_mode(
     }
 
     // the file-type character, then the nine permissions
-    if ( (!d_ftp_internal_unix_type(_field.data[0],
-                                    &type)) ||
-         (!d_ftp_internal_unix_bits(_field.data + 1,
-                                    &mode)) )
+    if ( (!d_internal_unix_type(_field.data[0],
+                                &type)) ||
+         (!d_internal_unix_bits(_field.data + 1,
+                                &mode)) )
     {
         return false;
     }
@@ -249,12 +249,12 @@ d_ftp_internal_unix_mode(
 }
 
 /*
-d_ftp_internal_read_iso_date
+d_internal_read_iso_date
   File-local: reads "YYYY-MM-DD" into the date; writes nothing on failure.
 */
 D_STATIC
 bool
-d_ftp_internal_read_iso_date(
+d_internal_read_iso_date(
     struct dj_pack_text _token,
     struct dj_ftp_time* _time
 )
@@ -290,14 +290,14 @@ d_ftp_internal_read_iso_date(
 }
 
 /*
-d_ftp_internal_unix_calendar
+d_internal_unix_calendar
   File-local: reads "Mon DD" from the tokens `_first` and `_next`, then the
 token after `_second_end`: a four-digit year, or a time of day, which leaves
-the year for d_ftp_internal_place_year().
+the year for d_internal_place_year().
 */
 D_STATIC
 bool
-d_ftp_internal_unix_calendar(
+d_internal_unix_calendar(
     struct dj_pack_text          _line,
     struct dj_pack_text          _first,
     struct dj_pack_text          _next,
@@ -306,7 +306,7 @@ d_ftp_internal_unix_calendar(
 )
 {
     const struct dj_ftp_time  empty     = { 0u, 0u, 0u, 0u, 0u, 0u, 0u };
-    const unsigned            month     = d_ftp_internal_month(_first);
+    const unsigned            month     = d_internal_month(_first);
     const size_t              third     =
         d_ftp_internal_skip_blanks(_line,
                                    _second_end);
@@ -352,14 +352,14 @@ d_ftp_internal_unix_calendar(
 }
 
 /*
-d_ftp_internal_place_year
+d_internal_place_year
   File-local: gives a year-less date the year of `_now`, or the year before
 when that would put it more than a day ahead: listings drop the year only
 for recent dates, and a day of slack absorbs clocks and time zones.
 */
 D_STATIC
 void
-d_ftp_internal_place_year(
+d_internal_place_year(
     const struct dj_ftp_time* _now,
     struct dj_ftp_time*       _time
 )
@@ -378,7 +378,7 @@ d_ftp_internal_place_year(
 }
 
 /*
-d_ftp_internal_unix_date
+d_internal_unix_date
   File-local: tries to read a date at `_position`: "YYYY-MM-DD HH:MM", "Mon DD
 HH:MM", or "Mon DD YYYY". A year-less date takes its year from `_now`; with
 no valid `_now` the date is consumed but left unknown. `_out` changes only
@@ -386,7 +386,7 @@ when a date is recorded.
 */
 D_STATIC
 bool
-d_ftp_internal_unix_date(
+d_internal_unix_date(
     struct dj_pack_text       _line,
     size_t                    _position,
     const struct dj_ftp_time* _now,
@@ -415,15 +415,15 @@ d_ftp_internal_unix_date(
         { { 0u, 0u, 0u, 0u, 0u, 0u, 0u }, true, true, second_end };
 
     // ISO, or else "Mon DD" and a year or a time of day
-    if ( ( (!d_ftp_internal_read_iso_date(first,
-                                          &date.time))  ||
+    if ( ( (!d_internal_read_iso_date(first,
+                                      &date.time))  ||
            (!d_ftp_internal_read_clock(next,
                                        &date.time)) )   &&
-         (!d_ftp_internal_unix_calendar(_line,
-                                        first,
-                                        next,
-                                        second_end,
-                                        &date)) )
+         (!d_internal_unix_calendar(_line,
+                                    first,
+                                    next,
+                                    second_end,
+                                    &date)) )
     {
         return false;
     }
@@ -438,8 +438,8 @@ d_ftp_internal_unix_date(
             return true;
         }
 
-        d_ftp_internal_place_year(_now,
-                                  &date.time);
+        d_internal_place_year(_now,
+                              &date.time);
     }
 
     // a date that cannot exist is not a date
@@ -456,13 +456,13 @@ d_ftp_internal_unix_date(
 }
 
 /*
-d_ftp_internal_split_link
+d_internal_split_link
   File-local: splits a symbolic link's name at the first " -> ", moving what
 follows into the link target.
 */
 D_STATIC
 void
-d_ftp_internal_split_link(
+d_internal_split_link(
     struct dj_ftp_entry* _entry
 )
 {
@@ -488,7 +488,7 @@ d_ftp_internal_split_link(
 }
 
 /*
-d_ftp_internal_unix_fields
+d_internal_unix_fields
   File-local: reads the fields between the permissions and the date, from the
 right: a size (or a device's "major, minor", which is no size), then an owner
 and a group after an optional link count. Servers omit the link count or the
@@ -496,7 +496,7 @@ group often enough that position from the left cannot be trusted.
 */
 D_STATIC
 void
-d_ftp_internal_unix_fields(
+d_internal_unix_fields(
     const struct dj_pack_text _fields[],
     size_t                    _count,
     struct dj_ftp_entry*      _out
@@ -555,7 +555,7 @@ d_ftp_internal_unix_fields(
 }
 
 /*
-d_ftp_internal_unix_columns
+d_internal_unix_columns
   File-local: collects fields from `_position` until one begins a date,
 which is recorded in `_out`, so the variable middle columns never need
 counting. Fails when the line runs out first, or when more than six fields
@@ -563,7 +563,7 @@ come before a date.
 */
 D_STATIC
 bool
-d_ftp_internal_unix_columns(
+d_internal_unix_columns(
     struct dj_pack_text             _line,
     size_t                          _position,
     const struct dj_ftp_time*       _now,
@@ -579,11 +579,11 @@ d_ftp_internal_unix_columns(
 
         // the line ran out before any date, or a date here ends the fields
         if ( (position >= _line.length)                          ||
-             (d_ftp_internal_unix_date(_line,
-                                       position,
-                                       _now,
-                                       _out,
-                                       &_columns->date_end)) )
+             (d_internal_unix_date(_line,
+                                   position,
+                                   _now,
+                                   _out,
+                                   &_columns->date_end)) )
         {
             return (position < _line.length);
         }
@@ -636,11 +636,11 @@ d_ftp_internal_parse_unix(
     if ( (!d_ftp_internal_unix_mode(mode_field,
                                     &type,
                                     &mode))            ||
-         (!d_ftp_internal_unix_columns(_line,
-                                       mode_end,
-                                       _now,
-                                       _out,
-                                       &columns)) )
+         (!d_internal_unix_columns(_line,
+                                   mode_end,
+                                   _now,
+                                   _out,
+                                   &columns)) )
     {
         return D_FTP_LINE_MALFORMED;
     }
@@ -664,12 +664,12 @@ d_ftp_internal_parse_unix(
     // a symbolic link names its target after " -> "
     if (type == D_FTP_ENTRY_SYMLINK)
     {
-        d_ftp_internal_split_link(_out);
+        d_internal_split_link(_out);
     }
 
-    d_ftp_internal_unix_fields(columns.fields,
-                               columns.count,
-                               _out);
+    d_internal_unix_fields(columns.fields,
+                           columns.count,
+                           _out);
 
     return D_FTP_LINE_ENTRY;
 }

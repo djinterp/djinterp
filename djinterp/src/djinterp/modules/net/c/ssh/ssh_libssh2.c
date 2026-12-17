@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_libssh2.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_libssh2.h"  // corresponding header
 // std
@@ -75,13 +75,13 @@ struct dj_ssh_internal_libssh2_channel
 #if defined(LIBSSH2_ERROR_KEYFILE_AUTH_FAILED)
 
 /*
-d_ssh_internal_libssh2_is_key_error
+d_internal_libssh2_is_key_error
   File-local: whether libssh2 reports a key file it could not load or
 decrypt, which newer releases tell apart.
 */
 D_STATIC
 bool
-d_ssh_internal_libssh2_is_key_error(
+d_internal_libssh2_is_key_error(
     int _code
 )
 {
@@ -92,13 +92,13 @@ d_ssh_internal_libssh2_is_key_error(
 #else
 
 /*
-d_ssh_internal_libssh2_is_key_error
+d_internal_libssh2_is_key_error
   File-local: whether libssh2 reports a key file it could not load; older
 releases have one code for every such failure.
 */
 D_STATIC
 bool
-d_ssh_internal_libssh2_is_key_error(
+d_internal_libssh2_is_key_error(
     int _code
 )
 {
@@ -108,19 +108,19 @@ d_ssh_internal_libssh2_is_key_error(
 #endif
 
 /*
-d_ssh_internal_libssh2_map
+d_internal_libssh2_map
   File-local: translates a libssh2 error code. Codes not named here, which
 later libssh2 releases may add, read as protocol failures: fatal, and so on
 the safe side. Every named code exists in libssh2 1.9.0.
 */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_map(
+d_internal_libssh2_map(
     int _code
 )
 {
     // the several ways a key fails to load are one error to net
-    if (d_ssh_internal_libssh2_is_key_error(_code))
+    if (d_internal_libssh2_is_key_error(_code))
     {
         return D_SSH_ERROR_KEY;
     }
@@ -197,7 +197,7 @@ d_ssh_internal_libssh2_map(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_fail(
+d_internal_libssh2_fail(
     struct dj_ssh_internal_libssh2* _engine,
     int                             _code
 )
@@ -229,17 +229,17 @@ d_ssh_internal_libssh2_fail(
         _engine->detail = "libssh2 reported a failure";
     }
 
-    return d_ssh_internal_libssh2_map(_code);
+    return d_internal_libssh2_map(_code);
 }
 
 /*
-d_ssh_internal_libssh2_length
+d_internal_libssh2_length
   File-local: a string's length as the unsigned int libssh2 takes, or false
 if it does not fit one.
 */
 D_STATIC
 bool
-d_ssh_internal_libssh2_length(
+d_internal_libssh2_length(
     const char*   _text,
     unsigned int* _length
 )
@@ -272,7 +272,7 @@ d_ssh_internal_libssh2_length(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_prefer(
+d_internal_libssh2_prefer(
     struct dj_ssh_internal_libssh2* _engine,
     int                             _method,
     const char*                     _list
@@ -289,8 +289,8 @@ d_ssh_internal_libssh2_prefer(
                                                  _list);
 
     return (code == 0) ? D_SSH_OK
-                       : d_ssh_internal_libssh2_fail(_engine,
-                                                     code);
+                       : d_internal_libssh2_fail(_engine,
+                                                 code);
 }
 
 // dj_ssh_internal_libssh2_markers
@@ -322,15 +322,15 @@ D_STATIC const char* const dj_ssh_internal_libssh2_markers[2] =
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_prefer_kex(
+d_internal_libssh2_prefer_kex(
     struct dj_ssh_internal_libssh2* _engine,
     const char*                     _list
 )
 {
     enum dj_ssh_error status =
-        d_ssh_internal_libssh2_prefer(_engine,
-                                      LIBSSH2_METHOD_KEX,
-                                      _list);
+        d_internal_libssh2_prefer(_engine,
+                                  LIBSSH2_METHOD_KEX,
+                                  _list);
 
     if ( (status != D_SSH_OK) ||
          (!_list) )
@@ -386,9 +386,9 @@ d_ssh_internal_libssh2_prefer_kex(
         }
     }
 
-    status = d_ssh_internal_libssh2_prefer(_engine,
-                                           LIBSSH2_METHOD_KEX,
-                                           list);
+    status = d_internal_libssh2_prefer(_engine,
+                                       LIBSSH2_METHOD_KEX,
+                                       list);
     free(list);
 
     return status;
@@ -406,7 +406,7 @@ d_ssh_internal_libssh2_prefer_kex(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_prefer_all(
+d_internal_libssh2_prefer_all(
     struct dj_ssh_internal_libssh2* _engine,
     const struct dj_ssh_algorithms* _algorithms
 )
@@ -422,8 +422,8 @@ d_ssh_internal_libssh2_prefer_all(
                                      _algorithms->macs,
                                      _algorithms->macs };
     enum dj_ssh_error status     =
-        d_ssh_internal_libssh2_prefer_kex(_engine,
-                                          _algorithms->kex);
+        d_internal_libssh2_prefer_kex(_engine,
+                                      _algorithms->kex);
 
     // one preference at a time, until one is refused
     for (size_t i = 0;
@@ -431,9 +431,9 @@ d_ssh_internal_libssh2_prefer_all(
            (status == D_SSH_OK) );
          i++)
     {
-        status = d_ssh_internal_libssh2_prefer(_engine,
-                                               methods[i],
-                                               lists[i]);
+        status = d_internal_libssh2_prefer(_engine,
+                                           methods[i],
+                                           lists[i]);
     }
 
     return status;
@@ -453,7 +453,7 @@ d_ssh_internal_libssh2_prefer_all(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_create(
+d_internal_libssh2_create(
     const struct dj_ssh_algorithms* _algorithms,
     unsigned int                    _timeout_ms,
     void**                          _handle
@@ -487,9 +487,8 @@ d_ssh_internal_libssh2_create(
     libssh2_session_set_timeout(engine->session,
                                 (long)_timeout_ms);
 
-    const enum dj_ssh_error status =
-        d_ssh_internal_libssh2_prefer_all(engine,
-                                          _algorithms);
+    const enum dj_ssh_error status = d_internal_libssh2_prefer_all(engine,
+                                                                   _algorithms);
 
     if (status != D_SSH_OK)
     {
@@ -517,7 +516,7 @@ d_ssh_internal_libssh2_create(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_handshake(
+d_internal_libssh2_handshake(
     void*         _handle,
     dj_ssh_socket _socket
 )
@@ -534,8 +533,8 @@ d_ssh_internal_libssh2_handshake(
     }
 
     const enum dj_ssh_error status =
-        d_ssh_internal_libssh2_fail(engine,
-                                    code);
+        d_internal_libssh2_fail(engine,
+                                code);
 
     // a broken link is the link's failure, not the handshake's
     if ( (status == D_SSH_ERROR_TRANSPORT) ||
@@ -560,7 +559,7 @@ d_ssh_internal_libssh2_handshake(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_host_key(
+d_internal_libssh2_host_key(
     void*                 _handle,
     const unsigned char** _key,
     size_t*               _size
@@ -607,7 +606,7 @@ d_ssh_internal_libssh2_host_key(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_auth_methods(
+d_internal_libssh2_auth_methods(
     void*        _handle,
     const char*  _user,
     const char** _methods
@@ -624,8 +623,8 @@ d_ssh_internal_libssh2_auth_methods(
         return D_SSH_OK;
     }
 
-    if (!d_ssh_internal_libssh2_length(_user,
-                                       &length))
+    if (!d_internal_libssh2_length(_user,
+                                   &length))
     {
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
@@ -660,9 +659,8 @@ d_ssh_internal_libssh2_auth_methods(
         return D_SSH_OK;
     }
 
-    return d_ssh_internal_libssh2_fail(engine,
-                                       libssh2_session_last_errno(
-                                           engine->session));
+    return d_internal_libssh2_fail(engine,
+                                   libssh2_session_last_errno(engine->session));
 }
 
 /**
@@ -678,7 +676,7 @@ d_ssh_internal_libssh2_auth_methods(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_auth_password(
+d_internal_libssh2_auth_password(
     void*       _handle,
     const char* _user,
     const char* _password
@@ -688,10 +686,10 @@ d_ssh_internal_libssh2_auth_password(
     unsigned int                          user_length     = 0;
     unsigned int                          password_length = 0;
 
-    if ( (!d_ssh_internal_libssh2_length(_user,
-                                         &user_length)) ||
-         (!d_ssh_internal_libssh2_length(_password,
-                                         &password_length)) )
+    if ( (!d_internal_libssh2_length(_user,
+                                     &user_length)) ||
+         (!d_internal_libssh2_length(_password,
+                                     &password_length)) )
     {
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
@@ -704,8 +702,8 @@ d_ssh_internal_libssh2_auth_password(
                                                   NULL);
 
     return (code == 0) ? D_SSH_OK
-                       : d_ssh_internal_libssh2_fail(engine,
-                                                     code);
+                       : d_internal_libssh2_fail(engine,
+                                                 code);
 }
 
 /**
@@ -724,7 +722,7 @@ d_ssh_internal_libssh2_auth_password(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_auth_key_file(
+d_internal_libssh2_auth_key_file(
     void*       _handle,
     const char* _user,
     const char* _public_key,
@@ -735,8 +733,8 @@ d_ssh_internal_libssh2_auth_key_file(
     struct dj_ssh_internal_libssh2* const engine = _handle;
     unsigned int                          length = 0;
 
-    if (!d_ssh_internal_libssh2_length(_user,
-                                       &length))
+    if (!d_internal_libssh2_length(_user,
+                                   &length))
     {
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
@@ -751,8 +749,8 @@ d_ssh_internal_libssh2_auth_key_file(
                                                              : "");
 
     return (code == 0) ? D_SSH_OK
-                       : d_ssh_internal_libssh2_fail(engine,
-                                                     code);
+                       : d_internal_libssh2_fail(engine,
+                                                 code);
 }
 
 /**
@@ -769,7 +767,7 @@ d_ssh_internal_libssh2_auth_key_file(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_try_identities(
+d_internal_libssh2_try_identities(
     struct dj_ssh_internal_libssh2* _engine,
     LIBSSH2_AGENT*                  _agent,
     const char*                     _user
@@ -796,8 +794,8 @@ d_ssh_internal_libssh2_try_identities(
         if (next < 0)
         {
             const enum dj_ssh_error error =
-                d_ssh_internal_libssh2_fail(_engine,
-                                            next);
+                d_internal_libssh2_fail(_engine,
+                                        next);
 
             return (d_ssh_internal_is_fatal(error)) ? error : status;
         }
@@ -812,8 +810,8 @@ d_ssh_internal_libssh2_try_identities(
             return D_SSH_OK;
         }
 
-        status = d_ssh_internal_libssh2_fail(_engine,
-                                             code);
+        status = d_internal_libssh2_fail(_engine,
+                                         code);
 
         if (d_ssh_internal_is_fatal(status))
         {
@@ -841,7 +839,7 @@ d_ssh_internal_libssh2_try_identities(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_auth_agent(
+d_internal_libssh2_auth_agent(
     void*       _handle,
     const char* _user
 )
@@ -852,8 +850,8 @@ d_ssh_internal_libssh2_auth_agent(
 
     if (!agent)
     {
-        return d_ssh_internal_libssh2_fail(engine,
-                                           LIBSSH2_ERROR_ALLOC);
+        return d_internal_libssh2_fail(engine,
+                                       LIBSSH2_ERROR_ALLOC);
     }
 
     enum dj_ssh_error status = D_SSH_ERROR_UNSUPPORTED;
@@ -862,9 +860,9 @@ d_ssh_internal_libssh2_auth_agent(
     if ( (libssh2_agent_connect(agent) == 0) &&
          (libssh2_agent_list_identities(agent) == 0) )
     {
-        status = d_ssh_internal_libssh2_try_identities(engine,
-                                                       agent,
-                                                       _user);
+        status = d_internal_libssh2_try_identities(engine,
+                                                   agent,
+                                                   _user);
         (void)libssh2_agent_disconnect(agent);
     }
     else
@@ -878,7 +876,7 @@ d_ssh_internal_libssh2_auth_agent(
 }
 
 /*
-d_ssh_internal_libssh2_answer
+d_internal_libssh2_answer
   File-local: answers one keyboard-interactive prompt. The prompt is copied
 into a terminated string for the engine's prompt function, and the answer
 is handed to libssh2 in a malloc'd copy - which libssh2 frees with the
@@ -887,7 +885,7 @@ Returns false if the prompt went unanswered.
 */
 D_STATIC
 bool
-d_ssh_internal_libssh2_answer(
+d_internal_libssh2_answer(
     struct dj_ssh_internal_libssh2*       _engine,
     const LIBSSH2_USERAUTH_KBDINT_PROMPT* _prompt,
     LIBSSH2_USERAUTH_KBDINT_RESPONSE*     _response
@@ -942,14 +940,14 @@ d_ssh_internal_libssh2_answer(
 }
 
 /*
-d_ssh_internal_libssh2_respond
+d_internal_libssh2_respond
   File-local: libssh2's keyboard-interactive callback. Every response starts
 out empty, so a prompt left unanswered, and every one after it, reaches the
 server empty, and the server refuses.
 */
 D_STATIC
 void
-d_ssh_internal_libssh2_respond(
+d_internal_libssh2_respond(
     const char*                           _name,
     int                                   _name_length,
     const char*                           _instruction,
@@ -984,9 +982,9 @@ d_ssh_internal_libssh2_respond(
     for (int i = 0; i < _count; i++)
     {
         const bool answered =
-            d_ssh_internal_libssh2_answer(engine,
-                                          &_prompts[i],
-                                          &_responses[i]);
+            d_internal_libssh2_answer(engine,
+                                      &_prompts[i],
+                                      &_responses[i]);
 
         if (!answered)
         {
@@ -1011,7 +1009,7 @@ d_ssh_internal_libssh2_respond(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_auth_interactive(
+d_internal_libssh2_auth_interactive(
     void*         _handle,
     const char*   _user,
     fn_ssh_prompt _prompt,
@@ -1021,8 +1019,8 @@ d_ssh_internal_libssh2_auth_interactive(
     struct dj_ssh_internal_libssh2* const engine = _handle;
     unsigned int                          length = 0;
 
-    if (!d_ssh_internal_libssh2_length(_user,
-                                       &length))
+    if (!d_internal_libssh2_length(_user,
+                                   &length))
     {
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
@@ -1031,18 +1029,17 @@ d_ssh_internal_libssh2_auth_interactive(
     engine->prompt_context = _context;
 
     const int code =
-        libssh2_userauth_keyboard_interactive_ex(
-            engine->session,
-            _user,
-            length,
-            d_ssh_internal_libssh2_respond);
+        libssh2_userauth_keyboard_interactive_ex(engine->session,
+                                                 _user,
+                                                 length,
+                                                 d_internal_libssh2_respond);
 
     engine->prompt         = NULL;
     engine->prompt_context = NULL;
 
     return (code == 0) ? D_SSH_OK
-                       : d_ssh_internal_libssh2_fail(engine,
-                                                     code);
+                       : d_internal_libssh2_fail(engine,
+                                                 code);
 }
 
 /**
@@ -1061,7 +1058,7 @@ d_ssh_internal_libssh2_auth_interactive(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_channel_open(
+d_internal_libssh2_channel_open(
     void*        _handle,
     const char*  _host,
     unsigned int _port,
@@ -1079,8 +1076,8 @@ d_ssh_internal_libssh2_channel_open(
 
     if (!channel)
     {
-        return d_ssh_internal_libssh2_fail(engine,
-                                           libssh2_session_last_errno(
+        return d_internal_libssh2_fail(engine,
+                                       libssh2_session_last_errno(
                                                engine->session));
     }
 
@@ -1125,7 +1122,7 @@ d_ssh_internal_libssh2_channel_open(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_channel_request(
+d_internal_libssh2_channel_request(
     void*       _channel,
     const char* _type,
     const char* _value
@@ -1135,10 +1132,10 @@ d_ssh_internal_libssh2_channel_request(
     unsigned int                                  type_length  = 0;
     unsigned int                                  value_length = 0;
 
-    if ( (!d_ssh_internal_libssh2_length(_type,
-                                         &type_length)) ||
-         (!d_ssh_internal_libssh2_length(_value,
-                                         &value_length)) )
+    if ( (!d_internal_libssh2_length(_type,
+                                     &type_length)) ||
+         (!d_internal_libssh2_length(_value,
+                                     &value_length)) )
     {
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
@@ -1150,8 +1147,8 @@ d_ssh_internal_libssh2_channel_request(
                                                      value_length);
 
     return (code == 0) ? D_SSH_OK
-                       : d_ssh_internal_libssh2_fail(wrapper->engine,
-                                                     code);
+                       : d_internal_libssh2_fail(wrapper->engine,
+                                                 code);
 }
 
 /**
@@ -1168,7 +1165,7 @@ d_ssh_internal_libssh2_channel_request(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_channel_pty(
+d_internal_libssh2_channel_pty(
     void*        _channel,
     const char*  _term,
     unsigned int _columns,
@@ -1178,8 +1175,8 @@ d_ssh_internal_libssh2_channel_pty(
     struct dj_ssh_internal_libssh2_channel* const wrapper = _channel;
     unsigned int                                  length  = 0;
 
-    if ( (!d_ssh_internal_libssh2_length(_term,
-                                         &length)) ||
+    if ( (!d_internal_libssh2_length(_term,
+                                     &length)) ||
          (_columns > (unsigned int)INT_MAX)        ||
          (_rows > (unsigned int)INT_MAX) )
     {
@@ -1197,8 +1194,8 @@ d_ssh_internal_libssh2_channel_pty(
                                                     0);
 
     return (code == 0) ? D_SSH_OK
-                       : d_ssh_internal_libssh2_fail(wrapper->engine,
-                                                     code);
+                       : d_internal_libssh2_fail(wrapper->engine,
+                                                 code);
 }
 
 /**
@@ -1216,7 +1213,7 @@ d_ssh_internal_libssh2_channel_pty(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_channel_read(
+d_internal_libssh2_channel_read(
     void*              _channel,
     enum dj_ssh_stream _stream,
     void*              _buffer,
@@ -1249,8 +1246,8 @@ d_ssh_internal_libssh2_channel_read(
         return D_SSH_ERROR_CLOSED;
     }
 
-    return d_ssh_internal_libssh2_fail(wrapper->engine,
-                                       (int)got);
+    return d_internal_libssh2_fail(wrapper->engine,
+                                   (int)got);
 }
 
 /**
@@ -1268,7 +1265,7 @@ d_ssh_internal_libssh2_channel_read(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_channel_write(
+d_internal_libssh2_channel_write(
     void*       _channel,
     const void* _data,
     size_t      _size,
@@ -1297,8 +1294,8 @@ d_ssh_internal_libssh2_channel_write(
         return D_SSH_ERROR_TRANSPORT;
     }
 
-    return d_ssh_internal_libssh2_fail(wrapper->engine,
-                                       (int)put);
+    return d_internal_libssh2_fail(wrapper->engine,
+                                   (int)put);
 }
 
 /**
@@ -1311,7 +1308,7 @@ d_ssh_internal_libssh2_channel_write(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_channel_send_eof(
+d_internal_libssh2_channel_send_eof(
     void* _channel
 )
 {
@@ -1320,8 +1317,8 @@ d_ssh_internal_libssh2_channel_send_eof(
         libssh2_channel_send_eof(wrapper->channel);
 
     return (code == 0) ? D_SSH_OK
-                       : d_ssh_internal_libssh2_fail(wrapper->engine,
-                                                     code);
+                       : d_internal_libssh2_fail(wrapper->engine,
+                                                 code);
 }
 
 /**
@@ -1338,7 +1335,7 @@ d_ssh_internal_libssh2_channel_send_eof(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_channel_close(
+d_internal_libssh2_channel_close(
     void* _channel,
     int*  _exit_status
 )
@@ -1357,8 +1354,8 @@ d_ssh_internal_libssh2_channel_close(
     *_exit_status = libssh2_channel_get_exit_status(wrapper->channel);
 
     return (code == 0) ? D_SSH_OK
-                       : d_ssh_internal_libssh2_fail(wrapper->engine,
-                                                     code);
+                       : d_internal_libssh2_fail(wrapper->engine,
+                                                 code);
 }
 
 /**
@@ -1371,7 +1368,7 @@ d_ssh_internal_libssh2_channel_close(
  */
 D_STATIC
 void
-d_ssh_internal_libssh2_channel_free(
+d_internal_libssh2_channel_free(
     void* _channel
 )
 {
@@ -1408,7 +1405,7 @@ d_ssh_internal_libssh2_channel_free(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_libssh2_disconnect(
+d_internal_libssh2_disconnect(
     void*       _handle,
     const char* _reason
 )
@@ -1421,17 +1418,17 @@ d_ssh_internal_libssh2_disconnect(
                                       "");
 
     return (code == 0) ? D_SSH_OK
-                       : d_ssh_internal_libssh2_fail(engine,
-                                                     code);
+                       : d_internal_libssh2_fail(engine,
+                                                 code);
 }
 
 /*
-d_ssh_internal_libssh2_detail
-  The last failure's description, kept by d_ssh_internal_libssh2_fail.
+d_internal_libssh2_detail
+  The last failure's description, kept by d_internal_libssh2_fail.
 */
 D_STATIC
 const char*
-d_ssh_internal_libssh2_detail(
+d_internal_libssh2_detail(
     void* _handle
 )
 {
@@ -1451,7 +1448,7 @@ d_ssh_internal_libssh2_detail(
  */
 D_STATIC
 void
-d_ssh_internal_libssh2_destroy(
+d_internal_libssh2_destroy(
     void* _handle
 )
 {
@@ -1480,25 +1477,25 @@ d_ssh_internal_libssh2_destroy(
 D_STATIC const struct dj_ssh_engine_vtable dj_ssh_internal_libssh2_vtable =
 {
     .name             = "libssh2",
-    .create           = d_ssh_internal_libssh2_create,
-    .handshake        = d_ssh_internal_libssh2_handshake,
-    .host_key         = d_ssh_internal_libssh2_host_key,
-    .auth_methods     = d_ssh_internal_libssh2_auth_methods,
-    .auth_password    = d_ssh_internal_libssh2_auth_password,
-    .auth_key_file    = d_ssh_internal_libssh2_auth_key_file,
-    .auth_agent       = d_ssh_internal_libssh2_auth_agent,
-    .auth_interactive = d_ssh_internal_libssh2_auth_interactive,
-    .channel_open     = d_ssh_internal_libssh2_channel_open,
-    .channel_request  = d_ssh_internal_libssh2_channel_request,
-    .channel_pty      = d_ssh_internal_libssh2_channel_pty,
-    .channel_read     = d_ssh_internal_libssh2_channel_read,
-    .channel_write    = d_ssh_internal_libssh2_channel_write,
-    .channel_send_eof = d_ssh_internal_libssh2_channel_send_eof,
-    .channel_close    = d_ssh_internal_libssh2_channel_close,
-    .channel_free     = d_ssh_internal_libssh2_channel_free,
-    .disconnect       = d_ssh_internal_libssh2_disconnect,
-    .detail           = d_ssh_internal_libssh2_detail,
-    .destroy          = d_ssh_internal_libssh2_destroy
+    .create           = d_internal_libssh2_create,
+    .handshake        = d_internal_libssh2_handshake,
+    .host_key         = d_internal_libssh2_host_key,
+    .auth_methods     = d_internal_libssh2_auth_methods,
+    .auth_password    = d_internal_libssh2_auth_password,
+    .auth_key_file    = d_internal_libssh2_auth_key_file,
+    .auth_agent       = d_internal_libssh2_auth_agent,
+    .auth_interactive = d_internal_libssh2_auth_interactive,
+    .channel_open     = d_internal_libssh2_channel_open,
+    .channel_request  = d_internal_libssh2_channel_request,
+    .channel_pty      = d_internal_libssh2_channel_pty,
+    .channel_read     = d_internal_libssh2_channel_read,
+    .channel_write    = d_internal_libssh2_channel_write,
+    .channel_send_eof = d_internal_libssh2_channel_send_eof,
+    .channel_close    = d_internal_libssh2_channel_close,
+    .channel_free     = d_internal_libssh2_channel_free,
+    .disconnect       = d_internal_libssh2_disconnect,
+    .detail           = d_internal_libssh2_detail,
+    .destroy          = d_internal_libssh2_destroy
 };
 
 /*

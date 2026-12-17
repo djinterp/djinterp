@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_auth.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_auth.h"  // corresponding header
 // std
@@ -35,13 +35,13 @@ struct dj_ssh_internal_password
 };
 
 /*
-d_ssh_internal_answer_password
+d_internal_answer_password
   File-local: answers each prompt that hides its input with the password, and
 declines any that echoes, which is asking for something else.
 */
 D_STATIC
 bool
-d_ssh_internal_answer_password(
+d_internal_answer_password(
     void*       _context,
     const char* _prompt,
     bool        _echo,
@@ -77,13 +77,13 @@ d_ssh_internal_answer_password(
 }
 
 /*
-d_ssh_internal_final
+d_internal_final
   File-local: whether an attempt ends authentication: it succeeded, or it
 broke the session.
 */
 D_STATIC
 bool
-d_ssh_internal_final(
+d_internal_final(
     enum dj_ssh_error _status
 )
 {
@@ -106,7 +106,7 @@ d_ssh_internal_final(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_auth_outcome(
+d_internal_auth_outcome(
     enum dj_ssh_error _outcome,
     enum dj_ssh_error _attempt
 )
@@ -141,7 +141,7 @@ d_ssh_internal_auth_outcome(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_try_publickey(
+d_internal_try_publickey(
     struct dj_ssh_session*           _session,
     const struct dj_ssh_credentials* _credentials,
     enum dj_ssh_error*               _outcome
@@ -156,13 +156,13 @@ d_ssh_internal_try_publickey(
         status = engine->auth_agent(_session->handle,
                                     _credentials->user);
 
-        if (d_ssh_internal_final(status))
+        if (d_internal_final(status))
         {
             return status;
         }
 
-        *_outcome = d_ssh_internal_auth_outcome(*_outcome,
-                                                status);
+        *_outcome = d_internal_auth_outcome(*_outcome,
+                                            status);
     }
 
     // then the key file, when one is named
@@ -174,13 +174,13 @@ d_ssh_internal_try_publickey(
                                        _credentials->private_key,
                                        _credentials->passphrase);
 
-        if (d_ssh_internal_final(status))
+        if (d_internal_final(status))
         {
             return status;
         }
 
-        *_outcome = d_ssh_internal_auth_outcome(*_outcome,
-                                                status);
+        *_outcome = d_internal_auth_outcome(*_outcome,
+                                            status);
     }
 
     return *_outcome;
@@ -199,7 +199,7 @@ d_ssh_internal_try_publickey(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_try_interactive(
+d_internal_try_interactive(
     struct dj_ssh_session*           _session,
     const struct dj_ssh_credentials* _credentials
 )
@@ -216,7 +216,7 @@ d_ssh_internal_try_interactive(
                                       _credentials->prompt_context)
            : engine->auth_interactive(_session->handle,
                                       _credentials->user,
-                                      d_ssh_internal_answer_password,
+                                      d_internal_answer_password,
                                       &password);
 }
 
@@ -237,7 +237,7 @@ d_ssh_internal_try_interactive(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_try_methods(
+d_internal_try_methods(
     struct dj_ssh_session*           _session,
     const struct dj_ssh_credentials* _credentials,
     const char*                      _methods
@@ -254,11 +254,11 @@ d_ssh_internal_try_methods(
                                  length,
                                  "publickey"))
     {
-        status = d_ssh_internal_try_publickey(_session,
-                                              _credentials,
-                                              &outcome);
+        status = d_internal_try_publickey(_session,
+                                          _credentials,
+                                          &outcome);
 
-        if (d_ssh_internal_final(status))
+        if (d_internal_final(status))
         {
             return status;
         }
@@ -271,16 +271,16 @@ d_ssh_internal_try_methods(
          ( (_credentials->prompt) ||
            (_credentials->password) ) )
     {
-        status = d_ssh_internal_try_interactive(_session,
-                                                _credentials);
+        status = d_internal_try_interactive(_session,
+                                            _credentials);
 
-        if (d_ssh_internal_final(status))
+        if (d_internal_final(status))
         {
             return status;
         }
 
-        outcome = d_ssh_internal_auth_outcome(outcome,
-                                              status);
+        outcome = d_internal_auth_outcome(outcome,
+                                          status);
     }
 
     if ( (d_ssh_name_list_contains(_methods,
@@ -292,13 +292,13 @@ d_ssh_internal_try_methods(
                                        _credentials->user,
                                        _credentials->password);
 
-        if (d_ssh_internal_final(status))
+        if (d_internal_final(status))
         {
             return status;
         }
 
-        outcome = d_ssh_internal_auth_outcome(outcome,
-                                              status);
+        outcome = d_internal_auth_outcome(outcome,
+                                          status);
     }
 
     return outcome;
@@ -383,9 +383,9 @@ d_ssh_authenticate(
     memcpy(methods,
            offered,
            length + 1);
-    status = d_ssh_internal_try_methods(_session,
-                                        _credentials,
-                                        methods);
+    status = d_internal_try_methods(_session,
+                                    _credentials,
+                                    methods);
     free(methods);
 
     // a method succeeded: the session is the user's

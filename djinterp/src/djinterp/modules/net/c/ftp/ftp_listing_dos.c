@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_listing_dos.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // corresponding header
 // std
@@ -68,13 +68,13 @@ d_ftp_internal_is_dos_date(
 }
 
 /*
-d_ftp_internal_read_dos_clock
+d_internal_read_dos_clock
   File-local: reads "HH:MM" with an optional "AM" or "PM" suffix, converting
 a 12-hour time (12, 1, ..., 11) to 24 hours.
 */
 D_STATIC
 bool
-d_ftp_internal_read_dos_clock(
+d_internal_read_dos_clock(
     struct dj_pack_text _token,
     struct dj_ftp_time* _time
 )
@@ -127,13 +127,13 @@ d_ftp_internal_read_dos_clock(
 }
 
 /*
-d_ftp_internal_read_grouped
+d_internal_read_grouped
   File-local: reads a size that may carry ',' digit grouping, as IIS writes
 it, with overflow refused.
 */
 D_STATIC
 bool
-d_ftp_internal_read_grouped(
+d_internal_read_grouped(
     struct dj_pack_text _token,
     uint64_t*           _out_value
 )
@@ -182,14 +182,14 @@ d_ftp_internal_read_grouped(
 }
 
 /*
-d_ftp_internal_dos_date
+d_internal_dos_date
   File-local: reads a date token d_ftp_internal_is_dos_date() accepted,
 "MM-DD-YY" or "MM-DD-YYYY". Two-digit years pivot at 1970, as IIS writes
 them.
 */
 D_STATIC
 struct dj_ftp_time
-d_ftp_internal_dos_date(
+d_internal_dos_date(
     struct dj_pack_text _date
 )
 {
@@ -209,14 +209,14 @@ d_ftp_internal_dos_date(
 }
 
 /*
-d_ftp_internal_dos_kind
+d_internal_dos_kind
   File-local: reads the column between the time and the name: "<DIR>",
 another bracketed kind such as "<JUNCTION>", or a size, digit-grouped or
 not.
 */
 D_STATIC
 bool
-d_ftp_internal_dos_kind(
+d_internal_dos_kind(
     struct dj_pack_text  _kind,
     struct dj_ftp_entry* _out
 )
@@ -242,8 +242,8 @@ d_ftp_internal_dos_kind(
     }
 
     // or else a file's size
-    if (!d_ftp_internal_read_grouped(_kind,
-                                     &size))
+    if (!d_internal_read_grouped(_kind,
+                                 &size))
     {
         return false;
     }
@@ -276,7 +276,7 @@ d_ftp_internal_parse_dos(
         return D_FTP_LINE_MALFORMED;
     }
 
-    struct dj_ftp_time time        = d_ftp_internal_dos_date(date);
+    struct dj_ftp_time time        = d_internal_dos_date(date);
     const size_t       clock_start = d_ftp_internal_skip_blanks(_line,
                                                                 date_end);
     const size_t       clock_end   = d_ftp_internal_token_end(_line,
@@ -289,16 +289,15 @@ d_ftp_internal_parse_dos(
                                                                 kind_end);
 
     // the time of day, the kind, a name, and a date that exists
-    if ( (!d_ftp_internal_read_dos_clock(
+    if ( (!d_internal_read_dos_clock(
                d_ftp_internal_span_at(_line,
                                       clock_start,
                                       clock_end),
                &time))                                      ||
-         (!d_ftp_internal_dos_kind(
-               d_ftp_internal_span_at(_line,
-                                      kind_start,
-                                      kind_end),
-               _out))                                       ||
+         (!d_internal_dos_kind(d_ftp_internal_span_at(_line,
+                                                      kind_start,
+                                                      kind_end),
+                               _out))                                       ||
          (name_start >= _line.length)                      ||
          (!d_ftp_time_is_valid(&time)) )
     {
