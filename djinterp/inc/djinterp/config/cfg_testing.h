@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/config/cfg_testing.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -132,10 +132,11 @@ TABLE OF CONTENTS
 // 1.1.3
 // D_CFG_TESTING_STRIP_CONSTEXPR
 //   knob: 1 makes D_CONSTEXPR expand to nothing in a test build, so code that
-// would be constant-evaluated runs and can be instrumented. 0 here: stripping
-// breaks every context that requires a constant expression (array bounds,
-// template arguments, static assertions). Set it to 1 for a test build that
-// needs it framework-wide.
+// would be constant-evaluated runs and can be instrumented; a constant object
+// (D_CONSTEXPR_VAR) keeps constexpr. 0 here: stripping breaks every context
+// that requires a constant expression (array bounds, template arguments,
+// static assertions) unless what it calls is D_CONSTEXPR_REQ. Set it to 1 for
+// a test build that needs it framework-wide.
 #ifndef D_CFG_TESTING_STRIP_CONSTEXPR
     #define D_CFG_TESTING_STRIP_CONSTEXPR 0
 #endif  // D_CFG_TESTING_STRIP_CONSTEXPR

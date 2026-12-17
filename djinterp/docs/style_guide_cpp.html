@@ -2021,7 +2021,8 @@ level</td>
 </tr>
 <tr class="even">
 <td><code>D_CONSTEXPR_VAR</code></td>
-<td><code>constexpr</code></td>
+<td><code>constexpr</code>, even in testing builds that strip
+<code>D_CONSTEXPR</code></td>
 <td><code>const</code></td>
 </tr>
 <tr class="odd">
@@ -2113,7 +2114,16 @@ member defined in its class, or a template, needs neither.</li>
 C each level form is empty and each <code>_INLINE</code> form is
 <code>D_INLINE</code>.</li>
 <li>Code a constant expression needs at every level from C++11 takes
-<code>D_CONSTEXPR_REQ</code>, which testing builds never strip.</li>
+<code>D_CONSTEXPR_REQ</code>, which testing builds never strip.
+A constant object, <code>D_CONSTEXPR_VAR</code> or
+<code>D_CONSTEXPR_INLINE_VAR</code>, keeps <code>constexpr</code> in a
+testing build too: an object has no body to run. So what its initializer
+calls, a function or a constructor, a constant expression needs, and it
+takes <code>D_CONSTEXPR_REQ</code>. An object is never spelled with a
+function's forms (<code>D_CONSTEXPR</code>,
+<code>D_STATIC_CONSTEXPR</code>): stripped, a static member so spelled
+loses its <code>const</code>, and its initializer in the class is
+ill-formed.</li>
 <li>Never compose a level and <code>D_INLINE</code> by hand, or keep a
 module's own copy of a compound: the root's is the one spelling.</li>
 <li>One exception: a function that calls itself, and that runs at run
