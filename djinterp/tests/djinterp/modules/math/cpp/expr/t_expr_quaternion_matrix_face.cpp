@@ -166,9 +166,9 @@ namespace
         const m::quaternion<Type>& _b
     )
     {
-        return ( (d_tests_same_bits(_a.m_w, _b.m_w)) &&
-                 (d_tests_same_bits(_a.m_x, _b.m_x)) &&
-                 (d_tests_same_bits(_a.m_y, _b.m_y)) &&
+        return ( (d_tests_same_bits(_a.m_w, _b.m_w))  &&
+                 (d_tests_same_bits(_a.m_x, _b.m_x))  &&
+                 (d_tests_same_bits(_a.m_y, _b.m_y))  &&
                  (d_tests_same_bits(_a.m_z, _b.m_z)) );
     }
 
@@ -275,8 +275,8 @@ namespace
     {
         dj_math_value_error code = D_MATH_VALUE_ERROR_MEMORY;
 
-        return ( (_x.kind() == D_MATH_VALUE_ERROR) &&
-                 (_x.to(code)) &&
+        return ( (_x.kind() == D_MATH_VALUE_ERROR)  &&
+                 (_x.to(code))                      &&
                  (code == _error) );
     }
 
@@ -389,11 +389,11 @@ namespace
         const storage               want_storage =
             m::internal::expr_matrix_storage_for<m::quaternion<Type> >();
         const std::vector<m::value> got = d_tests_elements(_x);
-        bool                        ok  = ( (m::expr_is_matrix(_x)) &&
+        bool                        ok  = ( (m::expr_is_matrix(_x))        &&
                                             (m::expr_shape_of(_x).value() ==
                                                  m::expr_shape(_rows,
-                                                               _columns)) &&
-                                            (got.size() == _want.size()) &&
+                                                               _columns))  &&
+                                            (got.size() == _want.size())   &&
                                             (d_tests_storage_of(_x) ==
                                                  want_storage) );
 
@@ -513,33 +513,33 @@ namespace
         const std::vector<m::value> e = d_tests_elements(made);
 
         D_TESTS_EXPECT( (d_tests_storage_of(made) ==
-                             storage::quaternion_doubles) &&
-                        (e.size() == 4) &&
+                             storage::quaternion_doubles)           &&
+                        (e.size() == 4)                             &&
                         (d_tests_same_quaternion(d_tests_dense_q<double>(e[0]),
                                                  d_tests_q(2.0, 0.0, 0.0,
-                                                           0.0))) &&
+                                                           0.0)))   &&
                         (d_tests_same_quaternion(d_tests_dense_q<double>(e[1]),
                                                  d_tests_q(3.0, -0.0, 0.0,
-                                                           0.0))) &&
+                                                           0.0)))   &&
                         (d_tests_same_quaternion(d_tests_dense_q<double>(e[2]),
                                                  d_tests_q(1.5, -2.0, 0.25,
-                                                           -0.0))) &&
+                                                           -0.0)))  &&
                         (e[3] == qf),
                         "a float, a complex double, a quaternion double and "
                         "a quaternion float: quaternions of doubles, the "
                         "float 2 + 0im + 0jm + 0km, the complex 3 - 0im + "
                         "0jm + 0km, each zero's sign kept (S386)");
         D_TESTS_EXPECT( (d_tests_storage_of(d_tests_value_of("[1, jm]")) ==
-                             storage::values) &&
+                             storage::values)                   &&
                         (d_tests_storage_of(m::expr_matrix(
                              1, 2, { m::value(1), qd }).value()) ==
-                             storage::values) &&
+                             storage::values)                   &&
                         (d_tests_storage_of(m::expr_matrix(
                              1, 2, { m::value(1.0L), qf }).value()) ==
-                             storage::quaternion_long_doubles) &&
+                             storage::quaternion_long_doubles)  &&
                         (d_tests_storage_of(m::expr_matrix(
                              1, 2, { qf, qf }).value()) ==
-                             storage::quaternion_floats) &&
+                             storage::quaternion_floats)        &&
                         (d_tests_storage_of(m::expr_matrix(
                              1, 2, { cd, qf }).value()) ==
                              storage::quaternion_doubles),
@@ -550,13 +550,13 @@ namespace
 
         const m::value text = d_tests_value_of("[1, 2jm; 3, 1/2 - km]");
 
-        D_TESTS_EXPECT( (m::expr_is_matrix(text)) &&
+        D_TESTS_EXPECT( (m::expr_is_matrix(text))           &&
                         (m::expr_element(text, 0, 1).value() ==
-                             d_tests_exact(0, 0, 2, 0)) &&
+                             d_tests_exact(0, 0, 2, 0))     &&
                         (m::expr_element(text, 1, 1).value() ==
-                             d_tests_value_of("1/2 - km")) &&
+                             d_tests_value_of("1/2 - km"))  &&
                         (d_tests_value_of("[1, 2jm] = [1, 2jm]") ==
-                             m::value(true)) &&
+                             m::value(true))                &&
                         (d_tests_value_of("[1, 2jm] = [1, 2km]") ==
                              m::value(false)),
                         "a literal of quaternions a matrix, each element "
@@ -678,17 +678,17 @@ namespace
             by_r.push_back(a[i] * r);
         }
 
-        return ( (d_tests_each_is<Type>(A * q, right)) &&
-                 (d_tests_each_is<Type>(q * A, left)) &&
-                 (d_tests_each_is<Type>(A / q, over)) &&
-                 (d_tests_each_is<Type>(z * A, by_z)) &&
-                 (d_tests_each_is<Type>(A * r, by_r)) &&
+        return ( (d_tests_each_is<Type>(A * q, right))  &&
+                 (d_tests_each_is<Type>(q * A, left))   &&
+                 (d_tests_each_is<Type>(A / q, over))   &&
+                 (d_tests_each_is<Type>(z * A, by_z))   &&
+                 (d_tests_each_is<Type>(A * r, by_r))   &&
                  (d_tests_same_quaternion(
                       d_tests_dense_q<Type>(d_tests_elements(A * q)[0]),
-                      a0 * q0)) &&
+                      a0 * q0))                         &&
                  (d_tests_same_quaternion(
                       d_tests_dense_q<Type>(d_tests_elements(q * A)[0]),
-                      q0 * a0)) &&
+                      q0 * a0))                         &&
                  (d_tests_same_quaternion(
                       d_tests_dense_q<Type>(d_tests_elements(A / q)[0]),
                       a0 / q0)) );
@@ -747,14 +747,14 @@ namespace
                 }
             }
 
-            ok = ( (ok) &&
-                   (d_tests_each_is<Type>(A + B, sum)) &&
-                   (d_tests_each_is<Type>(A - B, dif)) &&
-                   (d_tests_each_is<Type>(R + A, rsum)) &&
-                   (d_tests_each_is<Type>(A - C, cdif)) &&
-                   (d_tests_each_is<Type>(A * Bt, ab)) &&
-                   (d_tests_each_is<Type>(R * Bt, rb)) &&
-                   (d_tests_each_is<Type>(C * Bt, cb)) &&
+            ok = ( (ok)                                  &&
+                   (d_tests_each_is<Type>(A + B, sum))   &&
+                   (d_tests_each_is<Type>(A - B, dif))   &&
+                   (d_tests_each_is<Type>(R + A, rsum))  &&
+                   (d_tests_each_is<Type>(A - C, cdif))  &&
+                   (d_tests_each_is<Type>(A * Bt, ab))   &&
+                   (d_tests_each_is<Type>(R * Bt, rb))   &&
+                   (d_tests_each_is<Type>(C * Bt, cb))   &&
                    (d_tests_dense_scalings<Type>(_rng)) );
         }
 
@@ -797,12 +797,12 @@ namespace
                 }
             }
 
-            ok = ( (ok) &&
-                   ((A + B) == m::expr_matrix(3, 3, sum).value()) &&
-                   ((A * B) == m::expr_matrix(3, 3, ab).value()) &&
-                   ((q * A) == m::expr_matrix(3, 3, left).value()) &&
-                   ((A / q) == m::expr_matrix(3, 3, over).value()) &&
-                   (d_tests_storage_of(A * B) == storage::values) &&
+            ok = ( (ok)                                             &&
+                   ((A + B) == m::expr_matrix(3, 3, sum).value())   &&
+                   ((A * B) == m::expr_matrix(3, 3, ab).value())    &&
+                   ((q * A) == m::expr_matrix(3, 3, left).value())  &&
+                   ((A / q) == m::expr_matrix(3, 3, over).value())  &&
+                   (d_tests_storage_of(A * B) == storage::values)   &&
                    (d_tests_elements(A * B)[0].is_exact()) );
         }
 
@@ -828,10 +828,10 @@ namespace
                                                              m::value(0));
 
         return ( (d_tests_storage_of(id_c) ==
-                      m::internal::expr_matrix_storage_for<c_type>()) &&
-                 (d_tests_elements(id_c).size() == 1) &&
+                      m::internal::expr_matrix_storage_for<c_type>())  &&
+                 (d_tests_elements(id_c).size() == 1)                  &&
                  (d_tests_elements(id_c)[0] ==
-                      m::expr_complex_of(c_type(Type(1), Type(0)))) &&
+                      m::expr_complex_of(c_type(Type(1), Type(0))))    &&
                  (d_tests_each_is<Type>(id_q, { m::expr_quaternion_of(
                       d_tests_q(Type(1), Type(0), Type(0), Type(0))) })) );
     }
@@ -856,16 +856,16 @@ namespace
                                                                m::value(0));
 
         return ( (d_tests_same_value("[1, jm; km, 2] ^ 2",
-                                     "[1, jm; km, 2] * [1, jm; km, 2]")) &&
+                                     "[1, jm; km, 2] * [1, jm; km, 2]"))  &&
                  (d_tests_same_value("[1, jm; km, 2] ^ -2",
                                      "inv([1, jm; km, 2]) * "
-                                     "inv([1, jm; km, 2])")) &&
+                                     "inv([1, jm; km, 2])"))              &&
                  (m::internal::expr_matrix_power(dq, m::value(3)) ==
-                      (dq * (dq * dq))) &&
+                      (dq * (dq * dq)))                                   &&
                  (d_tests_each_is<double>(id_q, { one_q, zero_q, zero_q,
-                                                  one_q })) &&
-                 (d_tests_identities<float>()) &&
-                 (d_tests_identities<double>()) &&
+                                                  one_q }))               &&
+                 (d_tests_identities<float>())                            &&
+                 (d_tests_identities<double>())                           &&
                  (d_tests_identities<long double>()) );
     }
 
@@ -906,24 +906,24 @@ namespace
         c_type         z;
         Type           x        = Type(0);
 
-        return ( (product.held == 2) &&
+        return ( (product.held == 2)                                     &&
                  (d_tests_same_quaternion(product.q,
                                           d_tests_q(p.real(), p.imag(),
-                                                    Type(0), Type(0)))) &&
-                 (quotient.held == 2) &&
+                                                    Type(0), Type(0))))  &&
+                 (quotient.held == 2)                                    &&
                  (d_tests_same_quaternion(quotient.q,
                                           d_tests_q(q.real(), q.imag(),
-                                                    Type(0), Type(0)))) &&
+                                                    Type(0), Type(0))))  &&
                  (d_tests_same_quaternion(over.q,
                                           d_tests_q(r.real(), r.imag(),
-                                                    Type(0), Type(0)))) &&
-                 (!m::expr_is_complex(real)) &&
-                 (real.to(x)) &&
-                 (d_tests_same_bits(x, Type(3))) &&
-                 (m::expr_is_complex(complex)) &&
-                 (m::expr_complex_to(complex, z)) &&
-                 (d_tests_same_bits(z.real(), p.real())) &&
-                 (d_tests_same_bits(z.imag(), p.imag())) &&
+                                                    Type(0), Type(0))))  &&
+                 (!m::expr_is_complex(real))                             &&
+                 (real.to(x))                                            &&
+                 (d_tests_same_bits(x, Type(3)))                         &&
+                 (m::expr_is_complex(complex))                           &&
+                 (m::expr_complex_to(complex, z))                        &&
+                 (d_tests_same_bits(z.real(), p.real()))                 &&
+                 (d_tests_same_bits(z.imag(), p.imag()))                 &&
                  (m::expr_is_quaternion(
                       m::internal::expr_quaternion_operand_value((oa * jm),
                                                                  0))) );
@@ -936,8 +936,8 @@ namespace
     {
         d_tests_rng rng = { 0x5eedf00dULL };
 
-        D_TESTS_EXPECT( (d_tests_dense_arithmetic<float>(rng)) &&
-                        (d_tests_dense_arithmetic<double>(rng)) &&
+        D_TESTS_EXPECT( (d_tests_dense_arithmetic<float>(rng))   &&
+                        (d_tests_dense_arithmetic<double>(rng))  &&
                         (d_tests_dense_arithmetic<long double>(rng)),
                         "dense sums, products and scalings in float, double "
                         "and long double: each element the kind's own "
@@ -948,12 +948,12 @@ namespace
         D_TESTS_EXPECT( (d_tests_exact_arithmetic(rng)),
                         "exact sums, products and scalings, each element "
                         "the kind's exact operation (S387)");
-        D_TESTS_EXPECT( (d_tests_same_value("[jm] * [km]", "[im]")) &&
-                        (d_tests_same_value("[km] * [jm]", "[-im]")) &&
-                        (d_tests_same_value("[1, jm] * km", "[km, im]")) &&
-                        (d_tests_same_value("km * [1, jm]", "[km, -im]")) &&
-                        (d_tests_same_value("[1, jm] / km", "[-km, -im]")) &&
-                        (d_tests_same_value("[im, jm] * [km; 1]", "[0]")) &&
+        D_TESTS_EXPECT( (d_tests_same_value("[jm] * [km]", "[im]"))         &&
+                        (d_tests_same_value("[km] * [jm]", "[-im]"))        &&
+                        (d_tests_same_value("[1, jm] * km", "[km, im]"))    &&
+                        (d_tests_same_value("km * [1, jm]", "[km, -im]"))   &&
+                        (d_tests_same_value("[1, jm] / km", "[-km, -im]"))  &&
+                        (d_tests_same_value("[im, jm] * [km; 1]", "[0]"))   &&
                         (d_tests_domain("[1, jm] + km")),
                         "products in their order, A / q = A inv(q) (S277); "
                         "a matrix plus a number a domain error (S246)");
@@ -961,8 +961,8 @@ namespace
                         "powers by the product and the inverse; A ^ 0 the "
                         "identity of A's storage, of quaternions or of "
                         "complex numbers, in each type");
-        D_TESTS_EXPECT( (d_tests_operand_kinds<float>()) &&
-                        (d_tests_operand_kinds<double>()) &&
+        D_TESTS_EXPECT( (d_tests_operand_kinds<float>())   &&
+                        (d_tests_operand_kinds<double>())  &&
                         (d_tests_operand_kinds<long double>()),
                         "the kind's operands: two complex numbers' product "
                         "and quotient, and a real one over a complex one, "
@@ -1013,14 +1013,14 @@ namespace
         }
 
         return ( (d_tests_holds<Type>(m::expr_transpose(A).value(), 3, 2,
-                                      starred)) &&
+                                      starred))            &&
                  (d_tests_holds<Type>(m::expr_transpose(A, false).value(), 3,
-                                      2, moved)) &&
-                 (d_tests_holds<Type>(-A, 2, 3, negated)) &&
+                                      2, moved))           &&
+                 (d_tests_holds<Type>(-A, 2, 3, negated))  &&
                  (d_tests_holds<Type>(d_tests_value_of("conj(x)", A), 2, 3,
-                                      conjugated)) &&
+                                      conjugated))         &&
                  (d_tests_value_of("real(x)", A) ==
-                      m::expr_matrix(2, 3, real).value()) &&
+                      m::expr_matrix(2, 3, real).value())  &&
                  (d_tests_storage_of(d_tests_value_of("real(x)", A)) ==
                       m::internal::expr_matrix_storage_for<Type>()) );
     }
@@ -1033,8 +1033,8 @@ namespace
     {
         d_tests_rng rng = { 0xb10c5ULL };
 
-        D_TESTS_EXPECT( (d_tests_dense_shapes<float>(rng)) &&
-                        (d_tests_dense_shapes<double>(rng)) &&
+        D_TESTS_EXPECT( (d_tests_dense_shapes<float>(rng))   &&
+                        (d_tests_dense_shapes<double>(rng))  &&
                         (d_tests_dense_shapes<long double>(rng)),
                         "in float, double and long double: A' each element "
                         "quaternion.h's conjugate, transpose(A) each moved, -A "
@@ -1059,13 +1059,13 @@ namespace
                         "error (S275); a quaternion its own transpose, its "
                         "conjugate for '");
         D_TESTS_EXPECT( (d_tests_same_value("[1, jm; km, 2][2]",
-                                            "[km, 2]")) &&
-                        (d_tests_same_value("[1, jm; km, 2][1, 2]", "jm")) &&
+                                            "[km, 2]"))                     &&
+                        (d_tests_same_value("[1, jm; km, 2][1, 2]", "jm"))  &&
                         (d_tests_same_value("[[1, jm], km]",
-                                            "[1, jm, km]")) &&
+                                            "[1, jm, km]"))                 &&
                         (d_tests_same_value("[[1; jm], [km; 2]]",
-                                            "[1, km; jm, 2]")) &&
-                        (d_tests_same_value("[jm, []]", "[jm]")) &&
+                                            "[1, km; jm, 2]"))              &&
+                        (d_tests_same_value("[jm, []]", "[jm]"))            &&
                         (d_tests_storage_of(d_tests_value_of(
                              "[x, 2x]", m::expr_quaternion_of(
                                  d_tests_q(1.0, 2.0, 3.0, 4.0)))) ==
@@ -1139,9 +1139,9 @@ namespace
             const Type                w = ( ((i % (_n + 1)) == 0) ? Type(1)
                                                                   : Type(0) );
 
-            ok = ( (std::fabs(q.m_w - w) <= _tolerance) &&
-                   (std::fabs(q.m_x) <= _tolerance) &&
-                   (std::fabs(q.m_y) <= _tolerance) &&
+            ok = ( (std::fabs(q.m_w - w) <= _tolerance)  &&
+                   (std::fabs(q.m_x) <= _tolerance)      &&
+                   (std::fabs(q.m_y) <= _tolerance)      &&
                    (std::fabs(q.m_z) <= _tolerance) );
         }
 
@@ -1194,13 +1194,13 @@ namespace
             const m::value X   = m::expr_solve(A, B).value();
             const m::value tr  = m::expr_trace(A).value();
 
-            ok = ( (ok) &&
+            ok = ( (ok)                                                    &&
                    (d_tests_holds<Type>(inv, 3, 3,
-                                        d_tests_parts_of<Type>(inverse))) &&
+                                        d_tests_parts_of<Type>(inverse)))  &&
                    (d_tests_holds<Type>(X, 3, 2,
-                                        d_tests_parts_of<Type>(x))) &&
-                   (d_tests_near_identity<Type>(A * inv, 3, tolerance)) &&
-                   (d_tests_near_identity<Type>(inv * A, 3, tolerance)) &&
+                                        d_tests_parts_of<Type>(x)))        &&
+                   (d_tests_near_identity<Type>(A * inv, 3, tolerance))    &&
+                   (d_tests_near_identity<Type>(inv * A, 3, tolerance))    &&
                    (d_tests_same_quaternion(
                         d_tests_dense_q<Type>(tr),
                         kernel::trace(oa.data(), 3).q)) );
@@ -1262,29 +1262,29 @@ namespace
             const m::value              cross = m::expr_cross(A, B).value();
             const std::vector<m::value> c     = d_tests_elements(cross);
 
-            ok = ( (ok) &&
+            ok = ( (ok)                                                  &&
                    (d_tests_same_quaternion(
                         d_tests_dense_q<Type>(m::expr_dot(A, B).value()),
-                        dot)) &&
+                        dot))                                            &&
                    (d_tests_same_quaternion(
                         d_tests_dense_q<Type>(m::expr_dot(C, B).value()),
-                        mixed)) &&
+                        mixed))                                          &&
                    (d_tests_storage_of(cross) ==
-                        m::internal::expr_matrix_storage_for<q_type>()) &&
-                   (c.size() == 3) &&
-                   (m::expr_norm(A).value().to(n)) &&
+                        m::internal::expr_matrix_storage_for<q_type>())  &&
+                   (c.size() == 3)                                       &&
+                   (m::expr_norm(A).value().to(n))                       &&
                    (std::fabs(static_cast<long double>(n) -
                               std::sqrt(sum)) <=
                         (4.0L * std::numeric_limits<Type>::epsilon() *
                          std::sqrt(sum))) );
 
-            ok = ( (ok) &&
+            ok = ( (ok)                                                    &&
                    (d_tests_same_quaternion(
                         d_tests_dense_q<Type>(c[0]),
-                        d_tests_sum((a[1] * b[2]), (a[2] * b[1]), true))) &&
+                        d_tests_sum((a[1] * b[2]), (a[2] * b[1]), true)))  &&
                    (d_tests_same_quaternion(
                         d_tests_dense_q<Type>(c[1]),
-                        d_tests_sum((a[2] * b[0]), (a[0] * b[2]), true))) &&
+                        d_tests_sum((a[2] * b[0]), (a[0] * b[2]), true)))  &&
                    (d_tests_same_quaternion(
                         d_tests_dense_q<Type>(c[2]),
                         d_tests_sum((a[0] * b[1]), (a[1] * b[0]), true))) );
@@ -1337,16 +1337,16 @@ namespace
 
         const m::value inv = m::expr_inv(A).value();
         const bool     algebra =
-            ( (d_tests_storage_of(A) == storage::values) &&
-              (oa.size() == 4) &&
+            ( (d_tests_storage_of(A) == storage::values)              &&
+              (oa.size() == 4)                                        &&
               (d_tests_holds<ld>(inv, 2, 2,
-                                 d_tests_parts_of<ld>(inverse))) &&
-              (d_tests_near_identity<ld>(A * inv, 2, (64.0L * eps))) &&
-              (m::expr_trace(A).value().to(t)) &&
-              (d_tests_same_bits(t, (s + 1.0L))) &&
+                                 d_tests_parts_of<ld>(inverse)))      &&
+              (d_tests_near_identity<ld>(A * inv, 2, (64.0L * eps)))  &&
+              (m::expr_trace(A).value().to(t))                        &&
+              (d_tests_same_bits(t, (s + 1.0L)))                      &&
               (m::expr_norm(d_tests_value_of("[sqrt(2), jm]")).value()
-                   .to(n)) &&
-              (std::fabs(n - std::sqrt(3.0L)) <= (4.0L * eps)) &&
+                   .to(n))                                            &&
+              (std::fabs(n - std::sqrt(3.0L)) <= (4.0L * eps))        &&
               (m::expr_eig(A).value() ==
                    m::expr_eig(d_tests_matrix_of<ld>(2, 2, qa)).value()) );
 
@@ -1357,18 +1357,18 @@ namespace
         const m::complex<ld>        x1 = (m::complex<ld>(1.0L, 1.0L) / a);
         const m::quaternion<float>  f  = d_tests_q(0.5f, -1.0f, 0.25f, 2.0f);
 
-        return ( (algebra) &&
-                 (x.size() == 3) &&
+        return ( (algebra)                                              &&
+                 (x.size() == 3)                                        &&
                  (d_tests_same_quaternion(
                       d_tests_dense_q<ld>(x[0]),
-                      d_tests_q(x0.real(), x0.imag(), 0.0L, 0.0L))) &&
+                      d_tests_q(x0.real(), x0.imag(), 0.0L, 0.0L)))     &&
                  (d_tests_same_quaternion(
                       d_tests_dense_q<ld>(x[1]),
-                      d_tests_q(x1.real(), x1.imag(), 0.0L, 0.0L))) &&
+                      d_tests_q(x1.real(), x1.imag(), 0.0L, 0.0L)))     &&
                  (d_tests_same_quaternion(
                       d_tests_dense_q<ld>(x[2]),
                       left_divide(d_tests_q(s, 1.0L, 0.0L, 0.0L),
-                                  d_tests_q(0.0L, 0.0L, 1.0L, 0.0L)))) &&
+                                  d_tests_q(0.0L, 0.0L, 1.0L, 0.0L))))  &&
                  (d_tests_same_quaternion(
                       d_tests_dense_q<float>(d_tests_value_of(
                           "solve(x, jm)", m::expr_quaternion_of(f))),
@@ -1412,17 +1412,17 @@ namespace
         const m::value X   = m::expr_solve(A, B).value();
         const m::expr_context real(true);
 
-        return ( (!d_tests_is_error(inv, D_MATH_VALUE_ERROR_POLE)) &&
-                 (d_tests_near_identity<double>(D * inv, 2, (8.0 * eps))) &&
+        return ( (!d_tests_is_error(inv, D_MATH_VALUE_ERROR_POLE))         &&
+                 (d_tests_near_identity<double>(D * inv, 2, (8.0 * eps)))  &&
                  (d_tests_same_quaternion(
                       d_tests_dense_q<double>(d_tests_elements(C + Q)[0]),
-                      d_tests_q(4.0, 6.0, -0.0, 5.0))) &&
-                 (d_tests_storage_of(X) == storage::quaternion_doubles) &&
-                 (X == m::expr_solve(Ad, B).value()) &&
+                      d_tests_q(4.0, 6.0, -0.0, 5.0)))                     &&
+                 (d_tests_storage_of(X) == storage::quaternion_doubles)    &&
+                 (X == m::expr_solve(Ad, B).value())                       &&
                  (m::expr_is_matrix(d_tests_value_of(
-                      "eig([0, jm; km, 0])", m::value(0), real))) &&
+                      "eig([0, jm; km, 0])", m::value(0), real)))          &&
                  (d_tests_value_of("eig([0, jm; km, 0])", m::value(0), real) ==
-                      d_tests_value_of("eig([0, jm; km, 0])")) &&
+                      d_tests_value_of("eig([0, jm; km, 0])"))             &&
                  (d_tests_is_error(d_tests_value_of("eig([0, 1; -1, 0])",
                                                     m::value(0),
                                                     real),
@@ -1451,12 +1451,12 @@ namespace
             const m::value X   = m::expr_solve(A, B).value();
             const m::value Y   = m::expr_solve(R, B).value();
 
-            ok = ( (ok) &&
-                   ((A * inv) == I) &&
-                   ((inv * A) == I) &&
-                   ((A * X) == B) &&
-                   ((R * Y) == B) &&
-                   (d_tests_storage_of(X) == storage::values) &&
+            ok = ( (ok)                                        &&
+                   ((A * inv) == I)                            &&
+                   ((inv * A) == I)                            &&
+                   ((A * X) == B)                              &&
+                   ((R * Y) == B)                              &&
+                   (d_tests_storage_of(X) == storage::values)  &&
                    (d_tests_elements(X)[0].is_exact()) );
         }
 
@@ -1475,16 +1475,16 @@ namespace
         const m::value A = m::expr_quaternion_of(a);
         const m::value B = m::expr_quaternion_of(b);
 
-        return ( (d_tests_domain("det(jm)")) &&
-                 (d_tests_same_value("inv(jm)", "-jm")) &&
-                 (d_tests_same_value("trace(2km)", "2km")) &&
-                 (d_tests_same_value("norm(2 + 2im + 2jm + 2km)", "4")) &&
-                 (d_tests_same_value("dot(jm, km)", "-im")) &&
-                 (d_tests_same_value("solve(jm, km)", "-im")) &&
-                 (d_tests_same_value("solve(im, jm)", "-km")) &&
-                 (d_tests_same_value("solve(2, jm)", "jm / 2")) &&
-                 (d_tests_same_value("solve(im, [jm, 1])", "[-km, -im]")) &&
-                 (d_tests_domain("cross(jm, km)")) &&
+        return ( (d_tests_domain("det(jm)"))                               &&
+                 (d_tests_same_value("inv(jm)", "-jm"))                    &&
+                 (d_tests_same_value("trace(2km)", "2km"))                 &&
+                 (d_tests_same_value("norm(2 + 2im + 2jm + 2km)", "4"))    &&
+                 (d_tests_same_value("dot(jm, km)", "-im"))                &&
+                 (d_tests_same_value("solve(jm, km)", "-im"))              &&
+                 (d_tests_same_value("solve(im, jm)", "-km"))              &&
+                 (d_tests_same_value("solve(2, jm)", "jm / 2"))            &&
+                 (d_tests_same_value("solve(im, [jm, 1])", "[-km, -im]"))  &&
+                 (d_tests_domain("cross(jm, km)"))                         &&
                  (d_tests_same_quaternion(
                       d_tests_dense_q<double>(m::expr_solve(A, B).value()),
                       left_divide(a, b))) );
@@ -1498,18 +1498,18 @@ namespace
     {
         d_tests_rng rng = { 0xa16eb7aULL };
 
-        D_TESTS_EXPECT( (d_tests_domain("det([1, jm; km, 2])")) &&
+        D_TESTS_EXPECT( (d_tests_domain("det([1, jm; km, 2])"))  &&
                         (d_tests_is_error(m::expr_det(d_tests_matrix_of<
                              double>(1, 1, { d_tests_q(1.0, 0.0, 0.0,
                                                        1.0) })).value(),
-                             D_MATH_VALUE_ERROR_DOMAIN)) &&
+                             D_MATH_VALUE_ERROR_DOMAIN))         &&
                         (d_tests_same_value("det([1, im; 2, 3])",
                                             "3 - 2im")),
                         "det of a matrix of quaternions a domain error, "
                         "exact or dense (S277); of a complex one still its "
                         "own");
-        D_TESTS_EXPECT( (d_tests_dense_algebra<float>(rng)) &&
-                        (d_tests_dense_algebra<double>(rng)) &&
+        D_TESTS_EXPECT( (d_tests_dense_algebra<float>(rng))   &&
+                        (d_tests_dense_algebra<double>(rng))  &&
                         (d_tests_dense_algebra<long double>(rng)),
                         "in float, double and long double: inv and solve "
                         "the generic kernels' on the kind's operands, bit "
@@ -1530,30 +1530,30 @@ namespace
 
         D_TESTS_EXPECT( (d_tests_is_error(d_tests_value_of(
                              "inv([1, jm; jm, -1])"),
-                             D_MATH_VALUE_ERROR_POLE)) &&
+                             D_MATH_VALUE_ERROR_POLE))               &&
                         (d_tests_is_error(d_tests_value_of(
                              "solve([1, jm; jm, -1], [1; 2])"),
-                             D_MATH_VALUE_ERROR_POLE)) &&
+                             D_MATH_VALUE_ERROR_POLE))               &&
                         (d_tests_is_error(m::expr_inv(S).value(),
-                                          D_MATH_VALUE_ERROR_POLE)) &&
+                                          D_MATH_VALUE_ERROR_POLE))  &&
                         (d_tests_is_error(m::expr_solve(S, b).value(),
                                           D_MATH_VALUE_ERROR_POLE)),
                         "a singular matrix, its second row jm times its "
                         "first, a pole, exact and dense, its inverse and a "
                         "solution");
-        D_TESTS_EXPECT( (d_tests_same_value("norm([3jm, 4km])", "5")) &&
-                        (d_tests_same_value("norm([1, jm; km, 1])", "2")) &&
+        D_TESTS_EXPECT( (d_tests_same_value("norm([3jm, 4km])", "5"))      &&
+                        (d_tests_same_value("norm([1, jm; km, 1])", "2"))  &&
                         (d_tests_same_value("dot([jm, 1], [km, 2])",
-                                            "2 - im")) &&
+                                            "2 - im"))                     &&
                         (d_tests_same_value("dot([km, 2], [jm, 1])",
-                                            "2 + im")) &&
+                                            "2 + im"))                     &&
                         (d_tests_same_value("cross([jm, km, 1], [1, im, jm])",
                                             "[-2im, 2, -2km]")),
                         "norm of the moduli; dot conjugating its first "
                         "operand, conj(a_i) b_i in that order; cross "
                         "nothing conjugated, each product in order (S388)");
-        D_TESTS_EXPECT( (d_tests_dense_vectors<float>(rng)) &&
-                        (d_tests_dense_vectors<double>(rng)) &&
+        D_TESTS_EXPECT( (d_tests_dense_vectors<float>(rng))   &&
+                        (d_tests_dense_vectors<double>(rng))  &&
                         (d_tests_dense_vectors<long double>(rng)),
                         "in float, double and long double: dot of dense "
                         "vectors the sum from 0 of conj(a_i) b_i, a complex "
@@ -1673,10 +1673,10 @@ namespace
             d_tests_parts(values[i], re, im);
 
             ok = ( (std::fabs(re - d_tests_part_of(_ref.re[i])) <=
-                        (std::ldexp(1.0L, -_bits) * (1.0L + size))) &&
+                        (std::ldexp(1.0L, -_bits) * (1.0L + size)))  &&
                    (std::fabs(im - d_tests_part_of(_ref.im[i])) <=
-                        (std::ldexp(1.0L, -_bits) * (1.0L + size))) &&
-                   (im >= 0.0L) &&
+                        (std::ldexp(1.0L, -_bits) * (1.0L + size)))  &&
+                   (im >= 0.0L)                                      &&
                    ( (!_hermitian) ||
                      (!m::expr_is_complex(values[i])) ) );
         }
@@ -1703,9 +1703,9 @@ namespace
                 ("[" + std::string(ref.text) + "]' = [" +
                  std::string(ref.text) + "]").c_str()) == m::value(true));
 
-            near += ( ( (d_tests_near_ref(A, ref, 56, hermitian)) &&
+            near += ( ( (d_tests_near_ref(A, ref, 56, hermitian))  &&
                         (d_tests_near_ref(d_tests_dense_ref<double>(ref.text),
-                                          ref, 44, hermitian)) &&
+                                          ref, 44, hermitian))     &&
                         (d_tests_near_ref(d_tests_dense_ref<float>(ref.text),
                                           ref, 16, hermitian)) )
                           ? 1 : 0 );
@@ -1785,8 +1785,8 @@ namespace
 
                 d_tests_parts(_all[j], r2, i2);
 
-                found = ( (!used[j]) &&
-                          (r2 == re) &&
+                found = ( (!used[j])  &&
+                          (r2 == re)  &&
                           (i2 == im) );
                 used[j] = ( (used[j]) || (found) );
             }
@@ -1833,9 +1833,9 @@ namespace
                                                      q[0].m_w) +
                                                  q[4].m_w + q[8].m_w ) );
 
-            ok = ( (ok) &&
+            ok = ( (ok)                                                &&
                    (d_tests_one_of_each<Type>(d_tests_elements(eig),
-                                              d_tests_elements(all))) &&
+                                              d_tests_elements(all)))  &&
                    (std::fabs(sum - trace) <=
                         (64.0L * std::numeric_limits<Type>::epsilon() *
                          (1.0L + std::fabs(trace)))) );
@@ -1901,8 +1901,8 @@ namespace
 
         return ( (m::expr_complex_to(m::expr_eig(m::expr_quaternion_of(q))
                                          .value(),
-                                     z)) &&
-                 (d_tests_same_bits(z.real(), q.m_w)) &&
+                                     z))               &&
+                 (d_tests_same_bits(z.real(), q.m_w))  &&
                  (d_tests_same_bits(z.imag(), v)) );
     }
 
@@ -1913,15 +1913,15 @@ namespace
 
         static_cast<void>(m::internal::value_root_of(m::value(2)).to(root));
 
-        return ( (d_tests_same_value("eig(1 + 3im + 4jm)", "1 + 5im")) &&
+        return ( (d_tests_same_value("eig(1 + 3im + 4jm)", "1 + 5im"))  &&
                  (d_tests_same_value("eig(-2 + 2im + 2jm + km)",
-                                     "-2 + 3im")) &&
+                                     "-2 + 3im"))                       &&
                  (d_tests_value_of("eig(1 + jm + km)") ==
-                      m::expr_complex(m::value(1), m::value(root))) &&
-                 (d_tests_same_value("eig(5)", "5")) &&
-                 (d_tests_same_value("eig(2 - im)", "2 - im")) &&
-                 (d_tests_scalar_eig_in<float>()) &&
-                 (d_tests_scalar_eig_in<double>()) &&
+                      m::expr_complex(m::value(1), m::value(root)))     &&
+                 (d_tests_same_value("eig(5)", "5"))                    &&
+                 (d_tests_same_value("eig(2 - im)", "2 - im"))          &&
+                 (d_tests_scalar_eig_in<float>())                       &&
+                 (d_tests_scalar_eig_in<double>())                      &&
                  (d_tests_scalar_eig_in<long double>()) );
     }
 
@@ -1954,15 +1954,15 @@ namespace
         m::complex<Type>            z0;
         m::complex<Type>            z1;
 
-        return ( (e.size() == 2) &&
-                 (m::expr_eig(L).value() == m::expr_eig(U).value()) &&
-                 (m::expr_complex_to(e[0], z0)) &&
-                 (m::expr_complex_to(e[1], z1)) &&
-                 (d_tests_same_bits(z0.real(), a.m_w)) &&
+        return ( (e.size() == 2)                                     &&
+                 (m::expr_eig(L).value() == m::expr_eig(U).value())  &&
+                 (m::expr_complex_to(e[0], z0))                      &&
+                 (m::expr_complex_to(e[1], z1))                      &&
+                 (d_tests_same_bits(z0.real(), a.m_w))               &&
                  (d_tests_same_bits(z0.imag(),
                                     norm(q_type(a.m_x, a.m_y, a.m_z,
-                                                Type(0))))) &&
-                 (d_tests_same_bits(z1.real(), b.m_w)) &&
+                                                Type(0)))))          &&
+                 (d_tests_same_bits(z1.real(), b.m_w))               &&
                  (d_tests_same_bits(z1.imag(),
                                     norm(q_type(b.m_x, b.m_y, b.m_z,
                                                 Type(0))))) );
@@ -1984,15 +1984,15 @@ namespace
                         "of v, bit for bit; of a real or complex number "
                         "itself (S390)");
         D_TESTS_EXPECT( (d_tests_same_value("eig([1 + 3jm, 5; 0, 2 - 4km])",
-                                            "[1 + 3im, 2 + 4im]")) &&
+                                            "[1 + 3im, 2 + 4im]"))  &&
                         (d_tests_same_value("eig([2, 0; jm, -1])",
-                                            "[-1, 2]")) &&
+                                            "[-1, 2]"))             &&
                         (d_tests_same_value("eig([3km])", "[3im]")),
                         "a triangular matrix's its diagonal's standard "
                         "eigenvalues, exactly, a 1 by 1 among them (S389)");
-        D_TESTS_EXPECT( (d_tests_dense_triangular<float>()) &&
-                        (d_tests_dense_triangular<double>()) &&
-                        (d_tests_dense_triangular<long double>()) &&
+        D_TESTS_EXPECT( (d_tests_dense_triangular<float>())        &&
+                        (d_tests_dense_triangular<double>())       &&
+                        (d_tests_dense_triangular<long double>())  &&
                         (d_tests_is_error(
                              m::internal::expr_matrix_eig_standard(
                                  m::value(D_MATH_VALUE_ERROR_DOMAIN)),
@@ -2003,8 +2003,8 @@ namespace
                         "each v, bit for bit; the adjoint's error, where its "
                         "eigenvalues are not each found, passing (S389)");
         d_tests_references();
-        D_TESTS_EXPECT( (d_tests_dense_eig<float>(rng)) &&
-                        (d_tests_dense_eig<double>(rng)) &&
+        D_TESTS_EXPECT( (d_tests_dense_eig<float>(rng))   &&
+                        (d_tests_dense_eig<double>(rng))  &&
                         (d_tests_dense_eig<long double>(rng)),
                         "in float, double and long double: eig of a matrix "
                         "of quaternions one of each conjugate pair of the "
@@ -2132,9 +2132,9 @@ namespace
         Type                       _tolerance
     )
     {
-        return ( (std::fabs(_a.m_w - _b.m_w) <= _tolerance) &&
-                 (std::fabs(_a.m_x - _b.m_x) <= _tolerance) &&
-                 (std::fabs(_a.m_y - _b.m_y) <= _tolerance) &&
+        return ( (std::fabs(_a.m_w - _b.m_w) <= _tolerance)  &&
+                 (std::fabs(_a.m_x - _b.m_x) <= _tolerance)  &&
+                 (std::fabs(_a.m_y - _b.m_y) <= _tolerance)  &&
                  (std::fabs(_a.m_z - _b.m_z) <= _tolerance) );
     }
 
@@ -2174,8 +2174,8 @@ namespace
                                                 Type(0), Type(0), Type(0),
                                                 Type(0), Type(0), Type(0) };
 
-            ok = ( (ok) &&
-                   (r.size() == 9) &&
+            ok = ( (ok)             &&
+                   (r.size() == 9)  &&
                    (d_tests_storage_of(rotm) ==
                         m::internal::expr_matrix_storage_for<Type>()) );
 
@@ -2185,14 +2185,14 @@ namespace
                        (d_tests_same_bits(e[i], R((i / 3), (i % 3)))) );
             }
 
-            ok = ( (ok) &&
+            ok = ( (ok)                                                   &&
                    (m::internal::expr_quaternion_type_of(back.c_value()) ==
-                        m::value(Type(1)).kind()) &&
+                        m::value(Type(1)).kind())                         &&
                    (d_tests_same_quaternion(d_tests_dense_q<Type>(back),
-                                            d_tests_nearest_q<Type>(e))) &&
+                                            d_tests_nearest_q<Type>(e)))  &&
                    (d_tests_close_q(d_tests_dense_q<Type>(back),
                                     turn,
-                                    tolerance)) &&
+                                    tolerance))                           &&
                    (d_tests_same_quaternion(
                         d_tests_dense_q<Type>(m::expr_quaternion_slerp(
                             p, s, m::value(t))),
@@ -2228,25 +2228,25 @@ namespace
                                           quiet_NaN())));
 
         return ( (m::internal::expr_quaternion_type_of(drift.c_value()) ==
-                      D_MATH_VALUE_DOUBLE) &&
+                      D_MATH_VALUE_DOUBLE)                 &&
                  (d_tests_close_q(d_tests_dense_q<double>(drift),
                                   d_tests_q(std::cos(turn / 2.0), 0.0, 0.0,
                                             std::sin(turn / 2.0)),
-                                  (8.0 * deps))) &&
+                                  (8.0 * deps)))           &&
                  (m::internal::expr_quaternion_type_of(exact.c_value()) ==
-                      D_MATH_VALUE_LONG_DOUBLE) &&
+                      D_MATH_VALUE_LONG_DOUBLE)            &&
                  (d_tests_close_q(d_tests_dense_q<long double>(exact),
                                   d_tests_q(std::cos(shear / 2.0L), 0.0L,
                                             0.0L, std::sin(shear / 2.0L)),
-                                  (8.0L * ldeps))) &&
+                                  (8.0L * ldeps)))         &&
                  (m::internal::expr_quaternion_type_of(swell.c_value()) ==
-                      D_MATH_VALUE_LONG_DOUBLE) &&
+                      D_MATH_VALUE_LONG_DOUBLE)            &&
                  (d_tests_same_quaternion(
                       d_tests_dense_q<long double>(swell),
-                      d_tests_q(1.0L, 0.0L, 0.0L, 0.0L))) &&
-                 (nans.m_w != nans.m_w) &&
-                 (nans.m_x != nans.m_x) &&
-                 (nans.m_y != nans.m_y) &&
+                      d_tests_q(1.0L, 0.0L, 0.0L, 0.0L)))  &&
+                 (nans.m_w != nans.m_w)                    &&
+                 (nans.m_x != nans.m_x)                    &&
+                 (nans.m_y != nans.m_y)                    &&
                  (nans.m_z != nans.m_z) );
     }
 
@@ -2284,13 +2284,13 @@ namespace
         d_tests_rng rng = { 0x2077ULL };
 
         D_TESTS_EXPECT( (d_tests_value_of("rotmat(1 + 2im + 3jm + 4km)") ==
-                             d_tests_rotmat_exact(1, 2, 3, 4)) &&
+                             d_tests_rotmat_exact(1, 2, 3, 4))                &&
                         (d_tests_value_of("rotmat(2 - jm + 2km)") ==
-                             d_tests_rotmat_exact(2, 0, -1, 2)) &&
+                             d_tests_rotmat_exact(2, 0, -1, 2))               &&
                         (d_tests_same_value("rotmat(1 + im)",
-                                            "[1, 0, 0; 0, 0, -1; 0, 1, 0]")) &&
+                                            "[1, 0, 0; 0, 0, -1; 0, 1, 0]"))  &&
                         (d_tests_same_value("rotmat(3)",
-                                            "[1, 0, 0; 0, 1, 0; 0, 0, 1]")) &&
+                                            "[1, 0, 0; 0, 1, 0; 0, 0, 1]"))   &&
                         (d_tests_same_value("rotmat(jm) * [1; 0; 0]",
                                             "rotate(jm, [1; 0; 0])")),
                         "rotmat exact where q is, R |q|^2 over |q|^2, the "
@@ -2298,30 +2298,30 @@ namespace
                         "rotate's q v q^-1 (S391)");
         D_TESTS_EXPECT( (d_tests_same_value(
                              "rotquat(rotmat(1 + im + jm + km))",
-                             "1/2 + im/2 + jm/2 + km/2")) &&
+                             "1/2 + im/2 + jm/2 + km/2"))               &&
                         (d_tests_same_value("rotquat([1, 0, 0; 0, 1, 0; "
-                                            "0, 0, 1])", "1")) &&
+                                            "0, 0, 1])", "1"))          &&
                         (d_tests_same_value("rotquat([-1, 0, 0; 0, 1, 0; "
-                                            "0, 0, -1])", "jm")) &&
+                                            "0, 0, -1])", "jm"))        &&
                         (d_tests_same_value("rotquat([1, 0, 0; 0, -1, 0; "
-                                            "0, 0, -1])", "im")) &&
+                                            "0, 0, -1])", "im"))        &&
                         (d_tests_same_value("rotquat([-1, 0, 0; 0, -1, 0; "
-                                            "0, 0, 1])", "km")) &&
+                                            "0, 0, 1])", "km"))         &&
                         (d_tests_same_value(
                              "rotquat(rotmat(-2 + 3im + 6km))",
-                             "2/7 - 3im/7 - 6km/7")) &&
+                             "2/7 - 3im/7 - 6km/7"))                    &&
                         (d_tests_same_value(
                              "rotquat([1, 0, 0, 5; 0, 0, -1, 6; 0, 1, 0, 7; "
                              "0, 0, 0, 1])",
-                             "rotquat([1, 0, 0; 0, 0, -1; 0, 1, 0])")) &&
+                             "rotquat([1, 0, 0; 0, 0, -1; 0, 1, 0])"))  &&
                         (d_tests_long_double_rotations()),
                         "rotquat exact where the root is rational, w >= 0, "
                         "rotquat of the identity 1; quaternion.h's in long "
                         "double "
                         "otherwise, and slerp of exact operands; of a 4 by "
                         "4 its upper left (S391)");
-        D_TESTS_EXPECT( (d_tests_dense_rotations<float>(rng)) &&
-                        (d_tests_dense_rotations<double>(rng)) &&
+        D_TESTS_EXPECT( (d_tests_dense_rotations<float>(rng))   &&
+                        (d_tests_dense_rotations<double>(rng))  &&
                         (d_tests_dense_rotations<long double>(rng)),
                         "in float, double and long double: rotmat "
                         "quaternion.h's "
@@ -2345,30 +2345,30 @@ namespace
     void
     d_tests_rotation_errors()
     {
-        D_TESTS_EXPECT( (d_tests_domain("rotmat(0)")) &&
-                        (d_tests_domain("rotmat([1, 2])")) &&
-                        (d_tests_domain("rotquat([1, 0; 0, 1])")) &&
+        D_TESTS_EXPECT( (d_tests_domain("rotmat(0)"))                &&
+                        (d_tests_domain("rotmat([1, 2])"))           &&
+                        (d_tests_domain("rotquat([1, 0; 0, 1])"))    &&
                         (d_tests_domain("rotquat([1, 0, 0; 0, im, 0; 0, 0, "
-                                        "1])")) &&
-                        (d_tests_domain("rotquat(jm)")) &&
+                                        "1])"))                      &&
+                        (d_tests_domain("rotquat(jm)"))              &&
                         (d_tests_domain("rotquat([1, 0, 0; 0, 1, 0; 0, 0, "
-                                        "-1])")) &&
+                                        "-1])"))                     &&
                         (d_tests_is_error(
                              d_tests_value_of("rotquat([x, 0, 0; 0, 1, 0; 0, "
                                               "0, -1])",
                                               m::value(1.0)),
-                             D_MATH_VALUE_ERROR_DOMAIN)) &&
+                             D_MATH_VALUE_ERROR_DOMAIN))             &&
                         (d_tests_domain("rotquat([0, 0, 0; 0, 0, 0; 0, 0, "
-                                        "0])")) &&
+                                        "0])"))                      &&
                         (d_tests_domain("rotquat([2, 0, 0; 0, 2, 0; 0, 0, "
-                                        "2])")) &&
+                                        "2])"))                      &&
                         (d_tests_domain("rotquat([1.3, 0, 0; 0, 1.3, 0; 0, "
-                                        "0, 1.3])")) &&
-                        (d_tests_domain("slerp(0, jm, 1/2)")) &&
-                        (d_tests_domain("slerp(1, jm, im)")) &&
+                                        "0, 1.3])"))                 &&
+                        (d_tests_domain("slerp(0, jm, 1/2)"))        &&
+                        (d_tests_domain("slerp(1, jm, im)"))         &&
                         (d_tests_is_error(d_tests_value_of("slerp(1/0, jm, "
                                                            "[1])"),
-                                          D_MATH_VALUE_ERROR_POLE)) &&
+                                          D_MATH_VALUE_ERROR_POLE))  &&
                         (d_tests_is_error(m::expr_quaternion_of_rotation(
                                               m::value(
                                                   D_MATH_VALUE_ERROR_POLE)),
@@ -2385,9 +2385,9 @@ namespace
                              m::expr_quaternion_of(
                                  d_tests_q(0.0, 0.0, 0.0, 0.0))));
 
-        D_TESTS_EXPECT( (nans.m_w != nans.m_w) &&
-                        (nans.m_x != nans.m_x) &&
-                        (nans.m_y != nans.m_y) &&
+        D_TESTS_EXPECT( (nans.m_w != nans.m_w)  &&
+                        (nans.m_x != nans.m_x)  &&
+                        (nans.m_y != nans.m_y)  &&
                         (nans.m_z != nans.m_z),
                         "slerp from a dense 0, which names no rotation: "
                         "NaNs in its type (S391)");
@@ -2431,9 +2431,9 @@ namespace
         const m::complex<double> cz =
             d_tests_typed<m::complex<double> >("slerp(1, 2, 0.5)");
 
-        D_TESTS_EXPECT( (rotm != rotm) &&
-                        (rotq != rotq) &&
-                        (sl != sl) &&
+        D_TESTS_EXPECT( (rotm != rotm)  &&
+                        (rotq != rotq)  &&
+                        (sl != sl)      &&
                         (cz.real() != cz.real()),
                         "rotmat, rotquat and slerp NaNs in a type, real or "
                         "complex, as parts is (S391)");

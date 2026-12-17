@@ -104,9 +104,9 @@ NS_DJINTERP
 template<typename Type>
 concept array_like =
     ( ( capacity_model_of_v<clean_t<Type>> !=
-        DCapacityModel::none )                                     ||
-      is_contiguous_array_v<clean_t<Type>>                        ||
-      is_circular_buffer_v<clean_t<Type>>                         ||
+        DCapacityModel::none )              ||
+      is_contiguous_array_v<clean_t<Type>>  ||
+      is_circular_buffer_v<clean_t<Type>>   ||
       is_chunked_array_v<clean_t<Type>> );
 
 // c_array_like

@@ -60,8 +60,8 @@ d_ssh_key_type(
         _type[0] = '\0';
     }
 
-    if ( (!_key)  ||
-         (!_type) ||
+    if ( (!_key)   ||
+         (!_type)  ||
          (_capacity == 0) )
     {
         return D_SSH_ERROR_INVALID_ARGUMENT;
@@ -78,11 +78,11 @@ d_ssh_key_type(
     // a single printable name of bounded length, not arbitrary bytes
     if ( (!d_ssh_read_string(&reader,
                              &name,
-                             &length))             ||
-         (length == 0)                             ||
-         (length >= D_SSH_KEY_TYPE_SIZE)           ||
+                             &length))              ||
+         (length == 0)                              ||
+         (length >= D_SSH_KEY_TYPE_SIZE)            ||
          (!d_ssh_internal_name_list_valid((const char*)name,
-                                          length)) ||
+                                          length))  ||
          (memchr(name,
                  ',',
                  length) != NULL) )
@@ -122,9 +122,9 @@ d_ssh_fingerprint(
         _text[0] = '\0';
     }
 
-    if ( (!_key)        ||
-         (!_text)       ||
-         (_size == 0)   ||
+    if ( (!_key)       ||
+         (!_text)      ||
+         (_size == 0)  ||
          (_capacity < D_SSH_FINGERPRINT_SIZE) )
     {
         return D_SSH_ERROR_INVALID_ARGUMENT;

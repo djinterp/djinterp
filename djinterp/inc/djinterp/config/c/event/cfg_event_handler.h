@@ -165,9 +165,9 @@ TABLE OF CONTENTS
 // -fno-exceptions build has no try, so there the knob changes nothing. Read
 // by event_handler.hpp's apply_handler.
 #if ( (D_CFG_IS_ON(D_CFG_EVENT_HANDLER_GUARD_EXCEPTIONS)) &&                  \
-      ( (defined(__cpp_exceptions)) ||                                        \
-        (defined(__EXCEPTIONS))     ||                                        \
-        (defined(_CPPUNWIND)) ) )
+      ( defined(__cpp_exceptions)  ||                                         \
+        defined(__EXCEPTIONS)      ||                                         \
+        defined(_CPPUNWIND) ) )
 #   define D_INTERNAL_EVENT_HANDLER_GUARD 1
 #else
 #   define D_INTERNAL_EVENT_HANDLER_GUARD 0

@@ -313,12 +313,12 @@ d_tests_conformance_comparing(
                                             &o2.set,
                                             NULL,
                                             NULL,
-                                            NULL)) &&
+                                            NULL))  &&
                        (d_option_set_agrees(&o2.set,
                                             &o3.set,
                                             NULL,
                                             NULL,
-                                            NULL)) &&
+                                            NULL))  &&
                        (!d_option_set_agrees(&o1.set,
                                              &o3.set,
                                              NULL,
@@ -425,9 +425,9 @@ d_tests_conformance_union(
                      "union of AGREEING sets is defined");
     D_TEST_CHECK_MSG(_suite,
                      "C10b",
-                     ( (d_option_set_size(&c.set) == 2u) &&
+                     ( (d_option_set_size(&c.set) == 2u)                 &&
                        (d_option_set_contains(&c.set,
-                                              D_TESTS_CONFORMANCE_FOO)) &&
+                                              D_TESTS_CONFORMANCE_FOO))  &&
                        (d_option_set_contains(&c.set,
                                               D_TESTS_CONFORMANCE_BAR)) ),
                      "and carries K(O1) u K(O2)");

@@ -64,9 +64,9 @@ fopen(
 {
     unsigned char probe = 0u;
 
-    if ( (_name == NULL) ||
-         (_mode == NULL) ||
-         (_mode[0] != 'r') ||
+    if ( (_name == NULL)    ||
+         (_mode == NULL)    ||
+         (_mode[0] != 'r')  ||
          (strchr(_mode,
                  '+') != NULL) )
     {
@@ -340,8 +340,8 @@ ungetc(
     FILE* _stream
 )
 {
-    if ( (_c == EOF) ||
-         (!d_libc_readable(_stream)) ||
+    if ( (_c == EOF)                  ||
+         (!d_libc_readable(_stream))  ||
          (_stream->pushed != EOF) )
     {
         return EOF;
@@ -391,8 +391,8 @@ fgets(
 
     // nothing read before the end, or a read that failed, gives NULL
     if ( (n == 0) ||
-         ( (c == EOF) &&
-           (_stream != NULL) &&
+         ( (c == EOF)         &&
+           (_stream != NULL)  &&
            (!_stream->eof) ) )
     {
         return NULL;
@@ -419,8 +419,8 @@ fread(
     size_t         want = 0u;
     size_t         done = 0u;
 
-    if ( (_size == 0u) ||
-         (_count == 0u) ||
+    if ( (_size == 0u)   ||
+         (_count == 0u)  ||
          (!d_libc_readable(_stream)) )
     {
         return 0u;

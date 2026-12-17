@@ -234,8 +234,8 @@ TABLE OF CONTENTS
     #define D_FILESYS_NATIVE_LINUX 0
 #endif
 
-#if !D_FILESYS_NATIVE_WINDOWS && !D_FILESYS_NATIVE_APPLE && \
-    !D_FILESYS_NATIVE_IOS     && !D_FILESYS_NATIVE_LINUX && \
+#if !D_FILESYS_NATIVE_WINDOWS && !D_FILESYS_NATIVE_APPLE  && \
+    !D_FILESYS_NATIVE_IOS     && !D_FILESYS_NATIVE_LINUX  && \
     D_ENV_IS_OS_FLAG_IN_BLOCK(D_ENV_OS_ID, 0x4)
     #define D_FILESYS_NATIVE_BSD 1
 #else
@@ -244,8 +244,8 @@ TABLE OF CONTENTS
 
 // POSIX baseline is native on any POSIX-like host that is not already
 // served by a more specific native family above.
-#if !D_FILESYS_NATIVE_WINDOWS && !D_FILESYS_NATIVE_APPLE && \
-    !D_FILESYS_NATIVE_IOS     && !D_FILESYS_NATIVE_LINUX && \
+#if !D_FILESYS_NATIVE_WINDOWS && !D_FILESYS_NATIVE_APPLE  && \
+    !D_FILESYS_NATIVE_IOS     && !D_FILESYS_NATIVE_LINUX  && \
     !D_FILESYS_NATIVE_BSD     && D_ENV_IS_OS_POSIX_LIKE(D_ENV_OS_ID)
     #define D_FILESYS_NATIVE_POSIX 1
 #else
@@ -280,35 +280,35 @@ TABLE OF CONTENTS
 // --- direct opt-in (native or explicitly allowed) --------------------------
 
 #define D_FILESYS_REQ_POSIX                             \
-    ( D_FILESYS_NATIVE_POSIX                         || \
-      D_CFG_FILESYS_ALLOW_FOREIGN                    || \
-      D_CFG_FILESYS_ALLOW_POSIX_FAMILY               || \
+    ( D_FILESYS_NATIVE_POSIX            || \
+      D_CFG_FILESYS_ALLOW_FOREIGN       || \
+      D_CFG_FILESYS_ALLOW_POSIX_FAMILY  || \
       D_CFG_FILESYS_ALLOW_POSIX )
 
 #define D_FILESYS_REQ_BSD                               \
-    ( D_FILESYS_NATIVE_BSD                           || \
-      D_CFG_FILESYS_ALLOW_FOREIGN                    || \
-      D_CFG_FILESYS_ALLOW_POSIX_FAMILY               || \
+    ( D_FILESYS_NATIVE_BSD              || \
+      D_CFG_FILESYS_ALLOW_FOREIGN       || \
+      D_CFG_FILESYS_ALLOW_POSIX_FAMILY  || \
       D_CFG_FILESYS_ALLOW_BSD )
 
 #define D_FILESYS_REQ_LINUX                             \
-    ( D_FILESYS_NATIVE_LINUX                         || \
-      D_CFG_FILESYS_ALLOW_FOREIGN                    || \
-      D_CFG_FILESYS_ALLOW_POSIX_FAMILY               || \
+    ( D_FILESYS_NATIVE_LINUX            || \
+      D_CFG_FILESYS_ALLOW_FOREIGN       || \
+      D_CFG_FILESYS_ALLOW_POSIX_FAMILY  || \
       D_CFG_FILESYS_ALLOW_LINUX )
 
 #define D_FILESYS_REQ_APPLE                             \
-    ( D_FILESYS_NATIVE_APPLE                         || \
-      D_CFG_FILESYS_ALLOW_FOREIGN                    || \
-      D_CFG_FILESYS_ALLOW_POSIX_FAMILY               || \
-      D_CFG_FILESYS_ALLOW_APPLE_FAMILY               || \
+    ( D_FILESYS_NATIVE_APPLE            || \
+      D_CFG_FILESYS_ALLOW_FOREIGN       || \
+      D_CFG_FILESYS_ALLOW_POSIX_FAMILY  || \
+      D_CFG_FILESYS_ALLOW_APPLE_FAMILY  || \
       D_CFG_FILESYS_ALLOW_APPLE )
 
 #define D_FILESYS_REQ_IOS                               \
-    ( D_FILESYS_NATIVE_IOS                           || \
-      D_CFG_FILESYS_ALLOW_FOREIGN                    || \
-      D_CFG_FILESYS_ALLOW_POSIX_FAMILY               || \
-      D_CFG_FILESYS_ALLOW_APPLE_FAMILY               || \
+    ( D_FILESYS_NATIVE_IOS              || \
+      D_CFG_FILESYS_ALLOW_FOREIGN       || \
+      D_CFG_FILESYS_ALLOW_POSIX_FAMILY  || \
+      D_CFG_FILESYS_ALLOW_APPLE_FAMILY  || \
       D_CFG_FILESYS_ALLOW_IOS )
 
 // --- final enable macros (direct opt-in + propagated dependents) -----------
@@ -325,8 +325,8 @@ TABLE OF CONTENTS
 
 // D_FILESYS_ENABLE_BSD    (+ linux, + apple)
 #define D_FILESYS_ENABLE_BSD                            \
-    ( D_FILESYS_REQ_BSD   ||                            \
-      D_FILESYS_ENABLE_LINUX ||                         \
+    ( D_FILESYS_REQ_BSD       ||                        \
+      D_FILESYS_ENABLE_LINUX  ||                        \
       D_FILESYS_ENABLE_APPLE )
 
 // D_FILESYS_ENABLE_POSIX  (+ bsd, and thus everything above it)
@@ -336,9 +336,9 @@ TABLE OF CONTENTS
 
 // D_FILESYS_ENABLE_WINDOWS  (standalone; no unix dependency)
 #define D_FILESYS_ENABLE_WINDOWS                        \
-    ( D_FILESYS_NATIVE_WINDOWS                       || \
-      D_CFG_FILESYS_ALLOW_FOREIGN                    || \
-      D_CFG_FILESYS_ALLOW_WINDOWS_FAMILY             || \
+    ( D_FILESYS_NATIVE_WINDOWS            || \
+      D_CFG_FILESYS_ALLOW_FOREIGN         || \
+      D_CFG_FILESYS_ALLOW_WINDOWS_FAMILY  || \
       D_CFG_FILESYS_ALLOW_WINDOWS )
 
 
@@ -349,11 +349,11 @@ TABLE OF CONTENTS
 // only for diagnostics / static_assert messaging downstream.
 
 #define D_FILESYS_ANY_FOREIGN_ENABLED                       \
-    ( ( D_FILESYS_ENABLE_POSIX   && !D_FILESYS_NATIVE_POSIX   ) || \
-      ( D_FILESYS_ENABLE_LINUX   && !D_FILESYS_NATIVE_LINUX   ) || \
-      ( D_FILESYS_ENABLE_BSD     && !D_FILESYS_NATIVE_BSD     ) || \
-      ( D_FILESYS_ENABLE_APPLE   && !D_FILESYS_NATIVE_APPLE   ) || \
-      ( D_FILESYS_ENABLE_IOS     && !D_FILESYS_NATIVE_IOS     ) || \
+    ( ( D_FILESYS_ENABLE_POSIX   && !D_FILESYS_NATIVE_POSIX   )  || \
+      ( D_FILESYS_ENABLE_LINUX   && !D_FILESYS_NATIVE_LINUX   )  || \
+      ( D_FILESYS_ENABLE_BSD     && !D_FILESYS_NATIVE_BSD     )  || \
+      ( D_FILESYS_ENABLE_APPLE   && !D_FILESYS_NATIVE_APPLE   )  || \
+      ( D_FILESYS_ENABLE_IOS     && !D_FILESYS_NATIVE_IOS     )  || \
       ( D_FILESYS_ENABLE_WINDOWS && !D_FILESYS_NATIVE_WINDOWS ) )
 
 #endif  // DJINTERP_CONFIG_CPP_CONTAINER_TREE_FILE_CFG_FILESYS_H

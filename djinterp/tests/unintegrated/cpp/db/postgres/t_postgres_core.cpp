@@ -34,8 +34,8 @@
 // _WIN32_WINNT
 //   knob (Windows'): Vista's API at least, for WSAPoll, where nothing asked
 // for more; it precedes every include.
-#if ( (defined(_WIN32)) &&                                                    \
-      (!defined(_WIN32_WINNT)) )
+#if ( defined(_WIN32) &&                                                      \
+      !defined(_WIN32_WINNT) )
     #define _WIN32_WINNT 0x0600
 #endif  // _WIN32
 // WIN32_LEAN_AND_MEAN, NOMINMAX
@@ -470,9 +470,9 @@ void d_tests_postgres_core_configuring(
     const db::DResult<void> wrong_refused =
         postgres::pg_connection(wrong).connect();
 
-    D_TESTS_DB_CORE_CHECK( (!wrong_refused) &&
+    D_TESTS_DB_CORE_CHECK( (!wrong_refused)                &&
                            (wrong_refused.error().m_kind ==
-                            db::failure_kind::connection) &&
+                            db::failure_kind::connection)  &&
                            (sqlstate(wrong_refused.error()) == "08001") );
 
     return;
@@ -595,8 +595,8 @@ void d_tests_postgres_core_protocol(
 
     D_TESTS_DB_CORE_CHECK( (first) &&
                            (first->row_count() == 1) );
-    D_TESTS_DB_CORE_CHECK( (second) &&
-                           (second->column_count() == 0u) &&
+    D_TESTS_DB_CORE_CHECK( (second)                        &&
+                           (second->column_count() == 0u)  &&
                            (_db.get_affected_rows() == 2) );
     D_TESTS_DB_CORE_CHECK(_db.get_result() == nullptr);
     D_TESTS_DB_CORE_CHECK( (_db.get_transaction_status() == 'I') &&
@@ -609,8 +609,8 @@ void d_tests_postgres_core_protocol(
         std::vector<std::optional<std::string>>{ std::string("41"),
                                                  std::nullopt }));
 
-    D_TESTS_DB_CORE_CHECK( (computed.next()) &&
-                           (computed.get_int(0u) == 42) &&
+    D_TESTS_DB_CORE_CHECK( (computed.next())             &&
+                           (computed.get_int(0u) == 42)  &&
                            (computed.get_bool(1u) == true) );
 
     db::buffered_result_set named = D_TESTS_DB_CORE_MUST(_db.exec_params(
@@ -656,9 +656,9 @@ void d_tests_postgres_core_protocol(
     const std::optional<postgres::pg_notification> arrived =
         D_TESTS_DB_CORE_MUST(_db.get_notification());
 
-    D_TESTS_DB_CORE_CHECK( (arrived) &&
-                           (arrived->channel == "core_channel") &&
-                           (arrived->payload == "hello") &&
+    D_TESTS_DB_CORE_CHECK( (arrived)                             &&
+                           (arrived->channel == "core_channel")  &&
+                           (arrived->payload == "hello")         &&
                            (arrived->backend_pid == _db.get_backend_pid()) );
     D_TESTS_DB_CORE_CHECK(_db.get_notification() == std::nullopt);
     D_TESTS_DB_CORE_OK(_db.unlisten("core_channel"));
@@ -765,9 +765,9 @@ void d_tests_postgres_core_pipelines(
     std::unique_ptr<db::buffered_result_set> end =
         D_TESTS_DB_CORE_MUST(_db.get_result());
 
-    D_TESTS_DB_CORE_CHECK( (end) &&
-                           (end->row_count() == 0) &&
-                           (end->column_count() == 1u) &&
+    D_TESTS_DB_CORE_CHECK( (end)                        &&
+                           (end->row_count() == 0)      &&
+                           (end->column_count() == 1u)  &&
                            (_db.get_affected_rows() == 2) );
     D_TESTS_DB_CORE_CHECK(_db.get_result() == nullptr);
     D_TESTS_DB_CORE_FAILS(_db.set_chunked_rows_mode(1),
@@ -831,8 +831,8 @@ void d_tests_postgres_core_pipelines(
         std::unique_ptr<db::buffered_result_set> third =
             D_TESTS_DB_CORE_MUST(_db.get_result());
 
-        D_TESTS_DB_CORE_CHECK( (third) &&
-                               (third->next()) &&
+        D_TESTS_DB_CORE_CHECK( (third)          &&
+                               (third->next())  &&
                                (third->get_int(0u) == 3) );
         D_TESTS_DB_CORE_CHECK(_db.get_result() == nullptr);
         D_TESTS_DB_CORE_CHECK(_db.get_result() == nullptr);
@@ -864,8 +864,8 @@ void d_tests_postgres_core_pipelines(
         std::unique_ptr<db::buffered_result_set> waited =
             D_TESTS_DB_CORE_MUST(_db.get_result());
 
-        D_TESTS_DB_CORE_CHECK( (waited) &&
-                               (waited->next()) &&
+        D_TESTS_DB_CORE_CHECK( (waited)          &&
+                               (waited->next())  &&
                                (waited->get_int(0u) == 42) );
         D_TESTS_DB_CORE_CHECK(_db.get_result() == nullptr);
         D_TESTS_DB_CORE_OK(_db.send_query("SELECT 43"));
@@ -874,8 +874,8 @@ void d_tests_postgres_core_pipelines(
         unsigned long     waits = 0u;
         db::DResult<void> consumed;
 
-        while ( (consumed)         &&
-                (_db.is_busy())    &&
+        while ( (consumed)       &&
+                (_db.is_busy())  &&
                 (waits < 100000000u) )
         {
             consumed = _db.consume_input();
@@ -887,8 +887,8 @@ void d_tests_postgres_core_pipelines(
         std::unique_ptr<db::buffered_result_set> polled =
             D_TESTS_DB_CORE_MUST(_db.get_result());
 
-        D_TESTS_DB_CORE_CHECK( (polled) &&
-                               (polled->next()) &&
+        D_TESTS_DB_CORE_CHECK( (polled)          &&
+                               (polled->next())  &&
                                (polled->get_int(0u) == 43) );
         D_TESTS_DB_CORE_OK(_db.pipeline_sync());
         D_TESTS_DB_CORE_CHECK(_db.get_result() == nullptr);
@@ -979,8 +979,8 @@ void d_tests_postgres_core_session(
                            (core::scalar(_db, "SELECT pg_backend_pid()") ==
                             _db.get_backend_pid()) );
     D_TESTS_DB_CORE_CHECK( (_db.get_parameter_status("server_encoding") ==
-                            "UTF8") &&
-                           (_db.get_parameter_status("no_such") == "") &&
+                            "UTF8")                                     &&
+                           (_db.get_parameter_status("no_such") == "")  &&
                            (!_db.get_server_version().empty()) );
     D_TESTS_DB_CORE_CHECK( (_db.has_table("core_t") == true) &&
                            (_db.has_table("nope") == false) );
@@ -1112,9 +1112,9 @@ void d_tests_postgres_core_tables(
     D_TESTS_DB_CORE_FAILS(events.commit(),
                           query,
                           D_POSTGRES_SQLSTATE_UNIQUE_VIOLATION);
-    D_TESTS_DB_CORE_CHECK( (events.is_dirty()) &&
-                           (events.row_count_remote() == 3) &&
-                           (!_db.in_transaction()) &&
+    D_TESTS_DB_CORE_CHECK( (events.is_dirty())               &&
+                           (events.row_count_remote() == 3)  &&
+                           (!_db.in_transaction())           &&
                            (_db.is_connected()) );
     D_TESTS_DB_CORE_OK(events.refresh());
     D_TESTS_DB_CORE_CHECK(events.rows() == 3u);
@@ -1226,8 +1226,8 @@ void d_tests_postgres_core_support(
 
     postgres::pg_connection db(server_config(_schema));
 
-    D_TESTS_DB_CORE_CHECK( (!db.supports_jsonb()) &&
-                           (!db.supports_merge()) &&
+    D_TESTS_DB_CORE_CHECK( (!db.supports_jsonb())  &&
+                           (!db.supports_merge())  &&
                            (!db.supports_modern_sql()) );
     D_TESTS_DB_CORE_CHECK(postgres::pg_connection::supports_pipeline() ==
                           (db::face::postgres::client_version_number() >=
@@ -1239,14 +1239,14 @@ void d_tests_postgres_core_support(
         return db.get_face().server_at_least(_major, 0u);
     };
 
-    D_TESTS_DB_CORE_CHECK( (db.supports_jsonb()) &&
-                           (db.supports_logical_repl()) &&
-                           (db.supports_partitioning()) &&
-                           (db.supports_parallel_query()) &&
-                           (db.supports_jsonpath() == at_least(12u)) &&
-                           (db.supports_multirange() == at_least(14u)) &&
-                           (db.supports_merge() == at_least(15u)) &&
-                           (db.supports_modern_sql() == at_least(15u)) &&
+    D_TESTS_DB_CORE_CHECK( (db.supports_jsonb())                        &&
+                           (db.supports_logical_repl())                 &&
+                           (db.supports_partitioning())                 &&
+                           (db.supports_parallel_query())               &&
+                           (db.supports_jsonpath() == at_least(12u))    &&
+                           (db.supports_multirange() == at_least(14u))  &&
+                           (db.supports_merge() == at_least(15u))       &&
+                           (db.supports_modern_sql() == at_least(15u))  &&
                            (db.supports_modern_json() == at_least(16u)) );
     db.disconnect();
     D_TESTS_DB_CORE_CHECK(!db.supports_jsonb());

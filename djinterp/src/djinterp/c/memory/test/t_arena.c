@@ -354,9 +354,9 @@ d_internal_tests_arena_exercise_bytes(
 
     D_TESTS_ARENA_CHECK( (first != NULL) &&
                          (second != NULL) );
-    D_TESTS_ARENA_CHECK( (!first)                  ||
-                         (!second)                 ||
-                         (second >= first + 64)    ||
+    D_TESTS_ARENA_CHECK( (!first)                ||
+                         (!second)               ||
+                         (second >= first + 64)  ||
                          (first >= second + 64) );
 
     const char* const text = d_arena_duplicate_string(_arena,
@@ -915,8 +915,8 @@ d_internal_tests_arena_chain_sound(
          region = region->next)
     {
         // a loop, an over-full region, or a region ahead holding bytes
-        if ( (count > 100000)                       ||
-             (region->used > region->capacity)      ||
+        if ( (count > 100000)                   ||
+             (region->used > region->capacity)  ||
              ( (ahead) && (region->used != 0) ) )
         {
             return false;
@@ -934,9 +934,9 @@ d_internal_tests_arena_chain_sound(
         last     = region;
     }
 
-    return ( (seen)                             &&
-             (count == _arena->region_count)    &&
-             (last == _arena->tail)             &&
+    return ( (seen)                           &&
+             (count == _arena->region_count)  &&
+             (last == _arena->tail)           &&
              (capacity == _arena->capacity) );
 }
 
@@ -1327,9 +1327,9 @@ d_internal_tests_arena_nested_cycle(
 
         held = ( (d_arena_allocate(_arena,
                                    3 * D_TESTS_ARENA_MIB,
-                                   0) != NULL)                         &&
+                                   0) != NULL)         &&
                  (d_arena_rewind(_arena,
-                                 second) == D_MEM_OK)                  &&
+                                 second) == D_MEM_OK)  &&
                  (d_internal_tests_arena_holds(
                       inner,
                       (size_t)(700 * D_TESTS_ARENA_KIB),
@@ -1337,12 +1337,12 @@ d_internal_tests_arena_nested_cycle(
                  (d_internal_tests_arena_chain_sound(_arena)) );
     }
 
-    return ( (held)                                                 &&
+    return ( (held)                                &&
              (d_arena_rewind(_arena,
-                             first) == D_MEM_OK)                    &&
+                             first) == D_MEM_OK)   &&
              (d_internal_tests_arena_holds(outer,
                                            (size_t)(300 * D_TESTS_ARENA_KIB),
-                                           0x11))                            &&
+                                           0x11))  &&
              (d_internal_tests_arena_chain_sound(_arena)) );
 }
 

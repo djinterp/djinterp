@@ -150,7 +150,7 @@ TABLE OF CONTENTS
 // clang define in freestanding builds too, as 0, so it gated nothing). Where
 // __STDC_HOSTED__ is not defined at all, nothing is assumed and it is 0, as
 // in env_cpp98.h (decision 91 of the register: "assume nothing").
-#if ( (defined(__STDC_HOSTED__)) &&                                            \
+#if ( defined(__STDC_HOSTED__) &&                                              \
       (__STDC_HOSTED__) )
     #define D_INTERNAL_ENV_C_HOSTED 1
 #else
@@ -171,7 +171,7 @@ TABLE OF CONTENTS
     #if !D_INTERNAL_ENV_C_HOSTED
         #define D_ENV_C_HAS_C11_THREADS 0
     #elif D_ENV_LANG_IS_C11_OR_HIGHER
-        #if (!defined(__STDC_NO_THREADS__))
+        #if !defined(__STDC_NO_THREADS__)
             #define D_ENV_C_HAS_C11_THREADS 1
         #else
             #define D_ENV_C_HAS_C11_THREADS 0
@@ -268,8 +268,8 @@ TABLE OF CONTENTS
         #else
             #define D_ENV_C_HAS_STDINT_H 0
         #endif
-    #elif ( (defined(D_ENV_COMPILER_GCC))     ||                               \
-            ( (defined(D_ENV_COMPILER_MSVC)) &&                                \
+    #elif ( defined(D_ENV_COMPILER_GCC)     ||                                 \
+            ( defined(D_ENV_COMPILER_MSVC) &&                                  \
               (D_ENV_COMPILER_MAJOR >= 10) ) )
         // D_ENV_C_HAS_STDINT_H
         //   feature: detect if stdint.h is available.
@@ -292,7 +292,7 @@ TABLE OF CONTENTS
 #ifndef D_ENV_C_HAS_INTTYPES_H
     #if !D_INTERNAL_ENV_C_HOSTED
         #define D_ENV_C_HAS_INTTYPES_H 0
-    #elif ( (defined(__STDC_HOSTED__)) &&                                      \
+    #elif ( defined(__STDC_HOSTED__) &&                                        \
           (__STDC_HOSTED__ == 0) )
         #define D_ENV_C_HAS_INTTYPES_H 0
     #elif ( (D_ENV_LANG_IS_C99_OR_HIGHER) ||                                   \
@@ -306,8 +306,8 @@ TABLE OF CONTENTS
         #else
             #define D_ENV_C_HAS_INTTYPES_H 0
         #endif
-    #elif ( (defined(D_ENV_COMPILER_GCC))     ||                               \
-            ( (defined(D_ENV_COMPILER_MSVC)) &&                                \
+    #elif ( defined(D_ENV_COMPILER_GCC)     ||                                 \
+            ( defined(D_ENV_COMPILER_MSVC) &&                                  \
               (D_ENV_COMPILER_MAJOR >= 12) ) )
         // D_ENV_C_HAS_INTTYPES_H
         //   feature: detect if inttypes.h is available, on the same terms as
@@ -364,7 +364,7 @@ TABLE OF CONTENTS
 #ifndef D_ENV_C_HAS_STDCKDINT_H
     #if ( ( (D_ENV_LANG_IS_C23_OR_HIGHER) ||                                   \
             (D_ENV_LANG_IS_CPP26_OR_HIGHER) ) &&                               \
-          (defined(__has_include)) )
+          defined(__has_include) )
         #if __has_include(<stdckdint.h>)
             #define D_ENV_C_HAS_STDCKDINT_H 1
         #else
@@ -459,9 +459,9 @@ TABLE OF CONTENTS
 #ifndef D_ENV_C_HAS_STRTOK_S
     #if !D_INTERNAL_ENV_C_HOSTED
         #define D_ENV_C_HAS_STRTOK_S 0
-    #elif ( (D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)) ||                              \
-          (defined(D_ENV_COMPILER_MSVC))     ||                                \
-          (defined(__STDC_LIB_EXT1__)) )
+    #elif ( (D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID))  ||                             \
+          defined(D_ENV_COMPILER_MSVC)          ||                             \
+          defined(__STDC_LIB_EXT1__) )
         #define D_ENV_C_HAS_STRTOK_S 1
     #else
         #define D_ENV_C_HAS_STRTOK_S 0
@@ -575,7 +575,7 @@ TABLE OF CONTENTS
     #if !D_INTERNAL_ENV_C_HOSTED
         #define D_ENV_C_HAS_FOPEN_S 0
     #elif ( (D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)) ||                              \
-          (defined(__STDC_LIB_EXT1__)) )
+          defined(__STDC_LIB_EXT1__) )
         #define D_ENV_C_HAS_FOPEN_S 1
     #else
         #define D_ENV_C_HAS_FOPEN_S 0
@@ -627,7 +627,7 @@ TABLE OF CONTENTS
 #ifndef D_ENV_C_HAS_SCANF_S
     #if !D_INTERNAL_ENV_C_HOSTED
         #define D_ENV_C_HAS_SCANF_S 0
-    #elif ( (defined(__STDC_LIB_EXT1__)) ||                                    \
+    #elif ( defined(__STDC_LIB_EXT1__) ||                                      \
           (D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)) )
         #define D_ENV_C_HAS_SCANF_S 1
     #else
@@ -864,13 +864,13 @@ TABLE OF CONTENTS
     #elif D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
         #define D_ENV_C_HAS_ALIGNED_ALLOC 0
     #elif defined(__APPLE__)
-        #if ( ( (defined(__ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__)) &&    \
+        #if ( ( defined(__ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__) &&      \
                 (__ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ >= 101500) )  ||\
-              ( (defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)) &&   \
+              ( defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__) &&     \
                 (__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__ >= 130000) ) ||\
-              ( (defined(__ENVIRONMENT_TV_OS_VERSION_MIN_REQUIRED__)) &&       \
+              ( defined(__ENVIRONMENT_TV_OS_VERSION_MIN_REQUIRED__) &&         \
                 (__ENVIRONMENT_TV_OS_VERSION_MIN_REQUIRED__ >= 130000) )     ||\
-              ( (defined(__ENVIRONMENT_WATCH_OS_VERSION_MIN_REQUIRED__)) &&    \
+              ( defined(__ENVIRONMENT_WATCH_OS_VERSION_MIN_REQUIRED__) &&      \
                 (__ENVIRONMENT_WATCH_OS_VERSION_MIN_REQUIRED__ >= 60000) ) )
             #define D_ENV_C_HAS_ALIGNED_ALLOC 1
         #else
@@ -939,9 +939,9 @@ TABLE OF CONTENTS
 #ifndef D_ENV_C_HAS_SSE
     #if ( (D_ENV_ARCH_TYPE == D_ENV_ARCH_TYPE_X86) ||                          \
           (D_ENV_ARCH_TYPE == D_ENV_ARCH_TYPE_X64) )
-        #if ( (defined(__SSE__))                       ||                      \
-              (D_ENV_ARCH_TYPE == D_ENV_ARCH_TYPE_X64) ||                      \
-              ((defined(_M_IX86_FP)) && (_M_IX86_FP >= 1)) )
+        #if ( defined(__SSE__)                          ||                     \
+              (D_ENV_ARCH_TYPE == D_ENV_ARCH_TYPE_X64)  ||                     \
+              (defined(_M_IX86_FP) && (_M_IX86_FP >= 1)) )
             #define D_ENV_C_HAS_SSE 1
         #else
             #define D_ENV_C_HAS_SSE 0
@@ -959,9 +959,9 @@ TABLE OF CONTENTS
 #ifndef D_ENV_C_HAS_SSE2
     #if ( (D_ENV_ARCH_TYPE == D_ENV_ARCH_TYPE_X86) ||                          \
           (D_ENV_ARCH_TYPE == D_ENV_ARCH_TYPE_X64) )
-        #if ( (defined(__SSE2__))                      ||                      \
-              (D_ENV_ARCH_TYPE == D_ENV_ARCH_TYPE_X64) ||                      \
-              ((defined(_M_IX86_FP)) && (_M_IX86_FP >= 2)) )
+        #if ( defined(__SSE2__)                         ||                     \
+              (D_ENV_ARCH_TYPE == D_ENV_ARCH_TYPE_X64)  ||                     \
+              (defined(_M_IX86_FP) && (_M_IX86_FP >= 2)) )
             #define D_ENV_C_HAS_SSE2 1
         #else
             #define D_ENV_C_HAS_SSE2 0
@@ -1015,8 +1015,8 @@ TABLE OF CONTENTS
 #ifndef D_ENV_C_HAS_NEON
     #if ( (D_ENV_ARCH_TYPE == D_ENV_ARCH_TYPE_ARM) ||                          \
           (D_ENV_ARCH_TYPE == D_ENV_ARCH_TYPE_ARM64) )
-        #if ( (defined(__ARM_NEON)) ||                                         \
-              (defined(__ARM_NEON__)) )
+        #if ( defined(__ARM_NEON) ||                                           \
+              defined(__ARM_NEON__) )
             #define D_ENV_C_HAS_NEON 1
         #else
             #define D_ENV_C_HAS_NEON 0
@@ -1060,7 +1060,7 @@ TABLE OF CONTENTS
 #ifndef D_ENV_C_HAS_SECURE_STRING_LIB
     #if !D_INTERNAL_ENV_C_HOSTED
         #define D_ENV_C_HAS_SECURE_STRING_LIB 0
-    #elif ( (defined(__STDC_LIB_EXT1__)) ||                                    \
+    #elif ( defined(__STDC_LIB_EXT1__) ||                                      \
           (D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)) )
         #define D_ENV_C_HAS_SECURE_STRING_LIB 1
     #else
@@ -1077,8 +1077,8 @@ TABLE OF CONTENTS
 #ifndef D_ENV_C_HAS_GETENTROPY
     #if !D_INTERNAL_ENV_C_HOSTED
         #define D_ENV_C_HAS_GETENTROPY 0
-    #elif ( (D_ENV_OS_ID == D_ENV_OS_FLAG_LINUX)          ||                   \
-          (D_ENV_IS_OS_FLAG_IN_BLOCK(D_ENV_OS_ID, 0x0)) ||                     \
+    #elif ( (D_ENV_OS_ID == D_ENV_OS_FLAG_LINUX)         ||                    \
+          (D_ENV_IS_OS_FLAG_IN_BLOCK(D_ENV_OS_ID, 0x0))  ||                    \
           (D_ENV_IS_OS_FLAG_IN_BLOCK(D_ENV_OS_ID, 0x4)) )
         #define D_ENV_C_HAS_GETENTROPY 1
     #else

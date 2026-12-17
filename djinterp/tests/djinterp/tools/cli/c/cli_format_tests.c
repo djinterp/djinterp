@@ -102,8 +102,8 @@ d_internal_cli_option(
                                                                   _description);
 
     // the type name, where there is one to set
-    if ( (option != NULL) &&
-         (_type != NULL)  &&
+    if ( (option != NULL)  &&
+         (_type != NULL)   &&
          (d_arg_option_set_type_name(option,
                                      _type) != D_ARG_OK) )
     {
@@ -159,32 +159,32 @@ d_internal_cli_layout_plain(
                               "write the result to FILE",
                               "FILE");
 
-    return ( (out != NULL)                           &&
+    return ( (out != NULL)                            &&
              (d_arg_option_set_default_text(out,
                                             "standard output") ==
-              D_ARG_OK)                              &&
+              D_ARG_OK)                               &&
              (d_internal_cli_option(_root,
                                     "--very-long-option-name",
                                     "an option whose names reach past the "
                                     "column, so its description starts on "
                                     "the line under them",
-                                    NULL) != NULL)   &&
+                                    NULL) != NULL)    &&
              (d_internal_cli_option(_root,
                                     "-x",
                                     "a short name alone, and its value",
-                                    NULL) != NULL)   &&
+                                    NULL) != NULL)    &&
              (d_internal_cli_flag(_root,
                                   "--format{json}",
                                   "the format: json alone, or FMT",
-                                  "FMT"))            &&
+                                  "FMT"))             &&
              (d_internal_cli_flag(_root,
                                   "--cache{false}",
                                   "a flag whose value is a negation",
-                                  "WHEN"))           &&
+                                  "WHEN"))            &&
              (d_internal_cli_option(_root,
                                     "--mode",
                                     "the mode:\nfast, or slow",
-                                    "MODE") != NULL) &&
+                                    "MODE") != NULL)  &&
              (d_internal_cli_option(_root,
                                     "--name",
                                     "a name such as café, naïve, ünïcödé or "
@@ -224,16 +224,16 @@ d_internal_cli_layout_grouped(
                                        "Tuning",
                                        "how hard to try");
 
-    return ( (secret != NULL)                                &&
+    return ( (secret != NULL)                                 &&
              (d_arg_option_set_group(secret,
-                                     "") == D_ARG_OK)        &&
-             (width != NULL)                                 &&
+                                     "") == D_ARG_OK)         &&
+             (width != NULL)                                  &&
              (d_arg_option_set_group(width,
-                                     "Output") == D_ARG_OK)  &&
-             (depth != NULL)                                 &&
+                                     "Output") == D_ARG_OK)   &&
+             (depth != NULL)                                  &&
              (d_arg_option_set_group(depth,
-                                     "OPTIONS") == D_ARG_OK) &&
-             (tuning != NULL)                                &&
+                                     "OPTIONS") == D_ARG_OK)  &&
+             (tuning != NULL)                                 &&
              (d_internal_cli_option(tuning,
                                     "--effort",
                                     "how hard",
@@ -271,8 +271,8 @@ d_internal_cli_layout_command(
                                   NULL);
 
     // the group, where there is one
-    if ( (command != NULL) &&
-         (_group != NULL)  &&
+    if ( (command != NULL)  &&
+         (_group != NULL)   &&
          (d_arg_command_set_group(command,
                                   _group) != D_ARG_OK) )
     {
@@ -336,16 +336,16 @@ d_internal_cli_layout_listed(
                               true);
 
     return ( (d_arg_command_add_alias(list,
-                                      "ls") == D_ARG_OK)            &&
+                                      "ls") == D_ARG_OK)             &&
              (d_arg_command_add_option(copy,
                                        "TO",
-                                       "where to copy it") != NULL) &&
+                                       "where to copy it") != NULL)  &&
              (d_internal_cli_layout_command(_program,
                                             NULL,
                                             "build",
                                             "make everything the sheet "
                                             "describes",
-                                            "Making") != NULL)      &&
+                                            "Making") != NULL)       &&
              (d_internal_cli_layout_command(_program,
                                             NULL,
                                             "clean",
@@ -394,9 +394,9 @@ d_internal_cli_layout_edges(
                                       NULL);
 
     // made
-    if ( (!custom) ||
-         (!both)   ||
-         (!tree)   ||
+    if ( (!custom)  ||
+         (!both)    ||
+         (!tree)    ||
          (!old) )
     {
         return false;
@@ -407,12 +407,12 @@ d_internal_cli_layout_edges(
 
     return ( (d_arg_command_set_usage(custom,
                                       "Usage: prog custom [MAGIC]") ==
-              D_ARG_OK)                                    &&
+              D_ARG_OK)                                     &&
              (d_internal_cli_layout_command(_program,
                                             both,
                                             "leaf",
                                             "a leaf",
-                                            NULL) != NULL) &&
+                                            NULL) != NULL)  &&
              (d_internal_cli_layout_command(_program,
                                             tree,
                                             "branch",
@@ -466,12 +466,12 @@ d_internal_cli_make_layout(
                                  _parser,
                                  "prog",
                                  "1.2",
-                                 D_CLI_PROGRAM_COMMANDS) == D_ARG_OK) &&
-             (d_internal_cli_layout_plain(&_parser->command))         &&
-             (d_internal_cli_layout_grouped(&_parser->command))       &&
-             (d_internal_cli_layout_listed(_program))                 &&
-             (d_internal_cli_layout_edges(_program))                  &&
-             (d_internal_cli_layout_last(_program))                   &&
+                                 D_CLI_PROGRAM_COMMANDS) == D_ARG_OK)  &&
+             (d_internal_cli_layout_plain(&_parser->command))          &&
+             (d_internal_cli_layout_grouped(&_parser->command))        &&
+             (d_internal_cli_layout_listed(_program))                  &&
+             (d_internal_cli_layout_edges(_program))                   &&
+             (d_internal_cli_layout_last(_program))                    &&
              (d_arg_command_set_footer(&_parser->command,
                                        "Report a bug with the sheet and "
                                        "the command line that show it, so "
@@ -1253,14 +1253,14 @@ d_tests_cli_format_modes(void)
                                                &parser.command,
                                                name,
                                                mode,
-                                               &out) == D_ARG_OK)         &&
+                                               &out) == D_ARG_OK)          &&
                             (d_arg_format_help_default(&parser.formatter,
                                                        &parser.command,
                                                        name,
                                                        mode,
-                                                       &own) == D_ARG_OK) &&
-                            (out.length == own.length)                    &&
-                            (out.length > 0u)                             &&
+                                                       &own) == D_ARG_OK)  &&
+                            (out.length == own.length)                     &&
+                            (out.length > 0u)                              &&
                             (memcmp(out.data,
                                     own.data,
                                     out.length) == 0) ),
@@ -1442,15 +1442,15 @@ d_internal_cli_make_json(
                                   NULL);
 
     // no option, group or command, or no flag or alias
-    if ( (option == NULL)                               ||
-         (group == NULL)                                ||
-         (show == NULL)                                 ||
-         (secret == NULL)                               ||
+    if ( (option == NULL)                                ||
+         (group == NULL)                                 ||
+         (show == NULL)                                  ||
+         (secret == NULL)                                ||
          (d_arg_command_add_flag(group,
                                  "--wide",
-                                 "wide lines") == NULL) ||
+                                 "wide lines") == NULL)  ||
          (d_arg_command_add_alias(show,
-                                  "sh") != D_ARG_OK)    ||
+                                  "sh") != D_ARG_OK)     ||
          (d_arg_command_set_group(secret,
                                   "") != D_ARG_OK) )
     {
@@ -1733,15 +1733,15 @@ d_internal_cli_json_run(
                           &out,
                           &err);
 
-    held = ( (held)                                      &&
+    held = ( (held)                                       &&
              (d_cli_program_run(&program,
                                 _argc,
-                                _argv) == D_CLI_EXIT_OK) &&
-             (err.length == 0u)                          &&
+                                _argv) == D_CLI_EXIT_OK)  &&
+             (err.length == 0u)                           &&
              (out.length > ((_root) ? head + show : 0u) + tail) );
     held = ( (D_TESTS_CLI_CHECK(held,
                                 _tag,
-                                "the description is written"))       &&
+                                "the description is written"))        &&
              ( (!_root) ||
                ( (d_tests_cli_same(_tag,
                                    "head",
@@ -1752,17 +1752,17 @@ d_internal_cli_json_run(
                                    "show",
                                    JSON_SHOW,
                                    out.data + head,
-                                   show)) ) )                        &&
+                                   show)) ) )                         &&
              ( (_root) ||
                (D_TESTS_CLI_CHECK(strstr(out.data,
                                          SHOWN) != NULL,
                                   _tag,
-                                  "the subcommand's description")) ) &&
+                                  "the subcommand's description")) )  &&
              (d_tests_cli_same(_tag,
                                "tail",
                                JSON_TAIL,
                                out.data + out.length - tail,
-                               tail))                                &&
+                               tail))                                 &&
              (D_TESTS_CLI_CHECK(( (strstr(out.data,
                                           SETTING) != NULL) &&
                                   (strstr(out.data,
@@ -1982,10 +1982,10 @@ d_internal_cli_json_hooked(void)
                                 (void*)&WELL);
 
     struct dj_arg_buffer text = D_ARG_BUFFER_INIT;
-    held = ( (held)                               &&
+    held = ( (held)                                &&
              (d_cli_help_json(&program,
                               NULL,
-                              &text) == D_ARG_OK) &&
+                              &text) == D_ARG_OK)  &&
              (text.length > sizeof(END) - 1u) );
     held = ( (D_TESTS_CLI_CHECK(held,
                                 "J05",
@@ -2002,11 +2002,11 @@ d_internal_cli_json_hooked(void)
     held        = ( (D_TESTS_CLI_CHECK(
                          ( (d_cli_help_json(&program,
                                             NULL,
-                                            &text) == ILL) &&
+                                            &text) == ILL)  &&
                            (d_cli_help_json(NULL,
                                             NULL,
                                             &text) ==
-                            D_ARG_ERROR_BAD_ARGUMENT)      &&
+                            D_ARG_ERROR_BAD_ARGUMENT)       &&
                            (d_cli_help_json(&program,
                                             NULL,
                                             NULL) ==

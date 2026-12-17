@@ -316,8 +316,8 @@ int d_internal_mariadb_read_int64(
     }
 
     // any other number, truncated, where it fits
-    if ( (d_internal_db_parse_real(_text, &real)) &&
-         (real >= -9223372036854775808.0)         &&
+    if ( (d_internal_db_parse_real(_text, &real))  &&
+         (real >= -9223372036854775808.0)          &&
          (real < 9223372036854775808.0) )
     {
         *_value = (int64_t)real;
@@ -417,9 +417,9 @@ d_internal_mariadb_path_ok(
         return false;
     }
 
-    return ( (d_internal_mariadb_schema_ok(_path->schema))           &&
+    return ( (d_internal_mariadb_schema_ok(_path->schema))  &&
              ( (!_named) ||
-               (d_internal_mariadb_name_ok(_path->name)) )           &&
+               (d_internal_mariadb_name_ok(_path->name)) )  &&
              ( (_path->table)
                    ? ( (takes_table) &&
                        (d_internal_mariadb_name_ok(_path->table)) )
@@ -534,8 +534,8 @@ d_internal_mariadb_lookup_sql(
                                       _kind->condition);
     }
 
-    if ( (status == D_INTERNAL_DB_FORMAT_OK) &&
-         (!_path->name)                      &&
+    if ( (status == D_INTERNAL_DB_FORMAT_OK)  &&
+         (!_path->name)                       &&
          (_kind->listing) )
     {
         status = d_internal_db_format(_sql,
@@ -1713,8 +1713,8 @@ int d_internal_mariadb_step_continue(
     (void)_events;
 
     // a connect past its timeout
-    if ( (async->step == D_INTERNAL_MARIADB_STEP_CONNECT) &&
-         (async->deadline != 0) &&
+    if ( (async->step == D_INTERNAL_MARIADB_STEP_CONNECT)  &&
+         (async->deadline != 0)                            &&
          (time(NULL) > async->deadline) )
     {
         async->step    = D_INTERNAL_MARIADB_STEP_NONE;
@@ -2043,8 +2043,8 @@ bool d_internal_mariadb_variable_ok(
     // then letters, digits and underscores
     for (size_t i = 1u; _name[i] != '\0'; ++i)
     {
-        if ( (!d_internal_mariadb_ascii_letter(_name[i])) &&
-             ( (_name[i] < '0') || (_name[i] > '9') )     &&
+        if ( (!d_internal_mariadb_ascii_letter(_name[i]))  &&
+             ( (_name[i] < '0') || (_name[i] > '9') )      &&
              (_name[i] != '_') )
         {
             return false;
@@ -2117,8 +2117,8 @@ bool d_internal_mariadb_quote_value(
     const size_t            length = strlen(_text);
 
     // a length whose worst case neither size_t nor the client can carry
-    if ( (length > ((SIZE_MAX - 3u) / 2u))                       ||
-         (length > (D_INTERNAL_MARIADB_LENGTH_MAX / 2u))          ||
+    if ( (length > ((SIZE_MAX - 3u) / 2u))                ||
+         (length > (D_INTERNAL_MARIADB_LENGTH_MAX / 2u))  ||
          (!d_internal_db_buffer_reserve(_out, (2u * length) + 3u)) )
     {
         return false;
@@ -2976,8 +2976,8 @@ d_internal_mariadb_list(
     MYSQL_RES* rows = NULL;
 
     // parameter validation
-    if ( (!_db)    ||
-         (!_names) ||
+    if ( (!_db)     ||
+         (!_names)  ||
          (!d_internal_mariadb_path_ok(_object, _path, false)) )
     {
         return D_DB_INVALID_ARGUMENT;

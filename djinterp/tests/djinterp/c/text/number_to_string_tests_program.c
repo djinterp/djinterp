@@ -140,28 +140,28 @@ d_tests_number_to_string_knobs(void)
 
     ok = d_test_suite_require(
              ( (D_NTS_FLAGS_DEFAULT ==
-                (D_NTS_FLAG_HYPHENS | D_NTS_FLAG_COMMAS | D_NTS_FLAG_AND)) &&
-               (D_NTS_ES_FLAGS_DEFAULT == 0) &&
-               (D_NTS_FR_FLAGS_DEFAULT == D_NTS_FR_FLAG_HYPHENS) &&
-               (D_NTS_IT_FLAGS_DEFAULT == 0) &&
-               (D_NTS_PT_FLAGS_DEFAULT == 0) &&
+                (D_NTS_FLAG_HYPHENS | D_NTS_FLAG_COMMAS | D_NTS_FLAG_AND))  &&
+               (D_NTS_ES_FLAGS_DEFAULT == 0)                                &&
+               (D_NTS_FR_FLAGS_DEFAULT == D_NTS_FR_FLAG_HYPHENS)            &&
+               (D_NTS_IT_FLAGS_DEFAULT == 0)                                &&
+               (D_NTS_PT_FLAGS_DEFAULT == 0)                                &&
                (D_NTS_LA_FLAGS_DEFAULT == 0) ),
              "each default is today's",
              __FILE__,
              __LINE__);
     ok = ( (d_test_suite_require(
-        ( (d_nts_program_flags() == D_NTS_FLAGS_DEFAULT)                 &&
-          (d_nts_es_program_flags() == (unsigned)D_NTS_ES_FLAGS_DEFAULT) &&
-          (d_nts_fr_program_flags() == (unsigned)D_NTS_FR_FLAGS_DEFAULT) &&
-          (d_nts_it_program_flags() == (unsigned)D_NTS_IT_FLAGS_DEFAULT) &&
-          (d_nts_pt_program_flags() == (unsigned)D_NTS_PT_FLAGS_DEFAULT) &&
+        ( (d_nts_program_flags() == D_NTS_FLAGS_DEFAULT)                  &&
+          (d_nts_es_program_flags() == (unsigned)D_NTS_ES_FLAGS_DEFAULT)  &&
+          (d_nts_fr_program_flags() == (unsigned)D_NTS_FR_FLAGS_DEFAULT)  &&
+          (d_nts_it_program_flags() == (unsigned)D_NTS_IT_FLAGS_DEFAULT)  &&
+          (d_nts_pt_program_flags() == (unsigned)D_NTS_PT_FLAGS_DEFAULT)  &&
           (d_nts_la_program_flags() == (unsigned)D_NTS_LA_FLAGS_DEFAULT) ),
         "the program's flags start as the knobs'",
         __FILE__,
         __LINE__)) &&
            (ok) );
-    ok = ( (d_test_suite_require(( (large.form == D_NTS_LA_LARGE_DIGITS)     &&
-                                   (large.fallback == D_NTS_LA_LARGE_DIGITS) &&
+    ok = ( (d_test_suite_require(( (large.form == D_NTS_LA_LARGE_DIGITS)      &&
+                                   (large.fallback == D_NTS_LA_LARGE_DIGITS)  &&
                                    (large.m_limit == 4u) ),
                                  "Latin's forms start as the knobs'",
                                  __FILE__,
@@ -466,8 +466,8 @@ d_tests_number_to_string_la_large_layers(void)
                                  __LINE__)) &&
            (ok) );
     d_nts_la_program_large(&now);
-    ok = ( (d_test_suite_require(( (now.form == D_NTS_LA_LARGE_REPEAT)     &&
-                                   (now.fallback == D_NTS_LA_LARGE_DIGITS) &&
+    ok = ( (d_test_suite_require(( (now.form == D_NTS_LA_LARGE_REPEAT)      &&
+                                   (now.fallback == D_NTS_LA_LARGE_DIGITS)  &&
                                    (now.m_limit == 4u) ),
                                  "a refused call changes nothing; 0 keeps",
                                  __FILE__,

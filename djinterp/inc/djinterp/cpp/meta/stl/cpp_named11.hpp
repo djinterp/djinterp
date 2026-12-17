@@ -380,9 +380,9 @@ struct is_pod
     // std::is_trivial deprecated in C++26: trivial spelled out, as trivially
     // copyable and trivially default-constructible, an array by its element
     static constexpr bool value =
-        ( std::is_trivially_copyable<T>::value                       &&
+        ( std::is_trivially_copyable<T>::value                   &&
           std::is_trivially_default_constructible<
-              typename std::remove_all_extents<T>::type>::value      &&
+              typename std::remove_all_extents<T>::type>::value  &&
           std::is_standard_layout<T>::value );
 #endif
 };
@@ -664,12 +664,12 @@ template<typename T>
 struct is_nullable_pointer
 {
     static constexpr bool value =
-        ( std::is_default_constructible<T>::value  &&
-          std::is_copy_constructible<T>::value      &&
-          std::is_copy_assignable<T>::value          &&
-          std::is_destructible<T>::value             &&
-          std::is_constructible<T, std::nullptr_t>::value &&
-          is_boolean_testable<T>::value              &&
+        ( std::is_default_constructible<T>::value          &&
+          std::is_copy_constructible<T>::value             &&
+          std::is_copy_assignable<T>::value                &&
+          std::is_destructible<T>::value                   &&
+          std::is_constructible<T, std::nullptr_t>::value  &&
+          is_boolean_testable<T>::value                    &&
           is_equality_comparable<T>::value );
 };
 
@@ -695,8 +695,8 @@ template<typename A>
 struct is_allocator
 {
     static constexpr bool value =
-        ( internal::has_allocator_interface<A>::value &&
-          std::is_copy_constructible<A>::value        &&
+        ( internal::has_allocator_interface<A>::value  &&
+          std::is_copy_constructible<A>::value         &&
           std::is_destructible<A>::value );
 };
 
@@ -1434,7 +1434,7 @@ template<typename I>
 struct is_legacy_iterator
 {
     static constexpr bool value =
-        ( internal::has_iterator_traits<I>::value     &&
+        ( internal::has_iterator_traits<I>::value      &&
           internal::has_legacy_iterator_ops<I>::value  &&
           std::is_copy_constructible<I>::value         &&
           std::is_copy_assignable<I>::value            &&
@@ -1474,8 +1474,8 @@ template<typename I>
 struct is_legacy_forward_iterator
 {
     static constexpr bool value =
-        ( is_legacy_input_iterator<I>::value                   &&
-          std::is_default_constructible<I>::value               &&
+        ( is_legacy_input_iterator<I>::value       &&
+          std::is_default_constructible<I>::value  &&
           internal::is_iterator_category_at_least<
               I, std::forward_iterator_tag>::value );
 };
@@ -1489,7 +1489,7 @@ struct is_legacy_bidirectional_iterator
 {
     static constexpr bool value =
         ( is_legacy_forward_iterator<I>::value       &&
-          internal::has_bidirectional_ops<I>::value   &&
+          internal::has_bidirectional_ops<I>::value  &&
           internal::is_iterator_category_at_least<
               I, std::bidirectional_iterator_tag>::value );
 };
@@ -1503,8 +1503,8 @@ template<typename I>
 struct is_legacy_random_access_iterator
 {
     static constexpr bool value =
-        ( is_legacy_bidirectional_iterator<I>::value   &&
-          internal::has_random_access_ops<I>::value    &&
+        ( is_legacy_bidirectional_iterator<I>::value  &&
+          internal::has_random_access_ops<I>::value   &&
           internal::is_iterator_category_at_least<
               I, std::random_access_iterator_tag>::value );
 };
@@ -2016,12 +2016,12 @@ template<typename M>
 struct is_mutex
 {
     static constexpr bool value =
-        ( is_lockable<M>::value                       &&
-          std::is_default_constructible<M>::value      &&
-          std::is_destructible<M>::value               &&
-          !std::is_copy_constructible<M>::value        &&
-          !std::is_move_constructible<M>::value        &&
-          !std::is_copy_assignable<M>::value           &&
+        ( is_lockable<M>::value                    &&
+          std::is_default_constructible<M>::value  &&
+          std::is_destructible<M>::value           &&
+          !std::is_copy_constructible<M>::value    &&
+          !std::is_move_constructible<M>::value    &&
+          !std::is_copy_assignable<M>::value       &&
           !std::is_move_assignable<M>::value );
 };
 
@@ -2057,8 +2057,8 @@ template<typename M>
 struct is_shared_timed_mutex
 {
     static constexpr bool value =
-        ( is_mutex<M>::value              &&
-          is_timed_lockable<M>::value     &&
+        ( is_mutex<M>::value           &&
+          is_timed_lockable<M>::value  &&
           is_shared_timed_lockable<M>::value );
 };
 
@@ -2451,10 +2451,10 @@ template<typename T>
 struct is_literal_type_
 {
     static constexpr bool value =
-        ( std::is_scalar<T>::value        ||
-          std::is_reference<T>::value     ||
-          ( std::is_class<T>::value                    &&
-            std::is_trivially_destructible<T>::value   &&
+        ( std::is_scalar<T>::value                     ||
+          std::is_reference<T>::value                  ||
+          ( std::is_class<T>::value                   &&
+            std::is_trivially_destructible<T>::value  &&
             std::is_default_constructible<T>::value )  ||
           ( std::is_array<T>::value                    &&
             std::is_trivially_destructible<

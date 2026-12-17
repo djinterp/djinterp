@@ -360,8 +360,8 @@ d_tests_settings_options(
                                              argv,
                                              &at,
                                              error,
-                                             sizeof(error)) == 1) &&
-                     (at == 4)                                    &&
+                                             sizeof(error)) == 1)  &&
+                     (at == 4)                                     &&
                      (d_settings_int(_settings,
                                      "report.refusals") == 7) ),
                    "--set consumes its argument");

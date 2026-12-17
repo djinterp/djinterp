@@ -292,8 +292,8 @@ int d_mariadb_set_lock_wait_timeout(
 )
 {
     // parameter validation
-    if ( (!_db)          ||
-         (_seconds == 0u) ||
+    if ( (!_db)            ||
+         (_seconds == 0u)  ||
          (_seconds > D_INTERNAL_MARIADB_LOCK_WAIT_MAX) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -493,8 +493,8 @@ int d_mariadb_set_variable(
 )
 {
     // parameter validation
-    if ( (!_db)                                   ||
-         (!d_internal_mariadb_variable_ok(_name)) ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_variable_ok(_name))  ||
          (!_value) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -548,8 +548,8 @@ d_mariadb_session_track(
 )
 {
     // parameter validation
-    if ( (!_db)      ||
-         (!_entries) ||
+    if ( (!_db)       ||
+         (!_entries)  ||
          ((unsigned)_kind >
           (unsigned)D_MARIADB_TRACK_TRANSACTION_STATE) )
     {
@@ -591,8 +591,8 @@ d_mariadb_session_track(
         ok           = ( (d_internal_db_buffer_append(&entry,
                                                       data,
                                                       (data) ? length
-                                                             : 0u)) &&
-                         (d_internal_db_buffer_append(&entry, "", 1u)) &&
+                                                             : 0u))     &&
+                         (d_internal_db_buffer_append(&entry, "", 1u))  &&
                          (d_internal_db_names_add(&builder, entry.data)) );
     }
 

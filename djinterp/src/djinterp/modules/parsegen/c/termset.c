@@ -76,10 +76,10 @@ d_parsegen_internal_termset_pair(
     const struct dj_parsegen_termset* _other
 )
 {
-    return ( (_set != NULL)                 &&
-             (_other != NULL)               &&
-             (_set->words != NULL)          &&
-             (_other->words != NULL)        &&
+    return ( (_set != NULL)           &&
+             (_other != NULL)         &&
+             (_set->words != NULL)    &&
+             (_other->words != NULL)  &&
              (_set->width == _other->width) )
            ? 1
            : 0;
@@ -198,9 +198,9 @@ d_parsegen_termset_remove(
     uint32_t                    _id
 )
 {
-    if ( (!_set)                 ||
-         (!_set->words)          ||
-         (_id >= _set->width)    )
+    if ( (!_set)               ||
+         (!_set->words)        ||
+         (_id >= _set->width)  )
     {
         return;
     }

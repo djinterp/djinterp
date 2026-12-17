@@ -143,22 +143,22 @@ bool tests_alt_associative()
     bool ok = true;
 
     // (none, some, some)
-    ok = ok &&
+    ok = ok  &&
          ( ::djinterp::alt(::djinterp::alt(opt<int>(), opt<int>(2)), opt<int>(3)) ==
            ::djinterp::alt(opt<int>(), ::djinterp::alt(opt<int>(2), opt<int>(3))) );
 
     // (some, some, some)
-    ok = ok &&
+    ok = ok  &&
          ( ::djinterp::alt(::djinterp::alt(opt<int>(1), opt<int>(2)), opt<int>(3)) ==
            ::djinterp::alt(opt<int>(1), ::djinterp::alt(opt<int>(2), opt<int>(3))) );
 
     // (none, none, some)
-    ok = ok &&
+    ok = ok  &&
          ( ::djinterp::alt(::djinterp::alt(opt<int>(), opt<int>()), opt<int>(9)) ==
            ::djinterp::alt(opt<int>(), ::djinterp::alt(opt<int>(), opt<int>(9))) );
 
     // (none, none, none)
-    ok = ok &&
+    ok = ok  &&
          ( ::djinterp::alt(::djinterp::alt(opt<int>(), opt<int>()), opt<int>()) ==
            ::djinterp::alt(opt<int>(), ::djinterp::alt(opt<int>(), opt<int>())) );
 

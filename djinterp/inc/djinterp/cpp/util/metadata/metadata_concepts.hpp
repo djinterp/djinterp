@@ -131,8 +131,8 @@ concept has_metadata_nested_type = requires
 // member function taking no arguments, or a nested type alias.
 template<typename Type>
 concept has_metadata =
-    ( (has_metadata_data_member<Type>) ||
-      (has_metadata_method<Type>)      ||
+    ( (has_metadata_data_member<Type>)  ||
+      (has_metadata_method<Type>)       ||
       (has_metadata_nested_type<Type>) );
 
 
@@ -176,8 +176,8 @@ concept has_metadata_type_nested_type = requires
 // a member function taking no arguments, or a nested type alias.
 template<typename Type>
 concept has_metadata_type =
-    ( (has_metadata_type_data_member<Type>) ||
-      (has_metadata_type_method<Type>)      ||
+    ( (has_metadata_type_data_member<Type>)  ||
+      (has_metadata_type_method<Type>)       ||
       (has_metadata_type_nested_type<Type>) );
 
 
@@ -219,8 +219,8 @@ concept has_metadata_container_type_nested_type = requires
 // data member, a member function taking no arguments, or a nested type alias.
 template<typename Type>
 concept has_metadata_container_type =
-    ( (has_metadata_container_type_data_member<Type>) ||
-      (has_metadata_container_type_method<Type>)      ||
+    ( (has_metadata_container_type_data_member<Type>)  ||
+      (has_metadata_container_type_method<Type>)       ||
       (has_metadata_container_type_nested_type<Type>) );
 
 

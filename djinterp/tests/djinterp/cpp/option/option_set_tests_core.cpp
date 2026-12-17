@@ -39,8 +39,8 @@ NS_TESTING
 bool core_empty_set()
 {
     constexpr bool ok =
-        (DOptionSet<>::size == 0) &&
-        DOptionSet<>::empty &&
+        (DOptionSet<>::size == 0)  &&
+        DOptionSet<>::empty        &&
         std::is_same<DOptionSet<>::flat_options_t, std::tuple<>>::value;
 
     static_assert(ok, "option_set<>: size 0, empty, flat_options_t == tuple<>");
@@ -55,10 +55,10 @@ bool core_single_option()
     using set = DOptionSet<DOption<os_key::a, int>>;
 
     constexpr bool ok =
-        (set::size == 1) &&
-        !set::empty &&
+        (set::size == 1)                                          &&
+        !set::empty                                               &&
         std::is_same<set::flat_options_t,
-                     std::tuple<DOption<os_key::a, int>>>::value &&
+                     std::tuple<DOption<os_key::a, int>>>::value  &&
         std::is_same<set::option_at<0>, DOption<os_key::a, int>>::value;
 
     static_assert(ok,
@@ -76,13 +76,13 @@ bool core_multi_preserves_order()
                            DOption<os_key::c>>;
 
     constexpr bool ok =
-        (set::size == 3) &&
+        (set::size == 3)                                                 &&
         std::is_same<set::flat_options_t,
                      std::tuple<DOption<os_key::a>,
                                 DOption<os_key::b, int>,
-                                DOption<os_key::c>>>::value &&
-        std::is_same<set::option_at<0>, DOption<os_key::a>>::value &&
-        std::is_same<set::option_at<1>, DOption<os_key::b, int>>::value &&
+                                DOption<os_key::c>>>::value              &&
+        std::is_same<set::option_at<0>, DOption<os_key::a>>::value       &&
+        std::is_same<set::option_at<1>, DOption<os_key::b, int>>::value  &&
         std::is_same<set::option_at<2>, DOption<os_key::c>>::value;
 
     static_assert(ok,
@@ -98,11 +98,11 @@ bool core_expander_flattens()
     using set = DOptionSet<DOsExpanderBc>;   // -> DOption<b>, DOption<c>
 
     constexpr bool ok =
-        (set::size == 2) &&
+        (set::size == 2)                                            &&
         std::is_same<set::flat_options_t,
                      std::tuple<DOption<os_key::b>,
-                                DOption<os_key::c>>>::value &&
-        std::is_same<set::option_at<0>, DOption<os_key::b>>::value &&
+                                DOption<os_key::c>>>::value         &&
+        std::is_same<set::option_at<0>, DOption<os_key::b>>::value  &&
         std::is_same<set::option_at<1>, DOption<os_key::c>>::value;
 
     static_assert(ok, "multi-expander: inner options flattened into the set");
@@ -137,10 +137,10 @@ bool core_passthrough_contributes_nothing()
     using all_pass = DOptionSet<DOsPassthrough, DOsPassthrough>;
 
     constexpr bool ok =
-        (mixed::size == 1) &&
+        (mixed::size == 1)                                   &&
         std::is_same<mixed::flat_options_t,
-                     std::tuple<DOption<os_key::a>>>::value &&
-        all_pass::empty &&
+                     std::tuple<DOption<os_key::a>>>::value  &&
+        all_pass::empty                                      &&
         std::is_same<all_pass::flat_options_t, std::tuple<>>::value;
 
     static_assert(ok,

@@ -186,8 +186,8 @@ bool d_tests_parse_diagnostics_tally(void)
 
     (void)counting.error(D_PARSE_DIAG_DOMAIN_CORE, 1u, DSpan(0u, 1u), "boom");
 
-    if ( (!counting.failed())                        ||
-         (counting.size() != 0u)                     ||
+    if ( (!counting.failed())     ||
+         (counting.size() != 0u)  ||
          (counting.tally_of(DSeverity::error) != 1u) )
     {
         return false;
@@ -229,10 +229,10 @@ bool d_tests_parse_diagnostics_storage(void)
     }
 
     // overflow: the third diagnostic is counted but not stored
-    if ( (fixed.size() != 2u)                      ||
-         (!fixed.truncated())                      ||
-         (fixed.dropped != 1u)                     ||
-         (!fixed.failed())                         ||
+    if ( (fixed.size() != 2u)   ||
+         (!fixed.truncated())   ||
+         (fixed.dropped != 1u)  ||
+         (!fixed.failed())      ||
          (fixed.tally_of(DSeverity::error) != 1u)   )
     {
         return false;
@@ -268,11 +268,11 @@ bool d_tests_parse_diagnostics_identity(void)
 
     fill(fixed);
 
-    return ( (fixed.contains(D_PARSE_DIAG_DOMAIN_CORE, 2u))        &&
-             (!fixed.contains(D_PARSE_DIAG_DOMAIN_CORE, 4u))       &&
-             (!fixed.contains(D_PARSE_DIAG_DOMAIN_MACHINE, 2u))    &&
-             (fixed[0].is(D_PARSE_DIAG_DOMAIN_CORE, 2u))           &&
-             (!fixed[0].is(D_PARSE_DIAG_DOMAIN_MACHINE, 2u))       );
+    return ( (fixed.contains(D_PARSE_DIAG_DOMAIN_CORE, 2u))      &&
+             (!fixed.contains(D_PARSE_DIAG_DOMAIN_CORE, 4u))     &&
+             (!fixed.contains(D_PARSE_DIAG_DOMAIN_MACHINE, 2u))  &&
+             (fixed[0].is(D_PARSE_DIAG_DOMAIN_CORE, 2u))         &&
+             (!fixed[0].is(D_PARSE_DIAG_DOMAIN_MACHINE, 2u))     );
 }
 
 /*
@@ -292,10 +292,10 @@ bool d_tests_parse_machine_dispatch(void)
     counter                state = { 0, 0 };
     add_op                 adder = { 7 };
 
-    if ( (!ops.def(OP_TICK, "TICK", DTickOp()))             ||
-         (!ops.def_object(OP_ADD, "ADD", adder))            ||
-         (!ops.def_raw(OP_STOP, "STOP", &stop_raw))         ||
-         (std::strcmp(ops.name_of(OP_ADD), "ADD") != 0)     )
+    if ( (!ops.def(OP_TICK, "TICK", DTickOp()))          ||
+         (!ops.def_object(OP_ADD, "ADD", adder))         ||
+         (!ops.def_raw(OP_STOP, "STOP", &stop_raw))      ||
+         (std::strcmp(ops.name_of(OP_ADD), "ADD") != 0)  )
     {
         return false;
     }
@@ -325,8 +325,8 @@ bool d_tests_parse_machine_faults(void)
     DMachine unknown(diag);
 
     // an opcode nobody registered is a diagnosed error
-    if ( (ops.dispatch(unknown, OP_COUNT + 3))                         ||
-         (unknown.succeeded())                                        ||
+    if ( (ops.dispatch(unknown, OP_COUNT + 3))  ||
+         (unknown.succeeded())                  ||
          (!diag.contains(D_PARSE_DIAG_DOMAIN_MACHINE,
                          D_PARSE_DIAG_UNKNOWN_OP))                    )
     {
@@ -346,10 +346,10 @@ bool d_tests_parse_machine_faults(void)
         continue;
     }
 
-    return ( (!runaway.succeeded())                               &&
-             (diag.size() == 1u)                                  &&
+    return ( (!runaway.succeeded())                 &&
+             (diag.size() == 1u)                    &&
              (diag[0].is(D_PARSE_DIAG_DOMAIN_MACHINE,
-                         D_PARSE_DIAG_STEP_LIMIT))                );
+                         D_PARSE_DIAG_STEP_LIMIT))  );
 }
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -393,9 +393,9 @@ bool d_tests_parse_machine_by_address(void)
     DFixedOpSet<OP_COUNT> ops(FAMILY_TEST);
     counter                state = { 0, 0 };
 
-    if ( (!ops.def<&tick_fn>(OP_TICK, "TICK"))              ||
-         (!ops.def_state<&add_fn>(OP_ADD, "ADD", state))    ||
-         (!ops.def_raw(OP_STOP, "STOP", &stop_raw))         )
+    if ( (!ops.def<&tick_fn>(OP_TICK, "TICK"))            ||
+         (!ops.def_state<&add_fn>(OP_ADD, "ADD", state))  ||
+         (!ops.def_raw(OP_STOP, "STOP", &stop_raw))       )
     {
         return false;
     }
@@ -429,9 +429,9 @@ bool d_tests_parse_machine_lambda(void)
         d_parse_machine_halt(_machine, 1);
     };
 
-    if ( (!ops.def(OP_TICK, "TICK", tick))           ||
-         (!ops.def_object(OP_ADD, "ADD", adder))     ||
-         (!ops.def_raw(OP_STOP, "STOP", stop))       )
+    if ( (!ops.def(OP_TICK, "TICK", tick))        ||
+         (!ops.def_object(OP_ADD, "ADD", adder))  ||
+         (!ops.def_raw(OP_STOP, "STOP", stop))    )
     {
         return false;
     }
@@ -453,11 +453,11 @@ bool d_tests_parse_machine_coverage(void)
     DFixedOpSet<OP_COUNT> full(FAMILY_TEST);
     DFixedOpSet<OP_COUNT> partial(FAMILY_TEST);
 
-    if ( (!full.def(OP_TICK, "TICK", DNopOp()))      ||
-         (!full.def(OP_ADD,  "ADD",  DNopOp()))      ||
-         (!full.def(OP_STOP, "STOP", DNopOp()))      ||
-         (!partial.def(OP_TICK, "TICK", DNopOp()))   ||
-         (!partial.def(OP_STOP, "STOP", DNopOp()))   )
+    if ( (!full.def(OP_TICK, "TICK", DNopOp()))     ||
+         (!full.def(OP_ADD,  "ADD",  DNopOp()))     ||
+         (!full.def(OP_STOP, "STOP", DNopOp()))     ||
+         (!partial.def(OP_TICK, "TICK", DNopOp()))  ||
+         (!partial.def(OP_STOP, "STOP", DNopOp()))  )
     {
         return false;
     }
@@ -495,10 +495,10 @@ bool d_tests_parse_interop(void)
                          d_parse_span_make(1u, 2u),
                          "from C");
 
-    return ( (!vm.running())                                  &&
-             (diag.failed())                                  &&
-             (std::strcmp(diag[0].text(), "from C") == 0)     &&
-             (diag[0].where().length == 2u)                   );
+    return ( (!vm.running())                               &&
+             (diag.failed())                               &&
+             (std::strcmp(diag[0].text(), "from C") == 0)  &&
+             (diag[0].where().length == 2u)                );
 }
 
 }  // namespace

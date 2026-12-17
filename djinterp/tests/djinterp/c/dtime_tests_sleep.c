@@ -63,7 +63,7 @@ bool d_tests_dtime_nanosleep_cases(struct dj_test_suite* _suite)
                  ((end.tv_nsec - start.tv_nsec) / D_TIME_NSEC_PER_MSEC);
 
     test_sleep_duration = (elapsed_ms >= expected_ms);
-    test_within_tolerance = (elapsed_ms >= expected_ms) &&
+    test_within_tolerance = (elapsed_ms >= expected_ms)  &&
                             (elapsed_ms <= expected_ms + D_TEST_DTIME_SLEEP_TOLERANCE_MS);
 
     // test 2: returns 0 on success
@@ -100,7 +100,7 @@ bool d_tests_dtime_nanosleep_cases(struct dj_test_suite* _suite)
     memset(&rem_unset, 0xFF, sizeof(rem_unset));
     result = d_nanosleep(&req, &rem);
     test_remaining_cleared =
-        (result == 0) &&
+        (result == 0)                                    &&
         (memcmp(&rem, &rem_unset, sizeof(rem)) == 0);
 
     // test 8: NULL remaining parameter is acceptable

@@ -831,14 +831,14 @@ NS_INTERNAL
             return !_node.children.empty();
         }
 
-        return ( (::djinterp::css::is_grouping_rule_kind(_node.rule_kind)) ||
-                 (kind == K::mixin)                                        ||
-                 (kind == K::function)                                     ||
-                 (kind == K::if_)                                          ||
-                 (kind == K::else_)                                        ||
-                 (kind == K::each)                                         ||
-                 (kind == K::for_)                                         ||
-                 (kind == K::while_)                                       ||
+        return ( (::djinterp::css::is_grouping_rule_kind(_node.rule_kind))  ||
+                 (kind == K::mixin)                                         ||
+                 (kind == K::function)                                      ||
+                 (kind == K::if_)                                           ||
+                 (kind == K::else_)                                         ||
+                 (kind == K::each)                                          ||
+                 (kind == K::for_)                                          ||
+                 (kind == K::while_)                                        ||
                  (kind == K::at_root) );
     }
 
@@ -897,9 +897,9 @@ NS_INTERNAL
         const bool style = ( (_node.rule_kind == K::style_rule) ||
                              (_node.rule_kind == K::keyframe_rule) );
 
-        if ( (_node.rule_kind != K::comment)           &&
-             (_node.rule_kind != K::declaration_block) &&
-             (!style)                                  &&
+        if ( (_node.rule_kind != K::comment)            &&
+             (_node.rule_kind != K::declaration_block)  &&
+             (!style)                                   &&
              (!at) )
         {
             // unknown / unsupported - skip silently.
@@ -939,8 +939,8 @@ NS_INTERNAL
             }
         }
 
-        if ( (style)                   ||
-             (!_node.children.empty()) ||
+        if ( (style)                    ||
+             (!_node.children.empty())  ||
              (sass_takes_block_helper(_node)) )
         {
             _out << " {\n";
@@ -1029,9 +1029,9 @@ NS_INTERNAL
         const bool style = ( (_node.rule_kind == K::style_rule) ||
                              (_node.rule_kind == K::keyframe_rule) );
 
-        if ( (_node.rule_kind != K::comment)           &&
-             (_node.rule_kind != K::declaration_block) &&
-             (!style)                                  &&
+        if ( (_node.rule_kind != K::comment)            &&
+             (_node.rule_kind != K::declaration_block)  &&
+             (!style)                                   &&
              (!at) )
         {
             return;

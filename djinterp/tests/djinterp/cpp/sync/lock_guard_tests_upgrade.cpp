@@ -56,9 +56,9 @@ bool tests_upgrade_exposes_its_aliases()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     D_CONSTEXPR bool aliases_ok =
         ( std::is_same<DUpgradeLock<DSharedLockPolicy>::mutex_type,
-                       DSharedLockPolicy::mutex_type>::value     &&
+                       DSharedLockPolicy::mutex_type>::value      &&
           std::is_same<DUpgradeLock<DSharedLockPolicy>::read_lock,
-                       DSharedLockPolicy::read_lock_type>::value &&
+                       DSharedLockPolicy::read_lock_type>::value  &&
           std::is_same<DUpgradeLock<DSharedLockPolicy>::write_lock,
                        DSharedLockPolicy::write_lock_type>::value );
 

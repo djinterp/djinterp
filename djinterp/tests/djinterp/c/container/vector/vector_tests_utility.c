@@ -168,10 +168,10 @@ d_tests_vector_reverse(
 
         {
             int* arr = (int*)vec->elements;
-            bool reversed = ( (arr[0] == 5) &&
-                              (arr[1] == 4) &&
-                              (arr[2] == 3) &&
-                              (arr[3] == 2) &&
+            bool reversed = ( (arr[0] == 5)  &&
+                              (arr[1] == 4)  &&
+                              (arr[2] == 3)  &&
+                              (arr[3] == 2)  &&
                               (arr[4] == 1) );
 
             result &= D_TEST_CHECK_MSG(_suite,
@@ -237,8 +237,8 @@ d_tests_vector_sort(
 
         {
             int* arr = (int*)vec->elements;
-            bool sorted = ( (arr[0] == 10) &&
-                            (arr[1] == 20) &&
+            bool sorted = ( (arr[0] == 10)  &&
+                            (arr[1] == 20)  &&
                             (arr[2] == 30) );
 
             result &= D_TEST_CHECK_MSG(
@@ -325,8 +325,8 @@ d_tests_vector_copy_to(
                                    "Copy should succeed");
 
         {
-            bool copied = ( (dest[0] == 10) &&
-                            (dest[1] == 20) &&
+            bool copied = ( (dest[0] == 10)  &&
+                            (dest[1] == 20)  &&
                             (dest[2] == 30) );
 
             result &= D_TEST_CHECK_MSG(

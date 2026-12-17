@@ -294,25 +294,25 @@ bool rw_rows_match(
     const rw_caps& _b
 )
 {
-    return ( (_a.m_size         == _b.m_size)         &&
-             (_a.m_empty        == _b.m_empty)        &&
-             (_a.m_subscript    == _b.m_subscript)    &&
-             (_a.m_front        == _b.m_front)        &&
-             (_a.m_back         == _b.m_back)         &&
-             (_a.m_data         == _b.m_data)         &&
-             (_a.m_begin        == _b.m_begin)        &&
-             (_a.m_end          == _b.m_end)          &&
-             (_a.m_cbegin       == _b.m_cbegin)       &&
-             (_a.m_cend         == _b.m_cend)         &&
-             (_a.m_push_back    == _b.m_push_back)    &&
-             (_a.m_push_front   == _b.m_push_front)   &&
-             (_a.m_emplace_back == _b.m_emplace_back) &&
-             (_a.m_pop_back     == _b.m_pop_back)     &&
-             (_a.m_pop_front    == _b.m_pop_front)    &&
-             (_a.m_clear        == _b.m_clear)        &&
-             (_a.m_resize       == _b.m_resize)       &&
-             (_a.m_reserve      == _b.m_reserve)      &&
-             (_a.m_insert       == _b.m_insert)       &&
+    return ( (_a.m_size         == _b.m_size)          &&
+             (_a.m_empty        == _b.m_empty)         &&
+             (_a.m_subscript    == _b.m_subscript)     &&
+             (_a.m_front        == _b.m_front)         &&
+             (_a.m_back         == _b.m_back)          &&
+             (_a.m_data         == _b.m_data)          &&
+             (_a.m_begin        == _b.m_begin)         &&
+             (_a.m_end          == _b.m_end)           &&
+             (_a.m_cbegin       == _b.m_cbegin)        &&
+             (_a.m_cend         == _b.m_cend)          &&
+             (_a.m_push_back    == _b.m_push_back)     &&
+             (_a.m_push_front   == _b.m_push_front)    &&
+             (_a.m_emplace_back == _b.m_emplace_back)  &&
+             (_a.m_pop_back     == _b.m_pop_back)      &&
+             (_a.m_pop_front    == _b.m_pop_front)     &&
+             (_a.m_clear        == _b.m_clear)         &&
+             (_a.m_resize       == _b.m_resize)        &&
+             (_a.m_reserve      == _b.m_reserve)       &&
+             (_a.m_insert       == _b.m_insert)        &&
              (_a.m_erase        == _b.m_erase) );
 }
 

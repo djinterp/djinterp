@@ -104,10 +104,10 @@ namespace
         const dm::polygon<car, 6> ell(l);
 
         D_TESTS_EXPECT( (ell.contains(p2(static_cast<T>(0.5),
-                                         static_cast<T>(1.5)))) &&
+                                         static_cast<T>(1.5))))        &&
                         (!ell.contains(p2(static_cast<T>(1.5),
-                                          static_cast<T>(1.5)))) &&
-                        (ell.closed_form_area() == static_cast<T>(3)) &&
+                                          static_cast<T>(1.5))))       &&
+                        (ell.closed_form_area() == static_cast<T>(3))  &&
                         (ell.closed_form_centroid().equals(
                              p2(static_cast<T>(5) / 6, static_cast<T>(5) / 6),
                              static_cast<T>(1e-6))),
@@ -179,8 +179,8 @@ main()
                                                       dm::two_pi_of<double>());
     const dm::parametric_region<dm::arc<car> > disc(circle);
 
-    D_TESTS_EXPECT( (disc.contains(p2(0.5, 0.25))) &&
-                    (!disc.contains(p2(1.5, 0.25))) &&
+    D_TESTS_EXPECT( (disc.contains(p2(0.5, 0.25)))   &&
+                    (!disc.contains(p2(1.5, 0.25)))  &&
                     (disc.contains<16>(p2(0.25, 0.25))),
                     "a disc");
 
@@ -203,8 +203,8 @@ main()
 
     const dm::implicit_region<t_disc> idisc;
 
-    D_TESTS_EXPECT( (idisc.contains(p2(0.5, 0.5))) &&
-                    (!idisc.contains(p2(1.0, 1.0))) &&
+    D_TESTS_EXPECT( (idisc.contains(p2(0.5, 0.5)))   &&
+                    (!idisc.contains(p2(1.0, 1.0)))  &&
                     (idisc.on_boundary(p2(0.0, 1.0))),
                     "an implicit disc");
 
@@ -213,8 +213,8 @@ main()
         seg(p2(0, 0), p2(2, 0)), seg(p2(2, 0), p2(2, 2)),
         seg(p2(2, 2), p2(0, 2)), seg(p2(0, 2), p2(0, 0)));
 
-    D_TESTS_EXPECT( (box.contains(p2(1, 1))) &&
-                    (!box.contains(p2(3, 1))) &&
+    D_TESTS_EXPECT( (box.contains(p2(1, 1)))   &&
+                    (!box.contains(p2(3, 1)))  &&
                     (box.contains<4>(p2(0.5, 1.5))),
                     "a region from four segments");
 #endif

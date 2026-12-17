@@ -80,9 +80,9 @@ bool tests_detach_copies_the_value_exactly_once()
 
     pointer.detach();
 
-    return ( (probe_copies().load() == 1)       &&
-             (probe_moves().load() == 0)        &&
-             (probe_destructions().load() == 1) &&
+    return ( (probe_copies().load() == 1)        &&
+             (probe_moves().load() == 0)         &&
+             (probe_destructions().load() == 1)  &&
              (probe_live().load() == live_before) );
 }
 
@@ -106,13 +106,13 @@ bool tests_detach_when_shared_leaves_the_others_alone()
 
     detacher.detach();
 
-    return ( (probe_copies().load() == 1)       &&
-             (probe_destructions().load() == 0) &&
-             (&detacher.read() != original)     &&
-             (&holder.read() == original)       &&
-             (detacher.read().first == 2)       &&
-             (holder.read().first == 2)         &&
-             detacher.is_unique()               &&
+    return ( (probe_copies().load() == 1)        &&
+             (probe_destructions().load() == 0)  &&
+             (&detacher.read() != original)      &&
+             (&holder.read() == original)        &&
+             (detacher.read().first == 2)        &&
+             (holder.read().first == 2)          &&
+             detacher.is_unique()                &&
              holder.is_unique() );
 }
 
@@ -133,9 +133,9 @@ bool tests_detach_on_an_empty_pointer_is_a_no_op()
     empty.detach();
     empty.detach();
 
-    return ( (!static_cast<bool>(empty))         &&
-             (empty.use_count() == 0)            &&
-             (probe_constructions().load() == 0) &&
+    return ( (!static_cast<bool>(empty))          &&
+             (empty.use_count() == 0)             &&
+             (probe_constructions().load() == 0)  &&
              (probe_copies().load() == 0) );
 }
 
@@ -157,9 +157,9 @@ bool tests_member_swap_exchanges_the_blocks()
     first.swap(second);
 
     const bool exchanged =
-        ( (&first.read() == second_block) &&
-          (&second.read() == first_block) &&
-          (first.read().first == 2)       &&
+        ( (&first.read() == second_block)  &&
+          (&second.read() == first_block)  &&
+          (first.read().first == 2)        &&
           (second.read().first == 1) );
 
     // emptiness swaps as readily as a block does
@@ -167,10 +167,10 @@ bool tests_member_swap_exchanges_the_blocks()
 
     empty.swap(first);
 
-    return ( exchanged                        &&
-             static_cast<bool>(empty)         &&
-             (!static_cast<bool>(first))      &&
-             (empty.read().first == 2)        &&
+    return ( exchanged                    &&
+             static_cast<bool>(empty)     &&
+             (!static_cast<bool>(first))  &&
+             (empty.read().first == 2)    &&
              (first.use_count() == 0) );
 }
 
@@ -204,8 +204,8 @@ bool tests_free_swap_is_found_by_adl()
         swap(first, second);
     }
 
-    return ( swapped                      &&
-             (first.read().first == 10)   &&
+    return ( swapped                     &&
+             (first.read().first == 10)  &&
              (second.read().first == 20) );
 }
 
@@ -230,11 +230,11 @@ bool tests_swap_touches_no_refcounts()
 
     first.swap(second);
 
-    return ( (probe_copies().load() == copies_before)             &&
-             (probe_destructions().load() == destructions_before) &&
-             (first.use_count() == 1)                             &&
-             (second.use_count() == 2)                            &&
-             (first_sharer.use_count() == 2)                      &&
+    return ( (probe_copies().load() == copies_before)              &&
+             (probe_destructions().load() == destructions_before)  &&
+             (first.use_count() == 1)                              &&
+             (second.use_count() == 2)                             &&
+             (first_sharer.use_count() == 2)                       &&
              (&second.read() == &first_sharer.read()) );
 }
 

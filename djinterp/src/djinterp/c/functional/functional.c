@@ -57,9 +57,9 @@ d_internal_functional_searchable(
     bool        _has_callback
 )
 {
-    return ( (_has_callback)  &&
-             (_input != NULL) &&
-             (_count > 0u)    &&
+    return ( (_has_callback)   &&
+             (_input != NULL)  &&
+             (_count > 0u)     &&
              (_element_size > 0u) );
 }
 

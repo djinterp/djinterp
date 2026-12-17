@@ -526,8 +526,8 @@ NS_INTERNAL
             color = _config.interaction.selection_color;
         }
 
-        const bool marked = ( (_cell.highlighted) ||
-                              (_index == _hover)  ||
+        const bool marked = ( (_cell.highlighted)  ||
+                              (_index == _hover)   ||
                               (_index == _selected) );
 
         // unmarked, and a fade asked for: fade with distance behind the focal
@@ -759,8 +759,8 @@ project_scene(
     out.quads = static_cast<std::vector<DDrawQuad>&&>(face_quads);
 
     // reference axes, behind the data
-    if ( (_config.axes.show_lines)  ||
-         (_config.axes.show_scales) ||
+    if ( (_config.axes.show_lines)   ||
+         (_config.axes.show_scales)  ||
          (_config.axes.show_labels) )
     {
         internal::append_axes(out,
@@ -1002,11 +1002,11 @@ pick_field(
 )
 {
     // an empty field, or a point outside the panel
-    if ( (_field.width == 0)                   ||
-         (_field.height == 0)                  ||
-         (_point[0] < static_cast<DScalar>(0)) ||
-         (_point[1] < static_cast<DScalar>(0)) ||
-         (_point[0] >= _size[0])               ||
+    if ( (_field.width == 0)                    ||
+         (_field.height == 0)                   ||
+         (_point[0] < static_cast<DScalar>(0))  ||
+         (_point[1] < static_cast<DScalar>(0))  ||
+         (_point[0] >= _size[0])                ||
          (_point[1] >= _size[1]) )
     {
         return nothing<DFieldCell>();
@@ -1400,8 +1400,8 @@ NS_INTERNAL
         }
 
         // hairlines only where cells are wide enough to separate
-        if (!( (_style.grid.a > 0.0f) &&
-               (_cell_width >= 4.0)   &&
+        if (!( (_style.grid.a > 0.0f)  &&
+               (_cell_width >= 4.0)    &&
                (_cell_height >= 4.0) ))
         {
             return;

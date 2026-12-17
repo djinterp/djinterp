@@ -618,8 +618,8 @@ d_internal_split(
         size_t            end    = (ending) ? (next - 1u) : next;
 
         // a `\r` before the `\n` is the ending's
-        if ( (ending)      &&
-             (end > start) &&
+        if ( (ending)       &&
+             (end > start)  &&
              (_text->text[end - 1u] == '\r') )
         {
             --end;
@@ -713,8 +713,8 @@ d_internal_add_pattern(
     struct dj_git_text_pattern record = *_pattern;
 
     // a trailing slash: the pattern matches only a directory
-    if ( (!record.macro)         &&
-         (record.length > 0u)    &&
+    if ( (!record.macro)       &&
+         (record.length > 0u)  &&
          (_bytes[record.length - 1u] == '/') )
     {
         record.directory = true;
@@ -830,8 +830,8 @@ d_internal_read_ignore_line(
     }
 
     // the last line, with no ending of its own, ends in the one git adds
-    if ( (_text->lines[_line].next == end) &&
-         (end > start)                     &&
+    if ( (_text->lines[_line].next == end)  &&
+         (end > start)                      &&
          (_text->text[end - 1u] == '\r') )
     {
         --end;
@@ -896,9 +896,9 @@ d_internal_blank(
     char _byte
 )
 {
-    return ( (_byte == ' ')  ||
-             (_byte == '\t') ||
-             (_byte == '\r') ||
+    return ( (_byte == ' ')   ||
+             (_byte == '\t')  ||
+             (_byte == '\r')  ||
              (_byte == '\n') );
 }
 
@@ -983,13 +983,13 @@ d_internal_attribute_name(
 
         // letters, digits, and three punctuation marks
         if ( (!( (byte >= 'a') &&
-                 (byte <= 'z') )) &&
+                 (byte <= 'z') ))  &&
              (!( (byte >= 'A') &&
-                 (byte <= 'Z') )) &&
+                 (byte <= 'Z') ))  &&
              (!( (byte >= '0') &&
-                 (byte <= '9') )) &&
-             (byte != '-')                         &&
-             (byte != '.')                         &&
+                 (byte <= '9') ))  &&
+             (byte != '-')         &&
+             (byte != '.')         &&
              (byte != '_') )
         {
             return false;
@@ -1513,8 +1513,8 @@ d_internal_next(
     ++_cursor->at;
 
     // a `\r` before a `\n` is one ending
-    if ( (byte == '\r')                      &&
-         (_cursor->at < _cursor->length)     &&
+    if ( (byte == '\r')                   &&
+         (_cursor->at < _cursor->length)  &&
          (_cursor->text[_cursor->at] == '\n') )
     {
         ++_cursor->at;
@@ -1537,9 +1537,9 @@ d_internal_space(
     int _c
 )
 {
-    return ( (_c == ' ')  ||
-             (_c == '\t') ||
-             (_c == '\n') ||
+    return ( (_c == ' ')   ||
+             (_c == '\t')  ||
+             (_c == '\n')  ||
              (_c == '\r') );
 }
 
@@ -1573,9 +1573,9 @@ d_internal_keychar(
     int _c
 )
 {
-    return ( (d_internal_alpha(_c)) ||
+    return ( (d_internal_alpha(_c))  ||
              ( (_c >= '0') &&
-               (_c <= '9') )        ||
+               (_c <= '9') )         ||
              (_c == '-') );
 }
 
@@ -2340,8 +2340,8 @@ d_internal_config_entry(
 
     _config->failed = ( (_config->failed) ||
                         (name.failed) );
-    read = ( (read) &&
-             (!_config->failed) &&
+    read = ( (read)              &&
+             (!_config->failed)  &&
              (d_internal_keep_entry(_config,
                                     &entry,
                                     &name)) );
@@ -2559,8 +2559,8 @@ d_internal_config_lines(
         }
 
         // from the line reading stopped at, nothing is read
-        if ( (_text->broken != D_GIT_TEXT_NONE) &&
-             (line >= _text->broken)            &&
+        if ( (_text->broken != D_GIT_TEXT_NONE)  &&
+             (line >= _text->broken)             &&
              ( (line == _text->broken) ||
                (record->kind != D_GIT_TEXT_BLANK) ) )
         {
@@ -2669,8 +2669,8 @@ d_git_text_read(
                              3u) == 0) );
 
     // a kind that is read
-    if ( (_kind != D_GIT_TEXT_IGNORE)     &&
-         (_kind != D_GIT_TEXT_ATTRIBUTES) &&
+    if ( (_kind != D_GIT_TEXT_IGNORE)      &&
+         (_kind != D_GIT_TEXT_ATTRIBUTES)  &&
          (_kind != D_GIT_TEXT_CONFIG) )
     {
         (void)snprintf(_problem,
@@ -2761,8 +2761,8 @@ d_git_text_string(
 )
 {
     // no string there
-    if ( (!_text)                           ||
-         (_offset == D_GIT_TEXT_NONE)       ||
+    if ( (!_text)                      ||
+         (_offset == D_GIT_TEXT_NONE)  ||
          (_offset >= _text->strings_length) )
     {
         return NULL;
@@ -2922,9 +2922,9 @@ d_internal_glob_special(
     unsigned char _c
 )
 {
-    return ( (_c == '*') ||
-             (_c == '?') ||
-             (_c == '[') ||
+    return ( (_c == '*')  ||
+             (_c == '?')  ||
+             (_c == '[')  ||
              (_c == '\\') );
 }
 
@@ -3081,9 +3081,9 @@ d_internal_class_space(
     unsigned char _c
 )
 {
-    return ( (_c == ' ')  ||
-             (_c == '\t') ||
-             (_c == '\n') ||
+    return ( (_c == ' ')   ||
+             (_c == '\t')  ||
+             (_c == '\n')  ||
              (_c == '\r') );
 }
 
@@ -3099,9 +3099,9 @@ d_internal_class_xdigit(
     unsigned char _c
 )
 {
-    return ( (d_internal_class_digit(_c)) ||
+    return ( (d_internal_class_digit(_c))  ||
              ( (_c >= 'a') &&
-               (_c <= 'f') )              ||
+               (_c <= 'f') )               ||
              ( (_c >= 'A') &&
                (_c <= 'F') ) );
 }
@@ -3257,9 +3257,9 @@ d_internal_bracket_range(
     // in the range, or, folded, its upper case in it
     if ( ( (_bracket->tc <= _bracket->pc) &&
            (_bracket->tc >= _bracket->previous) ) ||
-         ( ((_wild->flags & D_GIT_TEXT_CASEFOLD) != 0u) &&
-           (d_internal_is_lower(_bracket->tc))         &&
-           (up <= _bracket->pc)                         &&
+         ( ((_wild->flags & D_GIT_TEXT_CASEFOLD) != 0u)  &&
+           (d_internal_is_lower(_bracket->tc))           &&
+           (up <= _bracket->pc)                          &&
            (up >= _bracket->previous) ) )
     {
         _bracket->matched = true;
@@ -3377,9 +3377,9 @@ d_internal_bracket_item(
         _bracket->matched = ( (_bracket->matched) ||
                               (_bracket->tc == _bracket->pc) );
     }
-    else if ( (_bracket->pc == '-')   &&
-              (_bracket->previous)    &&
-              (next != 0u)            &&
+    else if ( (_bracket->pc == '-')  &&
+              (_bracket->previous)   &&
+              (next != 0u)           &&
               (next != ']') )
     {
         return d_internal_bracket_range(_wild,
@@ -3502,8 +3502,8 @@ d_internal_star_slashes(
 
     return ( ( ((_second - _start) < 2) ||
                (_second[-2] == '/') )                          &&
-             ( (after == 0u)  ||
-               (after == '/') ||
+             ( (after == 0u)   ||
+               (after == '/')  ||
                ( (after == '\\') &&
                  (d_internal_at(_after + 1,
                                 _wild->pattern_end) == '/') ) ) );
@@ -3652,10 +3652,10 @@ d_internal_wild_star(
                                              p)) );
 
         // `**/` first tries matching no directory at all
-        if ( (pathname)                                    &&
-             (slashes)                                     &&
+        if ( (pathname)                                  &&
+             (slashes)                                   &&
              (d_internal_at(p,
-                            _wild->pattern_end) == '/') &&
+                            _wild->pattern_end) == '/')  &&
              (d_internal_wild_match(_wild,
                                     p + 1,
                                     *_t) == D_INTERNAL_MATCH) )
@@ -3920,8 +3920,8 @@ d_internal_simple_length(
     size_t at = 0u;
 
     // to the first special byte
-    while ( (at < _length) &&
-            (_pattern[at] != '\0') &&
+    while ( (at < _length)          &&
+            (_pattern[at] != '\0')  &&
             (!d_internal_glob_special((unsigned char)_pattern[at])) )
     {
         ++at;
@@ -3948,8 +3948,8 @@ d_internal_below(
     const size_t length = (_base) ? strlen(_base) : 0u;
 
     return ( (length == 0u) ||
-             ( (_query->length > length)                       &&
-               (_query->path[length] == '/')                   &&
+             ( (_query->length > length)      &&
+               (_query->path[length] == '/')  &&
                (d_internal_same_bytes(_query->path,
                                       _base,
                                       length,
@@ -4045,11 +4045,11 @@ d_git_text_matches(
 )
 {
     // a pattern of the scope's, and a path
-    if ( (!_scope)                                 ||
-         (!_scope->text)                           ||
-         (!_query)                                 ||
-         (!_query->path)                           ||
-         (_pattern >= _scope->text->pattern_count) ||
+    if ( (!_scope)                                  ||
+         (!_scope->text)                            ||
+         (!_query)                                  ||
+         (!_query->path)                            ||
+         (_pattern >= _scope->text->pattern_count)  ||
          (_query->length == 0u) )
     {
         return false;
@@ -4060,9 +4060,9 @@ d_git_text_matches(
 
     // a macro matches nothing; a directory's pattern only a directory; and
     // a scope's patterns only paths below it
-    if ( (pattern->macro)            ||
+    if ( (pattern->macro)          ||
          ( (pattern->directory) &&
-           (!_query->directory) )    ||
+           (!_query->directory) )  ||
          (!d_internal_below(_scope->base,
                             _query)) )
     {
@@ -4199,8 +4199,8 @@ d_git_text_ignored(
 )
 {
     // something to ask, and somewhere to answer
-    if ( (!_query)       ||
-         (!_query->path) ||
+    if ( (!_query)        ||
+         (!_query->path)  ||
          (!_out) )
     {
         return false;
@@ -4352,8 +4352,8 @@ d_internal_macro_of(
                 &text->patterns[pattern];
 
             // a macro of the name
-            if ( (record->macro)               &&
-                 (record->length == _length)   &&
+            if ( (record->macro)              &&
+                 (record->length == _length)  &&
                  (memcmp(d_git_text_string(text,
                                            record->text),
                          _name,
@@ -4593,8 +4593,8 @@ d_git_text_attributes(
 )
 {
     // somewhere to answer, and a path
-    if ( (!_out)   ||
-         (!_query) ||
+    if ( (!_out)    ||
+         (!_query)  ||
          (!_query->path) )
     {
         return false;
@@ -4733,8 +4733,8 @@ d_git_text_key(
                                          '.');
 
     // a section and a name, apart by a dot
-    if ( (!last_dot)        ||
-         (last_dot == _key) ||
+    if ( (!last_dot)         ||
+         (last_dot == _key)  ||
          (last_dot[1] == '\0') )
     {
         return false;
@@ -4942,11 +4942,11 @@ d_internal_read_number(
     number.end = _text;
 
     // C's white space
-    while ( (*at == ' ')  ||
-            (*at == '\t') ||
-            (*at == '\n') ||
-            (*at == '\v') ||
-            (*at == '\f') ||
+    while ( (*at == ' ')   ||
+            (*at == '\t')  ||
+            (*at == '\n')  ||
+            (*at == '\v')  ||
+            (*at == '\f')  ||
             (*at == '\r') )
     {
         ++at;
@@ -4961,9 +4961,9 @@ d_internal_read_number(
     }
 
     // the base: 0x and a hex digit, or a leading 0
-    if ( (at[0] == '0')                  &&
+    if ( (at[0] == '0')      &&
          ( (at[1] == 'x') ||
-           (at[1] == 'X') )              &&
+           (at[1] == 'X') )  &&
          (d_internal_digit_of(at[2],
                               16u) >= 0) )
     {
@@ -5060,8 +5060,8 @@ d_internal_scaled(
 
     // a number, a unit, and room for both: git holds a negative one to
     // the same magnitude as a positive
-    if ( (factor == 0u)       ||
-         (number.overflow)    ||
+    if ( (factor == 0u)     ||
+         (number.overflow)  ||
          (number.magnitude > (_most / factor)) )
     {
         return false;
@@ -5112,9 +5112,9 @@ d_git_text_bool(
 
     // the words, in any case
     if ( (d_internal_same_folded(_value,
-                                 "true")) ||
+                                 "true"))  ||
          (d_internal_same_folded(_value,
-                                 "yes"))  ||
+                                 "yes"))   ||
          (d_internal_same_folded(_value,
                                  "on")) )
     {
@@ -5123,9 +5123,9 @@ d_git_text_bool(
         return true;
     }
     else if ( (d_internal_same_folded(_value,
-                                      "false")) ||
+                                      "false"))  ||
               (d_internal_same_folded(_value,
-                                      "no"))    ||
+                                      "no"))     ||
               (d_internal_same_folded(_value,
                                       "off")) )
     {
@@ -5173,9 +5173,9 @@ d_git_text_quote_value(
     // a comment's mark, or a `\r`, is safe only in quotes
     for (size_t at = 0u; at < length; ++at)
     {
-        quote = ( (quote)            ||
-                  (value[at] == ';') ||
-                  (value[at] == '#') ||
+        quote = ( (quote)             ||
+                  (value[at] == ';')  ||
+                  (value[at] == '#')  ||
                   (value[at] == '\r') );
     }
 
@@ -5273,9 +5273,9 @@ d_internal_must_quote(
     unsigned char _c
 )
 {
-    return ( (_c < 0x20u) ||
-             (_c >= 0x7Fu) ||
-             (_c == '"')  ||
+    return ( (_c < 0x20u)   ||
+             (_c >= 0x7Fu)  ||
+             (_c == '"')    ||
              (_c == '\\') );
 }
 
@@ -5423,8 +5423,8 @@ d_internal_unescape(
     {
         return (unsigned char)c;
     }
-    else if ( (c < '0') ||
-              (c > '3') ||
+    else if ( (c < '0')  ||
+              (c > '3')  ||
               ((*_at + 2u) > _length) )
     {
         return -1;
@@ -5434,9 +5434,9 @@ d_internal_unescape(
     const char third  = _text[*_at + 1u];
 
     // two more octal digits
-    if ( (second < '0') ||
-         (second > '7') ||
-         (third < '0')  ||
+    if ( (second < '0')  ||
+         (second > '7')  ||
+         (third < '0')   ||
          (third > '7') )
     {
         return -1;
@@ -5460,8 +5460,8 @@ d_git_text_unquote(
 )
 {
     // quoted text begins with a quote
-    if ( (!_text)        ||
-         (_length == 0u) ||
+    if ( (!_text)         ||
+         (_length == 0u)  ||
          (_text[0] != '"') )
     {
         return false;

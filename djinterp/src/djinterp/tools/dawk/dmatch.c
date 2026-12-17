@@ -858,11 +858,11 @@ d_internal_forward(
         const struct dj_node* const node = d_node_at(_tree,
                                                      at);
 
-        if ( (node->present)                         &&
+        if ( (node->present)                          &&
              (d_internal_compound_matches(_sheet,
                                           _tree,
                                           at,
-                                          compound)) &&
+                                          compound))  &&
              ( (last)                           ||
                (d_internal_forward(_sheet,
                                    _tree,
@@ -998,8 +998,8 @@ d_match_rule(
 )
 {
     // a sheet, a tree and a rule, or nothing matches
-    if ( (!_sheet) ||
-         (!_tree)  ||
+    if ( (!_sheet)  ||
+         (!_tree)   ||
          (!_rule) )
     {
         return false;

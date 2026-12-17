@@ -372,9 +372,9 @@ public:
         {
             // skip whitespace.
             while ( (i < n) &&
-                    ( (v[i] == ' ')  ||
-                      (v[i] == '\t') ||
-                      (v[i] == '\n') ||
+                    ( (v[i] == ' ')   ||
+                      (v[i] == '\t')  ||
+                      (v[i] == '\n')  ||
                       (v[i] == '\r') ) )
             {
                 ++i;
@@ -385,10 +385,10 @@ public:
             }
 
             const std::size_t   start = i;
-            while ( (i < n)        &&
-                    (v[i] != ' ')  &&
-                    (v[i] != '\t') &&
-                    (v[i] != '\n') &&
+            while ( (i < n)         &&
+                    (v[i] != ' ')   &&
+                    (v[i] != '\t')  &&
+                    (v[i] != '\n')  &&
                     (v[i] != '\r') )
             {
                 ++i;

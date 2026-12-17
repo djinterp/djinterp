@@ -152,9 +152,9 @@ d_internal_dynload_name_valid(
     const size_t length = d_internal_dynload_bounded(_name, D_DYNLOAD_NAME_MAX);
     size_t       i;
 
-    if ( (length == 0) ||
-         (length > D_DYNLOAD_NAME_MAX) ||
-         (_name[0] < 'a') ||
+    if ( (length == 0)                  ||
+         (length > D_DYNLOAD_NAME_MAX)  ||
+         (_name[0] < 'a')               ||
          (_name[0] > 'z') )
     {
         return false;
@@ -164,8 +164,8 @@ d_internal_dynload_name_valid(
     {
         const char c = _name[i];
 
-        if ( !( (c >= 'a') && (c <= 'z') ) &&
-             !( (c >= '0') && (c <= '9') ) &&
+        if ( !( (c >= 'a') && (c <= 'z') )  &&
+             !( (c >= '0') && (c <= '9') )  &&
              (c != '_') )
         {
             return false;
@@ -200,9 +200,9 @@ d_internal_dynload_interface_name_valid(
     {
         const char c = _name[i];
 
-        if ( !( (c >= 'a') && (c <= 'z') ) &&
-             !( (c >= '0') && (c <= '9') ) &&
-             (c != '_') &&
+        if ( !( (c >= 'a') && (c <= 'z') )  &&
+             !( (c >= '0') && (c <= '9') )  &&
+             (c != '_')                     &&
              (c != '.') )
         {
             return false;
@@ -245,16 +245,16 @@ d_dynload_init(
     uint32_t                         _capacity
 )
 {
-    if ( (!_loader) ||
-         (!_options) ||
-         (!_room) ||
-         (_capacity == 0) ||
-         (_options->size < (uint32_t)sizeof(*_options)) ||
+    if ( (!_loader)                                         ||
+         (!_options)                                        ||
+         (!_room)                                           ||
+         (_capacity == 0)                                   ||
+         (_options->size < (uint32_t)sizeof(*_options))     ||
          ( (_options->key_count > 0) &&
-           (!_options->keys) ) ||
+           (!_options->keys) )                              ||
          ( (_options->directory_count > 0) &&
-           (!_options->directories) ) ||
-         ((_options->flags & ~D_DYNLOAD_AUTO_UNLOAD) != 0) ||
+           (!_options->directories) )                       ||
+         ((_options->flags & ~D_DYNLOAD_AUTO_UNLOAD) != 0)  ||
          ( (_options->host) &&
            ( (_options->host->abi != D_DYNLOAD_ABI) ||
              (_options->host->size <
@@ -388,8 +388,8 @@ d_internal_dynload_slot_of(
 {
     struct dj_dynload* loader = _ref->loader;
 
-    if ( (_ref->slot >= loader->capacity) ||
-         (loader->slots[_ref->slot].state != D_INTERNAL_DYNLOAD_LOADED) ||
+    if ( (_ref->slot >= loader->capacity)                                ||
+         (loader->slots[_ref->slot].state != D_INTERNAL_DYNLOAD_LOADED)  ||
          (loader->slots[_ref->slot].generation != _ref->generation) )
     {
         return NULL;
@@ -744,13 +744,13 @@ d_internal_dynload_record(
         return D_DYNLOAD_STATUS_NO_ENTRY;
     }
 
-    if ( (_record->abi != D_DYNLOAD_ABI) ||
-         (_record->size < (uint32_t)sizeof(struct dj_dynload_module)) ||
-         ((_record->flags & ~D_DYNLOAD_MODULE_RESIDENT) != 0) ||
-         (!_record->name) ||
-         (!_record->version) ||
+    if ( (_record->abi != D_DYNLOAD_ABI)                               ||
+         (_record->size < (uint32_t)sizeof(struct dj_dynload_module))  ||
+         ((_record->flags & ~D_DYNLOAD_MODULE_RESIDENT) != 0)          ||
+         (!_record->name)                                              ||
+         (!_record->version)                                           ||
          (_record->interface_count >
-          (uint32_t)D_INTERNAL_DYNLOAD_INTERFACES_MAX) ||
+          (uint32_t)D_INTERNAL_DYNLOAD_INTERFACES_MAX)                 ||
          ( (_record->interface_count > 0) &&
            (!_record->interfaces) ) )
     {
@@ -795,10 +795,10 @@ d_internal_dynload_record(
     {
         const struct dj_dynload_interface* face = &_record->interfaces[i];
 
-        if ( (face->size < (uint32_t)sizeof(struct dj_dynload_interface)) ||
-             (!face->name) ||
-             (!d_internal_dynload_interface_name_valid(face->name)) ||
-             (!face->table) ||
+        if ( (face->size < (uint32_t)sizeof(struct dj_dynload_interface))  ||
+             (!face->name)                                                 ||
+             (!d_internal_dynload_interface_name_valid(face->name))        ||
+             (!face->table)                                                ||
              (face->table_size == 0) )
         {
             d_internal_dynload_say(_message, _size, "an interface is out of "
@@ -977,11 +977,11 @@ d_dynload_load(
         message[0] = '\0';
     }
 
-    if ( (!_loader) ||
-         (!_loader->live) ||
-         (!_ref) ||
-         (!_name) ||
-         (!d_internal_dynload_name_valid(_name)) ||
+    if ( (!_loader)                               ||
+         (!_loader->live)                         ||
+         (!_ref)                                  ||
+         (!_name)                                 ||
+         (!d_internal_dynload_name_valid(_name))  ||
          ( (_request) &&
            (_request->size < (uint32_t)sizeof(*_request)) ) )
     {
@@ -1114,9 +1114,9 @@ d_dynload_acquire(
         memset(_copy, 0, sizeof(*_copy));
     }
 
-    if ( (!_ref) ||
-         (!_copy) ||
-         (!_ref->loader) ||
+    if ( (!_ref)          ||
+         (!_copy)         ||
+         (!_ref->loader)  ||
          (!_ref->loader->live) )
     {
         return D_DYNLOAD_STATUS_INVALID;
@@ -1152,8 +1152,8 @@ d_dynload_release(
     struct dj_dynload_ref* _ref
 )
 {
-    if ( (!_ref) ||
-         (!_ref->loader) ||
+    if ( (!_ref)          ||
+         (!_ref->loader)  ||
          (!_ref->loader->live) )
     {
         return D_DYNLOAD_STATUS_INVALID;
@@ -1176,8 +1176,8 @@ d_dynload_release(
 
     slot->refs -= 1;
 
-    if ( (slot->refs == 0) &&
-         ((loader->options.flags & D_DYNLOAD_AUTO_UNLOAD) != 0) &&
+    if ( (slot->refs == 0)                                       &&
+         ((loader->options.flags & D_DYNLOAD_AUTO_UNLOAD) != 0)  &&
          ((slot->record->flags & D_DYNLOAD_MODULE_RESIDENT) == 0) )
     {
         d_internal_dynload_drop(loader, slot);
@@ -1202,9 +1202,9 @@ d_dynload_interface(
     size_t                       _min_size
 )
 {
-    if ( (!_ref) ||
-         (!_name) ||
-         (!_ref->loader) ||
+    if ( (!_ref)          ||
+         (!_name)         ||
+         (!_ref->loader)  ||
          (!_ref->loader->live) )
     {
         return NULL;
@@ -1226,8 +1226,8 @@ d_dynload_interface(
             const struct dj_dynload_interface* face =
                 &slot->record->interfaces[i];
 
-            if ( (strcmp(face->name, _name) == 0) &&
-                 (face->abi == _abi) &&
+            if ( (strcmp(face->name, _name) == 0)  &&
+                 (face->abi == _abi)               &&
                  ((size_t)face->table_size >= _min_size) )
             {
                 table = face->table;
@@ -1252,9 +1252,9 @@ d_dynload_info(
     struct dj_dynload_info*      _info
 )
 {
-    if ( (!_ref) ||
-         (!_info) ||
-         (!_ref->loader) ||
+    if ( (!_ref)          ||
+         (!_info)         ||
+         (!_ref->loader)  ||
          (!_ref->loader->live) )
     {
         return D_DYNLOAD_STATUS_INVALID;
@@ -1329,9 +1329,9 @@ d_dynload_unload(
     const char*        _name
 )
 {
-    if ( (!_loader) ||
-         (!_loader->live) ||
-         (!_name) ||
+    if ( (!_loader)        ||
+         (!_loader->live)  ||
+         (!_name)          ||
          (!d_internal_dynload_name_valid(_name)) )
     {
         return D_DYNLOAD_STATUS_INVALID;

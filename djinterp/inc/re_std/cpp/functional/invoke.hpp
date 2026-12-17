@@ -131,8 +131,8 @@ namespace internal
         A1&&       _a1,
         Args&&...  _args
     ) -> typename enable_if<
-            ( is_function<F>::value &&
-              !is_base_of<Class, typename decay<A1>::type>::value &&
+            ( is_function<F>::value                                &&
+              !is_base_of<Class, typename decay<A1>::type>::value  &&
               !is_reference_wrapper<typename decay<A1>::type>::value ),
             decltype(((*re_std::forward<A1>(_a1)).*_f)
                          (re_std::forward<Args>(_args)...))
@@ -191,8 +191,8 @@ namespace internal
         F Class::*_f,
         A1&&       _a1
     ) -> typename enable_if<
-            ( !is_function<F>::value &&
-              !is_base_of<Class, typename decay<A1>::type>::value &&
+            ( !is_function<F>::value                               &&
+              !is_base_of<Class, typename decay<A1>::type>::value  &&
               !is_reference_wrapper<typename decay<A1>::type>::value ),
             decltype((*re_std::forward<A1>(_a1)).*_f)
          >::type

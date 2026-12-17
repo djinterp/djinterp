@@ -78,9 +78,9 @@ d_tests_pipeline_end(
     // is copied
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "end: returns a copy of a view",
-                                   (result != NULL) &&
-                                   (result != (void*)data) &&
-                                   (((int*)result)[0] == 5) &&
+                                   (result != NULL)          &&
+                                   (result != (void*)data)   &&
+                                   (((int*)result)[0] == 5)  &&
                                    (((int*)result)[3] == 20),
                                    "a view's elements, in a block of its own");
 
@@ -156,8 +156,8 @@ d_tests_pipeline_end(
 
         all_passed &= D_TEST_CHECK_MSG(_suite,
                                        "end: after map values are 3,6,9",
-                                       ( (mapped_data[0] == 3) &&
-                                         (mapped_data[1] == 6) &&
+                                       ( (mapped_data[0] == 3)  &&
+                                         (mapped_data[1] == 6)  &&
                                          (mapped_data[2] == 9) ),
                                        "1*3=3, 2*3=6, 3*3=9");
 

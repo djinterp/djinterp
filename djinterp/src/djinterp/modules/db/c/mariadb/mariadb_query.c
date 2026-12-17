@@ -255,8 +255,8 @@ int d_mariadb_exec_changes(
 )
 {
     // parameter validation
-    if ( (!_db)      ||
-         (!_changes) ||
+    if ( (!_db)       ||
+         (!_changes)  ||
          (!_sql) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -287,8 +287,8 @@ int d_mariadb_execf_changes(
     va_list args;
 
     // parameter validation
-    if ( (!_db)      ||
-         (!_changes) ||
+    if ( (!_db)       ||
+         (!_changes)  ||
          (!_format) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -322,8 +322,8 @@ int d_mariadb_query_int64(
 )
 {
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_sql) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -346,8 +346,8 @@ int d_mariadb_query_int64f(
     va_list args;
 
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_format) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -374,8 +374,8 @@ int d_mariadb_query_double(
 )
 {
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_sql) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -398,8 +398,8 @@ int d_mariadb_query_doublef(
     va_list args;
 
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_format) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -426,8 +426,8 @@ int d_mariadb_query_text(
 )
 {
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_sql) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -450,8 +450,8 @@ int d_mariadb_query_textf(
     va_list args;
 
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_format) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -481,8 +481,8 @@ int d_mariadb_query_rows(
     MYSQL_RES* result_rows = NULL;
 
     // parameter validation
-    if ( (!_db)   ||
-         (!_rows) ||
+    if ( (!_db)    ||
+         (!_rows)  ||
          (!_sql) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -515,8 +515,8 @@ int d_mariadb_query_rowsf(
     va_list    args;
 
     // parameter validation
-    if ( (!_db)   ||
-         (!_rows) ||
+    if ( (!_db)    ||
+         (!_rows)  ||
          (!_format) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -551,8 +551,8 @@ char* d_mariadb_quote_identifier(
     struct dj_internal_db_buffer quoted = { NULL, 0u, 0u };
 
     // a name to quote, quoted and terminated
-    if ( (!_name)                                                    ||
-         (!d_internal_mariadb_quote_name(NULL, &quoted, _name))      ||
+    if ( (!_name)                                                ||
+         (!d_internal_mariadb_quote_name(NULL, &quoted, _name))  ||
          (!d_internal_db_buffer_append(&quoted, "", 1u)) )
     {
         d_internal_db_buffer_release(&quoted);
@@ -712,8 +712,8 @@ int d_mariadb_set_query_attribute(
 )
 {
     // parameter validation
-    if ( (!_db)               ||
-         (!_name)             ||
+    if ( (!_db)              ||
+         (!_name)            ||
          (_name[0] == '\0')  ||
          (!_value) )
     {
@@ -1161,8 +1161,8 @@ int d_mariadb_send_query_start(
     }
 
     // parameter validation
-    if ( (!_db)  ||
-         (!_sql) ||
+    if ( (!_db)   ||
+         (!_sql)  ||
          (!_pending) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1238,9 +1238,9 @@ int d_mariadb_send_query_continue(
 )
 {
     // parameter validation: a send under way
-    if ( (!_db)        ||
-         (!_pending)   ||
-         (!_db->async) ||
+    if ( (!_db)         ||
+         (!_pending)    ||
+         (!_db->async)  ||
          (_db->async->advance != d_internal_mariadb_send_advance) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1268,8 +1268,8 @@ int d_mariadb_next_result_start(
     }
 
     // parameter validation
-    if ( (!_db)      ||
-         (!_pending) ||
+    if ( (!_db)       ||
+         (!_pending)  ||
          (!_rows) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1316,10 +1316,10 @@ int d_mariadb_next_result_continue(
 )
 {
     // parameter validation: a read under way
-    if ( (!_db)        ||
-         (!_pending)   ||
-         (!_rows)      ||
-         (!_db->async) ||
+    if ( (!_db)         ||
+         (!_pending)    ||
+         (!_rows)       ||
+         (!_db->async)  ||
          (_db->async->advance != d_internal_mariadb_next_advance) )
     {
         return D_DB_INVALID_ARGUMENT;

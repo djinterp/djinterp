@@ -173,25 +173,25 @@ bool d_tests_dtime_gmtime(struct dj_test_suite* _suite)
     // test 2 & 3: epoch timestamp should produce exact 1970-01-01 00:00:00 UTC
     memset(&result, 0xFF, sizeof(result));
     ret_ptr = d_gmtime(&epoch, &result);
-    test_epoch_date = (ret_ptr != NULL) &&
-                      (result.tm_year == 70) &&
-                      (result.tm_mon == 0) &&
+    test_epoch_date = (ret_ptr != NULL)       &&
+                      (result.tm_year == 70)  &&
+                      (result.tm_mon == 0)    &&
                       (result.tm_mday == 1);
-    test_epoch_time = (ret_ptr != NULL) &&
-                      (result.tm_hour == 0) &&
-                      (result.tm_min == 0) &&
+    test_epoch_time = (ret_ptr != NULL)       &&
+                      (result.tm_hour == 0)   &&
+                      (result.tm_min == 0)    &&
                       (result.tm_sec == 0);
 
     // test 4 & 5: Y2K timestamp should produce exact 2000-01-01 00:00:00 UTC
     memset(&result, 0xFF, sizeof(result));
     ret_ptr = d_gmtime(&y2k, &result);
-    test_y2k_date = (ret_ptr != NULL) &&
-                    (result.tm_year == 100) &&
-                    (result.tm_mon == 0) &&
+    test_y2k_date = (ret_ptr != NULL)         &&
+                    (result.tm_year == 100)   &&
+                    (result.tm_mon == 0)      &&
                     (result.tm_mday == 1);
-    test_y2k_time = (ret_ptr != NULL) &&
-                    (result.tm_hour == 0) &&
-                    (result.tm_min == 0) &&
+    test_y2k_time = (ret_ptr != NULL)         &&
+                    (result.tm_hour == 0)     &&
+                    (result.tm_min == 0)      &&
                     (result.tm_sec == 0);
 
     // test 6: returns the result pointer
@@ -292,7 +292,7 @@ bool d_tests_dtime_ctime(struct dj_test_suite* _suite)
 
     // test 3: contains current year (check for 4-digit year pattern)
     // we look for "20" to handle years 2000-2099
-    test_contains_year = (strstr(buf, "20") != NULL) ||
+    test_contains_year = (strstr(buf, "20") != NULL)  ||
                          (strstr(buf, "19") != NULL);
 
     // test 4: returns the buffer pointer
@@ -318,7 +318,7 @@ bool d_tests_dtime_ctime(struct dj_test_suite* _suite)
     // either "2000" or "1999" to handle all timezones correctly.
     memset(buf, 0, sizeof(buf));
     ret_ptr = d_ctime(&y2k, buf);
-    test_y2k_contains_2000 = (ret_ptr != NULL) &&
+    test_y2k_contains_2000 = (ret_ptr != NULL)        &&
                              ((strstr(buf, "2000") != NULL) ||
                               (strstr(buf, "1999") != NULL));
 
@@ -423,8 +423,8 @@ bool d_tests_dtime_asctime(struct dj_test_suite* _suite)
     // test 6: Y2K conversion
     memset(buf, 0, sizeof(buf));
     ret_ptr = d_asctime(&tm_y2k, buf);
-    test_y2k_conversion = (ret_ptr != NULL) &&
-                          (strstr(buf, "2000") != NULL) &&
+    test_y2k_conversion = (ret_ptr != NULL)               &&
+                          (strstr(buf, "2000") != NULL)   &&
                           (strstr(buf, "Jan") != NULL);
 
     // test 7: consistency - same input produces same output
@@ -438,12 +438,12 @@ bool d_tests_dtime_asctime(struct dj_test_suite* _suite)
     memset(buf, 0, sizeof(buf));
     d_asctime(&tm_now, buf);
     // weekday abbreviations: Sun, Mon, Tue, Wed, Thu, Fri, Sat
-    test_contains_weekday = (strstr(buf, "Sun") != NULL) ||
-                            (strstr(buf, "Mon") != NULL) ||
-                            (strstr(buf, "Tue") != NULL) ||
-                            (strstr(buf, "Wed") != NULL) ||
-                            (strstr(buf, "Thu") != NULL) ||
-                            (strstr(buf, "Fri") != NULL) ||
+    test_contains_weekday = (strstr(buf, "Sun") != NULL)  ||
+                            (strstr(buf, "Mon") != NULL)  ||
+                            (strstr(buf, "Tue") != NULL)  ||
+                            (strstr(buf, "Wed") != NULL)  ||
+                            (strstr(buf, "Thu") != NULL)  ||
+                            (strstr(buf, "Fri") != NULL)  ||
                             (strstr(buf, "Sat") != NULL);
 
     // build result tree

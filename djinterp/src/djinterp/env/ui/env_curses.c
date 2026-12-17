@@ -165,8 +165,8 @@ d_env_curses_detect(void)
     #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
         // On Windows, it's most likely PDCurses
         g_curses_type_cache = D_ENV_CURSES_TYPE_PDCURSES;
-    #elif ( (D_ENV_OS_ID == D_ENV_OS_FLAG_LINUX) ||                            \
-            (D_ENV_OS_ID == D_ENV_OS_FLAG_MACOS) ||                            \
+    #elif ( (D_ENV_OS_ID == D_ENV_OS_FLAG_LINUX)  ||                           \
+            (D_ENV_OS_ID == D_ENV_OS_FLAG_MACOS)  ||                           \
             (D_ENV_IS_OS_FLAG_IN_BLOCK(D_ENV_OS_ID, 0x4)) )
         // On Unix-like systems, likely ncurses
         g_curses_type_cache = D_ENV_CURSES_TYPE_NCURSES;

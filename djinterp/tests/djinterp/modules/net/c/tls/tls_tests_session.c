@@ -41,11 +41,11 @@ d_tests_tls_ready_pair(
     enum dj_tls_error                client = D_TLS_OK;
     enum dj_tls_error                server = D_TLS_OK;
 
-    return ( (world)                        &&
+    return ( (world)                         &&
              (d_tests_tls_pair_open(_pair,
                                     &world->client,
                                     &world->server,
-                                    _host)) &&
+                                    _host))  &&
              (d_tests_tls_pair_handshake(_pair,
                                          &client,
                                          &server)) );
@@ -211,11 +211,11 @@ d_tests_tls_init_hosts(
         ( (d_tls_session_init(&session,
                               &_world->server,
                               end,
-                              named) == D_TLS_ERROR_INVALID_ARGUMENT) &&
+                              named) == D_TLS_ERROR_INVALID_ARGUMENT)  &&
           (d_tls_session_init(&session,
                               &_world->client,
                               end,
-                              none) == D_TLS_ERROR_INVALID_ARGUMENT)  &&
+                              none) == D_TLS_ERROR_INVALID_ARGUMENT)   &&
           (d_tls_session_init(&session,
                               &_world->client,
                               end,
@@ -257,19 +257,19 @@ d_tests_tls_init(
                                 &BROKEN_OPERATIONS);
 
     const bool refused =
-        ( (world)                                                    &&
+        ( (world)                                                     &&
           (d_tls_session_init(NULL,
                               &world->client,
                               &broken.base,
-                              host) == D_TLS_ERROR_INVALID_ARGUMENT) &&
+                              host) == D_TLS_ERROR_INVALID_ARGUMENT)  &&
           (d_tls_session_init(&session,
                               NULL,
                               &broken.base,
-                              host) == D_TLS_ERROR_INVALID_ARGUMENT) &&
+                              host) == D_TLS_ERROR_INVALID_ARGUMENT)  &&
           (d_tls_session_init(&session,
                               &world->client,
                               NULL,
-                              host) == D_TLS_ERROR_INVALID_ARGUMENT) &&
+                              host) == D_TLS_ERROR_INVALID_ARGUMENT)  &&
           (d_tls_session_init(&session,
                               &world->client,
                               &partial.base,
@@ -289,9 +289,9 @@ d_tests_tls_init(
                                 "a refused session is a closed connection",
                                 _suite) && result;
 
-    return ( (world)                            &&
+    return ( (world)                           &&
              (d_tests_tls_init_hosts(world,
-                                     _suite)) &&
+                                     _suite))  &&
              (result) );
 }
 
@@ -331,24 +331,24 @@ d_tests_tls_handshake(
                          7u);
 
     const bool shaken =
-        ( (opened)                                                  &&
+        ( (opened)                                                   &&
           (d_tests_tls_pair_handshake(&pair,
                                       &cs,
-                                      &ss))                         &&
+                                      &ss))                          &&
           (d_tls_session_state(&pair.client) ==
-           D_TLS_STATE_ESTABLISHED)                                 &&
-          (d_tls_session_wants(&pair.client) == D_TLS_WANT_NOTHING) &&
-          (d_tls_session_wants(&pair.server) == D_TLS_WANT_NOTHING) &&
+           D_TLS_STATE_ESTABLISHED)                                  &&
+          (d_tls_session_wants(&pair.client) == D_TLS_WANT_NOTHING)  &&
+          (d_tls_session_wants(&pair.server) == D_TLS_WANT_NOTHING)  &&
           (d_tls_session_info(&pair.client,
-                              &client))                             &&
+                              &client))                              &&
           (d_tls_session_info(&pair.server,
                               &server)) );
     const bool learned =
-        ( (shaken)                                  &&
-          (client.version >= D_TLS_VERSION_TLS1_2)  &&
-          (client.cipher[0] != '\0')                &&
-          (client.has_peer_certificate)             &&
-          (client.verify == D_TLS_VERIFY_FLAG_NONE) &&
+        ( (shaken)                                   &&
+          (client.version >= D_TLS_VERSION_TLS1_2)   &&
+          (client.cipher[0] != '\0')                 &&
+          (client.has_peer_certificate)              &&
+          (client.verify == D_TLS_VERIFY_FLAG_NONE)  &&
           (server.verify == D_TLS_VERIFY_FLAG_NOT_PERFORMED) );
 
     d_tests_tls_pair_close(&pair);
@@ -376,14 +376,14 @@ d_tests_tls_exchange(
 
     const bool moved =
         ( (d_tests_tls_ready_pair(&pair,
-                                  "localhost")) &&
+                                  "localhost"))  &&
           (d_tests_tls_pair_move(&pair.client,
                                  &pair.server,
-                                 100000u))      &&
+                                 100000u))       &&
           (d_tests_tls_pair_move(&pair.server,
                                  &pair.client,
-                                 50000u))       &&
-          (pair.client.bytes_out > 100000u)     &&
+                                 50000u))        &&
+          (pair.client.bytes_out > 100000u)      &&
           (pair.client.bytes_in > 50000u) );
 
     d_tests_tls_pair_close(&pair);
@@ -435,25 +435,25 @@ d_tests_tls_resume(
         ( (d_tests_tls_pair_open(&first,
                                  &world->client,
                                  &world->server,
-                                 "localhost")) &&
+                                 "localhost"))  &&
           (d_tests_tls_pair_open(&second,
                                  &world->client,
                                  &world->server,
-                                 "localhost")) &&
+                                 "localhost"))  &&
           (d_tests_tls_context(&other,
                                &config)) );
 
     result = D_TESTS_NET_ASSERT(
-                 ( (opened)                       &&
+                 ( (opened)                        &&
                    (d_tls_session_resume(NULL,
                                          &first.client) ==
-                    D_TLS_ERROR_INVALID_ARGUMENT) &&
+                    D_TLS_ERROR_INVALID_ARGUMENT)  &&
                    (d_tls_session_resume(&second.client,
                                          NULL) ==
-                    D_TLS_ERROR_INVALID_ARGUMENT) &&
+                    D_TLS_ERROR_INVALID_ARGUMENT)  &&
                    (d_tls_session_resume(&second.server,
                                          &first.server) ==
-                    D_TLS_ERROR_INVALID_ARGUMENT) &&
+                    D_TLS_ERROR_INVALID_ARGUMENT)  &&
                    (d_tls_session_resume(&second.client,
                                          &first.client) ==
                     D_TLS_ERROR_INVALID_ARGUMENT) ),
@@ -464,17 +464,17 @@ d_tests_tls_resume(
     const bool resumed =
         ( (d_tests_tls_pair_handshake(&first,
                                       &client,
-                                      &server))             &&
+                                      &server))              &&
           (d_tests_tls_pair_move(&first.server,
                                  &first.client,
-                                 64u))                      &&
+                                 64u))                       &&
           (d_tls_session_resume(&second.client,
-                                &first.client) == D_TLS_OK) &&
+                                &first.client) == D_TLS_OK)  &&
           (d_tests_tls_pair_handshake(&second,
                                       &client,
-                                      &server))             &&
+                                      &server))              &&
           (d_tls_session_info(&second.client,
-                              &info))                       &&
+                              &info))                        &&
           (info.resumed) );
 
     result = D_TESTS_NET_ASSERT(resumed,
@@ -543,8 +543,8 @@ d_tests_tls_collect(
 
     // turn by turn, until everything has arrived
     for (unsigned int round = 0u;
-         ( (going)            &&
-           (received < _size) &&
+         ( (going)             &&
+           (received < _size)  &&
            (round < 100000u) );
          ++round)
     {
@@ -611,28 +611,28 @@ d_tests_tls_wants(
     const bool ready   = d_tests_tls_ready_pair(&pair,
                                                 "localhost");
     const bool waiting =
-        ( (ready)                                                   &&
-          (d_tls_session_wants(&pair.client) == D_TLS_WANT_NOTHING) &&
+        ( (ready)                                                    &&
+          (d_tls_session_wants(&pair.client) == D_TLS_WANT_NOTHING)  &&
           (d_tls_session_read(&pair.server,
                               &byte,
                               1u,
-                              &count) == D_TLS_ERROR_WOULD_BLOCK)   &&
-          (d_tls_session_wants(&pair.server) == D_TLS_WANT_READ)    &&
+                              &count) == D_TLS_ERROR_WOULD_BLOCK)    &&
+          (d_tls_session_wants(&pair.server) == D_TLS_WANT_READ)     &&
           (d_tls_session_write(&pair.client,
                                record.sent,
                                sizeof(record.sent),
-                               &taken) == D_TLS_OK)                 &&
-          (taken == sizeof(record.sent))                            &&
+                               &taken) == D_TLS_OK)                  &&
+          (taken == sizeof(record.sent))                             &&
           (d_tls_session_wants(&pair.client) == D_TLS_WANT_WRITE) );
     const bool arrived =
-        ( (waiting)                                       &&
+        ( (waiting)                                        &&
           (d_tests_tls_collect(&pair,
                                record.seen,
-                               sizeof(record.seen)))      &&
+                               sizeof(record.seen)))       &&
           (memcmp(record.seen,
                   record.sent,
-                  sizeof(record.sent)) == 0)              &&
-          (d_tls_session_flush(&pair.client) == D_TLS_OK) &&
+                  sizeof(record.sent)) == 0)               &&
+          (d_tls_session_flush(&pair.client) == D_TLS_OK)  &&
           (d_tls_session_wants(&pair.client) == D_TLS_WANT_NOTHING) );
 
     d_tests_tls_pair_close(&pair);
@@ -669,23 +669,23 @@ d_tests_tls_close_notify(
     const bool ready = d_tests_tls_ready_pair(&pair,
                                               "localhost");
     const bool ended =
-        ( (ready)                                                   &&
-          (d_tls_session_shutdown(&pair.server) == D_TLS_OK)        &&
+        ( (ready)                                                    &&
+          (d_tls_session_shutdown(&pair.server) == D_TLS_OK)         &&
           (d_tls_session_read(&pair.client,
                               &byte,
                               1u,
-                              &count) == D_TLS_ERROR_CLOSED)        &&
+                              &count) == D_TLS_ERROR_CLOSED)         &&
           (d_tls_session_read(&pair.client,
                               &byte,
                               1u,
-                              &count) == D_TLS_ERROR_CLOSED)        &&
-          (d_tls_session_shutdown(&pair.client) == D_TLS_OK)        &&
-          (d_tls_session_state(&pair.client) == D_TLS_STATE_CLOSED) &&
+                              &count) == D_TLS_ERROR_CLOSED)         &&
+          (d_tls_session_shutdown(&pair.client) == D_TLS_OK)         &&
+          (d_tls_session_state(&pair.client) == D_TLS_STATE_CLOSED)  &&
           (d_tls_session_read(&pair.server,
                               &byte,
                               1u,
-                              &count) == D_TLS_ERROR_CLOSED)        &&
-          (d_tls_session_state(&pair.server) == D_TLS_STATE_CLOSED) &&
+                              &count) == D_TLS_ERROR_CLOSED)         &&
+          (d_tls_session_state(&pair.server) == D_TLS_STATE_CLOSED)  &&
           (d_tls_session_write(&pair.client,
                                "x",
                                1u,
@@ -724,14 +724,14 @@ d_tests_tls_truncation(
                                                  D_NET_PIPE_B));
 
     const bool truncated =
-        ( (ready)                                                        &&
+        ( (ready)                                                         &&
           (d_tls_session_read(&pair.client,
                               &byte,
                               1u,
-                              &count) == D_TLS_ERROR_TRUNCATED)          &&
-          (d_tls_session_state(&pair.client) == D_TLS_STATE_FAILED)      &&
-          (d_tls_session_failure(&pair.client) == D_TLS_ERROR_TRUNCATED) &&
-          (d_tls_session_flush(&pair.client) == D_TLS_ERROR_TRUNCATED)   &&
+                              &count) == D_TLS_ERROR_TRUNCATED)           &&
+          (d_tls_session_state(&pair.client) == D_TLS_STATE_FAILED)       &&
+          (d_tls_session_failure(&pair.client) == D_TLS_ERROR_TRUNCATED)  &&
+          (d_tls_session_flush(&pair.client) == D_TLS_ERROR_TRUNCATED)    &&
           (d_tls_session_transport_error(&pair.client) == D_NET_OK) );
 
     d_tests_tls_pair_close(&pair);
@@ -764,23 +764,23 @@ d_tests_tls_transport_failure(
     const struct dj_pack_text        host    = { "localhost", 9u };
 
     const bool nothing =
-        ( (d_tls_session_state(NULL) == D_TLS_STATE_FAILED) &&
-          (d_tls_session_failure(NULL) == D_TLS_OK)         &&
-          (d_tls_session_transport_error(NULL) == D_NET_OK) &&
+        ( (d_tls_session_state(NULL) == D_TLS_STATE_FAILED)  &&
+          (d_tls_session_failure(NULL) == D_TLS_OK)          &&
+          (d_tls_session_transport_error(NULL) == D_NET_OK)  &&
           (d_tls_session_wants(NULL) == D_TLS_WANT_NOTHING) );
 
     (void)d_net_connection_init(&broken.base,
                                 &BROKEN_OPERATIONS);
 
     const bool failed =
-        ( (world)                                                      &&
+        ( (world)                                                       &&
           (d_tls_session_init(&session,
                               &world->client,
                               &broken.base,
-                              host) == D_TLS_OK)                       &&
-          (d_tls_session_failure(&session) == D_TLS_OK)                &&
-          (d_tls_session_handshake(&session) == D_TLS_ERROR_TRANSPORT) &&
-          (d_tls_session_failure(&session) == D_TLS_ERROR_TRANSPORT)   &&
+                              host) == D_TLS_OK)                        &&
+          (d_tls_session_failure(&session) == D_TLS_OK)                 &&
+          (d_tls_session_handshake(&session) == D_TLS_ERROR_TRANSPORT)  &&
+          (d_tls_session_failure(&session) == D_TLS_ERROR_TRANSPORT)    &&
           (d_tls_session_transport_error(&session) ==
            D_NET_ERROR_TIMED_OUT) );
 
@@ -824,13 +824,13 @@ d_tests_tls_refused(
         ( (d_tests_tls_pair_open(&pair,
                                  _client,
                                  _server,
-                                 _host))     &&
+                                 _host))      &&
           (!d_tests_tls_pair_handshake(&pair,
                                        &cs,
-                                       &ss)) &&
-          (cs == D_TLS_ERROR_VERIFY)         &&
+                                       &ss))  &&
+          (cs == D_TLS_ERROR_VERIFY)          &&
           (d_tls_session_info(&pair.client,
-                              &info))        &&
+                              &info))         &&
           ((info.verify & _flag) != 0u) );
 
     d_tests_tls_pair_close(&pair);
@@ -857,11 +857,11 @@ d_tests_tls_names(
     bool                             result = true;
 
     const bool mismatch =
-        ( (world)                                                    &&
+        ( (world)                                                     &&
           (d_tests_tls_refused(&world->client,
                                &world->server,
                                "other.example",
-                               D_TLS_VERIFY_FLAG_HOSTNAME_MISMATCH)) &&
+                               D_TLS_VERIFY_FLAG_HOSTNAME_MISMATCH))  &&
           (d_tests_tls_refused(&world->client,
                                &world->server,
                                "127.0.0.2",
@@ -925,13 +925,13 @@ d_tests_tls_trust(
                               (world) ? world->pki.expired_key : NULL);
 
     const bool refused =
-        ( (made)                                             &&
+        ( (made)                                              &&
           (d_tests_tls_context(&expired,
-                               &config))                     &&
+                               &config))                      &&
           (d_tests_tls_refused(&world->client,
                                &rogue,
                                "localhost",
-                               D_TLS_VERIFY_FLAG_UNTRUSTED)) &&
+                               D_TLS_VERIFY_FLAG_UNTRUSTED))  &&
           (d_tests_tls_refused(&world->client,
                                &expired,
                                "localhost",
@@ -942,18 +942,18 @@ d_tests_tls_trust(
     config.verify_hostname = false;
 
     const bool unverified =
-        ( (made)                               &&
+        ( (made)                                &&
           (d_tests_tls_context(&trusting,
-                               &config))       &&
+                               &config))        &&
           (d_tests_tls_pair_open(&pair,
                                  &trusting,
                                  &rogue,
-                                 "localhost")) &&
+                                 "localhost"))  &&
           (d_tests_tls_pair_handshake(&pair,
                                       &cs,
-                                      &ss))    &&
+                                      &ss))     &&
           (d_tls_session_info(&pair.client,
-                              &info))          &&
+                              &info))           &&
           (info.verify == D_TLS_VERIFY_FLAG_NOT_PERFORMED) );
 
     d_tests_tls_pair_close(&pair);
@@ -1035,28 +1035,28 @@ d_tests_tls_alpn(
     enum dj_tls_error        ss            = D_TLS_OK;
 
     const bool agreed =
-        ( (d_tests_tls_world())                                &&
+        ( (d_tests_tls_world())                                 &&
           (d_tests_tls_alpn_context(&client,
                                     false,
                                     CLIENT_LIST,
-                                    sizeof(CLIENT_LIST) - 1u)) &&
+                                    sizeof(CLIENT_LIST) - 1u))  &&
           (d_tests_tls_alpn_context(&server,
                                     true,
                                     SERVER_LIST,
-                                    sizeof(SERVER_LIST) - 1u)) &&
+                                    sizeof(SERVER_LIST) - 1u))  &&
           (d_tests_tls_pair_open(&pair,
                                  &client,
                                  &server,
-                                 "localhost"))                 &&
+                                 "localhost"))                  &&
           (d_tests_tls_pair_handshake(&pair,
                                       &cs,
-                                      &ss))                    &&
+                                      &ss))                     &&
           (d_tls_session_info(&pair.client,
-                              &seen))                          &&
+                              &seen))                           &&
           (d_tls_session_info(&pair.server,
-                              &chosen))                        &&
+                              &chosen))                         &&
           (strcmp(seen.alpn,
-                  "http/1.1") == 0)                            &&
+                  "http/1.1") == 0)                             &&
           (strcmp(chosen.alpn,
                   "http/1.1") == 0) );
 
@@ -1100,29 +1100,29 @@ d_tests_tls_plaintext_first(
                                                               D_NET_PIPE_B);
 
     const bool upgraded =
-        ( (opened)                               &&
+        ( (opened)                                &&
           (d_net_write_all(a,
                            "STARTTLS\r\n",
                            10u,
-                           NULL) == D_NET_OK)    &&
+                           NULL) == D_NET_OK)     &&
           (d_net_read_exactly(b,
                               read,
                               10u,
-                              NULL) == D_NET_OK) &&
+                              NULL) == D_NET_OK)  &&
           (d_net_write_all(b,
                            "220 Go\r\n",
                            8u,
-                           NULL) == D_NET_OK)    &&
+                           NULL) == D_NET_OK)     &&
           (d_net_read_exactly(a,
                               read,
                               8u,
-                              NULL) == D_NET_OK) &&
+                              NULL) == D_NET_OK)  &&
           (memcmp(read,
                   "220 Go\r\n",
-                  8u) == 0)                      &&
+                  8u) == 0)                       &&
           (d_tests_tls_pair_handshake(&pair,
                                       &cs,
-                                      &ss))      &&
+                                      &ss))       &&
           (d_tests_tls_pair_move(&pair.client,
                                  &pair.server,
                                  1000u)) );
@@ -1156,13 +1156,13 @@ d_tests_tls_not_tls(
                                                  &world->server,
                                                  "localhost")) );
     const bool sniffed =
-        ( (opened)                                                       &&
+        ( (opened)                                                        &&
           (d_net_write_all(d_net_pipe_connection(&pair.pipe,
                                                  D_NET_PIPE_A),
                            "EHLO client.example\r\n",
                            21u,
-                           NULL) == D_NET_OK)                            &&
-          (d_tls_session_handshake(&pair.server) == D_TLS_ERROR_NOT_TLS) &&
+                           NULL) == D_NET_OK)                             &&
+          (d_tls_session_handshake(&pair.server) == D_TLS_ERROR_NOT_TLS)  &&
           (d_tls_session_failure(&pair.server) == D_TLS_ERROR_NOT_TLS) );
 
     d_tests_tls_pair_close(&pair);

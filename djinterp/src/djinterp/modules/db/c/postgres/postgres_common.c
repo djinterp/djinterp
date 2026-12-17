@@ -603,8 +603,8 @@ bool d_postgres_result_is_own(
     int                   _result
 )
 {
-    return ( (_result <= 0)                                 ||
-             (_result == D_POSTGRES_SQLSTATE_OUT_OF_MEMORY) ||
+    return ( (_result <= 0)                                  ||
+             (_result == D_POSTGRES_SQLSTATE_OUT_OF_MEMORY)  ||
              (d_internal_postgres_answered(_db, _result)) );
 }
 

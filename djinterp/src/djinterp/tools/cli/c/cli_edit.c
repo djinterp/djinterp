@@ -248,10 +248,10 @@ d_cli_edit_add_operand(
 )
 {
     // parameter validation
-    if ( (!_program) ||
-         (!_command) ||
-         (!_edit)    ||
-         (!_name)    ||
+    if ( (!_program)  ||
+         (!_command)  ||
+         (!_edit)     ||
+         (!_name)     ||
          (!_what) )
     {
         return NULL;
@@ -303,9 +303,9 @@ d_cli_edit_add_options(
 )
 {
     // parameter validation
-    if ( (!_program) ||
-         (!_command) ||
-         (!_edit)    ||
+    if ( (!_program)  ||
+         (!_command)  ||
+         (!_edit)     ||
          (!_what) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -335,8 +335,8 @@ d_cli_edit_add_options(
     }
 
     // B's two places, one or the other
-    if ( (status == D_ARG_OK) &&
-         (to_output)          &&
+    if ( (status == D_ARG_OK)  &&
+         (to_output)           &&
          (d_arg_option_excludes(_edit->out,
                                 _edit->in_place) != D_ARG_OK) )
     {
@@ -405,10 +405,10 @@ d_internal_cli_edit_on(
     bool                on    = false;
 
     return ( (d_internal_cli_edit_value(_flag,
-                                        &value)) &&
+                                        &value))  &&
              (d_arg_parse_bool(value,
                                _flag->integer_rule,
-                               &on) == D_ARG_OK) &&
+                               &on) == D_ARG_OK)  &&
              (on) );
 }
 
@@ -597,8 +597,8 @@ d_cli_edit_write(
 )
 {
     // parameter validation
-    if ( (!_program) ||
-         (!_edit)    ||
+    if ( (!_program)  ||
+         (!_edit)     ||
          ( (!_data) &&
            (_length != 0u) ) )
     {

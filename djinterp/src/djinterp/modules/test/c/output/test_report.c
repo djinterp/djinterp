@@ -280,17 +280,17 @@ d_internal_test_report_hostile(
     char _c
 )
 {
-    return ( (_c == '/')  ||
-             (_c == '\\') ||
-             (_c == ':')  ||
-             (_c == '*')  ||
-             (_c == '?')  ||
-             (_c == '"')  ||
-             (_c == '<')  ||
-             (_c == '>')  ||
-             (_c == '|')  ||
-             (_c == ' ')  ||
-             (_c == '\t') ||
+    return ( (_c == '/')   ||
+             (_c == '\\')  ||
+             (_c == ':')   ||
+             (_c == '*')   ||
+             (_c == '?')   ||
+             (_c == '"')   ||
+             (_c == '<')   ||
+             (_c == '>')   ||
+             (_c == '|')   ||
+             (_c == ' ')   ||
+             (_c == '\t')  ||
              ((unsigned char)_c < 0x20u) );
 }
 
@@ -436,10 +436,10 @@ d_test_report_verdict_from_counts(
 )
 {
     // nothing observed
-    if ( (_passed == 0) &&
-         (_failed == 0) &&
-         (_skipped == 0) &&
-         (_pending == 0) &&
+    if ( (_passed == 0)   &&
+         (_failed == 0)   &&
+         (_skipped == 0)  &&
+         (_pending == 0)  &&
          (_errors == 0) )
     {
         return D_TEST_REPORT_EMPTY;
@@ -559,11 +559,11 @@ d_test_report_check_init_detail(
 
     // every text, or none
     if ( (!d_internal_test_report_set(&_check->description,
-                                      _description)) ||
+                                      _description))  ||
          (!d_internal_test_report_set(&_check->expression,
-                                      _expression)) ||
+                                      _expression))   ||
          (!d_internal_test_report_set(&_check->expected,
-                                      _expected)) ||
+                                      _expected))     ||
          (!d_internal_test_report_set(&_check->actual,
                                       _actual)) )
     {
@@ -1164,8 +1164,8 @@ d_test_report_module_take_unit(
     struct dj_test_report_unit* stored = NULL;
 
     // nothing to add, to add to, or no room
-    if ( (_module == NULL) ||
-         (_unit == NULL) ||
+    if ( (_module == NULL)  ||
+         (_unit == NULL)    ||
          (!d_internal_test_report_grow(&_module->units,
                                        &_module->unit_capacity,
                                        _module->unit_count,
@@ -1539,8 +1539,8 @@ d_test_report_take_module(
     struct dj_test_report_module* stored = NULL;
 
     // nothing to add, to add to, or no room
-    if ( (_report == NULL) ||
-         (_module == NULL) ||
+    if ( (_report == NULL)  ||
+         (_module == NULL)  ||
          (!d_internal_test_report_grow(&_report->modules,
                                        &_report->module_capacity,
                                        _report->module_count,

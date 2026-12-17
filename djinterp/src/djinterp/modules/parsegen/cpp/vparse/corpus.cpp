@@ -306,8 +306,8 @@ void walk(
                                          _walker) != NONE);
 
             // within the limits, an option that ends, and the draw for it
-            if ( (!cheap) &&
-                 (ends)   &&
+            if ( (!cheap)  &&
+                 (ends)    &&
                  (below(_walker,
                         2u) == 1u) )
             {

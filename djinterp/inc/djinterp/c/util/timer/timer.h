@@ -318,8 +318,8 @@ d_internal_timer_interval(
         struct dj_timer_##SFX* _timer                                         \
     )                                                                         \
     {                                                                         \
-        return ( (_timer != NULL) &&                                          \
-                 (!_timer->running) &&                                        \
+        return ( (_timer != NULL)    &&                                       \
+                 (!_timer->running)  &&                                       \
                  (d_timer_##SFX##_start_at(_timer,                            \
                                            (U)CLOCK())) );                    \
     }                                                                         \
@@ -356,8 +356,8 @@ d_internal_timer_interval(
         struct dj_timer_##SFX* _timer                                         \
     )                                                                         \
     {                                                                         \
-        return ( (_timer != NULL) &&                                          \
-                 (_timer->running) &&                                         \
+        return ( (_timer != NULL)   &&                                        \
+                 (_timer->running)  &&                                        \
                  (d_timer_##SFX##_stop_at(_timer,                             \
                                           (U)CLOCK())) );                     \
     }                                                                         \
@@ -455,8 +455,8 @@ d_internal_timer_interval(
         U                            _now                                     \
     )                                                                         \
     {                                                                         \
-        return ( (_destination != NULL) &&                                    \
-                 (_source != NULL) &&                                         \
+        return ( (_destination != NULL)  &&                                   \
+                 (_source != NULL)       &&                                   \
                  (d_timer_##SFX##_add(_destination,                           \
                                       d_timer_##SFX##_elapsed_at(_source,     \
                                                                  _now))) );   \
@@ -469,8 +469,8 @@ d_internal_timer_interval(
         const struct dj_timer_##SFX* _source                                  \
     )                                                                         \
     {                                                                         \
-        return ( (_destination != NULL) &&                                    \
-                 (_source != NULL) &&                                         \
+        return ( (_destination != NULL)  &&                                   \
+                 (_source != NULL)       &&                                   \
                  (d_timer_##SFX##_add(_destination,                           \
                                       d_timer_##SFX##_elapsed(_source))) );   \
     }                                                                         \

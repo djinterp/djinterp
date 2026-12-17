@@ -186,10 +186,10 @@ d_parsegen_pass_apply(
                                         sizeof(ops->apply),
                                         _diag);
 
-    if ( (!ops)                                                 ||
-         (!_in)                                                 ||
-         (!_out)                                                ||
-         ((const struct dj_parsegen_grammar*)_out == _in)       )
+    if ( (!ops)                                            ||
+         (!_in)                                            ||
+         (!_out)                                           ||
+         ((const struct dj_parsegen_grammar*)_out == _in)  )
     {
         return -1;
     }
@@ -231,10 +231,10 @@ d_parsegen_family_plan(
                                         sizeof(ops->plan),
                                         _diag);
 
-    if ( (!ops)      ||
-         (!_grammar) ||
-         (!_arena)   ||
-         (!_plan)    )
+    if ( (!ops)       ||
+         (!_grammar)  ||
+         (!_arena)    ||
+         (!_plan)     )
     {
         return -1;
     }
@@ -278,11 +278,11 @@ d_parsegen_backend_emit(
                                         sizeof(ops->emit),
                                         _diag);
 
-    if ( (!ops)    ||
-         (!_plan)  ||
-         (!_arena) ||
-         (!_bytes) ||
-         (!_size)  )
+    if ( (!ops)     ||
+         (!_plan)   ||
+         (!_arena)  ||
+         (!_bytes)  ||
+         (!_size)   )
     {
         return -1;
     }

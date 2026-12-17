@@ -2020,10 +2020,10 @@ constexpr bool arango_does_database_ops<Type, std::void_t<
 // connection interface.
 template<typename Type>
 constexpr bool arango_is_full_connection =
-    ( can_connect<clean_t<Type>>               &&
-      can_disconnect<clean_t<Type>>            &&
-      arango_can_execute_aql<clean_t<Type>>    &&
-      arango_does_document_crud<clean_t<Type>> &&
+    ( can_connect<clean_t<Type>>                &&
+      can_disconnect<clean_t<Type>>             &&
+      arango_can_execute_aql<clean_t<Type>>     &&
+      arango_does_document_crud<clean_t<Type>>  &&
       arango_can_create_collection<clean_t<Type>> );
 
 

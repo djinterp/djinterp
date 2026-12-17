@@ -242,8 +242,8 @@ d_internal_cm_take(
     struct dj_parse_diag_fact    fact  = {0};
 
     // the newest chunk, if it has room; else a new one
-    if ( (chunk == NULL) ||
-         (need < _size)  ||
+    if ( (chunk == NULL)  ||
+         (need < _size)   ||
          (chunk->capacity - chunk->used < need) )
     {
         chunk = d_internal_cm_chunk_grow(_reader,
@@ -381,8 +381,8 @@ d_internal_cm_span(
 
     // from the last column counted, where it stands before this one on
     // the same line, so a long line is counted once
-    if ( (_reader->column_value != 0u)         &&
-         (_reader->column_line == _start)      &&
+    if ( (_reader->column_value != 0u)     &&
+         (_reader->column_line == _start)  &&
          (_reader->column_offset <= _offset) )
     {
         i      = _reader->column_offset;
@@ -404,11 +404,11 @@ d_internal_cm_span(
     _reader->column_value  = column;
 
     // a byte-order mark at the text's start counts no column
-    if ( (_start == 0u)                  &&
-         (_offset >= 3u)                 &&
-         (_reader->source->length >= 3u) &&
-         (text[0] == 0xEFu)              &&
-         (text[1] == 0xBBu)              &&
+    if ( (_start == 0u)                   &&
+         (_offset >= 3u)                  &&
+         (_reader->source->length >= 3u)  &&
+         (text[0] == 0xEFu)               &&
+         (text[1] == 0xBBu)               &&
          (text[2] == 0xBFu) )
     {
         column -= 1u;
@@ -623,10 +623,10 @@ d_internal_cm_is_space(
     // the ASCII ones by name, the rest from the table
     if (_code < 0x80u)
     {
-        return ( (_code == 0x09u) ||
-                 (_code == 0x0Au) ||
-                 (_code == 0x0Cu) ||
-                 (_code == 0x0Du) ||
+        return ( (_code == 0x09u)  ||
+                 (_code == 0x0Au)  ||
+                 (_code == 0x0Cu)  ||
+                 (_code == 0x0Du)  ||
                  (_code == 0x20u) );
     }
 
@@ -646,11 +646,11 @@ d_internal_cm_is_ascii_punct(
 )
 {
     return ( ( (_c >= 0x21) &&
-               (_c <= 0x2F) ) ||
+               (_c <= 0x2F) )  ||
              ( (_c >= 0x3A) &&
-               (_c <= 0x40) ) ||
+               (_c <= 0x40) )  ||
              ( (_c >= 0x5B) &&
-               (_c <= 0x60) ) ||
+               (_c <= 0x60) )  ||
              ( (_c >= 0x7B) &&
                (_c <= 0x7E) ) );
 }
@@ -782,8 +782,8 @@ d_internal_cm_numeric(
     }
 
     // no digits, or none closed by a semicolon
-    if ( (digits == 0u) ||
-         (i >= _size)   ||
+    if ( (digits == 0u)  ||
+         (i >= _size)    ||
          (_text[i] != ';') )
     {
         return 0u;
@@ -832,12 +832,12 @@ d_internal_cm_reference(
     }
 
     // a name: ASCII letters and digits, at most 32 of them, then ;
-    while ( (i < _size) &&
-            (i < 32u)   &&
+    while ( (i < _size)  &&
+            (i < 32u)    &&
             ( ( (_text[i] >= 'a') &&
-                (_text[i] <= 'z') ) ||
+                (_text[i] <= 'z') )  ||
               ( (_text[i] >= 'A') &&
-                (_text[i] <= 'Z') ) ||
+                (_text[i] <= 'Z') )  ||
               ( (_text[i] >= '0') &&
                 (_text[i] <= '9') ) ) )
     {
@@ -845,8 +845,8 @@ d_internal_cm_reference(
     }
 
     // no digits, or none closed by a semicolon
-    if ( (i == 0u)    ||
-         (i >= _size) ||
+    if ( (i == 0u)     ||
+         (i >= _size)  ||
          (_text[i] != ';') )
     {
         return 0u;
@@ -937,8 +937,8 @@ d_internal_cm_unescape(
     for (i = 0u, n = 0u; i < w; ++i)
     {
         // a backslash before ASCII punctuation leaves the punctuation alone
-        if ( (out[i] == '\\') &&
-             (i + 1u < w)     &&
+        if ( (out[i] == '\\')  &&
+             (i + 1u < w)      &&
              (d_internal_cm_is_ascii_punct((unsigned char)out[i + 1u])) )
         {
             i += 1u;
@@ -1517,8 +1517,8 @@ d_internal_cm_step_block(
 
     // a paragraph's or a heading's inlines are read as the walk reaches it
     if ( ( (block->type == (uint8_t)D_PARSE_COMMONMARK_NODE_PARAGRAPH) ||
-           (block->type == (uint8_t)D_PARSE_COMMONMARK_NODE_HEADING) )    &&
-         (block->read == 0u)                                              &&
+           (block->type == (uint8_t)D_PARSE_COMMONMARK_NODE_HEADING) )  &&
+         (block->read == 0u)                                            &&
          (!d_internal_cm_read_inlines(_reader,
                                       block)) )
     {

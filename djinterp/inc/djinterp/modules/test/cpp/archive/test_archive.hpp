@@ -411,8 +411,8 @@ files_preserved(
                                       src.name);
 
         // missing, a directory now, or other bytes
-        if ( (got == nullptr) ||
-             (got->is_directory) ||
+        if ( (got == nullptr)     ||
+             (got->is_directory)  ||
              (got->data != src.data) )
         {
             return false;

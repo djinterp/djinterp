@@ -210,13 +210,13 @@ namespace testing
         const DResult<void> setting =
             internal::refuse_nul_setting(std::string("\0", 1), "op", "host");
 
-        D_DB_CHECK( (!text.has_value()) &&
-                    (text.error().m_kind == failure_kind::query) &&
-                    (text.error().m_code == D_DB_INVALID_ARGUMENT) &&
+        D_DB_CHECK( (!text.has_value())                             &&
+                    (text.error().m_kind == failure_kind::query)    &&
+                    (text.error().m_code == D_DB_INVALID_ARGUMENT)  &&
                     (text.error().m_message ==
                      "execute: the SQL holds a NUL character") );
-        D_DB_CHECK( (!setting.has_value()) &&
-                    (setting.error().m_kind == failure_kind::connection) &&
+        D_DB_CHECK( (!setting.has_value())                                &&
+                    (setting.error().m_kind == failure_kind::connection)  &&
                     (setting.error().m_code == D_DB_INVALID_ARGUMENT) );
         D_DB_CHECK(internal::refuse_nul("plain", "op").has_value());
         D_DB_CHECK(

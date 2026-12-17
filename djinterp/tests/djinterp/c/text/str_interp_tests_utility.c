@@ -70,23 +70,23 @@ d_tests_str_interp_error_string(
     s_unknown   = d_str_interp_error_string((enum dj_str_interp_error)999);
 
     // test 1: all non-NULL
-    test_not_null = ( (s_success != NULL)   &&
-                      (s_null != NULL)      &&
-                      (s_buffer != NULL)    &&
-                      (s_not_found != NULL) &&
-                      (s_too_many != NULL)  &&
-                      (s_alloc != NULL)     &&
+    test_not_null = ( (s_success != NULL)    &&
+                      (s_null != NULL)       &&
+                      (s_buffer != NULL)     &&
+                      (s_not_found != NULL)  &&
+                      (s_too_many != NULL)   &&
+                      (s_alloc != NULL)      &&
                       (s_unknown != NULL) );
 
     // test 2: distinct strings (no two pointers are the same)
-    test_distinct = ( (s_success != s_null)      &&
-                      (s_success != s_buffer)    &&
-                      (s_success != s_not_found) &&
-                      (s_success != s_too_many)  &&
-                      (s_success != s_alloc)     &&
-                      (s_null != s_buffer)       &&
-                      (s_null != s_not_found)    &&
-                      (s_null != s_too_many)     &&
+    test_distinct = ( (s_success != s_null)       &&
+                      (s_success != s_buffer)     &&
+                      (s_success != s_not_found)  &&
+                      (s_success != s_too_many)   &&
+                      (s_success != s_alloc)      &&
+                      (s_null != s_buffer)        &&
+                      (s_null != s_not_found)     &&
+                      (s_null != s_too_many)      &&
                       (s_null != s_alloc) );
 
     // test 3: SUCCESS contains "success"

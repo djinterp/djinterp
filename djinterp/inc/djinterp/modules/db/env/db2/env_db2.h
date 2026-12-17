@@ -843,8 +843,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if transactions, savepoints, and two-phase
     // commit are all available.
     #define D_ENV_DB2_HAS_FULL_ACID                                            \
-        ( (D_ENV_DB2_HAS_TRANSACTIONS) &&                                      \
-          (D_ENV_DB2_HAS_SAVEPOINTS)   &&                                      \
+        ( (D_ENV_DB2_HAS_TRANSACTIONS)  &&                                     \
+          (D_ENV_DB2_HAS_SAVEPOINTS)    &&                                     \
           (D_ENV_DB2_HAS_TWO_PHASE_COMMIT) )
 
     // 16.1.2
@@ -852,8 +852,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if column-organized tables (BLU) and the
     // OLAP windowing surface are both available (LUW 10.5+).
     #define D_ENV_DB2_HAS_ANALYTICS                                            \
-        ( (D_ENV_DB2_HAS_COLUMN_ORGANIZED) &&                                  \
-          (D_ENV_DB2_HAS_WINDOW_FUNCTIONS) &&                                  \
+        ( (D_ENV_DB2_HAS_COLUMN_ORGANIZED)  &&                                 \
+          (D_ENV_DB2_HAS_WINDOW_FUNCTIONS)  &&                                 \
           (D_ENV_DB2_HAS_GROUPING_SETS) )
 
     // 16.1.3
@@ -861,8 +861,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if LBAC, RCAC, and native encryption are
     // all available.
     #define D_ENV_DB2_HAS_ADVANCED_SECURITY                                    \
-        ( (D_ENV_DB2_HAS_LBAC) &&                                              \
-          (D_ENV_DB2_HAS_RCAC) &&                                              \
+        ( (D_ENV_DB2_HAS_LBAC)  &&                                             \
+          (D_ENV_DB2_HAS_RCAC)  &&                                             \
           (D_ENV_DB2_HAS_NATIVE_ENCRYPTION) )
 
     // 16.1.4
@@ -879,9 +879,9 @@ TABLE OF CONTENTS
     // feature set (roughly LUW 11.5+ with analytics, JSON, advanced
     // security, and temporal tables).
     #define D_ENV_DB2_IS_FULLY_MODERN                                          \
-        ( (D_ENV_DB2_HAS_ANALYTICS)         &&                                 \
-          (D_ENV_DB2_HAS_JSON_FUNCTIONS)    &&                                 \
-          (D_ENV_DB2_HAS_ADVANCED_SECURITY) &&                                 \
+        ( (D_ENV_DB2_HAS_ANALYTICS)          &&                                \
+          (D_ENV_DB2_HAS_JSON_FUNCTIONS)     &&                                \
+          (D_ENV_DB2_HAS_ADVANCED_SECURITY)  &&                                \
           (D_ENV_DB2_HAS_TEMPORAL_TABLES) )
 
 
@@ -930,8 +930,8 @@ TABLE OF CONTENTS
         #define D_ENV_DB2_VERSION_MINOR D_ENV_DB2_SERVER_MINOR
         #define D_ENV_DB2_VERSION_MOD                                          \
             D_ENV_DB2_DECODE_PATCH(D_ENV_DB2_SERVER_VERSION_ID)
-    #elif ( (D_ENV_DB2_CLIENT_DETECTED)      &&                                \
-            (D_ENV_DB2_CLIENT_VERSION_KNOWN) &&                                \
+    #elif ( (D_ENV_DB2_CLIENT_DETECTED)       &&                               \
+            (D_ENV_DB2_CLIENT_VERSION_KNOWN)  &&                               \
             (D_CFG_IS_ON(D_CFG_ENV_DB2_CUSTOM)) )
         #define D_ENV_DB2_VERSION_ID    D_ENV_DB2_CLIENT_VERSION_ID
         #define D_ENV_DB2_VERSION_MAJOR D_ENV_DB2_CLIENT_MAJOR

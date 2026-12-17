@@ -119,9 +119,9 @@ TABLE OF CONTENTS
 // and most network filesystems, genuinely do not know without a stat.
 #ifndef D_CFG_FILE_HAS_DIRENT_TYPE
     #if ( (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)) &&                               \
-          ( (D_INTERNAL_FILE_OS_LINUX == 1)   ||                               \
-            (D_INTERNAL_FILE_OS_ANDROID == 1) ||                               \
-            (D_INTERNAL_FILE_OS_DARWIN == 1)  ||                               \
+          ( (D_INTERNAL_FILE_OS_LINUX == 1)    ||                              \
+            (D_INTERNAL_FILE_OS_ANDROID == 1)  ||                              \
+            (D_INTERNAL_FILE_OS_DARWIN == 1)   ||                              \
             (D_INTERNAL_FILE_OS_BSD == 1) ) )
         #define D_CFG_FILE_HAS_DIRENT_TYPE 1
     #else
@@ -217,8 +217,8 @@ TABLE OF CONTENTS
 // D_INTERNAL_FILE_DIR_TYPE_FROM_KERNEL
 //   resolved: 1 when d_type can be read straight from the platform's dirent -
 // the free path.
-#if ( (D_CFG_IS_ON(D_CFG_FILE_DIR_FILL_TYPE)) &&                               \
-      (D_CFG_IS_ON(D_CFG_FILE_HAS_DIRENT_TYPE)) &&                             \
+#if ( (D_CFG_IS_ON(D_CFG_FILE_DIR_FILL_TYPE))    &&                            \
+      (D_CFG_IS_ON(D_CFG_FILE_HAS_DIRENT_TYPE))  &&                            \
       (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)) )
     #define D_INTERNAL_FILE_DIR_TYPE_FROM_KERNEL 1
 #else
@@ -230,8 +230,8 @@ TABLE OF CONTENTS
 //   resolved: 1 when d_dir_read may fall back to a stat per entry to answer
 // d_type: on POSIX, where readdir may answer DT_UNKNOWN. This is the
 // expensive path; see the knob's note.
-#if ( (D_CFG_IS_ON(D_CFG_FILE_DIR_FILL_TYPE)) &&                               \
-      (D_CFG_IS_OFF(D_CFG_FILE_HAS_WIN32)) &&                                  \
+#if ( (D_CFG_IS_ON(D_CFG_FILE_DIR_FILL_TYPE))  &&                              \
+      (D_CFG_IS_OFF(D_CFG_FILE_HAS_WIN32))     &&                              \
       (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)) )
     #define D_INTERNAL_FILE_DIR_TYPE_BY_STAT 1
 #else

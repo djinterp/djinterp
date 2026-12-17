@@ -71,11 +71,11 @@ bool ascii_space(
     char _c
 ) noexcept
 {
-    return ( (_c == ' ')  ||
-             (_c == '\t') ||
-             (_c == '\n') ||
-             (_c == '\r') ||
-             (_c == '\v') ||
+    return ( (_c == ' ')   ||
+             (_c == '\t')  ||
+             (_c == '\n')  ||
+             (_c == '\r')  ||
+             (_c == '\v')  ||
              (_c == '\f') );
 }
 
@@ -649,8 +649,8 @@ bool read_utc_offset(
     unsigned   offset_minutes = 0u;
 
     if ( ( (!_reader.skip('+')) &&
-           (!_reader.skip('-')) ) ||
-         (!_reader.number(2u, offset_hours)) ||
+           (!_reader.skip('-')) )             ||
+         (!_reader.number(2u, offset_hours))  ||
          (offset_hours > 23u) )
     {
         return false;
@@ -710,11 +710,11 @@ bool read_time_of_day(
 
     // HH:MM, with :SS and a fraction optional
     if ( ( (!_reader.skip(' ')) &&
-           (!_reader.skip('T')) ) ||
-         (!_reader.number(2u, hour))   ||
-         (!_reader.skip(':'))          ||
-         (!_reader.number(2u, minute)) ||
-         (hour > 23u)                  ||
+           (!_reader.skip('T')) )       ||
+         (!_reader.number(2u, hour))    ||
+         (!_reader.skip(':'))           ||
+         (!_reader.number(2u, minute))  ||
+         (hour > 23u)                   ||
          (minute > 59u) )
     {
         return false;
@@ -795,14 +795,14 @@ bool read_time_point(
     re_std::int64_t nanos  = 0;
 
     // YYYY-MM-DD, a day the month has
-    if ( (!reader.number(4u, year))  ||
-         (!reader.skip('-'))         ||
-         (!reader.number(2u, month)) ||
-         (!reader.skip('-'))         ||
-         (!reader.number(2u, day))   ||
-         (month < 1u)                ||
-         (month > 12u)               ||
-         (day < 1u)                  ||
+    if ( (!reader.number(4u, year))   ||
+         (!reader.skip('-'))          ||
+         (!reader.number(2u, month))  ||
+         (!reader.skip('-'))          ||
+         (!reader.number(2u, day))    ||
+         (month < 1u)                 ||
+         (month > 12u)                ||
+         (day < 1u)                   ||
          (day > days_in_month(year, month)) )
     {
         return false;
@@ -854,8 +854,8 @@ bool read_hex(
 
     // the prefixes PostgreSQL and C write
     if ( (_text.size() >= 2u) &&
-         ( (_text.compare(0u, 2u, "\\x") == 0) ||
-           (_text.compare(0u, 2u, "0x") == 0)  ||
+         ( (_text.compare(0u, 2u, "\\x") == 0)  ||
+           (_text.compare(0u, 2u, "0x") == 0)   ||
            (_text.compare(0u, 2u, "0X") == 0) ) )
     {
         at = 2u;
@@ -917,8 +917,8 @@ DResult<std::string> percent_decode(
         }
 
         // two hexadecimal digits must follow
-        if ( (i + 2u >= _part.size()) ||
-             (hex_value(_part[i + 1u]) < 0) ||
+        if ( (i + 2u >= _part.size())        ||
+             (hex_value(_part[i + 1u]) < 0)  ||
              (hex_value(_part[i + 2u]) < 0) )
         {
             return refuse_string("a '%' in the URI is not followed by two "
@@ -947,11 +947,11 @@ DResult<re_std::uint16_t> read_port(
     re_std::int64_t port = 0;
 
     // digits only, a port's range
-    if ( (_text.empty())                       ||
-         (_text[0] == '+')                     ||
-         (_text[0] == '-')                     ||
-         (!read_int64(_text, port))            ||
-         (port < 1)                            ||
+    if ( (_text.empty())             ||
+         (_text[0] == '+')           ||
+         (_text[0] == '-')           ||
+         (!read_int64(_text, port))  ||
+         (port < 1)                  ||
          (port > 65535) )
     {
         return refuse_string("'" + _text + "' is not a port from 1 to 65535");
@@ -977,8 +977,8 @@ DResult<void> apply_sslmode(
     const std::string mode = ascii_lower(_value);
 
     // the modes that do not ask for TLS, then those that do
-    if ( (mode == "disable") ||
-         (mode == "allow")   ||
+    if ( (mode == "disable")  ||
+         (mode == "allow")    ||
          (mode == "prefer") )
     {
         _config.enable_ssl = false;
@@ -1017,10 +1017,10 @@ DResult<std::chrono::seconds> read_connect_timeout(
     re_std::int64_t seconds = 0;
 
     // whole seconds, none of them negative
-    if ( (_value.empty())               ||
-         (_value[0] == '+')             ||
-         (_value[0] == '-')             ||
-         (!read_int64(_value, seconds)) ||
+    if ( (_value.empty())                ||
+         (_value[0] == '+')              ||
+         (_value[0] == '-')              ||
+         (!read_int64(_value, seconds))  ||
          (seconds > 86400) )
     {
         return refuse_string("'" + _value + "' is not a connect_timeout in "
@@ -1048,10 +1048,10 @@ DResult<void> apply_keyword(
     const std::string key = ascii_lower(ascii_trim(_key));
 
     // each well-known key to its field, any other into custom_options
-    if ( (key == "host")        ||
-         (key == "server")      ||
-         (key == "hostaddr")    ||
-         (key == "data source") ||
+    if ( (key == "host")         ||
+         (key == "server")       ||
+         (key == "hostaddr")     ||
+         (key == "data source")  ||
          (key == "address") )
     {
         _config.host = _value;
@@ -1067,15 +1067,15 @@ DResult<void> apply_keyword(
 
         _config.port = *port;
     }
-    else if ( (key == "dbname")          ||
-              (key == "database")        ||
+    else if ( (key == "dbname")    ||
+              (key == "database")  ||
               (key == "initial catalog") )
     {
         _config.database = _value;
     }
-    else if ( (key == "user")     ||
-              (key == "username") ||
-              (key == "uid")      ||
+    else if ( (key == "user")      ||
+              (key == "username")  ||
+              (key == "uid")       ||
               (key == "user id") )
     {
         _config.username = _value;
@@ -1269,8 +1269,8 @@ DResult<void> read_libpq_keywords(
         const std::size_t key_start = at;
 
         // the key, up to `=` or white space
-        while ( (at < _text.size()) &&
-                (_text[at] != '=')  &&
+        while ( (at < _text.size())  &&
+                (_text[at] != '=')   &&
                 (!ascii_space(_text[at])) )
         {
             ++at;
@@ -1285,8 +1285,8 @@ DResult<void> read_libpq_keywords(
         }
 
         // every key has its `=`
-        if ( (key.empty())            ||
-             (at >= _text.size())     ||
+        if ( (key.empty())         ||
+             (at >= _text.size())  ||
              (_text[at] != '=') )
         {
             return refuse_string("'" + key + "' has no '=' and value");
@@ -1772,11 +1772,11 @@ bool is_uri(
     }
 
     while ( (at < _text.size()) &&
-            ( ( (_text[at] >= 'a') && (_text[at] <= 'z') ) ||
-              ( (_text[at] >= 'A') && (_text[at] <= 'Z') ) ||
-              (ascii_digit(_text[at]))                    ||
-              (_text[at] == '+')                          ||
-              (_text[at] == '-')                          ||
+            ( ( (_text[at] >= 'a') && (_text[at] <= 'z') )  ||
+              ( (_text[at] >= 'A') && (_text[at] <= 'Z') )  ||
+              (ascii_digit(_text[at]))                      ||
+              (_text[at] == '+')                            ||
+              (_text[at] == '-')                            ||
               (_text[at] == '.') ) )
     {
         ++at;
@@ -1829,10 +1829,10 @@ void append_keyword(
 
     for (const char c : _key)
     {
-        if ( (ascii_space(c)) ||
-             (c == '=')       ||
-             (c == '\'')      ||
-             (c == ';')       ||
+        if ( (ascii_space(c))  ||
+             (c == '=')        ||
+             (c == '\'')       ||
+             (c == ';')        ||
              (c == '\\') )
         {
             internal::broken_precondition(
@@ -1845,9 +1845,9 @@ void append_keyword(
     // a value with space, a quote, a backslash or a `;` is quoted
     for (const char c : _value)
     {
-        if ( (ascii_space(c)) ||
-             (c == '\'')      ||
-             (c == '\\')      ||
+        if ( (ascii_space(c))  ||
+             (c == '\'')       ||
+             (c == '\\')       ||
              (c == ';') )
         {
             quote = true;
@@ -1950,8 +1950,8 @@ DFailure internal::relabel(
     const std::string label   = std::string(_from) + ": ";
     const std::size_t at      = message.find(label);
     const bool        placed  = ( (at == 0u) ||
-                                  ( (at != std::string::npos)     &&
-                                    (message[at - 1u] == ' ')     &&
+                                  ( (at != std::string::npos)  &&
+                                    (message[at - 1u] == ' ')  &&
                                     (message.find(' ') == at - 1u) ) );
 
     // the label where a label stands: first, or after the vendor's name
@@ -2359,8 +2359,8 @@ DResult<value> string_to_value(
         {
             re_std::int64_t read = 0;
 
-            if ( (!read_int64(_str, read))                                 ||
-                 (read < std::numeric_limits<re_std::int32_t>::min()) ||
+            if ( (!read_int64(_str, read))                             ||
+                 (read < std::numeric_limits<re_std::int32_t>::min())  ||
                  (read > std::numeric_limits<re_std::int32_t>::max()) )
             {
                 return refuse_value(_str, "a 32-bit integer");

@@ -230,9 +230,9 @@ bool d_internal_tests_file_setup(
     FILE* const f         = d_file_open_stream(_p->small,
                                                "wb");
 
-    d_internal_tests_file_expect( (f != NULL) &&
+    d_internal_tests_file_expect( (f != NULL)      &&
                                   (fputs("0123456789",
-                                         f) >= 0) &&
+                                         f) >= 0)  &&
                          (d_file_close_stream(f) == 0),
                          "make the ten-byte file" );
     d_internal_tests_file_expect(d_dir_create(_p->dir,
@@ -345,18 +345,18 @@ bool d_internal_tests_file_extent_read(
     d_internal_tests_file_expect( (d_file_pread_fd32(fd,
                                                      buf,
                                                      4,
-                                                     0x40000000) == 4) &&
-                         (buf[0] == 0) &&
+                                                     0x40000000) == 4)  &&
+                         (buf[0] == 0)                                  &&
                          (buf[3] == 0),
                          "pread32 reads the hole at 1 GiB as zeros" );
     d_internal_tests_file_expect( (d_file_pwrite_fd32(fd,
                                                       "abc",
                                                       3,
-                                                      0x7FFFFFF0) == 3) &&
+                                                      0x7FFFFFF0) == 3)  &&
                          (d_file_pread_fd32(fd,
                                             buf,
                                             3,
-                                            0x7FFFFFF0) == 3) &&
+                                            0x7FFFFFF0) == 3)            &&
                          (memcmp(buf,
                                  "abc",
                                  3) == 0),
@@ -384,10 +384,10 @@ bool d_internal_tests_file_times(
 
     d_internal_tests_file_expect( (d_internal_tests_file_set_mtime(
                                        _p->small,
-                                       1893456000.0) == 0) &&
+                                       1893456000.0) == 0)  &&
                          (d_file_stat32(_p->small,
-                                        &s32) == 0) &&
-                         (s32.st_modified == 1893456000) &&
+                                        &s32) == 0)         &&
+                         (s32.st_modified == 1893456000)    &&
                          (s32.st_size == 10),
                          "stat32 reads a 2030 time" );
 
@@ -403,9 +403,9 @@ bool d_internal_tests_file_times(
                sizeof(s32));
         errno = 0;
         d_internal_tests_file_expect( (d_file_stat32(_p->small,
-                                                     &s32) == -1) &&
-                             (errno == EOVERFLOW) &&
-                             (s32.st_size == 0) &&
+                                                     &s32) == -1)  &&
+                             (errno == EOVERFLOW)                  &&
+                             (s32.st_size == 0)                    &&
                              (s32.st_mode == 0),
                              "stat32 refuses 2040, EOVERFLOW, zeroed" );
 
@@ -602,11 +602,11 @@ bool d_internal_tests_file_directory(
                                                                  &over) == 2) &&
                          (over == 0),
                          "read32 sees both entries" );
-    d_internal_tests_file_expect( (d_dir_rewind(d) == 0) &&
+    d_internal_tests_file_expect( (d_dir_rewind(d) == 0)  &&
                                   (d_internal_tests_file_count_names(
                                        d,
-                                       &regular) == 2) &&
-                         (regular == 2) &&
+                                       &regular) == 2)    &&
+                         (regular == 2)                   &&
                          (errno == 0),
                          "read_name sees both again, as regular files" );
     d_internal_tests_file_expect(d_dir_close(d) == 0,
@@ -642,9 +642,9 @@ bool d_internal_tests_file_capacity(
         return true;
     }
 
-    d_internal_tests_file_expect( (rc == 0) &&
-                                  (k.capacity_kib > 0) &&
-                         (k.available_kib <= k.free_kib) &&
+    d_internal_tests_file_expect( (rc == 0)               &&
+                                  (k.capacity_kib > 0)    &&
+                         (k.available_kib <= k.free_kib)  &&
                          (k.free_kib <= k.capacity_kib),
                          "space32 reports consistent KiB" );
 
@@ -722,23 +722,23 @@ bool d_internal_tests_file_wide_make(
                                            0644);
 
     d_internal_tests_file_expect( (d_file_truncate_fd64(fd,
-                                                        five) == 0) &&
+                                                        five) == 0)  &&
                          (d_file_pwrite_fd64(fd,
                                              "xyz",
                                              3,
-                                             five - 3) == 3) &&
+                                             five - 3) == 3)         &&
                          (d_file_pread_fd64(fd,
                                             buf,
                                             3,
-                                            five - 3) == 3) &&
+                                            five - 3) == 3)          &&
                          (memcmp(buf,
                                  "xyz",
                                  3) == 0),
                          "truncate64 to 5 GiB + 1, and write its end" );
     d_file_close_fd(fd);
     d_internal_tests_file_expect( (d_file_stat64(_p->big5,
-                                                 &s64) == 0) &&
-                         (s64.st_size == (uint64_t)five) &&
+                                                 &s64) == 0)  &&
+                         (s64.st_size == (uint64_t)five)      &&
                          (d_file_size64(_p->big5) == five),
                          "stat64 and size64 report 5 GiB + 1" );
     memset(&s32,
@@ -746,9 +746,9 @@ bool d_internal_tests_file_wide_make(
            sizeof(s32));
     errno = 0;
     d_internal_tests_file_expect( (d_file_stat32(_p->big5,
-                                                 &s32) == -1) &&
-                         (errno == EOVERFLOW) &&
-                         (s32.st_size == 0) &&
+                                                 &s32) == -1)  &&
+                         (errno == EOVERFLOW)                  &&
+                         (s32.st_size == 0)                    &&
                          (s32.st_ino == 0),
                          "stat32 refuses 5 GiB + 1, EOVERFLOW, zeroed" );
 
@@ -991,11 +991,11 @@ bool d_internal_tests_file_shim(
                                                                  &over) == 3) &&
                          (over == 2),
                          "read32 skips the two wide entries, EOVERFLOW" );
-    d_internal_tests_file_expect( (d_dir_rewind(d) == 0) &&
+    d_internal_tests_file_expect( (d_dir_rewind(d) == 0)  &&
                                   (d_internal_tests_file_count_names(
                                        d,
-                                       &regular) == 5) &&
-                         (regular == 5) &&
+                                       &regular) == 5)    &&
+                         (regular == 5)                   &&
                          (errno == 0),
                          "read_name reads all five to a clean end" );
     d_dir_close(d);
@@ -1004,9 +1004,9 @@ bool d_internal_tests_file_shim(
            sizeof(k));
     errno = 0;
     d_internal_tests_file_expect( (d_file_space32(_p->fake,
-                                                  &k) == -1) &&
-                         (errno == EOVERFLOW) &&
-                         (k.capacity_kib == 0) &&
+                                                  &k) == -1)  &&
+                         (errno == EOVERFLOW)                 &&
+                         (k.capacity_kib == 0)                &&
                          (k.available_kib == 0),
                          "space32 refuses 5 TiB, EOVERFLOW, zeroed" );
 
@@ -1126,11 +1126,11 @@ bool d_internal_tests_file_copy_make(
         _out[i] = (char)((i * 2654435761u) >> 13);
     }
 
-    return ( (f != NULL) &&
+    return ( (f != NULL)           &&
              (fwrite(_out,
                      1,
                      _size,
-                     f) == _size) &&
+                     f) == _size)  &&
              (d_file_close_stream(f) == 0) );
 }
 
@@ -1164,12 +1164,12 @@ bool d_internal_tests_file_copy(
     FILE* const f = d_file_open_stream(_p->dst,
                                        "rb");
 
-    d_internal_tests_file_expect( (f != NULL) &&
+    d_internal_tests_file_expect( (f != NULL)                 &&
                                   (fread(back,
                                          1,
                                          sizeof(back),
-                                         f) == sizeof(back)) &&
-                         (d_file_close_stream(f) == 0) &&
+                                         f) == sizeof(back))  &&
+                         (d_file_close_stream(f) == 0)        &&
                          (memcmp(out,
                                  back,
                                  sizeof(out)) == 0),

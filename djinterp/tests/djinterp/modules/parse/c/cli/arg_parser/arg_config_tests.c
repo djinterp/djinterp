@@ -5638,8 +5638,8 @@ d_tests_arg_config_read_cut(
     d_arg_buffer_release(&cut);
     d_arg_buffer_release(&name);
 
-    return ( (read) &&
-             (same) &&
+    return ( (read)  &&
+             (same)  &&
              (kept) );
 }
 
@@ -5730,8 +5730,8 @@ d_tests_arg_config_reads(
 
     d_arg_buffer_release(&written);
 
-    return ( (same) &&
-             (held) &&
+    return ( (same)  &&
+             (held)  &&
              (kept) );
 }
 
@@ -5869,8 +5869,8 @@ d_tests_arg_config_number(
 
     // each digit, after the sign
     for (size_t index = (negative) ? 1u : 0u;
-         ( (index < _value.length)     &&
-           (_value.data[index] >= '0') &&
+         ( (index < _value.length)      &&
+           (_value.data[index] >= '0')  &&
            (_value.data[index] <= '9') );
          ++index)
     {
@@ -6273,13 +6273,13 @@ d_tests_arg_config_write_one(
                                    &after);
 
     const bool left = ( (status != D_ARG_OK)          ||
-                        ( (before.data != NULL) &&
-                          (after.data != NULL)  &&
+                        ( (before.data != NULL)  &&
+                          (after.data != NULL)   &&
                           (strcmp(after.data,
                                   before.data) == 0) ) );
 
-    _run->failed = ( (_run->failed)                                   ||
-                     (text.failed != 0)                               ||
+    _run->failed = ( (_run->failed)      ||
+                     (text.failed != 0)  ||
                      (!d_tests_arg_config_held(left,
                                                "writing left the "
                                                "parser's report as it "
@@ -8159,8 +8159,8 @@ d_tests_arg_config_items(void)
     d_arg_buffer_release(&written);
     d_arg_config_format_release(&format);
 
-    return ( (same) &&
-             (held) &&
+    return ( (same)  &&
+             (held)  &&
              (kept) );
 }
 
@@ -13758,10 +13758,10 @@ d_tests_arg_config_file_permissions(void)
     struct dj_tests_arg_files scratch = { 0 };
     struct dj_arg_buffer      written = D_ARG_BUFFER_INIT;
     const bool                made    =
-        ( (d_tests_arg_files_enter(&scratch))                       &&
+        ( (d_tests_arg_files_enter(&scratch))       &&
           (d_tests_arg_config_unreadable(&scratch,
                                          "E107.cfg",
-                                         "a=1\n"))                  &&
+                                         "a=1\n"))  &&
           (d_tests_arg_config_unreadable(&scratch,
                                          "E108.cfg",
                                          "a=2\n")) );
@@ -13769,12 +13769,12 @@ d_tests_arg_config_file_permissions(void)
         ( (made) &&
           (!d_tests_arg_config_readable("E107.cfg")) );
     const bool                ran     =
-        ( (made)                                                           &&
+        ( (made)                                                            &&
           (d_tests_arg_config_permitted(&written,
                                         "E107",
                                         NULL,
                                         GIVEN,
-                                        sizeof(GIVEN) / sizeof(GIVEN[0]))) &&
+                                        sizeof(GIVEN) / sizeof(GIVEN[0])))  &&
           (d_tests_arg_config_permitted(&written,
                                         "E108",
                                         "E108.cfg",
@@ -13799,8 +13799,8 @@ d_tests_arg_config_file_permissions(void)
     d_tests_arg_files_leave(&scratch);
     d_arg_buffer_release(&written);
 
-    return ( (ran)  &&
-             (same) &&
+    return ( (ran)   &&
+             (same)  &&
              (kept) );
 }
 
@@ -18027,8 +18027,8 @@ d_tests_arg_config_made_formats(void)
     d_arg_config_format_release(&ini);
 
     const bool released =
-        d_tests_arg_config_held(( (named == D_ARG_OK)              &&
-                                  (d_tests_arg_config_plain(&ini)) &&
+        d_tests_arg_config_held(( (named == D_ARG_OK)               &&
+                                  (d_tests_arg_config_plain(&ini))  &&
                                   (d_tests_arg_config_marks(&ini,
                                                             "#[],=\"'.")) ),
                                 "release: ConfigTOML again, the section "
@@ -18056,15 +18056,15 @@ d_tests_arg_config_sections_set(void)
 
     const int  first  = d_arg_config_format_set_section(&format,
                                                         name);
-    const bool copied = ( (first == D_ARG_OK)          &&
-                          (format.section != NULL)     &&
-                          (format.section != name)     &&
+    const bool copied = ( (first == D_ARG_OK)       &&
+                          (format.section != NULL)  &&
+                          (format.section != name)  &&
                           (strcmp(format.section,
                                   "sub") == 0) );
     const int  again  = d_arg_config_format_set_section(&format,
                                                         "other");
-    const bool other  = ( (again == D_ARG_OK)          &&
-                          (format.section != NULL)     &&
+    const bool other  = ( (again == D_ARG_OK)       &&
+                          (format.section != NULL)  &&
                           (strcmp(format.section,
                                   "other") == 0) );
     const int  empty  = d_arg_config_format_set_section(&format,
@@ -18075,8 +18075,8 @@ d_tests_arg_config_sections_set(void)
                                                         "x");
     const int  absent = d_arg_config_format_set_section(&format,
                                                         NULL);
-    const bool clear  = ( (named == D_ARG_OK)      &&
-                          (absent == D_ARG_OK)     &&
+    const bool clear  = ( (named == D_ARG_OK)   &&
+                          (absent == D_ARG_OK)  &&
                           (format.section == NULL) );
     const int  nobody = d_arg_config_format_set_section(NULL,
                                                         "x");
@@ -18084,13 +18084,13 @@ d_tests_arg_config_sections_set(void)
     d_arg_config_format_release(&format);
 
     return ( (d_tests_arg_config_held(copied,
-                                      "a section copied"))       &&
+                                      "a section copied"))        &&
              (d_tests_arg_config_held(other,
-                                      "a section replaced"))     &&
+                                      "a section replaced"))      &&
              (d_tests_arg_config_held(none,
-                                      "\"\" for every section")) &&
+                                      "\"\" for every section"))  &&
              (d_tests_arg_config_held(clear,
-                                      "NULL for every section")) &&
+                                      "NULL for every section"))  &&
              (d_tests_arg_config_held(nobody == D_ARG_ERROR_BAD_ARGUMENT,
                                       "a section for no format")) );
 }
@@ -18121,9 +18121,9 @@ d_tests_arg_config_layers_set(void)
     d_arg_config_format_set_index(&format,
                                   3);
 
-    const bool layered = ( (high == 255)              &&
-                           (low == 0)                 &&
-                           (format.max_layers == 7)   &&
+    const bool layered = ( (high == 255)             &&
+                           (low == 0)                &&
+                           (format.max_layers == 7)  &&
                            (format.index == 3) );
 
     d_arg_config_format_release(&format);
@@ -18224,8 +18224,8 @@ d_tests_arg_config_resolution(
     d_arg_command_set_config_format(NULL,
                                     _later);
 
-    const bool shared  = ( (d_arg_command_config_format(app) == _later)    &&
-                           (d_arg_command_config_format(before) == _later) &&
+    const bool shared  = ( (d_arg_command_config_format(app) == _later)     &&
+                           (d_arg_command_config_format(before) == _later)  &&
                            (d_arg_command_config_format(after) == _first) );
     const bool nothing = (d_arg_command_config_format(NULL) == NULL);
 
@@ -18236,10 +18236,10 @@ d_tests_arg_config_resolution(
 
     return ( (d_tests_arg_config_held(own,
                                       "the parser's, for the root and a "
-                                      "subcommand")) &&
+                                      "subcommand"))  &&
              (d_tests_arg_config_held(shared,
                                       "the parent's, and one shared when "
-                                      "made"))       &&
+                                      "made"))        &&
              (d_tests_arg_config_held(nothing,
                                       "no command's")) );
 }
@@ -18274,10 +18274,10 @@ d_tests_arg_config_formats(void)
                               (d_tests_arg_config_resolution(&run,
                                                              &first,
                                                              &later)) );
-    const bool held       = ( (made)       &&
-                              (sections)   &&
-                              (settings)   &&
-                              (resolution) &&
+    const bool held       = ( (made)        &&
+                              (sections)    &&
+                              (settings)    &&
+                              (resolution)  &&
                               (!run.failed) );
 
     d_tests_arg_end(&run);
@@ -18322,19 +18322,19 @@ d_tests_arg_config_built(void)
                                     d_pack_text_from_span("a\0b",
                                                           3u));
     const bool                made   =
-        ( (first == D_ARG_OK)                       &&
-          (named == D_ARG_OK)                       &&
-          (parent == D_ARG_OK)                      &&
-          (empty == D_ARG_OK)                       &&
-          (input == D_ARG_OK)                       &&
-          (item.name.length == 3u)                  &&
+        ( (first == D_ARG_OK)                   &&
+          (named == D_ARG_OK)                   &&
+          (parent == D_ARG_OK)                  &&
+          (empty == D_ARG_OK)                   &&
+          (input == D_ARG_OK)                   &&
+          (item.name.length == 3u)              &&
           (memcmp(item.name.data,
                   "n\0m",
-                  3u) == 0)                         &&
-          (item.parents.count == 2u)                &&
-          (item.parents.items[1].length == 0u)      &&
-          (item.inputs.count == 1u)                 &&
-          (item.inputs.items[0].length == 3u)       &&
+                  3u) == 0)                     &&
+          (item.parents.count == 2u)            &&
+          (item.parents.items[1].length == 0u)  &&
+          (item.inputs.count == 1u)             &&
+          (item.inputs.items[0].length == 3u)   &&
           (memcmp(item.inputs.items[0].data,
                   "a\0b",
                   3u) == 0) );
@@ -18376,19 +18376,19 @@ d_tests_arg_config_parts_refused(void)
     const int                 again  = d_arg_config_item_set_name(&item,
                                                                   none);
     const bool                held   =
-        ( (named == D_ARG_OK)                                   &&
-          (parent == D_ARG_ERROR_BAD_ARGUMENT)                  &&
-          (input == D_ARG_ERROR_BAD_ARGUMENT)                   &&
-          (again == D_ARG_ERROR_BAD_ARGUMENT)                   &&
-          (item.name.length == 1u)                              &&
-          (item.parents.count == 0u)                            &&
-          (item.inputs.count == 0u)                             &&
+        ( (named == D_ARG_OK)                   &&
+          (parent == D_ARG_ERROR_BAD_ARGUMENT)  &&
+          (input == D_ARG_ERROR_BAD_ARGUMENT)   &&
+          (again == D_ARG_ERROR_BAD_ARGUMENT)   &&
+          (item.name.length == 1u)              &&
+          (item.parents.count == 0u)            &&
+          (item.inputs.count == 0u)             &&
           (d_arg_config_item_set_name(NULL,
                                       item.name) ==
-           D_ARG_ERROR_BAD_ARGUMENT)                            &&
+           D_ARG_ERROR_BAD_ARGUMENT)            &&
           (d_arg_config_item_add_parent(NULL,
                                         item.name) ==
-           D_ARG_ERROR_BAD_ARGUMENT)                            &&
+           D_ARG_ERROR_BAD_ARGUMENT)            &&
           (d_arg_config_item_add_input(NULL,
                                        item.name) ==
            D_ARG_ERROR_BAD_ARGUMENT) );
@@ -18425,15 +18425,15 @@ d_tests_arg_config_adopted(void)
         const int  taken  = d_arg_config_item_list_adopt(&list,
                                                          &item);
 
-        adopted = ( (named == D_ARG_OK)        &&
-                    (taken == D_ARG_OK)        &&
-                    (item.name.length == 0u)   &&
-                    (item.storage.count == 0u) &&
+        adopted = ( (named == D_ARG_OK)         &&
+                    (taken == D_ARG_OK)         &&
+                    (item.name.length == 0u)    &&
+                    (item.storage.count == 0u)  &&
                     (adopted) );
     }
 
-    const bool kept    = ( (list.count == 20u)                  &&
-                           (list.items[19].name.length == 1u)   &&
+    const bool kept    = ( (list.count == 20u)                 &&
+                           (list.items[19].name.length == 1u)  &&
                            (list.items[19].name.data[0] == 't') );
     const int  named   = d_arg_config_item_set_name(&item,
                                                     d_pack_text_from_cstr(
@@ -18442,10 +18442,10 @@ d_tests_arg_config_adopted(void)
                                                       &item);
     const int  no_item = d_arg_config_item_list_adopt(&list,
                                                       NULL);
-    const bool refused = ( (named == D_ARG_OK)                     &&
-                           (no_list == D_ARG_ERROR_BAD_ARGUMENT)   &&
-                           (no_item == D_ARG_ERROR_BAD_ARGUMENT)   &&
-                           (item.name.length == 1u)                &&
+    const bool refused = ( (named == D_ARG_OK)                    &&
+                           (no_list == D_ARG_ERROR_BAD_ARGUMENT)  &&
+                           (no_item == D_ARG_ERROR_BAD_ARGUMENT)  &&
+                           (item.name.length == 1u)               &&
                            (list.count == 20u) );
 
     d_arg_config_item_release(&item);
@@ -18455,12 +18455,12 @@ d_tests_arg_config_adopted(void)
     return ( (d_tests_arg_config_held(( (adopted) &&
                                         (kept) ),
                                       "twenty items adopted, each left "
-                                      "empty")) &&
+                                      "empty"))  &&
              (d_tests_arg_config_held(refused,
                                       "adoption without a list or an "
-                                      "item"))  &&
-             (d_tests_arg_config_held(( (list.count == 0u)      &&
-                                        (list.capacity == 0u)   &&
+                                      "item"))   &&
+             (d_tests_arg_config_held(( (list.count == 0u)     &&
+                                        (list.capacity == 0u)  &&
                                         (list.items == NULL) ),
                                       "a list released")) );
 }
@@ -18561,25 +18561,25 @@ d_tests_arg_config_names_refused(void)
 
     const bool refused =
         ( (d_arg_config_item_fullname(NULL,
-                                      &text) == D_ARG_ERROR_BAD_ARGUMENT)  &&
+                                      &text) == D_ARG_ERROR_BAD_ARGUMENT)   &&
           (d_arg_config_item_fullname(&item,
-                                      NULL) == D_ARG_ERROR_BAD_ARGUMENT)   &&
+                                      NULL) == D_ARG_ERROR_BAD_ARGUMENT)    &&
           (d_arg_config_to_flag(NULL,
                                 &item,
-                                &text) == D_ARG_ERROR_BAD_ARGUMENT)        &&
+                                &text) == D_ARG_ERROR_BAD_ARGUMENT)         &&
           (d_arg_config_to_flag(&format,
                                 NULL,
-                                &text) == D_ARG_ERROR_BAD_ARGUMENT)        &&
+                                &text) == D_ARG_ERROR_BAD_ARGUMENT)         &&
           (d_arg_config_to_flag(&format,
                                 &item,
-                                NULL) == D_ARG_ERROR_BAD_ARGUMENT)         &&
+                                NULL) == D_ARG_ERROR_BAD_ARGUMENT)          &&
           (d_arg_config_to_flag_default(&format,
                                         NULL,
                                         &text) ==
-           D_ARG_ERROR_BAD_ARGUMENT)                                       &&
+           D_ARG_ERROR_BAD_ARGUMENT)                                        &&
           (d_arg_config_to_flag_default(&format,
                                         &item,
-                                        NULL) == D_ARG_ERROR_BAD_ARGUMENT) &&
+                                        NULL) == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (text.length == 0u) );
 
     d_arg_buffer_release(&text);
@@ -18616,10 +18616,10 @@ d_tests_arg_config_building(void)
                                 "a full name and flags, appended");
     const bool refused  = d_tests_arg_config_names_refused();
 
-    return ( (built)    &&
-             (parts)    &&
-             (adopted)  &&
-             (appended) &&
+    return ( (built)     &&
+             (parts)     &&
+             (adopted)   &&
+             (appended)  &&
              (refused) );
 }
 
@@ -18968,11 +18968,11 @@ d_tests_arg_config_tables_write(
                                     NULL);
     d_arg_buffer_release(&written);
 
-    return ( (parsed == D_ARG_OK) &&
-             (text == D_ARG_OK)   &&
-             (sunk == D_ARG_OK)   &&
-             (plain == D_ARG_OK)  &&
-             (same)               &&
+    return ( (parsed == D_ARG_OK)  &&
+             (text == D_ARG_OK)    &&
+             (sunk == D_ARG_OK)    &&
+             (plain == D_ARG_OK)   &&
+             (same)                &&
              (kept) );
 }
 
@@ -19093,8 +19093,8 @@ d_tests_arg_config_tables_parse(
     d_tests_arg_end(&run);
     d_tests_arg_files_leave(&scratch);
 
-    return ( (entered) &&
-             (kept)    &&
+    return ( (entered)  &&
+             (kept)     &&
              (same) );
 }
 
@@ -19122,15 +19122,15 @@ d_tests_arg_config_tables_unread(
         ( (d_arg_config_from_text(_format,
                                   lines,
                                   NULL,
-                                  &text) == D_ARG_ERROR_BAD_ARGUMENT)   &&
+                                  &text) == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (d_arg_config_from_text(_format,
                                   lines,
                                   &items,
-                                  NULL) == D_ARG_ERROR_BAD_ARGUMENT)    &&
+                                  NULL) == D_ARG_ERROR_BAD_ARGUMENT)   &&
           (d_arg_config_from_text(_format,
                                   none,
                                   &items,
-                                  &text) == D_ARG_ERROR_BAD_ARGUMENT)   &&
+                                  &text) == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (table->calls == before) );
 
     d_arg_config_item_list_release(&items);
@@ -19170,25 +19170,25 @@ d_tests_arg_config_tables_unwritten(
                                 0,
                                 false,
                                 plain,
-                                &text) == D_ARG_ERROR_BAD_ARGUMENT)     &&
+                                &text) == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (d_arg_config_to_text(_format,
                                 _command,
                                 0,
                                 false,
                                 plain,
-                                NULL) == D_ARG_ERROR_BAD_ARGUMENT)      &&
+                                NULL) == D_ARG_ERROR_BAD_ARGUMENT)   &&
           (d_arg_config_to_text(_format,
                                 _command,
                                 0,
                                 false,
                                 none,
-                                &text) == D_ARG_ERROR_BAD_ARGUMENT)     &&
+                                &text) == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (d_arg_config_to_flag(_format,
                                 NULL,
-                                &text) == D_ARG_ERROR_BAD_ARGUMENT)     &&
+                                &text) == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (d_arg_config_to_flag(_format,
                                 &item,
-                                NULL) == D_ARG_ERROR_BAD_ARGUMENT)      &&
+                                NULL) == D_ARG_ERROR_BAD_ARGUMENT)   &&
           (table->calls == before) );
 
     d_arg_buffer_release(&text);
@@ -19230,10 +19230,10 @@ d_tests_arg_config_tables_passed(
                              empty,
                              &text);
     const bool                                    passed =
-        ( (read == D_ARG_OK)                          &&
-          (wrote == D_ARG_OK)                         &&
-          (items.count == 0u)                         &&
-          (table->calls == (before + 2u))             &&
+        ( (read == D_ARG_OK)               &&
+          (wrote == D_ARG_OK)              &&
+          (items.count == 0u)              &&
+          (table->calls == (before + 2u))  &&
           (d_tests_arg_same("an empty prefix written",
                             d_arg_buffer_text(&text),
                             "|0|0|prog\n")) );
@@ -19302,16 +19302,16 @@ d_tests_arg_config_tables(void)
                            (d_tests_arg_config_tables_write(&run,
                                                             &lines)) );
     const bool parsed  = d_tests_arg_config_tables_parse(&lines);
-    const bool refused = ( (app != NULL)                                  &&
-                           (d_tests_arg_config_tables_unread(&lines))     &&
+    const bool refused = ( (app != NULL)                               &&
+                           (d_tests_arg_config_tables_unread(&lines))  &&
                            (d_tests_arg_config_tables_unwritten(&lines,
-                                                                app))     &&
+                                                                app))  &&
                            (d_tests_arg_config_tables_passed(&lines,
                                                              app)) );
-    const bool held    = ( (read)    &&
-                           (write)   &&
-                           (parsed)  &&
-                           (refused) &&
+    const bool held    = ( (read)     &&
+                           (write)    &&
+                           (parsed)   &&
+                           (refused)  &&
                            (!run.failed) );
 
     d_tests_arg_end(&run);
@@ -19415,10 +19415,10 @@ d_tests_arg_config_files_same(
                                &texts,
                                &error);
 
-    const bool same = ( (made)                                     &&
-                        (plain == D_ARG_OK)                        &&
-                        (text == D_ARG_OK)                         &&
-                        (items.count == 4u)                        &&
+    const bool same = ( (made)               &&
+                        (plain == D_ARG_OK)  &&
+                        (text == D_ARG_OK)   &&
+                        (items.count == 4u)  &&
                         (d_tests_arg_same("a file read as its text",
                                           d_arg_buffer_text(&written),
                                           read.data)) );
@@ -19468,13 +19468,13 @@ d_tests_arg_config_files_appended(
                                                                     &items,
                                                                     &error);
     const bool                     held    =
-        ( (named)                                                    &&
-          (wide == D_ARG_OK)                                         &&
-          (missing == D_ARG_ERROR_FILE)                              &&
-          (again == D_ARG_ERROR_FILE)                                &&
-          (items.count == 1u)                                        &&
-          (items.items[0].inputs.count == 1u)                        &&
-          (items.items[0].inputs.items[0].length == 2u)              &&
+        ( (named)                                        &&
+          (wide == D_ARG_OK)                             &&
+          (missing == D_ARG_ERROR_FILE)                  &&
+          (again == D_ARG_ERROR_FILE)                    &&
+          (items.count == 1u)                            &&
+          (items.items[0].inputs.count == 1u)            &&
+          (items.items[0].inputs.items[0].length == 2u)  &&
           (d_tests_arg_same("two files that are not there",
                             d_arg_buffer_text(&error),
                             "missing.cfg was not readable (missing?)"
@@ -19565,9 +19565,9 @@ d_tests_arg_config_files(void)
     d_arg_config_format_init(&format);
 
     const bool entered = d_tests_arg_files_enter(&scratch);
-    const bool read    = ( (entered)                                     &&
+    const bool read    = ( (entered)                                 &&
                            (d_tests_arg_config_files_same(&scratch,
-                                                          &format))      &&
+                                                          &format))  &&
                            (d_tests_arg_config_files_appended(&scratch,
                                                               &format)) );
     const bool refused = d_tests_arg_config_files_refused(&format);
@@ -19576,8 +19576,8 @@ d_tests_arg_config_files(void)
     d_tests_arg_files_leave(&scratch);
     d_arg_config_format_release(&format);
 
-    return ( (read)    &&
-             (refused) &&
+    return ( (read)     &&
+             (refused)  &&
              (kept) );
 }
 
@@ -19651,12 +19651,12 @@ d_tests_arg_config_sunk(
                                              (described != 0),
                                              d_arg_buffer_sink(&sunk));
 
-            held = ( (made == D_ARG_OK)                            &&
-                     (sent == D_ARG_OK)                            &&
-                     (text.length > 0u)                            &&
+            held = ( (made == D_ARG_OK)             &&
+                     (sent == D_ARG_OK)             &&
+                     (text.length > 0u)             &&
                      (d_tests_arg_same("a configuration sunk",
                                        d_arg_buffer_text(&sunk),
-                                       text.data))                 &&
+                                       text.data))  &&
                      (held) );
             d_arg_buffer_release(&text);
             d_arg_buffer_release(&sunk);
@@ -19690,9 +19690,9 @@ d_tests_arg_config_sinks_appended(
                              d_pack_text_from_cstr(""),
                              &text);
     const bool                         after    =
-        ( (held == D_ARG_OK)       &&
-          (appended == D_ARG_OK)   &&
-          (text.length > 6u)       &&
+        ( (held == D_ARG_OK)      &&
+          (appended == D_ARG_OK)  &&
+          (text.length > 6u)      &&
           (memcmp(text.data,
                   "x\na=0\n",
                   6u) == 0) );
@@ -19729,24 +19729,24 @@ d_tests_arg_config_sinks_unsent(
         ( (d_arg_command_config_to_sink(app,
                                         0,
                                         false,
-                                        refusing) == D_ARG_ERROR_FILE)    &&
+                                        refusing) == D_ARG_ERROR_FILE)  &&
           (d_arg_config_to_text(format,
                                 app,
                                 3,
                                 false,
                                 empty,
-                                &text) == D_ARG_ERROR_BAD_ARGUMENT)       &&
+                                &text) == D_ARG_ERROR_BAD_ARGUMENT)     &&
           (d_arg_config_to_text(format,
                                 app,
                                 -1,
                                 false,
                                 empty,
-                                &text) == D_ARG_ERROR_BAD_ARGUMENT)       &&
+                                &text) == D_ARG_ERROR_BAD_ARGUMENT)     &&
           (d_arg_command_config_to_sink(app,
                                         3,
                                         false,
                                         refusing) ==
-           D_ARG_ERROR_BAD_ARGUMENT)                                      &&
+           D_ARG_ERROR_BAD_ARGUMENT)                                    &&
           (text.length == 0u) );
 
     d_arg_buffer_release(&text);
@@ -19781,30 +19781,30 @@ d_tests_arg_config_sinks_refused(
                                 0,
                                 false,
                                 empty,
-                                &text) == D_ARG_ERROR_BAD_ARGUMENT)       &&
+                                &text) == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (d_arg_config_to_text(format,
                                 NULL,
                                 0,
                                 false,
                                 empty,
-                                &text) == D_ARG_ERROR_BAD_ARGUMENT)       &&
+                                &text) == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (d_arg_config_to_text(format,
                                 app,
                                 0,
                                 false,
                                 empty,
-                                NULL) == D_ARG_ERROR_BAD_ARGUMENT)        &&
+                                NULL) == D_ARG_ERROR_BAD_ARGUMENT)   &&
           (d_arg_config_to_text(format,
                                 app,
                                 0,
                                 false,
                                 none,
-                                &text) == D_ARG_ERROR_BAD_ARGUMENT)       &&
+                                &text) == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (d_arg_command_config_to_sink(NULL,
                                         0,
                                         false,
                                         d_arg_buffer_sink(&text)) ==
-           D_ARG_ERROR_BAD_ARGUMENT)                                      &&
+           D_ARG_ERROR_BAD_ARGUMENT)                                 &&
           (text.length == 0u) );
 
     d_arg_buffer_release(&text);
@@ -19865,12 +19865,12 @@ d_tests_arg_config_sinks(void)
                                                  sizeof(ARGS) /
                                                  sizeof(ARGS[0]));
     const bool sunk    = d_tests_arg_config_sunk(&run);
-    const bool refused = ( (d_tests_arg_config_sinks_appended(&run)) &&
-                           (d_tests_arg_config_sinks_unsent(&run))   &&
+    const bool refused = ( (d_tests_arg_config_sinks_appended(&run))  &&
+                           (d_tests_arg_config_sinks_unsent(&run))    &&
                            (d_tests_arg_config_sinks_refused(&run)) );
-    const bool held    = ( (parsed == D_ARG_OK) &&
-                           (sunk)               &&
-                           (refused)            &&
+    const bool held    = ( (parsed == D_ARG_OK)  &&
+                           (sunk)                &&
+                           (refused)             &&
                            (!run.failed) );
 
     d_tests_arg_end(&run);
@@ -19913,17 +19913,17 @@ d_tests_arg_config_defaults_read(void)
                                           text,
                                           &items,
                                           &error) ==
-           D_ARG_ERROR_BAD_ARGUMENT)                              &&
+           D_ARG_ERROR_BAD_ARGUMENT)  &&
           (d_arg_config_from_text_default(&format,
                                           text,
                                           NULL,
                                           &error) ==
-           D_ARG_ERROR_BAD_ARGUMENT)                              &&
+           D_ARG_ERROR_BAD_ARGUMENT)  &&
           (d_arg_config_from_text_default(&format,
                                           text,
                                           &items,
                                           NULL) ==
-           D_ARG_ERROR_BAD_ARGUMENT)                              &&
+           D_ARG_ERROR_BAD_ARGUMENT)  &&
           (d_arg_config_from_text_default(&format,
                                           none,
                                           &items,
@@ -19972,19 +19972,19 @@ d_tests_arg_config_defaults_unwritten(
                                         0,
                                         false,
                                         plain,
-                                        &text) == D_ARG_ERROR_BAD_ARGUMENT) &&
+                                        &text) == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (d_arg_config_to_text_default(format,
                                         NULL,
                                         0,
                                         false,
                                         plain,
-                                        &text) == D_ARG_ERROR_BAD_ARGUMENT) &&
+                                        &text) == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (d_arg_config_to_text_default(format,
                                         app,
                                         0,
                                         false,
                                         plain,
-                                        NULL) == D_ARG_ERROR_BAD_ARGUMENT)  &&
+                                        NULL) == D_ARG_ERROR_BAD_ARGUMENT)   &&
           (text.length == 0u) );
 
     d_arg_buffer_release(&text);
@@ -20021,19 +20021,19 @@ d_tests_arg_config_defaults_unmoded(
                                         3,
                                         false,
                                         plain,
-                                        &text) == D_ARG_ERROR_BAD_ARGUMENT) &&
+                                        &text) == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (d_arg_config_to_text_default(format,
                                         app,
                                         -1,
                                         false,
                                         plain,
-                                        &text) == D_ARG_ERROR_BAD_ARGUMENT) &&
+                                        &text) == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (d_arg_config_to_text_default(format,
                                         app,
                                         0,
                                         false,
                                         none,
-                                        &text) == D_ARG_ERROR_BAD_ARGUMENT) &&
+                                        &text) == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (text.length == 0u) );
 
     d_arg_buffer_release(&text);
@@ -20116,12 +20116,12 @@ d_tests_arg_config_defaults(void)
                                                 sizeof(ARGS) /
                                                 sizeof(ARGS[0]));
     const bool read   = d_tests_arg_config_defaults_read();
-    const bool wrote  = ( (parsed == D_ARG_OK)                          &&
-                          (d_tests_arg_config_defaults_unwritten(&run)) &&
-                          (d_tests_arg_config_defaults_unmoded(&run))   &&
+    const bool wrote  = ( (parsed == D_ARG_OK)                           &&
+                          (d_tests_arg_config_defaults_unwritten(&run))  &&
+                          (d_tests_arg_config_defaults_unmoded(&run))    &&
                           (d_tests_arg_config_defaults_written(&run)) );
-    const bool held   = ( (read)  &&
-                          (wrote) &&
+    const bool held   = ( (read)   &&
+                          (wrote)  &&
                           (!run.failed) );
 
     d_tests_arg_end(&run);

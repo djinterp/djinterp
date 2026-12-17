@@ -38,12 +38,12 @@ namespace
     D_CONSTEXPR
     bool every_tag()
     {
-        return ( _Pred<DNoneStrategyTag>::value   &&
-                 _Pred<DLockedStrategyTag>::value &&
-                 _Pred<DCowStrategyTag>::value    &&
-                 _Pred<DRcuStrategyTag>::value    &&
-                 _Pred<DAtomicStrategyTag>::value &&
-                 _Pred<DHazardStrategyTag>::value &&
+        return ( _Pred<DNoneStrategyTag>::value    &&
+                 _Pred<DLockedStrategyTag>::value  &&
+                 _Pred<DCowStrategyTag>::value     &&
+                 _Pred<DRcuStrategyTag>::value     &&
+                 _Pred<DAtomicStrategyTag>::value  &&
+                 _Pred<DHazardStrategyTag>::value  &&
                  _Pred<DHybridStrategyTag>::value );
     }
 
@@ -54,12 +54,12 @@ namespace
     D_CONSTEXPR
     bool no_tag()
     {
-        return ( !_Pred<DNoneStrategyTag>::value   &&
-                 !_Pred<DLockedStrategyTag>::value &&
-                 !_Pred<DCowStrategyTag>::value    &&
-                 !_Pred<DRcuStrategyTag>::value    &&
-                 !_Pred<DAtomicStrategyTag>::value &&
-                 !_Pred<DHazardStrategyTag>::value &&
+        return ( !_Pred<DNoneStrategyTag>::value    &&
+                 !_Pred<DLockedStrategyTag>::value  &&
+                 !_Pred<DCowStrategyTag>::value     &&
+                 !_Pred<DRcuStrategyTag>::value     &&
+                 !_Pred<DAtomicStrategyTag>::value  &&
+                 !_Pred<DHazardStrategyTag>::value  &&
                  !_Pred<DHybridStrategyTag>::value );
     }
 
@@ -93,9 +93,9 @@ namespace
     struct is_cpp98_pod
     {
         static D_CONSTEXPR bool value =
-            ( std::is_trivial<_Tag>::value         &&
-              std::is_standard_layout<_Tag>::value &&
-              std::is_empty<_Tag>::value           &&
+            ( std::is_trivial<_Tag>::value          &&
+              std::is_standard_layout<_Tag>::value  &&
+              std::is_empty<_Tag>::value            &&
               (sizeof(_Tag) == 1) );
     };
 
@@ -138,9 +138,9 @@ bool tests_tag_types_are_complete()
 
     static_assert(complete, "every strategy tag must be a complete class");
 
-    return ( complete  &&
-             are_class &&
-             not_union &&
+    return ( complete   &&
+             are_class  &&
+             not_union  &&
              not_enum );
 }
 
@@ -177,8 +177,8 @@ bool tests_tag_types_are_trivial()
 
     static_assert(trivial, "a strategy tag must be a trivial type");
 
-    return ( trivial   &&
-             triv_copy &&
+    return ( trivial    &&
+             triv_copy  &&
              triv_destroy );
 }
 
@@ -242,9 +242,9 @@ bool tests_tag_types_are_default_constructible()
     static_assert(nothrow_ctor,
                   "a strategy tag must be nothrow default-constructible");
 
-    return ( ctor         &&
-             trivial_ctor &&
-             nothrow_ctor &&
+    return ( ctor          &&
+             trivial_ctor  &&
+             nothrow_ctor  &&
              nothrow_dtor );
 }
 
@@ -274,11 +274,11 @@ bool tests_tag_types_are_copyable_and_movable()
     static_assert(copy_ctor && move_ctor,
                   "a strategy tag must be trivially copyable and movable");
 
-    return ( copy_ctor    &&
-             move_ctor    &&
-             copy_assign  &&
-             move_assign  &&
-             nothrow_copy &&
+    return ( copy_ctor     &&
+             move_ctor     &&
+             copy_assign   &&
+             move_assign   &&
+             nothrow_copy  &&
              nothrow_move );
 }
 
@@ -311,12 +311,12 @@ bool tests_tag_types_are_aggregates()
     const DHybridStrategyTag y{};
 
     const bool brace_initialized =
-        ( (sizeof(n) == 1) &&
-          (sizeof(l) == 1) &&
-          (sizeof(c) == 1) &&
-          (sizeof(r) == 1) &&
-          (sizeof(a) == 1) &&
-          (sizeof(h) == 1) &&
+        ( (sizeof(n) == 1)  &&
+          (sizeof(l) == 1)  &&
+          (sizeof(c) == 1)  &&
+          (sizeof(r) == 1)  &&
+          (sizeof(a) == 1)  &&
+          (sizeof(h) == 1)  &&
           (sizeof(y) == 1) );
 
     return (aggregate && brace_initialized);
@@ -349,9 +349,9 @@ bool tests_tag_types_are_not_polymorphic()
     static_assert(not_polymorphic,
                   "a strategy tag must not be polymorphic");
 
-    return ( not_polymorphic &&
-             not_abstract    &&
-             no_virtual_dtor &&
+    return ( not_polymorphic  &&
+             not_abstract     &&
+             no_virtual_dtor  &&
              not_final );
 }
 
@@ -376,12 +376,12 @@ bool tests_tag_types_are_constexpr_friendly()
     D_CONSTEXPR DHybridStrategyTag y = make_tag<DHybridStrategyTag>();
 
     const bool dispatches_at_runtime =
-        ( (dispatch_on(n) == 0) &&
-          (dispatch_on(l) == 1) &&
-          (dispatch_on(c) == 2) &&
-          (dispatch_on(r) == 3) &&
-          (dispatch_on(a) == 4) &&
-          (dispatch_on(h) == 5) &&
+        ( (dispatch_on(n) == 0)  &&
+          (dispatch_on(l) == 1)  &&
+          (dispatch_on(c) == 2)  &&
+          (dispatch_on(r) == 3)  &&
+          (dispatch_on(a) == 4)  &&
+          (dispatch_on(h) == 5)  &&
           (dispatch_on(y) == 6) );
 
     return dispatches_at_runtime;
@@ -400,17 +400,17 @@ bool tests_tag_types_pass_by_value()
 {
     D_CONSTEXPR bool same_type_back =
         ( std::is_same<decltype(round_trip(DNoneStrategyTag())),
-                       DNoneStrategyTag>::value   &&
+                       DNoneStrategyTag>::value    &&
           std::is_same<decltype(round_trip(DLockedStrategyTag())),
-                       DLockedStrategyTag>::value &&
+                       DLockedStrategyTag>::value  &&
           std::is_same<decltype(round_trip(DCowStrategyTag())),
-                       DCowStrategyTag>::value    &&
+                       DCowStrategyTag>::value     &&
           std::is_same<decltype(round_trip(DRcuStrategyTag())),
-                       DRcuStrategyTag>::value    &&
+                       DRcuStrategyTag>::value     &&
           std::is_same<decltype(round_trip(DAtomicStrategyTag())),
-                       DAtomicStrategyTag>::value &&
+                       DAtomicStrategyTag>::value  &&
           std::is_same<decltype(round_trip(DHazardStrategyTag())),
-                       DHazardStrategyTag>::value &&
+                       DHazardStrategyTag>::value  &&
           std::is_same<decltype(round_trip(DHybridStrategyTag())),
                        DHybridStrategyTag>::value );
 

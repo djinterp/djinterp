@@ -823,8 +823,8 @@ struct is_seqlock_container<Container, std::void_t<
                      typename Container::value_type*>::value
     >::type
 >> : std::integral_constant<bool,
-         ( (is_seqlock_element<typename Container::value_type>::value) &&
-           (std::is_default_constructible<Container>::value) &&
+         ( (is_seqlock_element<typename Container::value_type>::value)  &&
+           (std::is_default_constructible<Container>::value)            &&
            (Container::extent > 0) )>
 {};
 
@@ -1232,9 +1232,9 @@ private:
     static
     void m_spin_pause() noexcept
     {
-    #if defined(__x86_64__) || \
-        defined(_M_X64)     || \
-        defined(__i386__)   || \
+    #if defined(__x86_64__)  || \
+        defined(_M_X64)      || \
+        defined(__i386__)    || \
         defined(_M_IX86)
         #if defined(_MSC_VER)
             _mm_pause();

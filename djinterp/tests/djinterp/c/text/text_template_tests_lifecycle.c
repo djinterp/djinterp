@@ -187,8 +187,8 @@ d_tests_text_template_new(
     if ( (tmpl) &&
          (tmpl2) )
     {
-        test_independent = ( (tmpl != tmpl2)            &&
-                             (tmpl->binding_count == 1) &&
+        test_independent = ( (tmpl != tmpl2)             &&
+                             (tmpl->binding_count == 1)  &&
                              (tmpl2->binding_count == 0) );
     }
 
@@ -319,13 +319,13 @@ d_tests_text_template_new_with_markers(
     {
         pfx = d_text_template_get_prefix(tmpl);
         sfx = d_text_template_get_suffix(tmpl);
-        test_asymmetric = ( (pfx != NULL)    &&
-                            (sfx != NULL)    &&
+        test_asymmetric = ( (pfx != NULL)     &&
+                            (sfx != NULL)     &&
                             (d_strequals(pfx,
                                          d_strnlen(pfx,
                                                    32),
                                          "${",
-                                         2)) &&
+                                         2))  &&
                             (d_strequals(sfx,
                                          d_strnlen(sfx,
                                                    32),
@@ -342,13 +342,13 @@ d_tests_text_template_new_with_markers(
     {
         pfx = d_text_template_get_prefix(tmpl);
         sfx = d_text_template_get_suffix(tmpl);
-        test_multi_char = ( (pfx != NULL)    &&
-                            (sfx != NULL)    &&
+        test_multi_char = ( (pfx != NULL)     &&
+                            (sfx != NULL)     &&
                             (d_strequals(pfx,
                                          d_strnlen(pfx,
                                                    32),
                                          "{{",
-                                         2)) &&
+                                         2))  &&
                             (d_strequals(sfx,
                                          d_strnlen(sfx,
                                                    32),

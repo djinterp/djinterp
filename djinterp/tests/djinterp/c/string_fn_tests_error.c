@@ -154,16 +154,16 @@ bool d_tests_string_fn_null_params_all(struct dj_test_suite* _suite)
     bool                  test_replace_char;
 
     // original functions
-    test_strcpy_s = (d_strcpy_s(NULL, 10, "test") != 0) &&
+    test_strcpy_s = (d_strcpy_s(NULL, 10, "test") != 0)                      &&
                    (d_strcpy_s(buffer, sizeof(buffer), NULL) != 0);
 
-    test_strncpy_s = (d_strncpy_s(NULL, 10, "test", 4) != 0) &&
+    test_strncpy_s = (d_strncpy_s(NULL, 10, "test", 4) != 0)                 &&
                      (d_strncpy_s(buffer, sizeof(buffer), NULL, 4) != 0);
 
-    test_strcat_s = (d_strcat_s(NULL, 10, "test") != 0) &&
+    test_strcat_s = (d_strcat_s(NULL, 10, "test") != 0)                      &&
                     (d_strcat_s(buffer, sizeof(buffer), NULL) != 0);
 
-    test_strncat_s = (d_strncat_s(NULL, 10, "test", 4) != 0) &&
+    test_strncat_s = (d_strncat_s(NULL, 10, "test", 4) != 0)                 &&
                      (d_strncat_s(buffer, sizeof(buffer), NULL, 4) != 0);
 
     test_strdup = (d_strdup(NULL) == NULL);
@@ -178,7 +178,7 @@ bool d_tests_string_fn_null_params_all(struct dj_test_suite* _suite)
 
     test_strnlen = (d_strnlen(NULL, 100) == 0);
 
-    test_strcasestr = (d_strcasestr(NULL, "test") == NULL) &&
+    test_strcasestr = (d_strcasestr(NULL, "test") == NULL)                   &&
                      (d_strcasestr("test", NULL) == NULL);
 
     test_strlwr = (d_strlwr(NULL) == NULL);
@@ -190,36 +190,36 @@ bool d_tests_string_fn_null_params_all(struct dj_test_suite* _suite)
     test_strchrnul = (d_strchrnul(NULL, 'a') == NULL);
 
     // new functions
-    test_strcmp_n = (d_strcmp_n(NULL, 0, "test", 4) < 0) &&
-                   (d_strcmp_n("test", 4, NULL, 0) > 0) &&
+    test_strcmp_n = (d_strcmp_n(NULL, 0, "test", 4) < 0)                     &&
+                   (d_strcmp_n("test", 4, NULL, 0) > 0)                      &&
                    (d_strcmp_n(NULL, 0, NULL, 0) == 0);
 
-    test_strequals = (d_strequals(NULL, 0, NULL, 0) == true) &&
-                    (d_strequals(NULL, 0, "test", 4) == false) &&
+    test_strequals = (d_strequals(NULL, 0, NULL, 0) == true)                 &&
+                    (d_strequals(NULL, 0, "test", 4) == false)               &&
                     (d_strequals_nocase(NULL, 0, NULL, 0) == true);
 
-    test_validation = !d_str_is_valid(NULL, 5) &&
-                     !d_str_is_ascii(NULL, 5) &&
-                     !d_str_is_numeric(NULL, 5) &&
-                     !d_str_is_alpha(NULL, 5) &&
-                     !d_str_is_alnum(NULL, 5) &&
+    test_validation = !d_str_is_valid(NULL, 5)                               &&
+                     !d_str_is_ascii(NULL, 5)                                &&
+                     !d_str_is_numeric(NULL, 5)                              &&
+                     !d_str_is_alpha(NULL, 5)                                &&
+                     !d_str_is_alnum(NULL, 5)                                &&
                      !d_str_is_whitespace(NULL, 5);
 
-    test_counting = (d_strcount_char(NULL, 5, 'a') == 0) &&
-                   (d_strcount_substr(NULL, 5, "abc") == 0) &&
+    test_counting = (d_strcount_char(NULL, 5, 'a') == 0)                     &&
+                   (d_strcount_substr(NULL, 5, "abc") == 0)                  &&
                    (d_strcount_substr("abc", 3, NULL) == 0);
 
     test_hash = (d_strhash(NULL, 5) == 0);
 
-    test_prefix_suffix = !d_strstartswith(NULL, 0, "x", 1) &&
-                        !d_strendswith(NULL, 0, "x", 1) &&
-                        !d_strcontains(NULL, 0, "x") &&
+    test_prefix_suffix = !d_strstartswith(NULL, 0, "x", 1)                   &&
+                        !d_strendswith(NULL, 0, "x", 1)                      &&
+                        !d_strcontains(NULL, 0, "x")                         &&
                         !d_strcontains_char(NULL, 0, 'x');
 
-    test_index_search = (d_strchr_index(NULL, 5, 'a') == D_STRING_NPOS) &&
-                       (d_strrchr_index(NULL, 5, 'a') == D_STRING_NPOS) &&
-                       (d_strstr_index(NULL, 5, "ab", 2) == D_STRING_NPOS) &&
-                       (d_strrstr_index(NULL, 5, "ab", 2) == D_STRING_NPOS) &&
+    test_index_search = (d_strchr_index(NULL, 5, 'a') == D_STRING_NPOS)      &&
+                       (d_strrchr_index(NULL, 5, 'a') == D_STRING_NPOS)      &&
+                       (d_strstr_index(NULL, 5, "ab", 2) == D_STRING_NPOS)   &&
+                       (d_strrstr_index(NULL, 5, "ab", 2) == D_STRING_NPOS)  &&
                        (d_strcasestr_index(NULL, 5, "ab", 2) == D_STRING_NPOS);
 
     test_replace_char = (d_strreplace_char(NULL, 5, 'a', 'b') == 0);
@@ -365,8 +365,8 @@ bool d_tests_string_fn_boundary_conditions_all(struct dj_test_suite* _suite)
 
     // test 3: exact boundary fit
     result = d_strcpy_s(exact_fit, sizeof(exact_fit), "Hello");
-    test_exact_boundary = (result == 0) &&
-                         (strcmp(exact_fit, "Hello") == 0) &&
+    test_exact_boundary = (result == 0)                     &&
+                         (strcmp(exact_fit, "Hello") == 0)  &&
                          (strlen(exact_fit) == 5);
 
     // test 4: off-by-one scenarios
@@ -383,9 +383,9 @@ bool d_tests_string_fn_boundary_conditions_all(struct dj_test_suite* _suite)
     char empty[] = "";
     result_ptr = d_strrev(empty);
     char* dup_empty = d_strdup("");
-    test_empty_operations = (result_ptr == empty) &&
-                           (empty[0] == '\0') &&
-                           (dup_empty != NULL) &&
+    test_empty_operations = (result_ptr == empty)           &&
+                           (empty[0] == '\0')               &&
+                           (dup_empty != NULL)              &&
                            (dup_empty[0] == '\0');
 
     if (dup_empty)

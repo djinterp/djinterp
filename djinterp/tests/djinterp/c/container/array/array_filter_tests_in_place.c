@@ -59,10 +59,10 @@ d_tests_array_filter_in_place(
     // test 2: surviving elements are correct
     result &= D_TEST_CHECK_MSG(_suite,
                                "in_place_even_values",
-                               ( (data[0] == 0) &&
-                                 (data[1] == 2) &&
-                                 (data[2] == 4) &&
-                                 (data[3] == 6) &&
+                               ( (data[0] == 0)  &&
+                                 (data[1] == 2)  &&
+                                 (data[2] == 4)  &&
+                                 (data[3] == 6)  &&
                                  (data[4] == 8) ),
                                "First 5 elements should be {0, 2, 4, 6, 8}");
 
@@ -164,10 +164,10 @@ d_tests_array_filter_in_place_not(
     // test 2: values
     result &= D_TEST_CHECK_MSG(_suite,
                                "in_place_not_values",
-                               ( (data[0] == 1) &&
-                                 (data[1] == 3) &&
-                                 (data[2] == 5) &&
-                                 (data[3] == 7) &&
+                               ( (data[0] == 1)  &&
+                                 (data[1] == 3)  &&
+                                 (data[2] == 5)  &&
+                                 (data[3] == 7)  &&
                                  (data[4] == 9) ),
                                "First 5 elements should be {1, 3, 5, 7, 9}");
 

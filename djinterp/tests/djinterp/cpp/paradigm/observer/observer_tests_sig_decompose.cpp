@@ -53,8 +53,8 @@ bool tests_sig_decompose_arity()
     static_assert(sig_decompose<void(int)>::arity == 1,       "unary");
     static_assert(sig_decompose<void(int, int, int)>::arity == 3, "ternary");
 
-    return ( sig_decompose<void()>::arity == 0 &&
-             sig_decompose<void(int)>::arity == 1 &&
+    return ( sig_decompose<void()>::arity == 0     &&
+             sig_decompose<void(int)>::arity == 1  &&
              sig_decompose<void(int, int, int)>::arity == 3 );
 }
 

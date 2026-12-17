@@ -110,9 +110,9 @@ d_internal_math_own_integer_f(
 {
     const float top = (float)1 / FLT_EPSILON;
 
-    return ( (_x != _x)     ||
-             (_x == (float)0) ||
-             (!(_x < top))  ||
+    return ( (_x != _x)        ||
+             (_x == (float)0)  ||
+             (!(_x < top))     ||
              (!(_x > -top)) );
 }
 
@@ -428,9 +428,9 @@ d_internal_math_own_integer_dbl(
 {
     const double top = (double)1 / DBL_EPSILON;
 
-    return ( (_x != _x)     ||
-             (_x == (double)0) ||
-             (!(_x < top))  ||
+    return ( (_x != _x)         ||
+             (_x == (double)0)  ||
+             (!(_x < top))      ||
              (!(_x > -top)) );
 }
 
@@ -746,9 +746,9 @@ d_internal_math_own_integer_ldbl(
 {
     const long double top = (long double)1 / LDBL_EPSILON;
 
-    return ( (_x != _x)     ||
-             (_x == (long double)0) ||
-             (!(_x < top))  ||
+    return ( (_x != _x)              ||
+             (_x == (long double)0)  ||
+             (!(_x < top))           ||
              (!(_x > -top)) );
 }
 

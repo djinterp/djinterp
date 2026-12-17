@@ -770,8 +770,8 @@ d_internal_os_endpoint_other(
                                                sun_path);
 
     // only a named unix-domain socket is recorded here
-    if ( (_address->ss_family != AF_UNIX) ||
-         ((size_t)_length <= start)       ||
+    if ( (_address->ss_family != AF_UNIX)  ||
+         ((size_t)_length <= start)        ||
          (local->sun_path[0] == '\0') )
     {
         return false;
@@ -919,7 +919,7 @@ d_internal_os_expired(
 }
 
 #if ( (D_ENV_TCP_CAN_COUNT) &&                                                 \
-      (defined(FIONREAD)) )
+      defined(FIONREAD) )
 
 /**
  * @brief Counts what recv could return now, taking none of it, by FIONREAD.
@@ -2615,8 +2615,8 @@ d_tcp_connection_adopt(
     d_tcp_connection_init(_connection);
 
     // parameter validation; a refused socket is still the callee's
-    if ( (!_connection)                          ||
-         (_socket == D_TCP_SOCKET_INVALID)       ||
+    if ( (!_connection)                     ||
+         (_socket == D_TCP_SOCKET_INVALID)  ||
          ( (_protocol != D_NET_PROTOCOL_TCP)  &&
            (_protocol != D_NET_PROTOCOL_UDP)  &&
            (_protocol != D_NET_PROTOCOL_UNIX) ) )

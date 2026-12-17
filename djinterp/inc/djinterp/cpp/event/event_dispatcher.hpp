@@ -1247,15 +1247,15 @@ struct event_dispatcher_traits
     // is_event_dispatcher
     //   constant: true if Dispatcher provides the full facade interface.
     static constexpr bool is_event_dispatcher =
-        ( (has_unbind) &&
-          (has_enable) &&
-          (has_disable) &&
-          (has_is_enabled) &&
-          (has_contains) &&
-          (has_handler_count) &&
-          (has_enabled_count) &&
-          (has_pending_events) &&
-          (has_process) &&
+        ( (has_unbind)          &&
+          (has_enable)          &&
+          (has_disable)         &&
+          (has_is_enabled)      &&
+          (has_contains)        &&
+          (has_handler_count)   &&
+          (has_enabled_count)   &&
+          (has_pending_events)  &&
+          (has_process)         &&
           (has_process_all) );
 };
 
@@ -1374,8 +1374,8 @@ template<typename    Dispatcher,
          typename    Event,
          typename... Args>
 concept event_dispatcher_fireable_for =
-    ( (event_dispatcher_type<Dispatcher>) &&
-      (is_event<clean_t<Event>>) &&
+    ( (event_dispatcher_type<Dispatcher>)  &&
+      (is_event<clean_t<Event>>)           &&
       (event_dispatcher_has_fire<clean_t<Dispatcher>, Event, Args...>::value) );
 
 // 7.2.3
@@ -1425,8 +1425,8 @@ template<typename    Dispatcher,
          typename    Event,
          typename... Args>
 concept full_event_dispatcher_for =
-    ( (event_dispatcher_bindable_to<Dispatcher, Callable, Event>) &&
-      (event_dispatcher_fireable_for<Dispatcher, Event, Args...>) &&
+    ( (event_dispatcher_bindable_to<Dispatcher, Callable, Event>)  &&
+      (event_dispatcher_fireable_for<Dispatcher, Event, Args...>)  &&
       (event_dispatcher_queueable_for<Dispatcher, Event, Args...>) );
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS

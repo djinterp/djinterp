@@ -157,8 +157,8 @@ d_tests_crypto_pbkdf2_vectors(
                                   password_size, CASES[i].salt,
                                   strlen(CASES[i].salt),
                                   CASES[i].iterations, got, size) !=
-                  D_CRYPTO_STATUS_OK) ||
-                 (memcmp(got, want, size) != 0) ||
+                  D_CRYPTO_STATUS_OK)            ||
+                 (memcmp(got, want, size) != 0)  ||
                  (got[size] != 0xAA) )
             {
                 (void)d_test_suite_note(_suite, "%s under %s", CASES[i].what,
@@ -272,8 +272,8 @@ d_tests_crypto_scrypt_vectors(
             if ( (d_crypto_scrypt(all[c], password, password_size,
                                   CASES[i].salt, strlen(CASES[i].salt),
                                   CASES[i].log2_n, CASES[i].r, CASES[i].p,
-                                  got, size) != D_CRYPTO_STATUS_OK) ||
-                 (memcmp(got, want, size) != 0) ||
+                                  got, size) != D_CRYPTO_STATUS_OK)  ||
+                 (memcmp(got, want, size) != 0)                      ||
                  (got[size] != 0xAA) )
             {
                 (void)d_test_suite_note(_suite, "%s under %s", CASES[i].what,
@@ -300,14 +300,14 @@ d_tests_crypto_scrypt_vectors(
     result = D_TEST_CHECK_MSG(_suite, "deterministic",
                               (d_crypto_scrypt(NULL, "pw", 2, "s1", 2, 8u,
                                                8u, 1u, a, sizeof(a)) ==
-                               D_CRYPTO_STATUS_OK) &&
+                               D_CRYPTO_STATUS_OK)            &&
                               (d_crypto_scrypt(NULL, "pw", 2, "s1", 2, 8u,
                                                8u, 1u, b, sizeof(b)) ==
-                               D_CRYPTO_STATUS_OK) &&
-                              (memcmp(a, b, sizeof(a)) == 0) &&
+                               D_CRYPTO_STATUS_OK)            &&
+                              (memcmp(a, b, sizeof(a)) == 0)  &&
                               (d_crypto_scrypt(NULL, "pw", 2, "s2", 2, 8u,
                                                8u, 1u, b, sizeof(b)) ==
-                               D_CRYPTO_STATUS_OK) &&
+                               D_CRYPTO_STATUS_OK)            &&
                               (memcmp(a, b, sizeof(a)) != 0),
                               "the same inputs, the same key; another salt, "
                               "another") && result;
@@ -358,19 +358,19 @@ d_tests_crypto_password_limits(
                               (d_crypto_pbkdf2(NULL, D_CRYPTO_ALG_ED25519,
                                                "p", 1, "s", 1, 1u, out,
                                                sizeof(out)) ==
-                               D_CRYPTO_STATUS_INVALID) &&
+                               D_CRYPTO_STATUS_INVALID)  &&
                               (d_crypto_pbkdf2(NULL, D_CRYPTO_ALG_SHA256,
                                                "p", 1, "s", 1, 1u, NULL,
                                                sizeof(out)) ==
-                               D_CRYPTO_STATUS_INVALID) &&
+                               D_CRYPTO_STATUS_INVALID)  &&
                               (d_crypto_pbkdf2(NULL, D_CRYPTO_ALG_SHA256,
                                                "p", 1, "s", 1, 0u, out,
                                                sizeof(out)) ==
-                               D_CRYPTO_STATUS_INVALID) &&
+                               D_CRYPTO_STATUS_INVALID)  &&
                               (d_crypto_pbkdf2(NULL, D_CRYPTO_ALG_SHA256,
                                                NULL, 1, "s", 1, 1u, out,
                                                sizeof(out)) ==
-                               D_CRYPTO_STATUS_INVALID) &&
+                               D_CRYPTO_STATUS_INVALID)  &&
                               (d_crypto_pbkdf2(NULL, D_CRYPTO_ALG_SHA256,
                                                "p", 1, NULL, 1, 1u, out,
                                                sizeof(out)) ==
@@ -388,26 +388,26 @@ d_tests_crypto_password_limits(
     result = D_TEST_CHECK_MSG(_suite, "scrypt_invalid",
                               (d_crypto_scrypt(NULL, "p", 1, "s", 1, 0u, 8u,
                                                1u, out, sizeof(out)) ==
-                               D_CRYPTO_STATUS_INVALID) &&
+                               D_CRYPTO_STATUS_INVALID)  &&
                               (d_crypto_scrypt(NULL, "p", 1, "s", 1, 64u, 8u,
                                                1u, out, sizeof(out)) ==
-                               D_CRYPTO_STATUS_INVALID) &&
+                               D_CRYPTO_STATUS_INVALID)  &&
                               (d_crypto_scrypt(NULL, "p", 1, "s", 1, 4u, 0u,
                                                1u, out, sizeof(out)) ==
-                               D_CRYPTO_STATUS_INVALID) &&
+                               D_CRYPTO_STATUS_INVALID)  &&
                               (d_crypto_scrypt(NULL, "p", 1, "s", 1, 4u, 8u,
                                                0u, out, sizeof(out)) ==
-                               D_CRYPTO_STATUS_INVALID) &&
+                               D_CRYPTO_STATUS_INVALID)  &&
                               (d_crypto_scrypt(NULL, "p", 1, "s", 1, 16u, 1u,
                                                1u, out, sizeof(out)) ==
-                               D_CRYPTO_STATUS_INVALID) &&
+                               D_CRYPTO_STATUS_INVALID)  &&
                               (d_crypto_scrypt(NULL, "p", 1, "s", 1, 4u,
                                                32768u, 32768u, out,
                                                sizeof(out)) ==
-                               D_CRYPTO_STATUS_INVALID) &&
+                               D_CRYPTO_STATUS_INVALID)  &&
                               (d_crypto_scrypt(NULL, NULL, 1, "s", 1, 4u, 8u,
                                                1u, out, sizeof(out)) ==
-                               D_CRYPTO_STATUS_INVALID) &&
+                               D_CRYPTO_STATUS_INVALID)  &&
                               (d_crypto_scrypt(NULL, "p", 1, "s", 1, 4u, 8u,
                                                1u, NULL, sizeof(out)) ==
                                D_CRYPTO_STATUS_INVALID),
@@ -416,10 +416,10 @@ d_tests_crypto_password_limits(
     result = D_TEST_CHECK_MSG(_suite, "scrypt_size",
                               (d_crypto_scrypt(NULL, "p", 1, "s", 1, 4u, 8u,
                                                1u, out, 0) ==
-                               D_CRYPTO_STATUS_SIZE) &&
+                               D_CRYPTO_STATUS_SIZE)  &&
                               (d_crypto_scrypt(NULL, "p", 1, "s", 1, past,
                                                8u, 1u, out, sizeof(out)) ==
-                               D_CRYPTO_STATUS_SIZE) &&
+                               D_CRYPTO_STATUS_SIZE)  &&
                               (d_crypto_scrypt(NULL, "p", 1, "s", 1, 4u, 8u,
                                                (uint32_t)(cap / 1024u) + 1u,
                                                out, sizeof(out)) ==

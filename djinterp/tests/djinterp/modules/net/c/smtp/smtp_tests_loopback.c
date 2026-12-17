@@ -46,8 +46,8 @@ use.
 bool
 d_tests_smtp_loopback_setup(void)
 {
-    g_pki_made = ( (d_tcp_available())              &&
-                   (d_tls_engine_openssl() != NULL) &&
+    g_pki_made = ( (d_tcp_available())               &&
+                   (d_tls_engine_openssl() != NULL)  &&
                    (d_tests_net_pki_make(&g_pki)) );
 
     return g_pki_made;
@@ -222,9 +222,9 @@ d_tests_smtp_server_start(
     // a listener, its port, and the thread that serves it
     if ( (d_tcp_listen(&_server->listener,
                        &endpoint,
-                       &options) == D_NET_OK)    &&
+                       &options) == D_NET_OK)     &&
          (d_tcp_listener_local_endpoint(&_server->listener,
-                                        &bound)) &&
+                                        &bound))  &&
          (d_thread_create(_thread,
                           d_tests_smtp_serve_thread,
                           _server) == 0) )
@@ -412,12 +412,12 @@ d_tests_smtp_loopback(
                              thread);
 
     return D_TESTS_NET_ASSERT(
-               ( (sent == D_SMTP_OK)             &&
-                 (server.result == D_SMTP_OK)    &&
-                 (server.inbox.messages == 1u)   &&
-                 (server.inbox.recipients == 2u) &&
+               ( (sent == D_SMTP_OK)              &&
+                 (server.result == D_SMTP_OK)     &&
+                 (server.inbox.messages == 1u)    &&
+                 (server.inbox.recipients == 2u)  &&
                  (strcmp(server.inbox.domain,
-                         "client.example") == 0) &&
+                         "client.example") == 0)  &&
                  (strcmp(server.inbox.data,
                          "Subject: loop\r\n\r\n.dot\r\nend\r\n") == 0) ),
                TEST,
@@ -588,11 +588,11 @@ d_tests_smtp_loopback_tls(
                                "localhost");
 
     result =
-        D_TESTS_NET_ASSERT(( (starttls == D_SMTP_OK)       &&
-                             (server.result == D_SMTP_OK)  &&
-                             (server.inbox.messages == 1u) &&
+        D_TESTS_NET_ASSERT(( (starttls == D_SMTP_OK)        &&
+                             (server.result == D_SMTP_OK)   &&
+                             (server.inbox.messages == 1u)  &&
                              (strcmp(server.inbox.user,
-                                     "alice") == 0)        &&
+                                     "alice") == 0)         &&
                              (strcmp(server.inbox.data,
                                      "Subject: tls\r\n\r\nsecret\r\n") == 0) ),
                            TEST,
@@ -606,8 +606,8 @@ d_tests_smtp_loopback_tls(
                                D_SMTP_SECURITY_TLS,
                                NULL);
 
-    result = D_TESTS_NET_ASSERT( ( (implicit == D_SMTP_OK)      &&
-                                   (server.result == D_SMTP_OK) &&
+    result = D_TESTS_NET_ASSERT( ( (implicit == D_SMTP_OK)       &&
+                                   (server.result == D_SMTP_OK)  &&
                                    (server.inbox.messages == 1u) ),
                                  TEST,
                                  "implicit TLS checked against 127.0.0.1",
@@ -669,11 +669,11 @@ d_tests_smtp_loopback_mismatch(
                                              : D_SMTP_SECURITY_STARTTLS,
                                    "wrong.example");
 
-        refused = ( (sent == D_SMTP_ERROR_TLS)                &&
-                    (client.tls_status == D_TLS_ERROR_VERIFY) &&
-                    (client.state == D_SMTP_CLIENT_CLOSED)    &&
-                    (server.result != D_SMTP_OK)              &&
-                    (server.inbox.messages == 0u)             &&
+        refused = ( (sent == D_SMTP_ERROR_TLS)                 &&
+                    (client.tls_status == D_TLS_ERROR_VERIFY)  &&
+                    (client.state == D_SMTP_CLIENT_CLOSED)     &&
+                    (server.result != D_SMTP_OK)               &&
+                    (server.inbox.messages == 0u)              &&
                     (refused) );
     }
 
@@ -734,8 +734,8 @@ d_tests_smtp_loopback_policy(
                                D_SMTP_SECURITY_STARTTLS_OPTIONAL,
                                "localhost");
 
-    result = D_TESTS_NET_ASSERT( ( (optional == D_SMTP_OK)      &&
-                                   (server.result == D_SMTP_OK) &&
+    result = D_TESTS_NET_ASSERT( ( (optional == D_SMTP_OK)       &&
+                                   (server.result == D_SMTP_OK)  &&
                                    (server.inbox.messages == 1u) ),
                                  TEST,
                                  "optional, and offered: upgraded",
@@ -748,8 +748,8 @@ d_tests_smtp_loopback_policy(
                                D_SMTP_SECURITY_NONE,
                                "localhost");
 
-    result = D_TESTS_NET_ASSERT( ( (plain == D_SMTP_ERROR_INSECURE) &&
-                                   (!client.secure)                 &&
+    result = D_TESTS_NET_ASSERT( ( (plain == D_SMTP_ERROR_INSECURE)  &&
+                                   (!client.secure)                  &&
                                    (server.inbox.messages == 0u) ),
                                  TEST,
                                  "plaintext never upgrades: INSECURE",
@@ -779,8 +779,8 @@ d_tests_smtp_refused_connect(
 
     return ( (d_smtp_client_connect(&client,
                                     _options) ==
-              D_SMTP_ERROR_INVALID_ARGUMENT)        &&
-             (client.state == D_SMTP_CLIENT_CLOSED) &&
+              D_SMTP_ERROR_INVALID_ARGUMENT)         &&
+             (client.state == D_SMTP_CLIENT_CLOSED)  &&
              (!client.owns_tcp) );
 }
 
@@ -851,11 +851,11 @@ d_tests_smtp_refused_options(
                          (refused) );
     }
 
-    return ( (refused)                            &&
-             (d_tests_smtp_refused_connect(NULL)) &&
+    return ( (refused)                             &&
+             (d_tests_smtp_refused_connect(NULL))  &&
              (d_smtp_client_connect(NULL,
                                     &options) ==
-              D_SMTP_ERROR_INVALID_ARGUMENT)      &&
+              D_SMTP_ERROR_INVALID_ARGUMENT)       &&
              (d_smtp_client_connect(NULL,
                                     NULL) ==
               D_SMTP_ERROR_INVALID_ARGUMENT) );
@@ -912,9 +912,9 @@ d_tests_smtp_connect_arguments(
                  ( (d_smtp_client_attach(&client,
                                          d_tests_net_peer_connection(peer,
                                                                      true),
-                                         false) == D_SMTP_OK)              &&
+                                         false) == D_SMTP_OK)               &&
                    (d_smtp_client_connect(&client,
-                                          &options) == D_SMTP_ERROR_STATE) &&
+                                          &options) == D_SMTP_ERROR_STATE)  &&
                    (client.state == D_SMTP_CLIENT_GREETING) ),
                  TEST,
                  "a client already attached is out of sequence",
@@ -986,24 +986,24 @@ d_tests_smtp_refused_port(void)
                          NULL);
 
     // an earlier session's end, explained
-    if ( (peer)                                     &&
-         (options.port != 0u)                       &&
+    if ( (peer)                                      &&
+         (options.port != 0u)                        &&
          (d_smtp_client_attach(&client,
                                d_tests_net_peer_connection(peer,
                                                            true),
-                               false) == D_SMTP_OK) &&
+                               false) == D_SMTP_OK)  &&
          (d_smtp_client_greeting(&client) == D_SMTP_ERROR_REJECTED) )
     {
         d_smtp_client_close(&client);
         client.tls_status = D_TLS_ERROR_VERIFY;
         forgotten = ( (d_smtp_client_connect(&client,
                                              &options) ==
-                       D_SMTP_ERROR_CONNECT)                 &&
+                       D_SMTP_ERROR_CONNECT)                  &&
                       (client.reader.net_error ==
-                       D_NET_ERROR_CONNECTION_REFUSED)       &&
-                      (client.reply.code == 0u)              &&
-                      (client.tls_status == D_TLS_OK)        &&
-                      (client.state == D_SMTP_CLIENT_CLOSED) &&
+                       D_NET_ERROR_CONNECTION_REFUSED)        &&
+                      (client.reply.code == 0u)               &&
+                      (client.tls_status == D_TLS_OK)         &&
+                      (client.state == D_SMTP_CLIENT_CLOSED)  &&
                       (!client.owns_tcp) );
     }
 
@@ -1058,10 +1058,10 @@ d_tests_smtp_policy_round(
     d_tests_smtp_server_stop(&server,
                              thread);
 
-    return ( (sent == _expected)                                   &&
-             (client.state == D_SMTP_CLIENT_CLOSED)                &&
+    return ( (sent == _expected)                     &&
+             (client.state == D_SMTP_CLIENT_CLOSED)  &&
              (server.inbox.messages == ((sent == D_SMTP_OK) ? 1u
-                                        : 0u)) &&
+                                        : 0u))       &&
              (server.result == ((sent == D_SMTP_OK)
                                 ? D_SMTP_OK
                                 : D_SMTP_ERROR_CLOSED)) );
@@ -1109,9 +1109,9 @@ d_tests_smtp_refused_greeting(
     d_tests_smtp_server_stop(&server,
                              thread);
 
-    return ( (sent == D_SMTP_ERROR_REJECTED)        &&
-             (client.reply.code == 554u)            &&
-             (client.state == D_SMTP_CLIENT_CLOSED) &&
+    return ( (sent == D_SMTP_ERROR_REJECTED)         &&
+             (client.reply.code == 554u)             &&
+             (client.state == D_SMTP_CLIENT_CLOSED)  &&
              (!client.owns_tcp) );
 }
 
@@ -1257,9 +1257,9 @@ d_tests_smtp_lenient(
     options.port = _port;
     options.host = longest;
 
-    return ( (plain)    &&
-             (optional) &&
-             (highest)  &&
+    return ( (plain)     &&
+             (optional)  &&
+             (highest)   &&
              (d_tests_smtp_taken(&options)) );
 }
 
@@ -1325,15 +1325,15 @@ d_tests_smtp_defaults_are(
     const struct dj_smtp_client_options* _options
 )
 {
-    return ( (_options->host == NULL)                                 &&
-             (_options->port == 0u)                                   &&
-             (_options->security == D_SMTP_SECURITY_STARTTLS)         &&
-             (_options->tls == NULL)                                  &&
-             (_options->server_name == NULL)                          &&
-             (_options->helo_domain == NULL)                          &&
+    return ( (_options->host == NULL)                                  &&
+             (_options->port == 0u)                                    &&
+             (_options->security == D_SMTP_SECURITY_STARTTLS)          &&
+             (_options->tls == NULL)                                   &&
+             (_options->server_name == NULL)                           &&
+             (_options->helo_domain == NULL)                           &&
              (_options->connect_timeout_ms ==
-              D_SMTP_CLIENT_CONNECT_TIMEOUT_MS)                       &&
-             (_options->io_timeout_ms == D_SMTP_CLIENT_IO_TIMEOUT_MS) &&
+              D_SMTP_CLIENT_CONNECT_TIMEOUT_MS)                        &&
+             (_options->io_timeout_ms == D_SMTP_CLIENT_IO_TIMEOUT_MS)  &&
              (!_options->allow_insecure_auth) );
 }
 
@@ -1565,9 +1565,9 @@ d_tests_smtp_fqdn(
 
     // a name that is fully qualified, and valid as EHLO's argument
     if ( (d_tcp_host_name(name,
-                          sizeof(name)) == D_NET_OK) &&
+                          sizeof(name)) == D_NET_OK)  &&
          (strchr(name,
-                 '.') != NULL)                       &&
+                 '.') != NULL)                        &&
          (d_smtp_domain_is_valid(name,
                                  strlen(name),
                                  false)) )
@@ -1718,10 +1718,10 @@ d_tests_smtp_identity(
                                 _suite) && result;
     result = D_TESTS_NET_ASSERT(( (d_smtp_client_identity(&placed.base,
                                                           &small) ==
-                                   D_SMTP_ERROR_LINE_TOO_LONG)    &&
+                                   D_SMTP_ERROR_LINE_TOO_LONG)     &&
                                   (d_smtp_client_identity(NULL,
                                                           &small) ==
-                                   D_SMTP_ERROR_INVALID_ARGUMENT) &&
+                                   D_SMTP_ERROR_INVALID_ARGUMENT)  &&
                                   (d_smtp_client_identity(&placed.base,
                                                           NULL) ==
                                    D_SMTP_ERROR_INVALID_ARGUMENT) ),

@@ -364,10 +364,10 @@ d_arg_internal_binary_bounds(
     const size_t      length = _text.length;
 
     // B"( ... )"
-    if ( (length >= 5u)                    &&
+    if ( (length >= 5u)     &&
          (memcmp(data,
                  "B\"(",
-                 3u) == 0)                 &&
+                 3u) == 0)  &&
          (memcmp(data + length - 2u,
                  ")\"",
                  2u) == 0) )
@@ -379,10 +379,10 @@ d_arg_internal_binary_bounds(
     }
 
     // 'B"( ... )"'
-    if ( (length >= 7u)                    &&
+    if ( (length >= 7u)     &&
          (memcmp(data,
                  "'B\"(",
-                 4u) == 0)                 &&
+                 4u) == 0)  &&
          (memcmp(data + length - 3u,
                  ")\"'",
                  3u) == 0) )
@@ -638,10 +638,10 @@ d_arg_internal_extract_binary(
                                  : -1;
 
         // \xHH is one byte
-        if ( (at[0] == '\\')    &&
+        if ( (at[0] == '\\')     &&
              ( (at[1] == 'x') ||
-               (at[1] == 'X') ) &&
-             (high >= 0)        &&
+               (at[1] == 'X') )  &&
+             (high >= 0)         &&
              (low >= 0) )
         {
             status = d_arg_buffer_append_char(_out,

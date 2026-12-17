@@ -265,12 +265,12 @@ concept backing_typed_map =
 //   concept: constrains types recognized by at least one public map trait.
 template<typename Type>
 concept classified_map =
-    ( map_container<Type>             ||
-      pair_valued_map<Type>           ||
-      overlay_map<Type>               ||
-      sorted_map<Type>                ||
-      hashed_map<Type>                ||
-      findable_map<Type>              ||
+    ( map_container<Type>    ||
+      pair_valued_map<Type>  ||
+      overlay_map<Type>      ||
+      sorted_map<Type>       ||
+      hashed_map<Type>       ||
+      findable_map<Type>     ||
       insertable_map<Type> );
 
 NS_END  // traits

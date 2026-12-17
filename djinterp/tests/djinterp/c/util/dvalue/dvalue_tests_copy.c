@@ -45,16 +45,16 @@ d_tests_dvalue_record(
     struct dj_value* meta = NULL;
     struct dj_value* item = NULL;
 
-    if ( (!d_value_set_table(_value))                ||
+    if ( (!d_value_set_table(_value))                 ||
          ((name = d_value_table_insert(_value,
                                        "name",
-                                       4u)) == NULL) ||
+                                       4u)) == NULL)  ||
          (!d_value_set_text(name,
                             "ada",
-                            3u))                     ||
+                            3u))                      ||
          ((tags = d_value_table_insert(_value,
                                        "tags",
-                                       4u)) == NULL) ||
+                                       4u)) == NULL)  ||
          (!d_value_set_list(tags)) )
     {
         return false;
@@ -86,8 +86,8 @@ d_tests_dvalue_record(
 
     return ( ((meta = d_value_table_insert(_value,
                                            "meta",
-                                           4u)) != NULL) &&
-             (d_value_set_table(meta))                   &&
+                                           4u)) != NULL)  &&
+             (d_value_set_table(meta))                    &&
              (d_value_table_insert(meta,
                                    "x",
                                    1u) != NULL) );
@@ -375,8 +375,8 @@ d_tests_dvalue_move(void)
                  &source);
     D_TEST_EXPECT(d_value_tag(&source) == D_VALUE_NONE);
     D_TEST_EXPECT( (d_value_text(&target,
-                                 &length) != NULL) &&
-                   (length == 5u)                  &&
+                                 &length) != NULL)  &&
+                   (length == 5u)                   &&
                    (memcmp(d_value_text(&target,
                                         NULL),
                            "moved",

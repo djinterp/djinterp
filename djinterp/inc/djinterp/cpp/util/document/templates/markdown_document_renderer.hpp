@@ -538,12 +538,12 @@ private:
             const char _c = _text[_i];
 
             // the mid-line significant set; anything else passes through
-            if ( (_c == '\\') ||
-                 (_c == '`')  ||
-                 (_c == '*')  ||
-                 (_c == '_')  ||
-                 (_c == '[')  ||
-                 (_c == ']')  ||
+            if ( (_c == '\\')  ||
+                 (_c == '`')   ||
+                 (_c == '*')   ||
+                 (_c == '_')   ||
+                 (_c == '[')   ||
+                 (_c == ']')   ||
                  (_c == '<') )
             {
                 _out += '\\';

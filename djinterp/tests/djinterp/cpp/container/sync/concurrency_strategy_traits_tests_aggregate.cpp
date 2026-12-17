@@ -44,10 +44,10 @@ bool tests_aggregate_synchronized()
 
     // the exact composition, on a hybrid input
     D_CS_CHECK(is_synchronized_container_v<DHyLockedCow> ==
-               ( is_locked_container_v<DHyLockedCow> ||
-                 is_cow_container_v<DHyLockedCow>    ||
-                 is_rcu_container_v<DHyLockedCow>    ||
-                 is_atomic_container_v<DHyLockedCow> ||
+               ( is_locked_container_v<DHyLockedCow>  ||
+                 is_cow_container_v<DHyLockedCow>     ||
+                 is_rcu_container_v<DHyLockedCow>     ||
+                 is_atomic_container_v<DHyLockedCow>  ||
                  is_hazard_container_v<DHyLockedCow> ));
     return true;
 }

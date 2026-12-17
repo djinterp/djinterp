@@ -301,8 +301,8 @@ d_tests_registry_add_rows(
                                            NULL,
                                            0,
                                            D_CONTAINER_BATCH_PARTIAL,
-                                           &added))) &&
-                      (added == 0) &&
+                                           &added)))  &&
+                      (added == 0)                    &&
                       (d_registry_count(reg) == 0) ),
                     "NULL rows with a count of 0 should add nothing, one at a time too");
         }
@@ -766,10 +766,10 @@ d_tests_registry_remove_at(
                       "remove_at_lookup_ok",
                       ( (d_container_yes(d_registry_get(reg,
                                                         "aaa",
-                                                        &got))) &&
+                                                        &got)))  &&
                         (d_container_yes(d_registry_get(reg,
                                                         "ccc",
-                                                        &got))) &&
+                                                        &got)))  &&
                         (!d_container_yes(d_registry_get(reg,
                                                          "bbb",
                                                          &got))) ),

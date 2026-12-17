@@ -196,9 +196,9 @@ d_internal_cm_advance(
     int      c      = 0;
 
     // by columns or characters, to the line's end
-    while ( (_count > 0u)                                 &&
+    while ( (_count > 0u)                                  &&
             ( (c = d_internal_cm_peek(_p,
-                                      _p->offset)) != 0 ) &&
+                                      _p->offset)) != 0 )  &&
             (_p->offset < _p->length) )
     {
         // a tab: to its stop, or the part of it the count reaches
@@ -278,8 +278,8 @@ d_internal_cm_accepts_lines(
     uint8_t _type
 )
 {
-    return ( (_type == (uint8_t)D_PARSE_COMMONMARK_NODE_PARAGRAPH)     ||
-             (_type == (uint8_t)D_PARSE_COMMONMARK_NODE_HEADING)       ||
+    return ( (_type == (uint8_t)D_PARSE_COMMONMARK_NODE_PARAGRAPH)  ||
+             (_type == (uint8_t)D_PARSE_COMMONMARK_NODE_HEADING)    ||
              (_type == (uint8_t)D_PARSE_COMMONMARK_NODE_CODE_BLOCK) );
 }
 
@@ -492,10 +492,10 @@ d_internal_cm_put_piece(
     struct dj_internal_cm_seg* seg = &_segs[*_count];
 
     // a run of the source's own bytes joins the piece before it
-    if ( (*_count > 0u)                               &&
-         (seg[-1].size == seg[-1].length)             &&
-         (_n == _length)                              &&
-         (seg[-1].offset + seg[-1].length == _offset) &&
+    if ( (*_count > 0u)                                &&
+         (seg[-1].size == seg[-1].length)              &&
+         (_n == _length)                               &&
+         (seg[-1].offset + seg[-1].length == _offset)  &&
          (seg[-1].number == _line->number) )
     {
         seg -= 1;
@@ -717,8 +717,8 @@ d_internal_cm_resolve_references(
     uint32_t i    = 0u;
 
     // one definition after another, while one stands at the start
-    while ( (used < _block->size)                                     &&
-            (_block->text[used] == '[')                               &&
+    while ( (used < _block->size)        &&
+            (_block->text[used] == '[')  &&
             ( (n = d_internal_cm_read_reference(_p->reader,
                                                 _block->text + used,
                                                 _block->size - used))
@@ -768,8 +768,8 @@ d_internal_cm_resolve_references(
     for (i = 0u; i < _block->size; ++i)
     {
         // a character that is not whitespace
-        if ( (_block->text[i] != ' ')  &&
-             (_block->text[i] != '\t') &&
+        if ( (_block->text[i] != ' ')   &&
+             (_block->text[i] != '\t')  &&
              (_block->text[i] != '\n') )
         {
             return true;
@@ -1111,8 +1111,8 @@ d_internal_cm_scan_atx(
                                      i);
 
     // none, too many, or not followed by a space, a tab or the line's end
-    if ( (*_level == 0u) ||
-         (*_level > 6u)  ||
+    if ( (*_level == 0u)  ||
+         (*_level > 6u)   ||
          ( (!d_internal_cm_is_space_or_tab(c)) &&
            (c != '\n') ) )
     {
@@ -1295,8 +1295,8 @@ d_internal_cm_scan_thematic(
     int      c    = 0;
 
     // a break is *, - or _
-    if ( (mark != '*') &&
-         (mark != '-') &&
+    if ( (mark != '*')  &&
+         (mark != '-')  &&
          (mark != '_') )
     {
         return false;
@@ -1351,8 +1351,8 @@ d_internal_cm_scan_marker(
            sizeof(*_data));
 
     // a bullet
-    if ( (c == '*') ||
-         (c == '-') ||
+    if ( (c == '*')  ||
+         (c == '-')  ||
          (c == '+') )
     {
         _data->marker = (uint8_t)c;
@@ -1361,9 +1361,9 @@ d_internal_cm_scan_marker(
     else
     {
         // up to nine digits
-        while ( (digits < 9u)                          &&
+        while ( (digits < 9u)                           &&
                 ( (c = d_internal_cm_peek(_p,
-                                          i)) >= '0' ) &&
+                                          i)) >= '0' )  &&
                 (c <= '9') )
         {
             _data->start = (_data->start * 10u) + (uint32_t)(c - '0');
@@ -1375,9 +1375,9 @@ d_internal_cm_scan_marker(
                                i);
 
         // no digits, or not followed by . or )
-        if ( (digits == 0u) ||
+        if ( (digits == 0u)  ||
              ( (c != '.') &&
-               (c != ')') ) ||
+               (c != ')') )  ||
              ( (_paragraph) &&
                (_data->start != 1u) ) )
         {
@@ -1706,8 +1706,8 @@ d_internal_cm_open_item(
     const uint32_t spaces = _p->column - save_column;
 
     // five spaces or more begin indented code; none, an empty item
-    if ( (spaces >= 5u) ||
-         (spaces < 1u)  ||
+    if ( (spaces >= 5u)  ||
+         (spaces < 1u)   ||
          (d_internal_cm_peek(_p,
                              _p->offset) == '\n') )
     {
@@ -1733,9 +1733,9 @@ d_internal_cm_open_item(
     struct dj_internal_cm_block* list = _container;
 
     // a new list where the container is no list of this marker's kind
-    if ( (_container->type != (uint8_t)D_PARSE_COMMONMARK_NODE_LIST) ||
+    if ( (_container->type != (uint8_t)D_PARSE_COMMONMARK_NODE_LIST)  ||
          ( (_container->flags & D_PARSE_COMMONMARK_FLAG_ORDERED) !=
-           (_data->ordered ? D_PARSE_COMMONMARK_FLAG_ORDERED : 0u) ) ||
+           (_data->ordered ? D_PARSE_COMMONMARK_FLAG_ORDERED : 0u) )  ||
          (_container->marker != _data->marker) )
     {
         list = d_internal_cm_add_child(_p,
@@ -2126,9 +2126,9 @@ d_internal_cm_open_one(
     }
 
     // a thematic break, which a lazy line of a paragraph cannot be
-    if ( (!indented)                                         &&
+    if ( (!indented)         &&
          ( (!paragraph) ||
-           (_all_matched) )                                  &&
+           (_all_matched) )  &&
          (d_internal_cm_scan_thematic(_p,
                                       _p->first_nonspace)) )
     {
@@ -2166,8 +2166,8 @@ d_internal_cm_open_one(
 
     // indented code, which neither interrupts a paragraph nor starts on a
     // blank line
-    if ( (indented)     &&
-         (!_maybe_lazy) &&
+    if ( (indented)      &&
+         (!_maybe_lazy)  &&
          (!_p->blank) )
     {
         d_internal_cm_advance(_p,
@@ -2208,9 +2208,9 @@ d_internal_cm_open_new(
                         (uint8_t)D_PARSE_COMMONMARK_NODE_PARAGRAPH );
 
     // blocks open, each inside the last, until one that takes the line
-    while ( (!_p->failed)                                     &&
+    while ( (!_p->failed)                                    &&
             ( (*_container)->type !=
-              (uint8_t)D_PARSE_COMMONMARK_NODE_CODE_BLOCK )   &&
+              (uint8_t)D_PARSE_COMMONMARK_NODE_CODE_BLOCK )  &&
             ( (*_container)->type !=
               (uint8_t)D_PARSE_COMMONMARK_NODE_HTML_BLOCK ) )
     {
@@ -2292,8 +2292,8 @@ d_internal_cm_atx_end(
     }
 
     // which count only after a space or a tab
-    if ( (n != end) &&
-         (n > 0u)   &&
+    if ( (n != end)  &&
+         (n > 0u)    &&
          (d_internal_cm_is_space_or_tab(_p->line[n - 1u])) )
     {
         end = n - 1u;
@@ -2342,8 +2342,8 @@ d_internal_cm_mark_blank(
           (type != (uint8_t)D_PARSE_COMMONMARK_NODE_THEMATIC_BREAK)           &&
           (!( (type == (uint8_t)D_PARSE_COMMONMARK_NODE_CODE_BLOCK) &&
               ((_container->flags & D_PARSE_COMMONMARK_FLAG_FENCED) != 0u) )) &&
-          (!( (type == (uint8_t)D_PARSE_COMMONMARK_NODE_ITEM) &&
-              (_container->first == NULL)                     &&
+          (!( (type == (uint8_t)D_PARSE_COMMONMARK_NODE_ITEM)  &&
+              (_container->first == NULL)                      &&
               (_container->line == _p->number) )) );
 
     _container->last_line_blank = blank ? 1u : 0u;
@@ -2418,9 +2418,9 @@ d_internal_cm_add_text(
 
     // a lazy continuation line goes to the open paragraph, without its
     // leading space, as every paragraph line goes
-    if ( (_p->current != _last_matched) &&
-         (_container == _last_matched)  &&
-         (!_p->blank)                   &&
+    if ( (_p->current != _last_matched)  &&
+         (_container == _last_matched)   &&
+         (!_p->blank)                    &&
          (_p->current->type == (uint8_t)D_PARSE_COMMONMARK_NODE_PARAGRAPH) )
     {
         d_internal_cm_advance(_p,
@@ -2731,8 +2731,8 @@ d_internal_cm_read_blocks(
         end = at;
 
         // the line's end
-        while ( (end < length)      &&
-                (text[end] != '\n') &&
+        while ( (end < length)       &&
+                (text[end] != '\n')  &&
                 (text[end] != '\r') )
         {
             end += 1u;
@@ -2743,8 +2743,8 @@ d_internal_cm_read_blocks(
         p.head    = (p.number == 0u) ? 0u : at;
         p.length  = end - at;
         p.eol     = (end >= length) ? 0u
-                    : ( ( (text[end] == '\r') &&
-                          (end + 1u < length) &&
+                    : ( ( (text[end] == '\r')  &&
+                          (end + 1u < length)  &&
                           (text[end + 1u] == '\n') ) ? 2u : 1u );
         p.number += 1u;
         d_internal_cm_process_line(&p);
@@ -2768,7 +2768,7 @@ d_internal_cm_read_blocks(
 
     _reader->document = p.root;
 
-    return ( (!p.failed)                                       &&
-             (_reader->state != (uint8_t)D_INTERNAL_CM_FAILED) &&
+    return ( (!p.failed)                                        &&
+             (_reader->state != (uint8_t)D_INTERNAL_CM_FAILED)  &&
              (d_internal_cm_index_references(_reader)) );
 }

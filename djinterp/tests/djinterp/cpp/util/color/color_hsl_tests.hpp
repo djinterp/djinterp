@@ -145,8 +145,8 @@ cl_same(
     channel_t  _l
 )
 {
-    return ( (_col.h == _h) &&
-             (_col.s == _s) &&
+    return ( (_col.h == _h)  &&
+             (_col.s == _s)  &&
              (_col.l == _l) );
 }
 

@@ -376,8 +376,8 @@ d_tests_face_bridge_refusals(void)
     holed.record().root = holed.term().root();
 
     D_TEST_REQUIRE( (d_tests_face_v1_of(holed, text, v1) ==
-                     D_PARSE_EXPR_FOLD_HAS_HOLES) &&
-                    (djinterp::is_leaf<re_std::uint32_t, std::string>(v1)) &&
+                     D_PARSE_EXPR_FOLD_HAS_HOLES)                           &&
+                    (djinterp::is_leaf<re_std::uint32_t, std::string>(v1))  &&
                     (djinterp::atom_of<re_std::uint32_t, std::string>(v1) ==
                      "kept") );
     D_TEST_REQUIRE( (d_tests_face_v1_of(holed, text, v1,
@@ -466,11 +466,11 @@ d_tests_face_bridge_from(void)
     const ::dj_parse_expr_op* neg  = s.find(36u);
     const ::dj_parse_expr_op* bang = s.find(37u);
 
-    D_TEST_REQUIRE( (add) && (add->form == D_PARSE_EXPR_FORM_INFIX) &&
-                    (add->precedence == 50) &&
-                    (add->assoc == D_PARSE_EXPR_ASSOC_LEFT) &&
+    D_TEST_REQUIRE( (add) && (add->form == D_PARSE_EXPR_FORM_INFIX)  &&
+                    (add->precedence == 50)                          &&
+                    (add->assoc == D_PARSE_EXPR_ASSOC_LEFT)          &&
                     (add->flags == (D_PARSE_EXPR_OP_COMMUTATIVE |
-                                    D_PARSE_EXPR_OP_ASSOCIATIVE)) &&
+                                    D_PARSE_EXPR_OP_ASSOCIATIVE))    &&
                     (std::strcmp(add->spelling, "+") == 0) );
     D_TEST_REQUIRE( (mod) && (mod->flags == D_PARSE_EXPR_OP_WORD) );
     D_TEST_REQUIRE( (pow) && (pow->assoc == D_PARSE_EXPR_ASSOC_RIGHT) );
@@ -548,10 +548,10 @@ d_tests_face_bridge_annotated(void)
                                  return std::string(1, (char)('a' + _n % 26));
                              });
 
-    D_TEST_REQUIRE( (named.head() == "k") &&
-                    (named.unwrap().op() == 31u) &&
+    D_TEST_REQUIRE( (named.head() == "k")         &&
+                    (named.unwrap().op() == 31u)  &&
                     (named.unwrap().children()[1]->unwrap().children()[1]
-                         ->head() == "d") &&
+                         ->head() == "d")         &&
                     (named.unwrap().children()[1]->unwrap().children()[1]
                          ->unwrap().atom() == "x") );
 
@@ -559,8 +559,8 @@ d_tests_face_bridge_annotated(void)
     const DTestsFaceAnnotated sizes =
         djinterp::extend(term, d_tests_face_annotation_size);
 
-    D_TEST_REQUIRE( (djinterp::extract(sizes) == 5) &&
-                    (sizes.unwrap().children()[1]->head() == 3) &&
+    D_TEST_REQUIRE( (djinterp::extract(sizes) == 5)              &&
+                    (sizes.unwrap().children()[1]->head() == 3)  &&
                     (d_tests_face_annotation_sum(sizes) == 11) );
 
     // functor_map and duplicate, through the traits
@@ -570,8 +570,8 @@ d_tests_face_bridge_annotated(void)
                                          DTestsFaceAnnotated> copies =
         djinterp::duplicate(term);
 
-    D_TEST_REQUIRE( (d_tests_face_annotation_sum(doubled) == 72) &&
-                    (d_tests_face_annotation_sum(copies.head()) == 36) &&
+    D_TEST_REQUIRE( (d_tests_face_annotation_sum(doubled) == 72)        &&
+                    (d_tests_face_annotation_sum(copies.head()) == 36)  &&
                     (copies.unwrap().children()[0]->head().head() == 1) );
 
     // the annotated fold: annotations and leaves counted, children folded
@@ -602,8 +602,8 @@ d_tests_face_bridge_annotated(void)
     DTestsFaceAnnotated       moved = static_cast<DTestsFaceAnnotated&&>(
                                           DTestsFaceAnnotated(again));
 
-    D_TEST_REQUIRE( (d_tests_face_annotation_sum(again) == 36) &&
-                    (d_tests_face_annotation_sum(moved) == 36) &&
+    D_TEST_REQUIRE( (d_tests_face_annotation_sum(again) == 36)  &&
+                    (d_tests_face_annotation_sum(moved) == 36)  &&
                     (moved.unwrap().children()[0]->unwrap().atom() == "1") );
 
     return true;

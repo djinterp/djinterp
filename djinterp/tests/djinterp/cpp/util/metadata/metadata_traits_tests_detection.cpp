@@ -82,16 +82,16 @@ tests_metadata_unifier()
 
     // and it is exactly the OR of its three components
     D_MT_CHECK(has_metadata<DMdMember>::value ==
-               ( (has_metadata_data_member<DMdMember>::value) ||
-                 (has_metadata_method<DMdMember>::value) ||
+               ( (has_metadata_data_member<DMdMember>::value)  ||
+                 (has_metadata_method<DMdMember>::value)       ||
                  (has_metadata_nested_type<DMdMember>::value) ));
     D_MT_CHECK(has_metadata<DMdMethod>::value ==
-               ( (has_metadata_data_member<DMdMethod>::value) ||
-                 (has_metadata_method<DMdMethod>::value) ||
+               ( (has_metadata_data_member<DMdMethod>::value)  ||
+                 (has_metadata_method<DMdMethod>::value)       ||
                  (has_metadata_nested_type<DMdMethod>::value) ));
     D_MT_CHECK(has_metadata<DMdNone>::value ==
-               ( (has_metadata_data_member<DMdNone>::value) ||
-                 (has_metadata_method<DMdNone>::value) ||
+               ( (has_metadata_data_member<DMdNone>::value)  ||
+                 (has_metadata_method<DMdNone>::value)       ||
                  (has_metadata_nested_type<DMdNone>::value) ));
 
     return true;

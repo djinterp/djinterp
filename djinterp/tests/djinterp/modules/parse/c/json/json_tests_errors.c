@@ -35,8 +35,8 @@ d_tests_json_refused_at(
 {
     return ( (!d_tests_json_read(_run,
                                  _text,
-                                 0u)) &&
-             (_run->sink.count == 1u) &&
+                                 0u))  &&
+             (_run->sink.count == 1u)  &&
              (d_tests_json_diag_is(_run,
                                    0u,
                                    _code,
@@ -95,8 +95,8 @@ d_tests_json_errors_structure(void)
                                              "\"abc",
                                              D_PARSE_JSON_DIAG_TRUNCATED,
                                              1u,
-                                             1u))    &&
-                    (run.items[0].span.length == 4u) &&
+                                             1u))     &&
+                    (run.items[0].span.length == 4u)  &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "the text ends inside a "
@@ -202,8 +202,8 @@ d_tests_json_errors_slips(void)
                                              "\xC2\xA0" "1",
                                              D_PARSE_JSON_DIAG_UNEXPECTED,
                                              1u,
-                                             1u))    &&
-                    (run.items[0].span.length == 2u) &&
+                                             1u))     &&
+                    (run.items[0].span.length == 2u)  &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "U+00A0 stands where a value "
@@ -377,8 +377,8 @@ d_tests_json_errors_depth(void)
     text[2u * deepest + 2u] = '\0';
     D_TEST_REQUIRE( (d_tests_json_outcome(&run,
                                           text) ==
-                     (int)D_PARSE_JSON_EVENT_ERROR) &&
-                    (run.sink.count == 1u)          &&
+                     (int)D_PARSE_JSON_EVENT_ERROR)  &&
+                    (run.sink.count == 1u)           &&
                     (d_tests_json_diag_is(&run,
                                           0u,
                                           D_PARSE_JSON_DIAG_TOO_DEEP,
@@ -395,13 +395,13 @@ d_tests_json_errors_depth(void)
                               3u);
     (void)d_tests_json_read_all(&run);
     D_TEST_REQUIRE( (d_tests_json_last(&run) ==
-                     (int)D_PARSE_JSON_EVENT_ERROR) &&
+                     (int)D_PARSE_JSON_EVENT_ERROR)  &&
                     (d_tests_json_diag_is(&run,
                                           0u,
                                           D_PARSE_JSON_DIAG_TOO_DEEP,
                                           (int)D_PARSE_SEVERITY_FATAL,
                                           1u,
-                                          4u))      &&
+                                          4u))       &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "the text nests deeper than 3")) );
@@ -431,8 +431,8 @@ d_tests_json_incomplete(
 {
     return ( (d_tests_json_outcome(_run,
                                    _text) ==
-              (int)D_PARSE_JSON_EVENT_ERROR) &&
-             (_run->sink.count == 1u)        &&
+              (int)D_PARSE_JSON_EVENT_ERROR)  &&
+             (_run->sink.count == 1u)         &&
              ((_run->items[0].flags & D_PARSE_DIAG_FLAG_INCOMPLETE) != 0u) );
 }
 
@@ -490,8 +490,8 @@ d_tests_json_errors_incomplete(void)
                                              "[\"a\xE2\x82",
                                              D_PARSE_JSON_DIAG_TRUNCATED,
                                              1u,
-                                             2u))    &&
-                    (run.items[0].span.length == 4u) &&
+                                             2u))     &&
+                    (run.items[0].span.length == 4u)  &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "the text ends inside a "
@@ -533,8 +533,8 @@ d_tests_json_errors_incomplete(void)
     {
         D_TEST_REQUIRE( (d_tests_json_outcome(&run,
                                               whole[i]) ==
-                         (int)D_PARSE_JSON_EVENT_ERROR) &&
-                        (run.sink.count == 1u)          &&
+                         (int)D_PARSE_JSON_EVENT_ERROR)  &&
+                        (run.sink.count == 1u)           &&
                         ((run.items[0].flags &
                           D_PARSE_DIAG_FLAG_INCOMPLETE) == 0u) );
     }

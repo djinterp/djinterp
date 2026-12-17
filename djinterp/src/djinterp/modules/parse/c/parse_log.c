@@ -66,10 +66,10 @@ d_parse_log_add(void)
     const int mark = d_log_module_add(&dj_log_module_parse_commonmark);
     const int mdoc = d_log_module_add(&dj_log_module_parse_mdoc);
 
-    return ( (expr == 0) &&
-             (core == 0) &&
-             (json == 0) &&
-             (mark == 0) &&
+    return ( (expr == 0)  &&
+             (core == 0)  &&
+             (json == 0)  &&
+             (mark == 0)  &&
              (mdoc == 0) ) ? 0 : -1;
 }
 

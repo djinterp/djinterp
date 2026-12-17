@@ -268,8 +268,8 @@ d_tests_options_is_silent(
         d_test_options_new(D_TEST_SETTINGS_STACK_PUSH_ALL);
 
     // an allocation failed: release the rest, and the test fails
-    if ( (!silent) ||
-         (!normal) ||
+    if ( (!silent)  ||
+         (!normal)  ||
          (!settings_only) )
     {
         // release whichever were made; d_test_options_free takes NULL
@@ -331,8 +331,8 @@ d_tests_options_is_verbose(
     struct dj_test_options* silent  = d_test_options_new(D_TEST_MODE_SILENT);
 
     // an allocation failed: release the rest, and the test fails
-    if ( (!verbose) ||
-         (!normal)  ||
+    if ( (!verbose)  ||
+         (!normal)   ||
          (!silent) )
     {
         // release whichever were made; d_test_options_free takes NULL

@@ -168,8 +168,8 @@ struct DDeadlockReport
      */
     bool ok() const D_NOEXCEPT
     {
-        return ( (!fired) &&
-                 (timeout_count == 0) &&
+        return ( (!fired)              &&
+                 (timeout_count == 0)  &&
                  (cycle_count == 0) );
     }
 

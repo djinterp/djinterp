@@ -361,8 +361,8 @@ d_tests_pipeline_begin_copy(
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
                       "begin_copy: zero count is an empty pipeline",
-                      ( (pipe.error_code == 0) &&
-                        (pipe.count == 0) &&
+                      ( (pipe.error_code == 0)  &&
+                        (pipe.count == 0)       &&
                         (pipe.data == NULL) ),
                       "nothing copied, nothing owned");
 

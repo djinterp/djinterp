@@ -145,8 +145,8 @@ cy_same(
     channel_t    _cr
 )
 {
-    return ( (_col.y  == _y)  &&
-             (_col.cb == _cb) &&
+    return ( (_col.y  == _y)   &&
+             (_col.cb == _cb)  &&
              (_col.cr == _cr) );
 }
 

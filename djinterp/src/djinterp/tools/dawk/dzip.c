@@ -1113,10 +1113,10 @@ d_internal_read_directory(
 
     // a split archive, or one whose records overflowed into ZIP64, is not
     // read rather than misread
-    if ( (d_internal_le16(&end[4]) != 0u)          ||
-         (d_internal_le16(&end[6]) != 0u)          ||
-         (entries == 0xFFFFu)                      ||
-         (size == 0xFFFFFFFFul)                    ||
+    if ( (d_internal_le16(&end[4]) != 0u)  ||
+         (d_internal_le16(&end[6]) != 0u)  ||
+         (entries == 0xFFFFu)              ||
+         (size == 0xFFFFFFFFul)            ||
          (start == 0xFFFFFFFFul) )
     {
         return d_internal_problem(_problem,
@@ -1261,11 +1261,11 @@ d_zip_open(
                       "rb");
 
     // a file that will not open, or whose size cannot be learned, is refused
-    if ( (!zip->path)                               ||
-         (!zip->file)                               ||
+    if ( (!zip->path)            ||
+         (!zip->file)            ||
          (fseek(zip->file,
                 0,
-                SEEK_END) != 0)       ||
+                SEEK_END) != 0)  ||
          ((zip->file_size = ftell(zip->file)) < 0) )
     {
         (void)d_internal_problem(_problem,
@@ -1509,11 +1509,11 @@ d_zip_read(
     unsigned char* const bytes  = (entry->method == 0u)
                                 ? packed
                                 : malloc((size_t)entry->size + 1u);
-    bool                 ok     = ( (packed) &&
-                                    (bytes) &&
+    bool                 ok     = ( (packed)                           &&
+                                    (bytes)                            &&
                                     (d_internal_data_offset(_zip,
                                                             entry,
-                                                            &offset)) &&
+                                                            &offset))  &&
                                     (d_internal_read_at(
                                          _zip,
                                          offset,
@@ -1531,8 +1531,8 @@ d_zip_read(
     }
 
     // stored data longer or shorter than the entry is damage as well
-    if ( (ok) &&
-         (entry->method == 0u) &&
+    if ( (ok)                   &&
+         (entry->method == 0u)  &&
          (entry->compressed != entry->size) )
     {
         ok = false;
@@ -1643,8 +1643,8 @@ d_zip_replace(
 )
 {
     // parameter validation first
-    if ( (!_zip)                 ||
-         (_index >= _zip->count) ||
+    if ( (!_zip)                  ||
+         (_index >= _zip->count)  ||
          ( (!_bytes)     &&
            (_length > 0) ) )
     {
@@ -1670,11 +1670,11 @@ d_zip_add(
 )
 {
     // parameter validation first
-    if ( (!_zip)                           ||
-         (!_name)                          ||
-         (_name[0] == '\0')                ||
+    if ( (!_zip)             ||
+         (!_name)            ||
+         (_name[0] == '\0')  ||
          ( (!_bytes)     &&
-           (_length > 0) )                 ||
+           (_length > 0) )   ||
          (d_zip_find(_zip,
                      _name) != D_ZIP_NONE) )
     {

@@ -583,9 +583,9 @@ template<DAlgebraicStructure S>
 struct is_commutative_structure
 {
     static D_CONSTEXPR bool value =
-        ( (S == DAlgebraicStructure::abelian_group)    ||
-          (S == DAlgebraicStructure::commutative_ring) ||
-          (S == DAlgebraicStructure::field)            ||
+        ( (S == DAlgebraicStructure::abelian_group)     ||
+          (S == DAlgebraicStructure::commutative_ring)  ||
+          (S == DAlgebraicStructure::field)             ||
           (S == DAlgebraicStructure::ordered_field) );
 };
 

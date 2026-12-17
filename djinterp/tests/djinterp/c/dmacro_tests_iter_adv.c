@@ -102,8 +102,8 @@ bool d_tests_dmacro_adjacent_pair(
     inc_diffs[1] = inc_seq[2] - inc_seq[1];
     inc_diffs[2] = inc_seq[3] - inc_seq[2];
 
-    all_increasing = (inc_diffs[0] > 0) &&
-                     (inc_diffs[1] > 0) &&
+    all_increasing = (inc_diffs[0] > 0)  &&
+                     (inc_diffs[1] > 0)  &&
                      (inc_diffs[2] > 0);
 
     if (!D_TEST_CHECK_MSG(_suite,

@@ -125,8 +125,8 @@ bool d_internal_postgres_copying(
     ExecStatusType _status
 )
 {
-    return ( (_status == PGRES_COPY_IN)  ||
-             (_status == PGRES_COPY_OUT) ||
+    return ( (_status == PGRES_COPY_IN)   ||
+             (_status == PGRES_COPY_OUT)  ||
              (_status == PGRES_COPY_BOTH) );
 }
 
@@ -271,8 +271,8 @@ int d_internal_postgres_first_value(
     char* copy = NULL;
 
     // no result, or no row in it
-    if ( (!_rows)                 ||
-         (PQntuples(_rows) < 1)   ||
+    if ( (!_rows)                ||
+         (PQntuples(_rows) < 1)  ||
          (PQnfields(_rows) < 1) )
     {
         PQclear(_rows);
@@ -333,8 +333,8 @@ int d_internal_postgres_read_int64(
     }
 
     // any other number, truncated, where it fits
-    if ( (d_internal_db_parse_real(_text, &real)) &&
-         (real >= -9223372036854775808.0)         &&
+    if ( (d_internal_db_parse_real(_text, &real))  &&
+         (real >= -9223372036854775808.0)          &&
          (real < 9223372036854775808.0) )
     {
         *_value = (int64_t)real;
@@ -446,13 +446,13 @@ d_internal_postgres_path_ok(
     const bool needs_table = ( (_object == D_INTERNAL_POSTGRES_COLUMN) ||
                                ( (_object == D_INTERNAL_POSTGRES_TRIGGER) &&
                                  (_named) ) );
-    const bool takes_table = ( (needs_table)                          ||
-                               (_object == D_INTERNAL_POSTGRES_INDEX) ||
+    const bool takes_table = ( (needs_table)                           ||
+                               (_object == D_INTERNAL_POSTGRES_INDEX)  ||
                                (_object == D_INTERNAL_POSTGRES_TRIGGER) );
 
-    return ( (d_internal_postgres_schema_ok(_path->schema))           &&
+    return ( (d_internal_postgres_schema_ok(_path->schema))  &&
              ( (!_named) ||
-               (d_internal_postgres_name_ok(_path->name)) )           &&
+               (d_internal_postgres_name_ok(_path->name)) )  &&
              ( (_path->table)
                    ? ( (takes_table) &&
                        (d_internal_postgres_name_ok(_path->table)) )
@@ -552,8 +552,8 @@ d_internal_postgres_lookup(
     }
 
     // a listing's condition, then one row or the order
-    if ( (status == D_INTERNAL_DB_FORMAT_OK) &&
-         (!_path->name)                      &&
+    if ( (status == D_INTERNAL_DB_FORMAT_OK)  &&
+         (!_path->name)                       &&
          (kind->listing) )
     {
         status = d_internal_db_format(&sql, &quoting, " AND %s", kind->listing);
@@ -810,8 +810,8 @@ bool d_internal_postgres_answered(
     int           _result
 )
 {
-    return ( (_db)                                        &&
-             (dj_internal_postgres_own_db == _db)         &&
+    return ( (_db)                                 &&
+             (dj_internal_postgres_own_db == _db)  &&
              (dj_internal_postgres_own_result == _result) );
 }
 
@@ -856,10 +856,10 @@ bool d_internal_postgres_answered(
 {
     (void)_db;
 
-    return ( (_result == D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION)    ||
-             (_result == D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION) ||
-             (_result == D_POSTGRES_SQLSTATE_INVALID_SCHEMA_NAME)       ||
-             (_result == D_POSTGRES_SQLSTATE_UNDEFINED_PARAMETER)       ||
+    return ( (_result == D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION)     ||
+             (_result == D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION)  ||
+             (_result == D_POSTGRES_SQLSTATE_INVALID_SCHEMA_NAME)        ||
+             (_result == D_POSTGRES_SQLSTATE_UNDEFINED_PARAMETER)        ||
              (_result == D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION)       ||
              (_result == D_POSTGRES_SQLSTATE_IO_ERROR) );
 }
@@ -1901,9 +1901,9 @@ bool d_internal_postgres_holds_rows(
 {
     const ExecStatusType status = PQresultStatus(_result);
 
-    return ( (status == PGRES_TUPLES_OK)    ||
+    return ( (status == PGRES_TUPLES_OK)     ||
 #if defined(LIBPQ_HAS_CHUNK_MODE)
-             (status == PGRES_TUPLES_CHUNK) ||
+             (status == PGRES_TUPLES_CHUNK)  ||
 #endif  // LIBPQ_HAS_CHUNK_MODE
              (status == PGRES_SINGLE_TUPLE) );
 }
@@ -2097,8 +2097,8 @@ d_internal_postgres_list(
     PGresult* rows = NULL;
 
     // parameter validation
-    if ( (!_db)    ||
-         (!_names) ||
+    if ( (!_db)     ||
+         (!_names)  ||
          (!d_internal_postgres_path_ok(_object, _path, false)) )
     {
         return D_DB_INVALID_ARGUMENT;

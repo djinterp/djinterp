@@ -110,23 +110,23 @@ namespace
             dm::sample<4>(dm::sin(dv::x), 0.25, 0.75);
         bool same = true;
 
-        D_TESTS_EXPECT( (g_squares[0] == 0.0) &&
-                        (g_squares[1] == 0.25) &&
-                        (g_squares[2] == 1.0) &&
-                        (g_squares[3] == 2.25) &&
+        D_TESTS_EXPECT( (g_squares[0] == 0.0)   &&
+                        (g_squares[1] == 0.25)  &&
+                        (g_squares[2] == 1.0)   &&
+                        (g_squares[3] == 2.25)  &&
                         (g_squares.size() == 4),
                         "sample<4>(x * x, 0, 0.5): x^2 at 0, 0.5, 1 and 1.5, "
                         "a constant expression from C++11");
-        D_TESTS_EXPECT( (g_unit_step[0] == 3.0) &&
-                        (g_unit_step[1] == 4.0) &&
+        D_TESTS_EXPECT( (g_unit_step[0] == 3.0)  &&
+                        (g_unit_step[1] == 4.0)  &&
                         (g_unit_step[2] == 5.0),
                         "the step 1 by default");
-        D_TESTS_EXPECT( (g_descending[0] == 2.0) &&
-                        (g_descending[1] == 1.0) &&
-                        (g_descending[2] == 0.0) &&
-                        (g_descending[3] == 1.0) &&
-                        (g_descending[4] == 2.0) &&
-                        (g_single[0] == 21.0) &&
+        D_TESTS_EXPECT( (g_descending[0] == 2.0)  &&
+                        (g_descending[1] == 1.0)  &&
+                        (g_descending[2] == 0.0)  &&
+                        (g_descending[3] == 1.0)  &&
+                        (g_descending[4] == 2.0)  &&
+                        (g_single[0] == 21.0)     &&
                         (g_single.size() == 1),
                         "a negative step; one point, the step unused");
 
@@ -185,32 +185,32 @@ namespace
                              static_cast<double>(open_type::at(i))) );
         }
 
-        D_TESTS_EXPECT( (g_closed.size() == 5) &&
-                        (g_closed[0] == 0.0) && (g_closed[1] == 1.0) &&
-                        (g_closed[2] == 4.0) && (g_closed[3] == 9.0) &&
+        D_TESTS_EXPECT( (g_closed.size() == 5)                        &&
+                        (g_closed[0] == 0.0) && (g_closed[1] == 1.0)  &&
+                        (g_closed[2] == 4.0) && (g_closed[3] == 9.0)  &&
                         (g_closed[4] == 16.0),
                         "x^2 over [0, 4]: its five members, a constant "
                         "expression from C++14");
-        D_TESTS_EXPECT( (g_left_open.size() == 4) &&
-                        (g_left_open[0] == 1.0) && (g_left_open[1] == 2.0) &&
-                        (g_left_open[2] == 3.0) && (g_left_open[3] == 4.0) &&
-                        (g_right_open.size() == 4) &&
-                        (g_right_open[0] == 0.0) &&
+        D_TESTS_EXPECT( (g_left_open.size() == 4)                           &&
+                        (g_left_open[0] == 1.0) && (g_left_open[1] == 2.0)  &&
+                        (g_left_open[2] == 3.0) && (g_left_open[3] == 4.0)  &&
+                        (g_right_open.size() == 4)                          &&
+                        (g_right_open[0] == 0.0)                            &&
                         (g_right_open[3] == 3.0),
                         "over (0, 4]: 1 to 4, where it took 0 to 3, 0 not a "
                         "member; over [0, 4): 0 to 3");
-        D_TESTS_EXPECT( (g_stepped.size() == 4) &&
-                        (g_stepped[0] == 0.5) && (g_stepped[1] == 2.5) &&
-                        (g_stepped[2] == 4.5) && (g_stepped[3] == 6.5) &&
-                        (g_open_stepped.size() == 3) &&
-                        (g_open_stepped[0] == 1.0) &&
-                        (g_open_stepped[1] == 3.0) &&
+        D_TESTS_EXPECT( (g_stepped.size() == 4)                         &&
+                        (g_stepped[0] == 0.5) && (g_stepped[1] == 2.5)  &&
+                        (g_stepped[2] == 4.5) && (g_stepped[3] == 6.5)  &&
+                        (g_open_stepped.size() == 3)                    &&
+                        (g_open_stepped[0] == 1.0)                      &&
+                        (g_open_stepped[1] == 3.0)                      &&
                         (g_open_stepped[2] == 5.0),
                         "over [0, 6] by 2: 0, 2, 4, 6; over (0, 6] by 2: 1, "
                         "3, 5, where it took 0, 2, 4");
-        D_TESTS_EXPECT( (g_open.size() == 5) &&
-                        (g_open[0] == -2.0) &&
-                        (g_open[4] == 2.0) &&
+        D_TESTS_EXPECT( (g_open.size() == 5)  &&
+                        (g_open[0] == -2.0)   &&
+                        (g_open[4] == 2.0)    &&
                         (members),
                         "over (-3, 3): -2 to 2, each the interval's at(i)");
 

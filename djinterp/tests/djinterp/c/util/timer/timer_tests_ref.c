@@ -41,13 +41,13 @@ d_tests_timer_ref_make_##SFX(void)                                            \
                                                                               \
     ref = d_timer_##SFX##_ref(&plain);                                        \
     D_TEST_REQUIRE( (ref.ops == &dj_timer_plain_ops)   &&                      \
-                    (ref.timer == &plain)             &&                      \
-                    (ref.type == (unsigned char)TYPE) &&                      \
+                    (ref.timer == &plain)              &&                     \
+                    (ref.type == (unsigned char)TYPE)  &&                     \
                     (d_timer_ref_is_valid(ref)) );                            \
     ref = d_timer_mutex_##SFX##_ref(&guarded);                                \
     D_TEST_REQUIRE( (ref.ops == &dj_timer_mutex_ops)   &&                      \
-                    (ref.timer == &guarded)           &&                      \
-                    (ref.type == (unsigned char)TYPE) &&                      \
+                    (ref.timer == &guarded)            &&                     \
+                    (ref.type == (unsigned char)TYPE)  &&                     \
                     (d_timer_ref_is_valid(ref)) );                            \
                                                                               \
     d_timer_mutex_##SFX##_destroy(&guarded);                                  \
@@ -71,8 +71,8 @@ d_tests_timer_ref_make_atomic_##SFX(void)                                     \
     d_timer_atomic_##SFX##_init(&shared);                                     \
     ref = d_timer_atomic_##SFX##_ref(&shared);                                \
     D_TEST_REQUIRE( (ref.ops == &dj_timer_atomic_ops)  &&                      \
-                    (ref.timer == &shared)            &&                      \
-                    (ref.type == (unsigned char)TYPE) &&                      \
+                    (ref.timer == &shared)             &&                     \
+                    (ref.type == (unsigned char)TYPE)  &&                     \
                     (d_timer_ref_is_valid(ref)) );                            \
                                                                               \
     return true;                                                              \

@@ -41,9 +41,9 @@ NS_TESTING
 bool queries_is_option_set()
 {
     constexpr bool ok =
-        is_option_set_v<DOptionSet<DOption<os_key::a>>> &&
-        is_option_set_v<DOptionSet<>> &&
-        !is_option_set_v<int> &&
+        is_option_set_v<DOptionSet<DOption<os_key::a>>>  &&
+        is_option_set_v<DOptionSet<>>                    &&
+        !is_option_set_v<int>                            &&
         !is_option_set_v<DOption<os_key::a>>;
 
     static_assert(ok,
@@ -57,8 +57,8 @@ bool queries_is_option_set()
 bool queries_is_option_set_cleans_cvref()
 {
     constexpr bool ok =
-        is_option_set_v<const DOptionSet<DOption<os_key::a>>&> &&
-        is_option_set_v<DOptionSet<DOption<os_key::a>>&&> &&
+        is_option_set_v<const DOptionSet<DOption<os_key::a>>&>  &&
+        is_option_set_v<DOptionSet<DOption<os_key::a>>&&>       &&
         is_option_set_v<volatile DOptionSet<DOption<os_key::a>>>;
 
     static_assert(ok, "is_option_set_v: cleans cv / ref before testing");
@@ -72,8 +72,8 @@ bool queries_option_set_contains()
     using set = DOptionSet<DOption<os_key::a>, DOption<os_key::b, int>>;
 
     constexpr bool ok =
-        option_set_contains_v<set, os_key::a> &&
-        option_set_contains_v<set, os_key::b> &&
+        option_set_contains_v<set, os_key::a>  &&
+        option_set_contains_v<set, os_key::b>  &&
         !option_set_contains_v<set, os_key::c>;
 
     static_assert(ok,
@@ -90,8 +90,8 @@ bool queries_option_set_find_hit()
 
     constexpr bool ok =
         std::is_same<option_set_find_t<set, os_key::b>,
-                     DOption<os_key::b, int>>::value &&
-        option_set_find<set, os_key::b>::found &&
+                     DOption<os_key::b, int>>::value  &&
+        option_set_find<set, os_key::b>::found        &&
         (option_set_find<set, os_key::b>::index == 1u);
 
     static_assert(ok,
@@ -108,8 +108,8 @@ bool queries_option_set_find_miss()
 
     constexpr bool ok =
         std::is_same<option_set_find_t<set, os_key::c>,
-                     DLookupNotFound>::value &&
-        !option_set_find<set, os_key::c>::found &&
+                     DLookupNotFound>::value     &&
+        !option_set_find<set, os_key::c>::found  &&
         (option_set_find<set, os_key::c>::index == lookup_npos);
 
     static_assert(ok,
@@ -126,9 +126,9 @@ bool queries_find_and_contains_via_expansion()
     using set = DOptionSet<DOsExpanderBc>;   // -> DOption<b>, DOption<c>
 
     constexpr bool ok =
-        option_set_contains_v<set, os_key::b> &&
-        option_set_contains_v<set, os_key::c> &&
-        !option_set_contains_v<set, os_key::a> &&
+        option_set_contains_v<set, os_key::b>   &&
+        option_set_contains_v<set, os_key::c>   &&
+        !option_set_contains_v<set, os_key::a>  &&
         std::is_same<option_set_find_t<set, os_key::c>,
                      DOption<os_key::c>>::value;
 

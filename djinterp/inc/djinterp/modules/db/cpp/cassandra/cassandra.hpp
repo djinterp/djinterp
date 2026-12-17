@@ -3221,10 +3221,10 @@ constexpr bool cassandra_does_paging<Type, std::void_t<
 // topology + batch).
 template<typename Type>
 constexpr bool cassandra_is_full_connection =
-    ( cassandra_does_cql_execution<clean_t<Type>>    &&
-      cassandra_does_data_ops<clean_t<Type>>         &&
-      cassandra_does_table_management<clean_t<Type>> &&
-      cassandra_does_topology<clean_t<Type>>         &&
+    ( cassandra_does_cql_execution<clean_t<Type>>     &&
+      cassandra_does_data_ops<clean_t<Type>>          &&
+      cassandra_does_table_management<clean_t<Type>>  &&
+      cassandra_does_topology<clean_t<Type>>          &&
       cassandra_does_batch<clean_t<Type>> );
 
 

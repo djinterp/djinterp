@@ -111,8 +111,8 @@ int64_t d_internal_mongodb_size_at(
     bson_iter_t top;
     bson_iter_t found;
 
-    return ( (bson_iter_init(&top, _document))                &&
-             (bson_iter_find_descendant(&top, _path, &found)) &&
+    return ( (bson_iter_init(&top, _document))                 &&
+             (bson_iter_find_descendant(&top, _path, &found))  &&
              (BSON_ITER_HOLDS_NUMBER(&found)) )
                ? bson_iter_as_int64(&found)
                : 0;

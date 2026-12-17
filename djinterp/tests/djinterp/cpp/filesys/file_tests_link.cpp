@@ -153,8 +153,8 @@ void tests_fs_link(
                                 return false;
                             }
 
-                            ok = (!ec.failed())            &&
-                                 is_symlink(link, ec)      &&
+                            ok = (!ec.failed())        &&
+                                 is_symlink(link, ec)  &&
                                  (read_symlink(link, ec) == target);
 
                             remove(link, ec);
@@ -211,9 +211,9 @@ void tests_fs_link(
                                 // the link exists and is readable; what it
                                 // points AT does not exist. Both are true at
                                 // once, and neither is an error.
-                                ok = is_symlink(link, ec)              &&
-                                     (read_symlink(link, ec) == missing) &&
-                                     (!exists(link, ec_follow))          &&
+                                ok = is_symlink(link, ec)                 &&
+                                     (read_symlink(link, ec) == missing)  &&
+                                     (!exists(link, ec_follow))           &&
                                      (!ec_follow.failed());
                             }
 
@@ -287,8 +287,8 @@ void tests_fs_link(
                                 return false;
                             }
 
-                            ok = remove(link, ec)        &&
-                                 (!fs_test_exists(link)) &&
+                            ok = remove(link, ec)         &&
+                                 (!fs_test_exists(link))  &&
                                  fs_test_exists(target);
 
                             return ok;

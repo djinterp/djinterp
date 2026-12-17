@@ -467,8 +467,8 @@ TABLE OF CONTENTS
     //   feature: 1 if MySQL Connector/C is present, as MYSQL_CONNECTOR_VERSION
     // or a pre-defined D_ENV_MYSQL_DETECTED_CONNECTOR_C shows.
     #ifndef D_ENV_MYSQL_HAS_CONNECTOR_C
-        #if ( (defined(MYSQL_CONNECTOR_VERSION)) ||                            \
-              (defined(D_ENV_MYSQL_DETECTED_CONNECTOR_C)) )
+        #if ( defined(MYSQL_CONNECTOR_VERSION) ||                              \
+              defined(D_ENV_MYSQL_DETECTED_CONNECTOR_C) )
             #define D_ENV_MYSQL_HAS_CONNECTOR_C 1
         #else
             #define D_ENV_MYSQL_HAS_CONNECTOR_C 0
@@ -481,10 +481,10 @@ TABLE OF CONTENTS
     // LIBMYSQL_VERSION_ID is defined, the header is Oracle MySQL's, or
     // D_ENV_MYSQL_DETECTED_LIBMYSQLCLIENT is pre-defined.
     #ifndef D_ENV_MYSQL_HAS_LIBMYSQLCLIENT
-        #if ( (defined(LIBMYSQL_VERSION))          ||                          \
-              (defined(LIBMYSQL_VERSION_ID))       ||                          \
-              (D_ENV_MYSQL_COMMON_IS_ORACLE_MYSQL) ||                          \
-              (defined(D_ENV_MYSQL_DETECTED_LIBMYSQLCLIENT)) )
+        #if ( defined(LIBMYSQL_VERSION)             ||                         \
+              defined(LIBMYSQL_VERSION_ID)          ||                         \
+              (D_ENV_MYSQL_COMMON_IS_ORACLE_MYSQL)  ||                         \
+              defined(D_ENV_MYSQL_DETECTED_LIBMYSQLCLIENT) )
             #define D_ENV_MYSQL_HAS_LIBMYSQLCLIENT 1
         #else
             #define D_ENV_MYSQL_HAS_LIBMYSQLCLIENT 0
@@ -832,8 +832,8 @@ TABLE OF CONTENTS
         D_ENV_MYSQL_VERSION_AT_LEAST(5, 7, 12)
 
     #ifndef D_ENV_MYSQL_HAS_MYSQLX_PLUGIN
-        #if ( (defined(MYSQLX_VERSION)) ||                                     \
-              (defined(MYSQLXCLIENT_VERSION)) )
+        #if ( defined(MYSQLX_VERSION) ||                                       \
+              defined(MYSQLXCLIENT_VERSION) )
             #define D_ENV_MYSQL_HAS_MYSQLX_PLUGIN 1
         #elif D_ENV_MYSQL_VERSION_AT_LEAST(8, 0, 11)
             #define D_ENV_MYSQL_HAS_MYSQLX_PLUGIN 1
@@ -989,56 +989,56 @@ TABLE OF CONTENTS
     //   feature: the JSON type, JSON_TABLE, JSON_VALUE and multi-valued
     // indexes.
     #define D_ENV_MYSQL_HAS_MODERN_JSON                                        \
-        ( (D_ENV_MYSQL_HAS_JSON_TYPE)  &&                                      \
-          (D_ENV_MYSQL_HAS_JSON_TABLE) &&                                      \
-          (D_ENV_MYSQL_HAS_JSON_VALUE) &&                                      \
+        ( (D_ENV_MYSQL_HAS_JSON_TYPE)   &&                                     \
+          (D_ENV_MYSQL_HAS_JSON_TABLE)  &&                                     \
+          (D_ENV_MYSQL_HAS_JSON_VALUE)  &&                                     \
           (D_ENV_MYSQL_HAS_MULTI_VALUE_INDEX) )
 
     // D_ENV_MYSQL_HAS_MODERN_DDL
     //   feature: atomic DDL, InnoDB instant DDL and the data dictionary.
     #define D_ENV_MYSQL_HAS_MODERN_DDL                                         \
-        ( (D_ENV_MYSQL_HAS_ATOMIC_DDL)         &&                              \
-          (D_ENV_MYSQL_HAS_INNODB_INSTANT_DDL) &&                              \
+        ( (D_ENV_MYSQL_HAS_ATOMIC_DDL)          &&                             \
+          (D_ENV_MYSQL_HAS_INNODB_INSTANT_DDL)  &&                             \
           (D_ENV_MYSQL_HAS_DATA_DICTIONARY) )
 
     // D_ENV_MYSQL_HAS_MODERN_SQL
     //   feature: window functions, CTEs and lateral derived tables.
     #define D_ENV_MYSQL_HAS_MODERN_SQL                                         \
-        ( (D_ENV_MYSQL_HAS_WINDOW_FUNCTIONS) &&                                \
-          (D_ENV_MYSQL_HAS_CTE)              &&                                \
+        ( (D_ENV_MYSQL_HAS_WINDOW_FUNCTIONS)  &&                               \
+          (D_ENV_MYSQL_HAS_CTE)               &&                               \
           (D_ENV_MYSQL_HAS_LATERAL_DERIVED) )
 
     // D_ENV_MYSQL_HAS_HA_SUITE
     //   feature: Group Replication, InnoDB Cluster and the clone plugin.
     #define D_ENV_MYSQL_HAS_HA_SUITE                                           \
-        ( (D_ENV_MYSQL_HAS_GROUP_REPLICATION) &&                               \
-          (D_ENV_MYSQL_HAS_INNODB_CLUSTER)    &&                               \
+        ( (D_ENV_MYSQL_HAS_GROUP_REPLICATION)  &&                              \
+          (D_ENV_MYSQL_HAS_INNODB_CLUSTER)     &&                              \
           (D_ENV_MYSQL_HAS_CLONE_PLUGIN) )
 
     // D_ENV_MYSQL_HAS_MODERN_SECURITY
     //   feature: roles, partial revokes, password history and dual
     // passwords.
     #define D_ENV_MYSQL_HAS_MODERN_SECURITY                                    \
-        ( (D_ENV_MYSQL_HAS_ROLES)            &&                                \
-          (D_ENV_MYSQL_HAS_PARTIAL_REVOKE)   &&                                \
-          (D_ENV_MYSQL_HAS_PASSWORD_HISTORY) &&                                \
+        ( (D_ENV_MYSQL_HAS_ROLES)             &&                               \
+          (D_ENV_MYSQL_HAS_PARTIAL_REVOKE)    &&                               \
+          (D_ENV_MYSQL_HAS_PASSWORD_HISTORY)  &&                               \
           (D_ENV_MYSQL_HAS_DUAL_PASSWORDS) )
 
     // D_ENV_MYSQL_HAS_MODERN_OPTIMIZER
     //   feature: hash joins, histograms and EXPLAIN ANALYZE.
     #define D_ENV_MYSQL_HAS_MODERN_OPTIMIZER                                   \
-        ( (D_ENV_MYSQL_HAS_HASH_JOIN)  &&                                      \
-          (D_ENV_MYSQL_HAS_HISTOGRAMS) &&                                      \
+        ( (D_ENV_MYSQL_HAS_HASH_JOIN)   &&                                     \
+          (D_ENV_MYSQL_HAS_HISTOGRAMS)  &&                                     \
           (D_ENV_MYSQL_HAS_EXPLAIN_ANALYZE) )
 
     // D_ENV_MYSQL_IS_FULLY_MODERN
     //   feature: modern authentication, DDL, SQL, security and optimizer:
     // every composite above but the JSON one and the HA suite.
     #define D_ENV_MYSQL_IS_FULLY_MODERN                                        \
-        ( (D_ENV_MYSQL_HAS_MODERN_AUTH)     &&                                 \
-          (D_ENV_MYSQL_HAS_MODERN_DDL)      &&                                 \
-          (D_ENV_MYSQL_HAS_MODERN_SQL)      &&                                 \
-          (D_ENV_MYSQL_HAS_MODERN_SECURITY) &&                                 \
+        ( (D_ENV_MYSQL_HAS_MODERN_AUTH)      &&                                \
+          (D_ENV_MYSQL_HAS_MODERN_DDL)       &&                                \
+          (D_ENV_MYSQL_HAS_MODERN_SQL)       &&                                \
+          (D_ENV_MYSQL_HAS_MODERN_SECURITY)  &&                                \
           (D_ENV_MYSQL_HAS_MODERN_OPTIMIZER) )
 
 

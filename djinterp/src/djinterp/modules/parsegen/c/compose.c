@@ -60,8 +60,8 @@ d_parsegen_compose_internal_grow(
 
     const int owned =
         ( ((_grammar->flags & D_PARSEGEN_GRAMMAR_OWNS_TABLES) != 0u) ||
-          ( (_grammar->terminals == NULL) &&
-            (_grammar->sources == NULL)   &&
+          ( (_grammar->terminals == NULL)  &&
+            (_grammar->sources == NULL)    &&
             (_grammar->expects == NULL) ) );
 
     void* const grown = d_parse_grow(_data,
@@ -438,9 +438,9 @@ d_parsegen_source_name(
     uint32_t                          _source
 )
 {
-    if ( (!_grammar)                           ||
-         (_source == 0u)                       ||
-         (_source > _grammar->source_count)    )
+    if ( (!_grammar)                         ||
+         (_source == 0u)                     ||
+         (_source > _grammar->source_count)  )
     {
         return "";
     }
@@ -459,9 +459,9 @@ d_parsegen_source_priority(
     uint32_t                          _source
 )
 {
-    if ( (!_grammar)                           ||
-         (_source == 0u)                       ||
-         (_source > _grammar->source_count)    )
+    if ( (!_grammar)                         ||
+         (_source == 0u)                     ||
+         (_source > _grammar->source_count)  )
     {
         return 0;
     }
@@ -702,9 +702,9 @@ d_parsegen_rule_define(
     struct dj_parse_diag_sink*  _diag
 )
 {
-    if ( (!_grammar)                            ||
-         (!_name)                               ||
-         (_name[0] == '\0')                     ||
+    if ( (!_grammar)         ||
+         (!_name)            ||
+         (_name[0] == '\0')  ||
          (!d_parsegen_node_at(_grammar,
                               _body)) )
     {
@@ -786,13 +786,13 @@ d_parsegen_rule_extend(
     struct dj_parse_diag_sink*  _diag
 )
 {
-    if ( (!_grammar)                            ||
-         (!_name)                               ||
-         (_name[0] == '\0')                     ||
+    if ( (!_grammar)                          ||
+         (!_name)                             ||
+         (_name[0] == '\0')                   ||
          (!d_parsegen_node_at(_grammar,
-                              _alternative))    ||
+                              _alternative))  ||
          (_grammar->nodes[_alternative].next !=
-          D_PARSEGEN_NO_NODE)                   )
+          D_PARSEGEN_NO_NODE)                 )
     {
         return -1;
     }
@@ -944,8 +944,8 @@ d_parsegen_grammar_expect(
                                                  _terminal);
     record.source   = _grammar->source;
 
-    if ( (record.first == D_PARSE_POOL_NONE)    ||
-         (record.terminal == D_PARSE_POOL_NONE) ||
+    if ( (record.first == D_PARSE_POOL_NONE)     ||
+         (record.terminal == D_PARSE_POOL_NONE)  ||
          ( (_second != NULL) &&
            (record.second == D_PARSE_POOL_NONE) ) )
     {

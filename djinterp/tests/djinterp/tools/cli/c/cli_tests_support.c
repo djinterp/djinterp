@@ -546,16 +546,16 @@ d_internal_cli_same_but_cr(
     for (;;)
     {
         // a CR before a LF in the one
-        if ( (a + 1u < _a_length) &&
-             (_a[a] == '\r')      &&
+        if ( (a + 1u < _a_length)  &&
+             (_a[a] == '\r')       &&
              (_a[a + 1u] == '\n') )
         {
             ++a;
         }
 
         // and in the other
-        if ( (b + 1u < _b_length) &&
-             (_b[b] == '\r')      &&
+        if ( (b + 1u < _b_length)  &&
+             (_b[b] == '\r')       &&
              (_b[b + 1u] == '\n') )
         {
             ++b;
@@ -683,8 +683,8 @@ d_tests_cli_same(
         size_t at = 0u;
 
         // the bytes the two share at the start
-        while ( (at < wanted) &&
-                (at < length) &&
+        while ( (at < wanted)  &&
+                (at < length)  &&
                 (_expected[at] == actual[at]) )
         {
             ++at;
@@ -962,8 +962,8 @@ d_tests_cli_file_read(
     }
 
     // a block short of an error, or no file
-    if ( (file == NULL) ||
-         (!done)        ||
+    if ( (file == NULL)  ||
+         (!done)         ||
          (ferror(file)) )
     {
         free(bytes);
@@ -1027,8 +1027,8 @@ d_tests_cli_file_holds(
     size_t      length = 0u;
     char* const held   = d_tests_cli_file_read(_name,
                                                &length);
-    const bool  same   = ( (held != NULL)      &&
-                           (length == _length) &&
+    const bool  same   = ( (held != NULL)       &&
+                           (length == _length)  &&
                            ( (_length == 0u) ||
                              (memcmp(held,
                                      _bytes,
@@ -1204,9 +1204,9 @@ d_tests_cli_take_modules(
     const char* directory = NULL;
 
     // a first argument that is no option names the directory
-    if ( (_argv != NULL)    &&
-         (_argc >= 2)       &&
-         (_argv[1] != NULL) &&
+    if ( (_argv != NULL)     &&
+         (_argc >= 2)        &&
+         (_argv[1] != NULL)  &&
          (_argv[1][0] != '-') )
     {
         directory = _argv[1];
@@ -1216,8 +1216,8 @@ d_tests_cli_take_modules(
 
     // each argument
     for (int index = 0;
-         ( (_argv != NULL) &&
-           (index < _argc) &&
+         ( (_argv != NULL)  &&
+           (index < _argc)  &&
            (_argv[index] != NULL) );
          ++index)
     {

@@ -117,8 +117,8 @@ bool tests_registry_grows_when_full()
     const bool four_ok  = (a && b && c && d);
     const bool distinct = ( (a != b) && (a != c) && (a != d) &&
                             (b != c) && (b != d) && (c != d) );
-    const bool grown    = ( one_chunk &&
-                            (registry.chunks() == 2) &&
+    const bool grown    = ( one_chunk                 &&
+                            (registry.chunks() == 2)  &&
                             (registry.capacity() == 9) );
 
     return (four_ok && distinct && grown);
@@ -149,8 +149,8 @@ bool tests_registry_unregister_frees_the_slot()
 
     std::atomic<std::uint64_t>* again = registry.register_thread();
 
-    return ( (again == first) &&
-             (registry.capacity() == 1) &&
+    return ( (again == first)            &&
+             (registry.capacity() == 1)  &&
              (registry.chunks() == 1) );
 }
 
@@ -280,9 +280,9 @@ tests_registry_is_not_copyable_or_movable
 bool tests_registry_is_not_copyable_or_movable()
 {
     D_CONSTEXPR bool pinned =
-        ( !std::is_copy_constructible<DEpochRegistry>::value &&
-          !std::is_copy_assignable<DEpochRegistry>::value    &&
-          !std::is_move_constructible<DEpochRegistry>::value &&
+        ( !std::is_copy_constructible<DEpochRegistry>::value  &&
+          !std::is_copy_assignable<DEpochRegistry>::value     &&
+          !std::is_move_constructible<DEpochRegistry>::value  &&
           !std::is_move_assignable<DEpochRegistry>::value );
 
     static_assert(pinned,

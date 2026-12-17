@@ -57,9 +57,9 @@ d_tests_ptr_vector_resize(
                       _suite,
                       "resize_larger",
                       ( (d_container_ok(d_ptr_vector_resize(vec,
-                                                            5))) &&
-                        (vec->count == 5) &&
-                        (vec->elements[0] == &g_resize_test_values[0]) &&
+                                                            5)))        &&
+                        (vec->count == 5)                               &&
+                        (vec->elements[0] == &g_resize_test_values[0])  &&
                         (vec->elements[1] == &g_resize_test_values[1]) ),
                       "Resize larger should preserve original elements");
 
@@ -169,9 +169,9 @@ d_tests_ptr_vector_resize_fill(
                       "resize_fill_larger",
                       ( (d_container_ok(d_ptr_vector_resize_fill(vec,
                                                                  5,
-                                                                 fill_ptr))) &&
-                        (vec->count == 5) &&
-                        (vec->elements[0] == &g_resize_test_values[0]) &&
+                                                                 fill_ptr)))  &&
+                        (vec->count == 5)                                     &&
+                        (vec->elements[0] == &g_resize_test_values[0])        &&
                         (vec->elements[1] == &g_resize_test_values[1]) ),
                       "Resize fill larger should preserve original");
 
@@ -205,10 +205,10 @@ d_tests_ptr_vector_resize_fill(
                                    ( (d_container_ok(d_ptr_vector_resize_fill(
                                                          vec,
                                                          5,
-                                                         NULL))) &&
-                                     (vec->count == 5) &&
-                                     (vec->elements[2] == NULL) &&
-                                     (vec->elements[3] == NULL) &&
+                                                         NULL)))  &&
+                                     (vec->count == 5)            &&
+                                     (vec->elements[2] == NULL)   &&
+                                     (vec->elements[3] == NULL)   &&
                                      (vec->elements[4] == NULL) ),
                                    "Resize with NULL fill should work");
 

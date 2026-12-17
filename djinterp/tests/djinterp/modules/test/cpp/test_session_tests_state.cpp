@@ -44,9 +44,9 @@ bool tests_session_run_transitions_and_noops()
     s.run();
     const bool still_finished = s.is_finished();
 
-    return ( to_running    &&
-             still_running &&
-             still_paused  &&
+    return ( to_running     &&
+             still_running  &&
+             still_paused   &&
              still_finished );
 }
 
@@ -86,9 +86,9 @@ bool tests_session_pause_transitions_and_noops()
     s4.pause();
     const bool from_finished = s4.is_finished();
 
-    return ( from_running &&
-             from_idle    &&
-             from_paused  &&
+    return ( from_running  &&
+             from_idle     &&
+             from_paused   &&
              from_finished );
 }
 
@@ -128,9 +128,9 @@ bool tests_session_resume_transitions_and_noops()
     s4.resume();
     const bool from_finished = s4.is_finished();
 
-    return ( from_paused  &&
-             from_idle    &&
-             from_running &&
+    return ( from_paused   &&
+             from_idle     &&
+             from_running  &&
              from_finished );
 }
 
@@ -173,9 +173,9 @@ bool tests_session_finish_transitions_and_noops()
     s4.finish();
     const bool from_finished = s4.is_finished();
 
-    return ( from_running &&
-             from_paused  &&
-             from_idle    &&
+    return ( from_running  &&
+             from_paused   &&
+             from_idle     &&
              from_finished );
 }
 
@@ -198,11 +198,11 @@ bool tests_session_reset_clears_state()
     s1.reset();
 
     const bool from_finished =
-        ( (s1.is_idle()        == true) &&
-          (s1.tree().size()    == 0)    &&
-          (s1.passed().value() == 0)    &&
-          (s1.failed().value() == 0)    &&
-          (s1.timer().running() == false) &&
+        ( (s1.is_idle()        == true)    &&
+          (s1.tree().size()    == 0)       &&
+          (s1.passed().value() == 0)       &&
+          (s1.failed().value() == 0)       &&
+          (s1.timer().running() == false)  &&
           (s1.elapsed().count() == 0) );
 
     // reset from running
@@ -213,9 +213,9 @@ bool tests_session_reset_clears_state()
     s2.reset();
 
     const bool from_running =
-        ( (s2.is_idle()        == true) &&
-          (s2.tree().size()    == 0)    &&
-          (s2.errors().value() == 0)    &&
+        ( (s2.is_idle()        == true)  &&
+          (s2.tree().size()    == 0)     &&
+          (s2.errors().value() == 0)     &&
           (s2.timer().running() == false) );
 
     return ( from_finished &&
@@ -283,11 +283,11 @@ bool tests_session_timer_tracks_state()
         ( (s.timer().running() == false) &&
           (s.elapsed().count() == 0) );
 
-    return ( idle_stopped   &&
-             run_started    &&
-             pause_stopped  &&
-             resume_started &&
-             finish_stopped &&
+    return ( idle_stopped    &&
+             run_started     &&
+             pause_stopped   &&
+             resume_started  &&
+             finish_stopped  &&
              reset_cleared );
 }
 

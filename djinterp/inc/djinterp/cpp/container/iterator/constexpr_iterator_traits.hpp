@@ -250,8 +250,8 @@ private:
 
 public:
     static constexpr bool value =
-        ( ( is_iterable<cleaned>::value                                     ||
-            internal::has_constexpr_iter_pair<cleaned>::value               ||
+        ( ( is_iterable<cleaned>::value                        ||
+            internal::has_constexpr_iter_pair<cleaned>::value  ||
             has_constexpr_iterator_alias<cleaned>::value )                  &&
           has_constexpr_iteration<cleaned>::value );
 };

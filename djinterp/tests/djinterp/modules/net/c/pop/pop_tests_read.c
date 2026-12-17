@@ -92,30 +92,30 @@ d_tests_pop_converse(
     return ( (d_tests_pop_line_is(&reader,
                                   &memory.base,
                                   D_POP_OK,
-                                  "+OK ready"))          &&
+                                  "+OK ready"))           &&
              (d_tests_pop_line_is(&reader,
                                   &memory.base,
                                   D_POP_OK,
-                                  "-ERR [IN-USE] busy")) &&
+                                  "-ERR [IN-USE] busy"))  &&
              (d_tests_pop_line_is(&reader,
                                   &memory.base,
                                   D_POP_OK,
-                                  "+OK 2 lines"))        &&
+                                  "+OK 2 lines"))         &&
              (d_pop_reader_read_body(&reader,
                                      &memory.base,
                                      &decoder,
                                      d_tests_pop_capture_sink(&body)) ==
-              D_POP_OK)                                  &&
+              D_POP_OK)                                   &&
              (d_tests_pop_capture_is(&body,
-                                     "one\r\n.dot\r\n")) &&
+                                     "one\r\n.dot\r\n"))  &&
              (d_tests_pop_line_is(&reader,
                                   &memory.base,
                                   D_POP_OK,
-                                  "+OK next"))           &&
+                                  "+OK next"))            &&
              (d_tests_pop_line_is(&reader,
                                   &memory.base,
                                   D_POP_ERROR_CLOSED,
-                                  NULL))                 &&
+                                  NULL))                  &&
              (reader.net_error == D_NET_OK) );
 }
 
@@ -182,12 +182,12 @@ d_tests_pop_body_ends(
     return ( (d_tests_pop_line_is(&reader,
                                   &ending.base,
                                   D_POP_OK,
-                                  "+OK")) &&
+                                  "+OK"))  &&
              (d_pop_reader_read_body(&reader,
                                      &ending.base,
                                      &decoder,
                                      d_tests_pop_capture_sink(&body)) ==
-              D_POP_OK)                   &&
+              D_POP_OK)                    &&
              (d_tests_pop_capture_is(&body,
                                      _body)) );
 }
@@ -247,12 +247,12 @@ d_tests_pop_read_body(
         ( (d_tests_pop_line_is(&reader,
                                &cut.base,
                                D_POP_OK,
-                               "+OK")) &&
+                               "+OK"))  &&
           (d_pop_reader_read_body(&reader,
                                   &cut.base,
                                   &decoder,
                                   d_tests_pop_capture_sink(&body)) ==
-           D_POP_ERROR_CLOSED)         &&
+           D_POP_ERROR_CLOSED)          &&
           (d_tests_pop_capture_is(&body,
                                   "ab\r\nc")) );
 
@@ -384,25 +384,25 @@ d_tests_pop_stalled_body(
     return ( (d_net_write_all(_server,
                               "+OK\r\nbo",
                               7u,
-                              NULL) == D_NET_OK) &&
+                              NULL) == D_NET_OK)  &&
              (d_tests_pop_line_is(_reader,
                                   _client,
                                   D_POP_OK,
-                                  "+OK"))        &&
+                                  "+OK"))         &&
              (d_pop_reader_read_body(_reader,
                                      _client,
                                      &decoder,
                                      d_tests_pop_capture_sink(&body)) ==
-              D_POP_ERROR_WOULD_BLOCK)           &&
+              D_POP_ERROR_WOULD_BLOCK)            &&
              (d_net_write_all(_server,
                               "dy\r\n.\r\n",
                               7u,
-                              NULL) == D_NET_OK) &&
+                              NULL) == D_NET_OK)  &&
              (d_pop_reader_read_body(_reader,
                                      _client,
                                      &decoder,
                                      d_tests_pop_capture_sink(&body)) ==
-              D_POP_OK)                          &&
+              D_POP_OK)                           &&
              (d_tests_pop_capture_is(&body,
                                      "body\r\n")) );
 }
@@ -445,12 +445,12 @@ d_tests_pop_read_stalls(
         ( (d_tests_pop_line_is(&reader,
                                client,
                                D_POP_ERROR_WOULD_BLOCK,
-                               NULL))                   &&
-          (reader.net_error == D_NET_ERROR_WOULD_BLOCK) &&
+                               NULL))                    &&
+          (reader.net_error == D_NET_ERROR_WOULD_BLOCK)  &&
           (d_net_write_all(server,
                            "+OK hal",
                            7u,
-                           NULL) == D_NET_OK)           &&
+                           NULL) == D_NET_OK)            &&
           (d_tests_pop_line_is(&reader,
                                client,
                                D_POP_ERROR_WOULD_BLOCK,
@@ -459,21 +459,21 @@ d_tests_pop_read_stalls(
         ( (d_net_write_all(server,
                            "f\r\n",
                            3u,
-                           NULL) == D_NET_OK) &&
+                           NULL) == D_NET_OK)  &&
           (d_tests_pop_line_is(&reader,
                                client,
                                D_POP_OK,
-                               "+OK half"))   &&
+                               "+OK half"))    &&
           (d_tests_pop_stalled_body(&reader,
                                     server,
                                     client)) );
     const bool ended =
         ( (d_net_connection_shutdown(server,
-                                     D_NET_SHUTDOWN_WRITE) == D_NET_OK) &&
+                                     D_NET_SHUTDOWN_WRITE) == D_NET_OK)  &&
           (d_tests_pop_line_is(&reader,
                                client,
                                D_POP_ERROR_CLOSED,
-                               NULL))                                   &&
+                               NULL))                                    &&
           (reader.net_error == D_NET_OK) );
 
     result = D_TESTS_NET_ASSERT(stalled,
@@ -542,28 +542,28 @@ d_tests_pop_read_failures(
         ( (d_tests_pop_line_is(&reader,
                                &script.base,
                                D_POP_ERROR_TRANSPORT,
-                               NULL))                 &&
-          (reader.net_error == D_NET_ERROR_TIMED_OUT) &&
+                               NULL))                  &&
+          (reader.net_error == D_NET_ERROR_TIMED_OUT)  &&
           (d_tests_pop_line_is(&reader,
                                &script.base,
                                D_POP_OK,
-                               "-ERR again"))         &&
+                               "-ERR again"))          &&
           (reader.net_error == D_NET_OK) );
     const bool causes =
         ( (d_tests_pop_line_is(&reader,
                                &script.base,
                                D_POP_ERROR_CLOSED,
-                               NULL))                        &&
-          (reader.net_error == D_NET_ERROR_CONNECTION_RESET) &&
+                               NULL))                         &&
+          (reader.net_error == D_NET_ERROR_CONNECTION_RESET)  &&
           (d_tests_pop_line_is(&reader,
                                &script.base,
                                D_POP_ERROR_TRANSPORT,
-                               NULL))                        &&
-          (reader.net_error == D_NET_ERROR_ACCESS_DENIED)    &&
+                               NULL))                         &&
+          (reader.net_error == D_NET_ERROR_ACCESS_DENIED)     &&
           (d_tests_pop_line_is(&reader,
                                &script.base,
                                D_POP_ERROR_CLOSED,
-                               NULL))                        &&
+                               NULL))                         &&
           (reader.net_error == D_NET_OK) );
 
     result = D_TESTS_NET_ASSERT(kept,
@@ -608,30 +608,30 @@ d_tests_pop_read_nulls(
     return ( (d_pop_reader_read_line(NULL,
                                      _connection,
                                      &line) ==
-              D_POP_ERROR_INVALID_ARGUMENT) &&
+              D_POP_ERROR_INVALID_ARGUMENT)  &&
              (d_pop_reader_read_line(_reader,
                                      NULL,
                                      &line) ==
-              D_POP_ERROR_INVALID_ARGUMENT) &&
+              D_POP_ERROR_INVALID_ARGUMENT)  &&
              (d_pop_reader_read_line(_reader,
                                      _connection,
                                      NULL) ==
-              D_POP_ERROR_INVALID_ARGUMENT) &&
+              D_POP_ERROR_INVALID_ARGUMENT)  &&
              (d_pop_reader_read_body(NULL,
                                      _connection,
                                      &decoder,
                                      none) ==
-              D_POP_ERROR_INVALID_ARGUMENT) &&
+              D_POP_ERROR_INVALID_ARGUMENT)  &&
              (d_pop_reader_read_body(_reader,
                                      NULL,
                                      &decoder,
                                      none) ==
-              D_POP_ERROR_INVALID_ARGUMENT) &&
+              D_POP_ERROR_INVALID_ARGUMENT)  &&
              (d_pop_reader_read_body(_reader,
                                      _connection,
                                      NULL,
                                      none) ==
-              D_POP_ERROR_INVALID_ARGUMENT) &&
+              D_POP_ERROR_INVALID_ARGUMENT)  &&
              (d_pop_reader_buffered(_reader) == 6u) );
 }
 
@@ -667,19 +667,19 @@ d_tests_pop_read_refusals(
            sizeof(reader));
     d_pop_reader_init(&reader);
 
-    const bool fresh = ( (reader.net_error == D_NET_OK)           &&
-                         (reader.strict == D_INTERNAL_POP_STRICT) &&
-                         (reader.discarding == 0)                 &&
+    const bool fresh = ( (reader.net_error == D_NET_OK)            &&
+                         (reader.strict == D_INTERNAL_POP_STRICT)  &&
+                         (reader.discarding == 0)                  &&
                          (d_pop_reader_buffered(&reader) == 0u) );
     const bool nulls =
         ( (d_tests_pop_line_is(&reader,
                                &memory.base,
                                D_POP_OK,
-                               "+OK"))           &&
-          (memory.input_offset == 11u)           &&
+                               "+OK"))            &&
+          (memory.input_offset == 11u)            &&
           (d_tests_pop_read_nulls(&reader,
-                                  &memory.base)) &&
-          (reader.net_error == D_NET_OK)         &&
+                                  &memory.base))  &&
+          (reader.net_error == D_NET_OK)          &&
           (d_tests_pop_line_is(&reader,
                                &memory.base,
                                D_POP_OK,

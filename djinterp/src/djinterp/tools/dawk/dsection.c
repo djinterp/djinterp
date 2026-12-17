@@ -60,10 +60,10 @@ d_section_build_marked(
 )
 {
     // parameter validation first
-    if ( (!_tree)                    ||
-         (!_path)                    ||
-         (!_comment)                 ||
-         (_comment[0] == '\0')       ||
+    if ( (!_tree)               ||
+         (!_path)               ||
+         (!_comment)            ||
+         (_comment[0] == '\0')  ||
          (_file == D_DSS_NO_INDEX) )
     {
         return 0;

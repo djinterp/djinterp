@@ -473,8 +473,8 @@ d_node_set_attribute(
     const char*          _value
 )
 {
-    if ( (!_tree)                     ||
-         (_node >= _tree->node_count) ||
+    if ( (!_tree)                      ||
+         (_node >= _tree->node_count)  ||
          (!_name) )
     {
         return false;
@@ -613,8 +613,8 @@ d_node_set_text(
     size_t               _length
 )
 {
-    if ( (!_tree)                     ||
-         (_node >= _tree->node_count) ||
+    if ( (!_tree)                      ||
+         (_node >= _tree->node_count)  ||
          (!_text) )
     {
         return false;
@@ -688,8 +688,8 @@ d_node_text(
     uint32_t                   _id
 )
 {
-    if ( (!_tree)                 ||
-         (!_tree->offsets)        ||
+    if ( (!_tree)           ||
+         (!_tree->offsets)  ||
          (_id >= _tree->id_count) )
     {
         return "";
@@ -730,8 +730,8 @@ d_node_find_text(
 )
 {
     // no tree, no text, or no table yet
-    if ( (!_tree)                  ||
-         (!_text)                  ||
+    if ( (!_tree)  ||
+         (!_text)  ||
          (_tree->bucket_mask == 0) )
     {
         return D_DSS_NO_INDEX;

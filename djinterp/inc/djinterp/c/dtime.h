@@ -125,9 +125,9 @@ TABLE OF CONTENTS
 // D_TIME_PLATFORM_POSIX
 //   constant: 1 where dtime.c compiles its POSIX family, from the env layer's
 // platform flags: Linux, macOS, Unix, Android.
-#if ( defined(D_ENV_PLATFORM_LINUX) ||                                        \
-      defined(D_ENV_PLATFORM_MACOS) ||                                        \
-      defined(D_ENV_PLATFORM_UNIX)  ||                                        \
+#if ( defined(D_ENV_PLATFORM_LINUX)  ||                                       \
+      defined(D_ENV_PLATFORM_MACOS)  ||                                       \
+      defined(D_ENV_PLATFORM_UNIX)   ||                                       \
       defined(D_ENV_PLATFORM_ANDROID) )
     #ifndef D_TIME_PLATFORM_POSIX
         #define D_TIME_PLATFORM_POSIX 1
@@ -192,16 +192,16 @@ TABLE OF CONTENTS
 // _ANSI_SOURCE, _C99_SOURCE or _C11_SOURCE; the other UNIX systems are read
 // the same way. Apple's and bionic's <time.h> always declare it.
 #ifndef D_TIME_HAS_STRPTIME
-    #if ( (defined(D_TIME_PLATFORM_POSIX)) &&                                  \
-          ( (defined(_XOPEN_SOURCE))          ||                               \
-            (defined(_GNU_SOURCE))            ||                               \
-            (defined(D_ENV_PLATFORM_MACOS))   ||                               \
-            (defined(D_ENV_PLATFORM_ANDROID)) ||                               \
-            ( (defined(D_ENV_PLATFORM_UNIX)) &&                                \
-              (!defined(_POSIX_C_SOURCE))    &&                                \
-              (!defined(_ANSI_SOURCE))       &&                                \
-              (!defined(_C99_SOURCE))        &&                                \
-              (!defined(_C11_SOURCE)) ) ) )
+    #if ( defined(D_TIME_PLATFORM_POSIX) &&                                    \
+          ( defined(_XOPEN_SOURCE)           ||                                \
+            defined(_GNU_SOURCE)             ||                                \
+            defined(D_ENV_PLATFORM_MACOS)    ||                                \
+            defined(D_ENV_PLATFORM_ANDROID)  ||                                \
+            ( defined(D_ENV_PLATFORM_UNIX)  &&                                 \
+              !defined(_POSIX_C_SOURCE)     &&                                 \
+              !defined(_ANSI_SOURCE)        &&                                 \
+              !defined(_C99_SOURCE)         &&                                 \
+              !defined(_C11_SOURCE) ) ) )
         #define D_TIME_HAS_STRPTIME 1
     #else
         #define D_TIME_HAS_STRPTIME 0
@@ -219,14 +219,14 @@ TABLE OF CONTENTS
 // has a portable fallback, and on Windows _mkgmtime. The old test answered 0
 // on Linux and macOS, and 1 on FreeBSD even where timegm was hidden.
 #ifndef D_TIME_HAS_TIMEGM
-    #if ( (defined(D_TIME_PLATFORM_POSIX))   &&                                \
-          ( (defined(_DEFAULT_SOURCE))     ||                                  \
-            (defined(_GNU_SOURCE))         ||                                  \
-            (defined(_BSD_SOURCE))         ||                                  \
-            ( ( (defined(D_ENV_PLATFORM_MACOS)) ||                             \
-                (defined(D_ENV_PLATFORM_UNIX)) )  &&                           \
-              (!defined(_POSIX_C_SOURCE))         &&                           \
-              (!defined(_XOPEN_SOURCE)) ) ) )
+    #if ( defined(D_TIME_PLATFORM_POSIX)   &&                                  \
+          ( defined(_DEFAULT_SOURCE)  ||                                       \
+            defined(_GNU_SOURCE)      ||                                       \
+            defined(_BSD_SOURCE)      ||                                       \
+            ( ( defined(D_ENV_PLATFORM_MACOS) ||                               \
+                defined(D_ENV_PLATFORM_UNIX) )  &&                             \
+              !defined(_POSIX_C_SOURCE)         &&                             \
+              !defined(_XOPEN_SOURCE) ) ) )
         #define D_TIME_HAS_TIMEGM 1
     #else
         #define D_TIME_HAS_TIMEGM 0

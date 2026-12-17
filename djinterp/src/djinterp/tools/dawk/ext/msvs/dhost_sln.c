@@ -234,9 +234,9 @@ d_internal_folder_of(
         _out[used++] = '/';
 
         // the name, up to the next separator
-        while ( (_folder[at] != '\0') &&
-                (_folder[at] != '/') &&
-                (_folder[at] != '\\') &&
+        while ( (_folder[at] != '\0')  &&
+                (_folder[at] != '/')   &&
+                (_folder[at] != '\\')  &&
                 ((used + 2u) < _capacity) )
         {
             _out[used++] = _folder[at++];
@@ -442,9 +442,9 @@ d_internal_trimmed(
     }
 
     while ( (to > from) &&
-            ( (_records->text[to - 1u] == ' ')  ||
-              (_records->text[to - 1u] == '\t') ||
-              (_records->text[to - 1u] == '\r') ||
+            ( (_records->text[to - 1u] == ' ')   ||
+              (_records->text[to - 1u] == '\t')  ||
+              (_records->text[to - 1u] == '\r')  ||
               (_records->text[to - 1u] == '\n') ) )
     {
         to--;
@@ -616,8 +616,8 @@ d_internal_project_id(
          (_asked[0] != '\0') )
     {
         const size_t length = strlen(_asked);
-        const bool   braced = ( (length > 2u)                &&
-                                (_asked[0] == '{')           &&
+        const bool   braced = ( (length > 2u)       &&
+                                (_asked[0] == '{')  &&
                                 (_asked[length - 1u] == '}') );
 
         (void)snprintf(_out,
@@ -690,8 +690,8 @@ d_internal_project_id(
 
                 if ( (!d_msvs_is(&records,
                                  element,
-                                 "ProjectGuid")) ||
-                     (element->child_count > 0u) ||
+                                 "ProjectGuid"))  ||
+                     (element->child_count > 0u)  ||
                      ((element->content_end - element->content_start)
                       >= sizeof(guid)) )
                 {
@@ -847,8 +847,8 @@ d_internal_slnx_place(
         const struct dj_msvs_element* const element = &_records->elements[at];
 
         // what children of the name stand before, when there are none
-        if ( (ahead == D_MSVS_NONE) &&
-             (_after_none) &&
+        if ( (ahead == D_MSVS_NONE)  &&
+             (_after_none)           &&
              (d_msvs_is(_records,
                         element,
                         _after_none)) )
@@ -927,12 +927,12 @@ d_internal_slnx_named(
         // a child of the name, the attribute the value
         if ( (d_msvs_is(_records,
                         &_records->elements[at],
-                        _name)) &&
+                        _name))           &&
              (d_msvs_attribute(_records,
                                &_records->elements[at],
                                _attribute,
                                &start,
-                               &length)) &&
+                               &length))  &&
              (length < sizeof(value)) )
         {
             (void)d_msvs_value(_records,
@@ -1963,8 +1963,8 @@ d_internal_sln_pick(
         // its left side the text, or, for a prefix, its start
         const bool picked =
             (_prefix)
-            ? ( ((to - from) > length) &&
-                (_records->text[from + length] == '.') &&
+            ? ( ((to - from) > length)                  &&
+                (_records->text[from + length] == '.')  &&
                 (memcmp(&_records->text[from],
                         _left,
                         length) == 0) )
@@ -2028,8 +2028,8 @@ d_internal_lines_tidy(
             }
         }
 
-        if ( (span.end == 0u) &&
-             (nests != D_MSVS_NONE) &&
+        if ( (span.end == 0u)        &&
+             (nests != D_MSVS_NONE)  &&
              (records->sections[nests].content
               == records->sections[nests].close) )
         {
@@ -2264,8 +2264,8 @@ d_internal_sln_config_of(
                                      span);
 
     // {GUID}.Configuration|Platform.Kind = ...
-    if ( (!close) ||
-         ((size_t)(close - text + 2) >= span) ||
+    if ( (!close)                              ||
+         ((size_t)(close - text + 2) >= span)  ||
          (close[1] != '.') )
     {
         return false;
@@ -2354,8 +2354,8 @@ d_internal_sln_remove_config(
 
     for (size_t line = (projects != D_MSVS_NONE)
                      ? records->sections[projects].content : 0u;
-         ( (projects != D_MSVS_NONE)                  &&
-           (line < records->sections[projects].close) &&
+         ( (projects != D_MSVS_NONE)                   &&
+           (line < records->sections[projects].close)  &&
            (count < capacity) );
          line = d_internal_line_end(records,
                                     line))
@@ -3061,8 +3061,8 @@ d_internal_project_of(
     const size_t number = d_internal_number(_value);
 
     // a number past the last names nothing
-    if ( (!_doc) ||
-         (number == 0u) ||
+    if ( (!_doc)         ||
+         (number == 0u)  ||
          (number > d_msvs_doc_records(_doc)->project_count) )
     {
         return NULL;
@@ -3279,8 +3279,8 @@ d_internal_sln_dependency(
     (void)_capacity;
 
     // a dependency past the last is nothing
-    if ( (!project) ||
-         (which == 0u) ||
+    if ( (!project)     ||
+         (which == 0u)  ||
          (which > project->dependency_count) )
     {
         return d_awk_value_set_string(_out,
@@ -3333,8 +3333,8 @@ d_internal_sln_folder(
     (void)_capacity;
 
     // a folder past the last is nothing
-    if ( (!doc) ||
-         (which == 0u) ||
+    if ( (!doc)         ||
+         (which == 0u)  ||
          (which > d_msvs_doc_records(doc)->folder_count) )
     {
         return d_awk_value_set_string(_out,
@@ -3386,8 +3386,8 @@ d_internal_sln_config(
     (void)_capacity;
 
     // a configuration past the last is nothing
-    if ( (!doc) ||
-         (which == 0u) ||
+    if ( (!doc)         ||
+         (which == 0u)  ||
          (which > d_msvs_doc_records(doc)->configuration_count) )
     {
         return d_awk_value_set_string(_out,
@@ -4008,9 +4008,9 @@ d_internal_sln_add_config_fn(
                              '|');
 
     // a configuration whole: a build type and a platform
-    if ( (!bar) ||
-         (bar == config) ||
-         (bar[1] == '\0') ||
+    if ( (!bar)            ||
+         (bar == config)   ||
+         (bar[1] == '\0')  ||
          (strchr(config,
                  '*')) )
     {

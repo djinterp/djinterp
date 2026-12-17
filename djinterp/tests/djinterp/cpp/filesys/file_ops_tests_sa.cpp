@@ -380,8 +380,8 @@ struct dj_test_object* d_tests_ops_remove(void)
         djinterp::DError ec;
 
         d_tests_ops_write(p, "data");
-        file_gone = djinterp::remove(djinterp::DPath(p), ec) &&
-                    !ec.failed() &&
+        file_gone = djinterp::remove(djinterp::DPath(p), ec)  &&
+                    !ec.failed()                              &&
                     !d_tests_ops_exists(p);
     }
     {
@@ -430,8 +430,8 @@ struct dj_test_object* d_tests_ops_remove_file(void)
         djinterp::DError ec;
 
         d_tests_ops_write(p, "data");
-        removed = djinterp::remove_file(djinterp::DPath(p), ec) &&
-                  !ec.failed() &&
+        removed = djinterp::remove_file(djinterp::DPath(p), ec)  &&
+                  !ec.failed()                                   &&
                   !d_tests_ops_exists(p);
     }
     {

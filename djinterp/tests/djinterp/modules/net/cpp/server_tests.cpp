@@ -524,9 +524,9 @@ tests_server_requests()
     kept.reset();
     held.clear();
 
-    const bool             closer = ( (started)                 &&
+    const bool             closer = ( (started)                  &&
                                       (internal::dial(live,
-                                                      closing)) &&
+                                                      closing))  &&
                                       (internal::ask(*closing,
                                                      "GET /hello HTTP/1.1\r\n"
                                                      "Host: x\r\n"
@@ -541,9 +541,9 @@ tests_server_requests()
 
     held.clear();
 
-    const bool             older = ( (started)             &&
+    const bool             older = ( (started)              &&
                                      (internal::dial(live,
-                                                     old)) &&
+                                                     old))  &&
                                      (internal::ask(*old,
                                                     "GET /hello HTTP/1.0\r\n"
                                                     "\r\n")) );
@@ -555,43 +555,43 @@ tests_server_requests()
                                      (internal::closed_after(*old)) );
 
     internal::finish(live);
-    result = D_TESTS_NET_CHECK( (hello.complete)                           &&
-                                (hello.status == "HTTP/1.1 200 OK")        &&
-                                (hello.body == "hello")                    &&
+    result = D_TESTS_NET_CHECK( (hello.complete)                            &&
+                                (hello.status == "HTTP/1.1 200 OK")         &&
+                                (hello.body == "hello")                     &&
                                 (internal::field(hello,
-                                                 "Content-Length") == "5") &&
+                                                 "Content-Length") == "5")  &&
                                 (internal::field(hello,
                                                  "Connection") ==
-                                 "keep-alive")                             &&
+                                 "keep-alive")                              &&
                                 (!internal::field(hello,
                                                   "Server").empty()),
-                                "a GET is answered, the connection kept") &&
+                                "a GET is answered, the connection kept")   &&
              result;
-    result = D_TESTS_NET_CHECK( (sized.complete)                        &&
-                                (sized.body == "abc")                   &&
+    result = D_TESTS_NET_CHECK( (sized.complete)                         &&
+                                (sized.body == "abc")                    &&
                                 (internal::field(sized,
-                                                 "X-Method") == "POST") &&
-                                (chunked.complete)                      &&
+                                                 "X-Method") == "POST")  &&
+                                (chunked.complete)                       &&
                                 (chunked.body == "abcde"),
-                                "bodies by length and chunked echo back") &&
+                                "bodies by length and chunked echo back")   &&
              result;
-    result = D_TESTS_NET_CHECK( (head.complete)                            &&
-                                (head.status == "HTTP/1.1 200 OK")         &&
+    result = D_TESTS_NET_CHECK( (head.complete)                             &&
+                                (head.status == "HTTP/1.1 200 OK")          &&
                                 (internal::field(head,
-                                                 "Content-Length") == "5") &&
-                                (missing.complete)                         &&
+                                                 "Content-Length") == "5")  &&
+                                (missing.complete)                          &&
                                 (missing.status.find("404") !=
                                  std::string::npos),
-                                "HEAD has no body; a missing path is 404") &&
+                                "HEAD has no body; a missing path is 404")  &&
              result;
-    result = D_TESTS_NET_CHECK( (last.complete)                            &&
+    result = D_TESTS_NET_CHECK( (last.complete)                             &&
                                 (internal::field(last,
-                                                 "Connection") == "close") &&
-                                (ended)                                    &&
-                                (once.complete)                            &&
-                                (once.body == "hello")                     &&
+                                                 "Connection") == "close")  &&
+                                (ended)                                     &&
+                                (once.complete)                             &&
+                                (once.body == "hello")                      &&
                                 (done),
-                                "close, and HTTP/1.0, end the connection") &&
+                                "close, and HTTP/1.0, end the connection")  &&
              result;
     result = D_TESTS_NET_CHECK(live.outcome == net::DIoError::none,
                                "stop() ends run() cleanly") && result;
@@ -619,9 +619,9 @@ tests_server_refusals()
 
     const bool started = internal::start(live);
 
-    const bool sent_garble = ( (started)                 &&
+    const bool sent_garble = ( (started)                  &&
                                (internal::dial(live,
-                                               garbled)) &&
+                                               garbled))  &&
                                (internal::ask(*garbled,
                                               "garbage\r\n\r\n")) );
     const internal::DReply bad =
@@ -634,9 +634,9 @@ tests_server_refusals()
 
     held.clear();
 
-    const bool sent_header = ( (started)                &&
+    const bool sent_header = ( (started)                 &&
                                (internal::dial(live,
-                                               headed)) &&
+                                               headed))  &&
                                (internal::ask(*headed,
                                               "GET /hello HTTP/1.1\r\n"
                                               "X-Long: "       +
@@ -651,9 +651,9 @@ tests_server_refusals()
 
     held.clear();
 
-    const bool sent_body = ( (started)               &&
+    const bool sent_body = ( (started)                &&
                              (internal::dial(live,
-                                             heavy)) &&
+                                             heavy))  &&
                              (internal::ask(*heavy,
                                             "POST /echo HTTP/1.1\r\n"
                                             "Content-Length: 9999\r\n\r\n")) );
@@ -665,9 +665,9 @@ tests_server_refusals()
 
     held.clear();
 
-    const bool sent_chunks = ( (started)                &&
+    const bool sent_chunks = ( (started)                 &&
                                (internal::dial(live,
-                                               broken)) &&
+                                               broken))  &&
                                (internal::ask(*broken,
                                               "POST /echo HTTP/1.1\r\n"
                                               "Transfer-Encoding: chunked"
@@ -684,10 +684,10 @@ tests_server_refusals()
                                 (bad_closed),
                                 "a malformed request is a 400, then closed") &&
              result;
-    result = D_TESTS_NET_CHECK( (long_head.complete) &&
+    result = D_TESTS_NET_CHECK( (long_head.complete)  &&
                                 (long_head.status.find("413") !=
-                                 std::string::npos)  &&
-                                (long_body.complete) &&
+                                 std::string::npos)   &&
+                                (long_body.complete)  &&
                                 (long_body.status.find("413") !=
                                  std::string::npos),
                                 "past a cap is a 413") && result;
@@ -720,9 +720,9 @@ tests_server_concurrency()
     const bool             parked  = ( (started) &&
                                        (internal::dial(live,
                                                        idle)) );
-    const bool             asked   = ( (started)              &&
+    const bool             asked   = ( (started)               &&
                                        (internal::dial(live,
-                                                       busy)) &&
+                                                       busy))  &&
                                        (internal::ask(*busy,
                                                       "GET /hello HTTP/1.1\r\n"
                                                       "Host: x\r\n\r\n")) );
@@ -737,8 +737,8 @@ tests_server_concurrency()
     const bool ended = ( (parked)                        &&
                          (internal::closed_after(*idle)) );
 
-    result = D_TESTS_NET_CHECK( (parked)          &&
-                                (served.complete) &&
+    result = D_TESTS_NET_CHECK( (parked)           &&
+                                (served.complete)  &&
                                 (served.body == "hello"),
                                 "an idle connection holds up nobody") && result;
     result = D_TESTS_NET_CHECK( (live.outcome == net::DIoError::none) &&
@@ -783,11 +783,11 @@ tests_server_https()
 
     live.started =
         ( (internal::pem_file(cert,
-                              internal::tls_certificate_pem()))       &&
+                              internal::tls_certificate_pem()))        &&
           (internal::pem_file(key,
-                              internal::tls_key_pem()))               &&
-          (context.use_certificate_file(cert) == net::DIoError::none) &&
-          (context.use_private_key_file(key) == net::DIoError::none)  &&
+                              internal::tls_key_pem()))                &&
+          (context.use_certificate_file(cert) == net::DIoError::none)  &&
+          (context.use_private_key_file(key) == net::DIoError::none)   &&
           (live.host.bind(net::DEndpoint("127.0.0.1",
                                          0u)) == net::DIoError::none)  &&
           (::d_thread_create(&live.thread,
@@ -800,9 +800,9 @@ tests_server_https()
 
     connector.set_verify(false);
 
-    const bool asked = ( (live.started)                                     &&
+    const bool asked = ( (live.started)                                      &&
                          (connector.connect(live.host.local_endpoint(),
-                                            opened) == net::DIoError::none) &&
+                                            opened) == net::DIoError::none)  &&
                          (internal::ask(*opened,
                                         "GET /hello HTTP/1.1\r\n"
                                         "Host: x\r\n\r\n")) );
@@ -823,9 +823,9 @@ tests_server_https()
 
     (void)std::remove(cert.c_str());
     (void)std::remove(key.c_str());
-    result = D_TESTS_NET_CHECK( (got.complete)                    &&
-                                (got.status == "HTTP/1.1 200 OK") &&
-                                (got.body == "hello")             &&
+    result = D_TESTS_NET_CHECK( (got.complete)                     &&
+                                (got.status == "HTTP/1.1 200 OK")  &&
+                                (got.body == "hello")              &&
                                 (live.outcome == net::DIoError::none),
                                 "https: a GET over TLS is served") && result;
 

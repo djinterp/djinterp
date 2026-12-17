@@ -285,11 +285,11 @@ d_color_rgb_is_valid(
     struct dj_color_rgb _rgb
 )
 {
-    return ( (_rgb.r >= 0.0f) &&
-             (_rgb.r <= 1.0f) &&
-             (_rgb.g >= 0.0f) &&
-             (_rgb.g <= 1.0f) &&
-             (_rgb.b >= 0.0f) &&
+    return ( (_rgb.r >= 0.0f)  &&
+             (_rgb.r <= 1.0f)  &&
+             (_rgb.g >= 0.0f)  &&
+             (_rgb.g <= 1.0f)  &&
+             (_rgb.b >= 0.0f)  &&
              (_rgb.b <= 1.0f) );
 }
 
@@ -305,13 +305,13 @@ d_color_rgba_is_valid(
     struct dj_color_rgba _rgba
 )
 {
-    return ( (_rgba.r >= 0.0f) &&
-             (_rgba.r <= 1.0f) &&
-             (_rgba.g >= 0.0f) &&
-             (_rgba.g <= 1.0f) &&
-             (_rgba.b >= 0.0f) &&
-             (_rgba.b <= 1.0f) &&
-             (_rgba.a >= 0.0f) &&
+    return ( (_rgba.r >= 0.0f)  &&
+             (_rgba.r <= 1.0f)  &&
+             (_rgba.g >= 0.0f)  &&
+             (_rgba.g <= 1.0f)  &&
+             (_rgba.b >= 0.0f)  &&
+             (_rgba.b <= 1.0f)  &&
+             (_rgba.a >= 0.0f)  &&
              (_rgba.a <= 1.0f) );
 }
 

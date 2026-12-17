@@ -576,13 +576,13 @@ d_parsegen_lower_internal_new_helper(
           (_lower->out->rule_count >= _lower->max_rules) );
 
     // past the rule cap, or with no placeholder, the helper cannot be made
-    if ( (too_many)                                                    ||
-         (placeholder == D_PARSEGEN_NO_NODE)                           ||
+    if ( (too_many)                                      ||
+         (placeholder == D_PARSEGEN_NO_NODE)             ||
          (d_parsegen_rule_add(_lower->out,
                               name,
                               placeholder,
                               (uint16_t)(D_PARSEGEN_RULE_GENERATED |
-                                         _flags)) != 0)                )
+                                         _flags)) != 0)  )
     {
         (void)d_parsegen_lower_internal_fail(
             _lower,
@@ -834,13 +834,13 @@ d_parsegen_lower_internal_chain(
     return ( (d_parsegen_lower_internal_repeat_range(_lower,
                                                      _begin,
                                                      _end,
-                                                     _minimum))          &&
+                                                     _minimum))  &&
              (d_parsegen_lower_internal_push(_lower,
-                                             symbol))                    &&
+                                             symbol))            &&
              (d_parsegen_lower_internal_production(_lower,
                                                    mark,
                                                    D_PARSEGEN_NO_HANDLE,
-                                                   _node))               );
+                                                   _node))       );
 }
 
 /**
@@ -891,18 +891,18 @@ d_parsegen_lower_internal_optional(
                                                 _begin,
                                                 _end,
                                                 0u,
-                                                _node))                  &&
+                                                _node))     &&
              (d_parsegen_lower_internal_repeat_range(_lower,
                                                      _begin,
                                                      _end,
-                                                     1u))                &&
+                                                     1u))   &&
              ( (rest == 0u) ||
                (d_parsegen_lower_internal_push(_lower,
-                                               symbol)) )                &&
+                                               symbol)) )   &&
              (d_parsegen_lower_internal_production(_lower,
                                                    _end,
                                                    D_PARSEGEN_NO_HANDLE,
-                                                   _node))               );
+                                                   _node))  );
 }
 
 /**
@@ -1112,16 +1112,16 @@ d_parsegen_lower_internal_helper(
     const uint32_t mark = _lower->prod_count;
 
     // a helper with no name, or no rule, fails the pass
-    if ( (name == D_PARSE_POOL_NONE)                     ||
+    if ( (name == D_PARSE_POOL_NONE)              ||
          (!d_parsegen_lower_internal_helper_productions(
                _lower,
                _tag,
                _node,
                name | D_INTERNAL_LOWER_NONTERMINAL,
-               _extra))                                  ||
+               _extra))                           ||
          (!d_parsegen_lower_internal_body(_lower,
                                           rule,
-                                          mark))         )
+                                          mark))  )
     {
         return D_PARSE_POOL_NONE;
     }
@@ -1979,9 +1979,9 @@ d_parsegen_lower(
     struct dj_parse_diag_sink*              _diag
 )
 {
-    if ( (!_in)                                                 ||
-         (!_out)                                                ||
-         ((const struct dj_parsegen_grammar*)_out == _in)       )
+    if ( (!_in)                                            ||
+         (!_out)                                           ||
+         ((const struct dj_parsegen_grammar*)_out == _in)  )
     {
         return -1;
     }

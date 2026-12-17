@@ -49,16 +49,16 @@ d_tests_counter_ref_make_##SFX(void)                                          \
                                                         (T)9));               \
                                                                               \
     ref = d_counter_##SFX##_ref(&plain);                                      \
-    D_TEST_REQUIRE( (ref.ops == &dj_counter_plain_ops) &&                      \
-                    (ref.counter == &plain)           &&                      \
+    D_TEST_REQUIRE( (ref.ops == &dj_counter_plain_ops)  &&                     \
+                    (ref.counter == &plain)             &&                    \
                     (ref.type == (unsigned char)TYPE) );                      \
     ref = d_counter_##SFX##_bounded_ref(&held);                               \
-    D_TEST_REQUIRE( (ref.ops == &dj_counter_bounded_ops) &&                    \
-                    (ref.counter == &held)              &&                    \
+    D_TEST_REQUIRE( (ref.ops == &dj_counter_bounded_ops)  &&                   \
+                    (ref.counter == &held)                &&                  \
                     (ref.type == (unsigned char)TYPE) );                      \
     ref = d_counter_mutex_##SFX##_ref(&guarded);                              \
-    D_TEST_REQUIRE( (ref.ops == &dj_counter_mutex_ops) &&                      \
-                    (ref.counter == &guarded)         &&                      \
+    D_TEST_REQUIRE( (ref.ops == &dj_counter_mutex_ops)  &&                     \
+                    (ref.counter == &guarded)           &&                    \
                     (d_counter_ref_is_valid(ref)) );                          \
     ref = d_counter_mutex_##SFX##_bounded_ref(&guarded_held);                 \
     D_TEST_REQUIRE( (ref.ops == &dj_counter_mutex_bounded_ops) &&              \
@@ -92,8 +92,8 @@ d_tests_counter_ref_make_atomic_##SFX(void)                                   \
                                                          (T)9));              \
                                                                               \
     ref = d_counter_atomic_##SFX##_ref(&shared);                              \
-    D_TEST_REQUIRE( (ref.ops == &dj_counter_atomic_ops) &&                     \
-                    (ref.counter == &shared)           &&                     \
+    D_TEST_REQUIRE( (ref.ops == &dj_counter_atomic_ops)  &&                    \
+                    (ref.counter == &shared)             &&                   \
                     (ref.type == (unsigned char)TYPE) );                      \
     ref = d_counter_atomic_##SFX##_bounded_ref(&held);                        \
     D_TEST_REQUIRE( (ref.ops == &dj_counter_atomic_bounded_ops) &&             \

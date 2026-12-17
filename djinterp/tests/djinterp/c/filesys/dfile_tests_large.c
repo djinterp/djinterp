@@ -190,8 +190,8 @@ bool d_tests_dfile_ftruncate(struct dj_test_suite* _suite)
         result = d_file_truncate_fd(fd, 10);
         d_file_close_fd(fd);
         size_after = d_file_size(path_buf);
-        test_truncate_smaller = (size_before == 34) &&
-                                (result == 0)       &&
+        test_truncate_smaller = (size_before == 34)  &&
+                                (result == 0)        &&
                                 (size_after == 10);
     }
 

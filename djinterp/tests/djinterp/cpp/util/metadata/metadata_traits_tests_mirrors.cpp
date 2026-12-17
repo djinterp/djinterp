@@ -123,42 +123,42 @@ bool
 tests_metadata_name_independence()
 {
     // `metadata` alone implies neither of the others, in every shape
-    D_MT_CHECK( (has_metadata<DMdMember>::value)       &&
-                (!has_metadata_type<DMdMember>::value) &&
+    D_MT_CHECK( (has_metadata<DMdMember>::value)        &&
+                (!has_metadata_type<DMdMember>::value)  &&
                 (!has_metadata_container_type<DMdMember>::value) );
-    D_MT_CHECK( (has_metadata<DMdMethod>::value)       &&
-                (!has_metadata_type<DMdMethod>::value) &&
+    D_MT_CHECK( (has_metadata<DMdMethod>::value)        &&
+                (!has_metadata_type<DMdMethod>::value)  &&
                 (!has_metadata_container_type<DMdMethod>::value) );
-    D_MT_CHECK( (has_metadata<DMdNested>::value)       &&
-                (!has_metadata_type<DMdNested>::value) &&
+    D_MT_CHECK( (has_metadata<DMdNested>::value)        &&
+                (!has_metadata_type<DMdNested>::value)  &&
                 (!has_metadata_container_type<DMdNested>::value) );
 
     // `metadata_type` alone implies neither of the others
-    D_MT_CHECK( (has_metadata_type<DMdtMember>::value) &&
-                (!has_metadata<DMdtMember>::value)     &&
+    D_MT_CHECK( (has_metadata_type<DMdtMember>::value)  &&
+                (!has_metadata<DMdtMember>::value)      &&
                 (!has_metadata_container_type<DMdtMember>::value) );
-    D_MT_CHECK( (has_metadata_type<DMdtMethod>::value) &&
-                (!has_metadata<DMdtMethod>::value)     &&
+    D_MT_CHECK( (has_metadata_type<DMdtMethod>::value)  &&
+                (!has_metadata<DMdtMethod>::value)      &&
                 (!has_metadata_container_type<DMdtMethod>::value) );
-    D_MT_CHECK( (has_metadata_type<DMdtNested>::value) &&
-                (!has_metadata<DMdtNested>::value)     &&
+    D_MT_CHECK( (has_metadata_type<DMdtNested>::value)  &&
+                (!has_metadata<DMdtNested>::value)      &&
                 (!has_metadata_container_type<DMdtNested>::value) );
 
     // `metadata_container_type` alone implies neither of the others
-    D_MT_CHECK( (has_metadata_container_type<DMdcMember>::value) &&
-                (!has_metadata<DMdcMember>::value)               &&
+    D_MT_CHECK( (has_metadata_container_type<DMdcMember>::value)  &&
+                (!has_metadata<DMdcMember>::value)                &&
                 (!has_metadata_type<DMdcMember>::value) );
-    D_MT_CHECK( (has_metadata_container_type<DMdcMethod>::value) &&
-                (!has_metadata<DMdcMethod>::value)               &&
+    D_MT_CHECK( (has_metadata_container_type<DMdcMethod>::value)  &&
+                (!has_metadata<DMdcMethod>::value)                &&
                 (!has_metadata_type<DMdcMethod>::value) );
-    D_MT_CHECK( (has_metadata_container_type<DMdcNested>::value) &&
-                (!has_metadata<DMdcNested>::value)               &&
+    D_MT_CHECK( (has_metadata_container_type<DMdcNested>::value)  &&
+                (!has_metadata<DMdcNested>::value)                &&
                 (!has_metadata_type<DMdcNested>::value) );
 
     // all three together, which is what a protocol-conforming type looks
     // like and the only fixture where more than one name is present
-    D_MT_CHECK( (has_metadata<DMdAllNames>::value)      &&
-                (has_metadata_type<DMdAllNames>::value) &&
+    D_MT_CHECK( (has_metadata<DMdAllNames>::value)       &&
+                (has_metadata_type<DMdAllNames>::value)  &&
                 (has_metadata_container_type<DMdAllNames>::value) );
 
     return true;

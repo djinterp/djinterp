@@ -466,11 +466,11 @@ go_lookups_agree(
             if ( (_plain.find_edge(vertices[i],
                                    vertices[j]) !=
                   _indexed.find_edge(vertices[i],
-                                     vertices[j])) ||
+                                     vertices[j]))  ||
                  (_plain.has_edge(vertices[i],
                                   vertices[j]) !=
                   _indexed.has_edge(vertices[i],
-                                    vertices[j])) ||
+                                    vertices[j]))   ||
                  (_plain.count_edges(vertices[i],
                                      vertices[j]) !=
                   _indexed.count_edges(vertices[i],
@@ -541,9 +541,9 @@ go_index_run(
                                  to,
                                  step);
 
-            if ( (left.has_value() != right.has_value()) ||
+            if ( (left.has_value() != right.has_value())  ||
                  ( (left.has_value()) &&
-                   (*left != *right) ) ||
+                   (*left != *right) )                    ||
                  ( (!left.has_value()) &&
                    (left.error() != right.error()) ) )
             {
@@ -656,9 +656,9 @@ go_chain(
         if ( (!last.is_none()) &&
              ( (!_graph->add_edge(last,
                                   *made,
-                                  at).has_value()) ||
+                                  at).has_value())  ||
                (!_graph->has_edge(last,
-                                  *made)) ||
+                                  *made))           ||
                (_graph->vertex(*made) != at) ) )
         {
             *_good = false;
@@ -703,11 +703,11 @@ go_four_chains()
         threads[at].join();
     }
 
-    return ( (good[0]) &&
-             (good[1]) &&
-             (good[2]) &&
-             (good[3]) &&
-             (graph.vertex_count() == 1200u) &&
+    return ( (good[0])                        &&
+             (good[1])                        &&
+             (good[2])                        &&
+             (good[3])                        &&
+             (graph.vertex_count() == 1200u)  &&
              (graph.edge_count() == 1196u) );
 }
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -752,13 +752,13 @@ tests_graph_option_kinds()
 
     D_TEST_REQUIRE( (simple_type::fixes_kind()) &&
                     (!DGraph<int>::fixes_kind()) );
-    D_TEST_REQUIRE( (simple.flags() == undirected) &&
-                    (!simple.is_directed()) &&
-                    (!simple.allows_parallel_edges()) &&
-                    (!simple.allows_self_loops()) &&
+    D_TEST_REQUIRE( (simple.flags() == undirected)     &&
+                    (!simple.is_directed())            &&
+                    (!simple.allows_parallel_edges())  &&
+                    (!simple.allows_self_loops())      &&
                     (!simple.keeps_acyclic()) );
-    D_TEST_REQUIRE( (forest.flags() == (undirected | acyclic)) &&
-                    (forest.keeps_acyclic()) &&
+    D_TEST_REQUIRE( (forest.flags() == (undirected | acyclic))  &&
+                    (forest.keeps_acyclic())                    &&
                     (!forest.allows_parallel_edges()) );
 
     const DGraphVertexId a = *simple.add_vertex(1);
@@ -837,9 +837,9 @@ tests_graph_option_property()
 
     other.swap(graph);
 
-    D_TEST_REQUIRE( (other.property() == "roads") &&
-                    (graph.property() == "rivers") &&
-                    (other.vertex_count() == 1u) &&
+    D_TEST_REQUIRE( (other.property() == "roads")   &&
+                    (graph.property() == "rivers")  &&
+                    (other.vertex_count() == 1u)    &&
                     (graph.empty()) );
 
     graph = copy;
@@ -849,8 +849,8 @@ tests_graph_option_property()
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     named_type taken(std::move(other));
 
-    D_TEST_REQUIRE( (taken.property() == "roads") &&
-                    (taken.vertex_count() == 1u) &&
+    D_TEST_REQUIRE( (taken.property() == "roads")  &&
+                    (taken.vertex_count() == 1u)   &&
                     (other.empty()) );
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -879,8 +879,8 @@ tests_graph_option_index_type()
 
     tiny_type graph;
 
-    D_TEST_REQUIRE( (tiny_type::max_vertex_count() == 254u) &&
-                    (tiny_type::max_edge_count() == 254u) &&
+    D_TEST_REQUIRE( (tiny_type::max_vertex_count() == 254u)  &&
+                    (tiny_type::max_edge_count() == 254u)    &&
                     (narrow_type::max_vertex_count() == 65534u) );
 
     for (int at = 0; at < 254; ++at)
@@ -1105,35 +1105,35 @@ tests_graph_option_tree()
     }
 
     // 0 -> 1, 0 -> 2, 1 -> 3, 2 -> 3, 3 -> 4; 5 alone
-    D_TEST_REQUIRE( (dag.add_edge(v[0], v[1]).has_value()) &&
-                    (dag.add_edge(v[0], v[2]).has_value()) &&
-                    (dag.add_edge(v[1], v[3]).has_value()) &&
-                    (dag.add_edge(v[2], v[3]).has_value()) &&
+    D_TEST_REQUIRE( (dag.add_edge(v[0], v[1]).has_value())  &&
+                    (dag.add_edge(v[0], v[2]).has_value())  &&
+                    (dag.add_edge(v[1], v[3]).has_value())  &&
+                    (dag.add_edge(v[2], v[3]).has_value())  &&
                     (dag.add_edge(v[3], v[4]).has_value()) );
     D_TEST_REQUIRE(dag.root() == v[0]);
-    D_TEST_REQUIRE( (dag.root(v[4]) == v[0]) &&
-                    (dag.root(v[5]) == v[5]) &&
+    D_TEST_REQUIRE( (dag.root(v[4]) == v[0])  &&
+                    (dag.root(v[5]) == v[5])  &&
                     (dag.root(DGraphVertexId()).is_none()) );
-    D_TEST_REQUIRE( (dag.parent(v[3]) == v[1]) &&
-                    (dag.parent(v[0]).is_none()) &&
+    D_TEST_REQUIRE( (dag.parent(v[3]) == v[1])    &&
+                    (dag.parent(v[0]).is_none())  &&
                     (dag.parent(DGraphVertexId(77u, 1u)).is_none()) );
 
     const std::vector<DGraphVertexId> below = go_children(dag,
                                                           v[0]);
 
-    D_TEST_REQUIRE( (below.size() == 2u) &&
-                    (below[0] == v[1]) &&
+    D_TEST_REQUIRE( (below.size() == 2u)  &&
+                    (below[0] == v[1])    &&
                     (below[1] == v[2]) );
     D_TEST_REQUIRE( (go_children(dag, v[4]).empty()) &&
                     (go_children(dag, DGraphVertexId()).empty()) );
-    D_TEST_REQUIRE( (*dag.depth(v[0]) == 0u) &&
-                    (*dag.depth(v[3]) == 2u) &&
-                    (*dag.depth(v[4]) == 3u) &&
+    D_TEST_REQUIRE( (*dag.depth(v[0]) == 0u)  &&
+                    (*dag.depth(v[3]) == 2u)  &&
+                    (*dag.depth(v[4]) == 3u)  &&
                     (*dag.depth(v[5]) == 0u) );
     D_TEST_REQUIRE(go_refused(dag.depth(DGraphVertexId()),
                               DGraphError::invalid_handle));
-    D_TEST_REQUIRE( (*dag.depth_from(v[4], v[0]) == 3u) &&
-                    (*dag.depth_from(v[3], v[3]) == 0u) &&
+    D_TEST_REQUIRE( (*dag.depth_from(v[4], v[0]) == 3u)  &&
+                    (*dag.depth_from(v[3], v[3]) == 0u)  &&
                     (*dag.depth_from(v[4], v[2]) == 2u) );
     D_TEST_REQUIRE(go_refused(dag.depth_from(v[0],
                                              v[4]),
@@ -1159,9 +1159,9 @@ tests_graph_option_tree()
 
     D_TEST_REQUIRE( (forest.add_edge(r, x).has_value()) &&
                     (forest.add_edge(x, y).has_value()) );
-    D_TEST_REQUIRE( (forest.parent(y) == x) &&
-                    (forest.root(y) == r) &&
-                    (forest.root() == r) &&
+    D_TEST_REQUIRE( (forest.parent(y) == x)  &&
+                    (forest.root(y) == r)    &&
+                    (forest.root() == r)     &&
                     (*forest.depth(y) == 2u) );
     D_TEST_REQUIRE(go_refused(forest.add_edge(y,
                                               r),
@@ -1172,8 +1172,8 @@ tests_graph_option_tree()
     const DGraphVertexId b = *loop.add_vertex(2);
     const DGraphVertexId c = *loop.add_vertex(3);
 
-    D_TEST_REQUIRE( (loop.add_edge(a, a).has_value()) &&
-                    (loop.add_edge(a, b).has_value()) &&
+    D_TEST_REQUIRE( (loop.add_edge(a, a).has_value())  &&
+                    (loop.add_edge(a, b).has_value())  &&
                     (loop.add_edge(b, a).has_value()) );
 
     const std::vector<DGraphVertexId> from_a = go_children(loop,
@@ -1183,8 +1183,8 @@ tests_graph_option_tree()
                     (from_a[0] == b) );
     D_TEST_REQUIRE(go_refused(loop.depth(a),
                               DGraphError::cycle));
-    D_TEST_REQUIRE( (loop.root(a).is_none()) &&
-                    (loop.parent(a) == b) &&
+    D_TEST_REQUIRE( (loop.root(a).is_none())  &&
+                    (loop.parent(a) == b)     &&
                     (loop.root() == c) );
 
     return true;
@@ -1238,10 +1238,10 @@ tests_graph_option_index()
                                              b);
     indexed_type         taken(std::move(graph));
 
-    D_TEST_REQUIRE( (taken.find_edge(a, b) == e) &&
+    D_TEST_REQUIRE( (taken.find_edge(a, b) == e)          &&
                     (go_refused(taken.add_edge(a,
                                                b),
-                                DGraphError::duplicate)) &&
+                                DGraphError::duplicate))  &&
                     (!graph.has_edge(a, b)) );
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

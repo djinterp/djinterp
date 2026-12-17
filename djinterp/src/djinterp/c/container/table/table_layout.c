@@ -145,8 +145,8 @@ d_table_layout_split(
 {
     size_t i = 0;
 
-    if ( (!_merges) ||
-         (!_count)  ||
+    if ( (!_merges)  ||
+         (!_count)   ||
          (!_pieces) )
     {
         return D_TABLE_STATUS_INVALID_ARGUMENT;

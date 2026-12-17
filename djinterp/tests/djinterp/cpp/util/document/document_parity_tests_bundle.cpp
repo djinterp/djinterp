@@ -448,9 +448,9 @@ d_tests_doc_b_sinks_group(void)
             const std::string name = djinterp::default_base_name(
                 k.docs[i].name, k.docs[i].ext, i, k.docs.size());
 
-            files = files &&
+            files = files                                                    &&
                     (d_tests_doc_b_read(std::string(dir) + "/c_" + name) ==
-                     d_tests_doc_b_read(std::string(dir) + "/cpp_" + name)) &&
+                     d_tests_doc_b_read(std::string(dir) + "/cpp_" + name))  &&
                     (d_tests_doc_b_read(std::string(dir) + "/c_" + name) ==
                      k.docs[i].bytes);
         }

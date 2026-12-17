@@ -151,8 +151,8 @@ d_tests_refused(
                d_cmake_doc_problem(_doc));
     }
 
-    return ( (!_kept) &&
-             (said) &&
+    return ( (!_kept)  &&
+             (said)    &&
              (d_tests_text_is(_doc,
                               _before)) );
 }
@@ -208,14 +208,14 @@ d_tests_documents(void)
                                      2u),
                   "a splice inside an argument is kept");
     d_tests_check( ( (d_tests_text_is(doc,
-                                      "set(a bb)\nset(c)\n")) &&
-                     (d_cmake_doc_changes(doc) == 1u)         &&
+                                      "set(a bb)\nset(c)\n"))  &&
+                     (d_cmake_doc_changes(doc) == 1u)          &&
                      (d_cmake_doc_changed(doc,
                                           &start,
                                           &old_end,
-                                          &new_end))          &&
-                     (start == 6u)                            &&
-                     (old_end == 7u)                          &&
+                                          &new_end))           &&
+                     (start == 6u)                             &&
+                     (old_end == 7u)                           &&
                      (new_end == 8u) ),
                    "...and counted, where it was");
     d_tests_check(d_tests_refused(doc,
@@ -295,11 +295,11 @@ d_tests_set_argument(void)
     d_tests_check( (d_cmake_doc_set_argument(doc,
                                              0u,
                                              1u,
-                                             "\"B C\"")) &&
+                                             "\"B C\""))     &&
                    (d_cmake_doc_set_argument(doc,
                                              0u,
                                              2u,
-                                             "[=[d]]e]=]")) &&
+                                             "[=[d]]e]=]"))  &&
                    (d_cmake_doc_set_argument(doc,
                                              0u,
                                              0u,
@@ -327,15 +327,15 @@ d_tests_set_argument(void)
     d_tests_check( (!d_cmake_doc_set_argument(doc,
                                               0u,
                                               0u,
-                                              "# c")) &&
+                                              "# c"))  &&
                    (!d_cmake_doc_set_argument(doc,
                                               0u,
                                               0u,
-                                              "(")) &&
+                                              "("))    &&
                    (!d_cmake_doc_set_argument(doc,
                                               0u,
                                               0u,
-                                              "")) &&
+                                              ""))     &&
                    (!d_cmake_doc_set_argument(doc,
                                               0u,
                                               0u,
@@ -352,11 +352,11 @@ d_tests_set_argument(void)
     d_tests_check( (!d_cmake_doc_set_argument(doc,
                                               0u,
                                               9u,
-                                              "x")) &&
+                                              "x"))  &&
                    (!d_cmake_doc_set_argument(doc,
                                               9u,
                                               0u,
-                                              "x")) &&
+                                              "x"))  &&
                    (strstr(d_cmake_doc_problem(doc),
                            "command 10 has no "
                            "argument 1") != NULL),
@@ -408,32 +408,32 @@ d_tests_insert_argument(void)
                                                 0u,
                                                 2u,
                                                 "\"b.c\"",
-                                                true)) &&
+                                                true))   &&
                    (d_cmake_doc_insert_argument(doc,
                                                 0u,
                                                 4u,
                                                 "\"d.c\"",
-                                                true)) &&
+                                                true))   &&
                    (d_cmake_doc_insert_argument(doc,
                                                 1u,
                                                 0u,
                                                 "x",
-                                                false)) &&
+                                                false))  &&
                    (d_cmake_doc_insert_argument(doc,
                                                 2u,
                                                 0u,
                                                 "first",
-                                                false)) &&
+                                                false))  &&
                    (d_cmake_doc_insert_argument(doc,
                                                 2u,
                                                 4u,
                                                 "last",
-                                                false)) &&
+                                                false))  &&
                    (d_cmake_doc_insert_argument(doc,
                                                 3u,
                                                 2u,
                                                 "AND",
-                                                true)) &&
+                                                true))   &&
                    (d_cmake_doc_insert_argument(doc,
                                                 3u,
                                                 1u,
@@ -452,12 +452,12 @@ d_tests_insert_argument(void)
                                                  1u,
                                                  1u,
                                                  "y",
-                                                 true)) &&
+                                                 true))   &&
                    (!d_cmake_doc_insert_argument(doc,
                                                  1u,
                                                  2u,
                                                  "y",
-                                                 false)) &&
+                                                 false))  &&
                    (!d_cmake_doc_insert_argument(doc,
                                                  4u,
                                                  0u,
@@ -500,19 +500,19 @@ d_tests_remove_argument(void)
 
     d_tests_check( (d_cmake_doc_remove_argument(doc,
                                                 0u,
-                                                1u)) &&
+                                                1u))  &&
                    (d_cmake_doc_remove_argument(doc,
                                                 0u,
-                                                2u)) &&
+                                                2u))  &&
                    (d_cmake_doc_remove_argument(doc,
                                                 1u,
-                                                0u)) &&
+                                                0u))  &&
                    (d_cmake_doc_remove_argument(doc,
                                                 1u,
-                                                1u)) &&
+                                                1u))  &&
                    (d_cmake_doc_remove_argument(doc,
                                                 2u,
-                                                1u)) &&
+                                                1u))  &&
                    (d_cmake_doc_remove_argument(doc,
                                                 3u,
                                                 0u)),
@@ -571,10 +571,10 @@ d_tests_commands(void)
                    "refused");
     d_tests_check( (!d_cmake_doc_set_name(doc,
                                           1u,
-                                          "while")) &&
+                                          "while"))  &&
                    (!d_cmake_doc_set_name(doc,
                                           0u,
-                                          "1x")) &&
+                                          "1x"))     &&
                    (!d_cmake_doc_set_name(doc,
                                           0u,
                                           "a b")),
@@ -585,13 +585,13 @@ d_tests_commands(void)
                   "a command is replaced");
     d_tests_check( (!d_cmake_doc_set_command(doc,
                                              2u,
-                                             "a() b()")) &&
+                                             "a() b()"))  &&
                    (!d_cmake_doc_set_command(doc,
                                              2u,
-                                             "a() # c")) &&
+                                             "a() # c"))  &&
                    (!d_cmake_doc_set_command(doc,
                                              2u,
-                                             "endif()")) &&
+                                             "endif()"))  &&
                    (!d_cmake_doc_set_command(doc,
                                              2u,
                                              "a(")),
@@ -604,10 +604,10 @@ d_tests_commands(void)
                   "...and the rest as it was");
     d_tests_check( (!d_cmake_doc_remove_commands(doc,
                                                  1u,
-                                                 1u)) &&
+                                                 1u))  &&
                    (!d_cmake_doc_remove_commands(doc,
                                                  2u,
-                                                 1u)) &&
+                                                 1u))  &&
                    (!d_cmake_doc_remove_commands(doc,
                                                  4u,
                                                  5u)),
@@ -687,13 +687,13 @@ d_tests_insert_commands(void)
                    "a block left open is refused");
     d_tests_check( (!d_cmake_doc_insert_commands(doc,
                                                  0u,
-                                                 "endif()")) &&
+                                                 "endif()"))  &&
                    (!d_cmake_doc_insert_commands(doc,
                                                  0u,
-                                                 "# only")) &&
+                                                 "# only"))   &&
                    (!d_cmake_doc_insert_commands(doc,
                                                  0u,
-                                                 "a(")) &&
+                                                 "a("))       &&
                    (!d_cmake_doc_insert_commands(doc,
                                                  99u,
                                                  "a()")),
@@ -756,25 +756,25 @@ d_tests_indent(void)
                                        0u,
                                        indent,
                                        sizeof(indent)) ==
-                    0u) &&
+                    0u)                   &&
                    (d_cmake_doc_indent(doc,
                                        1u,
                                        indent,
                                        sizeof(indent)) ==
-                    1u) &&
-                   (indent[0] == '\t') &&
+                    1u)                   &&
+                   (indent[0] == '\t')    &&
                    (d_cmake_doc_indent(doc,
                                        2u,
                                        indent,
                                        sizeof(indent)) ==
-                    2u) &&
+                    2u)                   &&
                    (strcmp(indent,
-                           "\t\t") == 0) &&
+                           "\t\t") == 0)  &&
                    (d_cmake_doc_indent(doc,
                                        3u,
                                        indent,
                                        sizeof(indent)) ==
-                    1u) &&
+                    1u)                   &&
                    (d_cmake_doc_indent(doc,
                                        4u,
                                        indent,
@@ -1107,8 +1107,8 @@ d_tests_same_outside(
     }
 
     // as many after in each, and the new as many before
-    if ( ((_old->command_count - old_at) != (_new->command_count - new_at)) ||
-         (before > _new->command_count) ||
+    if ( ((_old->command_count - old_at) != (_new->command_count - new_at))  ||
+         (before > _new->command_count)                                      ||
          ( (before > 0u) &&
            (_new->commands[before - 1u].end > _start) ) )
     {
@@ -1138,15 +1138,15 @@ d_tests_same_outside(
           :                       (size_t)-2;
 
         // the same bytes, depth, part, and pairing
-        if ( ((a->end - a->start) != (b->end - b->start)) ||
+        if ( ((a->end - a->start) != (b->end - b->start))  ||
              (memcmp(&_old->text[a->start],
                      &_new->text[b->start],
-                     a->end - a->start) != 0)             ||
-             (a->depth != b->depth)                       ||
-             (a->role != b->role)                         ||
-             (a->unpaired != b->unpaired)                 ||
+                     a->end - a->start) != 0)              ||
+             (a->depth != b->depth)                        ||
+             (a->role != b->role)                          ||
+             (a->unpaired != b->unpaired)                  ||
              ( (q != (size_t)-2) &&
-               (q != b->partner) )                        ||
+               (q != b->partner) )                         ||
              ( (q == (size_t)-2)          &&
                ( (b->partner < before)  ||
                  (b->partner >= new_at) ) ) )
@@ -1215,22 +1215,22 @@ d_tests_fuzz_holds(
                                           _before_length,
                                           NULL,
                                           0u)) );
-    const bool     held = ( (read)                           &&
+    const bool     held = ( (read)                            &&
                             (d_cmake_doc_changed(_doc,
                                                  &start,
                                                  &old_end,
-                                                 &new_end))  &&
-                            (start <= old_end)               &&
-                            (old_end <= _before_length)      &&
-                            (new_end <= length)              &&
+                                                 &new_end))   &&
+                            (start <= old_end)                &&
+                            (old_end <= _before_length)       &&
+                            (new_end <= length)               &&
                             ((length - new_end) ==
-                                 (_before_length - old_end)) &&
+                                 (_before_length - old_end))  &&
                             (memcmp(text,
                                     _before,
-                                    start) == 0)             &&
+                                    start) == 0)              &&
                             (memcmp(&text[new_end],
                                     &_before[old_end],
-                                    length - new_end) == 0)  &&
+                                    length - new_end) == 0)   &&
                             (d_tests_same_outside(&old,
                                                   &now,
                                                   start,
@@ -1329,10 +1329,10 @@ d_tests_is_cmake(
     const size_t span = strlen(_name);
 
     return ( (strcmp(_name,
-                     "CMakeLists.txt") == 0)         ||
+                     "CMakeLists.txt") == 0)  ||
              ( (span > 6u) &&
                (strcmp(&_name[span - 6u],
-                       ".cmake") == 0) ) ||
+                       ".cmake") == 0) )      ||
              ( (span > 9u) &&
                (strcmp(&_name[span - 9u],
                        ".cmake.in") == 0) ) );

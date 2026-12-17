@@ -414,10 +414,10 @@ public:
         std::exception_ptr                failure;
 
         // nothing to run
-        if ( (m_thread_count == 0) ||
-             (m_iterations == 0) ||
-             (m_runs == 0) ||
-             (!m_operation) ||
+        if ( (m_thread_count == 0)  ||
+             (m_iterations == 0)    ||
+             (m_runs == 0)          ||
+             (!m_operation)         ||
              (!m_invariant) )
         {
             return report;
@@ -795,9 +795,9 @@ public:
         bool                            ran = false;
 
         // nothing to run
-        if ( (m_observer_count == 0) ||
-             (m_observations == 0) ||
-             (!m_reader) ||
+        if ( (m_observer_count == 0)  ||
+             (m_observations == 0)    ||
+             (!m_reader)              ||
              (!m_allowed) )
         {
             return report;

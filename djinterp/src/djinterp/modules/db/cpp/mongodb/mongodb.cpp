@@ -641,9 +641,9 @@ bool integer_id(
     // the text without its spaces, which no integer's form holds within
     for (const char c : _json)
     {
-        if ( (c != ' ')  &&
-             (c != '\t') &&
-             (c != '\n') &&
+        if ( (c != ' ')   &&
+             (c != '\t')  &&
+             (c != '\n')  &&
              (c != '\r') )
         {
             compact += c;
@@ -658,7 +658,7 @@ bool integer_id(
         const std::string prefix(form);
 
         if ( (compact.size() > prefix.size() + 2u)              &&
-             (compact.compare(0u, prefix.size(), prefix) == 0) &&
+             (compact.compare(0u, prefix.size(), prefix) == 0)  &&
              (compact.compare(compact.size() - 2u, 2u, "\"}") == 0) )
         {
             digits = compact.substr(prefix.size(),
@@ -3512,8 +3512,8 @@ DResult<std::optional<std::string>> mongo_connection::get_error_reply() const
     const int   result = m_db.error_reply(reply);
 
     // no reply, or no handle
-    if ( (result == D_DB_NOT_FOUND)        ||
-         (result == D_DB_INVALID_ARGUMENT) ||
+    if ( (result == D_DB_NOT_FOUND)         ||
+         (result == D_DB_INVALID_ARGUMENT)  ||
          (result == D_DB_UNSUPPORTED) )
     {
         return std::optional<std::string>();

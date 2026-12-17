@@ -579,8 +579,8 @@ d_internal_math_log1p_pure_f(
     const long double tiny = d_internal_math_pow2_ldbl(-LDBL_MANT_DIG);
 
     // NaN, +inf, and the values that are their own
-    if ( (_x != _x) ||
-         (_x > FLT_MAX) ||
+    if ( (_x != _x)      ||
+         (_x > FLT_MAX)  ||
          ( ((long double)_x < tiny) &&
            ((long double)_x > -tiny) ) )
     {

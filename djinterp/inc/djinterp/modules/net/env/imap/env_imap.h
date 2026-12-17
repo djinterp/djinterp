@@ -472,8 +472,8 @@ TABLE OF CONTENTS
 //   include: included when the compiler is C++, D_CFG_ENV_IMAP_PROBE_VERSION
 // is 1, and VMime is present. Apart from <cstdint> and a handful of global
 // vmime_int* typedefs it defines only macros, and adds no link dependency.
-#if ( (defined(__cplusplus))         &&                                        \
-      (D_CFG_ENV_IMAP_PROBE_VERSION) &&                                        \
+#if ( defined(__cplusplus)            &&                                       \
+      (D_CFG_ENV_IMAP_PROBE_VERSION)  &&                                       \
       (D_ENV_IMAP_HAS_VMIME) )
     // vmime
     #include <vmime/config.hpp>  // VMIME_VERSION, VMIME_HAVE_MESSAGING_*
@@ -514,9 +514,9 @@ TABLE OF CONTENTS
 // is C++, VMime is present and was built with IMAP, and the platform has a
 // TCP transport. Always 0 in C.
 #ifndef D_ENV_IMAP_VMIME_AVAILABLE
-    #if ( (defined(__cplusplus))      &&                                       \
-          (D_ENV_IMAP_HAS_VMIME)      &&                                       \
-          (D_ENV_IMAP_VMIME_HAS_IMAP) &&                                       \
+    #if ( defined(__cplusplus)         &&                                      \
+          (D_ENV_IMAP_HAS_VMIME)       &&                                      \
+          (D_ENV_IMAP_VMIME_HAS_IMAP)  &&                                      \
           (D_ENV_NET_CAN_TCP) )
         #define D_ENV_IMAP_VMIME_AVAILABLE 1
     #else
@@ -554,9 +554,9 @@ TABLE OF CONTENTS
 // <sasl/sasl.h> was included before this header, otherwise 0. The value is
 // fixed at the point of first inclusion.
 #ifndef D_ENV_IMAP_CYRUS_SASL_VERSION_NUM
-    #if ( (defined(SASL_VERSION_MAJOR)) &&                                     \
-          (defined(SASL_VERSION_MINOR)) &&                                     \
-          (defined(SASL_VERSION_STEP)) )
+    #if ( defined(SASL_VERSION_MAJOR)  &&                                      \
+          defined(SASL_VERSION_MINOR)  &&                                      \
+          defined(SASL_VERSION_STEP) )
         #define D_ENV_IMAP_CYRUS_SASL_VERSION_NUM                              \
             ( (SASL_VERSION_MAJOR << 16) |                                     \
               (SASL_VERSION_MINOR << 8)  |                                     \
@@ -789,9 +789,9 @@ TABLE OF CONTENTS
 // from the individual gates rather than from D_ENV_IMAP_BACKEND, so a
 // pre-defined preference cannot change the answer.
 #ifndef D_ENV_IMAP_HAS_LIBRARY
-    #if ( (D_ENV_IMAP_LIBETPAN_AVAILABLE)  ||                                  \
-          (D_ENV_IMAP_CURL_AVAILABLE)      ||                                  \
-          (D_ENV_IMAP_MAILUTILS_AVAILABLE) ||                                  \
+    #if ( (D_ENV_IMAP_LIBETPAN_AVAILABLE)   ||                                 \
+          (D_ENV_IMAP_CURL_AVAILABLE)       ||                                 \
+          (D_ENV_IMAP_MAILUTILS_AVAILABLE)  ||                                 \
           (D_ENV_IMAP_VMIME_AVAILABLE) )
         #define D_ENV_IMAP_HAS_LIBRARY 1
     #else

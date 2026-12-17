@@ -210,8 +210,8 @@ bool tests_lr_trace_and_limits()
     const vp::lr::DResult whole = run_arith("1+2+3", traced, ops);
 
     // one line per action; the accept halts before it is counted as a step
-    if ( (!whole.m_ok)                                              ||
-         (static_cast<long>(trace.size()) != (whole.m_steps + 1))   ||
+    if ( (!whole.m_ok)                                             ||
+         (static_cast<long>(trace.size()) != (whole.m_steps + 1))  ||
          (trace.back().find("ACCEPT") == std::string::npos)       )
     {
         return false;

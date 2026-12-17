@@ -161,12 +161,12 @@ bool d_tests_parsegen_grammar_nesting(void)
     const DNode* const second = first ? g.node_at(first->next) : nullptr;
     const DNode* const nested = second ? g.node_at(second->child) : nullptr;
 
-    return ( (is_kind(root, DNodeKind::sequence))             &&
-             (is_kind(second, DNodeKind::repeat))             &&
-             (is_kind(nested, DNodeKind::ordered_choice))     &&
-             (g.resolve(&diag))                               &&
-             (g.verify(&diag))                                &&
-             (!diag.failed())                                 );
+    return ( (is_kind(root, DNodeKind::sequence))          &&
+             (is_kind(second, DNodeKind::repeat))          &&
+             (is_kind(nested, DNodeKind::ordered_choice))  &&
+             (g.resolve(&diag))                            &&
+             (g.verify(&diag))                             &&
+             (!diag.failed())                              );
 }
 
 /*
@@ -187,9 +187,9 @@ bool d_tests_parsegen_grammar_unwrap(void)
 
     const re_std::int32_t a = g.literal("a");
 
-    return ( (g.sequence({ a }) == a)    &&
-             (g.ordered({ a }) == a)     &&
-             (g.unordered({ a }) == a)   );
+    return ( (g.sequence({ a }) == a)   &&
+             (g.ordered({ a }) == a)    &&
+             (g.unordered({ a }) == a)  );
 }
 
 /*
@@ -212,11 +212,11 @@ bool d_tests_parsegen_grammar_attribution(void)
     const DNode* const under = g.node_at(any_at(g, 40u, 7u));
     const DNode* const after = g.node_at(g.any());
 
-    return ( (under != nullptr)       &&
-             (under->offset == 40u)   &&
-             (under->length == 7u)    &&
-             (after != nullptr)       &&
-             (after->offset != 40u)   );
+    return ( (under != nullptr)      &&
+             (under->offset == 40u)  &&
+             (under->length == 7u)   &&
+             (after != nullptr)      &&
+             (after->offset != 40u)  );
 }
 
 /*
@@ -249,9 +249,9 @@ bool d_tests_parsegen_grammar_bounds(void)
         return false;
     }
 
-    return ( (g.repeat(digit, 3u, 5u) != no_node)         &&
-             (g.uses().any(DFeature::bounded_repeat))      &&
-             (g.repeat(digit, 5u, 3u) == no_node)         );
+    return ( (g.repeat(digit, 3u, 5u) != no_node)      &&
+             (g.uses().any(DFeature::bounded_repeat))  &&
+             (g.repeat(digit, 5u, 3u) == no_node)      );
 }
 
 /*
@@ -320,17 +320,17 @@ bool d_tests_parsegen_grammar_choice(void)
 
     // different kinds, each declaring itself and not the other
     if ( (kind_of(peg.node_at(po)) == kind_of(bnf.node_at(bu)))  ||
-         (!peg.uses().any(DFeature::ordered_choice))              ||
-         (peg.uses().any(DFeature::unordered_choice))             ||
-         (!bnf.uses().any(DFeature::unordered_choice))            ||
-         (bnf.uses().any(DFeature::ordered_choice))               )
+         (!peg.uses().any(DFeature::ordered_choice))             ||
+         (peg.uses().any(DFeature::unordered_choice))            ||
+         (!bnf.uses().any(DFeature::unordered_choice))           ||
+         (bnf.uses().any(DFeature::ordered_choice))              )
     {
         return false;
     }
 
     // a grammar holding both reports both
-    return ( (peg.unordered({ pa, pb }) != no_node)           &&
-             (peg.uses().any(DFeature::ordered_choice))        &&
+    return ( (peg.unordered({ pa, pb }) != no_node)      &&
+             (peg.uses().any(DFeature::ordered_choice))  &&
              (peg.uses().any(DFeature::unordered_choice))      );
 }
 
@@ -399,11 +399,11 @@ bool d_tests_parsegen_grammar_features(void)
 
     (void)g.literal("while");
 
-    return ( (g.uses().any(DFeature::literal_string))                &&
-             (g.capture(g.plus(digit), 1, "value") != no_node)      &&
-             (g.forbid(g.literal("_")) != no_node)                  &&
-             (g.uses().any(DFeature::capture))                       &&
-             (g.uses().any(DFeature::syntactic_predicate))           );
+    return ( (g.uses().any(DFeature::literal_string))           &&
+             (g.capture(g.plus(digit), 1, "value") != no_node)  &&
+             (g.forbid(g.literal("_")) != no_node)              &&
+             (g.uses().any(DFeature::capture))                  &&
+             (g.uses().any(DFeature::syntactic_predicate))      );
 }
 
 /*
@@ -432,9 +432,9 @@ bool d_tests_parsegen_grammar_derived(void)
         return false;
     }
 
-    return ( (g.resolve(&diag))                             &&
-             (!g.uses().any(DFeature::left_recursion))       &&
-             (g.node_at(self)->b == g.index_of("R"))        );
+    return ( (g.resolve(&diag))                         &&
+             (!g.uses().any(DFeature::left_recursion))  &&
+             (g.node_at(self)->b == g.index_of("R"))    );
 }
 
 /*
@@ -456,10 +456,10 @@ bool d_tests_parsegen_grammar_selection(void)
     peg.kind    = static_cast<re_std::uint32_t>(DStageKind::family);
     peg.rejects = DFeature::unordered_choice | DFeature::host_action;
 
-    if ( (!ready(g))                                          ||
-         (!reg.add(peg))                                      ||
-         (g.klass(DCharset::of("0-9")) == no_node)             ||
-         (!reg.select(DStageKind::family, g.uses(), &diag))   )
+    if ( (!ready(g))                                         ||
+         (!reg.add(peg))                                     ||
+         (g.klass(DCharset::of("0-9")) == no_node)           ||
+         (!reg.select(DStageKind::family, g.uses(), &diag))  )
     {
         return false;
     }
@@ -468,10 +468,10 @@ bool d_tests_parsegen_grammar_selection(void)
 
     diag.clear();
 
-    return ( (!reg.select(DStageKind::family, g.uses(), &diag))         &&
+    return ( (!reg.select(DStageKind::family, g.uses(), &diag))       &&
              (diag[1].is(D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
-                         D_PARSEGEN_DIAG_REGISTRY_REJECTED))            &&
-             (std::strstr(diag[1].text(), "HOST_ACTION") != nullptr)    );
+                         D_PARSEGEN_DIAG_REGISTRY_REJECTED))          &&
+             (std::strstr(diag[1].text(), "HOST_ACTION") != nullptr)  );
 }
 
 /*
@@ -488,8 +488,8 @@ bool d_tests_parsegen_grammar_render(void)
     scratch g;
     char    text[512];
 
-    if ( (!ready(g))                                ||
-         (!define_sum(g, "0-9"))                    ||
+    if ( (!ready(g))              ||
+         (!define_sum(g, "0-9"))  ||
          (g.render(text, sizeof(text)) >= sizeof(text)) )
     {
         return false;
@@ -515,8 +515,8 @@ bool d_tests_parsegen_grammar_digest(void)
     char    text[512];
     char    other[512];
 
-    if ( (!ready(first))             ||
-         (!ready(second))            ||
+    if ( (!ready(first))   ||
+         (!ready(second))  ||
          (!define_sum(first, "0-9")) )
     {
         return false;
@@ -556,11 +556,11 @@ bool d_tests_parsegen_grammar_unresolved(void)
         return false;
     }
 
-    return ( (!broken.resolve(&diag))                                   &&
-             (!broken.resolved())                                       &&
+    return ( (!broken.resolve(&diag))                              &&
+             (!broken.resolved())                                  &&
              (diag[0].is(D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
-                         D_PARSEGEN_DIAG_GRAMMAR_UNRESOLVED_REF))       &&
-             (std::strstr(diag[0].text(), "Missing") != nullptr)        );
+                         D_PARSEGEN_DIAG_GRAMMAR_UNRESOLVED_REF))  &&
+             (std::strstr(diag[0].text(), "Missing") != nullptr)   );
 }
 
 }  // namespace

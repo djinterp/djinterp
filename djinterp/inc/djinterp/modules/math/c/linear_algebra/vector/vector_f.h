@@ -2342,8 +2342,8 @@ d_internal_vector_along_f(
     size_t    i        = 0u;
 
     // in range, zero or not finite: the formula as written
-    if ( (in_range) ||
-         (!(la > (float)0)) ||
+    if ( (in_range)          ||
+         (!(la > (float)0))  ||
          (!(lb > (float)0)) )
     {
         const float ratio = (d > (float)0) ? (p / d) : (float)0;
@@ -2440,8 +2440,8 @@ d_internal_vector_cos_angle_pure_f(
     float       lb = (float)0;
 
     // in range: the dot product over the norms' product, as ever
-    if ( (d_internal_vector_in_range_pure_f(na)) &&
-         (d_internal_vector_in_range_pure_f(nb)) &&
+    if ( (d_internal_vector_in_range_pure_f(na))  &&
+         (d_internal_vector_in_range_pure_f(nb))  &&
          (d <= FLT_MAX) )
     {
         return d_vector_dot_f(_a, _b, _count) / d;
@@ -2515,8 +2515,8 @@ d_internal_vector_cos_angle_lib_f(
     float       lb = (float)0;
 
     // in range: the dot product over the norms' product, as ever
-    if ( (d_internal_vector_in_range_f(na)) &&
-         (d_internal_vector_in_range_f(nb)) &&
+    if ( (d_internal_vector_in_range_f(na))  &&
+         (d_internal_vector_in_range_f(nb))  &&
          (d <= FLT_MAX) )
     {
         return d_vector_dot_f(_a, _b, _count) / d;

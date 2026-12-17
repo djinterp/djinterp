@@ -119,8 +119,8 @@ bool parity_diff(std::size_t        _run,
     std::size_t i    = 0;
     std::size_t line = 1;
 
-    while ( (i < _c.size()) &&
-            (i < _cpp.size()) &&
+    while ( (i < _c.size())    &&
+            (i < _cpp.size())  &&
             (_c[i] == _cpp[i]) )
     {
         line += (_c[i] == '\n') ? 1u : 0u;
@@ -364,12 +364,12 @@ bool parity_step(parity_rng& _rng, parity_pair& _p)
 bool parity_same_report(const dt::DTestReport&       _cpp,
                         const struct dj_test_report* _c)
 {
-    if ( (_cpp.modules.size() != _c->module_count) ||
-         (_cpp.total_units() != d_test_report_total_units(_c)) ||
-         (_cpp.passed_units() != d_test_report_passed_units(_c)) ||
-         (_cpp.failed_units() != d_test_report_failed_units(_c)) ||
-         (_cpp.total_checks() != d_test_report_total_checks(_c)) ||
-         (_cpp.passed_checks() != d_test_report_passed_checks(_c)) ||
+    if ( (_cpp.modules.size() != _c->module_count)                  ||
+         (_cpp.total_units() != d_test_report_total_units(_c))      ||
+         (_cpp.passed_units() != d_test_report_passed_units(_c))    ||
+         (_cpp.failed_units() != d_test_report_failed_units(_c))    ||
+         (_cpp.total_checks() != d_test_report_total_checks(_c))    ||
+         (_cpp.passed_checks() != d_test_report_passed_checks(_c))  ||
          (_cpp.failed_checks() != d_test_report_failed_checks(_c)) )
     {
         return false;

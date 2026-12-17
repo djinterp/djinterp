@@ -549,11 +549,11 @@ void d_tests_sqlite_stubs_settings(void)
         d_sqlite_set_pragma(db, NULL, "cache_size", "1"));
     D_TESTS_SQLITE_STUBS_UNSUPPORTED(
         d_sqlite_get_pragma(db, NULL, "cache_size", &text));
-    D_TESTS_SQLITE_STUBS_CHECK( (enabled)                          &&
-                                (timeout == 42)                    &&
-                                (mode == D_SQLITE_JOURNAL_WAL)     &&
-                                (level == D_SQLITE_SYNCHRONOUS_FULL) &&
-                                (number == 42)                     &&
+    D_TESTS_SQLITE_STUBS_CHECK( (enabled)                             &&
+                                (timeout == 42)                       &&
+                                (mode == D_SQLITE_JOURNAL_WAL)        &&
+                                (level == D_SQLITE_SYNCHRONOUS_FULL)  &&
+                                (number == 42)                        &&
                                 (text == NULL) );
 
     return;
@@ -707,9 +707,9 @@ void d_tests_sqlite_stubs_kinds(void)
     g_kind_calls = 0;
     d_sqlite_kind_set(d_tests_sqlite_stubs_kind_fn, &marker);
     D_TESTS_SQLITE_STUBS_CHECK(d_sqlite_kind(19) == D_DB_VENDOR_KIND_DATA);
-    D_TESTS_SQLITE_STUBS_CHECK( (g_kind_calls == 1)     &&
-                                (g_kind_code == 19)     &&
-                                (g_kind_sqlstate == NULL) &&
+    D_TESTS_SQLITE_STUBS_CHECK( (g_kind_calls == 1)        &&
+                                (g_kind_code == 19)        &&
+                                (g_kind_sqlstate == NULL)  &&
                                 (g_kind_user == &marker) );
     D_TESTS_SQLITE_STUBS_CHECK(d_sqlite_kind(0) == D_DB_VENDOR_KIND_NONE);
     D_TESTS_SQLITE_STUBS_CHECK(g_kind_calls == 1);

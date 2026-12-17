@@ -1259,16 +1259,16 @@ struct event_table_traits
     //   constant: true if Table provides all required operations for use
     // as a handler storage backend.
     static constexpr bool is_event_table =
-        ( (has_insert) &&
-          (has_remove) &&
-          (has_enable) &&
-          (has_disable) &&
-          (has_is_enabled) &&
-          (has_contains) &&
-          (has_count_for) &&
-          (has_has_entries_for) &&
-          (has_total_count) &&
-          (has_enabled_count) &&
+        ( (has_insert)           &&
+          (has_remove)           &&
+          (has_enable)           &&
+          (has_disable)          &&
+          (has_is_enabled)       &&
+          (has_contains)         &&
+          (has_count_for)        &&
+          (has_has_entries_for)  &&
+          (has_total_count)      &&
+          (has_enabled_count)    &&
           (has_clear) );
 
     // optional feature detection
@@ -1343,10 +1343,10 @@ concept clearable_event_table_type =
 // and query interface.
 template<typename Type>
 concept counting_event_table_type =
-    ( (event_table_type<Type>) &&
-      (event_table_traits<clean_t<Type>>::has_count_for) &&
-      (event_table_traits<clean_t<Type>>::has_has_entries_for) &&
-      (event_table_traits<clean_t<Type>>::has_total_count) &&
+    ( (event_table_type<Type>)                                  &&
+      (event_table_traits<clean_t<Type>>::has_count_for)        &&
+      (event_table_traits<clean_t<Type>>::has_has_entries_for)  &&
+      (event_table_traits<clean_t<Type>>::has_total_count)      &&
       (event_table_traits<clean_t<Type>>::has_enabled_count) );
 
 // 6.2.2
@@ -1389,10 +1389,10 @@ concept mergeable_event_table_type =
 // currently tracked by event_table_traits.
 template<typename Type>
 concept extended_event_table_type =
-    ( (event_table_type<Type>) &&
-      (event_table_traits<clean_t<Type>>::has_type_key_count) &&
-      (event_table_traits<clean_t<Type>>::has_stats) &&
-      (event_table_traits<clean_t<Type>>::has_clear_for) &&
+    ( (event_table_type<Type>)                                 &&
+      (event_table_traits<clean_t<Type>>::has_type_key_count)  &&
+      (event_table_traits<clean_t<Type>>::has_stats)           &&
+      (event_table_traits<clean_t<Type>>::has_clear_for)       &&
       (event_table_traits<clean_t<Type>>::has_merge) );
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS

@@ -344,8 +344,8 @@ read_word(
         const char c = _line[_pos];
 
         // an unquoted separator ends the word
-        if ( (c == ' ')  ||
-             (c == '\t') ||
+        if ( (c == ' ')   ||
+             (c == '\t')  ||
              (c == '|') )
         {
             break;
@@ -410,8 +410,8 @@ classify_word(
     }
 
     // a long option: --name  or  --name=value
-    if ( (_raw.size() >= 2) &&
-         (_raw[0] == '-')   &&
+    if ( (_raw.size() >= 2)  &&
+         (_raw[0] == '-')    &&
          (_raw[1] == '-') )
     {
         const std::string            body = _raw.substr(2);

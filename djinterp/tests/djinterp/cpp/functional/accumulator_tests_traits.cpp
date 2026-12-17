@@ -339,11 +339,11 @@ run_traits_tests
 */
 bool run_traits_tests()
 {
-    return ( test_traits_is_accumulator()       &&
-             test_traits_is_boxed_accumulator() &&
-             test_traits_member_detection()     &&
-             test_traits_type_extraction()      &&
-             test_traits_value_aliases()        &&
+    return ( test_traits_is_accumulator()        &&
+             test_traits_is_boxed_accumulator()  &&
+             test_traits_member_detection()      &&
+             test_traits_type_extraction()       &&
+             test_traits_value_aliases()         &&
              test_traits_concepts() );
 }
 

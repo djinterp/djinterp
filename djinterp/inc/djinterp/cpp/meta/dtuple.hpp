@@ -1231,8 +1231,8 @@ struct is_jagged_tuple : std::false_type
 template<typename... Rows>
 struct is_jagged_tuple<std::tuple<Rows...>>
     : std::integral_constant<bool,
-        ( is_2d_tuple<std::tuple<Rows...>>::value &&
-          (sizeof...(Rows) > 1)                   &&
+        ( is_2d_tuple<std::tuple<Rows...>>::value  &&
+          (sizeof...(Rows) > 1)                    &&
           !is_uniform_2d_tuple<std::tuple<Rows...>>::value )>
 {};
 

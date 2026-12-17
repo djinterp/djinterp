@@ -480,9 +480,9 @@ template<typename Payload>
 struct is_file_entry_payload
 {
     static constexpr bool value =
-        ( payload_has_name_offset<Payload>::value &&
-          payload_has_name_length<Payload>::value &&
-          payload_has_type<Payload>::value        &&
+        ( payload_has_name_offset<Payload>::value  &&
+          payload_has_name_length<Payload>::value  &&
+          payload_has_type<Payload>::value         &&
           payload_has_size<Payload>::value );
 };
 

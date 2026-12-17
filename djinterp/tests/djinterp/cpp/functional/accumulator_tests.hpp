@@ -293,15 +293,15 @@ bool run_traits_tests();
 inline
 bool run_all_accumulator_tests()
 {
-    return ( run_primitive_tests()   &&
-             run_reducers_tests()    &&
-             run_statistics_tests()  &&
-             run_positional_tests()  &&
-             run_collectors_tests()  &&
-             run_predicates_tests()  &&
-             run_combinators_tests() &&
-             run_combine_tests()     &&
-             run_boxed_tests()       &&
+    return ( run_primitive_tests()    &&
+             run_reducers_tests()     &&
+             run_statistics_tests()   &&
+             run_positional_tests()   &&
+             run_collectors_tests()   &&
+             run_predicates_tests()   &&
+             run_combinators_tests()  &&
+             run_combine_tests()      &&
+             run_boxed_tests()        &&
              run_traits_tests() );
 }
 

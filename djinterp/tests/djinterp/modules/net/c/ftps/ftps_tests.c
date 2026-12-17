@@ -193,11 +193,11 @@ t_adapter_tls(void)
                         D_NET_OK);
     D_TESTS_FTPS_CHECK( (d_ftp_internal_client_secure(&g_fc.ftp,
                                                       &g_fc.ftp.control) ==
-                         D_FTP_ERROR_TIMED_OUT)     &&
-                        (!g_fc.ftp.control.secured) &&
+                         D_FTP_ERROR_TIMED_OUT)      &&
+                        (!g_fc.ftp.control.secured)  &&
                         (g_ftp_fake.out_len > 0) );
-    D_TESTS_FTPS_CHECK( (fc_tls() == D_TLS_ERROR_TRANSPORT)           &&
-                        (g_fc.ftp.net_error == D_NET_ERROR_TIMED_OUT) &&
+    D_TESTS_FTPS_CHECK( (fc_tls() == D_TLS_ERROR_TRANSPORT)            &&
+                        (g_fc.ftp.net_error == D_NET_ERROR_TIMED_OUT)  &&
                         (g_fc.ftp.control.failure == D_NET_ERROR_TIMED_OUT) );
     d_tests_ftp_fake_on(&g_fc.ftp.control,
                         NULL,
@@ -206,9 +206,9 @@ t_adapter_tls(void)
                         D_NET_OK);
     D_TESTS_FTPS_CHECK( (d_ftp_internal_client_secure(&g_fc.ftp,
                                                       &g_fc.ftp.control) ==
-                         D_FTP_ERROR_TLS)                   &&
-                        (!g_fc.ftp.control.secured)         &&
-                        (fc_tls() == D_TLS_ERROR_TRUNCATED) &&
+                         D_FTP_ERROR_TLS)                    &&
+                        (!g_fc.ftp.control.secured)          &&
+                        (fc_tls() == D_TLS_ERROR_TRUNCATED)  &&
                         (g_fc.ftp.net_error == D_NET_OK) );
     // in force: a read's transport error, then a write's, reach the judgment
     d_tests_ftp_fake_on(&g_fc.ftp.control,
@@ -223,12 +223,12 @@ t_adapter_tls(void)
                                     buf,
                                     sizeof buf,
                                     &n);
-    D_TESTS_FTPS_CHECK( (st == D_FTP_IO_TRANSPORT) &&
+    D_TESTS_FTPS_CHECK( (st == D_FTP_IO_TRANSPORT)  &&
                         (d_ftp_internal_client_failure(&g_fc.ftp,
                                                        &g_fc.ftp.control,
                                                        st,
                                                        D_FTP_ERROR_CLOSED) ==
-                         D_FTP_ERROR_TIMED_OUT)    &&
+                         D_FTP_ERROR_TIMED_OUT)     &&
                         (g_fc.ftp.net_error == D_NET_ERROR_TIMED_OUT) );
     unsecured(&g_fc.ftp.control);
     d_tests_ftp_fake_on(&g_fc.ftp.control,
@@ -242,12 +242,12 @@ t_adapter_tls(void)
                                      &g_fc.ftp.control,
                                      "NOOP\r\n",
                                      6);
-    D_TESTS_FTPS_CHECK( (st == D_FTP_IO_TRUNCATED) &&
+    D_TESTS_FTPS_CHECK( (st == D_FTP_IO_TRUNCATED)  &&
                         (d_ftp_internal_client_failure(&g_fc.ftp,
                                                        &g_fc.ftp.control,
                                                        st,
                                                        D_FTP_ERROR_CLOSED) ==
-                         D_FTP_ERROR_CLOSED)       &&
+                         D_FTP_ERROR_CLOSED)        &&
                         (g_fc.ftp.net_error == D_NET_ERROR_CONNECTION_RESET) );
     unsecured(&g_fc.ftp.control);
     d_tls_context_destroy(&ctx);
@@ -292,7 +292,7 @@ d_tests_ftps(
     loopback = d_tests_ftps_loopback(_suite);
     interop  = d_tests_ftps_interop(_suite);
 
-    return ( (g_failed == before) &&
-             (loopback)           &&
+    return ( (g_failed == before)  &&
+             (loopback)            &&
              (interop) );
 }

@@ -715,19 +715,19 @@ d_tests_mdoc_blocks_broken(void)
                                      D_PARSE_MDOC_OPT_NONE));
     D_TEST_REQUIRE(run.sink.count == 2u);
     D_TEST_REQUIRE( (run.items[0].code ==
-                     (uint16_t)D_PARSE_MDOC_DIAG_UNCLOSED)                &&
+                     (uint16_t)D_PARSE_MDOC_DIAG_UNCLOSED)  &&
                     ((run.items[0].flags &
-                      D_PARSE_DIAG_FLAG_INCOMPLETE) != 0u)                &&
-                    (run.items[0].span.line == 2u)                        &&
+                      D_PARSE_DIAG_FLAG_INCOMPLETE) != 0u)  &&
+                    (run.items[0].span.line == 2u)          &&
                     (run.items[0].span.column == 2u) );
     D_TEST_REQUIRE( (run.items[1].code ==
-                     (uint16_t)D_PARSE_MDOC_DIAG_OPENED)                  &&
+                     (uint16_t)D_PARSE_MDOC_DIAG_OPENED)      &&
                     (run.items[1].severity ==
-                     (uint8_t)D_PARSE_SEVERITY_NOTE)                      &&
+                     (uint8_t)D_PARSE_SEVERITY_NOTE)          &&
                     ((run.items[1].flags &
-                      D_PARSE_DIAG_FLAG_CONTINUATION) != 0u)              &&
-                    (run.items[1].span.line == 1u)                        &&
-                    (run.items[1].span.column == 1u)                      &&
+                      D_PARSE_DIAG_FLAG_CONTINUATION) != 0u)  &&
+                    (run.items[1].span.line == 1u)            &&
+                    (run.items[1].span.column == 1u)          &&
                     (run.items[1].span.length == 11u) );
     D_TEST_REQUIRE(run.reader.warnings == 1u);
     d_tests_mdoc_close(&run);

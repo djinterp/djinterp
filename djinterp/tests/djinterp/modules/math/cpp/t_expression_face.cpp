@@ -164,18 +164,18 @@ namespace
     void
     d_tests_nodes()
     {
-        D_TESTS_EXPECT( (g_quadratic == 18.0) &&
-                        (g_mixed == 1.5) &&
-                        (g_negated == -10.0) &&
-                        (g_abs == 7.0) &&
+        D_TESTS_EXPECT( (g_quadratic == 18.0)  &&
+                        (g_mixed == 1.5)       &&
+                        (g_negated == -10.0)   &&
+                        (g_abs == 7.0)         &&
                         (g_dot == 12.0),
                         "2 x^2 at 3, (x + 1)(2 - y) / (z - t), -(4 x), "
                         "abs(x - 10) and a dot of two vec3s, each a constant "
                         "expression from C++11, scalars lifted on either side "
                         "(S430)");
-        D_TESTS_EXPECT( (g_at[0] == 1.0) && (g_at[1] == 2.0) &&
-                        (g_at[2] == 3.0) && (g_at[3] == 4.0) &&
-                        (g_at[4] == 1.0) && (g_at[5] == 1.0) &&
+        D_TESTS_EXPECT( (g_at[0] == 1.0) && (g_at[1] == 2.0)  &&
+                        (g_at[2] == 3.0) && (g_at[3] == 4.0)  &&
+                        (g_at[4] == 1.0) && (g_at[5] == 1.0)  &&
                         (g_at[6] == 2.0) && (g_at[7] == 3.0),
                         "x, y, z, t at arguments 0 to 3; r and rho at 0, "
                         "theta at 1, phi at 2; constant expressions from "
@@ -190,12 +190,12 @@ namespace
         typedef dm::unary_node<dm::internal::fn_sqrt,
                                dm::variable_node<2> > root_type;
 
-        D_TESTS_EXPECT( (sum_type::arity == 1) &&
-                        (root_type::arity == 3) &&
-                        (dm::constant_node<double>::arity == 0) &&
-                        (dm::is_expression<sum_type>::value) &&
-                        (!dm::is_expression<double>::value) &&
-                        (sizeof(sum_type::value_type) == sizeof(double)) &&
+        D_TESTS_EXPECT( (sum_type::arity == 1)                            &&
+                        (root_type::arity == 3)                           &&
+                        (dm::constant_node<double>::arity == 0)           &&
+                        (dm::is_expression<sum_type>::value)              &&
+                        (!dm::is_expression<double>::value)               &&
+                        (sizeof(sum_type::value_type) == sizeof(double))  &&
                         (sizeof((dv::x + 1)(2.0)) == sizeof(double)),
                         "arity the most arguments a node reads; "
                         "is_expression of nodes alone; x + 1's value a "
@@ -228,9 +228,9 @@ namespace
         {
             const double a = g_args[i];
 
-            sines   = ( (sines) &&
+            sines   = ( (sines)                                           &&
                         (d_tests_same_bits(dm::sin(dv::x)(a),
-                                           d_internal_math_sin_pure(a))) &&
+                                           d_internal_math_sin_pure(a)))  &&
                         (d_tests_same_bits(dm::cos(dv::x)(a),
                                            d_internal_math_cos_pure(a))) );
             tangent = ( (tangent) &&
@@ -241,8 +241,8 @@ namespace
                                            d_internal_math_sqrt_pure(a))) );
         }
 
-        D_TESTS_EXPECT( (sines) &&
-                        (tangent) &&
+        D_TESTS_EXPECT( (sines)    &&
+                        (tangent)  &&
                         (roots),
                         "sin, cos, tan and sqrt the C core's "
                         "d_internal_math_sin_pure, "
@@ -253,18 +253,18 @@ namespace
         const double root = dm::sqrt(dv::x)(1e300);
 
         D_TESTS_EXPECT( (dm::sqrt(dv::x)(std::ldexp(1.0, 998)) ==
-                             std::ldexp(1.0, 499)) &&
-                        (root > (1e150 * (1.0 - DBL_EPSILON))) &&
-                        (root < (1e150 * (1.0 + DBL_EPSILON))) &&
-                        (dm::sqrt(dv::x)(-1.0) != dm::sqrt(dv::x)(-1.0)) &&
+                             std::ldexp(1.0, 499))                        &&
+                        (root > (1e150 * (1.0 - DBL_EPSILON)))            &&
+                        (root < (1e150 * (1.0 + DBL_EPSILON)))            &&
+                        (dm::sqrt(dv::x)(-1.0) != dm::sqrt(dv::x)(-1.0))  &&
                         (d_tests_same_bits(dm::sqrt(dv::x)(-0.0), -0.0)),
                         "sqrt(2^998) 2^499, sqrt(1e300) 1e150 within an ulp "
                         "where it was 7.89e269, sqrt(-1) NaN where it was 0, "
                         "sqrt(-0) -0 (S430)");
-        D_TESTS_EXPECT( (d_tests_same_bits(dm::abs(dv::x)(-0.0), 0.0)) &&
-                        (dm::abs(dv::x)(-2.5) == 2.5) &&
-                        (dm::abs(dv::x)(2.5) == 2.5) &&
-                        (dm::abs(dv::x)(-g_args[0]) == 745.25) &&
+        D_TESTS_EXPECT( (d_tests_same_bits(dm::abs(dv::x)(-0.0), 0.0))  &&
+                        (dm::abs(dv::x)(-2.5) == 2.5)                   &&
+                        (dm::abs(dv::x)(2.5) == 2.5)                    &&
+                        (dm::abs(dv::x)(-g_args[0]) == 745.25)          &&
                         (dm::abs(dv::x)(dm::sqrt(dv::x)(-1.0)) !=
                              dm::abs(dv::x)(dm::sqrt(dv::x)(-1.0))),
                         "abs exact: of -0 +0, of a NaN a NaN (S430)");
@@ -279,9 +279,9 @@ namespace
                                         d_internal_math_exp_pure(g_args[i]))) );
         }
 
-        D_TESTS_EXPECT( (exps) &&
-                        (dm::exp(dv::x)(1.0) == 2.718281828459045) &&
-                        (dm::exp(dv::x)(0.0) == 1.0) &&
+        D_TESTS_EXPECT( (exps)                                      &&
+                        (dm::exp(dv::x)(1.0) == 2.718281828459045)  &&
+                        (dm::exp(dv::x)(0.0) == 1.0)                &&
                         (dm::exp(dv::x)(-745.25) == 0.0),
                         "exp the C core's correctly rounded "
                         "d_internal_math_exp_pure, "
@@ -318,16 +318,16 @@ namespace
         volatile double tan_at = 0.75;
         volatile double one  = 1.0;
 
-        D_TESTS_EXPECT( (d_tests_same_bits(g_sin_c, dm::sin(dv::x)(big))) &&
+        D_TESTS_EXPECT( (d_tests_same_bits(g_sin_c, dm::sin(dv::x)(big)))    &&
                         (d_tests_same_bits(g_cos_c,
-                                           dm::cos(dv::y)(zero, 3.0))) &&
+                                           dm::cos(dv::y)(zero, 3.0)))       &&
                         (d_tests_same_bits(g_tan_c,
-                                           dm::tan(dv::x * 2.0)(tan_at))) &&
+                                           dm::tan(dv::x * 2.0)(tan_at)))    &&
                         (d_tests_same_bits(g_sqrt_c,
                                            dm::sqrt(dv::x + dv::y)(one,
-                                                                   one))) &&
+                                                                   one)))    &&
                         (d_tests_same_bits(g_sqrt_c,
-                                           d_internal_math_sqrt_pure(2.0))) &&
+                                           d_internal_math_sqrt_pure(2.0)))  &&
                         (g_var_c == 3.0),
                         "sin, cos, tan and sqrt constant expressions from "
                         "C++14 with the run time's bits: one answer, where a "

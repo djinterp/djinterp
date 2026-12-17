@@ -1677,8 +1677,8 @@ void example_custom_validator(
                                          (read.peek() ==
                                           std::char_traits<char>::eof()) );
 
-            return ( (whole)                                         &&
-                     (value >= (range->center_point - range->delta)) &&
+            return ( (whole)                                          &&
+                     (value >= (range->center_point - range->delta))  &&
                      (value <= (range->center_point + range->delta)) )
                    ? std::string()
                    : std::string("value not within range");

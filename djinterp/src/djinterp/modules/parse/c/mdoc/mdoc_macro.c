@@ -259,9 +259,9 @@ d_internal_md_close(
     }
 
     // a container of others begins where they do
-    if ( ( (node->type == (uint8_t)D_PARSE_MDOC_NODE_HEAD) ||
-           (node->type == (uint8_t)D_PARSE_MDOC_NODE_BODY) ||
-           (node->type == (uint8_t)D_PARSE_MDOC_NODE_TAIL) ||
+    if ( ( (node->type == (uint8_t)D_PARSE_MDOC_NODE_HEAD)  ||
+           (node->type == (uint8_t)D_PARSE_MDOC_NODE_BODY)  ||
+           (node->type == (uint8_t)D_PARSE_MDOC_NODE_TAIL)  ||
            (node->type == (uint8_t)D_PARSE_MDOC_NODE_CELL) ) &&
          (node->first != NULL) )
     {
@@ -700,8 +700,8 @@ d_internal_md_find(
     for (; node != NULL; node = node->parent)
     {
         // the kind, and the macro where one is asked for, its end yet to come
-        if ( (node->pending == 0u)                         &&
-             (node->type == _type)                         &&
+        if ( (node->pending == 0u)  &&
+             (node->type == _type)  &&
              ( (_macro == (int)D_PARSE_MDOC_MACRO_NONE) ||
                (node->macro == (uint16_t)_macro) ) )
         {
@@ -766,8 +766,8 @@ d_internal_md_unwind(
         struct dj_internal_md_node* node = _p->current;
 
         // an explicit block its own closing macro did not close
-        if ( (node->type == (uint8_t)D_PARSE_MDOC_NODE_BLOCK)       &&
-             (node->scope == (uint8_t)D_INTERNAL_MD_SCOPE_EXPLICIT) &&
+        if ( (node->type == (uint8_t)D_PARSE_MDOC_NODE_BLOCK)        &&
+             (node->scope == (uint8_t)D_INTERNAL_MD_SCOPE_EXPLICIT)  &&
              (node->pending == 0u) )
         {
             const char* const names[2] = {"name", "end"};
@@ -868,10 +868,10 @@ d_internal_md_tail(
                            (uint8_t)D_INTERNAL_MD_SCOPE_LINE);
 
     // .Ec's word, where one follows that calls nothing
-    if ( (tail != NULL)                              &&
-         (_macro == (int)D_PARSE_MDOC_MACRO_EC)      &&
-         (*_index < _p->word_count)                  &&
-         (_p->words[*_index].tab == 0u)              &&
+    if ( (tail != NULL)                          &&
+         (_macro == (int)D_PARSE_MDOC_MACRO_EC)  &&
+         (*_index < _p->word_count)              &&
+         (_p->words[*_index].tab == 0u)          &&
          (d_internal_md_call(_p,
                              &_p->words[*_index]) ==
           (int)D_PARSE_MDOC_MACRO_NONE) )
@@ -930,9 +930,9 @@ d_internal_md_break(
          node = node->parent)
     {
         // an open explicit or partial-implicit block, not an item: broken
-        if ( (node->type == (uint8_t)D_PARSE_MDOC_NODE_BLOCK)          &&
-             (node->pending == 0u)                                     &&
-             (node->macro != (uint16_t)D_PARSE_MDOC_MACRO_IT)          &&
+        if ( (node->type == (uint8_t)D_PARSE_MDOC_NODE_BLOCK)  &&
+             (node->pending == 0u)                             &&
+             (node->macro != (uint16_t)D_PARSE_MDOC_MACRO_IT)  &&
              ( (node->scope == (uint8_t)D_INTERNAL_MD_SCOPE_EXPLICIT) ||
                (node->scope == (uint8_t)D_INTERNAL_MD_SCOPE_LINE) ) )
         {
@@ -1013,9 +1013,9 @@ d_internal_md_head_done(
     // .Sh SYNOPSIS begins the section where .Nm and .Vt begin blocks
     if (block->macro == (uint16_t)D_PARSE_MDOC_MACRO_SH)
     {
-        _p->synopsis = (uint8_t)( (_head->first != NULL)                 &&
-                                  (_head->first == _head->last)          &&
-                                  (_head->first->size == 8u)             &&
+        _p->synopsis = (uint8_t)( (_head->first != NULL)         &&
+                                  (_head->first == _head->last)  &&
+                                  (_head->first->size == 8u)     &&
                                   (memcmp(_head->first->text,
                                           "SYNOPSIS",
                                           8u) == 0) );
@@ -1109,9 +1109,9 @@ d_internal_md_line_end(
 {
     // each node of the line, innermost first, and each pending node a
     // closing one of them lets close
-    while ( (_p->current != _p->document)                                &&
+    while ( (_p->current != _p->document)     &&
             ( (_p->current->scope == (uint8_t)D_INTERNAL_MD_SCOPE_LINE) ||
-              (_p->current->pending != 0u) )                             &&
+              (_p->current->pending != 0u) )  &&
             (_p->failed == 0u) )
     {
         struct dj_internal_md_node* node = _p->current;
@@ -1120,13 +1120,13 @@ d_internal_md_line_end(
                             D_INTERNAL_MD_AT_CHILDREN);
 
         // a full-implicit block's head gives way to its body
-        if ( (node->type == (uint8_t)D_PARSE_MDOC_NODE_HEAD)        &&
-             (_p->current->open != 0u)                              &&
+        if ( (node->type == (uint8_t)D_PARSE_MDOC_NODE_HEAD)  &&
+             (_p->current->open != 0u)                        &&
              (_p->current->scope ==
-              (uint8_t)D_INTERNAL_MD_SCOPE_IMPLICIT)                &&
-             ( (node->macro == (uint16_t)D_PARSE_MDOC_MACRO_SH) ||
-               (node->macro == (uint16_t)D_PARSE_MDOC_MACRO_SS) ||
-               (node->macro == (uint16_t)D_PARSE_MDOC_MACRO_IT) ||
+              (uint8_t)D_INTERNAL_MD_SCOPE_IMPLICIT)          &&
+             ( (node->macro == (uint16_t)D_PARSE_MDOC_MACRO_SH)  ||
+               (node->macro == (uint16_t)D_PARSE_MDOC_MACRO_SS)  ||
+               (node->macro == (uint16_t)D_PARSE_MDOC_MACRO_IT)  ||
                (node->macro == (uint16_t)D_PARSE_MDOC_MACRO_NM) ) )
         {
             d_internal_md_head_done(_p,
@@ -1211,9 +1211,9 @@ d_internal_md_in_columns(
 {
     const struct dj_internal_md_node* node = _p->current;
 
-    return ( (node->type == (uint8_t)D_PARSE_MDOC_NODE_BODY)         &&
-             (node->macro == (uint16_t)D_PARSE_MDOC_MACRO_BL)        &&
-             (node->parent != NULL)                                  &&
+    return ( (node->type == (uint8_t)D_PARSE_MDOC_NODE_BODY)   &&
+             (node->macro == (uint16_t)D_PARSE_MDOC_MACRO_BL)  &&
+             (node->parent != NULL)                            &&
              (node->parent->list == (uint8_t)D_PARSE_MDOC_ARG_COLUMN) );
 }
 
@@ -1235,9 +1235,9 @@ d_internal_md_outside(
     const struct dj_internal_md_node* node = _p->current;
 
     // a list's body other than a column list's, its items closed
-    if ( (node->type == (uint8_t)D_PARSE_MDOC_NODE_BODY)  &&
-         (node->macro == (uint16_t)D_PARSE_MDOC_MACRO_BL) &&
-         (node->parent != NULL)                           &&
+    if ( (node->type == (uint8_t)D_PARSE_MDOC_NODE_BODY)   &&
+         (node->macro == (uint16_t)D_PARSE_MDOC_MACRO_BL)  &&
+         (node->parent != NULL)                            &&
          (node->parent->list != (uint8_t)D_PARSE_MDOC_ARG_COLUMN) )
     {
         const char* const names[2] = {"name", NULL};
@@ -1506,9 +1506,9 @@ d_internal_md_arguments(
         const uint32_t                    size = word->end - word->start;
 
         // a flag: unquoted, a hyphen, a name the macro takes
-        if ( (word->quoted != 0u) ||
-             (word->tab != 0u)    ||
-             (size < 2u)          ||
+        if ( (word->quoted != 0u)  ||
+             (word->tab != 0u)     ||
+             (size < 2u)           ||
              (raw[0] != '-') )
         {
             break;
@@ -1546,8 +1546,8 @@ d_internal_md_arguments(
 
         // -offset and -width take a value
         if ( ( (argument == (int)D_PARSE_MDOC_ARG_OFFSET) ||
-               (argument == (int)D_PARSE_MDOC_ARG_WIDTH) ) &&
-             (*_index < _p->word_count)                    &&
+               (argument == (int)D_PARSE_MDOC_ARG_WIDTH) )  &&
+             (*_index < _p->word_count)                     &&
              (_p->words[*_index].tab == 0u) )
         {
             (void)d_internal_md_word_text(_p,
@@ -1566,9 +1566,9 @@ d_internal_md_arguments(
 
             // the next flag ends the columns
             if ( (value->tab != 0u) ||
-                 ( (value->quoted == 0u) &&
-                   (bytes >= 2u)         &&
-                   (text[0] == '-')      &&
+                 ( (value->quoted == 0u)  &&
+                   (bytes >= 2u)          &&
+                   (text[0] == '-')       &&
                    (d_internal_md_argument_find(_macro,
                                                 text + 1,
                                                 bytes - 1u) !=
@@ -1663,10 +1663,10 @@ d_internal_md_font_word(
 
     return ( (memcmp(word,
                      "Em",
-                     2u) == 0) ||
+                     2u) == 0)  ||
              (memcmp(word,
                      "Li",
-                     2u) == 0) ||
+                     2u) == 0)  ||
              (memcmp(word,
                      "Sy",
                      2u) == 0) );
@@ -1729,10 +1729,10 @@ d_internal_md_explicit_type(
         literal = (uint8_t)( (type == (int)D_PARSE_MDOC_ARG_LITERAL) ||
                              (type == (int)D_PARSE_MDOC_ARG_UNFILLED) );
     }
-    else if ( (macro == (int)D_PARSE_MDOC_MACRO_BF)                &&
+    else if ( (macro == (int)D_PARSE_MDOC_MACRO_BF)  &&
               (d_internal_md_first_of(_set,
                                       D_INTERNAL_MD_FONT_TYPES) ==
-               (int)D_PARSE_MDOC_ARG_NONE)                         &&
+               (int)D_PARSE_MDOC_ARG_NONE)           &&
               (!_fonted) )
     {
         d_internal_md_defaulted(_p,
@@ -2150,10 +2150,10 @@ d_internal_md_item_head(
     uint32_t*                     _index
 )
 {
-    const bool headless = ( (_type == (uint8_t)D_PARSE_MDOC_ARG_BULLET) ||
-                            (_type == (uint8_t)D_PARSE_MDOC_ARG_DASH)   ||
-                            (_type == (uint8_t)D_PARSE_MDOC_ARG_HYPHEN) ||
-                            (_type == (uint8_t)D_PARSE_MDOC_ARG_ENUM)   ||
+    const bool headless = ( (_type == (uint8_t)D_PARSE_MDOC_ARG_BULLET)  ||
+                            (_type == (uint8_t)D_PARSE_MDOC_ARG_DASH)    ||
+                            (_type == (uint8_t)D_PARSE_MDOC_ARG_HYPHEN)  ||
+                            (_type == (uint8_t)D_PARSE_MDOC_ARG_ENUM)    ||
                             (_type == (uint8_t)D_PARSE_MDOC_ARG_ITEM) );
 
     // a headless list's item with words: they are kept, as a head, and said
@@ -2228,9 +2228,9 @@ d_internal_md_item(
                            (int)D_PARSE_MDOC_MACRO_BL);
 
     // .It stands only in a list
-    if ( (list == NULL)                                        ||
-         (list->last == NULL)                                  ||
-         (list->last->type != (uint8_t)D_PARSE_MDOC_NODE_BODY) ||
+    if ( (list == NULL)                                         ||
+         (list->last == NULL)                                   ||
+         (list->last->type != (uint8_t)D_PARSE_MDOC_NODE_BODY)  ||
          (list->last->open == 0u) )
     {
         d_internal_md_warn(_p,
@@ -2345,11 +2345,11 @@ d_internal_md_synopsis_name(
     }
 
     // the head: the words before the first call or delimiter
-    while ( (*_index < _p->word_count)                         &&
-            (_p->words[*_index].tab == 0u)                     &&
+    while ( (*_index < _p->word_count)      &&
+            (_p->words[*_index].tab == 0u)  &&
             (d_internal_md_call(_p,
                                 &_p->words[*_index]) ==
-             (int)D_PARSE_MDOC_MACRO_NONE)                     &&
+             (int)D_PARSE_MDOC_MACRO_NONE)  &&
             (d_internal_md_delim(_p,
                                  &_p->words[*_index]) == 0u) )
     {
@@ -2429,8 +2429,8 @@ d_internal_md_partial_explicit(
         }
 
         // its one word, where one follows that calls nothing
-        if ( (*_index < _p->word_count)       &&
-             (_p->words[*_index].tab == 0u)   &&
+        if ( (*_index < _p->word_count)      &&
+             (_p->words[*_index].tab == 0u)  &&
              (d_internal_md_call(_p,
                                  &_p->words[*_index]) ==
               (int)D_PARSE_MDOC_MACRO_NONE) )
@@ -2768,11 +2768,11 @@ d_internal_md_in_line_ends(
 {
     const struct dj_internal_md_word* word = &_p->words[_index];
 
-    return ( (word->tab != 0u)                                         ||
+    return ( (word->tab != 0u)                   ||
              ( (_run->parsed) &&
                (d_internal_md_call(_p,
                                    word) !=
-                (int)D_PARSE_MDOC_MACRO_NONE) )                        ||
+                (int)D_PARSE_MDOC_MACRO_NONE) )  ||
              ( ( (!_run->literal) ||
                  (_run->macro == (int)D_PARSE_MDOC_MACRO_LK) ) &&
                (d_internal_md_trailing(_p,
@@ -2948,8 +2948,8 @@ d_internal_md_in_line_end(
     }
 
     // a macro of at least one word given none, nor a flag (.An -split)
-    if ( (_run->most == D_INTERNAL_MD_ARGS_SOME) &&
-         (_run->taken == 0)                      &&
+    if ( (_run->most == D_INTERNAL_MD_ARGS_SOME)  &&
+         (_run->taken == 0)                       &&
          (_flags == 0u) )
     {
         d_internal_md_warn(_p,
@@ -3032,8 +3032,8 @@ d_internal_md_in_line(
     }
 
     // each word the macro may take, to what ends its scope
-    while ( (*_index < _p->word_count)          &&
-            (_p->failed == 0u)                  &&
+    while ( (*_index < _p->word_count)  &&
+            (_p->failed == 0u)          &&
             (!d_internal_md_in_line_ends(_p,
                                          &run,
                                          *_index)) )
@@ -3145,8 +3145,8 @@ d_internal_md_macro(
     const bool     first = (_from == 0u);
 
     // .Nm and .Vt, first on a SYNOPSIS line, begin blocks
-    if ( (first)                                  &&
-         (_p->synopsis != 0u)                     &&
+    if ( (first)               &&
+         (_p->synopsis != 0u)  &&
          (_macro == (int)D_PARSE_MDOC_MACRO_NM) )
     {
         d_internal_md_synopsis_name(_p,
@@ -3158,8 +3158,8 @@ d_internal_md_macro(
     }
 
     // .Vt there is a partial-implicit block
-    if ( (first)                                  &&
-         (_p->synopsis != 0u)                     &&
+    if ( (first)               &&
+         (_p->synopsis != 0u)  &&
          (_macro == (int)D_PARSE_MDOC_MACRO_VT) )
     {
         d_internal_md_partial_implicit(_p,
@@ -3265,12 +3265,12 @@ d_internal_md_macro_line(
 
     // a macro in a list's body is outside its items, but .It, a closing
     // macro, and those that print nothing: .Sm, .Tg, .Db
-    if ( (_macro != (int)D_PARSE_MDOC_MACRO_IT)                   &&
+    if ( (_macro != (int)D_PARSE_MDOC_MACRO_IT)  &&
          ((d_parse_mdoc_macro_traits(_macro) &
            D_PARSE_MDOC_TRAIT_CLASS) !=
-          (uint32_t)D_PARSE_MDOC_CLASS_CLOSE)                     &&
-         (_macro != (int)D_PARSE_MDOC_MACRO_SM)                   &&
-         (_macro != (int)D_PARSE_MDOC_MACRO_TG)                   &&
+          (uint32_t)D_PARSE_MDOC_CLASS_CLOSE)    &&
+         (_macro != (int)D_PARSE_MDOC_MACRO_SM)  &&
+         (_macro != (int)D_PARSE_MDOC_MACRO_TG)  &&
          (_macro != (int)D_PARSE_MDOC_MACRO_DB) )
     {
         d_internal_md_outside(_p,
@@ -3278,8 +3278,8 @@ d_internal_md_macro_line(
     }
 
     // a line of a legacy column list implies an item
-    const bool implied = ( (d_internal_md_in_columns(_p))             &&
-                           (_macro != (int)D_PARSE_MDOC_MACRO_IT)     &&
+    const bool implied = ( (d_internal_md_in_columns(_p))          &&
+                           (_macro != (int)D_PARSE_MDOC_MACRO_IT)  &&
                            (_macro != (int)D_PARSE_MDOC_MACRO_EL) );
 
     // the item's block, body and first cell
@@ -3296,8 +3296,8 @@ d_internal_md_macro_line(
     d_internal_md_split(_p,
                         _name_end,
                         ( (implied) ||
-                          ( (_macro == (int)D_PARSE_MDOC_MACRO_IT) &&
-                            (list != NULL)                         &&
+                          ( (_macro == (int)D_PARSE_MDOC_MACRO_IT)  &&
+                            (list != NULL)                          &&
                             (list->list ==
                              (uint8_t)D_PARSE_MDOC_ARG_COLUMN) ) ));
     d_internal_md_macro(_p,
@@ -3520,9 +3520,9 @@ d_internal_md_text_line(
                           "text");
 
     // trailing spaces are dropped, but a space escaped
-    while ( (!literal)                          &&
-            (end > 0u)                          &&
-            (_p->line[end - 1u] == ' ')         &&
+    while ( (!literal)                   &&
+            (end > 0u)                   &&
+            (_p->line[end - 1u] == ' ')  &&
             ( (end < 2u) ||
               (_p->line[end - 2u] != '\\') ) )
     {
@@ -3623,8 +3623,8 @@ d_internal_md_control_line(
     uint32_t end = name;
 
     // the name, to a space or the line's end
-    while ( (end < _p->size)         &&
-            (_p->line[end] != ' ')   &&
+    while ( (end < _p->size)        &&
+            (_p->line[end] != ' ')  &&
             (_p->line[end] != '\t') )
     {
         end += 1u;

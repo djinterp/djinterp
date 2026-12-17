@@ -539,8 +539,8 @@ public:
         DResult<void> committed = base_type::commit();
 
         // causal reads, where the server has Galera
-        if ( (committed) &&
-             (m_galera_sync_on_commit) &&
+        if ( (committed)                &&
+             (m_galera_sync_on_commit)  &&
              (this->is_connected()) )
         {
             committed = this->m_connection->run_layer(

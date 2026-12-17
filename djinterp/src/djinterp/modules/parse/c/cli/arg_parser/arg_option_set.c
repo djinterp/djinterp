@@ -397,8 +397,8 @@ d_arg_option_set_multi_option_policy(
 )
 {
     // nothing to set without an option, nor to change to
-    if ( (!_option)                                                 ||
-         (_option->multi_option_policy == _policy)                  ||
+    if ( (!_option)                                 ||
+         (_option->multi_option_policy == _policy)  ||
          (!d_arg_internal_in_range(_policy,
                                    (int)D_ARG_MULTI_THROW,
                                    (int)D_ARG_MULTI_REVERSE)) )
@@ -407,8 +407,8 @@ d_arg_option_set_multi_option_policy(
     }
 
     // the compatibility case
-    if ( (_option->multi_option_policy == (int)D_ARG_MULTI_THROW)       &&
-         (_option->expected_max == (int)D_ARG_EXPECTED_UNLIMITED)       &&
+    if ( (_option->multi_option_policy == (int)D_ARG_MULTI_THROW)  &&
+         (_option->expected_max == (int)D_ARG_EXPECTED_UNLIMITED)  &&
          (_option->expected_min > 1) )
     {
         _option->expected_max = _option->expected_min;
@@ -1134,8 +1134,8 @@ d_arg_option_set_default_typed(
 )
 {
     // validate the parameters
-    if ( (!_option) ||
-         (!_type)   ||
+    if ( (!_option)  ||
+         (!_type)    ||
          (!_value) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;

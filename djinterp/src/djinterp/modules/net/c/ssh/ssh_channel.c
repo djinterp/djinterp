@@ -245,11 +245,11 @@ d_ssh_channel_open_tcpip(
     struct dj_ssh_channel* _channel
 )
 {
-    if ( (!_session)          ||
-         (!_host)             ||
-         (_host[0] == '\0')   ||
-         (_port == 0)         ||
-         (_port > 65535)      ||
+    if ( (!_session)         ||
+         (!_host)            ||
+         (_host[0] == '\0')  ||
+         (_port == 0)        ||
+         (_port > 65535)     ||
          (!_channel) )
     {
         return D_SSH_ERROR_INVALID_ARGUMENT;
@@ -273,8 +273,8 @@ d_ssh_channel_request_pty(
     unsigned int           _rows
 )
 {
-    if ( (!_channel) ||
-         (!_term)    ||
+    if ( (!_channel)  ||
+         (!_term)     ||
          (_term[0] == '\0') )
     {
         return D_SSH_ERROR_INVALID_ARGUMENT;
@@ -318,8 +318,8 @@ d_ssh_channel_exec(
     const char*            _command
 )
 {
-    if ( (!_channel) ||
-         (!_command) ||
+    if ( (!_channel)  ||
+         (!_command)  ||
          (_command[0] == '\0') )
     {
         return D_SSH_ERROR_INVALID_ARGUMENT;
@@ -340,8 +340,8 @@ d_ssh_channel_subsystem(
     const char*            _name
 )
 {
-    if ( (!_channel) ||
-         (!_name)    ||
+    if ( (!_channel)  ||
+         (!_name)     ||
          (_name[0] == '\0') )
     {
         return D_SSH_ERROR_INVALID_ARGUMENT;
@@ -394,10 +394,10 @@ d_ssh_channel_read(
         *_received = 0;
     }
 
-    if ( (!_channel)        ||
-         (!_buffer)         ||
-         (_capacity == 0)   ||
-         (!_received)       ||
+    if ( (!_channel)       ||
+         (!_buffer)        ||
+         (_capacity == 0)  ||
+         (!_received)      ||
          ( (_stream != D_SSH_STREAM_STDOUT) &&
            (_stream != D_SSH_STREAM_STDERR) ) )
     {
@@ -560,9 +560,9 @@ d_ssh_channel_close(
     struct dj_ssh_session* const session = _channel->session;
 
     // a failed channel, or one whose session is gone, closes without a word
-    if ( (_channel->state == D_SSH_CHANNEL_FAILED) ||
-         (!session)                                ||
-         (!_channel->handle)                       ||
+    if ( (_channel->state == D_SSH_CHANNEL_FAILED)  ||
+         (!session)                                 ||
+         (!_channel->handle)                        ||
          (session->state != D_SSH_STATE_AUTHENTICATED) )
     {
         _channel->state = D_SSH_CHANNEL_CLOSED;
@@ -622,8 +622,8 @@ d_ssh_channel_free(
     }
 
     // the engine's handle freed only while its session's lives
-    if ( (_channel->handle)  &&
-         (_channel->session) &&
+    if ( (_channel->handle)   &&
+         (_channel->session)  &&
          (_channel->session->handle) )
     {
         _channel->session->engine->channel_free(_channel->handle);

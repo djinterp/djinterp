@@ -207,9 +207,9 @@ bool tests_fold_right_acc_type_differs()
             return _acc;
         });
 
-    return ( (out.size() == 3) &&
-             (out[0] == 1)     &&
-             (out[1] == 2)     &&
+    return ( (out.size() == 3)  &&
+             (out[0] == 1)      &&
+             (out[1] == 2)      &&
              (out[2] == 3) );
 }
 
@@ -322,8 +322,8 @@ bool tests_fold_right_matches_left_commutative()
             return _acc + _x;
         });
 
-    return ( (right == 15) &&
-             (left == 15)  &&
+    return ( (right == 15)  &&
+             (left == 15)   &&
              (right == left) );
 }
 

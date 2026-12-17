@@ -264,8 +264,8 @@ d_internal_make_parents(
         const int made = d_internal_make_directory(copy);
 
         // made, or there already; past a drive's `C:` on Windows
-        if ( (made != 0)                      &&
-             (!d_internal_is_directory(copy)) &&
+        if ( (made != 0)                       &&
+             (!d_internal_is_directory(copy))  &&
              ( (at < 2u)              ||
                (copy[at - 1u] != ':') ) )
         {
@@ -352,14 +352,14 @@ d_git_file_write(
                                    _length,
                                    file) == _length) );
     const bool closed  = (fclose(file) == 0);
-    bool       renamed = ( (written) &&
-                           (closed)  &&
+    bool       renamed = ( (written)  &&
+                           (closed)   &&
                            (rename(part,
                                    _path) == 0) );
 
     // a rename that would not replace a file
-    if ( (written) &&
-         (closed)  &&
+    if ( (written)  &&
+         (closed)   &&
          (!renamed) )
     {
         (void)remove(_path);
@@ -524,10 +524,10 @@ d_git_file_read_at(
 {
     FILE* const file = _file;
 
-    return ( (file) &&
+    return ( (file)                      &&
              (_fseeki64(file,
                         (__int64)_offset,
-                        SEEK_SET) == 0) &&
+                        SEEK_SET) == 0)  &&
              (fread(_buffer,
                     1u,
                     _length,
@@ -739,10 +739,10 @@ d_git_file_read_at(
 {
     FILE* const file = _file;
 
-    return ( (file) &&
+    return ( (file)                   &&
              (fseeko(file,
                      (off_t)_offset,
-                     SEEK_SET) == 0) &&
+                     SEEK_SET) == 0)  &&
              (fread(_buffer,
                     1u,
                     _length,

@@ -211,7 +211,7 @@ run_filterable_tests
 */
 bool run_filterable_tests()
 {
-    return ( test_filterable_member_detection() &&
+    return ( test_filterable_member_detection()  &&
              test_filterable_iterable()          &&
              test_filterable_output_capable()    &&
              test_filterable_composite()         &&

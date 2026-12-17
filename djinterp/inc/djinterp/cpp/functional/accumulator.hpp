@@ -490,10 +490,10 @@ template<typename Type>
 struct has_accumulator_typedefs
 {
     static constexpr bool value =
-        ( has_state_type<Type>::value  &&
-          has_input_type<Type>::value  &&
-          has_output_type<Type>::value &&
-          has_step_type<Type>::value   &&
+        ( has_state_type<Type>::value   &&
+          has_input_type<Type>::value   &&
+          has_output_type<Type>::value  &&
+          has_step_type<Type>::value    &&
           has_final_type<Type>::value );
 };
 
@@ -522,10 +522,10 @@ private:
 
 public:
     static constexpr bool value =
-        ( has_accumulator_typedefs<clean_type>::value  &&
-          has_accumulator_interface<clean_type>::value &&
-          has_state_method<clean_type>::value          &&
-          has_step_fn_method<clean_type>::value        &&
+        ( has_accumulator_typedefs<clean_type>::value   &&
+          has_accumulator_interface<clean_type>::value  &&
+          has_state_method<clean_type>::value           &&
+          has_step_fn_method<clean_type>::value         &&
           has_finalize_fn_method<clean_type>::value );
 };
 
@@ -543,11 +543,11 @@ private:
 
 public:
     static constexpr bool value =
-        ( has_input_type<clean_type>::value      &&
-          has_output_type<clean_type>::value     &&
-          has_step_method<clean_type>::value     &&
-          has_finalize_method<clean_type>::value &&
-          has_run_method<clean_type>::value      &&
+        ( has_input_type<clean_type>::value       &&
+          has_output_type<clean_type>::value      &&
+          has_step_method<clean_type>::value      &&
+          has_finalize_method<clean_type>::value  &&
+          has_run_method<clean_type>::value       &&
           !has_state_type<clean_type>::value );
 };
 
@@ -641,8 +641,8 @@ concept accumulator_finalizable = requires(const Type& _acc)
 // contract (typedefs + steppable + finalizable).
 template<typename Type>
 concept accumulator_like =
-    ( accumulator_typedefs<Type>    &&
-      accumulator_steppable<Type>   &&
+    ( accumulator_typedefs<Type>   &&
+      accumulator_steppable<Type>  &&
       accumulator_finalizable<Type> );
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER

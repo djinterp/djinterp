@@ -2158,8 +2158,8 @@ private:
         bool             _is_root
     ) const D_NOEXCEPT
     {
-        if (!_is_root &&
-            !_node->m_terminal.m_present &&
+        if (!_is_root                     &&
+            !_node->m_terminal.m_present  &&
             _node->child_count() < 2u)
         {
             return false;   // a chain that should have been collapsed

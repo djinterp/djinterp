@@ -107,10 +107,10 @@ d_tests_smtp_server_script(
                                  "every reply is exactly as expected",
                                  _suite) && result;
     result =
-        D_TESTS_NET_ASSERT(( (inbox.messages == 1u)             &&
-                             (inbox.recipients == 1u)           &&
+        D_TESTS_NET_ASSERT(( (inbox.messages == 1u)              &&
+                             (inbox.recipients == 1u)            &&
                              (strcmp(inbox.sender,
-                                     "alice@example.org") == 0) &&
+                                     "alice@example.org") == 0)  &&
                              (strcmp(inbox.data,
                                      "Subject: t\r\n\r\n.leading dot\r\n"
                                      "smuggle\r\n.\r\nstill data\r\n") == 0) ),
@@ -315,14 +315,14 @@ d_tests_smtp_long_answer(void)
     config.secure = true;
 
     // EHLO and AUTH, then the answer, past a turn and past the line
-    if ( (peer)                                                     &&
+    if ( (peer)                                                      &&
          (d_tests_net_peer_say(peer,
                                "",
-                               "EHLO c.example\r\nAUTH LOGIN\r\n")) &&
+                               "EHLO c.example\r\nAUTH LOGIN\r\n"))  &&
          (d_tests_net_peer_say_bytes(peer,
                                      "334 VXNlcm5hbWU6\r\n",
                                      answer,
-                                     sizeof(answer)))               &&
+                                     sizeof(answer)))                &&
          (d_tests_net_peer_say(peer,
                                "",
                                "AAAA\r\nQUIT\r\n")) )
@@ -475,25 +475,25 @@ d_tests_smtp_refused_parts(
     return ( (d_smtp_server_session(NULL,
                                     &config,
                                     &handler) ==
-              D_SMTP_ERROR_INVALID_ARGUMENT)                         &&
+              D_SMTP_ERROR_INVALID_ARGUMENT)                          &&
              (d_smtp_server_session(&broken,
                                     &config,
                                     &handler) ==
-              D_SMTP_ERROR_INVALID_ARGUMENT)                         &&
+              D_SMTP_ERROR_INVALID_ARGUMENT)                          &&
              (d_smtp_server_session(&_peer->base,
                                     NULL,
                                     &handler) ==
-              D_SMTP_ERROR_INVALID_ARGUMENT)                         &&
+              D_SMTP_ERROR_INVALID_ARGUMENT)                          &&
              (d_smtp_server_session(&_peer->base,
                                     &config,
                                     NULL) ==
-              D_SMTP_ERROR_INVALID_ARGUMENT)                         &&
+              D_SMTP_ERROR_INVALID_ARGUMENT)                          &&
              (strcmp(config.domain,
-                     "localhost") == 0)                              &&
-             (config.max_message_size == D_SMTP_SERVER_MESSAGE_MAX)  &&
-             (config.max_recipients == D_SMTP_SERVER_RECIPIENTS_MAX) &&
-             (config.tls == NULL)                                    &&
-             (handler.auth == NULL)                                  &&
+                     "localhost") == 0)                               &&
+             (config.max_message_size == D_SMTP_SERVER_MESSAGE_MAX)   &&
+             (config.max_recipients == D_SMTP_SERVER_RECIPIENTS_MAX)  &&
+             (config.tls == NULL)                                     &&
+             (handler.auth == NULL)                                   &&
              (_peer->sent == 0u) );
 }
 
@@ -639,11 +639,11 @@ d_tests_smtp_server_contexts(
     const bool taken = ( (d_tests_smtp_serve(&peer->base,
                                              &config,
                                              &inbox,
-                                             false) == D_SMTP_OK)  &&
+                                             false) == D_SMTP_OK)   &&
                          (d_tests_net_peer_sent(
                               peer,
                               "220 localhost ESMTP ready\r\n"
-                              "221 2.0.0 Closing connection\r\n")) &&
+                              "221 2.0.0 Closing connection\r\n"))  &&
                          (toys[0].creates == 0) );
 
     result = D_TESTS_NET_ASSERT(refused,
@@ -752,9 +752,9 @@ d_tests_smtp_protocol_mid_sasl(void)
     return ( (d_tests_smtp_serve(&mock.base,
                                  &config,
                                  &inbox,
-                                 true) == D_SMTP_ERROR_PROTOCOL) &&
+                                 true) == D_SMTP_ERROR_PROTOCOL)  &&
              (strstr(output,
-                     "334 VXNlcm5hbWU6\r\n") != NULL)            &&
+                     "334 VXNlcm5hbWU6\r\n") != NULL)             &&
              (strstr(output,
                      "501") == NULL) );
 }

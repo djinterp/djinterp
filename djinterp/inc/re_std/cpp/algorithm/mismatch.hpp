@@ -143,8 +143,8 @@ mismatch(
     InputIt2 _last2
 )
 {
-    while ( (_first1 != _last1) &&
-            (_first2 != _last2) &&
+    while ( (_first1 != _last1)  &&
+            (_first2 != _last2)  &&
             (*_first1 == *_first2) )
     {
         ++_first1;
@@ -174,8 +174,8 @@ mismatch(
     BinaryPred _pred
 )
 {
-    while ( (_first1 != _last1) &&
-            (_first2 != _last2) &&
+    while ( (_first1 != _last1)  &&
+            (_first2 != _last2)  &&
             _pred(*_first1, *_first2) )
     {
         ++_first1;

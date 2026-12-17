@@ -168,9 +168,9 @@ d_internal_operator(
             return true;
         }
         else if ( (next == '=') &&
-                  ( (byte == ':') ||
-                    (byte == '+') ||
-                    (byte == '?') ||
+                  ( (byte == ':')  ||
+                    (byte == '+')  ||
+                    (byte == '?')  ||
                     (byte == '!') ) )
         {
             *_name_end = (name_end == D_MAKE_NONE) ? at : name_end;
@@ -182,8 +182,8 @@ d_internal_operator(
         else if (byte == ':')
         {
             // only `::=` of the colons is an operator
-            if ( (next != ':') ||
-                 (at + 2u >= _end) ||
+            if ( (next != ':')      ||
+                 (at + 2u >= _end)  ||
                  (_text[at + 2u] != '=') )
             {
                 return false;
@@ -277,11 +277,11 @@ d_internal_assignment(
         if ( (d_make_is_word(_text,
                              at,
                              word,
-                             "export")) ||
+                             "export"))    ||
              (d_make_is_word(_text,
                              at,
                              word,
-                             "override")) ||
+                             "override"))  ||
              (d_make_is_word(_text,
                              at,
                              word,
@@ -364,10 +364,10 @@ d_internal_assigned(
     if ( (d_make_is_word(_gnu->text,
                          _parts->name.start,
                          _parts->name.end,
-                         ".RECIPEPREFIX")) &&
-         (_gnu->text[_parts->separator.end - 1u] == '=') &&
+                         ".RECIPEPREFIX"))                 &&
+         (_gnu->text[_parts->separator.end - 1u] == '=')   &&
          ( (op == 1u) ||
-           (_gnu->text[_parts->separator.start] == ':') ) &&
+           (_gnu->text[_parts->separator.start] == ':') )  &&
          (d_make_find(_gnu->text,
                       value.start,
                       value.end,
@@ -600,15 +600,15 @@ d_internal_is_if(
     return ( (d_make_is_word(_text,
                              _start,
                              _end,
-                             "ifdef"))  ||
+                             "ifdef"))   ||
              (d_make_is_word(_text,
                              _start,
                              _end,
-                             "ifndef")) ||
+                             "ifndef"))  ||
              (d_make_is_word(_text,
                              _start,
                              _end,
-                             "ifeq"))   ||
+                             "ifeq"))    ||
              (d_make_is_word(_text,
                              _start,
                              _end,
@@ -748,10 +748,10 @@ d_internal_recipe(
 
     // the flags after the prefix
     while ( (flags < _line->end) &&
-            ( (text[flags] == '@') ||
-              (text[flags] == '-') ||
-              (text[flags] == '+') ||
-              (text[flags] == ' ') ||
+            ( (text[flags] == '@')  ||
+              (text[flags] == '-')  ||
+              (text[flags] == '+')  ||
+              (text[flags] == ' ')  ||
               (text[flags] == '\t') ) )
     {
         flags++;
@@ -1098,11 +1098,11 @@ d_internal_directive_kind(
     // a table of the directives, by kind
     if ( (d_internal_is_if(_text,
                            start,
-                           end)) ||
+                           end))   ||
          (d_make_is_word(_text,
                          start,
                          end,
-                         "else")) ||
+                         "else"))  ||
          (d_make_is_word(_text,
                          start,
                          end,
@@ -1113,11 +1113,11 @@ d_internal_directive_kind(
     else if ( (d_make_is_word(_text,
                               start,
                               end,
-                              "include")) ||
+                              "include"))   ||
               (d_make_is_word(_text,
                               start,
                               end,
-                              "-include")) ||
+                              "-include"))  ||
               (d_make_is_word(_text,
                               start,
                               end,
@@ -1128,19 +1128,19 @@ d_internal_directive_kind(
     else if ( (d_make_is_word(_text,
                               start,
                               end,
-                              "export")) ||
+                              "export"))    ||
               (d_make_is_word(_text,
                               start,
                               end,
-                              "unexport")) ||
+                              "unexport"))  ||
               (d_make_is_word(_text,
                               start,
                               end,
-                              "vpath")) ||
+                              "vpath"))     ||
               (d_make_is_word(_text,
                               start,
                               end,
-                              "load")) ||
+                              "load"))      ||
               (d_make_is_word(_text,
                               start,
                               end,
@@ -1283,8 +1283,8 @@ d_internal_line(
                                      comment);
 
         // a conditional is counted; the others end a rule
-        if ( (index != D_MAKE_NONE) &&
-             (kind == D_MAKE_CONDITIONAL) &&
+        if ( (index != D_MAKE_NONE)        &&
+             (kind == D_MAKE_CONDITIONAL)  &&
              (!d_internal_conditional(_gnu,
                                       index)) )
         {
@@ -1358,8 +1358,8 @@ d_make_read_gnu(
             read = d_internal_define_line(&gnu,
                                           line);
         }
-        else if ( (gnu.in_rule) &&
-                  (line->start < line->end) &&
+        else if ( (gnu.in_rule)              &&
+                  (line->start < line->end)  &&
                   (gnu.text[line->start] == gnu.prefix) )
         {
             read = d_internal_recipe(&gnu,

@@ -782,8 +782,8 @@ d_internal_math_wide_any_below(
     }
 
     // the low bits of the next
-    return ( (part != 0u) &&
-             (whole < _n) &&
+    return ( (part != 0u)  &&
+             (whole < _n)  &&
              (((dj_math_umax)_x[whole] &
                (((dj_math_umax)1 << part) - 1u)) != 0u) );
 }
@@ -1597,8 +1597,8 @@ d_math_wide_to_text(
         // the highest group stops at its own highest digit
         for (k = 0u; k < D_INTERNAL_MATH_WIDE_TEN_DIGITS; ++k)
         {
-            if ( (n == 0u) &&
-                 (group == 0u) &&
+            if ( (n == 0u)      &&
+                 (group == 0u)  &&
                  (k > 0u) )
             {
                 break;

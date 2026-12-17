@@ -102,8 +102,8 @@ void d_internal_tests_fs_common_backend_name(
     name = d_file_backend_name();
     D_FS_CHECK(_suite, name != NULL);
     D_FS_CHECK(_suite,
-               d_internal_tests_fs_name_is(name, "native") ||
-               d_internal_tests_fs_name_is(name, "posix")  ||
+               d_internal_tests_fs_name_is(name, "native")  ||
+               d_internal_tests_fs_name_is(name, "posix")   ||
                d_internal_tests_fs_name_is(name, "stdc"));
 }
 

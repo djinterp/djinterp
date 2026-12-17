@@ -429,9 +429,9 @@ d_tests_pdf_w_write(
 
     if ( (!d_pdf_builtin_init(&backend,
                               &context,
-                              &options))  ||
+                              &options))   ||
          (!d_pdf_document_init(&doc,
-                               &backend)) ||
+                               &backend))  ||
          (!d_pdf_document_open(&doc)) )
     {
         return NULL;
@@ -727,23 +727,23 @@ d_tests_pdf_writer_table(void)
     D_TESTS_PDF_W_CHECK(backend.size == sizeof(struct dj_pdf_backend));
     D_TESTS_PDF_W_CHECK(backend.context == &context);
     D_TESTS_PDF_W_CHECK(backend.owns_context == 0);
-    D_TESTS_PDF_W_CHECK( (backend.begin_document) &&
-                         (backend.end_document)   &&
-                         (backend.begin_page)     &&
-                         (backend.end_page)       &&
-                         (backend.draw_text)      &&
-                         (backend.draw_line)      &&
-                         (backend.draw_rect)      &&
-                         (backend.set_metadata)   &&
-                         (backend.capabilities)   &&
-                         (backend.save)           &&
-                         (backend.save_state)     &&
-                         (backend.restore_state)  &&
-                         (backend.destroy)        &&
-                         (backend.save_to)        &&
-                         (backend.draw_path)      &&
-                         (backend.draw_image)     &&
-                         (backend.set_compression) &&
+    D_TESTS_PDF_W_CHECK( (backend.begin_document)   &&
+                         (backend.end_document)     &&
+                         (backend.begin_page)       &&
+                         (backend.end_page)         &&
+                         (backend.draw_text)        &&
+                         (backend.draw_line)        &&
+                         (backend.draw_rect)        &&
+                         (backend.set_metadata)     &&
+                         (backend.capabilities)     &&
+                         (backend.save)             &&
+                         (backend.save_state)       &&
+                         (backend.restore_state)    &&
+                         (backend.destroy)          &&
+                         (backend.save_to)          &&
+                         (backend.draw_path)        &&
+                         (backend.draw_image)       &&
+                         (backend.set_compression)  &&
                          (backend.set_compression_level) );
     D_TESTS_PDF_W_CHECK(context.options.compression ==
                         (int32_t)D_PDF_COMPRESSION_BY_DEFAULT);
@@ -948,14 +948,14 @@ d_tests_pdf_writer_raw(void)
                                         0);
     D_TESTS_PDF_W_CHECK(backend.capabilities(&context,
                                              &caps));
-    D_TESTS_PDF_W_CHECK( (caps.text == 1)            &&
-                         (caps.vector_graphics == 1) &&
-                         (caps.metadata == 1)        &&
-                         (caps.images == 1)          &&
-                         (caps.custom_fonts == 0)    &&
-                         (caps.outlines == 0)        &&
-                         (caps.annotations == 0)     &&
-                         (caps.encryption == 0)      &&
+    D_TESTS_PDF_W_CHECK( (caps.text == 1)             &&
+                         (caps.vector_graphics == 1)  &&
+                         (caps.metadata == 1)         &&
+                         (caps.images == 1)           &&
+                         (caps.custom_fonts == 0)     &&
+                         (caps.outlines == 0)         &&
+                         (caps.annotations == 0)      &&
+                         (caps.encryption == 0)       &&
                          (caps.compression == 0) );
     D_TESTS_PDF_W_CHECK(!backend.capabilities(&context,
                                               NULL));
@@ -984,8 +984,8 @@ d_tests_pdf_writer_raw(void)
         (void)d_ostream_close(&os);
         d_tests_pdf_w_mask(sink,
                            d_ostream_fixed_length(&fixed));
-        D_TESTS_PDF_W_CHECK( (raw)                                      &&
-                             (d_ostream_fixed_length(&fixed) == length) &&
+        D_TESTS_PDF_W_CHECK( (raw)                                       &&
+                             (d_ostream_fixed_length(&fixed) == length)  &&
                              (memcmp(sink,
                                      raw,
                                      length) == 0) );
@@ -1153,12 +1153,12 @@ d_tests_pdf_writer_document(void)
     D_TESTS_PDF_W_CHECK(d_pdf_builtin_write(&context,
                                             &pdf,
                                             &n));
-    D_TESTS_PDF_W_CHECK( (pdf)                                  &&
-                         (pdf[n] == '\0')                       &&
+    D_TESTS_PDF_W_CHECK( (pdf)                                   &&
+                         (pdf[n] == '\0')                        &&
                          (strstr(pdf,
-                                 "/Kids [5 0 R ] /Count 1 >>")) &&
+                                 "/Kids [5 0 R ] /Count 1 >>"))  &&
                          (strstr(pdf,
-                                 "/MediaBox [0 0 612 792]"))    &&
+                                 "/MediaBox [0 0 612 792]"))     &&
                          (strstr(pdf,
                                  "<< /Length 0 >>\nstream\nendstream")) );
     free(pdf);
@@ -1222,13 +1222,13 @@ d_tests_pdf_writer_document(void)
                               "<< /Producer (djinterp pdf) /Author "
                               "(b) /Title (\\(t\\)) /Keywords (k) "
                               "/CreationDate (D:")) );
-    D_TESTS_PDF_W_CHECK( (pdf)                               &&
+    D_TESTS_PDF_W_CHECK( (pdf)                                &&
                          (strstr(pdf,
-                                 "/F1 4 0 R /F2 5 0 R >>"))  &&
+                                 "/F1 4 0 R /F2 5 0 R >>"))   &&
                          (strstr(pdf,
-                                 "/BaseFont /Courier "))     &&
+                                 "/BaseFont /Courier "))      &&
                          (strstr(pdf,
-                                 "/BaseFont /Times-Roman ")) &&
+                                 "/BaseFont /Times-Roman "))  &&
                          (!strstr(pdf,
                                   "/F3 ")) );
     D_TESTS_PDF_W_CHECK( (pdf) &&
@@ -1236,9 +1236,9 @@ d_tests_pdf_writer_document(void)
                               pdf,
                               "BT\n/F2 9 Tf\n0 0 0 rg\n1 0 0 1 1 2 "
                               "Tm\n(\\351t\\351) Tj\nET\n")) );
-    D_TESTS_PDF_W_CHECK( (pdf)                            &&
+    D_TESTS_PDF_W_CHECK( (pdf)                             &&
                          (strstr(pdf,
-                                 "q\n1 2 3 4 re n\nQ\n")) &&
+                                 "q\n1 2 3 4 re n\nQ\n"))  &&
                          (strstr(pdf,
                                  "/MediaBox [0 0 100 50.5]")) );
     free(pdf);
@@ -1335,9 +1335,9 @@ d_tests_pdf_writer_refusals(void)
     D_TESTS_PDF_W_CHECK(!backend.set_metadata(&context,
                                               NULL,
                                               "v"));
-    D_TESTS_PDF_W_CHECK( (context.page_count == 1u)  &&
-                         (context.pages != NULL)     &&
-                         (context.image_count == 0u) &&
+    D_TESTS_PDF_W_CHECK( (context.page_count == 1u)   &&
+                         (context.pages != NULL)      &&
+                         (context.image_count == 0u)  &&
                          (context.meta_count == 0u) );
 
     // a table from before draw_path and draw_image
@@ -1469,8 +1469,8 @@ d_tests_pdf_writer_output(void)
                            got);
         d_tests_pdf_w_mask(bytes,
                            length);
-        D_TESTS_PDF_W_CHECK( (bytes)         &&
-                             (got == length) &&
+        D_TESTS_PDF_W_CHECK( (bytes)          &&
+                             (got == length)  &&
                              (memcmp(back,
                                      bytes,
                                      length) == 0) );

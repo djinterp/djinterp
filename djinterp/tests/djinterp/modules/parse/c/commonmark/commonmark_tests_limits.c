@@ -146,8 +146,8 @@ d_tests_commonmark_limits_storage(void)
                                        NULL);
 
     // each event, more storage offered after each, and refused
-    while ( (kind == (int)D_PARSE_COMMONMARK_EVENT_ENTER) ||
-            (kind == (int)D_PARSE_COMMONMARK_EVENT_EXIT)  ||
+    while ( (kind == (int)D_PARSE_COMMONMARK_EVENT_ENTER)  ||
+            (kind == (int)D_PARSE_COMMONMARK_EVENT_EXIT)   ||
             (kind == (int)D_PARSE_COMMONMARK_EVENT_LEAF) )
     {
         d_parse_commonmark_reader_storage(&run.reader,
@@ -174,9 +174,9 @@ d_tests_commonmark_limits_storage(void)
                    (int)D_PARSE_COMMONMARK_EVENT_ERROR);
     const struct dj_parse_diagnostic* d = d_parse_diag_at(&run.sink,
                                                           0u);
-    D_TEST_REQUIRE( (d != NULL)                                            &&
-                    (d->code == (uint16_t)D_PARSE_COMMONMARK_DIAG_STORAGE) &&
-                    (d->severity == (uint8_t)D_PARSE_SEVERITY_FATAL)       &&
+    D_TEST_REQUIRE( (d != NULL)                                             &&
+                    (d->code == (uint16_t)D_PARSE_COMMONMARK_DIAG_STORAGE)  &&
+                    (d->severity == (uint8_t)D_PARSE_SEVERITY_FATAL)        &&
                     (run.reader.errors == 1u) );
     d_tests_commonmark_close(&run);
 

@@ -227,9 +227,9 @@ bool type_traits_tests_cpp20()
         is_bounded_array<int[]>::value == false,
         "is_bounded_array<int[]> -> false");
     record_assertion(verdict,
-        ( is_bounded_array<int>::value == false &&
-          is_bounded_array<int*>::value == false &&
-          is_bounded_array<int&>::value == false &&
+        ( is_bounded_array<int>::value == false   &&
+          is_bounded_array<int*>::value == false  &&
+          is_bounded_array<int&>::value == false  &&
           is_bounded_array<std::vector<int>>::value == false ),
         "is_bounded_array: non-array types -> false");
 

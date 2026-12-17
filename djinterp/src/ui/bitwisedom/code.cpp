@@ -148,22 +148,22 @@ void refresh(
         // the comment state the next line begins in
         for (std::size_t i = start; i + 1 < end; ++i)
         {
-            if ( (!comment) &&
-                 (text[i] == '/') &&
+            if ( (!comment)        &&
+                 (text[i] == '/')  &&
                  (text[i + 1] == '/') )
             {
                 break;
             }
 
-            if ( (!comment) &&
-                 (text[i] == '/') &&
+            if ( (!comment)        &&
+                 (text[i] == '/')  &&
                  (text[i + 1] == '*') )
             {
                 comment = true;
                 ++i;
             }
-            else if ( (comment) &&
-                      (text[i] == '*') &&
+            else if ( (comment)         &&
+                      (text[i] == '*')  &&
                       (text[i + 1] == '/') )
             {
                 comment = false;
@@ -256,8 +256,8 @@ void paint_line(
 
         const char each = _line[at];
 
-        if ( (each == '/') &&
-             (at + 1 < _line.size()) &&
+        if ( (each == '/')            &&
+             (at + 1 < _line.size())  &&
              (_line[at + 1] == '/') )
         {
             flush();
@@ -266,8 +266,8 @@ void paint_line(
             break;
         }
 
-        if ( (each == '/') &&
-             (at + 1 < _line.size()) &&
+        if ( (each == '/')            &&
+             (at + 1 < _line.size())  &&
              (_line[at + 1] == '*') )
         {
             flush();
@@ -659,9 +659,9 @@ void draw_definitions(
                          top + line - 2.0f * std::max(1.0f, ui_scale()),
                          red);
 
-                if ( (mouse.y >= top) &&
-                     (mouse.y < top + line) &&
-                     (frame.Contains(mouse)) &&
+                if ( (mouse.y >= top)         &&
+                     (mouse.y < top + line)   &&
+                     (frame.Contains(mouse))  &&
                      (!ImGui::IsMouseDown(ImGuiMouseButton_Left)) )
                 {
                     noted_tip(found->second);
@@ -706,16 +706,16 @@ void draw_definitions(
             ++number;
             const std::size_t first = line.find_first_not_of(" \t\r");
             // A '#' inside a block comment is not a directive.
-            const bool directive = !block_comment &&
+            const bool directive = !block_comment  &&
                 ((first != std::string::npos && line[first] == '#') ||
                  continuation);
             continuation = directive && line.find_last_not_of(" \t\r") !=
-                           std::string::npos &&
+                           std::string::npos       &&
                            line[line.find_last_not_of(" \t\r")] == '\\';
-            const bool comment = block_comment ||
+            const bool comment = block_comment     ||
                 (first != std::string::npos &&
-                  (line.compare(first, 2, "//") == 0 ||
-                   line.compare(first, 2, "/*") == 0 ||
+                  (line.compare(first, 2, "//") == 0  ||
+                   line.compare(first, 2, "/*") == 0  ||
                    line.compare(first, 1, "*") == 0));
             if (line.find("/*") != std::string::npos) block_comment = true;
             if (line.find("*/") != std::string::npos) block_comment = false;

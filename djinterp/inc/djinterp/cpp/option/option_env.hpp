@@ -963,10 +963,10 @@ public:
                                                                 &first,
                                                                 1u);
 
-        m_had = ( (layers != static_cast<std::size_t>(-1)) &&
-                  (layers >= 1u)                           &&
-                  (first.frame == m_env)                   &&
-                  (first.scope == m_scope)                 &&
+        m_had = ( (layers != static_cast<std::size_t>(-1))  &&
+                  (layers >= 1u)                            &&
+                  (first.frame == m_env)                    &&
+                  (first.scope == m_scope)                  &&
                   (first.value.source ==
                    static_cast<int32_t>(D_OPTION_ENV_SOURCE_OVERRIDE)) );
 

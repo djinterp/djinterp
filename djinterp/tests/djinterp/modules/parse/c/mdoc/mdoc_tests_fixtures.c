@@ -195,8 +195,8 @@ d_tests_mdoc_find(
         const struct dj_parse_mdoc_event* e = &_run->events[i];
 
         // the node, entered or whole
-        if ( (e->node == (uint8_t)_node)                          &&
-             (e->macro == (uint16_t)_macro)                       &&
+        if ( (e->node == (uint8_t)_node)     &&
+             (e->macro == (uint16_t)_macro)  &&
              (e->kind != (uint8_t)D_PARSE_MDOC_EVENT_EXIT) )
         {
             return i;
@@ -224,8 +224,8 @@ d_tests_mdoc_word(
         const struct dj_parse_mdoc_event* e = &_run->events[i];
 
         // a text of these bytes
-        if ( (e->node == (uint8_t)D_PARSE_MDOC_NODE_TEXT) &&
-             (e->size == size)                            &&
+        if ( (e->node == (uint8_t)D_PARSE_MDOC_NODE_TEXT)  &&
+             (e->size == size)                             &&
              (memcmp(e->text,
                      _text,
                      size) == 0) )
@@ -631,9 +631,9 @@ d_internal_span_in(
     size_t                      _size
 )
 {
-    return ( (_span->offset <= _size)                         &&
-             (_span->length <= _size - _span->offset)         &&
-             (_span->line >= 1u)                              &&
+    return ( (_span->offset <= _size)                  &&
+             (_span->length <= _size - _span->offset)  &&
+             (_span->line >= 1u)                       &&
              (_span->column >= 1u) );
 }
 
@@ -766,12 +766,12 @@ d_tests_mdoc_well_formed(
     }
 
     // the end with nothing open, and the end again after it
-    ok = ( (ok)                                         &&
-           (kind == (int)D_PARSE_MDOC_EVENT_END)        &&
-           (count == 0u)                                &&
+    ok = ( (ok)                                   &&
+           (kind == (int)D_PARSE_MDOC_EVENT_END)  &&
+           (count == 0u)                          &&
            (d_parse_mdoc_next(&reader,
                               &e) ==
-            (int)D_PARSE_MDOC_EVENT_END)                &&
+            (int)D_PARSE_MDOC_EVENT_END)          &&
            (d_parse_mdoc_next(&reader,
                               &e) ==
             (int)D_PARSE_MDOC_EVENT_END) );
@@ -852,17 +852,17 @@ d_internal_node_is(
         return false;
     }
 
-    return ( (_e->kind == (uint8_t)_kind)                     &&
-             (_e->node == n->type)                            &&
-             (_e->macro == n->macro)                          &&
-             (_e->argument == n->argument)                    &&
-             (_e->flags == n->flags)                          &&
-             (_e->depth == _depth)                            &&
-             (_e->span.offset == n->span.offset)              &&
-             (_e->span.length == n->span.length)              &&
-             (_e->span.line == n->span.line)                  &&
-             (_e->span.column == n->span.column)              &&
-             (_e->size == size)                               &&
+    return ( (_e->kind == (uint8_t)_kind)         &&
+             (_e->node == n->type)                &&
+             (_e->macro == n->macro)              &&
+             (_e->argument == n->argument)        &&
+             (_e->flags == n->flags)              &&
+             (_e->depth == _depth)                &&
+             (_e->span.offset == n->span.offset)  &&
+             (_e->span.length == n->span.length)  &&
+             (_e->span.line == n->span.line)      &&
+             (_e->span.column == n->span.column)  &&
+             (_e->size == size)                   &&
              ( (size == 0u) ||
                (memcmp(_e->text,
                        text,

@@ -185,8 +185,8 @@ bool dtuple_tests_access_all()
             std::is_same<decltype(cat2), std::tuple<int, char, double>>::value,
             "tuple_concat: two inputs concatenated");
         record_assertion(verdict,
-            ( (std::get<0>(cat2) == 1)   &&
-              (std::get<1>(cat2) == 'a') &&
+            ( (std::get<0>(cat2) == 1)    &&
+              (std::get<1>(cat2) == 'a')  &&
               (std::get<2>(cat2) == 2.5) ),
             "tuple_concat: two inputs preserve values");
     }

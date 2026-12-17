@@ -176,11 +176,11 @@ D_NAMESPACE(concepts)
     // are involved in any operation).
     template<typename T>
     concept trivial_value_type =
-        ( trivially_default_constructible<T> &&
-          trivially_copy_constructible<T>    &&
-          trivially_move_constructible<T>    &&
-          trivially_copy_assignable<T>       &&
-          trivially_move_assignable<T>       &&
+        ( trivially_default_constructible<T>  &&
+          trivially_copy_constructible<T>     &&
+          trivially_move_constructible<T>     &&
+          trivially_copy_assignable<T>        &&
+          trivially_move_assignable<T>        &&
           trivially_destructible<T> );
 
     //==========================================================================
@@ -209,9 +209,9 @@ D_NAMESPACE(concepts)
     // LessThanComparable).
     template<typename T>
     concept sortable_element =
-        ( move_constructible<T>    &&
-          move_assignable<T>       &&
-          swappable<T>             &&
+        ( move_constructible<T>  &&
+          move_assignable<T>     &&
+          swappable<T>           &&
           less_than_comparable<T> );
 
     // regular_value

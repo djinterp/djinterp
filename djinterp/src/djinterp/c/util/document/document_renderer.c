@@ -245,9 +245,9 @@ d_doc_render_key_value(
     size_t  length = 0u;
     int32_t ok     = 0;
 
-    if ( (!d_doc_renderer_is_valid(_renderer)) ||
+    if ( (!d_doc_renderer_is_valid(_renderer))   ||
          (!d_internal_doc_text_ok(_key,
-                                  _key_length)) ||
+                                  _key_length))  ||
          (!d_internal_doc_text_ok(_value,
                                   _value_length)) )
     {
@@ -1206,15 +1206,15 @@ d_internal_doc_plain_table_column(
     if ( (!d_internal_doc_plain_room(&plain->headers,
                                      &capacity_a,
                                      plain->columns,
-                                     sizeof(*plain->headers))) ||
+                                     sizeof(*plain->headers)))  ||
          (!d_internal_doc_plain_room(&plain->aligns,
                                      &capacity_b,
                                      plain->columns,
-                                     sizeof(*plain->aligns))) ||
+                                     sizeof(*plain->aligns)))   ||
          (!d_internal_doc_plain_room(&plain->hints,
                                      &plain->columns_capacity,
                                      plain->columns,
-                                     sizeof(*plain->hints))) ||
+                                     sizeof(*plain->hints)))    ||
          (!d_internal_doc_plain_hold(&plain->headers[plain->columns],
                                      _header,
                                      _length)) )
@@ -1363,10 +1363,10 @@ d_internal_doc_plain_pad(
 
     return ( (d_internal_doc_plain_run(_plain,
                                        ' ',
-                                       left)) &&
+                                       left))     &&
              (d_internal_doc_plain_put(_plain,
                                        _text,
-                                       _length)) &&
+                                       _length))  &&
              (d_internal_doc_plain_run(_plain,
                                        ' ',
                                        pad - left)) ) ? 1 : 0;

@@ -64,8 +64,8 @@
                                                // D_ENV_LANG_C_STANDARD
 // DTest, when the leaf builds the harness as a suite (T_DSTDINT_DTEST); after
 // the header under test, so the header is read as a standalone build reads it
-#if ( (defined(T_DSTDINT_DTEST)) &&                                           \
-      (!defined(T_DSTDINT_FREESTANDING)) )
+#if ( defined(T_DSTDINT_DTEST) &&                                             \
+      !defined(T_DSTDINT_FREESTANDING) )
     #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // C face
 #endif
 
@@ -73,15 +73,15 @@
 // platform's <stdint.h> with them, as wasi-libc's do, an ISO strict C++98
 // build is handed families whose types it cannot spell, and every use of one
 // below would be an error the header could not have prevented. Said once
-#if ( (!defined(T_DSTDINT_FREESTANDING))                            &&        \
-      (RE_STD_STDINT_BACKEND == RE_STD_CFG_STDINT_BACKEND_OWN)      &&        \
-      ( ( (defined(INT64_MAX))       &&                                       \
-          (RE_STD_INTERNAL_STDINT_64_OK == 0) )      ||                       \
-        ( (defined(INT_LEAST64_MAX)) &&                                       \
-          (RE_STD_INTERNAL_STDINT_LEAST64_OK == 0) ) ||                       \
-        ( (defined(INTPTR_MAX))      &&                                       \
-          (RE_STD_INTERNAL_STDINT_PTR_OK == 0) )     ||                       \
-        ( (defined(INTMAX_MAX))      &&                                       \
+#if ( !defined(T_DSTDINT_FREESTANDING)                          &&            \
+      (RE_STD_STDINT_BACKEND == RE_STD_CFG_STDINT_BACKEND_OWN)  &&            \
+      ( ( defined(INT64_MAX)       &&                                         \
+          (RE_STD_INTERNAL_STDINT_64_OK == 0) )       ||                      \
+        ( defined(INT_LEAST64_MAX) &&                                         \
+          (RE_STD_INTERNAL_STDINT_LEAST64_OK == 0) )  ||                      \
+        ( defined(INTPTR_MAX)      &&                                         \
+          (RE_STD_INTERNAL_STDINT_PTR_OK == 0) )      ||                      \
+        ( defined(INTMAX_MAX)      &&                                         \
           (RE_STD_INTERNAL_STDINT_MAX_OK == 0) ) ) )
     #error "t_dstdint.c: <stdio.h> declared types this build cannot spell"
 #endif
@@ -452,23 +452,23 @@ static const char t_families[] =
 #ifdef INT_FAST64_MAX
     " fast64"
 #endif
-#if ( (defined(SIZE_MAX)) &&                                                  \
+#if ( defined(SIZE_MAX) &&                                                    \
       (T_OTHER_SIZE == 1) )
     " SIZE_MAX"
 #endif
-#if ( (defined(PTRDIFF_MAX)) &&                                               \
+#if ( defined(PTRDIFF_MAX) &&                                                 \
       (T_OTHER_PTRDIFF == 1) )
     " PTRDIFF_*"
 #endif
-#if ( (defined(WCHAR_MAX)) &&                                                 \
+#if ( defined(WCHAR_MAX) &&                                                   \
       (T_OTHER_WCHAR == 1) )
     " WCHAR_*"
 #endif
-#if ( (defined(WINT_MAX)) &&                                                  \
+#if ( defined(WINT_MAX) &&                                                    \
       (T_OTHER_WINT == 1) )
     " WINT_*"
 #endif
-#if ( (defined(SIG_ATOMIC_MAX)) &&                                            \
+#if ( defined(SIG_ATOMIC_MAX) &&                                              \
       (T_OTHER_SIG_ATOMIC == 1) )
     " SIG_ATOMIC_*"
 #endif
@@ -485,7 +485,7 @@ t_exact(void)
     T_PRINTF(8, int8_t, uint8_t, INT8_MIN, INT8_MAX, UINT8_MAX);
 
     #if ( (T_SCANF_8 == 1) &&                                                 \
-          (defined(SCNd8)) )
+          defined(SCNd8) )
         T_SCANF(8, int8_t, uint8_t, INT8_MIN, INT8_MAX, UINT8_MAX);
     #endif
 #endif  // INT8_MAX
@@ -520,7 +520,7 @@ t_least(void)
              INT_LEAST8_MIN, INT_LEAST8_MAX, UINT_LEAST8_MAX);
 
     #if ( (T_SCANF_8 == 1) &&                                                 \
-          (defined(SCNdLEAST8)) )
+          defined(SCNdLEAST8) )
         T_SCANF(LEAST8, int_least8_t, uint_least8_t,
                 INT_LEAST8_MIN, INT_LEAST8_MAX, UINT_LEAST8_MAX);
     #endif
@@ -591,7 +591,7 @@ t_fast(void)
              INT_FAST8_MIN, INT_FAST8_MAX, UINT_FAST8_MAX);
 
     #if ( (T_SCANF_8 == 1) &&                                                 \
-          (defined(SCNdFAST8)) )
+          defined(SCNdFAST8) )
         T_SCANF(FAST8, int_fast8_t, uint_fast8_t,
                 INT_FAST8_MIN, INT_FAST8_MAX, UINT_FAST8_MAX);
     #endif
@@ -743,9 +743,9 @@ dialect of Microsoft's runtime, which has no `hh`. Where the header's formats
 are C's, as in a freestanding build (dstdint.h, 6.2.1), they are held to C's
 dialect, which GCC names gnu_printf and gnu_scanf.
 */
-#if ( (defined(__MINGW32__))                   &&                             \
-      (defined(__GNUC__))                      &&                             \
-      (!defined(__clang__))                    &&                             \
+#if ( defined(__MINGW32__)  &&                                                \
+      defined(__GNUC__)     &&                                                \
+      !defined(__clang__)   &&                                                \
       (RE_STD_INTERNAL_STDINT_MS_STDIO == 0) )
     #define T_FORMAT_PRINTF gnu_printf
     #define T_FORMAT_SCANF  gnu_scanf
@@ -808,7 +808,7 @@ t_formats(void)
 {
 #ifdef INT8_MAX
     #if ( (T_SCANF_8 == 1) &&                                                 \
-          (defined(SCNd8)) )
+          defined(SCNd8) )
         T_FORMATS(8, int8_t, uint8_t);
     #else
         T_PRINTF_FORMATS(8, int8_t, uint8_t);
@@ -829,7 +829,7 @@ t_formats(void)
 
 #ifdef INT_LEAST8_MAX
     #if ( (T_SCANF_8 == 1) &&                                                 \
-          (defined(SCNdLEAST8)) )
+          defined(SCNdLEAST8) )
         T_FORMATS(LEAST8, int_least8_t, uint_least8_t);
     #else
         T_PRINTF_FORMATS(LEAST8, int_least8_t, uint_least8_t);
@@ -858,7 +858,7 @@ t_formats(void)
 
 #ifdef INT_FAST8_MAX
     #if ( (T_SCANF_8 == 1) &&                                                 \
-          (defined(SCNdFAST8)) )
+          defined(SCNdFAST8) )
         T_FORMATS(FAST8, int_fast8_t, uint_fast8_t);
     #else
         T_PRINTF_FORMATS(FAST8, int_fast8_t, uint_fast8_t);

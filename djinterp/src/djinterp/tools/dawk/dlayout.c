@@ -771,11 +771,11 @@ d_layout_table_repair(
         const uint32_t line_number = d_node_at(_tree,
                                                rows[row].node)->line;
 
-        ok = ( (line_number != 0) &&
+        ok = ( (line_number != 0)                &&
                (d_edit_read_line(_path,
                                  line_number,
                                  line,
-                                 sizeof(line))) &&
+                                 sizeof(line)))  &&
                (d_internal_rebuild(_tree,
                                    &rows[row],
                                    start,

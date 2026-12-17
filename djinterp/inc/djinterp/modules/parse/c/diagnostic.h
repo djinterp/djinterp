@@ -1096,8 +1096,8 @@ d_parse_diag_at(
 )
 {
     // reject a missing sink, an unstored index, or storage that was never set
-    if ( (!_sink)                ||
-         (!_sink->items)         ||
+    if ( (!_sink)         ||
+         (!_sink->items)  ||
          (_index >= _sink->count) )
     {
         return NULL;
@@ -1124,10 +1124,10 @@ d_parse_diag_message(
 {
     // reject a missing sink, a missing record, an absent or truncated message,
     // and an offset that does not point into the live part of the arena
-    if ( (!_sink)                                    ||
-         (!_diag)                                    ||
-         (!_sink->text)                              ||
-         (_diag->message == D_PARSE_DIAG_NO_MESSAGE) ||
+    if ( (!_sink)                                     ||
+         (!_diag)                                     ||
+         (!_sink->text)                               ||
+         (_diag->message == D_PARSE_DIAG_NO_MESSAGE)  ||
          (_diag->message >= _sink->text_used) )
     {
         return "";
@@ -1152,8 +1152,8 @@ d_parse_diag_tally(
 )
 {
     // reject a missing sink or a severity outside the enum
-    if ( (!_sink)              ||
-         (_severity < 0)       ||
+    if ( (!_sink)         ||
+         (_severity < 0)  ||
          (_severity >= D_PARSE_SEVERITY_COUNT) )
     {
         return 0u;

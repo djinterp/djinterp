@@ -39,8 +39,8 @@ d_tests_array_s_new(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "`d_array_s_new` creates array with correct fields",
-                       ( (arr != NULL) &&
-                         (arr->count == 0) &&
+                       ( (arr != NULL)      &&
+                         (arr->count == 0)  &&
                          (arr->element_size == sizeof(int)) ),
                        "`d_array_s_new` failed");
 
@@ -115,8 +115,8 @@ d_tests_array_s_new_from_arr(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "`d_array_s_new_from_arr` creates array correctly",
-                       ( (arr != NULL) &&
-                         (arr->count == 5) &&
+                       ( (arr != NULL)      &&
+                         (arr->count == 5)  &&
                          (arr->element_size == sizeof(int)) ),
                        "`d_array_s_new_from_arr` failed");
 
@@ -153,8 +153,8 @@ d_tests_array_s_new_from_args(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "`d_array_s_new_from_args` creates array correctly",
-                       ( (arr != NULL) &&
-                         (arr->count == 5) &&
+                       ( (arr != NULL)      &&
+                         (arr->count == 5)  &&
                          (arr->element_size == sizeof(int)) ),
                        "`d_array_s_new_from_args` failed");
 
@@ -199,8 +199,8 @@ d_tests_array_s_new_copy(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "`d_array_s_new_copy` creates copy correctly",
-                       ( (copy != NULL) &&
-                         (copy->count == 5) &&
+                       ( (copy != NULL)      &&
+                         (copy->count == 5)  &&
                          (copy->element_size == sizeof(int)) ),
                        "`d_array_s_new_copy` failed");
 
@@ -250,8 +250,8 @@ d_tests_array_s_new_copy_through_reverse_full(
         D_TEST_CHECK_MSG(
             _suite,
             "`d_array_s_new_copy_through_reverse` creates reversed copy",
-            ( (copy != NULL) &&
-              (int_elements[0] == 5) &&
+            ( (copy != NULL)          &&
+              (int_elements[0] == 5)  &&
               (int_elements[4] == 1) ),
             "`d_array_s_new_copy_through_reverse` failed");
 
@@ -300,8 +300,8 @@ d_tests_array_s_new_copy_through(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "`d_array_s_new_copy_through` creates range copy",
-                       ( (copy != NULL) &&
-                         (copy->count == 3) &&
+                       ( (copy != NULL)      &&
+                         (copy->count == 3)  &&
                          (int_elements[0] == 2) ),
                        "`d_array_s_new_copy_through` failed");
 
@@ -351,8 +351,8 @@ d_tests_array_s_new_copy_through_reverse(
         D_TEST_CHECK_MSG(
             _suite,
             "`d_array_s_new_copy_through_reverse` creates reversed range",
-            ( (copy != NULL) &&
-              (copy->count == 3) &&
+            ( (copy != NULL)      &&
+              (copy->count == 3)  &&
               (int_elements[0] == 4) ),
             "`d_array_s_new_copy_through_reverse` failed");
 
@@ -387,8 +387,8 @@ d_tests_array_s_new_fill(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_s_new_fill` creates filled array",
-                                    ( (arr != NULL) &&
-                                      (arr->count == 5) &&
+                                    ( (arr != NULL)      &&
+                                      (arr->count == 5)  &&
                                       (int_elements[0] == 42) ),
                                     "`d_array_s_new_fill` failed");
 

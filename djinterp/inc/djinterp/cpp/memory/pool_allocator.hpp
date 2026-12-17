@@ -207,8 +207,8 @@ public:
                       _align);
         }
 
-        if ( (m_ready) &&
-             (_bytes <= ::d_pool_slot_size(&m_pool)) &&
+        if ( (m_ready)                                &&
+             (_bytes <= ::d_pool_slot_size(&m_pool))  &&
              (_align <= ::d_pool_slot_align(&m_pool)) )
         {
             return ::d_pool_acquire(&m_pool);

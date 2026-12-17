@@ -3989,8 +3989,8 @@ d_tests_arg_option_to_list(
     }
 
     // `{}` and the marker: `{}` alone
-    if ( (marked)                       &&
-         (_count == 2u)                 &&
+    if ( (marked)        &&
+         (_count == 2u)  &&
          ( (_values[1].length == 0u) ||
            (d_tests_arg_option_is(_values[1],
                                   "%%")) ) )

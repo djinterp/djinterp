@@ -309,11 +309,11 @@ d_tests_graph_traverse_reach(void)
                                     D_CONTAINER_STATUS_OK));
     D_TEST_REQUIRE(count == 4u);
     D_TEST_REQUIRE( (d_graph_vertex_equal(out[0],
-                                          v[2])) &&
+                                          v[2]))  &&
                     (d_graph_vertex_equal(out[1],
-                                          v[1])) &&
+                                          v[1]))  &&
                     (d_graph_vertex_equal(out[2],
-                                          v[3])) &&
+                                          v[3]))  &&
                     (d_graph_vertex_equal(out[3],
                                           v[4])) );
     D_TEST_REQUIRE(d_tests_graph_is(d_graph_reachable(graph,

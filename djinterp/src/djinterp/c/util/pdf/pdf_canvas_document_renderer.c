@@ -275,8 +275,8 @@ d_internal_pdf_doc_hex_color(
     int digits[6];  // filled below
     int i = 0;
 
-    if ( (_text == NULL) ||
-         (strlen(_text) != 7u) ||
+    if ( (_text == NULL)        ||
+         (strlen(_text) != 7u)  ||
          (_text[0] != '#') )
     {
         return;
@@ -370,17 +370,17 @@ d_internal_pdf_doc_family(
     if (font[0] != '\0')
     {
         mono  = ( (strcmp(font,
-                          "mono") == 0) ||
+                          "mono") == 0)       ||
                   (strcmp(font,
-                          "monospace") == 0) ||
+                          "monospace") == 0)  ||
                   (strcmp(font,
-                          "Courier") == 0) ||
+                          "Courier") == 0)    ||
                   (strcmp(font,
                           "courier") == 0) );
         serif = ( (strcmp(font,
-                          "serif") == 0) ||
+                          "serif") == 0)  ||
                   (strcmp(font,
-                          "Times") == 0) ||
+                          "Times") == 0)  ||
                   (strcmp(font,
                           "times") == 0) );
     }
@@ -533,8 +533,8 @@ d_internal_pdf_doc_cell_format(
     struct dj_pdf_color               color;  // filled where it is read
     const char*                       hint   = NULL;
 
-    if ( (pdf->zebra) &&
-         (!header) &&
+    if ( (pdf->zebra)  &&
+         (!header)     &&
          ((_row % 2u) == 0u) )
     {
         format.has_fill = 1;
@@ -1306,8 +1306,8 @@ d_pdf_canvas_document_renderer_init_on(
     struct dj_pdf_canvas*                   _canvas
 )
 {
-    if ( (_pdf == NULL) ||
-         (_renderer == NULL) ||
+    if ( (_pdf == NULL)       ||
+         (_renderer == NULL)  ||
          (_canvas == NULL) )
     {
         return 0;
@@ -1409,8 +1409,8 @@ d_pdf_canvas_document_renderer_register_style(
     size_t length = 0u;
     char*  name   = NULL;
 
-    if ( (_pdf == NULL) ||
-         (_name == NULL) ||
+    if ( (_pdf == NULL)   ||
+         (_name == NULL)  ||
          (_style == NULL) )
     {
         return 0;

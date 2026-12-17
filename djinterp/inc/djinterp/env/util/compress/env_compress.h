@@ -222,9 +222,9 @@ TABLE OF CONTENTS
 //   feature: detect if zlib-ng is available, in either its native (<zlib-ng.h>,
 // zng_ prefixed) or compat (masquerades as zlib) configuration.
 #ifndef D_ENV_COMPRESSION_HAVE_ZLIBNG
-    #if ( (D_INTERNAL_ENV_COMPRESSION_PROBE(<zlib-ng.h>)) ||                   \
-          (defined(ZLIBNG_VERSION))                   ||                       \
-          (defined(ZLIBNG_VER_STRING)) )
+    #if ( (D_INTERNAL_ENV_COMPRESSION_PROBE(<zlib-ng.h>))  ||                  \
+          defined(ZLIBNG_VERSION)                          ||                  \
+          defined(ZLIBNG_VER_STRING) )
         #define D_ENV_COMPRESSION_HAVE_ZLIBNG       1
     #else
         #define D_ENV_COMPRESSION_HAVE_ZLIBNG       0
@@ -485,9 +485,9 @@ TABLE OF CONTENTS
 //   feature: detect Apple's libcompression (<compress.h>), which provides
 // LZFSE, LZ4, raw DEFLATE (ZLIB), and LZMA. ships on macOS 10.11+ and iOS 9+.
 #ifndef D_ENV_COMPRESSION_HAVE_APPLE_LIBCOMPRESSION
-    #if ( (defined(D_ENV_OS_ID))                    &&                         \
-          ( (D_ENV_OS_ID == D_ENV_OS_FLAG_MACOS) ||                            \
-            (D_ENV_OS_ID == D_ENV_OS_FLAG_IOS)   ||                            \
+    #if ( defined(D_ENV_OS_ID)                      &&                         \
+          ( (D_ENV_OS_ID == D_ENV_OS_FLAG_MACOS)  ||                           \
+            (D_ENV_OS_ID == D_ENV_OS_FLAG_IOS)    ||                           \
             (D_ENV_OS_ID == D_ENV_OS_FLAG_APPLE) )  &&                         \
           (D_INTERNAL_ENV_COMPRESSION_PROBE(<compress.h>)) )
         #define D_ENV_COMPRESSION_HAVE_APPLE_LIBCOMPRESSION 1
@@ -503,8 +503,8 @@ TABLE OF CONTENTS
 // note: MSZIP is a DEFLATE variant but is not interchangeable with RFC 1952
 // gzip, so this flag is not folded into the gzip roll-up below.
 #ifndef D_ENV_COMPRESSION_HAVE_WIN_COMPRESSION_API
-    #if ( (defined(D_ENV_OS_ID))             &&                                \
-          (D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)) &&                                \
+    #if ( defined(D_ENV_OS_ID)                &&                               \
+          (D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID))  &&                               \
           (D_INTERNAL_ENV_COMPRESSION_PROBE(<compressapi.h>)) )
         #define D_ENV_COMPRESSION_HAVE_WIN_COMPRESSION_API 1
     #else
@@ -531,9 +531,9 @@ TABLE OF CONTENTS
 //   feature: 1 if a raw-DEFLATE provider is available (zlib, zlib-ng, miniz,
 // or libdeflate). DEFLATE underpins gzip, zlib streams, and zip "deflate".
 #define D_ENV_COMPRESSION_HAVE_DEFLATE                                         \
-    ( D_ENV_COMPRESSION_HAVE_ZLIB       ||                                     \
-      D_ENV_COMPRESSION_HAVE_ZLIBNG     ||                                     \
-      D_ENV_COMPRESSION_HAVE_MINIZ      ||                                     \
+    ( D_ENV_COMPRESSION_HAVE_ZLIB    ||                                        \
+      D_ENV_COMPRESSION_HAVE_ZLIBNG  ||                                        \
+      D_ENV_COMPRESSION_HAVE_MINIZ   ||                                        \
       D_ENV_COMPRESSION_HAVE_LIBDEFLATE )
 
 // 5.1.2
@@ -568,12 +568,12 @@ TABLE OF CONTENTS
 // D_ENV_COMPRESSION_HAVE_ANY
 //   feature: 1 if at least one compression codec library was detected.
 #define D_ENV_COMPRESSION_HAVE_ANY                                             \
-    ( D_ENV_COMPRESSION_HAVE_DEFLATE       ||                                  \
-      D_ENV_COMPRESSION_HAVE_BZIP2         ||                                  \
-      D_ENV_COMPRESSION_HAVE_LZMA          ||                                  \
-      D_ENV_COMPRESSION_HAVE_ZSTD          ||                                  \
-      D_ENV_COMPRESSION_HAVE_LZ4           ||                                  \
-      D_ENV_COMPRESSION_HAVE_BROTLI_ENCODE ||                                  \
+    ( D_ENV_COMPRESSION_HAVE_DEFLATE        ||                                 \
+      D_ENV_COMPRESSION_HAVE_BZIP2          ||                                 \
+      D_ENV_COMPRESSION_HAVE_LZMA           ||                                 \
+      D_ENV_COMPRESSION_HAVE_ZSTD           ||                                 \
+      D_ENV_COMPRESSION_HAVE_LZ4            ||                                 \
+      D_ENV_COMPRESSION_HAVE_BROTLI_ENCODE  ||                                 \
       D_ENV_COMPRESSION_HAVE_BROTLI_DECODE )
 
 

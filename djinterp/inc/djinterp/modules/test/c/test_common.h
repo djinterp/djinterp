@@ -218,9 +218,9 @@ typedef D_CFG_TEST_STATUS_TYPE dj_test_status;
 D_STATIC_ASSERT(((dj_test_status)-1) < 0,
                 "dj_test_status: D_CFG_TEST_STATUS_TYPE must name a SIGNED "
                 "integer type - d_test_status_is_valid rejects on `< 0`");
-D_STATIC_ASSERT(( (sizeof(dj_test_status) == 1) ||
-                  (sizeof(dj_test_status) == 2) ||
-                  (sizeof(dj_test_status) == 4) ||
+D_STATIC_ASSERT(( (sizeof(dj_test_status) == 1)  ||
+                  (sizeof(dj_test_status) == 2)  ||
+                  (sizeof(dj_test_status) == 4)  ||
                   (sizeof(dj_test_status) == 8) ),
                 "dj_test_status: width must be 1, 2, 4 or 8 bytes");
 
@@ -244,9 +244,9 @@ typedef D_CFG_TEST_TYPE_ID_TYPE dj_test_type_id;
 D_STATIC_ASSERT(((dj_test_type_id)-1) < 0,
                 "dj_test_type_id: D_CFG_TEST_TYPE_ID_TYPE must name a "
                 "SIGNED integer type");
-D_STATIC_ASSERT(( (sizeof(dj_test_type_id) == 1) ||
-                  (sizeof(dj_test_type_id) == 2) ||
-                  (sizeof(dj_test_type_id) == 4) ||
+D_STATIC_ASSERT(( (sizeof(dj_test_type_id) == 1)  ||
+                  (sizeof(dj_test_type_id) == 2)  ||
+                  (sizeof(dj_test_type_id) == 4)  ||
                   (sizeof(dj_test_type_id) == 8) ),
                 "dj_test_type_id: width must be 1, 2, 4 or 8 bytes");
 
@@ -264,9 +264,9 @@ typedef D_CFG_TEST_CALLABLE_ID_TYPE dj_test_callable_id;
 D_STATIC_ASSERT(((dj_test_callable_id)-1) > 0,
                 "dj_test_callable_id: D_CFG_TEST_CALLABLE_ID_TYPE must "
                 "name an unsigned integer type");
-D_STATIC_ASSERT(( (sizeof(dj_test_callable_id) == 1) ||
-                  (sizeof(dj_test_callable_id) == 2) ||
-                  (sizeof(dj_test_callable_id) == 4) ||
+D_STATIC_ASSERT(( (sizeof(dj_test_callable_id) == 1)  ||
+                  (sizeof(dj_test_callable_id) == 2)  ||
+                  (sizeof(dj_test_callable_id) == 4)  ||
                   (sizeof(dj_test_callable_id) == 8) ),
                 "dj_test_callable_id: width must be 1, 2, 4 or 8 bytes");
 

@@ -185,8 +185,8 @@ template<typename T>
 struct is_fully_constructible
 {
     static constexpr bool value =
-        ( std::is_default_constructible<T>::value &&
-          std::is_copy_constructible<T>::value    &&
+        ( std::is_default_constructible<T>::value  &&
+          std::is_copy_constructible<T>::value     &&
           std::is_move_constructible<T>::value );
 };
 
@@ -209,9 +209,9 @@ template<typename T>
 struct is_value_type
 {
     static constexpr bool value =
-        ( std::is_default_constructible<T>::value &&
-          std::is_copy_constructible<T>::value    &&
-          std::is_move_constructible<T>::value    &&
+        ( std::is_default_constructible<T>::value  &&
+          std::is_copy_constructible<T>::value     &&
+          std::is_move_constructible<T>::value     &&
           std::is_copy_assignable<T>::value        &&
           std::is_move_assignable<T>::value        &&
           std::is_destructible<T>::value );

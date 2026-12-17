@@ -518,9 +518,9 @@ d_internal_complex_finite_f(
     struct dj_complex_f _z
 )
 {
-    return ( (_z.part[0] == _z.part[0]) &&
-             (_z.part[1] == _z.part[1]) &&
-             (!d_internal_complex_is_inf_f(_z.part[0])) &&
+    return ( (_z.part[0] == _z.part[0])                  &&
+             (_z.part[1] == _z.part[1])                  &&
+             (!d_internal_complex_is_inf_f(_z.part[0]))  &&
              (!d_internal_complex_is_inf_f(_z.part[1])) );
 }
 
@@ -549,9 +549,9 @@ d_internal_complex_mul_finite_f(
 {
     // within the safe range, or a zero operand: the parts as they are
     if ( ( (d_internal_complex_safe_f(_z)) &&
-           (d_internal_complex_safe_f(_w)) ) ||
+           (d_internal_complex_safe_f(_w)) )  ||
          ( (_z.part[0] == (float)0) &&
-           (_z.part[1] == (float)0) ) ||
+           (_z.part[1] == (float)0) )         ||
          ( (_w.part[0] == (float)0) &&
            (_w.part[1] == (float)0) ) )
     {
@@ -728,9 +728,9 @@ d_complex_mul_f(
         }
 
         // an infinite operand: its parts boxed, the other's NaNs as 0s
-        if ( (d_internal_complex_is_inf_f(a)) ||
-             (d_internal_complex_is_inf_f(b)) ||
-             (d_internal_complex_is_inf_f(c)) ||
+        if ( (d_internal_complex_is_inf_f(a))  ||
+             (d_internal_complex_is_inf_f(b))  ||
+             (d_internal_complex_is_inf_f(c))  ||
              (d_internal_complex_is_inf_f(d)) )
         {
             const bool z_inf = ( (d_internal_complex_is_inf_f(a)) ||
@@ -842,8 +842,8 @@ d_complex_div_f(
                           (_w.part[1] == (float)0) );
 
     // finite operands, _w not 0: the scaled quotient
-    if ( (d_internal_complex_finite_f(_z)) &&
-         (d_internal_complex_finite_f(_w)) &&
+    if ( (d_internal_complex_finite_f(_z))  &&
+         (d_internal_complex_finite_f(_w))  &&
          (!w_zero) )
     {
         return d_internal_complex_div_finite_f(_z, _w);
@@ -1401,9 +1401,9 @@ d_internal_complex_finite_dbl(
     struct dj_complex_dbl _z
 )
 {
-    return ( (_z.part[0] == _z.part[0]) &&
-             (_z.part[1] == _z.part[1]) &&
-             (!d_internal_complex_is_inf_dbl(_z.part[0])) &&
+    return ( (_z.part[0] == _z.part[0])                    &&
+             (_z.part[1] == _z.part[1])                    &&
+             (!d_internal_complex_is_inf_dbl(_z.part[0]))  &&
              (!d_internal_complex_is_inf_dbl(_z.part[1])) );
 }
 
@@ -1432,9 +1432,9 @@ d_internal_complex_mul_finite_dbl(
 {
     // within the safe range, or a zero operand: the parts as they are
     if ( ( (d_internal_complex_safe_dbl(_z)) &&
-           (d_internal_complex_safe_dbl(_w)) ) ||
+           (d_internal_complex_safe_dbl(_w)) )  ||
          ( (_z.part[0] == (double)0) &&
-           (_z.part[1] == (double)0) ) ||
+           (_z.part[1] == (double)0) )          ||
          ( (_w.part[0] == (double)0) &&
            (_w.part[1] == (double)0) ) )
     {
@@ -1613,9 +1613,9 @@ d_complex_mul_dbl(
         }
 
         // an infinite operand: its parts boxed, the other's NaNs as 0s
-        if ( (d_internal_complex_is_inf_dbl(a)) ||
-             (d_internal_complex_is_inf_dbl(b)) ||
-             (d_internal_complex_is_inf_dbl(c)) ||
+        if ( (d_internal_complex_is_inf_dbl(a))  ||
+             (d_internal_complex_is_inf_dbl(b))  ||
+             (d_internal_complex_is_inf_dbl(c))  ||
              (d_internal_complex_is_inf_dbl(d)) )
         {
             const bool z_inf = ( (d_internal_complex_is_inf_dbl(a)) ||
@@ -1727,8 +1727,8 @@ d_complex_div_dbl(
                           (_w.part[1] == (double)0) );
 
     // finite operands, _w not 0: the scaled quotient
-    if ( (d_internal_complex_finite_dbl(_z)) &&
-         (d_internal_complex_finite_dbl(_w)) &&
+    if ( (d_internal_complex_finite_dbl(_z))  &&
+         (d_internal_complex_finite_dbl(_w))  &&
          (!w_zero) )
     {
         return d_internal_complex_div_finite_dbl(_z, _w);
@@ -2208,9 +2208,9 @@ d_internal_complex_finite_ldbl(
     struct dj_complex_ldbl _z
 )
 {
-    return ( (_z.part[0] == _z.part[0]) &&
-             (_z.part[1] == _z.part[1]) &&
-             (!d_internal_complex_is_inf_ldbl(_z.part[0])) &&
+    return ( (_z.part[0] == _z.part[0])                     &&
+             (_z.part[1] == _z.part[1])                     &&
+             (!d_internal_complex_is_inf_ldbl(_z.part[0]))  &&
              (!d_internal_complex_is_inf_ldbl(_z.part[1])) );
 }
 
@@ -2239,9 +2239,9 @@ d_internal_complex_mul_finite_ldbl(
 {
     // within the safe range, or a zero operand: the parts as they are
     if ( ( (d_internal_complex_safe_ldbl(_z)) &&
-           (d_internal_complex_safe_ldbl(_w)) ) ||
+           (d_internal_complex_safe_ldbl(_w)) )  ||
          ( (_z.part[0] == (long double)0) &&
-           (_z.part[1] == (long double)0) ) ||
+           (_z.part[1] == (long double)0) )      ||
          ( (_w.part[0] == (long double)0) &&
            (_w.part[1] == (long double)0) ) )
     {
@@ -2421,9 +2421,9 @@ d_complex_mul_ldbl(
         }
 
         // an infinite operand: its parts boxed, the other's NaNs as 0s
-        if ( (d_internal_complex_is_inf_ldbl(a)) ||
-             (d_internal_complex_is_inf_ldbl(b)) ||
-             (d_internal_complex_is_inf_ldbl(c)) ||
+        if ( (d_internal_complex_is_inf_ldbl(a))  ||
+             (d_internal_complex_is_inf_ldbl(b))  ||
+             (d_internal_complex_is_inf_ldbl(c))  ||
              (d_internal_complex_is_inf_ldbl(d)) )
         {
             const bool z_inf = ( (d_internal_complex_is_inf_ldbl(a)) ||
@@ -2513,8 +2513,8 @@ d_complex_div_ldbl(
                           (_w.part[1] == (long double)0) );
 
     // finite operands, _w not 0: the scaled quotient
-    if ( (d_internal_complex_finite_ldbl(_z)) &&
-         (d_internal_complex_finite_ldbl(_w)) &&
+    if ( (d_internal_complex_finite_ldbl(_z))  &&
+         (d_internal_complex_finite_ldbl(_w))  &&
          (!w_zero) )
     {
         return d_internal_complex_div_finite_ldbl(_z, _w);

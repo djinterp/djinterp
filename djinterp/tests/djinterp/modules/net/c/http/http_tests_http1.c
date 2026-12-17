@@ -314,8 +314,8 @@ d_tests_http1_forms_hold(void)
                                   d_tests_http1_text(REQUESTS[6].text),
                                   &request,
                                   items,
-                                  &used) == D_HTTP_OK)               &&
-                             (request.method == D_HTTP_METHOD_OTHER) &&
+                                  &used) == D_HTTP_OK)                &&
+                             (request.method == D_HTTP_METHOD_OTHER)  &&
                              (d_tests_http1_text_is(request.method_name,
                                                     "PROPFIND")) );
 
@@ -349,26 +349,26 @@ d_tests_http1_parts(
                                    d_tests_http1_text(text),
                                    &request,
                                    items,
-                                   &used) == D_HTTP_OK)                    &&
-                              (used == strlen(text) - strlen("GET /next")) &&
-                              (request.method == D_HTTP_METHOD_GET)        &&
+                                   &used) == D_HTTP_OK)                     &&
+                              (used == strlen(text) - strlen("GET /next"))  &&
+                              (request.method == D_HTTP_METHOD_GET)         &&
                               (d_tests_http1_text_is(request.target,
-                                                     "/a?b"))              &&
+                                                     "/a?b"))               &&
                               (request.target_form ==
-                               D_HTTP1_TARGET_ORIGIN)                      &&
-                              (request.version == D_HTTP_VERSION_1_1)      &&
-                              (request.fields.count == 2u)                 &&
+                               D_HTTP1_TARGET_ORIGIN)                       &&
+                              (request.version == D_HTTP_VERSION_1_1)       &&
+                              (request.fields.count == 2u)                  &&
                               (d_tests_http1_text_is(items[1].value,
                                                      "z")) );
     const bool response_ok = ( (d_tests_http1_response(
                                     d_tests_http1_text(RESPONSES[3].text),
                                     &response,
                                     items,
-                                    &used) == D_HTTP_OK)                &&
-                               (response.version == D_HTTP_VERSION_1_0) &&
-                               (response.status == 404u)                &&
+                                    &used) == D_HTTP_OK)                 &&
+                               (response.version == D_HTTP_VERSION_1_0)  &&
+                               (response.status == 404u)                 &&
                                (d_tests_http1_text_is(response.reason,
-                                                      "Not Found"))     &&
+                                                      "Not Found"))      &&
                                (response.fields.count == 0u) );
 
     result = D_TESTS_NET_ASSERT(request_ok,
@@ -659,10 +659,10 @@ d_tests_http1_lookup(
     result =
         D_TESTS_NET_ASSERT((d_http1_fields_index(&request.fields,
                                                  d_tests_http1_text("ACCEPT"),
-                                                 0u) == 1u) &&
+                                                 0u) == 1u)  &&
                            (d_http1_fields_index(&request.fields,
                                                  d_tests_http1_text("Accept"),
-                                                 2u) == 2u) &&
+                                                 2u) == 2u)  &&
                            (d_http1_fields_index(&request.fields,
                                                  d_tests_http1_text("Cookie"),
                                                  0u) == request.fields.count),

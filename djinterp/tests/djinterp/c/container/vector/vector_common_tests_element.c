@@ -610,8 +610,8 @@ d_tests_vector_common_insert_element(
 
     {
         int* arr = (int*)elements;
-        bool correct = ( (arr[0] == 10) &&
-                         (arr[1] == 20) &&
+        bool correct = ( (arr[0] == 10)  &&
+                         (arr[1] == 20)  &&
                          (arr[2] == 30) );
 
         result &= D_TEST_CHECK_MSG(_suite,
@@ -678,8 +678,8 @@ d_tests_vector_common_insert_element(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "insert_negative_before_last",
-                               (count >= 2) &&
-                               (((int*)elements)[count - 2] == 99) &&
+                               (count >= 2)                         &&
+                               (((int*)elements)[count - 2] == 99)  &&
                                (((int*)elements)[count - 1] == 40),
                                "99 should be before 40, the last element");
 
@@ -815,10 +815,10 @@ d_tests_vector_common_insert_elements(
 
     {
         int* arr = (int*)elements;
-        bool correct = ( (arr[0] == 10) &&
-                         (arr[1] == 100) &&
-                         (arr[2] == 200) &&
-                         (arr[3] == 300) &&
+        bool correct = ( (arr[0] == 10)   &&
+                         (arr[1] == 100)  &&
+                         (arr[2] == 200)  &&
+                         (arr[3] == 300)  &&
                          (arr[4] == 40) );
 
         result &= D_TEST_CHECK_MSG(
@@ -847,9 +847,9 @@ d_tests_vector_common_insert_elements(
                                    "A batch at -1 should succeed");
 
         arr     = (int*)elements;
-        bool correct = ( (count == 7) &&
-                         (arr[4] == 50) &&
-                         (arr[5] == 60) &&
+        bool correct = ( (count == 7)    &&
+                         (arr[4] == 50)  &&
+                         (arr[5] == 60)  &&
                          (arr[6] == 40) );
 
         result &= D_TEST_CHECK_MSG(
@@ -953,8 +953,8 @@ d_tests_vector_common_erase(
 
     {
         int* arr = (int*)elements;
-        bool correct = ( (arr[0] == 20) &&
-                         (arr[1] == 30) &&
+        bool correct = ( (arr[0] == 20)  &&
+                         (arr[1] == 30)  &&
                          (count == 2) );
 
         result &= D_TEST_CHECK_MSG(_suite,
@@ -1077,9 +1077,9 @@ d_tests_vector_common_erase_through(
 
     {
         int* arr = (int*)elements;
-        bool correct = ( (count == 3) &&
-                         (arr[0] == 10) &&
-                         (arr[1] == 40) &&
+        bool correct = ( (count == 3)    &&
+                         (arr[0] == 10)  &&
+                         (arr[1] == 40)  &&
                          (arr[2] == 50) );
 
         result &= D_TEST_CHECK_MSG(_suite,

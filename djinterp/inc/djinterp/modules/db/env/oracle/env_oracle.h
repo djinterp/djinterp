@@ -347,7 +347,7 @@ TABLE OF CONTENTS
 // found and included; C++ only, and only where __has_include can find it.
 // D_ENV_DB_HAS_ORACLE_CLIENT_CPP follows it unless pre-defined.
 #if ( (D_CFG_IS_ON(D_CFG_ENV_USING_ORACLE)) &&                                 \
-      (defined(__cplusplus)) )
+      defined(__cplusplus) )
 
     #if defined(__has_include)
         #if __has_include(D_CFG_ENV_ORACLE_CPP_PATH)
@@ -458,7 +458,7 @@ TABLE OF CONTENTS
     // enabled the sentinel is 0 and we skip cleanly (no reference to
     // OCI_MAJOR_VERSION).
     #if ( (D_ENV_ORACLE_HEADER_INCLUDED) &&                                    \
-          (defined(OCI_MAJOR_VERSION)) )
+          defined(OCI_MAJOR_VERSION) )
         #define D_ENV_ORA_DETECTED             1
 
         // D_ENV_ORA_VERSION_ID / D_ENV_ORA_VERSION_MINOR
@@ -1522,8 +1522,8 @@ TABLE OF CONTENTS
     //   feature: In-Memory on Active Data Guard standby.
     // Introduced in 12.2.
     #define D_ENV_ORA_HAS_IN_MEMORY_ON_STANDBY                                 \
-        ( (D_ENV_ORA_VERSION_AT_LEAST(12, 2, 0)) &&                            \
-          (D_ENV_ORA_OPTION_IN_MEMORY)           &&                            \
+        ( (D_ENV_ORA_VERSION_AT_LEAST(12, 2, 0))  &&                           \
+          (D_ENV_ORA_OPTION_IN_MEMORY)            &&                           \
           (D_ENV_ORA_OPTION_DATA_GUARD) )
 
     // 15.1.4
@@ -1753,10 +1753,10 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if recursive WITH, LATERAL, MATCH_RECOGNIZE,
     // row-limiting, and identity columns are all available.
     #define D_ENV_ORA_HAS_MODERN_SQL                                           \
-        ( (D_ENV_ORA_HAS_RECURSIVE_WITH)      &&                               \
-          (D_ENV_ORA_HAS_LATERAL_INLINE_VIEW) &&                               \
-          (D_ENV_ORA_HAS_MATCH_RECOGNIZE)     &&                               \
-          (D_ENV_ORA_HAS_ROW_LIMITING)        &&                               \
+        ( (D_ENV_ORA_HAS_RECURSIVE_WITH)       &&                              \
+          (D_ENV_ORA_HAS_LATERAL_INLINE_VIEW)  &&                              \
+          (D_ENV_ORA_HAS_MATCH_RECOGNIZE)      &&                              \
+          (D_ENV_ORA_HAS_ROW_LIMITING)         &&                              \
           (D_ENV_ORA_HAS_IDENTITY_COLUMNS) )
 
     // 21.1.2
@@ -1764,9 +1764,9 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if JSON data type, duality views, SODA,
     // and JSON_TABLE are all available.
     #define D_ENV_ORA_HAS_MODERN_JSON                                          \
-        ( (D_ENV_ORA_HAS_JSON_DATA_TYPE)     &&                                \
-          (D_ENV_ORA_HAS_JSON_DUALITY_VIEWS) &&                                \
-          (D_ENV_ORA_HAS_SODA)               &&                                \
+        ( (D_ENV_ORA_HAS_JSON_DATA_TYPE)      &&                               \
+          (D_ENV_ORA_HAS_JSON_DUALITY_VIEWS)  &&                               \
+          (D_ENV_ORA_HAS_SODA)                &&                               \
           (D_ENV_ORA_HAS_JSON_FUNCTIONS) )
 
     // 21.1.3
@@ -1774,8 +1774,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if unified audit, privilege analysis,
     // and SQL Firewall are all available.
     #define D_ENV_ORA_HAS_MODERN_SECURITY                                      \
-        ( (D_ENV_ORA_HAS_UNIFIED_AUDIT)      &&                                \
-          (D_ENV_ORA_HAS_PRIVILEGE_ANALYSIS) &&                                \
+        ( (D_ENV_ORA_HAS_UNIFIED_AUDIT)       &&                               \
+          (D_ENV_ORA_HAS_PRIVILEGE_ANALYSIS)  &&                               \
           (D_ENV_ORA_HAS_SQL_FIREWALL) )
 
     // 21.1.4
@@ -1783,8 +1783,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if multitenant with lockdown, relocate,
     // and app containers are all available.
     #define D_ENV_ORA_HAS_MODERN_MULTITENANT                                   \
-        ( (D_ENV_ORA_HAS_MULTITENANT)  &&                                      \
-          (D_ENV_ORA_HAS_PDB_LOCKDOWN) &&                                      \
+        ( (D_ENV_ORA_HAS_MULTITENANT)   &&                                     \
+          (D_ENV_ORA_HAS_PDB_LOCKDOWN)  &&                                     \
           (D_ENV_ORA_HAS_APPLICATION_CONTAINERS) )
 
     // 21.1.5
@@ -1793,12 +1793,12 @@ TABLE OF CONTENTS
     // available (boolean type, SQL domains, IF NOT EXISTS, JSON duality,
     // property graphs, SQL Firewall, annotations).
     #define D_ENV_ORA_HAS_23AI_FEATURES                                        \
-        ( (D_ENV_ORA_HAS_BOOLEAN_TYPE)       &&                                \
-          (D_ENV_ORA_HAS_SQL_DOMAINS)        &&                                \
-          (D_ENV_ORA_HAS_IF_NOT_EXISTS)      &&                                \
-          (D_ENV_ORA_HAS_JSON_DUALITY_VIEWS) &&                                \
-          (D_ENV_ORA_HAS_PROPERTY_GRAPH)     &&                                \
-          (D_ENV_ORA_HAS_SQL_FIREWALL)       &&                                \
+        ( (D_ENV_ORA_HAS_BOOLEAN_TYPE)        &&                               \
+          (D_ENV_ORA_HAS_SQL_DOMAINS)         &&                               \
+          (D_ENV_ORA_HAS_IF_NOT_EXISTS)       &&                               \
+          (D_ENV_ORA_HAS_JSON_DUALITY_VIEWS)  &&                               \
+          (D_ENV_ORA_HAS_PROPERTY_GRAPH)      &&                               \
+          (D_ENV_ORA_HAS_SQL_FIREWALL)        &&                               \
           (D_ENV_ORA_HAS_ANNOTATIONS) )
 
     // 21.1.6
@@ -1806,10 +1806,10 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if Oracle has a comprehensive modern
     // feature set (roughly 23ai level for version features).
     #define D_ENV_ORA_IS_FULLY_MODERN                                          \
-        ( (D_ENV_ORA_HAS_MODERN_SQL)         &&                                \
-          (D_ENV_ORA_HAS_MODERN_JSON)        &&                                \
-          (D_ENV_ORA_HAS_MODERN_SECURITY)    &&                                \
-          (D_ENV_ORA_HAS_MODERN_MULTITENANT) &&                                \
+        ( (D_ENV_ORA_HAS_MODERN_SQL)          &&                               \
+          (D_ENV_ORA_HAS_MODERN_JSON)         &&                               \
+          (D_ENV_ORA_HAS_MODERN_SECURITY)     &&                               \
+          (D_ENV_ORA_HAS_MODERN_MULTITENANT)  &&                               \
           (D_ENV_ORA_HAS_23AI_FEATURES) )
 
 #endif  // D_ENV_ORA_DETECTED

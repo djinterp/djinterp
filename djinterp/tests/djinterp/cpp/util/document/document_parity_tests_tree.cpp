@@ -204,12 +204,12 @@ struct DTestsDocWTrees
             const struct dj_doc_node* m =
                 d_doc_writer_node(&c, static_cast<dj_index>(i));
 
-            all = (n.name == m->name) && (n.text == m->text) &&
-                  (static_cast<int>(n.kind) == m->kind) &&
-                  (n.parent == m->parent) &&
-                  (n.first_child == m->first_child) &&
-                  (n.last_child == m->last_child) &&
-                  (n.next_sibling == m->next_sibling) &&
+            all = (n.name == m->name) && (n.text == m->text)  &&
+                  (static_cast<int>(n.kind) == m->kind)       &&
+                  (n.parent == m->parent)                     &&
+                  (n.first_child == m->first_child)           &&
+                  (n.last_child == m->last_child)             &&
+                  (n.next_sibling == m->next_sibling)         &&
                   (n.attributes.size() == m->attribute_count);
 
             for (std::size_t a = 0; all && (a < n.attributes.size()); ++a)
@@ -415,18 +415,18 @@ d_tests_doc_w_printing_group(void)
                                                   djinterp::DHtmlPrintPolicy{},
                                                   options.cpp);
 
-        all = all &&
+        all = all    &&
               (xml == d_tests_doc_w_c_print(&trees.c, from, &options.c,
                                             d_doc_print_policy_xml(), ok));
-        all = all &&
+        all = all    &&
               (html == d_tests_doc_w_c_print(&trees.c, from, &options.c,
                                              d_doc_print_policy_html(), ok));
-        all = all &&
+        all = all    &&
               (djinterp::render(view, djinterp::xml_policy(), options.cpp) ==
-               xml) &&
+               xml)  &&
               (djinterp::render(view, djinterp::html_policy(), options.cpp) ==
                html);
-        all = all &&
+        all = all    &&
               (djinterp::node_to_string(view) ==
                d_tests_doc_w_c_print(&trees.c, from, NULL, NULL, ok));
         voids += (xml != html) ? 1 : 0;
@@ -490,8 +490,8 @@ d_tests_doc_w_documents_group(void)
             }
 
             (void)cpp.at(static_cast<dj_index>(i)).text(n.text).kind(n.kind);
-            ok = ok &&
-                 d_doc_cursor_text(d_doc_document_at(&c, i), n.text.c_str()) &&
+            ok = ok                                                           &&
+                 d_doc_cursor_text(d_doc_document_at(&c, i), n.text.c_str())  &&
                  d_doc_cursor_kind(d_doc_document_at(&c, i),
                                    static_cast<int32_t>(n.kind));
 
@@ -524,23 +524,23 @@ d_tests_doc_w_documents_group(void)
 
         ok = ok && d_doc_document_to_string(&c, &text);
         ok = ok && cpp.to_stream(stream) && d_doc_document_to_sink(&c, &sink);
-        ok = ok && cpp.to_file(base + "_cpp.xml") &&
+        ok = ok && cpp.to_file(base + "_cpp.xml")                 &&
              d_doc_document_to_file(&c, (base + "_c.xml").c_str());
         ok = ok && djinterp::print_document_to_file(base + "_cpp_root.xml",
                                                     cpp.writer().document(),
-                                                    options.cpp) &&
+                                                    options.cpp)  &&
              d_doc_print_to_file(&c.writer, 0, (base + "_c_root.xml").c_str(),
                                  &options.c, NULL);
 
         const std::string want = cpp.to_string();
 
-        if ( ok &&
-             (std::string(text.text, text.size) == want) &&
-             (stream.str() == want) &&
-             (std::string(sunk.text, sunk.size) == want) &&
+        if ( ok                                             &&
+             (std::string(text.text, text.size) == want)    &&
+             (stream.str() == want)                         &&
+             (std::string(sunk.text, sunk.size) == want)    &&
              (d_tests_doc_w_read(base + "_c.xml") ==
-              d_tests_doc_w_read(base + "_cpp.xml")) &&
-             (d_tests_doc_w_read(base + "_c.xml") == want) &&
+              d_tests_doc_w_read(base + "_cpp.xml"))        &&
+             (d_tests_doc_w_read(base + "_c.xml") == want)  &&
              (d_tests_doc_w_read(base + "_c_root.xml") ==
               d_tests_doc_w_read(base + "_cpp_root.xml")) )
         {
@@ -599,8 +599,8 @@ d_tests_doc_w_fanout_group(void)
     djinterp::DCursor cpp_list  = cpp_root.open_child("list");
     djinterp::DCursor cpp_index = cpp_root.open_child("index");
 
-    ok = ok && d_doc_writer_root(&c, "doc", &c_root) &&
-         d_doc_cursor_open_child(c_root, "list", &c_list) &&
+    ok = ok && d_doc_writer_root(&c, "doc", &c_root)       &&
+         d_doc_cursor_open_child(c_root, "list", &c_list)  &&
          d_doc_cursor_open_child(c_root, "index", &c_index);
 
     auto fan = djinterp::broadcast(
@@ -699,8 +699,8 @@ d_tests_doc_w_edges_group(void)
 {
     for (int f = -1; f <= static_cast<int>(D_DOC_FORMAT_COUNT); ++f)
     {
-        const bool cpp = (f >= 0) &&
-                         (f < static_cast<int>(D_DOC_FORMAT_COUNT)) &&
+        const bool cpp = (f >= 0)                                    &&
+                         (f < static_cast<int>(D_DOC_FORMAT_COUNT))  &&
                          djinterp::make_print_policy(
                              static_cast<djinterp::DDocumentFormat>(f))
                              .has_value();

@@ -53,10 +53,10 @@ bool layer_own_result(
     int _result
 ) noexcept
 {
-    return ( (_result <= 0)    ||
-             (_result == 2000) ||
-             (_result == 2008) ||
-             (_result == 2014) ||
+    return ( (_result <= 0)     ||
+             (_result == 2000)  ||
+             (_result == 2008)  ||
+             (_result == 2014)  ||
              (_result == 2034) );
 }
 
@@ -124,9 +124,9 @@ std::string mariadb_layer::describe(
                                         : nullptr;
 
     // the SQLSTATE, where it says more than the number
-    if ( (state)                              &&
-         (state[0] != '\0')                   &&
-         (std::strcmp(state, "00000") != 0)   &&
+    if ( (state)                             &&
+         (state[0] != '\0')                  &&
+         (std::strcmp(state, "00000") != 0)  &&
          (std::strcmp(state, "HY000") != 0) )
     {
         message += std::string(", SQLSTATE ") + state;
@@ -169,8 +169,8 @@ DFailure mariadb_layer::fail(
 {
     std::string message = describe(_db, _operation, _result);
     const bool  closed  = ( ( (_result == 2020) ||
-                              (_result == 2026) ) &&
-                            (_db)                 &&
+                              (_result == 2026) )  &&
+                            (_db)                  &&
                             (d_mariadb_ping(_db) != 0) );
 
     return fail_as((closed) ? failure_kind::connection : _kind,

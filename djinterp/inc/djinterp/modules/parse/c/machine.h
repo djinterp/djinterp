@@ -421,11 +421,11 @@ d_parse_op_set_find(
 )
 {
     // reject a missing registry, a negative or out-of-range opcode, and a hole
-    if ( (!_set)                            ||
-         (!_set->ops)                       ||
-         (_code < 0)                        ||
-         ((uint32_t)_code >= _set->count)   ||
-         (!_set->ops[_code].fn)             )
+    if ( (!_set)                           ||
+         (!_set->ops)                      ||
+         (_code < 0)                       ||
+         ((uint32_t)_code >= _set->count)  ||
+         (!_set->ops[_code].fn)            )
     {
         return NULL;
     }

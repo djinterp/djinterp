@@ -371,12 +371,12 @@ d_internal_cli_edit_make_with(
                                  "prog",
                                  "1.2",
                                  _flags | D_CLI_PROGRAM_COMMANDS) ==
-             D_ARG_OK)                           &&
+             D_ARG_OK)                            &&
              (d_internal_cli_edit_command(_program,
                                           "add",
                                           "add a line to a file",
                                           d_internal_cli_edit_work_add,
-                                          true)) &&
+                                          true))  &&
              (d_internal_cli_edit_command(_program,
                                           "where",
                                           "say where the file would be written",
@@ -860,50 +860,50 @@ d_internal_cli_edit_nulls_defined(
                                                         _root,
                                                         &edit,
                                                         "F",
-                                                        "x"))  &&
+                                                        "x"))   &&
                                (!d_cli_edit_add_operand(_program,
                                                         NULL,
                                                         &edit,
                                                         "F",
-                                                        "x"))  &&
+                                                        "x"))   &&
                                (!d_cli_edit_add_operand(_program,
                                                         _root,
                                                         NULL,
                                                         "F",
-                                                        "x"))  &&
+                                                        "x"))   &&
                                (!d_cli_edit_add_operand(_program,
                                                         _root,
                                                         &edit,
                                                         NULL,
-                                                        "x"))  &&
+                                                        "x"))   &&
                                (!d_cli_edit_add_operand(_program,
                                                         _root,
                                                         &edit,
                                                         "F",
-                                                        NULL)) &&
+                                                        NULL))  &&
                                (d_cli_edit_add_options(NULL,
                                                        _root,
                                                        &edit,
                                                        "x") ==
-                                D_ARG_ERROR_BAD_ARGUMENT)      &&
+                                D_ARG_ERROR_BAD_ARGUMENT)       &&
                                (d_cli_edit_add_options(_program,
                                                        NULL,
                                                        &edit,
                                                        "x") ==
-                                D_ARG_ERROR_BAD_ARGUMENT)      &&
+                                D_ARG_ERROR_BAD_ARGUMENT)       &&
                                (d_cli_edit_add_options(_program,
                                                        _root,
                                                        NULL,
                                                        "x") ==
-                                D_ARG_ERROR_BAD_ARGUMENT)      &&
+                                D_ARG_ERROR_BAD_ARGUMENT)       &&
                                (d_cli_edit_add_options(_program,
                                                        _root,
                                                        &edit,
                                                        NULL) ==
-                                D_ARG_ERROR_BAD_ARGUMENT)      &&
-                               (edit.operand == NULL)          &&
-                               (edit.out == NULL)              &&
-                               (edit.dry_run == NULL)          &&
+                                D_ARG_ERROR_BAD_ARGUMENT)       &&
+                               (edit.operand == NULL)           &&
+                               (edit.out == NULL)               &&
+                               (edit.dry_run == NULL)           &&
                                (edit.in_place == NULL) ),
                              "N01",
                              "definitions given nothing add nothing");
@@ -946,30 +946,30 @@ d_tests_cli_edit_nulls(void)
     const struct dj_cli_edit edit = D_CLI_EDIT_INIT;
     held = ( (D_TESTS_CLI_CHECK(
                 ( (d_cli_edit_target(NULL,
-                                     &edit) == (int)D_CLI_EDIT_BACK) &&
+                                     &edit) == (int)D_CLI_EDIT_BACK)  &&
                   (d_cli_edit_target(&program,
-                                     NULL) == (int)D_CLI_EDIT_BACK)  &&
+                                     NULL) == (int)D_CLI_EDIT_BACK)   &&
                   (d_cli_edit_target(&program,
                                      &edit) ==
-                   (int)D_CLI_EDIT_BACK)                             &&
-                  (!d_cli_edit_dry_run(NULL))                        &&
-                  (!d_cli_edit_dry_run(&edit))                       &&
+                   (int)D_CLI_EDIT_BACK)                              &&
+                  (!d_cli_edit_dry_run(NULL))                         &&
+                  (!d_cli_edit_dry_run(&edit))                        &&
                   (d_cli_edit_write(NULL,
                                     &edit,
                                     "x",
                                     1u) ==
-                   D_CLI_EXIT_TROUBLE)                               &&
+                   D_CLI_EXIT_TROUBLE)                                &&
                   (d_cli_edit_write(&program,
                                     NULL,
                                     "x",
                                     1u) ==
-                   D_CLI_EXIT_TROUBLE)                               &&
+                   D_CLI_EXIT_TROUBLE)                                &&
                   (d_cli_edit_write(&program,
                                     &edit,
                                     NULL,
                                     1u) ==
-                   D_CLI_EXIT_TROUBLE)                               &&
-                  (out.length == 0u)                                 &&
+                   D_CLI_EXIT_TROUBLE)                                &&
+                  (out.length == 0u)                                  &&
                   (err.length == 0u) ),
                 "N02",
                 "queries and the write given nothing")) &&

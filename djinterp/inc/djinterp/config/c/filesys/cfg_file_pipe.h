@@ -136,7 +136,7 @@ TABLE OF CONTENTS
 #if (D_INTERNAL_FILE_PIPE_BINARY == 1)
     #define D_INTERNAL_FILE_PIPE_MODE_CHAR 'b'
 #elif ( (D_INTERNAL_FILE_PIPE_CLOEXEC == 1) &&                                 \
-        (defined(__GLIBC__)) )
+        defined(__GLIBC__) )
     #define D_INTERNAL_FILE_PIPE_MODE_CHAR 'e'
 #else
     #define D_INTERNAL_FILE_PIPE_MODE_CHAR 0

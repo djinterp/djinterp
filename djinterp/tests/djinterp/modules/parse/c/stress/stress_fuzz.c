@@ -61,11 +61,11 @@ d_tests_stress_replay_file(
         }
     }
 
-    const int failed = ( (!data)                       ||
+    const int failed = ( (!data)                        ||
                          (fread(data,
                                 1u,
                                 (size_t)size,
-                                file) != (size_t)size) ||
+                                file) != (size_t)size)  ||
                          (!d_tests_stress_fuzz_one(data,
                                                    (size_t)size)) );
 

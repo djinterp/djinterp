@@ -74,13 +74,13 @@ namespace
         D_TESTS_EXPECT( (m::expr_no_offset ==
                              static_cast<std::size_t>(-1)),
                         "expr_no_offset is the greatest size");
-        D_TESTS_EXPECT( (by_default.status == m::expr_status::not_yet) &&
-                        (by_default.offset == m::expr_no_offset) &&
+        D_TESTS_EXPECT( (by_default.status == m::expr_status::not_yet)  &&
+                        (by_default.offset == m::expr_no_offset)        &&
                         (by_default.message.empty()),
                         "an error made by default: not_yet, no place, no "
                         "message");
-        D_TESTS_EXPECT( (full.status == m::expr_status::unbalanced) &&
-                        (full.offset == 7) &&
+        D_TESTS_EXPECT( (full.status == m::expr_status::unbalanced)  &&
+                        (full.offset == 7)                           &&
                         (full.message == "a bracket"),
                         "an error's three fields");
         D_TESTS_EXPECT( (full == m::expr_error(m::expr_status::unbalanced,
@@ -92,10 +92,10 @@ namespace
                         "errors alike are equal");
         D_TESTS_EXPECT( (full != m::expr_error(m::expr_status::unexpected_token,
                                                7,
-                                               "a bracket")) &&
+                                               "a bracket"))  &&
                         (full != m::expr_error(m::expr_status::unbalanced,
                                                8,
-                                               "a bracket")) &&
+                                               "a bracket"))  &&
                         (full != m::expr_error(m::expr_status::unbalanced,
                                                7,
                                                "a brace")),
@@ -126,13 +126,13 @@ namespace
                         "gate G5's two options off by default");
 
         // the floating-point types
-        D_STATIC_ASSERT( (m::internal::expr_floating<float>::value) &&
-                         (m::internal::expr_floating<double>::value) &&
+        D_STATIC_ASSERT( (m::internal::expr_floating<float>::value)   &&
+                         (m::internal::expr_floating<double>::value)  &&
                          (m::internal::expr_floating<long double>::value),
                          "float, double and long double are typed folds' "
                          "types");
-        D_STATIC_ASSERT( (!m::internal::expr_floating<int>::value) &&
-                         (!m::internal::expr_floating<const double>::value) &&
+        D_STATIC_ASSERT( (!m::internal::expr_floating<int>::value)           &&
+                         (!m::internal::expr_floating<const double>::value)  &&
                          (!m::internal::expr_floating<m::value>::value),
                          "no other type is");
 
@@ -151,12 +151,12 @@ namespace
         const m::expr_token by_default;
         const m::expr_token number(m::expr_token_kind::number, "0.1", 4);
 
-        D_TESTS_EXPECT( (by_default.kind == m::expr_token_kind::end) &&
-                        (by_default.text.empty()) &&
+        D_TESTS_EXPECT( (by_default.kind == m::expr_token_kind::end)  &&
+                        (by_default.text.empty())                     &&
                         (by_default.offset == 0),
                         "a token made by default: the end, no text, 0");
-        D_TESTS_EXPECT( (number.kind == m::expr_token_kind::number) &&
-                        (number.text == "0.1") &&
+        D_TESTS_EXPECT( (number.kind == m::expr_token_kind::number)  &&
+                        (number.text == "0.1")                       &&
                         (number.offset == 4),
                         "a token's three fields");
         D_TESTS_EXPECT( (number == m::expr_token(m::expr_token_kind::number,
@@ -168,10 +168,10 @@ namespace
                         "tokens alike are equal");
         D_TESTS_EXPECT( (number != m::expr_token(m::expr_token_kind::name,
                                                  "0.1",
-                                                 4)) &&
+                                                 4))  &&
                         (number != m::expr_token(m::expr_token_kind::number,
                                                  "0.2",
-                                                 4)) &&
+                                                 4))  &&
                         (number != m::expr_token(m::expr_token_kind::number,
                                                  "0.1",
                                                  5)),
@@ -254,8 +254,8 @@ namespace
                                                  2) }),
                         "the round brackets");
         D_TESTS_EXPECT( d_tests_tokens_are(" \t\n\v\f\rx",
-                                           { tok(name, "x", 6) }) &&
-                        d_tests_tokens_are("", {}) &&
+                                           { tok(name, "x", 6) })  &&
+                        d_tests_tokens_are("", {})                 &&
                         d_tests_tokens_are("   ", {}),
                         "the six spaces between tokens; none in no text");
         D_TESTS_EXPECT( d_tests_tokens_are("|x|",
@@ -274,12 +274,12 @@ namespace
         D_TESTS_EXPECT( d_tests_is_error(m::expr_tokenize("1 + #"),
                                          m::expr_status::bad_character,
                                          4,
-                                         "no token begins with '#'") &&
+                                         "no token begins with '#'")  &&
                         d_tests_is_error(m::expr_tokenize("a\x01"),
                                          m::expr_status::bad_character,
                                          1,
                                          "no token begins with the byte "
-                                         "0x01") &&
+                                         "0x01")                      &&
                         d_tests_is_error(m::expr_tokenize("\xc3\xa9"),
                                          m::expr_status::bad_character,
                                          0,
@@ -337,9 +337,9 @@ namespace
     d_tests_operators()
     {
         // the kinds
-        D_TESTS_EXPECT( (m::expr_op_kind_count == 25) &&
+        D_TESTS_EXPECT( (m::expr_op_kind_count == 25)    &&
                         (static_cast<std::size_t>(m::expr_op_kind::row) ==
-                             m::expr_op_kind_count - 1) &&
+                             m::expr_op_kind_count - 1)  &&
                         (static_cast<int>(m::expr_op_kind::none) == 0),
                         "25 kinds, none 0 and row the last");
 
@@ -357,12 +357,12 @@ namespace
         D_TESTS_EXPECT( (sine.kind == m::expr_op_kind::call) &&
                         (sine.function == "sin"),
                         "a call: its kind and its function");
-        D_TESTS_EXPECT( (add == m::expr_op(m::expr_op_kind::add)) &&
-                        (sine == m::expr_op::call("sin")) &&
+        D_TESTS_EXPECT( (add == m::expr_op(m::expr_op_kind::add))  &&
+                        (sine == m::expr_op::call("sin"))          &&
                         (!(sine != m::expr_op::call("sin"))),
                         "operators alike are equal");
-        D_TESTS_EXPECT( (add != m::expr_op(m::expr_op_kind::sub)) &&
-                        (sine != m::expr_op::call("cos")) &&
+        D_TESTS_EXPECT( (add != m::expr_op(m::expr_op_kind::sub))  &&
+                        (sine != m::expr_op::call("cos"))          &&
                         (sine != m::expr_op(m::expr_op_kind::call)),
                         "operators differing in kind or function are "
                         "unequal");
@@ -389,14 +389,14 @@ namespace
         const dj::DOperatorDescriptor* described =
             m::expr_signature::standard().describe(_kind);
 
-        return ( (described != D_NULLPTR)                       &&
-                 (described->m_arity == _arity)                   &&
-                 (described->m_precedence == _precedence)         &&
-                 (described->m_assoc == _assoc)                   &&
-                 (described->m_fix == _fix)                       &&
-                 (std::string(described->m_spelling) == _spelling) &&
-                 (described->m_commutative == _commutative)       &&
-                 (described->m_associative == _associative)       &&
+        return ( (described != D_NULLPTR)                           &&
+                 (described->m_arity == _arity)                     &&
+                 (described->m_precedence == _precedence)           &&
+                 (described->m_assoc == _assoc)                     &&
+                 (described->m_fix == _fix)                         &&
+                 (std::string(described->m_spelling) == _spelling)  &&
+                 (described->m_commutative == _commutative)         &&
+                 (described->m_associative == _associative)         &&
                  (described->m_idempotent == _idempotent) );
     }
 
@@ -434,14 +434,14 @@ namespace
     {
         // G5's levels, loosest first, ten apart, logic below the relations
         // (S213)
-        D_TESTS_EXPECT( (m::expr_precedence_or == 10) &&
-                        (m::expr_precedence_and == 20) &&
-                        (m::expr_precedence_not == 30) &&
-                        (m::expr_precedence_relation == 40) &&
-                        (m::expr_precedence_additive == 50) &&
-                        (m::expr_precedence_multiplicative == 60) &&
-                        (m::expr_precedence_unary == 70) &&
-                        (m::expr_precedence_power == 80) &&
+        D_TESTS_EXPECT( (m::expr_precedence_or == 10)              &&
+                        (m::expr_precedence_and == 20)             &&
+                        (m::expr_precedence_not == 30)             &&
+                        (m::expr_precedence_relation == 40)        &&
+                        (m::expr_precedence_additive == 50)        &&
+                        (m::expr_precedence_multiplicative == 60)  &&
+                        (m::expr_precedence_unary == 70)           &&
+                        (m::expr_precedence_power == 80)           &&
                         (m::expr_precedence_postfix == 90),
                         "G5's nine levels, loosest first, logic below the "
                         "relations");
@@ -460,11 +460,11 @@ namespace
         D_TESTS_EXPECT( d_tests_described_as(m::expr_op_kind::mul, 2,
                                              m::expr_precedence_multiplicative,
                                              dj::DAssocLeft, dj::DFixInfix,
-                                             "*", true) &&
+                                             "*", true)   &&
                         d_tests_described_as(m::expr_op_kind::div, 2,
                                              m::expr_precedence_multiplicative,
                                              dj::DAssocLeft, dj::DFixInfix,
-                                             "/", false) &&
+                                             "/", false)  &&
                         d_tests_described_as(m::expr_op_kind::mod, 2,
                                              m::expr_precedence_multiplicative,
                                              dj::DAssocLeft, dj::DFixInfix,
@@ -488,15 +488,15 @@ namespace
         D_TESTS_EXPECT( d_tests_described_as(m::expr_op_kind::factorial, 1,
                                              m::expr_precedence_postfix,
                                              dj::DAssocLeft, dj::DFixPostfix,
-                                             "!", false) &&
+                                             "!", false)    &&
                         d_tests_described_as(m::expr_op_kind::transpose, 1,
                                              m::expr_precedence_transpose,
                                              dj::DAssocLeft, dj::DFixPostfix,
-                                             "'", false) &&
+                                             "'", false)    &&
                         (m::expr_precedence_unary <
-                             m::expr_precedence_transpose) &&
+                             m::expr_precedence_transpose)  &&
                         (m::expr_precedence_transpose <
-                             m::expr_precedence_power) &&
+                             m::expr_precedence_power)      &&
                         (m::expr_precedence_index >
                              m::expr_precedence_postfix),
                         "!: postfix, left, above ^; ': postfix, left, "
@@ -508,20 +508,20 @@ namespace
         D_TESTS_EXPECT( d_tests_described_with(m::expr_op_kind::eq, 2,
                                                relation, dj::DAssocNone,
                                                dj::DFixInfix, "=", true,
-                                               false, false) &&
+                                               false, false)              &&
                         d_tests_described_with(m::expr_op_kind::ne, 2,
                                                relation, dj::DAssocNone,
                                                dj::DFixInfix, "!=", true,
-                                               false, false) &&
+                                               false, false)              &&
                         d_tests_described_as(m::expr_op_kind::lt, 2,
                                              relation, dj::DAssocNone,
-                                             dj::DFixInfix, "<", false) &&
+                                             dj::DFixInfix, "<", false)   &&
                         d_tests_described_as(m::expr_op_kind::le, 2,
                                              relation, dj::DAssocNone,
-                                             dj::DFixInfix, "<=", false) &&
+                                             dj::DFixInfix, "<=", false)  &&
                         d_tests_described_as(m::expr_op_kind::gt, 2,
                                              relation, dj::DAssocNone,
-                                             dj::DFixInfix, ">", false) &&
+                                             dj::DFixInfix, ">", false)   &&
                         d_tests_described_as(m::expr_op_kind::ge, 2,
                                              relation, dj::DAssocNone,
                                              dj::DFixInfix, ">=", false),
@@ -531,12 +531,12 @@ namespace
                                                2, m::expr_precedence_or,
                                                dj::DAssocLeft,
                                                dj::DFixInfix, "or", true,
-                                               true, true) &&
+                                               true, true)  &&
                         d_tests_described_with(m::expr_op_kind::logical_and,
                                                2, m::expr_precedence_and,
                                                dj::DAssocLeft,
                                                dj::DFixInfix, "and", true,
-                                               true, true) &&
+                                               true, true)  &&
                         d_tests_described_as(m::expr_op_kind::logical_not, 1,
                                              m::expr_precedence_not,
                                              dj::DAssocRight,
@@ -559,13 +559,13 @@ namespace
             }
         }
 
-        D_TESTS_EXPECT( (described == 19) &&
-                        (table.has(m::expr_op_kind::factorial)) &&
-                        (table.has(m::expr_op_kind::eq)) &&
-                        (table.has(m::expr_op_kind::logical_not)) &&
-                        (table.has(m::expr_op_kind::transpose)) &&
-                        (!table.has(m::expr_op_kind::none)) &&
-                        (!table.has(m::expr_op_kind::index)) &&
+        D_TESTS_EXPECT( (described == 19)                          &&
+                        (table.has(m::expr_op_kind::factorial))    &&
+                        (table.has(m::expr_op_kind::eq))           &&
+                        (table.has(m::expr_op_kind::logical_not))  &&
+                        (table.has(m::expr_op_kind::transpose))    &&
+                        (!table.has(m::expr_op_kind::none))        &&
+                        (!table.has(m::expr_op_kind::index))       &&
                         (!table.has(m::expr_op_kind::row)),
                         "the standard table describes the eighteen kinds "
                         "of 2b to 2d and 3b's transpose, and no other: "
@@ -586,21 +586,21 @@ namespace
         const dj::DOperatorDescriptor second(2, 6, dj::DAssocRight,
                                              dj::DFixInfix, "&&");
 
-        D_TESTS_EXPECT( (!own.has(m::expr_op_kind::add)) &&
-                        (&own.define(m::expr_op_kind::add, first) == &own) &&
-                        (own.has(m::expr_op_kind::add)) &&
+        D_TESTS_EXPECT( (!own.has(m::expr_op_kind::add))                    &&
+                        (&own.define(m::expr_op_kind::add, first) == &own)  &&
+                        (own.has(m::expr_op_kind::add))                     &&
                         (own.describe(m::expr_op_kind::add)->m_precedence ==
                              5),
                         "define describes a kind, and returns the table");
         own.define(m::expr_op_kind::add, second)
            .define(static_cast<m::expr_op_kind>(m::expr_op_kind_count),
                    first);
-        D_TESTS_EXPECT( (own.has(m::expr_op_kind::add)) &&
+        D_TESTS_EXPECT( (own.has(m::expr_op_kind::add))          &&
                         (own.describe(m::expr_op_kind::add)->m_precedence ==
-                             6) &&
+                             6)                                  &&
                         (std::string(own.describe(m::expr_op_kind::add)
-                                         ->m_spelling) == "&&") &&
-                        (!own.has(m::expr_op_kind::sub)) &&
+                                         ->m_spelling) == "&&")  &&
+                        (!own.has(m::expr_op_kind::sub))         &&
                         (!own.has(m::expr_op(static_cast<m::expr_op_kind>(
                              m::expr_op_kind_count)))),
                         "define describes a kind anew, and leaves a kind "
@@ -620,8 +620,8 @@ namespace
     {
         const m::expr_atom by_default;
 
-        D_TESTS_EXPECT( (by_default.kind == m::expr_atom_kind::number) &&
-                        (by_default.number.kind() == D_MATH_VALUE_NONE) &&
+        D_TESTS_EXPECT( (by_default.kind == m::expr_atom_kind::number)   &&
+                        (by_default.number.kind() == D_MATH_VALUE_NONE)  &&
                         (by_default.text.empty()),
                         "an atom made by default: a number of none, no "
                         "text");
@@ -629,18 +629,18 @@ namespace
         const m::expr_atom one(m::expr_atom_kind::number, m::value(1), "1");
         const m::expr_atom x(m::expr_atom_kind::variable, m::value(), "x");
 
-        D_TESTS_EXPECT( (one.kind == m::expr_atom_kind::number) &&
-                        (one.number == m::value(1)) &&
+        D_TESTS_EXPECT( (one.kind == m::expr_atom_kind::number)  &&
+                        (one.number == m::value(1))              &&
                         (one.text == "1"),
                         "an atom's three fields");
 
         // equal: kinds, texts and numbers alike
         D_TESTS_EXPECT( (one == m::expr_atom(m::expr_atom_kind::number,
                                              m::value(1),
-                                             "1")) &&
+                                             "1"))     &&
                         (!(one != m::expr_atom(m::expr_atom_kind::number,
                                                m::value(1),
-                                               "1"))) &&
+                                               "1")))  &&
                         (x == m::expr_atom(m::expr_atom_kind::variable,
                                            m::value(),
                                            "x")),
@@ -751,26 +751,26 @@ namespace
         const m::expr_term x    = m::expr_variable("x");
         const m::expr_term pi   = m::expr_constant("pi");
 
-        D_TESTS_EXPECT( (m::expr_is_number(made)) &&
-                        (m::expr_atom_of(made).text.empty()) &&
+        D_TESTS_EXPECT( (m::expr_is_number(made))             &&
+                        (m::expr_atom_of(made).text.empty())  &&
                         (m::expr_atom_of(made).number ==
                              m::value::ratio(1, 2)),
                         "a number a fold made: its value, no literal");
-        D_TESTS_EXPECT( (m::expr_is_number(half)) &&
-                        (m::expr_atom_of(half).text == "0.5") &&
+        D_TESTS_EXPECT( (m::expr_is_number(half))              &&
+                        (m::expr_atom_of(half).text == "0.5")  &&
                         (m::expr_atom_of(half).number ==
                              m::value::ratio(1, 2)),
                         "a number as written: its value and its literal");
-        D_TESTS_EXPECT( (m::expr_is_variable(x)) &&
-                        (!m::expr_is_number(x)) &&
-                        (!m::expr_is_constant(x)) &&
-                        (!m::expr_is_application(x)) &&
-                        (m::expr_atom_of(x).text == "x") &&
+        D_TESTS_EXPECT( (m::expr_is_variable(x))          &&
+                        (!m::expr_is_number(x))           &&
+                        (!m::expr_is_constant(x))         &&
+                        (!m::expr_is_application(x))      &&
+                        (m::expr_atom_of(x).text == "x")  &&
                         (m::expr_atom_of(x).number.kind() ==
                              D_MATH_VALUE_NONE),
                         "a variable, by name");
-        D_TESTS_EXPECT( (m::expr_is_constant(pi)) &&
-                        (!m::expr_is_variable(pi)) &&
+        D_TESTS_EXPECT( (m::expr_is_constant(pi))   &&
+                        (!m::expr_is_variable(pi))  &&
                         (m::expr_atom_of(pi).text == "pi"),
                         "a named constant, by name");
 
@@ -784,29 +784,29 @@ namespace
         const m::expr_term call =
             m::expr_call("atan2", std::vector<m::expr_term>{ x, sum });
 
-        D_TESTS_EXPECT( (m::expr_is_application(none)) &&
-                        (m::expr_op_of(none) == m::expr_op_kind::vector) &&
+        D_TESTS_EXPECT( (m::expr_is_application(none))                    &&
+                        (m::expr_op_of(none) == m::expr_op_kind::vector)  &&
                         (m::expr_operands_of(none).empty()),
                         "an application of no operand");
-        D_TESTS_EXPECT( (m::expr_op_of(neg) == m::expr_op_kind::neg) &&
-                        (m::expr_operands_of(neg).size() == 1) &&
+        D_TESTS_EXPECT( (m::expr_op_of(neg) == m::expr_op_kind::neg)  &&
+                        (m::expr_operands_of(neg).size() == 1)        &&
                         (d_tests_same(m::expr_operands_of(neg)[0], x)),
                         "an application of one");
-        D_TESTS_EXPECT( (m::expr_op_of(sum) == m::expr_op_kind::add) &&
-                        (m::expr_operands_of(sum).size() == 2) &&
-                        (m::expr_is_variable(m::expr_operands_of(sum)[0])) &&
+        D_TESTS_EXPECT( (m::expr_op_of(sum) == m::expr_op_kind::add)        &&
+                        (m::expr_operands_of(sum).size() == 2)              &&
+                        (m::expr_is_variable(m::expr_operands_of(sum)[0]))  &&
                         (m::expr_is_number(m::expr_operands_of(sum)[1])),
                         "an application of two, in order");
-        D_TESTS_EXPECT( (m::expr_op_of(row) == m::expr_op_kind::row) &&
-                        (m::expr_operands_of(row).size() == 3) &&
+        D_TESTS_EXPECT( (m::expr_op_of(row) == m::expr_op_kind::row)  &&
+                        (m::expr_operands_of(row).size() == 3)        &&
                         (d_tests_same(m::expr_operands_of(row)[2], pi)),
                         "an application of three");
-        D_TESTS_EXPECT( (m::expr_op_of(call) == m::expr_op::call("atan2")) &&
-                        (m::expr_operands_of(call).size() == 2) &&
+        D_TESTS_EXPECT( (m::expr_op_of(call) == m::expr_op::call("atan2"))  &&
+                        (m::expr_operands_of(call).size() == 2)             &&
                         (d_tests_same(m::expr_operands_of(call)[1], sum)),
                         "a call: its function's name, its arguments");
-        D_TESTS_EXPECT( (!m::expr_is_number(call)) &&
-                        (!m::expr_is_variable(call)) &&
+        D_TESTS_EXPECT( (!m::expr_is_number(call))    &&
+                        (!m::expr_is_variable(call))  &&
                         (!m::expr_is_constant(call)),
                         "an application is no leaf");
 
@@ -876,18 +876,18 @@ namespace
         const m::expr_function* function =
             m::expr_standard_functions().find(_name);
 
-        return ( (function != D_NULLPTR)                       &&
-                 (function->name == _name)                     &&
-                 (function->min_arity == _arity)               &&
-                 (function->max_arity == _arity)               &&
-                 (function->evaluate_float != D_NULLPTR)       &&
-                 (function->evaluate_double != D_NULLPTR)      &&
-                 (function->evaluate_long_double != D_NULLPTR) &&
-                 (function->evaluate_complex_float != D_NULLPTR)  &&
-                 (function->evaluate_complex_double != D_NULLPTR) &&
+        return ( (function != D_NULLPTR)                           &&
+                 (function->name == _name)                         &&
+                 (function->min_arity == _arity)                   &&
+                 (function->max_arity == _arity)                   &&
+                 (function->evaluate_float != D_NULLPTR)           &&
+                 (function->evaluate_double != D_NULLPTR)          &&
+                 (function->evaluate_long_double != D_NULLPTR)     &&
+                 (function->evaluate_complex_float != D_NULLPTR)   &&
+                 (function->evaluate_complex_double != D_NULLPTR)  &&
                  (function->evaluate_complex_long_double !=
-                      D_NULLPTR)                               &&
-                 (function->evaluate_value != D_NULLPTR)       &&
+                      D_NULLPTR)                                   &&
+                 (function->evaluate_value != D_NULLPTR)           &&
                  (function->partial == D_NULLPTR) );
     }
 
@@ -904,18 +904,18 @@ namespace
         const m::expr_function* function =
             m::expr_standard_functions().find(_name);
 
-        return ( (function != D_NULLPTR)                       &&
-                 (function->name == _name)                     &&
-                 (function->min_arity == _least)               &&
-                 (function->max_arity == m::expr_variadic)     &&
-                 (function->evaluate_float != D_NULLPTR)       &&
-                 (function->evaluate_double != D_NULLPTR)      &&
-                 (function->evaluate_long_double != D_NULLPTR) &&
-                 (function->evaluate_complex_float != D_NULLPTR)  &&
-                 (function->evaluate_complex_double != D_NULLPTR) &&
+        return ( (function != D_NULLPTR)                           &&
+                 (function->name == _name)                         &&
+                 (function->min_arity == _least)                   &&
+                 (function->max_arity == m::expr_variadic)         &&
+                 (function->evaluate_float != D_NULLPTR)           &&
+                 (function->evaluate_double != D_NULLPTR)          &&
+                 (function->evaluate_long_double != D_NULLPTR)     &&
+                 (function->evaluate_complex_float != D_NULLPTR)   &&
+                 (function->evaluate_complex_double != D_NULLPTR)  &&
                  (function->evaluate_complex_long_double !=
-                      D_NULLPTR)                               &&
-                 (function->evaluate_value != D_NULLPTR)       &&
+                      D_NULLPTR)                                   &&
+                 (function->evaluate_value != D_NULLPTR)           &&
                  (function->partial == D_NULLPTR) );
     }
 
@@ -932,12 +932,12 @@ namespace
             m::expr_standard_constants().find(_name);
         bool                          truth    = !_truth;
 
-        return ( (constant != D_NULLPTR) &&
-                 (constant->as_float == (_truth ? 1.0f : 0.0f)) &&
-                 (constant->as_double == (_truth ? 1.0 : 0.0)) &&
-                 (constant->as_long_double == (_truth ? 1.0L : 0.0L)) &&
-                 (constant->as_value.kind() == D_MATH_VALUE_BOOLEAN) &&
-                 (constant->as_value.to(truth)) &&
+        return ( (constant != D_NULLPTR)                               &&
+                 (constant->as_float == (_truth ? 1.0f : 0.0f))        &&
+                 (constant->as_double == (_truth ? 1.0 : 0.0))         &&
+                 (constant->as_long_double == (_truth ? 1.0L : 0.0L))  &&
+                 (constant->as_value.kind() == D_MATH_VALUE_BOOLEAN)   &&
+                 (constant->as_value.to(truth))                        &&
                  (truth == _truth) );
     }
 
@@ -955,12 +955,12 @@ namespace
         const m::expr_named_constant* constant =
             m::expr_standard_constants().find(_name);
 
-        return ( (constant != D_NULLPTR) &&
-                 (d_tests_same_real(constant->as_float, _as_float)) &&
-                 (d_tests_same_real(constant->as_double, _as_double)) &&
+        return ( (constant != D_NULLPTR)                                  &&
+                 (d_tests_same_real(constant->as_float, _as_float))       &&
+                 (d_tests_same_real(constant->as_double, _as_double))     &&
                  (d_tests_same_real(constant->as_long_double,
-                                    _as_long_double)) &&
-                 (constant->as_value.kind() == D_MATH_VALUE_LONG_DOUBLE) &&
+                                    _as_long_double))                     &&
+                 (constant->as_value.kind() == D_MATH_VALUE_LONG_DOUBLE)  &&
                  (constant->as_value == m::value(_as_long_double)) );
     }
 
@@ -976,29 +976,29 @@ namespace
         const m::expr_function two_args("atan2", 2, 2);
         const m::expr_function variadic("max", 1, m::expr_variadic);
 
-        D_TESTS_EXPECT( (by_default.name.empty()) &&
-                        (by_default.min_arity == 0) &&
-                        (by_default.max_arity == 0) &&
-                        (by_default.evaluate_float == D_NULLPTR) &&
-                        (by_default.evaluate_double == D_NULLPTR) &&
-                        (by_default.evaluate_long_double == D_NULLPTR) &&
-                        (by_default.evaluate_value == D_NULLPTR) &&
+        D_TESTS_EXPECT( (by_default.name.empty())                       &&
+                        (by_default.min_arity == 0)                     &&
+                        (by_default.max_arity == 0)                     &&
+                        (by_default.evaluate_float == D_NULLPTR)        &&
+                        (by_default.evaluate_double == D_NULLPTR)       &&
+                        (by_default.evaluate_long_double == D_NULLPTR)  &&
+                        (by_default.evaluate_value == D_NULLPTR)        &&
                         (by_default.partial == D_NULLPTR),
                         "a function made by default: no name, no "
                         "argument, every slot null");
-        D_TESTS_EXPECT( (two_args.name == "atan2") &&
-                        (two_args.min_arity == 2) &&
-                        (two_args.max_arity == 2) &&
-                        (two_args.evaluate_double == D_NULLPTR) &&
+        D_TESTS_EXPECT( (two_args.name == "atan2")               &&
+                        (two_args.min_arity == 2)                &&
+                        (two_args.max_arity == 2)                &&
+                        (two_args.evaluate_double == D_NULLPTR)  &&
                         (two_args.partial == D_NULLPTR),
                         "a function's name and arity, its slots null");
-        D_TESTS_EXPECT( (!two_args.takes(1)) &&
-                        (two_args.takes(2)) &&
+        D_TESTS_EXPECT( (!two_args.takes(1))  &&
+                        (two_args.takes(2))   &&
                         (!two_args.takes(3)),
                         "takes: its arity alone");
-        D_TESTS_EXPECT( (!variadic.takes(0)) &&
-                        (variadic.takes(1)) &&
-                        (variadic.takes(1000)) &&
+        D_TESTS_EXPECT( (!variadic.takes(0))    &&
+                        (variadic.takes(1))     &&
+                        (variadic.takes(1000))  &&
                         (variadic.takes(m::expr_variadic)),
                         "takes: any number from the least, where variadic");
 
@@ -1010,48 +1010,48 @@ namespace
                                           0.5L,
                                           m::value::ratio(1, 2));
 
-        D_TESTS_EXPECT( (zero.name.empty()) &&
-                        (zero.as_float == 0.0f) &&
-                        (zero.as_double == 0.0) &&
-                        (zero.as_long_double == 0.0L) &&
+        D_TESTS_EXPECT( (zero.name.empty())            &&
+                        (zero.as_float == 0.0f)        &&
+                        (zero.as_double == 0.0)        &&
+                        (zero.as_long_double == 0.0L)  &&
                         (zero.as_value.kind() == D_MATH_VALUE_NONE),
                         "a constant made by default: no name, 0, none");
-        D_TESTS_EXPECT( (half.name == "half") &&
-                        (half.as_float == 0.5f) &&
-                        (half.as_double == 0.5) &&
-                        (half.as_long_double == 0.5L) &&
+        D_TESTS_EXPECT( (half.name == "half")          &&
+                        (half.as_float == 0.5f)        &&
+                        (half.as_double == 0.5)        &&
+                        (half.as_long_double == 0.5L)  &&
                         (half.as_value == m::value::ratio(1, 2)),
                         "a constant's name and values");
 
         // a table: defined, found, replaced, in order
         m::expr_function_table table;
 
-        D_TESTS_EXPECT( (table.empty()) &&
-                        (table.size() == 0) &&
+        D_TESTS_EXPECT( (table.empty())      &&
+                        (table.size() == 0)  &&
                         (table.find("atan2") == D_NULLPTR),
                         "a table made by default: empty");
 
         table.define(two_args).define(variadic);
 
-        D_TESTS_EXPECT( (table.size() == 2) &&
-                        (table.find("atan2") != D_NULLPTR) &&
-                        (table.find("atan2")->max_arity == 2) &&
-                        (table.find("max") != D_NULLPTR) &&
+        D_TESTS_EXPECT( (table.size() == 2)                    &&
+                        (table.find("atan2") != D_NULLPTR)     &&
+                        (table.find("atan2")->max_arity == 2)  &&
+                        (table.find("max") != D_NULLPTR)       &&
                         (table.find("min") == D_NULLPTR),
                         "define adds, find finds by name");
 
         table.define(m::expr_function("atan2", 1, 2));
 
-        D_TESTS_EXPECT( (table.size() == 2) &&
-                        (table.find("atan2") != D_NULLPTR) &&
+        D_TESTS_EXPECT( (table.size() == 2)                 &&
+                        (table.find("atan2") != D_NULLPTR)  &&
                         (table.find("atan2")->min_arity == 1),
                         "define puts an entry in place of its name's");
 
         m::expr_constant_table constants;
         constants.define(half);
 
-        D_TESTS_EXPECT( (constants.size() == 1) &&
-                        (constants.find("half") != D_NULLPTR) &&
+        D_TESTS_EXPECT( (constants.size() == 1)                &&
+                        (constants.find("half") != D_NULLPTR)  &&
                         (constants.find("half")->as_double == 0.5),
                         "the constant table");
 
@@ -1061,8 +1061,8 @@ namespace
                                                 0.5L,
                                                 m::value(0.5)));
 
-        D_TESTS_EXPECT( (constants.size() == 1) &&
-                        (constants.find("half") != D_NULLPTR) &&
+        D_TESTS_EXPECT( (constants.size() == 1)                &&
+                        (constants.find("half") != D_NULLPTR)  &&
                         (constants.find("half")->as_value.kind() ==
                              D_MATH_VALUE_DOUBLE),
                         "a constant put in place of its name's");
@@ -1101,58 +1101,58 @@ namespace
                         "the C core's 25 functions, abs and factorial, "
                         "each of its arity and its evaluators, no rule of "
                         "derivatives before 4a");
-        D_TESTS_EXPECT( (d_tests_standard_variadic("piecewise", 1)) &&
-                        (d_tests_standard_variadic("all_of", 1)) &&
+        D_TESTS_EXPECT( (d_tests_standard_variadic("piecewise", 1))  &&
+                        (d_tests_standard_variadic("all_of", 1))     &&
                         (d_tests_standard_variadic("any_of", 1)),
                         "piecewise, all_of and any_of, each of any number "
                         "of arguments from 1");
-        D_TESTS_EXPECT( (d_tests_standard_function("det", 1)) &&
-                        (d_tests_standard_function("inv", 1)) &&
-                        (d_tests_standard_function("trace", 1)) &&
-                        (d_tests_standard_function("norm", 1)) &&
-                        (d_tests_standard_function("eig", 1)) &&
-                        (d_tests_standard_function("dot", 2)) &&
-                        (d_tests_standard_function("cross", 2)) &&
+        D_TESTS_EXPECT( (d_tests_standard_function("det", 1))    &&
+                        (d_tests_standard_function("inv", 1))    &&
+                        (d_tests_standard_function("trace", 1))  &&
+                        (d_tests_standard_function("norm", 1))   &&
+                        (d_tests_standard_function("eig", 1))    &&
+                        (d_tests_standard_function("dot", 2))    &&
+                        (d_tests_standard_function("cross", 2))  &&
                         (d_tests_standard_function("solve", 2)),
                         "linear algebra's det, inv, trace, norm and eig of "
                         "one argument, dot, cross and solve of two, each "
                         "with its four evaluators");
-        D_TESTS_EXPECT( (d_tests_standard_function("complex", 2)) &&
-                        (d_tests_standard_function("real", 1)) &&
-                        (d_tests_standard_function("imag", 1)) &&
-                        (d_tests_standard_function("conj", 1)) &&
+        D_TESTS_EXPECT( (d_tests_standard_function("complex", 2))  &&
+                        (d_tests_standard_function("real", 1))     &&
+                        (d_tests_standard_function("imag", 1))     &&
+                        (d_tests_standard_function("conj", 1))     &&
                         (d_tests_standard_function("arg", 1)),
                         "the complex numbers' complex of two arguments, "
                         "real, imag, conj and arg of one, each with its seven "
                         "evaluators");
-        D_TESTS_EXPECT( (d_tests_standard_function("log1p", 1)) &&
-                        (d_tests_standard_function("expm1", 1)) &&
-                        (d_tests_standard_function("asinh", 1)) &&
-                        (d_tests_standard_function("acosh", 1)) &&
-                        (d_tests_standard_function("atanh", 1)) &&
-                        (d_tests_standard_function("sign", 1)) &&
-                        (d_tests_standard_variadic("min", 1)) &&
-                        (d_tests_standard_variadic("max", 1)) &&
+        D_TESTS_EXPECT( (d_tests_standard_function("log1p", 1))  &&
+                        (d_tests_standard_function("expm1", 1))  &&
+                        (d_tests_standard_function("asinh", 1))  &&
+                        (d_tests_standard_function("acosh", 1))  &&
+                        (d_tests_standard_function("atanh", 1))  &&
+                        (d_tests_standard_function("sign", 1))   &&
+                        (d_tests_standard_variadic("min", 1))    &&
+                        (d_tests_standard_variadic("max", 1))    &&
                         (d_tests_standard_function("transpose", 1)),
                         "log1p, expm1, asinh, acosh, atanh and sign of one "
                         "argument, min and max of any number from 1, each "
                         "with its seven evaluators (S203, S338), and "
                         "transpose (S350)");
-        D_TESTS_EXPECT( (d_tests_standard_function("quat", 4)) &&
-                        (d_tests_standard_function("parts", 1)) &&
-                        (d_tests_standard_function("rotate", 2)) &&
-                        (d_tests_standard_function("rotmat", 1)) &&
-                        (d_tests_standard_function("rotquat", 1)) &&
-                        (d_tests_standard_function("slerp", 3)) &&
+        D_TESTS_EXPECT( (d_tests_standard_function("quat", 4))     &&
+                        (d_tests_standard_function("parts", 1))    &&
+                        (d_tests_standard_function("rotate", 2))   &&
+                        (d_tests_standard_function("rotmat", 1))   &&
+                        (d_tests_standard_function("rotquat", 1))  &&
+                        (d_tests_standard_function("slerp", 3))    &&
                         (m::expr_standard_functions().size() == 58),
                         "the quaternions' quat of four arguments, parts of "
                         "one and rotate of two (S275), rotmat and rotquat "
                         "of one and slerp of three (S391), each with its "
                         "seven evaluators: 58 functions");
         D_TESTS_EXPECT( (m::expr_standard_functions().find("ln") ==
-                             D_NULLPTR) &&
+                             D_NULLPTR)  &&
                         (m::expr_standard_functions().find("gamma") ==
-                             D_NULLPTR) &&
+                             D_NULLPTR)  &&
                         (m::expr_standard_functions().find("erf") ==
                              D_NULLPTR),
                         "and no other: no ln, no gamma, no erf");
@@ -1193,33 +1193,33 @@ namespace
             m::expr_standard_constants().find("jm"),
             m::expr_standard_constants().find("km") };
 
-        D_TESTS_EXPECT( (units[0] != D_NULLPTR) &&
-                        (units[1] != D_NULLPTR) &&
-                        (units[2] != D_NULLPTR) &&
-                        (units[0]->not_yet.empty()) &&
-                        (m::expr_is_complex(units[0]->as_value)) &&
-                        (units[0]->as_value.is_exact()) &&
+        D_TESTS_EXPECT( (units[0] != D_NULLPTR)                             &&
+                        (units[1] != D_NULLPTR)                             &&
+                        (units[2] != D_NULLPTR)                             &&
+                        (units[0]->not_yet.empty())                         &&
+                        (m::expr_is_complex(units[0]->as_value))            &&
+                        (units[0]->as_value.is_exact())                     &&
                         (units[0]->as_value ==
-                             m::expr_complex(m::value(0), m::value(1))) &&
-                        (units[0]->as_float != units[0]->as_float) &&
-                        (units[0]->as_double != units[0]->as_double) &&
+                             m::expr_complex(m::value(0), m::value(1)))     &&
+                        (units[0]->as_float != units[0]->as_float)          &&
+                        (units[0]->as_double != units[0]->as_double)        &&
                         (units[0]->as_long_double !=
-                             units[0]->as_long_double) &&
-                        (units[1]->not_yet.empty()) &&
-                        (units[2]->not_yet.empty()) &&
-                        (m::expr_is_quaternion(units[1]->as_value)) &&
-                        (units[1]->as_value.is_exact()) &&
+                             units[0]->as_long_double)                      &&
+                        (units[1]->not_yet.empty())                         &&
+                        (units[2]->not_yet.empty())                         &&
+                        (m::expr_is_quaternion(units[1]->as_value))         &&
+                        (units[1]->as_value.is_exact())                     &&
                         (units[1]->as_value ==
                              m::expr_quaternion(m::value(0), m::value(0),
-                                                m::value(1), m::value(0))) &&
+                                                m::value(1), m::value(0)))  &&
                         (units[2]->as_value ==
                              m::expr_quaternion(m::value(0), m::value(0),
-                                                m::value(0), m::value(1))) &&
-                        (units[1]->as_double != units[1]->as_double) &&
+                                                m::value(0), m::value(1)))  &&
+                        (units[1]->as_double != units[1]->as_double)        &&
                         (units[2]->as_long_double !=
-                             units[2]->as_long_double) &&
+                             units[2]->as_long_double)                      &&
                         (m::expr_standard_constants().find("pi")->not_yet
-                             .empty()) &&
+                             .empty())                                      &&
                         (m::expr_standard_constants().size() == 7),
                         "im the exact unit, a NaN in each type; jm and km "
                         "the exact units of the quaternions, NaNs in each "

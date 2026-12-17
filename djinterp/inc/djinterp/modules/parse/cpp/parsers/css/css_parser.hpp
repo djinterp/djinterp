@@ -91,9 +91,9 @@ NS_INTERNAL
         char _c
     )
     {
-        return ( ( (_c >= 'a') && (_c <= 'z') ) ||
-                 ( (_c >= 'A') && (_c <= 'Z') ) ||
-                 (_c == '_')                    ||
+        return ( ( (_c >= 'a') && (_c <= 'z') )  ||
+                 ( (_c >= 'A') && (_c <= 'Z') )  ||
+                 (_c == '_')                     ||
                  (static_cast<unsigned char>(_c) >= 0x80) );
     }
 
@@ -105,8 +105,8 @@ NS_INTERNAL
         char _c
     )
     {
-        return ( is_ident_start(_c)             ||
-                 ( (_c >= '0') && (_c <= '9') ) ||
+        return ( is_ident_start(_c)              ||
+                 ( (_c >= '0') && (_c <= '9') )  ||
                  (_c == '-') );
     }
 
@@ -144,8 +144,8 @@ NS_INTERNAL
             }
 
             // check for comment start
-            if ( (_s.remaining() >= 2u)              &&
-                 (_s.m_data[_s.m_offset]     == '/')     &&
+            if ( (_s.remaining() >= 2u)               &&
+                 (_s.m_data[_s.m_offset]     == '/')  &&
                  (_s.m_data[_s.m_offset + 1] == '*') )
             {
                 // consume the opening /*
@@ -154,8 +154,8 @@ NS_INTERNAL
                 // advance until closing */ or EOF
                 while (!_s.at_end())
                 {
-                    if ( (_s.remaining() >= 2u)              &&
-                         (_s.m_data[_s.m_offset]     == '*')     &&
+                    if ( (_s.remaining() >= 2u)               &&
+                         (_s.m_data[_s.m_offset]     == '*')  &&
                          (_s.m_data[_s.m_offset + 1] == '/') )
                     {
                         _s.advance_tracking(2);
@@ -380,9 +380,9 @@ NS_INTERNAL
         }
 
         // fractional part
-        if ( (!_s.at_end()) &&
-             (_s.peek() == '.') &&
-             (_s.peek_at(1) != '\0') &&
+        if ( (!_s.at_end())           &&
+             (_s.peek() == '.')       &&
+             (_s.peek_at(1) != '\0')  &&
              (is_digit(_s.peek_at(1))) )
         {
             _s.advance_tracking(1); // consume '.'
@@ -521,10 +521,10 @@ NS_INTERNAL
             char c = _s.peek();
 
             // structural terminators
-            if ( (c == _stop_a) ||
-                 (c == _stop_b) ||
-                 (c == ';')     ||
-                 (c == '}')     ||
+            if ( (c == _stop_a)  ||
+                 (c == _stop_b)  ||
+                 (c == ';')      ||
+                 (c == '}')      ||
                  (c == '!') )
             {
                 break;
@@ -566,11 +566,11 @@ NS_INTERNAL
         c = _s.peek();
 
         // number, including signed numbers
-        if ( (is_digit(c))                                 ||
-             (c == '.')                                    ||
-             ( (c == '+') && (is_digit(_s.peek_at(1))) )   ||
-             ( (c == '-') && (is_digit(_s.peek_at(1))) )   ||
-             ( (c == '+') && (_s.peek_at(1) == '.') )      ||
+        if ( (is_digit(c))                                ||
+             (c == '.')                                   ||
+             ( (c == '+') && (is_digit(_s.peek_at(1))) )  ||
+             ( (c == '-') && (is_digit(_s.peek_at(1))) )  ||
+             ( (c == '+') && (_s.peek_at(1) == '.') )     ||
              ( (c == '-') && (_s.peek_at(1) == '.') ) )
         {
             return parse_number_value(_s);
@@ -1043,9 +1043,9 @@ NS_INTERNAL
 
             // :not(...) is a special-cased pseudo-class that
             // hosts a nested compound selector.
-            if ( (!is_element)                          &&
-                 (id.value() == std::string("not"))     &&
-                 (!_s.at_end())                         &&
+            if ( (!is_element)                       &&
+                 (id.value() == std::string("not"))  &&
+                 (!_s.at_end())                      &&
                  (_s.peek() == '(') )
             {
                 _s.advance_tracking(1); // consume '('
@@ -1205,12 +1205,12 @@ NS_INTERNAL
 
             // whitespace and structural chars terminate the
             // compound
-            if ( (parse::DCharPredicateIsWhitespace::test(c)) ||
-                 (c == ',')                                     ||
-                 (c == '{')                                     ||
-                 (c == '>')                                     ||
-                 (c == '+')                                     ||
-                 (c == '~')                                     ||
+            if ( (parse::DCharPredicateIsWhitespace::test(c))  ||
+                 (c == ',')                                    ||
+                 (c == '{')                                    ||
+                 (c == '>')                                    ||
+                 (c == '+')                                    ||
+                 (c == '~')                                    ||
                  (c == ')') )
             {
                 break;
@@ -1268,8 +1268,8 @@ NS_INTERNAL
             }
 
             // also tolerate comments here
-            if ( (_s.remaining() >= 2u)              &&
-                 (_s.m_data[_s.m_offset]     == '/')     &&
+            if ( (_s.remaining() >= 2u)               &&
+                 (_s.m_data[_s.m_offset]     == '/')  &&
                  (_s.m_data[_s.m_offset + 1] == '*') )
             {
                 skip_ws_and_comments(_s);
@@ -1284,8 +1284,8 @@ NS_INTERNAL
             char c = _s.peek();
 
             // end of selector - caller resumes
-            if ( (c == ',') ||
-                 (c == '{') ||
+            if ( (c == ',')  ||
+                 (c == '{')  ||
                  (c == ')') )
             {
                 break;
@@ -1294,8 +1294,8 @@ NS_INTERNAL
             DCssCombinator       combinator = DCssCombinatorDescendant;
             DCssComplexStep    step;
 
-            if ( (c == '>') ||
-                 (c == '+') ||
+            if ( (c == '>')  ||
+                 (c == '+')  ||
                  (c == '~') )
             {
                 _s.advance_tracking(1);

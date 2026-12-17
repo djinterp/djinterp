@@ -77,11 +77,11 @@ d_internal_cm_is_spacechar(
     int _c
 )
 {
-    return ( (_c == ' ')     ||
-             (_c == '\t')    ||
-             (_c == '\n')    ||
-             (_c == '\r')    ||
-             (_c == '\v')    ||
+    return ( (_c == ' ')   ||
+             (_c == '\t')  ||
+             (_c == '\n')  ||
+             (_c == '\r')  ||
+             (_c == '\v')  ||
              (_c == '\f') );
 }
 
@@ -205,8 +205,8 @@ d_internal_cm_scan_label(
         }
 
         // an escape takes the character after it
-        if ( (c == '\\')      &&
-             (i + 1u < _size) &&
+        if ( (c == '\\')       &&
+             (i + 1u < _size)  &&
              (d_internal_cm_is_ascii_punct((unsigned char)_text[i + 1u])) )
         {
             i     += 1u;
@@ -286,8 +286,8 @@ d_internal_cm_scan_bare_url(
         c = (unsigned char)_text[i];
 
         // an escape takes the character after it
-        if ( (c == '\\')      &&
-             (i + 1u < _size) &&
+        if ( (c == '\\')       &&
+             (i + 1u < _size)  &&
              (d_internal_cm_is_ascii_punct((unsigned char)_text[i + 1u])) )
         {
             i += 2u;
@@ -314,8 +314,8 @@ d_internal_cm_scan_bare_url(
             parens -= 1u;
             i      += 1u;
         }
-        else if ( (d_internal_cm_is_spacechar(c)) ||
-                  (c < 0x20)                      ||
+        else if ( (d_internal_cm_is_spacechar(c))  ||
+                  (c < 0x20)                       ||
                   (c == 0x7F) )
         {
             // a destination begins with something other than space
@@ -384,16 +384,16 @@ d_internal_cm_scan_url(
         }
 
         // a line ending or an opening angle bracket ends it as none
-        if ( (c == '\n') ||
-             (c == '\r') ||
+        if ( (c == '\n')  ||
+             (c == '\r')  ||
              (c == '<') )
         {
             return -1;
         }
 
         // an escape takes the character after it
-        if ( (c == '\\')      &&
-             (i + 1u < _size) &&
+        if ( (c == '\\')       &&
+             (i + 1u < _size)  &&
              (d_internal_cm_is_ascii_punct((unsigned char)_text[i + 1u])) )
         {
             i += 1u;
@@ -453,8 +453,8 @@ d_internal_cm_scan_title(
         }
 
         // an escape takes the character after it
-        if ( (c == '\\')      &&
-             (i + 1u < _size) &&
+        if ( (c == '\\')       &&
+             (i + 1u < _size)  &&
              (d_internal_cm_is_ascii_punct((unsigned char)_text[i + 1u])) )
         {
             i += 1u;
@@ -516,18 +516,18 @@ d_internal_cm_scan_uri(
 
     // the scheme
     while ( (i < _size) &&
-            ( (d_internal_cm_is_alnum((unsigned char)_text[i])) ||
-              (_text[i] == '+')                                 ||
-              (_text[i] == '.')                                 ||
+            ( (d_internal_cm_is_alnum((unsigned char)_text[i]))  ||
+              (_text[i] == '+')                                  ||
+              (_text[i] == '.')                                  ||
               (_text[i] == '-') ) )
     {
         i += 1u;
     }
 
     // a scheme of 2 to 32 characters, followed by a colon
-    if ( (i < 2u)     ||
-         (i > 32u)    ||
-         (i >= _size) ||
+    if ( (i < 2u)      ||
+         (i > 32u)     ||
+         (i >= _size)  ||
          (_text[i] != ':') )
     {
         return 0u;
@@ -545,8 +545,8 @@ d_internal_cm_scan_uri(
         }
 
         // a space, a control or an angle bracket ends it as none
-        if ( (c <= 0x20) ||
-             (c == '<')  ||
+        if ( (c <= 0x20)  ||
+             (c == '<')   ||
              (c == 0x7F) )
         {
             return 0u;
@@ -574,8 +574,8 @@ d_internal_cm_scan_domain_label(
     uint32_t i = 0u;
 
     // letters, digits, and hyphens not at the start, 63 at most
-    while ( (i < _size) &&
-            (i < 63u)   &&
+    while ( (i < _size)  &&
+            (i < 63u)    &&
             ( (d_internal_cm_is_alnum((unsigned char)_text[i])) ||
               ( (_text[i] == '-') &&
                 (i > 0u) ) ) )
@@ -619,8 +619,8 @@ d_internal_cm_scan_email(
     }
 
     // no local part, or no @ after it
-    if ( (i == 0u)    ||
-         (i >= _size) ||
+    if ( (i == 0u)     ||
+         (i >= _size)  ||
          (_text[i] != '@') )
     {
         return 0u;
@@ -731,8 +731,8 @@ d_internal_cm_scan_attr_value(
     }
 
     // unquoted: no space, no quote, no =, <, > or `
-    while ( (i < _size)                                            &&
-            (!d_internal_cm_is_spacechar((unsigned char)_text[i])) &&
+    while ( (i < _size)                                             &&
+            (!d_internal_cm_is_spacechar((unsigned char)_text[i]))  &&
             (strchr("\"'=<>`",
                     _text[i]) == NULL) )
     {
@@ -762,18 +762,18 @@ d_internal_cm_scan_attribute(
     const int c = (_size > 0u) ? (unsigned char)_text[0] : 0;
 
     // an attribute's name begins with a letter, _ or :
-    if ( (!d_internal_cm_is_alpha(c)) &&
-         (c != '_')                   &&
+    if ( (!d_internal_cm_is_alpha(c))  &&
+         (c != '_')                    &&
          (c != ':') )
     {
         return 0u;
     }
 
     // letters, digits, and _ . : -
-    while ( (i < _size)                                          &&
+    while ( (i < _size)                     &&
             ( (d_internal_cm_is_alnum((unsigned char)_text[i])) ||
               (strchr("_.:-",
-                      _text[i]) != NULL) )                       &&
+                      _text[i]) != NULL) )  &&
             (_text[i] != '\0') )
     {
         i += 1u;
@@ -964,8 +964,8 @@ d_internal_cm_scan_special(
         }
 
         // <!--->
-        if ( (_size > 4u)      &&
-             (_text[3] == '-') &&
+        if ( (_size > 4u)       &&
+             (_text[3] == '-')  &&
              (_text[4] == '>') )
         {
             return 5u;
@@ -1000,8 +1000,8 @@ d_internal_cm_scan_special(
     }
 
     // a declaration: <! and a letter, to >
-    if ( (_size > 1u)      &&
-         (_text[0] == '!') &&
+    if ( (_size > 1u)       &&
+         (_text[0] == '!')  &&
          (d_internal_cm_is_alpha((unsigned char)_text[1])) )
     {
         return d_internal_cm_scan_to(_text,
@@ -1162,10 +1162,10 @@ d_internal_cm_html_start_1(
         c = (n < _size) ? (unsigned char)_text[n] : '\n';
 
         // the name ends here
-        if ( (c == ' ')  ||
-             (c == '\t') ||
-             (c == '>')  ||
-             (c == '\n') ||
+        if ( (c == ' ')   ||
+             (c == '\t')  ||
+             (c == '>')   ||
+             (c == '\n')  ||
              (c == '\r') )
         {
             return true;
@@ -1212,13 +1212,13 @@ d_internal_cm_html_start_6(
     i += n;
     const int c = (i < _size) ? (unsigned char)_text[i] : '\n';
 
-    return ( (c == ' ')                    ||
-             (c == '\t')                   ||
-             (c == '\n')                   ||
-             (c == '\r')                   ||
-             (c == '>')                    ||
-             ( (c == '/') &&
-               (i + 1u < _size) &&
+    return ( (c == ' ')   ||
+             (c == '\t')  ||
+             (c == '\n')  ||
+             (c == '\r')  ||
+             (c == '>')   ||
+             ( (c == '/')        &&
+               (i + 1u < _size)  &&
                (_text[i + 1u] == '>') ) );
 }
 
@@ -1275,8 +1275,8 @@ d_internal_cm_scan_html_start(
     }
 
     // the fourth: a declaration
-    if ( (_text[1] == '!') &&
-         (_size > 2u)      &&
+    if ( (_text[1] == '!')  &&
+         (_size > 2u)       &&
          (d_internal_cm_is_alpha((unsigned char)_text[2])) )
     {
         return 4u;
@@ -1335,13 +1335,13 @@ d_internal_cm_scan_html_end(
         case 1u:
             return ( (d_internal_cm_contains(_text,
                                              _size,
-                                             "</script>"))      ||
+                                             "</script>"))  ||
                      (d_internal_cm_contains(_text,
                                              _size,
-                                             "</pre>"))         ||
+                                             "</pre>"))     ||
                      (d_internal_cm_contains(_text,
                                              _size,
-                                             "</style>"))       ||
+                                             "</style>"))   ||
                      (d_internal_cm_contains(_text,
                                              _size,
                                              "</textarea>")) );

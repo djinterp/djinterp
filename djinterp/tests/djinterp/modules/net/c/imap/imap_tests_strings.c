@@ -312,10 +312,10 @@ d_tests_imap_astring_row(
                              _row->flags,
                              &written);
 
-    return ( (formed == _row->error)      &&
-             (error == _row->error)       &&
-             ((int)form == _row->form)    &&
-             ((int)written == _row->form) &&
+    return ( (formed == _row->error)       &&
+             (error == _row->error)        &&
+             ((int)form == _row->form)     &&
+             ((int)written == _row->form)  &&
              (d_tests_imap_capture_is(&capture,
                                       _row->output)) );
 }
@@ -363,18 +363,18 @@ d_tests_imap_astring_refusals(
     const bool                invalid =
         ( (d_imap_astring_form(dataless,
                                0u,
-                               &form) == D_IMAP_ERROR_INVALID_ARGUMENT)  &&
+                               &form) == D_IMAP_ERROR_INVALID_ARGUMENT)   &&
           (d_imap_astring_form(d_pack_text_from_cstr("a"),
                                0u,
-                               NULL) == D_IMAP_ERROR_INVALID_ARGUMENT)   &&
+                               NULL) == D_IMAP_ERROR_INVALID_ARGUMENT)    &&
           (d_imap_astring_write(sink,
                                 dataless,
                                 0u,
-                                &form) == D_IMAP_ERROR_INVALID_ARGUMENT) &&
+                                &form) == D_IMAP_ERROR_INVALID_ARGUMENT)  &&
           (d_imap_astring_write(deaf,
                                 d_pack_text_from_cstr("a"),
                                 0u,
-                                &form) == D_IMAP_ERROR_INVALID_ARGUMENT) &&
+                                &form) == D_IMAP_ERROR_INVALID_ARGUMENT)  &&
           (d_imap_astring_write(sink,
                                 d_pack_text_from_cstr("tab\t"),
                                 0u,
@@ -383,12 +383,12 @@ d_tests_imap_astring_refusals(
         ( (d_imap_astring_form(d_pack_text_from_span(tabs,
                                                      4096u),
                                D_IMAP_STRING_LITERAL_MINUS,
-                               &form) == D_IMAP_OK)             &&
-          (form == D_IMAP_STRING_LITERAL_NONSYNC)               &&
+                               &form) == D_IMAP_OK)    &&
+          (form == D_IMAP_STRING_LITERAL_NONSYNC)      &&
           (d_imap_astring_form(d_pack_text_from_span(tabs,
                                                      4097u),
                                D_IMAP_STRING_LITERAL_MINUS,
-                               &longer) == D_IMAP_OK)           &&
+                               &longer) == D_IMAP_OK)  &&
           (longer == D_IMAP_STRING_LITERAL) );
 
     result = D_TESTS_NET_ASSERT(( (nuls) &&
@@ -523,16 +523,16 @@ d_tests_imap_quoted(
         ( (d_imap_quoted_write(sink,
                                d_pack_text_from_span("a\0b",
                                                      3u),
-                               0u) == D_IMAP_ERROR_ENCODING)         &&
+                               0u) == D_IMAP_ERROR_ENCODING)          &&
           (d_imap_quoted_write(sink,
                                dataless,
-                               0u) == D_IMAP_ERROR_INVALID_ARGUMENT) &&
+                               0u) == D_IMAP_ERROR_INVALID_ARGUMENT)  &&
           (d_imap_quoted_write(deaf,
                                d_pack_text_from_cstr("a"),
-                               0u) == D_IMAP_ERROR_INVALID_ARGUMENT) &&
+                               0u) == D_IMAP_ERROR_INVALID_ARGUMENT)  &&
           (d_imap_quoted_unescape(sink,
                                   dataless) ==
-           D_IMAP_ERROR_INVALID_ARGUMENT)                            &&
+           D_IMAP_ERROR_INVALID_ARGUMENT)                             &&
           (d_imap_quoted_unescape(deaf,
                                   d_pack_text_from_cstr("a")) ==
            D_IMAP_ERROR_INVALID_ARGUMENT) );
@@ -620,9 +620,9 @@ d_tests_imap_literal(
         ( (d_imap_literal_prefix_write(sink,
                                        5u,
                                        0u,
-                                       NULL) == D_IMAP_OK)       &&
+                                       NULL) == D_IMAP_OK)  &&
           (d_tests_imap_capture_is(&capture,
-                                   "{5}\r\n"))                   &&
+                                   "{5}\r\n"))              &&
           (d_imap_literal_prefix_write(deaf,
                                        5u,
                                        0u,
@@ -736,14 +736,14 @@ d_tests_imap_mutf7(
     const bool lenient =
         ( (d_tests_imap_mutf7_way("&-&-",
                                   "&&",
-                                  true))                    &&
+                                  true))   &&
           (d_imap_mutf7_encode(sink,
                                d_pack_text_from_span("a\0b",
                                                      3u)) ==
-           D_IMAP_ERROR_ENCODING)                           &&
+           D_IMAP_ERROR_ENCODING)          &&
           (d_imap_mutf7_encode(sink,
                                dataless) ==
-           D_IMAP_ERROR_INVALID_ARGUMENT)                   &&
+           D_IMAP_ERROR_INVALID_ARGUMENT)  &&
           (d_imap_mutf7_decode(deaf,
                                d_pack_text_from_cstr("a")) ==
            D_IMAP_ERROR_INVALID_ARGUMENT) );
@@ -826,17 +826,17 @@ d_tests_imap_mailbox(
         ( (d_imap_mailbox_write(d_tests_imap_capture_sink(&capture),
                                 d_pack_text_from_cstr("a\rb"),
                                 D_IMAP_STRING_UTF8,
-                                NULL) == D_IMAP_ERROR_INVALID_ARGUMENT) &&
-          (capture.length == 0u)                                       &&
+                                NULL) == D_IMAP_ERROR_INVALID_ARGUMENT)  &&
+          (capture.length == 0u)                                         &&
           (d_imap_mailbox_write(d_tests_imap_capture_sink(&capture),
                                 d_pack_text_from_cstr("My Folder"),
                                 0u,
                                 NULL) == D_IMAP_OK) );
     const bool inbox =
-        ( (d_imap_mailbox_is_inbox(d_pack_text_from_cstr("INBOX")))       &&
-          (d_imap_mailbox_is_inbox(d_pack_text_from_cstr("inBox")))       &&
-          (!d_imap_mailbox_is_inbox(d_pack_text_from_cstr("INBOX.Sent"))) &&
-          (!d_imap_mailbox_is_inbox(d_pack_text_from_cstr("INBO")))       &&
+        ( (d_imap_mailbox_is_inbox(d_pack_text_from_cstr("INBOX")))        &&
+          (d_imap_mailbox_is_inbox(d_pack_text_from_cstr("inBox")))        &&
+          (!d_imap_mailbox_is_inbox(d_pack_text_from_cstr("INBOX.Sent")))  &&
+          (!d_imap_mailbox_is_inbox(d_pack_text_from_cstr("INBO")))        &&
           (!d_imap_mailbox_is_inbox(d_pack_text_from_cstr(""))) );
 
     result = D_TESTS_NET_ASSERT(formless,
@@ -1094,8 +1094,8 @@ d_tests_imap_refusal_check(
         d_tests_imap_capture_init(&part,
                                   limit);
         held = ( (_writer->write(d_tests_imap_capture_sink(&part)) ==
-                  D_IMAP_ERROR_SINK)         &&
-                 (part.length == limit)      &&
+                  D_IMAP_ERROR_SINK)     &&
+                 (part.length == limit)  &&
                  (memcmp(part.data,
                          whole.data,
                          limit) == 0) );

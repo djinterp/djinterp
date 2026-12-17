@@ -369,8 +369,8 @@ d_parse_setting_id(
     (void)d_internal_parse_make();
 
     // a setting out of range, or the djin not registered
-    if ( (_setting < 0)                      ||
-         (_setting >= (int)D_PARSE_SETTINGS) ||
+    if ( (_setting < 0)                       ||
+         (_setting >= (int)D_PARSE_SETTINGS)  ||
          (dj_internal_parse_djin.base == D_OPTION_ENV_NONE) )
     {
         return D_OPTION_ENV_NONE;

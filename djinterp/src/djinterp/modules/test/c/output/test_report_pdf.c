@@ -82,25 +82,25 @@ d_test_report_apply_pdf_palette(
                                             0.00,
                                             0.50,
                                             0.15);
-    ok = (ok) &&
+    ok = (ok)  &&
          d_internal_test_report_pdf_verdict(_pdf,
                                             "verdict.fail",
                                             0.80,
                                             0.05,
                                             0.05);
-    ok = (ok) &&
+    ok = (ok)  &&
          d_internal_test_report_pdf_verdict(_pdf,
                                             "verdict.skip",
                                             0.45,
                                             0.45,
                                             0.45);
-    ok = (ok) &&
+    ok = (ok)  &&
          d_internal_test_report_pdf_verdict(_pdf,
                                             "verdict.pend",
                                             0.35,
                                             0.35,
                                             0.55);
-    ok = (ok) &&
+    ok = (ok)  &&
          d_internal_test_report_pdf_verdict(_pdf,
                                             "verdict.error",
                                             0.60,
@@ -155,16 +155,16 @@ d_test_report_render_pdf_table(
     }
 
     ok = d_test_report_apply_pdf_palette(&pdf);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_render_begin_document(&renderer,
                                       NULL) != 0);
-    ok = (ok) &&
+    ok = (ok)  &&
          d_test_report_render_document(_report,
                                        &renderer,
                                        _options);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_render_end_document(&renderer) != 0);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_pdf_canvas_document_renderer_to_bytes(&pdf,
                                                   _out) != 0);
 

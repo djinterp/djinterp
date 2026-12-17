@@ -274,11 +274,11 @@ d_arg_internal_is_space(
     char _c
 )
 {
-    return ( (_c == ' ')  ||
-             (_c == '\t') ||
-             (_c == '\n') ||
-             (_c == '\v') ||
-             (_c == '\f') ||
+    return ( (_c == ' ')   ||
+             (_c == '\t')  ||
+             (_c == '\n')  ||
+             (_c == '\v')  ||
+             (_c == '\f')  ||
              (_c == '\r') );
 }
 
@@ -400,9 +400,9 @@ d_arg_internal_valid_later_char(
     char _c
 )
 {
-    return ( (_c != '=')                    &&
-             (_c != ':')                    &&
-             (_c != '{')                    &&
+    return ( (_c != '=')  &&
+             (_c != ':')  &&
+             (_c != '{')  &&
              ( ((unsigned char)_c > 32u) ||
                (_c == '\t') ) );
 }
@@ -1023,8 +1023,8 @@ d_arg_internal_type_convertible(
     const struct dj_arg_type* _type
 )
 {
-    return ( (_type != NULL)                                    &&
-             (_type->convert != NULL)                           &&
+    return ( (_type != NULL)           &&
+             (_type->convert != NULL)  &&
              ((_type->flags & D_ARG_TYPE_FLAG_CONTAINER) == 0u) );
 }
 

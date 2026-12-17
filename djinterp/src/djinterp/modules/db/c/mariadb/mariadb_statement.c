@@ -163,9 +163,9 @@ bool d_internal_mariadb_own_call(
     const struct dj_mariadb_statement* _statement
 )
 {
-    return ( (_statement->db)                              &&
-             (_statement->db->async)                       &&
-             (_statement->db->async->advance)              &&
+    return ( (_statement->db)                  &&
+             (_statement->db->async)           &&
+             (_statement->db->async->advance)  &&
              (_statement->db->async->statement == _statement) );
 }
 
@@ -545,8 +545,8 @@ int d_internal_mariadb_take_row(
     // the client keeps a copy of the binds, which a grown buffer left
     // pointing at freed memory: given again, before the next fetch, whatever
     // else happened
-    if ( (grown) &&
-         (mysql_stmt_bind_result(_native, _binds)) &&
+    if ( (grown)                                    &&
+         (mysql_stmt_bind_result(_native, _binds))  &&
          (result == 0) )
     {
         result = (int)mysql_stmt_errno(_native);
@@ -2127,8 +2127,8 @@ struct dj_internal_mariadb_async* d_internal_mariadb_call_of(
 )
 {
     // parameter validation
-    if ( (!_statement) ||
-         (!_pending)   ||
+    if ( (!_statement)  ||
+         (!_pending)    ||
          (!d_internal_mariadb_own_call(_statement)) )
     {
         return NULL;
@@ -2432,9 +2432,9 @@ int d_mariadb_prepare_start(
     }
 
     // parameter validation
-    if ( (!_db)        ||
-         (!_statement) ||
-         (!_sql)       ||
+    if ( (!_db)         ||
+         (!_statement)  ||
+         (!_sql)        ||
          (!_pending) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -2774,8 +2774,8 @@ int d_mariadb_execute_query(
     int64_t changes = 0;
 
     // parameter validation; a statement whose connection closed cannot run
-    if ( (!_statement)     ||
-         (!_statement->db) ||
+    if ( (!_statement)      ||
+         (!_statement->db)  ||
          (!_rows) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -2865,10 +2865,10 @@ int d_mariadb_fetch_rows(
     size_t fetched = 0u;
 
     // parameter validation; only a run still open has rows to give
-    if ( (!_statement)                     ||
-         (!_rows)                          ||
-         (_max == 0u)                      ||
-         (!_statement->db)                 ||
+    if ( (!_statement)      ||
+         (!_rows)           ||
+         (_max == 0u)       ||
+         (!_statement->db)  ||
          (_statement->db->cursor != _statement) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -2892,8 +2892,8 @@ int d_mariadb_fetch_rows(
             : D_INTERNAL_MARIADB_OUT_OF_MEMORY;
 
     // up to the rows asked for, each kept as it arrives
-    while ( (result == 0) &&
-            (!ended)      &&
+    while ( (result == 0)  &&
+            (!ended)       &&
             (fetched < _max) )
     {
         result = d_internal_mariadb_fetch_row(native, db->native, fields,
@@ -3007,8 +3007,8 @@ int d_internal_mariadb_starting(
     }
 
     // parameter validation; a statement whose connection closed cannot run
-    if ( (!_statement)     ||
-         (!_pending)       ||
+    if ( (!_statement)  ||
+         (!_pending)    ||
          (!_statement->db) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -3241,11 +3241,11 @@ int d_mariadb_fetch_rows_start(
     }
 
     // parameter validation; only a run still open has rows to give
-    if ( (!_statement)                     ||
-         (!_pending)                       ||
-         (!_rows)                          ||
-         (_max == 0u)                      ||
-         (!_statement->db)                 ||
+    if ( (!_statement)      ||
+         (!_pending)        ||
+         (!_rows)           ||
+         (_max == 0u)       ||
+         (!_statement->db)  ||
          (_statement->db->cursor != _statement) )
     {
         return D_DB_INVALID_ARGUMENT;

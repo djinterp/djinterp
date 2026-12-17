@@ -154,14 +154,14 @@ d_cli_terminal_columns(void)
                                 &end,
                                 10)
                        : 0L;
-    const bool whole = ( (text != NULL) &&
-                         (end != text)  &&
+    const bool whole = ( (text != NULL)  &&
+                         (end != text)   &&
                          (*end == '\0') );
 
     D_INTERNAL_CLI_FREE(text);
 
-    return ( (whole)       &&
-             (value >= 1L) &&
+    return ( (whole)        &&
+             (value >= 1L)  &&
              (value <= 10000L) )
            ? (size_t)value
            : 0u;
@@ -208,9 +208,9 @@ d_cli_colour_wanted(
                                                 &terminal);
 
     // what could not be read refuses colour, as NO_COLOR might have
-    const bool refused = ( (unread != 0)              ||
+    const bool refused = ( (unread != 0)               ||
                            ( (no_colour != NULL) &&
-                             (no_colour[0] != '\0') ) ||
+                             (no_colour[0] != '\0') )  ||
                            ( (terminal != NULL) &&
                              (strcmp(terminal,
                                      "dumb") == 0) ) );
@@ -218,8 +218,8 @@ d_cli_colour_wanted(
     D_INTERNAL_CLI_FREE(no_colour);
     D_INTERNAL_CLI_FREE(terminal);
 
-    return ( (!refused)                            &&
-             (d_cli_internal_is_terminal(_stream)) &&
+    return ( (!refused)                             &&
+             (d_cli_internal_is_terminal(_stream))  &&
              (d_cli_internal_take_sequences(_stream)) );
 }
 
@@ -259,8 +259,8 @@ d_cli_is_standard(
     const char* _path
 )
 {
-    return ( (_path != NULL)   &&
-             (_path[0] == '-') &&
+    return ( (_path != NULL)    &&
+             (_path[0] == '-')  &&
              (_path[1] == '\0') );
 }
 
@@ -340,8 +340,8 @@ d_cli_read_file(
 )
 {
     // parameter validation
-    if ( (!_path) ||
-         (!_data) ||
+    if ( (!_path)  ||
+         (!_data)  ||
          (!_length) )
     {
         return EINVAL;

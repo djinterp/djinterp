@@ -115,7 +115,7 @@ TABLE OF CONTENTS
 // __cpp_impl_coroutine, which env's D_ENV_CPP_FEATURE_LANG_IMPL_COROUTINE
 // misspells (__cpp_IMPL_coroutine) and so never reports.
 #if ( (D_ENV_LANG_IS_CPP20_OR_HIGHER)              &&                         \
-      ( (defined(__cpp_impl_coroutine))  ||                                   \
+      ( defined(__cpp_impl_coroutine)  ||                                     \
         (D_ENV_CPP_FEATURE_LANG_IMPL_COROUTINE) )  &&                         \
       (D_ENV_CPP_FEATURE_STL_COROUTINE)            &&                         \
       (D_ENV_CPP_FEATURE_LANG_CONCEPTS)            &&                         \

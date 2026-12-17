@@ -114,11 +114,11 @@ d_graph_internal_paths_new(
                                           sizeof(uint32_t));
 
     // every array, or none (a source means the bound is at least 1)
-    if ( (!paths->reached)  ||
-         (!paths->distance) ||
-         (!paths->edge)     ||
-         (!paths->edge_gen) ||
-         (!paths->parent)   ||
+    if ( (!paths->reached)   ||
+         (!paths->distance)  ||
+         (!paths->edge)      ||
+         (!paths->edge_gen)  ||
+         (!paths->parent)    ||
          (!paths->generation) )
     {
         d_graph_paths_free(paths);
@@ -460,8 +460,8 @@ d_graph_internal_dag_order(
     *_count = 0u;
 
     // every array the search needs
-    if ( (!colour) ||
-         (!cursor) ||
+    if ( (!colour)  ||
+         (!cursor)  ||
          (!stack) )
     {
         free(colour);
@@ -835,8 +835,8 @@ d_graph_internal_dijkstra_run(
             }
 
             // a settled vertex keeps its path; another may take this edge
-            if ( (d_container_ok(status)) &&
-                 (settled[other] == 0u) &&
+            if ( (d_container_ok(status))  &&
+                 (settled[other] == 0u)    &&
                  (d_graph_internal_relax(_graph,
                                          _paths,
                                          cursor.edge,
@@ -1063,8 +1063,8 @@ d_graph_paths_bellman_ford(
     uint32_t round   = 1u;
 
     // up to one round fewer than the vertices, while each changes something
-    while ( (d_container_ok(status))        &&
-            (changed)                       &&
+    while ( (d_container_ok(status))  &&
+            (changed)                 &&
             (round < _graph->vertices.count) )
     {
         status = d_graph_internal_bellman_round(_graph,
@@ -1296,9 +1296,9 @@ d_graph_internal_paths_has(
     struct dj_graph_vertex_id    _vertex
 )
 {
-    return ( ((size_t)_vertex.index < _paths->bound)                   &&
-             (_vertex.generation != 0u)                                &&
-             (_paths->generation[_vertex.index] == _vertex.generation) &&
+    return ( ((size_t)_vertex.index < _paths->bound)                    &&
+             (_vertex.generation != 0u)                                 &&
+             (_paths->generation[_vertex.index] == _vertex.generation)  &&
              (_paths->reached[_vertex.index] != 0u) );
 }
 

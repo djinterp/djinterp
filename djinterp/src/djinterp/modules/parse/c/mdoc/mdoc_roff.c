@@ -264,14 +264,14 @@ d_internal_md_size_form(
     }
 
     // one digit, two where the first is 1, 2 or 3
-    if ( (at < _size)        &&
-         (_buf[at] >= '0')   &&
+    if ( (at < _size)       &&
+         (_buf[at] >= '0')  &&
          (_buf[at] <= '9') )
     {
-        const bool two = ( (at + 1u < _size)      &&
-                           (_buf[at] >= '1')      &&
-                           (_buf[at] <= '3')      &&
-                           (_buf[at + 1u] >= '0') &&
+        const bool two = ( (at + 1u < _size)       &&
+                           (_buf[at] >= '1')       &&
+                           (_buf[at] <= '3')       &&
+                           (_buf[at + 1u] >= '0')  &&
                            (_buf[at + 1u] <= '9') );
 
         _out->length = (at - _at) + (two ? 2u : 1u);
@@ -304,8 +304,8 @@ d_internal_md_escape_number(
         const char digit = _buf[_out->name + i];
 
         // a digit, or the number is no number
-        if ( (digit < '0') ||
-             (digit > '9') ||
+        if ( (digit < '0')  ||
+             (digit > '9')  ||
              (_out->code > 0x10FFFFu) )
         {
             _out->code = 0xFFFFFFFFu;
@@ -488,8 +488,8 @@ d_internal_md_escape_argued(
                                            _at + 2u,
                                            _size,
                                            _out);
-            _out->kind    = (uint8_t)( ( (c == 'A') ||
-                                         (c == 'B') ||
+            _out->kind    = (uint8_t)( ( (c == 'A')  ||
+                                         (c == 'B')  ||
                                          (c == 'w') )
                                        ? D_INTERNAL_MD_ESC_UNSUPPORTED
                                        : D_INTERNAL_MD_ESC_NOTHING );
@@ -792,8 +792,8 @@ d_internal_md_char_find(
         for (uint32_t i = 4u; i < _size; ++i)
         {
             // a digit, below 256
-            if ( (_name[i] < '0') ||
-                 (_name[i] > '9') ||
+            if ( (_name[i] < '0')  ||
+                 (_name[i] > '9')  ||
                  (code > 255u) )
             {
                 return 0xFFFFFFFFu;
@@ -1481,9 +1481,9 @@ d_internal_md_run(
         }
 
         // "" in a quoted word is one quote
-        if ( (_quoted)          &&
-             (c == '"')         &&
-             (i + 1u < _end)    &&
+        if ( (_quoted)        &&
+             (c == '"')       &&
+             (i + 1u < _end)  &&
              (_buf[i + 1u] == '"') )
         {
             d_internal_md_put(_sink,
@@ -1600,19 +1600,19 @@ d_internal_md_decode(
 
     // past closing characters, to the sentence's last
     while ( (last > 0u) &&
-            ( (data[last - 1u] == ')')  ||
-              (data[last - 1u] == ']')  ||
-              (data[last - 1u] == '\'') ||
+            ( (data[last - 1u] == ')')   ||
+              (data[last - 1u] == ']')   ||
+              (data[last - 1u] == '\'')  ||
               (data[last - 1u] == '"') ) )
     {
         last -= 1u;
     }
 
     // a period, a question or an exclamation mark, nothing hiding it
-    if ( (write.blocked == 0u) &&
-         (last > 0u)           &&
-         ( (data[last - 1u] == '.') ||
-           (data[last - 1u] == '?') ||
+    if ( (write.blocked == 0u)  &&
+         (last > 0u)            &&
+         ( (data[last - 1u] == '.')  ||
+           (data[last - 1u] == '?')  ||
            (data[last - 1u] == '!') ) )
     {
         _out->flags |= D_PARSE_MDOC_FLAG_EOS;
@@ -1646,8 +1646,8 @@ d_internal_md_prepare(
         const char c = _p->text[i];
 
         // a \# joins the next line too
-        if ( (c == '#') &&
-             (i > 0u)   &&
+        if ( (c == '#')  &&
+             (i > 0u)    &&
              (_p->text[i - 1u] == '\\') )
         {
             joined = true;
@@ -1712,16 +1712,16 @@ d_internal_md_prepare(
     _p->at_number = 1u;
 
     // a byte-order mark at the start is no part of the first line
-    if ( (_p->length >= 3u)                         &&
-         ((unsigned char)_p->text[0] == 0xEFu)      &&
-         ((unsigned char)_p->text[1] == 0xBBu)      &&
+    if ( (_p->length >= 3u)                     &&
+         ((unsigned char)_p->text[0] == 0xEFu)  &&
+         ((unsigned char)_p->text[1] == 0xBBu)  &&
          ((unsigned char)_p->text[2] == 0xBFu) )
     {
         _p->at = 3u;
     }
 
-    return ( (_p->line != NULL) &&
-             (_p->map != NULL)  &&
+    return ( (_p->line != NULL)  &&
+             (_p->map != NULL)   &&
              (_p->words != NULL) );
 }
 
@@ -1861,8 +1861,8 @@ d_internal_md_next_line(
         uint32_t backslash = 0u;
 
         // the backslashes that end the line, a comment left aside
-        while ( (comment == 0)                         &&
-                (backslash < _p->size - segment)       &&
+        while ( (comment == 0)                    &&
+                (backslash < _p->size - segment)  &&
                 (_p->line[_p->size - 1u - backslash] == '\\') )
         {
             backslash += 1u;
@@ -1910,8 +1910,8 @@ d_internal_md_quoted(
     while (j < _p->size)
     {
         // a doubled quote is one quote of the word's
-        if ( (_p->line[j] == '"')    &&
-             (j + 1u < _p->size)     &&
+        if ( (_p->line[j] == '"')  &&
+             (j + 1u < _p->size)   &&
              (_p->line[j + 1u] == '"') )
         {
             j += 2u;
@@ -1976,8 +1976,8 @@ d_internal_md_bare_word(
     uint32_t j = _at;
 
     // to a space, or a tab, an escape passed over whole
-    while ( (j < _p->size)          &&
-            (_p->line[j] != ' ')    &&
+    while ( (j < _p->size)        &&
+            (_p->line[j] != ' ')  &&
             (_p->line[j] != '\t') )
     {
         j += (_p->line[j] == '\\')
@@ -2152,12 +2152,12 @@ d_internal_md_ends(
     }
 
     // the name, then the line's end or a space
-    return ( (at + size <= _p->size)              &&
+    return ( (at + size <= _p->size)      &&
              (memcmp(_p->line + at,
                      _name,
-                     (size_t)size) == 0)          &&
-             ( (at + size == _p->size)            ||
-               (_p->line[at + size] == ' ')       ||
+                     (size_t)size) == 0)  &&
+             ( (at + size == _p->size)       ||
+               (_p->line[at + size] == ' ')  ||
                (_p->line[at + size] == '\t') ) );
 }
 
@@ -2538,8 +2538,8 @@ d_internal_md_request_words(
         word->from  = at;
 
         // to a space, an escape passed over whole
-        while ( (at < _p->size)       &&
-                (_p->line[at] != ' ') &&
+        while ( (at < _p->size)        &&
+                (_p->line[at] != ' ')  &&
                 (_p->line[at] != '\t') )
         {
             at += (_p->line[at] == '\\')

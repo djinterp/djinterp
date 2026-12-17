@@ -303,8 +303,8 @@ TABLE OF CONTENTS
       (D_CFG_NORM(D_CFG_COMPRESS_DEFAULT_LEVEL) > 9) )
     #error "D_CFG_COMPRESS_DEFAULT_LEVEL must be on the 0-9 generic scale"
 #endif
-#if ( (D_CFG_NORM(D_CFG_COMPRESS_GZIP_OS) < -2)  ||                           \
-      (D_CFG_NORM(D_CFG_COMPRESS_GZIP_OS) == -1) ||                           \
+#if ( (D_CFG_NORM(D_CFG_COMPRESS_GZIP_OS) < -2)   ||                          \
+      (D_CFG_NORM(D_CFG_COMPRESS_GZIP_OS) == -1)  ||                          \
       (D_CFG_NORM(D_CFG_COMPRESS_GZIP_OS) > 255) )
     #error "D_CFG_COMPRESS_GZIP_OS must be a byte, 0 to 255, or -2 for zlib's"
 #endif
@@ -348,15 +348,15 @@ TABLE OF CONTENTS
 // D_INTERNAL_COMPRESS_ZSTD
 //   resolved: 1 when zstd is detected and wanted, and the kernel has its leaf.
 #define D_INTERNAL_COMPRESS_ZSTD                                               \
-    ( (D_ENV_COMPRESSION_HAVE_ZSTD)            &&                              \
-      (D_CFG_IS_ON(D_CFG_COMPRESS_CODEC_ZSTD)) &&                              \
+    ( (D_ENV_COMPRESSION_HAVE_ZSTD)             &&                             \
+      (D_CFG_IS_ON(D_CFG_COMPRESS_CODEC_ZSTD))  &&                             \
       (D_INTERNAL_COMPRESS_ZSTD_LEAF) )
 
 // D_INTERNAL_COMPRESS_LZ4
 //   resolved: 1 when LZ4 is detected and wanted, and the kernel has its leaf.
 #define D_INTERNAL_COMPRESS_LZ4                                                \
-    ( (D_ENV_COMPRESSION_HAVE_LZ4)            &&                               \
-      (D_CFG_IS_ON(D_CFG_COMPRESS_CODEC_LZ4)) &&                               \
+    ( (D_ENV_COMPRESSION_HAVE_LZ4)             &&                              \
+      (D_CFG_IS_ON(D_CFG_COMPRESS_CODEC_LZ4))  &&                              \
       (D_INTERNAL_COMPRESS_LZ4_LEAF) )
 
 // D_INTERNAL_COMPRESS_BROTLI

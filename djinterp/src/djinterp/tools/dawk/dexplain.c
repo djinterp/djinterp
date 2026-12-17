@@ -329,9 +329,9 @@ d_internal_upper_first(
 )
 {
     // an empty text has no first letter
-    if ( (_t->data) &&
-         (_t->length > 0u) &&
-         (_t->data[0] >= 'a') &&
+    if ( (_t->data)            &&
+         (_t->length > 0u)     &&
+         (_t->data[0] >= 'a')  &&
          (_t->data[0] <= 'z') )
     {
         _t->data[0] = (char)(_t->data[0] - 'a' + 'A');
@@ -908,8 +908,8 @@ d_internal_comments_between(
         {
             size_t end = at;
 
-            while ( (end < _ex->length) &&
-                    (_ex->source[end] != '\n') &&
+            while ( (end < _ex->length)         &&
+                    (_ex->source[end] != '\n')  &&
                     (_ex->source[end] != '\r') )
             {
                 end++;
@@ -1150,8 +1150,8 @@ d_internal_name_of(
 )
 {
     // only a name names a symbol
-    if ( (!_node) ||
-         (_node->kind != D_AWK_N_VAR) ||
+    if ( (!_node)                      ||
+         (_node->kind != D_AWK_N_VAR)  ||
          (!_node->text) )
     {
         return NULL;
@@ -1394,9 +1394,9 @@ d_internal_settle(
 
         case D_AWK_N_BUILTIN:
             // split fills its second argument, an array
-            if ( (_node->text) &&
+            if ( (_node->text)           &&
                  (strcmp(_node->text,
-                         "split") == 0) &&
+                         "split") == 0)  &&
                  (_node->count > 1u) )
             {
                 d_internal_mark_array(_ex,
@@ -1406,11 +1406,11 @@ d_internal_settle(
             }
 
             // sub and gsub write their third argument back
-            if ( (_node->text) &&
+            if ( (_node->text)              &&
                  ( (strcmp(_node->text,
                            "sub") == 0) ||
                    (strcmp(_node->text,
-                           "gsub") == 0) ) &&
+                           "gsub") == 0) )  &&
                  (_node->count > 2u) )
             {
                 d_internal_mark_set(_ex,
@@ -1688,8 +1688,8 @@ d_internal_is_number(
     double                    _number
 )
 {
-    return ( (_node) &&
-             (_node->kind == D_AWK_N_NUMBER) &&
+    return ( (_node)                          &&
+             (_node->kind == D_AWK_N_NUMBER)  &&
              (_node->number == _number) );
 }
 
@@ -1707,9 +1707,9 @@ d_internal_is_name(
     const char*               _name
 )
 {
-    return ( (_node) &&
-             (_node->kind == D_AWK_N_VAR) &&
-             (_node->text) &&
+    return ( (_node)                       &&
+             (_node->kind == D_AWK_N_VAR)  &&
+             (_node->text)                 &&
              (strcmp(_node->text,
                      _name) == 0) );
 }
@@ -1917,8 +1917,8 @@ d_internal_regex_literal(
     for (size_t at = 0u; at < _length; ++at)
     {
         // a backslash before punctuation is that punctuation itself
-        if ( (_text[at] == '\\') &&
-             ((at + 1u) < _length) &&
+        if ( (_text[at] == '\\')    &&
+             ((at + 1u) < _length)  &&
              (strchr("\\^$.[]|()*+?{}/\"",
                      _text[at + 1u])) )
         {
@@ -1963,16 +1963,16 @@ d_internal_regex_test(
     const size_t      length = _node->length;
     const bool        first  = ( (length > 0u)    &&
                                  (text[0] == '^') );
-    const bool        last   = ( (length > (first ? 1u : 0u)) &&
-                                 (text[length - 1u] == '$') &&
+    const bool        last   = ( (length > (first ? 1u : 0u))  &&
+                                 (text[length - 1u] == '$')    &&
                                  ( (length < 2u) ||
                                    (text[length - 2u] != '\\') ) );
     const size_t      inner  = length - (first ? 1u : 0u) - (last ? 1u : 0u);
     char* const       plain  = malloc(inner + 1u);
 
     // ^$ is an empty text
-    if ( (first) &&
-         (last) &&
+    if ( (first)  &&
+         (last)   &&
          (inner == 0u) )
     {
         d_internal_put(_t,
@@ -2195,12 +2195,12 @@ d_internal_field(
         d_internal_put(_t,
                        which->text);
     }
-    else if ( (which) &&
-              (which->kind == D_AWK_N_BINARY) &&
-              (which->op == D_AWK_TOK_MINUS) &&
+    else if ( (which)                          &&
+              (which->kind == D_AWK_N_BINARY)  &&
+              (which->op == D_AWK_TOK_MINUS)   &&
               (d_internal_is_name(which->a,
-                                  "NF")) &&
-              (which->b) &&
+                                  "NF"))       &&
+              (which->b)                       &&
               (which->b->kind == D_AWK_N_NUMBER) )
     {
         // $(NF-1) is the one before the last
@@ -2365,11 +2365,11 @@ d_internal_separator(
                      _node);
 
     // "a colon" is put as "colon"
-    if ( (said.data) &&
+    if ( (said.data)         &&
          (strncmp(said.data,
                   "a ",
-                  2u) == 0) &&
-         (_node) &&
+                  2u) == 0)  &&
+         (_node)             &&
          (_node->kind == D_AWK_N_STRING) )
     {
         d_internal_put(_t,
@@ -3185,11 +3185,11 @@ d_internal_comparison(
 
     // NF == 0: a line with no fields
     if ( (d_internal_is_name(left,
-                             "NF")) &&
+                             "NF"))   &&
          (d_internal_is_number(right,
-                               0.0)) &&
-         ( (_node->op == D_AWK_TOK_EQ) ||
-           (_node->op == D_AWK_TOK_GT) ||
+                               0.0))  &&
+         ( (_node->op == D_AWK_TOK_EQ)  ||
+           (_node->op == D_AWK_TOK_GT)  ||
            (_node->op == D_AWK_TOK_NE) ) )
     {
         d_internal_putf(_t,
@@ -3202,13 +3202,13 @@ d_internal_comparison(
     }
 
     // $0 == "": an empty line
-    if ( (left) &&
-         (left->kind == D_AWK_N_FIELD) &&
+    if ( (left)                           &&
+         (left->kind == D_AWK_N_FIELD)    &&
          (d_internal_is_number(left->a,
-                               0.0)) &&
-         (right) &&
-         (right->kind == D_AWK_N_STRING) &&
-         (right->length == 0u) &&
+                               0.0))      &&
+         (right)                          &&
+         (right->kind == D_AWK_N_STRING)  &&
+         (right->length == 0u)            &&
          ( (_node->op == D_AWK_TOK_EQ) ||
            (_node->op == D_AWK_TOK_NE) ) )
     {
@@ -3222,9 +3222,9 @@ d_internal_comparison(
     }
 
     // compared with empty text: empty, or not
-    if ( (right) &&
-         (right->kind == D_AWK_N_STRING) &&
-         (right->length == 0u) &&
+    if ( (right)                          &&
+         (right->kind == D_AWK_N_STRING)  &&
+         (right->length == 0u)            &&
          ( (_node->op == D_AWK_TOK_EQ) ||
            (_node->op == D_AWK_TOK_NE) ) )
     {
@@ -3240,8 +3240,8 @@ d_internal_comparison(
 
     // NF compared with a number: how many fields the line has
     if ( (d_internal_is_name(left,
-                             "NF")) &&
-         (right) &&
+                             "NF"))  &&
+         (right)                     &&
          (right->kind == D_AWK_N_NUMBER) )
     {
         const char* how = NULL;
@@ -3270,13 +3270,13 @@ d_internal_comparison(
     }
 
     // a length compared with a number: longer or shorter
-    if ( (left) &&
-         (left->kind == D_AWK_N_BUILTIN) &&
-         (left->text) &&
+    if ( (left)                           &&
+         (left->kind == D_AWK_N_BUILTIN)  &&
+         (left->text)                     &&
          (strcmp(left->text,
-                 "length") == 0) &&
-         (right) &&
-         (right->kind == D_AWK_N_NUMBER) &&
+                 "length") == 0)          &&
+         (right)                          &&
+         (right->kind == D_AWK_N_NUMBER)  &&
          ( (_node->op == D_AWK_TOK_GT) ||
            (_node->op == D_AWK_TOK_LT) ) )
     {
@@ -3345,10 +3345,10 @@ d_internal_replacement(
                                   "gsub") == 0) );
 
     // only sub and gsub, with their two values at least
-    if ( (!_node->text) ||
+    if ( (!_node->text)            ||
          ( (!global) &&
            (strcmp(_node->text,
-                   "sub") != 0) ) ||
+                   "sub") != 0) )  ||
          (_node->count < 2u) )
     {
         return false;
@@ -3411,13 +3411,13 @@ d_internal_is_seen_idiom(
     const struct dj_awk_node* _node
 )
 {
-    return ( (_node) &&
-             (_node->kind == D_AWK_N_UNARY) &&
-             (_node->op == D_AWK_TOK_NOT) &&
-             (_node->a) &&
-             (_node->a->kind == D_AWK_N_POSTINCR) &&
-             (_node->a->op == D_AWK_TOK_INCR) &&
-             (_node->a->a) &&
+    return ( (_node)                               &&
+             (_node->kind == D_AWK_N_UNARY)        &&
+             (_node->op == D_AWK_TOK_NOT)          &&
+             (_node->a)                            &&
+             (_node->a->kind == D_AWK_N_POSTINCR)  &&
+             (_node->a->op == D_AWK_TOK_INCR)      &&
+             (_node->a->a)                         &&
              (_node->a->a->kind == D_AWK_N_INDEX) );
 }
 
@@ -3434,10 +3434,10 @@ d_internal_is_getline_test(
     const struct dj_awk_node* _node
 )
 {
-    return ( (_node) &&
-             (_node->kind == D_AWK_N_BINARY) &&
-             (_node->a) &&
-             (_node->a->kind == D_AWK_N_GETLINE) &&
+    return ( (_node)                              &&
+             (_node->kind == D_AWK_N_BINARY)      &&
+             (_node->a)                           &&
+             (_node->a->kind == D_AWK_N_GETLINE)  &&
              ( ( (_node->op == D_AWK_TOK_GT) &&
                  (d_internal_is_number(_node->b,
                                        0.0)) ) ||
@@ -3674,8 +3674,8 @@ d_internal_condition(
             }
 
             // not of sub or gsub: nothing was replaced
-            if ( (_node->a) &&
-                 (_node->a->kind == D_AWK_N_BUILTIN) &&
+            if ( (_node->a)                           &&
+                 (_node->a->kind == D_AWK_N_BUILTIN)  &&
                  (d_internal_replacement(_ex,
                                          _t,
                                          _node->a,
@@ -3687,8 +3687,8 @@ d_internal_condition(
             // not of a clause is said as one; not of any other value is
             // that value's being zero or empty
             if ( (_node->a) &&
-                 ( (_node->a->kind == D_AWK_N_BINARY) ||
-                   (_node->a->kind == D_AWK_N_MATCH) ||
+                 ( (_node->a->kind == D_AWK_N_BINARY)  ||
+                   (_node->a->kind == D_AWK_N_MATCH)   ||
                    (_node->a->kind == D_AWK_N_UNARY) ) )
             {
                 d_internal_put(_t,
@@ -3796,10 +3796,10 @@ d_internal_is_counting_loop(
     const struct dj_awk_node* const step  = _node->c;
 
     // the start sets a plain name
-    if ( (!start) ||
-         (start->kind != D_AWK_N_ASSIGN) ||
-         (start->op != D_AWK_TOK_ASSIGN) ||
-         (!start->a) ||
+    if ( (!start)                         ||
+         (start->kind != D_AWK_N_ASSIGN)  ||
+         (start->op != D_AWK_TOK_ASSIGN)  ||
+         (!start->a)                      ||
          (start->a->kind != D_AWK_N_VAR) )
     {
         return false;
@@ -3808,8 +3808,8 @@ d_internal_is_counting_loop(
     const char* const name = start->a->text;
 
     // the test compares the same name with a limit
-    if ( (!test) ||
-         (test->kind != D_AWK_N_BINARY) ||
+    if ( (!test)                         ||
+         (test->kind != D_AWK_N_BINARY)  ||
          (!d_internal_is_name(test->a,
                               name)) )
     {
@@ -3817,9 +3817,9 @@ d_internal_is_counting_loop(
     }
 
     // the step adds or takes one
-    if ( (!step) ||
+    if ( (!step)                              ||
          ( (step->kind != D_AWK_N_POSTINCR) &&
-           (step->kind != D_AWK_N_PREINCR) ) ||
+           (step->kind != D_AWK_N_PREINCR) )  ||
          (!d_internal_is_name(step->a,
                               name)) )
     {
@@ -3949,8 +3949,8 @@ d_internal_assignment(
     }
 
     // $0 set is the line replaced, and split again
-    if ( (target) &&
-         (target->kind == D_AWK_N_FIELD) &&
+    if ( (target)                         &&
+         (target->kind == D_AWK_N_FIELD)  &&
          (d_internal_is_number(target->a,
                                0.0)) )
     {
@@ -3965,16 +3965,16 @@ d_internal_assignment(
     }
 
     // a = b = c = 0 sets every one of them to the last value
-    if ( (value) &&
-         (value->kind == D_AWK_N_ASSIGN) &&
+    if ( (value)                          &&
+         (value->kind == D_AWK_N_ASSIGN)  &&
          (value->op == D_AWK_TOK_ASSIGN) )
     {
         const struct dj_awk_node* targets[32] = {0};
         size_t                    count       = 0u;
         const struct dj_awk_node* last        = _node;
 
-        while ( (last->kind == D_AWK_N_ASSIGN) &&
-                (last->op == D_AWK_TOK_ASSIGN) &&
+        while ( (last->kind == D_AWK_N_ASSIGN)  &&
+                (last->op == D_AWK_TOK_ASSIGN)  &&
                 (count < 32u) )
         {
             targets[count++] = last->a;
@@ -4052,8 +4052,8 @@ d_internal_expression_statement(
         case D_AWK_N_PREINCR:
         case D_AWK_N_POSTINCR:
             // an element counted up by its key is a tally of each key
-            if ( (_node->op == D_AWK_TOK_INCR) &&
-                 (_node->a) &&
+            if ( (_node->op == D_AWK_TOK_INCR)  &&
+                 (_node->a)                     &&
                  (_node->a->kind == D_AWK_N_INDEX) )
             {
                 d_internal_put(_t,
@@ -4288,11 +4288,11 @@ d_internal_embedded(
                                     _node);
 
     // its first letter made small, unless it is a name's capital
-    if ( (inner.data) &&
-         (inner.length > 1u) &&
-         (inner.data[0] >= 'A') &&
-         (inner.data[0] <= 'Z') &&
-         (inner.data[1] >= 'a') &&
+    if ( (inner.data)            &&
+         (inner.length > 1u)     &&
+         (inner.data[0] >= 'A')  &&
+         (inner.data[0] <= 'Z')  &&
+         (inner.data[1] >= 'a')  &&
          (inner.data[1] <= 'z') )
     {
         inner.data[0] = (char)(inner.data[0] - 'A' + 'a');
@@ -4393,9 +4393,9 @@ d_internal_print_statement(
 
     // where to: the two standard outputs by their names, else the file or
     // the command
-    if ( (to) &&
-         (_node->op != D_AWK_TOK_PIPE) &&
-         (_node->b->kind == D_AWK_N_STRING) &&
+    if ( (to)                                &&
+         (_node->op != D_AWK_TOK_PIPE)       &&
+         (_node->b->kind == D_AWK_N_STRING)  &&
          ( (strcmp(_node->b->text,
                    "/dev/stderr") == 0) ||
            (strcmp(_node->b->text,
@@ -4740,8 +4740,8 @@ d_internal_most_given(
         return 0u;
     }
 
-    size_t most = ( (_node->kind == D_AWK_N_CALL) &&
-                    (_node->text) &&
+    size_t most = ( (_node->kind == D_AWK_N_CALL)  &&
+                    (_node->text)                  &&
                     (strcmp(_node->text,
                             _name) == 0) )
                 ? (_node->count + 1u)
@@ -4973,13 +4973,13 @@ d_internal_expression_summary(
                                   _node->text,
                                   _node->length);
             d_internal_put(_t,
-                           ( (_node->length == 1u) &&
-                             (_phrase->data) &&
+                           ( (_node->length == 1u)  &&
+                             (_phrase->data)        &&
                              (_phrase->data[0] != '"') ) ? ": " : ".");
 
             // a named character is named after its quotes
-            if ( (_node->length == 1u) &&
-                 (_phrase->data) &&
+            if ( (_node->length == 1u)  &&
+                 (_phrase->data)        &&
                  (_phrase->data[0] != '"') )
             {
                 d_internal_put_n(_t,
@@ -5126,8 +5126,8 @@ d_internal_expression_items(
 )
 {
     // nothing has no item; a failed explanation makes no more
-    if ( (!_node) ||
-         (_ex->failed) ||
+    if ( (!_node)       ||
+         (_ex->failed)  ||
          (_parent == D_AWK_EXPLAIN_NONE) )
     {
         return;
@@ -5209,8 +5209,8 @@ d_internal_else_item(
     // the else keyword lies between the two arms
     for (size_t at = 0u; at < _ex->token_count; ++at)
     {
-        if ( (_ex->tokens[at].kind == D_AWK_TOK_ELSE) &&
-             (_ex->tokens[at].start >= _if->b->end) &&
+        if ( (_ex->tokens[at].kind == D_AWK_TOK_ELSE)  &&
+             (_ex->tokens[at].start >= _if->b->end)    &&
              (_ex->tokens[at].end <= arm->start) )
         {
             start = _ex->tokens[at].start;
@@ -5507,8 +5507,8 @@ d_internal_statement_items(
 )
 {
     // nothing has no item; a failed explanation makes no more
-    if ( (!_node) ||
-         (_ex->failed) ||
+    if ( (!_node)       ||
+         (_ex->failed)  ||
          (_parent == D_AWK_EXPLAIN_NONE) )
     {
         return;
@@ -5635,9 +5635,9 @@ d_internal_rule_title(
         return;
     }
 
-    if ( (pattern->kind == D_AWK_N_UNARY) &&
-         (pattern->op == D_AWK_TOK_NOT) &&
-         (pattern->a) &&
+    if ( (pattern->kind == D_AWK_N_UNARY)  &&
+         (pattern->op == D_AWK_TOK_NOT)    &&
+         (pattern->a)                      &&
          (pattern->a->kind == D_AWK_N_REGEX) )
     {
         d_internal_putf(_t,
@@ -5650,9 +5650,9 @@ d_internal_rule_title(
         return;
     }
 
-    if ( (pattern->kind == D_AWK_N_BINARY) &&
+    if ( (pattern->kind == D_AWK_N_BINARY)  &&
          (d_internal_is_name(pattern->a,
-                             "NR")) &&
+                             "NR"))         &&
          (d_internal_is_number(pattern->b,
                                1.0)) )
     {
@@ -5682,8 +5682,8 @@ d_internal_rule_title(
         const struct dj_awk_node* const element = pattern->a->a;
 
         // keyed by the whole line: each line the first time it appears
-        if ( (element->count == 1u) &&
-             (element->list[0]->kind == D_AWK_N_FIELD) &&
+        if ( (element->count == 1u)                     &&
+             (element->list[0]->kind == D_AWK_N_FIELD)  &&
              (d_internal_is_number(element->list[0]->a,
                                    0.0)) )
         {
@@ -5934,8 +5934,8 @@ d_internal_written_parameters(
             continue;
         }
 
-        if ( (token->kind != D_AWK_TOK_NAME) ||
-             (at == 0u) ||
+        if ( (token->kind != D_AWK_TOK_NAME)  ||
+             (at == 0u)                       ||
              (_ex->tokens[at - 1u].kind == D_AWK_TOK_FUNCTION) )
         {
             continue;
@@ -6210,8 +6210,8 @@ d_internal_innermost(
         const struct dj_awk_explained_item* const item = &_ex->items[at];
 
         // an item holds the stretch when it starts before it and ends after
-        if ( (item->start <= _start) &&
-             (_end <= item->end) &&
+        if ( (item->start <= _start)  &&
+             (_end <= item->end)      &&
              ((item->end - item->start) <= width) )
         {
             best  = at;
@@ -6559,8 +6559,8 @@ d_internal_regex_parts(
                     (_text[close] != ']') )
             {
                 // a named class holds brackets of its own
-                if ( (_text[close] == '[') &&
-                     ((close + 1u) < _length) &&
+                if ( (_text[close] == '[')     &&
+                     ((close + 1u) < _length)  &&
                      (_text[close + 1u] == ':') )
                 {
                     const char* const end = strstr(&_text[close],
@@ -6626,8 +6626,8 @@ d_internal_regex_parts(
             }
 
             // the last character of a run a repeat follows is its own atom
-            if ( ((run - at) > 1u) &&
-                 (run < _length) &&
+            if ( ((run - at) > 1u)  &&
+                 (run < _length)    &&
                  (strchr("*+?{",
                          _text[run])) )
             {
@@ -6931,28 +6931,28 @@ d_internal_is_pattern_argument(
 )
 {
     // only a builtin's arguments
-    if ( (!_outer) ||
-         (_outer->kind != D_AWK_N_BUILTIN) ||
+    if ( (!_outer)                          ||
+         (_outer->kind != D_AWK_N_BUILTIN)  ||
          (!_outer->text) )
     {
-        return ( (_outer) &&
-                 (_outer->kind == D_AWK_N_MATCH) &&
+        return ( (_outer)                         &&
+                 (_outer->kind == D_AWK_N_MATCH)  &&
                  (_outer->b == _node) );
     }
 
     return ( ( ( (strcmp(_outer->text,
                          "sub") == 0) ||
                  (strcmp(_outer->text,
-                         "gsub") == 0) ) &&
-               (_outer->count > 0u) &&
-               (_outer->list[0] == _node) ) ||
+                         "gsub") == 0) )  &&
+               (_outer->count > 0u)       &&
+               (_outer->list[0] == _node) )  ||
              ( (strcmp(_outer->text,
-                       "match") == 0) &&
-               (_outer->count > 1u) &&
-               (_outer->list[1] == _node) ) ||
+                       "match") == 0)  &&
+               (_outer->count > 1u)    &&
+               (_outer->list[1] == _node) )  ||
              ( (strcmp(_outer->text,
-                       "split") == 0) &&
-               (_outer->count > 2u) &&
+                       "split") == 0)  &&
+               (_outer->count > 2u)    &&
                (_outer->list[2] == _node) ) );
 }
 
@@ -7544,10 +7544,10 @@ d_internal_punctuation_token(
                                ( (_node->kind == D_AWK_N_CALL) ||
                                  (_node->kind == D_AWK_N_BUILTIN) ) );
     const bool        head = ( (_node) &&
-                               ( (_node->kind == D_AWK_N_IF) ||
-                                 (_node->kind == D_AWK_N_WHILE) ||
-                                 (_node->kind == D_AWK_N_DO) ||
-                                 (_node->kind == D_AWK_N_FOR) ||
+                               ( (_node->kind == D_AWK_N_IF)     ||
+                                 (_node->kind == D_AWK_N_WHILE)  ||
+                                 (_node->kind == D_AWK_N_DO)     ||
+                                 (_node->kind == D_AWK_N_FOR)    ||
                                  (_node->kind == D_AWK_N_FORIN) ) );
 
     switch (_token->kind)
@@ -7880,16 +7880,16 @@ d_internal_say_token(
                                size);
 
             // a format, or a pattern, says what it lays out or matches
-            if ( (outer) &&
-                 (node) &&
-                 ( ( (outer->kind == D_AWK_N_PRINTF) &&
-                     (outer->count > 0u) &&
+            if ( (outer)  &&
+                 (node)   &&
+                 ( ( (outer->kind == D_AWK_N_PRINTF)  &&
+                     (outer->count > 0u)              &&
                      (outer->list[0] == node) ) ||
-                   ( (outer->kind == D_AWK_N_BUILTIN) &&
-                     (outer->text) &&
+                   ( (outer->kind == D_AWK_N_BUILTIN)  &&
+                     (outer->text)                     &&
                      (strcmp(outer->text,
-                             "sprintf") == 0) &&
-                     (outer->count > 0u) &&
+                             "sprintf") == 0)          &&
+                     (outer->count > 0u)               &&
                      (outer->list[0] == node) ) ) )
             {
                 d_internal_format_detail(&det,
@@ -8699,9 +8699,9 @@ d_awk_explain_text(
         size_t depth    = 0u;
 
         for (size_t up = at;
-             ( (up != D_AWK_EXPLAIN_NONE) &&
+             ( (up != D_AWK_EXPLAIN_NONE)  &&
                (_explanation->items[up].level ==
-                D_AWK_EXPLAIN_STATEMENT)  &&
+                D_AWK_EXPLAIN_STATEMENT)   &&
                (depth < 64u) );
              up = _explanation->items[up].parent)
         {

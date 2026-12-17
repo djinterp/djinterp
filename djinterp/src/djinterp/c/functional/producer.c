@@ -296,9 +296,9 @@ d_internal_producer_next_take(
         (struct dj_producer_take_state*)_state;
 
     // a spent bound or a missing inner producer ends the sequence
-    if ( (state->remaining == 0) ||
-         (!state->inner)         ||
-         (!state->inner->next)   )
+    if ( (state->remaining == 0)  ||
+         (!state->inner)          ||
+         (!state->inner->next)    )
     {
         return false;
     }
@@ -450,9 +450,9 @@ d_internal_producer_next_filter(
         (struct dj_producer_filter_state*)_state;
 
     // without an inner producer or a predicate nothing can be admitted
-    if ( (!state->inner)       ||
-         (!state->inner->next) ||
-         (!state->predicate)   )
+    if ( (!state->inner)        ||
+         (!state->inner->next)  ||
+         (!state->predicate)    )
     {
         return false;
     }
@@ -501,10 +501,10 @@ d_internal_producer_next_transform(
         (struct dj_producer_transform_state*)_state;
 
     // without an inner producer, a transform, or scratch there is no mapping
-    if ( (!state->inner)       ||
-         (!state->inner->next) ||
-         (!state->transform)   ||
-         (!state->scratch)     )
+    if ( (!state->inner)        ||
+         (!state->inner->next)  ||
+         (!state->transform)    ||
+         (!state->scratch)      )
     {
         return false;
     }
@@ -605,8 +605,8 @@ d_producer_from_array(
 )
 {
     // an unusable request degrades to the empty producer
-    if ( (!_state)                        ||
-         (_element_size == 0)             ||
+    if ( (!_state)             ||
+         (_element_size == 0)  ||
          ( (!_elements) &&
            (_count > 0) ) )
     {
@@ -758,9 +758,9 @@ d_producer_iterate(
 )
 {
     // an unusable request degrades to the empty producer
-    if ( (!_state)          ||
-         (!_seed)           ||
-         (!_step)           ||
+    if ( (!_state)  ||
+         (!_seed)   ||
+         (!_step)   ||
          (_value_size == 0) )
     {
         return d_producer_empty(_value_size);
@@ -843,9 +843,9 @@ d_producer_concat(
 )
 {
     // both sides must exist and agree on the emitted value size
-    if ( (!_state)                          ||
-         (!d_producer_is_valid(_first))      ||
-         (!d_producer_is_valid(_second))     ||
+    if ( (!_state)                        ||
+         (!d_producer_is_valid(_first))   ||
+         (!d_producer_is_valid(_second))  ||
          (_first->value_size != _second->value_size) )
     {
         return d_producer_empty((_first) ? _first->value_size : 0);
@@ -873,9 +873,9 @@ d_producer_filter(
 )
 {
     // an unusable request degrades to the empty producer
-    if ( (!_state)                      ||
-         (!d_producer_is_valid(_inner)) ||
-         (!_predicate)                  )
+    if ( (!_state)                       ||
+         (!d_producer_is_valid(_inner))  ||
+         (!_predicate)                   )
     {
         return d_producer_empty((_inner) ? _inner->value_size : 0);
     }
@@ -904,11 +904,11 @@ d_producer_transform(
 )
 {
     // an unusable request degrades to the empty producer
-    if ( (!_state)                      ||
-         (!d_producer_is_valid(_inner)) ||
-         (!_transform)                  ||
-         (!_scratch)                    ||
-         (_value_size == 0)             )
+    if ( (!_state)                       ||
+         (!d_producer_is_valid(_inner))  ||
+         (!_transform)                   ||
+         (!_scratch)                     ||
+         (_value_size == 0)              )
     {
         return d_producer_empty(_value_size);
     }
@@ -972,10 +972,10 @@ d_producer_drive(
 {
 
     // an unusable request delivers nothing
-    if ( (!d_producer_is_valid(_producer)) ||
-         (!d_reducer_is_valid(_reducer))   ||
-         (!_state)                         ||
-         (!_scratch)                       )
+    if ( (!d_producer_is_valid(_producer))  ||
+         (!d_reducer_is_valid(_reducer))    ||
+         (!_state)                          ||
+         (!_scratch)                        )
     {
         return 0;
     }
@@ -1014,9 +1014,9 @@ d_producer_collect(
 )
 {
     // an unusable request writes nothing
-    if ( (!d_producer_is_valid(_producer)) ||
-         (!_out_array)                     ||
-         (_producer->value_size == 0)      )
+    if ( (!d_producer_is_valid(_producer))  ||
+         (!_out_array)                      ||
+         (_producer->value_size == 0)       )
     {
         return 0;
     }

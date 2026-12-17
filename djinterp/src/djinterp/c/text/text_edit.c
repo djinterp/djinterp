@@ -191,17 +191,17 @@ d_internal_text_edit_overlaps(
             &_edit->items[at];
         const bool made_replaces = (made->end > made->start);
 
-        if ( ( (replaces)           &&
-               (made_replaces)      &&
-               (_start < made->end) &&
-               (made->start < _end) ) ||
-             ( (!replaces)            &&
-               (made_replaces)        &&
-               (_start > made->start) &&
-               (_start < made->end) ) ||
-             ( (replaces)             &&
-               (!made_replaces)       &&
-               (made->start > _start) &&
+        if ( ( (replaces)            &&
+               (made_replaces)       &&
+               (_start < made->end)  &&
+               (made->start < _end) )  ||
+             ( (!replaces)             &&
+               (made_replaces)         &&
+               (_start > made->start)  &&
+               (_start < made->end) )  ||
+             ( (replaces)              &&
+               (!made_replaces)        &&
+               (made->start > _start)  &&
                (made->start < _end) ) )
         {
             return true;
@@ -268,10 +268,10 @@ d_text_edit_add(
 )
 {
     // parameter validation first: an insertion of no bytes changes nothing
-    if ( (!_edit)           ||
-         (_end < _start)    ||
+    if ( (!_edit)            ||
+         (_end < _start)     ||
          ( (!_text) &&
-           (_length > 0u) ) ||
+           (_length > 0u) )  ||
          ( (_end == _start) &&
            (_length == 0u) ) )
     {
@@ -459,8 +459,8 @@ d_internal_text_edit_put(
     }
 
     // where the change's text meets what comes before it
-    if ( (_between)             &&
-         (_change->length > 0u) &&
+    if ( (_between)              &&
+         (_change->length > 0u)  &&
          (*_used > 0u) )
     {
         d_internal_text_edit_between(_between,
@@ -482,8 +482,8 @@ d_internal_text_edit_put(
     *_from = (_change->end > *_from) ? _change->end : *_from;
 
     // and where it meets what comes after it
-    if ( (_between)             &&
-         (_change->length > 0u) &&
+    if ( (_between)              &&
+         (_change->length > 0u)  &&
          (*_from < _length) )
     {
         d_internal_text_edit_between(_between,

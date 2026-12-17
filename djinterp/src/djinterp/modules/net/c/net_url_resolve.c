@@ -329,9 +329,9 @@ d_net_url_resolve(
 )
 {
     // parameter validation
-    if ( (!_base)      ||
-         (!_reference) ||
-         (!_length)    ||
+    if ( (!_base)       ||
+         (!_reference)  ||
+         (!_length)     ||
          ( (!_buffer) &&
            (_capacity != 0u) ) )
     {
@@ -356,7 +356,7 @@ d_net_url_resolve(
                                                             : _base;
 
     const bool own_query = ( (own_authority)                 ||
-                             (_reference->path.length > 0u) ||
+                             (_reference->path.length > 0u)  ||
                              (_reference->has_query) );
 
     d_internal_url_put(&out,
@@ -410,9 +410,9 @@ d_internal_url_put_normal(
         char c = _text.data[i];
 
         // a well-formed escape: decoded if unreserved, else re-cased
-        if ( (c == '%')                               &&
-             (i + 2u < _text.length)                  &&
-             (d_net_hex_is_digit(_text.data[i + 1u])) &&
+        if ( (c == '%')                                &&
+             (i + 2u < _text.length)                   &&
+             (d_net_hex_is_digit(_text.data[i + 1u]))  &&
              (d_net_hex_is_digit(_text.data[i + 2u])) )
         {
             const int value = (d_net_hex_value(_text.data[i + 1u]) * 16) +
@@ -530,8 +530,8 @@ d_internal_url_put_normal_authority(
                                ']');
 
     // a port that says something
-    if ( (_url->has_port)              &&
-         (_url->port_text.length > 0u) &&
+    if ( (_url->has_port)               &&
+         (_url->port_text.length > 0u)  &&
          ( (implied == 0u) ||
            (_url->port != implied) ) )
     {
@@ -601,8 +601,8 @@ d_net_url_normalize(
 )
 {
     // parameter validation
-    if ( (!_url)    ||
-         (!_length) ||
+    if ( (!_url)     ||
+         (!_length)  ||
          ( (!_buffer) &&
            (_capacity != 0u) ) )
     {
@@ -637,8 +637,8 @@ d_net_url_normalize(
                               false);
 
     // an empty web path is "/"
-    if ( (_url->has_authority)       &&
-         (_url->path.length == 0u)   &&
+    if ( (_url->has_authority)      &&
+         (_url->path.length == 0u)  &&
          (d_net_url_internal_is_web_scheme(_url->scheme)) )
     {
         d_internal_url_put_char(&out,

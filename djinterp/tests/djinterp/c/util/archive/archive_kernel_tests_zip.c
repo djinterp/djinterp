@@ -214,14 +214,14 @@ d_tests_ak_zip_methods(void)
                                 &opt,
                                 &size,
                                 &status);
-        D_TESTS_AK_CHECK( (zip != NULL)                         &&
-                          (zip[8] == (unsigned char)methods[i]) &&
+        D_TESTS_AK_CHECK( (zip != NULL)                          &&
+                          (zip[8] == (unsigned char)methods[i])  &&
                           (d_tests_ak_read(D_FORMAT_ID_ZIP,
                                            zip,
                                            size,
                                            &got,
                                            &layout,
-                                           &status))            &&
+                                           &status))             &&
                           (d_tests_ak_has(got,
                                           1u,
                                           "m.txt",

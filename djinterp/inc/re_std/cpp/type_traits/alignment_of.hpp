@@ -67,8 +67,8 @@ TABLE OF CONTENTS
     #if RE_STD_LANG_IS_CPP11_OR_HIGHER
         #define RE_STD_HAS_ALIGNOF             1
         #define RE_STD_ALIGNOF_(T)             alignof(T)
-    #elif ( defined(RE_STD_COMPILER_GCC)   ||                                  \
-            defined(RE_STD_COMPILER_CLANG) ||                                  \
+    #elif ( defined(RE_STD_COMPILER_GCC)    ||                                 \
+            defined(RE_STD_COMPILER_CLANG)  ||                                 \
             defined(RE_STD_COMPILER_INTEL) )
         #define RE_STD_HAS_ALIGNOF             1
         #define RE_STD_ALIGNOF_(T)             __alignof__(T)

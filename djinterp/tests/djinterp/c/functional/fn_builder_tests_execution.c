@@ -430,8 +430,8 @@ d_tests_fn_builder_execute_passthrough(
 
         all_passed &= D_TEST_CHECK_MSG(_suite,
                                        "passthrough: single element works",
-                                       ( (result == true) &&
-                                         (out_count == 1) &&
+                                       ( (result == true)  &&
+                                         (out_count == 1)  &&
                                          (one_out == 42) ),
                                        "one element should copy correctly");
     }
@@ -492,10 +492,10 @@ d_tests_fn_builder_execute_transforms_only(
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
                       "transforms_only: single double produces 2,4,6,8,10",
-                      ( (output[0] == 2) &&
-                        (output[1] == 4) &&
-                        (output[2] == 6) &&
-                        (output[3] == 8) &&
+                      ( (output[0] == 2)  &&
+                        (output[1] == 4)  &&
+                        (output[2] == 6)  &&
+                        (output[3] == 8)  &&
                         (output[4] == 10) ),
                       "each element should be doubled");
 
@@ -538,10 +538,10 @@ d_tests_fn_builder_execute_transforms_only(
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
                       "transforms_only: double then add_ten -> 12,14,16,18,20",
-                      ( (output[0] == 12) &&
-                        (output[1] == 14) &&
-                        (output[2] == 16) &&
-                        (output[3] == 18) &&
+                      ( (output[0] == 12)  &&
+                        (output[1] == 14)  &&
+                        (output[2] == 16)  &&
+                        (output[3] == 18)  &&
                         (output[4] == 20) ),
                       "transforms should compose left-to-right");
 
@@ -600,8 +600,8 @@ d_tests_fn_builder_execute_predicates_only(
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
                       "predicates_only: filtered values are 2, 4, 6",
-                      ( (output[0] == 2) &&
-                        (output[1] == 4) &&
+                      ( (output[0] == 2)  &&
+                        (output[1] == 4)  &&
                         (output[2] == 6) ),
                       "original (untransformed) values should be copied");
 
@@ -737,10 +737,10 @@ d_tests_fn_builder_execute_combined(
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
                       "combined: output contains TRANSFORMED values",
-                      ( (output[0] == 2) &&
-                        (output[1] == 4) &&
-                        (output[2] == 6) &&
-                        (output[3] == 8) &&
+                      ( (output[0] == 2)  &&
+                        (output[1] == 4)  &&
+                        (output[2] == 6)  &&
+                        (output[3] == 8)  &&
                         (output[4] == 10) ),
                       "the inputs, doubled: 2, 4, 6, 8, 10");
 
@@ -796,8 +796,8 @@ d_tests_fn_builder_execute_combined(
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "combined: filtered transformed output",
-                                   ( (output[0] == 6) &&
-                                     (output[1] == 8) &&
+                                   ( (output[0] == 6)  &&
+                                     (output[1] == 8)  &&
                                      (output[2] == 10) ),
                                    "the kept values are 6, 8, 10");
 
@@ -890,9 +890,9 @@ d_tests_fn_builder_execute_order(
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
                       "order: is_even -> double keeps 2 and 4, doubled",
-                      ( (result == true) &&
-                        (out_count == 2) &&
-                        (output[0] == 4) &&
+                      ( (result == true)  &&
+                        (out_count == 2)  &&
+                        (output[0] == 4)  &&
                         (output[1] == 8) ),
                       "the predicate runs before the transformer");
 
@@ -946,10 +946,10 @@ d_tests_fn_builder_execute_order(
     // -13
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "order: add_ten -> > 5 -> negate keeps 3",
-                                   ( (result == true) &&
-                                     (out_count == 3) &&
-                                     (output[0] == -6) &&
-                                     (output[1] == -10) &&
+                                   ( (result == true)    &&
+                                     (out_count == 3)    &&
+                                     (output[0] == -6)   &&
+                                     (output[1] == -10)  &&
                                      (output[2] == -13) ),
                                    "the predicate tests add_ten's value");
 
@@ -1005,10 +1005,10 @@ d_tests_fn_builder_execute_in_place(
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "in place: is_even packs 2, 4, 6",
-                                   ( (result == true) &&
-                                     (out_count == 3) &&
-                                     (data[0] == 2) &&
-                                     (data[1] == 4) &&
+                                   ( (result == true)  &&
+                                     (out_count == 3)  &&
+                                     (data[0] == 2)    &&
+                                     (data[1] == 4)    &&
                                      (data[2] == 6) ),
                                    "kept elements packed at the front");
 
@@ -1038,11 +1038,11 @@ d_tests_fn_builder_execute_in_place(
     // squares 1, 4, 9, 16, 25, 36; > 5 keeps 9..36; negated
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "in place: square -> > 5 -> negate",
-                                   ( (result == true) &&
-                                     (out_count == 4) &&
-                                     (data[0] == -9) &&
-                                     (data[1] == -16) &&
-                                     (data[2] == -25) &&
+                                   ( (result == true)  &&
+                                     (out_count == 4)  &&
+                                     (data[0] == -9)   &&
+                                     (data[1] == -16)  &&
+                                     (data[2] == -25)  &&
                                      (data[3] == -36) ),
                                    "mapped and filtered over its own input");
 
@@ -1238,8 +1238,8 @@ d_tests_fn_builder_execute_pingpong(
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
                       "pingpong: 3-transform order correct: -12, -14, -16",
-                      ( (output[0] == -12) &&
-                        (output[1] == -14) &&
+                      ( (output[0] == -12)  &&
+                        (output[1] == -14)  &&
                         (output[2] == -16) ),
                       "double(1)=2, +10=12, negate=-12");
 
@@ -1279,8 +1279,8 @@ d_tests_fn_builder_execute_pingpong(
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
                       "pingpong: 4-transform order correct: 144, 196, 256",
-                      ( (output[0] == 144) &&
-                        (output[1] == 196) &&
+                      ( (output[0] == 144)  &&
+                        (output[1] == 196)  &&
                         (output[2] == 256) ),
                       "double(1)=2, +10=12, neg=-12, sq=144");
 
@@ -1311,8 +1311,8 @@ d_tests_fn_builder_execute_pingpong(
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
                       "pingpong: 1 transform values correct: 11, 12, 13",
-                      ( (output[0] == 11) &&
-                        (output[1] == 12) &&
+                      ( (output[0] == 11)  &&
+                        (output[1] == 12)  &&
                         (output[2] == 13) ),
                       "each element + 10");
 
@@ -1346,8 +1346,8 @@ d_tests_fn_builder_execute_pingpong(
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
                       "pingpong: 2-transform values correct: -2, -4, -6",
-                      ( (output[0] == -2) &&
-                        (output[1] == -4) &&
+                      ( (output[0] == -2)  &&
+                        (output[1] == -4)  &&
                         (output[2] == -6) ),
                       "double then negate");
 
@@ -1385,8 +1385,8 @@ d_tests_fn_builder_execute_pingpong(
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
                       "pingpong: 3 transforms + filter values correct",
-                      ( (output[0] == -12) &&
-                        (output[1] == -14) &&
+                      ( (output[0] == -12)  &&
+                        (output[1] == -14)  &&
                         (output[2] == -16) ),
                       "ping-pong result fed to predicate correctly");
 

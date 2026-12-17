@@ -119,8 +119,8 @@ template<typename Type>
 struct has_metadata
     : std::integral_constant<
           bool,
-          ( (has_metadata_data_member<Type>::value) ||
-            (has_metadata_method<Type>::value)      ||
+          ( (has_metadata_data_member<Type>::value)  ||
+            (has_metadata_method<Type>::value)       ||
             (has_metadata_nested_type<Type>::value) )>
 {};
 
@@ -163,8 +163,8 @@ template<typename Type>
 struct has_metadata_type
     : std::integral_constant<
           bool,
-          ( (has_metadata_type_data_member<Type>::value) ||
-            (has_metadata_type_method<Type>::value)      ||
+          ( (has_metadata_type_data_member<Type>::value)  ||
+            (has_metadata_type_method<Type>::value)       ||
             (has_metadata_type_nested_type<Type>::value) )>
 {};
 
@@ -208,8 +208,8 @@ template<typename Type>
 struct has_metadata_container_type
     : std::integral_constant<
           bool,
-          ( (has_metadata_container_type_data_member<Type>::value) ||
-            (has_metadata_container_type_method<Type>::value)      ||
+          ( (has_metadata_container_type_data_member<Type>::value)  ||
+            (has_metadata_container_type_method<Type>::value)       ||
             (has_metadata_container_type_nested_type<Type>::value) )>
 {};
 

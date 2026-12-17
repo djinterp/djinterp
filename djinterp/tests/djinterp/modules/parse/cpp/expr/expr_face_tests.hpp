@@ -68,9 +68,9 @@
 //   macro: 1 where the parts the suite stands on are built (the heap, the
 // scanner and the renderer) and the depth guard's knob lets its texts
 // through (16 or more); where not, each test is skipped, and says why.
-#if ( (D_INTERNAL_PARSE_EXPR_HEAP == 1)   &&  \
-      (D_INTERNAL_PARSE_EXPR_SCAN == 1)   &&  \
-      (D_INTERNAL_PARSE_EXPR_RENDER == 1) &&  \
+#if ( (D_INTERNAL_PARSE_EXPR_HEAP == 1)    && \
+      (D_INTERNAL_PARSE_EXPR_SCAN == 1)    && \
+      (D_INTERNAL_PARSE_EXPR_RENDER == 1)  && \
       (D_CFG_PARSE_EXPR_MAX_DEPTH >= 16) )
     #define D_TESTS_FACE_FULL 1
 #else
@@ -85,7 +85,7 @@
 
 #endif  // DTEST_SPEC_MODE
 
-#if ( (!defined(DTEST_SPEC_MODE)) && (D_TESTS_FACE_FULL == 1) )
+#if ( !defined(DTEST_SPEC_MODE) && (D_TESTS_FACE_FULL == 1) )
 
 // 1.1    The language
 //------------------------------------------------------------------------------

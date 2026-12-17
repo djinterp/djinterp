@@ -385,12 +385,12 @@ tests_curl_library()
     const curl::DScopedGlobal global;
     bool                      result = true;
 
-    result = D_TESTS_NET_CHECK( (curl::available())            &&
-                                (curl::version_number() != 0u) &&
+    result = D_TESTS_NET_CHECK( (curl::available())             &&
+                                (curl::version_number() != 0u)  &&
                                 (curl::version_string()[0] != '\0'),
                                 "libcurl is there, with a version") && result;
-    result = D_TESTS_NET_CHECK( (curl::ensure_global()) &&
-                                (global.ok())           &&
+    result = D_TESTS_NET_CHECK( (curl::ensure_global())  &&
+                                (global.ok())            &&
                                 (global.error() == net::DTransportError::none),
                                 "the global state initializes") && result;
 
@@ -425,10 +425,10 @@ tests_curl_perform()
                                               internal::quiet());
 
     internal::finish(server);
-    result = D_TESTS_NET_CHECK( (started)                                 &&
-                                (got.error == net::DTransportError::none) &&
-                                (got.status == 200)                       &&
-                                (got.body == "hello world")               &&
+    result = D_TESTS_NET_CHECK( (started)                                  &&
+                                (got.error == net::DTransportError::none)  &&
+                                (got.status == 200)                        &&
+                                (got.body == "hello world")                &&
                                 (got.header("x-test") == "yes"),
                                 "a 200 with its field and body") && result;
     result = D_TESTS_NET_CHECK( (lost.error == net::DTransportError::none) &&
@@ -474,9 +474,9 @@ tests_curl_stream()
                              internal::quiet());
 
     internal::finish(server);
-    result = D_TESTS_NET_CHECK( (started)                             &&
-                                (whole == net::DTransportError::none) &&
-                                (meta.status == 200)                  &&
+    result = D_TESTS_NET_CHECK( (started)                              &&
+                                (whole == net::DTransportError::none)  &&
+                                (meta.status == 200)                   &&
                                 (total == internal::BIG),
                                 "every byte reaches the sink") && result;
     result = D_TESTS_NET_CHECK(ended == net::DTransportError::write_error,
@@ -582,11 +582,11 @@ tests_curl_errors()
     const net::DResponse refused = curl::perform(nowhere,
                                                  internal::quiet());
 
-    result = D_TESTS_NET_CHECK( (bound)                                   &&
+    result = D_TESTS_NET_CHECK( (bound)                                    &&
                                 (refused.error ==
-                                 net::DTransportError::could_not_connect) &&
+                                 net::DTransportError::could_not_connect)  &&
                                 (refused.status == 0),
-                                "nothing listening is could_not_connect") &&
+                                "nothing listening is could_not_connect")     &&
              result;
 
     // two URLs wrong in two ways: a scheme no one speaks, an unclosed [
@@ -604,12 +604,12 @@ tests_curl_errors()
     result = D_TESTS_NET_CHECK( (unspoken.error ==
                                  net::DTransportError::unsupported_protocol) &&
                                 (unspoken.status == 0),
-                                "an unknown scheme is unsupported_protocol") &&
+                                "an unknown scheme is unsupported_protocol")  &&
              result;
     result = D_TESTS_NET_CHECK( (malformed.error ==
                                  net::DTransportError::malformed_url) &&
                                 (malformed.status == 0),
-                                "a URL that doesn't parse is malformed_url") &&
+                                "a URL that doesn't parse is malformed_url")  &&
              result;
     result = D_TESTS_NET_CHECK( (net::to_string(
                                      net::DTransportError::could_not_connect)
@@ -734,7 +734,7 @@ tests_curl_versions()
     internal::finish(server);
     result = D_TESTS_NET_CHECK(defaulted.http_version ==
                                curl::DVersionChoice::libcurl_default,
-                               "the default asks for libcurl's choice") &&
+                               "the default asks for libcurl's choice")       &&
              result;
     result = D_TESTS_NET_CHECK( (started)                                    &&
                                 (old_one.error == net::DTransportError::none) &&
@@ -745,14 +745,14 @@ tests_curl_versions()
     result = D_TESTS_NET_CHECK( (chosen.error == net::DTransportError::none) &&
                                 (chosen.version ==
                                  net::DHttpVersion::http_1_1),
-                                "libcurl's choice in the clear is HTTP/1.1") &&
+                                "libcurl's choice in the clear is HTTP/1.1")  &&
              result;
     result = D_TESTS_NET_CHECK( (!has_h2) ||
                                 ( (framed.error !=
                                    net::DTransportError::none) &&
                                   (framed.version ==
                                    net::DHttpVersion::unknown) ),
-                                "HTTP/2's preface to HTTP/1.1 fails") &&
+                                "HTTP/2's preface to HTTP/1.1 fails")         &&
              result;
     result = D_TESTS_NET_CHECK( (has_h3)
                                     ? ( (quick.error ==
@@ -764,7 +764,7 @@ tests_curl_versions()
                                            unsupported_protocol),
                                 (has_h3)
                                     ? "http_3 in the clear is HTTP/1.1"
-                                    : "http_3_only needs a libcurl with it") &&
+                                    : "http_3_only needs a libcurl with it")  &&
              result;
 
     return result;

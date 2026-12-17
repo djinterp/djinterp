@@ -188,10 +188,10 @@ d_graph_internal_search_open(
     }
 
     // every array the kind needs, or none at all
-    if ( (!_search->colour) ||
+    if ( (!_search->colour)         ||
          ( (_breadth) &&
            ( (!_search->depth) ||
-             (!_search->queue) ) ) ||
+             (!_search->queue) ) )  ||
          ( (!_breadth) &&
            ( (!_search->order) ||
              (!_search->frames) ) ) )

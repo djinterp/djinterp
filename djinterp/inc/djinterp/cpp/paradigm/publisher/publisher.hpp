@@ -1752,8 +1752,8 @@ template<typename Type>
 struct is_broker
 {
     static constexpr bool value =
-        ( pubsub_has_subscribe  <Type>::value &&
-          pubsub_has_publish    <Type>::value &&
+        ( pubsub_has_subscribe  <Type>::value  &&
+          pubsub_has_publish    <Type>::value  &&
           pubsub_has_unsubscribe<Type>::value );
 };
 

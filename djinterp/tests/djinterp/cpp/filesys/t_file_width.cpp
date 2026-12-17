@@ -119,11 +119,11 @@ bool d_tests_file_cpp_kinds(
     djinterp::DError      ec;
 
     d_tests_file_cpp_expect( (djinterp::exists(big5,
-                                               ec)) &&
+                                               ec))           &&
                              (djinterp::is_regular_file(big5,
-                                                        ec)) &&
+                                                        ec))  &&
                              (!djinterp::is_directory(big5,
-                                                      ec)) &&
+                                                      ec))    &&
                              (!ec.failed()),
                              "a 5 GiB file exists, and is a regular file" );
     d_tests_file_cpp_expect( (djinterp::is_regular_file(future,
@@ -131,9 +131,9 @@ bool d_tests_file_cpp_kinds(
                              (!ec.failed()),
                              "a 2040 file is a regular file" );
     d_tests_file_cpp_expect( (djinterp::is_directory(tree,
-                                                     ec)) &&
+                                                     ec))  &&
                              (!djinterp::exists(absent,
-                                                ec)) &&
+                                                ec))       &&
                              (!ec.failed()),
                              "a directory is one; an absent path, no error" );
 
@@ -168,8 +168,8 @@ bool d_tests_file_cpp_read(
         _regular += (e.type() == djinterp::DFileKind::type_regular);
     }
 
-    return ( (d.is_open()) &&
-             (!ec.failed()) &&
+    return ( (d.is_open())   &&
+             (!ec.failed())  &&
              (!d.failed()) );
 }
 
@@ -194,20 +194,20 @@ bool d_tests_file_cpp_walk(
 
     d_tests_file_cpp_expect( (d_tests_file_cpp_read(wdir,
                                                     count,
-                                                    regular)) &&
-                             (count == 5) &&
+                                                    regular))  &&
+                             (count == 5)                      &&
                              (regular == 5),
                              "directory reads all five, regular, cleanly" );
     g_seen = 0;
     d_tests_file_cpp_expect( (djinterp::walk(wdir,
                                              d_tests_file_cpp_count,
-                                             ec)) &&
-                             (!ec.failed()) &&
+                                             ec))  &&
+                             (!ec.failed())        &&
                              (g_seen == 5),
                              "walk visits all five" );
     d_tests_file_cpp_expect( (djinterp::remove_all(wdir,
-                                                   ec)) &&
-                             (!ec.failed()) &&
+                                                   ec))  &&
+                             (!ec.failed())              &&
                              (!djinterp::exists(wdir,
                                                 ec)),
                              "remove_all removes them" );
@@ -236,20 +236,20 @@ bool d_tests_file_cpp_tree(
 
     d_tests_file_cpp_expect( (d_tests_file_cpp_read(tree,
                                                     count,
-                                                    regular)) &&
-                             (count == 2) &&
+                                                    regular))  &&
+                             (count == 2)                      &&
                              (regular == 1),
                              "directory reads a 5 GiB file and a directory" );
     g_seen = 0;
     d_tests_file_cpp_expect( (djinterp::walk(tree,
                                              d_tests_file_cpp_count,
-                                             ec)) &&
-                             (!ec.failed()) &&
+                                             ec))  &&
+                             (!ec.failed())        &&
                              (g_seen == 2),
                              "walk visits both" );
     d_tests_file_cpp_expect( (djinterp::remove_all(tree,
-                                                   ec)) &&
-                             (!ec.failed()) &&
+                                                   ec))  &&
+                             (!ec.failed())              &&
                              (!djinterp::exists(tree,
                                                 ec)),
                              "remove_all removes the tree" );
@@ -284,16 +284,16 @@ bool d_tests_file_cpp_status(
     djinterp::DFileStatus st     = djinterp::status(big3,
                                                     ec);
 
-    d_tests_file_cpp_expect( ((int)(sizeof(size_type) * 8) == D_FILE_WIDTH) &&
-                             ((int)(sizeof(time_type) * 8) == D_FILE_WIDTH) &&
+    d_tests_file_cpp_expect( ((int)(sizeof(size_type) * 8) == D_FILE_WIDTH)  &&
+                             ((int)(sizeof(time_type) * 8) == D_FILE_WIDTH)  &&
                              ((int)(sizeof(dj_off_t) * 8) == D_FILE_WIDTH),
                              "the snapshot's types have D_FILE_WIDTH bits" );
-    d_tests_file_cpp_expect( (!ec.failed()) &&
-                             (st.is_regular_file()) &&
-                             (st.size() == (size_type)0xC0000000u) &&
+    d_tests_file_cpp_expect( (!ec.failed())                         &&
+                             (st.is_regular_file())                 &&
+                             (st.size() == (size_type)0xC0000000u)  &&
                              (djinterp::file_size(big3,
                                                   ec) ==
-                              (size_type)0xC0000000u) &&
+                              (size_type)0xC0000000u)               &&
                              (!ec.failed()),
                              "status and file_size read 3 GiB" );
     st = djinterp::symlink_status(_root / djinterp::DPath("link"),
@@ -301,11 +301,11 @@ bool d_tests_file_cpp_status(
     d_tests_file_cpp_expect( (!ec.failed()) &&
                              (st.is_symlink()),
                              "symlink_status sees the link" );
-    d_tests_file_cpp_expect( (f.is_open()) &&
+    d_tests_file_cpp_expect( (f.is_open())        &&
                              (f.seek(100,
                                      SEEK_SET,
-                                     ec)) &&
-                             (f.tell(ec) == 100) &&
+                                     ec))         &&
+                             (f.tell(ec) == 100)  &&
                              (!ec.failed()),
                              "seek and tell a position that fits" );
 
@@ -354,8 +354,8 @@ bool d_tests_file_cpp_large(
     djinterp::DFileStatus st     = djinterp::status(big5,
                                                     ec);
 
-    d_tests_file_cpp_expect( (!ec.failed()) &&
-                             (st.size() == five) &&
+    d_tests_file_cpp_expect( (!ec.failed())       &&
+                             (st.size() == five)  &&
                              (djinterp::file_size(big5,
                                                   ec) == five),
                              "status and file_size read 5 GiB + 1" );
@@ -366,17 +366,17 @@ bool d_tests_file_cpp_large(
                              "status reads a 2040 time" );
     d_tests_file_cpp_expect( (f.seek(0,
                                      SEEK_END,
-                                     ec)) &&
-                             (f.tell(ec) == (dj_off_t)five) &&
-                             (f.status(ec).size() == five) &&
+                                     ec))                    &&
+                             (f.tell(ec) == (dj_off_t)five)  &&
+                             (f.status(ec).size() == five)   &&
                              (!ec.failed()),
                              "a stream tells 5 GiB + 1, and its size" );
 
     const djinterp::DSpaceInfo sp = djinterp::space(_root,
                                                     ec);
 
-    d_tests_file_cpp_expect( (!ec.failed()) &&
-                             (sp.capacity > 0) &&
+    d_tests_file_cpp_expect( (!ec.failed())     &&
+                             (sp.capacity > 0)  &&
                              (sp.available <= sp.capacity),
                              "DSpaceInfo counts bytes" );
 
@@ -406,10 +406,10 @@ bool d_tests_file_cpp_large(
     djinterp::DFileStatus st     = djinterp::status(big5,
                                                     ec);
 
-    d_tests_file_cpp_expect( (ec.value() == EOVERFLOW) &&
-                             (!st.exists()) &&
+    d_tests_file_cpp_expect( (ec.value() == EOVERFLOW)       &&
+                             (!st.exists())                  &&
                              (djinterp::file_size(big5,
-                                                  ec) == 0) &&
+                                                  ec) == 0)  &&
                              (ec.value() == EOVERFLOW),
                              "status and file_size refuse 5 GiB + 1" );
     st = djinterp::status(_root / djinterp::DPath("future"),
@@ -418,18 +418,18 @@ bool d_tests_file_cpp_large(
                             "status refuses a 2040 time");
     d_tests_file_cpp_expect( (f.seek(0,
                                      SEEK_END,
-                                     ec)) &&
-                             (f.tell(ec) == -1) &&
-                             (ec.value() == EOVERFLOW) &&
-                             (!f.status(ec).exists()) &&
+                                     ec))               &&
+                             (f.tell(ec) == -1)         &&
+                             (ec.value() == EOVERFLOW)  &&
+                             (!f.status(ec).exists())   &&
                              (ec.value() == EOVERFLOW),
                              "a stream refuses to tell or size 5 GiB + 1" );
 
     const djinterp::DSpaceInfo sp = djinterp::space(_root,
                                                     ec);
 
-    d_tests_file_cpp_expect( (!ec.failed()) &&
-                             (sp.capacity_kib > 0) &&
+    d_tests_file_cpp_expect( (!ec.failed())         &&
+                             (sp.capacity_kib > 0)  &&
                              (sp.available_kib <= sp.capacity_kib),
                              "DSpaceInfo counts KiB" );
 

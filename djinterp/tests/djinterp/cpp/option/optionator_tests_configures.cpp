@@ -48,8 +48,8 @@ NS_TESTING
         []() -> bool
         {
             constexpr bool ok =
-                ::djinterp::is_configurable_stage<DScaleTag>::value &&
-                ::djinterp::is_configurable_stage<DOverTag>::value  &&
+                ::djinterp::is_configurable_stage<DScaleTag>::value  &&
+                ::djinterp::is_configurable_stage<DOverTag>::value   &&
                 ::djinterp::is_configurable_stage<DSinkTag>::value;
             static_assert(ok, "scale/over/sink configurable");
             return ok;

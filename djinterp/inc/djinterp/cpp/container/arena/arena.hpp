@@ -845,8 +845,8 @@ struct DArenaNode
         }
 
         // identity, then the payloads where both hold one
-        if ( (_a.stable_id != _b.stable_id) ||
-             (_a.version != _b.version)     ||
+        if ( (_a.stable_id != _b.stable_id)  ||
+             (_a.version != _b.version)      ||
              (_a.m_has_payload != _b.m_has_payload) )
         {
             return false;
@@ -2006,9 +2006,9 @@ public:
         const DNodeArena& _b
     )
     {
-        return ( (_a.m_live_count == _b.m_live_count)         &&
-                 (_a.m_free_head == _b.m_free_head)           &&
-                 (_a.m_next_stable_id == _b.m_next_stable_id) &&
+        return ( (_a.m_live_count == _b.m_live_count)          &&
+                 (_a.m_free_head == _b.m_free_head)            &&
+                 (_a.m_next_stable_id == _b.m_next_stable_id)  &&
                  (_a.m_nodes == _b.m_nodes) );
     }
 

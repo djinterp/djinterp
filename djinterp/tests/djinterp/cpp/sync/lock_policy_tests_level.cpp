@@ -42,11 +42,11 @@ tests_level_has_the_six_named_values
 bool tests_level_has_the_six_named_values()
 {
     const bool values_ok =
-        ( (static_cast<int>(DThreadSafetyLeavel::none) == 0)        &&
-          (static_cast<int>(DThreadSafetyLeavel::atomic_only) == 1) &&
-          (static_cast<int>(DThreadSafetyLeavel::exclusive) == 2)   &&
-          (static_cast<int>(DThreadSafetyLeavel::timed) == 3)       &&
-          (static_cast<int>(DThreadSafetyLeavel::shared) == 4)      &&
+        ( (static_cast<int>(DThreadSafetyLeavel::none) == 0)         &&
+          (static_cast<int>(DThreadSafetyLeavel::atomic_only) == 1)  &&
+          (static_cast<int>(DThreadSafetyLeavel::exclusive) == 2)    &&
+          (static_cast<int>(DThreadSafetyLeavel::timed) == 3)        &&
+          (static_cast<int>(DThreadSafetyLeavel::shared) == 4)       &&
           (static_cast<int>(DThreadSafetyLeavel::shared_timed) == 5) );
 
     return values_ok;
@@ -73,10 +73,10 @@ bool tests_level_ordering_is_a_strict_hierarchy()
     const int shared_timed = static_cast<int>(lvl::shared_timed);
 
     const bool strictly_ascending =
-        ( (none < atomic_only)   &&
-          (atomic_only < exclusive) &&
-          (exclusive < timed)    &&
-          (timed < shared)       &&
+        ( (none < atomic_only)       &&
+          (atomic_only < exclusive)  &&
+          (exclusive < timed)        &&
+          (timed < shared)           &&
           (shared < shared_timed) );
 
     return strictly_ascending;
@@ -115,9 +115,9 @@ bool tests_level_is_scoped_by_a_struct()
     static_assert(scope_is_a_struct,
                   "DThreadSafetyLevel must scope an enum named value");
 
-    return ( scope_is_a_struct      &&
-             converts_to_int        &&
-             underlying_is_integral &&
+    return ( scope_is_a_struct       &&
+             converts_to_int         &&
+             underlying_is_integral  &&
              fits_in_int );
 }
 

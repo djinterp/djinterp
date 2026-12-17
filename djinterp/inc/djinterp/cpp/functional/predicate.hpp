@@ -1077,11 +1077,11 @@ struct is_predicate_nor
 template<typename Type>
 struct is_predicate_combinator
     : std::integral_constant<bool,
-          ( is_predicate_and<Type>::value  ||
-            is_predicate_or<Type>::value   ||
-            is_predicate_xor<Type>::value  ||
-            is_predicate_not<Type>::value  ||
-            is_predicate_nand<Type>::value ||
+          ( is_predicate_and<Type>::value   ||
+            is_predicate_or<Type>::value    ||
+            is_predicate_xor<Type>::value   ||
+            is_predicate_not<Type>::value   ||
+            is_predicate_nand<Type>::value  ||
             is_predicate_nor<Type>::value )>
 {};
 

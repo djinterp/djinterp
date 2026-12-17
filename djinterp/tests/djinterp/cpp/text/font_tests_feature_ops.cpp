@@ -380,9 +380,9 @@ tests_fn_casing_permits_contradictory_combinations()
     D_FT_CHECK(f.all_caps);
 
     // everything at once - accepted without complaint
-    D_FT_CHECK( (f.small_caps) &&
-                (f.all_caps)   &&
-                (f.subscript)  &&
+    D_FT_CHECK( (f.small_caps)  &&
+                (f.all_caps)    &&
+                (f.subscript)   &&
                 (f.superscript) );
 
     return true;

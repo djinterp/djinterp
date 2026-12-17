@@ -236,15 +236,15 @@ d_tests_doc_p_bags_group(void)
             const std::string* p = bags.cpp.find(key);
             const char*        q = d_doc_attributes_find(&bags.c, key);
 
-            read = read &&
-                   ((p == NULL) == (q == NULL)) &&
-                   ((p == NULL) || (*p == q)) &&
+            read = read                                             &&
+                   ((p == NULL) == (q == NULL))                     &&
+                   ((p == NULL) || (*p == q))                       &&
                    (djinterp::attr_has(bags.cpp, key) ==
-                    (d_doc_attributes_has(&bags.c, key) != 0)) &&
+                    (d_doc_attributes_has(&bags.c, key) != 0))      &&
                    (djinterp::attr_or(bags.cpp, key, "fb") ==
-                    d_doc_attributes_value_or(&bags.c, key, "fb")) &&
+                    d_doc_attributes_value_or(&bags.c, key, "fb"))  &&
                    (djinterp::attr_flag(bags.cpp, key, true) ==
-                    (d_doc_attributes_flag(&bags.c, key, 1) != 0)) &&
+                    (d_doc_attributes_flag(&bags.c, key, 1) != 0))  &&
                    (djinterp::attr_flag(bags.cpp, key, false) ==
                     (d_doc_attributes_flag(&bags.c, key, 0) != 0));
         }

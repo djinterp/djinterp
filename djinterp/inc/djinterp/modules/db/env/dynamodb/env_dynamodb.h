@@ -239,9 +239,9 @@ TABLE OF CONTENTS
 // separate library, is found at its conventional path and included; 0
 // otherwise, and always 0 unless D_CFG_ENV_USING_DYNAMODB is on in a C++
 // build with __has_include.
-#if ( (D_CFG_IS_ON(D_CFG_ENV_USING_DYNAMODB)) &&                               \
-      (defined(__cplusplus))                  &&                               \
-      (defined(__has_include)) )
+#if ( (D_CFG_IS_ON(D_CFG_ENV_USING_DYNAMODB))  &&                              \
+      defined(__cplusplus)                     &&                              \
+      defined(__has_include) )
     #if __has_include(<aws/dax/DaxClient.h>)
         // aws
         #include <aws/dax/DaxClient.h>  // DAX client
@@ -303,7 +303,7 @@ TABLE OF CONTENTS
 #if D_CFG_IS_OFF(D_CFG_ENV_DYNAMODB_CUSTOM)
 
     #if ( (D_ENV_DYNAMODB_HEADER_INCLUDED) &&                                  \
-          (defined(AWS_SDK_VERSION_MAJOR)) )
+          defined(AWS_SDK_VERSION_MAJOR) )
         #define D_ENV_DDB_SDK_DETECTED     1
         #define D_ENV_DDB_SDK_MAJOR        AWS_SDK_VERSION_MAJOR
         #define D_ENV_DDB_SDK_MINOR        AWS_SDK_VERSION_MINOR
@@ -891,8 +891,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if both provisioned (with auto scaling) and
     // on-demand capacity modes are available.
     #define D_ENV_DDB_HAS_FLEXIBLE_CAPACITY                                    \
-        ( (D_ENV_DDB_HAS_PROVISIONED_CAPACITY) &&                              \
-          (D_ENV_DDB_HAS_ON_DEMAND_CAPACITY)   &&                              \
+        ( (D_ENV_DDB_HAS_PROVISIONED_CAPACITY)  &&                             \
+          (D_ENV_DDB_HAS_ON_DEMAND_CAPACITY)    &&                             \
           (D_ENV_DDB_HAS_AUTO_SCALING) )
 
     // 16.1.2
@@ -900,8 +900,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if transactions and PartiQL are both
     // available alongside conditional writes.
     #define D_ENV_DDB_HAS_MODERN_QUERYING                                      \
-        ( (D_ENV_DDB_HAS_TRANSACTIONS) &&                                      \
-          (D_ENV_DDB_HAS_PARTIQL)      &&                                      \
+        ( (D_ENV_DDB_HAS_TRANSACTIONS)  &&                                     \
+          (D_ENV_DDB_HAS_PARTIQL)       &&                                     \
           (D_ENV_DDB_HAS_CONDITIONAL_WRITES) )
 
     // 16.1.3
@@ -909,8 +909,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if global tables, point-in-time recovery,
     // and on-demand backup are all available.
     #define D_ENV_DDB_HAS_RESILIENCE                                           \
-        ( (D_ENV_DDB_HAS_GLOBAL_TABLES) &&                                     \
-          (D_ENV_DDB_HAS_PITR)          &&                                     \
+        ( (D_ENV_DDB_HAS_GLOBAL_TABLES)  &&                                    \
+          (D_ENV_DDB_HAS_PITR)           &&                                    \
           (D_ENV_DDB_HAS_ON_DEMAND_BACKUP) )
 
     // 16.1.4
@@ -918,9 +918,9 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if encryption at rest with customer-managed
     // keys, TLS, and fine-grained IAM access control are all available.
     #define D_ENV_DDB_HAS_MODERN_SECURITY                                      \
-        ( (D_ENV_DDB_HAS_ENCRYPTION_AT_REST) &&                                \
-          (D_ENV_DDB_HAS_KMS_CMK)            &&                                \
-          (D_ENV_DDB_HAS_TLS)                &&                                \
+        ( (D_ENV_DDB_HAS_ENCRYPTION_AT_REST)  &&                               \
+          (D_ENV_DDB_HAS_KMS_CMK)             &&                               \
+          (D_ENV_DDB_HAS_TLS)                 &&                               \
           (D_ENV_DDB_HAS_FINE_GRAINED_ACCESS) )
 
     // 16.1.5
@@ -929,10 +929,10 @@ TABLE OF CONTENTS
     // with the full resilience, querying, capacity, and security feature
     // set available.
     #define D_ENV_DDB_IS_FULLY_MANAGED_CLOUD                                   \
-        ( (D_ENV_DDB_IS_CLOUD)              &&                                 \
-          (D_ENV_DDB_HAS_FLEXIBLE_CAPACITY) &&                                 \
-          (D_ENV_DDB_HAS_MODERN_QUERYING)   &&                                 \
-          (D_ENV_DDB_HAS_RESILIENCE)        &&                                 \
+        ( (D_ENV_DDB_IS_CLOUD)               &&                                \
+          (D_ENV_DDB_HAS_FLEXIBLE_CAPACITY)  &&                                \
+          (D_ENV_DDB_HAS_MODERN_QUERYING)    &&                                \
+          (D_ENV_DDB_HAS_RESILIENCE)         &&                                \
           (D_ENV_DDB_HAS_MODERN_SECURITY) )
 
 

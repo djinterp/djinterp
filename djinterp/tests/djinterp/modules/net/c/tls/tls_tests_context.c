@@ -103,8 +103,8 @@ d_tests_tls_refused_as(
         d_tls_context_destroy(&context);
     }
 
-    return ( (status == _expected)           &&
-             (dj_internal_tests_tls_creates == _asked) &&
+    return ( (status == _expected)                      &&
+             (dj_internal_tests_tls_creates == _asked)  &&
              (empty) );
 }
 
@@ -132,15 +132,15 @@ d_tests_tls_context_arguments(
     const bool refused =
         ( (d_tls_context_init(NULL,
                               _counting,
-                              &config) == D_TLS_ERROR_INVALID_ARGUMENT) &&
+                              &config) == D_TLS_ERROR_INVALID_ARGUMENT)  &&
           (d_tests_tls_refused_as(NULL,
                                   &config,
                                   D_TLS_ERROR_INVALID_ARGUMENT,
-                                  0))                                   &&
+                                  0))                                    &&
           (d_tests_tls_refused_as(_counting,
                                   NULL,
                                   D_TLS_ERROR_INVALID_ARGUMENT,
-                                  0))                                   &&
+                                  0))                                    &&
           (d_tests_tls_refused_as(&incomplete,
                                   &config,
                                   D_TLS_ERROR_INVALID_ARGUMENT,
@@ -192,19 +192,19 @@ d_tests_tls_context_kernel(
         ( (d_tests_tls_refused_as(_counting,
                                   &bare,
                                   D_TLS_ERROR_CONFIG,
-                                  0)) &&
+                                  0))  &&
           (d_tests_tls_refused_as(_counting,
                                   &half,
                                   D_TLS_ERROR_CONFIG,
-                                  0)) &&
+                                  0))  &&
           (d_tests_tls_refused_as(_counting,
                                   &role,
                                   D_TLS_ERROR_CONFIG,
-                                  0)) &&
+                                  0))  &&
           (d_tests_tls_refused_as(_counting,
                                   &version,
                                   D_TLS_ERROR_CONFIG,
-                                  0)) &&
+                                  0))  &&
           (d_tests_tls_refused_as(_counting,
                                   &ssl3,
                                   D_TLS_ERROR_INSECURE,
@@ -262,9 +262,9 @@ d_tests_tls_context_engine(
 
     const bool made = ( (d_tls_context_init(&context,
                                             _counting,
-                                            &trust) == D_TLS_OK) &&
-                        (dj_internal_tests_tls_creates == 1)               &&
-                        (context.engine == _counting)            &&
+                                            &trust) == D_TLS_OK)  &&
+                        (dj_internal_tests_tls_creates == 1)      &&
+                        (context.engine == _counting)             &&
                         (context.plan.verify_hostname) );
 
     d_tls_context_destroy(&context);

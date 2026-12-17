@@ -407,10 +407,10 @@ TABLE OF CONTENTS
 // yet includes it here where it exists, unless D_CFG_ENV_QT_PROBE_VERSION is
 // 0, and Qt's version no longer depends on include order there (decision 47
 // of the register). Older Qt, and C, still need a Qt header first.
-#if ( (D_CFG_IS_ON(D_CFG_ENV_QT_PROBE_VERSION)) &&                             \
-      (D_ENV_LANG_USING_CPP)                    &&                             \
-      (!defined(QT_VERSION))                    &&                             \
-      (defined(__has_include)) )
+#if ( (D_CFG_IS_ON(D_CFG_ENV_QT_PROBE_VERSION))  &&                            \
+      (D_ENV_LANG_USING_CPP)                     &&                            \
+      !defined(QT_VERSION)                       &&                            \
+      defined(__has_include) )
     #if __has_include(<QtCore/qtversionchecks.h>)
         // qt
         #include <QtCore/qtversionchecks.h>  // QT_VERSION, from Qt 6.5
@@ -624,7 +624,7 @@ TABLE OF CONTENTS
 
 #ifndef D_ENV_QT_RELEASE
     #if ( (!D_ENV_QT_DEBUG) &&                                                 \
-          (defined(QT_NO_DEBUG)) )
+          defined(QT_NO_DEBUG) )
         // D_ENV_QT_RELEASE
         //   feature: 1 if Qt is a release build, 0 otherwise.
         #define D_ENV_QT_RELEASE        1
@@ -854,7 +854,7 @@ TABLE OF CONTENTS
     #if defined(QT_OPENGL_LIB)
         #define D_ENV_QT_HAS_OPENGL        1
     #elif ( (D_ENV_QT_AVAILABLE) &&                                            \
-            (!defined(QT_NO_OPENGL)) )
+            !defined(QT_NO_OPENGL) )
         #define D_ENV_QT_HAS_OPENGL        1
     #else
         #define D_ENV_QT_HAS_OPENGL        0
@@ -939,9 +939,9 @@ TABLE OF CONTENTS
 // D_ENV_QT_HAS_WEBENGINE
 //   feature: detect if Qt WebEngine module is available (Qt 5.4+).
 #ifndef D_ENV_QT_HAS_WEBENGINE
-    #if ( (defined(QT_WEBENGINE_LIB))     ||                                   \
-          (defined(QT_WEBENGINECORE_LIB)) ||                                   \
-          (defined(QT_WEBENGINEWIDGETS_LIB)) )
+    #if ( defined(QT_WEBENGINE_LIB)      ||                                    \
+          defined(QT_WEBENGINECORE_LIB)  ||                                    \
+          defined(QT_WEBENGINEWIDGETS_LIB) )
         #define D_ENV_QT_HAS_WEBENGINE     1
     #else
         #define D_ENV_QT_HAS_WEBENGINE     0
@@ -1076,9 +1076,9 @@ TABLE OF CONTENTS
 // D_ENV_QT_HAS_3D
 //   feature: detect if Qt 3D module is available (Qt 5.5+).
 #ifndef D_ENV_QT_HAS_3D
-    #if ( (defined(QT_3DCORE_LIB))   ||                                        \
-          (defined(QT_3DRENDER_LIB)) ||                                        \
-          (defined(QT_3DINPUT_LIB)) )
+    #if ( defined(QT_3DCORE_LIB)    ||                                         \
+          defined(QT_3DRENDER_LIB)  ||                                         \
+          defined(QT_3DINPUT_LIB) )
         #define D_ENV_QT_HAS_3D            1
     #else
         #define D_ENV_QT_HAS_3D            0
@@ -1193,8 +1193,8 @@ TABLE OF CONTENTS
 //   feature: detect if the XCB (X11) platform plugin is targeted.
 #ifndef D_ENV_QT_PLATFORM_XCB
     #if defined(Q_OS_LINUX)
-        #if ( (!defined(QT_NO_XCB)) &&                                         \
-              (!defined(D_ENV_QT_FORCE_WAYLAND)) )
+        #if ( !defined(QT_NO_XCB) &&                                           \
+              !defined(D_ENV_QT_FORCE_WAYLAND) )
             #define D_ENV_QT_PLATFORM_XCB   1
         #else
             #define D_ENV_QT_PLATFORM_XCB   0
@@ -1212,7 +1212,7 @@ TABLE OF CONTENTS
 #ifndef D_ENV_QT_PLATFORM_WAYLAND
     #if defined(QT_WAYLAND_LIB)
         #define D_ENV_QT_PLATFORM_WAYLAND   1
-    #elif ( (defined(Q_OS_LINUX)) &&                                           \
+    #elif ( defined(Q_OS_LINUX)   &&                                           \
             (D_ENV_QT_AVAILABLE)  &&                                           \
             (D_ENV_QT_VER >= D_ENV_QT_VERSION_5_4) )
         // Wayland support available since Qt 5.4 on Linux
@@ -1430,8 +1430,8 @@ TABLE OF CONTENTS
 // D_ENV_QT_HAS_VULKAN
 //   feature: detect if Qt Vulkan support is available (Qt 5.10+).
 #ifndef D_ENV_QT_HAS_VULKAN
-    #if ( (D_ENV_QT_AVAILABLE)     &&                                          \
-          (!defined(QT_NO_VULKAN)) &&                                          \
+    #if ( (D_ENV_QT_AVAILABLE)    &&                                           \
+          !defined(QT_NO_VULKAN)  &&                                           \
           (D_ENV_QT_VER >= D_ENV_QT_VERSION_5_10) )
         #define D_ENV_QT_HAS_VULKAN        1
     #else
@@ -1463,7 +1463,7 @@ TABLE OF CONTENTS
 //   feature: detect if accessibility support is enabled.
 #ifndef D_ENV_QT_HAS_ACCESSIBILITY
     #if ( (D_ENV_QT_AVAILABLE) &&                                              \
-          (!defined(QT_NO_ACCESSIBILITY)) )
+          !defined(QT_NO_ACCESSIBILITY) )
         #define D_ENV_QT_HAS_ACCESSIBILITY 1
     #else
         #define D_ENV_QT_HAS_ACCESSIBILITY 0
@@ -1476,7 +1476,7 @@ TABLE OF CONTENTS
 //   feature: detect if Qt translation/i18n support is available.
 #ifndef D_ENV_QT_HAS_TRANSLATION
     #if ( (D_ENV_QT_AVAILABLE) &&                                              \
-          (!defined(QT_NO_TRANSLATION)) )
+          !defined(QT_NO_TRANSLATION) )
         #define D_ENV_QT_HAS_TRANSLATION   1
     #else
         #define D_ENV_QT_HAS_TRANSLATION   0
@@ -1500,7 +1500,7 @@ TABLE OF CONTENTS
 //   feature: detect if Qt threading support is enabled.
 #ifndef D_ENV_QT_HAS_THREAD
     #if ( (D_ENV_QT_AVAILABLE) &&                                              \
-          (!defined(QT_NO_THREAD)) )
+          !defined(QT_NO_THREAD) )
         #define D_ENV_QT_HAS_THREAD        1
     #else
         #define D_ENV_QT_HAS_THREAD        0
@@ -1525,7 +1525,7 @@ TABLE OF CONTENTS
 //   feature: detect if QFileSystemWatcher is available.
 #ifndef D_ENV_QT_HAS_FILESYSTEMWATCHER
     #if ( (D_ENV_QT_AVAILABLE) &&                                              \
-          (!defined(QT_NO_FILESYSTEMWATCHER)) )
+          !defined(QT_NO_FILESYSTEMWATCHER) )
         #define D_ENV_QT_HAS_FILESYSTEMWATCHER 1
     #else
         #define D_ENV_QT_HAS_FILESYSTEMWATCHER 0
@@ -1537,7 +1537,7 @@ TABLE OF CONTENTS
 //   feature: detect if QProcess is available.
 #ifndef D_ENV_QT_HAS_PROCESS
     #if ( (D_ENV_QT_AVAILABLE) &&                                              \
-          (!defined(QT_NO_PROCESS)) )
+          !defined(QT_NO_PROCESS) )
         #define D_ENV_QT_HAS_PROCESS       1
     #else
         #define D_ENV_QT_HAS_PROCESS       0
@@ -1549,7 +1549,7 @@ TABLE OF CONTENTS
 //   feature: detect if QSharedMemory is available.
 #ifndef D_ENV_QT_HAS_SHAREDMEMORY
     #if ( (D_ENV_QT_AVAILABLE) &&                                              \
-          (!defined(QT_NO_SHAREDMEMORY)) )
+          !defined(QT_NO_SHAREDMEMORY) )
         #define D_ENV_QT_HAS_SHAREDMEMORY  1
     #else
         #define D_ENV_QT_HAS_SHAREDMEMORY  0
@@ -1562,7 +1562,7 @@ TABLE OF CONTENTS
 //   feature: detect if SSL/TLS support is available in QtNetwork.
 #ifndef D_ENV_QT_HAS_SSL
     #if ( (D_ENV_QT_HAS_NETWORK) &&                                            \
-          (!defined(QT_NO_SSL)) )
+          !defined(QT_NO_SSL) )
         #define D_ENV_QT_HAS_SSL           1
     #else
         #define D_ENV_QT_HAS_SSL           0
@@ -1584,7 +1584,7 @@ TABLE OF CONTENTS
 
 #ifndef D_ENV_QT_HAS_OPENSSL
     #if ( (D_ENV_QT_OPENSSL_LINKED) ||                                         \
-          (defined(QT_RUNTIME_OPENSSL)) )
+          defined(QT_RUNTIME_OPENSSL) )
         // D_ENV_QT_HAS_OPENSSL
         //   feature: 1 if Qt is built with OpenSSL, 0 otherwise.
         #define D_ENV_QT_HAS_OPENSSL    1
@@ -1600,7 +1600,7 @@ TABLE OF CONTENTS
 //   feature: detect if QRegExp is available (Qt 4/5, removed in Qt 6).
 #ifndef D_ENV_QT_HAS_REGEXP
     #if ( (D_ENV_QT_IS_QT4 || D_ENV_QT_IS_QT5) &&                              \
-          (!defined(QT_NO_REGEXP)) )
+          !defined(QT_NO_REGEXP) )
         #define D_ENV_QT_HAS_REGEXP        1
     #else
         #define D_ENV_QT_HAS_REGEXP        0
@@ -1612,9 +1612,9 @@ TABLE OF CONTENTS
 //   feature: detect if QRegularExpression is available (Qt 5.0+).
 // this is the PCRE2-based replacement for QRegExp.
 #ifndef D_ENV_QT_HAS_REGULAREXPRESSION
-    #if ( (D_ENV_QT_AVAILABLE)                 &&                              \
-          (D_ENV_QT_VER >= D_ENV_QT_VERSION_5) &&                              \
-          (!defined(QT_NO_REGULAREXPRESSION)) )
+    #if ( (D_ENV_QT_AVAILABLE)                  &&                             \
+          (D_ENV_QT_VER >= D_ENV_QT_VERSION_5)  &&                             \
+          !defined(QT_NO_REGULAREXPRESSION) )
         #define D_ENV_QT_HAS_REGULAREXPRESSION 1
     #else
         #define D_ENV_QT_HAS_REGULAREXPRESSION 0
@@ -1867,9 +1867,9 @@ d_env_qt_print_info(void);
 // release (Qt 5.6, 5.9, 5.12, 5.15, 6.2, 6.5, 6.8).
 #define D_ENV_QT_IS_LTS()                                                      \
     ( ( D_ENV_QT_IS_QT5 &&                                                     \
-        ( (D_ENV_QT_VER_MINOR == 6)  ||                                        \
-          (D_ENV_QT_VER_MINOR == 9)  ||                                        \
-          (D_ENV_QT_VER_MINOR == 12) ||                                        \
+        ( (D_ENV_QT_VER_MINOR == 6)   ||                                       \
+          (D_ENV_QT_VER_MINOR == 9)   ||                                       \
+          (D_ENV_QT_VER_MINOR == 12)  ||                                       \
           (D_ENV_QT_VER_MINOR == 15) ) )                                       \
       ||                                                                       \
       ( D_ENV_QT_IS_QT6 &&                                                     \

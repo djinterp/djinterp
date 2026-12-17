@@ -183,8 +183,8 @@ d_tests_plane_##S(void)                                                        \
         const T line[6] = { (T)0, (T)0, (T)1, (T)1, (T)2, (T)2 };              \
         T       c[2] = { (T)7, (T)7 };                                         \
                                                                                \
-        D_TESTS_EXPECT( (d_plane_polygon_contains_##S(sq, 4u, in)) &&          \
-                        (!d_plane_polygon_contains_##S(sq, 4u, out)) &&        \
+        D_TESTS_EXPECT( (d_plane_polygon_contains_##S(sq, 4u, in))    &&       \
+                        (!d_plane_polygon_contains_##S(sq, 4u, out))  &&       \
                         (d_plane_polygon_area_##S(sq, 4u) == (T)4),            \
                         #S " a square");                                       \
         D_TESTS_EXPECT( (d_plane_polygon_centroid_##S(c, tri, 3u)) &&          \

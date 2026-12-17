@@ -145,8 +145,8 @@ d_internal_render_emit(
 )
 {
     // nothing to write, or nothing more
-    if ( (_r->failed) ||
-         (!_text)     ||
+    if ( (_r->failed)  ||
+         (!_text)      ||
          (_text[0] == '\0') )
     {
         return;
@@ -155,8 +155,8 @@ d_internal_render_emit(
     const size_t length = strlen(_text);
 
     // two operator characters in a row would read as one token
-    if ( (_r->guard)                           &&
-         (d_internal_render_op_char(_text[0])) &&
+    if ( (_r->guard)                            &&
+         (d_internal_render_op_char(_text[0]))  &&
          (_r->write(_r->write_ctx,
                     " ",
                     1u) != 1u) )
@@ -217,11 +217,11 @@ d_internal_render_atom(
 
     // its text, where the text is given and holds its span: an empty span,
     // awk's empty block read raw, is empty text
-    if ( (o)                                &&
-         (o->text)                          &&
+    if ( (o)                                 &&
+         (o->text)                           &&
          (!d_ckd_add(&end,
                      (size_t)node->offset,
-                     (size_t)node->length)) &&
+                     (size_t)node->length))  &&
          (end <= o->text_length) )
     {
         // an empty span writes nothing
@@ -408,9 +408,9 @@ d_internal_render_left_side(
 
     // a leaf, a hole, a prefix operator and a mixfix one with no lead begin
     // with a token, and are closed on the left
-    if ( (!op)                                              ||
-         ((node->flags & D_PARSE_EXPR_NODE_ROWS) != 0u)     ||
-         (op->form == D_PARSE_EXPR_FORM_PREFIX)             ||
+    if ( (!op)                                           ||
+         ((node->flags & D_PARSE_EXPR_NODE_ROWS) != 0u)  ||
+         (op->form == D_PARSE_EXPR_FORM_PREFIX)          ||
          ( (op->form == D_PARSE_EXPR_FORM_MIXFIX) &&
            (!op->mixfix.lead) ) )
     {
@@ -464,9 +464,9 @@ d_internal_render_right_side(
 
     // a leaf, a hole, a postfix operator and a mixfix one with no tail end
     // with a token, and are closed on the right
-    if ( (!op)                                              ||
-         ((node->flags & D_PARSE_EXPR_NODE_ROWS) != 0u)     ||
-         (op->form == D_PARSE_EXPR_FORM_POSTFIX)            ||
+    if ( (!op)                                           ||
+         ((node->flags & D_PARSE_EXPR_NODE_ROWS) != 0u)  ||
+         (op->form == D_PARSE_EXPR_FORM_POSTFIX)         ||
          ( (op->form == D_PARSE_EXPR_FORM_MIXFIX) &&
            (!op->mixfix.tail) ) )
     {
@@ -549,8 +549,8 @@ d_internal_render_closes_right(
                                 _child,
                                 &side);
 
-    return ( (parent.op) &&
-             (side.op)   &&
+    return ( (parent.op)  &&
+             (side.op)    &&
              (d_internal_expr_decide(parent.kind,
                                      parent.precedence,
                                      parent.assoc,
@@ -748,8 +748,8 @@ d_internal_render_token_ambiguous(
         for (uint32_t i = 0u; i < _r->sig->role_count; ++i)
         {
             // a prefix role of this operator
-            if ( (_r->sig->roles[i].kind == D_PARSE_EXPR_ROLE_OP)       &&
-                 (_r->sig->roles[i].position == D_PARSE_EXPR_OPERAND)   &&
+            if ( (_r->sig->roles[i].kind == D_PARSE_EXPR_ROLE_OP)      &&
+                 (_r->sig->roles[i].position == D_PARSE_EXPR_OPERAND)  &&
                  (_r->sig->roles[i].op == _op->id) )
             {
                 cls = _r->sig->roles[i].cls;
@@ -807,11 +807,11 @@ d_internal_render_starts_ambiguous(
 
         // an operand that opens with an operator a reader could take for this
         // one
-        if ( (op)                                               &&
-             ((n->flags & D_PARSE_EXPR_NODE_ROWS) == 0u)        &&
-             (op->form != D_PARSE_EXPR_FORM_PREFIX)             &&
+        if ( (op)                                         &&
+             ((n->flags & D_PARSE_EXPR_NODE_ROWS) == 0u)  &&
+             (op->form != D_PARSE_EXPR_FORM_PREFIX)       &&
              ( (op->form != D_PARSE_EXPR_FORM_MIXFIX) ||
-               (op->mixfix.lead) )                              &&
+               (op->mixfix.lead) )                        &&
              (n->count > 0u) )
         {
             node = _r->term->args[n->first];
@@ -1172,8 +1172,8 @@ d_internal_render_rows(
         const struct dj_parse_expr_op* op = &_r->sig->ops[i];
 
         // the mixfix whose list hole holds these rows
-        if ( (op->form == D_PARSE_EXPR_FORM_MIXFIX) &&
-             (op->mixfix.list_hole)                 &&
+        if ( (op->form == D_PARSE_EXPR_FORM_MIXFIX)  &&
+             (op->mixfix.list_hole)                  &&
              (op->mixfix.rows_op == _n->op) )
         {
             m = &op->mixfix;
@@ -1442,8 +1442,8 @@ d_internal_render_spelled(
     }
 
     const bool compact =
-        ( (_r->options)                                              &&
-          ((_r->options->flags & D_PARSE_EXPR_RENDER_COMPACT) != 0u) &&
+        ( (_r->options)                                               &&
+          ((_r->options->flags & D_PARSE_EXPR_RENDER_COMPACT) != 0u)  &&
           (!_task->word) );
 
     if (!compact)
@@ -1489,10 +1489,10 @@ d_parse_expr_render(
 )
 {
     // a sealed signature, a node of a term, a writer
-    if ( (!_signature)                                               ||
-         ((_signature->flags & D_PARSE_EXPR_SIGNATURE_SEALED) == 0u) ||
+    if ( (!_signature)                                                ||
+         ((_signature->flags & D_PARSE_EXPR_SIGNATURE_SEALED) == 0u)  ||
          (!d_parse_expr_term_node(_term,
-                                  _root))                            ||
+                                  _root))                             ||
          (!_write) )
     {
         return false;
@@ -1518,8 +1518,8 @@ d_parse_expr_render(
     {
         const struct dj_parse_expr_op* op = &_signature->ops[i];
 
-        if ( ((op->flags & D_PARSE_EXPR_OP_TRANSPARENT) != 0u) &&
-             (op->mixfix.part_spelling[0])                     &&
+        if ( ((op->flags & D_PARSE_EXPR_OP_TRANSPARENT) != 0u)  &&
+             (op->mixfix.part_spelling[0])                      &&
              (op->mixfix.part_spelling[1]) )
         {
             r.open  = op->mixfix.part_spelling[0];

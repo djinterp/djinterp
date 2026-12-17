@@ -128,11 +128,11 @@ d_internal_doc_title_banner(
 {
     return ( (d_doc_render_vertical_space(_renderer,
                                           D_DOC_TITLE_PAGE_BANNER_GAP,
-                                          NULL)) &&
+                                          NULL))  &&
              (d_doc_render_paragraph(_renderer,
                                      _page->banner,
                                      strlen(_page->banner),
-                                     _bag)) &&
+                                     _bag))       &&
              (d_doc_render_vertical_space(_renderer,
                                           D_DOC_TITLE_PAGE_BANNER_GAP,
                                           NULL)) ) ? 1 : 0;
@@ -375,8 +375,8 @@ d_doc_title_page_add_field(
     char*                      label    = NULL;
     char*                      value    = NULL;
 
-    if ( (_page == NULL) ||
-         (_label == NULL) ||
+    if ( (_page == NULL)   ||
+         (_label == NULL)  ||
          (_value == NULL) )
     {
         return 0;
@@ -489,11 +489,11 @@ d_doc_title_page_render(
     }
 
     ok = d_internal_doc_title_centred(&title,
-                                      D_DOC_TITLE_PAGE_STYLE_TITLE) &&
+                                      D_DOC_TITLE_PAGE_STYLE_TITLE)     &&
          d_internal_doc_title_centred(&subtitle,
-                                      D_DOC_TITLE_PAGE_STYLE_SUBTITLE) &&
+                                      D_DOC_TITLE_PAGE_STYLE_SUBTITLE)  &&
          d_internal_doc_title_centred(&banner,
-                                      _page->banner_style) &&
+                                      _page->banner_style)              &&
          d_internal_doc_title_centred(&field,
                                       D_DOC_TITLE_PAGE_STYLE_FIELD);
 
@@ -532,7 +532,7 @@ d_doc_title_page_render(
                                          &banner);
     }
 
-    ok = ok &&
+    ok = ok                                                             &&
          d_internal_doc_title_fields(_page,
                                      _renderer,
                                      &field);
@@ -581,8 +581,8 @@ d_doc_title_page_to_string(
     size_t                       length = 0u;
     int32_t                      ok     = 0;
 
-    if ( (_page == NULL) ||
-         (_out == NULL) ||
+    if ( (_page == NULL)  ||
+         (_out == NULL)   ||
          (!d_doc_plain_renderer_init(&plain,
                                      &renderer)) )
     {

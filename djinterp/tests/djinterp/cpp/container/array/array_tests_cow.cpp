@@ -274,8 +274,8 @@ bool tests_cow_concurrent_snapshots_are_whole()
     {
         auto s = c.snapshot();
 
-        whole = whole && ( (*s)[0] == (*s)[1] &&
-                           (*s)[1] == (*s)[2] &&
+        whole = whole && ( (*s)[0] == (*s)[1]  &&
+                           (*s)[1] == (*s)[2]  &&
                            (*s)[2] == (*s)[3] );
         order = order && ( (*s)[0] >= last );
         last  = (*s)[0];

@@ -115,8 +115,8 @@ void d_internal_tests_noplat_metadata(void)
                  "d_file_chmod is ENOSYS");
     CHECK_ENOSYS(d_file_size64("t.txt") == -1,
                  "d_file_size64 is ENOSYS");
-    CHECK( (d_file_exists("t.txt") == 0) &&
-           (d_dir_exists(".") == 0)      &&
+    CHECK( (d_file_exists("t.txt") == 0)  &&
+           (d_dir_exists(".") == 0)       &&
            (d_file_is_regular("t.txt") == 0),
            "the predicates answer no");
 
@@ -137,8 +137,8 @@ void d_internal_tests_noplat_streams(void)
           "a stream write works");
 
     data = d_file_read_all("t.txt", &length);
-    CHECK( (data != NULL) &&
-           (length == 2)  &&
+    CHECK( (data != NULL)  &&
+           (length == 2)   &&
            (memcmp(data, "hi", 2) == 0),
            "  and so does a stream read");
     free(data);

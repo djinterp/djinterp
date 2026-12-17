@@ -116,14 +116,14 @@ TABLE OF CONTENTS
 // A pre-defined D_ENV_*_DETECTED_* result makes 1 the default, and an
 // explicit setting still wins (decision 118 of the register).
 #ifndef D_CFG_ENV_ORA_CUSTOM
-    #if ( (defined(D_ENV_ORA_DETECTED_VERSION)) ||                             \
-          (defined(D_ENV_ORA_DETECTED_11_2))    ||                             \
-          (defined(D_ENV_ORA_DETECTED_12_1))    ||                             \
-          (defined(D_ENV_ORA_DETECTED_12_2))    ||                             \
-          (defined(D_ENV_ORA_DETECTED_18))      ||                             \
-          (defined(D_ENV_ORA_DETECTED_19))      ||                             \
-          (defined(D_ENV_ORA_DETECTED_21))      ||                             \
-          (defined(D_ENV_ORA_DETECTED_23)) )
+    #if ( defined(D_ENV_ORA_DETECTED_VERSION)  ||                              \
+          defined(D_ENV_ORA_DETECTED_11_2)     ||                              \
+          defined(D_ENV_ORA_DETECTED_12_1)     ||                              \
+          defined(D_ENV_ORA_DETECTED_12_2)     ||                              \
+          defined(D_ENV_ORA_DETECTED_18)       ||                              \
+          defined(D_ENV_ORA_DETECTED_19)       ||                              \
+          defined(D_ENV_ORA_DETECTED_21)       ||                              \
+          defined(D_ENV_ORA_DETECTED_23) )
         #define D_CFG_ENV_ORA_CUSTOM 1
     #else
         #define D_CFG_ENV_ORA_CUSTOM 0

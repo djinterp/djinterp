@@ -606,8 +606,8 @@ struct dj_test_object* d_tests_file_position(void)
         char             buf[32];
         size_t           got = f.read(buf, sizeof(buf), ec);
 
-        trunc_len = (got == (size_t)5) &&
-                    (std::memcmp(buf, "hello", 5) == 0) &&
+        trunc_len = (got == (size_t)5)                   &&
+                    (std::memcmp(buf, "hello", 5) == 0)  &&
                     !ec.failed();
     }
 

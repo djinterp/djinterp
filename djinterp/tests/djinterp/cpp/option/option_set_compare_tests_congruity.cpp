@@ -39,14 +39,14 @@ bool congruity_key()
         option_set_key_congruent_v<DOptionSet<DOption<cmp_key::a>,
                                               DOption<cmp_key::b>>,
                                    DOptionSet<DOption<cmp_key::b>,
-                                              DOption<cmp_key::a>>> &&
+                                              DOption<cmp_key::a>>>   &&
         !option_set_key_congruent_v<DOptionSet<DOption<cmp_key::a>,
                                                DOption<cmp_key::b>>,
                                     DOptionSet<DOption<cmp_key::a>,
-                                               DOption<cmp_key::c>>> &&
+                                               DOption<cmp_key::c>>>  &&
         option_set_key_congruent_v<DOptionSet<DCmpExpanderAb>,
                                    DOptionSet<DOption<cmp_key::a>,
-                                              DOption<cmp_key::b>>> &&
+                                              DOption<cmp_key::b>>>   &&
         option_set_key_congruent_v<DOptionSet<>, DOptionSet<>>;
 
     static_assert(ok,
@@ -65,13 +65,13 @@ bool congruity_type()
         option_set_type_congruent_v<DOptionSet<DOption<cmp_key::a>,
                                                DOption<cmp_key::b>>,
                                     DOptionSet<DOption<cmp_key::b>,
-                                               DOption<cmp_key::a>>> &&
+                                               DOption<cmp_key::a>>>       &&
         !option_set_type_congruent_v<DOptionSet<DOption<cmp_key::a>,
                                                 DOption<cmp_key::b>>,
                                      DOptionSet<DOption<cmp_key::a, int>,
-                                                DOption<cmp_key::b>>> &&
+                                                DOption<cmp_key::b>>>      &&
         option_set_type_congruent_v<DOptionSet<DOption<cmp_key::a, int>>,
-                                    DOptionSet<DOption<cmp_key::a, int>>> &&
+                                    DOptionSet<DOption<cmp_key::a, int>>>  &&
         !option_set_type_congruent_v<DOptionSet<DOption<cmp_key::a>>,
                                      DOptionSet<DOption<cmp_key::b>>>;
 

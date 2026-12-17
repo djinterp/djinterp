@@ -698,8 +698,8 @@ d_test_concurrent_run_reader_writer(
     bool                              ran     = false;
 
     // no thread, or too many to count: the report of a run not started
-    if ( ((_readers + _writers) == 0u)         ||
-         (_readers > (SIZE_MAX - _writers))    ||
+    if ( ((_readers + _writers) == 0u)       ||
+         (_readers > (SIZE_MAX - _writers))  ||
          ((_readers + _writers) > (SIZE_MAX / sizeof(*workers))) )
     {
         return d_test_concurrent_run(NULL,
@@ -753,9 +753,9 @@ d_test_pipeline_run(
 
     // nowhere to report, nothing to run, or phases missing: the report of a
     // run not started, and an owned context goes back
-    if ( (_report == NULL)                  ||
-         (_options == NULL)                 ||
-         (_options->thread_count == 0u)     ||
+    if ( (_report == NULL)               ||
+         (_options == NULL)              ||
+         (_options->thread_count == 0u)  ||
          ( (_options->phases == NULL) &&
            (_options->phase_count != 0u) ) )
     {

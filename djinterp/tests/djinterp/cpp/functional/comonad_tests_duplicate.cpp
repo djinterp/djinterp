@@ -70,8 +70,8 @@ bool tests_duplicate_kv()
     const ::djinterp::DKvPair<int, ::djinterp::DKvPair<int, int> > r =
         ::djinterp::duplicate(::djinterp::DKvPair<int, int>(3, 10));
 
-    return ( (r.key == 3)             &&
-             (r.value.key == 3)     &&
+    return ( (r.key == 3)        &&
+             (r.value.key == 3)  &&
              (r.value.value == 10) );
 }
 

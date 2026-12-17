@@ -153,8 +153,8 @@ d_doc_attributes_set(
     size_t                   at       = 0u;
     size_t                   capacity = 0u;
 
-    if ( (_bag == NULL) ||
-         (_key == NULL) ||
+    if ( (_bag == NULL)  ||
+         (_key == NULL)  ||
          (_value == NULL) )
     {
         return 0;
@@ -349,10 +349,10 @@ d_doc_attributes_flag(
                  (value[1] == 'N') ) ? 1 : 0;
     }
 
-    return ( (first == 't') ||
-             (first == 'T') ||
-             (first == '1') ||
-             (first == 'y') ||
+    return ( (first == 't')  ||
+             (first == 'T')  ||
+             (first == '1')  ||
+             (first == 'y')  ||
              (first == 'Y') ) ? 1 : 0;
 }
 

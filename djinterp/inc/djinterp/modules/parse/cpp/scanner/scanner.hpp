@@ -677,8 +677,8 @@ D_DEFINE_MEMBER_TYPE_OR(scanner_result_type, result_type, void)
     //   concept: a scanner with reset and results access.
     template<typename T>
     concept stateful_scanner_concept =
-        ( scanner_concept<T>           &&
-          has_do_reset_method<T>::value &&
+        ( scanner_concept<T>             &&
+          has_do_reset_method<T>::value  &&
           has_results_method<T>::value );
 
     // directory_scanner_concept

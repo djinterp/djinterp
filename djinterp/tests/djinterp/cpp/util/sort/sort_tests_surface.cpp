@@ -147,16 +147,16 @@ tests_sort_facade_core_symbols_visible()
     data.push_back(2);
 
     DSorter<DInsertionSortTag>()(data.begin(), data.end());
-    ok = ( (ok)           &&
-           (data[0] == 1) &&
+    ok = ( (ok)            &&
+           (data[0] == 1)  &&
            (data[2] == 3) );
 
     sort(DSortAlgorithm::heap,
          data.begin(),
          data.end(),
          std::greater<int>());
-    ok = ( (ok)           &&
-           (data[0] == 3) &&
+    ok = ( (ok)            &&
+           (data[0] == 3)  &&
            (data[2] == 1) );
 
     sort(DMergeSortTag(),
@@ -179,8 +179,8 @@ tests_sort_facade_core_symbols_visible()
                data.end());
     heap_sort(data.begin(),
               data.end());
-    ok = ( (ok)           &&
-           (data[0] == 1) &&
+    ok = ( (ok)            &&
+           (data[0] == 1)  &&
            (data[2] == 3) );
 
     //   From sort_monoid.hpp: the run type, the algebra and the factories.

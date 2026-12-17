@@ -203,11 +203,11 @@ d_internal_option_env_is_space(
     char _c
 )
 {
-    return ( (_c == ' ')  ||
-             (_c == '\t') ||
-             (_c == '\r') ||
-             (_c == '\n') ||
-             (_c == '\f') ||
+    return ( (_c == ' ')   ||
+             (_c == '\t')  ||
+             (_c == '\r')  ||
+             (_c == '\n')  ||
+             (_c == '\f')  ||
              (_c == '\v') ) ? 1 : 0;
 }
 
@@ -224,11 +224,11 @@ d_internal_option_env_is_name_char(
 )
 {
     return ( ( (_c >= 'a') &&
-               (_c <= 'z') ) ||
+               (_c <= 'z') )  ||
              ( (_c >= 'A') &&
-               (_c <= 'Z') ) ||
+               (_c <= 'Z') )  ||
              ( (_c >= '0') &&
-               (_c <= '9') ) ||
+               (_c <= '9') )  ||
              (_c == '_') ) ? 1 : 0;
 }
 
@@ -246,8 +246,8 @@ d_internal_option_env_is_identifier(
 )
 {
     // an empty name, or one starting with a digit, is not an identifier
-    if ( (_text == NULL)      ||
-         (_text[0] == '\0')   ||
+    if ( (_text == NULL)     ||
+         (_text[0] == '\0')  ||
          ( (_text[0] >= '0') &&
            (_text[0] <= '9') ) )
     {
@@ -429,9 +429,9 @@ d_internal_option_env_scope_ok(
     const uint32_t                    index = _scope &
                                               D_INTERNAL_OPTION_ENV_LOCAL;
 
-    return ( (frame != NULL)               &&
-             (index >= 1u)                 &&
-             (index <= frame->scope_count) &&
+    return ( (frame != NULL)                &&
+             (index >= 1u)                  &&
+             (index <= frame->scope_count)  &&
              ((_scope >> D_INTERNAL_OPTION_ENV_DEPTH_SHIFT) <=
               D_OPTION_ENV_DEPTH_MAX) ) ? 1 : 0;
 }
@@ -593,10 +593,10 @@ d_internal_option_env_source_ok(
 // D_CFG_OPTION_THREADSAFE, but 1 builds as 2 where the platform has no
 // atomics: none of datomic.h's backends, or only its __sync one without GCC's
 // builtins.
-#if ( (D_CFG_OPTION_THREADSAFE == 1) &&                                       \
-      (!D_ATOMIC_USE_STDATOMIC) && (!D_ATOMIC_USE_GNU) &&                      \
-      (!D_ATOMIC_USE_WINDOWS) &&                                               \
-      ( (!D_ATOMIC_USE_SYNC) || (!defined(__GNUC__)) ) )
+#if ( (D_CFG_OPTION_THREADSAFE == 1)                    &&                    \
+      (!D_ATOMIC_USE_STDATOMIC) && (!D_ATOMIC_USE_GNU)  &&                     \
+      (!D_ATOMIC_USE_WINDOWS)                           &&                     \
+      ( (!D_ATOMIC_USE_SYNC) || !defined(__GNUC__) ) )
     #define D_INTERNAL_OPTION_ENV_LOCK 2
     #pragma message("D_CFG_OPTION_THREADSAFE 1 builds as 2: no atomics")
 #else
@@ -607,8 +607,8 @@ d_internal_option_env_source_ok(
     #error "D_CFG_OPTION_THREADSAFE needs thread-local storage"
 #endif
 
-#if ( (D_INTERNAL_OPTION_ENV_LOCK == 2) &&                                    \
-      (!D_MUTEX_HAS_C11_THREADS) && (!D_MUTEX_HAS_PTHREAD) &&                  \
+#if ( (D_INTERNAL_OPTION_ENV_LOCK == 2)                     &&                \
+      (!D_MUTEX_HAS_C11_THREADS) && (!D_MUTEX_HAS_PTHREAD)  &&                 \
       (!D_MUTEX_HAS_WINDOWS_THREADS) )
     #error "D_CFG_OPTION_THREADSAFE 2 needs a mutex: no threads here"
 #endif
@@ -990,11 +990,11 @@ d_internal_option_env_compact_text(
                     : NULL;
             const uintptr_t               at   = (uintptr_t)text;
 
-            if ( (text != NULL) &&
-                 (at >= low) &&
-                 (at < high) &&
+            if ( (text != NULL)   &&
+                 (at >= low)      &&
+                 (at < high)      &&
                  ( (first != 0) ||
-                   (at > done) ) &&
+                   (at > done) )  &&
                  ( (next == NULL) ||
                    (at < (uintptr_t)next) ) )
             {
@@ -1012,9 +1012,9 @@ d_internal_option_env_compact_text(
         char* const  place  = _env->text + mark;
 
         // the tracked pointer moves with the string it is in
-        if ( (_track != NULL)                           &&
-             (*_track != NULL)                          &&
-             ((uintptr_t)*_track >= (uintptr_t)next)    &&
+        if ( (_track != NULL)                         &&
+             (*_track != NULL)                        &&
+             ((uintptr_t)*_track >= (uintptr_t)next)  &&
              ((uintptr_t)*_track < (uintptr_t)next + length) )
         {
             *_track = place + ((uintptr_t)*_track - (uintptr_t)next);
@@ -1048,10 +1048,10 @@ d_internal_option_env_compact_text(
     }
 
     // a pointer the caller holds into a text moved follows it
-    if ( (_track != NULL)            &&
-         (*_track != NULL)           &&
-         (kept == 0)                 &&
-         ((uintptr_t)*_track >= low) &&
+    if ( (_track != NULL)             &&
+         (*_track != NULL)            &&
+         (kept == 0)                  &&
+         ((uintptr_t)*_track >= low)  &&
          ((uintptr_t)*_track < high) )
     {
         *_track = NULL;
@@ -1127,12 +1127,12 @@ d_internal_option_env_init_unlocked(
     size_t                           _text_capacity
 )
 {
-    if ( (_env == NULL)                         ||
+    if ( (_env == NULL)             ||
          ( (_binding_capacity != 0u) &&
            ( (_options == NULL) ||
-             (_values == NULL) ) )              ||
+             (_values == NULL) ) )  ||
          ( (_var_capacity != 0u) &&
-           (_vars == NULL) )                    ||
+           (_vars == NULL) )        ||
          ( (_text_capacity != 0u) &&
            (_text == NULL) ) )
     {
@@ -1251,15 +1251,15 @@ d_internal_option_env_well_formed(
 )
 {
     // the name and alias must be identifiers
-    if ( (d_internal_option_env_is_identifier(_var->name) == 0)     ||
+    if ( (d_internal_option_env_is_identifier(_var->name) == 0)       ||
          ( (_var->alias != NULL) &&
-           (d_internal_option_env_is_identifier(_var->alias) == 0) ) ||
-         (_var->kind < D_OPTION_ENV_KIND_BOOL)                       ||
-         (_var->kind > D_OPTION_ENV_KIND_FLAGS)                      ||
+           (d_internal_option_env_is_identifier(_var->alias) == 0) )  ||
+         (_var->kind < D_OPTION_ENV_KIND_BOOL)                        ||
+         (_var->kind > D_OPTION_ENV_KIND_FLAGS)                       ||
          ( (_var->unbuilt == NULL) &&
-           (_var->unbuilt_count != 0u) )                             ||
+           (_var->unbuilt_count != 0u) )                              ||
          ( (_var->names == NULL) &&
-           (_var->name_count != 0u) )                                ||
+           (_var->name_count != 0u) )                                 ||
          ( (_var->refused & ~D_INTERNAL_OPTION_ENV_REFUSABLE) != 0u ) )
     {
         return 0;
@@ -1721,8 +1721,8 @@ d_internal_option_env_declare_unlocked(
 )
 {
     // a frame and a well-formed variable are needed
-    if ( (_env == NULL) ||
-         (_var == NULL) ||
+    if ( (_env == NULL)  ||
+         (_var == NULL)  ||
          (d_internal_option_env_well_formed(_var) == 0) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -1988,8 +1988,8 @@ d_internal_option_env_set_scopes_unlocked(
 )
 {
     // a frame is needed, no more scopes than fit, and names for a count
-    if ( (_env == NULL)                        ||
-         (_count > D_INTERNAL_OPTION_ENV_LOCAL) ||
+    if ( (_env == NULL)                          ||
+         (_count > D_INTERNAL_OPTION_ENV_LOCAL)  ||
          ( (_names == NULL) &&
            (_count != 0u) ) )
     {
@@ -2645,8 +2645,8 @@ d_internal_option_env_scope_name_unlocked(
 )
 {
     // no frame, the global scope or one the frame cannot see has no name
-    if ( (_env == NULL)                      ||
-         (_scope == D_OPTION_ENV_GLOBAL)     ||
+    if ( (_env == NULL)                   ||
+         (_scope == D_OPTION_ENV_GLOBAL)  ||
          (d_internal_option_env_scope_ok(_env,
                                          _scope) == 0) )
     {
@@ -2842,9 +2842,9 @@ d_internal_option_env_unqualify(
     const size_t own = (_env->name != NULL) ? strlen(_env->name) : 0u;
 
     // a name that starts with the frame's own name and a dot drops it
-    if ( (own != 0u)                                    &&
-         (*_size > own + 1u)                            &&
-         ((*_name)[own] == '.')                         &&
+    if ( (own != 0u)             &&
+         (*_size > own + 1u)     &&
+         ((*_name)[own] == '.')  &&
          (memcmp(*_name,
                  _env->name,
                  own) == 0) )
@@ -2870,8 +2870,8 @@ d_internal_option_env_resolve_unlocked(
 )
 {
     // a frame, a name and a place for the scope are needed
-    if ( (_env == NULL)  ||
-         (_name == NULL) ||
+    if ( (_env == NULL)   ||
+         (_name == NULL)  ||
          (_scope == NULL) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -2998,10 +2998,10 @@ d_internal_option_env_distance(
             best = (here[j - 1u] + 1u < best) ? (here[j - 1u] + 1u) : best;
 
             // a swap of the two last characters of each
-            if ( (i > 1u) &&
-                 (j > 1u) &&
-                 (a == d_internal_option_env_lower(_text[j - 2u])) &&
-                 (d_internal_option_env_lower(_name[i - 2u]) == b) &&
+            if ( (i > 1u)                                           &&
+                 (j > 1u)                                           &&
+                 (a == d_internal_option_env_lower(_text[j - 2u]))  &&
+                 (d_internal_option_env_lower(_name[i - 2u]) == b)  &&
                  (two[j - 2u] + 1u < best) )
             {
                 best = two[j - 2u] + 1u;
@@ -3507,8 +3507,8 @@ d_internal_option_env_bool_unlocked(
     return ( (d_option_env_get(_env,
                                _scope,
                                _var,
-                               &value).is_ok) &&
-             (value.kind == D_OPTION_ENV_KIND_BOOL)              &&
+                               &value).is_ok)        &&
+             (value.kind == D_OPTION_ENV_KIND_BOOL)  &&
              (value.integer != 0) );
 }
 
@@ -3556,9 +3556,9 @@ d_internal_option_env_int_unlocked(
     if ( (!d_option_env_get(_env,
                             _scope,
                             _var,
-                            &value).is_ok) ||
-         (value.kind == D_OPTION_ENV_KIND_BOOL)               ||
-         (value.kind == D_OPTION_ENV_KIND_REAL)               ||
+                            &value).is_ok)       ||
+         (value.kind == D_OPTION_ENV_KIND_BOOL)  ||
+         (value.kind == D_OPTION_ENV_KIND_REAL)  ||
          (value.kind == D_OPTION_ENV_KIND_TEXT) )
     {
         return 0;
@@ -3662,8 +3662,8 @@ d_internal_option_env_text_unlocked(
                                _scope,
                                _var,
                                &value).is_ok) &&
-             ( (value.kind == D_OPTION_ENV_KIND_TEXT)   ||
-               (value.kind == D_OPTION_ENV_KIND_CHOICE) ||
+             ( (value.kind == D_OPTION_ENV_KIND_TEXT)    ||
+               (value.kind == D_OPTION_ENV_KIND_CHOICE)  ||
                (value.kind == D_OPTION_ENV_KIND_INT) ) )
                ? value.text
                : NULL;
@@ -5103,8 +5103,8 @@ d_internal_option_env_read_real(
 {
     char                buffer[D_INTERNAL_OPTION_ENV_SCRATCH] = { 0 };
     const struct lconv* locale = localeconv();
-    const char*         point  = ( (locale != NULL)                &&
-                                   (locale->decimal_point != NULL) &&
+    const char*         point  = ( (locale != NULL)                 &&
+                                   (locale->decimal_point != NULL)  &&
                                    (locale->decimal_point[0] != '\0') )
                                      ? locale->decimal_point
                                      : ".";
@@ -5130,11 +5130,11 @@ d_internal_option_env_read_real(
         ( (d_internal_option_env_equal("inf",
                                        body,
                                        body_size,
-                                       1) != 0) ||
+                                       1) != 0)  ||
           (d_internal_option_env_equal("infinity",
                                        body,
                                        body_size,
-                                       1) != 0) ||
+                                       1) != 0)  ||
           (d_internal_option_env_equal("nan",
                                        body,
                                        body_size,
@@ -5148,11 +5148,11 @@ d_internal_option_env_read_real(
         // C's alphabet, or a special word as a whole
         if ( (special == 0) &&
              (!( ( (c >= '0') &&
-                   (c <= '9') ) ||
-                 (c == '+') ||
-                 (c == '-') ||
-                 (c == '.') ||
-                 (c == 'e') ||
+                   (c <= '9') )  ||
+                 (c == '+')      ||
+                 (c == '-')      ||
+                 (c == '.')      ||
+                 (c == 'e')      ||
                  (c == 'E') )) )
         {
             return 0;
@@ -5381,8 +5381,8 @@ d_internal_option_env_read_flags(
 
         // skip separators, then one term
         while ( (at < _size) &&
-                ( (_text[at] == ',') ||
-                  (_text[at] == '|') ||
+                ( (_text[at] == ',')  ||
+                  (_text[at] == '|')  ||
                   (d_internal_option_env_is_space(_text[at]) != 0) ) )
         {
             ++at;
@@ -5588,10 +5588,10 @@ d_internal_option_env_assign_from_unlocked(
     uint32_t scope = D_OPTION_ENV_GLOBAL;
 
     // a frame, a name, a value for its size and a source in range are needed
-    if ( (_env == NULL)  ||
-         (_name == NULL) ||
+    if ( (_env == NULL)           ||
+         (_name == NULL)          ||
          ( (_value == NULL) &&
-           (_value_size != 0u) ) ||
+           (_value_size != 0u) )  ||
          (d_internal_option_env_source_ok(_source) == 0) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -6091,8 +6091,8 @@ d_internal_option_env_put_from_unlocked(
 )
 {
     // a frame, a statement and a source in range are needed
-    if ( (_env == NULL)       ||
-         (_statement == NULL) ||
+    if ( (_env == NULL)        ||
+         (_statement == NULL)  ||
          (d_internal_option_env_source_ok(_source) == 0) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -6176,9 +6176,9 @@ d_internal_option_env_put_n_from_unlocked(
 )
 {
     // a frame, a statement for its size and a source in range are needed
-    if ( (_env == NULL) ||
+    if ( (_env == NULL)     ||
          ( (_statement == NULL) &&
-           (_size != 0u) ) ||
+           (_size != 0u) )  ||
          (d_internal_option_env_source_ok(_source) == 0) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -6237,13 +6237,13 @@ d_internal_option_env_statement_end_unlocked(
     // to a ; or a newline outside quotes
     while ( (_script[_at] != '\0') &&
             ( (quoted != 0) ||
-              ( (_script[_at] != ';')  &&
-                (_script[_at] != '\n') &&
+              ( (_script[_at] != ';')   &&
+                (_script[_at] != '\n')  &&
                 (_script[_at] != '#') ) ) )
     {
         // an escape inside quotes skips the character after
-        if ( (_script[_at] == '\\') &&
-             (quoted != 0)          &&
+        if ( (_script[_at] == '\\')  &&
+             (quoted != 0)           &&
              (_script[_at + 1u] != '\0') )
         {
             ++_at;
@@ -6298,8 +6298,8 @@ d_internal_option_env_load_from_unlocked(
     uint32_t count = 0u;
 
     // a frame, a script and a source in range are needed
-    if ( (_env == NULL)    ||
-         (_script == NULL) ||
+    if ( (_env == NULL)     ||
+         (_script == NULL)  ||
          (d_internal_option_env_source_ok(_source) == 0) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -6675,12 +6675,12 @@ d_internal_option_env_reason_of_unlocked(
     }
 
     // a source out of range, or a variable the frame cannot answer for
-    if ( (d_internal_option_env_source_ok(_source) == 0) ||
+    if ( (d_internal_option_env_source_ok(_source) == 0)  ||
          (d_internal_option_env_check(_env,
                                       _scope,
                                       _var,
                                       &decl) !=
-          (int32_t)D_OPTION_STATUS_OK) ||
+          (int32_t)D_OPTION_STATUS_OK)                    ||
          ( (_value == NULL) &&
            (_size != 0u) ) )
     {
@@ -6873,8 +6873,8 @@ d_internal_option_env_setting(
     size_t                      _capacity
 )
 {
-    const int qualified = ( (_env->parent != NULL) &&
-                            (_env->name != NULL) &&
+    const int qualified = ( (_env->parent != NULL)  &&
+                            (_env->name != NULL)    &&
                             (_env->name[0] != '\0') );
 
     (void)snprintf(_buffer,
@@ -7515,8 +7515,8 @@ d_internal_option_env_format_real(
 {
     char                number[64] = { 0 };
     const struct lconv* locale = localeconv();
-    const char*         point  = ( (locale != NULL)                &&
-                                   (locale->decimal_point != NULL) &&
+    const char*         point  = ( (locale != NULL)                 &&
+                                   (locale->decimal_point != NULL)  &&
                                    (locale->decimal_point[0] != '\0') )
                                      ? locale->decimal_point
                                      : ".";
@@ -7534,8 +7534,8 @@ d_internal_option_env_format_real(
                            _real);
 
         // stop at the fewest digits that read back, or on failure
-        if ( (written < 0) ||
-             ((size_t)written >= sizeof(number)) ||
+        if ( (written < 0)                        ||
+             ((size_t)written >= sizeof(number))  ||
              (strtod(number,
                      NULL) == _real) )
         {
@@ -7597,10 +7597,10 @@ d_internal_option_env_needs_quotes(
     const size_t size = _size;
 
     // an empty text, or blanks at either end, needs quotes
-    if ( (size == 0u) ||
-         (_text[0] == ' ') ||
-         (_text[0] == '\t') ||
-         (_text[size - 1u] == ' ') ||
+    if ( (size == 0u)               ||
+         (_text[0] == ' ')          ||
+         (_text[0] == '\t')         ||
+         (_text[size - 1u] == ' ')  ||
          (_text[size - 1u] == '\t') )
     {
         return 1;
@@ -7611,11 +7611,11 @@ d_internal_option_env_needs_quotes(
     {
         const unsigned char c = (unsigned char)_text[i];
 
-        if ( (c == ';') ||
-             (c == '#') ||
-             (c == '"') ||
-             (c == '\\') ||
-             (c < 0x20u) ||
+        if ( (c == ';')   ||
+             (c == '#')   ||
+             (c == '"')   ||
+             (c == '\\')  ||
+             (c < 0x20u)  ||
              (c == 0x7Fu) )
         {
             return 1;
@@ -8059,8 +8059,8 @@ d_internal_option_env_check_read(
     // the row's rules, for the value read
     if (status == (int32_t)D_OPTION_STATUS_OK)
     {
-        const bool integral = ( (decl->kind == D_OPTION_ENV_KIND_INT)    ||
-                                (decl->kind == D_OPTION_ENV_KIND_CHOICE) ||
+        const bool integral = ( (decl->kind == D_OPTION_ENV_KIND_INT)     ||
+                                (decl->kind == D_OPTION_ENV_KIND_CHOICE)  ||
                                 (decl->kind == D_OPTION_ENV_KIND_FLAGS) );
         const bool offered  = ( (integral) ||
                                 (decl->kind == D_OPTION_ENV_KIND_BOOL) );
@@ -8105,12 +8105,12 @@ d_internal_option_env_check_from_unlocked(
     struct dj_option_env_value      value  = { 0 };
 
     // needed: a frame, a name, a value for its size, a buffer for its capacity
-    if ( (_env == NULL)  ||
-         (_name == NULL) ||
+    if ( (_env == NULL)           ||
+         (_name == NULL)          ||
          ( (_value == NULL) &&
-           (_value_size != 0u) ) ||
+           (_value_size != 0u) )  ||
          ( (_buffer == NULL) &&
-           (_capacity != 0u) ) ||
+           (_capacity != 0u) )    ||
          (d_internal_option_env_source_ok(_source) == 0) )
     {
         status = (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT;

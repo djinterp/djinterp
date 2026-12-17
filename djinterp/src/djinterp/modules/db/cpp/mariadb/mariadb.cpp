@@ -130,9 +130,9 @@ DResult<void> mariadb_connection::add_settings_impl(
     {
         for (const char letter : engine)
         {
-            const bool word = ( ( (letter >= 'a') && (letter <= 'z') ) ||
-                                ( (letter >= 'A') && (letter <= 'Z') ) ||
-                                ( (letter >= '0') && (letter <= '9') ) ||
+            const bool word = ( ( (letter >= 'a') && (letter <= 'z') )  ||
+                                ( (letter >= 'A') && (letter <= 'Z') )  ||
+                                ( (letter >= '0') && (letter <= '9') )  ||
                                 (letter == '_') );
 
             if (!word)

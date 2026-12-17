@@ -108,10 +108,10 @@ d_internal_token(
 {
     const size_t length = strlen(_word);
 
-    return ( (_at + length <= _end) &&
+    return ( (_at + length <= _end)  &&
              (memcmp(_text + _at,
                      _word,
-                     length) == 0) &&
+                     length) == 0)   &&
              ( (_at + length == _end) ||
                (!d_internal_is_alpha(_text[_at + length])) ) );
 }
@@ -328,11 +328,11 @@ d_internal_is_var(
 
             return true;
         }
-        else if ( (at < _end) &&
-                  (_text[at] == '=') &&
-                  ( (byte == '+') ||
-                    (byte == ':') ||
-                    (byte == '?') ||
+        else if ( (at < _end)         &&
+                  (_text[at] == '=')  &&
+                  ( (byte == '+')  ||
+                    (byte == ':')  ||
+                    (byte == '?')  ||
                     (byte == '!') ) )
         {
             _out->start = at - 1u;
@@ -437,8 +437,8 @@ d_internal_command(
 
     // the flags after the blanks
     while ( (flags < _line->end) &&
-            ( (text[flags] == '@') ||
-              (text[flags] == '-') ||
+            ( (text[flags] == '@')  ||
+              (text[flags] == '-')  ||
               (text[flags] == '+') ) )
     {
         flags++;
@@ -497,8 +497,8 @@ d_internal_conditional_word(
     _word->start = _at;
 
     // a table of the words led by `e`: endif, else, elif
-    if ( (at < _end) &&
-         (_text[at] == 'e') &&
+    if ( (at < _end)         &&
+         (_text[at] == 'e')  &&
          ( (at + 1u >= _end) ||
            (_text[at + 1u] != 'l') ) )
     {
@@ -692,8 +692,8 @@ d_internal_loop_line(
     else if ( (d_internal_prefix(_text,
                                  at,
                                  _line->end,
-                                 "for")) &&
-              (at + 3u < _line->end) &&
+                                 "for"))  &&
+              (at + 3u < _line->end)      &&
               (d_internal_blank_or_end(_text,
                                        at + 3u,
                                        _line->end)) )
@@ -891,8 +891,8 @@ d_internal_loop(
             (!( (d_internal_prefix(text,
                                    at,
                                    header.end,
-                                   "in")) &&
-                (at + 2u < header.end) &&
+                                   "in"))  &&
+                (at + 2u < header.end)     &&
                 (d_internal_blank_or_end(text,
                                          at + 2u,
                                          header.end)) )) )
@@ -978,8 +978,8 @@ d_internal_directive_word(
 )
 {
     const size_t lead = ( (_at < _end) &&
-                          ( (_text[_at] == 'd') ||
-                            (_text[_at] == 's') ||
+                          ( (_text[_at] == 'd')  ||
+                            (_text[_at] == 's')  ||
                             (_text[_at] == '-') ) ) ? 1u : 0u;
     size_t       end  = _at;
 
@@ -1019,11 +1019,11 @@ d_internal_directive_word(
     else if ( (d_internal_prefix(_text,
                                  _at,
                                  _end,
-                                 "info")) ||
+                                 "info"))   ||
               (d_internal_prefix(_text,
                                  _at,
                                  _end,
-                                 "error")) ||
+                                 "error"))  ||
               (d_internal_prefix(_text,
                                  _at,
                                  _end,
@@ -1256,8 +1256,8 @@ d_internal_dependency(
     struct dj_make_statement* const statement =
         &_bsd->reader->make->statements[index];
     const size_t                    after     =
-        ( (text[op] == ':') &&
-          (op + 1u < _comment) &&
+        ( (text[op] == ':')     &&
+          (op + 1u < _comment)  &&
           (text[op + 1u] == ':') ) ? (op + 2u) : (op + 1u);
     const size_t                    semicolon = d_make_find(text,
                                                             after,
@@ -1335,15 +1335,15 @@ d_internal_line(
          ( (d_internal_prefix(text,
                               start,
                               _comment,
-                              "include")) ||
+                              "include"))   ||
            (d_internal_prefix(text,
                               start,
                               _comment,
-                              "-include")) ||
+                              "-include"))  ||
            (d_internal_prefix(text,
                               start,
                               _comment,
-                              "sinclude")) ||
+                              "sinclude"))  ||
            (d_internal_prefix(text,
                               start,
                               _comment,
@@ -1357,20 +1357,20 @@ d_internal_line(
     const struct dj_make_span words = { start, word };
 
     // an include or an export
-    if ( (word > start) &&
-         (word < _comment) &&
+    if ( (word > start)     &&
+         (word < _comment)  &&
          ( (d_make_is_word(text,
                            start,
                            word,
-                           "include")) ||
+                           "include"))   ||
            (d_make_is_word(text,
                            start,
                            word,
-                           "-include")) ||
+                           "-include"))  ||
            (d_make_is_word(text,
                            start,
                            word,
-                           "sinclude")) ||
+                           "sinclude"))  ||
            (d_make_is_word(text,
                            start,
                            word,
@@ -1403,8 +1403,8 @@ d_internal_line(
                                             _comment);
 
     // in a rule, an indented line with no operator is a command
-    if ( (_bsd->in_rule) &&
-         (first > start) &&
+    if ( (_bsd->in_rule)  &&
+         (first > start)  &&
          (d_internal_raw_find(text,
                               first,
                               _comment,

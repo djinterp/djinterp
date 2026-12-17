@@ -396,8 +396,8 @@ char* d_tests_file_path(
 )
 {
     // parameter validation
-    if ( (!_buf) ||
-         (_bufsize == 0) ||
+    if ( (!_buf)          ||
+         (_bufsize == 0)  ||
          (!_filename) )
     {
         return NULL;

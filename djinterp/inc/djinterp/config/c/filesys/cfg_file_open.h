@@ -258,8 +258,8 @@ TABLE OF CONTENTS
 
 // fopen_s and _fsopen are different entry points; asking for both is asking
 // for one of the two settings to be silently ignored. Say so instead.
-#if ( (D_CFG_IS_ON(D_CFG_FILE_OPEN_USE_FOPEN_S)) &&                            \
-      (D_CFG_NORM(D_CFG_FILE_OPEN_SHARE) != D_CFG_FILE_OPEN_SHARE_DEFAULT) &&  \
+#if ( (D_CFG_IS_ON(D_CFG_FILE_OPEN_USE_FOPEN_S))                            && \
+      (D_CFG_NORM(D_CFG_FILE_OPEN_SHARE) != D_CFG_FILE_OPEN_SHARE_DEFAULT)  && \
       (D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)) )
     #error "D_CFG_FILE_OPEN_SHARE requires D_CFG_FILE_OPEN_USE_FOPEN_S == 0"
 #endif

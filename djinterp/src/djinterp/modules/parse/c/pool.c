@@ -207,10 +207,10 @@ d_parse_pool_internal_reserve(
 )
 {
     // without growth, refuse rather than overrun the caller's storage
-    if ( (!_pool->bytes)                               ||
-         (!_pool->entries)                             ||
-         ((_pool->capacity - _pool->used) < _length)   ||
-         (_pool->count >= _pool->entry_capacity)       )
+    if ( (!_pool->bytes)                              ||
+         (!_pool->entries)                            ||
+         ((_pool->capacity - _pool->used) < _length)  ||
+         (_pool->count >= _pool->entry_capacity)      )
     {
         return -1;
     }
@@ -335,8 +335,8 @@ d_parse_pool_intern(
     uint32_t              _length
 )
 {
-    if ( (!_pool)        ||
-         (!_data)        ||
+    if ( (!_pool)  ||
+         (!_data)  ||
          (_length == 0u) )
     {
         return D_PARSE_POOL_NONE;

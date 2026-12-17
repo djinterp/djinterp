@@ -301,8 +301,8 @@ d_tests_html_versions(void)
                         (is_xhtml_version(DHtmlVersion::xhtml1_transitional)) &&
                         (is_xhtml_version(DHtmlVersion::xhtml1_frameset))     &&
                         (xhtml5) );
-    D_TESTS_TEXT_CHECK( (!is_xhtml_version(DHtmlVersion::html5))        &&
-                        (!is_xhtml_version(DHtmlVersion::html4_strict)) &&
+    D_TESTS_TEXT_CHECK( (!is_xhtml_version(DHtmlVersion::html5))         &&
+                        (!is_xhtml_version(DHtmlVersion::html4_strict))  &&
                         (!is_xhtml_version(DHtmlVersion::custom)) );
 
     return;
@@ -349,8 +349,8 @@ d_tests_html_kinds(void)
                   (html_kind_from_name(name) == kind) );
     }
 
-    D_TESTS_TEXT_CHECK( (round)        &&
-                        (named == 113) &&
+    D_TESTS_TEXT_CHECK( (round)         &&
+                        (named == 113)  &&
                         (last == 112) );
     D_TESTS_TEXT_CHECK(
         ( (std::string(name_from_html_kind(DHtmlElementKind::html_root)) ==
@@ -374,8 +374,8 @@ d_tests_html_kinds(void)
     D_TESTS_TEXT_CHECK(
         ( (static_cast<int>(DHtmlElementKind::unknown) == 255) &&
           (static_cast<int>(DHtmlAttributeKind::unknown) == 255) ));
-    D_TESTS_TEXT_CHECK( (sizeof(DHtmlElementKind) == 1)   &&
-                        (sizeof(DHtmlAttributeKind) == 1) &&
+    D_TESTS_TEXT_CHECK( (sizeof(DHtmlElementKind) == 1)    &&
+                        (sizeof(DHtmlAttributeKind) == 1)  &&
                         (sizeof(DHtmlVersion) == 1) );
 
     D_TESTS_TEXT_CHECK(at_compile == DHtmlElementKind::table);
@@ -416,12 +416,12 @@ d_tests_html_categories(void)
         const char* const      name = name_from_html_kind(kind);
 
         void_kinds += is_void_element_kind(kind) ? 1u : 0u;
-        agree = ( (agree) &&
-                  (is_void_element_name(name) == is_void_element_kind(kind)) &&
+        agree = ( (agree)                                                     &&
+                  (is_void_element_name(name) == is_void_element_kind(kind))  &&
                   (is_block_element_name(name) ==
-                   is_block_element_kind(kind)) &&
+                   is_block_element_kind(kind))                               &&
                   (is_inline_element_name(name) ==
-                   is_inline_element_kind(kind)) &&
+                   is_inline_element_kind(kind))                              &&
                   (is_raw_text_element_name(name) ==
                    is_raw_text_element_kind(kind)) );
     }
@@ -436,9 +436,9 @@ d_tests_html_categories(void)
                         (void_kinds == 14) );
     D_TESTS_TEXT_CHECK(agree);
 
-    D_TESTS_TEXT_CHECK( (is_raw_text_element_name("script")) &&
-                        (is_raw_text_element_name("style"))  &&
-                        (!is_raw_text_element_name("title")) &&
+    D_TESTS_TEXT_CHECK( (is_raw_text_element_name("script"))  &&
+                        (is_raw_text_element_name("style"))   &&
+                        (!is_raw_text_element_name("title"))  &&
                         (!is_raw_text_element_name("textarea")) );
     D_TESTS_TEXT_CHECK(
         ( ((html_category_for_kind(
@@ -446,17 +446,17 @@ d_tests_html_categories(void)
           ((html_category_for_kind(
                 DHtmlElementKind::textarea) & hec_escapable_raw) != 0u) ));
 
-    D_TESTS_TEXT_CHECK( (is_block_element_name("div")) &&
-                        (is_block_element_name("p"))   &&
+    D_TESTS_TEXT_CHECK( (is_block_element_name("div"))  &&
+                        (is_block_element_name("p"))    &&
                         (!is_block_element_name("span")) );
-    D_TESTS_TEXT_CHECK( (is_inline_element_name("span"))     &&
-                        (is_inline_element_name("textarea")) &&
+    D_TESTS_TEXT_CHECK( (is_inline_element_name("span"))      &&
+                        (is_inline_element_name("textarea"))  &&
                         (!is_inline_element_name("div")) );
-    D_TESTS_TEXT_CHECK( (is_form_element_kind(DHtmlElementKind::form))  &&
-                        (is_form_element_kind(DHtmlElementKind::input)) &&
+    D_TESTS_TEXT_CHECK( (is_form_element_kind(DHtmlElementKind::form))   &&
+                        (is_form_element_kind(DHtmlElementKind::input))  &&
                         (!is_form_element_kind(DHtmlElementKind::div_)) );
-    D_TESTS_TEXT_CHECK( (is_metadata_element_kind(DHtmlElementKind::meta))  &&
-                        (is_metadata_element_kind(DHtmlElementKind::title)) &&
+    D_TESTS_TEXT_CHECK( (is_metadata_element_kind(DHtmlElementKind::meta))   &&
+                        (is_metadata_element_kind(DHtmlElementKind::title))  &&
                         (!is_metadata_element_kind(DHtmlElementKind::body)) );
     D_TESTS_TEXT_CHECK(
         ( ((html_category_for_kind(DHtmlElementKind::h1) & hec_heading) !=
@@ -493,66 +493,66 @@ d_tests_html_traits(void)
     typedef DHtmlDocumentClass<DTestsHtmlDocument> document;
 
     D_TESTS_TEXT_CHECK(
-        ( (std::is_base_of<DHtmlBackendTag, DHtmlDefaultBackendTag>::value) &&
-          (std::is_base_of<DHtmlBackendTag, DHtmlLibxmlppBackendTag>::value) &&
-          (std::is_base_of<DHtmlBackendTag, DHtmlGumboBackendTag>::value) &&
-          (std::is_base_of<DHtmlBackendTag, DHtmlLexborBackendTag>::value) &&
+        ( (std::is_base_of<DHtmlBackendTag, DHtmlDefaultBackendTag>::value)   &&
+          (std::is_base_of<DHtmlBackendTag, DHtmlLibxmlppBackendTag>::value)  &&
+          (std::is_base_of<DHtmlBackendTag, DHtmlGumboBackendTag>::value)     &&
+          (std::is_base_of<DHtmlBackendTag, DHtmlLexborBackendTag>::value)    &&
           (std::is_base_of<DHtmlBackendTag, DHtmlHtmlcxxBackendTag>::value) ));
-    D_TESTS_TEXT_CHECK( (is_html_backend<DTestsHtmlBackend>::value)        &&
-                        (is_html_backend<const DTestsHtmlBackend&>::value) &&
+    D_TESTS_TEXT_CHECK( (is_html_backend<DTestsHtmlBackend>::value)         &&
+                        (is_html_backend<const DTestsHtmlBackend&>::value)  &&
                         (!is_html_backend<DTestsHtmlUntaggedBackend>::value) );
 
     D_TESTS_TEXT_CHECK(
-        ( (has_html_kind_access<DTestsHtmlElement>::value) &&
-          (has_html_kind_access<DTestsHtmlGetterElement>::value) &&
+        ( (has_html_kind_access<DTestsHtmlElement>::value)        &&
+          (has_html_kind_access<DTestsHtmlGetterElement>::value)  &&
           (!has_html_kind_access<DTestsHtmlXmlElement>::value) ));
-    D_TESTS_TEXT_CHECK( (has_class_support<DTestsHtmlElement>::value)     &&
-                        (has_class_list_method<DTestsHtmlElement>::value) &&
+    D_TESTS_TEXT_CHECK( (has_class_support<DTestsHtmlElement>::value)      &&
+                        (has_class_list_method<DTestsHtmlElement>::value)  &&
                         (!has_class_support<DTestsHtmlGetterElement>::value) );
-    D_TESTS_TEXT_CHECK( (has_id_method<DTestsHtmlElement>::value)     &&
-                        (has_set_id_method<DTestsHtmlElement>::value) &&
+    D_TESTS_TEXT_CHECK( (has_id_method<DTestsHtmlElement>::value)      &&
+                        (has_set_id_method<DTestsHtmlElement>::value)  &&
                         (!has_id_method<DTestsHtmlXmlElement>::value) );
 
-    D_TESTS_TEXT_CHECK( (is_html_element<DTestsHtmlElement>::value)       &&
-                        (is_html_element<DTestsHtmlGetterElement>::value) &&
-                        (!is_html_element<DTestsHtmlXmlElement>::value)   &&
+    D_TESTS_TEXT_CHECK( (is_html_element<DTestsHtmlElement>::value)        &&
+                        (is_html_element<DTestsHtmlGetterElement>::value)  &&
+                        (!is_html_element<DTestsHtmlXmlElement>::value)    &&
                         (is_html_element_loose<DTestsHtmlXmlElement>::value) );
-    D_TESTS_TEXT_CHECK( (element::is_html_elem) &&
-                        (element::has_id)       &&
+    D_TESTS_TEXT_CHECK( (element::is_html_elem)  &&
+                        (element::has_id)        &&
                         (element::has_set_id) );
 
     D_TESTS_TEXT_CHECK(
-        ( (is_html_document<DTestsHtmlDocument>::value)       &&
-          (is_html_document<DTestsHtmlGetterDocument>::value) &&
-          (!is_html_document<DTestsHtmlXmlDocument>::value)   &&
+        ( (is_html_document<DTestsHtmlDocument>::value)        &&
+          (is_html_document<DTestsHtmlGetterDocument>::value)  &&
+          (!is_html_document<DTestsHtmlXmlDocument>::value)    &&
           (is_html_document_loose<DTestsHtmlXmlDocument>::value) ));
-    D_TESTS_TEXT_CHECK( (document::is_html_doc)       &&
-                        (document::has_doctype)       &&
-                        (document::has_set_doctype)   &&
-                        (document::has_version)       &&
-                        (document::has_dom_shortcuts) &&
-                        (document::has_title)         &&
+    D_TESTS_TEXT_CHECK( (document::is_html_doc)        &&
+                        (document::has_doctype)        &&
+                        (document::has_set_doctype)    &&
+                        (document::has_version)        &&
+                        (document::has_dom_shortcuts)  &&
+                        (document::has_title)          &&
                         (document::has_set_title) );
 
     D_TESTS_TEXT_CHECK(
-        ( (is_html_backend_complete<DTestsHtmlBackend>::value) &&
-          (is_html_backend_complete<DTestsHtmlUntaggedBackend>::value) &&
-          (has_make_html_document_method<DTestsHtmlBackend>::value) &&
+        ( (is_html_backend_complete<DTestsHtmlBackend>::value)          &&
+          (is_html_backend_complete<DTestsHtmlUntaggedBackend>::value)  &&
+          (has_make_html_document_method<DTestsHtmlBackend>::value)     &&
           (!has_make_html_document_method<DTestsHtmlUntaggedBackend>::value) ));
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    D_TESTS_TEXT_CHECK(is_html_element_v<DTestsHtmlElement> &&
-                       is_html_document_v<DTestsHtmlDocument> &&
-                       has_class_support_v<DTestsHtmlElement> &&
+    D_TESTS_TEXT_CHECK(is_html_element_v<DTestsHtmlElement>    &&
+                       is_html_document_v<DTestsHtmlDocument>  &&
+                       has_class_support_v<DTestsHtmlElement>  &&
                        is_html_backend_complete_v<DTestsHtmlBackend>);
 #endif
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    D_TESTS_TEXT_CHECK(full_html_element<DTestsHtmlElement> &&
-                       html_element_type<DTestsHtmlGetterElement> &&
+    D_TESTS_TEXT_CHECK(full_html_element<DTestsHtmlElement>        &&
+                       html_element_type<DTestsHtmlGetterElement>  &&
                        !classed_html_element<DTestsHtmlGetterElement>);
-    D_TESTS_TEXT_CHECK( (full_html_document<DTestsHtmlDocument>)           &&
-                        (doctype_aware_document<DTestsHtmlGetterDocument>) &&
+    D_TESTS_TEXT_CHECK( (full_html_document<DTestsHtmlDocument>)            &&
+                        (doctype_aware_document<DTestsHtmlGetterDocument>)  &&
                         (!versioned_html_document<DTestsHtmlGetterDocument>) );
     D_TESTS_TEXT_CHECK( (complete_html_backend<DTestsHtmlBackend>) &&
                         (!complete_html_backend<DTestsHtmlUntaggedBackend>) );
@@ -597,16 +597,16 @@ d_tests_html_dialect_families(void)
         ( (DHtmlDialectHtml4Strict::flag == DHtmlVersion::html4_strict) &&
           (DHtmlDialectXhtml5::flag == DHtmlVersion::xhtml5) ));
 
-    D_TESTS_TEXT_CHECK( (DHtmlDialectHtml5::is_html5_family)  &&
-                        (!DHtmlDialectHtml5::is_html4_family) &&
-                        (!DHtmlDialectHtml5::is_xhtml)        &&
-                        (DHtmlDialectHtml5::is_strict)        &&
+    D_TESTS_TEXT_CHECK( (DHtmlDialectHtml5::is_html5_family)   &&
+                        (!DHtmlDialectHtml5::is_html4_family)  &&
+                        (!DHtmlDialectHtml5::is_xhtml)         &&
+                        (DHtmlDialectHtml5::is_strict)         &&
                         (!DHtmlDialectHtml5::is_frameset) );
-    D_TESTS_TEXT_CHECK( (DHtmlDialectXhtml1Strict::is_xhtml)        &&
-                        (DHtmlDialectXhtml1Strict::is_html4_family) &&
+    D_TESTS_TEXT_CHECK( (DHtmlDialectXhtml1Strict::is_xhtml)         &&
+                        (DHtmlDialectXhtml1Strict::is_html4_family)  &&
                         (DHtmlDialectXhtml1Strict::is_strict) );
-    D_TESTS_TEXT_CHECK( (DHtmlDialectHtml4Frameset::is_frameset)  &&
-                        (DHtmlDialectXhtml1Frameset::is_frameset) &&
+    D_TESTS_TEXT_CHECK( (DHtmlDialectHtml4Frameset::is_frameset)   &&
+                        (DHtmlDialectXhtml1Frameset::is_frameset)  &&
                         (!DHtmlDialectHtml4Transitional::is_strict) );
     D_TESTS_TEXT_CHECK( (DHtmlDialectXhtml5::is_xhtml) &&
                         (DHtmlDialectXhtml5::is_html5_family) );
@@ -642,26 +642,26 @@ d_tests_html_dialect_rules(void)
 {
     using namespace djinterp::html;
 
-    D_TESTS_TEXT_CHECK( (DHtmlDialectXhtml1Strict::self_close_void_elements) &&
-                        (DHtmlDialectXhtml1Strict::require_lowercase_tags)   &&
-                        (DHtmlDialectXhtml1Strict::require_quoted_attrs)     &&
+    D_TESTS_TEXT_CHECK( (DHtmlDialectXhtml1Strict::self_close_void_elements)  &&
+                        (DHtmlDialectXhtml1Strict::require_lowercase_tags)    &&
+                        (DHtmlDialectXhtml1Strict::require_quoted_attrs)      &&
                         (!DHtmlDialectXhtml5::allow_unclosed_optional) );
-    D_TESTS_TEXT_CHECK( (!DHtmlDialectHtml5::self_close_void_elements) &&
-                        (!DHtmlDialectHtml5::require_quoted_attrs)     &&
-                        (DHtmlDialectHtml5::allow_unclosed_optional)   &&
+    D_TESTS_TEXT_CHECK( (!DHtmlDialectHtml5::self_close_void_elements)  &&
+                        (!DHtmlDialectHtml5::require_quoted_attrs)      &&
+                        (DHtmlDialectHtml5::allow_unclosed_optional)    &&
                         (DHtmlDialectHtml5::attr_quote_char == '"') );
 
     D_TESTS_TEXT_CHECK(
-        ( (DHtmlDialectXhtml1Transitional::emit_xml_declaration) &&
-          (!DHtmlDialectXhtml5::emit_xml_declaration) &&
+        ( (DHtmlDialectXhtml1Transitional::emit_xml_declaration)  &&
+          (!DHtmlDialectXhtml5::emit_xml_declaration)             &&
           (!DHtmlDialectHtml5::emit_xml_declaration) ));
     D_TESTS_TEXT_CHECK(
-        ( (DHtmlDialectHtml4Transitional::legacy_presentational_allowed) &&
-          (DHtmlDialectXhtml1Frameset::legacy_presentational_allowed) &&
+        ( (DHtmlDialectHtml4Transitional::legacy_presentational_allowed)  &&
+          (DHtmlDialectXhtml1Frameset::legacy_presentational_allowed)     &&
           (!DHtmlDialectHtml4Strict::legacy_presentational_allowed) ));
     D_TESTS_TEXT_CHECK(
-        ( (DHtmlDialectHtml5::html5_features_allowed)        &&
-          (!DHtmlDialectHtml4Strict::html5_features_allowed) &&
+        ( (DHtmlDialectHtml5::html5_features_allowed)         &&
+          (!DHtmlDialectHtml4Strict::html5_features_allowed)  &&
           (DHtmlDialectHtml4Frameset::frameset_features_allowed) ));
 
     D_TESTS_TEXT_CHECK(
@@ -672,9 +672,9 @@ d_tests_html_dialect_rules(void)
 
     D_TESTS_TEXT_CHECK(
         ( (DHtmlDialectHtml5::is_valid_element_kind(
-               DHtmlElementKind::section)) &&
+               DHtmlElementKind::section))   &&
           (!DHtmlDialectHtml4Strict::is_valid_element_kind(
-                DHtmlElementKind::section)) &&
+                DHtmlElementKind::section))  &&
           (DHtmlDialectHtml4Strict::is_valid_element_kind(
                DHtmlElementKind::div_)) ));
     D_TESTS_TEXT_CHECK(
@@ -684,13 +684,13 @@ d_tests_html_dialect_rules(void)
                                                  DHtmlElementKind::slot)) ));
 
     D_TESTS_TEXT_CHECK(
-        ( (DHtmlDialectHtml5::is_void_element(DHtmlElementKind::wbr)) &&
-          (!DHtmlDialectHtml4Strict::is_void_element(DHtmlElementKind::wbr)) &&
+        ( (DHtmlDialectHtml5::is_void_element(DHtmlElementKind::wbr))         &&
+          (!DHtmlDialectHtml4Strict::is_void_element(DHtmlElementKind::wbr))  &&
           (DHtmlDialectHtml4Strict::is_void_element(DHtmlElementKind::br)) ));
 
-    D_TESTS_TEXT_CHECK( (is_html_dialect<DHtmlDialectHtml5>::value)         &&
-                        (is_html_dialect<const DHtmlDialectXhtml5&>::value) &&
-                        (!is_html_dialect<djinterp::DXmlDialect1_0>::value) &&
+    D_TESTS_TEXT_CHECK( (is_html_dialect<DHtmlDialectHtml5>::value)          &&
+                        (is_html_dialect<const DHtmlDialectXhtml5&>::value)  &&
+                        (!is_html_dialect<djinterp::DXmlDialect1_0>::value)  &&
                         (!is_html_dialect<int>::value) );
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     D_TESTS_TEXT_CHECK(is_html_dialect_v<DHtmlDialectHtml4Frameset>);

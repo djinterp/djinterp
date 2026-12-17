@@ -262,10 +262,10 @@ open_within(
     int changed = 0;
 
     // a group not yet as asked; the root is shown open, whatever it says
-    if ( (!_root)                     &&
-         (can_contain(_row))          &&
+    if ( (!_root)                      &&
+         (can_contain(_row))           &&
          ( (_row.kind == DRowKind::group) ||
-           (!_row.children.empty()) ) &&
+           (!_row.children.empty()) )  &&
          (_row.collapsed == _open) )
     {
         _row.collapsed = !_open;
@@ -1065,8 +1065,8 @@ word_bits(
 {
     const int word = _sheet.gen.word;
 
-    return ( (word == 8)  ||
-             (word == 16) ||
+    return ( (word == 8)   ||
+             (word == 16)  ||
              (word == 64) ) ? word
                             : 32;
 }
@@ -1493,8 +1493,8 @@ open_groups(
 
     // a group, or a range with rows, opens and closes; a symbol with none
     // does not
-    if ( (top == nullptr)     ||
-         (!can_contain(*top)) ||
+    if ( (top == nullptr)      ||
+         (!can_contain(*top))  ||
          ( (top->kind != DRowKind::group) &&
            (top->children.empty()) ) )
     {
@@ -1526,10 +1526,10 @@ move_row(
                                         _parent);
 
     // nothing moves into itself, nor into its own subtree
-    if ( (moving == nullptr)     ||
-         (target == nullptr)     ||
-         (_id == _sheet.root.id) ||
-         (!can_contain(*target)) ||
+    if ( (moving == nullptr)      ||
+         (target == nullptr)      ||
+         (_id == _sheet.root.id)  ||
+         (!can_contain(*target))  ||
          (contains(*moving,
                    _parent)) )
     {
@@ -1899,8 +1899,8 @@ sets_nothing(
     const DDisplayRule& _rule
 )
 {
-    return ( (_rule.digits < 0) &&
-             (_rule.names < 0)  &&
+    return ( (_rule.digits < 0)  &&
+             (_rule.names < 0)   &&
              (_rule.colour < 0) );
 }
 
@@ -2534,9 +2534,9 @@ place_special(
     specials.insert(specials.begin() + static_cast<std::ptrdiff_t>(to),
                     moved);
 
-    return ( (to != at)                   ||
-             (was.place  != moved.place)  ||
-             (was.parent != moved.parent) ||
+    return ( (to != at)                    ||
+             (was.place  != moved.place)   ||
+             (was.parent != moved.parent)  ||
              (was.before != moved.before) );
 }
 

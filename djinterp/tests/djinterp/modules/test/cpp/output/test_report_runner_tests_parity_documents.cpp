@@ -163,14 +163,14 @@ bool doc_fill(doc_rng& _rng, doc_pair& _p)
     _p.cpp.description = _rng.chance(40) ? doc_text(_rng) : std::string();
     _p.cpp.notes       = _rng.chance(30) ? doc_text(_rng) : std::string();
     ok = d_string_assign_buffer(&_p.c.title, _p.cpp.title.data(),
-                                _p.cpp.title.size()) &&
+                                _p.cpp.title.size())        &&
          d_string_assign_buffer(&_p.c.subtitle, _p.cpp.subtitle.data(),
-                                _p.cpp.subtitle.size()) &&
+                                _p.cpp.subtitle.size())     &&
          d_string_assign_buffer(&_p.c.author, _p.cpp.author.data(),
-                                _p.cpp.author.size()) &&
+                                _p.cpp.author.size())       &&
          d_string_assign_buffer(&_p.c.description,
                                 _p.cpp.description.data(),
-                                _p.cpp.description.size()) &&
+                                _p.cpp.description.size())  &&
          d_string_assign_buffer(&_p.c.notes, _p.cpp.notes.data(),
                                 _p.cpp.notes.size());
 
@@ -347,8 +347,8 @@ bool doc_differ(const char*        _what,
 {
     std::size_t i = 0;
 
-    while ( (i < _c.size()) &&
-            (i < _cpp.size()) &&
+    while ( (i < _c.size())    &&
+            (i < _cpp.size())  &&
             (_c[i] == _cpp[i]) )
     {
         ++i;
@@ -623,9 +623,9 @@ bool tests_report_runner_parity_design()
                 },
                 [&](const struct dj_doc_renderer* _r)
                 {
-                    return (d_doc_render_begin_document(_r, NULL) != 0) &&
+                    return (d_doc_render_begin_document(_r, NULL) != 0)  &&
                            d_test_report_render_document(&p.c, _r,
-                                                         &c_opts) &&
+                                                         &c_opts)        &&
                            (d_doc_render_end_document(_r) != 0);
                 },
                 cpp_text,

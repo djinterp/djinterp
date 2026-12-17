@@ -1880,9 +1880,9 @@ constexpr bool oci_does_session_pool<T, std::void_t<
 // connection interface.
 template<typename T>
 constexpr bool oci_is_full_connection =
-    ( is_connectable<clean_t<T>>             &&
-      oci_can_execute_plsql<clean_t<T>>      &&
-      oci_can_query_schema<clean_t<T>>       &&
+    ( is_connectable<clean_t<T>>         &&
+      oci_can_execute_plsql<clean_t<T>>  &&
+      oci_can_query_schema<clean_t<T>>   &&
       oci_can_get_implicit_results<clean_t<T>> );
 
 

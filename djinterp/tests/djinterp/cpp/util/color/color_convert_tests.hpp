@@ -144,10 +144,10 @@ cx_rgb_near(
 {
     return ( (cx_near(_col.r,
                       _r,
-                      _eps)) &&
+                      _eps))  &&
              (cx_near(_col.g,
                       _g,
-                      _eps)) &&
+                      _eps))  &&
              (cx_near(_col.b,
                       _b,
                       _eps)) );

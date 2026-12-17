@@ -1808,8 +1808,8 @@ d_circular_array_count_value(
     fn_comparator                   _comparator
 )
 {
-    if ( (!_circular_array) ||
-         (!_value)          ||
+    if ( (!_circular_array)  ||
+         (!_value)           ||
          (!_comparator) )
     {
         return 0;
@@ -2031,8 +2031,8 @@ d_circular_array_sort(
     fn_comparator             _comparator
 )
 {
-    if ( (!_circular_array) ||
-         (!_comparator)     ||
+    if ( (!_circular_array)  ||
+         (!_comparator)      ||
          (_circular_array->count <= 1) )
     {
         return;
@@ -2164,8 +2164,8 @@ d_circular_array_free_deep(
 {
     if (_circular_array)
     {
-        if ( (_free_fn)                       &&
-             (_circular_array->elements)      &&
+        if ( (_free_fn)                   &&
+             (_circular_array->elements)  &&
              (_circular_array->count > 0) )
         {
             for (size_t i = 0; i < _circular_array->count; i++)

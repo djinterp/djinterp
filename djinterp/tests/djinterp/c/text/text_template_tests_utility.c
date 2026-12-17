@@ -102,30 +102,30 @@ d_tests_text_template_error_string(
                         (enum dj_text_template_error)999);
 
     // test 1: all non-NULL
-    test_all_non_null = ( (s_success     != NULL) &&
-                          (s_null        != NULL) &&
-                          (s_buffer      != NULL) &&
-                          (s_key         != NULL) &&
-                          (s_nest        != NULL) &&
-                          (s_alloc       != NULL) &&
-                          (s_marker      != NULL) &&
-                          (s_interp      != NULL) &&
-                          (s_cycle       != NULL) &&
-                          (s_func        != NULL) &&
-                          (s_list_cb     != NULL) &&
-                          (s_list_render != NULL) &&
+    test_all_non_null = ( (s_success     != NULL)  &&
+                          (s_null        != NULL)  &&
+                          (s_buffer      != NULL)  &&
+                          (s_key         != NULL)  &&
+                          (s_nest        != NULL)  &&
+                          (s_alloc       != NULL)  &&
+                          (s_marker      != NULL)  &&
+                          (s_interp      != NULL)  &&
+                          (s_cycle       != NULL)  &&
+                          (s_func        != NULL)  &&
+                          (s_list_cb     != NULL)  &&
+                          (s_list_render != NULL)  &&
                           (s_unknown     != NULL) );
 
     // test 2: distinct strings (spot-check several pairs)
-    test_distinct = ( (s_success     != s_null)    &&
-                      (s_success     != s_buffer)  &&
-                      (s_null        != s_key)     &&
-                      (s_key         != s_nest)    &&
-                      (s_nest        != s_alloc)   &&
-                      (s_marker      != s_interp)  &&
-                      (s_interp      != s_cycle)   &&
-                      (s_cycle       != s_func)    &&
-                      (s_func        != s_list_cb) &&
+    test_distinct = ( (s_success     != s_null)     &&
+                      (s_success     != s_buffer)   &&
+                      (s_null        != s_key)      &&
+                      (s_key         != s_nest)     &&
+                      (s_nest        != s_alloc)    &&
+                      (s_marker      != s_interp)   &&
+                      (s_interp      != s_cycle)    &&
+                      (s_cycle       != s_func)     &&
+                      (s_func        != s_list_cb)  &&
                       (s_list_cb     != s_list_render) );
 
     // test 3: SUCCESS contains "success"

@@ -133,8 +133,8 @@ transform_multiply_by_context(
     void*       _context
 )
 {
-    if ( (!_input)  ||
-         (!_output) ||
+    if ( (!_input)   ||
+         (!_output)  ||
          (!_context) )
     {
         return false;
@@ -165,8 +165,8 @@ transform_add_context(
     void*       _context
 )
 {
-    if ( (!_input)  ||
-         (!_output) ||
+    if ( (!_input)   ||
+         (!_output)  ||
          (!_context) )
     {
         return false;

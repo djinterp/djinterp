@@ -103,9 +103,9 @@ d_tests_pop_from_net(
     // each row, in the enum's order
     for (size_t i = 0u; i < count; ++i)
     {
-        table = ( (FROM_NET[i].from == (enum dj_net_error)i) &&
+        table = ( (FROM_NET[i].from == (enum dj_net_error)i)  &&
                   (d_pop_error_from_net(FROM_NET[i].from) ==
-                   FROM_NET[i].to)                          &&
+                   FROM_NET[i].to)                            &&
                   (table) );
     }
 
@@ -114,11 +114,11 @@ d_tests_pop_from_net(
          D_POP_ERROR_TRANSPORT);
     const bool back =
         ( (d_pop_error_from_net(d_pop_error_to_net(D_POP_OK)) ==
-           D_POP_OK)                &&
+           D_POP_OK)                 &&
           (d_pop_error_from_net(d_pop_error_to_net(D_POP_ERROR_WOULD_BLOCK)) ==
-           D_POP_ERROR_WOULD_BLOCK) &&
+           D_POP_ERROR_WOULD_BLOCK)  &&
           (d_pop_error_from_net(d_pop_error_to_net(D_POP_ERROR_CLOSED)) ==
-           D_POP_ERROR_CLOSED)      &&
+           D_POP_ERROR_CLOSED)       &&
           (d_pop_error_from_net(d_pop_error_to_net(
                                     D_POP_ERROR_INVALID_ARGUMENT)) ==
            D_POP_ERROR_INVALID_ARGUMENT) );
@@ -227,11 +227,11 @@ d_tests_pop_send(
 
     const bool sent =
         ( (d_pop_send_command(&memory.base,
-                              &user) == D_POP_OK)   &&
+                              &user) == D_POP_OK)    &&
           (d_pop_send_response(&memory.base,
-                               &ready) == D_POP_OK) &&
+                               &ready) == D_POP_OK)  &&
           (d_pop_send_command(&memory.base,
-                              &quit) == D_POP_OK)   &&
+                              &quit) == D_POP_OK)    &&
           (d_pop_send_response(&memory.base,
                                &bare) == D_POP_OK) );
 
@@ -279,12 +279,12 @@ d_tests_pop_send_full(
     const bool blocked =
         ( (d_pop_send_command(d_net_pipe_connection(&pipe,
                                                     D_NET_PIPE_A),
-                              &user) == D_POP_ERROR_WOULD_BLOCK) &&
+                              &user) == D_POP_ERROR_WOULD_BLOCK)  &&
           (d_net_read_exactly(d_net_pipe_connection(&pipe,
                                                     D_NET_PIPE_B),
                               got,
                               4u,
-                              NULL) == D_NET_OK)                 &&
+                              NULL) == D_NET_OK)                  &&
           (memcmp(got,
                   "USER",
                   4u) == 0) );
@@ -339,9 +339,9 @@ d_tests_pop_send_failures(
 
     const bool refused =
         ( (d_pop_send_command(NULL,
-                              &user) == D_POP_ERROR_INVALID_ARGUMENT)   &&
+                              &user) == D_POP_ERROR_INVALID_ARGUMENT)    &&
           (d_pop_send_response(NULL,
-                               &ready) == D_POP_ERROR_INVALID_ARGUMENT) &&
+                               &ready) == D_POP_ERROR_INVALID_ARGUMENT)  &&
           (d_pop_send_command(NULL,
                               &malformed) == D_POP_ERROR_MALFORMED) );
     const bool ended =

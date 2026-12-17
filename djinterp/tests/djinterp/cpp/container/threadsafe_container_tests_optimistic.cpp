@@ -92,8 +92,8 @@ tests_optimistic_read_locks_other_containers()
         });
 
     D_TC_CHECK(sum == 60);
-    D_TC_CHECK(( (calls == 1) &&
-                 (same) &&
+    D_TC_CHECK(( (calls == 1)  &&
+                 (same)        &&
                  (locked) ));
     D_TC_CHECK(st.load_version() == 0u);
 
@@ -148,8 +148,8 @@ tests_optimistic_read_seqlock_copies()
         });
 
     D_TC_CHECK(sum == 10);
-    D_TC_CHECK(( (calls == 1) &&
-                 (copied) &&
+    D_TC_CHECK(( (calls == 1)  &&
+                 (copied)      &&
                  (unlocked) ));
 
     DTcArray4 out{};
@@ -290,8 +290,8 @@ tests_optimistic_read_seqlock_never_torn()
             m,
             [](const DTcArray4& _x)
             {
-                return ( (_x[0] == _x[1]) &&
-                         (_x[1] == _x[2]) &&
+                return ( (_x[0] == _x[1])  &&
+                         (_x[1] == _x[2])  &&
                          (_x[2] == _x[3]) );
             });
     }

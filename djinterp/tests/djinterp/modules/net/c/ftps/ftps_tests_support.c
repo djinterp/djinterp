@@ -395,8 +395,8 @@ toy_handshake(
         // its hello offers the session cached for this host, if any
         if (s->state == 0)
         {
-            uint32_t      id   = ( (s->ctx->cache)     &&
-                                   (s->ctx->cached_id) &&
+            uint32_t      id   = ( (s->ctx->cache)      &&
+                                   (s->ctx->cached_id)  &&
                                    (!strcmp(s->ctx->cached_host,
                                             s->host)) )
                                      ? s->ctx->cached_id
@@ -428,9 +428,9 @@ toy_handshake(
         }
 
         // anything but the server's hello breaks the handshake
-        if ( (t != 22)     ||
-             (n != 6)      ||
-             (p[0] != 'S') ||
+        if ( (t != 22)      ||
+             (n != 6)       ||
+             (p[0] != 'S')  ||
              (p[1] != 'H') )
         {
             return D_TLS_ERROR_HANDSHAKE;
@@ -466,9 +466,9 @@ toy_handshake(
     }
 
     // anything but the client's hello breaks the handshake
-    if ( (t != 22)     ||
-         (n != 6)      ||
-         (p[0] != 'C') ||
+    if ( (t != 22)      ||
+         (n != 6)       ||
+         (p[0] != 'C')  ||
          (p[1] != 'H') )
     {
         return D_TLS_ERROR_HANDSHAKE;
@@ -722,8 +722,8 @@ toy_peer_name(
 )
 {
     struct dj_tests_ftps_toy_session* s = _v;
-    if ( (s->server)     ||
-         (_index > 0)    ||
+    if ( (s->server)   ||
+         (_index > 0)  ||
          (s->state != 2) )
     {
         return false;
@@ -1180,10 +1180,10 @@ srv_listen_pasv(
     if ( (d_net_endpoint_set(&e,
                              h,
                              0,
-                             D_NET_PROTOCOL_TCP) != D_NET_OK) ||
+                             D_NET_PROTOCOL_TCP) != D_NET_OK)  ||
          (d_tcp_listen(_pl,
                        &e,
-                       NULL) != D_NET_OK)                     ||
+                       NULL) != D_NET_OK)                      ||
          (!d_tcp_listener_local_endpoint(_pl,
                                          &e)) )
     {
@@ -1501,12 +1501,12 @@ srv_main(
         }
         else if ( (!strncmp(line,
                             "RETR ",
-                            5))     ||
+                            5))      ||
                   (!strncmp(line,
                             "STOR ",
-                            5))     ||
+                            5))      ||
                   (!strcmp(line,
-                           "MLSD")) ||
+                           "MLSD"))  ||
                   (!strcmp(line,
                            "LIST")) )
         {
@@ -1646,10 +1646,10 @@ d_tests_ftps_server_start(
         if ( (d_net_endpoint_set(&ne,
                                  h,
                                  0,
-                                 D_NET_PROTOCOL_TCP) != D_NET_OK) ||
+                                 D_NET_PROTOCOL_TCP) != D_NET_OK)  ||
              (d_tcp_listen(&_s->listener,
                            &ne,
-                           NULL) != D_NET_OK)                     ||
+                           NULL) != D_NET_OK)                      ||
              (!d_tcp_listener_local_endpoint(&_s->listener,
                                              &ne)) )
         {

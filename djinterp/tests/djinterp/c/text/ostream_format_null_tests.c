@@ -250,8 +250,8 @@ d_tests_format_null_no_heap(void)
                                                "%s",
                                                text) == 1);
     D_TESTS_FORMAT_NULL_CHECK(d_ostream_close(&os) == 1);
-    D_TESTS_FORMAT_NULL_CHECK( (buffer.written == D_TESTS_FORMAT_NULL_LONG) &&
-                               (bytes[0] == 'z')                            &&
+    D_TESTS_FORMAT_NULL_CHECK( (buffer.written == D_TESTS_FORMAT_NULL_LONG)  &&
+                               (bytes[0] == 'z')                             &&
                                (bytes[D_TESTS_FORMAT_NULL_LONG - 1u] == 'z') );
 
     return;

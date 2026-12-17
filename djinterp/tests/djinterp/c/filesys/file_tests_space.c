@@ -38,9 +38,9 @@ void d_fs_tests_space(
     memset(&space, 0, sizeof(space));
     sane = (d_file_space(d_fs_test_root(), &space) == 0);
     // some capacity exists, and neither free figure exceeds the total
-    sane = sane &&
-           (space.capacity > 0) &&
-           (space.free <= space.capacity) &&
+    sane = sane                            &&
+           (space.capacity > 0)            &&
+           (space.free <= space.capacity)  &&
            (space.available <= space.capacity);
     D_FS_CHECK(_suite, sane);
 

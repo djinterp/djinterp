@@ -116,11 +116,11 @@ d_tests_net_pki_key(void)
                                                 NULL);
 
     // a P-256 key, in OpenSSL's steps; any can fail
-    if ( (!context)                           ||
-         (EVP_PKEY_keygen_init(context) <= 0) ||
+    if ( (!context)                            ||
+         (EVP_PKEY_keygen_init(context) <= 0)  ||
          (EVP_PKEY_CTX_set_ec_paramgen_curve_nid(context,
                                                  NID_X9_62_prime256v1) <=
-          0)                                  ||
+          0)                                   ||
          (EVP_PKEY_keygen(context,
                           &key) <= 0) )
     {
@@ -234,33 +234,33 @@ d_tests_net_pki_certificate(
                              : subject;
     bool       built   =
         ( (X509_set_version(certificate,
-                            2) == 1)                &&
+                            2) == 1)                 &&
           (ASN1_INTEGER_set(X509_get_serialNumber(certificate),
-                            _profile->serial) == 1) &&
+                            _profile->serial) == 1)  &&
           (X509_time_adj_ex(X509_getm_notBefore(certificate),
                             _profile->validity.from,
                             0,
-                            NULL) != NULL)          &&
+                            NULL) != NULL)           &&
           (X509_time_adj_ex(X509_getm_notAfter(certificate),
                             _profile->validity.until,
                             0,
-                            NULL) != NULL)          &&
+                            NULL) != NULL)           &&
           (X509_set_pubkey(certificate,
-                           _key) == 1)              &&
+                           _key) == 1)               &&
           (X509_NAME_add_entry_by_txt(subject,
                                       "CN",
                                       MBSTRING_ASC,
                                       (const unsigned char*)_profile->name,
                                       -1,
                                       -1,
-                                      0) == 1)      &&
+                                      0) == 1)       &&
           (X509_set_issuer_name(certificate,
                                 issuer) == 1) );
 
-    built = ( (built)                                             &&
+    built = ( (built)                                         &&
               (d_tests_net_pki_extend(certificate,
                                       _signer.certificate,
-                                      _profile->extensions)) &&
+                                      _profile->extensions))  &&
               (X509_sign(certificate,
                          (_signer.key) ? _signer.key : _key,
                          EVP_sha256()) > 0) );
@@ -384,11 +384,11 @@ d_tests_net_pki_keys(
     _parts->expired_key  = d_tests_net_pki_key();
     _parts->rogue_key    = d_tests_net_pki_key();
 
-    return ( (_parts->ca_key)       &&
-             (_parts->rogue_ca_key) &&
-             (_parts->server_key)   &&
-             (_parts->client_key)   &&
-             (_parts->expired_key)  &&
+    return ( (_parts->ca_key)        &&
+             (_parts->rogue_ca_key)  &&
+             (_parts->server_key)    &&
+             (_parts->client_key)    &&
+             (_parts->expired_key)   &&
              (_parts->rogue_key) );
 }
 
@@ -487,9 +487,9 @@ d_tests_net_pki_leaves(
                                                    &impostor,
                                                    rogue);
 
-    return ( (_parts->server)  &&
-             (_parts->client)  &&
-             (_parts->expired) &&
+    return ( (_parts->server)   &&
+             (_parts->client)   &&
+             (_parts->expired)  &&
              (_parts->rogue) );
 }
 
@@ -507,8 +507,8 @@ d_tests_net_pki_build(
     struct dj_tests_net_pki_parts* _parts
 )
 {
-    return ( (d_tests_net_pki_keys(_parts))        &&
-             (d_tests_net_pki_authorities(_parts)) &&
+    return ( (d_tests_net_pki_keys(_parts))         &&
+             (d_tests_net_pki_authorities(_parts))  &&
              (d_tests_net_pki_leaves(_parts)) );
 }
 
@@ -556,35 +556,35 @@ d_tests_net_pki_paths(
     return ( (d_tests_net_pki_path(_pki->ca,
                                    sizeof(_pki->ca),
                                    directory,
-                                   "ca.pem"))      &&
+                                   "ca.pem"))       &&
              (d_tests_net_pki_path(_pki->server_cert,
                                    sizeof(_pki->server_cert),
                                    directory,
-                                   "server.pem"))  &&
+                                   "server.pem"))   &&
              (d_tests_net_pki_path(_pki->server_key,
                                    sizeof(_pki->server_key),
                                    directory,
-                                   "server.key"))  &&
+                                   "server.key"))   &&
              (d_tests_net_pki_path(_pki->client_cert,
                                    sizeof(_pki->client_cert),
                                    directory,
-                                   "client.pem"))  &&
+                                   "client.pem"))   &&
              (d_tests_net_pki_path(_pki->client_key,
                                    sizeof(_pki->client_key),
                                    directory,
-                                   "client.key"))  &&
+                                   "client.key"))   &&
              (d_tests_net_pki_path(_pki->expired_cert,
                                    sizeof(_pki->expired_cert),
                                    directory,
-                                   "expired.pem")) &&
+                                   "expired.pem"))  &&
              (d_tests_net_pki_path(_pki->expired_key,
                                    sizeof(_pki->expired_key),
                                    directory,
-                                   "expired.key")) &&
+                                   "expired.key"))  &&
              (d_tests_net_pki_path(_pki->rogue_cert,
                                    sizeof(_pki->rogue_cert),
                                    directory,
-                                   "rogue.pem"))   &&
+                                   "rogue.pem"))    &&
              (d_tests_net_pki_path(_pki->rogue_key,
                                    sizeof(_pki->rogue_key),
                                    directory,
@@ -692,32 +692,32 @@ d_tests_net_pki_make(
     }
 
     const bool made =
-        ( (d_tests_net_pki_paths(_pki))                   &&
-          (d_tests_net_pki_build(&parts))                 &&
+        ( (d_tests_net_pki_paths(_pki))               &&
+          (d_tests_net_pki_build(&parts))             &&
           (d_tests_net_pki_write(_pki->ca,
                                  parts.ca,
-                                 NULL))              &&
+                                 NULL))               &&
           (d_tests_net_pki_write(_pki->server_cert,
                                  parts.server,
-                                 NULL))              &&
+                                 NULL))               &&
           (d_tests_net_pki_write(_pki->server_key,
                                  NULL,
-                                 parts.server_key))  &&
+                                 parts.server_key))   &&
           (d_tests_net_pki_write(_pki->client_cert,
                                  parts.client,
-                                 NULL))              &&
+                                 NULL))               &&
           (d_tests_net_pki_write(_pki->client_key,
                                  NULL,
-                                 parts.client_key))  &&
+                                 parts.client_key))   &&
           (d_tests_net_pki_write(_pki->expired_cert,
                                  parts.expired,
-                                 NULL))              &&
+                                 NULL))               &&
           (d_tests_net_pki_write(_pki->expired_key,
                                  NULL,
-                                 parts.expired_key)) &&
+                                 parts.expired_key))  &&
           (d_tests_net_pki_write(_pki->rogue_cert,
                                  parts.rogue,
-                                 NULL))              &&
+                                 NULL))               &&
           (d_tests_net_pki_write(_pki->rogue_key,
                                  NULL,
                                  parts.rogue_key)) );

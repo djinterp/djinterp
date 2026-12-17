@@ -149,9 +149,9 @@ private:
     {
         // a blank
         while ( (m_at < m_text.size()) &&
-                ( (m_text[m_at] == ' ')  ||
-                  (m_text[m_at] == '\t') ||
-                  (m_text[m_at] == '\n') ||
+                ( (m_text[m_at] == ' ')   ||
+                  (m_text[m_at] == '\t')  ||
+                  (m_text[m_at] == '\n')  ||
                   (m_text[m_at] == '\r') ) )
         {
             ++m_at;
@@ -254,11 +254,11 @@ private:
         // a number's characters
         while ( (m_at < m_text.size()) &&
                 ( ( (m_text[m_at] >= '0') &&
-                    (m_text[m_at] <= '9') ) ||
-                  (m_text[m_at] == '-')     ||
-                  (m_text[m_at] == '+')     ||
-                  (m_text[m_at] == '.')     ||
-                  (m_text[m_at] == 'e')     ||
+                    (m_text[m_at] <= '9') )  ||
+                  (m_text[m_at] == '-')      ||
+                  (m_text[m_at] == '+')      ||
+                  (m_text[m_at] == '.')      ||
+                  (m_text[m_at] == 'e')      ||
                   (m_text[m_at] == 'E') ) )
         {
             ++m_at;

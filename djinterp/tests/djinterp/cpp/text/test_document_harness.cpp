@@ -462,9 +462,9 @@ void check_tree_flow_invariant(
             else if (_ch->name == "units")         _units_n      = _ch.get();
         }
 
-        if ( (_name         != _cm.name)         ||
-             (_verdict      != _cm.verdict_word) ||
-             (_units_ratio  != _cm.units_ratio)  ||
+        if ( (_name         != _cm.name)          ||
+             (_verdict      != _cm.verdict_word)  ||
+             (_units_ratio  != _cm.units_ratio)   ||
              (_checks_ratio != _cm.checks_ratio) )
         {
             std::cerr << "tree drift at module " << _i << ": "
@@ -532,8 +532,8 @@ void check_tree_flow_invariant(
             continue;
         }
 
-        if ( (_e.text.size() > (_prefix_unit.size() + _suffix_unit.size())) &&
-             (_e.text.substr(0, _prefix_unit.size()) == _prefix_unit) &&
+        if ( (_e.text.size() > (_prefix_unit.size() + _suffix_unit.size()))  &&
+             (_e.text.substr(0, _prefix_unit.size()) == _prefix_unit)        &&
              (_e.text.substr(_e.text.size() - _suffix_unit.size())
                  == _suffix_unit) )
         {

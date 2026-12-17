@@ -117,8 +117,8 @@ void tests_fs_ops(
                   return false;
               }
 
-              return ( (remove_file(p, ec)) &&
-                       (!ec.failed())       &&
+              return ( (remove_file(p, ec))  &&
+                       (!ec.failed())        &&
                        (!fs_test_exists(p)) );
           });
 
@@ -138,8 +138,8 @@ void tests_fs_ops(
 
               // the errno is EISDIR or EPERM by platform, so only the refusal
               // itself is asserted - pinning one would fail on the other
-              ok = (!remove_file(p, ec)) &&
-                   (ec.failed())         &&
+              ok = (!remove_file(p, ec))  &&
+                   (ec.failed())          &&
                    fs_test_exists(p);
 
               remove_directory(p, ec);
@@ -177,9 +177,9 @@ void tests_fs_ops(
                   return false;
               }
 
-              ok = rename(from, to, ec)      &&
-                   (!ec.failed())            &&
-                   (!fs_test_exists(from))   &&
+              ok = rename(from, to, ec)     &&
+                   (!ec.failed())           &&
+                   (!fs_test_exists(from))  &&
                    fs_test_contents_are(to, "payload");
 
               remove(to, ec);
@@ -203,9 +203,9 @@ void tests_fs_ops(
 
               // the C layer would need overwrite=1 for this; the C++ layer
               // always passes it, so this SUCCEEDS
-              ok = rename(from, to, ec)    &&
-                   (!ec.failed())          &&
-                   (!fs_test_exists(from)) &&
+              ok = rename(from, to, ec)     &&
+                   (!ec.failed())           &&
+                   (!fs_test_exists(from))  &&
                    fs_test_contents_are(to, "new");
 
               remove(to, ec);
@@ -231,9 +231,9 @@ void tests_fs_ops(
               DError ec_to;
               DPath  real = fs_test_path(D_CF_TEST_FILE);
 
-              return ( (!rename(fs_test_invalid_path(), real, ec_from)) &&
-                       (ec_from.value() == EINVAL)                      &&
-                       (!rename(real, fs_test_invalid_path(), ec_to))   &&
+              return ( (!rename(fs_test_invalid_path(), real, ec_from))  &&
+                       (ec_from.value() == EINVAL)                       &&
+                       (!rename(real, fs_test_invalid_path(), ec_to))    &&
                        (ec_to.value() == EINVAL) );
           });
 
@@ -258,9 +258,9 @@ void tests_fs_ops(
                   return false;
               }
 
-              ok = copy_file(src, dst, ec) &&
-                   (!ec.failed())          &&
-                   fs_test_contents_are(dst, "copy me exactly") &&
+              ok = copy_file(src, dst, ec)                       &&
+                   (!ec.failed())                                &&
+                   fs_test_contents_are(dst, "copy me exactly")  &&
                    fs_test_contents_are(src, "copy me exactly");
 
               remove(src, ec);
@@ -307,8 +307,8 @@ void tests_fs_ops(
                   return false;
               }
 
-              ok = copy_file(src, dst, ec) &&
-                   fs_test_exists(dst)     &&
+              ok = copy_file(src, dst, ec)  &&
+                   fs_test_exists(dst)      &&
                    (file_size(dst, ec) == 0);
 
               remove(src, ec);
@@ -346,9 +346,9 @@ void tests_fs_ops(
               DError ec_dst;
               DPath  real = fs_test_path(D_CF_TEST_FILE);
 
-              return ( (!copy_file(fs_test_invalid_path(), real, ec_src)) &&
-                       (ec_src.value() == EINVAL)                         &&
-                       (!copy_file(real, fs_test_invalid_path(), ec_dst)) &&
+              return ( (!copy_file(fs_test_invalid_path(), real, ec_src))  &&
+                       (ec_src.value() == EINVAL)                          &&
+                       (!copy_file(real, fs_test_invalid_path(), ec_dst))  &&
                        (ec_dst.value() == EINVAL) );
           });
 

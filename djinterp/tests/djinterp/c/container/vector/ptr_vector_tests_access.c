@@ -80,11 +80,11 @@ d_tests_ptr_vector_at(
                       ( ( (d_container_yes(d_ptr_vector_at(vec,
                                                            0,
                                                            &got))) &&
-                          (got == &g_access_test_values[0]) ) &&
+                          (got == &g_access_test_values[0]) )  &&
                         ( (d_container_yes(d_ptr_vector_at(vec,
                                                            1,
                                                            &got))) &&
-                          (got == &g_access_test_values[1]) ) &&
+                          (got == &g_access_test_values[1]) )  &&
                         ( (d_container_yes(d_ptr_vector_at(vec,
                                                            2,
                                                            &got))) &&
@@ -108,11 +108,11 @@ d_tests_ptr_vector_at(
                       ( ( (d_container_yes(d_ptr_vector_at(vec,
                                                            -1,
                                                            &got))) &&
-                          (got == &g_access_test_values[2]) ) &&
+                          (got == &g_access_test_values[2]) )  &&
                         ( (d_container_yes(d_ptr_vector_at(vec,
                                                            -2,
                                                            &got))) &&
-                          (got == &g_access_test_values[1]) ) &&
+                          (got == &g_access_test_values[1]) )  &&
                         ( (d_container_yes(d_ptr_vector_at(vec,
                                                            -3,
                                                            &got))) &&

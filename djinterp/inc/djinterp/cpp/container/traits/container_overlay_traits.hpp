@@ -258,10 +258,10 @@ overlay_subsumes(
 {
     return
         ( ( multiplicity_kind_rank(_a.m_mult)
-                <= multiplicity_kind_rank(_b.m_mult) )     &&
-          ( !_b.m_keyed            || _a.m_keyed )            &&
-          ( !_b.m_sorted           || _a.m_sorted )           &&
-          ( !_b.m_capacity_bounded || _a.m_capacity_bounded ) &&
+                <= multiplicity_kind_rank(_b.m_mult) )         &&
+          ( !_b.m_keyed            || _a.m_keyed )             &&
+          ( !_b.m_sorted           || _a.m_sorted )            &&
+          ( !_b.m_capacity_bounded || _a.m_capacity_bounded )  &&
           ( !_b.m_domain_bounded   || _a.m_domain_bounded ) );
 }
 

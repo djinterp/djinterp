@@ -58,8 +58,8 @@ d_tests_ptr_vector_push_back(
                       "push_back_empty",
                       ( (d_container_ok(d_ptr_vector_push_back(
                                             vec,
-                                            &g_elem_test_values[0]))) &&
-                        (vec->count == 1) &&
+                                            &g_elem_test_values[0])))  &&
+                        (vec->count == 1)                              &&
                         (vec->elements[0] == &g_elem_test_values[0]) ),
                       "Push to empty vector should succeed");
 
@@ -80,11 +80,11 @@ d_tests_ptr_vector_push_back(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "push_back_multiple",
-                                   ( (vec->count == 3) &&
+                                   ( (vec->count == 3)         &&
                                      (vec->elements[0] ==
-                                      &g_elem_test_values[0]) &&
+                                      &g_elem_test_values[0])  &&
                                      (vec->elements[1] ==
-                                      &g_elem_test_values[1]) &&
+                                      &g_elem_test_values[1])  &&
                                      (vec->elements[2] ==
                                       &g_elem_test_values[2]) ),
                                    "Multiple pushes should maintain order");
@@ -123,8 +123,8 @@ d_tests_ptr_vector_push_back(
                       "push_back_grow",
                       ( (d_container_ok(d_ptr_vector_push_back(
                                             vec,
-                                            &g_elem_test_values[2]))) &&
-                        (vec->count == 3) &&
+                                            &g_elem_test_values[2])))  &&
+                        (vec->count == 3)                              &&
                         (vec->capacity > 2) ),
                       "Push beyond capacity should trigger growth");
 
@@ -173,8 +173,8 @@ d_tests_ptr_vector_push_front(
                       "push_front_empty",
                       ( (d_container_ok(d_ptr_vector_push_front(
                                             vec,
-                                            &g_elem_test_values[0]))) &&
-                        (vec->count == 1) &&
+                                            &g_elem_test_values[0])))  &&
+                        (vec->count == 1)                              &&
                         (vec->elements[0] == &g_elem_test_values[0]) ),
                       "Push to empty vector should succeed");
 
@@ -193,10 +193,10 @@ d_tests_ptr_vector_push_front(
                       "push_front_shift",
                       ( (d_container_ok(d_ptr_vector_push_front(
                                             vec,
-                                            &g_elem_test_values[0]))) &&
-                        (vec->count == 3) &&
-                        (vec->elements[0] == &g_elem_test_values[0]) &&
-                        (vec->elements[1] == &g_elem_test_values[1]) &&
+                                            &g_elem_test_values[0])))  &&
+                        (vec->count == 3)                              &&
+                        (vec->elements[0] == &g_elem_test_values[0])   &&
+                        (vec->elements[1] == &g_elem_test_values[1])   &&
                         (vec->elements[2] == &g_elem_test_values[2]) ),
                       "Push front should shift existing elements");
 
@@ -409,8 +409,8 @@ d_tests_ptr_vector_insert(
                       ( (d_container_ok(d_ptr_vector_insert(
                                             vec,
                                             0,
-                                            &g_elem_test_values[0]))) &&
-                        (vec->count == 3) &&
+                                            &g_elem_test_values[0])))  &&
+                        (vec->count == 3)                              &&
                         (vec->elements[0] == &g_elem_test_values[0]) ),
                       "Insert at beginning should work");
 
@@ -455,11 +455,11 @@ d_tests_ptr_vector_insert(
         // -1 goes before the last element, as in the arrays
         result &= D_TEST_CHECK_MSG(_suite,
                                    "insert_negative_before_last",
-                                   ( (vec->count == 3) &&
+                                   ( (vec->count == 3)         &&
                                      (vec->elements[0] ==
-                                      &g_elem_test_values[0]) &&
+                                      &g_elem_test_values[0])  &&
                                      (vec->elements[1] ==
-                                      &g_elem_test_values[1]) &&
+                                      &g_elem_test_values[1])  &&
                                      (vec->elements[2] ==
                                       &g_elem_test_values[2]) ),
                                    "-1 should insert before the last element");
@@ -475,10 +475,10 @@ d_tests_ptr_vector_insert(
                           ( (d_container_ok(d_ptr_vector_insert_range(vec,
                                                                       -1,
                                                                       batch,
-                                                                      2))) &&
-                            (vec->count == 5) &&
-                            (vec->elements[2] == &g_elem_test_values[3]) &&
-                            (vec->elements[3] == &g_elem_test_values[4]) &&
+                                                                      2)))  &&
+                            (vec->count == 5)                               &&
+                            (vec->elements[2] == &g_elem_test_values[3])    &&
+                            (vec->elements[3] == &g_elem_test_values[4])    &&
                             (vec->elements[4] == &g_elem_test_values[2]) ),
                           "A batch at -1 should go before the last element");
         }
@@ -647,10 +647,10 @@ d_tests_ptr_vector_erase(
         result &= D_TEST_CHECK_MSG(_suite,
                                    "erase_middle",
                                    ( (d_container_ok(d_ptr_vector_erase(vec,
-                                                                        1))) &&
-                                     (vec->count == 2) &&
+                                                                        1)))  &&
+                                     (vec->count == 2)                        &&
                                      (vec->elements[0] ==
-                                      &g_elem_test_values[0]) &&
+                                      &g_elem_test_values[0])                 &&
                                      (vec->elements[1] ==
                                       &g_elem_test_values[2]) ),
                                    "Erase middle element should work");
@@ -723,9 +723,9 @@ d_tests_ptr_vector_erase_through(
                       "erase_range_success",
                       ( (d_container_ok(d_ptr_vector_erase_through(vec,
                                                                    1,
-                                                                   3))) &&
-                        (vec->count == 2) &&
-                        (vec->elements[0] == &g_elem_test_values[0]) &&
+                                                                   3)))  &&
+                        (vec->count == 2)                                &&
+                        (vec->elements[0] == &g_elem_test_values[0])     &&
                         (vec->elements[1] == &g_elem_test_values[4]) ),
                       "Erase range should remove middle elements");
 

@@ -580,8 +580,8 @@ d_internal_mem_buffer_release(
     struct dj_mem_buffer_source* state = (struct dj_mem_buffer_source*)_context;
 
     // pop only when this is exactly the block the bump pointer last vended
-    if ( (state->last_size == _bytes) &&
-         (state->last_size != 0) &&
+    if ( (state->last_size == _bytes)  &&
+         (state->last_size != 0)       &&
          ((char*)_ptr == (state->base + state->last_offset)) )
     {
         state->used      = state->last_offset;

@@ -954,13 +954,13 @@ TABLE OF CONTENTS
 // the source files need <stdlib.h> and storage.h's d_parse_grow is compiled.
 // Computed from the heap gates; read by diagnostic.c, machine.c, storage.h and
 // the expr/ sources so none has to re-derive the disjunction.
-#if ( (D_INTERNAL_PARSE_DIAG_HEAP == 1)       ||                              \
-      (D_INTERNAL_PARSE_OP_SET_HEAP == 1)     ||                              \
-      (D_INTERNAL_PARSE_POOL_HEAP == 1)       ||                              \
-      (D_INTERNAL_PARSE_PROGRAM_HEAP == 1)    ||                              \
-      (D_INTERNAL_PARSE_EXPR_HEAP == 1)       ||                              \
-      (D_INTERNAL_PARSE_JSON_HEAP == 1)       ||                              \
-      (D_INTERNAL_PARSE_COMMONMARK_HEAP == 1) ||                              \
+#if ( (D_INTERNAL_PARSE_DIAG_HEAP == 1)        ||                             \
+      (D_INTERNAL_PARSE_OP_SET_HEAP == 1)      ||                             \
+      (D_INTERNAL_PARSE_POOL_HEAP == 1)        ||                             \
+      (D_INTERNAL_PARSE_PROGRAM_HEAP == 1)     ||                             \
+      (D_INTERNAL_PARSE_EXPR_HEAP == 1)        ||                             \
+      (D_INTERNAL_PARSE_JSON_HEAP == 1)        ||                             \
+      (D_INTERNAL_PARSE_COMMONMARK_HEAP == 1)  ||                             \
       (D_INTERNAL_PARSE_MDOC_HEAP == 1) )
 #   define D_INTERNAL_PARSE_HEAP            1
 #else

@@ -189,13 +189,13 @@ run_core2_tests
 */
 bool run_core2_tests()
 {
-    return ( test_core2_take_while()            &&
-             test_core2_take_while_none()       &&
-             test_core2_drop_while()            &&
-             test_core2_drop_while_all()        &&
-             test_core2_distinct()              &&
-             test_core2_tap()                   &&
-             test_core2_flat_map()              &&
+    return ( test_core2_take_while()       &&
+             test_core2_take_while_none()  &&
+             test_core2_drop_while()       &&
+             test_core2_drop_while_all()   &&
+             test_core2_distinct()         &&
+             test_core2_tap()              &&
+             test_core2_flat_map()         &&
              test_core2_flat_map_short_circuit() );
 }
 

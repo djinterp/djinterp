@@ -237,8 +237,8 @@ bool d_sqlite_library_at_least(
 )
 {
     // parameter validation
-    if ( (_major < 0) ||
-         (_minor < 0) ||
+    if ( (_major < 0)  ||
+         (_minor < 0)  ||
          (_patch < 0) )
     {
         return false;
@@ -314,9 +314,9 @@ d_sqlite_supports(
                 return d_internal_sqlite_is_sqlcipher();
             }
 
-            return ( (d_internal_sqlite_runtime_at_least(need->since)) &&
+            return ( (d_internal_sqlite_runtime_at_least(need->since))    &&
                      ( (!need->option) ||
-                       (sqlite3_compileoption_used(need->option) != 0) ) &&
+                       (sqlite3_compileoption_used(need->option) != 0) )  &&
                      (!d_internal_sqlite_omitted(_feature)) );
         }
     }
@@ -533,10 +533,10 @@ d_sqlite_kind(
     const int32_t primary = (_result & 0xFF);
 
     // not a failure: OK, NOTICE, WARNING, ROW, DONE, or the layer's own
-    if ( (_result <= 0) ||
-         (primary == 27) ||
-         (primary == 28) ||
-         (primary == 100) ||
+    if ( (_result <= 0)    ||
+         (primary == 27)   ||
+         (primary == 28)   ||
+         (primary == 100)  ||
          (primary == 101) )
     {
         return D_DB_VENDOR_KIND_NONE;

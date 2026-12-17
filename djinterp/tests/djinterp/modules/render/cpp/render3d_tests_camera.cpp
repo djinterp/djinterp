@@ -42,8 +42,8 @@ bool in_view(
     for (const vec3& s : pb.m_corners)
     {
         // off the canvas, or clipped by a clip plane
-        if ( (s[0] < 0.0) || (s[0] > _vp.m_width)  ||
-             (s[1] < 0.0) || (s[1] > _vp.m_height) ||
+        if ( (s[0] < 0.0) || (s[0] > _vp.m_width)   ||
+             (s[1] < 0.0) || (s[1] > _vp.m_height)  ||
              (s[2] < -1.0) || (s[2] > 1.0) )
         {
             return false;
@@ -92,8 +92,8 @@ bool tests_camera_frame()
 
     const auto c = box.center();
 
-    if ( (!near_vec(cam.m_target, vec3(c[0], c[1], c[2]))) ||
-         (!near(cam.m_yaw, 0.6)) ||
+    if ( (!near_vec(cam.m_target, vec3(c[0], c[1], c[2])))  ||
+         (!near(cam.m_yaw, 0.6))                            ||
          (!near(cam.m_pitch, 0.4)) )
     {
         return false;
@@ -146,8 +146,8 @@ bool tests_camera_frame_degenerate()
 
     const vec3 mid = cam.project(vec3(2.0, 2.0, 2.0), vp);
 
-    if ( (!near(mid[0], 320.0, 1e-6)) ||
-         (!near(mid[1], 240.0, 1e-6)) ||
+    if ( (!near(mid[0], 320.0, 1e-6))  ||
+         (!near(mid[1], 240.0, 1e-6))  ||
          (!(cam.m_distance > 0.0)) )
     {
         return false;

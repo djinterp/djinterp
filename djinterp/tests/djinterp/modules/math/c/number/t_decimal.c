@@ -637,8 +637,8 @@ d_tests_number_of(
         }
 
         // its digits
-        while ( (i < _length) &&
-                (_text[i] >= '0') &&
+        while ( (i < _length)      &&
+                (_text[i] >= '0')  &&
                 (_text[i] <= '9') )
         {
             exponent = (exponent * 10L) + (long)(_text[i] - '0');
@@ -956,8 +956,8 @@ d_tests_check(
 
         // the midpoint below: (4m - 1) 2^(u - 2) at a binade's foot, the
         // neighbour below half as far; (2m - 1) 2^(u - 1) otherwise
-        if ( (r.m.length > 0) &&
-             (d_tests_huge_cmp(&r.m, &half) == 0) &&
+        if ( (r.m.length > 0)                      &&
+             (d_tests_huge_cmp(&r.m, &half) == 0)  &&
              (r.u > (min_exp - (long)precision)) )
         {
             d_tests_huge_copy(&k, &r.m);
@@ -1085,9 +1085,9 @@ d_tests_as(
             d_tests_type_name(_type));
     d_tests_expect( ( (value == _value) ||
                       ( (value != value) &&
-                        (_value != _value) ) ) &&
+                        (_value != _value) ) )      &&
                     (d_tests_is_plus_zero(value) ==
-                     d_tests_is_plus_zero(_value)) &&
+                     d_tests_is_plus_zero(_value))  &&
                     (status == _status),
                     what, _text, _length, _line );
 
@@ -1210,25 +1210,25 @@ d_tests_syntax(void)
             long double ld = 3.5L;
 
             D_TESTS_EXPECT( (d_math_decimal_to_f(&f, text, length) ==
-                             D_MATH_DECIMAL_SYNTAX) &&
+                             D_MATH_DECIMAL_SYNTAX)  &&
                             (d_math_decimal_to_d(&d, text, length) ==
-                             D_MATH_DECIMAL_SYNTAX) &&
+                             D_MATH_DECIMAL_SYNTAX)  &&
                             (d_math_decimal_to_ld(&ld, text, length) ==
                              D_MATH_DECIMAL_SYNTAX),
                             "no number: D_MATH_DECIMAL_SYNTAX", text,
                             length );
-            D_TESTS_EXPECT( (f == 1.5f) &&
-                            (d == 2.5) &&
+            D_TESTS_EXPECT( (f == 1.5f)  &&
+                            (d == 2.5)   &&
                             (ld == 3.5L),
                             "no number: nothing stored", text, length );
         }
     }
 
     // the length given, not the NUL, ends the text
-    D_TESTS_EXPECT( (d_math_decimal_length("123", 2u) == 2u) &&
-                    (d_math_decimal_length("1e5", 2u) == 1u) &&
-                    (d_math_decimal_length("1.5", 2u) == 2u) &&
-                    (d_math_decimal_length("-1", 1u) == 0u) &&
+    D_TESTS_EXPECT( (d_math_decimal_length("123", 2u) == 2u)  &&
+                    (d_math_decimal_length("1e5", 2u) == 1u)  &&
+                    (d_math_decimal_length("1.5", 2u) == 2u)  &&
+                    (d_math_decimal_length("-1", 1u) == 0u)   &&
                     (d_math_decimal_length("7", 0u) == 0u),
                     "a length short of the NUL", "123", 3u );
     d_tests_all("123", 2u, __LINE__);
@@ -2142,8 +2142,8 @@ d_tests_constexpr_status(
     return d_math_decimal_to_d(&result, _text, _length);
 }
 
-static_assert( (d_tests_constexpr_f("0.1", 3u) == 0.1f) &&
-               (d_tests_constexpr_d("0.1", 3u) == 0.1) &&
+static_assert( (d_tests_constexpr_f("0.1", 3u) == 0.1f)  &&
+               (d_tests_constexpr_d("0.1", 3u) == 0.1)   &&
                (d_tests_constexpr_ld("0.1", 3u) == 0.1L),
                "0.1 in each type as a constant expression" );
 static_assert( d_tests_constexpr_d("9007199254740993", 16u) ==
@@ -2155,9 +2155,9 @@ static_assert( (d_tests_constexpr_d("4.9406564584124654e-324", 23u) ==
                 1.7976931348623157e308),
                "a double's ends as constant expressions" );
 static_assert( (d_tests_constexpr_status("1e400", 5u) ==
-                D_MATH_DECIMAL_OVERFLOW) &&
+                D_MATH_DECIMAL_OVERFLOW)   &&
                (d_tests_constexpr_status("1e-400", 6u) ==
-                D_MATH_DECIMAL_UNDERFLOW) &&
+                D_MATH_DECIMAL_UNDERFLOW)  &&
                (d_tests_constexpr_status("1x", 2u) ==
                 D_MATH_DECIMAL_SYNTAX),
                "the statuses as constant expressions" );
@@ -2169,12 +2169,12 @@ static_assert( d_math_decimal_length("12.5e+3x", 8u) == 7u,
 static void
 d_tests_constant_evaluation(void)
 {
-    D_TESTS_EXPECT( (d_tests_constexpr_f("0.1", 3u) == 0.1f) &&
+    D_TESTS_EXPECT( (d_tests_constexpr_f("0.1", 3u) == 0.1f)   &&
                     (d_tests_constexpr_d("9007199254740993", 16u) ==
-                     9007199254740992.0) &&
-                    (d_tests_constexpr_ld("0.1", 3u) == 0.1L) &&
+                     9007199254740992.0)                       &&
+                    (d_tests_constexpr_ld("0.1", 3u) == 0.1L)  &&
                     (d_tests_constexpr_status("1e-400", 6u) ==
-                     D_MATH_DECIMAL_UNDERFLOW) &&
+                     D_MATH_DECIMAL_UNDERFLOW)                 &&
                     (d_math_decimal_length("12.5e+3x", 8u) == 7u),
                     "the constant expressions, at run time", "", 0u );
 

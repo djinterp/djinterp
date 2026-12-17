@@ -141,11 +141,8 @@ inc/djinterp/modules/db/c/mariadb/mariadb.h	H	1
 inc/djinterp/modules/db/c/mongodb/mongodb.h	H	1
 inc/djinterp/modules/db/c/postgres/postgres.h	H	1
 inc/djinterp/modules/db/c/sqlite/sqlite.h	H	1
-inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h	H	1
-inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h	H	1
 inc/djinterp/modules/db/config/c/postgres/cfg_postgres_connection.h	H	1
 inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_connection.h	H	1
-inc/djinterp/modules/db/cpp/db_face.hpp	H	1
 inc/djinterp/modules/db/env/cassandra/env_cassandra_config.h	H	1
 inc/djinterp/modules/db/env/db2/env_db2_config.h	H	1
 inc/djinterp/modules/db/env/dynamodb/env_dynamodb_config.h	H	1

@@ -1551,8 +1551,8 @@ NS_INTERNAL
                 return Value(D_MATH_VALUE_ERROR_DOMAIN);
             }
 
-            if ( (_x.to(exact)) &&
-                 (value_whole_root(exact.num, num_root)) &&
+            if ( (_x.to(exact))                           &&
+                 (value_whole_root(exact.num, num_root))  &&
                  (value_whole_root(exact.den, den_root)) )
             {
                 return Value::ratio(num_root, den_root);
@@ -1897,8 +1897,8 @@ number_modulus_squared(
     long double nearest = 0.0L;
 
     // a boxed number of no real value: the modulus of its square
-    if ( (_x.kind() == D_MATH_VALUE_BOXED) &&
-         (_x.is_number())                  &&
+    if ( (_x.kind() == D_MATH_VALUE_BOXED)  &&
+         (_x.is_number())                   &&
          (!_x.to(nearest)) )
     {
         return abs(_x * _x);

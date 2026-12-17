@@ -149,8 +149,8 @@ NS_INTERNAL
         // one run only, or a pair already in order: the span is a copy.  The
         // second test asks whether the right run's first element precedes the
         // left run's last; when it does not, every left element belongs first
-        if ( (_mid <= _begin) ||
-             (_mid >= _end)   ||
+        if ( (_mid <= _begin)  ||
+             (_mid >= _end)    ||
              (!_comparator(_src[_mid],
                            _src[_mid - 1])) )
         {

@@ -140,9 +140,9 @@ namespace
                                                                      -1),
                                             dm::ray<int>::point_type(1, 1, 1),
                                             tn,
-                                            tf)) &&
-                        (tn == 4) &&
-                        (tf == 6) &&
+                                            tf))  &&
+                        (tn == 4)                 &&
+                        (tf == 6)                 &&
                         (r.at(3)[0] == -2),
                         "an int ray");
 
@@ -165,10 +165,10 @@ namespace
         double                      t  = 0.0;
 
         // std::array corners and vertices, as ui's picking passes them
-        D_TESTS_EXPECT( (dm::intersect_aabb(r, lo, hi, tn, tf)) &&
-                        (tn == 4.0) &&
-                        (tf == 6.0) &&
-                        (dm::intersect_triangle(r, v0, v1, v2, t)) &&
+        D_TESTS_EXPECT( (dm::intersect_aabb(r, lo, hi, tn, tf))     &&
+                        (tn == 4.0)                                 &&
+                        (tf == 6.0)                                 &&
+                        (dm::intersect_triangle(r, v0, v1, v2, t))  &&
                         (t == 5.0),
                         "std::array corners and vertices");
 

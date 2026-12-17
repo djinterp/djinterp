@@ -74,18 +74,18 @@ d_tests_css_rules(void)
     D_TESTS_TEXT_CHECK( (!is_at_rule_kind(css_rule::style_rule)) &&
                         (!is_at_rule_kind(css_rule::keyframe_rule)) );
     D_TESTS_TEXT_CHECK(
-        ( (is_conditional_rule_kind(css_rule::supports_rule))  &&
-          (is_conditional_rule_kind(css_rule::container_rule)) &&
+        ( (is_conditional_rule_kind(css_rule::supports_rule))   &&
+          (is_conditional_rule_kind(css_rule::container_rule))  &&
           (is_conditional_rule_kind(css_rule::starting_style_rule)) ));
     D_TESTS_TEXT_CHECK(!is_conditional_rule_kind(css_rule::keyframes_rule));
-    D_TESTS_TEXT_CHECK( (is_grouping_rule_kind(css_rule::stylesheet)) &&
-                        (is_grouping_rule_kind(css_rule::layer_rule)) &&
+    D_TESTS_TEXT_CHECK( (is_grouping_rule_kind(css_rule::stylesheet))  &&
+                        (is_grouping_rule_kind(css_rule::layer_rule))  &&
                         (!is_grouping_rule_kind(css_rule::font_face_rule)) );
-    D_TESTS_TEXT_CHECK( (is_descriptor_rule_kind(css_rule::font_face_rule)) &&
-                        (is_descriptor_rule_kind(css_rule::keyframe_rule))  &&
+    D_TESTS_TEXT_CHECK( (is_descriptor_rule_kind(css_rule::font_face_rule))  &&
+                        (is_descriptor_rule_kind(css_rule::keyframe_rule))   &&
                         (is_descriptor_rule_kind(css_rule::property_rule)) );
-    D_TESTS_TEXT_CHECK( (is_nestable_rule_kind(css_rule::style_rule)) &&
-                        (is_nestable_rule_kind(css_rule::media_rule)) &&
+    D_TESTS_TEXT_CHECK( (is_nestable_rule_kind(css_rule::style_rule))  &&
+                        (is_nestable_rule_kind(css_rule::media_rule))  &&
                         (!is_nestable_rule_kind(css_rule::keyframes_rule)) );
     D_TESTS_TEXT_CHECK( (is_keyframes_rule_kind(css_rule::keyframes_rule)) &&
                         (is_keyframes_rule_kind(css_rule::keyframe_rule)) );
@@ -124,8 +124,8 @@ d_tests_css_at_rules(void)
         const char* const name = name_from_at_rule_kind(kind);
 
         round_trip =
-            ( (round_trip)      &&
-              (name[0] != '\0') &&
+            ( (round_trip)       &&
+              (name[0] != '\0')  &&
               (at_rule_kind_from_name(d_tests_css_runtime(name)) == kind) );
         own_rule =
             ( (own_rule) &&

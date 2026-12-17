@@ -212,9 +212,9 @@ bool tests_fold_left_accumulate_into_vector()
             return _acc;
         });
 
-    return ( (out.size() == 3) &&
-             (out[0] == 2)     &&
-             (out[1] == 4)     &&
+    return ( (out.size() == 3)  &&
+             (out[0] == 2)      &&
+             (out[1] == 4)      &&
              (out[2] == 6) );
 }
 

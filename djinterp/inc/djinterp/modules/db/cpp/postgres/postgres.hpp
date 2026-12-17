@@ -283,15 +283,15 @@ bool pg_oid_is_array(
 {
     pg_oid oid = static_cast<pg_oid>(_oid);
 
-    return ( (oid == pg_oid::oid_bool_array)    ||
-             (oid == pg_oid::oid_int2_array)    ||
-             (oid == pg_oid::oid_int4_array)    ||
-             (oid == pg_oid::oid_int8_array)    ||
-             (oid == pg_oid::oid_float4_array)  ||
-             (oid == pg_oid::oid_float8_array)  ||
-             (oid == pg_oid::oid_text_array)    ||
-             (oid == pg_oid::oid_varchar_array) ||
-             (oid == pg_oid::oid_uuid_array)    ||
+    return ( (oid == pg_oid::oid_bool_array)     ||
+             (oid == pg_oid::oid_int2_array)     ||
+             (oid == pg_oid::oid_int4_array)     ||
+             (oid == pg_oid::oid_int8_array)     ||
+             (oid == pg_oid::oid_float4_array)   ||
+             (oid == pg_oid::oid_float8_array)   ||
+             (oid == pg_oid::oid_text_array)     ||
+             (oid == pg_oid::oid_varchar_array)  ||
+             (oid == pg_oid::oid_uuid_array)     ||
              (oid == pg_oid::oid_jsonb_array) );
 }
 
@@ -1068,13 +1068,13 @@ struct postgres_layer
         int _result
     ) noexcept
     {
-        return ( (_result == D_POSTGRES_SQLSTATE_CONNECTION_FAILURE)          ||
-                 (_result == D_POSTGRES_SQLSTATE('0', '8', '0', '0', '3'))    ||
-                 (_result == D_POSTGRES_SQLSTATE('5', '7', 'P', '0', '1'))    ||
-                 (_result == D_POSTGRES_SQLSTATE('5', '7', 'P', '0', '2'))    ||
-                 (_result == D_POSTGRES_SQLSTATE('5', '7', 'P', '0', '3'))    ||
-                 (_result == D_POSTGRES_SQLSTATE('5', '7', 'P', '0', '4'))    ||
-                 (_result == D_POSTGRES_SQLSTATE('5', '7', 'P', '0', '5'))    ||
+        return ( (_result == D_POSTGRES_SQLSTATE_CONNECTION_FAILURE)        ||
+                 (_result == D_POSTGRES_SQLSTATE('0', '8', '0', '0', '3'))  ||
+                 (_result == D_POSTGRES_SQLSTATE('5', '7', 'P', '0', '1'))  ||
+                 (_result == D_POSTGRES_SQLSTATE('5', '7', 'P', '0', '2'))  ||
+                 (_result == D_POSTGRES_SQLSTATE('5', '7', 'P', '0', '3'))  ||
+                 (_result == D_POSTGRES_SQLSTATE('5', '7', 'P', '0', '4'))  ||
+                 (_result == D_POSTGRES_SQLSTATE('5', '7', 'P', '0', '5'))  ||
                  (_result == D_POSTGRES_SQLSTATE('2', '5', 'P', '0', '3')) );
     }
 

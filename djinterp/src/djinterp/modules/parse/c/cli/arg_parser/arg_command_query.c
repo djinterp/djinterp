@@ -170,10 +170,10 @@ d_arg_command_got_subcommand(
     const struct dj_arg_command* _subcommand
 )
 {
-    return ( (_command != NULL)                                    &&
-             (_subcommand != NULL)                                 &&
+    return ( (_command != NULL)                         &&
+             (_subcommand != NULL)                      &&
              (d_arg_internal_command_has(&_command->subcommands,
-                                         _subcommand))             &&
+                                         _subcommand))  &&
              (_subcommand->parsed > 0u) );
 }
 
@@ -234,8 +234,8 @@ d_arg_command_display_name(
 
     // the aliases, when asked for
     for (size_t index = 0u;
-         ( (_with_aliases)      &&
-           (status == D_ARG_OK) &&
+         ( (_with_aliases)       &&
+           (status == D_ARG_OK)  &&
            (index < _command->aliases.count) );
          ++index)
     {
@@ -488,8 +488,8 @@ d_arg_command_each_remaining(
     }
 
     for (size_t index = 0u;
-         ( (_recurse)           &&
-           (status == D_ARG_OK) &&
+         ( (_recurse)            &&
+           (status == D_ARG_OK)  &&
            (index < _command->parsed_subcommands.count) );
          ++index)
     {

@@ -325,8 +325,8 @@ d_internal_find_pair(
         const size_t middle = low + ((high - low) / 2u);
         const bool   before =
             ( (_table[middle].key < _key) ||
-              ( (_by_first)                  &&
-                (_table[middle].key == _key) &&
+              ( (_by_first)                   &&
+                (_table[middle].key == _key)  &&
                 (_table[middle].first < _first) ) );
 
         // the pair is above: search the upper half
@@ -341,8 +341,8 @@ d_internal_find_pair(
     }
 
     // no such pair
-    if ( (low >= _count)             ||
-         (_table[low].key != _key)   ||
+    if ( (low >= _count)            ||
+         (_table[low].key != _key)  ||
          ( (_by_first) &&
            (_table[low].first != _first) ) )
     {
@@ -377,12 +377,12 @@ d_internal_decompose(
         return ( (d_internal_decompose(D_INTERNAL_L_BASE +
                                        (index / D_INTERNAL_N_COUNT),
                                        _buffer,
-                                       _used)) &&
+                                       _used))  &&
                  (d_internal_decompose(D_INTERNAL_V_BASE +
                                        ((index % D_INTERNAL_N_COUNT) /
                                         D_INTERNAL_T_COUNT),
                                        _buffer,
-                                       _used)) &&
+                                       _used))  &&
                  ( (tail == 0u) ||
                    (d_internal_decompose(D_INTERNAL_T_BASE + tail,
                                          _buffer,
@@ -434,9 +434,9 @@ d_internal_compose(
 )
 {
     // leading and vowel jamo make an LV syllable
-    if ( (_first >= D_INTERNAL_L_BASE)                       &&
-         (_first < (D_INTERNAL_L_BASE + D_INTERNAL_L_COUNT)) &&
-         (_second >= D_INTERNAL_V_BASE)                      &&
+    if ( (_first >= D_INTERNAL_L_BASE)                        &&
+         (_first < (D_INTERNAL_L_BASE + D_INTERNAL_L_COUNT))  &&
+         (_second >= D_INTERNAL_V_BASE)                       &&
          (_second < (D_INTERNAL_V_BASE + D_INTERNAL_V_COUNT)) )
     {
         return D_INTERNAL_S_BASE +
@@ -445,10 +445,10 @@ d_internal_compose(
     }
 
     // an LV syllable and a trailing jamo make an LVT syllable
-    if ( (_first >= D_INTERNAL_S_BASE)                               &&
-         (_first < (D_INTERNAL_S_BASE + D_INTERNAL_S_COUNT))         &&
-         (((_first - D_INTERNAL_S_BASE) % D_INTERNAL_T_COUNT) == 0u) &&
-         (_second > D_INTERNAL_T_BASE)                               &&
+    if ( (_first >= D_INTERNAL_S_BASE)                                &&
+         (_first < (D_INTERNAL_S_BASE + D_INTERNAL_S_COUNT))          &&
+         (((_first - D_INTERNAL_S_BASE) % D_INTERNAL_T_COUNT) == 0u)  &&
+         (_second > D_INTERNAL_T_BASE)                                &&
          (_second < (D_INTERNAL_T_BASE + D_INTERNAL_T_COUNT)) )
     {
         return _first + (_second - D_INTERNAL_T_BASE);
@@ -487,8 +487,8 @@ d_internal_reorder(
         size_t         to    = at;
 
         // a mark moves before every mark of a higher class, never a starter
-        while ( (value != 0u) &&
-                (to > 0u)     &&
+        while ( (value != 0u)  &&
+                (to > 0u)      &&
                 (d_internal_class_of(_buffer[to - 1u]) > value) )
         {
             _buffer[to] = _buffer[to - 1u];

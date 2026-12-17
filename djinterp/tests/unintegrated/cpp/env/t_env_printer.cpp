@@ -192,12 +192,12 @@ report()
     D_TESTS_ENV_PRINTER_CHECK(features != D_NULLPTR);
 
 #if D_CFG_IS_ON(D_CFG_ENV_PRINTER_CPP_FEATURES)
-    D_TESTS_ENV_PRINTER_CHECK( (features != D_NULLPTR) &&
-                               (features->feature_count == 161u) &&
+    D_TESTS_ENV_PRINTER_CHECK( (features != D_NULLPTR)            &&
+                               (features->feature_count == 161u)  &&
                                (features->note == D_NULLPTR) );
 #else
-    D_TESTS_ENV_PRINTER_CHECK( (features != D_NULLPTR) &&
-                               (features->feature_count == 0u) &&
+    D_TESTS_ENV_PRINTER_CHECK( (features != D_NULLPTR)          &&
+                               (features->feature_count == 0u)  &&
                                (features->note != D_NULLPTR) );
 #endif  // D_CFG_ENV_PRINTER_CPP_FEATURES
 

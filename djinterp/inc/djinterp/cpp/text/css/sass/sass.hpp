@@ -765,8 +765,8 @@ is_sass_variable_name(
     const char* _name
 )
 {
-    return ( (_name != D_NULLPTR) &&
-             (_name[0] == '$')  &&
+    return ( (_name != D_NULLPTR)  &&
+             (_name[0] == '$')     &&
              (_name[1] != '\0') );
 }
 
@@ -782,8 +782,8 @@ is_sass_placeholder_name(
     const char* _name
 )
 {
-    return ( (_name != D_NULLPTR) &&
-             (_name[0] == '%')  &&
+    return ( (_name != D_NULLPTR)  &&
+             (_name[0] == '%')     &&
              (_name[1] != '\0') );
 }
 
@@ -1377,8 +1377,8 @@ template<typename Type>
 struct has_any_sass_render_method
 {
     static D_CONSTEXPR_VAR bool value =
-        ( (has_render_to_scss_source_method<Type>::value) ||
-          (has_render_to_sass_source_method<Type>::value) ||
+        ( (has_render_to_scss_source_method<Type>::value)  ||
+          (has_render_to_sass_source_method<Type>::value)  ||
           (has_compile_to_css_method<Type>::value) );
 };
 
@@ -1600,8 +1600,8 @@ template<typename Type>
 struct is_sass_backend_complete
 {
     static D_CONSTEXPR_VAR bool value =
-        ( (has_sass_rule_type_alias<Type>::value) &&
-          (has_sass_stylesheet_type_alias<Type>::value) &&
+        ( (has_sass_rule_type_alias<Type>::value)        &&
+          (has_sass_stylesheet_type_alias<Type>::value)  &&
           (has_make_sass_stylesheet_method<Type>::value) );
 };
 
@@ -1798,8 +1798,8 @@ concept each_sass_rule = ( ( loop_sass_rule<Type> ) &&
 // numeric_loop_sass_rule
 //   concept: a loop rule with from / to numeric bounds (@for).
 template<typename Type>
-concept numeric_loop_sass_rule = ( ( loop_sass_rule<Type> )              &&
-                                   ( has_loop_from_method<Type>::value ) &&
+concept numeric_loop_sass_rule = ( ( loop_sass_rule<Type> )               &&
+                                   ( has_loop_from_method<Type>::value )  &&
                                    ( has_loop_to_method<Type>::value ) );
 
 // 12.5   Module concepts
@@ -1874,10 +1874,10 @@ concept compilable_sass_stylesheet =
 // plus syntax and dialect metadata.
 template<typename Type>
 concept full_sass_stylesheet =
-    ( ( sass_stylesheet_type<Type> ) &&
-      ( flavoured_sass_stylesheet<Type> ) &&
-      ( scss_renderable_sass_stylesheet<Type> ) &&
-      ( indented_renderable_sass_stylesheet<Type> ) &&
+    ( ( sass_stylesheet_type<Type> )                 &&
+      ( flavoured_sass_stylesheet<Type> )            &&
+      ( scss_renderable_sass_stylesheet<Type> )      &&
+      ( indented_renderable_sass_stylesheet<Type> )  &&
       ( compilable_sass_stylesheet<Type> ) );
 
 // 12.9   Backend concepts

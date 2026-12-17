@@ -952,8 +952,8 @@ d_internal_pool_policy_accept(
     }
 #endif
 
-    return ( (_policy == D_POOL_POLICY_MONOTONIC) ||
-             (_policy == D_POOL_POLICY_FREE_LIST) ||
+    return ( (_policy == D_POOL_POLICY_MONOTONIC)  ||
+             (_policy == D_POOL_POLICY_FREE_LIST)  ||
              (_policy == D_POOL_POLICY_GENERATIONAL) );
 }
 
@@ -1459,8 +1459,8 @@ d_internal_pool_release_check(
                                        *_index);
 
         // EXACT: released, and its bands damaged too
-        if ( (status == D_MEM_ERR_RELEASED) &&
-             (_pool->double_release == (uint8_t)D_POOL_DOUBLE_RELEASE_EXACT) &&
+        if ( (status == D_MEM_ERR_RELEASED)                                   &&
+             (_pool->double_release == (uint8_t)D_POOL_DOUBLE_RELEASE_EXACT)  &&
              (!d_internal_pool_bands_past_link(_pool,
                                                _slot)) )
         {
@@ -1999,8 +1999,8 @@ d_pool_cursor_valid(
     const struct dj_pool_cursor* _cursor
 )
 {
-    if ( (!_pool) ||
-         (!_cursor) ||
+    if ( (!_pool)    ||
+         (!_cursor)  ||
          (!_cursor->block) )
     {
         return false;
@@ -2044,8 +2044,8 @@ d_pool_next(
     struct dj_pool_cursor* _cursor
 )
 {
-    if ( (!_pool) ||
-         (!_cursor) ||
+    if ( (!_pool)    ||
+         (!_cursor)  ||
          (!_cursor->block) )
     {
         return;

@@ -298,8 +298,8 @@ d_internal_dir_needs_sep(
     }
 
     // a bare drive takes its entry directly, on Windows alone
-    return !( (D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)) &&
-              (_length == 2)                      &&
+    return !( (D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32))  &&
+              (_length == 2)                       &&
               (_dir[1] == ':') );
 }
 
@@ -2951,8 +2951,8 @@ d_internal_dir_open_held(
         struct stat opened;  // filled by fstat
 
         if ( (fstat(fd,
-                    &opened) != 0)            ||
-             (opened.st_dev != seen.st_dev) ||
+                    &opened) != 0)           ||
+             (opened.st_dev != seen.st_dev)  ||
              (opened.st_ino != seen.st_ino) )
         {
             (void)close(fd);
@@ -2972,11 +2972,11 @@ d_internal_dir_open_held(
         const int   code = errno;
 
         if ( ( (code == ENOTDIR) ||
-               (code == EMLINK) ) &&
+               (code == EMLINK) )                 &&
              (fstatat(_at,
                       _name,
                       &st,
-                      AT_SYMLINK_NOFOLLOW) == 0) &&
+                      AT_SYMLINK_NOFOLLOW) == 0)  &&
              (S_ISLNK(st.st_mode)) )
         {
             errno = ELOOP;

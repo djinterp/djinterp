@@ -168,9 +168,9 @@ d_internal_dynload_open_regular(
 
     BY_HANDLE_FILE_INFORMATION info;
 
-    if ( (!GetFileInformationByHandle(handle, &info)) ||
+    if ( (!GetFileInformationByHandle(handle, &info))                 ||
          ((info.dwFileAttributes & (FILE_ATTRIBUTE_REPARSE_POINT |
-                                    FILE_ATTRIBUTE_DIRECTORY)) != 0) ||
+                                    FILE_ATTRIBUTE_DIRECTORY)) != 0)  ||
          (GetFileType(handle) != FILE_TYPE_DISK) )
     {
         (void)CloseHandle(handle);
@@ -495,10 +495,10 @@ d_internal_dynload_same_file(
         return 0;
     }
 
-    if ( (GetFileInformationByHandle(_handle, &held)) &&
-         (GetFileInformationByHandle(other, &named)) &&
-         (held.dwVolumeSerialNumber == named.dwVolumeSerialNumber) &&
-         (held.nFileIndexHigh == named.nFileIndexHigh) &&
+    if ( (GetFileInformationByHandle(_handle, &held))               &&
+         (GetFileInformationByHandle(other, &named))                &&
+         (held.dwVolumeSerialNumber == named.dwVolumeSerialNumber)  &&
+         (held.nFileIndexHigh == named.nFileIndexHigh)              &&
          (held.nFileIndexLow == named.nFileIndexLow) )
     {
         same = 1;
@@ -599,8 +599,8 @@ d_internal_dynload_library_symbol(
     size_t      _size
 )
 {
-    if ( (!_library) ||
-         (!_function) ||
+    if ( (!_library)   ||
+         (!_function)  ||
          (_size != sizeof(FARPROC)) )
     {
         return 0;
@@ -885,8 +885,8 @@ d_internal_dynload_secure_path(
     struct stat now;
 
     // the resolved path names the file that was opened
-    if ( (stat(_resolved, &now) != 0) ||
-         (now.st_dev != _info->st_dev) ||
+    if ( (stat(_resolved, &now) != 0)   ||
+         (now.st_dev != _info->st_dev)  ||
          (now.st_ino != _info->st_ino) )
     {
         d_internal_dynload_say(_message, _message_size,
@@ -914,8 +914,8 @@ d_internal_dynload_secure_path(
         end = (size_t)(slash - directory);
         directory[(end == 0) ? 1u : end] = '\0';
 
-        if ( (stat(directory, &now) != 0) ||
-             (!S_ISDIR(now.st_mode)) ||
+        if ( (stat(directory, &now) != 0)  ||
+             (!S_ISDIR(now.st_mode))       ||
              (!d_internal_dynload_owned_safely(&now)) )
         {
             d_internal_dynload_say(_message, _message_size,
@@ -944,9 +944,9 @@ d_internal_dynload_memfd(void)
 {
     struct stat proc;
 
-    if ( (D_INTERNAL_DYNLOAD_STAGE != D_CFG_DYNLOAD_STAGE_MEMORY) ||
-         (!D_ENV_DYNLOAD_HAS_MEMFD) ||
-         (stat("/proc/self/fd", &proc) != 0) ||
+    if ( (D_INTERNAL_DYNLOAD_STAGE != D_CFG_DYNLOAD_STAGE_MEMORY)  ||
+         (!D_ENV_DYNLOAD_HAS_MEMFD)                                ||
+         (stat("/proc/self/fd", &proc) != 0)                       ||
          (!S_ISDIR(proc.st_mode)) )
     {
         return -1;
@@ -1412,9 +1412,9 @@ d_internal_dynload_library_open(
         struct stat opened;
         struct stat now;
 
-        if ( (fstat(_file->fd, &opened) != 0) ||
-             (stat(_file->load_path, &now) != 0) ||
-             (now.st_dev != opened.st_dev) ||
+        if ( (fstat(_file->fd, &opened) != 0)     ||
+             (stat(_file->load_path, &now) != 0)  ||
+             (now.st_dev != opened.st_dev)        ||
              (now.st_ino != opened.st_ino) )
         {
             d_internal_dynload_say(_message, _message_size,
@@ -1468,8 +1468,8 @@ d_internal_dynload_library_symbol(
     size_t      _size
 )
 {
-    if ( (!_library) ||
-         (!_function) ||
+    if ( (!_library)   ||
+         (!_function)  ||
          (_size != sizeof(void*)) )
     {
         return 0;

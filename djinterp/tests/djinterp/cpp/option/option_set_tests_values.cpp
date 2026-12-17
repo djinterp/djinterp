@@ -88,10 +88,10 @@ bool values_option_field_cases()
 {
     constexpr bool ok =
         std::is_same<option_field_t<DOption<os_key::a, field<int>>>,
-                     int>::value &&
-        std::is_same<option_field_t<DOption<os_key::a>>, DUnit>::value &&
-        std::is_same<option_field_t<DOption<os_key::a, int>>, DUnit>::value &&
-        std::is_same<option_field_t<DUnaryOption<os_key::a>>, DUnit>::value &&
+                     int>::value                                             &&
+        std::is_same<option_field_t<DOption<os_key::a>>, DUnit>::value       &&
+        std::is_same<option_field_t<DOption<os_key::a, int>>, DUnit>::value  &&
+        std::is_same<option_field_t<DUnaryOption<os_key::a>>, DUnit>::value  &&
         std::is_same<option_field_t<DOption<os_key::a, field<double>, int>>,
                      double>::value;
 
@@ -125,10 +125,10 @@ bool values_os_slot()
     constexpr bool ok =
         ic::os_slot<os_key::a,
                     std::tuple<DOption<os_key::a, field<int>>,
-                               DOption<os_key::b>>>::found &&
+                               DOption<os_key::b>>>::found          &&
         (ic::os_slot<os_key::b,
                      std::tuple<DOption<os_key::a>,
-                                DOption<os_key::b>>>::index == 1u) &&
+                                DOption<os_key::b>>>::index == 1u)  &&
         !ic::os_slot<os_key::c,
                      std::tuple<DOption<os_key::a>,
                                 DOption<os_key::b>>>::found;
@@ -213,8 +213,8 @@ bool values_member_contains()
     using set = DOptionSet<DOption<os_key::a, field<int>>, DOption<os_key::b>>;
 
     constexpr bool ok =
-        set::contains<os_key::a>() &&
-        set::contains<os_key::b>() &&
+        set::contains<os_key::a>()  &&
+        set::contains<os_key::b>()  &&
         !set::contains<os_key::c>();
 
     static_assert(ok,

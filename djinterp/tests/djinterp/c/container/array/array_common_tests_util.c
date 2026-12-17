@@ -187,8 +187,8 @@ d_tests_array_common_append_element(
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "appends single element correctly",
-                                        ( (result == true) &&
-                                          (count == 4) &&
+                                        ( (result == true)  &&
+                                          (count == 4)      &&
                                           (elements[3] == 42) ),
                                         "failed to append element");
 
@@ -292,10 +292,10 @@ d_tests_array_common_append_element(
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "handles multiple appends correctly",
-                                        ( (result == true) &&
-                                          (count == 3) &&
-                                          (elements[0] == 100) &&
-                                          (elements[1] == 200) &&
+                                        ( (result == true)      &&
+                                          (count == 3)          &&
+                                          (elements[0] == 100)  &&
+                                          (elements[1] == 200)  &&
                                           (elements[2] == 300) ),
                                         "failed with multiple appends");
 
@@ -363,10 +363,10 @@ d_internal_tests_array_common_append_elements_part1(
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "appends multiple elements correctly",
-                                        ( (result == true) &&
-                                          (count == 6) &&
-                                          (elements[3] == 10) &&
-                                          (elements[4] == 20) &&
+                                        ( (result == true)     &&
+                                          (count == 6)         &&
+                                          (elements[3] == 10)  &&
+                                          (elements[4] == 20)  &&
                                           (elements[5] == 30) ),
                                         "failed to append multiple elements");
 
@@ -774,9 +774,9 @@ d_tests_array_common_fill(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "fills array and returns correct count",
-                                    ( (result == 5) &&
-                                      (elements[0] == 99) &&
-                                      (elements[2] == 99) &&
+                                    ( (result == 5)        &&
+                                      (elements[0] == 99)  &&
+                                      (elements[2] == 99)  &&
                                       (elements[4] == 99) ),
                                     "failed to fill array correctly");
 

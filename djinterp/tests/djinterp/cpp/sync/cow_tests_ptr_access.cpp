@@ -53,9 +53,9 @@ bool tests_cow_ptr_read_returns_the_value()
     static_assert(returns_const_reference,
                   "read() must hand back a const reference");
 
-    return ( returns_const_reference     &&
-             is_noexcept                 &&
-             (pointer.read().first == 11) &&
+    return ( returns_const_reference       &&
+             is_noexcept                   &&
+             (pointer.read().first == 11)  &&
              (pointer.read().second == 22) );
 }
 
@@ -84,11 +84,11 @@ bool tests_cow_ptr_arrow_and_star_reach_the_value()
     static_assert(arrow_is_const && star_is_const,
                   "operator-> and operator* must be const paths");
 
-    return ( arrow_is_const               &&
-             star_is_const                &&
-             (pointer->first == 3)        &&
-             ((*pointer).second == 4)     &&
-             (&pointer.read() == &(*pointer)) &&
+    return ( arrow_is_const                    &&
+             star_is_const                     &&
+             (pointer->first == 3)             &&
+             ((*pointer).second == 4)          &&
+             (&pointer.read() == &(*pointer))  &&
              (&pointer.read() == pointer.operator->()) );
 }
 
@@ -121,10 +121,10 @@ bool tests_cow_ptr_const_access_never_clones()
         sum += (*first).first;
     }
 
-    return ( (probe_copies().load() == copies_before) &&
-             (first.use_count() == 2)                 &&
-             (&first.read() == address)               &&
-             (&second.read() == address)              &&
+    return ( (probe_copies().load() == copies_before)  &&
+             (first.use_count() == 2)                  &&
+             (&first.read() == address)                &&
+             (&second.read() == address)               &&
              (sum == 400) );
 }
 
@@ -149,10 +149,10 @@ bool tests_cow_ptr_write_when_unique_does_not_clone()
 
     pointer.write().first = 42;
 
-    return ( (probe_copies().load() == copies_before) &&
-             (&pointer.read() == before)              &&
-             (pointer.read().first == 42)             &&
-             (pointer.use_count() == 1)               &&
+    return ( (probe_copies().load() == copies_before)  &&
+             (&pointer.read() == before)               &&
+             (pointer.read().first == 42)              &&
+             (pointer.use_count() == 1)                &&
              pointer.is_unique() );
 }
 
@@ -179,14 +179,14 @@ bool tests_cow_ptr_write_when_shared_clones()
 
     writer.write().first = 99;
 
-    return ( (probe_copies().load() == (copies_before + 1)) &&
-             (&writer.read() != shared_address)             &&
-             (&reader.read() == shared_address)             &&
-             (writer.read().first == 99)                    &&
-             (reader.read().first == 1)                     &&
-             (writer.use_count() == 1)                      &&
-             (reader.use_count() == 1)                      &&
-             writer.is_unique()                             &&
+    return ( (probe_copies().load() == (copies_before + 1))  &&
+             (&writer.read() != shared_address)              &&
+             (&reader.read() == shared_address)              &&
+             (writer.read().first == 99)                     &&
+             (reader.read().first == 1)                      &&
+             (writer.use_count() == 1)                       &&
+             (reader.use_count() == 1)                       &&
+             writer.is_unique()                              &&
              reader.is_unique() );
 }
 
@@ -212,15 +212,15 @@ bool tests_cow_ptr_write_leaves_the_other_holder_untouched()
 
     third.write().first = 8;
 
-    return ( (probe_copies().load() == 1)     &&
-             (first.use_count() == 2)         &&
-             (second.use_count() == 2)        &&
-             (third.use_count() == 1)         &&
-             (&first.read() == original)      &&
-             (&second.read() == original)     &&
-             (&third.read() != original)      &&
-             (first.read().first == 7)        &&
-             (second.read().first == 7)       &&
+    return ( (probe_copies().load() == 1)  &&
+             (first.use_count() == 2)      &&
+             (second.use_count() == 2)     &&
+             (third.use_count() == 1)      &&
+             (&first.read() == original)   &&
+             (&second.read() == original)  &&
+             (&third.read() != original)   &&
+             (first.read().first == 7)     &&
+             (second.read().first == 7)    &&
              (third.read().first == 8) );
 }
 
@@ -254,10 +254,10 @@ bool tests_cow_ptr_write_clones_exactly_once()
         writer.write().first = i;
     }
 
-    return ( (after_first_write == 1)              &&
-             (probe_copies().load() == 1)          &&
-             (&writer.read() == detached)          &&
-             (writer.read().first == 100)          &&
+    return ( (after_first_write == 1)      &&
+             (probe_copies().load() == 1)  &&
+             (&writer.read() == detached)  &&
+             (writer.read().first == 100)  &&
              (reader.read().first == 0) );
 }
 
@@ -281,9 +281,9 @@ bool tests_cow_ptr_write_copies_the_value_exactly_once()
 
     writer.write().second = 2;
 
-    return ( (probe_copies().load() == 1)             &&
-             (probe_moves().load() == 0)              &&
-             (probe_destructions().load() == 0)       &&
+    return ( (probe_copies().load() == 1)        &&
+             (probe_moves().load() == 0)         &&
+             (probe_destructions().load() == 0)  &&
              (probe_live().load() == (live_before + 1)) );
 }
 
@@ -315,9 +315,9 @@ bool tests_cow_ptr_is_unique_and_use_count()
         DCowPtr<int> sharer = pointer;
 
         // check if sharing failed to register at both ends
-        if ( (pointer.use_count() != 2) ||
-             (sharer.use_count() != 2)  ||
-             pointer.is_unique()        ||
+        if ( (pointer.use_count() != 2)  ||
+             (sharer.use_count() != 2)   ||
+             pointer.is_unique()         ||
              sharer.is_unique() )
         {
             return false;
@@ -331,10 +331,10 @@ bool tests_cow_ptr_is_unique_and_use_count()
     static_assert(queries_are_noexcept,
                   "the cow_ptr queries must be noexcept");
 
-    return ( empty_is_nobodys       &&
-             fresh_is_sole          &&
-             (pointer.use_count() == 1) &&
-             pointer.is_unique()    &&
+    return ( empty_is_nobodys            &&
+             fresh_is_sole               &&
+             (pointer.use_count() == 1)  &&
+             pointer.is_unique()         &&
              queries_are_noexcept );
 }
 
@@ -370,10 +370,10 @@ bool tests_cow_ptr_operator_bool()
         taken = true;
     }
 
-    return ( is_explicit                    &&
-             is_noexcept                    &&
-             taken                          &&
-             (!static_cast<bool>(empty))    &&
+    return ( is_explicit                  &&
+             is_noexcept                  &&
+             taken                        &&
+             (!static_cast<bool>(empty))  &&
              static_cast<bool>(full) );
 }
 
@@ -410,8 +410,8 @@ bool tests_the_empty_cow_ptr_must_not_be_dereferenced()
     // ...and none of them is noexcept-free of a null check, because there is no
     // check.  The safe queries, meanwhile, all answer:
     const bool the_safe_queries_answer =
-        ( (!static_cast<bool>(empty)) &&
-          (empty.use_count() == 0)    &&
+        ( (!static_cast<bool>(empty))  &&
+          (empty.use_count() == 0)     &&
           (!empty.is_unique()) );
 
     static_assert(the_accessors_exist,
@@ -446,10 +446,10 @@ bool tests_cow_ptr_carries_a_move_only_payload()
     DCowPtr<move_only> pointer = DCowPtr<move_only>::make(move_only(5));
     DCowPtr<move_only> sharer  = pointer;
 
-    return ( really_move_only            &&
-             (pointer.read().value == 5) &&
-             (sharer.read().value == 5)  &&
-             (pointer.use_count() == 2)  &&
+    return ( really_move_only             &&
+             (pointer.read().value == 5)  &&
+             (sharer.read().value == 5)   &&
+             (pointer.use_count() == 2)   &&
              (&pointer.read() == &sharer.read()) );
 }
 

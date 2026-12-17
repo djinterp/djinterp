@@ -781,9 +781,9 @@ int d_internal_postgres_room(
     _statement->lengths = (int*)malloc(int_bytes);
     _statement->formats = (int*)malloc(int_bytes);
 
-    if ( (!_statement->values)  ||
-         (!_statement->texts)   ||
-         (!_statement->lengths) ||
+    if ( (!_statement->values)   ||
+         (!_statement->texts)    ||
+         (!_statement->lengths)  ||
          (!_statement->formats) )
     {
         free(_statement->values);
@@ -1189,9 +1189,9 @@ int d_internal_postgres_advance(
         case D_INTERNAL_POSTGRES_LOOKING:
         {
             // the lookup's answer: a stale name to drop, or none
-            const bool stale = ( (failure == 0)                       &&
-                                 (_statement->held)                   &&
-                                 (PQntuples(_statement->held) > 0)    &&
+            const bool stale = ( (failure == 0)                     &&
+                                 (_statement->held)                 &&
+                                 (PQntuples(_statement->held) > 0)  &&
                                  (strcmp(PQgetvalue(_statement->held,
                                                     0,
                                                     0),
@@ -1416,8 +1416,8 @@ bool d_internal_postgres_page_add(
         _statement->failure = D_POSTGRES_SQLSTATE_OUT_OF_MEMORY;
     }
 
-    return ( (kept)      &&
-             (code == 0) &&
+    return ( (kept)       &&
+             (code == 0)  &&
              (status == PGRES_SINGLE_TUPLE) );
 }
 
@@ -1546,8 +1546,8 @@ int d_internal_postgres_may_start(
 )
 {
     // its own run or call, which the start would have to wait for
-    if ( (_statement->running) ||
-         (_statement->phase != D_INTERNAL_POSTGRES_IDLE) ||
+    if ( (_statement->running)                            ||
+         (_statement->phase != D_INTERNAL_POSTGRES_IDLE)  ||
          (d_internal_postgres_pipelined(_statement->db)) )
     {
         return d_internal_postgres_answer(
@@ -1580,9 +1580,9 @@ d_internal_postgres_continue(
 )
 {
     // parameter validation
-    if ( (!_statement) ||
-         (!_pending)   ||
-         (_statement->phase < _first) ||
+    if ( (!_statement)                 ||
+         (!_pending)                   ||
+         (_statement->phase < _first)  ||
          (_statement->phase > _last) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1818,9 +1818,9 @@ int d_postgres_prepare_start(
     }
 
     // parameter validation
-    if ( (!_db)        ||
-         (!_statement) ||
-         (!_sql)       ||
+    if ( (!_db)         ||
+         (!_statement)  ||
+         (!_sql)        ||
          (!_pending) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -2320,9 +2320,9 @@ int d_postgres_fetch_rows(
     }
 
     // parameter validation
-    if ( (!_statement)          ||
-         (!_rows)               ||
-         (_max == 0u)           ||
+    if ( (!_statement)  ||
+         (!_rows)       ||
+         (_max == 0u)   ||
          (!_statement->running) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -2632,10 +2632,10 @@ int d_postgres_fetch_rows_start(
     }
 
     // parameter validation
-    if ( (!_statement)          ||
-         (!_pending)            ||
-         (!_rows)               ||
-         (_max == 0u)           ||
+    if ( (!_statement)  ||
+         (!_pending)    ||
+         (!_rows)       ||
+         (_max == 0u)   ||
          (!_statement->running) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -2684,9 +2684,9 @@ int d_postgres_fetch_rows_continue(
     (void)_events;
 
     // parameter validation
-    if ( (!_statement) ||
-         (!_pending)   ||
-         (!_rows)      ||
+    if ( (!_statement)  ||
+         (!_pending)    ||
+         (!_rows)       ||
          ( (_statement->phase != D_INTERNAL_POSTGRES_FETCHING) &&
            (_statement->phase != D_INTERNAL_POSTGRES_ENDING) ) )
     {

@@ -378,8 +378,8 @@ public:
         DGraphVertexId _vertex
     ) const D_NOEXCEPT
     {
-        return ( (_vertex.index() < m_generation.size()) &&
-                 (!_vertex.is_none()) &&
+        return ( (_vertex.index() < m_generation.size())  &&
+                 (!_vertex.is_none())                     &&
                  (m_generation[_vertex.index()] == _vertex.generation()) );
     }
 

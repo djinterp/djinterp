@@ -149,8 +149,8 @@ d_test_verify_array_contents(
 )
 {
     // validate parameters
-    if ( (!_array)    ||
-         (!_expected) ||
+    if ( (!_array)     ||
+         (!_expected)  ||
          (_count == 0) )
     {
         return false;
@@ -190,8 +190,8 @@ d_test_verify_array_reversed(
 )
 {
     // validate parameters
-    if ( (!_array)    ||
-         (!_original) ||
+    if ( (!_array)     ||
+         (!_original)  ||
          (_count == 0) )
     {
         return false;

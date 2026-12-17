@@ -415,8 +415,8 @@ d_file_space32(
     const uint64_t available_kib = bytes.available / 1024u;
 
     // a count that does not fit fails the whole answer
-    if ( (capacity_kib  > (uint64_t)UINT32_MAX) ||
-         (free_kib      > (uint64_t)UINT32_MAX) ||
+    if ( (capacity_kib  > (uint64_t)UINT32_MAX)  ||
+         (free_kib      > (uint64_t)UINT32_MAX)  ||
          (available_kib > (uint64_t)UINT32_MAX) )
     {
         D_INTERNAL_FILE_FAIL(EOVERFLOW,

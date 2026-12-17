@@ -477,8 +477,8 @@ d_arg_internal_system_stat_directory(
     }
 
     // nothing to drop, a root, or a drive's root
-    if ( (kept == length) ||
-         (kept == 0u)     ||
+    if ( (kept == length)  ||
+         (kept == 0u)      ||
          (_wide[kept - 1u] == (uint16_t)':') )
     {
         return -1;
@@ -921,10 +921,10 @@ d_arg_internal_getenv(
     size_t length = 0u;
 
     // unnamed, unset, or unreadable
-    if ( (!_name)                            ||
+    if ( (!_name)                 ||
          (_dupenv_s(&value,
                     &length,
-                    _name) != 0)             ||
+                    _name) != 0)  ||
          (!value) )
     {
         return D_ARG_OK;
@@ -1071,8 +1071,8 @@ d_arg_internal_terminal_measure(void)
     const HANDLE               output = GetStdHandle(STD_OUTPUT_HANDLE);
 
     // not a console
-    if ( (output == NULL)                              ||
-         (output == INVALID_HANDLE_VALUE)              ||
+    if ( (output == NULL)                  ||
+         (output == INVALID_HANDLE_VALUE)  ||
          (!GetConsoleScreenBufferInfo(output,
                                       &info)) )
     {
@@ -1085,7 +1085,7 @@ d_arg_internal_terminal_measure(void)
 }
 
 #elif ( (D_ENV_ARG_PARSER_TERMINAL == D_ENV_ARG_PARSER_TERMINAL_POSIX) &&     \
-        (defined(TIOCGWINSZ)) )
+        defined(TIOCGWINSZ) )
 
 /**
  * @brief Measures the terminal standard output is shown in.

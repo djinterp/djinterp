@@ -1095,12 +1095,12 @@ bool d_tests_env_lang_cpp_version_comparison_macros(
         // so #if can read one; reading them here is the definedness check
         if (!D_TEST_CHECK_MSG(_suite,
                               "the C++ predicates are 0 in C mode",
-                              (D_ENV_LANG_IS_CPP98_OR_HIGHER == 0) &&
-                                  (D_ENV_LANG_IS_CPP11_OR_HIGHER == 0) &&
-                                  (D_ENV_LANG_IS_CPP14_OR_HIGHER == 0) &&
-                                  (D_ENV_LANG_IS_CPP17_OR_HIGHER == 0) &&
-                                  (D_ENV_LANG_IS_CPP20_OR_HIGHER == 0) &&
-                                  (D_ENV_LANG_IS_CPP23_OR_HIGHER == 0) &&
+                              (D_ENV_LANG_IS_CPP98_OR_HIGHER == 0)      &&
+                                  (D_ENV_LANG_IS_CPP11_OR_HIGHER == 0)  &&
+                                  (D_ENV_LANG_IS_CPP14_OR_HIGHER == 0)  &&
+                                  (D_ENV_LANG_IS_CPP17_OR_HIGHER == 0)  &&
+                                  (D_ENV_LANG_IS_CPP20_OR_HIGHER == 0)  &&
+                                  (D_ENV_LANG_IS_CPP23_OR_HIGHER == 0)  &&
                                   (D_ENV_LANG_IS_CPP26_OR_HIGHER == 0),
                               "every C++ predicate should be 0 in C"))
         {

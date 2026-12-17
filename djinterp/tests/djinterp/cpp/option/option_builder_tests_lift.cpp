@@ -67,8 +67,8 @@ bool lift_with_passthrough()
     using set = tuple_to_option_set_t<std::tuple<DOption<ob_enum::a>, DObPass>>;
 
     constexpr bool ok =
-        std::is_same<set, DOptionSet<DOption<ob_enum::a>, DObPass>>::value &&
-        (set::size == 1) &&
+        std::is_same<set, DOptionSet<DOption<ob_enum::a>, DObPass>>::value  &&
+        (set::size == 1)                                                    &&
         std::is_same<set::flat_options_t,
                      std::tuple<DOption<ob_enum::a>>>::value;
 

@@ -107,11 +107,11 @@ d_cli_internal_lower_first(
     size_t      _length
 )
 {
-    return ( (_text != NULL)   &&
-             (_length >= 2u)   &&
-             (_text[0] >= 'A') &&
-             (_text[0] <= 'Z') &&
-             (_text[1] >= 'a') &&
+    return ( (_text != NULL)    &&
+             (_length >= 2u)    &&
+             (_text[0] >= 'A')  &&
+             (_text[0] <= 'Z')  &&
+             (_text[1] >= 'a')  &&
              (_text[1] <= 'z') );
 }
 
@@ -313,8 +313,8 @@ d_internal_cli_locus(
                                         (_file != NULL) ? _file
                                                         : _program->name)
              : status;
-    status = ( (status == D_ARG_OK) &&
-               (_file != NULL)      &&
+    status = ( (status == D_ARG_OK)  &&
+               (_file != NULL)       &&
                (_line > 0L) )
              ? ( (_column > 0L)
                  ? d_arg_buffer_printf(_out,
@@ -394,8 +394,8 @@ d_internal_cli_emit(
 )
 {
     // nothing composed, or nowhere to write
-    if ( (_out->failed != 0)  ||
-         (_out->length == 0u) ||
+    if ( (_out->failed != 0)   ||
+         (_out->length == 0u)  ||
          (_program->err.write == NULL) )
     {
         return;
@@ -859,8 +859,8 @@ d_cli_vreport(
 )
 {
     // nothing to say, or nothing to say it with
-    if ( (!_program) ||
-         (!_format)  ||
+    if ( (!_program)  ||
+         (!_format)   ||
          (!d_internal_cli_shown(_program,
                                 _severity)) )
     {
@@ -1438,9 +1438,9 @@ d_internal_cli_has_commands(
             _command->subcommands.items[index];
 
         // a named subcommand, shown and enabled
-        if ( (!d_arg_command_is_option_group(each)) &&
+        if ( (!d_arg_command_is_option_group(each))  &&
              ( (each->group == NULL) ||
-               (each->group[0] != '\0') )           &&
+               (each->group[0] != '\0') )            &&
              (!d_arg_command_has_flag(each,
                                       D_ARG_COMMAND_DISABLED)) )
         {
@@ -1479,11 +1479,11 @@ d_internal_cli_drop_root(
     const size_t      length = strlen(name);
 
     // `ROOT: `, and something after it
-    if ( (*_length > length + 2u)  &&
+    if ( (*_length > length + 2u)   &&
          (strncmp(*_text,
                   name,
-                  length) == 0)    &&
-         ((*_text)[length] == ':') &&
+                  length) == 0)     &&
+         ((*_text)[length] == ':')  &&
          ((*_text)[length + 1u] == ' ') )
     {
         *_text   += length + 2u;
@@ -1538,9 +1538,9 @@ d_internal_cli_stray_word(
              : (_length - (size_t)(word - _text));
 
     return ( ( (alone) ||
-               (first) )                                             &&
-             (word[0] != '-')                                        &&
-             (d_arg_command_parsed_subcommand_count(_command) == 0u) &&
+               (first) )                                              &&
+             (word[0] != '-')                                         &&
+             (d_arg_command_parsed_subcommand_count(_command) == 0u)  &&
              (d_internal_cli_has_commands(_command)) )
            ? word
            : NULL;
@@ -1632,11 +1632,11 @@ d_internal_cli_first_line(
     // the command's place, unless the message begins with its name
     const char* const own        = d_arg_command_name(_command);
     const size_t      own_length = strlen(own);
-    const bool        named      = ( (_command->parent != NULL)  &&
-                                     (_length > own_length + 1u) &&
+    const bool        named      = ( (_command->parent != NULL)   &&
+                                     (_length > own_length + 1u)  &&
                                      (strncmp(_text,
                                               own,
-                                              own_length) == 0)  &&
+                                              own_length) == 0)   &&
                                      (_text[own_length] == ':') );
     int               status     = (named)
                                    ? D_ARG_OK
@@ -1811,8 +1811,8 @@ d_internal_cli_failure(
     bool                               first   = true;
 
     // each line of the message; a blank one says nothing
-    while ( (status == D_ARG_OK) &&
-            (text != NULL)       &&
+    while ( (status == D_ARG_OK)  &&
+            (text != NULL)        &&
             (*text != '\0') )
     {
         const char* const end    = strchr(text,
@@ -2596,8 +2596,8 @@ d_cli_program_init(
 )
 {
     // parameter validation
-    if ( (!_program) ||
-         (!_parser)  ||
+    if ( (!_program)  ||
+         (!_parser)   ||
          (!_name) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -3003,11 +3003,11 @@ d_internal_cli_colour_valid(
                                     &last);
 
     // nothing given, or a word it knows
-    if ( (!given)                                             ||
+    if ( (!given)                                              ||
          (d_pack_text_equal(last,
-                            d_pack_text_from_cstr("always"))) ||
+                            d_pack_text_from_cstr("always")))  ||
          (d_pack_text_equal(last,
-                            d_pack_text_from_cstr("never")))  ||
+                            d_pack_text_from_cstr("never")))   ||
          (d_pack_text_equal(last,
                             d_pack_text_from_cstr("auto"))) )
     {
@@ -3139,10 +3139,10 @@ d_internal_cli_keeps_last(
     const struct dj_arg_option* _option
 )
 {
-    return ( (d_arg_option_is_nonpositional(_option))        &&
+    return ( (d_arg_option_is_nonpositional(_option))         &&
              (_option->multi_option_policy ==
-                  (int)D_ARG_MULTI_TAKE_LAST)                &&
-             (d_arg_option_items_expected_max(_option) <= 1) &&
+                  (int)D_ARG_MULTI_TAKE_LAST)                 &&
+             (d_arg_option_items_expected_max(_option) <= 1)  &&
              ( (_option->long_names.count > 0u) ||
                (_option->short_names.count > 0u) ) );
 }
@@ -3355,8 +3355,8 @@ d_internal_cli_repeated(
 
     // said only at -v or more, and where the run goes on to work; a run
     // that reached a command with none ends in its usage error
-    if ( (_program->verbosity < 1) ||
-         (!work)                   ||
+    if ( (_program->verbosity < 1)  ||
+         (!work)                    ||
          (!work->run) )
     {
         return;
@@ -3449,8 +3449,8 @@ d_internal_cli_slash_as_help(
         ended       = ( (ended) ||
                         (strcmp(_argv[index],
                                 "--") == 0) );
-        copy[index] = ( (!ended)    &&
-                        (index > 0) &&
+        copy[index] = ( (!ended)     &&
+                        (index > 0)  &&
                         (strcmp(_argv[index],
                                 "/?") == 0) )
                       ? "--help"
@@ -3593,9 +3593,9 @@ d_internal_cli_command_after_end(
             root->subcommands.items[index];
 
         // used, unlisted, and not by its own wish
-        if ( (!d_arg_command_is_option_group(each))          &&
+        if ( (!d_arg_command_is_option_group(each))           &&
              (!d_arg_command_has_flag(each,
-                                      D_ARG_COMMAND_SILENT)) &&
+                                      D_ARG_COMMAND_SILENT))  &&
              (d_arg_command_count(each) > 0u) )
         {
             return each;
@@ -3660,8 +3660,8 @@ d_internal_cli_ready(
 )
 {
     // the standard commands, after the program's own, at the first parse
-    if ( ((_program->flags & D_CLI_PROGRAM_COMMANDS) != 0u) &&
-         (_program->help_command == NULL)                   &&
+    if ( ((_program->flags & D_CLI_PROGRAM_COMMANDS) != 0u)  &&
+         (_program->help_command == NULL)                    &&
          (d_internal_cli_standard_commands(_program) != D_ARG_OK) )
     {
         d_cli_report(_program,
@@ -3689,9 +3689,9 @@ d_internal_cli_asked(
     int _status
 )
 {
-    return ( (_status == (int)D_ARG_CALL_FOR_HELP)     ||
-             (_status == (int)D_ARG_CALL_FOR_ALL_HELP) ||
-             (_status == (int)D_ARG_CALL_FOR_VERSION)  ||
+    return ( (_status == (int)D_ARG_CALL_FOR_HELP)      ||
+             (_status == (int)D_ARG_CALL_FOR_ALL_HELP)  ||
+             (_status == (int)D_ARG_CALL_FOR_VERSION)   ||
              (_status == (int)D_ARG_CALL_FOR_COMPLETION) );
 }
 
@@ -4024,10 +4024,10 @@ d_internal_cli_version(
     {
         status = ( (_out.write(_out.context,
                                _line,
-                               length) == length) &&
+                               length) == length)  &&
                    (_out.write(_out.context,
                                "\n",
-                               1u) == 1u)         &&
+                               1u) == 1u)          &&
                    ( (build.length == 0u) ||
                      (_out.write(_out.context,
                                  build.data,
@@ -4162,9 +4162,9 @@ d_internal_cli_unmade_name(
 
     // the file's, where the parser has no name
     if ( ( (!name) ||
-           (name[0] == '\0') ) &&
-         (_argc > 0)           &&
-         (_argv != NULL)       &&
+           (name[0] == '\0') )  &&
+         (_argc > 0)            &&
+         (_argv != NULL)        &&
          (_argv[0] != NULL) )
     {
         const char* const last = d_cli_internal_directory_end(_argv[0]);
@@ -4283,9 +4283,9 @@ d_internal_cli_unrunnable(
 )
 {
     // a program made whole, and somewhere to say how its run ends
-    if ( (_program != NULL)       &&
-         (_exit != NULL)          &&
-         (_program->name != NULL) &&
+    if ( (_program != NULL)        &&
+         (_exit != NULL)           &&
+         (_program->name != NULL)  &&
          (_program->status == (int)D_ARG_OK) )
     {
         return false;
@@ -4298,8 +4298,8 @@ d_internal_cli_unrunnable(
     }
 
     // a program whose making failed, said
-    if ( (_program != NULL)         &&
-         (_program->parser != NULL) &&
+    if ( (_program != NULL)          &&
+         (_program->parser != NULL)  &&
          (_program->status != (int)D_ARG_OK) )
     {
         d_internal_cli_unmade(_program,
@@ -4439,8 +4439,8 @@ d_cli_program_parse(
 
     // what the settings' start held, said now that -q, -v and the command
     // line's settings are known; one a setting made an error ends the run
-    if ( (_program->host == NULL)                           &&
-         (d_cli_settings_report(_program) != D_CLI_EXIT_OK) &&
+    if ( (_program->host == NULL)                            &&
+         (d_cli_settings_report(_program) != D_CLI_EXIT_OK)  &&
          (status == (int)D_ARG_OK) )
     {
         *_exit = D_CLI_EXIT_TROUBLE;
@@ -4616,8 +4616,8 @@ d_internal_cli_usage_line(
     }
 
     // the label, where the formatter gave none; the line; its end
-    status = ( (status == D_ARG_OK) &&
-               (length > 0u)        &&
+    status = ( (status == D_ARG_OK)  &&
+               (length > 0u)         &&
                (strncmp(text,
                         "Usage:",
                         6u) != 0) )
@@ -4913,13 +4913,13 @@ d_cli_program_add_build(
 )
 {
     // parameter validation
-    if ( (!_program)                ||
-         (!_key)                    ||
-         (!_value)                  ||
-         (_key[0] == '\0')          ||
-         (_value[0] == '\0')        ||
+    if ( (!_program)                 ||
+         (!_key)                     ||
+         (!_value)                   ||
+         (_key[0] == '\0')           ||
+         (_value[0] == '\0')         ||
          (strpbrk(_key,
-                  ":\r\n") != NULL) ||
+                  ":\r\n") != NULL)  ||
          (strpbrk(_value,
                   "\r\n") != NULL) )
     {

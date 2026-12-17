@@ -48,8 +48,8 @@ bool tests_control_block_starts_at_one()
     int_block* block = new int_block(5);
 
     const bool born_at_one =
-        ( (block->use_count() == 1) &&
-          block->is_unique()        &&
+        ( (block->use_count() == 1)  &&
+          block->is_unique()         &&
           (block->value == 5) );
 
     // the creator holds the only reference, so it is the one who deletes it
@@ -116,8 +116,8 @@ bool tests_control_block_release_reports_the_last_reference()
     // it said TRUE, so it is ours to delete
     delete block;
 
-    return ( not_the_last &&
-             down_to_one  &&
+    return ( not_the_last  &&
+             down_to_one   &&
              now_the_last );
 }
 
@@ -148,8 +148,8 @@ bool tests_control_block_is_unique()
         delete block;
     }
 
-    return ( unique_at_one &&
-             shared_at_two &&
+    return ( unique_at_one  &&
+             shared_at_two  &&
              unique_again );
 }
 
@@ -165,9 +165,9 @@ tests_control_block_refcount_ops_are_noexcept
 bool tests_control_block_refcount_ops_are_noexcept()
 {
     D_CONSTEXPR bool all_noexcept =
-        ( noexcept(std::declval<int_block&>().add_ref())        &&
-          noexcept(std::declval<int_block&>().release())        &&
-          noexcept(std::declval<const int_block&>().is_unique()) &&
+        ( noexcept(std::declval<int_block&>().add_ref())          &&
+          noexcept(std::declval<int_block&>().release())          &&
+          noexcept(std::declval<const int_block&>().is_unique())  &&
           noexcept(std::declval<const int_block&>().use_count()) );
 
     static_assert(all_noexcept,
@@ -217,8 +217,8 @@ bool tests_control_block_holds_the_value_inline()
         delete block;
     }
 
-    return ( value_is_inside &&
-             big_enough      &&
+    return ( value_is_inside  &&
+             big_enough       &&
              the_count_is_atomic );
 }
 
@@ -237,10 +237,10 @@ bool tests_control_block_constructs_the_value_in_place()
     tracked_block* block = new tracked_block(3, 4);
 
     const bool built_in_place =
-        ( (probe_constructions().load() == 1) &&
-          (probe_copies().load() == 0)        &&
-          (probe_moves().load() == 0)         &&
-          (block->value.first == 3)           &&
+        ( (probe_constructions().load() == 1)  &&
+          (probe_copies().load() == 0)         &&
+          (probe_moves().load() == 0)          &&
+          (block->value.first == 3)            &&
           (block->value.second == 4) );
 
     if (block->release())
@@ -269,9 +269,9 @@ bool tests_control_block_copies_an_lvalue()
     tracked_block* block = new tracked_block(source);
 
     const bool copied_once =
-        ( (probe_copies().load() == 1) &&
-          (probe_moves().load() == 0)  &&
-          (block->value.first == 1)    &&
+        ( (probe_copies().load() == 1)  &&
+          (probe_moves().load() == 0)   &&
+          (block->value.first == 1)     &&
           (&block->value != &source) );
 
     if (block->release())
@@ -297,8 +297,8 @@ bool tests_control_block_moves_an_rvalue()
     tracked_block* block = new tracked_block(tracked(8, 9));
 
     const bool moved_once =
-        ( (probe_moves().load() == 1)  &&
-          (probe_copies().load() == 0) &&
+        ( (probe_moves().load() == 1)   &&
+          (probe_copies().load() == 0)  &&
           (block->value.first == 8) );
 
     if (block->release())

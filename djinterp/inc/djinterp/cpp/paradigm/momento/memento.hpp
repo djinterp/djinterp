@@ -410,9 +410,9 @@ struct DMementoCapability
 
     // true if any snapshot strategy is viable
     static constexpr bool is_snapshottable =
-        ( has_save_restore ||
-          has_copy         ||
-          has_clone        ||
+        ( has_save_restore  ||
+          has_copy          ||
+          has_clone         ||
           has_serialization );
 };
 
@@ -1762,8 +1762,8 @@ public:
      */
     template<typename Snapshot,
              typename std::enable_if<
-                 ( std::is_integral<Snapshot>::value &&
-                   std::is_signed<Snapshot>::value   &&
+                 ( std::is_integral<Snapshot>::value  &&
+                   std::is_signed<Snapshot>::value    &&
                    !std::is_same<Snapshot, bool>::value ),
                  int
              >::type = 0>
@@ -1856,9 +1856,9 @@ public:
      */
     template<typename Snapshot,
              typename std::enable_if<
-                 ( !std::is_integral<Snapshot>::value       &&
-                   !std::is_floating_point<Snapshot>::value &&
-                   !std::is_enum<Snapshot>::value           &&
+                 ( !std::is_integral<Snapshot>::value        &&
+                   !std::is_floating_point<Snapshot>::value  &&
+                   !std::is_enum<Snapshot>::value            &&
                    !std::is_pointer<Snapshot>::value ),
                  int
              >::type = 0>
@@ -1877,9 +1877,9 @@ public:
      */
     template<typename Snapshot,
              typename std::enable_if<
-                 ( !std::is_integral<Snapshot>::value       &&
-                   !std::is_floating_point<Snapshot>::value &&
-                   !std::is_enum<Snapshot>::value           &&
+                 ( !std::is_integral<Snapshot>::value        &&
+                   !std::is_floating_point<Snapshot>::value  &&
+                   !std::is_enum<Snapshot>::value            &&
                    !std::is_pointer<Snapshot>::value ),
                  int
              >::type = 0>

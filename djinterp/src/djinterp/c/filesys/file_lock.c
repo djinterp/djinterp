@@ -155,8 +155,8 @@ d_internal_lock_release(
                                       : GetLastError();
 
     // released, or there was nothing to release
-    if ( (released) ||
-         (error == ERROR_NOT_LOCKED) ||
+    if ( (released)                   ||
+         (error == ERROR_NOT_LOCKED)  ||
          (error == ERROR_LOCK_VIOLATION) )
     {
         return 0;
@@ -369,8 +369,8 @@ d_internal_lock_held(
     int _code
 )
 {
-    return ( (_code == EWOULDBLOCK) ||
-             (_code == EAGAIN)      ||
+    return ( (_code == EWOULDBLOCK)  ||
+             (_code == EAGAIN)       ||
              (_code == EACCES) );
 }
 

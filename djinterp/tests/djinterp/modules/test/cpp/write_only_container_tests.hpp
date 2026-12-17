@@ -308,8 +308,8 @@ bool wo_any_positional_edit(
     const wo_caps& _c
 )
 {
-    return ( _c.push_front || _c.pop_back || _c.pop_front ||
-             _c.resize     || _c.reserve  || _c.insert    ||
+    return ( _c.push_front || _c.pop_back || _c.pop_front  ||
+             _c.resize     || _c.reserve  || _c.insert     ||
              _c.erase );
 }
 

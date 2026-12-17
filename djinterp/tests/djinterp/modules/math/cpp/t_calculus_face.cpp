@@ -247,15 +247,15 @@ namespace
     void
     d_tests_cpp11()
     {
-        D_TESTS_EXPECT( (g_derivatives[0] == 14.0) &&
-                        (g_derivatives[1] == -0.25) &&
-                        (g_derivatives[2] == 11.0) &&
+        D_TESTS_EXPECT( (g_derivatives[0] == 14.0)   &&
+                        (g_derivatives[1] == -0.25)  &&
+                        (g_derivatives[2] == 11.0)   &&
                         (g_derivatives[3] == 4.0),
                         "derivatives of polynomials, the quotient rule and "
                         "partials, constant expressions from C++11");
-        D_TESTS_EXPECT( (g_derivatives[4] == 24.0) &&
-                        (g_derivatives[5] == 12.0) &&
-                        (g_derivatives[6] == 0.0) &&
+        D_TESTS_EXPECT( (g_derivatives[4] == 24.0)  &&
+                        (g_derivatives[5] == 12.0)  &&
+                        (g_derivatives[6] == 0.0)   &&
                         (g_derivatives[7] == 0.0),
                         "nth_derivative and second_derivative; a constant's "
                         "and another variable's derivatives 0");
@@ -269,22 +269,22 @@ namespace
         D_TESTS_EXPECT( (g_taylor == 8.0) && (g_maclaurin == 1.75),
                         "taylor_eval and maclaurin_eval of polynomials, "
                         "exact at their degree");
-        D_TESTS_EXPECT( (g_arith_term == 14.0) && (g_arith_sum == 40.0) &&
-                        (g_arith_free == 40.0) && (g_geom_inf == 2.0) &&
+        D_TESTS_EXPECT( (g_arith_term == 14.0) && (g_arith_sum == 40.0)  &&
+                        (g_arith_free == 40.0) && (g_geom_inf == 2.0)    &&
                         (g_general == 36.0),
                         "the arithmetic sequence and sum, the infinite "
                         "geometric sum, a functor's sequence");
-        D_TESTS_EXPECT( (g_rounding[0] == 2.5) && (g_rounding[1] == 2.0) &&
-                        (g_rounding[2] == -3.0) && (g_rounding[3] == 3.0) &&
-                        (g_rounding[4] == -2.0) && (g_rounding[5] == -2.0) &&
-                        (g_rounding[6] == 3.0) && (g_rounding[7] == -3.0) &&
+        D_TESTS_EXPECT( (g_rounding[0] == 2.5) && (g_rounding[1] == 2.0)    &&
+                        (g_rounding[2] == -3.0) && (g_rounding[3] == 3.0)   &&
+                        (g_rounding[4] == -2.0) && (g_rounding[5] == -2.0)  &&
+                        (g_rounding[6] == 3.0) && (g_rounding[7] == -3.0)   &&
                         (g_rounding[8] == 0.25) && (g_rounding[9] == 3.0),
                         "abs, floor, ceil, trunc, round and fract, one "
                         "return each");
-        D_TESTS_EXPECT( (g_clamps[0] == 1.0) && (g_clamps[1] == 0.0) &&
-                        (g_clamps[2] == 3.0) &&
-                        d_tests_near(g_clamps[3], 90.0, 1e-12) &&
-                        (g_signs[0] == -1) && (g_signs[1] == 0) &&
+        D_TESTS_EXPECT( (g_clamps[0] == 1.0) && (g_clamps[1] == 0.0)  &&
+                        (g_clamps[2] == 3.0)                          &&
+                        d_tests_near(g_clamps[3], 90.0, 1e-12)        &&
+                        (g_signs[0] == -1) && (g_signs[1] == 0)       &&
                         (g_signs[2] == 1),
                         "clamp, saturate, lerp, radians and degrees; sign");
 
@@ -296,15 +296,15 @@ namespace
             wrapped *= i;
         }
 
-        D_TESTS_EXPECT( (g_factorials[0] == 1ull) &&
-                        (g_factorials[1] == 1ull) &&
-                        (g_factorials[2] == 120ull) &&
-                        (g_factorials[3] == 2432902008176640000ull) &&
+        D_TESTS_EXPECT( (g_factorials[0] == 1ull)                    &&
+                        (g_factorials[1] == 1ull)                    &&
+                        (g_factorials[2] == 120ull)                  &&
+                        (g_factorials[3] == 2432902008176640000ull)  &&
                         (g_factorials[4] == wrapped),
                         "factorial by halving, the loop's product at 0, 1, "
                         "5 and 20, and modulo 2^64 at 25");
-        D_TESTS_EXPECT( (g_gcds[0] == 6) && (g_gcds[1] == 6) &&
-                        (g_gcds[2] == 5) && (g_gcds[3] == 21) &&
+        D_TESTS_EXPECT( (g_gcds[0] == 6) && (g_gcds[1] == 6)   &&
+                        (g_gcds[2] == 5) && (g_gcds[3] == 21)  &&
                         (g_gcds[4] == 12) && (g_gcds[5] == 0),
                         "gcd by Euclid's steps, a negative's magnitude, "
                         "lcm, 0 where an argument is");
@@ -360,18 +360,18 @@ namespace
                                           (2.0 * d_internal_math_sqrt_pure(b))),
                         "d/dx of sin, cos, tan and sqrt: the C core's kernels "
                         "composed by the chain rule, bit for bit");
-        D_TESTS_EXPECT( (dm::derivative<0>(dm::abs(dv::x))(3.0) == 1.0) &&
-                        (dm::derivative<0>(dm::abs(dv::x))(-3.0) == -1.0) &&
+        D_TESTS_EXPECT( (dm::derivative<0>(dm::abs(dv::x))(3.0) == 1.0)    &&
+                        (dm::derivative<0>(dm::abs(dv::x))(-3.0) == -1.0)  &&
                         d_tests_same_bits(
                             dm::derivative<0>(dm::atan(dv::x))(0.8),
-                            1.0 / (1.0 + 0.8 * 0.8)) &&
+                            1.0 / (1.0 + 0.8 * 0.8))                       &&
                         d_tests_same_bits(
                             dm::derivative<0>(dm::log(dv::x))(b), 1.0 / b),
                         "d/dx of abs, atan and log by their rules");
         D_TESTS_EXPECT( d_tests_same_bits(dm::fn::atan(0.8),
-                                          d_internal_math_atan_pure(0.8)) &&
+                                          d_internal_math_atan_pure(0.8))    &&
                         d_tests_same_bits(dm::fn::atan(-37.5),
-                                          d_internal_math_atan_pure(-37.5)) &&
+                                          d_internal_math_atan_pure(-37.5))  &&
                         d_tests_same_bits(dm::atan(dv::x)(1e-300),
                                           d_internal_math_atan_pure(1e-300)),
                         "atan is the C core's d_internal_math_atan_pure, bit "
@@ -393,11 +393,11 @@ namespace
                         "the least "
                         "subnormal too; log2 its quotient by ln 2");
         D_TESTS_EXPECT( d_tests_same_bits(dm::derivative<0>(dm::exp(dv::x))(a),
-                                          d_internal_math_exp_pure(a) * 1.0) &&
+                                          d_internal_math_exp_pure(a) * 1.0)  &&
                         d_tests_near(dm::derivative<0>(
                                          dm::pow(dv::x,
                                                  dm::constant(3.0)))(2.0),
-                                     12.0, 1e-12) &&
+                                     12.0, 1e-12)                             &&
                         d_tests_near(dm::derivative<0>(dm::sinh(dv::x))(0.6),
                                      dm::fn::cosh(0.6), 1e-15),
                         "d/dx of exp, of pow through exp and log, and of "
@@ -409,35 +409,35 @@ namespace
     #endif  // !D_MATH_DBL_EVAL_WIDE
 
         D_TESTS_EXPECT( d_tests_near(dm::maclaurin_eval<7>(dm::sin(dv::x), 0.5),
-                                     d_internal_math_sin_pure(0.5), 1e-8) &&
+                                     d_internal_math_sin_pure(0.5), 1e-8)  &&
                         d_tests_near(dm::fn::atan2(1.0, 1.0),
                                      dm::constants::of<double>::pi() / 4.0,
-                                     1e-15) &&
+                                     1e-15)                                &&
                         d_tests_near(dm::fn::atan2(1.0, -1.0),
                                      3.0 * dm::constants::of<double>::pi() /
-                                     4.0, 1e-15) &&
+                                     4.0, 1e-15)                           &&
                         (dm::fn::atan2(0.0, 0.0) == 0.0),
                         "a Maclaurin evaluation of sin; atan2 in its "
                         "quadrants");
 
         // quadrature, sums and sequences, the same loops at every level
         D_TESTS_EXPECT( d_tests_near(dm::trapezoid(d_tests_square(), 0.0, 1.0,
-                                                   2000), 1.0 / 3.0, 1e-6) &&
+                                                   2000), 1.0 / 3.0, 1e-6)   &&
                         d_tests_near(dm::simpson(d_tests_square(), 0.0, 1.0,
-                                                 200), 1.0 / 3.0, 1e-15) &&
+                                                 200), 1.0 / 3.0, 1e-15)     &&
                         d_tests_near(dm::romberg<7>(d_tests_square(), 0.0,
-                                                    1.0), 1.0 / 3.0, 1e-15) &&
+                                                    1.0), 1.0 / 3.0, 1e-15)  &&
                         d_tests_near(dm::integrate(dm::sin(dv::x), 0.0,
                                          dm::constants::of<double>::pi(), 256),
                                      2.0, 1e-8),
                         "trapezoid, simpson, romberg and integrate");
-        D_TESTS_EXPECT( (dm::sum(d_tests_identity(), 1, 100) == 5050.0) &&
-                        (dm::partial_sum(g_arith, 5) == 40.0) &&
-                        (dm::geometric_sum(1.0, 2.0, 10) == 1023.0) &&
+        D_TESTS_EXPECT( (dm::sum(d_tests_identity(), 1, 100) == 5050.0)  &&
+                        (dm::partial_sum(g_arith, 5) == 40.0)            &&
+                        (dm::geometric_sum(1.0, 2.0, 10) == 1023.0)      &&
                         (dm::geometric_sequence<double>(1.0, 2.0).term(10) ==
-                             1024.0) &&
-                        (dm::power_sequence<double>(2).term(5) == 25.0) &&
-                        (dm::fibonacci_sequence().term(10) == 55ull) &&
+                             1024.0)                                     &&
+                        (dm::power_sequence<double>(2).term(5) == 25.0)  &&
+                        (dm::fibonacci_sequence().term(10) == 55ull)     &&
                         (dm::make_sequence(d_tests_n_squared())
                              .partial_sum(4) == 14.0),
                         "sum, partial_sum, geometric_sum, the geometric, "
@@ -448,10 +448,10 @@ namespace
         std::array<double, 2> grad   =
             dm::gradient<2>(dv::x * dv::x + dv::y * dv::y)(3.0, 4.0);
 
-        D_TESTS_EXPECT( (dm::fn::binomial(6, 2) == 15ull) &&
-                        (dm::fn::binomial(4, 7) == 0ull) &&
-                        (dm::fn::horner(coeffs, 2.0) == 17.0) &&
-                        (grad[0] == 6.0) && (grad[1] == 8.0) &&
+        D_TESTS_EXPECT( (dm::fn::binomial(6, 2) == 15ull)      &&
+                        (dm::fn::binomial(4, 7) == 0ull)       &&
+                        (dm::fn::horner(coeffs, 2.0) == 17.0)  &&
+                        (grad[0] == 6.0) && (grad[1] == 8.0)   &&
                         d_tests_near(dm::numeric_partial<1>(
                                          dv::x * dv::x + dv::y * dv::y, point),
                                      8.0, 1e-6),
@@ -505,17 +505,17 @@ namespace
                         "a transcendental's derivative and atan constant "
                         "expressions from C++14, the run time's bits");
         D_TESTS_EXPECT( d_tests_same_bits(g_simpson,
-                            dm::simpson(d_tests_square(), at, 1.0, 200)) &&
+                            dm::simpson(d_tests_square(), at, 1.0, 200))  &&
                         d_tests_same_bits(g_romberg,
-                            dm::romberg<6>(d_tests_square(), at, 1.0)) &&
+                            dm::romberg<6>(d_tests_square(), at, 1.0))    &&
                         d_tests_same_bits(g_integral,
                             dm::integrate(dm::sin(dv::x), at,
                                           dm::constants::of<double>::pi(),
                                           256)),
                         "simpson, romberg and integrate constant expressions "
                         "from C++14, the run time's bits");
-        D_TESTS_EXPECT( (g_sum == 5050.0) && (g_geom_term == 1024.0) &&
-                        (g_fib == 55ull) && (g_binomial == 15ull) &&
+        D_TESTS_EXPECT( (g_sum == 5050.0) && (g_geom_term == 1024.0)  &&
+                        (g_fib == 55ull) && (g_binomial == 15ull)     &&
                         (g_horner == 17.0) && (g_partial == 4.0),
                         "the loops' sums and terms, binomial, horner and a "
                         "numeric partial constant expressions from C++14");
@@ -541,11 +541,11 @@ namespace
 int
 main()
 {
-    D_TESTS_EXPECT( (DJINTERP_MATH_CALCULUS_CALCULUS_HPP == 1) &&
-                    (DJINTERP_MATH_CALCULUS_DIFFERENTIATION_HPP == 1) &&
-                    (DJINTERP_MATH_CALCULUS_ELEMENTARY_HPP == 1) &&
-                    (DJINTERP_MATH_CALCULUS_INTEGRATION_HPP == 1) &&
-                    (DJINTERP_MATH_CALCULUS_SEQUENCE_HPP == 1) &&
+    D_TESTS_EXPECT( (DJINTERP_MATH_CALCULUS_CALCULUS_HPP == 1)         &&
+                    (DJINTERP_MATH_CALCULUS_DIFFERENTIATION_HPP == 1)  &&
+                    (DJINTERP_MATH_CALCULUS_ELEMENTARY_HPP == 1)       &&
+                    (DJINTERP_MATH_CALCULUS_INTEGRATION_HPP == 1)      &&
+                    (DJINTERP_MATH_CALCULUS_SEQUENCE_HPP == 1)         &&
                     (DJINTERP_MATH_CALCULUS_SERIES_HPP == 1),
                     "every calculus header reads at every level, empty "
                     "below C++11");

@@ -216,8 +216,8 @@ bool tests_tree_append_child_mixed_resolution()
     DTestTree<DBasicTest>::node_type* c2_ok =
         t2.append_child(p2, make_test(3, true));   // rank 4 <= 10 -> accept
 
-    return ( (c1_ok != nullptr) &&
-             (c1_no == nullptr) &&
+    return ( (c1_ok != nullptr)  &&
+             (c1_no == nullptr)  &&
              (c2_ok != nullptr) );
 }
 
@@ -238,8 +238,8 @@ bool tests_tree_append_child_returns_node_and_stores_value()
     DTestTree<DBasicTest>::node_type* c =
         t.append_child(p, make_test(4, false));   // 4 <= 9 -> accept; failed
 
-    return ( (c != nullptr)                       &&
-             (c->data().type_id() == 4)           &&
+    return ( (c != nullptr)              &&
+             (c->data().type_id() == 4)  &&
              status_is(c->data(), DTestStatus::failed) );
 }
 

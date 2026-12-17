@@ -110,8 +110,8 @@ struct DHsl : dj_color_hsl
         const DHsl& _rhs
     )
     {
-        return ( (_lhs.h == _rhs.h) &&
-                 (_lhs.s == _rhs.s) &&
+        return ( (_lhs.h == _rhs.h)  &&
+                 (_lhs.s == _rhs.s)  &&
                  (_lhs.l == _rhs.l) );
     }
 

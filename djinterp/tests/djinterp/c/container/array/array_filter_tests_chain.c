@@ -87,8 +87,8 @@ d_tests_array_filter_apply_chain(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "chain_multi_op_values",
-                      ( (out[0] == 2) &&
-                        (out[1] == 3) &&
+                      ( (out[0] == 2)  &&
+                        (out[1] == 3)  &&
                         (out[2] == 4) ),
                       "Chain skip(2)->take(3) should yield {2, 3, 4}");
     }
@@ -169,8 +169,8 @@ d_tests_array_filter_apply_chain(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "chain_where_take_values",
-                      ( (out[0] == 0) &&
-                        (out[1] == 2) &&
+                      ( (out[0] == 0)  &&
+                        (out[1] == 2)  &&
                         (out[2] == 4) ),
                       "Chain where(even)->take(3) should yield {0, 2, 4}");
     }

@@ -479,8 +479,8 @@ NS_INTERNAL
             rn.position = pos;
 
             // a metric to colour by, and a range to place it in
-            if ( (node.value.has_value()) &&
-                 (any)                    &&
+            if ( (node.value.has_value())  &&
+                 (any)                     &&
                  (span > static_cast<DScalar>(0)) )
             {
                 const DScalar t = (node.value.value() - vmin) / span;

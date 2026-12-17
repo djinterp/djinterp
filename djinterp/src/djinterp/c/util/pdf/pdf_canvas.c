@@ -1686,8 +1686,8 @@ d_pdf_canvas_band(
 
     if (!d_internal_pdf_canvas_begin(_canvas,
                                      ( (_text != NULL) ||
-                                       (_length == 0u) ) &&
-                                     (_fill != NULL) &&
+                                       (_length == 0u) )  &&
+                                     (_fill != NULL)      &&
                                      (_style != NULL)))
     {
         return 0;
@@ -2227,8 +2227,8 @@ d_pdf_canvas_table(
 
     if (!d_internal_pdf_canvas_begin(_canvas,
                                      ( (_rows != NULL) ||
-                                       (_row_count == 0u) ) &&
-                                     (_options != NULL) &&
+                                       (_row_count == 0u) )  &&
+                                     (_options != NULL)      &&
                                      ( (_options->column_widths != NULL) ||
                                        (_options->column_count == 0u) )))
     {

@@ -335,12 +335,12 @@ classify_line(
     const std::string after = trim(rest);
 
     // 1.  TITLE - one part and its dot, two spaces, a title
-    if ( (parts == 1)             &&
-         (dot)                    &&
-         (rest.size() >= 2)       &&
+    if ( (parts == 1)              &&
+         (dot)                     &&
+         (rest.size() >= 2)        &&
          (rest.compare(0,
                        1,
-                       " ") == 0) &&
+                       " ") == 0)  &&
          (!after.empty()) )
     {
         _title = after;
@@ -349,11 +349,11 @@ classify_line(
     }
 
     // 1.1    Title - two parts, no dot, at least two spaces
-    if ( (parts == 2)              &&
-         (!dot)                    &&
+    if ( (parts == 2)               &&
+         (!dot)                     &&
          (rest.compare(0,
                        2,
-                       "  ") == 0) &&
+                       "  ") == 0)  &&
          (!after.empty()) )
     {
         _title = after;
@@ -405,11 +405,11 @@ brief_text(
         }
 
         // the brief's first line is the name it is about
-        if ( (i == 0)                       &&
+        if ( (i == 0)                        &&
              ( (line == _name) ||
                (line.compare(0,
                              _name.size(),
-                             _name) == 0) ) &&
+                             _name) == 0) )  &&
              (_lines.size() > 1) )
         {
             continue;
@@ -419,9 +419,9 @@ brief_text(
         const std::size_t colon = line.find(':');
 
         // the first line's category, before its colon
-        if ( (out.empty())                &&
-             (colon != std::string::npos) &&
-             (colon < 12)                 &&
+        if ( (out.empty())                 &&
+             (colon != std::string::npos)  &&
+             (colon < 12)                  &&
              ( (line.find(' ') == std::string::npos) ||
                (line.find(' ') > colon) ) )
         {
@@ -726,11 +726,11 @@ private:
 
         const bool opens  = ( (first.size() == 2) &&
                               (first[0].text == "ifndef") );
-        const bool names  = ( (second.size() >= 2)              &&
-                              (second.size() <= 3)              &&
-                              (second[0].text == "define")      &&
-                              (opens)                           &&
-                              (second[1].text == first[1].text) &&
+        const bool names  = ( (second.size() >= 2)               &&
+                              (second.size() <= 3)               &&
+                              (second[0].text == "define")       &&
+                              (opens)                            &&
+                              (second[1].text == first[1].text)  &&
                               ( (second.size() == 2) ||
                                 (second[2].text == "1") ) );
         const bool closes = ( (!last.empty()) &&
@@ -777,8 +777,8 @@ private:
     void m_read_banner()
     {
         // no banner first
-        if ( (m_tokens->empty())                          ||
-             (m_tokens->front().kind != DCClass::comment) ||
+        if ( (m_tokens->empty())                           ||
+             (m_tokens->front().kind != DCClass::comment)  ||
              (m_tokens->front().text.compare(0,
                                              22,
                                              "/*********************") != 0) )
@@ -843,8 +843,8 @@ private:
             const DCToken& each = tokens[i];
 
             // a directive
-            if ( (each.is("#"))           &&
-                 (each.has(C_LINE_START)) &&
+            if ( (each.is("#"))            &&
+                 (each.has(C_LINE_START))  &&
                  (each.has(C_IN_DIRECTIVE)) )
             {
                 std::vector<DCToken> line;
@@ -1293,8 +1293,8 @@ private:
             m_include(_number,
                       words);
         }
-        else if ( (kind == "pragma") &&
-                  (words.size() > 1) &&
+        else if ( (kind == "pragma")  &&
+                  (words.size() > 1)  &&
                   (words[1].text == "once") )
         {
             m_out.result.gen.guard       = true;
@@ -1586,10 +1586,10 @@ private:
     ) const
     {
         // not ( - number )
-        if ( (_body.size() != 4)                ||
-             (!_body[0].is("("))                ||
-             (!_body[1].is("-"))                ||
-             (_body[2].kind != DCClass::number) ||
+        if ( (_body.size() != 4)                 ||
+             (!_body[0].is("("))                 ||
+             (!_body[1].is("-"))                 ||
+             (_body[2].kind != DCClass::number)  ||
              (!_body[3].is(")")) )
         {
             return false;
@@ -1605,10 +1605,10 @@ private:
         // negative 64-bit number
         if ( (!m_integer_literal(literal,
                                  suffix,
-                                 base))   ||
-             (base != DRadix::dec)        ||
-             (suffix != DIntSuffix::none) ||
-             (literal.value == 0)         ||
+                                 base))    ||
+             (base != DRadix::dec)         ||
+             (suffix != DIntSuffix::none)  ||
+             (literal.value == 0)          ||
              (literal.value > (DU64(1) << 63)) )
         {
             return false;
@@ -1641,11 +1641,11 @@ private:
     ) const
     {
         // not ( number << number )
-        if ( (_body.size() != 5)                ||
-             (!_body[0].is("("))                ||
-             (_body[1].kind != DCClass::number) ||
-             (!_body[2].is("<<"))               ||
-             (_body[3].kind != DCClass::number) ||
+        if ( (_body.size() != 5)                 ||
+             (!_body[0].is("("))                 ||
+             (_body[1].kind != DCClass::number)  ||
+             (!_body[2].is("<<"))                ||
+             (_body[3].kind != DCClass::number)  ||
              (!_body[4].is(")")) )
         {
             return false;
@@ -1665,15 +1665,15 @@ private:
         // not a run from bit 0, by a decimal count, within 64 bits
         if ( (!m_integer_literal(mask,
                                  suffix,
-                                 base)) ||
-             (!shift.ok)                ||
-             (!shift.integer)           ||
-             (shift.base != 10)         ||
-             (shift.value >= 64)        ||
+                                 base))  ||
+             (!shift.ok)                 ||
+             (!shift.integer)            ||
+             (shift.base != 10)          ||
+             (shift.value >= 64)         ||
              (!is_run(mask.value,
                       lsb,
-                      width))           ||
-             (lsb != 0)                 ||
+                      width))            ||
+             (lsb != 0)                  ||
              (static_cast<int>(shift.value) + width > 64) )
         {
             return false;
@@ -1731,12 +1731,12 @@ private:
     ) const
     {
         // not an integer, or with a suffix a row has no word for
-        if ( (!_literal.ok)         ||
-             (!_literal.integer)    ||
-             (_literal.overflow)    ||
-             (_literal.user_suffix) ||
-             (_literal.size)        ||
-             (_literal.bit_precise) ||
+        if ( (!_literal.ok)          ||
+             (!_literal.integer)     ||
+             (_literal.overflow)     ||
+             (_literal.user_suffix)  ||
+             (_literal.size)         ||
+             (_literal.bit_precise)  ||
              ( (_literal.longs > 0) &&
                (!_literal.is_unsigned) ) )
         {
@@ -1849,8 +1849,8 @@ private:
         }
 
         // the include guard's own definition is the generator's
-        if ( (!m_guard.empty()) &&
-             (!m_guard_read)    &&
+        if ( (!m_guard.empty())  &&
+             (!m_guard_read)     &&
              (macro.name == m_guard) )
         {
             m_guard_read = true;
@@ -1932,9 +1932,9 @@ private:
             if (earlier != nullptr)
             {
                 // defined otherwise
-                if ( (earlier->body != _made.body)     ||
-                     (earlier->params != _made.params) ||
-                     (earlier->def != _made.def)       ||
+                if ( (earlier->body != _made.body)      ||
+                     (earlier->params != _made.params)  ||
+                     (earlier->def != _made.def)        ||
                      (earlier->literal != _made.literal) )
                 {
                     m_note(_number,
@@ -2022,8 +2022,8 @@ private:
         for (const DResolvedRow& each : resolved.rows)
         {
             // a positive value
-            if ( (each.kind == DRowKind::symbol) &&
-                 (each.has_value)                &&
+            if ( (each.kind == DRowKind::symbol)  &&
+                 (each.has_value)                 &&
                  (!each.negative) )
             {
                 highest = std::max(highest,
@@ -2249,9 +2249,9 @@ private:
             std::size_t                    same  = 0;
 
             // the words it shares with the first
-            while ( (same < common)       &&
-                    (same < words.size()) &&
-                    (same < first.size()) &&
+            while ( (same < common)        &&
+                    (same < words.size())  &&
+                    (same < first.size())  &&
                     (words[same] == first[same]) )
             {
                 ++same;
@@ -2424,8 +2424,8 @@ affixes_inside(
     const DResolvedRow* resolved = _resolution.find(_group);
 
     // the sheet's top, or a group it does not have
-    if ( (_group == 0)      ||
-         (group == nullptr) ||
+    if ( (_group == 0)       ||
+         (group == nullptr)  ||
          (resolved == nullptr) )
     {
         _prefix = _sheet.prefix;
@@ -2584,10 +2584,10 @@ local_row(
                    suffix);
 
     // the name made local, so the macro name stays what it was
-    if ( (made.name.size() > prefix.size() + suffix.size()) &&
+    if ( (made.name.size() > prefix.size() + suffix.size())  &&
          (made.name.compare(0,
                             prefix.size(),
-                            prefix) == 0)                   &&
+                            prefix) == 0)                    &&
          (made.name.compare(made.name.size() - suffix.size(),
                             suffix.size(),
                             suffix) == 0) )
@@ -2723,9 +2723,9 @@ looks_like_sheet(
     std::size_t at = 0;
 
     // a byte-order mark first
-    if ( (_text.size() >= 3)                             &&
-         (static_cast<unsigned char>(_text[0]) == 0xEFu) &&
-         (static_cast<unsigned char>(_text[1]) == 0xBBu) &&
+    if ( (_text.size() >= 3)                              &&
+         (static_cast<unsigned char>(_text[0]) == 0xEFu)  &&
+         (static_cast<unsigned char>(_text[1]) == 0xBBu)  &&
          (static_cast<unsigned char>(_text[2]) == 0xBFu) )
     {
         at = 3;

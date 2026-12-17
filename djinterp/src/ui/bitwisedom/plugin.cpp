@@ -204,16 +204,16 @@ long side_of(
 
     _end = _text;
 
-    while ( (*_end >= '0') &&
-            (*_end <= '9') &&
+    while ( (*_end >= '0')  &&
+            (*_end <= '9')  &&
             (side <= SIZE_LARGEST) )
     {
         side = side * 10L + static_cast<long>(*_end - '0');
         ++_end;
     }
 
-    return ( (_end != _text)      &&
-             (side >= 1L)         &&
+    return ( (_end != _text)  &&
+             (side >= 1L)     &&
              (side <= SIZE_LARGEST) )
            ? side
            : -1L;
@@ -284,9 +284,9 @@ std::string scale_problem(
     const double scale = std::strtod(_text.c_str(), &end);
     char         what[64];
 
-    if ( (!_text.empty())       &&
-         (*end == '\0')         &&
-         (scale >= SCALE_LEAST) &&
+    if ( (!_text.empty())        &&
+         (*end == '\0')          &&
+         (scale >= SCALE_LEAST)  &&
          (scale <= SCALE_MOST) )
     {
         return std::string();

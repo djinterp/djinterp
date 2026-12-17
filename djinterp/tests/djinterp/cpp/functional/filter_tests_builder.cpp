@@ -330,15 +330,15 @@ run_builder_tests
 bool run_builder_tests()
 {
     return ( test_builder_take_skip()         &&
-             test_builder_aliases()            &&
-             test_builder_nth_range_slice()    &&
-             test_builder_where_variants()     &&
-             test_builder_at_variants()        &&
-             test_builder_distinct_reverse()   &&
-             test_builder_chained()            &&
-             test_builder_apply_container()    &&
-             test_builder_match_queries()      &&
-             test_builder_build_chain()        &&
+             test_builder_aliases()           &&
+             test_builder_nth_range_slice()   &&
+             test_builder_where_variants()    &&
+             test_builder_at_variants()       &&
+             test_builder_distinct_reverse()  &&
+             test_builder_chained()           &&
+             test_builder_apply_container()   &&
+             test_builder_match_queries()     &&
+             test_builder_build_chain()       &&
              test_builder_empty_input() );
 }
 

@@ -174,13 +174,13 @@ run_core_tests
 */
 bool run_core_tests()
 {
-    return ( test_core_map()                 &&
-             test_core_filter()              &&
-             test_core_filter_not()          &&
-             test_core_take()                &&
-             test_core_take_zero()           &&
-             test_core_take_more_than_size() &&
-             test_core_drop()                &&
+    return ( test_core_map()                  &&
+             test_core_filter()               &&
+             test_core_filter_not()           &&
+             test_core_take()                 &&
+             test_core_take_zero()            &&
+             test_core_take_more_than_size()  &&
+             test_core_drop()                 &&
              test_core_drop_all() );
 }
 

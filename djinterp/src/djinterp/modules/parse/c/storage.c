@@ -40,8 +40,8 @@ d_parse_grow(
 )
 {
     // reject the argument shapes that would make NULL ambiguous
-    if ( (!_capacity)    ||
-         (_needed == 0u) ||
+    if ( (!_capacity)     ||
+         (_needed == 0u)  ||
          (_stride == 0u) )
     {
         return NULL;

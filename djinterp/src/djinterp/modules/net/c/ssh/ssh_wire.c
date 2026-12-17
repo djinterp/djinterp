@@ -348,8 +348,8 @@ d_ssh_read_mpint(
          ( ( (bytes[0] == 0x00) &&
              ( (size == 1) ||
                ((bytes[1] & 0x80) == 0) ) ) ||
-           ( (bytes[0] == 0xFF) &&
-             (size > 1)         &&
+           ( (bytes[0] == 0xFF)  &&
+             (size > 1)          &&
              ((bytes[1] & 0x80) != 0) ) ) )
     {
         return d_internal_reader_fail(_reader);
@@ -442,8 +442,8 @@ d_ssh_reader_done(
     const struct dj_ssh_reader* _reader
 )
 {
-    return ( (_reader)          &&
-             (!_reader->failed) &&
+    return ( (_reader)           &&
+             (!_reader->failed)  &&
              (_reader->position == _reader->size) );
 }
 
@@ -680,8 +680,8 @@ d_ssh_write_string(
 {
     // the bytes must exist, and their count must fit the uint32 prefix
     if ( ( (!_data) &&
-           (_size > 0) )                          ||
-         (!d_internal_fits32(_size))          ||
+           (_size > 0) )              ||
+         (!d_internal_fits32(_size))  ||
          (!d_internal_reserve(_writer,
                               _size + 4)) )
     {
@@ -756,8 +756,8 @@ d_ssh_write_mpint(
                          ((bytes[0] & 0x80) != 0) ) ? 1 : 0;
 
     // a length SSH's 32 bits can carry, and room for it
-    if ( (size > (SIZE_MAX - 5))                          ||
-         (!d_internal_fits32(size + pad))             ||
+    if ( (size > (SIZE_MAX - 5))           ||
+         (!d_internal_fits32(size + pad))  ||
          (!d_internal_reserve(_writer,
                               size + pad + 4)) )
     {
@@ -772,10 +772,10 @@ d_ssh_write_mpint(
 
     return ( (d_internal_append(_writer,
                                 length,
-                                sizeof(length))) &&
+                                sizeof(length)))  &&
              (d_internal_append(_writer,
                                 &zero,
-                                pad))            &&
+                                pad))             &&
              (d_internal_append(_writer,
                                 bytes,
                                 size)) );
@@ -838,9 +838,9 @@ d_ssh_writer_patch_uint32(
 )
 {
     // the four bytes must already have been written
-    if ( (!_writer)                     ||
-         (_writer->failed)              ||
-         (_offset > _writer->size)      ||
+    if ( (!_writer)                 ||
+         (_writer->failed)          ||
+         (_offset > _writer->size)  ||
          ((_writer->size - _offset) < 4) )
     {
         return false;

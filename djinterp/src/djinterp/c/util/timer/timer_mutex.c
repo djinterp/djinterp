@@ -49,8 +49,8 @@ d_internal_timer_mutex_take(
     dj_mutex_t* lock = (dj_mutex_t*)_lock;
 
     // only a ready timer has a lock to take
-    if ( (!lock)   ||
-         (!_ready) ||
+    if ( (!lock)    ||
+         (!_ready)  ||
          (d_mutex_lock(lock) != D_MUTEX_SUCCESS) )
     {
         return NULL;

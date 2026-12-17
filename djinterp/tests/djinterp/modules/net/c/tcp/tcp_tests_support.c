@@ -56,15 +56,15 @@ d_tests_tcp_pair_open(
 
     const bool opened = ( (d_tests_tcp_endpoint(&where,
                                                 "127.0.0.1",
-                                                0u))              &&
+                                                0u))               &&
                           (d_tcp_listen(&_pair->listener,
                                         &where,
-                                        _options) == D_NET_OK)    &&
+                                        _options) == D_NET_OK)     &&
                           (d_tcp_listener_local_endpoint(&_pair->listener,
-                                                         &where)) &&
+                                                         &where))  &&
                           (d_tcp_connect(&_pair->client,
                                          &where,
-                                         _options) == D_NET_OK)   &&
+                                         _options) == D_NET_OK)    &&
                           (d_tcp_accept(&_pair->listener,
                                         &_pair->server) ==
                            D_NET_OK) );
@@ -123,12 +123,12 @@ d_tests_tcp_exchange(
                                        length,
                                        NULL) == D_NET_OK);
 
-    return ( (sent)                                      &&
+    return ( (sent)                                       &&
              (d_net_read_exactly(&_to->base,
                                  buffer,
                                  length,
-                                 &received) == D_NET_OK) &&
-             (received == length)                        &&
+                                 &received) == D_NET_OK)  &&
+             (received == length)                         &&
              (memcmp(buffer,
                      _text,
                      length) == 0) );

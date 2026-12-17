@@ -309,7 +309,7 @@ D_INTERNAL_SAME(CPUID_PREFETCHWT1, bit_PREFTCHWT1);
 #if defined(bit_AVX512VBMI)
 D_INTERNAL_SAME(CPUID_AVX512_VBMI, bit_AVX512VBMI);
 #endif
-#if ( (defined(bit_PKU)) && (!defined(__clang__)) )
+#if ( defined(bit_PKU) && !defined(__clang__) )
 D_INTERNAL_SAME(CPUID_PKU, bit_PKU);
 #endif
 #if defined(bit_OSPKE)

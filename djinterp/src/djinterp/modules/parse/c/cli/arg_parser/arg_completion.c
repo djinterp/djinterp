@@ -455,8 +455,8 @@ d_arg_internal_complete_applies(
     const struct dj_arg_validator* _validator
 )
 {
-    return ( ((_validator->flags & D_ARG_VALIDATOR_ACTIVE) != 0u) &&
-             (_validator->status == D_ARG_OK)                     &&
+    return ( ((_validator->flags & D_ARG_VALIDATOR_ACTIVE) != 0u)  &&
+             (_validator->status == D_ARG_OK)                      &&
              (_validator->application_index < 1) );
 }
 
@@ -1203,8 +1203,8 @@ d_arg_internal_complete_line_text(
     size_t                    end  = 0u;
 
     // to the first line break
-    while ( (end < text.length)      &&
-            (text.data[end] != '\n') &&
+    while ( (end < text.length)       &&
+            (text.data[end] != '\n')  &&
             (text.data[end] != '\r') )
     {
         ++end;
@@ -1289,8 +1289,8 @@ d_arg_internal_complete_script(
               d_arg_internal_text_of(d_arg_command_name(_command)));
 
     // a shell, and a name to complete
-    if ( (_shell < 0)                         ||
-         (_shell >= (int)D_ARG_SHELL_COUNT)   ||
+    if ( (_shell < 0)                        ||
+         (_shell >= (int)D_ARG_SHELL_COUNT)  ||
          (name.length == 0u) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;

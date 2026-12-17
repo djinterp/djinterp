@@ -292,8 +292,8 @@ void d_internal_tests_fs_io_positional(
         // four was demanding a guarantee d_file_pread_fd does not make - true at the
         // default chunk size, false at a chunk of 1.
         n = d_file_pread_fd(fd, buf, 4, 5);
-        at_offset = (n > 0) &&
-                    (n <= 4) &&
+        at_offset = (n > 0)   &&
+                    (n <= 4)  &&
                     (memcmp(buf, "5678", (size_t)n) == 0);
 
         // the position was never moved, so a plain read still starts at 0
@@ -408,8 +408,8 @@ void d_internal_tests_fs_io_fread_all(
     d_fs_test_path(path, sizeof(path), D_FS_TEST_FILE);
     size    = 0;
     content = d_file_read_all(path, &size);
-    correct = (content != NULL) &&
-              (size == expect) &&
+    correct = (content != NULL)  &&
+              (size == expect)   &&
               (memcmp(content, D_FS_TEST_CONTENT, expect) == 0);
     D_FS_CHECK(_suite, correct);
 #if D_CFG_FILE_READ_NUL_TERMINATE
@@ -483,8 +483,8 @@ void d_internal_tests_fs_io_fread_all_stream(
         d_file_close_stream(file);
     }
 
-    correct = (content != NULL) &&
-              (size == expect) &&
+    correct = (content != NULL)  &&
+              (size == expect)   &&
               (memcmp(content, D_FS_TEST_CONTENT, expect) == 0);
     D_FS_CHECK(_suite, correct);
 
@@ -513,8 +513,8 @@ void d_internal_tests_fs_io_fread_all_stream(
     }
 
     D_FS_CHECK(_suite,
-               (content != NULL) &&
-               (size == 6) &&
+               (content != NULL)  &&
+               (size == 6)        &&
                (memcmp(content, "abcdef", 6) == 0));
 
     if (content)
@@ -602,8 +602,8 @@ void d_internal_tests_fs_io_fwrite_all(
     read_back = (char*)d_file_read_all(path, &size);
     D_FS_CHECK(_suite, rc == 0);
     D_FS_CHECK(_suite,
-               (read_back != NULL) &&
-               (size == 13) &&
+               (read_back != NULL)  &&
+               (size == 13)         &&
                (memcmp(read_back, "first content", 13) == 0));
 
     if (read_back)
@@ -616,8 +616,8 @@ void d_internal_tests_fs_io_fwrite_all(
     read_back = (char*)d_file_read_all(path, &size);
     D_FS_CHECK(_suite, rc == 0);
     D_FS_CHECK(_suite,
-               (read_back != NULL) &&
-               (size == 3) &&
+               (read_back != NULL)  &&
+               (size == 3)          &&
                (memcmp(read_back, "new", 3) == 0));
 
     if (read_back)
@@ -698,8 +698,8 @@ void d_internal_tests_fs_io_fappend_all(
     read_back = (char*)d_file_read_all(path, &size);
     D_FS_CHECK(_suite, rc == 0);
     D_FS_CHECK(_suite,
-               (read_back != NULL) &&
-               (size == 11) &&
+               (read_back != NULL)  &&
+               (size == 11)         &&
                (memcmp(read_back, "Hello World", 11) == 0));
 
     if (read_back)

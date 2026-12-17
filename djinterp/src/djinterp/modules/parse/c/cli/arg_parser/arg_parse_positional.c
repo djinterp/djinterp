@@ -58,9 +58,9 @@ d_arg_internal_parse_open(
     // a required positional short of its minimum
     if (_required)
     {
-        return ( (d_arg_option_is_positional(_option))               &&
+        return ( (d_arg_option_is_positional(_option))           &&
                  (d_arg_option_has_flag(_option,
-                                        D_ARG_OPTION_REQUIRED))      &&
+                                        D_ARG_OPTION_REQUIRED))  &&
                  (count < d_arg_option_items_expected_min(_option)) );
     }
 
@@ -413,8 +413,8 @@ d_arg_internal_parse_parent_takes(
                                        true,
                                        false);
 
-    return ( (found != NULL)                                  &&
-             (found->parent != NULL)                          &&
+    return ( (found != NULL)          &&
+             (found->parent != NULL)  &&
              (d_arg_internal_parse_below_max(found->parent)) );
 }
 

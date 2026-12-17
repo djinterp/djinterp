@@ -187,8 +187,8 @@ d_tests_circular_array_to_linear_array(
             result &= D_TEST_CHECK_MSG(
                           _suite,
                           "to_linear_wraparound_order",
-                          ( (linear[0] == 20) &&
-                            (linear[1] == 30) &&
+                          ( (linear[0] == 20)  &&
+                            (linear[1] == 30)  &&
                             (linear[2] == 40) ),
                           "Linear array should preserve logical order");
 
@@ -270,8 +270,8 @@ d_tests_circular_array_copy_to(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "copy_to_data",
-                                   ( (dest[0] == 10) &&
-                                     (dest[1] == 20) &&
+                                   ( (dest[0] == 10)  &&
+                                     (dest[1] == 20)  &&
                                      (dest[2] == 30) ),
                                    "Destination should have correct data");
 
@@ -681,8 +681,8 @@ d_tests_circular_array_free_deep(
     heap_values[1] = malloc(sizeof(int));
     heap_values[2] = malloc(sizeof(int));
 
-    if ( (heap_values[0]) &&
-         (heap_values[1]) &&
+    if ( (heap_values[0])  &&
+         (heap_values[1])  &&
          (heap_values[2]) )
     {
         *(int*)heap_values[0] = 100;

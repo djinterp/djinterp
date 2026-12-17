@@ -198,10 +198,10 @@ d_tests_commonmark_event_is(
 
     const struct dj_parse_commonmark_event* e = &_run->events[_at];
 
-    return ( (e->kind == (uint8_t)_kind)    &&
-             (e->node == (uint8_t)_node)    &&
-             (e->span.line == _line)        &&
-             (e->span.column == _column)    &&
+    return ( (e->kind == (uint8_t)_kind)  &&
+             (e->node == (uint8_t)_node)  &&
+             (e->span.line == _line)      &&
+             (e->span.column == _column)  &&
              (e->span.length == _length) );
 }
 
@@ -324,9 +324,9 @@ d_tests_commonmark_example_next(
         _example->lines += 1u;
 
         // the opening fence names an example; the closing one ends it
-        if ( (part == 0)     &&
-             (fenced)        &&
-             (length >= 40u) &&
+        if ( (part == 0)      &&
+             (fenced)         &&
+             (length >= 40u)  &&
              (memcmp(line + 32u,
                      " example",
                      8u) == 0) )
@@ -342,8 +342,8 @@ d_tests_commonmark_example_next(
 
             return true;
         }
-        else if ( (part == 1)      &&
-                  (line[0] == '.') &&
+        else if ( (part == 1)       &&
+                  (line[0] == '.')  &&
                   ( (length == 1u) ||
                     ( (length == 2u) &&
                       (line[1] == '\r') ) ) )
@@ -552,11 +552,11 @@ d_internal_href(
 
         // the characters that stand as they are
         if ( ( (c >= 'a') &&
-               (c <= 'z') ) ||
+               (c <= 'z') )  ||
              ( (c >= 'A') &&
-               (c <= 'Z') ) ||
+               (c <= 'Z') )  ||
              ( (c >= '0') &&
-               (c <= '9') ) ||
+               (c <= '9') )  ||
              ( (c != 0u) &&
                (strchr("-_.+!*(),%#@?=;:/$~",
                        c) != NULL) ) )
@@ -754,8 +754,8 @@ d_internal_html_block(
                 size_t n = 0u;
 
                 // the info string's first word
-                while ( (n < _e->info_size)  &&
-                        (_e->info[n] != ' ') &&
+                while ( (n < _e->info_size)   &&
+                        (_e->info[n] != ' ')  &&
                         (_e->info[n] != '\t') )
                 {
                     n += 1u;
@@ -876,8 +876,8 @@ d_internal_html_inline(
     if (*_plain > 0u)
     {
         // text, code and raw HTML as text
-        if ( (_e->node == (uint8_t)D_PARSE_COMMONMARK_NODE_TEXT) ||
-             (_e->node == (uint8_t)D_PARSE_COMMONMARK_NODE_CODE) ||
+        if ( (_e->node == (uint8_t)D_PARSE_COMMONMARK_NODE_TEXT)  ||
+             (_e->node == (uint8_t)D_PARSE_COMMONMARK_NODE_CODE)  ||
              (_e->node == (uint8_t)D_PARSE_COMMONMARK_NODE_HTML_INLINE) )
         {
             d_internal_escape(_out,
@@ -1097,22 +1097,22 @@ d_internal_node_is(
                                                                _index,
                                                                &info_size);
 
-    return ( (_e->kind == (uint8_t)_kind)    &&
-             (_e->node == n->type)           &&
-             (_e->flags == n->flags)         &&
-             (_e->level == n->level)         &&
-             (_e->marker == n->marker)       &&
-             (_e->start == n->start)         &&
-             (_e->depth == _depth)           &&
+    return ( (_e->kind == (uint8_t)_kind)     &&
+             (_e->node == n->type)            &&
+             (_e->flags == n->flags)          &&
+             (_e->level == n->level)          &&
+             (_e->marker == n->marker)        &&
+             (_e->start == n->start)          &&
+             (_e->depth == _depth)            &&
              (memcmp(&_e->span,
                      &n->span,
-                     sizeof(_e->span)) == 0) &&
-             (_e->size == size)              &&
+                     sizeof(_e->span)) == 0)  &&
+             (_e->size == size)               &&
              ( (size == 0u) ||
                (memcmp(_e->text,
                        text,
-                       size) == 0) )         &&
-             (_e->info_size == info_size)    &&
+                       size) == 0) )          &&
+             (_e->info_size == info_size)     &&
              ( (info_size == 0u) ||
                (memcmp(_e->info,
                        info,

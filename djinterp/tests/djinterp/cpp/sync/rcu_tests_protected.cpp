@@ -213,8 +213,8 @@ bool tests_protected_read_guard_moves_but_does_not_copy()
     typedef DRcuProtected<int>::DRcuReadGuard guard_type;
 
     D_CONSTEXPR bool traits =
-        ( !std::is_copy_constructible<guard_type>::value &&
-          !std::is_copy_assignable<guard_type>::value &&
+        ( !std::is_copy_constructible<guard_type>::value  &&
+          !std::is_copy_assignable<guard_type>::value     &&
           std::is_move_constructible<guard_type>::value );
 
     // a first chunk of one slot: a scan runs at every second retire

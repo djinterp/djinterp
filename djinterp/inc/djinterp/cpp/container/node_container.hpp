@@ -548,7 +548,7 @@ public:
     //   Only participates if the ownership policy supports copying.
     template<typename Dummy = void,
              std::enable_if_t<
-                 OwnershipPolicy::copyable &&
+                 OwnershipPolicy::copyable  &&
                  std::is_void<Dummy>::value,
                  int> = 0>
     D_CONSTEXPR
@@ -588,7 +588,7 @@ public:
     //   assignment: copy. Only participates if copyable.
     template<typename Dummy = void,
              std::enable_if_t<
-                 OwnershipPolicy::copyable &&
+                 OwnershipPolicy::copyable  &&
                  std::is_void<Dummy>::value,
                  int> = 0>
     D_CONSTEXPR

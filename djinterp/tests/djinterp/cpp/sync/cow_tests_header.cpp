@@ -62,9 +62,9 @@ tests_header_is_idempotent
 bool tests_header_is_idempotent()
 {
     const bool intact =
-        ( (sizeof(DCowPtr<int>) > 0)                        &&
-          (sizeof(DImmutableSnapshot<int>) > 0)             &&
-          (sizeof(DCowState<int>) > 0)                      &&
+        ( (sizeof(DCowPtr<int>) > 0)             &&
+          (sizeof(DImmutableSnapshot<int>) > 0)  &&
+          (sizeof(DCowState<int>) > 0)           &&
           (sizeof(internal::DCowControlBlock<int>) > 0) );
 
     return intact;
@@ -137,13 +137,13 @@ bool tests_header_pulls_its_dependencies()
 
     // the types those headers carry, named through cow.hpp alone
     const bool types_are_nameable =
-        ( (sizeof(DNullLockPolicy) > 0)      &&
-          (sizeof(DExclusiveLockPolicy) > 0) &&
-          (sizeof(DAtomicVersion) > 0)       &&
+        ( (sizeof(DNullLockPolicy) > 0)       &&
+          (sizeof(DExclusiveLockPolicy) > 0)  &&
+          (sizeof(DAtomicVersion) > 0)        &&
           (sizeof(DCowStrategyTag) > 0) );
 
-    return ( has_lock_policy    &&
-             has_tags           &&
+    return ( has_lock_policy  &&
+             has_tags         &&
              types_are_nameable );
 }
 
@@ -190,8 +190,8 @@ bool tests_header_gates_are_commented_out()
 
     // and everything behind the (absent) gate is here regardless
     const bool the_types_are_present =
-        ( (sizeof(DCowPtr<int>) > 0)            &&
-          (sizeof(DImmutableSnapshot<int>) > 0) &&
+        ( (sizeof(DCowPtr<int>) > 0)             &&
+          (sizeof(DImmutableSnapshot<int>) > 0)  &&
           (sizeof(DCowState<int>) > 0) );
 
     return (gate_would_be_on && the_types_are_present);
@@ -213,8 +213,8 @@ bool tests_header_provides_the_std_facilities()
     const std::uint64_t version_type_is_here = 1;
 
     const bool nameable =
-        ( (sizeof(std::uint64_t) == 8)   &&
-          (sizeof(std::mutex) > 0)       &&
+        ( (sizeof(std::uint64_t) == 8)  &&
+          (sizeof(std::mutex) > 0)      &&
           (version_type_is_here == 1) );
 
     // <atomic> too - the refcount and the version stamp are built on it
@@ -241,9 +241,9 @@ tests_entities_live_in_the_djinterp_namespace
 bool tests_entities_live_in_the_djinterp_namespace()
 {
     D_CONSTEXPR bool public_types_are_flat =
-        ( std::is_same<DCowPtr<int>, ::djinterp::DCowPtr<int>>::value &&
+        ( std::is_same<DCowPtr<int>, ::djinterp::DCowPtr<int>>::value  &&
           std::is_same<DImmutableSnapshot<int>,
-                       ::djinterp::DImmutableSnapshot<int>>::value    &&
+                       ::djinterp::DImmutableSnapshot<int>>::value     &&
           std::is_same<DCowState<int>, ::djinterp::DCowState<int>>::value );
 
     D_CONSTEXPR bool the_block_is_internal =
@@ -276,9 +276,9 @@ tests_header_defines_no_stray_macros
 */
 bool tests_header_defines_no_stray_macros()
 {
-#if ( defined(cow_ptr)            || \
-      defined(immutable_snapshot) || \
-      defined(cow_state)          || \
+#if ( defined(cow_ptr)             || \
+      defined(immutable_snapshot)  || \
+      defined(cow_state)           || \
       defined(cow_control_block) )
     const bool names_are_types = false;
 #else

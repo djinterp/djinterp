@@ -965,8 +965,8 @@ public:
         DFileNodeId _descendant
     ) const
     {
-        if (_ancestor   == null_file_node ||
-            _descendant == null_file_node ||
+        if (_ancestor   == null_file_node  ||
+            _descendant == null_file_node  ||
             _ancestor   == _descendant)
         {
             return false;

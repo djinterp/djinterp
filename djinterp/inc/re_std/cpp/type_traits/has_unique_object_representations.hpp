@@ -71,9 +71,9 @@ TABLE OF CONTENTS
         #else
             #define RE_STD_HAS_HAS_UNIQUE_OBJECT_REPRESENTATIONS  0
         #endif
-    #elif ( defined(RE_STD_COMPILER_GCC)   ||                                  \
-            defined(RE_STD_COMPILER_CLANG) ||                                  \
-            defined(RE_STD_COMPILER_MSVC)  ||                                  \
+    #elif ( defined(RE_STD_COMPILER_GCC)    ||                                 \
+            defined(RE_STD_COMPILER_CLANG)  ||                                 \
+            defined(RE_STD_COMPILER_MSVC)   ||                                 \
             defined(RE_STD_COMPILER_INTEL) )
         #define RE_STD_HAS_HAS_UNIQUE_OBJECT_REPRESENTATIONS      1
     #else

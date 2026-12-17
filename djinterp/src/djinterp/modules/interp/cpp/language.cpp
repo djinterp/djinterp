@@ -158,8 +158,8 @@ const std::string& DScript::word(
         d_parse_expr_term_node(&m_held->term,
                                _node);
 
-    return ( (node != nullptr)                      &&
-             (node->kind == D_PARSE_EXPR_NODE_LEAF) &&
+    return ( (node != nullptr)                       &&
+             (node->kind == D_PARSE_EXPR_NODE_LEAF)  &&
              (node->first < m_held->tokens.size()) )
            ? m_held->tokens[node->first].text
            : none;
@@ -274,8 +274,8 @@ is_number(
     std::size_t digits = 0u;
 
     // the whole part's digits
-    while ( (at < _word.size()) &&
-            (_word[at] >= '0')  &&
+    while ( (at < _word.size())  &&
+            (_word[at] >= '0')   &&
             (_word[at] <= '9') )
     {
         ++at;
@@ -283,16 +283,16 @@ is_number(
     }
 
     // a '.' with a digit after it: the fraction
-    if ( (digits > 0u)            &&
-         (at + 1u < _word.size()) &&
+    if ( (digits > 0u)             &&
+         (at + 1u < _word.size())  &&
          (_word[at] == '.') )
     {
         digits = 0u;
         ++at;
 
         // the fraction's digits
-        while ( (at < _word.size()) &&
-                (_word[at] >= '0')  &&
+        while ( (at < _word.size())  &&
+                (_word[at] >= '0')   &&
                 (_word[at] <= '9') )
         {
             ++at;
@@ -369,15 +369,15 @@ is_meta(
     char _c
 )
 {
-    return ( (_c == ' ')  ||
-             (_c == '\t') ||
-             (_c == '\r') ||
-             (_c == '\n') ||
-             (_c == ';')  ||
-             (_c == '|')  ||
-             (_c == '(')  ||
-             (_c == ')')  ||
-             (_c == '{')  ||
+    return ( (_c == ' ')   ||
+             (_c == '\t')  ||
+             (_c == '\r')  ||
+             (_c == '\n')  ||
+             (_c == ';')   ||
+             (_c == '|')   ||
+             (_c == '(')   ||
+             (_c == ')')   ||
+             (_c == '{')   ||
              (_c == '}') );
 }
 
@@ -411,9 +411,9 @@ lex_quoted(
             (_text[at] != quote) )
     {
         // in double quotes, an escaped quote or backslash: the character
-        if ( (quote == '"')           &&
-             (_text[at] == '\\')      &&
-             (at + 1u < _text.size()) &&
+        if ( (quote == '"')            &&
+             (_text[at] == '\\')       &&
+             (at + 1u < _text.size())  &&
              ( (_text[at + 1u] == '"') ||
                (_text[at + 1u] == '\\') ) )
         {
@@ -489,8 +489,8 @@ lex_word(
         _word += _text[at++];
     }
 
-    *_string = ( (*_quoted) &&
-                 (!bare)    &&
+    *_string = ( (*_quoted)  &&
+                 (!bare)     &&
                  (parts == 1u) );
 
     return at;
@@ -523,8 +523,8 @@ lex_line(
         const char c = _text[at];
 
         // a blank: passed over, noted
-        if ( (c == ' ')  ||
-             (c == '\t') ||
+        if ( (c == ' ')   ||
+             (c == '\t')  ||
              (c == '\r') )
         {
             space = true;
@@ -637,17 +637,17 @@ tidy(
         const DTokenClass next = (i + 1u < _tokens.size())
                                  ? _tokens[i + 1u].cls
                                  : token_end;
-        const bool        lead = ( (last == token_end)       ||
-                                   (last == token_lparen)    ||
-                                   (last == token_bar)       ||
-                                   (last == token_and)       ||
-                                   (last == token_or)        ||
-                                   (last == token_not)       ||
+        const bool        lead = ( (last == token_end)        ||
+                                   (last == token_lparen)     ||
+                                   (last == token_bar)        ||
+                                   (last == token_and)        ||
+                                   (last == token_or)         ||
+                                   (last == token_not)        ||
                                    ( (last >= token_eq) &&
-                                     (last <= token_match) ) ||
+                                     (last <= token_match) )  ||
                                    (is_separator(last)) );
-        const bool        tail = ( (next == token_end)    ||
-                                   (next == token_rparen) ||
+        const bool        tail = ( (next == token_end)     ||
+                                   (next == token_rparen)  ||
                                    (next == token_newline) );
 
         // a newline at either end, or a `;` before a `)`: dropped
@@ -716,8 +716,8 @@ take_command(
                                D_PARSE_EXPR_OPERATOR,
                                0u,
                                &next) > 0) &&
-            ( (next.cls == (re_std::uint32_t)token_word)   ||
-              (next.cls == (re_std::uint32_t)token_number) ||
+            ( (next.cls == (re_std::uint32_t)token_word)    ||
+              (next.cls == (re_std::uint32_t)token_number)  ||
               (next.cls == (re_std::uint32_t)token_string) ) )
     {
         (void)d_parse_expr_take(_parser,
@@ -786,42 +786,42 @@ define_operators(
                                      10,
                                      D_PARSE_EXPR_ASSOC_LEFT,
                                      D_PARSE_EXPR_OP_FLATTEN,
-                                     ";"))        &&
+                                     ";"))         &&
              (d_parse_expr_define_op(_s,
                                      op_pipe,
                                      D_PARSE_EXPR_FORM_INFIX,
                                      20,
                                      D_PARSE_EXPR_ASSOC_LEFT,
                                      D_PARSE_EXPR_OP_FLATTEN,
-                                     "|"))        &&
+                                     "|"))         &&
              (d_parse_expr_define_op(_s,
                                      op_cmd,
                                      D_PARSE_EXPR_FORM_INFIX,
                                      90,
                                      D_PARSE_EXPR_ASSOC_LEFT,
                                      D_PARSE_EXPR_OP_FLATTEN,
-                                     ""))         &&
+                                     ""))          &&
              (d_parse_expr_define_mixfix(_s,
                                          op_group,
                                          0,
                                          0u,
                                          D_PARSE_EXPR_OP_TRANSPARENT,
-                                         &group)) &&
+                                         &group))  &&
              (d_parse_expr_define_token(_s,
                                         token_semi,
                                         D_PARSE_EXPR_OPERATOR,
                                         op_seq,
-                                        0u))      &&
+                                        0u))       &&
              (d_parse_expr_define_token(_s,
                                         token_newline,
                                         D_PARSE_EXPR_OPERATOR,
                                         op_seq,
-                                        0u))      &&
+                                        0u))       &&
              (d_parse_expr_define_token(_s,
                                         token_bar,
                                         D_PARSE_EXPR_OPERATOR,
                                         op_pipe,
-                                        0u))      &&
+                                        0u))       &&
              (d_parse_expr_define_token(_s,
                                         token_lparen,
                                         D_PARSE_EXPR_OPERAND,
@@ -856,7 +856,7 @@ define_logic(
                                   D_PARSE_EXPR_ASSOC_LEFT,
                                   D_PARSE_EXPR_OP_FLATTEN |
                                   D_PARSE_EXPR_OP_WORD,
-                                  "or"))  &&
+                                  "or"))   &&
           (d_parse_expr_define_op(_s,
                                   op_and,
                                   D_PARSE_EXPR_FORM_INFIX,
@@ -864,32 +864,32 @@ define_logic(
                                   D_PARSE_EXPR_ASSOC_LEFT,
                                   D_PARSE_EXPR_OP_FLATTEN |
                                   D_PARSE_EXPR_OP_WORD,
-                                  "and")) &&
+                                  "and"))  &&
           (d_parse_expr_define_op(_s,
                                   op_not,
                                   D_PARSE_EXPR_FORM_PREFIX,
                                   50,
                                   D_PARSE_EXPR_ASSOC_RIGHT,
                                   D_PARSE_EXPR_OP_WORD,
-                                  "not")) &&
+                                  "not"))  &&
           (d_parse_expr_define_token(_s,
                                      token_or,
                                      D_PARSE_EXPR_OPERATOR,
                                      op_or,
-                                     0u)) &&
+                                     0u))  &&
           (d_parse_expr_define_token(_s,
                                      token_and,
                                      D_PARSE_EXPR_OPERATOR,
                                      op_and,
-                                     0u)) &&
+                                     0u))  &&
           (d_parse_expr_define_token(_s,
                                      token_not,
                                      D_PARSE_EXPR_OPERAND,
                                      op_not,
-                                     0u)) &&
+                                     0u))  &&
           (d_parse_expr_define_atom(_s,
                                     token_number,
-                                    0u))  &&
+                                    0u))   &&
           (d_parse_expr_define_atom(_s,
                                     token_string,
                                     0u)) );
@@ -946,10 +946,10 @@ signature()
             command.custom   = take_command;
 
             d_parse_expr_signature_init_heap(&table);
-            ok = ( (define_operators(&table))           &&
-                   (define_logic(&table))               &&
+            ok = ( (define_operators(&table))            &&
+                   (define_logic(&table))                &&
                    (d_parse_expr_define_role(&table,
-                                             &command)) &&
+                                             &command))  &&
                    (d_parse_expr_signature_seal(&table,
                                                 nullptr)) );
         }

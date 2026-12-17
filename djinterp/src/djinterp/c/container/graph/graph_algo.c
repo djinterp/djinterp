@@ -103,8 +103,8 @@ d_graph_internal_partition_new(
     partition->sizes      = NULL;
 
     // every array, or none
-    if ( (!partition->component)  ||
-         (!partition->generation) ||
+    if ( (!partition->component)   ||
+         (!partition->generation)  ||
          (!partition->order) )
     {
         d_graph_partition_free(partition);
@@ -836,9 +836,9 @@ d_graph_strong_components(
             bound * sizeof(struct dj_graph_tarjan_frame));
 
     // every array the search needs, or the partition goes too
-    if ( (!number) ||
-         (!low)    ||
-         (!stack)  ||
+    if ( (!number)  ||
+         (!low)     ||
+         (!stack)   ||
          (!frames) )
     {
         status = d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
@@ -939,9 +939,9 @@ d_graph_partition_of(
     }
 
     // only a vertex the graph had then has a component
-    if ( ((size_t)_vertex.index >= _partition->bound)                  ||
-         (_partition->component[_vertex.index] == D_INTERNAL_GRAPH_NIL) ||
-         (_partition->generation[_vertex.index] != _vertex.generation) ||
+    if ( ((size_t)_vertex.index >= _partition->bound)                    ||
+         (_partition->component[_vertex.index] == D_INTERNAL_GRAPH_NIL)  ||
+         (_partition->generation[_vertex.index] != _vertex.generation)   ||
          (_vertex.generation == 0u) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO);

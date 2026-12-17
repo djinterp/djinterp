@@ -105,14 +105,14 @@ d_tests_scan(void)
                 sizeof(part) - 1u);
 
     d_tests_check(( (d_xml_next(&xml,
-                                &token))        &&
-                    (token.kind == D_XML_OTHER) &&
-                    (token.start == 0u)         &&
+                                &token))         &&
+                    (token.kind == D_XML_OTHER)  &&
+                    (token.start == 0u)          &&
                     (token.end == 21u) ),
                   "the declaration is other, and spans itself");
     d_tests_check(( (d_xml_next(&xml,
-                                &token))       &&
-                    (token.kind == D_XML_TEXT) &&
+                                &token))        &&
+                    (token.kind == D_XML_TEXT)  &&
                     (d_tests_same(token.text,
                                   token.text_length,
                                   "\n")) ),
@@ -122,10 +122,10 @@ d_tests_scan(void)
                     (token.kind == D_XML_OTHER) ),
                   "a comment is other");
     d_tests_check(( (d_xml_next(&xml,
-                                &token))        &&
-                    (token.kind == D_XML_START) &&
+                                &token))         &&
+                    (token.kind == D_XML_START)  &&
                     (d_xml_is(&token,
-                              "sld"))           &&
+                              "sld"))            &&
                     (d_tests_same(token.name,
                                   token.name_length,
                                   "sld")) ),
@@ -152,8 +152,8 @@ d_tests_scan(void)
                                    &length),
                   "...and a name's prefix is not the name");
     d_tests_check(( (d_xml_next(&xml,
-                                &token))        &&
-                    (token.kind == D_XML_EMPTY) &&
+                                &token))         &&
+                    (token.kind == D_XML_EMPTY)  &&
                     (d_xml_is(&token,
                               "media")) ),
                   "an empty-element tag");
@@ -173,33 +173,33 @@ d_tests_scan(void)
     d_tests_check(d_xml_attribute(&token,
                                   "md5Checksum",
                                   &value,
-                                  &length) &&
+                                  &length)  &&
                   d_tests_same(value,
                                length,
-                               "ab12") &&
+                               "ab12")      &&
                   (part[(size_t)(value - part) + length] == '"'),
                   "...and a value points into the buffer");
     d_tests_check(( (d_xml_next(&xml,
-                                &token))        &&
-                    (token.kind == D_XML_START) &&
+                                &token))         &&
+                    (token.kind == D_XML_START)  &&
                     (d_xml_is(&token,
-                              "txt"))           &&
+                              "txt"))            &&
                     (!d_xml_is(&token,
-                               "p:txt"))        &&
+                               "p:txt"))         &&
                     (!d_xml_is(&token,
                                "tx")) ),
                   "a prefixed element matches its local name only");
     d_tests_check(( (d_xml_next(&xml,
-                                &token))                  &&
-                    (token.kind == D_XML_TEXT)            &&
-                    (!token.cdata)                        &&
+                                &token))        &&
+                    (token.kind == D_XML_TEXT)  &&
+                    (!token.cdata)              &&
                     (d_tests_same(token.text,
                                   token.text_length,
                                   "caf&#233; &lt;b&gt;")) ),
                   "text keeps its references");
     d_tests_check(( (d_xml_next(&xml,
-                                &token))        &&
-                    (token.kind == D_XML_CLOSE) &&
+                                &token))         &&
+                    (token.kind == D_XML_CLOSE)  &&
                     (d_xml_is(&token,
                               "txt")) ),
                   "an end tag");
@@ -212,10 +212,10 @@ d_tests_scan(void)
                                   "a<b>&amp;")) ),
                   "CDATA is text as it stands");
     d_tests_check(( (d_xml_next(&xml,
-                                &token))               &&
-                    (token.kind == D_XML_CLOSE)        &&
+                                &token))         &&
+                    (token.kind == D_XML_CLOSE)  &&
                     (d_xml_is(&token,
-                              "sld"))                  &&
+                              "sld"))            &&
                     (token.end == (sizeof(part) - 1u)) ),
                   "the root closes at the buffer's end");
     d_tests_check(( (!d_xml_next(&xml,
@@ -233,19 +233,19 @@ d_tests_scan(void)
                 quoted,
                 sizeof(quoted) - 1u);
     d_tests_check(( (d_xml_next(&xml,
-                                &token))        &&
-                    (token.kind == D_XML_EMPTY) &&
+                                &token))         &&
+                    (token.kind == D_XML_EMPTY)  &&
                     (d_xml_attribute(&token,
                                      "title",
                                      &value,
-                                     &length))  &&
+                                     &length))   &&
                     (d_tests_same(value,
                                   length,
-                                  "x > y"))     &&
+                                  "x > y"))      &&
                     (d_xml_attribute(&token,
                                      "b",
                                      &value,
-                                     &length))  &&
+                                     &length))   &&
                     (d_tests_same(value,
                                   length,
                                   "\"")) ),
@@ -257,11 +257,11 @@ d_tests_scan(void)
                 bare,
                 sizeof(bare) - 1u);
     d_tests_check(( (d_xml_next(&xml,
-                                &token))            &&
-                    (token.kind == D_XML_EMPTY)     &&
+                                &token))         &&
+                    (token.kind == D_XML_EMPTY)  &&
                     (d_tests_same(token.name,
                                   token.name_length,
-                                  "a"))             &&
+                                  "a"))          &&
                     (token.attributes_length == 0u) ),
                   "an empty element without attributes");
 
@@ -304,12 +304,12 @@ d_tests_errors(void)
                     strlen(broken[at]));
 
         // each is an error at once, and the next call says so again
-        all = ( (all)                       &&
+        all = ( (all)                        &&
                 (!d_xml_next(&xml,
-                             &token))       &&
-                (token.kind == D_XML_ERROR) &&
+                             &token))        &&
+                (token.kind == D_XML_ERROR)  &&
                 (!d_xml_next(&xml,
-                             &token))       &&
+                             &token))        &&
                 (token.kind == D_XML_ERROR) );
     }
 
@@ -337,11 +337,11 @@ d_tests_errors(void)
                 unquoted,
                 sizeof(unquoted) - 1u);
     d_tests_check(d_xml_next(&xml,
-                             &token) &&
+                             &token)           &&
                   (!d_xml_attribute(&token,
                                     "x",
                                     &value,
-                                    &length)) &&
+                                    &length))  &&
                   (!d_xml_attribute(&token,
                                     "y",
                                     &value,

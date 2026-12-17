@@ -129,8 +129,8 @@ tests_merge_sort_merge_runs_empty_runs()
                     2,
                     2,
                     2);
-    result.check( (dst[0] == -1) &&
-                  (dst[1] == -1) &&
+    result.check( (dst[0] == -1)  &&
+                  (dst[1] == -1)  &&
                   (dst[2] == -1) );
 
     //   And a span is exactly that: a merge of [1, 2) and [2, 3) leaves the
@@ -142,8 +142,8 @@ tests_merge_sort_merge_runs_empty_runs()
                     1,
                     2,
                     3);
-    result.check( (dst[0] == -1) &&
-                  (dst[1] == 7)  &&
+    result.check( (dst[0] == -1)  &&
+                  (dst[1] == 7)   &&
                   (dst[2] == 9) );
 
     return result.ok();

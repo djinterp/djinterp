@@ -336,8 +336,8 @@ d_tests_min_enum_map_merge(
                                                                 1)) &&
                        d_container_yes(d_min_enum_map_contains(dest,
                                                                2));
-        test_no_overlap = ( (result) &&
-                            (count_ok) &&
+        test_no_overlap = ( (result)    &&
+                            (count_ok)  &&
                             (has_both) );
     }
     else
@@ -430,13 +430,13 @@ d_tests_min_enum_map_merge(
                                                      false));
 
         test_sorted_after_merge = false;
-        if ( (result) &&
-             (dest->entries) &&
+        if ( (result)         &&
+             (dest->entries)  &&
              (dest->count == 4) )
         {
-            test_sorted_after_merge = (dest->entries[0].key == 10) &&
-                                      (dest->entries[1].key == 20) &&
-                                      (dest->entries[2].key == 30) &&
+            test_sorted_after_merge = (dest->entries[0].key == 10)  &&
+                                      (dest->entries[1].key == 20)  &&
+                                      (dest->entries[2].key == 30)  &&
                                       (dest->entries[3].key == 40);
         }
     }
@@ -626,8 +626,8 @@ d_tests_min_enum_map_ordering(
                            10,
                            val);
 
-        test_insert_order = ( (map->entries[0].key == 10) &&
-                              (map->entries[1].key == 20) &&
+        test_insert_order = ( (map->entries[0].key == 10)  &&
+                              (map->entries[1].key == 20)  &&
                               (map->entries[2].key == 30) );
     }
     else
@@ -668,8 +668,8 @@ d_tests_min_enum_map_ordering(
                            500,
                            val);
 
-        test_sparse_keys = ( (map->entries[0].key == 1)   &&
-                             (map->entries[1].key == 500) &&
+        test_sparse_keys = ( (map->entries[0].key == 1)    &&
+                             (map->entries[1].key == 500)  &&
                              (map->entries[2].key == 1000) );
     }
     else
@@ -693,8 +693,8 @@ d_tests_min_enum_map_ordering(
                            10,
                            val);
 
-        test_negative_keys = ( (map->entries[0].key == -10) &&
-                               (map->entries[1].key == 0)   &&
+        test_negative_keys = ( (map->entries[0].key == -10)  &&
+                               (map->entries[1].key == 0)    &&
                                (map->entries[2].key == 10) );
     }
     else
@@ -866,10 +866,10 @@ d_tests_min_enum_map_edge_cases(
                            0,
                            val);
 
-        test_extreme_keys = ( (d_min_enum_map_count(map) == 3) &&
+        test_extreme_keys = ( (d_min_enum_map_count(map) == 3)               &&
                               (d_container_yes(d_min_enum_map_contains(map,
                                                                        INT_MIN +
-                                                                       1))) &&
+                                                                       1)))  &&
                               (d_container_yes(d_min_enum_map_contains(
                                                    map,
                                                    INT_MAX))) );

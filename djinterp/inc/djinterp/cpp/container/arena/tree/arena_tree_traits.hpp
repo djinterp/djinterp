@@ -203,8 +203,8 @@ template<typename Type>
 struct is_arena_tree
 {
     static D_CONSTEXPR_VAR bool value =
-        ( is_arena<Type>::value        &&
-          has_root_method<Type>::value &&
+        ( is_arena<Type>::value         &&
+          has_root_method<Type>::value  &&
           has_has_root_method<Type>::value );
 };
 
@@ -339,10 +339,10 @@ struct is_fully_navigable
     using policy = internal::safe_link_policy_t<Type>;
 
     static D_CONSTEXPR_VAR bool value =
-        ( policy::has_first_child  &&
-          policy::has_last_child   &&
-          policy::has_next_sibling &&
-          policy::has_prev_sibling &&
+        ( policy::has_first_child   &&
+          policy::has_last_child    &&
+          policy::has_next_sibling  &&
+          policy::has_prev_sibling  &&
           policy::has_parent );
 };
 

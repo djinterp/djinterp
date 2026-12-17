@@ -367,11 +367,11 @@ d_sftp_read_attributes(
 
     struct dj_sftp_attributes record = { 0u, 0u, 0u, 0u, 0u, 0u, 0u };
     const bool                ok     =
-        ( (_attributes != NULL)                                  &&
+        ( (_attributes != NULL)                             &&
           (d_ssh_read_uint32(_reader,
-                             &record.flags))                     &&
+                             &record.flags))                &&
           ((record.flags & ~(ATTRIBUTE_FIELDS |
-                             D_SFTP_ATTR_EXTENDED)) == 0u)       &&
+                             D_SFTP_ATTR_EXTENDED)) == 0u)  &&
           (d_internal_read_fields(_reader,
                                   &record)) );
 
@@ -473,8 +473,8 @@ d_internal_file_type(
     uint32_t                         _type
 )
 {
-    return ( (_attributes != NULL)                                       &&
-             ((_attributes->flags & D_SFTP_ATTR_PERMISSIONS) != 0u)      &&
+    return ( (_attributes != NULL)                                   &&
+             ((_attributes->flags & D_SFTP_ATTR_PERMISSIONS) != 0u)  &&
              ((_attributes->permissions & FILE_TYPE_MASK) == _type) );
 }
 
@@ -552,9 +552,9 @@ d_sftp_packet_begin(
     *_out_mark = _writer->size;
 
     return ( (d_ssh_write_uint32(_writer,
-                                 0u))    &&
+                                 0u))   &&
              (d_ssh_write_byte(_writer,
-                               _type))   &&
+                               _type))  &&
              (d_ssh_write_uint32(_writer,
                                  _id)) );
 }
@@ -576,8 +576,8 @@ d_sftp_packet_end(
     }
 
     // a failed writer, or a mark with no packet after it
-    if ( (_writer->failed)                  ||
-         (_mark > _writer->size)            ||
+    if ( (_writer->failed)        ||
+         (_mark > _writer->size)  ||
          ((_writer->size - _mark) < 9u) )
     {
         _writer->failed = true;
@@ -712,8 +712,8 @@ d_sftp_read_status(
 )
 {
     // parameter validation
-    if ( (!_reader)   ||
-         (!_out_code) ||
+    if ( (!_reader)    ||
+         (!_out_code)  ||
          (!_out_message) )
     {
         return D_SFTP_ERROR_INVALID_ARGUMENT;
@@ -782,8 +782,8 @@ d_sftp_read_handle(
     // one string, no longer than the protocol allows, and nothing after it
     if ( (!d_ssh_read_string(_reader,
                              &bytes,
-                             &size))       ||
-         (!d_ssh_reader_done(_reader))     ||
+                             &size))    ||
+         (!d_ssh_reader_done(_reader))  ||
          (size > D_SFTP_HANDLE_MAX) )
     {
         return D_SFTP_ERROR_PROTOCOL;
@@ -863,10 +863,10 @@ d_sftp_read_name(
     // the two strings, then the attribute record
     if ( (!d_ssh_read_string(_reader,
                              &name,
-                             &name_length))           ||
+                             &name_length))  ||
          (!d_ssh_read_string(_reader,
                              &line,
-                             &line_length))           ||
+                             &line_length))  ||
          (!d_sftp_read_attributes(_reader,
                                   &_out->attributes)) )
     {
@@ -968,11 +968,11 @@ d_sftp_read_limits(
 
     // all four, in order
     if ( (!d_ssh_read_uint64(_reader,
-                             &limits.packet_length)) ||
+                             &limits.packet_length))  ||
          (!d_ssh_read_uint64(_reader,
-                             &limits.read_length))   ||
+                             &limits.read_length))    ||
          (!d_ssh_read_uint64(_reader,
-                             &limits.write_length))  ||
+                             &limits.write_length))   ||
          (!d_ssh_read_uint64(_reader,
                              &limits.open_handles)) )
     {

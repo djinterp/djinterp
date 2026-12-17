@@ -206,11 +206,11 @@ d_tests_cli_plugin_executable(void)
     char*      path   = NULL;
     const int  status = d_cli_executable_path("ignored",
                                               &path);
-    const bool whole  = ( (status == 0)  &&
-                          (path != NULL) &&
-                          ( (path[0] == '/')     ||
+    const bool whole  = ( (status == 0)   &&
+                          (path != NULL)  &&
+                          ( (path[0] == '/')      ||
                             ( (path[0] != '\0') &&
-                              (path[1] == ':') ) ||
+                              (path[1] == ':') )  ||
                             (path[0] == '\\') ) );
     bool       held   = D_TESTS_CLI_CHECK(( (whole) &&
                                             (d_file_is_regular(path) != 0) ),
@@ -735,26 +735,26 @@ d_internal_cli_load_case(
     // taken: the record, and the path kept
     if (status == D_ARG_OK)
     {
-        held = ( (held)                       &&
-                 (module.handle != NULL)      &&
-                 (module.plugin != NULL)      &&
-                 (module.plugin->run != NULL) &&
+        held = ( (held)                        &&
+                 (module.handle != NULL)       &&
+                 (module.plugin != NULL)       &&
+                 (module.plugin->run != NULL)  &&
                  (strcmp(module.plugin->program,
-                         "prog") == 0)        &&
+                         "prog") == 0)         &&
                  (strcmp(module.path,
-                         _path) == 0)         &&
+                         _path) == 0)          &&
                  (why.length == 0u) );
         d_cli_module_unload(&module);
-        held = ( (held)                  &&
-                 (module.handle == NULL) &&
-                 (module.plugin == NULL) &&
+        held = ( (held)                   &&
+                 (module.handle == NULL)  &&
+                 (module.plugin == NULL)  &&
                  (module.path == NULL) );
     }
     else
     {
-        held = ( (held)                  &&
-                 (module.handle == NULL) &&
-                 (module.path == NULL)   &&
+        held = ( (held)                   &&
+                 (module.handle == NULL)  &&
+                 (module.path == NULL)    &&
                  ( (_why != NULL)
                    ? d_internal_cli_holds(&why,
                                           _why)
@@ -1284,9 +1284,9 @@ d_internal_cli_probe_case(
     char* const          report = d_tests_cli_file_read("report.txt",
                                                         &length);
     bool                 held   =
-        D_TESTS_CLI_CHECK(( (ran)               &&
-                            (status == _status) &&
-                            (out.length == 0u)  &&
+        D_TESTS_CLI_CHECK(( (ran)                &&
+                            (status == _status)  &&
+                            (out.length == 0u)   &&
                             (err.length == 0u) ),
                           _tag,
                           "the probe's status, and nothing "
@@ -1349,13 +1349,13 @@ d_internal_cli_refused_case(
     }
 
     const size_t length = strlen(_first);
-    const bool   held   = ( (ran)                          &&
-                            (status == D_CLI_EXIT_TROUBLE) &&
-                            (out.length == 0u)             &&
-                            (err.length >= length)         &&
+    const bool   held   = ( (ran)                           &&
+                            (status == D_CLI_EXIT_TROUBLE)  &&
+                            (out.length == 0u)              &&
+                            (err.length >= length)          &&
                             (strncmp(err.data,
                                      _first,
-                                     length) == 0)         &&
+                                     length) == 0)          &&
                             ( (_notes == (size_t)-1) ||
                               (notes == _notes) ) );
 
@@ -1557,11 +1557,11 @@ d_internal_cli_kit_case(
     char* const stderr_text = d_tests_cli_file_read("kit.err",
                                                     &said);
     bool        held        =
-        D_TESTS_CLI_CHECK(( (saved_1 >= 0)      &&
-                            (saved_2 >= 0)      &&
-                            (ran)               &&
-                            (status == _status) &&
-                            (out.length == 0u)  &&
+        D_TESTS_CLI_CHECK(( (saved_1 >= 0)       &&
+                            (saved_2 >= 0)       &&
+                            (ran)                &&
+                            (status == _status)  &&
+                            (out.length == 0u)   &&
                             (err.length == 0u) ),
                           _tag,
                           "the module's status, and nothing from "
@@ -2073,10 +2073,10 @@ d_tests_cli_plugin_version(void)
                                 &out,
                                 &err);
 
-    held = D_TESTS_CLI_CHECK(( (held)                               &&
-                               (status == D_CLI_EXIT_OK)            &&
+    held = D_TESTS_CLI_CHECK(( (held)                                &&
+                               (status == D_CLI_EXIT_OK)             &&
                                (d_internal_cli_holds(&out,
-                                                     "prog 1.2\n")) &&
+                                                     "prog 1.2\n"))  &&
                                (err.length == 0u) ),
                              "P01",
                              "the version's line alone");
@@ -2091,8 +2091,8 @@ d_tests_cli_plugin_version(void)
                                        d_internal_cli_make_host,
                                        &status,
                                        &out,
-                                       &err))               &&
-                                  (status == D_CLI_EXIT_OK) &&
+                                       &err))                &&
+                                  (status == D_CLI_EXIT_OK)  &&
                                   (err.length == 0u) ),
                                 "P02",
                                 "the build, and nothing on the error "
@@ -2160,8 +2160,8 @@ d_internal_cli_module_with(
     int                       exit_status = 0;
 
     // made: parsed
-    if ( (status == D_ARG_OK) &&
-         (_line != NULL)      &&
+    if ( (status == D_ARG_OK)  &&
+         (_line != NULL)       &&
          (d_tests_cli_split(_line,
                             &words)) )
     {
@@ -2357,8 +2357,8 @@ d_internal_cli_module_styles(
                ( (d_internal_cli_module_reading(&host,
                                                 0u,
                                                 &flags,
-                                                &reading) == D_ARG_OK) &&
-                 (flags == D_CLI_PROGRAM_RESPONSE_FILES)               &&
+                                                &reading) == D_ARG_OK)  &&
+                 (flags == D_CLI_PROGRAM_RESPONSE_FILES)                &&
                  ((reading & D_ARG_PARSER_RESPONSE_FILES) == 0u) ),
                "S09",
                "the host's response files said, and not read "
@@ -2441,19 +2441,19 @@ d_tests_cli_plugin_module_side(void)
                 ( (d_internal_cli_module_with(&host,
                                               "prog-gui",
                                               &verbosity,
-                                              &colour) == D_ARG_OK) &&
-                  (verbosity == 2)                                  &&
-                  (colour == (int)D_CLI_COLOUR_ALWAYS)              &&
+                                              &colour) == D_ARG_OK)  &&
+                  (verbosity == 2)                                   &&
+                  (colour == (int)D_CLI_COLOUR_ALWAYS)               &&
                   (d_internal_cli_module_with(&host,
                                               "prog-gui -v",
                                               &verbosity,
-                                              &colour) == D_ARG_OK) &&
-                  (verbosity == 3)                                  &&
+                                              &colour) == D_ARG_OK)  &&
+                  (verbosity == 3)                                   &&
                   (d_internal_cli_module_with(&host,
                                               "prog-gui -q --color=never",
                                               &verbosity,
-                                              &colour) == D_ARG_OK) &&
-                  (verbosity == -1)                                 &&
+                                              &colour) == D_ARG_OK)  &&
+                  (verbosity == -1)                                  &&
                   (colour == (int)D_CLI_COLOUR_NEVER) ),
                 "S01",
                 "the host's verbosity and colour, and the module's own")) &&
@@ -2505,12 +2505,12 @@ d_internal_cli_setting_case(
                                                           &err);
     const size_t         length = strlen(_err);
     const char* const    said   = (err.data != NULL) ? err.data : "";
-    const bool           held   = ( (ran)                      &&
-                                    (status == _status)        &&
-                                    (out.length == 0u)         &&
-                                    (err.length >= length)     &&
+    const bool           held   = ( (ran)                       &&
+                                    (status == _status)         &&
+                                    (out.length == 0u)          &&
+                                    (err.length >= length)      &&
                                     ( (!_whole) ||
-                                      (err.length == length) ) &&
+                                      (err.length == length) )  &&
                                     (strncmp(said,
                                              _err,
                                              length) == 0) );
@@ -2709,8 +2709,8 @@ d_internal_cli_setting_path(void)
     }
 
     held = ( (D_TESTS_CLI_CHECK(
-                ( (said == D_CLI_EXIT_OK) &&
-                  (out.data != NULL)      &&
+                ( (said == D_CLI_EXIT_OK)  &&
+                  (out.data != NULL)       &&
                   (strstr(out.data,
                           version) != NULL) ),
                 "Z09",
@@ -2744,18 +2744,18 @@ d_internal_cli_setting_contract(void)
                                                  list) == D_ARG_OK);
 
     list[0] = 'y';
-    kept    = ( (kept)                                            &&
-                (program.plugin_path != NULL)                     &&
+    kept    = ( (kept)                                             &&
+                (program.plugin_path != NULL)                      &&
                 (strcmp(program.plugin_path,
-                        "x") == 0)                                &&
+                        "x") == 0)                                 &&
                 (d_cli_program_set_plugin_path(&program,
-                                               "") == D_ARG_OK)   &&
-                (program.plugin_path == NULL)                     &&
+                                               "") == D_ARG_OK)    &&
+                (program.plugin_path == NULL)                      &&
                 (d_cli_program_set_plugin_path(&program,
-                                               "z") == D_ARG_OK)  &&
+                                               "z") == D_ARG_OK)   &&
                 (d_cli_program_set_plugin_path(&program,
-                                               NULL) == D_ARG_OK) &&
-                (program.plugin_path == NULL)                     &&
+                                               NULL) == D_ARG_OK)  &&
+                (program.plugin_path == NULL)                      &&
                 (d_cli_program_set_plugin_path(NULL,
                                                "x") ==
                  D_ARG_ERROR_BAD_ARGUMENT) );
@@ -2855,40 +2855,40 @@ d_tests_cli_plugin_nulls(void)
                                     "gui",
                                     NULL,
                                     &found,
-                                    NULL) == D_ARG_ERROR_BAD_ARGUMENT)       &&
+                                    NULL) == D_ARG_ERROR_BAD_ARGUMENT)        &&
                  (d_cli_plugin_find("prog",
                                     NULL,
                                     NULL,
                                     &found,
-                                    NULL) == D_ARG_ERROR_BAD_ARGUMENT)       &&
+                                    NULL) == D_ARG_ERROR_BAD_ARGUMENT)        &&
                  (d_cli_plugin_find("prog",
                                     "gui",
                                     NULL,
                                     NULL,
-                                    NULL) == D_ARG_ERROR_BAD_ARGUMENT)       &&
+                                    NULL) == D_ARG_ERROR_BAD_ARGUMENT)        &&
                  (d_cli_module_load(NULL,
                                     "x",
                                     "prog",
                                     NULL,
-                                    NULL) == D_ARG_ERROR_BAD_ARGUMENT)       &&
+                                    NULL) == D_ARG_ERROR_BAD_ARGUMENT)        &&
                  (d_cli_module_load(&module,
                                     NULL,
                                     "prog",
                                     NULL,
-                                    NULL) == D_ARG_ERROR_BAD_ARGUMENT)       &&
+                                    NULL) == D_ARG_ERROR_BAD_ARGUMENT)        &&
                  (d_cli_module_load(&module,
                                     "x",
                                     NULL,
                                     NULL,
-                                    NULL) == D_ARG_ERROR_BAD_ARGUMENT)       &&
+                                    NULL) == D_ARG_ERROR_BAD_ARGUMENT)        &&
                  (d_cli_program_add_plugin(NULL,
                                            NULL,
                                            "gui",
-                                           "x") == NULL)                     &&
+                                           "x") == NULL)                      &&
                  (d_cli_program_init_plugin(NULL,
                                             &parser,
                                             &host,
-                                            0u) == D_ARG_ERROR_BAD_ARGUMENT) &&
+                                            0u) == D_ARG_ERROR_BAD_ARGUMENT)  &&
                  (d_cli_program_init_plugin(NULL,
                                             &parser,
                                             NULL,

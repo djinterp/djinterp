@@ -64,9 +64,9 @@ d_tests_path_span_file_anchor(
 
     (void)_grammar;
 
-    if ( (_length >= 3u)                        &&
-         (d_tests_path_span_is_drive(_text[0])) &&
-         (_text[1] == ':')                      &&
+    if ( (_length >= 3u)                         &&
+         (d_tests_path_span_is_drive(_text[0]))  &&
+         (_text[1] == ':')                       &&
          ( (_text[2] == '/') ||
            (_text[2] == '\\') ) )
     {
@@ -107,18 +107,18 @@ d_tests_path_span_url_anchor(
     (void)_grammar;
 
     // the scheme runs to "://", unless a "/" comes first
-    while ( (i + 2u < _length) &&
-            (_text[i] != '/')  &&
-            (!( (_text[i] == ':')      &&
-                (_text[i + 1u] == '/') &&
+    while ( (i + 2u < _length)  &&
+            (_text[i] != '/')   &&
+            (!( (_text[i] == ':')       &&
+                (_text[i + 1u] == '/')  &&
                 (_text[i + 2u] == '/') )) )
     {
         ++i;
     }
 
-    if ( (i + 2u < _length)     &&
-         (_text[i] == ':')      &&
-         (_text[i + 1u] == '/') &&
+    if ( (i + 2u < _length)      &&
+         (_text[i] == ':')       &&
+         (_text[i + 1u] == '/')  &&
          (_text[i + 2u] == '/') )
     {
         for (i += 3u;

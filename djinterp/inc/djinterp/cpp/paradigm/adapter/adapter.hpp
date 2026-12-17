@@ -558,9 +558,9 @@ struct is_structurally_adaptable
 {
     static constexpr bool value =
         ( (internal::has_begin_end<Adaptee>::value &&
-           internal::has_begin_end<Target>::value)  ||
+           internal::has_begin_end<Target>::value)    ||
           (internal::has_size_method<Adaptee>::value &&
-           internal::has_size_method<Target>::value) ||
+           internal::has_size_method<Target>::value)  ||
           (internal::has_subscript_operator<Adaptee>::value &&
            internal::has_subscript_operator<Target>::value) );
 };

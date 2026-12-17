@@ -71,25 +71,25 @@ d_tests_syntax_lex_scope(void)
     size_t n = d_tests_syntax_lex_kinds("[[gnu::unused]] int a;",
                                         D_LEX_C23,
                                         tokens);
-    D_TEST_REQUIRE( (n == 10u)                        &&
-                    (tokens[3].kind == D_TOKEN_SCOPE) &&
-                    (tokens[3].span.offset == 5u)     &&
-                    (tokens[3].span.length == 2u)     &&
+    D_TEST_REQUIRE( (n == 10u)                         &&
+                    (tokens[3].kind == D_TOKEN_SCOPE)  &&
+                    (tokens[3].span.offset == 5u)      &&
+                    (tokens[3].span.length == 2u)      &&
                     (tokens[4].kind == D_TOKEN_IDENTIFIER) );
 
     n = d_tests_syntax_lex_kinds("[[gnu::unused]] int a;",
                                  D_LEX_C17,
                                  tokens);
-    D_TEST_REQUIRE( (n == 11u)                        &&
-                    (tokens[3].kind == D_TOKEN_COLON) &&
-                    (tokens[4].kind == D_TOKEN_COLON) &&
+    D_TEST_REQUIRE( (n == 11u)                         &&
+                    (tokens[3].kind == D_TOKEN_COLON)  &&
+                    (tokens[4].kind == D_TOKEN_COLON)  &&
                     (tokens[4].span.offset == 6u) );
 
     n = d_tests_syntax_lex_kinds("a<::b",
                                  D_LEX_C23,
                                  tokens);
-    D_TEST_REQUIRE( (n == 4u)                                &&
-                    (tokens[1].kind == D_TOKEN_BRACKET_OPEN) &&
+    D_TEST_REQUIRE( (n == 4u)                                 &&
+                    (tokens[1].kind == D_TOKEN_BRACKET_OPEN)  &&
                     (tokens[2].kind == D_TOKEN_COLON) );
 
     return true;
@@ -112,24 +112,24 @@ d_tests_syntax_lex_splice(void)
     size_t n = d_tests_syntax_lex_kinds("int a;\n  \\\n/* c */ int b;",
                                         0u,
                                         tokens);
-    D_TEST_REQUIRE( (n == 7u)                                        &&
-                    (tokens[3].kind == D_TOKEN_COMMENT)              &&
-                    (tokens[3].span.offset == 9u)                    &&
-                    (tokens[3].span.line == 2u)                      &&
-                    (tokens[3].span.column == 3u)                    &&
-                    ((tokens[3].flags & D_TOKEN_FLAG_SPLICED) != 0u) &&
-                    (tokens[4].kind == D_TOKEN_KW_INT)               &&
-                    (tokens[4].span.offset == 19u)                   &&
+    D_TEST_REQUIRE( (n == 7u)                                         &&
+                    (tokens[3].kind == D_TOKEN_COMMENT)               &&
+                    (tokens[3].span.offset == 9u)                     &&
+                    (tokens[3].span.line == 2u)                       &&
+                    (tokens[3].span.column == 3u)                     &&
+                    ((tokens[3].flags & D_TOKEN_FLAG_SPLICED) != 0u)  &&
+                    (tokens[4].kind == D_TOKEN_KW_INT)                &&
+                    (tokens[4].span.offset == 19u)                    &&
                     ((tokens[4].flags & D_TOKEN_FLAG_SPLICED) == 0u) );
 
     n = d_tests_syntax_lex_kinds("/* x \\\ny */ /* z */ \\\n// w\n",
                                  0u,
                                  tokens);
-    D_TEST_REQUIRE( (n == 3u)                                        &&
-                    ((tokens[0].flags & D_TOKEN_FLAG_SPLICED) != 0u) &&
-                    ((tokens[1].flags & D_TOKEN_FLAG_SPLICED) == 0u) &&
-                    (tokens[2].kind == D_TOKEN_COMMENT)              &&
-                    (tokens[2].span.offset == 20u)                   &&
+    D_TEST_REQUIRE( (n == 3u)                                         &&
+                    ((tokens[0].flags & D_TOKEN_FLAG_SPLICED) != 0u)  &&
+                    ((tokens[1].flags & D_TOKEN_FLAG_SPLICED) == 0u)  &&
+                    (tokens[2].kind == D_TOKEN_COMMENT)               &&
+                    (tokens[2].span.offset == 20u)                    &&
                     ((tokens[2].flags & D_TOKEN_FLAG_SPLICED) != 0u) );
 
     return true;

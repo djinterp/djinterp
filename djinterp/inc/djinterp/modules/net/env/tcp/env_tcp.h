@@ -224,8 +224,8 @@ TABLE OF CONTENTS
 // FIONREAD at the point of use: it is a symbol rather than a header, and this
 // layer asserts headers only.
 #ifndef D_ENV_TCP_CAN_COUNT
-    #if ( (D_ENV_TCP_BACKEND == D_ENV_TCP_BACKEND_WINSOCK) ||                  \
-          (D_ENV_TCP_HAS_SYS_IOCTL_H)                      ||                  \
+    #if ( (D_ENV_TCP_BACKEND == D_ENV_TCP_BACKEND_WINSOCK)  ||                 \
+          (D_ENV_TCP_HAS_SYS_IOCTL_H)                       ||                 \
           (D_ENV_TCP_HAS_SYS_FILIO_H) )
         #define D_ENV_TCP_CAN_COUNT 1
     #else

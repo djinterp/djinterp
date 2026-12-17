@@ -330,7 +330,7 @@ TABLE OF CONTENTS
 // is found and included; C++ only, and only where __has_include can find it.
 // D_ENV_DB_HAS_MONGODB_CLIENT_CPP follows it unless pre-defined.
 #if ( (D_CFG_IS_ON(D_CFG_ENV_USING_MONGODB)) &&                                \
-      (defined(__cplusplus)) )
+      defined(__cplusplus) )
 
     #if defined(__has_include)
         #if __has_include(D_CFG_ENV_MONGODB_CPP_PATH)
@@ -438,7 +438,7 @@ TABLE OF CONTENTS
     // D_CFG_ENV_USING_MONGODB was not enabled the sentinel is 0 and we skip
     // cleanly (no reference to MONGOC_MAJOR_VERSION).
     #if ( (D_ENV_MONGODB_HEADER_INCLUDED) &&                                   \
-          (defined(MONGOC_MAJOR_VERSION)) )
+          defined(MONGOC_MAJOR_VERSION) )
         #define D_ENV_MONGO_DRIVER_DETECTED    1
         #define D_ENV_MONGO_DRIVER_MAJOR       MONGOC_MAJOR_VERSION
         #define D_ENV_MONGO_DRIVER_MINOR       MONGOC_MINOR_VERSION
@@ -1588,8 +1588,8 @@ TABLE OF CONTENTS
     // transactions, retryable writes, and causal consistency are all
     // available.
     #define D_ENV_MONGO_HAS_MODERN_TRANSACTIONS                                \
-        ( (D_ENV_MONGO_HAS_DISTRIBUTED_TXN)  &&                                \
-          (D_ENV_MONGO_HAS_RETRYABLE_WRITES) &&                                \
+        ( (D_ENV_MONGO_HAS_DISTRIBUTED_TXN)   &&                               \
+          (D_ENV_MONGO_HAS_RETRYABLE_WRITES)  &&                               \
           (D_ENV_MONGO_HAS_CAUSAL_CONSISTENCY) )
 
     // 18.1.2
@@ -1597,9 +1597,9 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if $merge, $unionWith, $setWindowFields,
     // and $lookup with pipeline are all available.
     #define D_ENV_MONGO_HAS_MODERN_AGGREGATION                                 \
-        ( (D_ENV_MONGO_HAS_AGG_MERGE)             &&                           \
-          (D_ENV_MONGO_HAS_AGG_UNION_WITH)        &&                           \
-          (D_ENV_MONGO_HAS_AGG_SET_WINDOW_FIELDS) &&                           \
+        ( (D_ENV_MONGO_HAS_AGG_MERGE)              &&                          \
+          (D_ENV_MONGO_HAS_AGG_UNION_WITH)         &&                          \
+          (D_ENV_MONGO_HAS_AGG_SET_WINDOW_FIELDS)  &&                          \
           (D_ENV_MONGO_HAS_AGG_LOOKUP_PIPELINE) )
 
     // 18.1.3
@@ -1615,8 +1615,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if SCRAM-SHA-256, CSFLE, and RBAC are
     // all available.
     #define D_ENV_MONGO_HAS_MODERN_SECURITY                                    \
-        ( (D_ENV_MONGO_HAS_AUTH_SCRAM_SHA256) &&                               \
-          (D_ENV_MONGO_HAS_CSFLE)             &&                               \
+        ( (D_ENV_MONGO_HAS_AUTH_SCRAM_SHA256)  &&                              \
+          (D_ENV_MONGO_HAS_CSFLE)              &&                              \
           (D_ENV_MONGO_HAS_RBAC) )
 
     // 18.1.5
@@ -1624,8 +1624,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if resharding, zone sharding, and
     // distributed transactions are all available.
     #define D_ENV_MONGO_HAS_MODERN_SHARDING                                    \
-        ( (D_ENV_MONGO_HAS_RESHARDING)    &&                                   \
-          (D_ENV_MONGO_HAS_ZONE_SHARDING) &&                                   \
+        ( (D_ENV_MONGO_HAS_RESHARDING)     &&                                  \
+          (D_ENV_MONGO_HAS_ZONE_SHARDING)  &&                                  \
           (D_ENV_MONGO_HAS_DISTRIBUTED_TXN) )
 
     // 18.1.6
@@ -1634,12 +1634,12 @@ TABLE OF CONTENTS
     // feature set (roughly MongoDB 7.0+ with transactions, aggregation,
     // change streams, security, and sharding).
     #define D_ENV_MONGO_IS_FULLY_MODERN                                        \
-        ( (D_ENV_MONGO_HAS_MODERN_TRANSACTIONS)   &&                           \
-          (D_ENV_MONGO_HAS_MODERN_AGGREGATION)    &&                           \
-          (D_ENV_MONGO_HAS_MODERN_CHANGE_STREAMS) &&                           \
-          (D_ENV_MONGO_HAS_MODERN_SECURITY)       &&                           \
-          (D_ENV_MONGO_HAS_MODERN_SHARDING)       &&                           \
-          (D_ENV_MONGO_HAS_TIME_SERIES)           &&                           \
+        ( (D_ENV_MONGO_HAS_MODERN_TRANSACTIONS)    &&                          \
+          (D_ENV_MONGO_HAS_MODERN_AGGREGATION)     &&                          \
+          (D_ENV_MONGO_HAS_MODERN_CHANGE_STREAMS)  &&                          \
+          (D_ENV_MONGO_HAS_MODERN_SECURITY)        &&                          \
+          (D_ENV_MONGO_HAS_MODERN_SHARDING)        &&                          \
+          (D_ENV_MONGO_HAS_TIME_SERIES)            &&                          \
           (D_ENV_MONGO_HAS_VERSIONED_API_SERVER) )
 
 

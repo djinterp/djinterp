@@ -234,8 +234,8 @@ d_tests_starttls_line_is(
 
     return ( (d_starttls_recv_line(_session,
                                    &line,
-                                   &length) == D_STARTTLS_OK) &&
-             (length == strlen(_expected))                    &&
+                                   &length) == D_STARTTLS_OK)  &&
+             (length == strlen(_expected))                     &&
              (strcmp(line,
                      _expected) == 0) );
 }

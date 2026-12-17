@@ -340,8 +340,8 @@ d_internal_console_term_has_vt(void)
 {
     const char* const term = getenv("TERM");
 
-    return ( (term != NULL)    &&
-             (term[0] != '\0') &&
+    return ( (term != NULL)     &&
+             (term[0] != '\0')  &&
              (strcmp(term,
                      "dumb") != 0) ) ? 1 : 0;
 }
@@ -527,8 +527,8 @@ d_internal_console_utf8_prefix(
 {
     size_t back = 0u;
 
-    while ( (back < 3u)    &&
-            (back < _size) &&
+    while ( (back < 3u)     &&
+            (back < _size)  &&
             ((_data[_size - 1u - back] & 0xC0u) == 0x80u) )
     {
         ++back;
@@ -627,8 +627,8 @@ d_internal_console_carry(
     const size_t need = d_internal_console_utf8_length(_console->pending[0]);
     size_t       used = 0u;
 
-    while ( ((size_t)_console->pending_count < need) &&
-            (used < _size)                           &&
+    while ( ((size_t)_console->pending_count < need)  &&
+            (used < _size)                            &&
             ((_data[used] & 0xC0u) == 0x80u) )
     {
         _console->pending[_console->pending_count] = _data[used];

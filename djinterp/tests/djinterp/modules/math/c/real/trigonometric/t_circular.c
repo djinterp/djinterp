@@ -750,8 +750,8 @@ d_tests_reduce_fixed(void)
                 same = same && (f.word[k] == ref->word[k]);
             }
 
-            D_TESTS_EXPECT( (d_tests_same_dbl(p[0], x)) &&
-                            (d_tests_same_dbl(p[1], 0.0)) &&
+            D_TESTS_EXPECT( (d_tests_same_dbl(p[0], x))    &&
+                            (d_tests_same_dbl(p[1], 0.0))  &&
                             (d_tests_same_dbl(p[2], 0.0)) && same,
                             "reduce_half_pi_fixed within pi/4: x itself, "
                             "its fixed form rounded down", x);
@@ -761,11 +761,11 @@ d_tests_reduce_fixed(void)
         D_TESTS_EXPECT(adw < 3.08,
                        "reduce_half_pi_fixed's word[] within 3.08 units "
                        "of 2^-224", x);
-        D_TESTS_EXPECT( (adt <= (ldexp(ur, -158) + 1.0)) &&
+        D_TESTS_EXPECT( (adt <= (ldexp(ur, -158) + 1.0))  &&
                         ( (p[1] == 0.0) ||
                           ((p[1] < 0.0 ? -p[1] : p[1]) <=
                            ((p[0] < 0.0 ? -p[0] : p[0]) * DBL_EPSILON /
-                            2.0)) ) &&
+                            2.0)) )                       &&
                         ( (p[2] == 0.0) ||
                           ((p[2] < 0.0 ? -p[2] : p[2]) <=
                            ((p[1] < 0.0 ? -p[1] : p[1]) * DBL_EPSILON /
@@ -824,9 +824,9 @@ d_tests_reduction_same(
         }
     }
 
-    return d_tests_same_dbl(_a.part[0], _b.part[0]) &&
-           d_tests_same_dbl(_a.part[1], _b.part[1]) &&
-           d_tests_same_dbl(_a.part[2], _b.part[2]) &&
+    return d_tests_same_dbl(_a.part[0], _b.part[0])  &&
+           d_tests_same_dbl(_a.part[1], _b.part[1])  &&
+           d_tests_same_dbl(_a.part[2], _b.part[2])  &&
            (_a.negative == _b.negative) && (_a.quadrant == _b.quadrant);
 }
 
@@ -889,31 +889,31 @@ d_tests_reduce_with(
         const struct dj_math_dd ph =
             d_math_reduce_half_pi_payne_hanek_dbl(_x, &qb);
 
-        D_TESTS_EXPECT( (d_tests_same_dbl(a.part[0], want.high)) &&
-                        (d_tests_same_dbl(a.part[1], want.low)) &&
-                        (a.quadrant == qa) &&
-                        (d_tests_same_dbl(b.part[0], ph.high)) &&
-                        (d_tests_same_dbl(b.part[1], ph.low)) &&
+        D_TESTS_EXPECT( (d_tests_same_dbl(a.part[0], want.high))  &&
+                        (d_tests_same_dbl(a.part[1], want.low))   &&
+                        (a.quadrant == qa)                        &&
+                        (d_tests_same_dbl(b.part[0], ph.high))    &&
+                        (d_tests_same_dbl(b.part[1], ph.low))     &&
                         (b.quadrant == qb),
                         "reduce_half_pi_with's pair by the automatic path "
                         "and by Payne and Hanek's, those paths' bits", _x);
     }
 
-    D_TESTS_EXPECT( (d_tests_same_dbl(c.part[0], f.part[0])) &&
-                    (d_tests_same_dbl(c.part[1], f.part[1])) &&
-                    (c.quadrant == f.quadrant) &&
-                    (d_tests_same_dbl(a.part[2], 0.0)) &&
-                    (d_tests_same_dbl(b.part[2], 0.0)) &&
+    D_TESTS_EXPECT( (d_tests_same_dbl(c.part[0], f.part[0]))  &&
+                    (d_tests_same_dbl(c.part[1], f.part[1]))  &&
+                    (c.quadrant == f.quadrant)                &&
+                    (d_tests_same_dbl(a.part[2], 0.0))        &&
+                    (d_tests_same_dbl(b.part[2], 0.0))        &&
                     (d_tests_same_dbl(c.part[2], 0.0)) && zero,
                     "reduce_half_pi_with's pair by the fixed path, the "
                     "fixed path's first two parts; part[2] and word[] 0",
                     _x);
-    D_TESTS_EXPECT( (d_tests_same_dbl(t.part[0], f.part[0])) &&
-                    (d_tests_same_dbl(t.part[1], f.part[1])) &&
-                    (d_tests_same_dbl(t.part[2], f.part[2])) &&
-                    (t.quadrant == f.quadrant) &&
-                    (t.negative == f.negative) &&
-                    (d_tests_reduction_same(w, f)) &&
+    D_TESTS_EXPECT( (d_tests_same_dbl(t.part[0], f.part[0]))  &&
+                    (d_tests_same_dbl(t.part[1], f.part[1]))  &&
+                    (d_tests_same_dbl(t.part[2], f.part[2]))  &&
+                    (t.quadrant == f.quadrant)                &&
+                    (t.negative == f.negative)                &&
+                    (d_tests_reduction_same(w, f))            &&
                     (d_tests_reduction_same(z, a)),
                     "reduce_half_pi_with's triple and fixed precisions, "
                     "the fixed path's; any other value, the automatic "
@@ -927,8 +927,8 @@ d_tests_reduce_with(
         const struct dj_math_reduction_dbl kw =
             d_math_reduce_half_pi_with_dbl(_x, ko);
 
-        D_TESTS_EXPECT( (d_tests_same_dbl(k.high, kw.part[0])) &&
-                        (d_tests_same_dbl(k.low, kw.part[1])) &&
+        D_TESTS_EXPECT( (d_tests_same_dbl(k.high, kw.part[0]))  &&
+                        (d_tests_same_dbl(k.low, kw.part[1]))   &&
                         (qk == kw.quadrant),
                         "reduce_half_pi takes the path its knobs name: "
                         "reduce_half_pi_with's by D_CFG_MATH_REDUCE_PATH",
@@ -1014,8 +1014,8 @@ d_tests_reduce_paths_refs(void)
 
             if (ax <= 0.7853981633974483)
             {
-                D_TESTS_EXPECT( (d_tests_same_dbl(pr[k].high, x)) &&
-                                (d_tests_same_dbl(pr[k].low, 0.0)) &&
+                D_TESTS_EXPECT( (d_tests_same_dbl(pr[k].high, x))   &&
+                                (d_tests_same_dbl(pr[k].low, 0.0))  &&
                                 (q[k] == 0),
                                 "each path within pi/4: x itself, "
                                 "quadrant 0", x);
@@ -1157,11 +1157,11 @@ d_tests_reduce_every_build(void)
     const struct dj_math_dd r2   =
         d_math_reduce_half_pi_payne_hanek_dbl(far, &q2);
 
-    D_TESTS_EXPECT( (q1 == 3) &&
-                    (d_tests_same_dbl(r1.high, -0.7853981871584796)) &&
-                    (d_tests_same_dbl(r1.low, -1.565211386590048e-17)) &&
-                    (q2 == 1) &&
-                    (d_tests_same_dbl(r2.high, -0.5506189342358097)) &&
+    D_TESTS_EXPECT( (q1 == 3)                                           &&
+                    (d_tests_same_dbl(r1.high, -0.7853981871584796))    &&
+                    (d_tests_same_dbl(r1.low, -1.565211386590048e-17))  &&
+                    (q2 == 1)                                           &&
+                    (d_tests_same_dbl(r2.high, -0.5506189342358097))    &&
                     (d_tests_same_dbl(r2.low, 7.985621383147488e-18)),
                     "reduce_half_pi's pair paths: the same bits in every "
                     "build, at a half and past 2^31", 0);
@@ -1221,8 +1221,8 @@ d_tests_reduce_specials(void)
         const struct dj_math_reduction_dbl z =
             d_math_reduce_half_pi_fixed_dbl(-0.0);
 
-        D_TESTS_EXPECT( (d_tests_same_dbl(z.part[0], -0.0)) &&
-                        (!z.negative) && (z.quadrant == 0) &&
+        D_TESTS_EXPECT( (d_tests_same_dbl(z.part[0], -0.0))  &&
+                        (!z.negative) && (z.quadrant == 0)   &&
                         (z.word[0] == 0ul) && (z.word[6] == 0ul),
                         "reduce_half_pi_fixed of -0: -0, not negative", 0);
     }
@@ -1241,8 +1241,8 @@ d_tests_reduce_specials(void)
 
         const double d = (b.high - c.high) + (b.low - c.low);
 
-        D_TESTS_EXPECT( (isnan(a.high)) && (qa == 0) && (!isnan(b.high)) &&
-                        (qb == qc) &&
+        D_TESTS_EXPECT( (isnan(a.high)) && (qa == 0) && (!isnan(b.high))  &&
+                        (qb == qc)                                        &&
                         ( ((d < 0.0) ? -d : d) <=
                           ldexp((c.high < 0.0) ? -c.high : c.high, -100) ),
                         "reduce_half_pi_cody_waite: NaN at 2^31, r just "
@@ -1339,40 +1339,40 @@ d_tests_specials(void)
     const double    above = nextafter(g_pi_d, 4.0);
     const double    above2 = nextafter(g_two_pi_d, 7.0);
 
-    D_TESTS_EXPECT( (isnan(d_math_wrap_pi_dbl(nan_))) &&
-                    (isnan(d_math_wrap_pi_dbl(inf))) &&
-                    (isnan(d_math_wrap_pi_dbl(-inf))) &&
-                    (isnan(d_math_wrap_two_pi_dbl(nan_))) &&
-                    (isnan(d_math_wrap_two_pi_dbl(inf))) &&
-                    (isnan(d_math_wrap_two_pi_dbl(-inf))) &&
-                    (isnan(d_math_wrap_180_dbl(nan_))) &&
-                    (isnan(d_math_wrap_180_dbl(inf))) &&
+    D_TESTS_EXPECT( (isnan(d_math_wrap_pi_dbl(nan_)))      &&
+                    (isnan(d_math_wrap_pi_dbl(inf)))       &&
+                    (isnan(d_math_wrap_pi_dbl(-inf)))      &&
+                    (isnan(d_math_wrap_two_pi_dbl(nan_)))  &&
+                    (isnan(d_math_wrap_two_pi_dbl(inf)))   &&
+                    (isnan(d_math_wrap_two_pi_dbl(-inf)))  &&
+                    (isnan(d_math_wrap_180_dbl(nan_)))     &&
+                    (isnan(d_math_wrap_180_dbl(inf)))      &&
                     (isnan(d_math_wrap_360_dbl(-inf))),
                     "NaN and the infinities give NaN", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(d_math_wrap_pi_dbl(0.0), 0.0)) &&
-                    (d_tests_same_dbl(d_math_wrap_pi_dbl(-0.0), -0.0)) &&
-                    (d_tests_same_dbl(d_math_wrap_two_pi_dbl(0.0), 0.0)) &&
-                    (d_tests_same_dbl(d_math_wrap_two_pi_dbl(-0.0), -0.0)) &&
-                    (d_tests_same_dbl(d_math_wrap_180_dbl(-0.0), -0.0)) &&
+    D_TESTS_EXPECT( (d_tests_same_dbl(d_math_wrap_pi_dbl(0.0), 0.0))        &&
+                    (d_tests_same_dbl(d_math_wrap_pi_dbl(-0.0), -0.0))      &&
+                    (d_tests_same_dbl(d_math_wrap_two_pi_dbl(0.0), 0.0))    &&
+                    (d_tests_same_dbl(d_math_wrap_two_pi_dbl(-0.0), -0.0))  &&
+                    (d_tests_same_dbl(d_math_wrap_180_dbl(-0.0), -0.0))     &&
                     (d_tests_same_dbl(d_math_wrap_360_dbl(0.0), 0.0)),
                     "a zero's sign is kept", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(d_math_wrap_pi_dbl(g_pi_d), g_pi_d)) &&
-                    (d_tests_same_dbl(d_math_wrap_pi_dbl(-g_pi_d), -g_pi_d)) &&
-                    (d_math_wrap_pi_dbl(above) < 0.0) &&
-                    (d_math_wrap_pi_dbl(-above) > 0.0) &&
+    D_TESTS_EXPECT( (d_tests_same_dbl(d_math_wrap_pi_dbl(g_pi_d), g_pi_d))    &&
+                    (d_tests_same_dbl(d_math_wrap_pi_dbl(-g_pi_d), -g_pi_d))  &&
+                    (d_math_wrap_pi_dbl(above) < 0.0)                         &&
+                    (d_math_wrap_pi_dbl(-above) > 0.0)                        &&
                     (d_tests_same_dbl(d_math_wrap_two_pi_dbl(g_two_pi_d),
-                                      g_two_pi_d)) &&
-                    (d_math_wrap_two_pi_dbl(above2) < 1.0e-15) &&
+                                      g_two_pi_d))                            &&
+                    (d_math_wrap_two_pi_dbl(above2) < 1.0e-15)                &&
                     (d_tests_same_dbl(d_math_wrap_two_pi_dbl(-least),
-                                      g_two_pi_d)) &&
+                                      g_two_pi_d))                            &&
                     (d_tests_same_dbl(d_math_wrap_two_pi_dbl(-1.0e-300),
                                       g_two_pi_d)),
                     "the turns' ends, and x just below 0", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(d_math_wrap_180_dbl(-180.0), 180.0)) &&
-                    (d_tests_same_dbl(d_math_wrap_180_dbl(540.0), 180.0)) &&
-                    (d_tests_same_dbl(d_math_wrap_180_dbl(-540.0), 180.0)) &&
-                    (d_tests_same_dbl(d_math_wrap_360_dbl(-1.0e-300), 0.0)) &&
-                    (d_tests_same_dbl(d_math_wrap_360_dbl(-360.0), -0.0)) &&
+    D_TESTS_EXPECT( (d_tests_same_dbl(d_math_wrap_180_dbl(-180.0), 180.0))   &&
+                    (d_tests_same_dbl(d_math_wrap_180_dbl(540.0), 180.0))    &&
+                    (d_tests_same_dbl(d_math_wrap_180_dbl(-540.0), 180.0))   &&
+                    (d_tests_same_dbl(d_math_wrap_360_dbl(-1.0e-300), 0.0))  &&
+                    (d_tests_same_dbl(d_math_wrap_360_dbl(-360.0), -0.0))    &&
                     (d_tests_same_dbl(d_math_wrap_360_dbl(370.0), 10.0)),
                     "the degree wraps' ends", 0);
 #if !D_MATH_DBL_EVAL_WIDE
@@ -1384,9 +1384,9 @@ d_tests_specials(void)
         const struct dj_math_dd b = d_math_reduce_half_pi_dbl(-inf, &q2);
         const struct dj_math_dd c = d_math_reduce_half_pi_dbl(0.75, &q3);
 
-        D_TESTS_EXPECT( (isnan(a.high)) && (q1 == 0) &&
-                        (isnan(b.high)) && (q2 == 0) &&
-                        (d_tests_same_dbl(c.high, 0.75)) &&
+        D_TESTS_EXPECT( (isnan(a.high)) && (q1 == 0)      &&
+                        (isnan(b.high)) && (q2 == 0)      &&
+                        (d_tests_same_dbl(c.high, 0.75))  &&
                         (d_tests_same_dbl(c.low, 0.0)) && (q3 == 0),
                         "reduce_half_pi: NaN for NaN and an infinity, x "
                         "itself within pi/4", 0);
@@ -1424,8 +1424,8 @@ d_tests_sincos_group(
 
         d_math_sincos_dbl(x, &ss, &cc);
         D_TESTS_EXPECT(
-            (d_tests_same_dbl(d_internal_math_sin_pure_dbl(x), s)) &&
-            (d_tests_same_dbl(d_internal_math_cos_pure_dbl(x), c)) &&
+            (d_tests_same_dbl(d_internal_math_sin_pure_dbl(x), s))  &&
+            (d_tests_same_dbl(d_internal_math_cos_pure_dbl(x), c))  &&
             (d_tests_same_dbl(ss, s)) && (d_tests_same_dbl(cc, c)),
             "sin_pure, cos_pure and sincos the reference", x);
 
@@ -1593,8 +1593,8 @@ d_tests_sincos_small(
                 const struct dj_internal_math_sincos_result t =
                     d_internal_math_sincos_decide_dbl(q);
 
-                same = same && d_tests_same_dbl(p.high, q.high) &&
-                       (p.low == q.low) && (r.decided == t.decided) &&
+                same = same && d_tests_same_dbl(p.high, q.high)      &&
+                       (p.low == q.low) && (r.decided == t.decided)  &&
                        ( (!r.decided) || d_tests_same_dbl(r.value, t.value) );
             }
         }
@@ -1602,15 +1602,15 @@ d_tests_sincos_small(
 
         d_math_sincos_dbl(a, &s0, &c0);
         d_math_sincos_dbl(-a, &s1, &c1);
-        same = same &&
+        same = same                                                   &&
                d_tests_same_dbl(d_internal_math_sin_pure_dbl(-a),
-                                -d_internal_math_sin_pure_dbl(a)) &&
+                                -d_internal_math_sin_pure_dbl(a))     &&
                d_tests_same_dbl(d_internal_math_cos_pure_dbl(-a),
-                                d_internal_math_cos_pure_dbl(a)) &&
+                                d_internal_math_cos_pure_dbl(a))      &&
                d_tests_same_dbl(d_internal_math_tan_pure_dbl(-a),
-                                -d_internal_math_tan_pure_dbl(a)) &&
-               d_tests_same_dbl(s0, d_internal_math_sin_pure_dbl(a)) &&
-               d_tests_same_dbl(c0, d_internal_math_cos_pure_dbl(a)) &&
+                                -d_internal_math_tan_pure_dbl(a))     &&
+               d_tests_same_dbl(s0, d_internal_math_sin_pure_dbl(a))  &&
+               d_tests_same_dbl(c0, d_internal_math_cos_pure_dbl(a))  &&
                d_tests_same_dbl(s1, -s0) && d_tests_same_dbl(c1, c0);
 
         D_TESTS_EXPECT(same, "the small pair the pair at (|x|, 0), and the "
@@ -1630,29 +1630,29 @@ d_tests_sincos_specials(void)
     double s = 0.0;
     double c = 0.0;
 
-    D_TESTS_EXPECT( (isnan(d_internal_math_sin_pure_dbl(inf - inf))) &&
-                    (isnan(d_internal_math_cos_pure_dbl(inf - inf))) &&
-                    (isnan(d_internal_math_sin_pure_dbl(inf))) &&
+    D_TESTS_EXPECT( (isnan(d_internal_math_sin_pure_dbl(inf - inf)))  &&
+                    (isnan(d_internal_math_cos_pure_dbl(inf - inf)))  &&
+                    (isnan(d_internal_math_sin_pure_dbl(inf)))        &&
                     (isnan(d_internal_math_cos_pure_dbl(-inf))),
                     "NaN and the infinities give NaN", 0);
     d_math_sincos_dbl(-inf, &s, &c);
     D_TESTS_EXPECT( (isnan(s)) && (isnan(c)),
                     "sincos of an infinity: NaN and NaN", 0);
     D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_sin_pure_dbl(0.0),
-                                      0.0)) &&
+                                      0.0))   &&
                     (d_tests_same_dbl(d_internal_math_sin_pure_dbl(-0.0),
-                                      -0.0)) &&
+                                      -0.0))  &&
                     (d_tests_same_dbl(d_internal_math_cos_pure_dbl(-0.0), 1.0)),
                     "a zero: its own sine, of its sign; its cosine 1", 0);
     d_math_sincos_dbl(-0.0, &s, &c);
     D_TESTS_EXPECT( (d_tests_same_dbl(s, -0.0)) && (d_tests_same_dbl(c, 1.0)),
                     "sincos of -0: -0 and 1", 0);
     D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_sin_pure_dbl(-1.0e-300),
-                                      -1.0e-300)) &&
+                                      -1.0e-300))  &&
                     (d_tests_same_dbl(d_internal_math_sin_pure_dbl(DBL_MIN),
-                                      DBL_MIN)) &&
+                                      DBL_MIN))    &&
                     (d_tests_same_dbl(d_internal_math_cos_pure_dbl(1.0e-300),
-                                      1.0)) &&
+                                      1.0))        &&
                     (d_tests_same_dbl(d_internal_math_cos_pure_dbl(-7.0e-9),
                                       1.0)),
                     "tiny arguments: sin x is x, cos x is 1", 0);
@@ -1788,8 +1788,8 @@ d_tests_tan_specials(void)
 {
     const double inf = DBL_MAX * 2.0;
 
-    D_TESTS_EXPECT( (isnan(d_internal_math_tan_pure_dbl(inf - inf))) &&
-                    (isnan(d_internal_math_tan_pure_dbl(inf))) &&
+    D_TESTS_EXPECT( (isnan(d_internal_math_tan_pure_dbl(inf - inf)))  &&
+                    (isnan(d_internal_math_tan_pure_dbl(inf)))        &&
                     (isnan(d_internal_math_tan_pure_dbl(-inf))),
                     "the tangent of NaN and the infinities: NaN", 0);
     D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_tan_pure_dbl(0.0),
@@ -1798,9 +1798,9 @@ d_tests_tan_specials(void)
                                       -0.0)),
                     "a zero is its own tangent, of its sign", 0);
     D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_tan_pure_dbl(-1.0e-300),
-                                      -1.0e-300)) &&
+                                      -1.0e-300))  &&
                     (d_tests_same_dbl(d_internal_math_tan_pure_dbl(DBL_MIN),
-                                      DBL_MIN)) &&
+                                      DBL_MIN))    &&
                     (d_tests_same_dbl(d_internal_math_tan_pure_dbl(7.0e-9),
                                       7.0e-9)),
                     "tiny arguments: tan x is x", 0);
@@ -1960,15 +1960,15 @@ d_tests_constant_evaluation(void)
                     "constant evaluation agrees with the run time: the "
                     "wraps, through each path", 0);
     D_TESTS_EXPECT( (d_tests_same_dbl(g_csin_small,
-                                      d_internal_math_sin_pure_dbl(v[0]))) &&
+                                      d_internal_math_sin_pure_dbl(v[0])))  &&
                     (d_tests_same_dbl(g_csin_near,
-                                      d_internal_math_sin_pure_dbl(v[1]))) &&
+                                      d_internal_math_sin_pure_dbl(v[1])))  &&
                     (d_tests_same_dbl(g_ccos_pair,
-                                      d_internal_math_cos_pure_dbl(v[2]))) &&
+                                      d_internal_math_cos_pure_dbl(v[2])))  &&
                     (d_tests_same_dbl(g_ccos_far,
-                                      d_internal_math_cos_pure_dbl(v[3]))) &&
+                                      d_internal_math_cos_pure_dbl(v[3])))  &&
                     (d_tests_same_dbl(g_ccos_last,
-                                      d_internal_math_cos_pure_dbl(v[4]))) &&
+                                      d_internal_math_cos_pure_dbl(v[4])))  &&
                     (d_tests_same_dbl(g_csincos, d_tests_sincos_sum(v[5]))),
                     "constant evaluation agrees with the run time: the "
                     "sine and cosine, through each path", 0);
@@ -1978,15 +1978,15 @@ d_tests_constant_evaluation(void)
 
         D_TESTS_EXPECT(
             (d_tests_same_dbl(g_ctan_small,
-                              d_internal_math_tan_pure_dbl(w[0]))) &&
+                              d_internal_math_tan_pure_dbl(w[0])))  &&
             (d_tests_same_dbl(g_ctan_near,
-                              d_internal_math_tan_pure_dbl(w[1]))) &&
+                              d_internal_math_tan_pure_dbl(w[1])))  &&
             (d_tests_same_dbl(g_ctan_pair,
-                              d_internal_math_tan_pure_dbl(w[2]))) &&
+                              d_internal_math_tan_pure_dbl(w[2])))  &&
             (d_tests_same_dbl(g_ctan_far,
-                              d_internal_math_tan_pure_dbl(w[3]))) &&
+                              d_internal_math_tan_pure_dbl(w[3])))  &&
             (d_tests_same_dbl(g_ctan_last,
-                              d_internal_math_tan_pure_dbl(w[4]))) &&
+                              d_internal_math_tan_pure_dbl(w[4])))  &&
             (d_tests_same_dbl(g_ctan_plain, d_internal_math_tan_pure_dbl(w[5]))),
             "constant evaluation agrees with the run time: the tangent, "
             "through each path", 0);
@@ -1998,11 +1998,11 @@ d_tests_constant_evaluation(void)
         const dj_tests_reduced ra = d_tests_reduce_c(a);
         const dj_tests_reduced rb = d_tests_reduce_c(b);
 
-        D_TESTS_EXPECT( (d_tests_same_dbl(g_creduce_pair.high, ra.high)) &&
-                        (d_tests_same_dbl(g_creduce_pair.low, ra.low)) &&
-                        (g_creduce_pair.quadrant == ra.quadrant) &&
-                        (d_tests_same_dbl(g_creduce_far.high, rb.high)) &&
-                        (d_tests_same_dbl(g_creduce_far.low, rb.low)) &&
+        D_TESTS_EXPECT( (d_tests_same_dbl(g_creduce_pair.high, ra.high))  &&
+                        (d_tests_same_dbl(g_creduce_pair.low, ra.low))    &&
+                        (g_creduce_pair.quadrant == ra.quadrant)          &&
+                        (d_tests_same_dbl(g_creduce_far.high, rb.high))   &&
+                        (d_tests_same_dbl(g_creduce_far.low, rb.low))     &&
                         (g_creduce_far.quadrant == rb.quadrant),
                         "constant evaluation agrees with the run time: "
                         "reduce_half_pi, by each path", 0);
@@ -2015,15 +2015,15 @@ d_tests_constant_evaluation(void)
         const dj_tests_reduced rb = d_tests_reduce_path_c(b, 1);
         const dj_tests_reduced rc = d_tests_reduce_path_c(c, 0);
 
-        D_TESTS_EXPECT( (d_tests_same_dbl(g_creduce_cw.high, ra.high)) &&
-                        (d_tests_same_dbl(g_creduce_cw.low, ra.low)) &&
-                        (g_creduce_cw.quadrant == ra.quadrant) &&
-                        (d_tests_same_dbl(g_creduce_ph.high, rb.high)) &&
-                        (d_tests_same_dbl(g_creduce_ph.low, rb.low)) &&
-                        (g_creduce_ph.quadrant == rb.quadrant) &&
-                        (d_tests_same_dbl(g_creduce_tie.high, rc.high)) &&
-                        (d_tests_same_dbl(g_creduce_tie.low, rc.low)) &&
-                        (g_creduce_tie.quadrant == rc.quadrant) &&
+        D_TESTS_EXPECT( (d_tests_same_dbl(g_creduce_cw.high, ra.high))   &&
+                        (d_tests_same_dbl(g_creduce_cw.low, ra.low))     &&
+                        (g_creduce_cw.quadrant == ra.quadrant)           &&
+                        (d_tests_same_dbl(g_creduce_ph.high, rb.high))   &&
+                        (d_tests_same_dbl(g_creduce_ph.low, rb.low))     &&
+                        (g_creduce_ph.quadrant == rb.quadrant)           &&
+                        (d_tests_same_dbl(g_creduce_tie.high, rc.high))  &&
+                        (d_tests_same_dbl(g_creduce_tie.low, rc.low))    &&
+                        (g_creduce_tie.quadrant == rc.quadrant)          &&
                         (d_tests_reduction_same(
                              g_creduce_triple,
                              d_math_reduce_half_pi_with_dbl(b, g_ctriple))),
@@ -2034,10 +2034,10 @@ d_tests_constant_evaluation(void)
     {
         volatile double a = 1.0e300;
         const dj_math_reduction_dbl f = d_math_reduce_half_pi_fixed_dbl(a);
-        bool same = (d_tests_same_dbl(g_creduce_fixed.part[0], f.part[0])) &&
-                    (d_tests_same_dbl(g_creduce_fixed.part[1], f.part[1])) &&
-                    (d_tests_same_dbl(g_creduce_fixed.part[2], f.part[2])) &&
-                    (g_creduce_fixed.negative == f.negative) &&
+        bool same = (d_tests_same_dbl(g_creduce_fixed.part[0], f.part[0]))  &&
+                    (d_tests_same_dbl(g_creduce_fixed.part[1], f.part[1]))  &&
+                    (d_tests_same_dbl(g_creduce_fixed.part[2], f.part[2]))  &&
+                    (g_creduce_fixed.negative == f.negative)                &&
                     (g_creduce_fixed.quadrant == f.quadrant);
         int  i    = 0;
 

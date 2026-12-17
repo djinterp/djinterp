@@ -299,8 +299,8 @@ d_arg_internal_parse_non_standard(
     struct dj_pack_text       value    = _split->value;
 
     // only a short argument longer than its name, where allowed
-    if ( (_split->classifier != (int)D_ARG_CLASS_SHORT)            ||
-         (argument.length <= 2u)                                   ||
+    if ( (_split->classifier != (int)D_ARG_CLASS_SHORT)  ||
+         (argument.length <= 2u)                         ||
          (!d_arg_command_has_flag(_command,
                                   D_ARG_COMMAND_NON_STANDARD_NAMES)) )
     {
@@ -379,8 +379,8 @@ d_arg_internal_parse_dotted_sub(
                                  _whole.length - at - 1u);
 
     // no new subcommand past the maximum
-    if ( (sub != NULL)                                         &&
-         (!d_arg_internal_parse_below_max(_command))           &&
+    if ( (sub != NULL)                                &&
+         (!d_arg_internal_parse_below_max(_command))  &&
          (!d_arg_internal_command_has(&_command->parsed_subcommands,
                                       sub)) )
     {
@@ -613,9 +613,9 @@ d_arg_internal_parse_followers(
     int    status    = D_ARG_OK;
 
     // each positional that follows, while the mode keeps them
-    while ( (status == D_ARG_OK)                                     &&
-            (allowance > 0u)                                         &&
-            (d_arg_internal_parse_left(_command) > 0u)               &&
+    while ( (status == D_ARG_OK)                        &&
+            (allowance > 0u)                            &&
+            (d_arg_internal_parse_left(_command) > 0u)  &&
             (d_arg_internal_recognize(_command,
                                       d_arg_internal_parse_back(_command),
                                       false) == (int)D_ARG_CLASS_NONE) )
@@ -820,8 +820,8 @@ d_arg_internal_parse_reach(
         d_arg_internal_fallthrough_parent(_command);
 
     // a group's search ends with it; a named command's falls through
-    return ( (parent == NULL)                                  ||
-             (d_arg_command_name(_command)[0] == '\0')         ||
+    return ( (parent == NULL)                           ||
+             (d_arg_command_name(_command)[0] == '\0')  ||
              (!d_arg_command_has_flag(_command,
                                       D_ARG_COMMAND_FALLTHROUGH)) )
            ? true
@@ -1086,13 +1086,13 @@ d_arg_internal_parse_abbreviated(
                                                    D_ARG_OK };
 
     // where none is taken, or the word is a name some option has whole
-    if ( ((_command->parser->flags & D_ARG_PARSER_ABBREVIATIONS) == 0u) ||
-         (_split->classifier != (int)D_ARG_CLASS_LONG)                  ||
-         (_local)                                                       ||
-         (_split->name.length == 0u)                                    ||
+    if ( ((_command->parser->flags & D_ARG_PARSER_ABBREVIATIONS) == 0u)  ||
+         (_split->classifier != (int)D_ARG_CLASS_LONG)                   ||
+         (_local)                                                        ||
+         (_split->name.length == 0u)                                     ||
          (memchr(_split->name.data,
                  '.',
-                 _split->name.length) != NULL)                          ||
+                 _split->name.length) != NULL)                           ||
          (!d_arg_internal_parse_reach(_command,
                                       d_arg_internal_parse_whole,
                                       &prefix)) )
@@ -1439,8 +1439,8 @@ d_arg_internal_parse_minimum(
     int status = D_ARG_OK;
 
     // the next argument, while more are needed and any are left
-    while ( (status == D_ARG_OK)                             &&
-            (_take->min > _take->collected)                  &&
+    while ( (status == D_ARG_OK)             &&
+            (_take->min > _take->collected)  &&
             (d_arg_internal_parse_left(_take->command) > 0u) )
     {
         const struct dj_pack_text value = d_arg_internal_parse_back(
@@ -1489,11 +1489,11 @@ d_arg_internal_parse_wants(
     // room, an argument, a positional, and enough for the required ones
     if ( ( (_take->collected >= _take->max) &&
            (!d_arg_option_has_flag(_take->option,
-                                   D_ARG_OPTION_ALLOW_EXTRA_ARGS)) )   ||
-         (left == 0u)                                                  ||
+                                   D_ARG_OPTION_ALLOW_EXTRA_ARGS)) )  ||
+         (left == 0u)                                                 ||
          (d_arg_internal_recognize(command,
                                    d_arg_internal_parse_back(command),
-                                   false) != (int)D_ARG_CLASS_NONE)    ||
+                                   false) != (int)D_ARG_CLASS_NONE)   ||
          (_waiting >= left) )
     {
         return D_ARG_OK;
@@ -1562,17 +1562,17 @@ d_arg_internal_parse_optional(
     }
 
     // `--` ends the values, and is eaten
-    if ( (status == D_ARG_OK)                                     &&
-         (d_arg_internal_parse_left(_take->command) > 0u)         &&
+    if ( (status == D_ARG_OK)                              &&
+         (d_arg_internal_parse_left(_take->command) > 0u)  &&
          (d_arg_internal_equal_cstr(d_arg_internal_parse_back(_take->command),
                                     "--")) )
     {
         d_arg_internal_parse_pop(_take->command);
     }
 
-    return ( (status == D_ARG_OK) &&
-             (_take->min == 0)    &&
-             (_take->max > 0)     &&
+    return ( (status == D_ARG_OK)  &&
+             (_take->min == 0)     &&
+             (_take->max > 0)      &&
              (_take->collected == 0) )
            ? d_arg_internal_parse_flag(_take,
                                        d_arg_internal_span("",
@@ -1602,8 +1602,8 @@ d_arg_internal_parse_partial(
     const struct dj_arg_option* const option = _take->option;
 
     // nothing required, or every item whole
-    if ( (_take->min <= 0)                                     ||
-         (option->type_size_max <= 0)                          ||
+    if ( (_take->min <= 0)             ||
+         (option->type_size_max <= 0)  ||
          ((_take->collected % option->type_size_max) == 0) )
     {
         return D_ARG_OK;
@@ -1849,9 +1849,9 @@ d_arg_internal_parse_setting_local(
                                         _name,
                                         &rest);
 
-    return ( (sub != NULL)                                   &&
-             (rest.length > 0u)                              &&
-             (d_arg_internal_valid_first_char(rest.data[0])) &&
+    return ( (sub != NULL)                                    &&
+             (rest.length > 0u)                               &&
+             (d_arg_internal_valid_first_char(rest.data[0]))  &&
              (d_arg_internal_parse_setting_local(sub,
                                                  rest)) );
 }
@@ -1918,9 +1918,9 @@ d_arg_internal_parse_setting_unknown(
                                             &rest);
 
         // a subcommand's option, by the dot notation
-        if ( (sub != NULL)                                   &&
-             (rest.length > 0u)                              &&
-             (d_arg_internal_valid_first_char(rest.data[0])) &&
+        if ( (sub != NULL)                                    &&
+             (rest.length > 0u)                               &&
+             (d_arg_internal_valid_first_char(rest.data[0]))  &&
              (d_arg_internal_parse_setting_local(sub,
                                                  rest)) )
         {

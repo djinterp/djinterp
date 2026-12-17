@@ -317,8 +317,8 @@ bool type_traits_tests_macros_op()
         has_op_less<addable_t>::value  == true,
         "D_TYPE_TRAIT_HAS_BINARY_OP: addable_t < addable_t");
     record_assertion(verdict,
-        ( has_op_plus<int>::value  == true &&
-          has_op_equal<int>::value == true &&
+        ( has_op_plus<int>::value  == true  &&
+          has_op_equal<int>::value == true  &&
           has_op_less<int>::value  == true ),
         "D_TYPE_TRAIT_HAS_BINARY_OP: builtin int supports +, ==, <");
     record_assertion(verdict,

@@ -133,8 +133,8 @@ TABLE OF CONTENTS
 // D_ENV_GTEST_INCLUDED
 //   feature: 1 when <gtest/gtest.h> was read before this header.
 #ifndef D_ENV_GTEST_INCLUDED
-    #if ( (defined(GOOGLETEST_INCLUDE_GTEST_GTEST_H_)) ||                      \
-          (defined(GTEST_INCLUDE_GTEST_GTEST_H_)) )
+    #if ( defined(GOOGLETEST_INCLUDE_GTEST_GTEST_H_) ||                        \
+          defined(GTEST_INCLUDE_GTEST_GTEST_H_) )
         #define D_ENV_GTEST_INCLUDED 1
     #else
         #define D_ENV_GTEST_INCLUDED 0
@@ -145,8 +145,8 @@ TABLE OF CONTENTS
 // D_ENV_GTEST_GMOCK_INCLUDED
 //   feature: 1 when <gmock/gmock.h> was read before this header.
 #ifndef D_ENV_GTEST_GMOCK_INCLUDED
-    #if ( (defined(GOOGLEMOCK_INCLUDE_GMOCK_GMOCK_H_)) ||                      \
-          (defined(GMOCK_INCLUDE_GMOCK_GMOCK_H_)) )
+    #if ( defined(GOOGLEMOCK_INCLUDE_GMOCK_GMOCK_H_) ||                        \
+          defined(GMOCK_INCLUDE_GMOCK_GMOCK_H_) )
         #define D_ENV_GTEST_GMOCK_INCLUDED 1
     #else
         #define D_ENV_GTEST_GMOCK_INCLUDED 0
@@ -244,9 +244,9 @@ TABLE OF CONTENTS
 // later, 0 otherwise (and always 0 in C).
 #ifndef D_ENV_GTEST_LANG_OK
     #if ( ( (D_ENV_GTEST_CPP_LEVEL == 17) &&                                   \
-            (D_ENV_LANG_IS_CPP17_OR_HIGHER) ) ||                               \
+            (D_ENV_LANG_IS_CPP17_OR_HIGHER) )  ||                              \
           ( (D_ENV_GTEST_CPP_LEVEL == 14) &&                                   \
-            (D_ENV_LANG_IS_CPP14_OR_HIGHER) ) ||                               \
+            (D_ENV_LANG_IS_CPP14_OR_HIGHER) )  ||                              \
           ( (D_ENV_GTEST_CPP_LEVEL == 11) &&                                   \
             (D_ENV_LANG_IS_CPP11_OR_HIGHER) ) )
         #define D_ENV_GTEST_LANG_OK 1

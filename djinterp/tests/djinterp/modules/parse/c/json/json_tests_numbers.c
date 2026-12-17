@@ -66,12 +66,12 @@ d_tests_json_numbers_grammar(void)
     {
         D_TEST_REQUIRE( (d_tests_json_read(&run,
                                            cases[i].text,
-                                           0u))                &&
+                                           0u))                 &&
                         (d_tests_json_event_is(&run,
                                                0u,
                                                D_PARSE_JSON_EVENT_NUMBER,
                                                0u,
-                                               cases[i].text)) &&
+                                               cases[i].text))  &&
                         (run.events[0].flags == cases[i].flags) );
     }
 
@@ -94,13 +94,13 @@ d_tests_json_numbers_refused(void)
 
     D_TEST_REQUIRE( (!d_tests_json_read(&run,
                                         "[01]",
-                                        0u))   &&
+                                        0u))    &&
                     (d_tests_json_diag_is(&run,
                                           0u,
                                           D_PARSE_JSON_DIAG_NUMBER,
                                           (int)D_PARSE_SEVERITY_FATAL,
                                           1u,
-                                          2u)) &&
+                                          2u))  &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "a number may not begin with 0 "
@@ -142,13 +142,13 @@ d_tests_json_numbers_refused(void)
                                              "'-'")) );
     D_TEST_REQUIRE( (!d_tests_json_read(&run,
                                         "1.",
-                                        0u))   &&
+                                        0u))    &&
                     (d_tests_json_diag_is(&run,
                                           0u,
                                           D_PARSE_JSON_DIAG_TRUNCATED,
                                           (int)D_PARSE_SEVERITY_FATAL,
                                           1u,
-                                          1u)) &&
+                                          1u))  &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "the text ends inside a "
@@ -189,8 +189,8 @@ d_tests_json_integer_matches(
     }
 
     return ( (status != (int)D_PARSE_JSON_INTEGER_EXACT) ||
-             ( (value.high == _case->high) &&
-               (value.low == _case->low)   &&
+             ( (value.high == _case->high)  &&
+               (value.low == _case->low)    &&
                (value.negative == _case->negative) ) );
 }
 

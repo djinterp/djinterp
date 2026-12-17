@@ -313,10 +313,10 @@ NS_INTERNAL
 
         const expr_parse_token& last = _done.back();
 
-        return ( (last.role == expr_parse_role::atom)         ||
-                 (last.role == expr_parse_role::close)        ||
-                 (last.role == expr_parse_role::square_close) ||
-                 (last.role == expr_parse_role::bar_close)    ||
+        return ( (last.role == expr_parse_role::atom)          ||
+                 (last.role == expr_parse_role::close)         ||
+                 (last.role == expr_parse_role::square_close)  ||
+                 (last.role == expr_parse_role::bar_close)     ||
                  ( (last.role == expr_parse_role::op) &&
                    ( (last.op.kind == expr_op_kind::factorial) ||
                      (last.op.kind == expr_op_kind::transpose) ) ) );
@@ -334,10 +334,10 @@ NS_INTERNAL
     )
     {
         // an operand's end, then this operand's start, and not two numbers
-        if ( (_syntax.implied_multiplication) &&
-             (expr_ends_operand(_done)) &&
-             (!( (_token.kind == expr_token_kind::number) &&
-                 (_done.back().role == expr_parse_role::atom) &&
+        if ( (_syntax.implied_multiplication)  &&
+             (expr_ends_operand(_done))        &&
+             (!( (_token.kind == expr_token_kind::number)      &&
+                 (_done.back().role == expr_parse_role::atom)  &&
                  (_done.back().atom.kind == expr_atom_kind::number) )) )
         {
             expr_parse_token times(expr_parse_role::op,
@@ -424,8 +424,8 @@ NS_INTERNAL
         }
 
         // a call: a name before an open round bracket
-        if ( (_next != D_NULLPTR) &&
-             (_next->kind == expr_token_kind::open) &&
+        if ( (_next != D_NULLPTR)                    &&
+             (_next->kind == expr_token_kind::open)  &&
              (_next->text == "(") )
         {
             named.role = expr_parse_role::call;
@@ -634,10 +634,10 @@ NS_INTERNAL
         expr_parse_role _role
     )
     {
-        return ( (_role == expr_parse_role::atom)        ||
-                 (_role == expr_parse_role::open)        ||
-                 (_role == expr_parse_role::call)        ||
-                 (_role == expr_parse_role::bar_open)    ||
+        return ( (_role == expr_parse_role::atom)      ||
+                 (_role == expr_parse_role::open)      ||
+                 (_role == expr_parse_role::call)      ||
+                 (_role == expr_parse_role::bar_open)  ||
                  (_role == expr_parse_role::square_open) );
     }
 
@@ -649,9 +649,9 @@ NS_INTERNAL
         expr_parse_role _role
     )
     {
-        return ( (_role == expr_parse_role::open)        ||
-                 (_role == expr_parse_role::bar_open)    ||
-                 (_role == expr_parse_role::square_open) ||
+        return ( (_role == expr_parse_role::open)         ||
+                 (_role == expr_parse_role::bar_open)     ||
+                 (_role == expr_parse_role::square_open)  ||
                  (_role == expr_parse_role::index_open) );
     }
 
@@ -660,8 +660,8 @@ NS_INTERNAL
         expr_parse_role _role
     )
     {
-        return ( (_role == expr_parse_role::close)     ||
-                 (_role == expr_parse_role::bar_close) ||
+        return ( (_role == expr_parse_role::close)      ||
+                 (_role == expr_parse_role::bar_close)  ||
                  (_role == expr_parse_role::square_close) );
     }
 
@@ -675,10 +675,10 @@ NS_INTERNAL
     )
     {
         return ( ( (_closer == expr_parse_role::close) &&
-                   (_opener == expr_parse_role::open) ) ||
+                   (_opener == expr_parse_role::open) )            ||
                  ( (_closer == expr_parse_role::square_close) &&
                    ( (_opener == expr_parse_role::square_open) ||
-                     (_opener == expr_parse_role::index_open) ) ) ||
+                     (_opener == expr_parse_role::index_open) ) )  ||
                  ( (_closer == expr_parse_role::bar_close) &&
                    (_opener == expr_parse_role::bar_open) ) );
     }
@@ -747,8 +747,8 @@ NS_INTERNAL
             }
             else if ( (kind == expr_parse_role::bar_close) ||
                       ( ( (kind == expr_parse_role::close) ||
-                          (kind == expr_parse_role::square_close) ) &&
-                        (!bars.empty()) &&
+                          (kind == expr_parse_role::square_close) )  &&
+                        (!bars.empty())                              &&
                         (!bars.back()) ) )
             {
                 bars.pop_back();
@@ -924,11 +924,11 @@ NS_INTERNAL
         const expr_op& _op
     )
     {
-        return ( (_op.kind == expr_op_kind::eq) ||
-                 (_op.kind == expr_op_kind::ne) ||
-                 (_op.kind == expr_op_kind::lt) ||
-                 (_op.kind == expr_op_kind::le) ||
-                 (_op.kind == expr_op_kind::gt) ||
+        return ( (_op.kind == expr_op_kind::eq)  ||
+                 (_op.kind == expr_op_kind::ne)  ||
+                 (_op.kind == expr_op_kind::lt)  ||
+                 (_op.kind == expr_op_kind::le)  ||
+                 (_op.kind == expr_op_kind::gt)  ||
                  (_op.kind == expr_op_kind::ge) );
     }
 
@@ -1084,8 +1084,8 @@ NS_INTERNAL
             [](const expr_op&           _op,
                const std::vector<bool>& _operands) -> bool
             {
-                bool scalar = ( (_op.kind != expr_op_kind::vector) &&
-                                (_op.kind != expr_op_kind::matrix) &&
+                bool scalar = ( (_op.kind != expr_op_kind::vector)  &&
+                                (_op.kind != expr_op_kind::matrix)  &&
                                 (_op.kind != expr_op_kind::row) );
 
                 for (std::size_t i = 0; i < _operands.size(); ++i)
@@ -1215,9 +1215,9 @@ NS_INTERNAL
         expr_error&             _error
     )
     {
-        const bool branch = ( (expr_is_application(_argument)) &&
+        const bool branch = ( (expr_is_application(_argument))  &&
                               (expr_op_of(_argument).kind ==
-                                   expr_op_kind::call) &&
+                                   expr_op_kind::call)          &&
                               (expr_is_branch(
                                    expr_op_of(_argument).function)) );
 
@@ -1372,8 +1372,8 @@ NS_INTERNAL
         }
 
         // a row of numbers of another number of elements than the first's
-        if ( (_reading.slots != _reading.width) &&
-             (expr_row_surely_scalar(_reading.rows.front())) &&
+        if ( (_reading.slots != _reading.width)               &&
+             (expr_row_surely_scalar(_reading.rows.front()))  &&
              (expr_row_surely_scalar(_reading.rows.back())) )
         {
             expr_keep_error(_state,
@@ -1482,8 +1482,8 @@ NS_INTERNAL
                 dj_math_imax index = 0;
 
                 // an atom that stands for a group
-                if ( (_atom.kind == expr_atom_kind::variable) &&
-                     (_atom.text == expr_group_mark()) &&
+                if ( (_atom.kind == expr_atom_kind::variable)  &&
+                     (_atom.text == expr_group_mark())         &&
                      (_atom.number.to(index)) )
                 {
                     return _parts[static_cast<std::size_t>(index)];
@@ -1499,8 +1499,8 @@ NS_INTERNAL
                 const std::string mark = expr_group_mark();
 
                 // an operator that stands for indices
-                if ( (_op.kind == expr_op_kind::index) &&
-                     (_op.function.size() > mark.size()) &&
+                if ( (_op.kind == expr_op_kind::index)    &&
+                     (_op.function.size() > mark.size())  &&
                      (_op.function.compare(0,
                                            mark.size(),
                                            mark) == 0) )
@@ -1567,8 +1567,8 @@ NS_INTERNAL
         const bool              call   = (token.role == expr_parse_role::call);
         const bool              square = (token.role ==
                                               expr_parse_role::square_open);
-        const bool              listed = ( (call) ||
-                                           (square) ||
+        const bool              listed = ( (call)    ||
+                                           (square)  ||
                                            (token.role ==
                                                 expr_parse_role::index_open) );
         const bool              cases  = ( (call) &&
@@ -1583,10 +1583,10 @@ NS_INTERNAL
         expr_group_reading      reading;
 
         // a branch anywhere but whole, as an argument of piecewise
-        if ( (call) &&
-             (expr_is_branch(token.text)) &&
-             (!( (_branch) &&
-                 (_at == _first) &&
+        if ( (call)                        &&
+             (expr_is_branch(token.text))  &&
+             (!( (_branch)        &&
+                 (_at == _first)  &&
                  (close + 1 == _last) )) )
         {
             expr_misplaced_branch(_state,
@@ -1601,10 +1601,10 @@ NS_INTERNAL
         while (more)
         {
             const expr_parse_role role = _tokens[j].role;
-            const bool            ends = ( (j == close) ||
+            const bool            ends = ( (j == close)                      ||
                                            ( (listed) &&
                                              (role ==
-                                                  expr_parse_role::comma) ) ||
+                                                  expr_parse_role::comma) )  ||
                                            ( (square) &&
                                              (role ==
                                                   expr_parse_role::

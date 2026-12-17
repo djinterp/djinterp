@@ -498,9 +498,9 @@ std::string code_points(
         unsigned long point = static_cast<unsigned long>(_text[index]);
 
         // a surrogate pair, where wchar_t holds UTF-16
-        if ( (utf16)                          &&
-             (point >= 0xD800ul)              &&
-             (point <= 0xDBFFul)              &&
+        if ( (utf16)              &&
+             (point >= 0xD800ul)  &&
+             (point <= 0xDBFFul)  &&
              ((index + 1u) < _text.size()) )
         {
             const unsigned long low =
@@ -764,8 +764,8 @@ void quoted_words(
             const cli::DStatus        split  = cli::split_line(quoted,
                                                               back,
                                                               QUOTINGS[rule]);
-            const bool               whole  = ( (split.ok())          &&
-                                                (back.size() == 1u)   &&
+            const bool               whole  = ( (split.ok())         &&
+                                                (back.size() == 1u)  &&
                                                 (back[0] == WORDS[word]) );
 
             _run.note(std::string(NAMES[rule]) + " [" + escape(WORDS[word]) +

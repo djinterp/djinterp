@@ -721,9 +721,9 @@ struct is_bool_trait<
              decltype(static_cast<bool>(std::declval<const Trait&>())),
              decltype(std::declval<const Trait&>()())>>
     : bool_constant<
-        ( std::is_same<typename Trait::value_type, bool>::value      &&
+        ( std::is_same<typename Trait::value_type, bool>::value  &&
           std::is_same<typename Trait::type,
-                       bool_constant<Trait::value>>::value           &&
+                       bool_constant<Trait::value>>::value       &&
           std::is_base_of<bool_constant<Trait::value>, Trait>::value )>
 {};
 
@@ -926,13 +926,13 @@ struct DCvrefReport
     D_CONSTEXPR
     bool all() const D_NOEXCEPT
     {
-        return ( bare             &&
-                 with_const       &&
-                 with_volatile    &&
-                 with_cv          &&
-                 lvalue_ref       &&
-                 const_lvalue_ref &&
-                 rvalue_ref       &&
+        return ( bare              &&
+                 with_const        &&
+                 with_volatile     &&
+                 with_cv           &&
+                 lvalue_ref        &&
+                 const_lvalue_ref  &&
+                 rvalue_ref        &&
                  const_rvalue_ref );
     }
 
@@ -944,13 +944,13 @@ struct DCvrefReport
     D_CONSTEXPR
     bool none() const D_NOEXCEPT
     {
-        return ( (!bare)             &&
-                 (!with_const)       &&
-                 (!with_volatile)    &&
-                 (!with_cv)          &&
-                 (!lvalue_ref)       &&
-                 (!const_lvalue_ref) &&
-                 (!rvalue_ref)       &&
+        return ( (!bare)              &&
+                 (!with_const)        &&
+                 (!with_volatile)     &&
+                 (!with_cv)           &&
+                 (!lvalue_ref)        &&
+                 (!const_lvalue_ref)  &&
+                 (!rvalue_ref)        &&
                  (!const_rvalue_ref) );
     }
 
@@ -1634,8 +1634,8 @@ D_ENV_PP_VARIADIC_QUIET_END
     template<typename Type>                                                   \
     struct TRAIT_NAME                                                         \
         : ::djinterp::bool_constant<                                          \
-            ( CONCEPT_LESS<Type> &&                                           \
-              CONCEPT_MORE<Type> &&                                           \
+            ( CONCEPT_LESS<Type>  &&                                          \
+              CONCEPT_MORE<Type>  &&                                          \
               (::djinterp::detected_or_t<                                     \
                    std::integral_constant<int, 0>,                            \
                    internal::TRAIT_NAME##_probe,                              \

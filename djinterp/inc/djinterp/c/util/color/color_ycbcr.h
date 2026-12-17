@@ -96,11 +96,11 @@ d_color_ycbcr_is_valid(
     struct dj_color_ycbcr _ycbcr
 )
 {
-    return ( (_ycbcr.y  >=  0.0f) &&
-             (_ycbcr.y  <= 1.0f)  &&
-             (_ycbcr.cb >= -0.5f) &&
-             (_ycbcr.cb <= 0.5f)  &&
-             (_ycbcr.cr >= -0.5f) &&
+    return ( (_ycbcr.y  >=  0.0f)  &&
+             (_ycbcr.y  <= 1.0f)   &&
+             (_ycbcr.cb >= -0.5f)  &&
+             (_ycbcr.cb <= 0.5f)   &&
+             (_ycbcr.cr >= -0.5f)  &&
              (_ycbcr.cr <= 0.5f) );
 }
 

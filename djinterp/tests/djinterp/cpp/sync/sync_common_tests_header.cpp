@@ -95,8 +95,8 @@ tests_entities_live_in_the_djinterp_namespace
 bool tests_entities_live_in_the_djinterp_namespace()
 {
     const bool public_surface =
-        ( std::is_same<DNoncopyable, ::djinterp::DNoncopyable>::value &&
-          std::is_same<DNonmovable, ::djinterp::DNonmovable>::value   &&
+        ( std::is_same<DNoncopyable, ::djinterp::DNoncopyable>::value  &&
+          std::is_same<DNonmovable, ::djinterp::DNonmovable>::value    &&
           std::is_same<DBackoff, ::djinterp::DBackoff>::value );
 
     static_assert(

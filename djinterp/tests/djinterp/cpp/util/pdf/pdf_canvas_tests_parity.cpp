@@ -922,8 +922,8 @@ d_tests_pdf_canvas_first_difference(
 {
     std::size_t i = 0;
 
-    while ( (i < _a.size()) &&
-            (i < _b.size()) &&
+    while ( (i < _a.size())  &&
+            (i < _b.size())  &&
             (_a[i] == _b[i]) )
     {
         ++i;

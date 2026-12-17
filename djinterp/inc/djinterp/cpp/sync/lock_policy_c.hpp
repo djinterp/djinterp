@@ -80,8 +80,8 @@ TABLE OF CONTENTS
     #endif
     // windows
     #include <windows.h>  // SRWLOCK, CRITICAL_SECTION
-#elif defined(_POSIX_VERSION) ||                                              \
-      defined(__unix__)       ||                                              \
+#elif defined(_POSIX_VERSION)  ||                                             \
+      defined(__unix__)        ||                                             \
       defined(__APPLE__)
     // posix
     #include <pthread.h>  // pthread_mutex_t, pthread_rwlock_t

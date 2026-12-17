@@ -1611,9 +1611,9 @@ private:
                                                   DEventMask::error);
 
         // writable: drain queued output
-        if ( (!fatal) &&
+        if ( (!fatal)                           &&
              (has_event(_ready,
-                        DEventMask::writable)) &&
+                        DEventMask::writable))  &&
              (c->flush_outbound() != DIoError::none) )
         {
             fatal = true;

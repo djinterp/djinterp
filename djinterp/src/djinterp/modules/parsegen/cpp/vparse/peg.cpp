@@ -191,8 +191,8 @@ const DKept* find_kept(
     const std::size_t page = static_cast<std::size_t>(_off) / MEMO_PAGE;
 
     // a rule with no page here keeps nothing here
-    if ( (rule >= _table.m_pages.size())          ||
-         (page >= _table.m_pages[rule].size())    ||
+    if ( (rule >= _table.m_pages.size())        ||
+         (page >= _table.m_pages[rule].size())  ||
          (_table.m_pages[rule][page].empty()) )
     {
         return nullptr;
@@ -896,10 +896,10 @@ bool has_addr(
     int _op
 )
 {
-    return ( (_op == CHOICE) ||
-             (_op == JUMP)   ||
-             (_op == CALL)   ||
-             (_op == COMMIT) ||
+    return ( (_op == CHOICE)  ||
+             (_op == JUMP)    ||
+             (_op == CALL)    ||
+             (_op == COMMIT)  ||
              (_op == MEMO) );
 }
 

@@ -182,8 +182,8 @@ bool tests_opt_defaults_packaging()
 #endif
 
     // with no knob set: unpacked, gzip, zip
-#if ( (D_CFG_NORM(D_CFG_TEST_OUTPUT_PACK) == 0)  &&                           \
-      (D_CFG_NORM(D_CFG_TEST_OUTPUT_CODEC) == 3) &&                           \
+#if ( (D_CFG_NORM(D_CFG_TEST_OUTPUT_PACK) == 0)   &&                          \
+      (D_CFG_NORM(D_CFG_TEST_OUTPUT_CODEC) == 3)  &&                          \
       (D_CFG_NORM(D_CFG_TEST_OUTPUT_FORMAT) == 0) )
     ok = D_TO_CHECK(dt::pack(o) == dt::DTestOutputPack::none) && ok;
     ok = D_TO_CHECK(dt::compressor(o) == dt::DTestCompressor::gzip) && ok;

@@ -140,8 +140,8 @@ operator==(
     const DFailure& _rhs
 )
 {
-    return ( (_lhs.m_kind == _rhs.m_kind) &&
-             (_lhs.m_code == _rhs.m_code) &&
+    return ( (_lhs.m_kind == _rhs.m_kind)  &&
+             (_lhs.m_code == _rhs.m_code)  &&
              (_lhs.m_message == _rhs.m_message) );
 }
 

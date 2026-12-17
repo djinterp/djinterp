@@ -104,8 +104,8 @@ TABLE OF CONTENTS
 // a simulated MSVC on GCC got __declspec spellings GCC rejects (decision 87
 // of the register). Everything else in the env layer still follows
 // simulation.
-#if ( (defined(__GNUC__)) &&                                                   \
-      (!defined(__clang__)) )
+#if ( defined(__GNUC__) &&                                                     \
+      !defined(__clang__) )
     #ifndef D_INTERNAL_ENV_ATTR_GCC
         #define D_INTERNAL_ENV_ATTR_GCC 1
     #endif  // D_INTERNAL_ENV_ATTR_GCC
@@ -117,9 +117,9 @@ TABLE OF CONTENTS
         #define D_INTERNAL_ENV_ATTR_CLANG 1
     #endif  // D_INTERNAL_ENV_ATTR_CLANG
 #endif
-#if ( (defined(_MSC_VER))     &&                                               \
-      (!defined(__clang__))   &&                                               \
-      (!defined(__GNUC__)) )
+#if ( defined(_MSC_VER)    &&                                                  \
+      !defined(__clang__)  &&                                                  \
+      !defined(__GNUC__) )
     #ifndef D_INTERNAL_ENV_ATTR_MSVC
         // D_INTERNAL_ENV_ATTR_MSVC
         //   constant: 1 when the compiler takes MSVC's attribute spellings.
@@ -156,8 +156,8 @@ TABLE OF CONTENTS
 #ifndef D_NORETURN
     #if D_ENV_LANG_IS_CPP11_OR_HIGHER
         #define D_NORETURN [[noreturn]]
-    #elif ( (defined(D_INTERNAL_ENV_ATTR_GCC)) ||                              \
-            (defined(D_INTERNAL_ENV_ATTR_CLANG)) )
+    #elif ( defined(D_INTERNAL_ENV_ATTR_GCC) ||                                \
+            defined(D_INTERNAL_ENV_ATTR_CLANG) )
         #define D_NORETURN __attribute__((noreturn))
     #elif defined(D_INTERNAL_ENV_ATTR_MSVC)
         #define D_NORETURN __declspec(noreturn)
@@ -178,7 +178,7 @@ TABLE OF CONTENTS
 //     2. No-op fallback (the attribute is purely advisory).
 #ifndef D_CARRIES_DEPENDENCY
     #if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) &&                                   \
-          (!defined(D_INTERNAL_ENV_ATTR_GCC)) )
+          !defined(D_INTERNAL_ENV_ATTR_GCC) )
         #define D_CARRIES_DEPENDENCY [[carries_dependency]]
     #else
         #define D_CARRIES_DEPENDENCY
@@ -205,8 +205,8 @@ TABLE OF CONTENTS
         //   macro: marks a declaration deprecated with the message msg, by the
         // best spelling the compiler has; nothing where it has none.
         #define D_DEPRECATED_MSG(msg)     [[deprecated(msg)]]
-    #elif ( (defined(D_INTERNAL_ENV_ATTR_GCC)) ||                              \
-            (defined(D_INTERNAL_ENV_ATTR_CLANG)) )
+    #elif ( defined(D_INTERNAL_ENV_ATTR_GCC) ||                                \
+            defined(D_INTERNAL_ENV_ATTR_CLANG) )
         // D_DEPRECATED
         //   macro: marks an entity as deprecated.
         #define D_DEPRECATED              __attribute__((deprecated))
@@ -255,8 +255,8 @@ TABLE OF CONTENTS
 #ifndef D_FALLTHROUGH
     #if D_ENV_LANG_IS_CPP17_OR_HIGHER
         #define D_FALLTHROUGH [[fallthrough]]
-    #elif ( (defined(D_INTERNAL_ENV_ATTR_GCC)) ||                              \
-            (defined(D_INTERNAL_ENV_ATTR_CLANG)) )
+    #elif ( defined(D_INTERNAL_ENV_ATTR_GCC) ||                                \
+            defined(D_INTERNAL_ENV_ATTR_CLANG) )
         #define D_FALLTHROUGH __attribute__((fallthrough))
     #else
         #define D_FALLTHROUGH
@@ -276,8 +276,8 @@ TABLE OF CONTENTS
 #ifndef D_MAYBE_UNUSED
     #if D_ENV_LANG_IS_CPP17_OR_HIGHER
         #define D_MAYBE_UNUSED [[maybe_unused]]
-    #elif ( (defined(D_INTERNAL_ENV_ATTR_GCC)) ||                              \
-            (defined(D_INTERNAL_ENV_ATTR_CLANG)) )
+    #elif ( defined(D_INTERNAL_ENV_ATTR_GCC) ||                                \
+            defined(D_INTERNAL_ENV_ATTR_CLANG) )
         #define D_MAYBE_UNUSED __attribute__((unused))
     #else
         #define D_MAYBE_UNUSED
@@ -304,9 +304,9 @@ TABLE OF CONTENTS
 #ifndef D_NO_UNIQUE_ADDRESS
     #if D_ENV_LANG_IS_CPP20_OR_HIGHER
         #define D_NO_UNIQUE_ADDRESS [[no_unique_address]]
-    #elif ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) &&                                 \
-            (defined(D_INTERNAL_ENV_ATTR_MSVC))  &&                            \
-            (defined(__has_cpp_attribute)) )
+    #elif ( (D_ENV_LANG_IS_CPP11_OR_HIGHER)    &&                              \
+            defined(D_INTERNAL_ENV_ATTR_MSVC)  &&                              \
+            defined(__has_cpp_attribute) )
         #if __has_cpp_attribute(msvc::no_unique_address)
             #define D_NO_UNIQUE_ADDRESS [[msvc::no_unique_address]]
         #endif
@@ -378,7 +378,7 @@ TABLE OF CONTENTS
 //        register: a void cast ran its side effects here only).
 #ifndef D_ASSUME
     #if ( (D_ENV_LANG_IS_CPP23_OR_HIGHER) &&                                   \
-          (defined(__has_cpp_attribute)) )
+          defined(__has_cpp_attribute) )
         #if __has_cpp_attribute(assume)
             #define D_ASSUME(expr) [[assume(expr)]]
         #endif
@@ -391,7 +391,7 @@ TABLE OF CONTENTS
             // at the point of the annotation, enabling optimisations that
             // exploit the invariant.
             #define D_ASSUME(expr) __assume(expr)
-        #elif ( (defined(D_INTERNAL_ENV_ATTR_GCC)) &&                          \
+        #elif ( defined(D_INTERNAL_ENV_ATTR_GCC) &&                            \
                 (__GNUC__ >= 13) )
             // D_ASSUME
             //   macro: tells the compiler that `expr` is guaranteed to be true
@@ -448,8 +448,8 @@ TABLE OF CONTENTS
             // D_NORETURN
             //   macro: indicates that a function does not return to its caller.
             #define D_NORETURN _Noreturn
-        #elif ( (defined(D_INTERNAL_ENV_ATTR_GCC)) ||                          \
-                (defined(D_INTERNAL_ENV_ATTR_CLANG)) )
+        #elif ( defined(D_INTERNAL_ENV_ATTR_GCC) ||                            \
+                defined(D_INTERNAL_ENV_ATTR_CLANG) )
             // D_NORETURN
             //   macro: indicates that a function does not return to its caller.
             #define D_NORETURN __attribute__((noreturn))
@@ -486,8 +486,8 @@ TABLE OF CONTENTS
     #endif
 
     #ifndef D_DEPRECATED
-        #if ( (defined(D_INTERNAL_ENV_ATTR_GCC)) ||                            \
-              (defined(D_INTERNAL_ENV_ATTR_CLANG)) )
+        #if ( defined(D_INTERNAL_ENV_ATTR_GCC) ||                              \
+              defined(D_INTERNAL_ENV_ATTR_CLANG) )
             // D_DEPRECATED
             //   macro: marks an entity as deprecated.
             #define D_DEPRECATED              __attribute__((deprecated))
@@ -537,8 +537,8 @@ TABLE OF CONTENTS
     #endif
 
     #ifndef D_FALLTHROUGH
-        #if ( (defined(D_INTERNAL_ENV_ATTR_GCC)) ||                            \
-              (defined(D_INTERNAL_ENV_ATTR_CLANG)) )
+        #if ( defined(D_INTERNAL_ENV_ATTR_GCC) ||                              \
+              defined(D_INTERNAL_ENV_ATTR_CLANG) )
             // D_FALLTHROUGH
             //   macro: placed in a case body before a fall-through to the next
             // label, silencing the compiler's implicit-fallthrough warning.
@@ -567,8 +567,8 @@ TABLE OF CONTENTS
     #endif
 
     #ifndef D_MAYBE_UNUSED
-        #if ( (defined(D_INTERNAL_ENV_ATTR_GCC)) ||                            \
-              (defined(D_INTERNAL_ENV_ATTR_CLANG)) )
+        #if ( defined(D_INTERNAL_ENV_ATTR_GCC) ||                              \
+              defined(D_INTERNAL_ENV_ATTR_CLANG) )
             // D_MAYBE_UNUSED
             //   macro: suppresses warnings about entities that are
             // intentionally unused (e.g.
@@ -628,7 +628,7 @@ TABLE OF CONTENTS
 #ifndef D_ASSUME
     #if defined(D_INTERNAL_ENV_ATTR_MSVC)
         #define D_ASSUME(expr) __assume(expr)
-    #elif ( (defined(D_INTERNAL_ENV_ATTR_GCC)) &&                              \
+    #elif ( defined(D_INTERNAL_ENV_ATTR_GCC) &&                                \
             (__GNUC__ >= 13) )
         #define D_ASSUME(expr) __attribute__((assume(expr)))
     #elif defined(D_INTERNAL_ENV_ATTR_CLANG)
@@ -689,15 +689,15 @@ TABLE OF CONTENTS
         #define D_NODISCARD [[nodiscard]]
     #elif defined(D_INTERNAL_ENV_ATTR_CLANG)
         #define D_NODISCARD __attribute__((warn_unused_result))
-    #elif ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) &&                                \
-            (defined(D_INTERNAL_ENV_ATTR_GCC))   &&                            \
-            (defined(__has_cpp_attribute)) )
+    #elif ( (D_ENV_LANG_IS_CPP11_OR_HIGHER)   &&                              \
+            defined(D_INTERNAL_ENV_ATTR_GCC)  &&                               \
+            defined(__has_cpp_attribute) )
         #if __has_cpp_attribute(nodiscard)
             #define D_NODISCARD [[nodiscard]]
         #endif
-    #elif ( (!D_ENV_LANG_USING_CPP)       &&                                  \
-            (defined(D_INTERNAL_ENV_ATTR_GCC)) &&                              \
-            (defined(__has_c_attribute)) )
+    #elif ( (!D_ENV_LANG_USING_CPP)           &&                              \
+            defined(D_INTERNAL_ENV_ATTR_GCC)  &&                               \
+            defined(__has_c_attribute) )
         #if __has_c_attribute(nodiscard)
             // D_NODISCARD
             //   macro: asks for a diagnostic when a caller discards the result

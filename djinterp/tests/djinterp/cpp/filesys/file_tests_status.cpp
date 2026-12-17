@@ -82,9 +82,9 @@ void tests_fs_status(
           {
               DFileStatus s(DFileStatus::type_regular);
 
-              return ( (s.exists()) &&
-                       (s.is_regular_file()) &&
-                       (!s.is_directory()) &&
+              return ( (s.exists())           &&
+                       (s.is_regular_file())  &&
+                       (!s.is_directory())    &&
                        (!s.is_symlink()) );
           });
 
@@ -93,12 +93,12 @@ void tests_fs_status(
           {
               DFileStatus dir(DFileStatus::type_directory);
 
-              return ( (dir.is_directory()) &&
-                       (!dir.is_regular_file()) &&
-                       (!dir.is_symlink()) &&
-                       (!dir.is_fifo()) &&
-                       (!dir.is_socket()) &&
-                       (!dir.is_block_file()) &&
+              return ( (dir.is_directory())      &&
+                       (!dir.is_regular_file())  &&
+                       (!dir.is_symlink())       &&
+                       (!dir.is_fifo())          &&
+                       (!dir.is_socket())        &&
+                       (!dir.is_block_file())    &&
                        (!dir.is_character_file()) );
           });
 
@@ -121,9 +121,9 @@ void tests_fs_status(
               DError      ec(EIO);
               DFileStatus s = status(fs_test_path(D_CF_TEST_FILE), ec);
 
-              return ( (!ec.failed()) &&
-                       (s.exists()) &&
-                       (s.is_regular_file()) &&
+              return ( (!ec.failed())         &&
+                       (s.exists())           &&
+                       (s.is_regular_file())  &&
                        (s.size() == std::strlen(D_CF_TEST_CONTENT)) );
           });
 
@@ -133,8 +133,8 @@ void tests_fs_status(
               DError      ec(EIO);
               DFileStatus s = status(fs_test_root(), ec);
 
-              return ( (!ec.failed()) &&
-                       (s.is_directory()) &&
+              return ( (!ec.failed())      &&
+                       (s.is_directory())  &&
                        (!s.is_regular_file()) );
           });
 
@@ -146,8 +146,8 @@ void tests_fs_status(
 
               // the point of the case: nothing failed. A caller testing
               // ec.failed() to detect absence would be wrong every time.
-              return ( (!ec.failed()) &&
-                       (s.type() == DFileStatus::type_not_found) &&
+              return ( (!ec.failed())                             &&
+                       (s.type() == DFileStatus::type_not_found)  &&
                        (!s.exists()) );
           });
 
@@ -169,11 +169,11 @@ void tests_fs_status(
 
               // every answer below comes from the SAME stat - this is the
               // property the type exists to provide
-              return ( (s.exists()) &&
-                       (s.is_regular_file()) &&
-                       (!s.is_directory()) &&
-                       (s.type() == DFileStatus::type_regular) &&
-                       (s.size() == s.native().st_size) &&
+              return ( (s.exists())                             &&
+                       (s.is_regular_file())                    &&
+                       (!s.is_directory())                      &&
+                       (s.type() == DFileStatus::type_regular)  &&
+                       (s.size() == s.native().st_size)         &&
                        (s.mode() == s.native().st_mode) );
           });
 
@@ -197,10 +197,10 @@ void tests_fs_status(
               // time is genuinely unavailable on some platforms and legitimately
               // reads back as zero there, so a plausibility check would fail on
               // exactly the systems the accessor exists to paper over
-              return ( (!ec.failed())                             &&
-                       (s.modified_time() == s.native().st_modified) &&
-                       (s.access_time()   == s.native().st_accessed) &&
-                       (s.change_time()   == s.native().st_changed)  &&
+              return ( (!ec.failed())                                 &&
+                       (s.modified_time() == s.native().st_modified)  &&
+                       (s.access_time()   == s.native().st_accessed)  &&
+                       (s.change_time()   == s.native().st_changed)   &&
                        (s.creation_time() == s.native().st_created) );
           });
 
@@ -238,9 +238,9 @@ void tests_fs_status(
               DFileStatus followed = status(fs_test_path(D_CF_TEST_FILE), ec_a);
               DFileStatus direct   = symlink_status(fs_test_path(D_CF_TEST_FILE), ec_b);
 
-              return ( (!ec_a.failed()) &&
-                       (!ec_b.failed()) &&
-                       (followed.is_regular_file()) &&
+              return ( (!ec_a.failed())              &&
+                       (!ec_b.failed())              &&
+                       (followed.is_regular_file())  &&
                        (direct.is_regular_file()) );
           });
 
@@ -283,9 +283,9 @@ void tests_fs_status(
 
                                 // status follows the link and sees the FILE;
                                 // symlink_status stops at the LINK itself
-                                ok = ( (followed.is_regular_file()) &&
-                                       (!followed.is_symlink())     &&
-                                       (direct.is_symlink())        &&
+                                ok = ( (followed.is_regular_file())  &&
+                                       (!followed.is_symlink())      &&
+                                       (direct.is_symlink())         &&
                                        (!direct.is_regular_file()) );
                             }
 
@@ -306,8 +306,8 @@ void tests_fs_status(
           {
               DError ec;
 
-              return ( (exists(fs_test_path(D_CF_TEST_FILE), ec)) &&
-                       (exists(fs_test_root(), ec))               &&
+              return ( (exists(fs_test_path(D_CF_TEST_FILE), ec))  &&
+                       (exists(fs_test_root(), ec))                &&
                        (!exists(fs_test_path("no_such_exists"), ec)) );
           });
 
@@ -335,11 +335,11 @@ void tests_fs_status(
               DError ec(EIO);
               DPath  missing = fs_test_path("no_such_predicate");
 
-              return ( (!exists(missing, ec))          &&
-                       (!ec.failed())                  &&
-                       (!is_regular_file(missing, ec)) &&
-                       (!ec.failed())                  &&
-                       (!is_directory(missing, ec))    &&
+              return ( (!exists(missing, ec))           &&
+                       (!ec.failed())                   &&
+                       (!is_regular_file(missing, ec))  &&
+                       (!ec.failed())                   &&
+                       (!is_directory(missing, ec))     &&
                        (!ec.failed()) );
           });
 

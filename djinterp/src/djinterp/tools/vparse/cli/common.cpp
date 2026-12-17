@@ -311,9 +311,9 @@ std::string memo_of(
     // each value, in order
     for (const std::string& value : values_of(_memoize))
     {
-        const bool word = ( (value == "none") ||
-                            (value == "all")  ||
-                            (value == "auto") ||
+        const bool word = ( (value == "none")  ||
+                            (value == "all")   ||
+                            (value == "auto")  ||
                             (value.empty()) );
 
         setting = ( (named) &&

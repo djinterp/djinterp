@@ -207,9 +207,9 @@ d_tests_array_negative_indexing(
         D_TEST_CHECK_MSG(
             _suite,
             "d_array_new_copy_through handles negative indices correctly",
-            ( (arr != NULL) &&
-              (arr->count == 3) &&
-              (int_elements[0] == 3) &&
+            ( (arr != NULL)           &&
+              (arr->count == 3)       &&
+              (int_elements[0] == 3)  &&
               (int_elements[2] == 5) ),
             "d_array_new_copy_through failed with negative indices");
 
@@ -230,9 +230,9 @@ d_tests_array_negative_indexing(
         D_TEST_CHECK_MSG(
             _suite,
             "d_array_new_copy_through_reverse handles negative indices correctly",
-            ( (arr != NULL) &&
-              (arr->count == 3) &&
-              (int_elements[0] == 5) &&
+            ( (arr != NULL)           &&
+              (arr->count == 3)       &&
+              (int_elements[0] == 5)  &&
               (int_elements[2] == 3) ),
             "d_array_new_copy_through_reverse failed with negative indices");
 
@@ -289,8 +289,8 @@ d_tests_array_large_data_sets(
             D_TEST_CHECK_MSG(
                 _suite,
                 "d_array_new_fill fills large array correctly",
-                ( (arr->count == large_size) &&
-                  (int_elements[0] == 42) &&
+                ( (arr->count == large_size)  &&
+                  (int_elements[0] == 42)     &&
                   (int_elements[large_size - 1] == 42) ),
                 "d_array_new_fill did not fill large array correctly");
 

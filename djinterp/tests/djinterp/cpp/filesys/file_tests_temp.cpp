@@ -42,8 +42,8 @@ void tests_fs_temp(
               DError ec(EIO);
               DPath  p = temp_directory_path(ec);
 
-              return ( (!ec.failed()) &&
-                       (p.valid())    &&
+              return ( (!ec.failed())  &&
+                       (p.valid())     &&
                        (!p.empty()) );
           });
 

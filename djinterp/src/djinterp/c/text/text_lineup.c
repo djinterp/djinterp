@@ -313,9 +313,9 @@ d_string_array_generate_series_capacity(
     const unsigned long b    = (_end < 0) ? (0ul - (unsigned long)_end)
                                           : (unsigned long)_end;
 
-    if ( (_step == 0)        ||
+    if ( (_step == 0)         ||
          ( (_step > 0) &&
-           (_start > _end) ) ||
+           (_start > _end) )  ||
          ( (_step < 0) &&
            (_start < _end) ) )
     {
@@ -340,10 +340,10 @@ d_string_array_generate_series_capacity(
     size_t size;  // filled before it is read
     if ( (d_ckd_add(&size,
                     digits,
-                    (size_t)1u))                     ||
+                    (size_t)1u))                      ||
          (d_ckd_add(&size,
                     size,
-                    _prefix ? strlen(_prefix) : 0u)) ||
+                    _prefix ? strlen(_prefix) : 0u))  ||
          (d_ckd_add(&size,
                     size,
                     _suffix ? strlen(_suffix) : 0u)) )
@@ -669,8 +669,8 @@ d_internal_lineup_line_end(
     }
 
     if ( (has) &&
-         ( ( (right)              &&
-             (_l->outdent_suffix) &&
+         ( ( (right)               &&
+             (_l->outdent_suffix)  &&
              (!d_internal_lineup_align_suffix(_l,
                                               _line_start)) ) ||
            (!d_internal_lineup_put(_l->out,
@@ -863,9 +863,9 @@ d_internal_lineup_first_line(
 
     if ( ( (_indent_prefix) &&
            (!d_internal_lineup_put(_l->out,
-                                   _l->tmpl->line_prefix)) ) ||
+                                   _l->tmpl->line_prefix)) )  ||
          (!d_internal_lineup_put(_l->out,
-                                 _prefix))                   ||
+                                 _prefix))                    ||
          (!d_internal_lineup_spaces(_l->out,
                                     padding)) )
     {
@@ -922,10 +922,10 @@ d_internal_lineup_lines(
         const size_t line_start = d_text_buffer_length(_l->out);
 
         ok = ( (d_internal_lineup_put(_l->out,
-                                      _l->tmpl->line_prefix)) &&
+                                      _l->tmpl->line_prefix))  &&
                (d_internal_lineup_row(_l,
                                       _index,
-                                      _content_width))        &&
+                                      _content_width))         &&
                (d_internal_lineup_line_end(_l,
                                            line_start,
                                            *_index >= _l->count,
@@ -953,9 +953,9 @@ d_text_lineup(
 {
     size_t index = 0u;
 
-    if ( (!_template)                     ||
-         (!_template->tokens)             ||
-         (_template->tokens->count == 0u) ||
+    if ( (!_template)                      ||
+         (!_template->tokens)              ||
+         (_template->tokens->count == 0u)  ||
          (!_text_buffer) )
     {
         return false;
@@ -982,12 +982,12 @@ d_text_lineup(
     }
 
     size_t bytes;  // filled before it is read
-    if ( ( (_prefix)                       &&
-           (strlen(_prefix) > _line_width) &&
-           (!D_TEXT_LINEUP_ALLOWS_OVERSIZE_PREFIX(_template->flags)) ) ||
-         ( (_suffix)                       &&
-           (strlen(_suffix) > _line_width) &&
-           (!D_TEXT_LINEUP_ALLOWS_OVERSIZE_SUFFIX(_template->flags)) ) ||
+    if ( ( (_prefix)                        &&
+           (strlen(_prefix) > _line_width)  &&
+           (!D_TEXT_LINEUP_ALLOWS_OVERSIZE_PREFIX(_template->flags)) )  ||
+         ( (_suffix)                        &&
+           (strlen(_suffix) > _line_width)  &&
+           (!D_TEXT_LINEUP_ALLOWS_OVERSIZE_SUFFIX(_template->flags)) )  ||
          (d_ckd_mul(&bytes,
                     _template->tokens->count,
                     sizeof(size_t))) )

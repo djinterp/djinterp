@@ -117,17 +117,17 @@ TABLE OF CONTENTS
 // A pre-defined D_ENV_*_DETECTED_* result makes 1 the default, and an
 // explicit setting still wins (decision 118 of the register).
 #ifndef D_CFG_ENV_MONGO_CUSTOM
-    #if ( (defined(D_ENV_MONGO_DETECTED_DRIVER_VERSION)) ||                    \
-          (defined(D_ENV_MONGO_DETECTED_SERVER_VERSION)) ||                    \
-          (defined(D_ENV_MONGO_DETECTED_SERVER_3_6))     ||                    \
-          (defined(D_ENV_MONGO_DETECTED_SERVER_4_0))     ||                    \
-          (defined(D_ENV_MONGO_DETECTED_SERVER_4_2))     ||                    \
-          (defined(D_ENV_MONGO_DETECTED_SERVER_4_4))     ||                    \
-          (defined(D_ENV_MONGO_DETECTED_SERVER_5_0))     ||                    \
-          (defined(D_ENV_MONGO_DETECTED_SERVER_6_0))     ||                    \
-          (defined(D_ENV_MONGO_DETECTED_SERVER_7_0))     ||                    \
-          (defined(D_ENV_MONGO_DETECTED_SERVER_8_0))     ||                    \
-          (defined(D_ENV_MONGO_DETECTED_ENTERPRISE)) )
+    #if ( defined(D_ENV_MONGO_DETECTED_DRIVER_VERSION)  ||                     \
+          defined(D_ENV_MONGO_DETECTED_SERVER_VERSION)  ||                     \
+          defined(D_ENV_MONGO_DETECTED_SERVER_3_6)      ||                     \
+          defined(D_ENV_MONGO_DETECTED_SERVER_4_0)      ||                     \
+          defined(D_ENV_MONGO_DETECTED_SERVER_4_2)      ||                     \
+          defined(D_ENV_MONGO_DETECTED_SERVER_4_4)      ||                     \
+          defined(D_ENV_MONGO_DETECTED_SERVER_5_0)      ||                     \
+          defined(D_ENV_MONGO_DETECTED_SERVER_6_0)      ||                     \
+          defined(D_ENV_MONGO_DETECTED_SERVER_7_0)      ||                     \
+          defined(D_ENV_MONGO_DETECTED_SERVER_8_0)      ||                     \
+          defined(D_ENV_MONGO_DETECTED_ENTERPRISE) )
         #define D_CFG_ENV_MONGO_CUSTOM 1
     #else
         #define D_CFG_ENV_MONGO_CUSTOM 0

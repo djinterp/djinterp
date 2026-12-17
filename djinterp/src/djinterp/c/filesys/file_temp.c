@@ -370,8 +370,8 @@ d_internal_temp_trim(
     const size_t root = d_internal_temp_root_len(_dir);
 
     // the separators after the last component
-    while ( (_length > root) &&
-            (_length > 1)    &&
+    while ( (_length > root)  &&
+            (_length > 1)     &&
             ( (_dir[_length - 1] == D_FILE_PATH_SEP) ||
               (_dir[_length - 1] == D_FILE_PATH_SEP_ALT) ) )
     {

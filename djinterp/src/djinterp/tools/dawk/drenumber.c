@@ -425,8 +425,8 @@ d_internal_rule(
     // a rule of = or - starts with //; one of / is slashes alone
     if (_fill != '/')
     {
-        if ( (at + 2u > n)          ||
-             (text[at] != '/')      ||
+        if ( (at + 2u > n)      ||
+             (text[at] != '/')  ||
              (text[at + 1u] != '/') )
         {
             return false;
@@ -500,8 +500,8 @@ d_internal_comment_line(
         ++at;
     }
 
-    return ( (at + 2u <= _line->length) &&
-             (_line->text[at] == '/') &&
+    return ( (at + 2u <= _line->length)  &&
+             (_line->text[at] == '/')    &&
              (_line->text[at + 1u] == '/') );
 }
 
@@ -585,10 +585,10 @@ d_internal_roman(
     }
 
     // a numeral in one case, 1 to 3999
-    if ( (_length == 0u) ||
-         (_length > 15u) ||
-         (value <= 0)    ||
-         (value >= 4000) ||
+    if ( (_length == 0u)  ||
+         (_length > 15u)  ||
+         (value <= 0)     ||
+         (value >= 4000)  ||
          ( (!upper) &&
            (!lower) ) )
     {
@@ -762,8 +762,8 @@ d_internal_heading(
     }
 
     // a marker ends at its period
-    if ( (!same)            ||
-         (at >= _length)    ||
+    if ( (!same)          ||
+         (at >= _length)  ||
          (_text[at] != '.') )
     {
         return false;
@@ -1021,17 +1021,17 @@ d_internal_sections(
         }
 
         // the box's comment lines, to its closing rule
-        while ( (end < _lines->count) &&
+        while ( (end < _lines->count)           &&
                 (!d_internal_box_rule(&_lines->items[end],
-                                      &other)) &&
+                                      &other))  &&
                 (d_internal_comment_line(&_lines->items[end])) )
         {
             ++end;
         }
 
         // no closing rule, or nothing between the rules: no box
-        if ( (end >= _lines->count)         ||
-             (end == at + 1u)               ||
+        if ( (end >= _lines->count)  ||
+             (end == at + 1u)        ||
              (!d_internal_box_rule(&_lines->items[end],
                                    &other)) )
         {
@@ -1102,9 +1102,9 @@ d_internal_sub_line(
     size_t            at   = 3u;
 
     // a subsection line starts with "// "
-    if ( (n < 4u)                     ||
-         (text[0] != '/')             ||
-         (text[1] != '/')             ||
+    if ( (n < 4u)          ||
+         (text[0] != '/')  ||
+         (text[1] != '/')  ||
          (!d_internal_space(text[2])) )
     {
         return false;
@@ -1136,9 +1136,9 @@ d_internal_sub_line(
         // or of digits, with dots between
         while ( (at < n)                                        &&
                 ( (isdigit((unsigned char)text[at]))          ||
-                  ( (text[at] == '.')                       &&
-                    (at + 1u < n)                           &&
-                    (isdigit((unsigned char)text[at + 1u])) &&
+                  ( (text[at] == '.')                        &&
+                    (at + 1u < n)                            &&
+                    (isdigit((unsigned char)text[at + 1u]))  &&
                     (isdigit((unsigned char)text[at - 1u])) ) ) )
         {
             dots += (text[at] == '.') ? 1u : 0u;
@@ -1415,9 +1415,9 @@ d_internal_doc_read(
            sizeof(*_doc));
 
     return ( (d_internal_sections(_lines,
-                                  _doc)) &&
+                                  _doc))  &&
              (d_internal_subs(_lines,
-                              _doc)) &&
+                              _doc))      &&
              (d_internal_sub_values(_doc)) );
 }
 
@@ -1536,8 +1536,8 @@ d_internal_toc_entry(
 
     *_marker_length = at - *_marker;
 
-    if ( (*_marker_length == 0u) ||
-         (at >= n)               ||
+    if ( (*_marker_length == 0u)  ||
+         (at >= n)                ||
          (t[at] != '.') )
     {
         return false;
@@ -1629,13 +1629,13 @@ d_internal_name_agrees(
 {
     const size_t n = _section->name_length;
 
-    return ( (_length >= n)                 &&
+    return ( (_length >= n)    &&
              (memcmp(_text,
                      _section->name,
-                     n) == 0)               &&
+                     n) == 0)  &&
              ( (_length == n)             ||
-               ( (_length >= n + 2u)    &&
-                 (_text[n] == ' ')      &&
+               ( (_length >= n + 2u)  &&
+                 (_text[n] == ' ')    &&
                  (_text[n + 1u] == ' ') ) ) );
 }
 
@@ -1674,8 +1674,8 @@ d_internal_toc_children(
         size_t                               length = 0u;
         size_t                               text   = 0u;
 
-        if ( (line->length > 0u)           &&
-             (line->text[0] == ' ')        &&
+        if ( (line->length > 0u)     &&
+             (line->text[0] == ' ')  &&
              (d_internal_toc_entry(line,
                                    0u,
                                    &marker,
@@ -1878,8 +1878,8 @@ d_internal_toc_section(
         size_t                               l      = 0u;
         size_t                               t      = 0u;
 
-        const bool child = ( (under->length > 0u) &&
-                             (under->text[0] == ' ') &&
+        const bool child = ( (under->length > 0u)     &&
+                             (under->text[0] == ' ')  &&
                              (d_internal_toc_entry(under,
                                                    0u,
                                                    &m,
@@ -2087,7 +2087,7 @@ d_internal_write_section(
 
     return ( (d_internal_lines_printf(_out,
                                       "%s",
-                                      D_INTERNAL_RULE_EQUALS)) &&
+                                      D_INTERNAL_RULE_EQUALS))  &&
              (d_internal_lines_printf(_out,
                                       "// %s%.*s",
                                       d_internal_pad(number,
@@ -2095,7 +2095,7 @@ d_internal_write_section(
                                                      padded,
                                                      sizeof(padded)),
                                       (int)_section->name_length,
-                                      _section->name)) &&
+                                      _section->name))          &&
              (d_internal_lines_printf(_out,
                                       "%s",
                                       D_INTERNAL_RULE_EQUALS)) );
@@ -2223,8 +2223,8 @@ d_internal_write_body(
 
             k = _toc_end + 1u;
         }
-        else if ( (section < _doc->section_count) &&
-                  (_doc->sections[section].start == k) &&
+        else if ( (section < _doc->section_count)       &&
+                  (_doc->sections[section].start == k)  &&
                   (_doc->sections[section].kind !=
                    D_INTERNAL_RENUMBER_UNTITLED) )
         {
@@ -2232,8 +2232,8 @@ d_internal_write_body(
                                           &_doc->sections[section]);
             k  = _doc->sections[section].end + 1u;
         }
-        else if ( (sub < _doc->sub_count)       &&
-                  (_doc->subs[sub].line == k)   &&
+        else if ( (sub < _doc->sub_count)      &&
+                  (_doc->subs[sub].line == k)  &&
                   (_doc->subs[sub].value != 0u) )
         {
             k = d_internal_write_sub(_lines,
@@ -2282,10 +2282,10 @@ d_internal_item_line(
     unsigned          dots  = 0u;
     size_t            last  = 3u;
 
-    if ( (n < 4u)                        ||
-         (t[0] != '/')                   ||
-         (t[1] != '/')                   ||
-         (!d_internal_space(t[2]))       ||
+    if ( (n < 4u)                   ||
+         (t[0] != '/')              ||
+         (t[1] != '/')              ||
+         (!d_internal_space(t[2]))  ||
          (!isdigit((unsigned char)t[3])) )
     {
         return false;
@@ -2293,8 +2293,8 @@ d_internal_item_line(
 
     while ( (at < n)                                     &&
             ( (isdigit((unsigned char)t[at]))          ||
-              ( (t[at] == '.')                       &&
-                (at + 1u < n)                        &&
+              ( (t[at] == '.')  &&
+                (at + 1u < n)   &&
                 (isdigit((unsigned char)t[at + 1u])) ) ) )
     {
         if (t[at] == '.')
@@ -2317,8 +2317,8 @@ d_internal_item_line(
                                   NULL,
                                   10);
 
-    return ( (at == n)    &&
-             (dots >= 2u) &&
+    return ( (at == n)     &&
+             (dots >= 2u)  &&
              (dots <= 3u) );
 }
 
@@ -2386,8 +2386,8 @@ d_internal_write_entries(
                sizeof(sub));
 
         if ( (d_internal_sub_line(line,
-                                  &sub)) &&
-             (isdigit((unsigned char)sub.marker[0])) &&
+                                  &sub))              &&
+             (isdigit((unsigned char)sub.marker[0]))  &&
              (d_internal_dots(sub.marker,
                               sub.marker_length) == 1u) )
         {
@@ -2415,9 +2415,9 @@ d_internal_write_entries(
 
         if ( (d_internal_item_line(line,
                                    &level,
-                                   &ordinal)) &&
-             (k + 1u < _stop) &&
-             (_lines->items[k + 1u].length > 3u) &&
+                                   &ordinal))     &&
+             (k + 1u < _stop)                     &&
+             (_lines->items[k + 1u].length > 3u)  &&
              (memcmp(_lines->items[k + 1u].text,
                      "// ",
                      3u) == 0) )
@@ -2523,9 +2523,9 @@ d_internal_write_toc(
 )
 {
     bool ok = ( (d_internal_lines_printf(_toc,
-                                         "/*")) &&
+                                         "/*"))                 &&
                 (d_internal_lines_printf(_toc,
-                                         "TABLE OF CONTENTS")) &&
+                                         "TABLE OF CONTENTS"))  &&
                 (d_internal_lines_printf(_toc,
                                          "=================")) );
 
@@ -2553,10 +2553,10 @@ d_internal_write_toc(
                                                        padded,
                                                        sizeof(padded)),
                                         (int)section->name_length,
-                                        section->name)) &&
+                                        section->name))      &&
                (d_internal_underline(_toc,
                                      section->name,
-                                     section->name_length)) &&
+                                     section->name_length))  &&
                (d_internal_write_entries(_lines,
                                          section->end + 1u,
                                          stop,
@@ -2587,8 +2587,8 @@ d_internal_after_first_comment(
     size_t k = 0u;
 
     // a file that does not open with a comment has no header
-    if ( (_lines->count == 0u)     ||
-         (_lines->lengths[0] < 2u) ||
+    if ( (_lines->count == 0u)      ||
+         (_lines->lengths[0] < 2u)  ||
          (memcmp(_lines->items[0],
                  "/*",
                  2u) != 0) )
@@ -2686,9 +2686,9 @@ d_internal_add_toc(
            sizeof(doc));
 
     // the written text read again, for the table; or no table
-    if ( (!ok) ||
+    if ( (!ok)                                   ||
          (!d_internal_after_first_comment(_out,
-                                          &at)) ||
+                                          &at))  ||
          (!d_internal_doc_read(&written,
                                &doc)) )
     {
@@ -2867,9 +2867,9 @@ d_internal_convert(
                                   _out)) );
 
     // a header without a table gets one, when the sections allow
-    if ( (ok)                         &&
-         (!has_toc)                   &&
-         (_header)                    &&
+    if ( (ok)        &&
+         (!has_toc)  &&
+         (_header)   &&
          (d_internal_wants_toc(_doc)) )
     {
         ok = d_internal_add_toc(_out);
@@ -3032,11 +3032,11 @@ d_internal_header(
 
     return ( (dot)                     &&
              ( (strcmp(dot,
-                       ".h") == 0)   ||
+                       ".h") == 0)    ||
                (strcmp(dot,
-                       ".hpp") == 0) ||
+                       ".hpp") == 0)  ||
                (strcmp(dot,
-                       ".hh") == 0)  ||
+                       ".hh") == 0)   ||
                (strcmp(dot,
                        ".hxx") == 0) ) );
 }

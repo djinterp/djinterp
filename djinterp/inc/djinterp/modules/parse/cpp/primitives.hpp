@@ -678,8 +678,8 @@ NS_INTERNAL
             char _c
         ) const D_NOEXCEPT
         {
-            return ( ( (_c >= 'a') && (_c <= 'z') ) ||
-                     ( (_c >= 'A') && (_c <= 'Z') ) ||
+            return ( ( (_c >= 'a') && (_c <= 'z') )  ||
+                     ( (_c >= 'A') && (_c <= 'Z') )  ||
                      ( (_c >= '0') && (_c <= '9') ) );
         }
     };

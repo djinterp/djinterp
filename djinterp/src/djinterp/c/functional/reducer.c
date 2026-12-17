@@ -470,9 +470,9 @@ d_reducer_step_once(
 )
 {
     // an invalid reducer, a missing state, or a latched state is a no-op
-    if ( (!d_reducer_is_valid(_reducer)) ||
-         (!_state)                       ||
-         (_state->done)                  )
+    if ( (!d_reducer_is_valid(_reducer))  ||
+         (!_state)                        ||
+         (_state->done)                   )
     {
         return;
     }
@@ -499,9 +499,9 @@ d_reducer_drive_array(
 )
 {
     // an unusable request delivers nothing
-    if ( (!d_reducer_is_valid(_reducer))    ||
-         (!_state)                          ||
-         (_element_size == 0)               ||
+    if ( (!d_reducer_is_valid(_reducer))  ||
+         (!_state)                        ||
+         (_element_size == 0)             ||
          ( (!_elements) &&
            (_count > 0) )   )
     {
@@ -541,9 +541,9 @@ d_reducer_drive_array_reverse(
 )
 {
     // an unusable request delivers nothing
-    if ( (!d_reducer_is_valid(_reducer))    ||
-         (!_state)                          ||
-         (_element_size == 0)               ||
+    if ( (!d_reducer_is_valid(_reducer))  ||
+         (!_state)                        ||
+         (_element_size == 0)             ||
          ( (!_elements) &&
            (_count > 0) )   )
     {
@@ -585,9 +585,9 @@ d_fold_left(
 )
 {
     // an unusable request folds nothing and reports failure
-    if ( (!_step)                        ||
-         (!_accumulator)                 ||
-         (_element_size == 0)            ||
+    if ( (!_step)              ||
+         (!_accumulator)       ||
+         (_element_size == 0)  ||
          ( (!_elements) &&
            (_count > 0) ) )
     {
@@ -631,9 +631,9 @@ d_fold_right(
 )
 {
     // an unusable request folds nothing and reports failure
-    if ( (!_step)                        ||
-         (!_accumulator)                 ||
-         (_element_size == 0)            ||
+    if ( (!_step)              ||
+         (!_accumulator)       ||
+         (_element_size == 0)  ||
          ( (!_elements) &&
            (_count > 0) ) )
     {
@@ -761,8 +761,8 @@ d_reducer_count_if(
 )
 {
     // an unusable request counts nothing
-    if ( (!_predicate)                   ||
-         (_element_size == 0)            ||
+    if ( (!_predicate)         ||
+         (_element_size == 0)  ||
          ( (!_elements) &&
            (_count > 0) ) )
     {

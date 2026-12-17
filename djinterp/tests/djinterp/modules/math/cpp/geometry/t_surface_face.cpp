@@ -109,8 +109,8 @@ namespace
         const p3 xy(1, 1, 0);
         const dm::triangle_surface<car> tri(o, x, y);
 
-        D_TESTS_EXPECT( (tri.at(0, 0) == o) &&
-                        (tri.at(1, 0) == x) &&
+        D_TESTS_EXPECT( (tri.at(0, 0) == o)  &&
+                        (tri.at(1, 0) == x)  &&
                         (tri.at(0, 1) == y),
                         "a triangle's corners");
         D_TESTS_EXPECT( (tri.closed_form_area() == static_cast<T>(0.5)) &&
@@ -130,8 +130,8 @@ namespace
 
         const dm::bilinear_patch<car> patch(o, x, y, xy);
 
-        D_TESTS_EXPECT( (patch.at(0, 0) == o) &&
-                        (patch.at(1, 1) == xy) &&
+        D_TESTS_EXPECT( (patch.at(0, 0) == o)   &&
+                        (patch.at(1, 1) == xy)  &&
                         (patch.at(static_cast<T>(0.5), static_cast<T>(0.5)) ==
                          p3(static_cast<T>(0.5), static_cast<T>(0.5), 0)),
                         "a bilinear patch's corners and centre");

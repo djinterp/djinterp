@@ -287,10 +287,10 @@ run_traits_tests
 bool run_traits_tests()
 {
     return ( test_traits_is_extractor()        &&
-             test_traits_result_type()          &&
-             test_traits_is_maybe()             &&
-             test_traits_is_maybe_extractor()   &&
-             test_traits_value_aliases()        &&
+             test_traits_result_type()         &&
+             test_traits_is_maybe()            &&
+             test_traits_is_maybe_extractor()  &&
+             test_traits_value_aliases()       &&
              test_traits_concepts() );
 }
 

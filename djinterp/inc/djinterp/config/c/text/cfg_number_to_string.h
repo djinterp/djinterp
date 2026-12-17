@@ -193,11 +193,11 @@ TABLE OF CONTENTS
 
 // 2.1    Literals and ranges
 //------------------------------------------------------------------------------
-#if ( !D_CFG_IS_INT_LITERAL(D_CFG_NTS_EN_FLAGS) ||                             \
-      !D_CFG_IS_INT_LITERAL(D_CFG_NTS_ES_FLAGS) ||                             \
-      !D_CFG_IS_INT_LITERAL(D_CFG_NTS_FR_FLAGS) ||                             \
-      !D_CFG_IS_INT_LITERAL(D_CFG_NTS_IT_FLAGS) ||                             \
-      !D_CFG_IS_INT_LITERAL(D_CFG_NTS_PT_FLAGS) ||                             \
+#if ( !D_CFG_IS_INT_LITERAL(D_CFG_NTS_EN_FLAGS)  ||                            \
+      !D_CFG_IS_INT_LITERAL(D_CFG_NTS_ES_FLAGS)  ||                            \
+      !D_CFG_IS_INT_LITERAL(D_CFG_NTS_FR_FLAGS)  ||                            \
+      !D_CFG_IS_INT_LITERAL(D_CFG_NTS_IT_FLAGS)  ||                            \
+      !D_CFG_IS_INT_LITERAL(D_CFG_NTS_PT_FLAGS)  ||                            \
       !D_CFG_IS_INT_LITERAL(D_CFG_NTS_LA_FLAGS) )
     #error "each D_CFG_NTS_*_FLAGS must be a decimal literal of its flags"
 #endif
@@ -207,18 +207,18 @@ TABLE OF CONTENTS
     #error "D_CFG_NTS_EN_FLAGS must be 0 to 7: hyphens 1, commas 2, and 4"
 #endif
 
-#if ( (D_CFG_NORM(D_CFG_NTS_ES_FLAGS) < 0) ||                                  \
-      (D_CFG_NORM(D_CFG_NTS_ES_FLAGS) > 1) ||                                  \
-      (D_CFG_NORM(D_CFG_NTS_IT_FLAGS) < 0) ||                                  \
-      (D_CFG_NORM(D_CFG_NTS_IT_FLAGS) > 1) ||                                  \
-      (D_CFG_NORM(D_CFG_NTS_PT_FLAGS) < 0) ||                                  \
+#if ( (D_CFG_NORM(D_CFG_NTS_ES_FLAGS) < 0)  ||                                 \
+      (D_CFG_NORM(D_CFG_NTS_ES_FLAGS) > 1)  ||                                 \
+      (D_CFG_NORM(D_CFG_NTS_IT_FLAGS) < 0)  ||                                 \
+      (D_CFG_NORM(D_CFG_NTS_IT_FLAGS) > 1)  ||                                 \
+      (D_CFG_NORM(D_CFG_NTS_PT_FLAGS) < 0)  ||                                 \
       (D_CFG_NORM(D_CFG_NTS_PT_FLAGS) > 1) )
     #error "D_CFG_NTS_ES_FLAGS, _IT_ and _PT_ must be 0 or 1: grouping dots"
 #endif
 
-#if ( (D_CFG_NORM(D_CFG_NTS_FR_FLAGS) < 0) ||                                  \
-      (D_CFG_NORM(D_CFG_NTS_FR_FLAGS) > 3) ||                                  \
-      (D_CFG_NORM(D_CFG_NTS_LA_FLAGS) < 0) ||                                  \
+#if ( (D_CFG_NORM(D_CFG_NTS_FR_FLAGS) < 0)  ||                                 \
+      (D_CFG_NORM(D_CFG_NTS_FR_FLAGS) > 3)  ||                                 \
+      (D_CFG_NORM(D_CFG_NTS_LA_FLAGS) < 0)  ||                                 \
       (D_CFG_NORM(D_CFG_NTS_LA_FLAGS) > 3) )
     #error "D_CFG_NTS_FR_FLAGS and _LA_ must be 0 to 3: two flags each"
 #endif
@@ -235,8 +235,8 @@ TABLE OF CONTENTS
     #error "D_CFG_NTS_LA_LARGE_FALLBACK must be DIGITS or REFUSE"
 #endif
 
-#if ( !D_CFG_IS_INT_LITERAL(D_CFG_NTS_LA_M_LIMIT) ||                           \
-      (D_CFG_NORM(D_CFG_NTS_LA_M_LIMIT) < 4) ||                                \
+#if ( !D_CFG_IS_INT_LITERAL(D_CFG_NTS_LA_M_LIMIT)  ||                          \
+      (D_CFG_NORM(D_CFG_NTS_LA_M_LIMIT) < 4)       ||                          \
       (D_CFG_NORM(D_CFG_NTS_LA_M_LIMIT) > 700) )
     #error "D_CFG_NTS_LA_M_LIMIT must be 4 to 700"
 #endif

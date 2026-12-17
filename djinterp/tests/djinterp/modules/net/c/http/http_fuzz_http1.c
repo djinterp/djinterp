@@ -137,11 +137,11 @@ d_fuzz_http1_views_inside(
 )
 {
     const struct dj_pack_text message = _setup->message;
-    bool                      inside  = ( (_whole <= message.length) &&
+    bool                      inside  = ( (_whole <= message.length)  &&
                                           (d_fuzz_http1_inside(
                                                _out->method_name,
                                                message,
-                                               _whole))              &&
+                                               _whole))               &&
                                           (d_fuzz_http1_inside(_out->target,
                                                                message,
                                                                _whole)) );
@@ -149,10 +149,10 @@ d_fuzz_http1_views_inside(
     // each field's name and value
     for (size_t i = 0u; i < _out->fields.count; ++i)
     {
-        inside = ( (inside)                      &&
+        inside = ( (inside)                       &&
                    (d_fuzz_http1_inside(_out->fields.items[i].name,
                                         message,
-                                        _whole)) &&
+                                        _whole))  &&
                    (d_fuzz_http1_inside(_out->fields.items[i].value,
                                         message,
                                         _whole)) );

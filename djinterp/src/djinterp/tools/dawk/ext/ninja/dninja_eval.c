@@ -878,11 +878,11 @@ d_internal_add_rule(
                                                         _length);
 
     // room for it, in the build and in its scope
-    if ( (!name) ||
+    if ( (!name)                                     ||
          (!d_internal_grow((void**)&_graph->rules,
                            &_graph->rule_capacity,
                            _graph->rule_count,
-                           sizeof(*_graph->rules))) ||
+                           sizeof(*_graph->rules)))  ||
          (!d_internal_grow((void**)&env->rules,
                            &env->rule_capacity,
                            env->rule_count,
@@ -1963,9 +1963,9 @@ d_internal_depth(
     }
 
     // the whole text, an int, and not below none: "-0" is none
-    if ( (_text[at] != '\0') ||
+    if ( (_text[at] != '\0')  ||
          ( (negative)   &&
-           (depth != 0) )    ||
+           (depth != 0) )     ||
          (depth > INT_MAX) )
     {
         return -1;
@@ -2078,11 +2078,11 @@ d_internal_variable(
                                                              _env);
 
     // the version a build requires, before anything else
-    if ( (value) &&
+    if ( (value)                 &&
          (d_internal_same(name,
                           span,
                           "ninja_required_version",
-                          22u)) &&
+                          22u))  &&
          (!d_internal_check_version(_graph,
                                     value)) )
     {
@@ -2328,8 +2328,8 @@ d_internal_read_file(
     const char**                 _out_why
 )
 {
-    const bool   relative = ( (_graph->directory) &&
-                              (_graph->directory[0] != '\0') &&
+    const bool   relative = ( (_graph->directory)             &&
+                              (_graph->directory[0] != '\0')  &&
                               (_path[0] != '/') );
     const size_t span     = strlen(_path) +
                             ( (relative) ? (strlen(_graph->directory) + 2u)
@@ -2774,10 +2774,10 @@ d_internal_phony_cycle(
     char                           message[640] = {0};
 
     // only the form old CMakes wrote: from 1.14, with no order-only input
-    if ( (!_graph->rules[edge->rule].phony) ||
-         (edge->outputs.count != 1u) ||
-         (edge->implicit_outputs != 0u) ||
-         (edge->implicit != 0u) ||
+    if ( (!_graph->rules[edge->rule].phony)  ||
+         (edge->outputs.count != 1u)         ||
+         (edge->implicit_outputs != 0u)      ||
+         (edge->implicit != 0u)              ||
          ( (edge->order_only != 0u) &&
            (d_internal_at_least(_graph,
                                 1,
@@ -2992,24 +2992,24 @@ d_internal_build(
                                             rule,
                                             _env);
 
-    return ( (edge != D_NINJA_NONE) &&
+    return ( (edge != D_NINJA_NONE)          &&
              (d_internal_edge_pool(_graph,
                                    edge,
-                                   line)) &&
+                                   line))    &&
              (d_internal_edge_paths(_graph,
                                     edge,
                                     statement,
                                     D_NINJA_OUTPUT,
                                     D_NINJA_IMPLICIT_OUTPUT,
-                                    line)) &&
+                                    line))   &&
              (d_internal_edge_paths(_graph,
                                     edge,
                                     statement,
                                     D_NINJA_INPUT,
                                     D_NINJA_VALIDATION,
-                                    line)) &&
+                                    line))   &&
              (d_internal_phony_cycle(_graph,
-                                     edge)) &&
+                                     edge))  &&
              (d_internal_dyndep(_graph,
                                 edge,
                                 line)) );
@@ -3108,8 +3108,8 @@ d_internal_partial(
     char message[256] = {0};
 
     // a table of what each kind does before it is whole
-    if ( (statement->kind == D_NINJA_BUILD) &&
-         (statement->name_end > statement->name_start) &&
+    if ( (statement->kind == D_NINJA_BUILD)             &&
+         (statement->name_end > statement->name_start)  &&
          (d_internal_find_rule(_graph,
                                _env,
                                &ninja->text[statement->name_start],
@@ -3381,21 +3381,21 @@ d_internal_begin(
                            : NULL;
 
     // the top scope, phony in it, and the pools: "" and console
-    if ( ( (_options)            &&
-           (_options->directory) &&
-           (!graph->directory) )                            ||
+    if ( ( (_options)             &&
+           (_options->directory)  &&
+           (!graph->directory) )                             ||
          (d_internal_new_env(graph,
-                             D_NINJA_NONE) == D_NINJA_NONE) ||
+                             D_NINJA_NONE) == D_NINJA_NONE)  ||
          (!d_internal_add_rule(graph,
                                0u,
                                "phony",
                                5u,
                                D_NINJA_NONE,
-                               0u))                         ||
+                               0u))                          ||
          (!d_internal_add_pool(graph,
                                "",
                                0u,
-                               0))                          ||
+                               0))                           ||
          (!d_internal_add_pool(graph,
                                "console",
                                7u,
@@ -3674,8 +3674,8 @@ d_ninja_edge_phony(
     size_t                       _edge
 )
 {
-    return ( (_graph) &&
-             (_edge < _graph->edge_count) &&
+    return ( (_graph)                      &&
+             (_edge < _graph->edge_count)  &&
              (_graph->rules[_graph->edges[_edge].rule].phony) );
 }
 
@@ -3828,8 +3828,8 @@ d_ninja_edge_binding(
 )
 {
     // an edge the build has, and a name
-    if ( (!_graph) ||
-         (!_name) ||
+    if ( (!_graph)  ||
+         (!_name)   ||
          (_edge >= _graph->edge_count) )
     {
         (void)snprintf(_problem,
@@ -3951,8 +3951,8 @@ d_ninja_node_find(
 )
 {
     // a build, and a path
-    if ( (!_graph) ||
-         (!_path) ||
+    if ( (!_graph)  ||
+         (!_path)   ||
          (_length == 0u) )
     {
         return D_NINJA_NONE;
@@ -4051,9 +4051,9 @@ d_ninja_rule_binding(
     size_t value = 0;
 
     // a rule of the top scope, and a binding it has
-    if ( (!_graph) ||
-         (!_name) ||
-         (_rule >= _graph->top_rules.count) ||
+    if ( (!_graph)                           ||
+         (!_name)                            ||
+         (_rule >= _graph->top_rules.count)  ||
          (!d_internal_rule_value(_graph,
                                  _graph->top_rules.items[_rule],
                                  _name,

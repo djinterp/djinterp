@@ -206,17 +206,17 @@ d_internal_file_open_mode(
            head);
 
     // binary only where the caller expressed no preference
-    if ( (D_INTERNAL_FILE_OPEN_BINARY == 1) &&
+    if ( (D_INTERNAL_FILE_OPEN_BINARY == 1)             &&
          ((names & (D_INTERNAL_OPEN_NAMES_BINARY |
-                    D_INTERNAL_OPEN_NAMES_TEXT)) == 0) &&
+                    D_INTERNAL_OPEN_NAMES_TEXT)) == 0)  &&
          (head == length) )
     {
         _buf[out++] = 'b';
     }
 
     // close-on-exec unless it is already there, or this open does not take it
-    if ( (D_INTERNAL_FILE_OPEN_CLOEXEC_CHAR != 0) &&
-         (_cloexec) &&
+    if ( (D_INTERNAL_FILE_OPEN_CLOEXEC_CHAR != 0)  &&
+         (_cloexec)                                &&
          ((names & D_INTERNAL_OPEN_NAMES_CLOEXEC) == 0) )
     {
         _buf[out++] = (char)D_INTERNAL_FILE_OPEN_CLOEXEC_CHAR;

@@ -547,10 +547,10 @@ TABLE OF CONTENTS
 //   brief: effective enable for the C++20 concept faces - the knob AND the
 // language actually having concepts.  This is the whole reason the module can
 // read one symbol: the env detection is resolved here, not re-derived there.
-#if ( D_CFG_IS_ON(D_CFG_TABLE_CONCEPTS) &&                                     \
-      defined(D_ENV_LANG_IS_CPP20_OR_HIGHER) &&                                \
-      (D_ENV_LANG_IS_CPP20_OR_HIGHER == 1) &&                                  \
-      defined(D_ENV_CPP_FEATURE_LANG_CONCEPTS) &&                              \
+#if ( D_CFG_IS_ON(D_CFG_TABLE_CONCEPTS)         &&                             \
+      defined(D_ENV_LANG_IS_CPP20_OR_HIGHER)    &&                             \
+      (D_ENV_LANG_IS_CPP20_OR_HIGHER == 1)      &&                             \
+      defined(D_ENV_CPP_FEATURE_LANG_CONCEPTS)  &&                             \
       (D_ENV_CPP_FEATURE_LANG_CONCEPTS == 1) )
 #   define D_INTERNAL_TABLE_CONCEPTS        1
 #else

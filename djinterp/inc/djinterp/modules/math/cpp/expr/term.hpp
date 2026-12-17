@@ -182,8 +182,8 @@ operator==(
     const expr_atom& _b
 )
 {
-    return ( (_a.kind == _b.kind) &&
-             (_a.text == _b.text) &&
+    return ( (_a.kind == _b.kind)  &&
+             (_a.text == _b.text)  &&
              (internal::expr_same_number(_a.number, _b.number)) );
 }
 

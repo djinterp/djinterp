@@ -619,8 +619,8 @@ d_tests_distance(
     }
 
     // against the largest part, finite: the error in its steps
-    if ( (_t->normwise[_form]) &&
-         (big > 0.0L) &&
+    if ( (_t->normwise[_form])  &&
+         (big > 0.0L)           &&
          (big < d_tests_text(_family, "1e5000")) )
     {
         const double ratio = (double)(err / d_tests_ulp(_family, big));
@@ -671,8 +671,8 @@ d_tests_reference_row(
         // a row the family does not hold, or long double's own where long
         // double is not the x87's
         if ( ((row->mask & masks[family]) == 0) ||
-             ( (family == 2) &&
-               (LDBL_MANT_DIG != 64) &&
+             ( (family == 2)          &&
+               (LDBL_MANT_DIG != 64)  &&
                ((row->mask & 2) == 0) ) )
         {
             continue;
@@ -905,8 +905,8 @@ d_tests_fast_##S(const T* a, const T* b, const T* v)                           \
     D_TESTS_EXPECT(d_tests_same_##S(m, want, 9u),                              \
                    #S " to_matrix3_fast is the formula");                      \
     d_quaternion_to_matrix4_fast_##S(out, a);                                  \
-    D_TESTS_EXPECT( (out[0] == m[0]) && (out[5] == m[4]) &&                    \
-                    (out[10] == m[8]) && (out[15] == (T)1) &&                  \
+    D_TESTS_EXPECT( (out[0] == m[0]) && (out[5] == m[4])    &&                 \
+                    (out[10] == m[8]) && (out[15] == (T)1)  &&                 \
                     (out[3] == (T)0) && (out[12] == (T)0),                     \
                     #S " the fast 4x4 holds the 3x3");                         \
                                                                                \
@@ -949,43 +949,43 @@ d_tests_complex_##S(const T* a, long trial)                                    \
                                                                                \
         cc = d_internal_complex_exp_pure_##S(zc);                              \
         d_tests_op_##S(D_TESTS_EXP, 0, z, z, (T)0, out);                       \
-        same = same && d_tests_same_##S(out, cc.part + 1, 1u) &&               \
-               d_tests_same_##S(out + 3, cc.part, 1u) &&                       \
+        same = same && d_tests_same_##S(out, cc.part + 1, 1u)  &&              \
+               d_tests_same_##S(out + 3, cc.part, 1u)          &&              \
                d_tests_same_##S(out + 1, z + 1, 2u);                           \
         cc = d_complex_exp_##S(zc);                                            \
         d_tests_op_##S(D_TESTS_EXP, 1, z, z, (T)0, out);                       \
-        same = same && d_tests_same_##S(out, cc.part + 1, 1u) &&               \
-               d_tests_same_##S(out + 3, cc.part, 1u) &&                       \
+        same = same && d_tests_same_##S(out, cc.part + 1, 1u)  &&              \
+               d_tests_same_##S(out + 3, cc.part, 1u)          &&              \
                d_tests_same_##S(out + 1, z + 1, 2u);                           \
         cc = d_internal_complex_log_pure_##S(zc);                              \
         d_tests_op_##S(D_TESTS_LOG, 0, z, z, (T)0, out);                       \
-        same = same && d_tests_same_##S(out, cc.part + 1, 1u) &&               \
-               d_tests_same_##S(out + 3, cc.part, 1u) &&                       \
+        same = same && d_tests_same_##S(out, cc.part + 1, 1u)  &&              \
+               d_tests_same_##S(out + 3, cc.part, 1u)          &&              \
                d_tests_same_##S(out + 1, z + 1, 2u);                           \
         cc = d_complex_log_##S(zc);                                            \
         d_tests_op_##S(D_TESTS_LOG, 1, z, z, (T)0, out);                       \
-        same = same && d_tests_same_##S(out, cc.part + 1, 1u) &&               \
-               d_tests_same_##S(out + 3, cc.part, 1u) &&                       \
+        same = same && d_tests_same_##S(out, cc.part + 1, 1u)  &&              \
+               d_tests_same_##S(out + 3, cc.part, 1u)          &&              \
                d_tests_same_##S(out + 1, z + 1, 2u);                           \
         cc = d_internal_complex_sqrt_pure_##S(zc);                             \
         d_tests_op_##S(D_TESTS_SQRT, 0, z, z, (T)0, out);                      \
-        same = same && d_tests_same_##S(out, cc.part + 1, 1u) &&               \
-               d_tests_same_##S(out + 3, cc.part, 1u) &&                       \
+        same = same && d_tests_same_##S(out, cc.part + 1, 1u)  &&              \
+               d_tests_same_##S(out + 3, cc.part, 1u)          &&              \
                d_tests_same_##S(out + 1, z + 1, 2u);                           \
         cc = d_complex_sqrt_##S(zc);                                           \
         d_tests_op_##S(D_TESTS_SQRT, 1, z, z, (T)0, out);                      \
-        same = same && d_tests_same_##S(out, cc.part + 1, 1u) &&               \
-               d_tests_same_##S(out + 3, cc.part, 1u) &&                       \
+        same = same && d_tests_same_##S(out, cc.part + 1, 1u)  &&              \
+               d_tests_same_##S(out + 3, cc.part, 1u)          &&              \
                d_tests_same_##S(out + 1, z + 1, 2u);                           \
         cc = d_internal_complex_pow_pure_##S(zc, p1);                          \
         d_tests_op_##S(D_TESTS_POW, 0, z, z, (T)2.5, out);                     \
-        same = same && d_tests_same_##S(out, cc.part + 1, 1u) &&               \
-               d_tests_same_##S(out + 3, cc.part, 1u) &&                       \
+        same = same && d_tests_same_##S(out, cc.part + 1, 1u)  &&              \
+               d_tests_same_##S(out + 3, cc.part, 1u)          &&              \
                d_tests_same_##S(out + 1, z + 1, 2u);                           \
         cc = d_complex_pow_##S(zc, p2);                                        \
         d_tests_op_##S(D_TESTS_POW, 1, z, z, (T)-1.5, out);                    \
-        same = same && d_tests_same_##S(out, cc.part + 1, 1u) &&               \
-               d_tests_same_##S(out + 3, cc.part, 1u) &&                       \
+        same = same && d_tests_same_##S(out, cc.part + 1, 1u)  &&              \
+               d_tests_same_##S(out + 3, cc.part, 1u)          &&              \
                d_tests_same_##S(out + 1, z + 1, 2u);                           \
     }                                                                          \
                                                                                \
@@ -1069,8 +1069,8 @@ d_tests_identities_##S(void)                                                   \
         D_TESTS_EXPECT(d_tests_same_##S(rv, mv, 3u),                           \
                        #S " q and 2^10 q are the same rotation");              \
         d_quaternion_to_matrix4_##S(m4, a);                                    \
-        D_TESTS_EXPECT( (m4[0] == m[0]) && (m4[5] == m[4]) &&                  \
-                        (m4[10] == m[8]) && (m4[15] == (T)1) &&                \
+        D_TESTS_EXPECT( (m4[0] == m[0]) && (m4[5] == m[4])    &&               \
+                        (m4[10] == m[8]) && (m4[15] == (T)1)  &&               \
                         (m4[3] == (T)0) && (m4[12] == (T)0),                   \
                         #S " the 4x4 holds the 3x3");                          \
                                                                                \
@@ -1232,9 +1232,9 @@ d_tests_special_##S(void)                                                      \
     d_tests_op_##S(D_TESTS_INVERSE, 0, nq, nq, (T)0, out);                     \
     D_TESTS_EXPECT(d_tests_nans_##S(out, 4u), #S " 1 / NaN is NaN");           \
     d_tests_op_##S(D_TESTS_INVERSE, 0, bad, bad, (T)0, out);                   \
-    D_TESTS_EXPECT( (out[0] == (T)0) && d_tests_negative_##S(out[0]) &&        \
-                    d_tests_negative_##S(out[1]) &&                            \
-                    (!d_tests_negative_##S(out[2])) &&                         \
+    D_TESTS_EXPECT( (out[0] == (T)0) && d_tests_negative_##S(out[0])  &&       \
+                    d_tests_negative_##S(out[1])                      &&       \
+                    (!d_tests_negative_##S(out[2]))                   &&       \
                     (!d_tests_negative_##S(out[3])) && (out[3] == (T)0),       \
                     #S " 1 / inf is the conjugate's zeros");                   \
     d_tests_op_##S(D_TESTS_DIVIDE, 0, q, zero4, (T)0, out);                    \
@@ -1260,8 +1260,8 @@ d_tests_special_##S(void)                                                      \
         const T two[4] = { inf, (T)1, -inf, -(T)0 };                           \
         const T r2     = (T)0.707106781186547524400844362104849039L;           \
         d_tests_op_##S(D_TESTS_NORMALIZE, 1, two, two, (T)0, out);             \
-        D_TESTS_EXPECT( (out[0] == r2) && (out[1] == (T)0) &&                  \
-                        (out[2] == -r2) && (out[3] == (T)0) &&                 \
+        D_TESTS_EXPECT( (out[0] == r2) && (out[1] == (T)0)   &&                \
+                        (out[2] == -r2) && (out[3] == (T)0)  &&                \
                         d_tests_negative_##S(out[3]),                          \
                         #S " normalize along the infinities");                 \
     }                                                                          \
@@ -1435,9 +1435,9 @@ d_tests_special_##S(void)                                                      \
             D_TESTS_EXPECT( (d_tests_norm_##S(0, infnan) == inf) &&            \
                             (d_tests_norm_##S(1, infnan) == inf),              \
                             #S " |(inf, NaN, 0, 1)| = inf");                   \
-            D_TESTS_EXPECT( (d_tests_norm_##S(0, max2) == inf) &&              \
-                            (d_tests_norm_##S(1, max2) == inf) &&              \
-                            (d_tests_norm_##S(0, max3) == inf) &&              \
+            D_TESTS_EXPECT( (d_tests_norm_##S(0, max2) == inf)  &&             \
+                            (d_tests_norm_##S(1, max2) == inf)  &&             \
+                            (d_tests_norm_##S(0, max3) == inf)  &&             \
                             (d_tests_norm_##S(1, max3) == inf),                \
                             #S " a norm past the range is +inf");              \
         }                                                                      \
@@ -1468,8 +1468,8 @@ d_tests_special_##S(void)                                                      \
         for (form = 0; form < 2; ++form)                                       \
         {                                                                      \
             d_tests_op_##S(D_TESTS_FROM_TWO_VECTORS, form, x1, mx, (T)0, out); \
-            ok = ok && (out[0] == (T)0) && (out[1] == (T)0) &&                 \
-                 (out[2] == (T)1) &&                                           \
+            ok = ok && (out[0] == (T)0) && (out[1] == (T)0)  &&                \
+                 (out[2] == (T)1)                            &&                \
                  (out[3] == d_internal_math_pow2_##S(-61));                    \
         }                                                                      \
         D_TESTS_EXPECT(ok, #S " two vectors opposed but for 2^-60");           \
@@ -1533,20 +1533,20 @@ d_tests_special_##S(void)                                                      \
             const T nn = d_tests_norm_##S(form, nq);                           \
                                                                                \
             ok = ok && (nn != nn);                                             \
-            ok = ok && (d_tests_norm_##S(form, zero4) == (T)0) &&              \
+            ok = ok && (d_tests_norm_##S(form, zero4) == (T)0)  &&             \
                  (!d_tests_negative_##S(d_tests_norm_##S(form, zero4)));       \
             d_tests_op_##S(D_TESTS_NORMALIZE, form, zero4, zero4, (T)0, out);  \
             ok = ok && d_tests_same_##S(out, zero4, 4u);                       \
             d_tests_op_##S(D_TESTS_NORMALIZE, form, nq, nq, (T)0, out);        \
             ok = ok && d_tests_nans_##S(out, 4u);                              \
             d_tests_op_##S(D_TESTS_NORMALIZE, form, two, two, (T)0, out);      \
-            ok = ok && (out[0] == r2) && (out[1] == (T)0) &&                   \
+            ok = ok && (out[0] == r2) && (out[1] == (T)0)       &&             \
                  (out[2] == -r2) && d_tests_negative_##S(out[3]);              \
             d_tests_op_##S(D_TESTS_NORMALIZE, form, three, three, (T)0, out);  \
-            ok = ok && (out[0] == r3) && (out[1] == -r3) &&                    \
+            ok = ok && (out[0] == r3) && (out[1] == -r3)        &&             \
                  (out[2] == r3) && (out[3] == (T)0);                           \
             d_tests_op_##S(D_TESTS_NORMALIZE, form, four, four, (T)0, out);    \
-            ok = ok && (out[0] == half) && (out[1] == half) &&                 \
+            ok = ok && (out[0] == half) && (out[1] == half)     &&             \
                  (out[2] == -half) && (out[3] == -half);                       \
             d_tests_op_##S(D_TESTS_FROM_MATRIX3, form, m, m, (T)0, out);       \
             ok = ok && d_tests_nans_##S(out, 4u);                              \
@@ -1561,7 +1561,7 @@ d_tests_special_##S(void)                                                      \
             d_tests_op_##S(D_TESTS_NORMALIZE, form, q, q, (T)0, want);         \
             ok = ok && d_tests_same_##S(out, want, 4u);                        \
             d_tests_op_##S(D_TESTS_LOG, form, vinf, vinf, (T)0, out);          \
-            ok = ok && (out[0] == (T)0) && (out[1] == (T)0) &&                 \
+            ok = ok && (out[0] == (T)0) && (out[1] == (T)0)     &&             \
                  (out[2] == pi / (T)2) && (out[3] == inf);                     \
         }                                                                      \
         D_TESTS_EXPECT(ok, #S " the special values in both bodies");           \

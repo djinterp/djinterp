@@ -924,8 +924,8 @@ d_layout_grammar_op_for(
 {
     size_t i = 0u;
 
-    if ( (_grammar == NULL) ||
-         (_keyword == NULL) ||
+    if ( (_grammar == NULL)  ||
+         (_keyword == NULL)  ||
          (_op == NULL) )
     {
         return 0;
@@ -960,8 +960,8 @@ d_layout_grammar_leaf_kind_for(
 {
     size_t i = 0u;
 
-    if ( (_grammar == NULL) ||
-         (_keyword == NULL) ||
+    if ( (_grammar == NULL)  ||
+         (_keyword == NULL)  ||
          (_kind == NULL) )
     {
         return 0;

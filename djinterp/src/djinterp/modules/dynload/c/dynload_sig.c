@@ -71,9 +71,9 @@ d_internal_dynload_sig_name(
 {
     size_t i;
 
-    if ( (_length == 0) ||
-         (_length > D_DYNLOAD_NAME_MAX) ||
-         (_text[0] < 'a') ||
+    if ( (_length == 0)                  ||
+         (_length > D_DYNLOAD_NAME_MAX)  ||
+         (_text[0] < 'a')                ||
          (_text[0] > 'z') )
     {
         return 0;
@@ -115,8 +115,8 @@ d_internal_dynload_sig_platform(
 
     for (i = 0; i < _length; ++i)
     {
-        if ( (!d_internal_dynload_sig_alnum(_text[i])) &&
-             (_text[i] != '_') &&
+        if ( (!d_internal_dynload_sig_alnum(_text[i]))  &&
+             (_text[i] != '_')                          &&
              (_text[i] != '-') )
         {
             return 0;
@@ -147,8 +147,8 @@ d_internal_dynload_sig_number(
     unsigned long long value = 0;
     size_t             i;
 
-    if ( (_length == 0) ||
-         (_length > _digits) ||
+    if ( (_length == 0)       ||
+         (_length > _digits)  ||
          ( (_length > 1) &&
            (_text[0] == '0') ) )
     {
@@ -251,9 +251,9 @@ d_dynload_version_parse(
 
         // the last part ends the text; the others end at a dot
         if ( ( (part < 2) &&
-               (end >= length) ) ||
+               (end >= length) )  ||
              ( (part == 2) &&
-               (end != length) ) ||
+               (end != length) )  ||
              (!d_internal_dynload_sig_number(_text + start,
                                              end - start,
                                              9,
@@ -318,8 +318,8 @@ d_internal_dynload_sig_split(
     size_t       at;
     unsigned     field;
 
-    if ( (_length == 0) ||
-         (_length > (size_t)D_INTERNAL_DYNLOAD_SIGNATURE_MAX) ||
+    if ( (_length == 0)                                        ||
+         (_length > (size_t)D_INTERNAL_DYNLOAD_SIGNATURE_MAX)  ||
          (_text[_length - 1u] != '\n') )
     {
         return 0;
@@ -339,8 +339,8 @@ d_internal_dynload_sig_split(
     }
 
     // the first line, exactly
-    if ( (_length <= magic) ||
-         (memcmp(_text, D_DYNLOAD_SIG_MAGIC, magic) != 0) ||
+    if ( (_length <= magic)                                ||
+         (memcmp(_text, D_DYNLOAD_SIG_MAGIC, magic) != 0)  ||
          (_text[magic] != '\n') )
     {
         return 0;
@@ -355,9 +355,9 @@ d_internal_dynload_sig_split(
         const size_t prefix = strlen(name);
         size_t       end;
 
-        if ( ((_length - at) < (prefix + 3u)) ||
-             (memcmp(_text + at, name, prefix) != 0) ||
-             (_text[at + prefix] != ':') ||
+        if ( ((_length - at) < (prefix + 3u))         ||
+             (memcmp(_text + at, name, prefix) != 0)  ||
+             (_text[at + prefix] != ':')              ||
              (_text[at + prefix + 1u] != ' ') )
         {
             return 0;
@@ -366,15 +366,15 @@ d_internal_dynload_sig_split(
         at  += prefix + 2u;
         end  = at;
 
-        while ( (end < _length) &&
-                (_text[end] != '\n') &&
+        while ( (end < _length)       &&
+                (_text[end] != '\n')  &&
                 (_text[end] != ' ') )
         {
             ++end;
         }
 
-        if ( (end >= _length) ||
-             (_text[end] != '\n') ||
+        if ( (end >= _length)      ||
+             (_text[end] != '\n')  ||
              (end == at) )
         {
             return 0;
@@ -411,29 +411,29 @@ d_internal_dynload_sig_decode(
     unsigned long long abi;
     unsigned long long size;
 
-    if ( (!d_internal_dynload_sig_name(_values[0].text, _values[0].length)) ||
-         (_values[1].length > D_DYNLOAD_VERSION_MAX) ||
+    if ( (!d_internal_dynload_sig_name(_values[0].text, _values[0].length))  ||
+         (_values[1].length > D_DYNLOAD_VERSION_MAX)                         ||
          (!d_internal_dynload_sig_platform(_values[2].text,
-                                           _values[2].length)) ||
+                                           _values[2].length))               ||
          (!d_internal_dynload_sig_number(_values[3].text,
                                          _values[3].length,
                                          9,
-                                         &abi)) ||
-         (abi == 0) ||
+                                         &abi))                              ||
+         (abi == 0)                                                          ||
          (!d_internal_dynload_sig_number(_values[4].text,
                                          _values[4].length,
                                          10,
-                                         &size)) ||
-         (size == 0) ||
-         (size > (unsigned long long)D_INTERNAL_DYNLOAD_MODULE_MAX) ||
+                                         &size))                             ||
+         (size == 0)                                                         ||
+         (size > (unsigned long long)D_INTERNAL_DYNLOAD_MODULE_MAX)          ||
          (!d_internal_dynload_sig_hex(_values[5].text,
                                       _values[5].length,
                                       _sig->digest,
-                                      sizeof(_sig->digest))) ||
+                                      sizeof(_sig->digest)))                 ||
          (!d_internal_dynload_sig_hex(_values[6].text,
                                       _values[6].length,
                                       _sig->key,
-                                      sizeof(_sig->key))) ||
+                                      sizeof(_sig->key)))                    ||
          (!d_internal_dynload_sig_hex(_values[7].text,
                                       _values[7].length,
                                       _sig->signature,
@@ -543,14 +543,14 @@ d_internal_dynload_sig_fields(
     uint32_t parts[3];
 
     return ( (d_internal_dynload_sig_name(_sig->name,
-                                          strlen(_sig->name))) &&
+                                          strlen(_sig->name)))          &&
              (d_dynload_version_parse(_sig->version, parts) ==
-              D_DYNLOAD_STATUS_OK) &&
+              D_DYNLOAD_STATUS_OK)                                      &&
              (d_internal_dynload_sig_platform(_sig->platform,
-                                              strlen(_sig->platform))) &&
-             (_sig->abi > 0) &&
-             (_sig->abi <= 999999999u) &&
-             (_sig->size > 0) &&
+                                              strlen(_sig->platform)))  &&
+             (_sig->abi > 0)                                            &&
+             (_sig->abi <= 999999999u)                                  &&
+             (_sig->size > 0)                                           &&
              (_sig->size <= (size_t)D_INTERNAL_DYNLOAD_MODULE_MAX) ) ? 1 : 0;
 }
 
@@ -567,17 +567,17 @@ d_dynload_sig_prepare(
     size_t*                      _length
 )
 {
-    if ( (!_sig) ||
-         (!_out) ||
+    if ( (!_sig)  ||
+         (!_out)  ||
          (!_length) )
     {
         return D_DYNLOAD_STATUS_INVALID;
     }
 
     // the strings must be terminated within their arrays
-    if ( (memchr(_sig->name, '\0', sizeof(_sig->name)) == NULL) ||
-         (memchr(_sig->version, '\0', sizeof(_sig->version)) == NULL) ||
-         (memchr(_sig->platform, '\0', sizeof(_sig->platform)) == NULL) ||
+    if ( (memchr(_sig->name, '\0', sizeof(_sig->name)) == NULL)          ||
+         (memchr(_sig->version, '\0', sizeof(_sig->version)) == NULL)    ||
+         (memchr(_sig->platform, '\0', sizeof(_sig->platform)) == NULL)  ||
          (!d_internal_dynload_sig_fields(_sig)) )
     {
         return D_DYNLOAD_STATUS_MALFORMED;
@@ -642,10 +642,10 @@ d_dynload_sig_attach(
     struct dj_dynload_sig*  _sig
 )
 {
-    if ( (!_prepared) ||
-         (!_signature) ||
-         (!_out) ||
-         (!_length) ||
+    if ( (!_prepared)   ||
+         (!_signature)  ||
+         (!_out)        ||
+         (!_length)     ||
          (_out == _prepared) )
     {
         return D_DYNLOAD_STATUS_INVALID;
@@ -715,9 +715,9 @@ d_dynload_sig_write(
     size_t*                 _length
 )
 {
-    if ( (!_sig) ||
-         (!_seed) ||
-         (!_out) ||
+    if ( (!_sig)   ||
+         (!_seed)  ||
+         (!_out)   ||
          (!_length) )
     {
         return D_DYNLOAD_STATUS_INVALID;

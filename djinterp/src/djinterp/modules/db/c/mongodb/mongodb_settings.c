@@ -399,8 +399,8 @@ d_mongodb_set_document_format(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    if ( (_format != D_MONGODB_JSON_CANONICAL) &&
-         (_format != D_MONGODB_JSON_RELAXED)   &&
+    if ( (_format != D_MONGODB_JSON_CANONICAL)  &&
+         (_format != D_MONGODB_JSON_RELAXED)    &&
          (_format != D_MONGODB_BSON) )
     {
         return d_internal_mongodb_answer(_db,

@@ -340,8 +340,8 @@ bool d_tests_dstring_reserve_huge(struct dj_test_suite* _suite)
     // test 3: an ordinary growth still doubles past the request
     D_TEST_CHECK_MSG(_suite,
                      "ordinary_growth",
-                     ( (d_string_reserve(str, (capacity + 1u))) &&
-                       (str->capacity >= (capacity + 1u)) &&
+                     ( (d_string_reserve(str, (capacity + 1u)))  &&
+                       (str->capacity >= (capacity + 1u))        &&
                        (strcmp(str->text, "abc") == 0) ),
                      "an ordinary request should still grow, keeping the "
                      "text");

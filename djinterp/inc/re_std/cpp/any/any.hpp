@@ -688,8 +688,8 @@ public:
 
     template<typename Type,
              typename enable_if<
-                 ( is_integral<Type>::value &&
-                   is_signed<Type>::value   &&
+                 ( is_integral<Type>::value  &&
+                   is_signed<Type>::value    &&
                    !is_same<Type, bool>::value ),
                  int>::type = 0>
     RE_STD_CONSTEXPR any(
@@ -783,10 +783,10 @@ public:
 
     template<typename Type,
              typename enable_if<
-                 ( is_pointer<Type>::value &&
+                 ( is_pointer<Type>::value  &&
                    !is_const<
                        typename remove_pointer<Type>::type
-                   >::value &&
+                   >::value                 &&
                    !is_function<
                        typename remove_pointer<Type>::type
                    >::value ),
@@ -810,10 +810,10 @@ public:
 
     template<typename Type,
              typename enable_if<
-                 ( is_pointer<Type>::value &&
+                 ( is_pointer<Type>::value  &&
                    is_const<
                        typename remove_pointer<Type>::type
-                   >::value &&
+                   >::value                 &&
                    !is_function<
                        typename remove_pointer<Type>::type
                    >::value ),
@@ -842,8 +842,8 @@ public:
     template<typename Type,
              typename enable_if<
                  ( !is_integral<Type>::value        &&
-                   !is_floating_point<Type>::value   &&
-                   !is_enum<Type>::value             &&
+                   !is_floating_point<Type>::value  &&
+                   !is_enum<Type>::value            &&
                    ( !is_pointer<Type>::value ||
                      is_function<
                          typename remove_pointer<Type>::type
@@ -1217,8 +1217,8 @@ public:
 #endif
     {
 #if RE_STD_HAS_HEADER_NEW
-        if ( (_other.m_category == DAnyCategory::cat_heap) &&
-             (_other.m_heap != RE_STD_NULLPTR)                  &&
+        if ( (_other.m_category == DAnyCategory::cat_heap)  &&
+             (_other.m_heap != RE_STD_NULLPTR)              &&
              (_other.m_heap_ops != RE_STD_NULLPTR) )
         {
             m_heap = m_heap_ops->clone(_other.m_heap);
@@ -1275,8 +1275,8 @@ public:
 #if RE_STD_HAS_HEADER_NEW
             m_heap_ops = _other.m_heap_ops;
 
-            if ( (_other.m_category == DAnyCategory::cat_heap) &&
-                 (_other.m_heap != RE_STD_NULLPTR)                  &&
+            if ( (_other.m_category == DAnyCategory::cat_heap)  &&
+                 (_other.m_heap != RE_STD_NULLPTR)              &&
                  (_other.m_heap_ops != RE_STD_NULLPTR) )
             {
                 m_heap = m_heap_ops->clone(_other.m_heap);
@@ -1435,8 +1435,8 @@ public:
 
     template<typename Type,
              typename enable_if<
-                 ( is_integral<Type>::value &&
-                   is_signed<Type>::value   &&
+                 ( is_integral<Type>::value  &&
+                   is_signed<Type>::value    &&
                    !is_same<Type, bool>::value ),
                  int
              >::type = 0>
@@ -1503,10 +1503,10 @@ public:
 
     template<typename Type,
              typename enable_if<
-                 ( is_pointer<Type>::value &&
+                 ( is_pointer<Type>::value  &&
                    !is_const<
                        typename remove_pointer<Type>::type
-                   >::value &&
+                   >::value                 &&
                    !is_function<
                        typename remove_pointer<Type>::type
                    >::value ),
@@ -1524,10 +1524,10 @@ public:
 
     template<typename Type,
              typename enable_if<
-                 ( is_pointer<Type>::value &&
+                 ( is_pointer<Type>::value  &&
                    is_const<
                        typename remove_pointer<Type>::type
-                   >::value &&
+                   >::value                 &&
                    !is_function<
                        typename remove_pointer<Type>::type
                    >::value ),
@@ -1800,8 +1800,8 @@ public:
     reset() RE_STD_NOEXCEPT
     {
 #if RE_STD_HAS_HEADER_NEW
-        if ( (m_category == DAnyCategory::cat_heap) &&
-             (m_heap != RE_STD_NULLPTR)                  &&
+        if ( (m_category == DAnyCategory::cat_heap)  &&
+             (m_heap != RE_STD_NULLPTR)              &&
              (m_heap_ops != RE_STD_NULLPTR) )
         {
             m_heap_ops->destroy(m_heap);

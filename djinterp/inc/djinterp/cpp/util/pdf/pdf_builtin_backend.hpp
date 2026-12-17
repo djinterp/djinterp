@@ -95,8 +95,8 @@ NS_INTERNAL
         {
             unsigned char c = static_cast<unsigned char>(_in[i]);
 
-            if ( (c == '(') ||
-                 (c == ')') ||
+            if ( (c == '(')  ||
+                 (c == ')')  ||
                  (c == '\\') )
             {
                 out.push_back('\\');

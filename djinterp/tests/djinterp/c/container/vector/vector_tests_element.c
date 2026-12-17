@@ -171,8 +171,8 @@ d_tests_vector_push_front(
 
         {
             int* arr = (int*)vec->elements;
-            bool correct = ( (arr[0] == 10) &&
-                             (arr[1] == 20) &&
+            bool correct = ( (arr[0] == 10)  &&
+                             (arr[1] == 20)  &&
                              (arr[2] == 30) );
 
             result &= D_TEST_CHECK_MSG(_suite,
@@ -444,8 +444,8 @@ d_tests_vector_insert_element(
 
         {
             int* arr = (int*)vec->elements;
-            bool correct = ( (arr[0] == 10) &&
-                             (arr[1] == 20) &&
+            bool correct = ( (arr[0] == 10)  &&
+                             (arr[1] == 20)  &&
                              (arr[2] == 30) );
 
             result &= D_TEST_CHECK_MSG(_suite,
@@ -466,10 +466,10 @@ d_tests_vector_insert_element(
 
         {
             int* arr = (int*)vec->elements;
-            bool correct = ( (vec->count == 4) &&
-                             (arr[0] == 10) &&
-                             (arr[1] == 20) &&
-                             (arr[2] == 25) &&
+            bool correct = ( (vec->count == 4)  &&
+                             (arr[0] == 10)     &&
+                             (arr[1] == 20)     &&
+                             (arr[2] == 25)     &&
                              (arr[3] == 30) );
 
             result &=
@@ -487,8 +487,8 @@ d_tests_vector_insert_element(
                                    ( (d_container_ok(d_vector_insert_element(
                                                          vec,
                                                          (dj_index)vec->count,
-                                                         &value))) &&
-                                     (vec->count == 5) &&
+                                                         &value)))  &&
+                                     (vec->count == 5)              &&
                                      (((int*)vec->elements)[4] == 40) ),
                                    "The count should append");
 
@@ -520,8 +520,8 @@ d_tests_vector_insert_element(
                                    ( (d_container_ok(d_vector_insert_element(
                                                          vec,
                                                          0,
-                                                         &value))) &&
-                                     (vec->count == 1) &&
+                                                         &value)))  &&
+                                     (vec->count == 1)              &&
                                      (((int*)vec->elements)[0] == 7) ),
                                    "0 into an empty vector should append");
 
@@ -598,10 +598,10 @@ d_tests_vector_insert_elements(
 
         {
             int* arr = (int*)vec->elements;
-            bool correct = ( (arr[0] == 10) &&
-                             (arr[1] == 100) &&
-                             (arr[2] == 200) &&
-                             (arr[3] == 300) &&
+            bool correct = ( (arr[0] == 10)   &&
+                             (arr[1] == 100)  &&
+                             (arr[2] == 200)  &&
+                             (arr[3] == 300)  &&
                              (arr[4] == 40) );
 
             result &= D_TEST_CHECK_MSG(
@@ -664,8 +664,8 @@ d_tests_vector_erase(
 
         {
             int* arr = (int*)vec->elements;
-            bool correct = ( (arr[0] == 10) &&
-                             (arr[1] == 30) &&
+            bool correct = ( (arr[0] == 10)  &&
+                             (arr[1] == 30)  &&
                              (vec->count == 2) );
 
             result &= D_TEST_CHECK_MSG(_suite,
@@ -743,8 +743,8 @@ d_tests_vector_erase_through(
 
         {
             int* arr = (int*)vec->elements;
-            bool correct = ( (vec->count == 2) &&
-                             (arr[0] == 10) &&
+            bool correct = ( (vec->count == 2)  &&
+                             (arr[0] == 10)     &&
                              (arr[1] == 50) );
 
             result &= D_TEST_CHECK_MSG(_suite,

@@ -111,8 +111,8 @@ d_tests_xml_tree_nodes(void)
     const xml_node       unset;
     const DXmlAttribute* id    = NULL;
 
-    D_TESTS_TEXT_CHECK( (root.valid())             &&
-                        (root.name() == "catalog") &&
+    D_TESTS_TEXT_CHECK( (root.valid())              &&
+                        (root.name() == "catalog")  &&
                         (root.kind() == DXmlNodeKind::element) );
     D_TESTS_TEXT_CHECK(!root.parent().valid());
 
@@ -144,8 +144,8 @@ d_tests_xml_tree_nodes(void)
     D_TESTS_TEXT_CHECK( (id != NULL) &&
                         (id->value == "b2") );
     D_TESTS_TEXT_CHECK(book.find_attribute("missing") == NULL);
-    D_TESTS_TEXT_CHECK( (book.remove_attribute("id"))  &&
-                        (!book.remove_attribute("id")) &&
+    D_TESTS_TEXT_CHECK( (book.remove_attribute("id"))   &&
+                        (!book.remove_attribute("id"))  &&
                         (book.attribute_count() == 1) );
 
     title.set_text("Dune");
@@ -156,8 +156,8 @@ d_tests_xml_tree_nodes(void)
                         (root.child_count() == 2) );
     D_TESTS_TEXT_CHECK(d_tests_xml_same(root.find_child("shelf"),
                                         twin));
-    D_TESTS_TEXT_CHECK( (root.remove_child("shelf"))  &&
-                        (!root.remove_child("shelf")) &&
+    D_TESTS_TEXT_CHECK( (root.remove_child("shelf"))   &&
+                        (!root.remove_child("shelf"))  &&
                         (root.child_count() == 1) );
 
     D_TESTS_TEXT_CHECK( (!unset.valid()) &&
@@ -190,15 +190,15 @@ d_tests_xml_tree_documents(void)
     xml_node           b;
 
     D_TESTS_TEXT_CHECK(!none.root_element().valid());
-    D_TESTS_TEXT_CHECK( (none.version() == "1.0")    &&
-                        (none.encoding() == "UTF-8") &&
+    D_TESTS_TEXT_CHECK( (none.version() == "1.0")     &&
+                        (none.encoding() == "UTF-8")  &&
                         (none.standalone() == DXmlStandalone::unspecified) );
 
     doc.set_version("1.1");
     doc.set_encoding("ISO-8859-1");
     doc.set_standalone(DXmlStandalone::yes);
-    D_TESTS_TEXT_CHECK( (doc.version() == "1.1")         &&
-                        (doc.encoding() == "ISO-8859-1") &&
+    D_TESTS_TEXT_CHECK( (doc.version() == "1.1")          &&
+                        (doc.encoding() == "ISO-8859-1")  &&
                         (doc.standalone() == DXmlStandalone::yes) );
 
     D_TESTS_TEXT_CHECK(d_tests_xml_same(doc.root_element(),
@@ -320,9 +320,9 @@ d_tests_xml_tree_path(void)
                                                            ""),
                                         root));
     D_TESTS_TEXT_CHECK( (!find_child_by_path(root,
-                                             "a/x/c").valid()) &&
+                                             "a/x/c").valid())  &&
                         (!find_child_by_path(root,
-                                             "a/b/x").valid()) &&
+                                             "a/b/x").valid())  &&
                         (!find_child_by_path(root,
                                              "x").valid()) );
     D_TESTS_TEXT_CHECK(!find_child_by_path(xml_node(),
@@ -348,15 +348,15 @@ d_tests_xml_tree_traits(void)
     D_TESTS_TEXT_CHECK( (is_xml_node<xml_node>::value) &&
                         (is_xml_element<xml_node>::value) );
     D_TESTS_TEXT_CHECK(is_xml_document<xml_document>::value);
-    D_TESTS_TEXT_CHECK( (is_xml_backend<DXmlDefaultBackend>::value)          &&
-                        (is_xml_backend_complete<DXmlDefaultBackend>::value) &&
+    D_TESTS_TEXT_CHECK( (is_xml_backend<DXmlDefaultBackend>::value)           &&
+                        (is_xml_backend_complete<DXmlDefaultBackend>::value)  &&
                         (has_make_document_method<DXmlDefaultBackend>::value) );
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
     D_TESTS_TEXT_CHECK( (full_xml_node<xml_node>) &&
                         (mutable_xml_node<xml_node>) );
-    D_TESTS_TEXT_CHECK( (full_xml_document<xml_document>)      &&
-                        (parseable_xml_document<xml_document>) &&
-                        (writable_xml_document<xml_document>)  &&
+    D_TESTS_TEXT_CHECK( (full_xml_document<xml_document>)       &&
+                        (parseable_xml_document<xml_document>)  &&
+                        (writable_xml_document<xml_document>)   &&
                         (savable_xml_document<xml_document>) );
     D_TESTS_TEXT_CHECK(complete_xml_backend<DXmlDefaultBackend>);
 #endif

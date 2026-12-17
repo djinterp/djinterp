@@ -443,9 +443,9 @@ d_internal_is_name_start(
 )
 {
     return ( ( (_c >= 'A') &&
-               (_c <= 'Z') ) ||
+               (_c <= 'Z') )  ||
              ( (_c >= 'a') &&
-               (_c <= 'z') ) ||
+               (_c <= 'z') )  ||
              (_c == '_') );
 }
 
@@ -485,8 +485,8 @@ d_internal_skip(
     {
         const char c = _parser->text[_parser->at];
 
-        if ( (c == ' ')  ||
-             (c == '\t') ||
+        if ( (c == ' ')   ||
+             (c == '\t')  ||
              (c == '\r') )
         {
             ++_parser->at;
@@ -507,9 +507,9 @@ d_internal_skip(
                 ++_parser->at;
             }
         }
-        else if ( (c == '/')                              &&
-                  (_parser->dialect == D_DSS_DIALECT_CSS) &&
-                  (_parser->at + 1u < _parser->length)    &&
+        else if ( (c == '/')                               &&
+                  (_parser->dialect == D_DSS_DIALECT_CSS)  &&
+                  (_parser->at + 1u < _parser->length)     &&
                   (_parser->text[_parser->at + 1u] == '*') )
         {
             // a CSS comment, which may span lines
@@ -630,8 +630,8 @@ d_internal_name(
         {
             ++_parser->at;
         }
-        else if ( (c == '-') &&
-                  ((_parser->at + 1u) < _parser->length) &&
+        else if ( (c == '-')                              &&
+                  ((_parser->at + 1u) < _parser->length)  &&
                   (d_internal_is_name_char(_parser->text[_parser->at + 1u])) )
         {
             _parser->at += 2u;
@@ -969,8 +969,8 @@ d_internal_attribute(
         }
     }
     else if ( ( (lead >= '0') &&
-                (lead <= '9') ) ||
-              (lead == '-')     ||
+                (lead <= '9') )  ||
+              (lead == '-')      ||
               (lead == '+') )
     {
         if (!d_internal_number(_parser,
@@ -1095,9 +1095,9 @@ d_internal_nth(
         ++_parser->at;
     }
 
-    while ( (_parser->at < _parser->length) &&
-            (text[_parser->at] >= '0') &&
-            (text[_parser->at] <= '9') &&
+    while ( (_parser->at < _parser->length)  &&
+            (text[_parser->at] >= '0')       &&
+            (text[_parser->at] <= '9')       &&
             (value < 100000) )
     {
         value  = (value * 10) + (text[_parser->at] - '0');
@@ -1140,9 +1140,9 @@ d_internal_nth(
             value  = 0;
             digits = false;
 
-            while ( (_parser->at < _parser->length) &&
-                    (text[_parser->at] >= '0') &&
-                    (text[_parser->at] <= '9') &&
+            while ( (_parser->at < _parser->length)  &&
+                    (text[_parser->at] >= '0')       &&
+                    (text[_parser->at] <= '9')       &&
                     (value < 100000) )
             {
                 value  = (value * 10) + (text[_parser->at] - '0');
@@ -1194,9 +1194,9 @@ d_internal_pseudo_arguments(
 
     // :not, :is and :has take selectors
     if ( (strcmp(name,
-                 "not") == 0) ||
+                 "not") == 0)  ||
          (strcmp(name,
-                 "is")  == 0) ||
+                 "is")  == 0)  ||
          (strcmp(name,
                  "has") == 0) )
     {
@@ -1329,8 +1329,8 @@ d_internal_compound(
             }
 
             // a functional pseudo-class: its argument follows at once
-            if ( (_parser->at < _parser->length) &&
-                 (_parser->text[_parser->at] == '(') &&
+            if ( (_parser->at < _parser->length)      &&
+                 (_parser->text[_parser->at] == '(')  &&
                  (!d_internal_pseudo_arguments(_parser,
                                                &simple)) )
             {
@@ -2112,9 +2112,9 @@ d_internal_at_rule(
     const size_t prelude_start = _parser->at;
 
     // the prelude runs to { or ;
-    while ( (_parser->at < _parser->length) &&
-            (_parser->text[_parser->at] != '{') &&
-            (_parser->text[_parser->at] != ';') &&
+    while ( (_parser->at < _parser->length)      &&
+            (_parser->text[_parser->at] != '{')  &&
+            (_parser->text[_parser->at] != ';')  &&
             (_parser->text[_parser->at] != '\n') )
     {
         ++_parser->at;

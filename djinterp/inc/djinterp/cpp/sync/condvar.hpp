@@ -88,8 +88,8 @@ TABLE OF CONTENTS
     #endif
     // windows
     #include <windows.h>  // SwitchToThread, GetSystemInfo
-#elif defined(_POSIX_VERSION) ||                                              \
-      defined(__unix__)       ||                                              \
+#elif defined(_POSIX_VERSION)  ||                                             \
+      defined(__unix__)        ||                                             \
       defined(__APPLE__)
     // posix
     #include <unistd.h>  // sysconf

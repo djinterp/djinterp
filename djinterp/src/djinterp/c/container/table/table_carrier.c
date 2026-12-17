@@ -41,8 +41,8 @@ d_table_internal_bytes_for(
 )
 {
     // an empty extent needs no bytes and cannot overflow
-    if ( (_rows == 0) ||
-         (_cols == 0) ||
+    if ( (_rows == 0)  ||
+         (_cols == 0)  ||
          (_cell_size == 0) )
     {
         *_out = 0;
@@ -239,8 +239,8 @@ d_table_bytes_equal(
     }
 
     // the domain and the cell width are part of the canonical form
-    if ( (_a->extent[0]      != _b->extent[0]) ||
-         (_a->extent[1]      != _b->extent[1]) ||
+    if ( (_a->extent[0]      != _b->extent[0])  ||
+         (_a->extent[1]      != _b->extent[1])  ||
          (_a->cell_size != _b->cell_size) )
     {
         return 0;
@@ -742,8 +742,8 @@ d_table_release(
     }
 
     // hand the bytes back only to the strategy that issued them
-    if ( (_alloc)         &&
-         (_alloc->release) &&
+    if ( (_alloc)           &&
+         (_alloc->release)  &&
          (_table->cells) )
     {
         _alloc->release(_alloc->context,

@@ -519,8 +519,8 @@ d_internal_smtp_parse_status(
         const size_t limit  = (part == 0) ? 1 : 3;
         size_t       digits = 0;
 
-        while ( (position < _length)                          &&
-                (digits < limit)                              &&
+        while ( (position < _length)  &&
+                (digits < limit)      &&
                 (d_net_ascii_is_digit(_text[position])) )
         {
             parts[part] = (parts[part] * 10u) +
@@ -628,26 +628,26 @@ d_smtp_reply_feed(
 )
 {
     // parameter validation first
-    if ( (!_reply)          ||
-         (!_line)           ||
+    if ( (!_reply)  ||
+         (!_line)   ||
          (_reply->complete) )
     {
         return D_SMTP_ERROR_INVALID_ARGUMENT;
     }
 
     // a reply line opens with a three-digit code whose first digit is 2 to 5
-    if ( (_length < 3)                     ||
-         (_line[0] < '2')                  ||
-         (_line[0] > '5')                  ||
-         (!d_net_ascii_is_digit(_line[1])) ||
+    if ( (_length < 3)                      ||
+         (_line[0] < '2')                   ||
+         (_line[0] > '5')                   ||
+         (!d_net_ascii_is_digit(_line[1]))  ||
          (!d_net_ascii_is_digit(_line[2])) )
     {
         return D_SMTP_ERROR_PROTOCOL;
     }
 
     // the code is followed by a hyphen (more lines follow), a space, or nothing
-    if ( (_length > 3)     &&
-         (_line[3] != '-') &&
+    if ( (_length > 3)      &&
+         (_line[3] != '-')  &&
          (_line[3] != ' ') )
     {
         return D_SMTP_ERROR_PROTOCOL;
@@ -898,10 +898,10 @@ d_smtp_reply_format(
 )
 {
     // parameter validation first
-    if ( (!_buffer)               ||
-         (!_text)                 ||
-         (_code < 200u)           ||
-         (_code > 599u)           ||
+    if ( (!_buffer)      ||
+         (!_text)        ||
+         (_code < 200u)  ||
+         (_code > 599u)  ||
          (strchr(_text,
                  '\r')) )
     {
@@ -1080,8 +1080,8 @@ d_internal_smtp_capability(
 {
     size_t keyword = 0;
 
-    while ( (keyword < _length)       &&
-            (_line[keyword] != ' ')   &&
+    while ( (keyword < _length)      &&
+            (_line[keyword] != ' ')  &&
             (_line[keyword] != '=') )
     {
         ++keyword;
@@ -1127,9 +1127,9 @@ d_smtp_capabilities_parse(
 )
 {
     // parameter validation first
-    if ( (!_capabilities)      ||
-         (!_reply)             ||
-         (!_reply->complete)   ||
+    if ( (!_capabilities)     ||
+         (!_reply)            ||
+         (!_reply->complete)  ||
          (_reply->code != 250u) )
     {
         return D_SMTP_ERROR_INVALID_ARGUMENT;
@@ -1368,8 +1368,8 @@ d_internal_smtp_quoted_local(
         // quoted-pairSMTP: a backslash and one printable ASCII character
         if (octet == '\\')
         {
-            if ( (position + 1 >= _length)          ||
-                 (_text[position + 1] < 32)         ||
+            if ( (position + 1 >= _length)   ||
+                 (_text[position + 1] < 32)  ||
                  (_text[position + 1] > 126) )
             {
                 return 0;
@@ -1475,8 +1475,8 @@ d_internal_smtp_ipv4_literal(
         size_t       digits = 0;
         unsigned int value  = 0;
 
-        while ( (position < _length)                    &&
-                (digits < 3)                            &&
+        while ( (position < _length)  &&
+                (digits < 3)          &&
                 (d_net_ascii_is_digit(_text[position])) )
         {
             value = (value * 10u) + (unsigned int)(_text[position] - '0');
@@ -1524,8 +1524,8 @@ d_internal_smtp_address_literal(
     size_t      _length
 )
 {
-    if ( (_length < 3)                 ||
-         (_text[0] != '[')             ||
+    if ( (_length < 3)      ||
+         (_text[0] != '[')  ||
          (_text[_length - 1] != ']') )
     {
         return false;
@@ -1545,8 +1545,8 @@ d_internal_smtp_address_literal(
         for (size_t i = 5; i < length; ++i)
         {
             // any other character refuses the literal
-            if ( (!d_net_hex_is_digit(inner[i])) &&
-                 (inner[i] != ':')               &&
+            if ( (!d_net_hex_is_digit(inner[i]))  &&
+                 (inner[i] != ':')                &&
                  (inner[i] != '.') )
             {
                 return false;
@@ -1576,8 +1576,8 @@ d_smtp_domain_is_valid(
 )
 {
     // parameter validation first
-    if ( (!_domain)                 ||
-         (_length == 0)             ||
+    if ( (!_domain)      ||
+         (_length == 0)  ||
          (_length > D_SMTP_DOMAIN_MAX) )
     {
         return false;
@@ -1616,9 +1616,9 @@ d_smtp_domain_is_valid(
             continue;
         }
 
-        const bool allowed = ( (d_net_ascii_is_alnum(character)) ||
+        const bool allowed = ( (d_net_ascii_is_alnum(character))  ||
                                ( (character == '-') &&
-                                 (label > 0) )                   ||
+                                 (label > 0) )                    ||
                                ( (_allow_utf8) &&
                                  ((unsigned char)character >= 0x80u) ) );
 
@@ -1647,8 +1647,8 @@ d_smtp_address_is_valid(
 )
 {
     // parameter validation first
-    if ( (!_address)                         ||
-         (_length == 0)                      ||
+    if ( (!_address)     ||
+         (_length == 0)  ||
          (_length > D_SMTP_PATH_MAX - 2u) )
     {
         return false;
@@ -1666,9 +1666,9 @@ d_smtp_address_is_valid(
                                                     _allow_utf8);
 
     // the local-part is followed by "@" and a domain
-    if ( (local == 0)                       ||
-         (local > D_SMTP_LOCAL_PART_MAX)    ||
-         (local + 1 >= _length)             ||
+    if ( (local == 0)                     ||
+         (local > D_SMTP_LOCAL_PART_MAX)  ||
+         (local + 1 >= _length)           ||
          (_address[local] != '@') )
     {
         return false;
@@ -1883,8 +1883,8 @@ d_smtp_path_parse(
 )
 {
     // parameter validation first
-    if ( (!_argument) ||
-         (!_keyword)  ||
+    if ( (!_argument)  ||
+         (!_keyword)   ||
          (!_path) )
     {
         return D_SMTP_ERROR_INVALID_ARGUMENT;
@@ -1950,9 +1950,9 @@ d_smtp_parameter_next(
 )
 {
     // parameter validation first
-    if ( (!_cursor)     ||
-         (!*_cursor)    ||
-         (!_end)        ||
+    if ( (!_cursor)   ||
+         (!*_cursor)  ||
+         (!_end)      ||
          (!_parameter) )
     {
         return false;
@@ -2196,9 +2196,9 @@ d_smtp_data_encode(
 )
 {
     // parameter validation first
-    if ( (!_encoder)               ||
-         (!_input)                 ||
-         (!_buffer)                ||
+    if ( (!_encoder)  ||
+         (!_input)    ||
+         (!_buffer)   ||
          (_buffer->capacity == 0) )
     {
         return 0;

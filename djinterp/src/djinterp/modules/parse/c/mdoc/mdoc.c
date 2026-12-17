@@ -512,8 +512,8 @@ d_internal_md_argument_find(
         const char* name = dj_internal_md_argument_names[i];
 
         // one the macro takes, spelled the same
-        if ( ((set & D_INTERNAL_MD_ARG_BIT(i)) != 0u) &&
-             (strlen(name) == (size_t)_size)          &&
+        if ( ((set & D_INTERNAL_MD_ARG_BIT(i)) != 0u)  &&
+             (strlen(name) == (size_t)_size)           &&
              (memcmp(name,
                      _name,
                      (size_t)_size) == 0) )
@@ -719,8 +719,8 @@ d_internal_md_take(
     struct dj_parse_diag_fact    fact  = {0};
 
     // the newest chunk, if it has room; else a new one
-    if ( (chunk == NULL) ||
-         (need < _size)  ||
+    if ( (chunk == NULL)  ||
+         (need < _size)   ||
          (chunk->capacity - chunk->used < need) )
     {
         chunk = d_internal_md_chunk_grow(_reader,
@@ -884,8 +884,8 @@ d_internal_md_span(
 
     // from the last column counted, where it stands before this one on
     // the same line, so a long line is counted once
-    if ( (_reader->column_value != 0u)         &&
-         (_reader->column_line == _start)      &&
+    if ( (_reader->column_value != 0u)     &&
+         (_reader->column_line == _start)  &&
          (_reader->column_offset <= _offset) )
     {
         i      = _reader->column_offset;
@@ -907,11 +907,11 @@ d_internal_md_span(
     _reader->column_value  = column;
 
     // a byte-order mark at the text's start counts no column
-    if ( (_start == 0u)                  &&
-         (_offset >= 3u)                 &&
-         (_reader->source->length >= 3u) &&
-         (text[0] == 0xEFu)              &&
-         (text[1] == 0xBBu)              &&
+    if ( (_start == 0u)                   &&
+         (_offset >= 3u)                  &&
+         (_reader->source->length >= 3u)  &&
+         (text[0] == 0xEFu)               &&
+         (text[1] == 0xBBu)               &&
          (text[2] == 0xBFu) )
     {
         column -= 1u;
@@ -1486,8 +1486,8 @@ d_parse_mdoc_macro_find(
     size_t high = sizeof(dj_internal_md_rows) / sizeof(dj_internal_md_rows[0]);
 
     // a name no macro has
-    if ( (_name == NULL) ||
-         (_size == 0u)   ||
+    if ( (_name == NULL)  ||
+         (_size == 0u)    ||
          (_size > 3u) )
     {
         return (int)D_PARSE_MDOC_MACRO_NONE;

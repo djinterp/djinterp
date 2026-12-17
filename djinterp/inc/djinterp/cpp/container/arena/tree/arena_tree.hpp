@@ -101,8 +101,8 @@ public:
     //   value: whether the policy links children left and right, with no
     // list of children: such a tree links them with set_left and set_right.
     static D_CONSTEXPR_VAR bool is_binary =
-        ( link_policy::has_left  &&
-          link_policy::has_right &&
+        ( link_policy::has_left   &&
+          link_policy::has_right  &&
           (!( link_policy::has_first_child &&
               link_policy::has_next_sibling )) );
 

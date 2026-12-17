@@ -201,16 +201,16 @@ d_tests_ckd_slice(void)
     if (slice)
     {
         D_TESTS_CKD_CHECK(slice->count == 3u);
-        D_TESTS_CKD_CHECK( (slice->elements) &&
-                           (((int*)slice->elements)[0] == 30) &&
+        D_TESTS_CKD_CHECK( (slice->elements)                   &&
+                           (((int*)slice->elements)[0] == 30)  &&
                            (((int*)slice->elements)[2] == 50) );
         d_array_free(slice);
     }
 
     // a negative start counts from the end
     (void)d_array_new_slice(source, sizeof(int), -2, &slice);
-    D_TESTS_CKD_CHECK( (slice) &&
-                       (slice->count == 2u) &&
+    D_TESTS_CKD_CHECK( (slice)               &&
+                       (slice->count == 2u)  &&
                        (((int*)slice->elements)[0] == 40) );
 
     if (slice)
@@ -251,8 +251,8 @@ d_tests_ckd_ptr_array(void)
     D_TESTS_CKD_CHECK(d_container_failed(d_ptr_array_prepend_elements(array, two,
                                                     D_TESTS_CKD_MAX / 4u)));
     D_TESTS_CKD_CHECK(array->count == 2u);
-    D_TESTS_CKD_CHECK( (array->elements) &&
-                       (array->elements[0] == &a) &&
+    D_TESTS_CKD_CHECK( (array->elements)           &&
+                       (array->elements[0] == &a)  &&
                        (array->elements[1] == &b) );
 
     d_ptr_array_free(array);
@@ -439,9 +439,9 @@ d_tests_ckd_min_enum_map(void)
     if (map)
     {
         D_TESTS_CKD_CHECK(map->count == 3u);
-        D_TESTS_CKD_CHECK( (map->entries) &&
-                           (map->entries[0].key == 1) &&
-                           (map->entries[1].key == 2) &&
+        D_TESTS_CKD_CHECK( (map->entries)              &&
+                           (map->entries[0].key == 1)  &&
+                           (map->entries[1].key == 2)  &&
                            (map->entries[2].key == 3) );
         D_TESTS_CKD_CHECK((d_container_yes(d_min_enum_map_get(map, 3, &got)) && (got == &v[2])));
         d_min_enum_map_free(map);
@@ -472,8 +472,8 @@ d_tests_ckd_filter(void)
     }
 
     op = d_filter_at_indices(indices, 2u);
-    D_TESTS_CKD_CHECK( (op) &&
-                       (op->params.indices) &&
+    D_TESTS_CKD_CHECK( (op)                  &&
+                       (op->params.indices)  &&
                        (op->params.indices[1] == 1u) );
 
     // the operation's own memory is the caller's: free releases its parts
@@ -690,8 +690,8 @@ d_tests_ckd_sites_contiguous(void)
 
         res = d_contiguous_filter_slice(values, 4u, sizeof(values[0]),
                                         1u, 4u, D_TESTS_CKD_MAX);
-        D_TESTS_CKD_CHECK( (res.status == D_FILTER_RESULT_SUCCESS) &&
-                           (res.count == 1u)                       &&
+        D_TESTS_CKD_CHECK( (res.status == D_FILTER_RESULT_SUCCESS)  &&
+                           (res.count == 1u)                        &&
                            (((const unsigned int*)res.data)[0] == 6u) );
         free(res.data);
         free(res.source_indices);
@@ -828,8 +828,8 @@ d_tests_ckd_chain_of(
 
     chain = d_filter_chain_new();
 
-    if ( (!chain) ||
-         (!_op)   ||
+    if ( (!chain)  ||
+         (!_op)    ||
          (!d_filter_chain_add(chain, _op)) )
     {
         d_filter_chain_free(chain);
@@ -865,8 +865,8 @@ d_tests_ckd_chain_fails(
 
     result = d_filter_apply_chain(_chain, d_tests_ckd_bytes, 4u,
                                   D_TESTS_CKD_HALF);
-    failed = ( (result)                                    &&
-               (result->elements == NULL)                  &&
+    failed = ( (result)                    &&
+               (result->elements == NULL)  &&
                (result->status != D_FILTER_RESULT_SUCCESS) );
 
     d_filter_result_free(result);
@@ -952,8 +952,8 @@ d_tests_ckd_sites_filter(void)
                        (d_filter_union_add(either, first)) );
     result = d_filter_apply_union(either, d_tests_ckd_bytes, 4u,
                                   D_TESTS_CKD_HALF);
-    D_TESTS_CKD_CHECK( (result) &&
-                       (result->status == D_FILTER_RESULT_ERROR) &&
+    D_TESTS_CKD_CHECK( (result)                                   &&
+                       (result->status == D_FILTER_RESULT_ERROR)  &&
                        (result->elements == NULL) );
     d_filter_result_free(result);
     free(result);
@@ -967,8 +967,8 @@ d_tests_ckd_sites_filter(void)
                        (d_filter_intersection_add(both, first)) );
     result = d_filter_apply_intersection(both, d_tests_ckd_bytes, 4u,
                                          D_TESTS_CKD_HALF);
-    D_TESTS_CKD_CHECK( (result) &&
-                       (result->status == D_FILTER_RESULT_NO_MEMORY) &&
+    D_TESTS_CKD_CHECK( (result)                                       &&
+                       (result->status == D_FILTER_RESULT_NO_MEMORY)  &&
                        (result->elements == NULL) );
     d_filter_result_free(result);
     free(result);
@@ -982,8 +982,8 @@ d_tests_ckd_sites_filter(void)
     D_TESTS_CKD_CHECK(less != NULL);
     result = d_filter_apply_difference(less, d_tests_ckd_bytes, 4u,
                                        D_TESTS_CKD_HALF);
-    D_TESTS_CKD_CHECK( (result) &&
-                       (result->status == D_FILTER_RESULT_ERROR) &&
+    D_TESTS_CKD_CHECK( (result)                                   &&
+                       (result->status == D_FILTER_RESULT_ERROR)  &&
                        (result->elements == NULL) );
     d_filter_result_free(result);
     free(result);
@@ -1199,9 +1199,9 @@ d_tests_ckd_codes(void)
                             4,
                             sizeof(int),
                             0,
-                            &ring)) == D_CONTAINER_STATUS_OK) &&
-                       (ring != NULL) &&
-                       (d_circular_array_mtx_count(ring) == 0) &&
+                            &ring)) == D_CONTAINER_STATUS_OK)   &&
+                       (ring != NULL)                           &&
+                       (d_circular_array_mtx_count(ring) == 0)  &&
                        (d_circular_array_mtx_capacity(ring) == 4) );
     d_circular_array_mtx_free(ring);
 
@@ -1210,8 +1210,8 @@ d_tests_ckd_codes(void)
                             sizeof(int),
                             NULL,
                             0,
-                            &ring)) == D_CONTAINER_STATUS_OK) &&
-                       (ring != NULL) &&
+                            &ring)) == D_CONTAINER_STATUS_OK)  &&
+                       (ring != NULL)                          &&
                        (d_circular_array_mtx_count(ring) == 0) );
     d_circular_array_mtx_free(ring);
 
@@ -1221,8 +1221,8 @@ d_tests_ckd_codes(void)
                             2,
                             &ring,
                             1,
-                            2)) == D_CONTAINER_STATUS_OK) &&
-                       (ring != NULL) &&
+                            2)) == D_CONTAINER_STATUS_OK)  &&
+                       (ring != NULL)                      &&
                        (d_circular_array_mtx_count(ring) == 2) );
     d_circular_array_mtx_free(ring);
 
@@ -1320,9 +1320,9 @@ d_tests_ckd_sites_fn_builder(void)
 
     for (i = 0; i < 40; ++i)
     {
-        grew = grew &&
+        grew = grew          &&
                (d_fn_builder_where(builder, d_tests_ckd_keep)
-                == builder) &&
+                == builder)  &&
                (d_fn_builder_map(builder, d_tests_ckd_copy)
                 == builder);
     }

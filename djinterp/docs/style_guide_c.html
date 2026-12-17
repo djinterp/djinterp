@@ -544,11 +544,11 @@ individual lines, parenthesized, and enclosed in one set of top-level
 parentheses. Each condition should be on its own line with the boolean
 operators aligned for consecutive terms of similar length.</p>
 <p><strong>Format:</strong></p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span> <span class="op">(!</span>_array<span class="op">)</span>                                        <span class="op">||</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>     <span class="op">(!</span>_elements<span class="op">)</span>                                     <span class="op">||</span></span>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span> <span class="op">(!</span>_array<span class="op">)</span>                                         <span class="op">||</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>     <span class="op">(!</span>_elements<span class="op">)</span>                                      <span class="op">||</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>     <span class="op">(</span> <span class="op">(</span>some_condition<span class="op">)</span> <span class="op">&amp;&amp;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>       <span class="op">(</span>other_condition<span class="op">)</span> <span class="op">)</span>                            <span class="op">||</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>     <span class="op">(!</span>d_array_common_validate_params<span class="op">(</span>_element_size<span class="op">))</span> <span class="op">||</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>       <span class="op">(</span>other_condition<span class="op">)</span> <span class="op">)</span>                             <span class="op">||</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>     <span class="op">(!</span>d_array_common_validate_params<span class="op">(</span>_element_size<span class="op">))</span>  <span class="op">||</span></span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>     <span class="op">(</span>_count <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">)</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">// handle condition</span></span>
@@ -559,13 +559,32 @@ operators aligned for consecutive terms of similar length.</p>
 parentheses</li>
 <li>Each condition on its own line</li>
 <li>Line up the opening parentheses of conditions</li>
-<li>Align boolean operators (<code>||</code>, <code>&amp;&amp;</code>)
-for readability</li>
 <li>Add space between the operator and the next condition</li>
-<li>Use judgment for what is easiest to read when aligning
-operators</li>
 <li>Always parenthesize multi-condition boolean expressions</li>
+<li>Where two or more operators of one parenthesized group end lines,
+they stand in one column, exactly two spaces after the widest of the
+group's members, a member being the text before its operator on its line
+(ruled 2026.12.15). A group of one operator aligns with nothing: its
+operator follows its member after one space, as the nested
+<code>&amp;&amp;</code> above does</li>
+<li>A closing parenthesis written in the operators' column is one of the
+column's rows: its member counts as one of the widest, and it moves with
+the operators</li>
+<li>In an <code>#if</code> or <code>#elif</code>, a member that is
+<code>defined(X)</code> or <code>!defined(X)</code> alone takes no
+parentheses of its own, since its meaning cannot change; every other
+member keeps its own. A continuation's backslash keeps its column</li>
+<li><code>scripts/ci/bool_operators.py --fix</code> applies these rules,
+and <code>check_style.py</code> fails a run (<code>O</code>) on a file
+it would change. A group it cannot align without breaking a line anew,
+one that would pass 80 characters or reach its backslash, it leaves for
+a hand and <code>check_style.py</code> counts as a warning
+(<code>K</code>)</li>
 </ul>
+<div class="sourceCode" id="cbbool2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cbbool2-1"><a href="#cbbool2-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#elif ( defined(__GNUC__)      &amp;&amp;                                              </span><span class="op">\</span></span>
+<span id="cbbool2-2"><a href="#cbbool2-2" aria-hidden="true" tabindex="-1"></a><span class="pp">        !defined(__cplusplus)  &amp;&amp;                                              </span><span class="op">\</span></span>
+<span id="cbbool2-3"><a href="#cbbool2-3" aria-hidden="true" tabindex="-1"></a><span class="pp">        ( (__GNUC__ &gt; 4) ||                                                    </span><span class="op">\</span></span>
+<span id="cbbool2-4"><a href="#cbbool2-4" aria-hidden="true" tabindex="-1"></a><span class="pp">          ( (__GNUC__ == 4) &amp;&amp; (__GNUC_MINOR__ &gt;= 6) ) ) )</span></span></code></pre></div>
 <p>A call whose one argument is a multi-condition expression uses the
 call's own parentheses as the expression's top-level pair, as an
 <code>if</code> does: <code>D_ASSERT( (a) &amp;&amp;</code> on one line,

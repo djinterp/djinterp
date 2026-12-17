@@ -110,9 +110,9 @@ d_internal_client_broken(
     enum dj_sftp_error _error
 )
 {
-    return ( (_error == D_SFTP_ERROR_PROTOCOL)        ||
-             (_error == D_SFTP_ERROR_TRANSPORT)       ||
-             (_error == D_SFTP_ERROR_CONNECTION_LOST) ||
+    return ( (_error == D_SFTP_ERROR_PROTOCOL)         ||
+             (_error == D_SFTP_ERROR_TRANSPORT)        ||
+             (_error == D_SFTP_ERROR_CONNECTION_LOST)  ||
              (_error == D_SFTP_ERROR_MESSAGE_TOO_LARGE) );
 }
 
@@ -204,8 +204,8 @@ d_internal_upload_fill(
 )
 {
     // while the source has data, nothing failed, and there is room
-    while ( (_upload->failure == D_SFTP_OK)                   &&
-            (!_upload->finished)                              &&
+    while ( (_upload->failure == D_SFTP_OK)  &&
+            (!_upload->finished)             &&
             (_upload->outstanding < D_SFTP_CLIENT_PIPELINE) )
     {
         size_t size = 0u;
@@ -653,10 +653,10 @@ d_internal_download_data(
     struct dj_pack_bytes data = { NULL, 0u };
 
     // some data, and no more than was asked
-    if ( (_packet->type != D_SFTP_FXP_DATA)                    ||
+    if ( (_packet->type != D_SFTP_FXP_DATA)      ||
          (d_sftp_read_data(&_packet->body,
-                           &data) != D_SFTP_OK)                ||
-         (data.size == 0u)                                     ||
+                           &data) != D_SFTP_OK)  ||
+         (data.size == 0u)                       ||
          (data.size > (size_t)(_slot->length - _slot->filled)) )
     {
         return D_SFTP_ERROR_PROTOCOL;

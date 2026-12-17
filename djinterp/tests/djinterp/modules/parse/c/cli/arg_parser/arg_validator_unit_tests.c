@@ -879,8 +879,8 @@ d_tests_arg_unit_refused(
 
     return ( (d_tests_arg_unit_runs_as(_validator,
                                        "1 kb",
-                                       _status)) &&
-             (held)                              &&
+                                       _status))  &&
+             (held)                               &&
              (reason) );
 }
 
@@ -934,23 +934,23 @@ d_tests_arg_unit_unmade_cli11(void)
 
     return ( (d_tests_arg_unit_thrown(EMPTY,
                                       1u,
-                                      "Unit must not be empty."))         &&
+                                      "Unit must not be empty."))          &&
              (d_tests_arg_unit_thrown(DIGIT,
                                       1u,
-                                      "Unit must contain only letters.")) &&
+                                      "Unit must contain only letters."))  &&
              (d_tests_arg_unit_thrown(BOTH,
                                       2u,
-                                      "Unit must not be empty."))         &&
+                                      "Unit must not be empty."))          &&
              (d_tests_arg_unit_thrown(LEADING,
                                       2u,
-                                      "Unit must not be empty."))         &&
+                                      "Unit must not be empty."))          &&
              (d_tests_arg_unit_thrown(SPACED,
                                       1u,
-                                      "Unit must contain only letters.")) &&
+                                      "Unit must contain only letters."))  &&
              (d_tests_arg_unit_thrown(CASED,
                                       2u,
                                       "Several matching lowercase unit "
-                                      "representations are found: kb"))   &&
+                                      "representations are found: kb"))    &&
              (d_tests_arg_unit_thrown(FOLDED,
                                       4u,
                                       "Several matching lowercase unit "
@@ -1005,22 +1005,22 @@ d_tests_arg_unit_unmade_c(void)
 
     return ( (d_tests_arg_unit_bad(-1,
                                    BYTES,
-                                   3u))                   &&
+                                   3u))  &&
              (d_tests_arg_unit_bad(D_ARG_BUILTIN_STRING,
                                    BYTES,
-                                   3u))                   &&
+                                   3u))  &&
              (d_tests_arg_unit_bad(D_ARG_BUILTIN_INT,
                                    NULL,
-                                   1u))                   &&
+                                   1u))  &&
              (d_tests_arg_unit_bad(D_ARG_BUILTIN_INT,
                                    NO_FROM,
-                                   1u))                   &&
+                                   1u))  &&
              (d_tests_arg_unit_bad(D_ARG_BUILTIN_INT,
                                    NO_TO,
-                                   1u))                   &&
+                                   1u))  &&
              (d_tests_arg_unit_bad(D_ARG_BUILTIN_INT,
                                    UNREAD,
-                                   1u))                   &&
+                                   1u))  &&
              (d_tests_arg_unit_bad(D_ARG_BUILTIN_SHORT,
                                    TOO_BIG,
                                    1u)) );
@@ -1063,8 +1063,8 @@ d_tests_arg_unit_numeric(
                                     d_tests_arg_unit_count_choice,
                                     &listed);
 
-    return ( (status == D_ARG_OK)                                          &&
-             (listed == 0u)                                                &&
+    return ( (status == D_ARG_OK)  &&
+             (listed == 0u)        &&
              (d_tests_arg_kind_of(_validator) == D_ARG_VALIDATOR_NUMBER) );
 }
 
@@ -1172,8 +1172,8 @@ d_tests_arg_unit_integers(void)
                                                    "N"),
                                U_UINT);
 
-    return ( (plain)    &&
-             (required) &&
+    return ( (plain)     &&
+             (required)  &&
              (natural) );
 }
 
@@ -1214,8 +1214,8 @@ d_tests_arg_unit_others(void)
                                                    NULL),
                                U_I64);
 
-    return ( (real)  &&
-             (small) &&
+    return ( (real)   &&
+             (small)  &&
              (wide) );
 }
 
@@ -1469,9 +1469,9 @@ d_tests_arg_unit_value_kinds(void)
                                 SIZE_COUNT,
                                 S_1024);
 
-    return ( (units) &&
-             (size)  &&
-             (kept)  &&
+    return ( (units)  &&
+             (size)   &&
+             (kept)   &&
              (sized) );
 }
 
@@ -1499,8 +1499,8 @@ d_tests_arg_unit_in_a_parse(void)
     const bool unknown = d_tests_arg_unit_size("1zb",
                                                P_SIZE_UNKNOWN);
 
-    return ( (size)  &&
-             (empty) &&
+    return ( (size)   &&
+             (empty)  &&
              (unknown) );
 }
 

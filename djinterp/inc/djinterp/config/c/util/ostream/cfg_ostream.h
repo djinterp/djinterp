@@ -180,7 +180,7 @@ TABLE OF CONTENTS
 #if (D_CFG_NORM(D_CFG_OSTREAM_CONSOLE_BACKEND) != D_CFG_OSTREAM_CONSOLE_AUTO)
     #define D_INTERNAL_OSTREAM_CONSOLE                                         \
         D_CFG_NORM(D_CFG_OSTREAM_CONSOLE_BACKEND)
-#elif ( (defined(__STDC_HOSTED__)) &&                                          \
+#elif ( defined(__STDC_HOSTED__) &&                                            \
         (__STDC_HOSTED__ == 0) )
     #define D_INTERNAL_OSTREAM_CONSOLE D_CFG_OSTREAM_CONSOLE_NONE
 #elif ( (D_FILE_BACKEND_IS_NATIVE) &&                                          \

@@ -45,9 +45,9 @@
     // note: !defined(NDEBUG) means builds that define neither DEBUG nor
     // NDEBUG will be classified as Debug. If this is too aggressive for
     // your build system, consider requiring an affirmative debug signal.
-    #if ( (defined(DEBUG))  ||                                                 \
-          (defined(_DEBUG)) ||                                                 \
-          (!defined(NDEBUG)) )
+    #if ( defined(DEBUG)   ||                                                  \
+          defined(_DEBUG)  ||                                                  \
+          !defined(NDEBUG) )
         #define D_ENV_BUILD_DEBUG   1
         // D_ENV_BUILD_TYPE
         //   constant: the build's type, "Debug" or "Release".

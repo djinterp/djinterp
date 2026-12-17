@@ -271,8 +271,8 @@ integer_value::integer_value(
     std::size_t       count = 0u;
 
     // the digits at the start
-    while ( (count < _digits.size()) &&
-            (text[count] >= '0')     &&
+    while ( (count < _digits.size())  &&
+            (text[count] >= '0')      &&
             (text[count] <= '9') )
     {
         ++count;
@@ -1091,8 +1091,8 @@ NS_INTERNAL
             i    = part;
 
             // the digits
-            while ( (i < _length) &&
-                    (_text[i] >= '0') &&
+            while ( (i < _length)      &&
+                    (_text[i] >= '0')  &&
                     (_text[i] <= '9') )
             {
                 ++i;
@@ -1159,8 +1159,8 @@ parse_number(
     std::size_t       i     = start;
 
     // the first run of digits
-    while ( (i < length) &&
-            (text[i] >= '0') &&
+    while ( (i < length)      &&
+            (text[i] >= '0')  &&
             (text[i] <= '9') )
     {
         ++i;

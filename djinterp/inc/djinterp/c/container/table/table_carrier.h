@@ -392,8 +392,8 @@ d_table_contains2(
     size_t                 _column
 )
 {
-    return ( (_table->rank == D_TABLE_RANK_TABLE)      &&
-             (_row    < (size_t)_table->extent[0])     &&
+    return ( (_table->rank == D_TABLE_RANK_TABLE)   &&
+             (_row    < (size_t)_table->extent[0])  &&
              (_column < (size_t)_table->extent[1]) );
 }
 

@@ -165,10 +165,10 @@ run_primitive_tests
 */
 bool run_primitive_tests()
 {
-    return ( test_primitive_natural_orders()          &&
-             test_primitive_natural_strictness()      &&
-             test_primitive_by_key_functor()          &&
-             test_primitive_by_key_function_pointer() &&
+    return ( test_primitive_natural_orders()           &&
+             test_primitive_natural_strictness()       &&
+             test_primitive_by_key_functor()           &&
+             test_primitive_by_key_function_pointer()  &&
              test_primitive_by_member_primary()        &&
              test_primitive_by_member_secondary()      &&
              test_primitive_by_function()              &&

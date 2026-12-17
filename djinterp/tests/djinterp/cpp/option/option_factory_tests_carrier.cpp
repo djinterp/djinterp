@@ -87,8 +87,8 @@ NS_TESTING
         []() -> bool
         {
             constexpr bool ok =
-                ( ::djinterp::key_carrier<7u>::value == 7u ) &&
-                same_v< ::djinterp::key_carrier<7u>::value_type, unsigned > &&
+                ( ::djinterp::key_carrier<7u>::value == 7u )                 &&
+                same_v< ::djinterp::key_carrier<7u>::value_type, unsigned >  &&
                 !same_v< ::djinterp::key_carrier<7u>::value_type, int >;
             static_assert(ok, "key_carrier<7u>");
             return ok;

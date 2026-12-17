@@ -212,10 +212,10 @@ d_smtp_reader_line(
 )
 {
     // parameter validation first
-    if ( (!_reader)             ||
-         (!_reader->connection) ||
-         (!_line)               ||
-         (_capacity == 0)       ||
+    if ( (!_reader)              ||
+         (!_reader->connection)  ||
+         (!_line)                ||
+         (_capacity == 0)        ||
          (!_length) )
     {
         return D_SMTP_ERROR_INVALID_ARGUMENT;

@@ -78,9 +78,9 @@ TABLE OF CONTENTS
         #else
             #define RE_STD_HAS_IS_ENUM 0
         #endif
-    #elif ( defined(RE_STD_COMPILER_GCC) ||                                   \
-            defined(RE_STD_COMPILER_CLANG) ||                                 \
-            defined(RE_STD_COMPILER_MSVC) ||                                  \
+    #elif ( defined(RE_STD_COMPILER_GCC)    ||                                \
+            defined(RE_STD_COMPILER_CLANG)  ||                                \
+            defined(RE_STD_COMPILER_MSVC)   ||                                \
             defined(RE_STD_COMPILER_INTEL) )
         // __is_enum has been universally supported on these vendors for
         // long enough that further version gating is unnecessary in

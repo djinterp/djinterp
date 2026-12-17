@@ -222,18 +222,18 @@ void d_tests_sqlite_core_opening(
     D_TESTS_DB_CORE_CHECK(memory.get_state() ==
                           db::DConnectionState::disconnected);
     D_TESTS_DB_CORE_OK(memory.connect());
-    D_TESTS_DB_CORE_CHECK( (memory.is_connected()) &&
-                           (memory.ping()) &&
+    D_TESTS_DB_CORE_CHECK( (memory.is_connected())  &&
+                           (memory.ping())          &&
                            (memory.is_in_memory()) );
-    D_TESTS_DB_CORE_CHECK( (memory.get_native_handle() != nullptr) &&
+    D_TESTS_DB_CORE_CHECK( (memory.get_native_handle() != nullptr)  &&
                            (memory.get_database_type() ==
-                            db::database_type::sqlite) &&
+                            db::database_type::sqlite)              &&
                            (std::string(memory.get_vendor_name()) ==
                             "sqlite") );
     D_TESTS_DB_CORE_CHECK(!memory.get_server_version().empty());
     memory.close();
-    D_TESTS_DB_CORE_CHECK( (!memory.is_connected()) &&
-                           (!memory.ping()) &&
+    D_TESTS_DB_CORE_CHECK( (!memory.is_connected())  &&
+                           (!memory.ping())          &&
                            (memory.get_native_handle() == nullptr) );
     D_TESTS_DB_CORE_OK(memory.reconnect());
     D_TESTS_DB_CORE_CHECK(memory.is_connected());
@@ -272,8 +272,8 @@ void d_tests_sqlite_core_opening(
     sqlite::sqlite_connection file;
 
     D_TESTS_DB_CORE_OK(file.open(path));
-    D_TESTS_DB_CORE_CHECK( (file.is_connected()) &&
-                           (!file.is_in_memory()) &&
+    D_TESTS_DB_CORE_CHECK( (file.is_connected())   &&
+                           (!file.is_in_memory())  &&
                            (file.get_database_name() == path) );
     D_TESTS_DB_CORE_OK(file.execute("CREATE TABLE kept (x INTEGER)"));
     D_TESTS_DB_CORE_OK(file.open(path, sqlite::sqlite_open_flag::read_only));
@@ -608,8 +608,8 @@ void d_tests_sqlite_core_tables(void)
     // moved, with its options
     sqlite::sqlite_table<> moved(std::move(keyed));
 
-    D_TESTS_DB_CORE_CHECK( (moved.is_without_rowid()) &&
-                           (!moved.is_strict()) &&
+    D_TESTS_DB_CORE_CHECK( (moved.is_without_rowid())  &&
+                           (!moved.is_strict())        &&
                            (moved.get_connection() == &memory) );
     memory.close();
 
@@ -638,17 +638,17 @@ void d_tests_sqlite_core_support(
     const int library = db::face::sqlite::library_version_number();
 
     D_TESTS_DB_CORE_CHECK( (sqlite::sqlite_connection::supports_cte() ==
-                            (library >= 3008003)) &&
+                            (library >= 3008003))     &&
                            (sqlite::sqlite_connection::supports_upsert() ==
-                            (library >= 3024000)) &&
+                            (library >= 3024000))     &&
                            (sqlite_connection::supports_window_functions()
-                            == (library >= 3025000)) &&
+                            == (library >= 3025000))  &&
                            (sqlite_connection::supports_generated_columns()
-                            == (library >= 3031000)) &&
+                            == (library >= 3031000))  &&
                            (sqlite::sqlite_connection::supports_returning() ==
-                            (library >= 3035000)) &&
+                            (library >= 3035000))     &&
                            (sqlite_connection::supports_strict_tables() ==
-                            (library >= 3037000)) &&
+                            (library >= 3037000))     &&
                            (sqlite::sqlite_connection::supports_modern_sql() ==
                             (library >= 3035000)) );
 
@@ -683,12 +683,12 @@ void d_tests_sqlite_core_support(
     const bool json = (library >= 3038000) ? !built_with("OMIT_JSON")
                                            : built_with("ENABLE_JSON1");
 
-    D_TESTS_DB_CORE_CHECK( (!options.empty()) &&
-                           (sqlite_connection::supports_json() == json) &&
+    D_TESTS_DB_CORE_CHECK( (!options.empty())                            &&
+                           (sqlite_connection::supports_json() == json)  &&
                            (sqlite::sqlite_connection::supports_fts5() ==
-                            built_with("ENABLE_FTS5")) &&
-                           (sqlite::sqlite_connection::supports_wal()) &&
-                           (!sqlite_connection::supports_encryption()) &&
+                            built_with("ENABLE_FTS5"))                   &&
+                           (sqlite::sqlite_connection::supports_wal())   &&
+                           (!sqlite_connection::supports_encryption())   &&
                            (sqlite::sqlite_connection::is_thread_safe()) );
 
     // the compile-time struct, and its former name
@@ -796,8 +796,8 @@ void d_tests_sqlite_core_bytes(
                               RESULT_ERROR);
         file.disconnect();
         D_TESTS_DB_CORE_OK(file.connect());
-        D_TESTS_DB_CORE_CHECK( (!file.is_in_memory()) &&
-                               (file.has_table("f") == true) &&
+        D_TESTS_DB_CORE_CHECK( (!file.is_in_memory())         &&
+                               (file.has_table("f") == true)  &&
                                (file.has_table("b") == false) );
         D_TESTS_DB_CORE_OK(file.deserialize(bytes, "main", true));
         D_TESTS_DB_CORE_FAILS(file.execute("INSERT INTO b VALUES (4, 'x')"),
@@ -891,9 +891,9 @@ void d_tests_sqlite_core_stubs(void)
                            (!memory.is_connected()) );
     D_TESTS_DB_CORE_FAILS_ANY(memory.execute("SELECT 1"), connection);
     D_TESTS_DB_CORE_FAILS_ANY(memory.prepare("SELECT 1"), connection);
-    D_TESTS_DB_CORE_CHECK( (!sqlite::sqlite_connection::supports_wal()) &&
-                           (!sqlite::sqlite_connection::supports_cte()) &&
-                           (!sqlite_connection::supports_modern_sql()) &&
+    D_TESTS_DB_CORE_CHECK( (!sqlite::sqlite_connection::supports_wal())  &&
+                           (!sqlite::sqlite_connection::supports_cte())  &&
+                           (!sqlite_connection::supports_modern_sql())   &&
                            (!sqlite::sqlite_connection::is_thread_safe()) );
 
     // a table on it

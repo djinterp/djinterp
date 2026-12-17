@@ -330,11 +330,11 @@ template<typename Type>
 struct is_memory_strategy
 {
     static D_CONSTEXPR const bool value =
-        ( has_value_type<internal::strategy_clean_t<Type> >::value            &&
-          has_strategy_allocate<Type>::value     &&
-          has_strategy_deallocate<Type>::value   &&
-          has_storage_kind<Type>::value          &&
-          has_pointer_stable<Type>::value        &&
+        ( has_value_type<internal::strategy_clean_t<Type> >::value  &&
+          has_strategy_allocate<Type>::value                        &&
+          has_strategy_deallocate<Type>::value                      &&
+          has_storage_kind<Type>::value                             &&
+          has_pointer_stable<Type>::value                           &&
           has_individual_release<Type>::value );
 };
 
@@ -348,8 +348,8 @@ NS_INTERNAL
     struct byte_like
     {
         static D_CONSTEXPR const bool value =
-            ( std::is_same<Type, char>::value          ||
-              std::is_same<Type, unsigned char>::value ||
+            ( std::is_same<Type, char>::value           ||
+              std::is_same<Type, unsigned char>::value  ||
               std::is_same<Type, signed char>::value );
     };
 

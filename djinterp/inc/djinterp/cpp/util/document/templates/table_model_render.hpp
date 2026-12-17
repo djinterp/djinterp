@@ -658,8 +658,8 @@ render_table_model(
     }
 
     // grouping levels as leading rows
-    if ( (_opts.header_levels == DHeaderLevelPolicy::rows) &&
-         (_model.metadata().has_column_headers())          &&
+    if ( (_opts.header_levels == DHeaderLevelPolicy::rows)  &&
+         (_model.metadata().has_column_headers())           &&
          (_model.metadata().column_headers().size() > std::size_t(1)) )
     {
         internal::render_grouping_rows_helper(_model,

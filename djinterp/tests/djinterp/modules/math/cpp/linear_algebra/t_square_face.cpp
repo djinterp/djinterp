@@ -211,8 +211,8 @@ namespace
             if (d != static_cast<Type>(0))
             {
                 D_TESTS_EXPECT( (a.times(inverse(a)).is_identity(
-                                     static_cast<Type>(1e-4))) &&
-                                (is_invertible(a)) &&
+                                     static_cast<Type>(1e-4)))  &&
+                                (is_invertible(a))              &&
                                 (!is_singular(a)),
                                 "A inv(A) = I");
             }

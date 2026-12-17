@@ -119,8 +119,8 @@ void d_internal_tests_fs_temp_mkstemp(
     if (fd >= 0)
     {
         // the six X's have been replaced, and the named file now exists
-        made = made &&
-               (strstr(tmpl, "XXXXXX") == NULL) &&
+        made = made                              &&
+               (strstr(tmpl, "XXXXXX") == NULL)  &&
                d_file_exists(tmpl);
         d_file_close_fd(fd);
         d_file_remove(tmpl);

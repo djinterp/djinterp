@@ -152,12 +152,12 @@ d_internal_separator(
                                    "=:",
                                    '^')) < _end)
     {
-        const bool drive = ( (_text[at] == ':') &&
-                             (at > _start) &&
-                             (d_internal_is_alpha(_text[at - 1u])) &&
-                             ( (at - 1u == _start) ||
-                               (_text[at - 2u] == ' ') ||
-                               (_text[at - 2u] == '\t') ||
+        const bool drive = ( (_text[at] == ':')                     &&
+                             (at > _start)                          &&
+                             (d_internal_is_alpha(_text[at - 1u]))  &&
+                             ( (at - 1u == _start)       ||
+                               (_text[at - 2u] == ' ')   ||
+                               (_text[at - 2u] == '\t')  ||
                                (_text[at - 2u] == '{') ) );
 
         // a separator, not a drive's colon
@@ -529,23 +529,23 @@ d_internal_command(
 
     // the blanks and the modifiers
     while ( (flags < comment) &&
-            ( (text[flags] == ' ') ||
-              (text[flags] == '\t') ||
-              (text[flags] == '@') ||
-              (text[flags] == '-') ||
-              (text[flags] == '!') ||
-              ( (text[flags] >= '0') &&
-                (text[flags] <= '9') &&
-                (flags > line->start) &&
+            ( (text[flags] == ' ')   ||
+              (text[flags] == '\t')  ||
+              (text[flags] == '@')   ||
+              (text[flags] == '-')   ||
+              (text[flags] == '!')   ||
+              ( (text[flags] >= '0')   &&
+                (text[flags] <= '9')   &&
+                (flags > line->start)  &&
                 (text[flags - 1u] == '-') ) ) )
     {
         flags++;
 
         // a number after `-`, whole
-        while ( (flags < comment) &&
-                (text[flags - 1u] >= '0') &&
-                (text[flags - 1u] <= '9') &&
-                (text[flags] >= '0') &&
+        while ( (flags < comment)          &&
+                (text[flags - 1u] >= '0')  &&
+                (text[flags - 1u] <= '9')  &&
+                (text[flags] >= '0')       &&
                 (text[flags] <= '9') )
         {
             flags++;
@@ -586,8 +586,8 @@ d_internal_command(
         const struct dj_make_line* const next = &lines->lines[++last];
 
         // a line that begins `<<` closes one
-        if ( (next->end - next->start >= 2u) &&
-             (text[next->start] == '<') &&
+        if ( (next->end - next->start >= 2u)  &&
+             (text[next->start] == '<')       &&
              (text[next->start + 1u] == '<') )
         {
             files--;
@@ -674,8 +674,8 @@ d_internal_definition(
     struct dj_make_statement* const statement =
         &_nmake->reader->make->statements[index];
     const size_t                    after     =
-        ( (rule) &&
-          (separator + 1u < stop) &&
+        ( (rule)                   &&
+          (separator + 1u < stop)  &&
           (text[separator + 1u] == ':') ) ? (separator + 2u)
                                           : (separator + 1u);
     const size_t                    from      = d_make_skip_blanks(text,

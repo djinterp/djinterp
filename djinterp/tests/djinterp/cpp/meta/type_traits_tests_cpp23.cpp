@@ -164,11 +164,11 @@ bool type_traits_tests_cpp23()
 
     // negative - non-enum
     record_assertion(verdict,
-        ( is_scoped_enum<int>::value                  == false &&
-          is_scoped_enum<enum_negative_class_t>::value == false &&
-          is_scoped_enum<void>::value                  == false &&
-          is_scoped_enum<int*>::value                  == false &&
-          is_scoped_enum<int[5]>::value                == false &&
+        ( is_scoped_enum<int>::value                  == false   &&
+          is_scoped_enum<enum_negative_class_t>::value == false  &&
+          is_scoped_enum<void>::value                  == false  &&
+          is_scoped_enum<int*>::value                  == false  &&
+          is_scoped_enum<int[5]>::value                == false  &&
           is_scoped_enum<std::vector<int>>::value      == false ),
         "is_scoped_enum: non-enum types all -> false");
 

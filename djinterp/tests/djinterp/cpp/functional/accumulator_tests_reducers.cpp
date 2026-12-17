@@ -238,14 +238,14 @@ run_reducers_tests
 */
 bool run_reducers_tests()
 {
-    return ( test_reducers_sum()         &&
-             test_reducers_product()     &&
-             test_reducers_count()       &&
-             test_reducers_count_if()    &&
-             test_reducers_min()         &&
-             test_reducers_max()         &&
-             test_reducers_min_by()      &&
-             test_reducers_max_by()      &&
+    return ( test_reducers_sum()       &&
+             test_reducers_product()   &&
+             test_reducers_count()     &&
+             test_reducers_count_if()  &&
+             test_reducers_min()       &&
+             test_reducers_max()       &&
+             test_reducers_min_by()    &&
+             test_reducers_max_by()    &&
              test_reducers_empty_edges() );
 }
 

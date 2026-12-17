@@ -128,9 +128,9 @@ TABLE OF CONTENTS
 // SQLITE_ENABLE_DESERIALIZE - and 0 where the layer answers
 // D_DB_UNSUPPORTED for them.
 #if ( ( (D_ENV_SQLITE_VERSION_AT_LEAST(3, 36, 0)) &&                           \
-        (!defined(SQLITE_OMIT_DESERIALIZE)) ) ||                               \
+        !defined(SQLITE_OMIT_DESERIALIZE) ) ||                                 \
       ( (D_ENV_SQLITE_VERSION_AT_LEAST(3, 23, 0)) &&                           \
-        (defined(SQLITE_ENABLE_DESERIALIZE)) ) )
+        defined(SQLITE_ENABLE_DESERIALIZE) ) )
     #define D_INTERNAL_SQLITE_SERIALIZE 1
 #else
     #define D_INTERNAL_SQLITE_SERIALIZE 0
@@ -143,7 +143,7 @@ TABLE OF CONTENTS
 // not leave it out (SQLITE_OMIT_LOAD_EXTENSION) - and 0 where the layer
 // answers D_DB_UNSUPPORTED for it.
 #if ( (D_CFG_IS_ON(D_CFG_SQLITE_LOAD_EXTENSION)) &&                            \
-      (!defined(SQLITE_OMIT_LOAD_EXTENSION)) )
+      !defined(SQLITE_OMIT_LOAD_EXTENSION) )
     #define D_INTERNAL_SQLITE_LOAD_EXTENSION 1
 #else
     #define D_INTERNAL_SQLITE_LOAD_EXTENSION 0

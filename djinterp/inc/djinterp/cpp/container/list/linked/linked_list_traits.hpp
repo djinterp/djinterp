@@ -691,9 +691,9 @@ struct is_skip_list<
 template<typename Type>
 struct is_linked_list
     : djinterp::bool_constant<
-          ( is_singly_linked_list<Type>::value ||
-            is_doubly_linked_list<Type>::value ||
-            is_xor_linked_list<Type>::value    ||
+          ( is_singly_linked_list<Type>::value  ||
+            is_doubly_linked_list<Type>::value  ||
+            is_xor_linked_list<Type>::value     ||
             is_skip_list<Type>::value )>
 {};
 
@@ -908,10 +908,10 @@ linked_list_option_axis_valid(
     return (
         ( internal::ll_popcount_constexpr(
               static_cast<unsigned>(linked_list_option_direction(_flags)))
-          <= 1u ) &&
+          <= 1u )  &&
         ( internal::ll_popcount_constexpr(
               static_cast<unsigned>(linked_list_option_ends(_flags)))
-          <= 1u ) &&
+          <= 1u )  &&
         ( internal::ll_popcount_constexpr(
               static_cast<unsigned>(linked_list_option_sentinel(_flags)))
           <= 1u ) );

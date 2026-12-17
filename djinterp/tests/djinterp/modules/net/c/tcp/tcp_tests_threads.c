@@ -205,10 +205,10 @@ d_tests_tcp_accept_wake(
 
     const bool started = ( (d_tests_tcp_endpoint(&where,
                                                  "127.0.0.1",
-                                                 0u))       &&
+                                                 0u))        &&
                            (d_tcp_listen(&listener,
                                          &where,
-                                         NULL) == D_NET_OK) &&
+                                         NULL) == D_NET_OK)  &&
                            (d_thread_create(&thread,
                                             d_tests_tcp_waiting,
                                             &waiter) == 0) );
@@ -222,8 +222,8 @@ d_tests_tcp_accept_wake(
                             NULL);
     }
 
-    result = D_TESTS_NET_ASSERT( (started)                              &&
-                                 (waiter.outcome == D_NET_ERROR_CLOSED) &&
+    result = D_TESTS_NET_ASSERT( (started)                               &&
+                                 (waiter.outcome == D_NET_ERROR_CLOSED)  &&
                                  (!d_tcp_connection_is_open(
                                        &waiter.connection)),
                                  TEST,
@@ -278,12 +278,12 @@ d_tests_tcp_bulk(
                                                g_received,
                                                BULK_SIZE,
                                                &read) == D_NET_OK) );
-    const bool ended   = ( (started)            &&
+    const bool ended   = ( (started)             &&
                            (d_net_read_exactly(&pair.server.base,
                                                g_received,
                                                1u,
                                                &extra) ==
-                            D_NET_ERROR_CLOSED) &&
+                            D_NET_ERROR_CLOSED)  &&
                            (extra == 0u) );
 
     // the writer finishes once its bytes are read
@@ -294,9 +294,9 @@ d_tests_tcp_bulk(
     }
 
     d_tests_tcp_pair_close(&pair);
-    result = D_TESTS_NET_ASSERT( (arrived)                    &&
-                                 (read == BULK_SIZE)          &&
-                                 (writer.outcome == D_NET_OK) &&
+    result = D_TESTS_NET_ASSERT( (arrived)                     &&
+                                 (read == BULK_SIZE)           &&
+                                 (writer.outcome == D_NET_OK)  &&
                                  (memcmp(g_sent,
                                          g_received,
                                          BULK_SIZE) == 0),
@@ -337,8 +337,8 @@ d_tests_tcp_read_frames(
         good = ( (d_net_read_frame(&_connection->base,
                                    g_received,
                                    BULK_SIZE,
-                                   &length) == D_NET_OK) &&
-                 (length == FRAME_SIZES[i])              &&
+                                   &length) == D_NET_OK)  &&
+                 (length == FRAME_SIZES[i])               &&
                  (memcmp(g_received,
                          g_sent,
                          length) == 0) );
@@ -433,12 +433,12 @@ d_tests_tcp_pump(
     reader.size       = PUMP_SIZE;
 
     const bool started = ( (d_tests_tcp_pair_open(&in,
-                                                  NULL))  &&
+                                                  NULL))    &&
                            (d_tests_tcp_pair_open(&out,
-                                                  NULL))  &&
+                                                  NULL))    &&
                            (d_thread_create(&threads[0],
                                             d_tests_tcp_writer,
-                                            &writer) == 0) &&
+                                            &writer) == 0)  &&
                            (d_thread_create(&threads[1],
                                             d_tests_tcp_reader,
                                             &reader) == 0) );
@@ -458,9 +458,9 @@ d_tests_tcp_pump(
 
     d_tests_tcp_pair_close(&in);
     d_tests_tcp_pair_close(&out);
-    result = D_TESTS_NET_ASSERT( (pumped)                     &&
-                                 (total == PUMP_SIZE)         &&
-                                 (reader.outcome == D_NET_OK) &&
+    result = D_TESTS_NET_ASSERT( (pumped)                      &&
+                                 (total == PUMP_SIZE)          &&
+                                 (reader.outcome == D_NET_OK)  &&
                                  (memcmp(g_sent,
                                          g_received,
                                          PUMP_SIZE) == 0),

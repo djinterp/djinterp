@@ -143,9 +143,9 @@ d_tests_of_is(
                                                       _key,
                                                       _depth);
 
-    return ( (fact != NULL)                                        &&
-             (fact->value.kind == (int32_t)D_OSTREAM_VALUE_INTEGER) &&
-             (fact->value.negative == 0)                           &&
+    return ( (fact != NULL)                                          &&
+             (fact->value.kind == (int32_t)D_OSTREAM_VALUE_INTEGER)  &&
+             (fact->value.negative == 0)                             &&
              ( ( ((unsigned long long)fact->value.high << 32) |
                  (unsigned long long)fact->value.low ) == _value ) );
 }
@@ -165,8 +165,8 @@ d_tests_of_flag(
                                                       _key,
                                                       0u);
 
-    return ( (fact != NULL)                                        &&
-             (fact->value.kind == (int32_t)D_OSTREAM_VALUE_BOOLEAN) &&
+    return ( (fact != NULL)                                          &&
+             (fact->value.kind == (int32_t)D_OSTREAM_VALUE_BOOLEAN)  &&
              (fact->value.low == _value) );
 }
 
@@ -196,8 +196,8 @@ d_tests_of_text(
         return (fact->value.kind == (int32_t)D_OSTREAM_VALUE_NONE) ? 1 : 0;
     }
 
-    return ( (fact->value.kind == (int32_t)D_OSTREAM_VALUE_TEXT) &&
-             (fact->value.text != NULL)                         &&
+    return ( (fact->value.kind == (int32_t)D_OSTREAM_VALUE_TEXT)  &&
+             (fact->value.text != NULL)                           &&
              (strcmp(fact->value.text,
                      _value) == 0) );
 }

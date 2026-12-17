@@ -92,10 +92,10 @@ d_ftp_time_is_valid(
 )
 {
     // four-digit years and real months only
-    if ( (!_time)              ||
-         (_time->year == 0u)   ||
-         (_time->year > 9999u) ||
-         (_time->month == 0u)  ||
+    if ( (!_time)               ||
+         (_time->year == 0u)    ||
+         (_time->year > 9999u)  ||
+         (_time->month == 0u)   ||
          (_time->month > 12u) )
     {
         return false;
@@ -104,11 +104,11 @@ d_ftp_time_is_valid(
     const unsigned days = d_internal_days_in_month(_time->year,
                                                    _time->month);
 
-    return ( (_time->day >= 1u)           &&
-             (_time->day <= days)         &&
-             (_time->hour <= 23u)         &&
-             (_time->minute <= 59u)       &&
-             (_time->second <= 60u)       &&
+    return ( (_time->day >= 1u)      &&
+             (_time->day <= days)    &&
+             (_time->hour <= 23u)    &&
+             (_time->minute <= 59u)  &&
+             (_time->second <= 60u)  &&
              (_time->millisecond <= 999u) );
 }
 

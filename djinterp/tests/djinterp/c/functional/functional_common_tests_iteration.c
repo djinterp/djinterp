@@ -177,9 +177,9 @@ d_tests_functional_for_each(
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
                       "for_each: increment all elements",
-                      ( (data[0] == 11) &&
-                        (data[1] == 21) &&
-                        (data[2] == 31) &&
+                      ( (data[0] == 11)  &&
+                        (data[1] == 21)  &&
+                        (data[2] == 31)  &&
                         (data[3] == 41) ),
                       "expected {11, 21, 31, 41} after incrementing");
 

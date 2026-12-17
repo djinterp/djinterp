@@ -2533,8 +2533,8 @@ public:
         const self_type& _other
     ) const
     {
-        return ( (m_schema.table_name == _other.m_schema.table_name) &&
-                 (cols() == _other.cols()) &&
+        return ( (m_schema.table_name == _other.m_schema.table_name)  &&
+                 (cols() == _other.cols())                            &&
                  (m_data == _other.m_data) );
     }
 
@@ -2788,8 +2788,8 @@ protected:
         m_dirty = true;
 
         if ( ( (m_sync.auto_commit) ||
-               (m_sync.policy == sync_policy::on_modify) ) &&
-             (m_sync.tracks_action(_action)) &&
+               (m_sync.policy == sync_policy::on_modify) )  &&
+             (m_sync.tracks_action(_action))                &&
              (is_connected()) )
         {
             return commit();
@@ -2805,9 +2805,9 @@ protected:
     ensure_fresh()
     {
         if ( ( (m_sync.policy == sync_policy::on_access) ||
-               (m_sync.policy == sync_policy::periodic) ) &&
-             (is_stale())                                   &&
-             (is_connected())                               &&
+               (m_sync.policy == sync_policy::periodic) )  &&
+             (is_stale())                                  &&
+             (is_connected())                              &&
              (!is_dirty()) )
         {
             DResult<void> read = refresh();
@@ -3004,8 +3004,8 @@ protected:
         const bool                   was_loaded = m_loaded;
 
         // without a key, rows read a page at a time cannot be replaced
-        if ( (keys.empty()) &&
-             (was_loaded) &&
+        if ( (keys.empty())  &&
+             (was_loaded)    &&
              (m_read_paged) )
         {
             return internal::fail(failure_kind::query,
@@ -3017,8 +3017,8 @@ protected:
         }
 
         // with one, the rows are matched by the key they were read with
-        if ( (!keys.empty()) &&
-             (was_loaded) &&
+        if ( (!keys.empty())  &&
+             (was_loaded)     &&
              (keys != m_original_keys) )
         {
             return internal::fail(failure_kind::query,
@@ -4282,8 +4282,8 @@ private:
         const auto found = _origins.find(_record.m_origin);
 
         // a row read, not yet claimed
-        if ( (_record.m_origin == 0u)      ||
-             (found == _origins.end())     ||
+        if ( (_record.m_origin == 0u)   ||
+             (found == _origins.end())  ||
              (_claimed[found->second]) )
         {
             return npos;

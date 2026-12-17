@@ -603,8 +603,8 @@ public:
           has_upper_bound );
 
     static constexpr bool has_full_lookup =
-        ( has_find    &&
-          has_count   &&
+        ( has_find   &&
+          has_count  &&
           has_equal_range );
 
     // --- strategies (first match wins) ---

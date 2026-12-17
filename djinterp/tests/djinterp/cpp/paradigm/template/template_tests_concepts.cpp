@@ -138,9 +138,9 @@ bool tests_concept_transformation_for_rejects_non_const_callable()
     static_assert(buildable<concat>::value,
                   "and accepts a transformation the algebra can hold");
 
-    return ( !transformation_for<DMutableBinary, carrier> &&
-              transformation_for<concat, carrier> &&
-             !buildable<DMutableBinary>::value &&
+    return ( !transformation_for<DMutableBinary, carrier>  &&
+              transformation_for<concat, carrier>          &&
+             !buildable<DMutableBinary>::value             &&
               buildable<concat>::value );
 #else
     return true;

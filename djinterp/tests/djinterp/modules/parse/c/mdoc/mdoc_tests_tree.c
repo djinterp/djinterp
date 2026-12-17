@@ -93,18 +93,18 @@ d_tests_mdoc_tree_storage(void)
     const struct dj_parse_diagnostic* d = d_parse_diag_at(&run.sink,
                                                           0u);
 
-    D_TEST_REQUIRE( ((tree.flags & D_PARSE_MDOC_TREE_FAILED) != 0u) &&
-                    (tree.count == 3u)                              &&
-                    (run.sink.count == 1u)                          &&
-                    (d != NULL)                                     &&
+    D_TEST_REQUIRE( ((tree.flags & D_PARSE_MDOC_TREE_FAILED) != 0u)  &&
+                    (tree.count == 3u)                               &&
+                    (run.sink.count == 1u)                           &&
+                    (d != NULL)                                      &&
                     (d->code == (uint16_t)D_PARSE_MDOC_DIAG_STORAGE) );
 
     // nothing more is added, nor reported
     const uint32_t count = tree.count;
 
     D_TEST_REQUIRE( (!d_parse_mdoc_tree_read(&tree,
-                                             &run.reader)) &&
-                    (tree.count == count)                  &&
+                                             &run.reader))  &&
+                    (tree.count == count)                   &&
                     (run.sink.count == 1u) );
     d_tests_mdoc_close(&run);
 
@@ -140,8 +140,8 @@ d_tests_mdoc_tree_storage(void)
                            bytes,
                            (uint32_t)sizeof(bytes));
     D_TEST_REQUIRE( (d_parse_mdoc_tree_read(&tree,
-                                            &run.reader)) &&
-                    (tree.count == 6u)                    &&
+                                            &run.reader))  &&
+                    (tree.count == 6u)                     &&
                     (d_parse_mdoc_tree_root(&tree) == 0u) );
     d_parse_mdoc_tree_reset(&tree);
     D_TEST_REQUIRE( (tree.count == 0u) &&

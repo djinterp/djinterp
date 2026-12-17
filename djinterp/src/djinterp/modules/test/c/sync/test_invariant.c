@@ -266,8 +266,8 @@ d_test_invariant_monitor_check_now(
         ++_monitor->report.violation_count;
 
         // the first failure: room for those kept
-        if ( (_monitor->report.violations == NULL) &&
-             (_monitor->max_recorded != 0u)        &&
+        if ( (_monitor->report.violations == NULL)  &&
+             (_monitor->max_recorded != 0u)         &&
              (_monitor->max_recorded <=
                   (SIZE_MAX / sizeof(*_monitor->report.violations))) )
         {

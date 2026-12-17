@@ -341,11 +341,11 @@ TABLE OF CONTENTS
       (D_CFG_NORM(D_CFG_ARCHIVE_LEVEL) > 9) )
     #error "D_CFG_ARCHIVE_LEVEL must be -1 or on the 0-9 generic scale"
 #endif
-#if ( (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != -1) &&                          \
-      (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != 0)  &&                          \
-      (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != 8)  &&                          \
-      (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != 12) &&                          \
-      (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != 93) &&                          \
+#if ( (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != -1)  &&                         \
+      (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != 0)   &&                         \
+      (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != 8)   &&                         \
+      (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != 12)  &&                         \
+      (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != 93)  &&                         \
       (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != 95) )
     #error "D_CFG_ARCHIVE_ZIP_METHOD must be -1, 0, 8, 12, 93 or 95"
 #endif
@@ -407,8 +407,8 @@ TABLE OF CONTENTS
 //   tar.gz needs both halves, and the staging knob on top - three conditions,
 // resolved here so the module tests one symbol.
 #define D_INTERNAL_ARCHIVE_CAN_WRITE_TGZ                                       \
-    ( (D_INTERNAL_ARCHIVE_CAN_WRITE_TAR) &&                                    \
-      (D_INTERNAL_ARCHIVE_CAN_WRITE_GZ)  &&                                    \
+    ( (D_INTERNAL_ARCHIVE_CAN_WRITE_TAR)  &&                                   \
+      (D_INTERNAL_ARCHIVE_CAN_WRITE_GZ)   &&                                   \
       (D_CFG_IS_ON(D_CFG_ARCHIVE_TAR_GZ_STAGING)) )
 
 // D_INTERNAL_ARCHIVE_CAN_WRITE_7Z

@@ -124,28 +124,28 @@ d_tests_net_errors(
             const char* const a = d_net_error_string((enum dj_net_error)i);
             const char* const b = d_net_error_string((enum dj_net_error)j);
 
-            distinct = ( (distinct)  &&
-                         (a != NULL) &&
-                         (b != NULL) &&
+            distinct = ( (distinct)   &&
+                         (a != NULL)  &&
+                         (b != NULL)  &&
                          (strcmp(a,
                                  b) != 0) );
         }
     }
 
     const bool phrases  = ( (d_tests_net_phrase_is(D_NET_OK,
-                                                   "none"))        &&
+                                                   "none"))         &&
                             (d_tests_net_phrase_is(D_NET_ERROR_WOULD_BLOCK,
-                                                   "would block")) &&
+                                                   "would block"))  &&
                             (d_tests_net_phrase_is(
                                  D_NET_ERROR_TOO_MANY_OPEN_FILES,
-                                 "too many open files"))           &&
+                                 "too many open files"))            &&
                             (d_tests_net_phrase_is(D_NET_ERROR_UNKNOWN,
                                                    "unknown error")) );
     const bool protocol = ( (d_tests_net_phrase_is(D_NET_ERROR_PROTOCOL,
-                                                   "protocol violation")) &&
+                                                   "protocol violation"))  &&
                             (d_tests_net_phrase_is(
                                  D_NET_ERROR_ADDRESS_UNAVAILABLE,
-                                 "address unavailable"))                 &&
+                                 "address unavailable"))                   &&
                             (d_tests_net_phrase_is(D_NET_ERROR_HOST_NOT_FOUND,
                                                    "host not found")) );
     const bool outside  = d_tests_net_phrase_is((enum dj_net_error)99,
@@ -196,14 +196,14 @@ d_tests_net_results(
                              D_NET_ERROR_CONNECTION_RESET);
     bool                          result = true;
 
-    const bool ok  = ( (moved.count == 5u)         &&
-                       (d_net_io_result_ok(moved)) &&
+    const bool ok  = ( (moved.count == 5u)          &&
+                       (d_net_io_result_ok(moved))  &&
                        (!d_net_io_result_eof(moved)) );
     const bool end = ( (d_net_io_result_ok(ended)) &&
                        (d_net_io_result_eof(ended)) );
-    const bool err = ( (torn.count == 3u)                           &&
-                       (torn.error == D_NET_ERROR_CONNECTION_RESET) &&
-                       (!d_net_io_result_ok(torn))                  &&
+    const bool err = ( (torn.count == 3u)                            &&
+                       (torn.error == D_NET_ERROR_CONNECTION_RESET)  &&
+                       (!d_net_io_result_ok(torn))                   &&
                        (!d_net_io_result_eof(torn)) );
 
     result = D_TESTS_NET_ASSERT(ok,
@@ -240,14 +240,14 @@ d_tests_net_port_format(
 
     const bool format = ( (d_net_port_format(65535u,
                                              NULL,
-                                             0u) == 5u) &&
+                                             0u) == 5u)  &&
                           (d_net_port_format(65535u,
                                              text,
-                                             5u) == 5u) &&
-                          (text[0] == '\0')             &&
+                                             5u) == 5u)  &&
+                          (text[0] == '\0')              &&
                           (d_net_port_format(65535u,
                                              text,
-                                             6u) == 5u) &&
+                                             6u) == 5u)  &&
                           (strcmp(text,
                                   "65535") == 0) );
 
@@ -282,23 +282,23 @@ d_tests_net_ports(
     bool                      result    = true;
 
     const bool parsed = ( (d_net_port_parse(d_tests_net_text("00080"),
-                                            &port) == D_NET_OK) &&
-                          (port == 80u)                         &&
+                                            &port) == D_NET_OK)  &&
+                          (port == 80u)                          &&
                           (d_net_port_parse(d_tests_net_text("65535"),
-                                            &port) == D_NET_OK) &&
-                          (port == 65535u)                      &&
+                                            &port) == D_NET_OK)  &&
+                          (port == 65535u)                       &&
                           (d_net_port_parse(d_tests_net_text("0"),
-                                            &port) == D_NET_OK) &&
+                                            &port) == D_NET_OK)  &&
                           (port == 0u) );
 
     // every malformed text is refused, and the output keeps its value
     for (size_t i = 0u; i < (sizeof(BAD) / sizeof(BAD[0])); ++i)
     {
         port    = 7u;
-        refused = ( (refused)                     &&
+        refused = ( (refused)                      &&
                     (d_net_port_parse(d_tests_net_text(BAD[i]),
                                       &port) ==
-                     D_NET_ERROR_ADDRESS_INVALID) &&
+                     D_NET_ERROR_ADDRESS_INVALID)  &&
                     (port == 7u) );
     }
 
@@ -346,19 +346,19 @@ d_tests_net_endpoint_equality(
     struct dj_net_endpoint other = *_endpoint;
 
     const bool equal = ( (d_net_endpoint_equal(_endpoint,
-                                               &other))   &&
+                                               &other))    &&
                          (d_net_endpoint_equal(NULL,
-                                               NULL))     &&
+                                               NULL))      &&
                          (!d_net_endpoint_equal(_endpoint,
-                                                NULL))    &&
+                                                NULL))     &&
                          (d_net_endpoint_set_local(&other,
                                                    d_tests_net_text("")) ==
-                          D_NET_ERROR_ADDRESS_INVALID)    &&
+                          D_NET_ERROR_ADDRESS_INVALID)     &&
                          (d_net_endpoint_set_local(&other,
                                                    d_tests_net_text("/d.s")) ==
-                          D_NET_OK)                       &&
-                         (d_net_endpoint_is_unix(&other)) &&
-                         (other.port == 0u)               &&
+                          D_NET_OK)                        &&
+                         (d_net_endpoint_is_unix(&other))  &&
+                         (other.port == 0u)                &&
                          (!d_net_endpoint_equal(_endpoint,
                                                 &other)) );
 
@@ -396,39 +396,39 @@ d_tests_net_endpoint_records(
                           D_NET_HOST_MAX + 1u);
     d_net_endpoint_init(&endpoint);
 
-    const bool stored = ( (endpoint.host[0] == '\0')                &&
-                          (endpoint.port == 0u)                     &&
-                          (endpoint.protocol == D_NET_PROTOCOL_TCP) &&
+    const bool stored = ( (endpoint.host[0] == '\0')                 &&
+                          (endpoint.port == 0u)                      &&
+                          (endpoint.protocol == D_NET_PROTOCOL_TCP)  &&
                           (d_net_endpoint_set(&endpoint,
                                               d_tests_net_text(""),
                                               0u,
                                               D_NET_PROTOCOL_UDP) ==
-                           D_NET_OK)                                &&
+                           D_NET_OK)                                 &&
                           (d_net_endpoint_set(&endpoint,
                                               d_tests_net_text("a.example"),
                                               443u,
                                               D_NET_PROTOCOL_TCP) ==
-                           D_NET_OK)                                &&
+                           D_NET_OK)                                 &&
                           (strcmp(endpoint.host,
-                                  "a.example") == 0)                &&
+                                  "a.example") == 0)                 &&
                           (endpoint.port == 443u) );
     const bool refused = ( (d_net_endpoint_set(&endpoint,
                                                d_tests_net_text(too_long),
                                                1u,
                                                D_NET_PROTOCOL_TCP) ==
-                            D_NET_ERROR_ADDRESS_INVALID)  &&
+                            D_NET_ERROR_ADDRESS_INVALID)   &&
                            (d_net_endpoint_set(&endpoint,
                                                with_nul,
                                                1u,
                                                D_NET_PROTOCOL_TCP) ==
-                            D_NET_ERROR_ADDRESS_INVALID)  &&
+                            D_NET_ERROR_ADDRESS_INVALID)   &&
                            (d_net_endpoint_set(&endpoint,
                                                d_tests_net_text("h"),
                                                1u,
                                                (enum dj_net_protocol)7) ==
-                            D_NET_ERROR_INVALID_ARGUMENT) &&
+                            D_NET_ERROR_INVALID_ARGUMENT)  &&
                            (strcmp(endpoint.host,
-                                   "a.example") == 0)     &&
+                                   "a.example") == 0)      &&
                            (endpoint.port == 443u) );
 
     result = D_TESTS_NET_ASSERT(stored,
@@ -476,19 +476,19 @@ d_tests_net_parse_records(
     const bool filled = ( (d_net_endpoint_parse(d_tests_net_text("[::1]:53"),
                                                 D_NET_PROTOCOL_UDP,
                                                 &endpoint) ==
-                           D_NET_OK)             &&
+                           D_NET_OK)              &&
                           (strcmp(endpoint.host,
-                                  "::1") == 0)   &&
-                          (endpoint.port == 53u) &&
+                                  "::1") == 0)    &&
+                          (endpoint.port == 53u)  &&
                           (endpoint.protocol == D_NET_PROTOCOL_UDP) );
     const bool refused = ( (d_net_endpoint_parse(d_tests_net_text("h:1"),
                                                  D_NET_PROTOCOL_UNIX,
                                                  &endpoint) ==
-                            D_NET_ERROR_INVALID_ARGUMENT) &&
+                            D_NET_ERROR_INVALID_ARGUMENT)  &&
                            (d_net_endpoint_parse(d_tests_net_text(too_long),
                                                  D_NET_PROTOCOL_TCP,
                                                  &endpoint) ==
-                            D_NET_ERROR_ADDRESS_INVALID)  &&
+                            D_NET_ERROR_ADDRESS_INVALID)   &&
                            (strcmp(endpoint.host,
                                    "::1") == 0) );
 
@@ -534,27 +534,27 @@ d_tests_net_endpoint_parse(
     const bool split = ( (d_net_endpoint_parse_parts(
                               d_tests_net_text("example.com:80"),
                               &host,
-                              &port) == D_NET_OK)             &&
+                              &port) == D_NET_OK)              &&
                          (d_tests_net_text_is(host,
-                                              "example.com")) &&
-                         (port == 80u)                        &&
+                                              "example.com"))  &&
+                         (port == 80u)                         &&
                          (d_net_endpoint_parse_parts(zoned,
                                                      &host,
                                                      &port) ==
-                          D_NET_OK)                           &&
+                          D_NET_OK)                            &&
                          (d_tests_net_text_is(host,
-                                              "fe80::1%e0"))  &&
-                         (host.data == zoned.data + 1)        &&
+                                              "fe80::1%e0"))   &&
+                         (host.data == zoned.data + 1)         &&
                          (port == 443u) );
 
     // every malformed form is refused, and the outputs keep their values
     for (size_t i = 0u; i < (sizeof(BAD) / sizeof(BAD[0])); ++i)
     {
-        refused = ( (refused)                     &&
+        refused = ( (refused)                      &&
                     (d_net_endpoint_parse_parts(d_tests_net_text(BAD[i]),
                                                 &host,
                                                 &port) ==
-                     D_NET_ERROR_ADDRESS_INVALID) &&
+                     D_NET_ERROR_ADDRESS_INVALID)  &&
                     (port == 443u) );
     }
 
@@ -613,12 +613,12 @@ d_tests_net_format_edges(
 
     const bool local = ( (d_net_endpoint_format(&endpoint,
                                                 text,
-                                                sizeof(text)) == 11u) &&
+                                                sizeof(text)) == 11u)  &&
                          (strcmp(text,
-                                 "/run/d.sock") == 0)                 &&
+                                 "/run/d.sock") == 0)                  &&
                          (d_net_endpoint_format(NULL,
                                                 text,
-                                                sizeof(text)) == 0u)  &&
+                                                sizeof(text)) == 0u)   &&
                          (text[0] == '\0') );
     const bool longest = (d_net_endpoint_format_parts(d_tests_net_text(host),
                                                       65535u,
@@ -668,22 +668,22 @@ d_tests_net_endpoint_format(
 
     const bool plain = ( (d_net_endpoint_format(&endpoint,
                                                 NULL,
-                                                0u) == 10u)  &&
+                                                0u) == 10u)   &&
                          (d_net_endpoint_format(&endpoint,
                                                 text,
-                                                10u) == 10u) &&
-                         (text[0] == '\0')                   &&
+                                                10u) == 10u)  &&
+                         (text[0] == '\0')                    &&
                          (d_net_endpoint_format(&endpoint,
                                                 text,
-                                                11u) == 10u) &&
+                                                11u) == 10u)  &&
                          (strcmp(text,
-                                 "[::1]:8080") == 0)         &&
+                                 "[::1]:8080") == 0)          &&
                          (d_net_endpoint_parse_parts(d_tests_net_text(text),
                                                      &back,
                                                      &port) ==
-                          D_NET_OK)                          &&
+                          D_NET_OK)                           &&
                          (d_tests_net_text_is(back,
-                                              "::1"))        &&
+                                              "::1"))         &&
                          (port == 8080u) );
 
     result = D_TESTS_NET_ASSERT(plain,
@@ -733,9 +733,9 @@ d_tests_net_frame_codec(
     const bool edges = ( (d_net_frame_header_decode(header) == 0xFFFFFFFFu) &&
                          (d_net_frame_header_decode(NULL) == 0u) );
     const bool check = ( (d_net_frame_check(10u,
-                                            10u) == D_NET_OK) &&
+                                            10u) == D_NET_OK)  &&
                          (d_net_frame_check(0u,
-                                            0u) == D_NET_OK)  &&
+                                            0u) == D_NET_OK)   &&
                          (d_net_frame_check(11u,
                                             10u) ==
                           D_NET_ERROR_MESSAGE_TOO_LARGE) );

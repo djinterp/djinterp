@@ -70,8 +70,8 @@ d_tests_djin_set_init(
                                                     0,
                                                     NULL,
                                                     NULL) ==
-                                       D_DJIN_STATUS_OK)         &&
-                                   (d_djin_set_count(&set) == 0) &&
+                                       D_DJIN_STATUS_OK)          &&
+                                   (d_djin_set_count(&set) == 0)  &&
                                    (d_djin_set_at(&set,
                                                   0) == NULL) ),
                                  "no room is an empty set")) &&
@@ -83,8 +83,8 @@ d_tests_djin_set_init(
                                                     2,
                                                     NULL,
                                                     NULL) ==
-                                       D_DJIN_STATUS_OK) &&
-                                   (set.capacity == 2)   &&
+                                       D_DJIN_STATUS_OK)  &&
+                                   (set.capacity == 2)    &&
                                    (d_djin_set_count(&set) == 0) ),
                                  "a set over room starts empty")) &&
                (result) );
@@ -265,8 +265,8 @@ d_internal_djin_refused(
 
     return D_TEST_CHECK_MSG(_suite,
                             _name,
-                            ( (got == _status)              &&
-                              (d_djin_set_count(&set) == 0) &&
+                            ( (got == _status)               &&
+                              (d_djin_set_count(&set) == 0)  &&
                               (d_option_env_registry_count(&registry) == 0) ),
                             "refused, and nothing changed");
 }
@@ -684,10 +684,10 @@ d_tests_djin_find(
                                  "find_prefix",
                                  ( (d_djin_set_find(&set,
                                                     "awkward",
-                                                    3) == &awk) &&
+                                                    3) == &awk)  &&
                                    (d_djin_set_find(&set,
                                                     "awkward",
-                                                    7) == NULL) &&
+                                                    7) == NULL)  &&
                                    (d_djin_set_find(&set,
                                                     "aw",
                                                     2) == NULL) ),
@@ -707,10 +707,10 @@ d_tests_djin_find(
     result = ( (D_TEST_CHECK_MSG(_suite,
                                  "status_names",
                                  ( (strcmp(d_djin_status_name(D_DJIN_STATUS_OK),
-                                           "ok") == 0)       &&
+                                           "ok") == 0)        &&
                                    (strcmp(d_djin_status_name(
                                                D_DJIN_STATUS_SETTINGS),
-                                           "settings") == 0) &&
+                                           "settings") == 0)  &&
                                    (strcmp(d_djin_status_name(-1),
                                            "unknown") == 0) ),
                                  "each status has its name")) &&

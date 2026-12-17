@@ -356,8 +356,8 @@ d_internal_is_delimiter(
     char _c
 )
 {
-    return ( (_c >= '!')                 &&
-             (_c <= '~')                 &&
+    return ( (_c >= '!')  &&
+             (_c <= '~')  &&
              (!d_net_ascii_is_digit(_c)) );
 }
 
@@ -438,9 +438,9 @@ d_ftp_parse_epsv(
         const char delimiter = _text[open + 1u];
 
         // "(" and three equal delimiters
-        if ( (_text[open] != '(')                           ||
-             (!d_internal_is_delimiter(delimiter))      ||
-             (_text[open + 2u] != delimiter)                ||
+        if ( (_text[open] != '(')                   ||
+             (!d_internal_is_delimiter(delimiter))  ||
+             (_text[open + 2u] != delimiter)        ||
              (_text[open + 3u] != delimiter) )
         {
             continue;
@@ -464,9 +464,9 @@ d_ftp_parse_epsv(
                                                       &port);
 
         // a port of 1 to 65535, closed by the same delimiter
-        if ( (parsed)                        &&
-             (port != 0u)                    &&
-             (digits_end < _length)          &&
+        if ( (parsed)                &&
+             (port != 0u)            &&
+             (digits_end < _length)  &&
              (_text[digits_end] == delimiter) )
         {
             _out->family     = D_FTP_FAMILY_NONE;
@@ -509,8 +509,8 @@ d_ftp_parse_port(
                                                &end);
 
     // exactly one tuple, with a usable port
-    if ( (!parsed)                                  ||
-         (end != text.length)                       ||
+    if ( (!parsed)             ||
+         (end != text.length)  ||
          (d_internal_tuple_port(values) == 0u) )
     {
         return D_FTP_ERROR_MALFORMED;
@@ -593,11 +593,11 @@ d_internal_eprt_store(
                                                       _fields[1].length);
 
     // a well-formed address and a port of 1 to 65535
-    if ( (!address_ok)                                 ||
+    if ( (!address_ok)                        ||
          (!d_ftp_internal_parse_uint(_fields[2].data,
                                      _fields[2].length,
                                      65535u,
-                                     &port))           ||
+                                     &port))  ||
          (port == 0u) )
     {
         return D_FTP_ERROR_MALFORMED;
@@ -639,11 +639,11 @@ d_ftp_parse_eprt(
     uint64_t                  protocol  = 0u;
 
     // one delimiter, no digit, around three fields, the first a number
-    if ( (text.length < 2u)                                   ||
-         (!d_internal_is_delimiter(text.data[0]))         ||
-         (text.data[text.length - 1u] != text.data[0])        ||
+    if ( (text.length < 2u)                             ||
+         (!d_internal_is_delimiter(text.data[0]))       ||
+         (text.data[text.length - 1u] != text.data[0])  ||
          (!d_internal_eprt_fields(text,
-                                  fields))                ||
+                                  fields))              ||
          (!d_ftp_internal_parse_uint(fields[0].data,
                                      fields[0].length,
                                      255u,
@@ -825,8 +825,8 @@ d_ftp_format_epsv(
 )
 {
     // parameter validation; a zero port names no connection
-    if ( (!_endpoint)                      ||
-         (!d_ftp_internal_buffer_ok(_out)) ||
+    if ( (!_endpoint)                       ||
+         (!d_ftp_internal_buffer_ok(_out))  ||
          (_endpoint->port == 0u) )
     {
         return D_FTP_ERROR_INVALID_ARGUMENT;

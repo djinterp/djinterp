@@ -314,8 +314,8 @@ namespace
                                                   blob,
                                                   opt);
 
-                D_AO_CHECK( (s == status_ok)          ||
-                            (s == status_unavailable) ||
+                D_AO_CHECK( (s == status_ok)           ||
+                            (s == status_unavailable)  ||
                             (s == status_unsupported) );
 
                 if (s == status_ok)
@@ -339,8 +339,8 @@ namespace
                                               blob,
                                               opt);
 
-            D_AO_CHECK( (s == status_ok)          ||
-                        (s == status_unavailable) ||
+            D_AO_CHECK( (s == status_ok)           ||
+                        (s == status_unavailable)  ||
                         (s == status_unsupported) );
         }
 

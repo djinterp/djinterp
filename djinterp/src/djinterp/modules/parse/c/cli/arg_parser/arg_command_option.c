@@ -232,8 +232,8 @@ d_arg_internal_command_clash_with(
                                       &found);
 
     // nothing in the way
-    if ( (status != D_ARG_OK) ||
-         (found == NULL)      ||
+    if ( (status != D_ARG_OK)  ||
+         (found == NULL)       ||
          ( (!_any) &&
            (!d_arg_option_has_flag(found,
                                    D_ARG_OPTION_CONFIGURABLE)) ) )
@@ -293,8 +293,8 @@ d_arg_internal_command_clash_positional(
             d_arg_internal_find_option(d_arg_internal_command_top(_command),
                                        d_arg_internal_text_of(single));
 
-        status = ( (found != NULL)                 &&
-                   (found->long_names.count == 0u) &&
+        status = ( (found != NULL)                  &&
+                   (found->long_names.count == 0u)  &&
                    (found->short_names.count == 0u) )
                  ? d_arg_internal_fail_definition(
                        _command,
@@ -683,8 +683,8 @@ d_arg_internal_command_check_names(
     }
 
     // non-standard short names
-    return ( (status == D_ARG_OK)                                    &&
-             (_option->short_names.count > 0u)                       &&
+    return ( (status == D_ARG_OK)               &&
+             (_option->short_names.count > 0u)  &&
              (d_arg_command_has_flag(_command,
                                      D_ARG_COMMAND_NON_STANDARD_NAMES)) )
            ? d_arg_internal_command_clash_non_standard(_command,
@@ -989,9 +989,9 @@ d_arg_command_add_option_bound(
 )
 {
     // validate the parameters
-    if ( (!_command) ||
-         (!_names)   ||
-         (!_target)  ||
+    if ( (!_command)  ||
+         (!_names)    ||
+         (!_target)   ||
          (!_type) )
     {
         return NULL;
@@ -1627,9 +1627,9 @@ d_arg_command_add_flag_bound(
 )
 {
     // validate the parameters
-    if ( (!_command) ||
-         (!_names)   ||
-         (!_target)  ||
+    if ( (!_command)  ||
+         (!_names)    ||
+         (!_target)   ||
          (!_type) )
     {
         return NULL;
@@ -1862,8 +1862,8 @@ d_arg_internal_command_flag_count_intmax(
     if ( (d_arg_parse_intmax(d_arg_internal_command_flag_first(_values,
                                                                _count),
                              _option->integer_rule,
-                             &total) != D_ARG_OK) ||
-         (total < INT64_MIN)                      ||
+                             &total) != D_ARG_OK)  ||
+         (total < INT64_MIN)                       ||
          (total > INT64_MAX) )
     {
         total = 0;
@@ -1951,8 +1951,8 @@ d_arg_command_add_flag_callback(
 )
 {
     // validate the parameters; the context goes either way
-    if ( (!_command) ||
-         (!_names)   ||
+    if ( (!_command)  ||
+         (!_names)    ||
          (!_function) )
     {
         if ( (_release != NULL) &&
@@ -2005,8 +2005,8 @@ d_arg_internal_command_add_flag_sum(
 )
 {
     // validate the parameters; the context goes either way
-    if ( (!_command) ||
-         (!_names)   ||
+    if ( (!_command)  ||
+         (!_names)    ||
          ( (!_call->function) &&
            (!_call->wide) ) )
     {
@@ -2202,8 +2202,8 @@ d_arg_command_remove_option(
 )
 {
     // only an option the command owns
-    if ( (!_command) ||
-         (!_option)  ||
+    if ( (!_command)  ||
+         (!_option)   ||
          (!d_arg_internal_option_has(&_command->options,
                                      _option)) )
     {

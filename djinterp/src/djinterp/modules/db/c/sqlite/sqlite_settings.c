@@ -128,9 +128,9 @@ bool d_internal_sqlite_pragma_name_ok(
     {
         const char c = _name[i];
 
-        if ( (!( (c >= 'a') && (c <= 'z') )) &&
-             (!( (c >= 'A') && (c <= 'Z') )) &&
-             (!( (c >= '0') && (c <= '9') )) &&
+        if ( (!( (c >= 'a') && (c <= 'z') ))  &&
+             (!( (c >= 'A') && (c <= 'Z') ))  &&
+             (!( (c >= '0') && (c <= '9') ))  &&
              (c != '_') )
         {
             return false;
@@ -302,8 +302,8 @@ d_sqlite_set_journal_mode(
 )
 {
     // parameter validation
-    if ( (!_db)                                             ||
-         (!d_internal_sqlite_schema_ok(_schema))            ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
          (!d_internal_sqlite_journal_keyword(_mode)) )
     {
         return SQLITE_MISUSE;
@@ -350,8 +350,8 @@ d_sqlite_get_journal_mode(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
          (!_mode) )
     {
         return SQLITE_MISUSE;
@@ -415,9 +415,9 @@ d_sqlite_set_synchronous(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
-         ((int)_value < (int)D_SQLITE_SYNCHRONOUS_OFF) ||
+    if ( (!_db)                                         ||
+         (!d_internal_sqlite_schema_ok(_schema))        ||
+         ((int)_value < (int)D_SQLITE_SYNCHRONOUS_OFF)  ||
          ((int)_value > (int)D_SQLITE_SYNCHRONOUS_EXTRA) )
     {
         return SQLITE_MISUSE;
@@ -471,8 +471,8 @@ d_sqlite_get_synchronous(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
          (!_value) )
     {
         return SQLITE_MISUSE;
@@ -540,8 +540,8 @@ int d_sqlite_get_user_version(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
          (!_version) )
     {
         return SQLITE_MISUSE;
@@ -597,8 +597,8 @@ int d_sqlite_get_application_id(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
          (!_id) )
     {
         return SQLITE_MISUSE;
@@ -640,9 +640,9 @@ int d_sqlite_set_pragma(
 )
 {
     // parameter validation
-    if ( (!_db)                                    ||
-         (!d_internal_sqlite_schema_ok(_schema))   ||
-         (!d_internal_sqlite_pragma_name_ok(_pragma)) ||
+    if ( (!_db)                                        ||
+         (!d_internal_sqlite_schema_ok(_schema))       ||
+         (!d_internal_sqlite_pragma_name_ok(_pragma))  ||
          (!_value) )
     {
         return SQLITE_MISUSE;
@@ -677,9 +677,9 @@ int d_sqlite_get_pragma(
 )
 {
     // parameter validation
-    if ( (!_db)                                       ||
-         (!d_internal_sqlite_schema_ok(_schema))      ||
-         (!d_internal_sqlite_pragma_name_ok(_pragma)) ||
+    if ( (!_db)                                        ||
+         (!d_internal_sqlite_schema_ok(_schema))       ||
+         (!d_internal_sqlite_pragma_name_ok(_pragma))  ||
          (!_value) )
     {
         return SQLITE_MISUSE;

@@ -105,16 +105,16 @@ d_parsegen_internal_facts_bytes(
 
     return ( (!d_ckd_mul(&_bytes->node,
                          (size_t)_nodes,
-                         sizeof(struct dj_parsegen_node_facts))) &&
+                         sizeof(struct dj_parsegen_node_facts)))  &&
              (!d_ckd_mul(&_bytes->rule,
                          (size_t)_rules,
-                         sizeof(struct dj_parsegen_rule_facts))) &&
+                         sizeof(struct dj_parsegen_rule_facts)))  &&
              (!d_ckd_mul(&work_count,
                          (size_t)_rules,
-                         2u))                                    &&
+                         2u))                                     &&
              (!d_ckd_mul(&_bytes->work,
                          work_count,
-                         sizeof(uint32_t)))                      &&
+                         sizeof(uint32_t)))                       &&
              (!d_ckd_mul(&_bytes->stack,
                          (size_t)_nodes,
                          sizeof(int32_t))) );
@@ -892,10 +892,10 @@ d_parsegen_analysis_internal_reach(
             {
                 const int32_t target = node->b;
 
-                if ( (target >= 0)                                  &&
-                     ((uint32_t)target < _grammar->rule_count)      &&
+                if ( (target >= 0)                              &&
+                     ((uint32_t)target < _grammar->rule_count)  &&
                      ((_facts->rules[target].flags &
-                       D_PARSEGEN_FACT_REACHABLE) == 0u)            )
+                       D_PARSEGEN_FACT_REACHABLE) == 0u)        )
                 {
                     _facts->rules[target].flags |=
                         (uint16_t)D_PARSEGEN_FACT_REACHABLE;
@@ -1110,9 +1110,9 @@ d_parsegen_analysis_internal_order(
                 const struct dj_parsegen_node* const node =
                     &_grammar->nodes[_facts->stack[at]];
 
-                if ( (node->kind == (uint16_t)D_PARSEGEN_NODE_REF) &&
-                     (node->b >= 0)                                &&
-                     ((uint32_t)node->b < rules)                   &&
+                if ( (node->kind == (uint16_t)D_PARSEGEN_NODE_REF)  &&
+                     (node->b >= 0)                                 &&
+                     ((uint32_t)node->b < rules)                    &&
                      (_facts->mark[node->b] == 0u) )
                 {
                     _facts->mark[node->b] = 1u;
@@ -1207,8 +1207,8 @@ d_parsegen_analysis_internal_fixpoint(
     const uint32_t limit   = _grammar->node_count +
                              _grammar->rule_count +
                              (uint32_t)D_INTERNAL_ANALYSIS_SLACK;
-    const int      ordered = ( (_facts->work != NULL) &&
-                               (_facts->mark != NULL) &&
+    const int      ordered = ( (_facts->work != NULL)  &&
+                               (_facts->mark != NULL)  &&
                                (_facts->stack != NULL) );
 
     // order the rules once, where the scratch allows
@@ -1425,11 +1425,11 @@ d_parsegen_analyze(
 
     // facts must be at least as large as the grammar, or an index would mean
     // different things on the two sides
-    if ( (_facts->node_count < _grammar->node_count) ||
-         (_facts->rule_count < _grammar->rule_count) ||
+    if ( (_facts->node_count < _grammar->node_count)  ||
+         (_facts->rule_count < _grammar->rule_count)  ||
          ( (_grammar->rule_count > 0u) &&
            ( (!_facts->work) ||
-             (!_facts->mark) ) )                     ||
+             (!_facts->mark) ) )                      ||
          ( (_grammar->node_count > 0u) &&
            (!_facts->stack) ) )
     {
@@ -1522,8 +1522,8 @@ d_parsegen_choice_disjoint(
         d_parsegen_node_at(_grammar,
                            _choice);
 
-    if ( (!node)     ||
-         (!_facts)   ||
+    if ( (!node)    ||
+         (!_facts)  ||
          ( (node->kind !=
             (uint16_t)D_PARSEGEN_NODE_ORDERED_CHOICE) &&
            (node->kind !=

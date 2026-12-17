@@ -140,8 +140,8 @@ namespace internal
     {
         static const bool value = ratio_less_step<
             N1, D1, N2, D2,
-            ( ( N1 / D1 == N2 / D2 ) &&
-              ( N1 % D1 != 0 )         &&
+            ( ( N1 / D1 == N2 / D2 )  &&
+              ( N1 % D1 != 0 )        &&
               ( N2 % D2 != 0 ) )>::value;
     };
 

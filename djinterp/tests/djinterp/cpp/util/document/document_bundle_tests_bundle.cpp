@@ -215,8 +215,8 @@ d_tests_document_bundle_fluent(void)
     ok = ( (D_TEST_EXPECT(!bundle.empty())) &&
            (ok) );
     D_TEST_REQUIRE(bundle.size() == 3u);
-    ok = ( (D_TEST_EXPECT( (bundle.items()[0].name == "x") &&
-                           (bundle.items()[1].name == "y") &&
+    ok = ( (D_TEST_EXPECT( (bundle.items()[0].name == "x")  &&
+                           (bundle.items()[1].name == "y")  &&
                            (bundle.items()[2].name == "z") )) &&
            (ok) );
     ok = ( (D_TEST_EXPECT(runs == 0)) &&
@@ -394,8 +394,8 @@ d_tests_document_bundle_compress(void)
     D_TEST_REQUIRE(sink.records().size() == 1u);
     ok = ( (D_TEST_EXPECT(sink.records()[0].name == "r.xml.gz")) &&
            (ok) );
-    ok = ( (D_TEST_EXPECT( (sink.records()[0].bytes.size() > 2u)  &&
-                           (sink.records()[0].bytes[0] == '\x1f') &&
+    ok = ( (D_TEST_EXPECT( (sink.records()[0].bytes.size() > 2u)   &&
+                           (sink.records()[0].bytes[0] == '\x1f')  &&
                            (sink.records()[0].bytes[1] == '\x8b') )) &&
            (ok) );
     ok = ( (D_TEST_EXPECT(djinterp::try_decompress<djinterp::codecs::gzip>(
@@ -498,9 +498,9 @@ d_tests_document_bundle_archive(void)
                                         members) == djinterp::status_ok)) &&
            (ok) );
     D_TEST_REQUIRE(members.size() == 2u);
-    ok = ( (D_TEST_EXPECT( (members[0].name == "a_0.txt") &&
-                           (members[0].data == "AAA")     &&
-                           (members[1].name == "b_1.txt") &&
+    ok = ( (D_TEST_EXPECT( (members[0].name == "a_0.txt")  &&
+                           (members[0].data == "AAA")      &&
+                           (members[1].name == "b_1.txt")  &&
                            (members[1].data == "BBB") )) &&
            (ok) );
     ok = ( (D_TEST_EXPECT( (runs_a == 1) &&

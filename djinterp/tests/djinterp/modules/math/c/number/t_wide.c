@@ -1133,8 +1133,8 @@ dj_tests_result(
 
     if (d_tests_int_fits(_exact))
     {
-        d_tests_expect( (_status == D_MATH_WIDE_OK) &&
-                        (d_tests_wide_valid(*_out)) &&
+        d_tests_expect( (_status == D_MATH_WIDE_OK)  &&
+                        (d_tests_wide_valid(*_out))  &&
                         (d_tests_int_same(&got, _exact)),
                         _what, _a, _b, _line );
     }
@@ -1163,12 +1163,12 @@ d_tests_layout(void)
                     (!d_tests_wide_valid(negative_zero)),
                     "a negative 0 is not in the one form", &g_none, &g_none );
 
-    D_TESTS_EXPECT( (D_MATH_WIDE_BITS == 256u) &&
-                    ((D_MATH_WIDE_LIMBS * D_MATH_WIDE_LIMB_BITS) == 256u) &&
+    D_TESTS_EXPECT( (D_MATH_WIDE_BITS == 256u)                             &&
+                    ((D_MATH_WIDE_LIMBS * D_MATH_WIDE_LIMB_BITS) == 256u)  &&
                     ((sizeof(dj_math_wide_limb) * CHAR_BIT) ==
-                     D_MATH_WIDE_LIMB_BITS) &&
+                     D_MATH_WIDE_LIMB_BITS)                                &&
                     ((2u * sizeof(dj_math_wide_limb)) ==
-                     sizeof(dj_math_umax)) &&
+                     sizeof(dj_math_umax))                                 &&
                     (D_MATH_WIDE_TEXT_SIZE == 80u),
                     "the layout", &g_none, &g_none );
 
@@ -1317,11 +1317,11 @@ d_tests_nearest(
     const int  versus_above = d_tests_nat_cmp(&at, &to_a);
     const bool even         = ((_r->mantissa.limb[0] & 1UL) == 0UL);
 
-    return ( (versus_below <= 0) &&
-             (versus_above <= 0) &&
+    return ( (versus_below <= 0)  &&
+             (versus_above <= 0)  &&
              ( ( (versus_below < 0) &&
                  (versus_above < 0) ) ||
-               (even) ) &&
+               (even) )           &&
              (d_tests_nat_cmp(&r, &n) == _direction) );
 }
 
@@ -1754,8 +1754,8 @@ d_tests_conversions(
         const struct dj_tests_int got = d_tests_int_of_imax(value_i);
 
         back = d_math_wide_from_imax(value_i);
-        D_TESTS_EXPECT( (status == D_MATH_WIDE_OK) &&
-                        (d_tests_int_same(&got, _x)) &&
+        D_TESTS_EXPECT( (status == D_MATH_WIDE_OK)    &&
+                        (d_tests_int_same(&got, _x))  &&
                         (d_tests_wide_same(&back, &_w)),
                         "to_imax and from_imax", _x, &g_none );
     }
@@ -1774,8 +1774,8 @@ d_tests_conversions(
         const struct dj_tests_nat got = d_tests_nat_of_umax(value_u);
 
         back = d_math_wide_from_umax(value_u);
-        D_TESTS_EXPECT( (status == D_MATH_WIDE_OK) &&
-                        (d_tests_nat_cmp(&got, &_x->mag) == 0) &&
+        D_TESTS_EXPECT( (status == D_MATH_WIDE_OK)              &&
+                        (d_tests_nat_cmp(&got, &_x->mag) == 0)  &&
                         (d_tests_wide_same(&back, &_w)),
                         "to_umax and from_umax", _x, &g_none );
     }
@@ -1794,18 +1794,18 @@ d_tests_conversions(
         const struct dj_tests_int got = d_tests_int_of_imax(rational.num);
 
         back = marker;
-        D_TESTS_EXPECT( (status == D_MATH_WIDE_OK) &&
-                        (rational.den == 1) &&
-                        (d_tests_int_same(&got, _x)) &&
+        D_TESTS_EXPECT( (status == D_MATH_WIDE_OK)    &&
+                        (rational.den == 1)           &&
+                        (d_tests_int_same(&got, _x))  &&
                         (d_math_wide_from_rational(&back, rational) ==
-                         D_MATH_WIDE_OK) &&
+                         D_MATH_WIDE_OK)              &&
                         (d_tests_wide_same(&back, &_w)),
                         "to_rational and from_rational", _x, &g_none );
     }
     else
     {
-        D_TESTS_EXPECT( (status == D_MATH_WIDE_OVERFLOW) &&
-                        (rational.num == 12345) &&
+        D_TESTS_EXPECT( (status == D_MATH_WIDE_OVERFLOW)  &&
+                        (rational.num == 12345)           &&
                         (rational.den == 7),
                         "to_rational outside the family", _x, &g_none );
     }
@@ -1840,8 +1840,8 @@ d_tests_floating(
                    _x, &g_none);
 
     // no direction asked for: the same values
-    D_TESTS_EXPECT( (d_math_wide_to_f(_w, NULL) == f) &&
-                    (d_math_wide_to_d(_w, NULL) == d) &&
+    D_TESTS_EXPECT( (d_math_wide_to_f(_w, NULL) == f)  &&
+                    (d_math_wide_to_d(_w, NULL) == d)  &&
                     (d_math_wide_to_ld(_w, NULL) == ld),
                     "to_f, to_d, to_ld with no direction", _x, &g_none );
 
@@ -1872,8 +1872,8 @@ d_tests_text_one(
     (void)d_tests_int_text(_x, expect);
     length = d_math_wide_to_text(text, sizeof(text), _w);
 
-    D_TESTS_EXPECT( (length == strlen(expect)) &&
-                    (length < D_MATH_WIDE_TEXT_SIZE) &&
+    D_TESTS_EXPECT( (length == strlen(expect))        &&
+                    (length < D_MATH_WIDE_TEXT_SIZE)  &&
                     (strcmp(text, expect) == 0),
                     "to_text: the digits", _x, &g_none );
 
@@ -1985,17 +1985,17 @@ d_tests_one(
                    "the harness's conversions", _x, &g_none);
 
     // the one form, and the queries
-    D_TESTS_EXPECT( (d_math_wide_is_valid(w)) &&
-                    (d_math_wide_sign(w) == d_tests_int_sign(_x)) &&
-                    ((int)d_math_wide_bits(w) == d_tests_nat_bits(&_x->mag)) &&
-                    (d_math_wide_eq(w, w)) &&
+    D_TESTS_EXPECT( (d_math_wide_is_valid(w))                                 &&
+                    (d_math_wide_sign(w) == d_tests_int_sign(_x))             &&
+                    ((int)d_math_wide_bits(w) == d_tests_nat_bits(&_x->mag))  &&
+                    (d_math_wide_eq(w, w))                                    &&
                     (d_math_wide_cmp(w, w) == 0),
                     "is_valid, sign, bits, eq and cmp", _x, &g_none );
 
     // -x and |x|
-    D_TESTS_EXPECT( (d_tests_wide_valid(neg)) &&
-                    (d_tests_int_same(&neg_got, &minus)) &&
-                    (d_tests_wide_valid(absolute)) &&
+    D_TESTS_EXPECT( (d_tests_wide_valid(neg))             &&
+                    (d_tests_int_same(&neg_got, &minus))  &&
+                    (d_tests_wide_valid(absolute))        &&
                     (d_tests_int_same(&abs_got, &magnitude)),
                     "neg and abs", _x, &g_none );
 
@@ -2006,8 +2006,8 @@ d_tests_one(
         const struct dj_math_wide g1   = d_math_wide_gcd(zero, w);
         const struct dj_math_wide g2   = d_math_wide_gcd(w, neg);
 
-        D_TESTS_EXPECT( (d_tests_wide_same(&g0, &absolute)) &&
-                        (d_tests_wide_same(&g1, &absolute)) &&
+        D_TESTS_EXPECT( (d_tests_wide_same(&g0, &absolute))  &&
+                        (d_tests_wide_same(&g1, &absolute))  &&
                         (d_tests_wide_same(&g2, &absolute)),
                         "gcd with 0 and with -x", _x, &g_none );
     }
@@ -2072,9 +2072,9 @@ d_tests_two(
         out    = marker;
         rest   = marker;
         status = d_math_wide_divmod(&out, &rest, a, b);
-        D_TESTS_EXPECT( (status == want) &&
-                        (d_tests_wide_same(&out, &marker)) &&
-                        (d_tests_wide_same(&rest, &marker)) &&
+        D_TESTS_EXPECT( (status == want)                     &&
+                        (d_tests_wide_same(&out, &marker))   &&
+                        (d_tests_wide_same(&rest, &marker))  &&
                         (d_math_wide_divmod(NULL, NULL, a, b) == want),
                         "divmod by 0", _a, _b );
     }
@@ -2102,10 +2102,10 @@ d_tests_two(
             status = d_math_wide_divmod(&out, &rest, a, b);
             got_q  = d_tests_of_wide(out);
             got_r  = d_tests_of_wide(rest);
-            D_TESTS_EXPECT( (status == D_MATH_WIDE_OK) &&
-                            (d_tests_wide_valid(out)) &&
-                            (d_tests_wide_valid(rest)) &&
-                            (d_tests_int_same(&got_q, &exact)) &&
+            D_TESTS_EXPECT( (status == D_MATH_WIDE_OK)          &&
+                            (d_tests_wide_valid(out))           &&
+                            (d_tests_wide_valid(rest))          &&
+                            (d_tests_int_same(&got_q, &exact))  &&
                             (d_tests_int_same(&got_r, &exact_rest)),
                             "divmod", _a, _b );
 
@@ -2114,8 +2114,8 @@ d_tests_two(
             status = d_math_wide_divmod(&out, NULL, a, b);
             got_q  = d_tests_of_wide(out);
             rest   = marker;
-            D_TESTS_EXPECT( (status == D_MATH_WIDE_OK) &&
-                            (d_tests_int_same(&got_q, &exact)) &&
+            D_TESTS_EXPECT( (status == D_MATH_WIDE_OK)          &&
+                            (d_tests_int_same(&got_q, &exact))  &&
                             (d_math_wide_divmod(NULL, &rest, a, b) ==
                              D_MATH_WIDE_OK),
                             "divmod, the quotient alone", _a, _b );
@@ -2769,15 +2769,15 @@ d_tests_kernel_sums(void)
 
         carry = d_internal_math_wide_add(out, a, b, (size_t)n);
         got   = d_tests_nat_of_limbs(out, n);
-        D_TESTS_KERNEL( (carry == (above ? 1u : 0u)) &&
-                        (d_tests_nat_cmp(&got, &low) == 0) &&
+        D_TESTS_KERNEL( (carry == (above ? 1u : 0u))        &&
+                        (d_tests_nat_cmp(&got, &low) == 0)  &&
                         (out[n] == 0x5Au),
                         "the kernel add", &x, &y );
 
         carry = d_internal_math_wide_sub(out, a, b, (size_t)n);
         got   = d_tests_nat_of_limbs(out, n);
-        D_TESTS_KERNEL( (carry == (below ? 1u : 0u)) &&
-                        (d_tests_nat_cmp(&got, &wrap) == 0) &&
+        D_TESTS_KERNEL( (carry == (below ? 1u : 0u))         &&
+                        (d_tests_nat_cmp(&got, &wrap) == 0)  &&
                         (out[n] == 0x5Au),
                         "the kernel sub", &x, &y );
 
@@ -2945,8 +2945,8 @@ d_tests_kernel_products(void)
         result = d_internal_math_wide_divmod_1(out, a, (size_t)n, m[0]);
         got    = d_tests_nat_of_limbs(out, n);
         rest   = d_tests_nat_of_limbs(&result, 1);
-        D_TESTS_KERNEL( (d_tests_nat_cmp(&got, &q) == 0) &&
-                        (d_tests_nat_cmp(&rest, &r) == 0) &&
+        D_TESTS_KERNEL( (d_tests_nat_cmp(&got, &q) == 0)   &&
+                        (d_tests_nat_cmp(&rest, &r) == 0)  &&
                         (out[n] == 0x5Au),
                         "the kernel divmod_1", &x, &by );
 
@@ -2996,10 +2996,10 @@ d_tests_kernel_divide(
     d_internal_math_wide_divmod(q, r, a, (size_t)_na, b, (size_t)_nb, work);
     got_q = d_tests_nat_of_limbs(q, nq);
     got_r = d_tests_nat_of_limbs(r, _nb);
-    D_TESTS_KERNEL( (d_tests_nat_cmp(&got_q, &want_q) == 0) &&
-                    (d_tests_nat_cmp(&got_r, &want_r) == 0) &&
-                    (q[nq] == 0x5Au) &&
-                    (r[_nb] == 0x5Au) &&
+    D_TESTS_KERNEL( (d_tests_nat_cmp(&got_q, &want_q) == 0)  &&
+                    (d_tests_nat_cmp(&got_r, &want_r) == 0)  &&
+                    (q[nq] == 0x5Au)                         &&
+                    (r[_nb] == 0x5Au)                        &&
                     (work[_na + _nb + 1] == 0x5Au),
                     "the kernel divmod", _a, _b );
 
@@ -3050,9 +3050,9 @@ d_tests_kernel_round(
             const struct dj_tests_nat moved =
                 d_tests_nat_shl(_x, _precision - bits);
 
-            ok = ( (ok) &&
-                   (r.exponent == (bits - _precision)) &&
-                   (d_tests_nat_cmp(&m, &moved) == 0) &&
+            ok = ( (ok)                                 &&
+                   (r.exponent == (bits - _precision))  &&
+                   (d_tests_nat_cmp(&m, &moved) == 0)   &&
                    (r.direction == 0) );
         }
         // a multiple of 2^E, E = bits - P, within half of it, a tie even
@@ -3072,10 +3072,10 @@ d_tests_kernel_round(
             const int                 versus = d_tests_nat_cmp(&twice, &unit);
             const bool                even  = ((units.limb[0] & 1UL) == 0UL);
 
-            ok = ( (ok) &&
+            ok = ( (ok)            &&
                    ( (versus < 0) ||
                      ( (versus == 0) &&
-                       (even) ) ) &&
+                       (even) ) )  &&
                    (d_tests_nat_cmp(&value, _x) == r.direction) );
         }
     }
@@ -3418,20 +3418,20 @@ d_tests_constant_evaluation(void)
         : ( (d_tests_constexpr_ld() == -18446744073709551616.0L) &&
             (d_tests_constexpr_ld_direction() == 1) );
 
-    D_TESTS_EXPECT( (d_math_wide_eq(product, top)) &&
-                    (d_tests_constexpr_overflow() == D_MATH_WIDE_OVERFLOW) &&
+    D_TESTS_EXPECT( (d_math_wide_eq(product, top))                          &&
+                    (d_tests_constexpr_overflow() == D_MATH_WIDE_OVERFLOW)  &&
                     (d_math_wide_eq(quotient,
                          D_TESTS_CX_TEXT(
-                             "1157920892373161954235709850086879078451"))) &&
-                    (d_math_wide_eq(remainder, d_math_wide_from_imax(-4))) &&
+                             "1157920892373161954235709850086879078451")))  &&
+                    (d_math_wide_eq(remainder, d_math_wide_from_imax(-4)))  &&
                     (d_math_wide_eq(gcd,
                          D_TESTS_CX_TEXT(
-                             "3802951800684688204490109616128"))) &&
-                    (d_tests_constexpr_d() == 1.157920892373162e77) &&
-                    (d_tests_constexpr_d_direction() == 1) &&
-                    (d_tests_constexpr_f() > FLT_MAX) &&
-                    (ld_ok) &&
-                    (d_tests_constexpr_syntax() == D_MATH_WIDE_SYNTAX) &&
+                             "3802951800684688204490109616128")))           &&
+                    (d_tests_constexpr_d() == 1.157920892373162e77)         &&
+                    (d_tests_constexpr_d_direction() == 1)                  &&
+                    (d_tests_constexpr_f() > FLT_MAX)                       &&
+                    (ld_ok)                                                 &&
+                    (d_tests_constexpr_syntax() == D_MATH_WIDE_SYNTAX)      &&
                     (d_tests_constexpr_least() == D_MATH_IMAX_MIN),
                     "the constant expressions, at run time",
                     &g_none, &g_none );

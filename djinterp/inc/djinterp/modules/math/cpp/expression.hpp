@@ -585,7 +585,7 @@ struct unary_node : expression_base<unary_node<Op, Arg>>
 // node types, so a new node composes with no new operators.
 #define D_EXPR_BINARY_OP(SYM, TAG)                                            \
     template<typename L, typename R,                                          \
-             typename std::enable_if<is_expression<L>::value &&               \
+             typename std::enable_if<is_expression<L>::value   &&             \
                                      is_expression<R>::value,                 \
                                      int>::type = 0>                          \
     D_CONSTEXPR binary_node<internal::TAG, L, R>                              \
@@ -594,8 +594,8 @@ struct unary_node : expression_base<unary_node<Op, Arg>>
         return binary_node<internal::TAG, L, R>(_l, _r);                      \
     }                                                                         \
     template<typename L, typename S,                                          \
-             typename std::enable_if<is_expression<L>::value &&               \
-                                     !is_expression<S>::value &&              \
+             typename std::enable_if<is_expression<L>::value   &&             \
+                                     !is_expression<S>::value  &&             \
                                      std::is_arithmetic<                      \
                                          typename std::decay<S>::type         \
                                      >::value, int>::type = 0>                \
@@ -610,7 +610,7 @@ struct unary_node : expression_base<unary_node<Op, Arg>>
     template<typename S, typename R,                                          \
              typename std::enable_if<std::is_arithmetic<                      \
                                          typename std::decay<S>::type         \
-                                     >::value &&                              \
+                                     >::value                  &&             \
                                      is_expression<R>::value,                 \
                                      int>::type = 0>                          \
     D_CONSTEXPR binary_node<internal::TAG,                                    \

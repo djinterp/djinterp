@@ -530,9 +530,9 @@ bool tests_workbench_imgui_click()
                 const long column = each.payload.as_long("column", -1L);
                 const long row    = each.payload.as_long("row", -1L);
 
-                if ( (each.kind != "step")                                ||
-                     (column < 0)                                         ||
-                     (row < 0)                                            ||
+                if ( (each.kind != "step")  ||
+                     (column < 0)           ||
+                     (row < 0)              ||
                      (static_cast<std::size_t>(row) >= space.m_rows.size()) )
                 {
                     continue;
@@ -543,8 +543,8 @@ bool tests_workbench_imgui_click()
                       static_cast<std::size_t>(row) });
 
                 // the step named is the first that reached the cell named
-                if ( (!first.has_value())                                  ||
-                     (static_cast<long>(first.value()) != to)              ||
+                if ( (!first.has_value())                      ||
+                     (static_cast<long>(first.value()) != to)  ||
                      (each.payload.as_string("rule", "") !=
                       space.m_rows[static_cast<std::size_t>(row)]) )
                 {

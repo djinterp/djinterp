@@ -55,9 +55,9 @@ bool carriers_value_absent()
 bool carriers_value_present()
 {
     constexpr bool ok =
-        DValuePresent<5>::has_value &&
-        (DValuePresent<5>::value == 5) &&
-        std::is_same<DValuePresent<5>::value_type, int>::value &&
+        DValuePresent<5>::has_value                             &&
+        (DValuePresent<5>::value == 5)                          &&
+        std::is_same<DValuePresent<5>::value_type, int>::value  &&
         std::is_same<DValuePresent<'x'>::value_type, char>::value;
 
     static_assert(ok,
@@ -73,11 +73,11 @@ bool carriers_value_present()
 bool carriers_carrier_eq()
 {
     constexpr bool ok =
-        ic::carrier_eq<DValueAbsent, DValueAbsent>::value &&
-        ic::carrier_eq<DValuePresent<5>, DValuePresent<5>>::value &&
-        !ic::carrier_eq<DValuePresent<5>, DValuePresent<6>>::value &&
-        !ic::carrier_eq<DValueAbsent, DValuePresent<5>>::value &&
-        !ic::carrier_eq<DValuePresent<5>, DValueAbsent>::value &&
+        ic::carrier_eq<DValueAbsent, DValueAbsent>::value           &&
+        ic::carrier_eq<DValuePresent<5>, DValuePresent<5>>::value   &&
+        !ic::carrier_eq<DValuePresent<5>, DValuePresent<6>>::value  &&
+        !ic::carrier_eq<DValueAbsent, DValuePresent<5>>::value      &&
+        !ic::carrier_eq<DValuePresent<5>, DValueAbsent>::value      &&
         ic::carrier_eq<DValuePresent<5>, DValuePresent<5u>>::value;
 
     static_assert(ok,

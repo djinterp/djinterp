@@ -338,8 +338,8 @@ bool d_internal_mongodb_not_standalone(
     const struct dj_mongodb* _db
 )
 {
-    return ( (_db->topology == D_MONGODB_TOPOLOGY_REPLICA_SET) ||
-             (_db->topology == D_MONGODB_TOPOLOGY_SHARDED)     ||
+    return ( (_db->topology == D_MONGODB_TOPOLOGY_REPLICA_SET)  ||
+             (_db->topology == D_MONGODB_TOPOLOGY_SHARDED)      ||
              (_db->topology == D_MONGODB_TOPOLOGY_LOAD_BALANCED) );
 }
 
@@ -369,9 +369,9 @@ d_mongodb_supports(
     {
         case D_MONGODB_FEATURE_TRANSACTIONS:
             return ( ( (_db->topology == D_MONGODB_TOPOLOGY_REPLICA_SET) &&
-                       (version >= 40000ul) )                           ||
+                       (version >= 40000ul) )  ||
                      ( (_db->topology == D_MONGODB_TOPOLOGY_SHARDED) &&
-                       (version >= 40200ul) )                           ||
+                       (version >= 40200ul) )  ||
                      (_db->topology == D_MONGODB_TOPOLOGY_LOAD_BALANCED) );
 
         case D_MONGODB_FEATURE_CHANGE_STREAMS:
@@ -472,9 +472,9 @@ bool d_mongodb_error_has_label(
     const char*              _label
 )
 {
-    return ( (_db)        &&
-             (_label)     &&
-             (_db->reply) &&
+    return ( (_db)         &&
+             (_label)      &&
+             (_db->reply)  &&
              (mongoc_error_has_label(_db->reply, _label)) );
 }
 

@@ -496,8 +496,8 @@ d_tests_doc_m_note(
 {
     std::size_t at = 0u;
 
-    while ( (at < _cpp.size()) &&
-            (at < _c.size()) &&
+    while ( (at < _cpp.size())  &&
+            (at < _c.size())    &&
             (_cpp[at] == _c[at]) )
     {
         ++at;

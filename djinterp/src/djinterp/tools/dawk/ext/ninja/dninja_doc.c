@@ -631,9 +631,9 @@ d_internal_same_value(
     const struct dj_ninja_value* const b = &_new->values[_right];
 
     return ( (d_internal_moved(a->start,
-                               _shift) == b->start) &&
+                               _shift) == b->start)  &&
              (d_internal_moved(a->end,
-                               _shift) == b->end) &&
+                               _shift) == b->end)    &&
              (a->piece_count == b->piece_count) );
 }
 
@@ -670,27 +670,27 @@ d_internal_same_statement(
                                                             : 0;
 
     // the statement itself
-    if ( (a->kind != b->kind) ||
+    if ( (a->kind != b->kind)                        ||
          (d_internal_moved(a->start,
-                           shift) != b->start) ||
+                           shift) != b->start)       ||
          (d_internal_moved(a->end,
-                           shift) != b->end) ||
+                           shift) != b->end)         ||
          (d_internal_moved(a->header_end,
-                           shift) != b->header_end) ||
+                           shift) != b->header_end)  ||
          (d_internal_moved(a->line,
-                           lines) != b->line) ||
+                           lines) != b->line)        ||
          (d_internal_moved(a->end_line,
-                           lines) != b->end_line) ||
+                           lines) != b->end_line)    ||
          (d_internal_moved(a->name_start,
-                           shift) != b->name_start) ||
+                           shift) != b->name_start)  ||
          (d_internal_moved(a->name_end,
-                           shift) != b->name_end) ||
+                           shift) != b->name_end)    ||
          (!d_internal_same_value(old,
                                  a->value,
                                  fresh,
                                  b->value,
-                                 shift)) ||
-         (a->path_count != b->path_count) ||
+                                 shift))             ||
+         (a->path_count != b->path_count)            ||
          (a->binding_count != b->binding_count) )
     {
         return false;
@@ -725,13 +725,13 @@ d_internal_same_statement(
 
         // the same line, name and value
         if ( (d_internal_moved(x->start,
-                               shift) != y->start) ||
+                               shift) != y->start)       ||
              (d_internal_moved(x->end,
-                               shift) != y->end) ||
+                               shift) != y->end)         ||
              (d_internal_moved(x->name_start,
-                               shift) != y->name_start) ||
+                               shift) != y->name_start)  ||
              (d_internal_moved(x->name_end,
-                               shift) != y->name_end) ||
+                               shift) != y->name_end)    ||
              (!d_internal_same_value(old,
                                      x->value,
                                      fresh,
@@ -778,8 +778,8 @@ d_internal_mapped_within(
                          _candidate->new_after));
     }
 
-    return ( (_new != D_NINJA_NONE) &&
-             (_new >= _candidate->before) &&
+    return ( (_new != D_NINJA_NONE)        &&
+             (_new >= _candidate->before)  &&
              (_new < _candidate->new_after) );
 }
 
@@ -981,11 +981,11 @@ d_internal_outside_comments(
 
         // the same place and line, and its statement
         if ( (d_internal_moved(a->start,
-                               shift) != b->start) ||
+                               shift) != b->start)  ||
              (d_internal_moved(a->end,
-                               shift) != b->end) ||
+                               shift) != b->end)    ||
              (d_internal_moved(a->line,
-                               lines) != b->line) ||
+                               lines) != b->line)   ||
              (!d_internal_mapped_within(_candidate,
                                         a->within,
                                         b->within)) )
@@ -1026,8 +1026,8 @@ d_internal_with_endings(
     for (size_t at = 0; at < _length; ++at)
     {
         // a lone line feed, in a CR LF file, gets its CR
-        if ( (_doc->records.crlf)         &&
-             (_text[at] == '\n')          &&
+        if ( (_doc->records.crlf)  &&
+             (_text[at] == '\n')   &&
              ( (at == 0u)               ||
                (_text[at - 1u] != '\r') ) )
         {
@@ -1401,8 +1401,8 @@ d_internal_same_unparsed(
                                             _a);
     char* const other = d_internal_unparsed(_right,
                                             _b);
-    const bool  same  = ( (one) &&
-                          (other) &&
+    const bool  same  = ( (one)    &&
+                          (other)  &&
                           (strcmp(one,
                                   other) == 0) );
 
@@ -1506,16 +1506,16 @@ d_internal_alike(
     const struct dj_ninja_statement* const b = &_right->statements[_b];
 
     // the statement itself
-    if ( (a->kind != b->kind) ||
+    if ( (a->kind != b->kind)                                  ||
          (!d_internal_same_text(&_left->text[a->name_start],
                                 a->name_end - a->name_start,
                                 &_right->text[b->name_start],
-                                b->name_end - b->name_start)) ||
+                                b->name_end - b->name_start))  ||
          (!d_internal_same_unparsed(_left,
                                     a->value,
                                     _right,
-                                    b->value)) ||
-         (a->path_count != b->path_count) ||
+                                    b->value))                 ||
+         (a->path_count != b->path_count)                      ||
          (a->binding_count != b->binding_count) )
     {
         return false;
@@ -1812,8 +1812,8 @@ d_internal_statement_change(
     const struct dj_ninja_statement* const a     =
         &_doc->records.statements[_n];
     const struct dj_ninja_statement* const b     =
-        ( (candidate.before == _n) &&
-          (candidate.old_after == (_n + 1u)) &&
+        ( (candidate.before == _n)            &&
+          (candidate.old_after == (_n + 1u))  &&
           (candidate.new_after == (_n + 1u)) ) ? &fresh->statements[_n]
                                                : NULL;
     const char* const                      name  =
@@ -1848,12 +1848,12 @@ d_internal_statement_change(
                                                            b->value) ) );
 
     // its paths and bindings
-    kept = ( (kept)                              &&
+    kept = ( (kept)                            &&
              (d_internal_paths_back(_doc,
                                     fresh,
                                     a,
                                     b,
-                                    _expect))    &&
+                                    _expect))  &&
              (d_internal_bindings_back(_doc,
                                        fresh,
                                        a,
@@ -1950,8 +1950,8 @@ d_internal_after_equals(
 )
 {
     // a space after a bare `=`, for a value that has text
-    if ( (_start > 0u) &&
-         (_doc->text[_start - 1u] == '=') &&
+    if ( (_start > 0u)                     &&
+         (_doc->text[_start - 1u] == '=')  &&
          (_text[0] != '\0') )
     {
         (void)d_internal_add_char(_out,
@@ -2224,8 +2224,8 @@ d_ninja_doc_set_binding(
     struct dj_internal_expect expect = {0};
 
     // parameter validation first
-    if ( (!_doc) ||
-         (!_name) ||
+    if ( (!_doc)   ||
+         (!_name)  ||
          (!_text) )
     {
         return false;
@@ -2236,10 +2236,10 @@ d_ninja_doc_set_binding(
                                 _statement);
 
     // a statement that takes bindings, and a name
-    if ( (!statement) ||
-         ( (statement->kind != D_NINJA_RULE) &&
-           (statement->kind != D_NINJA_BUILD) &&
-           (statement->kind != D_NINJA_POOL) ) ||
+    if ( (!statement)                           ||
+         ( (statement->kind != D_NINJA_RULE)   &&
+           (statement->kind != D_NINJA_BUILD)  &&
+           (statement->kind != D_NINJA_POOL) )  ||
          (!d_ninja_is_name(_name,
                            strlen(_name))) )
     {
@@ -2724,8 +2724,8 @@ d_internal_back_over_blanks(
         }
 
         // the `$`s before it: an odd run continues the line
-        while ( (ending < at) &&
-                ((ending - dollars) > _statement->start) &&
+        while ( (ending < at)                             &&
+                ((ending - dollars) > _statement->start)  &&
                 (_doc->text[ending - dollars - 1u] == '$') )
         {
             dollars++;
@@ -2780,9 +2780,9 @@ d_internal_path_span(
 
     // a pipe section's only path takes its pipe with it
     if ( (alone == 1u) &&
-         ( (section == D_NINJA_IMPLICIT_OUTPUT) ||
-           (section == D_NINJA_IMPLICIT) ||
-           (section == D_NINJA_ORDER_ONLY) ||
+         ( (section == D_NINJA_IMPLICIT_OUTPUT)  ||
+           (section == D_NINJA_IMPLICIT)         ||
+           (section == D_NINJA_ORDER_ONLY)       ||
            (section == D_NINJA_VALIDATION) ) )
     {
         // the pipe, `|`, `||` or `|@`
@@ -2831,9 +2831,9 @@ d_ninja_doc_remove_path(
                                 _statement);
 
     // a path the statement has, and not an include's file
-    if ( (!statement) ||
-         (_path >= statement->path_count) ||
-         (statement->kind == D_NINJA_INCLUDE) ||
+    if ( (!statement)                          ||
+         (_path >= statement->path_count)      ||
+         (statement->kind == D_NINJA_INCLUDE)  ||
          (statement->kind == D_NINJA_SUBNINJA) )
     {
         return (statement) ? d_internal_fail(_doc,
@@ -2998,8 +2998,8 @@ d_internal_statements_change(
     }
 
     // the statements cut, and those made in their place, as many as asked
-    bool kept = ( (candidate.before == _first)             &&
-                  (candidate.old_after == (_first + _cut)) &&
+    bool kept = ( (candidate.before == _first)              &&
+                  (candidate.old_after == (_first + _cut))  &&
                   (candidate.new_after == (_first + made)) );
 
     // each made reads as written
@@ -3173,10 +3173,10 @@ d_ninja_doc_set_statement(
                                 _statement);
 
     // a statement the file has, and the text, its line ended, read alone
-    if ( (!statement) ||
+    if ( (!statement)                        ||
          (!d_internal_with_ending(_text,
                                   false,
-                                  &splice)) ||
+                                  &splice))  ||
          (!d_internal_read_alone(_doc,
                                  splice.text,
                                  &written)) )

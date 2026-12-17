@@ -664,8 +664,8 @@ TABLE OF CONTENTS
     //   DynamoDB is a managed cloud service with no installable server and
     // no server version macro; detection keys off the AWS SDK for C++
     // DynamoDB client being in scope (AWS_SDK_VERSION_MAJOR).
-    #elif ( (defined(AWS_SDK_VERSION_MAJOR)) &&                                \
-            (defined(D_ENV_DYNAMODB_DETECTED)) )
+    #elif ( defined(AWS_SDK_VERSION_MAJOR) &&                                  \
+            defined(D_ENV_DYNAMODB_DETECTED) )
         #define D_ENV_DB_ID              D_ENV_DB_FLAG_DYNAMODB
         #define D_ENV_DB_NAME            "Amazon DynamoDB"
 
@@ -939,9 +939,9 @@ TABLE OF CONTENTS
 // D_ENV_DB_IS_FULLY_ACID
 //   macro: checks if database supports all ACID properties.
 #define D_ENV_DB_IS_FULLY_ACID                                                 \
-    ( (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_ATOMICITY))   &&                 \
-      (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_CONSISTENCY)) &&                 \
-      (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_ISOLATION))   &&                 \
+    ( (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_ATOMICITY))    &&                \
+      (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_CONSISTENCY))  &&                \
+      (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_ISOLATION))    &&                \
       (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_DURABILITY)) )
 
 // 6.1.2

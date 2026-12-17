@@ -165,9 +165,9 @@ d_internal_is_hex(
     int _character
 )
 {
-    return ( (d_internal_is_digit(_character)) ||
+    return ( (d_internal_is_digit(_character))  ||
              ( (_character >= 'a') &&
-               (_character <= 'f') )           ||
+               (_character <= 'f') )            ||
              ( (_character >= 'A') &&
                (_character <= 'F') ) );
 }
@@ -186,9 +186,9 @@ d_internal_is_basic_start(
 )
 {
     if ( ( (_character >= 'a') &&
-           (_character <= 'z') ) ||
+           (_character <= 'z') )  ||
          ( (_character >= 'A') &&
-           (_character <= 'Z') ) ||
+           (_character <= 'Z') )  ||
          (_character == '_') )
     {
         return true;
@@ -228,9 +228,9 @@ d_internal_is_horizontal_space(
     int _character
 )
 {
-    return ( (_character == ' ')  ||
-             (_character == '\t') ||
-             (_character == '\v') ||
+    return ( (_character == ' ')   ||
+             (_character == '\t')  ||
+             (_character == '\v')  ||
              (_character == '\f') );
 }
 
@@ -341,9 +341,9 @@ d_internal_named_length(
 
         // the characters a Unicode name, or a name alias, is spelled with
         if ( ( (c >= 'A') &&
-               (c <= 'Z') )           ||
-             (d_internal_is_digit(c)) ||
-             (c == ' ')               ||
+               (c <= 'Z') )            ||
+             (d_internal_is_digit(c))  ||
+             (c == ' ')                ||
              (c == '-') )
         {
             ++at;
@@ -452,8 +452,8 @@ d_internal_ucn_length(
     }
 
     // `\N{NAME}`, whose value is not resolved
-    if ( (marker == 'N') &&
-         (braced)        &&
+    if ( (marker == 'N')  &&
+         (braced)         &&
          (d_lex_dialect_has(_lexer->dialect,
                             D_LEX_FEATURE_NAMED_ESCAPE)) )
     {
@@ -472,8 +472,8 @@ d_internal_ucn_length(
         return 0u;
     }
 
-    const bool   delimited = ( (marker == 'u') &&
-                               (braced)        &&
+    const bool   delimited = ( (marker == 'u')  &&
+                               (braced)         &&
                                (d_lex_dialect_has(
                                     _lexer->dialect,
                                     D_LEX_FEATURE_DELIMITED_ESCAPE)) );
@@ -656,8 +656,8 @@ d_internal_skip_block_comment(
 
     // `/**` opens a doc comment unless it is `/**/` or a rule of asterisks,
     // which is a banner and not documentation
-    *_out_flags = ( ( (third == '*')  &&
-                      (fourth != '*') &&
+    *_out_flags = ( ( (third == '*')   &&
+                      (fourth != '*')  &&
                       (fourth != '/') ) ||
                     (third == '!') )
                 ? D_TOKEN_FLAG_COMMENT_DOC
@@ -828,9 +828,9 @@ d_internal_skip_trivia(
         }
 
         // a line comment, where the dialect has them
-        if ( (character == '/')         &&
+        if ( (character == '/')          &&
              (d_reader_peek(&_lexer->reader,
-                            1u) == '/') &&
+                            1u) == '/')  &&
              (d_lex_dialect_has(_lexer->dialect,
                                 D_LEX_FEATURE_LINE_COMMENT)) )
         {
@@ -1164,9 +1164,9 @@ d_internal_scan_number(
                                             0u);
 
         // an exponent marker carries its sign into the same token
-        if ( (character == 'e') ||
-             (character == 'E') ||
-             (character == 'p') ||
+        if ( (character == 'e')  ||
+             (character == 'E')  ||
+             (character == 'p')  ||
              (character == 'P') )
         {
             const int sign = d_reader_peek(&_lexer->reader,
@@ -1439,11 +1439,11 @@ d_internal_scan_raw_string(
         }
 
         // the delimiter is bounded and excludes these characters by rule
-        if ( (character == D_SOURCE_END)                 ||
-             (character == '\\')                         ||
-             (character == ')')                          ||
-             (character == '\n')                         ||
-             (d_internal_is_horizontal_space(character)) ||
+        if ( (character == D_SOURCE_END)                  ||
+             (character == '\\')                          ||
+             (character == ')')                           ||
+             (character == '\n')                          ||
+             (d_internal_is_horizontal_space(character))  ||
              (length == D_LEX_RAW_DELIMITER_MAX) )
         {
             *_flags |= D_TOKEN_FLAG_UNTERMINATED;
@@ -1553,10 +1553,10 @@ d_internal_scan_operator(
     }
 
     // the `<::` rule, where the dialect has it
-    if ( (available >= 3u)  &&
-         (window[0] == '<') &&
-         (window[1] == ':') &&
-         (window[2] == ':') &&
+    if ( (available >= 3u)   &&
+         (window[0] == '<')  &&
+         (window[1] == ':')  &&
+         (window[2] == ':')  &&
          (d_lex_dialect_has(_lexer->dialect,
                             D_LEX_FEATURE_LESS_SCOPE)) )
     {
@@ -1890,8 +1890,8 @@ d_internal_note_directive(
 
     // a header name is expected by one token only, or by the one after an
     // opening parenthesis that follows it
-    if ( (automatic)              &&
-         (_lexer->header_context) &&
+    if ( (automatic)               &&
+         (_lexer->header_context)  &&
          (_kind != D_TOKEN_PAREN_OPEN) )
     {
         _lexer->header_context = false;
@@ -1927,8 +1927,8 @@ d_internal_note_directive(
     }
 
     // `defined` tests a macro, with or without parentheses
-    if ( (_kind == D_TOKEN_IDENTIFIER) &&
-         (_length == 7u)               &&
+    if ( (_kind == D_TOKEN_IDENTIFIER)  &&
+         (_length == 7u)                &&
          (memcmp(text,
                  "defined",
                  7u) == 0) )
@@ -1939,8 +1939,8 @@ d_internal_note_directive(
     }
 
     // `__has_include` takes a header name after its parenthesis
-    if ( (automatic)                   &&
-         (_kind == D_TOKEN_IDENTIFIER) &&
+    if ( (automatic)                    &&
+         (_kind == D_TOKEN_IDENTIFIER)  &&
          (d_internal_is_one_of(text,
                                _length,
                                testing)) )
@@ -2119,11 +2119,11 @@ d_internal_scan_stray(
     *_out_error = D_LEX_ERR_STRAY_CHARACTER;
 
     // `\u12` and the like: a UCN that is not well-formed
-    if ( (_character == '\\')                   &&
+    if ( (_character == '\\')                    &&
          (d_lex_dialect_has(_lexer->dialect,
-                            D_LEX_FEATURE_UCN)) &&
-         ( (marker == 'u') ||
-           (marker == 'U') ||
+                            D_LEX_FEATURE_UCN))  &&
+         ( (marker == 'u')  ||
+           (marker == 'U')  ||
            ( (marker == 'N') &&
              (d_lex_dialect_has(_lexer->dialect,
                                 D_LEX_FEATURE_NAMED_ESCAPE)) ) ) )
@@ -2233,8 +2233,8 @@ d_internal_classify(
     }
 
     // a literal, prefixed or not; unprefixed, the quote is the character
-    if ( (prefix.length > 0u) ||
-         (character == '"')   ||
+    if ( (prefix.length > 0u)  ||
+         (character == '"')    ||
          (character == '\'') )
     {
         prefix.quote = (prefix.length > 0u) ? prefix.quote : character;
@@ -2308,13 +2308,13 @@ d_internal_position_flags(
 
     // every token on a directive line says so, the opening `#` included,
     // which is decided before the `#` itself opens the directive
-    if ( (_lexer->in_directive) ||
+    if ( (_lexer->in_directive)  ||
          ( (_at_line_start) &&
-           (first == '#') )     ||
-         ( (_at_line_start)           &&
-           (first == '%')             &&
+           (first == '#') )      ||
+         ( (_at_line_start)            &&
+           (first == '%')              &&
            (d_reader_peek(&_lexer->reader,
-                          1u) == ':') &&
+                          1u) == ':')  &&
            (d_lex_dialect_has(_lexer->dialect,
                               D_LEX_FEATURE_DIGRAPH)) ) )
     {
@@ -2392,9 +2392,9 @@ d_internal_report_token(
 
     // only a name holding a character whose quick check was not YES can
     // fail, which spares every ordinary name the check
-    if ( (_name->unusual)                                  &&
+    if ( (_name->unusual)                                   &&
          (d_lex_dialect_has(_lexer->dialect,
-                            D_LEX_FEATURE_IDENTIFIER_NFC)) &&
+                            D_LEX_FEATURE_IDENTIFIER_NFC))  &&
          (!d_lex_unicode_is_nfc(_name->code_points,
                                 _name->count,
                                 !_name->overflowed)) )
@@ -2557,9 +2557,9 @@ d_lex_create(
 )
 {
     // parameter validation first; a span addresses 32 bits of offset
-    if ( (!_source)                          ||
-         (!_source->text)                    ||
-         (!_dialect)                         ||
+    if ( (!_source)        ||
+         (!_source->text)  ||
+         (!_dialect)       ||
          (_source->length > (size_t)UINT32_MAX) )
     {
         return NULL;
@@ -2742,8 +2742,8 @@ d_lex_tokenize(
 )
 {
     // parameter validation first
-    if ( (!_lexer)      ||
-         (!_out_tokens) ||
+    if ( (!_lexer)       ||
+         (!_out_tokens)  ||
          (_capacity == 0u) )
     {
         return 0u;
@@ -2866,8 +2866,8 @@ d_token_spell(
 )
 {
     // parameter validation first
-    if ( (!_lexer) ||
-         (!_token) ||
+    if ( (!_lexer)  ||
+         (!_token)  ||
          (!_lexer->reader.source) )
     {
         return 0u;

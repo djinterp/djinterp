@@ -365,8 +365,8 @@ d_tests_codec_digest_sizes(
     bool              result = true;
 
     result =
-        D_TESTS_NET_ASSERT(( (d_net_digest_size(D_NET_DIGEST_MD5) == 16)  &&
-                             (d_net_digest_size(D_NET_DIGEST_SHA1) == 20) &&
+        D_TESTS_NET_ASSERT(( (d_net_digest_size(D_NET_DIGEST_MD5) == 16)   &&
+                             (d_net_digest_size(D_NET_DIGEST_SHA1) == 20)  &&
                              (d_net_digest_size(D_NET_DIGEST_SHA256) == 32) ),
                            TEST,
                            "each function's digest has its documented size",
@@ -544,9 +544,9 @@ d_tests_codec_pieces_match(
 
     return ( (d_net_digest_compute(_kind,
                                    whole,
-                                   once)) &&
+                                   once))  &&
              (d_net_digest_final(&digest,
-                                 pieces)) &&
+                                 pieces))  &&
              (memcmp(once,
                      pieces,
                      d_net_digest_size(_kind)) == 0) );
@@ -887,15 +887,15 @@ d_tests_codec_key_digested(
 
     return ( (d_net_digest_compute(_kind,
                                    key,
-                                   digest)) &&
+                                   digest))  &&
              (d_tests_codec_mac_of(_kind,
                                    _key,
                                    _length,
-                                   a))      &&
+                                   a))       &&
              (d_tests_codec_mac_of(_kind,
                                    digest,
                                    size,
-                                   b))      &&
+                                   b))       &&
              (memcmp(a,
                      b,
                      size) == 0) );
@@ -929,11 +929,11 @@ d_tests_codec_key_padded(
     return ( (d_tests_codec_mac_of(_kind,
                                    _key,
                                    20,
-                                   a)) &&
+                                   a))  &&
              (d_tests_codec_mac_of(_kind,
                                    padded,
                                    sizeof(padded),
-                                   b)) &&
+                                   b))  &&
              (memcmp(a,
                      b,
                      size) == 0) );
@@ -975,10 +975,10 @@ d_tests_codec_hmac_keys(
         result = D_TESTS_NET_ASSERT(
                      ( (d_tests_codec_key_digested(kind,
                                                    key,
-                                                   sizeof(key)))       &&
+                                                   sizeof(key)))        &&
                        (d_tests_codec_key_digested(kind,
                                                    key,
-                                                   sizeof(zeros) + 1)) &&
+                                                   sizeof(zeros) + 1))  &&
                        (!d_tests_codec_key_digested(kind,
                                                     key,
                                                     sizeof(zeros))) ),
@@ -993,11 +993,11 @@ d_tests_codec_hmac_keys(
         result = D_TESTS_NET_ASSERT( (d_tests_codec_mac_of(kind,
                                                            NULL,
                                                            0,
-                                                           a)) &&
+                                                           a))  &&
                                      (d_tests_codec_mac_of(kind,
                                                            zeros,
                                                            sizeof(zeros),
-                                                           b)) &&
+                                                           b))  &&
                                      (memcmp(a,
                                              b,
                                              d_net_digest_size(kind)) == 0),
@@ -1036,34 +1036,34 @@ d_tests_codec_hmac_refusals(
     const bool hmac = ( (!d_net_hmac(D_NET_DIGEST_NONE,
                                      text,
                                      text,
-                                     out))  &&
+                                     out))   &&
                         (!d_net_hmac(D_NET_DIGEST_MD5,
                                      text,
                                      text,
-                                     NULL)) &&
+                                     NULL))  &&
                         (!d_net_hmac(D_NET_DIGEST_MD5,
                                      missing,
                                      text,
-                                     out))  &&
+                                     out))   &&
                         (!d_net_hmac(D_NET_DIGEST_MD5,
                                      text,
                                      missing,
-                                     out))  &&
+                                     out))   &&
                         (memcmp(out,
                                 zero,
                                 sizeof(out)) == 0) );
     const bool compute = ( (!d_net_digest_compute(D_NET_DIGEST_NONE,
                                                   text,
-                                                  out))  &&
+                                                  out))   &&
                            (!d_net_digest_compute(D_NET_DIGEST_SHA1,
                                                   text,
-                                                  NULL)) &&
+                                                  NULL))  &&
                            (!d_net_digest_compute(D_NET_DIGEST_SHA1,
                                                   missing,
-                                                  out))  &&
+                                                  out))   &&
                            (memcmp(out,
                                    zero,
-                                   sizeof(out)) == 0)    &&
+                                   sizeof(out)) == 0)     &&
                            (d_net_digest_compute(D_NET_DIGEST_SHA1,
                                                  none,
                                                  out)) );
@@ -1115,10 +1115,10 @@ d_tests_codec_digest_overlap(
                sizeof(TEXT));
         result = D_TESTS_NET_ASSERT( (d_net_digest_compute(kind,
                                                            text,
-                                                           apart))  &&
+                                                           apart))   &&
                                      (d_net_digest_compute(kind,
                                                            in_buffer,
-                                                           buffer)) &&
+                                                           buffer))  &&
                                      (memcmp(apart,
                                              buffer,
                                              size) == 0),
@@ -1131,11 +1131,11 @@ d_tests_codec_digest_overlap(
         result = D_TESTS_NET_ASSERT( (d_net_hmac(kind,
                                                  text,
                                                  text,
-                                                 apart))  &&
+                                                 apart))   &&
                                      (d_net_hmac(kind,
                                                  in_buffer,
                                                  text,
-                                                 buffer)) &&
+                                                 buffer))  &&
                                      (memcmp(apart,
                                              buffer,
                                              size) == 0),

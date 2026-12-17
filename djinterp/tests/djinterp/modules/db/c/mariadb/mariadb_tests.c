@@ -39,8 +39,8 @@
 // _WIN32_WINNT
 //   knob (Windows'): Vista's API at least, for WSAPoll, where nothing asked
 // for more; it precedes every include.
-#if ( (defined(_WIN32)) &&                                                    \
-      (!defined(_WIN32_WINNT)) )
+#if ( defined(_WIN32) &&                                                      \
+      !defined(_WIN32_WINNT) )
     #define _WIN32_WINNT 0x0600
 #endif  // _WIN32
 // WIN32_LEAN_AND_MEAN, NOMINMAX
@@ -900,8 +900,8 @@ bool d_tests_mariadb_same_page(
 )
 {
     // the same columns, and as many rows as expected
-    if ( (_page->column_count != _all->column_count) ||
-         (_page->row_count != _count)                ||
+    if ( (_page->column_count != _all->column_count)  ||
+         (_page->row_count != _count)                 ||
          ((_first + _count) > _all->row_count) )
     {
         return false;
@@ -910,8 +910,8 @@ bool d_tests_mariadb_same_page(
     for (size_t c = 0u; c < _all->column_count; ++c)
     {
         // a column named or typed otherwise
-        if ( (strcmp(_page->columns[c].name, _all->columns[c].name) != 0) ||
-             (_page->columns[c].type != _all->columns[c].type)            ||
+        if ( (strcmp(_page->columns[c].name, _all->columns[c].name) != 0)  ||
+             (_page->columns[c].type != _all->columns[c].type)             ||
              (strcmp(_page->columns[c].type_name,
                      _all->columns[c].type_name) != 0) )
         {
@@ -1380,8 +1380,8 @@ bool d_tests_mariadb_windows_build(
     const bool windows = (d_mariadb_query_text(
                               _db,
                               &os,
-                              "SELECT @@version_compile_os") == 0) &&
-                         (os) &&
+                              "SELECT @@version_compile_os") == 0)  &&
+                         (os)                                       &&
                          (strncmp(os, "Win", 3u) == 0);
 
     d_db_free(os);
@@ -1413,9 +1413,9 @@ void d_tests_mariadb_features(void)
             &d_tests_mariadb_probes[i];
         const bool claimed = d_mariadb_supports(db, probe->feature);
         const bool works   = d_tests_mariadb_works(probe->sql);
-        const bool unbuilt = (probe->feature == D_MARIADB_FEATURE_GALERA) &&
-                             (claimed)                                    &&
-                             (!works)                                     &&
+        const bool unbuilt = (probe->feature == D_MARIADB_FEATURE_GALERA)  &&
+                             (claimed)                                     &&
+                             (!works)                                      &&
                              (d_tests_mariadb_windows_build(db));
 
         // say which feature disagreed, beyond the line
@@ -1919,8 +1919,8 @@ void d_tests_mariadb_connecting_with(void)
                 // Connector/C from 3.4 may verify a certificate no authority
                 // signed by the fingerprint a MariaDB server sends, its
                 // zero-configuration TLS: then TLS, verified
-                if ( (maria)                                 &&
-                     (mysql_get_client_version() >= 30400ul) &&
+                if ( (maria)                                  &&
+                     (mysql_get_client_version() >= 30400ul)  &&
                      (result == 0) )
                 {
                     d_tests_mariadb_status(db,
@@ -2374,8 +2374,8 @@ void d_tests_mariadb_server_public_key(void)
 
     FILE* const file = d_file_open_stream(path, "wb");
 
-    D_TESTS_MARIADB_CHECK( (strstr(key, "BEGIN PUBLIC KEY") != NULL) &&
-                           (file != NULL)                            &&
+    D_TESTS_MARIADB_CHECK( (strstr(key, "BEGIN PUBLIC KEY") != NULL)  &&
+                           (file != NULL)                             &&
                            (fputs(key, file) >= 0) );
 
     if (file)
@@ -2727,8 +2727,8 @@ void d_tests_mariadb_liveness(void)
         char* status = NULL;
 
         D_TESTS_MARIADB_OK(db, d_mariadb_server_status(db, &status));
-        D_TESTS_MARIADB_CHECK( (status) &&
-                               (strncmp(status, "Uptime: ", 8u) == 0) &&
+        D_TESTS_MARIADB_CHECK( (status)                                &&
+                               (strncmp(status, "Uptime: ", 8u) == 0)  &&
                                (strstr(status, "Threads: ") != NULL) );
         d_db_free(status);
         status = (char*)&g_options;
@@ -3033,8 +3033,8 @@ void d_tests_mariadb_doubles(void)
     D_TESTS_MARIADB_CHECK(real == 0.25);
 
     // under a locale whose point is a comma, where one is installed
-    if ( (setlocale(LC_NUMERIC, "de_DE.UTF-8")) ||
-         (setlocale(LC_NUMERIC, "de_DE"))       ||
+    if ( (setlocale(LC_NUMERIC, "de_DE.UTF-8"))  ||
+         (setlocale(LC_NUMERIC, "de_DE"))        ||
          (setlocale(LC_NUMERIC, "German")) )
     {
         D_TESTS_MARIADB_OK(db,
@@ -3259,11 +3259,11 @@ void d_tests_mariadb_rows_values(void)
         const struct dj_db_value* const two = &rows.values[11];
 
         D_TESTS_MARIADB_CHECK(rows.columns[1].type == D_DB_TYPE_BOOLEAN);
-        D_TESTS_MARIADB_CHECK( (one[1].type == D_DB_VALUE_INTEGER) &&
-                               (one[1].as.integer == 1)            &&
+        D_TESTS_MARIADB_CHECK( (one[1].type == D_DB_VALUE_INTEGER)  &&
+                               (one[1].as.integer == 1)             &&
                                (two[1].as.integer == 0) );
-        D_TESTS_MARIADB_CHECK( (one[2].type == D_DB_VALUE_INTEGER) &&
-                               (one[2].as.integer == INT64_MIN)    &&
+        D_TESTS_MARIADB_CHECK( (one[2].type == D_DB_VALUE_INTEGER)  &&
+                               (one[2].as.integer == INT64_MIN)     &&
                                (two[2].as.integer == INT64_MAX) );
         D_TESTS_MARIADB_CHECK(
             (one[3].type == D_DB_VALUE_TEXT) &&
@@ -3279,22 +3279,22 @@ void d_tests_mariadb_rows_values(void)
         D_TESTS_MARIADB_CHECK( (one[7].type == D_DB_VALUE_TEXT) &&
                                (strcmp(one[7].as.text, "it's") == 0) );
         D_TESTS_MARIADB_CHECK(
-            (one[8].type == D_DB_VALUE_BLOB) &&
-            (one[8].size == 3u)              &&
+            (one[8].type == D_DB_VALUE_BLOB)  &&
+            (one[8].size == 3u)               &&
             (memcmp(one[8].as.blob, "\0\xff\0", 3u) == 0));
         D_TESTS_MARIADB_CHECK(
-            (one[9].type == D_DB_VALUE_BLOB) &&
-            (one[9].size == 1u)              &&
+            (one[9].type == D_DB_VALUE_BLOB)  &&
+            (one[9].size == 1u)               &&
             (((const unsigned char*)one[9].as.blob)[0] == 5u));
         D_TESTS_MARIADB_CHECK( (one[10].type == D_DB_VALUE_TEXT) &&
                                (strcmp(one[10].as.text, "2024-05-06") == 0) );
         D_TESTS_MARIADB_CHECK( (two[4].type == D_DB_VALUE_NULL) &&
                                (two[9].type == D_DB_VALUE_NULL) );
-        D_TESTS_MARIADB_CHECK( (two[7].type == D_DB_VALUE_TEXT) &&
-                               (two[7].size == 0u)              &&
+        D_TESTS_MARIADB_CHECK( (two[7].type == D_DB_VALUE_TEXT)  &&
+                               (two[7].size == 0u)               &&
                                (two[7].as.text[0] == '\0') );
-        D_TESTS_MARIADB_CHECK( (two[8].type == D_DB_VALUE_BLOB) &&
-                               (two[8].size == 0u)              &&
+        D_TESTS_MARIADB_CHECK( (two[8].type == D_DB_VALUE_BLOB)  &&
+                               (two[8].size == 0u)               &&
                                (two[8].as.blob) );
     }
 
@@ -3317,8 +3317,8 @@ void d_tests_mariadb_rows_values(void)
                        d_mariadb_query_rows(db,
                                             &rows,
                                             "SELECT id, t FROM v WHERE 0"));
-    D_TESTS_MARIADB_CHECK( (rows.column_count == 2u) &&
-                           (rows.row_count == 0u)    &&
+    D_TESTS_MARIADB_CHECK( (rows.column_count == 2u)  &&
+                           (rows.row_count == 0u)     &&
                            (rows.values == NULL) );
     d_db_rows_free(&rows);
     D_TESTS_MARIADB_OK(db,
@@ -3326,8 +3326,8 @@ void d_tests_mariadb_rows_values(void)
                                             &rows,
                                             "UPDATE v SET t = 'x' "
                                             "WHERE id = 2"));
-    D_TESTS_MARIADB_CHECK( (rows.column_count == 0u) &&
-                           (rows.row_count == 0u)    &&
+    D_TESTS_MARIADB_CHECK( (rows.column_count == 0u)  &&
+                           (rows.row_count == 0u)     &&
                            (rows.columns == NULL) );
     D_TESTS_MARIADB_CHECK(
         d_tests_mariadb_text_is(db, "SELECT t FROM v WHERE id = 2", "x"));
@@ -3340,8 +3340,8 @@ void d_tests_mariadb_rows_values(void)
                                       "BEGIN SELECT 1 AS a; "
                                       "SELECT 2 AS b, 3 AS c; END"));
     D_TESTS_MARIADB_OK(db, d_mariadb_query_rows(db, &rows, "CALL twice()"));
-    D_TESTS_MARIADB_CHECK( (rows.column_count == 1u) &&
-                           (rows.row_count == 1u)    &&
+    D_TESTS_MARIADB_CHECK( (rows.column_count == 1u)  &&
+                           (rows.row_count == 1u)     &&
                            (rows.values[0].as.integer == 1) );
     d_db_rows_free(&rows);
     D_TESTS_MARIADB_CHECK(d_tests_mariadb_int(db, "SELECT 7") == 7);
@@ -3374,8 +3374,8 @@ void d_tests_mariadb_rows_values(void)
     D_TESTS_MARIADB_CHECK(rows.row_count == 1u);
     d_db_rows_free(&rows);
 
-    if ( (setlocale(LC_NUMERIC, "de_DE.UTF-8")) ||
-         (setlocale(LC_NUMERIC, "de_DE"))       ||
+    if ( (setlocale(LC_NUMERIC, "de_DE.UTF-8"))  ||
+         (setlocale(LC_NUMERIC, "de_DE"))        ||
          (setlocale(LC_NUMERIC, "German")) )
     {
         D_TESTS_MARIADB_OK(db,
@@ -3472,8 +3472,8 @@ void d_tests_mariadb_rows_types(void)
                                                  "SELECT c FROM t%d",
                                                  (int)i));
 
-        const bool typed = ( (rows.column_count == 1u)                    &&
-                             (rows.columns[0].type == expected[i].type)   &&
+        const bool typed = ( (rows.column_count == 1u)                   &&
+                             (rows.columns[0].type == expected[i].type)  &&
                              (strcmp(rows.columns[0].type_name,
                                      expected[i].name) == 0) );
 
@@ -3497,9 +3497,9 @@ void d_tests_mariadb_rows_types(void)
 
     // NULL, and JSON by flavor
     D_TESTS_MARIADB_OK(db, d_mariadb_query_rows(db, &rows, "SELECT NULL"));
-    D_TESTS_MARIADB_CHECK( (rows.column_count == 1u)                    &&
-                           (rows.columns[0].type == D_DB_TYPE_NONE)     &&
-                           (strcmp(rows.columns[0].type_name, "NULL") == 0) &&
+    D_TESTS_MARIADB_CHECK( (rows.column_count == 1u)                         &&
+                           (rows.columns[0].type == D_DB_TYPE_NONE)          &&
+                           (strcmp(rows.columns[0].type_name, "NULL") == 0)  &&
                            (rows.values[0].type == D_DB_VALUE_NULL) );
     d_db_rows_free(&rows);
     D_TESTS_MARIADB_OK(db, d_mariadb_exec(db, "CREATE TABLE j (c JSON)"));
@@ -3507,8 +3507,8 @@ void d_tests_mariadb_rows_types(void)
                        d_mariadb_exec(db,
                                       "INSERT INTO j VALUES ('{\"a\": 1}')"));
     D_TESTS_MARIADB_OK(db, d_mariadb_query_rows(db, &rows, "SELECT c FROM j"));
-    D_TESTS_MARIADB_CHECK( (rows.column_count == 1u) &&
-                           (rows.row_count == 1u)    &&
+    D_TESTS_MARIADB_CHECK( (rows.column_count == 1u)  &&
+                           (rows.row_count == 1u)     &&
                            (rows.values[0].type == D_DB_VALUE_TEXT) );
     D_TESTS_MARIADB_CHECK(
         (d_tests_mariadb_is_mariadb(db))
@@ -4040,15 +4040,15 @@ void d_tests_mariadb_binding(void)
                                (v[5].as.real == 0.30000000000000004) );
         D_TESTS_MARIADB_CHECK( (v[6].type == D_DB_VALUE_TEXT) &&
                                (strcmp(v[6].as.text, "it's") == 0) );
-        D_TESTS_MARIADB_CHECK( (v[7].type == D_DB_VALUE_BLOB) &&
-                               (v[7].size == 3u)              &&
+        D_TESTS_MARIADB_CHECK( (v[7].type == D_DB_VALUE_BLOB)  &&
+                               (v[7].size == 3u)               &&
                                (memcmp(v[7].as.blob, "\0\1\0", 3u) == 0) );
         D_TESTS_MARIADB_CHECK( (v[8 + 5].type == D_DB_VALUE_NULL) &&
                                (v[8 + 6].type == D_DB_VALUE_NULL) );
         D_TESTS_MARIADB_CHECK( (v[8 + 7].type == D_DB_VALUE_BLOB) &&
                                (v[8 + 7].size == 0u) );
-        D_TESTS_MARIADB_CHECK( (v[16 + 1].type == D_DB_VALUE_NULL) &&
-                               (v[16 + 4].type == D_DB_VALUE_NULL) &&
+        D_TESTS_MARIADB_CHECK( (v[16 + 1].type == D_DB_VALUE_NULL)  &&
+                               (v[16 + 4].type == D_DB_VALUE_NULL)  &&
                                (v[16 + 7].type == D_DB_VALUE_NULL) );
     }
 
@@ -4156,12 +4156,12 @@ void d_tests_mariadb_running(void)
     for (int run = 0; run < 2; ++run)
     {
         D_TESTS_MARIADB_OK(db, d_mariadb_execute_query(select, &rows));
-        D_TESTS_MARIADB_CHECK( (rows.column_count == 2u)                  &&
-                               (rows.row_count == 2u)                     &&
-                               (rows.values[0].as.integer == 1)           &&
-                               (strcmp(rows.values[1].as.text, "one") == 0) &&
+        D_TESTS_MARIADB_CHECK( (rows.column_count == 2u)                     &&
+                               (rows.row_count == 2u)                        &&
+                               (rows.values[0].as.integer == 1)              &&
+                               (strcmp(rows.values[1].as.text, "one") == 0)  &&
                                (rows.values[3].size ==
-                                sizeof(longest) - 1u)                     &&
+                                sizeof(longest) - 1u)                        &&
                                (strcmp(rows.values[3].as.text,
                                        longest) == 0) );
         d_db_rows_free(&rows);
@@ -4189,8 +4189,8 @@ void d_tests_mariadb_running(void)
                        d_mariadb_prepare(db, &select, "CALL twice(?)"));
     D_TESTS_MARIADB_OK(db, d_mariadb_bind_int64(select, 1u, 5));
     D_TESTS_MARIADB_OK(db, d_mariadb_execute_query(select, &rows));
-    D_TESTS_MARIADB_CHECK( (rows.column_count == 1u) &&
-                           (rows.row_count == 1u)    &&
+    D_TESTS_MARIADB_CHECK( (rows.column_count == 1u)  &&
+                           (rows.row_count == 1u)     &&
                            (rows.values[0].as.integer == 5) );
     d_db_rows_free(&rows);
     D_TESTS_MARIADB_CHECK(d_tests_mariadb_int(db, "SELECT 7") == 7);
@@ -4291,8 +4291,8 @@ void d_tests_mariadb_cursors(void)
 
     // the rows all at once, to hold the pages to
     D_TESTS_MARIADB_OK(db, d_mariadb_execute_query(select, &all));
-    D_TESTS_MARIADB_CHECK( (all.column_count == 6u) &&
-                           (all.row_count == 5u)    &&
+    D_TESTS_MARIADB_CHECK( (all.column_count == 6u)  &&
+                           (all.row_count == 5u)     &&
                            (all.values[13].size == sizeof(longest) - 1u) );
 
     // pages of two: 1 and 2, 3 and 4, then 5 alone, which ends the run
@@ -4377,8 +4377,8 @@ void d_tests_mariadb_cursors(void)
     D_TESTS_MARIADB_RESULT(db, d_mariadb_exec(db, "SELECT 1"), 2014);
     rows = marker;
     D_TESTS_MARIADB_OK(db, d_mariadb_fetch_rows(insert, 3u, &rows));
-    D_TESTS_MARIADB_CHECK( (rows.column_count == 0u) &&
-                           (rows.row_count == 0u)    &&
+    D_TESTS_MARIADB_CHECK( (rows.column_count == 0u)  &&
+                           (rows.row_count == 0u)     &&
                            (rows.columns == NULL) );
     D_TESTS_MARIADB_RESULT(db, d_mariadb_fetch_rows(insert, 3u, &rows),
                            D_DB_INVALID_ARGUMENT);
@@ -5590,13 +5590,13 @@ bool d_tests_mariadb_read_default(
         d_tests_mariadb_find_column(_columns, _read[0]);
     char*                                text   = NULL;
     const bool                           same   =
-        ( (column)              &&
-          (column->default_sql) &&
+        ( (column)                                           &&
+          (column->default_sql)                              &&
           (d_mariadb_query_textf(_db,
                                  &text,
                                  _read[1],
-                                 column->default_sql) == 0) &&
-          (text) &&
+                                 column->default_sql) == 0)  &&
+          (text)                                             &&
           (strcmp(text, _read[2]) == 0) );
 
     // what the default was, and what it read
@@ -5914,11 +5914,11 @@ void d_tests_mariadb_column_redefinitions(void)
     // a new type and default, the value kept, NOT NULL gone
     D_TESTS_MARIADB_OK(db, d_mariadb_modify_column(db, NULL, "t", &wide));
     D_TESTS_MARIADB_OK(db, d_mariadb_list_columns(db, NULL, "t", &columns));
-    D_TESTS_MARIADB_CHECK( (columns.count == 3u) &&
+    D_TESTS_MARIADB_CHECK( (columns.count == 3u)             &&
                            (strncmp(columns.columns[1].type, "bigint", 6u)
-                            == 0) &&
-                           (!columns.columns[1].not_null) &&
-                           (columns.columns[1].default_sql) &&
+                            == 0)                            &&
+                           (!columns.columns[1].not_null)    &&
+                           (columns.columns[1].default_sql)  &&
                            (strcmp(columns.columns[1].default_sql, "7")
                             == 0) );
     d_db_column_list_free(&columns);
@@ -5927,9 +5927,9 @@ void d_tests_mariadb_column_redefinitions(void)
     // the key stays the key, and numbers what comes next
     D_TESTS_MARIADB_OK(db, d_mariadb_modify_column(db, schema, "t", &key));
     D_TESTS_MARIADB_OK(db, d_mariadb_list_columns(db, NULL, "t", &columns));
-    D_TESTS_MARIADB_CHECK( (columns.count == 3u) &&
-                           (columns.columns[0].primary_key == 1) &&
-                           (columns.columns[1].primary_key == 0) &&
+    D_TESTS_MARIADB_CHECK( (columns.count == 3u)                  &&
+                           (columns.columns[0].primary_key == 1)  &&
+                           (columns.columns[1].primary_key == 0)  &&
                            (strncmp(columns.columns[0].type, "bigint", 6u)
                             == 0) );
     d_db_column_list_free(&columns);
@@ -6001,9 +6001,9 @@ void d_tests_mariadb_column_listing(void)
                                "CREATE TABLE pair (c INT PRIMARY KEY)"));
         D_TESTS_MARIADB_OK(db,
                            d_mariadb_list_columns(db, NULL, "Pair", &columns));
-        D_TESTS_MARIADB_CHECK( (columns.count == 2u) &&
-                               (strcmp(columns.columns[0].name, "a") == 0) &&
-                               (columns.columns[0].primary_key == 1) &&
+        D_TESTS_MARIADB_CHECK( (columns.count == 2u)                        &&
+                               (strcmp(columns.columns[0].name, "a") == 0)  &&
+                               (columns.columns[0].primary_key == 1)        &&
                                (columns.columns[1].primary_key == 0) );
         d_db_column_list_free(&columns);
         D_TESTS_MARIADB_OK(db,
@@ -6036,11 +6036,11 @@ void d_tests_mariadb_column_listing(void)
                                       "STORED, d TIMESTAMP NULL DEFAULT "
                                       "CURRENT_TIMESTAMP)"));
     D_TESTS_MARIADB_OK(db, d_mariadb_list_columns(db, NULL, "gen", &columns));
-    D_TESTS_MARIADB_CHECK( (columns.count == 4u) &&
-                           (!columns.columns[0].generated) &&
-                           (columns.columns[1].generated) &&
-                           (columns.columns[2].generated) &&
-                           (!columns.columns[3].generated) &&
+    D_TESTS_MARIADB_CHECK( (columns.count == 4u)            &&
+                           (!columns.columns[0].generated)  &&
+                           (columns.columns[1].generated)   &&
+                           (columns.columns[2].generated)   &&
+                           (!columns.columns[3].generated)  &&
                            (!columns.columns[1].default_sql) );
     d_db_column_list_free(&columns);
 
@@ -6172,8 +6172,8 @@ void d_tests_mariadb_indexes(void)
                        d_mariadb_has_index_s(db, NULL, "ix_c", "t", &exists));
     D_TESTS_MARIADB_CHECK(exists);
     D_TESTS_MARIADB_OK(db, d_mariadb_list_indexes(db, NULL, "t", &names));
-    D_TESTS_MARIADB_CHECK( (names.count == 2u) &&
-                           (strcmp(names.names[0], "ix_bc") == 0) &&
+    D_TESTS_MARIADB_CHECK( (names.count == 2u)                     &&
+                           (strcmp(names.names[0], "ix_bc") == 0)  &&
                            (strcmp(names.names[1], "ix_c") == 0) );
     d_db_name_list_free(&names);
 
@@ -6292,8 +6292,8 @@ void d_tests_mariadb_views(void)
     D_TESTS_MARIADB_CHECK(
         d_tests_mariadb_int(db, "SELECT SUM(b) FROM v_two") == 6);
     D_TESTS_MARIADB_OK(db, d_mariadb_list_views(db, NULL, &names));
-    D_TESTS_MARIADB_CHECK( (names.count == 2u) &&
-                           (strcmp(names.names[0], "v_one") == 0) &&
+    D_TESTS_MARIADB_CHECK( (names.count == 2u)                     &&
+                           (strcmp(names.names[0], "v_one") == 0)  &&
                            (strcmp(names.names[1], "v_two") == 0) );
     d_db_name_list_free(&names);
 
@@ -6415,8 +6415,8 @@ void d_tests_mariadb_triggers(void)
           (d_tests_mariadb_case_blind(db)) ));
 
     D_TESTS_MARIADB_OK(db, d_mariadb_list_triggers(db, NULL, NULL, &names));
-    D_TESTS_MARIADB_CHECK( (names.count == 2u) &&
-                           (strcmp(names.names[0], "tr_add") == 0) &&
+    D_TESTS_MARIADB_CHECK( (names.count == 2u)                      &&
+                           (strcmp(names.names[0], "tr_add") == 0)  &&
                            (strcmp(names.names[1], "tr_u") == 0) );
     d_db_name_list_free(&names);
     D_TESTS_MARIADB_OK(db, d_mariadb_list_triggers(db, NULL, "u", &names));
@@ -7609,10 +7609,10 @@ bool d_tests_mariadb_unpended(
     const struct dj_db_pending* _pending
 )
 {
-    return ( (_pending->socket == D_DB_SOCKET_NONE) &&
-             (_pending->events == 0u)               &&
-             (_pending->timeout_ms == 0u)           &&
-             (_pending->deadline == 0.0)            &&
+    return ( (_pending->socket == D_DB_SOCKET_NONE)  &&
+             (_pending->events == 0u)                &&
+             (_pending->timeout_ms == 0u)            &&
+             (_pending->deadline == 0.0)             &&
              (_pending->state == 0u) );
 }
 
@@ -7700,8 +7700,8 @@ void d_tests_mariadb_connect_nonblocking(void)
     // every answer came at once, made
     D_TESTS_MARIADB_CHECK( (db != NULL) &&
                            ( (started == 0) ||
-                             ( (started == D_DB_WAIT) &&
-                               (pending.socket != D_DB_SOCKET_NONE) &&
+                             ( (started == D_DB_WAIT)                &&
+                               (pending.socket != D_DB_SOCKET_NONE)  &&
                                ((pending.events &
                                  ((unsigned)D_DB_WAIT_READ |
                                   (unsigned)D_DB_WAIT_WRITE)) != 0u) ) ) );
@@ -7709,8 +7709,8 @@ void d_tests_mariadb_connect_nonblocking(void)
                                                          &db,
                                                          &pending,
                                                          &reason));
-    D_TESTS_MARIADB_CHECK( (db != NULL) &&
-                           (reason == NULL) &&
+    D_TESTS_MARIADB_CHECK( (db != NULL)      &&
+                           (reason == NULL)  &&
                            (d_tests_mariadb_unpended(&pending)) );
 
     // set up as a blocking connect sets it up
@@ -7745,11 +7745,11 @@ void d_tests_mariadb_connect_nonblocking(void)
                                  &db,
                                  &pending,
                                  NULL));
-    D_TESTS_MARIADB_CHECK( (db) &&
+    D_TESTS_MARIADB_CHECK( (db)  &&
                            (d_mariadb_query_int64(db,
                                                   &number,
                                                   "SELECT @d_tests_nb") ==
-                            0) &&
+                            0)   &&
                            (number == 7) );
     d_mariadb_close(db);
     db = NULL;
@@ -7795,9 +7795,9 @@ void d_tests_mariadb_connect_nonblocking(void)
                                &pending,
                                &reason),
                            1045);
-    D_TESTS_MARIADB_CHECK( (db == NULL) &&
-                           (reason) &&
-                           (strstr(reason, "denied") != NULL) &&
+    D_TESTS_MARIADB_CHECK( (db == NULL)                        &&
+                           (reason)                            &&
+                           (strstr(reason, "denied") != NULL)  &&
                            (d_tests_mariadb_unpended(&pending)) );
     d_db_free(reason);
     reason = NULL;
@@ -7830,9 +7830,9 @@ void d_tests_mariadb_connect_nonblocking(void)
         address.sin_family      = AF_INET;
         address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 
-        if ( (mute >= 0) &&
-             (bind(mute, (struct sockaddr*)&address, length) == 0) &&
-             (listen(mute, 4) == 0) &&
+        if ( (mute >= 0)                                            &&
+             (bind(mute, (struct sockaddr*)&address, length) == 0)  &&
+             (listen(mute, 4) == 0)                                 &&
              (getsockname(mute, (struct sockaddr*)&address, &length) ==
               0) )
         {
@@ -7857,9 +7857,9 @@ void d_tests_mariadb_connect_nonblocking(void)
                     &pending,
                     &reason),
                 2013);
-            D_TESTS_MARIADB_CHECK( (db == NULL) &&
-                                   (reason) &&
-                                   (time(NULL) - began >= 1) &&
+            D_TESTS_MARIADB_CHECK( (db == NULL)               &&
+                                   (reason)                   &&
+                                   (time(NULL) - began >= 1)  &&
                                    (time(NULL) - began <= 4) );
             d_db_free(reason);
             reason = NULL;
@@ -7983,9 +7983,9 @@ void d_tests_mariadb_sent_nonblocking(void)
     D_TESTS_MARIADB_OK(db, d_tests_mariadb_send(db,
                                                 "SELECT a FROM t ORDER BY a"));
     D_TESTS_MARIADB_OK(db, d_tests_mariadb_next(db, &rows, &changes));
-    D_TESTS_MARIADB_CHECK( (rows.row_count == 2u) &&
-                           (rows.column_count == 1u) &&
-                           (strcmp(rows.columns[0].name, "a") == 0) &&
+    D_TESTS_MARIADB_CHECK( (rows.row_count == 2u)                    &&
+                           (rows.column_count == 1u)                 &&
+                           (strcmp(rows.columns[0].name, "a") == 0)  &&
                            (d_tests_mariadb_first_int(&rows) == 1) );
     d_db_rows_free(&rows);
     D_TESTS_MARIADB_RESULT(db, d_tests_mariadb_next(db, &rows, &changes),
@@ -8917,9 +8917,9 @@ bool d_tests_mariadb_tls_expected(void)
 
     (void)mariadb_get_infov(NULL, MARIADB_TLS_LIBRARY, &library);
 
-    return ( (version >= 30410ul)                         ||
+    return ( (version >= 30410ul)               ||
              ( (library) &&
-               (strcmp(library, "Off") == 0) )            ||
+               (strcmp(library, "Off") == 0) )  ||
              ( (version >= 30004ul) &&
                ( (!library) ||
                  (strcmp(library, "Schannel") != 0) ) ) );
@@ -9029,8 +9029,8 @@ void d_tests_mariadb_tls_refusals(
                                                        &pending,
                                                        &reason),
                            D_DB_UNSUPPORTED);
-    D_TESTS_MARIADB_CHECK( (canceller == NULL) &&
-                           (reason) &&
+    D_TESTS_MARIADB_CHECK( (canceller == NULL)  &&
+                           (reason)             &&
                            (strstr(reason, "Schannel") != NULL) );
     d_db_free(reason);
     D_TESTS_MARIADB_OK(_db, d_mariadb_exec(_db, "SELECT 1"));
@@ -9123,9 +9123,9 @@ void d_tests_mariadb_tls_nonblocking(void)
                                                         &pending,
                                                         &reason),
                            D_DB_UNSUPPORTED);
-    D_TESTS_MARIADB_CHECK( (plain == NULL) &&
-                           (d_tests_mariadb_unpended(&pending)) &&
-                           (reason) &&
+    D_TESTS_MARIADB_CHECK( (plain == NULL)                       &&
+                           (d_tests_mariadb_unpended(&pending))  &&
+                           (reason)                              &&
                            (strstr(reason, "D_MARIADB_SSL_DISABLED") != NULL) );
     d_db_free(reason);
     reason = NULL;
@@ -9211,8 +9211,8 @@ void d_tests_mariadb_cancels(void)
 
     // nothing more without a server, or a client that can send without
     // blocking
-    if ( (!db)      ||
-         (!watcher) ||
+    if ( (!db)       ||
+         (!watcher)  ||
          (!d_tests_mariadb_async(false)) )
     {
         D_TESTS_MARIADB_CHECK( (db) && (watcher) );
@@ -9264,8 +9264,8 @@ void d_tests_mariadb_cancels(void)
     }
 
     D_TESTS_MARIADB_OK(watcher, result);
-    D_TESTS_MARIADB_CHECK( (canceller == NULL) &&
-                           (reason == NULL) &&
+    D_TESTS_MARIADB_CHECK( (canceller == NULL)  &&
+                           (reason == NULL)     &&
                            (d_tests_mariadb_unpended(&pending)) );
     d_tests_mariadb_stopped(db, began, sent, &sending);
 

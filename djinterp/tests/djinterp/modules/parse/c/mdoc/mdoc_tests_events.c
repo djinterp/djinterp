@@ -80,9 +80,9 @@ d_tests_mdoc_events_document(void)
                                         D_PARSE_MDOC_MACRO_SH);
 
     D_TEST_REQUIRE(at + 2u < run.count);
-    D_TEST_REQUIRE( (run.events[0].depth == 0u)          &&
-                    (run.events[at].depth == 1u)         &&
-                    (run.events[at + 1u].depth == 2u)    &&
+    D_TEST_REQUIRE( (run.events[0].depth == 0u)        &&
+                    (run.events[at].depth == 1u)       &&
+                    (run.events[at + 1u].depth == 2u)  &&
                     (run.events[at + 2u].depth == 3u) );
     D_TEST_REQUIRE( (run.reader.errors == 0u) &&
                     (run.reader.warnings == 0u) );
@@ -121,9 +121,9 @@ d_internal_span_is(
 
     const struct dj_parse_span* s = &_run->events[_at].span;
 
-    return ( (s->offset == _offset) &&
-             (s->length == _length) &&
-             (s->line == _line)     &&
+    return ( (s->offset == _offset)  &&
+             (s->length == _length)  &&
+             (s->line == _line)      &&
              (s->column == _column) );
 }
 

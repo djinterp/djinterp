@@ -1659,8 +1659,8 @@ public:
     D_CONSTEXPR
     bool has_parent() const noexcept
     {
-        return ( valid() &&
-                    (m_current != m_root) &&
+        return ( valid()                   &&
+                    (m_current != m_root)  &&
                     (m_current->parent() != nullptr) );
     }
 
@@ -1681,16 +1681,16 @@ public:
     D_CONSTEXPR
     bool has_next_sibling() const noexcept
     {
-        return ( valid() &&
-                    (m_current != m_root) &&
+        return ( valid()                   &&
+                    (m_current != m_root)  &&
                     (m_current->next_sibling() != nullptr) );
     }
 
     D_CONSTEXPR
     bool has_prev_sibling() const noexcept
     {
-        return ( valid() &&
-                    (m_current != m_root) &&
+        return ( valid()                   &&
+                    (m_current != m_root)  &&
                     (m_current->prev_sibling() != nullptr) );
     }
 

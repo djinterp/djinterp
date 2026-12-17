@@ -730,8 +730,8 @@ template<typename Type>
 struct is_less_backend_complete
 {
     static D_CONSTEXPR_VAR bool value =
-        ( (has_less_rule_type_alias<Type>::value) &&
-          (has_less_stylesheet_type_alias<Type>::value) &&
+        ( (has_less_rule_type_alias<Type>::value)        &&
+          (has_less_stylesheet_type_alias<Type>::value)  &&
           (has_make_less_stylesheet_method<Type>::value) );
 };
 

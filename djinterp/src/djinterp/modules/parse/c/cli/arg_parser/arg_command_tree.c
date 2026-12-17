@@ -1083,10 +1083,10 @@ d_arg_command_group_add_subcommand(
 )
 {
     // validate the parameters
-    if ( (!d_arg_command_is_option_group(_group)) ||
-         (!_subcommand)                           ||
-         (!_subcommand->parent)                   ||
-         (_subcommand->parser != _group->parser)  ||
+    if ( (!d_arg_command_is_option_group(_group))  ||
+         (!_subcommand)                            ||
+         (!_subcommand->parent)                    ||
+         (_subcommand->parser != _group->parser)   ||
          (d_arg_internal_command_within(_group,
                                         _subcommand)) )
     {

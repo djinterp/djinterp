@@ -188,14 +188,14 @@ d_internal_cli_probe_define(
     d_cli_program_set_build(_program,
                             &dj_internal_tests_cli_probe_build);
 
-    return ( (name != NULL)                                         &&
+    return ( (name != NULL)                                          &&
              (d_arg_command_add_flag(_root,
                                      "--shout",
-                                     "say it in capitals") != NULL) &&
+                                     "say it in capitals") != NULL)  &&
              (d_cli_program_set_main(_program,
                                      d_internal_cli_probe_hello,
                                      NULL,
-                                     NULL) == D_ARG_OK)             &&
+                                     NULL) == D_ARG_OK)              &&
              (d_cli_program_add_build(_program,
                                       "probe",
                                       "kit") == D_ARG_OK) );

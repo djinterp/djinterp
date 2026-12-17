@@ -77,8 +77,8 @@ d_tests_registry_batch_rows(
                              twice,
                              3,
                              D_CONTAINER_BATCH_ATOMIC,
-                             &added)) == D_CONTAINER_STATUS_DUPLICATE) &&
-                    (added == 0) &&
+                             &added)) == D_CONTAINER_STATUS_DUPLICATE)  &&
+                    (added == 0)                                        &&
                     (d_registry_count(reg) == 2) ),
                   "a key twice in the batch was not refused whole");
     result &= D_TEST_CHECK_MSG(_suite,
@@ -89,8 +89,8 @@ d_tests_registry_batch_rows(
                                                        3,
                                                        D_CONTAINER_BATCH_ATOMIC,
                                                        &added)) ==
-                                  D_CONTAINER_STATUS_INVALID_ARGUMENT) &&
-                                 (added == 0) &&
+                                  D_CONTAINER_STATUS_INVALID_ARGUMENT)  &&
+                                 (added == 0)                           &&
                                  (d_registry_count(reg) == 2) ),
                                "a row without a key was not refused whole");
 
@@ -104,9 +104,9 @@ d_tests_registry_batch_rows(
                              dup,
                              3,
                              D_CONTAINER_BATCH_PARTIAL,
-                             &added)) == D_CONTAINER_STATUS_DUPLICATE) &&
-                    (added == 1) &&
-                    (d_registry_count(reg) == 3) &&
+                             &added)) == D_CONTAINER_STATUS_DUPLICATE)  &&
+                    (added == 1)                                        &&
+                    (d_registry_count(reg) == 3)                        &&
                     (d_container_yes(d_registry_contains(reg,
                                                          "a"))) ),
                   "one at a time did not keep the row before the failure");
@@ -171,10 +171,10 @@ d_tests_registry_batch_rows(
                                           first,
                                           2,
                                           D_CONTAINER_BATCH_ATOMIC,
-                                          &added)) == D_CONTAINER_STATUS_OK) &&
-                                 (added == 2) &&
+                                          &added)) == D_CONTAINER_STATUS_OK)  &&
+                                 (added == 2)                                 &&
                                  (d_container_yes(d_registry_contains(reg,
-                                                                      "x"))) &&
+                                                                      "x")))  &&
                                  (d_container_yes(d_registry_contains(reg,
                                                                       "y"))) ),
                                "an all-or-nothing batch did not add every row");
@@ -269,8 +269,8 @@ d_tests_registry_batch_aliases(
                              twice,
                              3,
                              D_CONTAINER_BATCH_ATOMIC,
-                             &added)) == D_CONTAINER_STATUS_DUPLICATE) &&
-                    (added == 0) &&
+                             &added)) == D_CONTAINER_STATUS_DUPLICATE)  &&
+                    (added == 0)                                        &&
                     (d_container_code(d_registry_contains(
                                           reg,
                                           "n1")) == D_CONTAINER_STATUS_NO) ),
@@ -314,8 +314,8 @@ d_tests_registry_batch_aliases(
                              dup,
                              3,
                              D_CONTAINER_BATCH_PARTIAL,
-                             &added)) == D_CONTAINER_STATUS_DUPLICATE) &&
-                    (added == 1) &&
+                             &added)) == D_CONTAINER_STATUS_DUPLICATE)  &&
+                    (added == 1)                                        &&
                     (d_container_yes(d_registry_contains(reg,
                                                          "new1"))) ),
                   "one at a time did not keep the alias before the failure");
@@ -332,11 +332,11 @@ d_tests_registry_batch_aliases(
                                           fine,
                                           2,
                                           D_CONTAINER_BATCH_ATOMIC,
-                                          &added)) == D_CONTAINER_STATUS_OK) &&
-                    (added == 2) &&
+                                          &added)) == D_CONTAINER_STATUS_OK)  &&
+                    (added == 2)                                              &&
                     (d_container_yes(d_registry_get(reg,
                                                     "f2",
-                                                    &got))) &&
+                                                    &got)))                   &&
                     (((struct dj_test_row*)got)->value == 1) ),
                   "an all-or-nothing alias batch did not add every alias");
 
@@ -374,8 +374,8 @@ d_tests_registry_batch_empty_keys(
                   ( (d_container_code(d_registry_get_all_keys(
                                           reg,
                                           &count,
-                                          &keys)) == D_CONTAINER_STATUS_OK) &&
-                    (keys == NULL) &&
+                                          &keys)) == D_CONTAINER_STATUS_OK)  &&
+                    (keys == NULL)                                           &&
                     (count == 0) ),
                   "an empty registry's key list is not NULL with OK");
 

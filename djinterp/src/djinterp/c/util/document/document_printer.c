@@ -402,7 +402,7 @@ d_internal_doc_line(
     int32_t done = 0;
 
     done = d_internal_doc_indent(_printer,
-                                 _depth) &&
+                                 _depth)  &&
            d_internal_doc_put(_printer,
                               _lead);
 
@@ -417,9 +417,9 @@ d_internal_doc_line(
                                         _node->text);
     }
 
-    return done &&
+    return done                           &&
            d_internal_doc_put(_printer,
-                              _tail) &&
+                              _tail)      &&
            d_internal_doc_newline(_printer);
 }
 
@@ -445,9 +445,9 @@ d_internal_doc_attributes(
         pair = &_node->attributes[i];
 
         if ( (!d_internal_doc_put(_printer,
-                                  " ")) ||
+                                  " "))        ||
              (!d_internal_doc_put(_printer,
-                                  pair->key)) ||
+                                  pair->key))  ||
              (!d_internal_doc_put(_printer,
                                   "=\"")) )
         {
@@ -483,9 +483,9 @@ d_internal_doc_close(
 )
 {
     return d_internal_doc_put(_printer,
-                              "</") &&
+                              "</")   &&
            d_internal_doc_put(_printer,
-                              _name) &&
+                              _name)  &&
            d_internal_doc_put(_printer,
                               ">");
 }
@@ -581,11 +581,11 @@ d_internal_doc_element(
     int32_t form  = D_DOC_FORM_PAIRED;
 
     if ( (!d_internal_doc_indent(_printer,
-                                 _depth)) ||
+                                 _depth))    ||
          (!d_internal_doc_put(_printer,
-                              "<")) ||
+                              "<"))          ||
          (!d_internal_doc_put(_printer,
-                              _node->name)) ||
+                              _node->name))  ||
          (!d_internal_doc_attributes(_printer,
                                      _node)) )
     {
@@ -615,17 +615,17 @@ d_internal_doc_element(
         }
 
         return d_internal_doc_put(_printer,
-                                  ">") &&
+                                  ">")            &&
                d_internal_doc_close(_printer,
-                                    _node->name) &&
+                                    _node->name)  &&
                d_internal_doc_newline(_printer);
     }
 
     return d_internal_doc_put(_printer,
-                              ">") &&
+                              ">")         &&
            d_internal_doc_content(_printer,
                                   _node,
-                                  _depth) &&
+                                  _depth)  &&
            d_internal_doc_newline(_printer);
 }
 

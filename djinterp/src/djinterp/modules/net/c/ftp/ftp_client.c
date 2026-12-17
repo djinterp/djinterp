@@ -107,8 +107,8 @@ d_internal_client_plain_write(
         // a failed write
         if (result.error != D_NET_OK)
         {
-            return ( (result.error == D_NET_ERROR_CLOSED)             ||
-                     (result.error == D_NET_ERROR_CONNECTION_RESET)   ||
+            return ( (result.error == D_NET_ERROR_CLOSED)            ||
+                     (result.error == D_NET_ERROR_CONNECTION_RESET)  ||
                      (result.error == D_NET_ERROR_CONNECTION_ABORTED) )
                    ? D_FTP_IO_CLOSED
                    : D_FTP_IO_TRANSPORT;
@@ -241,8 +241,8 @@ d_ftp_internal_client_failure(
     }
 
     // the stream ended or broke
-    if ( (_io == D_FTP_IO_CLOSED)    ||
-         (_io == D_FTP_IO_TRANSPORT) ||
+    if ( (_io == D_FTP_IO_CLOSED)     ||
+         (_io == D_FTP_IO_TRANSPORT)  ||
          ( (framed) &&
            (_io == D_FTP_IO_TRUNCATED) ) )
     {
@@ -942,9 +942,9 @@ d_ftp_client_connect(
 )
 {
     // parameter validation
-    if ( (!_client)            ||
-         (!_host)              ||
-         (_host[0] == '\0')    ||
+    if ( (!_client)          ||
+         (!_host)            ||
+         (_host[0] == '\0')  ||
          (_client->connected) )
     {
         return D_FTP_ERROR_INVALID_ARGUMENT;
@@ -1042,9 +1042,9 @@ d_internal_client_credentials(
     }
 
     // a failure, or in: 230, 232, or 202 (already logged in)
-    if ( (error != D_FTP_OK)                                     ||
-         (_client->reply.code == D_FTP_REPLY_LOGGED_IN)          ||
-         (_client->reply.code == D_FTP_REPLY_SECURITY_LOGGED_IN) ||
+    if ( (error != D_FTP_OK)                                      ||
+         (_client->reply.code == D_FTP_REPLY_LOGGED_IN)           ||
+         (_client->reply.code == D_FTP_REPLY_SECURITY_LOGGED_IN)  ||
          (_client->reply.code == D_FTP_REPLY_SUPERFLUOUS) )
     {
         return error;
@@ -1221,8 +1221,8 @@ d_ftp_client_login(
     }
 
     // UTF-8 path names where both ends want them; a refusal changes nothing
-    if ( (error == D_FTP_OK)                                  &&
-         (_client->options.use_utf8)                          &&
+    if ( (error == D_FTP_OK)          &&
+         (_client->options.use_utf8)  &&
          ( (_client->features & D_FTP_FEATURE_UTF8) != 0u ) )
     {
         error = d_ftp_internal_client_exchange(_client,

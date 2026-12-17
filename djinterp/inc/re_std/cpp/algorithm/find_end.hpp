@@ -96,8 +96,8 @@ find_end(
         ForwardIt1 _it1 = _first1;
         ForwardIt2 _it2 = _first2;
 
-        while ( (_it1 != _last1) &&
-                (_it2 != _last2) &&
+        while ( (_it1 != _last1)  &&
+                (_it2 != _last2)  &&
                 (*_it1 == *_it2) )
         {
             ++_it1;
@@ -148,8 +148,8 @@ find_end(
         ForwardIt1 _it1 = _first1;
         ForwardIt2 _it2 = _first2;
 
-        while ( (_it1 != _last1) &&
-                (_it2 != _last2) &&
+        while ( (_it1 != _last1)  &&
+                (_it2 != _last2)  &&
                 _pred(*_it1, *_it2) )
         {
             ++_it1;

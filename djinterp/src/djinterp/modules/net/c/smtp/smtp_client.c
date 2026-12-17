@@ -666,8 +666,8 @@ d_smtp_client_hello(
                                                             true);
 
     // a server that does not know EHLO answers 500 or 502 (RFC 5321 3.2)
-    if ( (result == D_SMTP_ERROR_REJECTED)               &&
-         (_client->dialect == D_SMTP_DIALECT_SMTP)       &&
+    if ( (result == D_SMTP_ERROR_REJECTED)          &&
+         (_client->dialect == D_SMTP_DIALECT_SMTP)  &&
          ( (_client->reply.code == 500u) ||
            (_client->reply.code == 502u) ) )
     {
@@ -702,8 +702,8 @@ d_internal_smtp_tls_usable(
     };
 
     // a context, for a client
-    if ( (!_tls)         ||
-         (!_tls->engine) ||
+    if ( (!_tls)          ||
+         (!_tls->engine)  ||
          (_tls->plan.role != D_TLS_ROLE_CLIENT) )
     {
         return false;
@@ -1371,9 +1371,9 @@ d_smtp_client_authenticate(
 )
 {
     // parameter validation first
-    if ( (!_client)               ||
-         (!_credentials)          ||
-         (!_credentials->user)    ||
+    if ( (!_client)             ||
+         (!_credentials)        ||
+         (!_credentials->user)  ||
          (!_credentials->secret) )
     {
         return D_SMTP_ERROR_INVALID_ARGUMENT;
@@ -1537,8 +1537,8 @@ d_internal_smtp_build_mail(
     const bool sized = ((offered & D_SMTP_EXTENSION_SIZE) != 0u);
 
     // a message larger than SIZE allows is refused unsent
-    if ( (sized)                                   &&
-         (_client->capabilities.size_limit > 0)    &&
+    if ( (sized)                                 &&
+         (_client->capabilities.size_limit > 0)  &&
          (_size > _client->capabilities.size_limit) )
     {
         return D_SMTP_ERROR_LINE_TOO_LONG;
@@ -1857,8 +1857,8 @@ d_internal_smtp_unawaited(
 )
 {
     for (size_t at = 0u;
-         ( (_finals->replies) &&
-           (_finals->marked)  &&
+         ( (_finals->replies)  &&
+           (_finals->marked)   &&
            (at < _finals->capacity) );
          ++at)
     {
@@ -2440,8 +2440,8 @@ d_internal_smtp_open_pipelined(
     const bool data_ok = (_client->reply.code == 354u);
 
     // a sender, a recipient and DATA all accepted: the body may go
-    if ( (tally.mail_ok)      &&
-         (tally.accepted > 0) &&
+    if ( (tally.mail_ok)       &&
+         (tally.accepted > 0)  &&
          (data_ok) )
     {
         _client->state    = D_SMTP_CLIENT_MAIL;
@@ -2539,10 +2539,10 @@ d_smtp_client_send(
 )
 {
     // parameter validation first
-    if ( (!_client)                          ||
-         (!_envelope)                        ||
-         (!_envelope->recipients)            ||
-         (_envelope->recipient_count == 0)   ||
+    if ( (!_client)                         ||
+         (!_envelope)                       ||
+         (!_envelope->recipients)           ||
+         (_envelope->recipient_count == 0)  ||
          ( (!_message) &&
            (_length > 0) ) )
     {
@@ -2563,8 +2563,8 @@ d_smtp_client_send(
 
     // each delivery is 0 until its recipient is accepted
     for (size_t i = 0;
-         ( (_report)             &&
-           (_report->deliveries) &&
+         ( (_report)              &&
+           (_report->deliveries)  &&
            (i < _envelope->recipient_count) );
          ++i)
     {
@@ -2684,8 +2684,8 @@ d_smtp_client_noop(
         return D_SMTP_ERROR_INVALID_ARGUMENT;
     }
 
-    if ( (_client->state != D_SMTP_CLIENT_HELLO) &&
-         (_client->state != D_SMTP_CLIENT_READY) &&
+    if ( (_client->state != D_SMTP_CLIENT_HELLO)  &&
+         (_client->state != D_SMTP_CLIENT_READY)  &&
          (_client->state != D_SMTP_CLIENT_MAIL) )
     {
         return D_SMTP_ERROR_STATE;
@@ -2712,8 +2712,8 @@ d_smtp_client_quit(
         return D_SMTP_ERROR_INVALID_ARGUMENT;
     }
 
-    if ( (_client->state != D_SMTP_CLIENT_HELLO) &&
-         (_client->state != D_SMTP_CLIENT_READY) &&
+    if ( (_client->state != D_SMTP_CLIENT_HELLO)  &&
+         (_client->state != D_SMTP_CLIENT_READY)  &&
          (_client->state != D_SMTP_CLIENT_MAIL) )
     {
         return D_SMTP_ERROR_STATE;
@@ -2866,8 +2866,8 @@ d_internal_smtp_local_literal(
                                  local.host);
 
     // only a literal EHLO would take
-    if ( (written < 0)                     ||
-         ((size_t)written >= sizeof(text)) ||
+    if ( (written < 0)                      ||
+         ((size_t)written >= sizeof(text))  ||
          (!d_smtp_domain_is_valid(text,
                                   (size_t)written,
                                   false)) )
@@ -3194,8 +3194,8 @@ d_internal_smtp_establish(
 
     // STARTTLS when required, or when optional, offered and possible
     if ( (_options->security == D_SMTP_SECURITY_STARTTLS) ||
-         ( (_options->security == D_SMTP_SECURITY_STARTTLS_OPTIONAL) &&
-           (offered)                                                 &&
+         ( (_options->security == D_SMTP_SECURITY_STARTTLS_OPTIONAL)  &&
+           (offered)                                                  &&
            (_options->tls) ) )
     {
         return d_smtp_client_starttls(_client,
@@ -3218,18 +3218,18 @@ d_smtp_client_connect(
 )
 {
     // parameter validation first
-    if ( (!_client)                                 ||
-         (!_options)                                ||
-         (!_options->host)                          ||
-         (_options->host[0] == '\0')                ||
-         (strlen(_options->host) > D_NET_HOST_MAX)  ||
-         (_options->port > 65535u)                  ||
-         (_options->security > D_SMTP_SECURITY_TLS) ||
-         (_options->dialect > D_SMTP_DIALECT_LMTP)  ||
-         ( (_options->dialect == D_SMTP_DIALECT_LMTP) &&
-           (!_options->local)                         &&
+    if ( (!_client)                                  ||
+         (!_options)                                 ||
+         (!_options->host)                           ||
+         (_options->host[0] == '\0')                 ||
+         (strlen(_options->host) > D_NET_HOST_MAX)   ||
+         (_options->port > 65535u)                   ||
+         (_options->security > D_SMTP_SECURITY_TLS)  ||
+         (_options->dialect > D_SMTP_DIALECT_LMTP)   ||
+         ( (_options->dialect == D_SMTP_DIALECT_LMTP)  &&
+           (!_options->local)                          &&
            ( (_options->port == 0u) ||
-             (_options->port == D_SMTP_PORT) ) )    ||
+             (_options->port == D_SMTP_PORT) ) )     ||
          (!d_internal_smtp_tls_fits(_options)) )
     {
         return D_SMTP_ERROR_INVALID_ARGUMENT;

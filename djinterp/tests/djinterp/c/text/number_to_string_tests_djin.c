@@ -66,10 +66,10 @@ d_tests_number_to_string_djin(void)
     d_nts_apply();
     d_nts_la_program_large(&large);
     ok = ( (d_test_suite_require(
-        ( (d_nts_program_flags() == D_NTS_FLAGS_DEFAULT)                 &&
-          (d_nts_es_program_flags() == (unsigned)D_NTS_ES_FLAGS_DEFAULT) &&
-          (d_nts_la_program_flags() == (unsigned)D_NTS_LA_FLAGS_DEFAULT) &&
-          (large.form == D_NTS_LA_LARGE_DIGITS)                        &&
+        ( (d_nts_program_flags() == D_NTS_FLAGS_DEFAULT)                  &&
+          (d_nts_es_program_flags() == (unsigned)D_NTS_ES_FLAGS_DEFAULT)  &&
+          (d_nts_la_program_flags() == (unsigned)D_NTS_LA_FLAGS_DEFAULT)  &&
+          (large.form == D_NTS_LA_LARGE_DIGITS)                           &&
           (large.m_limit == 4u) ),
         "applied with nothing set: the knobs'",
         __FILE__,
@@ -80,19 +80,19 @@ d_tests_number_to_string_djin(void)
                 ( (d_option_env_registry_put(
                        registry,
                        "nts_en.and=0",
-                       D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok) &&
+                       D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok)  &&
                   (d_option_env_registry_put(
                        registry,
                        "nts_es.group_dots=1",
-                       D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok) &&
+                       D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok)  &&
                   (d_option_env_registry_put(
                        registry,
                        "nts_la.and=1",
-                       D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok) &&
+                       D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok)  &&
                   (d_option_env_registry_put(
                        registry,
                        "nts_la.large=vinculum",
-                       D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok) &&
+                       D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok)  &&
                   (d_option_env_registry_put(
                        registry,
                        "nts_la.large_fallback=refuse",
@@ -105,11 +105,11 @@ d_tests_number_to_string_djin(void)
                 ( (!d_option_env_registry_put(
                         registry,
                         "nts_la.large=octal",
-                        D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok) &&
+                        D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok)  &&
                   (!d_option_env_registry_put(
                         registry,
                         "nts_la.m_limit=3",
-                        D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok) &&
+                        D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok)  &&
                   (!d_option_env_registry_put(
                         registry,
                         "nts_fr.group_dots=1",
@@ -182,10 +182,10 @@ d_tests_number_to_string_djin(void)
     d_nts_apply();
     d_nts_la_program_large(&large);
     ok = ( (d_test_suite_require(
-        ( (d_nts_program_flags() == D_NTS_FLAGS_DEFAULT)                 &&
-          (d_nts_es_program_flags() == (unsigned)D_NTS_ES_FLAGS_DEFAULT) &&
-          (d_nts_la_program_flags() == (unsigned)D_NTS_LA_FLAGS_DEFAULT) &&
-          (large.form == D_NTS_LA_LARGE_DIGITS)                        &&
+        ( (d_nts_program_flags() == D_NTS_FLAGS_DEFAULT)                  &&
+          (d_nts_es_program_flags() == (unsigned)D_NTS_ES_FLAGS_DEFAULT)  &&
+          (d_nts_la_program_flags() == (unsigned)D_NTS_LA_FLAGS_DEFAULT)  &&
+          (large.form == D_NTS_LA_LARGE_DIGITS)                           &&
           (large.fallback == D_NTS_LA_LARGE_DIGITS) ),
         "cleared and applied: the knobs' again",
         __FILE__,

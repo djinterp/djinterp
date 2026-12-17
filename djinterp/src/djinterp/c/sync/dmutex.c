@@ -1645,8 +1645,8 @@ d_internal_tss_ended(
     slot->value = NULL;
 
     // a value to destroy, and a key not being deleted
-    if ( (value != NULL)                                            &&
-         (slot->key->dtor != NULL)                                  &&
+    if ( (value != NULL)            &&
+         (slot->key->dtor != NULL)  &&
          (InterlockedCompareExchange(&slot->key->deleting,
                                      0,
                                      0) == 0) )

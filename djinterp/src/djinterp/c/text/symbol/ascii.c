@@ -151,8 +151,8 @@ d_ascii_char_is_punctuation(
 {
     const unsigned int code = d_internal_ascii_code(_c);
 
-    return ( (code > 0x20u)  &&
-             (code <= 0x7Eu) &&
+    return ( (code > 0x20u)   &&
+             (code <= 0x7Eu)  &&
              (!d_ascii_char_is_alphanumeric(_c)) );
 }
 
@@ -167,9 +167,9 @@ d_ascii_char_is_hex_digit(
 {
     const unsigned int code = d_internal_ascii_code(_c);
 
-    return ( (d_ascii_char_is_numeric(_c)) ||
+    return ( (d_ascii_char_is_numeric(_c))  ||
              ( (code >= 0x41u) &&
-               (code <= 0x46u) )           ||
+               (code <= 0x46u) )            ||
              ( (code >= 0x61u) &&
                (code <= 0x66u) ) );
 }

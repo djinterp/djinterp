@@ -462,11 +462,11 @@ d_banner_file(
     // after the last `djinterp` on its way down, as it is under inc/ and
     // src/: build/cmake/config/testing/djinterp/tools/dawk is tools.  A file
     // with no such directory keeps its first.
-    if ( (split > base)                &&
-         ((split - base) >= 5u)        &&
+    if ( (split > base)          &&
+         ((split - base) >= 5u)  &&
          (strncmp(_root + base,
                   "build",
-                  5u) == 0)            &&
+                  5u) == 0)      &&
          ( ((split - base) == 5u)    ||
            (_root[base + 5u] == '/') ) )
     {
@@ -547,8 +547,8 @@ d_banner_build(
                                     strlen(buffer));
 
     // the `#` form opens with `#*`; its lines begin `# ` where C's begin `* `
-    const bool hashed = ( (length >= 2u)     &&
-                          (buffer[0] == '#') &&
+    const bool hashed = ( (length >= 2u)      &&
+                          (buffer[0] == '#')  &&
                           (buffer[1] == '*') );
     const char lead   = hashed ? '#' : '*';
 

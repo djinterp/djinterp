@@ -106,8 +106,8 @@ void d_tests_sqlite_cpp_database(void)
     d_db_name_list_free(&names);
     D_TESTS_SQLITE_CPP_CHECK(
         d_sqlite_list_columns(db, 0, "people", &info) == D_DB_OK);
-    D_TESTS_SQLITE_CPP_CHECK( (info.count == 2u)                     &&
-                              (info.columns[0].primary_key == 1)     &&
+    D_TESTS_SQLITE_CPP_CHECK( (info.count == 2u)                  &&
+                              (info.columns[0].primary_key == 1)  &&
                               (info.columns[1].not_null) );
     d_db_column_list_free(&info);
 
@@ -193,8 +193,8 @@ void d_tests_sqlite_cpp_rows(void)
     D_TESTS_SQLITE_CPP_CHECK(
         d_sqlite_query_rows(db, &rows, "SELECT i, r, t, b, f, n FROM v") ==
         D_DB_OK);
-    D_TESTS_SQLITE_CPP_CHECK( (rows.column_count == 6u) &&
-                              (rows.row_count == 1u)    &&
+    D_TESTS_SQLITE_CPP_CHECK( (rows.column_count == 6u)  &&
+                              (rows.row_count == 1u)     &&
                               (rows.columns[4].type == D_DB_TYPE_BOOLEAN) );
     D_TESTS_SQLITE_CPP_CHECK(
         (d_db_value_int64(d_db_rows_value(&rows, 0u, 0u), &number) ==

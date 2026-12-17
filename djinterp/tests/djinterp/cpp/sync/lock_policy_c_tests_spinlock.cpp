@@ -165,8 +165,8 @@ bool tests_spinlock_mutex_operations_are_noexcept()
     DSpinlockMutex lock;
 
     D_CONSTEXPR bool ops_noexcept =
-        ( noexcept(lock.lock())     &&
-          noexcept(lock.unlock())   &&
+        ( noexcept(lock.lock())    &&
+          noexcept(lock.unlock())  &&
           noexcept(lock.try_lock()) );
 
     static_assert(ctor_noexcept && ops_noexcept,
@@ -240,11 +240,11 @@ bool tests_c_spinlock_aliases()
 {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     D_CONSTEXPR bool aliases_ok =
-        ( std::is_same<DCSpinlock::mutex_type, DSpinlockMutex>::value      &&
+        ( std::is_same<DCSpinlock::mutex_type, DSpinlockMutex>::value  &&
           std::is_same<DCSpinlock::read_lock_type,
-                       DCLockGuard<DSpinlockMutex> >::value               &&
+                       DCLockGuard<DSpinlockMutex> >::value            &&
           std::is_same<DCSpinlock::write_lock_type,
-                       DCLockGuard<DSpinlockMutex> >::value               &&
+                       DCLockGuard<DSpinlockMutex> >::value            &&
           std::is_same<DCSpinlock::read_lock_type,
                        DCSpinlock::write_lock_type>::value );
 
@@ -278,9 +278,9 @@ bool tests_c_spinlock_descriptors_and_level()
     static_assert(DCSpinlock::level == DThreadSafetyLevel::exclusive,
                   "DCSpinlock's level must be exclusive");
 
-    return ( DCSpinlock::is_threadsafe    &&
-             (!DCSpinlock::is_shared)     &&
-             (!DCSpinlock::is_timed)      &&
+    return ( DCSpinlock::is_threadsafe  &&
+             (!DCSpinlock::is_shared)   &&
+             (!DCSpinlock::is_timed)    &&
              (DCSpinlock::level == DThreadSafetyLevel::exclusive) );
 #else
     return true;

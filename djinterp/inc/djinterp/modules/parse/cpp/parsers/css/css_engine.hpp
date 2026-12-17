@@ -454,9 +454,9 @@ NS_INTERNAL
         ) const
         {
             // !important beats not-important
-            bool ai = (_a.m_declaration != nullptr) &&
+            bool ai = (_a.m_declaration != nullptr)  &&
                       (_a.m_declaration->m_important);
-            bool bi = (_b.m_declaration != nullptr) &&
+            bool bi = (_b.m_declaration != nullptr)  &&
                       (_b.m_declaration->m_important);
 
             if (ai != bi)

@@ -222,9 +222,9 @@ d_event_registry_dispatch(
     struct dj_dispatch_result result = d_dispatch_result_empty();
 
     // no registry, or an empty one: the empty word
-    if ( (!_registry)                                 ||
-         (!_registry->table.entries)                  ||
-         (!_registry->table.bucket_head)              ||
+    if ( (!_registry)                     ||
+         (!_registry->table.entries)      ||
+         (!_registry->table.bucket_head)  ||
          (_registry->table.bucket_count == 0u) )
     {
         return result;
@@ -252,10 +252,10 @@ d_event_registry_dispatch(
             ((entry->enabled & D_INTERNAL_EVENT_ENTRY_ZOMBIE) != 0u);
 
         // a letter of this word, bound before the occurrence, mask on
-        if ( (entry->key == _key)                                      &&
-             (entry->id != D_HANDLER_ID_NULL)                          &&
-             (entry->id <= bound)                                      &&
-             ((entry->enabled & D_INTERNAL_EVENT_ENTRY_ON) != 0u)      &&
+        if ( (entry->key == _key)                                  &&
+             (entry->id != D_HANDLER_ID_NULL)                      &&
+             (entry->id <= bound)                                  &&
+             ((entry->enabled & D_INTERNAL_EVENT_ENTRY_ON) != 0u)  &&
              ( (!zombie) ||
                (outermost) ) )
         {
@@ -406,8 +406,8 @@ d_event_registry_compile_into(
 )
 {
     // the registry and the word are required, and storage if any fits
-    if ( (!_registry) ||
-         (!_word_out) ||
+    if ( (!_registry)  ||
+         (!_word_out)  ||
          ( (!_steps) &&
            (_capacity > 0u) ) )
     {

@@ -81,8 +81,8 @@ d_functional_identity_transformer(
     const size_t* const size = _context;
 
     // the size is required, and so are both ends
-    if ( (!size)   ||
-         (!_input) ||
+    if ( (!size)    ||
+         (!_input)  ||
          (!_output) )
     {
         return false;
@@ -381,11 +381,11 @@ d_functional_filter(
 )
 {
     // an output is needed whenever there is anything to filter
-    if ( (!_out_count) ||
+    if ( (!_out_count)                                    ||
          (!d_internal_functional_valid(_input,
                                        _count,
                                        _element_size,
-                                       (_test != NULL))) ||
+                                       (_test != NULL)))  ||
          ( (_count > 0u) &&
            (!_output) ) )
     {

@@ -660,8 +660,8 @@ d_internal_env_printer_compile(
     size_t         used       = 0u;
 
     // the templates are current: the same settings, the same parent
-    if ( (_printer->compiled != 0)               &&
-         (_printer->generation == generation)    &&
+    if ( (_printer->compiled != 0)             &&
+         (_printer->generation == generation)  &&
          (_printer->env.parent == _printer->var_parent) )
     {
         return 1;
@@ -926,8 +926,8 @@ d_env_printer_var_id(
     int32_t                      _var
 )
 {
-    if ( (_printer == NULL) ||
-         (_var < 0)         ||
+    if ( (_printer == NULL)  ||
+         (_var < 0)          ||
          (_var >= D_ENV_PRINTER_VARS) )
     {
         return D_OPTION_ENV_NONE;
@@ -1028,8 +1028,8 @@ d_env_printer_declare(
     const struct dj_option_env_var* _var
 )
 {
-    if ( (_printer == NULL) ||
-         (_var == NULL)     ||
+    if ( (_printer == NULL)  ||
+         (_var == NULL)      ||
          (_var->name == NULL) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -1168,8 +1168,8 @@ d_env_printer_set_template(
     const char*            _source
 )
 {
-    if ( (_printer == NULL) ||
-         (_part < 0)        ||
+    if ( (_printer == NULL)  ||
+         (_part < 0)         ||
          (_part >= D_ENV_TEMPLATE_COUNT) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -1248,9 +1248,9 @@ d_env_style_template(
     int32_t _part
 )
 {
-    if ( (_style < 0)                  ||
-         (_style >= D_ENV_STYLE_COUNT) ||
-         (_part < 0)                   ||
+    if ( (_style < 0)                   ||
+         (_style >= D_ENV_STYLE_COUNT)  ||
+         (_part < 0)                    ||
          (_part >= D_ENV_TEMPLATE_COUNT) )
     {
         return NULL;
@@ -1379,8 +1379,8 @@ d_internal_env_printer_selected(
     while (_rules[at] != '\0')
     {
         // a rule: its sign, then its globs, up to a separator
-        while ( (_rules[at] == ',') ||
-                (_rules[at] == ' ') ||
+        while ( (_rules[at] == ',')  ||
+                (_rules[at] == ' ')  ||
                 (_rules[at] == '\t') )
         {
             ++at;
@@ -1405,9 +1405,9 @@ d_internal_env_printer_selected(
 
         // the rule's text runs to a separator; its first dot splits section
         // from name
-        while ( (_rules[at] != '\0') &&
-                (_rules[at] != ',')  &&
-                (_rules[at] != ' ')  &&
+        while ( (_rules[at] != '\0')  &&
+                (_rules[at] != ',')   &&
+                (_rules[at] != ' ')   &&
                 (_rules[at] != '\t') )
         {
             if ( (_rules[at] == '.') &&
@@ -1701,9 +1701,9 @@ d_internal_env_printer_count(
     }
 
     // a note stands in for a section with nothing else
-    if ( (section->entry_count == 0u)   &&
-         (section->feature_count == 0u) &&
-         (section->note != NULL)        &&
+    if ( (section->entry_count == 0u)    &&
+         (section->feature_count == 0u)  &&
+         (section->note != NULL)         &&
          (d_internal_env_printer_shows(_print,
                                        D_ENV_ITEM_NOTE,
                                        NULL,
@@ -1767,8 +1767,8 @@ d_internal_env_printer_standard(
     const size_t length = (_standard != NULL) ? strlen(_standard) : 0u;
 
     // a standard written in parentheses is shown without them
-    if ( (length >= 2u) &&
-         (_standard[0] == '(') &&
+    if ( (length >= 2u)         &&
+         (_standard[0] == '(')  &&
          (_standard[length - 1u] == ')') )
     {
         return d_ostream_value_text_n(_standard + 1,
@@ -1969,8 +1969,8 @@ d_internal_env_printer_what(
             break;
         case D_ENV_FIELD_KIND:
             *_value = d_ostream_value_text(
-                          ( (entry != NULL) &&
-                            (entry->kind >= D_ENV_VALUE_TEXT) &&
+                          ( (entry != NULL)                    &&
+                            (entry->kind >= D_ENV_VALUE_TEXT)  &&
                             (entry->kind <= D_ENV_VALUE_BOOLEAN) )
                               ? dj_internal_env_printer_value_kind_names[
                                     entry->kind]
@@ -2181,9 +2181,9 @@ d_internal_env_printer_items(
     }
 
     // a section with only a note shows its note
-    if ( (section->entry_count == 0u)   &&
-         (section->feature_count == 0u) &&
-         (section->note != NULL)        &&
+    if ( (section->entry_count == 0u)    &&
+         (section->feature_count == 0u)  &&
+         (section->note != NULL)         &&
          (d_internal_env_printer_shows(_print,
                                        D_ENV_ITEM_NOTE,
                                        NULL,
@@ -2283,10 +2283,10 @@ d_env_printer_print(
         return 0;
     }
 
-    if ( (_printer == NULL) ||
-         (_report == NULL)  ||
+    if ( (_printer == NULL)               ||
+         (_report == NULL)                ||
          ( (_report->count != 0u) &&
-           (_report->sections == NULL) ) ||
+           (_report->sections == NULL) )  ||
          (d_internal_env_printer_compile(_printer) == 0) )
     {
         return d_ostream_fail(_os,

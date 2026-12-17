@@ -65,9 +65,9 @@ TABLE OF CONTENTS
         #else
             #define RE_STD_HAS_HAS_VIRTUAL_DESTRUCTOR  0
         #endif
-    #elif ( defined(RE_STD_COMPILER_GCC)   ||                                  \
-            defined(RE_STD_COMPILER_CLANG) ||                                  \
-            defined(RE_STD_COMPILER_MSVC)  ||                                  \
+    #elif ( defined(RE_STD_COMPILER_GCC)    ||                                 \
+            defined(RE_STD_COMPILER_CLANG)  ||                                 \
+            defined(RE_STD_COMPILER_MSVC)   ||                                 \
             defined(RE_STD_COMPILER_INTEL) )
         #define RE_STD_HAS_HAS_VIRTUAL_DESTRUCTOR      1
     #else

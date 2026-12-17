@@ -43,8 +43,8 @@ d_internal_test_report_document_band(
 )
 {
     // a heading not banded, or not coloured, has no ground at all
-    if ( (!_banded) ||
-         (_fill == NULL) ||
+    if ( (!_banded)       ||
+         (_fill == NULL)  ||
          (_fill[0] == '\0') )
     {
         return true;
@@ -149,8 +149,8 @@ d_internal_test_report_document_title(
     }
 
     // the subtitle, when there is one
-    if ( (ok) &&
-         (_report->subtitle.text != NULL) &&
+    if ( (ok)                              &&
+         (_report->subtitle.text != NULL)  &&
          (_report->subtitle.size != 0u) )
     {
         ok = (d_doc_render_paragraph(_renderer,
@@ -160,8 +160,8 @@ d_internal_test_report_document_title(
     }
 
     // the author, when there is one
-    if ( (ok) &&
-         (_report->author.text != NULL) &&
+    if ( (ok)                            &&
+         (_report->author.text != NULL)  &&
          (_report->author.size != 0u) )
     {
         ok = (d_doc_render_key_value(_renderer,

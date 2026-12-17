@@ -136,8 +136,8 @@ char* d_tests_dfile_get_test_path(
 )
 {
 
-    if ( (!_buf) ||
-         (_bufsize == 0) ||
+    if ( (!_buf)          ||
+         (_bufsize == 0)  ||
          (!_filename) )
     {
         return NULL;

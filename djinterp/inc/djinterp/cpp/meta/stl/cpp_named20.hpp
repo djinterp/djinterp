@@ -290,8 +290,8 @@ D_NAMESPACE(concepts)
     // DefaultConstructible, CopyConstructible, and MoveConstructible.
     template<typename T>
     concept fully_constructible =
-        ( default_constructible<T> &&
-          copy_constructible<T>    &&
+        ( default_constructible<T>  &&
+          copy_constructible<T>     &&
           move_constructible<T> );
 
     // fully_assignable
@@ -309,11 +309,11 @@ D_NAMESPACE(concepts)
     // Destructible.
     template<typename T>
     concept value_type =
-        ( default_constructible<T> &&
-          copy_constructible<T>    &&
-          move_constructible<T>    &&
-          copy_assignable<T>       &&
-          move_assignable<T>       &&
+        ( default_constructible<T>  &&
+          copy_constructible<T>     &&
+          move_constructible<T>     &&
+          copy_assignable<T>        &&
+          move_assignable<T>        &&
           destructible<T> );
 
     //==========================================================================
@@ -408,12 +408,12 @@ D_NAMESPACE(concepts)
     // named requirement.
     template<typename T>
     concept nullable_pointer =
-        ( default_constructible<T>                      &&
-          copy_constructible<T>                         &&
-          copy_assignable<T>                            &&
-          destructible<T>                               &&
-          equality_comparable<T>                        &&
-          std::constructible_from<T, std::nullptr_t>    &&
+        ( default_constructible<T>                    &&
+          copy_constructible<T>                       &&
+          copy_assignable<T>                          &&
+          destructible<T>                             &&
+          equality_comparable<T>                      &&
+          std::constructible_from<T, std::nullptr_t>  &&
           boolean_testable<T> );
 
     // hashable
@@ -575,9 +575,9 @@ D_NAMESPACE(concepts)
     template<typename T,
              typename A = std::allocator<T>>
     concept fully_insertable =
-        ( default_insertable<T, A> &&
-          copy_insertable<T, A>    &&
-          move_insertable<T, A>    &&
+        ( default_insertable<T, A>  &&
+          copy_insertable<T, A>     &&
+          move_insertable<T, A>     &&
           erasable<T, A> );
 
     //==========================================================================
@@ -793,13 +793,13 @@ template<typename T,
 struct is_formatter
 {
     static constexpr bool value =
-        ( is_basic_formatter<T, CharT>::value                     &&
+        ( is_basic_formatter<T, CharT>::value  &&
           std::is_default_constructible_v<
-              std::formatter<T, CharT>>                           &&
+              std::formatter<T, CharT>>        &&
           std::is_copy_constructible_v<
-              std::formatter<T, CharT>>                           &&
+              std::formatter<T, CharT>>        &&
           std::is_copy_assignable_v<
-              std::formatter<T, CharT>>                           &&
+              std::formatter<T, CharT>>        &&
           std::is_destructible_v<std::formatter<T, CharT>> );
 };
 

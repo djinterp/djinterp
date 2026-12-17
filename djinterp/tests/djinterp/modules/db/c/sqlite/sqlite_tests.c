@@ -387,8 +387,8 @@ bool d_tests_sqlite_same_page(
 )
 {
     // the same columns, and as many rows as expected
-    if ( (_page->column_count != _all->column_count) ||
-         (_page->row_count != _count)                ||
+    if ( (_page->column_count != _all->column_count)  ||
+         (_page->row_count != _count)                 ||
          ((_first + _count) > _all->row_count) )
     {
         return false;
@@ -397,8 +397,8 @@ bool d_tests_sqlite_same_page(
     for (size_t c = 0u; c < _all->column_count; ++c)
     {
         // a column named or typed otherwise
-        if ( (strcmp(_page->columns[c].name, _all->columns[c].name) != 0) ||
-             (_page->columns[c].type != _all->columns[c].type)            ||
+        if ( (strcmp(_page->columns[c].name, _all->columns[c].name) != 0)  ||
+             (_page->columns[c].type != _all->columns[c].type)             ||
              (strcmp(_page->columns[c].type_name,
                      _all->columns[c].type_name) != 0) )
         {
@@ -601,9 +601,9 @@ void d_tests_sqlite_db_common(void)
     D_TESTS_SQLITE_CHECK(D_DB_UNSUPPORTED != D_DB_EXISTS);
     D_TESTS_SQLITE_CHECK(D_DB_EXISTS != D_DB_NOT_FOUND);
     D_TESTS_SQLITE_CHECK(D_DB_MISMATCH < 0);
-    D_TESTS_SQLITE_CHECK( (D_DB_MISMATCH != D_DB_UNSUPPORTED)      &&
-                          (D_DB_MISMATCH != D_DB_EXISTS)           &&
-                          (D_DB_MISMATCH != D_DB_NOT_FOUND)        &&
+    D_TESTS_SQLITE_CHECK( (D_DB_MISMATCH != D_DB_UNSUPPORTED)  &&
+                          (D_DB_MISMATCH != D_DB_EXISTS)       &&
+                          (D_DB_MISMATCH != D_DB_NOT_FOUND)    &&
                           (D_DB_MISMATCH != D_DB_INVALID_ARGUMENT) );
     D_TESTS_SQLITE_CHECK(d_db_status_message(D_DB_MISMATCH) != NULL);
     D_TESTS_SQLITE_CHECK(d_db_status_message(D_DB_WAIT) != NULL);
@@ -1012,8 +1012,8 @@ void d_tests_sqlite_rows_reading(void)
     const struct dj_db_value* const first = d_db_rows_value(&rows, 0u, 0u);
     const struct dj_db_value* const last  = d_db_rows_value(&rows, 1u, 2u);
 
-    D_TESTS_SQLITE_CHECK( (first)                               &&
-                          (first->type == D_DB_VALUE_INTEGER)   &&
+    D_TESTS_SQLITE_CHECK( (first)                              &&
+                          (first->type == D_DB_VALUE_INTEGER)  &&
                           (first->as.integer == 1) );
     D_TESTS_SQLITE_CHECK( (last) &&
                           (last->type == D_DB_VALUE_NULL) );
@@ -1053,9 +1053,9 @@ void d_tests_sqlite_rows_reading(void)
                          D_DB_INVALID_ARGUMENT);
 
     d_db_rows_free(&rows);
-    D_TESTS_SQLITE_CHECK( (rows.column_count == 0u) &&
-                          (rows.row_count == 0u)    &&
-                          (rows.columns == NULL)    &&
+    D_TESTS_SQLITE_CHECK( (rows.column_count == 0u)  &&
+                          (rows.row_count == 0u)     &&
+                          (rows.columns == NULL)     &&
                           (rows.values == NULL) );
     d_db_rows_free(&rows);
     d_db_rows_free(&empty);
@@ -1644,8 +1644,8 @@ void d_tests_sqlite_extensions(void)
     D_TESTS_SQLITE_CHECK(d_sqlite_close(db) == SQLITE_OK);
 
     // the test extension, where it was built and loading is possible
-    if ( (!extension)                                         ||
-         (extension[0] == '\0')                               ||
+    if ( (!extension)            ||
+         (extension[0] == '\0')  ||
          (!d_sqlite_supports(D_SQLITE_FEATURE_LOAD_EXTENSION)) )
     {
         free(extension);
@@ -1844,8 +1844,8 @@ void d_tests_sqlite_dialects(void)
                               &text,
                               "SELECT v FROM %I WHERE v = %Q",
                               "dia\"lect",
-                              "it's") == SQLITE_OK) &&
-        (text)                                    &&
+                              "it's") == SQLITE_OK)  &&
+        (text)                                       &&
         (strcmp(text, "it's") == 0));
     d_db_free(text);
     text = NULL;
@@ -1874,8 +1874,8 @@ void d_tests_sqlite_dialects(void)
          SQLITE_OK) &&
         (number == 5));
     D_TESTS_SQLITE_CHECK(
-        (d_sqlite_query_textf(db, &text, "SELECT '%%I'") == SQLITE_OK) &&
-        (text)                                                       &&
+        (d_sqlite_query_textf(db, &text, "SELECT '%%I'") == SQLITE_OK)  &&
+        (text)                                                          &&
         (strcmp(text, "%I") == 0));
     d_db_free(text);
     text = NULL;
@@ -1994,10 +1994,10 @@ void d_tests_sqlite_text(void)
     D_TESTS_SQLITE_CHECK(
         d_sqlite_query_text(db, &text, "SELECT CAST(x'610062' AS TEXT)") ==
         SQLITE_OK);
-    D_TESTS_SQLITE_CHECK( (text)            &&
-                          (text[0] == 'a')  &&
-                          (text[1] == '\0') &&
-                          (text[2] == 'b')  &&
+    D_TESTS_SQLITE_CHECK( (text)             &&
+                          (text[0] == 'a')   &&
+                          (text[1] == '\0')  &&
+                          (text[2] == 'b')   &&
                           (text[3] == '\0') );
     d_db_free(text);
 
@@ -2204,17 +2204,17 @@ void d_tests_sqlite_rows_values(void)
         D_TESTS_SQLITE_CHECK( (v[3].type == D_DB_VALUE_TEXT)  &&
                               (v[3].size == 3u)               &&
                               (memcmp(v[3].as.text, "a\0b", 4u) == 0) );
-        D_TESTS_SQLITE_CHECK( (v[4].type == D_DB_VALUE_BLOB) &&
-                              (v[4].size == 3u)              &&
+        D_TESTS_SQLITE_CHECK( (v[4].type == D_DB_VALUE_BLOB)  &&
+                              (v[4].size == 3u)               &&
                               (memcmp(v[4].as.blob, "\0\xff\0", 3u) == 0) );
         D_TESTS_SQLITE_CHECK( (v[5].type == D_DB_VALUE_NULL) &&
                               (v[5].size == 0u) );
-        D_TESTS_SQLITE_CHECK( (v[6].type == D_DB_VALUE_TEXT) &&
-                              (v[6].size == 0u)              &&
-                              (v[6].as.text)                 &&
+        D_TESTS_SQLITE_CHECK( (v[6].type == D_DB_VALUE_TEXT)  &&
+                              (v[6].size == 0u)               &&
+                              (v[6].as.text)                  &&
                               (v[6].as.text[0] == '\0') );
-        D_TESTS_SQLITE_CHECK( (v[7].type == D_DB_VALUE_BLOB) &&
-                              (v[7].size == 0u)              &&
+        D_TESTS_SQLITE_CHECK( (v[7].type == D_DB_VALUE_BLOB)  &&
+                              (v[7].size == 0u)               &&
                               (v[7].as.blob) );
         D_TESTS_SQLITE_CHECK( (v[8].type == D_DB_VALUE_INTEGER) &&
                               (v[8].as.integer == 2) );
@@ -2223,8 +2223,8 @@ void d_tests_sqlite_rows_values(void)
     // expressions: named as written or aliased, untyped
     D_TESTS_SQLITE_CHECK(strcmp(rows.columns[8].name, "two") == 0);
     D_TESTS_SQLITE_CHECK(strcmp(rows.columns[2].name, "0.1") == 0);
-    D_TESTS_SQLITE_CHECK( (rows.columns[8].type == D_DB_TYPE_NONE) &&
-                          (rows.columns[8].type_name)              &&
+    D_TESTS_SQLITE_CHECK( (rows.columns[8].type == D_DB_TYPE_NONE)  &&
+                          (rows.columns[8].type_name)               &&
                           (strcmp(rows.columns[8].type_name, "") == 0) );
     d_db_rows_free(&rows);
 
@@ -2237,12 +2237,12 @@ void d_tests_sqlite_rows_values(void)
     D_TESTS_SQLITE_CHECK(
         d_sqlite_query_rows(db, &rows, "SELECT n FROM mixed ORDER BY rowid")
         == SQLITE_OK);
-    D_TESTS_SQLITE_CHECK( (rows.row_count == 5u)                       &&
-                          (rows.columns[0].type == D_DB_TYPE_BIG_INTEGER) &&
-                          (rows.values[0].type == D_DB_VALUE_INTEGER)  &&
-                          (rows.values[1].type == D_DB_VALUE_TEXT)     &&
-                          (rows.values[2].type == D_DB_VALUE_REAL)     &&
-                          (rows.values[3].type == D_DB_VALUE_BLOB)     &&
+    D_TESTS_SQLITE_CHECK( (rows.row_count == 5u)                           &&
+                          (rows.columns[0].type == D_DB_TYPE_BIG_INTEGER)  &&
+                          (rows.values[0].type == D_DB_VALUE_INTEGER)      &&
+                          (rows.values[1].type == D_DB_VALUE_TEXT)         &&
+                          (rows.values[2].type == D_DB_VALUE_REAL)         &&
+                          (rows.values[3].type == D_DB_VALUE_BLOB)         &&
                           (rows.values[4].type == D_DB_VALUE_NULL) );
     d_db_rows_free(&rows);
 
@@ -2252,10 +2252,10 @@ void d_tests_sqlite_rows_values(void)
                             &rows,
                             "SELECT a, b FROM \"we\"\"ird\" WHERE 0") ==
         SQLITE_OK);
-    D_TESTS_SQLITE_CHECK( (rows.column_count == 2u) &&
-                          (rows.row_count == 0u)    &&
-                          (rows.columns)            &&
-                          (rows.values == NULL)     &&
+    D_TESTS_SQLITE_CHECK( (rows.column_count == 2u)  &&
+                          (rows.row_count == 0u)     &&
+                          (rows.columns)             &&
+                          (rows.values == NULL)      &&
                           (strcmp(rows.columns[1].name, "b") == 0) );
     d_db_rows_free(&rows);
 
@@ -2265,9 +2265,9 @@ void d_tests_sqlite_rows_values(void)
                             &rows,
                             "INSERT INTO \"we\"\"ird\" VALUES (4, 'y')") ==
         SQLITE_OK);
-    D_TESTS_SQLITE_CHECK( (rows.column_count == 0u) &&
-                          (rows.row_count == 0u)    &&
-                          (rows.columns == NULL)    &&
+    D_TESTS_SQLITE_CHECK( (rows.column_count == 0u)  &&
+                          (rows.row_count == 0u)     &&
+                          (rows.columns == NULL)     &&
                           (rows.values == NULL) );
     D_TESTS_SQLITE_CHECK(
         d_tests_sqlite_int(db, "SELECT count(*) FROM \"we\"\"ird\"") == 4);
@@ -2405,8 +2405,8 @@ void d_tests_sqlite_rows_types(void)
         }
 
         D_TESTS_SQLITE_CHECK(typed);
-        D_TESTS_SQLITE_CHECK( (rows.column_count == 1u) &&
-                              (rows.columns[0].type_name) &&
+        D_TESTS_SQLITE_CHECK( (rows.column_count == 1u)    &&
+                              (rows.columns[0].type_name)  &&
                               (strcmp(rows.columns[0].type_name,
                                       expected[i].declared) == 0) );
         d_db_rows_free(&rows);
@@ -2484,9 +2484,9 @@ void d_tests_sqlite_rows_statements(void)
                              "SELECT %I FROM %I",
                              (const char*)NULL,
                              "we\"ird") == SQLITE_MISUSE);
-    D_TESTS_SQLITE_CHECK( (rows.column_count == 7u) &&
-                          (rows.row_count == 7u)    &&
-                          (rows.columns == NULL)    &&
+    D_TESTS_SQLITE_CHECK( (rows.column_count == 7u)  &&
+                          (rows.row_count == 7u)     &&
+                          (rows.columns == NULL)     &&
                           (rows.values == NULL) );
     D_TESTS_SQLITE_CHECK(d_sqlite_close(db) == SQLITE_OK);
 
@@ -2810,8 +2810,8 @@ void d_tests_sqlite_binding(void)
                               (v[5].as.real == 0.1) );
         D_TESTS_SQLITE_CHECK( (v[6].type == D_DB_VALUE_TEXT) &&
                               (strcmp(v[6].as.text, "it's") == 0) );
-        D_TESTS_SQLITE_CHECK( (v[7].type == D_DB_VALUE_BLOB) &&
-                              (v[7].size == 3u)              &&
+        D_TESTS_SQLITE_CHECK( (v[7].type == D_DB_VALUE_BLOB)  &&
+                              (v[7].size == 3u)               &&
                               (memcmp(v[7].as.blob, "\0\1\0", 3u) == 0) );
 
         // the second: NaN, NULL text and NULL bytes as NULL; no bytes empty
@@ -2824,8 +2824,8 @@ void d_tests_sqlite_binding(void)
         D_TESTS_SQLITE_CHECK(strcmp(v[11 + 10].as.text, "null") == 0);
 
         // the third: all NULL
-        D_TESTS_SQLITE_CHECK( (v[22 + 1].type == D_DB_VALUE_NULL) &&
-                              (v[22 + 4].type == D_DB_VALUE_NULL) &&
+        D_TESTS_SQLITE_CHECK( (v[22 + 1].type == D_DB_VALUE_NULL)  &&
+                              (v[22 + 4].type == D_DB_VALUE_NULL)  &&
                               (v[22 + 7].type == D_DB_VALUE_NULL) );
     }
 
@@ -2934,9 +2934,9 @@ void d_tests_sqlite_running(void)
     {
         D_TESTS_SQLITE_CHECK(d_sqlite_execute_query(select, &rows) ==
                              SQLITE_OK);
-        D_TESTS_SQLITE_CHECK( (rows.column_count == 2u)            &&
-                              (rows.row_count == 2u)               &&
-                              (rows.values[2].as.integer == 2)     &&
+        D_TESTS_SQLITE_CHECK( (rows.column_count == 2u)         &&
+                              (rows.row_count == 2u)            &&
+                              (rows.values[2].as.integer == 2)  &&
                               (strcmp(rows.values[1].as.text, "one") == 0) );
         d_db_rows_free(&rows);
     }
@@ -3107,8 +3107,8 @@ void d_tests_sqlite_cursors(void)
                          1);
     rows = marker;
     D_TESTS_SQLITE_CHECK(d_sqlite_fetch_rows(insert, 3u, &rows) == SQLITE_OK);
-    D_TESTS_SQLITE_CHECK( (rows.column_count == 0u) &&
-                          (rows.row_count == 0u)    &&
+    D_TESTS_SQLITE_CHECK( (rows.column_count == 0u)  &&
+                          (rows.row_count == 0u)     &&
                           (rows.columns == NULL) );
     D_TESTS_SQLITE_CHECK(d_tests_sqlite_int(db, "SELECT count(*) FROM log") ==
                          2);
@@ -3555,10 +3555,10 @@ void d_tests_sqlite_serialization(void)
                      NULL) == SQLITE_OK);
     D_TESTS_SQLITE_CHECK(
         d_sqlite_serialize(db, NULL, &bytes, &size) == SQLITE_OK);
-    D_TESTS_SQLITE_CHECK( (bytes != NULL) &&
-                          (size >= 512u) &&
+    D_TESTS_SQLITE_CHECK( (bytes != NULL)                              &&
+                          (size >= 512u)                               &&
                           ((size % (size_t)d_tests_sqlite_int(
-                                      db, "PRAGMA page_size")) == 0u) &&
+                                      db, "PRAGMA page_size")) == 0u)  &&
                           (memcmp(bytes, "SQLite format 3", 16u) == 0) );
 
     // the bytes as another connection's main, which grows as it is written
@@ -3876,8 +3876,8 @@ void d_tests_sqlite_table_listing(void)
                       "INSERT INTO Users DEFAULT VALUES;"
                       "CREATE TEMP TABLE scratch(v)") == SQLITE_OK);
     D_TESTS_SQLITE_CHECK(d_sqlite_list_tables(db, NULL, &names) == SQLITE_OK);
-    D_TESTS_SQLITE_CHECK( (names.count == 2u)                    &&
-                          (strcmp(names.names[0], "Users") == 0) &&
+    D_TESTS_SQLITE_CHECK( (names.count == 2u)                     &&
+                          (strcmp(names.names[0], "Users") == 0)  &&
                           (strcmp(names.names[1], "b_table") == 0) );
     D_TESTS_SQLITE_CHECK(!d_tests_sqlite_has_name(&names, "sqlite_sequence"));
     d_db_name_list_free(&names);
@@ -3888,8 +3888,8 @@ void d_tests_sqlite_table_listing(void)
     d_db_name_list_free(&names);
     D_TESTS_SQLITE_CHECK(
         d_sqlite_list_tables(db, "aux", &names) == SQLITE_OK);
-    D_TESTS_SQLITE_CHECK( (names.count == 0u) &&
-                          (names.names)       &&
+    D_TESTS_SQLITE_CHECK( (names.count == 0u)  &&
+                          (names.names)        &&
                           (names.names[0] == NULL) );
     d_db_name_list_free(&names);
     D_TESTS_SQLITE_CHECK(
@@ -4064,9 +4064,9 @@ void d_tests_sqlite_described_keys(void)
                               0u) == SQLITE_OK);
     D_TESTS_SQLITE_CHECK(
         d_sqlite_list_columns(db, "aux", "pairs", &columns) == SQLITE_OK);
-    D_TESTS_SQLITE_CHECK( (columns.count == 3u)                 &&
-                          (columns.columns[0].primary_key == 1) &&
-                          (columns.columns[1].primary_key == 2) &&
+    D_TESTS_SQLITE_CHECK( (columns.count == 3u)                  &&
+                          (columns.columns[0].primary_key == 1)  &&
+                          (columns.columns[1].primary_key == 2)  &&
                           (columns.columns[2].primary_key == 0) );
     d_db_column_list_free(&columns);
     D_TESTS_SQLITE_CHECK(
@@ -4331,8 +4331,8 @@ void d_tests_sqlite_column_existence(void)
         d_sqlite_add_column(db, NULL, "cols", &key) == SQLITE_ERROR);
     D_TESTS_SQLITE_CHECK(
         d_sqlite_list_columns(db, NULL, "cols", &columns) == SQLITE_OK);
-    D_TESTS_SQLITE_CHECK( (columns.count == 4u)                         &&
-                          (strcmp(columns.columns[2].name, "note") == 0) &&
+    D_TESTS_SQLITE_CHECK( (columns.count == 4u)                           &&
+                          (strcmp(columns.columns[2].name, "note") == 0)  &&
                           (strcmp(columns.columns[2].type, "TEXT") == 0) );
     d_db_column_list_free(&columns);
     D_TESTS_SQLITE_CHECK(d_sqlite_close(db) == SQLITE_OK);
@@ -4398,8 +4398,8 @@ void d_tests_sqlite_column_kinds(void)
         D_TESTS_SQLITE_CHECK(d_sqlite_has_column(db, NULL, "gen", "b"));
         D_TESTS_SQLITE_CHECK(
             d_sqlite_list_columns(db, NULL, "gen", &columns) == SQLITE_OK);
-        D_TESTS_SQLITE_CHECK( (columns.count == 2u) &&
-                              (!columns.columns[0].generated) &&
+        D_TESTS_SQLITE_CHECK( (columns.count == 2u)            &&
+                              (!columns.columns[0].generated)  &&
                               (columns.columns[1].generated) );
         d_db_column_list_free(&columns);
     }
@@ -4527,8 +4527,8 @@ void d_tests_sqlite_indexes(void)
 
     D_TESTS_SQLITE_CHECK(
         d_sqlite_list_indexes(db, NULL, "people", &names) == SQLITE_OK);
-    D_TESTS_SQLITE_CHECK( (names.count == 2u)                       &&
-                          (strcmp(names.names[0], "by_lower") == 0) &&
+    D_TESTS_SQLITE_CHECK( (names.count == 2u)                        &&
+                          (strcmp(names.names[0], "by_lower") == 0)  &&
                           (strcmp(names.names[1], "by_name") == 0) );
     d_db_name_list_free(&names);
     D_TESTS_SQLITE_CHECK(
@@ -4630,8 +4630,8 @@ void d_tests_sqlite_triggers(void)
     d_db_name_list_free(&names);
     D_TESTS_SQLITE_CHECK(
         d_sqlite_list_triggers(db, NULL, "audit", &names) == SQLITE_OK);
-    D_TESTS_SQLITE_CHECK( (names.count == 0u) &&
-                          (names.names)       &&
+    D_TESTS_SQLITE_CHECK( (names.count == 0u)  &&
+                          (names.names)        &&
                           (names.names[0] == NULL) );
     d_db_name_list_free(&names);
     D_TESTS_SQLITE_CHECK(

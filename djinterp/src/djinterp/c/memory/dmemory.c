@@ -96,8 +96,8 @@ d_memcpy_s(
     // reject overlapping regions, which Annex K forbids (K.3.7.1.1) and
     // memcpy leaves undefined; checked before every branch, since MSVC's
     // memcpy_s does not check it
-    if ( (_amount > 0) &&
-         ((uintptr_t)_destination < (uintptr_t)_source + _amount) &&
+    if ( (_amount > 0)                                             &&
+         ((uintptr_t)_destination < (uintptr_t)_source + _amount)  &&
          ((uintptr_t)_source < (uintptr_t)_destination + _amount) )
     {
         d_memset(_destination,
@@ -114,8 +114,8 @@ d_memcpy_s(
                     _source,
                     _amount);
 
-#elif ( defined(__STDC_LIB_EXT1__)      && \
-        defined(__STDC_WANT_LIB_EXT1__) && \
+#elif ( defined(__STDC_LIB_EXT1__)       && \
+        defined(__STDC_WANT_LIB_EXT1__)  && \
         (__STDC_WANT_LIB_EXT1__ == 1) )
     return memcpy_s(_destination,
                     _destination_size,
@@ -188,8 +188,8 @@ d_memdup_s(
 
     // validate the source and requested allocation size: D_MEMORY_RSIZE_MAX
     // bounds every bounded function's sizes (dmemory.h, section 1)
-    if ( (_source == NULL) ||
-         (_size == 0)      ||
+    if ( (_source == NULL)  ||
+         (_size == 0)       ||
          (_size > D_MEMORY_RSIZE_MAX) )
     {
 

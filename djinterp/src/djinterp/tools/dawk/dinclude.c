@@ -148,8 +148,8 @@ d_internal_row(
     if (rest < _length)
     {
         // anything after the directive other than a // comment is not a row
-        if ( (rest + 1u >= _length)    ||
-             (_line[rest] != '/')      ||
+        if ( (rest + 1u >= _length)  ||
+             (_line[rest] != '/')    ||
              (_line[rest + 1u] != '/') )
         {
             return false;
@@ -216,8 +216,8 @@ d_include_build(
 )
 {
     // parameter validation first
-    if ( (!_tree)                  ||
-         (!_path)                  ||
+    if ( (!_tree)  ||
+         (!_path)  ||
          (_file == D_DSS_NO_INDEX) )
     {
         return D_DSS_NO_INDEX;

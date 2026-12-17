@@ -364,8 +364,8 @@ d_internal_djinterp_describe_command(
                  of.command->name,
                  (of.command->summary != NULL) ? of.command->summary : "");
 
-    return ( (made > 0)                    &&
-             ((size_t)made < sizeof(line)) &&
+    return ( (made > 0)                     &&
+             ((size_t)made < sizeof(line))  &&
              (d_internal_djinterp_put(_program,
                                       line,
                                       (size_t)made)) )
@@ -541,8 +541,8 @@ d_internal_djinterp_find(
                             _size);
 
     // in a djin's frame, the name after the djin's own
-    if ( (!found.is_ok) &&
-         (dot != NULL)  &&
+    if ( (!found.is_ok)  &&
+         (dot != NULL)   &&
          (frame != d_option_env_registry_frame(registry)) )
     {
         found = d_option_env_resolve(frame,
@@ -907,8 +907,8 @@ d_internal_djinterp_get_one(
     return ( (d_internal_djinterp_put(_program,
                                       line,
                                       (size_t)size)) &&
-             ( (!_origin)        ||
-               (!in_force.bound) ||
+             ( (!_origin)         ||
+               (!in_force.bound)  ||
                (d_internal_djinterp_origins(_program,
                                             _setting)) ) );
 }
@@ -955,8 +955,8 @@ d_internal_djinterp_get_frame(
                                                                 row->name);
 
         // its full name, where it fits and names the setting
-        if ( (size > 0)                    &&
-             ((size_t)size < sizeof(name)) &&
+        if ( (size > 0)                     &&
+             ((size_t)size < sizeof(name))  &&
              (d_internal_djinterp_find(name,
                                        (size_t)size,
                                        &setting)) )
@@ -1169,20 +1169,20 @@ d_internal_djinterp_shaped(
         // the part's letters, digits and '_'
         while ( (at < _size) &&
                 ( ( (_name[at] >= 'a') &&
-                    (_name[at] <= 'z') ) ||
+                    (_name[at] <= 'z') )  ||
                   ( (_name[at] >= 'A') &&
-                    (_name[at] <= 'Z') ) ||
+                    (_name[at] <= 'Z') )  ||
                   ( (_name[at] >= '0') &&
-                    (_name[at] <= '9') ) ||
+                    (_name[at] <= '9') )  ||
                   (_name[at] == '_') ) )
         {
             ++at;
         }
 
         // an empty part, one starting with a digit, or no '.' after
-        if ( (at == start)             ||
+        if ( (at == start)              ||
              ( (_name[start] >= '0') &&
-               (_name[start] <= '9') ) ||
+               (_name[start] <= '9') )  ||
              ( (at < _size) &&
                (_name[at] != '.') ) )
         {
@@ -1464,8 +1464,8 @@ d_internal_djinterp_lines_next(
     // past the line's blanks
     for (at = _lines->start;
          ( (at < _lines->start + _lines->size) &&
-           ( (text[at] == ' ')  ||
-             (text[at] == '\t') ||
+           ( (text[at] == ' ')   ||
+             (text[at] == '\t')  ||
              (text[at] == '\r') ) );
          ++at)
     {
@@ -1646,8 +1646,8 @@ d_internal_djinterp_sets(
         ++at;
     }
 
-    return ( (at < _length)     &&
-             (_line[at] == '=') &&
+    return ( (at < _length)      &&
+             (_line[at] == '=')  &&
              ( (!_alone) ||
                ( (memchr(_line + at,
                          ';',
@@ -1769,9 +1769,9 @@ d_internal_djinterp_drops(
     size_t                                   _count
 )
 {
-    return ( (_lines->kind == D_INTERNAL_DJINTERP_LINE_STATEMENT) &&
+    return ( (_lines->kind == D_INTERNAL_DJINTERP_LINE_STATEMENT)  &&
              (d_internal_djinterp_ours(_lines,
-                                       _place))                   &&
+                                       _place))                    &&
              (d_internal_djinterp_named(_lines->text + _lines->start,
                                         _lines->size,
                                         _items,
@@ -2105,8 +2105,8 @@ d_internal_djinterp_after(
         }
 
         // only statements after the place, for a program that reads them
-        if ( (walk.kind != D_INTERNAL_DJINTERP_LINE_STATEMENT) ||
-             (walk.start < _place->at)                         ||
+        if ( (walk.kind != D_INTERNAL_DJINTERP_LINE_STATEMENT)  ||
+             (walk.start < _place->at)                          ||
              (!reads) )
         {
             continue;
@@ -2208,13 +2208,13 @@ d_internal_djinterp_section(
     struct dj_cli_settings_header header = {0};
 
     // a name no header can hold
-    if ( (value->length == 0u)                  ||
-         (made <= 0)                            ||
-         ((size_t)made >= sizeof(line))         ||
-         (value->length >= _capacity)           ||
+    if ( (value->length == 0u)                   ||
+         (made <= 0)                             ||
+         ((size_t)made >= sizeof(line))          ||
+         (value->length >= _capacity)            ||
          (!d_cli_settings_next_header(line,
                                       0u,
-                                      &header)) ||
+                                      &header))  ||
          (header.size != value->length) )
     {
         return d_cli_usage_error(_program,
@@ -2405,8 +2405,8 @@ d_internal_djinterp_work_set(
                              &length);
 
     // a file that is not there yet is empty; any other failure is said
-    if ( (failed != 0)      &&
-         (failed != ENOENT) &&
+    if ( (failed != 0)       &&
+         (failed != ENOENT)  &&
          (failed != ENOTDIR) )
     {
         return d_cli_file_error(_program,
@@ -2501,16 +2501,16 @@ d_internal_djinterp_options(
         : NULL;
 
     // each option and flag added
-    if ( (djin == NULL)                                         ||
-         (which == NULL)                                        ||
-         (format == NULL)                                       ||
-         (names == NULL)                                        ||
-         (items == NULL)                                        ||
-         (section == NULL)                                      ||
+    if ( (djin == NULL)                                          ||
+         (which == NULL)                                         ||
+         (format == NULL)                                        ||
+         (names == NULL)                                         ||
+         (items == NULL)                                         ||
+         (section == NULL)                                       ||
          (d_arg_command_add_flag(_get,
                                  "--show-origin",
                                  "say where each value came from, and "
-                                 "what lies under it") == NULL) ||
+                                 "what lies under it") == NULL)  ||
          (d_arg_command_add_flag(_set,
                                  "--unchecked",
                                  "write a setting of a djin this program "

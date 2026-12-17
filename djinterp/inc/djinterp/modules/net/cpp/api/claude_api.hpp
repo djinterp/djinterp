@@ -912,8 +912,8 @@ is_valid_custom_id(
     {
         const char c = _id[i];
 
-        const bool allowed = ( (::d_net_ascii_is_alnum(c)) ||
-                               (c == '-')                  ||
+        const bool allowed = ( (::d_net_ascii_is_alnum(c))  ||
+                               (c == '-')                   ||
                                (c == '_') );
 
         if (!allowed)

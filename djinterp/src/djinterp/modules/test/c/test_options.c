@@ -683,8 +683,8 @@ d_test_options_set_size_t(
     }
 
     // a size_t, uint16_t or uint32_t key
-    if ( (schema_row->value_type == D_TYPE_INFO_SIZE_T) ||
-         (schema_row->value_type == D_TYPE_INFO_UINT16) ||
+    if ( (schema_row->value_type == D_TYPE_INFO_SIZE_T)  ||
+         (schema_row->value_type == D_TYPE_INFO_UINT16)  ||
          (schema_row->value_type == D_TYPE_INFO_UINT32) )
     {
         return d_internal_test_options_set_override(_config,
@@ -769,8 +769,8 @@ d_test_options_set_uint32(
     }
 
     // a uint32_t, uint16_t or size_t key
-    if ( (schema_row->value_type == D_TYPE_INFO_UINT32) ||
-         (schema_row->value_type == D_TYPE_INFO_UINT16) ||
+    if ( (schema_row->value_type == D_TYPE_INFO_UINT32)  ||
+         (schema_row->value_type == D_TYPE_INFO_UINT16)  ||
          (schema_row->value_type == D_TYPE_INFO_SIZE_T) )
     {
         return d_internal_test_options_set_override(_config,

@@ -77,8 +77,8 @@
 #if (D_ENV_CLI_PRIVILEGE == D_ENV_CLI_PRIVILEGE_AUXVAL)
     // after the C library's own headers, which say which it is
     #include "../../../../../inc/djinterp/env/os/env_linux.h"  // D_ENV_LINUX_*
-    #if ( (D_ENV_LINUX_GLIBC_HAS_GETAUXVAL) ||                                \
-          (D_ENV_LINUX_MUSL_HAS_GETAUXVAL) ||                                 \
+    #if ( (D_ENV_LINUX_GLIBC_HAS_GETAUXVAL)  ||                               \
+          (D_ENV_LINUX_MUSL_HAS_GETAUXVAL)   ||                               \
           (D_ENV_OS_ID == D_ENV_OS_FLAG_ANDROID) )
         #include <sys/auxv.h>   // getauxval, AT_SECURE
 
@@ -253,8 +253,8 @@ d_internal_cli_console(
     DWORD        mode   = 0;
 
     // a console answers GetConsoleMode; a file or a pipe does not
-    if ( (handle == NULL)                 ||
-         (handle == INVALID_HANDLE_VALUE) ||
+    if ( (handle == NULL)                  ||
+         (handle == INVALID_HANDLE_VALUE)  ||
          (!GetConsoleMode(handle,
                           &mode)) )
     {
@@ -375,7 +375,7 @@ d_cli_internal_take_sequences(
 }
 
 #if ( (D_ENV_CLI_CONSOLE == D_ENV_CLI_CONSOLE_POSIX) &&                        \
-      (defined(TIOCGWINSZ)) )
+      defined(TIOCGWINSZ) )
 
 /*
 d_cli_internal_terminal_columns
@@ -647,8 +647,8 @@ d_internal_cli_console_hold(
     size_t back = 0u;
 
     // the continuation bytes at the end, at most three
-    while ( (back < 3u)   &&
-            (end > _used) &&
+    while ( (back < 3u)    &&
+            (end > _used)  &&
             ((_bytes[end - 1u] & 0xC0u) == 0x80u) )
     {
         --end;
@@ -991,8 +991,8 @@ d_cli_internal_main_arguments(
     char** const given = __argv;
 
     // none to compare, or not as many
-    if ( (!_argv) ||
-         (!given) ||
+    if ( (!_argv)  ||
+         (!given)  ||
          (_argc != __argc) )
     {
         return false;
@@ -1002,8 +1002,8 @@ d_cli_internal_main_arguments(
     for (int index = 0; index < _argc; ++index)
     {
         // one that differs, or is missing from either
-        if ( (!_argv[index]) ||
-             (!given[index]) ||
+        if ( (!_argv[index])  ||
+             (!given[index])  ||
              (strcmp(_argv[index],
                      given[index]) != 0) )
         {
@@ -1439,10 +1439,10 @@ d_cli_internal_stem_length(
     const size_t length = strlen(_file);
 
     // `.exe`, in any case, is not part of the name
-    return ( (length > 4u)                          &&
-             (_file[length - 4u] == '.')            &&
-             ( (_file[length - 3u] | 0x20) == 'e' ) &&
-             ( (_file[length - 2u] | 0x20) == 'x' ) &&
+    return ( (length > 4u)                           &&
+             (_file[length - 4u] == '.')             &&
+             ( (_file[length - 3u] | 0x20) == 'e' )  &&
+             ( (_file[length - 2u] | 0x20) == 'x' )  &&
              ( (_file[length - 1u] | 0x20) == 'e' ) )
            ? (length - 4u)
            : length;

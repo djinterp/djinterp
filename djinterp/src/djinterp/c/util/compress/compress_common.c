@@ -294,13 +294,13 @@ d_codec_id_from_name(
     }
 
     if ( (strcmp(_name,
-                 "bz2")  == 0) ||
+                 "bz2")  == 0)  ||
          (strcmp(_name,
-                 "lzma") == 0) ||
+                 "lzma") == 0)  ||
          (strcmp(_name,
-                 "zst")  == 0) ||
+                 "zst")  == 0)  ||
          (strcmp(_name,
-                 "br")   == 0) ||
+                 "br")   == 0)  ||
          (strcmp(_name,
                  "raw")  == 0) )
     {
@@ -512,8 +512,8 @@ d_compress_options_knob_get(
     enum dj_compress_knob             _knob
 )
 {
-    if ( (_options == NULL) ||
-         ((int)_knob < 0)   ||
+    if ( (_options == NULL)  ||
+         ((int)_knob < 0)    ||
          ((int)_knob >= D_COMPRESS_KNOB_COUNT) )
     {
         return D_COMPRESS_KNOB_UNSET;
@@ -539,8 +539,8 @@ d_compress_options_knob_set(
     int32_t                     _value
 )
 {
-    if ( (_options == NULL) ||
-         ((int)_knob < 0)   ||
+    if ( (_options == NULL)  ||
+         ((int)_knob < 0)    ||
          ((int)_knob >= D_COMPRESS_KNOB_COUNT) )
     {
         return 0;
@@ -897,9 +897,9 @@ d_internal_compress_pin_defaults(
         const enum dj_compress_knob k = (enum dj_compress_knob)i;
 
         // the generic level, a knob of another codec, or one already set
-        if ( (k == D_COMPRESS_KNOB_LEVEL)     ||
+        if ( (k == D_COMPRESS_KNOB_LEVEL)      ||
              (!d_internal_codec_owns_knob(_codec,
-                                          k)) ||
+                                          k))  ||
              (d_compress_options_knob_get(_work,
                                           k) != D_COMPRESS_KNOB_UNSET) )
         {
@@ -1413,43 +1413,43 @@ d_codec_signature_matches(
             unsigned int header = ((unsigned int)p[0] << 8) |
                                    (unsigned int)p[1];
 
-            return ( ((p[0] & 0x0Fu) == 0x08u) &&
-                     ((p[0] >> 4)    <= 0x07u) &&
+            return ( ((p[0] & 0x0Fu) == 0x08u)  &&
+                     ((p[0] >> 4)    <= 0x07u)  &&
                      ((header % 31u) == 0u) ) ? 1 : 0;
         }
         case D_CODEC_ID_GZIP:
         {
-            return ( (p[0] == 0x1Fu) &&
-                     (p[1] == 0x8Bu) &&
+            return ( (p[0] == 0x1Fu)  &&
+                     (p[1] == 0x8Bu)  &&
                      (p[2] == 0x08u) ) ? 1 : 0;
         }
         case D_CODEC_ID_BZIP2:
         {
-            return ( (p[0] == 'B') &&
-                     (p[1] == 'Z') &&
+            return ( (p[0] == 'B')  &&
+                     (p[1] == 'Z')  &&
                      (p[2] == 'h') ) ? 1 : 0;
         }
         case D_CODEC_ID_XZ:
         {
-            return ( (p[0] == 0xFDu) &&
-                     (p[1] == '7')   &&
-                     (p[2] == 'z')   &&
-                     (p[3] == 'X')   &&
-                     (p[4] == 'Z')   &&
+            return ( (p[0] == 0xFDu)  &&
+                     (p[1] == '7')    &&
+                     (p[2] == 'z')    &&
+                     (p[3] == 'X')    &&
+                     (p[4] == 'Z')    &&
                      (p[5] == 0x00u) ) ? 1 : 0;
         }
         case D_CODEC_ID_ZSTD:
         {
-            return ( (p[0] == 0x28u) &&
-                     (p[1] == 0xB5u) &&
-                     (p[2] == 0x2Fu) &&
+            return ( (p[0] == 0x28u)  &&
+                     (p[1] == 0xB5u)  &&
+                     (p[2] == 0x2Fu)  &&
                      (p[3] == 0xFDu) ) ? 1 : 0;
         }
         case D_CODEC_ID_LZ4:
         {
-            return ( (p[0] == 0x04u) &&
-                     (p[1] == 0x22u) &&
-                     (p[2] == 0x4Du) &&
+            return ( (p[0] == 0x04u)  &&
+                     (p[1] == 0x22u)  &&
+                     (p[2] == 0x4Du)  &&
                      (p[3] == 0x18u) ) ? 1 : 0;
         }
         default:
@@ -1698,10 +1698,10 @@ d_internal_store_compress(
 // D_INTERNAL_COMPRESS_ANY_LEAF
 //   resolved: 1 when a library leaf is compiled, so the helper they share is.
 #define D_INTERNAL_COMPRESS_ANY_LEAF                                          \
-    ( (D_INTERNAL_COMPRESS_ZLIB_LEAF)     ||                                  \
-      (D_INTERNAL_COMPRESS_BZIP2)         ||                                  \
-      (D_INTERNAL_COMPRESS_LZMA)          ||                                  \
-      (D_INTERNAL_COMPRESS_BROTLI_ENCODE) ||                                  \
+    ( (D_INTERNAL_COMPRESS_ZLIB_LEAF)      ||                                 \
+      (D_INTERNAL_COMPRESS_BZIP2)          ||                                 \
+      (D_INTERNAL_COMPRESS_LZMA)           ||                                 \
+      (D_INTERNAL_COMPRESS_BROTLI_ENCODE)  ||                                 \
       (D_INTERNAL_COMPRESS_BROTLI_DECODE) )
 
 #if D_INTERNAL_COMPRESS_ANY_LEAF
@@ -1761,8 +1761,8 @@ d_internal_zlib_window_bits(
                        _options,
                        D_COMPRESS_KNOB_DEFLATE_WINDOW_BITS);
 
-    if ( (bits == D_COMPRESS_KNOB_UNSET) ||
-         (bits < 9)                      ||
+    if ( (bits == D_COMPRESS_KNOB_UNSET)  ||
+         (bits < 9)                       ||
          (bits > 15) )
     {
         bits = 15;
@@ -1858,8 +1858,8 @@ d_internal_gzip_os_byte(
         os = D_INTERNAL_COMPRESS_GZIP_OS;
     }
 
-    if ( (os == D_GZIP_OS_ZLIB) ||
-         (os < 0)               ||
+    if ( (os == D_GZIP_OS_ZLIB)  ||
+         (os < 0)                ||
          (os > 255) )
     {
         return d_internal_zlib_default_os();
@@ -2111,8 +2111,8 @@ d_internal_zlib_compress(
         rc = deflate(&zs,
                      Z_FINISH);
 
-        if ( (rc != Z_OK)         &&
-             (rc != Z_STREAM_END) &&
+        if ( (rc != Z_OK)          &&
+             (rc != Z_STREAM_END)  &&
              (rc != Z_BUF_ERROR) )
         {
             status = D_PACK_STATUS_BACKEND_ERROR;
@@ -2448,8 +2448,8 @@ d_internal_bzip2_compress(
         rc = BZ2_bzCompress(&bz,
                             (left == 0u) ? BZ_FINISH : BZ_RUN);
 
-        if ( (rc != BZ_RUN_OK)    &&
-             (rc != BZ_FINISH_OK) &&
+        if ( (rc != BZ_RUN_OK)     &&
+             (rc != BZ_FINISH_OK)  &&
              (rc != BZ_STREAM_END) )
         {
             status = d_internal_bzip2_status(rc);
@@ -2540,8 +2540,8 @@ d_internal_bzip2_decompress(
         }
 
         // every byte given, nothing more made, and no end: it stops short
-        if ( (bz.avail_in == 0u) &&
-             (left == 0u)        &&
+        if ( (bz.avail_in == 0u)  &&
+             (left == 0u)         &&
              (produced == 0u) )
         {
             status = D_PACK_STATUS_TRUNCATED_INPUT;
@@ -3523,12 +3523,12 @@ d_compress_gzip_to_sink(
     }
 
     if ( ( (_header->name.data == NULL) &&
-           (_header->name.length != 0u) )           ||
+           (_header->name.length != 0u) )            ||
          ( (_header->name.length != 0u) &&
            (memchr(_header->name.data,
                    '\0',
-                   _header->name.length) != NULL) ) ||
-         (_header->os < D_GZIP_OS_ZLIB)             ||
+                   _header->name.length) != NULL) )  ||
+         (_header->os < D_GZIP_OS_ZLIB)              ||
          (_header->os > 255) )
     {
         return D_PACK_STATUS_INVALID_ARGUMENT;

@@ -1609,9 +1609,9 @@ d_nts_la_ordinal_abbrev_i64_with(
 
         // past a numeral form's reach, the fallback
         if ( ( (form == D_NTS_LA_LARGE_VINCULUM) &&
-               (thousands > UINT64_C(3999)) ) ||
+               (thousands > UINT64_C(3999)) )  ||
              ( (form == D_NTS_LA_LARGE_APOSTROPHUS) &&
-               (thousands > UINT64_C(399)) )  ||
+               (thousands > UINT64_C(399)) )   ||
              ( (form == D_NTS_LA_LARGE_REPEAT) &&
                (thousands > (uint64_t)how.m_limit) ) )
         {

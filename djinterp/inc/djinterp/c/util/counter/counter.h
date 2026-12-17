@@ -1253,8 +1253,8 @@ d_internal_counter_at_max64(
         const struct dj_counter_##SFX* _source                                \
     )                                                                         \
     {                                                                         \
-        return ( (_destination != NULL) &&                                    \
-                 (_source != NULL) &&                                         \
+        return ( (_destination != NULL)  &&                                   \
+                 (_source != NULL)       &&                                   \
                  (d_internal_counter_merge##CLASS(&_destination->value,       \
                                                   TYPE,                       \
                                                   &_source->value,            \
@@ -1270,8 +1270,8 @@ d_internal_counter_at_max64(
         const struct dj_counter_##SFX##_bounded* _source                      \
     )                                                                         \
     {                                                                         \
-        return ( (_destination != NULL) &&                                    \
-                 (_source != NULL) &&                                         \
+        return ( (_destination != NULL)  &&                                   \
+                 (_source != NULL)       &&                                   \
                  (d_internal_counter_merge##CLASS(&_destination->value,       \
                                                   TYPE,                       \
                                                   &_source->value,            \
@@ -1415,8 +1415,8 @@ d_internal_counter_at_max64(
             return false;                                                     \
         }                                                                     \
                                                                               \
-        if ( (_lower > _upper) ||                                             \
-             (_initial < _lower) ||                                           \
+        if ( (_lower > _upper)    ||                                          \
+             (_initial < _lower)  ||                                          \
              (_initial > _upper) )                                            \
         {                                                                     \
             _counter->initial   = 0;                                          \
@@ -1478,8 +1478,8 @@ d_internal_counter_at_max64(
         const struct dj_counter_##SFX##_bounded* _source                      \
     )                                                                         \
     {                                                                         \
-        return ( (_destination != NULL) &&                                    \
-                 (_source != NULL) &&                                         \
+        return ( (_destination != NULL)  &&                                   \
+                 (_source != NULL)       &&                                   \
                  (d_internal_counter_merge##CLASS(                            \
                       &_destination->value,                                   \
                       TYPE,                                                   \
@@ -1496,8 +1496,8 @@ d_internal_counter_at_max64(
         const struct dj_counter_##SFX*     _source                            \
     )                                                                         \
     {                                                                         \
-        return ( (_destination != NULL) &&                                    \
-                 (_source != NULL) &&                                         \
+        return ( (_destination != NULL)  &&                                   \
+                 (_source != NULL)       &&                                   \
                  (d_internal_counter_merge##CLASS(                            \
                       &_destination->value,                                   \
                       TYPE,                                                   \

@@ -248,16 +248,16 @@ d_tests_ptr_array_new_from_arr(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "new_from_arr_pointers",
-                      ( (arr->elements[0] == source[0]) &&
-                        (arr->elements[1] == source[1]) &&
+                      ( (arr->elements[0] == source[0])  &&
+                        (arr->elements[1] == source[1])  &&
                         (arr->elements[2] == source[2]) ),
                       "Element pointers should match source pointers");
 
         // verify values through pointers
         result &= D_TEST_CHECK_MSG(_suite,
                                    "new_from_arr_values",
-                                   ( (*(int*)arr->elements[0] == 100) &&
-                                     (*(int*)arr->elements[1] == 200) &&
+                                   ( (*(int*)arr->elements[0] == 100)  &&
+                                     (*(int*)arr->elements[1] == 200)  &&
                                      (*(int*)arr->elements[2] == 300) ),
                                    "Values through pointers should be correct");
 
@@ -336,18 +336,18 @@ d_tests_ptr_array_new_from_args(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "new_from_args_pointers",
-                      ( (arr->elements[0] == &values[0]) &&
-                        (arr->elements[1] == &values[1]) &&
-                        (arr->elements[2] == &values[2]) &&
+                      ( (arr->elements[0] == &values[0])  &&
+                        (arr->elements[1] == &values[1])  &&
+                        (arr->elements[2] == &values[2])  &&
                         (arr->elements[3] == &values[3]) ),
                       "Element pointers should match argument pointers");
 
         // verify values
         result &= D_TEST_CHECK_MSG(_suite,
                                    "new_from_args_values",
-                                   ( (*(int*)arr->elements[0] == 10) &&
-                                     (*(int*)arr->elements[1] == 20) &&
-                                     (*(int*)arr->elements[2] == 30) &&
+                                   ( (*(int*)arr->elements[0] == 10)  &&
+                                     (*(int*)arr->elements[1] == 20)  &&
+                                     (*(int*)arr->elements[2] == 30)  &&
                                      (*(int*)arr->elements[3] == 40) ),
                                    "Values should be correct");
 
@@ -423,8 +423,8 @@ d_tests_ptr_array_new_copy(
             result &= D_TEST_CHECK_MSG(
                           _suite,
                           "new_copy_pointers",
-                          ( (copy->elements[0] == original->elements[0]) &&
-                            (copy->elements[1] == original->elements[1]) &&
+                          ( (copy->elements[0] == original->elements[0])  &&
+                            (copy->elements[1] == original->elements[1])  &&
                             (copy->elements[2] == original->elements[2]) ),
                           "Copy should have same element pointers");
 
@@ -553,10 +553,10 @@ d_tests_ptr_array_new_merge(
             result &= D_TEST_CHECK_MSG(
                           _suite,
                           "new_merge_order",
-                          ( (merged->elements[0] == &values1[0]) &&
-                            (merged->elements[1] == &values1[1]) &&
-                            (merged->elements[2] == &values2[0]) &&
-                            (merged->elements[3] == &values2[1]) &&
+                          ( (merged->elements[0] == &values1[0])  &&
+                            (merged->elements[1] == &values1[1])  &&
+                            (merged->elements[2] == &values2[0])  &&
+                            (merged->elements[3] == &values2[1])  &&
                             (merged->elements[4] == &values2[2]) ),
                           "Merged elements should be in correct order");
 
@@ -672,8 +672,8 @@ d_tests_ptr_array_new_slice(
             result &= D_TEST_CHECK_MSG(
                           _suite,
                           "new_slice_positive_elements",
-                          ( (slice->elements[0] == &values[2]) &&
-                            (slice->elements[1] == &values[3]) &&
+                          ( (slice->elements[0] == &values[2])  &&
+                            (slice->elements[1] == &values[3])  &&
                             (slice->elements[2] == &values[4]) ),
                           "Slice should contain elements from index 2 onwards");
 
@@ -801,8 +801,8 @@ d_tests_ptr_array_new_slice_through(
 
             result &= D_TEST_CHECK_MSG(_suite,
                                        "new_slice_range_positive_elements",
-                                       ( (slice->elements[0] == &values[1]) &&
-                                         (slice->elements[1] == &values[2]) &&
+                                       ( (slice->elements[0] == &values[1])  &&
+                                         (slice->elements[1] == &values[2])  &&
                                          (slice->elements[2] == &values[3]) ),
                                        "Slice should contain elements 1-3");
 
@@ -828,8 +828,8 @@ d_tests_ptr_array_new_slice_through(
 
             result &= D_TEST_CHECK_MSG(_suite,
                                        "new_slice_range_negative_elements",
-                                       ( (slice->elements[0] == &values[2]) &&
-                                         (slice->elements[1] == &values[3]) &&
+                                       ( (slice->elements[0] == &values[2])  &&
+                                         (slice->elements[1] == &values[3])  &&
                                          (slice->elements[2] == &values[4]) ),
                                        "Slice should contain last 3 elements");
 

@@ -34,29 +34,29 @@ d_tests_commonmark_text_decoded(void)
                                            text,
                                            strlen(text)));
     const struct dj_parse_commonmark_event* e = &run.events[2];
-    D_TEST_REQUIRE( (e->node == (uint8_t)D_PARSE_COMMONMARK_NODE_TEXT)   &&
-                    (e->size == 11u)                                     &&
+    D_TEST_REQUIRE( (e->node == (uint8_t)D_PARSE_COMMONMARK_NODE_TEXT)    &&
+                    (e->size == 11u)                                      &&
                     (memcmp(e->text,
                             "*a & AB \xC2\xA9 ",
-                            11u) == 0)                                   &&
-                    ((e->flags & D_PARSE_COMMONMARK_FLAG_DECODED) != 0u) &&
-                    (e->span.offset == 0u)                               &&
+                            11u) == 0)                                    &&
+                    ((e->flags & D_PARSE_COMMONMARK_FLAG_DECODED) != 0u)  &&
+                    (e->span.offset == 0u)                                &&
                     (e->span.length == 29u) );
     e = d_tests_commonmark_find(&run,
                                 D_PARSE_COMMONMARK_NODE_CODE);
-    D_TEST_REQUIRE( (e != NULL)          &&
-                    (e->size == 5u)      &&
+    D_TEST_REQUIRE( (e != NULL)      &&
+                    (e->size == 5u)  &&
                     (memcmp(e->text,
                             "&amp;",
                             5u) == 0) );
     e = d_tests_commonmark_find(&run,
                                 D_PARSE_COMMONMARK_NODE_LINK);
-    D_TEST_REQUIRE( (e != NULL)          &&
-                    (e->size == 4u)      &&
+    D_TEST_REQUIRE( (e != NULL)           &&
+                    (e->size == 4u)       &&
                     (memcmp(e->text,
                             "/a&b",
-                            4u) == 0)    &&
-                    (e->info_size == 2u) &&
+                            4u) == 0)     &&
+                    (e->info_size == 2u)  &&
                     (memcmp(e->info,
                             "t\"",
                             2u) == 0) );
@@ -91,21 +91,21 @@ d_tests_commonmark_text_replaced(void)
                     (memcmp(run.events[5].text,
                             "c\xEF\xBF\xBD" "d \xEF\xBF\xBD",
                             9u) == 0) );
-    D_TEST_REQUIRE( (run.reader.warnings == 2u) &&
-                    (run.reader.errors == 0u)   &&
+    D_TEST_REQUIRE( (run.reader.warnings == 2u)  &&
+                    (run.reader.errors == 0u)    &&
                     (run.sink.count == 2u) );
     const struct dj_parse_diagnostic* d = d_parse_diag_at(&run.sink,
                                                           0u);
-    D_TEST_REQUIRE( (d != NULL)                                             &&
-                    (d->domain == (uint16_t)D_PARSE_DIAG_DOMAIN_COMMONMARK) &&
-                    (d->code == (uint16_t)D_PARSE_COMMONMARK_DIAG_NUL)      &&
-                    (d->span.line == 1u)                                    &&
+    D_TEST_REQUIRE( (d != NULL)                                              &&
+                    (d->domain == (uint16_t)D_PARSE_DIAG_DOMAIN_COMMONMARK)  &&
+                    (d->code == (uint16_t)D_PARSE_COMMONMARK_DIAG_NUL)       &&
+                    (d->span.line == 1u)                                     &&
                     (d->span.column == 2u) );
     d = d_parse_diag_at(&run.sink,
                         1u);
-    D_TEST_REQUIRE( (d != NULL)                                         &&
-                    (d->code == (uint16_t)D_PARSE_COMMONMARK_DIAG_UTF8) &&
-                    (d->span.line == 3u)                                &&
+    D_TEST_REQUIRE( (d != NULL)                                          &&
+                    (d->code == (uint16_t)D_PARSE_COMMONMARK_DIAG_UTF8)  &&
+                    (d->span.line == 3u)                                 &&
                     (d->span.column == 2u) );
     d_tests_commonmark_close(&run);
 

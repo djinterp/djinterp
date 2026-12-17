@@ -132,9 +132,9 @@ d_tests_codec_encodes(
                                   _flags,
                                   text,
                                   sizeof(text),
-                                  &length) == D_NET_CODEC_OK) &&
+                                  &length) == D_NET_CODEC_OK)  &&
              (strcmp(text,
-                     _expected) == 0)                         &&
+                     _expected) == 0)                          &&
              (length == strlen(_expected)) );
 }
 
@@ -175,11 +175,11 @@ d_tests_codec_base64_known(
             D_TESTS_NET_ASSERT(( (d_tests_codec_decodes(padded,
                                                         D_NET_BASE64_STANDARD,
                                                         D_NET_CODEC_OK,
-                                                        plain)) &&
+                                                        plain))  &&
                                  (d_tests_codec_decodes(unpadded,
                                                         D_NET_BASE64_UNPADDED,
                                                         D_NET_CODEC_OK,
-                                                        plain)) &&
+                                                        plain))  &&
                                  (d_tests_codec_decodes(padded,
                                                         D_NET_BASE64_UNPADDED,
                                                         D_NET_CODEC_OK,
@@ -270,11 +270,11 @@ d_tests_codec_base64_canonical(
     result = D_TESTS_NET_ASSERT(( (d_tests_codec_decodes("Zh==",
                                                          D_NET_BASE64_STANDARD,
                                                          D_NET_CODEC_OK,
-                                                         "f"))  &&
+                                                         "f"))   &&
                                   (d_tests_codec_decodes("Zm9=",
                                                          D_NET_BASE64_STANDARD,
                                                          D_NET_CODEC_OK,
-                                                         "fo")) &&
+                                                         "fo"))  &&
                                   (d_tests_codec_decodes("Zm+=",
                                                          D_NET_BASE64_STANDARD,
                                                          D_NET_CODEC_OK,
@@ -286,19 +286,19 @@ d_tests_codec_base64_canonical(
                  ( (d_tests_codec_decodes("Zh==",
                                           CANONICAL,
                                           D_NET_CODEC_ERROR_MALFORMED,
-                                          ""))   &&
+                                          ""))    &&
                    (d_tests_codec_decodes("Zm9=",
                                           CANONICAL,
                                           D_NET_CODEC_ERROR_MALFORMED,
-                                          ""))   &&
+                                          ""))    &&
                    (d_tests_codec_decodes("Zm+=",
                                           CANONICAL,
                                           D_NET_CODEC_ERROR_MALFORMED,
-                                          ""))   &&
+                                          ""))    &&
                    (d_tests_codec_decodes("Zm8=",
                                           CANONICAL,
                                           D_NET_CODEC_OK,
-                                          "fo")) &&
+                                          "fo"))  &&
                    (d_tests_codec_decodes("Zg",
                                           CANONICAL | D_NET_BASE64_UNPADDED,
                                           D_NET_CODEC_OK,
@@ -330,11 +330,11 @@ d_tests_codec_base64_blanks(
     result = D_TESTS_NET_ASSERT(( (d_tests_codec_decodes(" Zm9v\r\n\tYmFy\n",
                                                          BLANKS,
                                                          D_NET_CODEC_OK,
-                                                         "foobar")) &&
+                                                         "foobar"))  &&
                                   (d_tests_codec_decodes("Zm9vYg=\r\n=",
                                                          BLANKS,
                                                          D_NET_CODEC_OK,
-                                                         "foob"))   &&
+                                                         "foob"))    &&
                                   (d_tests_codec_decodes("\r\n",
                                                          BLANKS,
                                                          D_NET_CODEC_OK,
@@ -346,11 +346,11 @@ d_tests_codec_base64_blanks(
                  ( (d_tests_codec_decodes("Zm9v\vYmFy",
                                           BLANKS,
                                           D_NET_CODEC_ERROR_MALFORMED,
-                                          "")) &&
+                                          ""))  &&
                    (d_tests_codec_decodes("Zm9v\nYmFy",
                                           D_NET_BASE64_STANDARD,
                                           D_NET_CODEC_ERROR_MALFORMED,
-                                          "")) &&
+                                          ""))  &&
                    (d_tests_codec_decodes("Zm9v Zg=",
                                           BLANKS,
                                           D_NET_CODEC_ERROR_MALFORMED,
@@ -389,13 +389,13 @@ d_tests_codec_alphabets_agree(
                                   _flags) == (int)sextet) && all;
     }
 
-    return ( (all)                                 &&
+    return ( (all)                                  &&
              (d_net_base64_digit(63u,
-                                 _flags) == _last) &&
+                                 _flags) == _last)  &&
              (d_net_base64_digit(64u,
-                                 _flags) == '\0')  &&
+                                 _flags) == '\0')   &&
              (d_net_base64_value('=',
-                                 _flags) == -1)    &&
+                                 _flags) == -1)     &&
              (d_net_base64_value('\0',
                                  _flags) == -1) );
 }
@@ -429,18 +429,18 @@ d_tests_codec_base64_modified(
     result =
         D_TESTS_NET_ASSERT(( (d_tests_codec_encodes("\xff\xff",
                                                     D_NET_BASE64_STANDARD,
-                                                    "//8="))     &&
+                                                    "//8="))      &&
                              (d_tests_codec_encodes("\xff\xff",
                                                     MODIFIED,
-                                                    ",,8="))     &&
+                                                    ",,8="))      &&
                              (d_tests_codec_decodes(",,8=",
                                                     MODIFIED,
                                                     D_NET_CODEC_OK,
-                                                    "\xff\xff")) &&
+                                                    "\xff\xff"))  &&
                              (d_tests_codec_decodes("//8=",
                                                     MODIFIED,
                                                     D_NET_CODEC_ERROR_MALFORMED,
-                                                    ""))         &&
+                                                    ""))          &&
                              (d_tests_codec_decodes(",,8=",
                                                     D_NET_BASE64_STANDARD,
                                                     D_NET_CODEC_ERROR_MALFORMED,
@@ -525,16 +525,16 @@ d_tests_codec_too_small(
                                   _out,
                                   8,
                                   &length) ==
-              D_NET_CODEC_ERROR_BUFFER_TOO_SMALL) &&
-             (length == 8)                        &&
-             (_out[0] == '\0')                    &&
+              D_NET_CODEC_ERROR_BUFFER_TOO_SMALL)  &&
+             (length == 8)                         &&
+             (_out[0] == '\0')                     &&
              (d_net_base64_decode(text,
                                   0u,
                                   _out,
                                   5,
                                   &size) ==
-              D_NET_CODEC_ERROR_BUFFER_TOO_SMALL) &&
-             (size == 6)                          &&
+              D_NET_CODEC_ERROR_BUFFER_TOO_SMALL)  &&
+             (size == 6)                           &&
              (strcmp(_out + 1,
                      "ntouched") == 0) );
 }
@@ -563,19 +563,19 @@ d_tests_codec_refusals(void)
                                   out,
                                   sizeof(out),
                                   NULL) ==
-              D_NET_CODEC_ERROR_INVALID_ARGUMENT) &&
+              D_NET_CODEC_ERROR_INVALID_ARGUMENT)  &&
              (d_net_base64_decode(text,
                                   0u,
                                   NULL,
                                   sizeof(out),
                                   &size) ==
-              D_NET_CODEC_ERROR_INVALID_ARGUMENT) &&
+              D_NET_CODEC_ERROR_INVALID_ARGUMENT)  &&
              (d_net_base64_decode(text,
                                   0u,
                                   out,
                                   sizeof(out),
                                   NULL) ==
-              D_NET_CODEC_ERROR_INVALID_ARGUMENT) &&
+              D_NET_CODEC_ERROR_INVALID_ARGUMENT)  &&
              (d_net_base64_decode(missing,
                                   0u,
                                   out,
@@ -679,8 +679,8 @@ d_tests_codec_round_trips(
                                   _flags | D_NET_BASE64_CANONICAL,
                                   back,
                                   sizeof(back),
-                                  &size) == D_NET_CODEC_OK) &&
-             (size == _size)                                &&
+                                  &size) == D_NET_CODEC_OK)  &&
+             (size == _size)                                 &&
              (memcmp(back,
                      _data,
                      _size) == 0) );

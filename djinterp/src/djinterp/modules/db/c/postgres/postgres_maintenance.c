@@ -122,8 +122,8 @@ int d_postgres_vacuum(
     };
 
     // parameter validation
-    if ( (!_db)                                                     ||
-         (!d_internal_postgres_upkeep_ok(_schema, _table))           ||
+    if ( (!_db)                                             ||
+         (!d_internal_postgres_upkeep_ok(_schema, _table))  ||
          ((_flags & ~(D_POSTGRES_FULL | D_POSTGRES_ANALYZE)) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -169,9 +169,9 @@ int d_postgres_reindex(
 )
 {
     // parameter validation
-    if ( (!_db)                                       ||
-         (!d_internal_postgres_schema_ok(_schema))    ||
-         (!d_internal_postgres_name_ok(_table))       ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_table))     ||
          ((_flags & ~D_POSTGRES_CONCURRENTLY) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -230,9 +230,9 @@ int d_postgres_table_size(
         d_internal_postgres_quoting(_db);
 
     // parameter validation
-    if ( (!_db)                                    ||
-         (!d_internal_postgres_schema_ok(_schema)) ||
-         (!d_internal_postgres_name_ok(_table))    ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_table))     ||
          (!_bytes) )
     {
         return D_DB_INVALID_ARGUMENT;

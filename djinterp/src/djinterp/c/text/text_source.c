@@ -307,8 +307,8 @@ d_text_source_line(
 )
 {
     // parameter validation first
-    if ( (!_source)    ||
-         (_line == 0u) ||
+    if ( (!_source)     ||
+         (_line == 0u)  ||
          (_line > _source->lines) )
     {
         return false;

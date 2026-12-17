@@ -122,9 +122,9 @@ TABLE OF CONTENTS
 
 // 2.1    Ranges
 //------------------------------------------------------------------------------
-#if ( (D_CFG_DESC_OF < 0) || (D_CFG_DESC_OF > 1)                 ||         \
-      (D_CFG_DESC_OF_MEMORY < 0) || (D_CFG_DESC_OF_MEMORY > 1)   ||         \
-      (D_CFG_DESC_OF_FILESYS < 0) || (D_CFG_DESC_OF_FILESYS > 1) ||         \
+#if ( (D_CFG_DESC_OF < 0) || (D_CFG_DESC_OF > 1)                  ||        \
+      (D_CFG_DESC_OF_MEMORY < 0) || (D_CFG_DESC_OF_MEMORY > 1)    ||        \
+      (D_CFG_DESC_OF_FILESYS < 0) || (D_CFG_DESC_OF_FILESYS > 1)  ||        \
       (D_CFG_DESC_OF_TEST < 0) || (D_CFG_DESC_OF_TEST > 1) )
     #error "D_CFG_DESC_OF and each D_CFG_DESC_OF_<MODULE> are 0 or 1"
 #endif

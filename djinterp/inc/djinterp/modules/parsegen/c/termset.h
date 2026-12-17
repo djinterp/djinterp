@@ -188,9 +188,9 @@ d_parsegen_termset_test(
 )
 {
     // an id past the width is no member
-    if ( (!_set)                 ||
-         (!_set->words)          ||
-         (_id >= _set->width)    )
+    if ( (!_set)               ||
+         (!_set->words)        ||
+         (_id >= _set->width)  )
     {
         return 0;
     }
@@ -212,9 +212,9 @@ d_parsegen_termset_add(
     uint32_t                    _id
 )
 {
-    if ( (!_set)                 ||
-         (!_set->words)          ||
-         (_id >= _set->width)    )
+    if ( (!_set)               ||
+         (!_set->words)        ||
+         (_id >= _set->width)  )
     {
         return 0;
     }

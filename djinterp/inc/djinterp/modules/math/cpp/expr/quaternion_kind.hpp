@@ -254,8 +254,8 @@ NS_INTERNAL
         const dj_math_value& _x
     )
     {
-        return ( (_x.kind == D_MATH_VALUE_BOXED) &&
-                 (_x.type != D_NULLPTR) &&
+        return ( (_x.kind == D_MATH_VALUE_BOXED)  &&
+                 (_x.type != D_NULLPTR)           &&
                  (_x.type->rank == expr_quaternion_rank) );
     }
 
@@ -386,9 +386,9 @@ NS_INTERNAL
                     break;
             }
 
-            return ( ( (box.w.is_exact()) &&
-                       (box.x.is_exact()) &&
-                       (box.y.is_exact()) &&
+            return ( ( (box.w.is_exact())  &&
+                       (box.x.is_exact())  &&
+                       (box.y.is_exact())  &&
                        (box.z.is_exact()) ) ? D_MATH_VALUE_NONE
                                             : D_MATH_VALUE_BOXED );
         }
@@ -579,10 +579,10 @@ NS_INTERNAL
         }
 
         // exact, with no jm or km part: the complex number, or the real one
-        if ( (type == D_MATH_VALUE_NONE) &&
+        if ( (type == D_MATH_VALUE_NONE)  &&
              (d_math_value_cmp(_y.c_value(),
                                d_math_value_from_int(0)) ==
-                  D_MATH_VALUE_EQUAL) &&
+                  D_MATH_VALUE_EQUAL)     &&
              (d_math_value_cmp(_z.c_value(),
                                d_math_value_from_int(0)) ==
                   D_MATH_VALUE_EQUAL) )
@@ -1064,9 +1064,9 @@ NS_INTERNAL
         const expr_quaternion_operand<Type>& _b
     )
     {
-        return ( (_a.q.m_w == _b.q.m_w) &&
-                 (_a.q.m_x == _b.q.m_x) &&
-                 (_a.q.m_y == _b.q.m_y) &&
+        return ( (_a.q.m_w == _b.q.m_w)  &&
+                 (_a.q.m_x == _b.q.m_x)  &&
+                 (_a.q.m_y == _b.q.m_y)  &&
                  (_a.q.m_z == _b.q.m_z) );
     }
 
@@ -1242,11 +1242,11 @@ NS_INTERNAL
         // by a real number: each part over it; an exact 0 a pole
         if (_b.held == 1)
         {
-            if ( (_a.w.is_exact()) &&
-                 (_a.x.is_exact()) &&
-                 (_a.y.is_exact()) &&
-                 (_a.z.is_exact()) &&
-                 (_b.w.is_exact()) &&
+            if ( (_a.w.is_exact())  &&
+                 (_a.x.is_exact())  &&
+                 (_a.y.is_exact())  &&
+                 (_a.z.is_exact())  &&
+                 (_b.w.is_exact())  &&
                  (d_math_value_cmp(_b.w.c_value(),
                                    d_math_value_from_int(0)) ==
                       D_MATH_VALUE_EQUAL) )
@@ -1396,11 +1396,11 @@ NS_INTERNAL
 
         // part by part
         if ( (d_math_value_cmp(a.w.c_value(),
-                               b.w.c_value()) == D_MATH_VALUE_EQUAL) &&
+                               b.w.c_value()) == D_MATH_VALUE_EQUAL)  &&
              (d_math_value_cmp(a.x.c_value(),
-                               b.x.c_value()) == D_MATH_VALUE_EQUAL) &&
+                               b.x.c_value()) == D_MATH_VALUE_EQUAL)  &&
              (d_math_value_cmp(a.y.c_value(),
-                               b.y.c_value()) == D_MATH_VALUE_EQUAL) &&
+                               b.y.c_value()) == D_MATH_VALUE_EQUAL)  &&
              (d_math_value_cmp(a.z.c_value(),
                                b.z.c_value()) == D_MATH_VALUE_EQUAL) )
         {
@@ -1430,9 +1430,9 @@ NS_INTERNAL
 
         // a part past w, or a NaN for one: no real number
         if ( (d_math_value_cmp(parts.x.c_value(), zero) !=
-                  D_MATH_VALUE_EQUAL) ||
+                  D_MATH_VALUE_EQUAL)  ||
              (d_math_value_cmp(parts.y.c_value(), zero) !=
-                  D_MATH_VALUE_EQUAL) ||
+                  D_MATH_VALUE_EQUAL)  ||
              (d_math_value_cmp(parts.z.c_value(), zero) !=
                   D_MATH_VALUE_EQUAL) )
         {
@@ -1557,10 +1557,10 @@ NS_INTERNAL
     {
         const expr_quaternion_box& box = expr_quaternion_box_of(_x);
 
-        return ( (box.storage == expr_quaternion_storage::values) &&
-                 (box.w.is_exact()) &&
-                 (box.x.is_exact()) &&
-                 (box.y.is_exact()) &&
+        return ( (box.storage == expr_quaternion_storage::values)  &&
+                 (box.w.is_exact())                                &&
+                 (box.x.is_exact())                                &&
+                 (box.y.is_exact())                                &&
                  (box.z.is_exact()) );
     }
 

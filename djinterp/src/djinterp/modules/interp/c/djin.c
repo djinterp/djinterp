@@ -73,8 +73,8 @@ d_internal_djin_is_word(
 )
 {
     // a lowercase letter first
-    if ( (!_text)         ||
-         (_text[0] < 'a') ||
+    if ( (!_text)          ||
+         (_text[0] < 'a')  ||
          (_text[0] > 'z') )
     {
         return false;
@@ -85,9 +85,9 @@ d_internal_djin_is_word(
     {
         // anything else
         if ( (!( (*at >= 'a') &&
-                 (*at <= 'z') )) &&
+                 (*at <= 'z') ))  &&
              (!( (*at >= '0') &&
-                 (*at <= '9') )) &&
+                 (*at <= '9') ))  &&
              (*at != _extra) )
         {
             return false;
@@ -110,10 +110,10 @@ d_internal_djin_is_line(
     const char* _text
 )
 {
-    return ( (_text)            &&
-             (_text[0] != '\0') &&
+    return ( (_text)             &&
+             (_text[0] != '\0')  &&
              (!strchr(_text,
-                      '\n'))    &&
+                      '\n'))     &&
              (!strchr(_text,
                       '\r')) );
 }
@@ -173,10 +173,10 @@ d_internal_djin_commands_valid(
         const struct dj_djin_command* const command = &_djin->commands[i];
 
         // its record, its name, its summary and its blocks
-        if ( (command->size < (uint32_t)sizeof(struct dj_djin_command)) ||
+        if ( (command->size < (uint32_t)sizeof(struct dj_djin_command))  ||
              (!d_internal_djin_is_word(command->name,
-                                       '-'))                            ||
-             (!d_internal_djin_is_line(command->summary))               ||
+                                       '-'))                             ||
+             (!d_internal_djin_is_line(command->summary))                ||
              (!d_internal_djin_blocks_valid(command)) )
         {
             return false;
@@ -211,13 +211,13 @@ d_internal_djin_record_valid(
     const struct dj_djin* _djin
 )
 {
-    return ( (_djin->abi == D_DJIN_ABI)                        &&
-             (_djin->size >= (uint32_t)sizeof(struct dj_djin)) &&
+    return ( (_djin->abi == D_DJIN_ABI)                         &&
+             (_djin->size >= (uint32_t)sizeof(struct dj_djin))  &&
              (d_internal_djin_is_word(_djin->name,
-                                      '_'))                    &&
-             (d_internal_djin_is_line(_djin->version))         &&
-             (d_internal_djin_is_line(_djin->summary))         &&
-             (d_internal_djin_commands_valid(_djin))           &&
+                                      '_'))                     &&
+             (d_internal_djin_is_line(_djin->version))          &&
+             (d_internal_djin_is_line(_djin->summary))          &&
+             (d_internal_djin_commands_valid(_djin))            &&
              ( (!_djin->settings) ||
                ( (_djin->settings->name) &&
                  (strcmp(_djin->settings->name,
@@ -354,8 +354,8 @@ d_djin_register(
 )
 {
     // parameter validation, and the record in shape
-    if ( (!_set)  ||
-         (!_djin) ||
+    if ( (!_set)   ||
+         (!_djin)  ||
          (!d_internal_djin_record_valid(_djin)) )
     {
         return D_DJIN_STATUS_INVALID;
@@ -665,8 +665,8 @@ d_internal_djin_mark_cut(
 )
 {
     // cut short, with room for the mark
-    if ( (_full >= 0)                 &&
-         ((size_t)_full >= _capacity) &&
+    if ( (_full >= 0)                  &&
+         ((size_t)_full >= _capacity)  &&
          (_capacity > 4) )
     {
         memcpy(_buffer + _capacity - 4,
@@ -1093,11 +1093,11 @@ d_djin_write_list(
         if ( (!d_internal_djin_cell(_sink,
                                     djin->name,
                                     name_width,
-                                    false)) ||
+                                    false))  ||
              (!d_internal_djin_cell(_sink,
                                     djin->version,
                                     version_width,
-                                    false)) ||
+                                    false))  ||
              (!d_internal_djin_cell(_sink,
                                     djin->summary,
                                     0,
@@ -1131,11 +1131,11 @@ d_djin_write_list(
         if ( (!d_internal_djin_cell(_sink,
                                     frame->name,
                                     name_width,
-                                    false)) ||
+                                    false))  ||
              (!d_internal_djin_cell(_sink,
                                     "-",
                                     version_width,
-                                    false)) ||
+                                    false))  ||
              (!d_internal_djin_cell(_sink,
                                     "settings only",
                                     0,
@@ -1223,14 +1223,14 @@ d_internal_djin_write_commands(
         // its name, padded, its summary, and the blocks it takes
         if ( (!d_internal_djin_put(_sink,
                                    "  ",
-                                   2))                    ||
+                                   2))                ||
              (!d_internal_djin_cell(_sink,
                                     command->name,
                                     width,
-                                    false))               ||
+                                    false))           ||
              (!d_internal_djin_put(_sink,
                                    summary,
-                                   strlen(summary)))      ||
+                                   strlen(summary)))  ||
              (!d_internal_djin_cell(_sink,
                                     d_internal_djin_block_words(command),
                                     0,
@@ -1263,20 +1263,20 @@ d_djin_write_description(
     if ( (!d_internal_djin_cell(_sink,
                                 _djin->name,
                                 0,
-                                false))           ||
+                                false))            ||
          (!d_internal_djin_cell(_sink,
                                 _djin->version,
                                 0,
-                                true))            ||
+                                true))             ||
          (!d_internal_djin_put(_sink,
                                "  ",
-                               2))                ||
+                               2))                 ||
          (!d_internal_djin_cell(_sink,
                                 _djin->summary,
                                 0,
-                                true))            ||
+                                true))             ||
          (!d_internal_djin_write_commands(_djin,
-                                          _sink)) ||
+                                          _sink))  ||
          ( (_djin->settings) &&
            (!d_internal_djin_write_settings(_djin->settings,
                                             _sink)) ) )
@@ -1308,10 +1308,10 @@ d_djin_write_frame(
     if ( (!d_internal_djin_cell(_sink,
                                 _frame->name,
                                 0,
-                                true)) ||
+                                true))  ||
          (!d_internal_djin_put(_sink,
                                "  settings only\n",
-                               16))    ||
+                               16))     ||
          (!d_internal_djin_write_settings(_frame,
                                           _sink)) )
     {

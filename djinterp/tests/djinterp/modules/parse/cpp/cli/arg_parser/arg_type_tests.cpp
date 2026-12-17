@@ -3083,8 +3083,8 @@ int meters_convert(
     (void)_context;
 
     // one value, of a number and `m`
-    if ( (_count != 1u)                                      ||
-         (_values[0].length < 2u)                            ||
+    if ( (_count != 1u)            ||
+         (_values[0].length < 2u)  ||
          (_values[0].data[_values[0].length - 1u] != 'm') )
     {
         return D_ARG_ERROR_CONVERSION;

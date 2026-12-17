@@ -231,7 +231,7 @@ TABLE OF CONTENTS
 // by the compiler itself: clang's own TARGET_OS_* values, which an SDK's
 // <TargetConditionals.h> defers to, have no visionOS before clang 19, and
 // there only __is_target_os(xros) says it (decision 43 of the register).
-#if ( (defined(TARGET_OS_VISION)) &&                                           \
+#if ( defined(TARGET_OS_VISION) &&                                             \
       (TARGET_OS_VISION) )
     #define D_INTERNAL_ENV_APPLE_VISION 1
 #elif defined(__is_target_os)
@@ -254,17 +254,17 @@ TABLE OF CONTENTS
 //   feature: detect if building for macOS. The fallbacks, for SDKs without
 // TARGET_OS_OSX, leave visionOS out: it has TARGET_OS_IPHONE 0 where the
 // compiler predates it.
-#if ( (defined(TARGET_OS_OSX)) &&                                              \
+#if ( defined(TARGET_OS_OSX) &&                                                \
       (TARGET_OS_OSX) )
     #define D_ENV_APPLE_IS_MACOS        1
-#elif ( (defined(__APPLE__))           &&                                      \
-        (!defined(TARGET_OS_IPHONE))   &&                                      \
+#elif ( defined(__APPLE__)          &&                                         \
+        !defined(TARGET_OS_IPHONE)  &&                                         \
         (!D_INTERNAL_ENV_APPLE_VISION) )
     // fallback for older SDKs
     #define D_ENV_APPLE_IS_MACOS        1
-#elif ( (defined(__APPLE__))           &&                                      \
-        (defined(TARGET_OS_IPHONE))    &&                                      \
-        (!TARGET_OS_IPHONE)            &&                                      \
+#elif ( defined(__APPLE__)         &&                                          \
+        defined(TARGET_OS_IPHONE)  &&                                          \
+        (!TARGET_OS_IPHONE)        &&                                          \
         (!D_INTERNAL_ENV_APPLE_VISION) )
     #define D_ENV_APPLE_IS_MACOS        1
 #else
@@ -274,14 +274,14 @@ TABLE OF CONTENTS
 // 1.1.3
 // D_ENV_APPLE_IS_IOS
 //   feature: detect if building for iOS/iPadOS.
-#if ( (defined(TARGET_OS_IOS)) &&                                              \
+#if ( defined(TARGET_OS_IOS) &&                                                \
       (TARGET_OS_IOS) )
     #define D_ENV_APPLE_IS_IOS          1
-#elif ( (!defined(TARGET_OS_IOS))                      &&                      \
-        (defined(TARGET_OS_IPHONE))                    &&                      \
-        (TARGET_OS_IPHONE)                             &&                      \
-        (!(defined(TARGET_OS_TV) && TARGET_OS_TV))     &&                      \
-        (!(defined(TARGET_OS_WATCH) && TARGET_OS_WATCH)) &&                    \
+#elif ( !defined(TARGET_OS_IOS)                           &&                   \
+        defined(TARGET_OS_IPHONE)                         &&                   \
+        (TARGET_OS_IPHONE)                                &&                   \
+        (!(defined(TARGET_OS_TV) && TARGET_OS_TV))        &&                   \
+        (!(defined(TARGET_OS_WATCH) && TARGET_OS_WATCH))  &&                   \
         (!D_INTERNAL_ENV_APPLE_VISION) )
     // fallback for SDKs without TARGET_OS_IOS: an iPhone-family target that
     // is not tvOS, watchOS or visionOS (decision 43 of the register)
@@ -293,7 +293,7 @@ TABLE OF CONTENTS
 // 1.1.4
 // D_ENV_APPLE_IS_TVOS
 //   feature: detect if building for tvOS.
-#if ( (defined(TARGET_OS_TV)) &&                                               \
+#if ( defined(TARGET_OS_TV) &&                                                 \
       (TARGET_OS_TV) )
     #define D_ENV_APPLE_IS_TVOS         1
 #else
@@ -303,7 +303,7 @@ TABLE OF CONTENTS
 // 1.1.5
 // D_ENV_APPLE_IS_WATCHOS
 //   feature: detect if building for watchOS.
-#if ( (defined(TARGET_OS_WATCH)) &&                                            \
+#if ( defined(TARGET_OS_WATCH) &&                                              \
       (TARGET_OS_WATCH) )
     #define D_ENV_APPLE_IS_WATCHOS      1
 #else
@@ -323,7 +323,7 @@ TABLE OF CONTENTS
 // 1.1.7
 // D_ENV_APPLE_IS_MACCATALYST
 //   feature: detect if building as Mac Catalyst (iPad app on macOS).
-#if ( (defined(TARGET_OS_MACCATALYST)) &&                                      \
+#if ( defined(TARGET_OS_MACCATALYST) &&                                        \
       (TARGET_OS_MACCATALYST) )
     #define D_ENV_APPLE_IS_MACCATALYST  1
 #else
@@ -333,10 +333,10 @@ TABLE OF CONTENTS
 // 1.1.8
 // D_ENV_APPLE_IS_SIMULATOR
 //   feature: detect if building for the simulator (not device).
-#if ( (defined(TARGET_OS_SIMULATOR)) &&                                        \
+#if ( defined(TARGET_OS_SIMULATOR) &&                                          \
       (TARGET_OS_SIMULATOR) )
     #define D_ENV_APPLE_IS_SIMULATOR    1
-#elif ( (defined(TARGET_IPHONE_SIMULATOR)) &&                                  \
+#elif ( defined(TARGET_IPHONE_SIMULATOR) &&                                    \
         (TARGET_IPHONE_SIMULATOR) )
     // older SDK macro
     #define D_ENV_APPLE_IS_SIMULATOR    1
@@ -650,8 +650,8 @@ TABLE OF CONTENTS
 // D_ENV_APPLE_IS_APPLE_CLANG
 //   feature: detect if the compiler is Apple Clang (distinct from
 // upstream LLVM Clang). Apple Clang uses its own version numbering.
-#if ( (defined(__apple_build_version__)) ||                                    \
-      (defined(D_ENV_COMPILER_APPLE_CLANG)) )
+#if ( defined(__apple_build_version__) ||                                      \
+      defined(D_ENV_COMPILER_APPLE_CLANG) )
     #define D_ENV_APPLE_IS_APPLE_CLANG  1
 #else
     #define D_ENV_APPLE_IS_APPLE_CLANG  0
@@ -703,8 +703,8 @@ TABLE OF CONTENTS
 // 3.3.1
 // D_ENV_APPLE_HAS_OBJC
 //   feature: detect if compiling in Objective-C or Objective-C++ mode.
-#if ( (defined(__OBJC__)) ||                                                   \
-      (defined(__OBJC2__)) )
+#if ( defined(__OBJC__) ||                                                     \
+      defined(__OBJC2__) )
     #define D_ENV_APPLE_HAS_OBJC        1
 #else
     #define D_ENV_APPLE_HAS_OBJC        0
@@ -742,8 +742,8 @@ TABLE OF CONTENTS
 // D_ENV_APPLE_HAS_SWIFT_BRIDGING
 //   feature: detect if Swift-to-C/ObjC bridging is being used.
 // SWIFT_PACKAGE is defined by SPM; SWIFT_MODULE_NAME by Xcode builds.
-#if ( (defined(SWIFT_PACKAGE)) ||                                              \
-      (defined(SWIFT_MODULE_NAME)) )
+#if ( defined(SWIFT_PACKAGE) ||                                                \
+      defined(SWIFT_MODULE_NAME) )
     #define D_ENV_APPLE_HAS_SWIFT_BRIDGING 1
 #else
     #define D_ENV_APPLE_HAS_SWIFT_BRIDGING 0
@@ -798,9 +798,9 @@ TABLE OF CONTENTS
 // 4.1.4
 // D_ENV_APPLE_HAS_COREDATA
 //   feature: detect if CoreData.framework is available.
-#if ( (D_ENV_APPLE_IS_MACOS) ||                                                \
-      (D_ENV_APPLE_IS_IOS)   ||                                                \
-      (D_ENV_APPLE_IS_TVOS)  ||                                                \
+#if ( (D_ENV_APPLE_IS_MACOS)  ||                                               \
+      (D_ENV_APPLE_IS_IOS)    ||                                               \
+      (D_ENV_APPLE_IS_TVOS)   ||                                               \
       (D_ENV_APPLE_IS_WATCHOS) )
     #define D_ENV_APPLE_HAS_COREDATA    1
 #else
@@ -848,8 +848,8 @@ TABLE OF CONTENTS
 // (macOS 10.15+, iOS 13+).
 #if D_ENV_MACOS_SDK_AT_LEAST(D_ENV_MACOS_VER_10_15)
     #define D_ENV_APPLE_HAS_CRYPTOKIT   1
-#elif ( (D_ENV_APPLE_IS_IOS)  ||                                               \
-        (D_ENV_APPLE_IS_TVOS) ||                                               \
+#elif ( (D_ENV_APPLE_IS_IOS)   ||                                              \
+        (D_ENV_APPLE_IS_TVOS)  ||                                              \
         (D_ENV_APPLE_IS_WATCHOS) )
     #define D_ENV_APPLE_HAS_CRYPTOKIT   1
 #else
@@ -902,8 +902,8 @@ TABLE OF CONTENTS
 // 4.3.3
 // D_ENV_APPLE_HAS_MULTIPEER
 //   feature: detect if MultipeerConnectivity.framework is available.
-#if ( (D_ENV_APPLE_IS_MACOS) ||                                                \
-      (D_ENV_APPLE_IS_IOS)   ||                                                \
+#if ( (D_ENV_APPLE_IS_MACOS)  ||                                               \
+      (D_ENV_APPLE_IS_IOS)    ||                                               \
       (D_ENV_APPLE_IS_TVOS) )
     #define D_ENV_APPLE_HAS_MULTIPEER   1
 #else
@@ -918,8 +918,8 @@ TABLE OF CONTENTS
 // (macOS 10.11+, iOS 8+).
 #if D_ENV_MACOS_SDK_AT_LEAST(D_ENV_MACOS_VER_10_11)
     #define D_ENV_APPLE_HAS_METAL       1
-#elif ( (D_ENV_APPLE_IS_IOS)  ||                                               \
-        (D_ENV_APPLE_IS_TVOS) ||                                               \
+#elif ( (D_ENV_APPLE_IS_IOS)   ||                                              \
+        (D_ENV_APPLE_IS_TVOS)  ||                                              \
         (D_ENV_APPLE_IS_VISIONOS) )
     #define D_ENV_APPLE_HAS_METAL       1
 #else
@@ -947,8 +947,8 @@ TABLE OF CONTENTS
 // 4.4.4
 // D_ENV_APPLE_HAS_COREIMAGE
 //   feature: detect if CoreImage.framework is available.
-#if ( (D_ENV_APPLE_IS_MACOS) ||                                                \
-      (D_ENV_APPLE_IS_IOS)   ||                                                \
+#if ( (D_ENV_APPLE_IS_MACOS)  ||                                               \
+      (D_ENV_APPLE_IS_IOS)    ||                                               \
       (D_ENV_APPLE_IS_TVOS) )
     #define D_ENV_APPLE_HAS_COREIMAGE   1
 #else
@@ -959,8 +959,8 @@ TABLE OF CONTENTS
 // D_ENV_APPLE_HAS_COREANIMATION
 //   feature: detect if CoreAnimation (QuartzCore.framework) is
 // available.
-#if ( (D_ENV_APPLE_IS_MACOS) ||                                                \
-      (D_ENV_APPLE_IS_IOS)   ||                                                \
+#if ( (D_ENV_APPLE_IS_MACOS)  ||                                               \
+      (D_ENV_APPLE_IS_IOS)    ||                                               \
       (D_ENV_APPLE_IS_TVOS) )
     #define D_ENV_APPLE_HAS_COREANIMATION 1
 #else
@@ -970,9 +970,9 @@ TABLE OF CONTENTS
 // 4.4.6
 // D_ENV_APPLE_HAS_COREAUDIO
 //   feature: detect if CoreAudio.framework is available.
-#if ( (D_ENV_APPLE_IS_MACOS) ||                                                \
-      (D_ENV_APPLE_IS_IOS)   ||                                                \
-      (D_ENV_APPLE_IS_TVOS)  ||                                                \
+#if ( (D_ENV_APPLE_IS_MACOS)  ||                                               \
+      (D_ENV_APPLE_IS_IOS)    ||                                               \
+      (D_ENV_APPLE_IS_TVOS)   ||                                               \
       (D_ENV_APPLE_IS_WATCHOS) )
     #define D_ENV_APPLE_HAS_COREAUDIO   1
 #else
@@ -982,10 +982,10 @@ TABLE OF CONTENTS
 // 4.4.7
 // D_ENV_APPLE_HAS_AVFOUNDATION
 //   feature: detect if AVFoundation.framework is available.
-#if ( (D_ENV_APPLE_IS_MACOS)   ||                                              \
-      (D_ENV_APPLE_IS_IOS)     ||                                              \
-      (D_ENV_APPLE_IS_TVOS)    ||                                              \
-      (D_ENV_APPLE_IS_WATCHOS) ||                                              \
+#if ( (D_ENV_APPLE_IS_MACOS)    ||                                             \
+      (D_ENV_APPLE_IS_IOS)      ||                                             \
+      (D_ENV_APPLE_IS_TVOS)     ||                                             \
+      (D_ENV_APPLE_IS_WATCHOS)  ||                                             \
       (D_ENV_APPLE_IS_VISIONOS) )
     #define D_ENV_APPLE_HAS_AVFOUNDATION 1
 #else
@@ -1020,7 +1020,7 @@ TABLE OF CONTENTS
 // MoltenVK translates Vulkan to Metal. not an Apple framework, but
 // commonly used.
 #if ( (D_ENV_APPLE_HAS_METAL) &&                                               \
-      (defined(VK_USE_PLATFORM_METAL_EXT)) )
+      defined(VK_USE_PLATFORM_METAL_EXT) )
     #define D_ENV_APPLE_HAS_VULKAN      1
 #else
     #define D_ENV_APPLE_HAS_VULKAN      0
@@ -1042,9 +1042,9 @@ TABLE OF CONTENTS
 // D_ENV_APPLE_HAS_UIKIT
 //   feature: detect if UIKit.framework (iOS/tvOS/Catalyst UI) is
 // available.
-#if ( (D_ENV_APPLE_IS_IOS)         ||                                          \
-      (D_ENV_APPLE_IS_TVOS)        ||                                          \
-      (D_ENV_APPLE_IS_MACCATALYST) ||                                          \
+#if ( (D_ENV_APPLE_IS_IOS)          ||                                         \
+      (D_ENV_APPLE_IS_TVOS)         ||                                         \
+      (D_ENV_APPLE_IS_MACCATALYST)  ||                                         \
       (D_ENV_APPLE_IS_VISIONOS) )
     #define D_ENV_APPLE_HAS_UIKIT       1
 #else
@@ -1057,9 +1057,9 @@ TABLE OF CONTENTS
 // (macOS 10.15+, iOS 13+).
 #if D_ENV_MACOS_SDK_AT_LEAST(D_ENV_MACOS_VER_10_15)
     #define D_ENV_APPLE_HAS_SWIFTUI     1
-#elif ( (D_ENV_APPLE_IS_IOS)     ||                                            \
-        (D_ENV_APPLE_IS_TVOS)    ||                                            \
-        (D_ENV_APPLE_IS_WATCHOS) ||                                            \
+#elif ( (D_ENV_APPLE_IS_IOS)      ||                                           \
+        (D_ENV_APPLE_IS_TVOS)     ||                                           \
+        (D_ENV_APPLE_IS_WATCHOS)  ||                                           \
         (D_ENV_APPLE_IS_VISIONOS) )
     #define D_ENV_APPLE_HAS_SWIFTUI     1
 #else
@@ -1229,8 +1229,8 @@ TABLE OF CONTENTS
 // 6.1.1
 // D_ENV_APPLE_IS_ARM64
 //   feature: detect if building for Apple Silicon (ARM64).
-#if ( (defined(__arm64__)) ||                                                  \
-      (defined(__aarch64__)) )
+#if ( defined(__arm64__) ||                                                    \
+      defined(__aarch64__) )
     #define D_ENV_APPLE_IS_ARM64        1
 #else
     #define D_ENV_APPLE_IS_ARM64        0
@@ -1239,8 +1239,8 @@ TABLE OF CONTENTS
 // 6.1.2
 // D_ENV_APPLE_IS_X86_64
 //   feature: detect if building for Intel x86-64.
-#if ( (defined(__x86_64__)) ||                                                 \
-      (defined(__x86_64)) )
+#if ( defined(__x86_64__) ||                                                   \
+      defined(__x86_64) )
     #define D_ENV_APPLE_IS_X86_64       1
 #else
     #define D_ENV_APPLE_IS_X86_64       0
@@ -1316,9 +1316,9 @@ TABLE OF CONTENTS
 // iOS 10+).
 #if D_ENV_MACOS_AT_LEAST(D_ENV_MACOS_VER_10_12)
     #define D_ENV_APPLE_HAS_GETENTROPY  1
-#elif ( (D_ENV_APPLE_IS_IOS)     ||                                            \
-        (D_ENV_APPLE_IS_TVOS)    ||                                            \
-        (D_ENV_APPLE_IS_WATCHOS) ||                                            \
+#elif ( (D_ENV_APPLE_IS_IOS)      ||                                           \
+        (D_ENV_APPLE_IS_TVOS)     ||                                           \
+        (D_ENV_APPLE_IS_WATCHOS)  ||                                           \
         (D_ENV_APPLE_IS_VISIONOS) )
     #define D_ENV_APPLE_HAS_GETENTROPY  1
 #elif ( (D_ENV_APPLE_IS_MACOS) &&                                              \
@@ -1400,9 +1400,9 @@ TABLE OF CONTENTS
 // APFS became default in macOS 10.13 / iOS 10.3.
 #if D_ENV_MACOS_AT_LEAST(D_ENV_MACOS_VER_10_13)
     #define D_ENV_APPLE_HAS_APFS        1
-#elif ( (D_ENV_APPLE_IS_IOS)     ||                                            \
-        (D_ENV_APPLE_IS_TVOS)    ||                                            \
-        (D_ENV_APPLE_IS_WATCHOS) ||                                            \
+#elif ( (D_ENV_APPLE_IS_IOS)      ||                                           \
+        (D_ENV_APPLE_IS_TVOS)     ||                                           \
+        (D_ENV_APPLE_IS_WATCHOS)  ||                                           \
         (D_ENV_APPLE_IS_VISIONOS) )
     #define D_ENV_APPLE_HAS_APFS        1
 #elif ( (D_ENV_APPLE_IS_MACOS) &&                                              \
@@ -1532,9 +1532,9 @@ d_env_apple_print_info(void);
 //   macro: evaluates to 1 if the platform is a mobile/embedded Apple
 // OS (iOS, tvOS, watchOS, visionOS).
 #define D_ENV_APPLE_IS_MOBILE()                                                \
-    ( (D_ENV_APPLE_IS_IOS)     ||                                              \
-      (D_ENV_APPLE_IS_TVOS)    ||                                              \
-      (D_ENV_APPLE_IS_WATCHOS) ||                                              \
+    ( (D_ENV_APPLE_IS_IOS)      ||                                             \
+      (D_ENV_APPLE_IS_TVOS)     ||                                             \
+      (D_ENV_APPLE_IS_WATCHOS)  ||                                             \
       (D_ENV_APPLE_IS_VISIONOS) )
 
 // 9.1.3
@@ -1542,10 +1542,10 @@ d_env_apple_print_info(void);
 //   macro: evaluates to 1 if the deployment target is a modern Apple
 // OS (macOS 11+ / Apple Silicon era, or any current mobile OS).
 #define D_ENV_APPLE_IS_MODERN()                                                \
-    ( (D_ENV_MACOS_AT_LEAST(D_ENV_MACOS_VER_11)) ||                            \
-      (D_ENV_APPLE_IS_IOS)                       ||                            \
-      (D_ENV_APPLE_IS_TVOS)                      ||                            \
-      (D_ENV_APPLE_IS_WATCHOS)                   ||                            \
+    ( (D_ENV_MACOS_AT_LEAST(D_ENV_MACOS_VER_11))  ||                           \
+      (D_ENV_APPLE_IS_IOS)                        ||                           \
+      (D_ENV_APPLE_IS_TVOS)                       ||                           \
+      (D_ENV_APPLE_IS_WATCHOS)                    ||                           \
       (D_ENV_APPLE_IS_VISIONOS) )
 
 // 9.1.4
@@ -1561,8 +1561,8 @@ d_env_apple_print_info(void);
 //   macro: evaluates to 1 if a GPU API (Metal, OpenGL, or OpenGL ES)
 // is available.
 #define D_ENV_APPLE_HAS_GPU_API()                                              \
-    ( (D_ENV_APPLE_HAS_METAL)  ||                                              \
-      (D_ENV_APPLE_HAS_OPENGL) ||                                              \
+    ( (D_ENV_APPLE_HAS_METAL)   ||                                             \
+      (D_ENV_APPLE_HAS_OPENGL)  ||                                             \
       (D_ENV_APPLE_HAS_OPENGL_ES) )
 
 // 9.1.6
@@ -1570,8 +1570,8 @@ d_env_apple_print_info(void);
 //   macro: evaluates to 1 if macOS hardening features are all expected
 // to be present (SIP + Hardened Runtime + notarization).
 #define D_ENV_MACOS_IS_HARDENED()                                              \
-    ( (D_ENV_MACOS_HAS_SIP)              &&                                    \
-      (D_ENV_MACOS_HAS_HARDENED_RUNTIME) &&                                    \
+    ( (D_ENV_MACOS_HAS_SIP)               &&                                   \
+      (D_ENV_MACOS_HAS_HARDENED_RUNTIME)  &&                                   \
       (D_ENV_MACOS_HAS_NOTARIZATION) )
 
 #endif  // DJINTERP_ENV_OS_ENV_APPLE_H

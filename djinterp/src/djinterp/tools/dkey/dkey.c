@@ -344,8 +344,8 @@ d_dkey_write(
     (void)_secret;
 
     if ( (snprintf(temporary, sizeof(temporary), "%s.new", _path) >=
-          (int)sizeof(temporary)) ||
-         (!d_dkey_wide(_replace ? temporary : _path, wide, 4096)) ||
+          (int)sizeof(temporary))                                  ||
+         (!d_dkey_wide(_replace ? temporary : _path, wide, 4096))  ||
          (!d_dkey_wide(_path, final_wide, 4096)) )
     {
         fprintf(stderr, "dkey: bad path: %s\n", _path);
@@ -364,8 +364,8 @@ d_dkey_write(
         return 0;
     }
 
-    if ( (!WriteFile(handle, _data, (DWORD)_size, &put, NULL)) ||
-         (put != (DWORD)_size) ||
+    if ( (!WriteFile(handle, _data, (DWORD)_size, &put, NULL))  ||
+         (put != (DWORD)_size)                                  ||
          (!FlushFileBuffers(handle)) )
     {
         (void)CloseHandle(handle);
@@ -465,8 +465,8 @@ d_dkey_ask(
                                FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
                                OPEN_EXISTING, 0, NULL);
 
-    if ( (in == INVALID_HANDLE_VALUE) ||
-         (out == INVALID_HANDLE_VALUE) ||
+    if ( (in == INVALID_HANDLE_VALUE)   ||
+         (out == INVALID_HANDLE_VALUE)  ||
          (!GetConsoleMode(in, &d_dkey_console_mode)) )
     {
         if (in != INVALID_HANDLE_VALUE)
@@ -506,9 +506,9 @@ d_dkey_ask(
     (void)CloseHandle(out);
 
     // the line ends with CR LF; without them it did not fit
-    if ( (ok) &&
-         (got >= 2) &&
-         (wide[got - 1] == L'\n') &&
+    if ( (ok)                      &&
+         (got >= 2)                &&
+         (wide[got - 1] == L'\n')  &&
          (wide[got - 2] == L'\r') )
     {
         const int size = WideCharToMultiByte(CP_UTF8, 0, wide, (int)got - 2,
@@ -570,8 +570,8 @@ d_dkey_open(
         return 0;
     }
 
-    if ( (fstat(_file->fd, &info) != 0) ||
-         (!S_ISREG(info.st_mode)) ||
+    if ( (fstat(_file->fd, &info) != 0)  ||
+         (!S_ISREG(info.st_mode))        ||
          (info.st_size < 0) )
     {
         (void)close(_file->fd);
@@ -997,9 +997,9 @@ d_dkey_plain_key(
     const size_t magic = strlen(_magic);
     size_t       i;
 
-    if ( (_length != magic + 1u + 64u + 1u) ||
-         (memcmp(_text, _magic, magic) != 0) ||
-         (_text[magic] != '\n') ||
+    if ( (_length != magic + 1u + 64u + 1u)   ||
+         (memcmp(_text, _magic, magic) != 0)  ||
+         (_text[magic] != '\n')               ||
          (_text[_length - 1u] != '\n') )
     {
         return 0;
@@ -1261,12 +1261,12 @@ d_dkey_kdf(
         return 1;
     }
 
-    if ( (!_args->no_passphrase) &&
-         (text[0] >= '1') &&
-         (text[0] <= '9') &&
+    if ( (!_args->no_passphrase)  &&
+         (text[0] >= '1')         &&
+         (text[0] <= '9')         &&
          ( (text[1] == '\0') ||
-           ( (text[1] >= '0') &&
-             (text[1] <= '9') &&
+           ( (text[1] >= '0')  &&
+             (text[1] <= '9')  &&
              (text[2] == '\0') ) ) )
     {
         *_log2_n = (uint32_t)(text[0] - '0');
@@ -1454,17 +1454,17 @@ d_dkey_kdf_line(
     {
         const size_t start = i;
 
-        while ( (i < _size) &&
-                (_text[i] >= '0') &&
-                (_text[i] <= '9') &&
+        while ( (i < _size)        &&
+                (_text[i] >= '0')  &&
+                (_text[i] <= '9')  &&
                 (i - start < 2u) )
         {
             values[k] = values[k] * 10u + (uint32_t)(_text[i] - '0');
             ++i;
         }
 
-        if ( (i == start) ||
-             ( (_text[start] == '0') ) ||
+        if ( (i == start)               ||
+             ( (_text[start] == '0') )  ||
              ( (k < 2) &&
                ( (i >= _size) ||
                  (_text[i] != ' ') ) ) )
@@ -1482,12 +1482,12 @@ d_dkey_kdf_line(
     *_r      = values[1];
     *_p      = values[2];
 
-    return ( (i == _size) &&
-             (*_log2_n >= 10u) &&
-             (*_log2_n <= 30u) &&
-             (*_r >= 1u) &&
-             (*_r <= 64u) &&
-             (*_p >= 1u) &&
+    return ( (i == _size)       &&
+             (*_log2_n >= 10u)  &&
+             (*_log2_n <= 30u)  &&
+             (*_r >= 1u)        &&
+             (*_r <= 64u)       &&
+             (*_p >= 1u)        &&
              (*_p <= 16u) ) ? 1 : 0;
 }
 
@@ -1556,8 +1556,8 @@ d_dkey_seal(
                     (unsigned)D_CRYPTO_SCRYPT_R, (unsigned)D_CRYPTO_SCRYPT_P,
                     salt_hex, secret_hex);
 
-    if ( (head > 0) &&
-         ((size_t)head < _capacity) &&
+    if ( (head > 0)                  &&
+         ((size_t)head < _capacity)  &&
          (d_crypto_mac(_crypto, D_CRYPTO_ALG_SHA256, derived + 32, 32, _out,
                        (size_t)head, check, sizeof(check)) ==
           D_CRYPTO_STATUS_OK) )
@@ -1630,17 +1630,17 @@ d_dkey_unseal(
                    strlen(D_DKEY_SEALED_MAGIC) + 1u) == 0) );
     at += ok ? strlen(D_DKEY_SEALED_MAGIC) + 1u : 0u;
 
-    ok = ok &&
-         (d_dkey_line(&at, end, "scrypt: ", &value, &size)) &&
-         (d_dkey_kdf_line(value, size, &log2_n, &r, &p)) &&
-         (d_dkey_line(&at, end, "salt: ", &value, &size)) &&
-         (d_dkey_hex32(value, size, salt)) &&
-         (d_dkey_line(&at, end, "secret: ", &value, &size)) &&
+    ok = ok                                                  &&
+         (d_dkey_line(&at, end, "scrypt: ", &value, &size))  &&
+         (d_dkey_kdf_line(value, size, &log2_n, &r, &p))     &&
+         (d_dkey_line(&at, end, "salt: ", &value, &size))    &&
+         (d_dkey_hex32(value, size, salt))                   &&
+         (d_dkey_line(&at, end, "secret: ", &value, &size))  &&
          (d_dkey_hex32(value, size, secret));
     checked = (size_t)(at - _text);
-    ok = ok &&
-         (d_dkey_line(&at, end, "check: ", &value, &size)) &&
-         (d_dkey_hex32(value, size, check)) &&
+    ok = ok                                                  &&
+         (d_dkey_line(&at, end, "check: ", &value, &size))   &&
+         (d_dkey_hex32(value, size, check))                  &&
          (at == end);
 
     if (!ok)
@@ -1782,9 +1782,9 @@ d_dkey_write_secret(
     }
 
     ok = ( (d_dkey_seal(_crypto, _seed, _passphrase, _length, _log2_n, text,
-                        sizeof(text), &length)) &&
+                        sizeof(text), &length))  &&
            (d_dkey_unseal(_crypto, _path, text, length, _passphrase, _length,
-                          again)) &&
+                          again))                &&
            (d_crypto_equal(again, _seed, sizeof(again))) );
     d_crypto_wipe(again, sizeof(again));
 
@@ -2332,9 +2332,9 @@ d_dkey_fields(
 
     memset(_sig, 0, sizeof(*_sig));
 
-    if ( (!d_dkey_field(_sig->name, sizeof(_sig->name), _args->name)) ||
+    if ( (!d_dkey_field(_sig->name, sizeof(_sig->name), _args->name))  ||
          (!d_dkey_field(_sig->version, sizeof(_sig->version),
-                        _args->version)) ||
+                        _args->version))                               ||
          (!d_dkey_field(_sig->platform, sizeof(_sig->platform),
                         _args->platform ? _args->platform
                                         : D_ENV_DYNLOAD_PLATFORM)) )
@@ -2452,8 +2452,8 @@ d_dkey_sign(
     char                  path[4096];
     size_t                length = 0;
 
-    if ( (_args->count != 2) ||
-         (!_args->name) ||
+    if ( (_args->count != 2)  ||
+         (!_args->name)       ||
          (!_args->version) )
     {
         d_dkey_usage(stderr);
@@ -2469,8 +2469,8 @@ d_dkey_sign(
     }
 
     if ( (!d_dkey_hash(_crypto, _args->positional[1], sig.digest,
-                       &sig.size)) ||
-         (!d_dkey_module_size(_args->positional[1], sig.size)) ||
+                       &sig.size))                              ||
+         (!d_dkey_module_size(_args->positional[1], sig.size))  ||
          (!d_dkey_read_secret(_crypto, _args, _args->positional[0], seed)) )
     {
         return D_DKEY_EXIT_FAILED;
@@ -2520,8 +2520,8 @@ d_dkey_prepare(
     char                  path[4096];
     size_t                length = 0;
 
-    if ( (_args->count != 2) ||
-         (!_args->name) ||
+    if ( (_args->count != 2)  ||
+         (!_args->name)       ||
          (!_args->version) )
     {
         d_dkey_usage(stderr);
@@ -2536,9 +2536,9 @@ d_dkey_prepare(
         return D_DKEY_EXIT_USAGE;
     }
 
-    if ( (!d_dkey_read_public(_args->positional[0], sig.key)) ||
+    if ( (!d_dkey_read_public(_args->positional[0], sig.key))  ||
          (!d_dkey_hash(_crypto, _args->positional[1], sig.digest,
-                       &sig.size)) ||
+                       &sig.size))                             ||
          (!d_dkey_module_size(_args->positional[1], sig.size)) )
     {
         return D_DKEY_EXIT_FAILED;
@@ -2612,9 +2612,9 @@ d_dkey_attach(
         return D_DKEY_EXIT_USAGE;
     }
 
-    if ( (!d_dkey_read_public(_args->positional[0], public_key)) ||
+    if ( (!d_dkey_read_public(_args->positional[0], public_key))      ||
          (!d_dkey_read_small(_args->input ? _args->input : input, prepared,
-                             sizeof(prepared), &prepared_length, 0)) ||
+                             sizeof(prepared), &prepared_length, 0))  ||
          (!d_dkey_read_small(_args->positional[2], given, sizeof(given),
                              &given_length, 0)) )
     {
@@ -2675,9 +2675,9 @@ d_dkey_attach(
     }
 
     if ( ( (_args->name) &&
-           (strcmp(_args->name, sig.name) != 0) ) ||
+           (strcmp(_args->name, sig.name) != 0) )        ||
          ( (_args->version) &&
-           (strcmp(_args->version, sig.version) != 0) ) ||
+           (strcmp(_args->version, sig.version) != 0) )  ||
          ( (_args->platform) &&
            (strcmp(_args->platform, sig.platform) != 0) ) )
     {

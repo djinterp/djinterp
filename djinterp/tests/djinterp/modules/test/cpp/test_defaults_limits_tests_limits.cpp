@@ -203,13 +203,13 @@ namespace
         return (_text.find(_piece) != std::string::npos);
     }
 
-#if ( D_TEST_SUITE_HAS_WATCHDOG && (!defined(_WIN32)) )
+#if ( D_TEST_SUITE_HAS_WATCHDOG && !defined(_WIN32) )
     // the child's run, for the watchdog case
     dt::DModuleSpec g_hung;
 #endif  // D_TEST_SUITE_HAS_WATCHDOG && !_WIN32
 }
 
-#if ( D_TEST_SUITE_HAS_WATCHDOG && (!defined(_WIN32)) )
+#if ( D_TEST_SUITE_HAS_WATCHDOG && !defined(_WIN32) )
 #if !defined(_WIN32)
 // the case meets the watchdog in a child process: fork's, so never Windows';
 // said again where check_crt_calls reads it

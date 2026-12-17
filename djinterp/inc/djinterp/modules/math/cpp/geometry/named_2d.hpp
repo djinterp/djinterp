@@ -402,9 +402,9 @@ struct rectangle
         const point_type p_cart = System::to_cartesian(_p);
         const point_type c_cart = System::to_cartesian(m_corner);
 
-        return ( (p_cart[0] >=  c_cart[0]) &&
+        return ( (p_cart[0] >=  c_cart[0])             &&
                  (p_cart[0] <= (c_cart[0] + m_width))  &&
-                 (p_cart[1] >=  c_cart[1]) &&
+                 (p_cart[1] >=  c_cart[1])             &&
                  (p_cart[1] <= (c_cart[1] + m_height)) );
     }
 
@@ -507,9 +507,9 @@ struct square
         const point_type p_cart = System::to_cartesian(_p);
         const point_type c_cart = System::to_cartesian(m_corner);
 
-        return ( (p_cart[0] >=  c_cart[0]) &&
-                 (p_cart[0] <= (c_cart[0] + m_side)) &&
-                 (p_cart[1] >=  c_cart[1]) &&
+        return ( (p_cart[0] >=  c_cart[0])            &&
+                 (p_cart[0] <= (c_cart[0] + m_side))  &&
+                 (p_cart[1] >=  c_cart[1])            &&
                  (p_cart[1] <= (c_cart[1] + m_side)) );
     }
 
@@ -632,11 +632,11 @@ struct triangle
         d3 = (p[0] - a[0]) * (c[1] - a[1]) -
              (c[0] - a[0]) * (p[1] - a[1]);
 
-        has_neg = (d1 < static_cast<value_type>(0)) ||
-                  (d2 < static_cast<value_type>(0)) ||
+        has_neg = (d1 < static_cast<value_type>(0))  ||
+                  (d2 < static_cast<value_type>(0))  ||
                   (d3 < static_cast<value_type>(0));
-        has_pos = (d1 > static_cast<value_type>(0)) ||
-                  (d2 > static_cast<value_type>(0)) ||
+        has_pos = (d1 > static_cast<value_type>(0))  ||
+                  (d2 > static_cast<value_type>(0))  ||
                   (d3 > static_cast<value_type>(0));
 
         // inside iff all three signs agree (or zero)

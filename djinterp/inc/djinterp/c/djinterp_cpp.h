@@ -684,7 +684,7 @@ TABLE OF CONTENTS
 //           D_EXPLICIT_BOOL operator bool() const;
 //       #endif
 //   pre-definable.
-#if ( (!defined(D_EXPLICIT_BOOL)) &&                                          \
+#if ( !defined(D_EXPLICIT_BOOL) &&                                            \
       (D_ENV_LANG_IS_CPP11_OR_HIGHER) )
     #define D_EXPLICIT_BOOL                 explicit
 #endif

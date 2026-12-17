@@ -358,8 +358,8 @@ d_tests_vector_common_init_from_array(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_from_array_zero_count_empty",
-                               ( (elements == NULL) &&
-                                 (count == 0) &&
+                               ( (elements == NULL)  &&
+                                 (count == 0)        &&
                                  (capacity == 0) ),
                                "Zero source_count should produce empty vector");
 
@@ -380,8 +380,8 @@ d_tests_vector_common_init_from_array(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_from_array_null_source_empty",
-                               ( (elements == NULL) &&
-                                 (count == 0) &&
+                               ( (elements == NULL)  &&
+                                 (count == 0)        &&
                                  (capacity == 0) ),
                                "NULL source should produce empty vector");
 
@@ -589,8 +589,8 @@ d_tests_vector_common_init_copy(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_copy_zero_source_count_empty",
-                               ( (elements == NULL) &&
-                                 (count == 0) &&
+                               ( (elements == NULL)  &&
+                                 (count == 0)        &&
                                  (capacity == 0) ),
                                "Zero source_count should produce empty vector");
 
@@ -612,8 +612,8 @@ d_tests_vector_common_init_copy(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_copy_null_source_empty",
-                               ( (elements == NULL) &&
-                                 (count == 0) &&
+                               ( (elements == NULL)  &&
+                                 (count == 0)        &&
                                  (capacity == 0) ),
                                "NULL source should produce empty vector");
 
@@ -802,8 +802,8 @@ d_tests_vector_common_init_fill(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_fill_zero_size_empty",
-                               ( (elements == NULL) &&
-                                 (count == 0) &&
+                               ( (elements == NULL)  &&
+                                 (count == 0)        &&
                                  (capacity == 0) ),
                                "Zero size should produce empty vector");
 
@@ -912,8 +912,8 @@ d_tests_vector_common_init_fill(
 
             for (size_t i = 0; i < 3; i++)
             {
-                if ( (struct_elements[i].a != fill_struct.a) ||
-                     (struct_elements[i].b != fill_struct.b) ||
+                if ( (struct_elements[i].a != fill_struct.a)  ||
+                     (struct_elements[i].b != fill_struct.b)  ||
                      (struct_elements[i].c != fill_struct.c) )
                 {
                     all_match = false;

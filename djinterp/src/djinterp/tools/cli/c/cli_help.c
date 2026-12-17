@@ -211,9 +211,9 @@ d_internal_cli_json_utf8(
                 : 0u;
 
     // no lead byte, too few bytes, or a second byte out of range
-    if ( (size == 0u)     ||
-         (size > _left)   ||
-         (_text[1] < low) ||
+    if ( (size == 0u)      ||
+         (size > _left)    ||
+         (_text[1] < low)  ||
          (_text[1] > high) )
     {
         return 0u;
@@ -468,8 +468,8 @@ d_cli_json_member(
     }
 
     // no object open, or a name already waiting for its value
-    if ( (_json->depth == 0u)               ||
-         (_json->open[_json->depth] != '{') ||
+    if ( (_json->depth == 0u)                ||
+         (_json->open[_json->depth] != '{')  ||
          (_json->named) )
     {
         _json->status = D_ARG_ERROR_BAD_ARGUMENT;
@@ -695,8 +695,8 @@ d_cli_json_finish(
 
     // something left open, or no value at all
     if ( (_json->status == D_ARG_OK) &&
-         ( (_json->depth != 0u) ||
-           (_json->named)       ||
+         ( (_json->depth != 0u)  ||
+           (_json->named)        ||
            (_json->count[0] == 0u) ) )
     {
         _json->status = D_ARG_ERROR_BAD_ARGUMENT;
@@ -772,9 +772,9 @@ d_internal_cli_help_shown_command(
     const struct dj_arg_command* _command
 )
 {
-    return ( (!d_arg_command_is_option_group(_command)) &&
+    return ( (!d_arg_command_is_option_group(_command))  &&
              ( (_command->group == NULL) ||
-               (_command->group[0] != '\0') )           &&
+               (_command->group[0] != '\0') )            &&
              (!d_arg_command_has_flag(_command,
                                       D_ARG_COMMAND_DISABLED)) );
 }
@@ -887,9 +887,9 @@ d_internal_cli_help_value(
 
     // a flag whose long name takes a value after '=' other than false
     for (size_t i = 0u;
-         ( (_option->expected_max == 0)    &&
-           (_option->type_name != NULL)    &&
-           (_option->type_name[0] != '\0') &&
+         ( (_option->expected_max == 0)     &&
+           (_option->type_name != NULL)     &&
+           (_option->type_name[0] != '\0')  &&
            (i < _option->flag_values.count) );
          ++i)
     {
@@ -943,12 +943,12 @@ d_internal_cli_help_standard(
     const struct dj_arg_command* const holder = _option->parent;
 
     return ( ( (holder != NULL) &&
-               ( (_option == holder->help)     ||
-                 (_option == holder->help_all) ||
-                 (_option == holder->version) ) ) ||
-             (_option == _program->quiet)         ||
-             (_option == _program->verbose)       ||
-             (_option == _program->colour_option) ||
+               ( (_option == holder->help)      ||
+                 (_option == holder->help_all)  ||
+                 (_option == holder->version) ) )  ||
+             (_option == _program->quiet)          ||
+             (_option == _program->verbose)        ||
+             (_option == _program->colour_option)  ||
              (_option == _program->colour_alias) );
 }
 
@@ -1145,8 +1145,8 @@ d_internal_cli_help_arguments(
         const struct dj_arg_option* const option = _command->options.items[i];
 
         // only a positional help shows
-        if ( (d_arg_option_is_nonpositional(option)) ||
-             (!d_arg_option_is_positional(option))   ||
+        if ( (d_arg_option_is_nonpositional(option))  ||
+             (!d_arg_option_is_positional(option))    ||
              (!d_internal_cli_help_shown_option(option)) )
         {
             continue;
@@ -1337,8 +1337,8 @@ d_internal_cli_help_prefix(
     _buffer[at]   = '\0';
 
     // no name, a name cut short, or the shared prefix: none
-    if ( (_name == NULL)            ||
-         (at != strlen(_name) + 1u) ||
+    if ( (_name == NULL)             ||
+         (at != strlen(_name) + 1u)  ||
          (strcmp(_buffer,
                  "DJINTERP_") == 0) )
     {
@@ -1467,8 +1467,8 @@ d_internal_cli_help_flags(
         const int64_t bit = _row->names[i].value;
 
         // a single bit, set
-        if ( (bit > 0)                &&
-             ((bit & (bit - 1)) == 0) &&
+        if ( (bit > 0)                 &&
+             ((bit & (bit - 1)) == 0)  &&
              ((_row->integer & bit) == bit) )
         {
             d_cli_json_string(_json,
@@ -1823,8 +1823,8 @@ d_internal_cli_help_each_setting(
 
         // each of its settings
         for (uint32_t k = 0u;
-             ( (frame != NULL)       &&
-               (frame->name != NULL) &&
+             ( (frame != NULL)        &&
+               (frame->name != NULL)  &&
                (k < frame->var_count) );
              ++k)
         {
@@ -2029,8 +2029,8 @@ d_cli_help_json(
 )
 {
     // parameter validation
-    if ( (_program == NULL)         ||
-         (_program->parser == NULL) ||
+    if ( (_program == NULL)          ||
+         (_program->parser == NULL)  ||
          (_out == NULL) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;

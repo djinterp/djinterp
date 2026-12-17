@@ -226,8 +226,8 @@ NS_INTERNAL
 
             case DTestShow::failures_and_skipped:
             {
-                return ( (_status == DTestStatus::failed) ||
-                         (_status == DTestStatus::error)  ||
+                return ( (_status == DTestStatus::failed)  ||
+                         (_status == DTestStatus::error)   ||
                          (_status == DTestStatus::skipped) );
             }
 

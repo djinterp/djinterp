@@ -455,8 +455,8 @@ d_internal_stored(
                                                 16u);
 
     // the length and its complement agree, and the bytes are there
-    if ( (length != (~complement & 0xFFFFu)) ||
-         (d_internal_overrun(_inflate)) ||
+    if ( (length != (~complement & 0xFFFFu))  ||
+         (d_internal_overrun(_inflate))       ||
          (!d_internal_room(_inflate,
                            length)) )
     {
@@ -778,10 +778,10 @@ d_internal_dynamic(
     }
 
     // a block must have an end, and its codes must be sound
-    if ( (lengths[256] == 0u) ||
+    if ( (lengths[256] == 0u)       ||
          (!d_internal_build(&literals,
                             lengths,
-                            nlen)) ||
+                            nlen))  ||
          (!d_internal_build(&distances,
                             &lengths[nlen],
                             ndist)) )
@@ -898,10 +898,10 @@ d_git_inflate(
     inflate.expected = _expected;
 
     // a header: deflate, its window, no dictionary, and its check
-    if ( (_length < 6u)                                          ||
-         ((_stream[0] & 0x0Fu) != 8u)                            ||
-         ((_stream[0] >> 4) > 7u)                                ||
-         ((_stream[1] & 0x20u) != 0u)                            ||
+    if ( (_length < 6u)                ||
+         ((_stream[0] & 0x0Fu) != 8u)  ||
+         ((_stream[0] >> 4) > 7u)      ||
+         ((_stream[1] & 0x20u) != 0u)  ||
          ((((unsigned)_stream[0] << 8) | _stream[1]) % 31u != 0u) )
     {
         return false;
@@ -947,11 +947,11 @@ d_git_inflate(
     _out->length = inflate.out_length;
     _out->used   = (inflate.at + inflate.past) - (inflate.count / 8u);
 
-    return ( (read)                                               &&
-             (room)                                               &&
-             (!d_internal_overrun(&inflate))                       &&
+    return ( (read)                                 &&
+             (room)                                 &&
+             (!d_internal_overrun(&inflate))        &&
              ( (_expected == 0u) ||
-               (inflate.out_length == _expected) )                &&
+               (inflate.out_length == _expected) )  &&
              (adler == d_internal_adler(inflate.out,
                                         inflate.out_length)) );
 }

@@ -139,8 +139,8 @@ d_arg_internal_program_find(
                                                                   &found);
 
     // each longer run of words, until one is a file or the line ends
-    while ( (status == D_ARG_OK) &&
-            (!found)             &&
+    while ( (status == D_ARG_OK)  &&
+            (!found)              &&
             (end != NPOS) )
     {
         end    = d_arg_internal_program_space(_line,
@@ -184,8 +184,8 @@ d_arg_internal_program_unescape(
     // a byte at a time, an escaped quote as the quote
     while (at < _name.length)
     {
-        const bool escaped = ( (_name.data[at] == '\\')       &&
-                               ((at + 1u) < _name.length)     &&
+        const bool escaped = ( (_name.data[at] == '\\')    &&
+                               ((at + 1u) < _name.length)  &&
                                (_name.data[at + 1u] == _key) );
 
         at += (escaped) ? 1u : 0u;
@@ -283,10 +283,10 @@ d_arg_internal_program_name(
 )
 {
     const size_t before = _name->length;
-    const bool   quote  = ( (!_found)                    &&
-                            (_line.length > 0u)          &&
-                            ( (_line.data[0] == '"')  ||
-                              (_line.data[0] == '\'') ||
+    const bool   quote  = ( (!_found)            &&
+                            (_line.length > 0u)  &&
+                            ( (_line.data[0] == '"')   ||
+                              (_line.data[0] == '\'')  ||
                               (_line.data[0] == '`') ) );
     int          status = (quote)
                           ? d_arg_internal_program_quoted(_line,
@@ -332,8 +332,8 @@ d_arg_split_program_name(
 )
 {
     // validate the parameters
-    if ( (!_name)                   ||
-         (!_rest)                   ||
+    if ( (!_name)  ||
+         (!_rest)  ||
          ( (!_line.data) &&
            (_line.length > 0u) ) )
     {
@@ -461,9 +461,9 @@ d_arg_internal_response_text(
     const unsigned char* const mark = (const unsigned char*)_bytes.data;
 
     // UTF-8's mark, skipped
-    if ( (_bytes.length >= 3u) &&
-         (mark[0] == 0xEFu)    &&
-         (mark[1] == 0xBBu)    &&
+    if ( (_bytes.length >= 3u)  &&
+         (mark[0] == 0xEFu)     &&
+         (mark[1] == 0xBBu)     &&
          (mark[2] == 0xBFu) )
     {
         *_text = d_arg_internal_span(_bytes.data + 3u,
@@ -472,11 +472,11 @@ d_arg_internal_response_text(
         return D_ARG_OK;
     }
 
-    const bool little = ( (_bytes.length >= 2u) &&
-                          (mark[0] == 0xFFu)    &&
+    const bool little = ( (_bytes.length >= 2u)  &&
+                          (mark[0] == 0xFFu)     &&
                           (mark[1] == 0xFEu) );
-    const bool big    = ( (_bytes.length >= 2u) &&
-                          (mark[0] == 0xFEu)    &&
+    const bool big    = ( (_bytes.length >= 2u)  &&
+                          (mark[0] == 0xFEu)     &&
                           (mark[1] == 0xFFu) );
 
     // no UTF-16 mark: the bytes as they are
@@ -525,8 +525,8 @@ d_arg_internal_response_words(
 )
 {
     // validate the parameters
-    if ( (!_path)                                  ||
-         (!_words->strings)                        ||
+    if ( (!_path)            ||
+         (!_words->strings)  ||
          (!d_arg_internal_quoting_known(_quoting)) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -783,9 +783,9 @@ d_arg_internal_response_word(
     int                                   _depth
 )
 {
-    const bool file = ( (!_walk->ended)                     &&
-                        (_word.length > 1u)                 &&
-                        (_word.data[0] == '@')              &&
+    const bool file = ( (!_walk->ended)         &&
+                        (_word.length > 1u)     &&
+                        (_word.data[0] == '@')  &&
                         (memchr(_word.data,
                                 '\0',
                                 _word.length) == NULL) );
@@ -1043,9 +1043,9 @@ d_arg_wide_from_utf8(
 )
 {
     // validate the parameters
-    if ( (!_needed)              ||
+    if ( (!_needed)          ||
          ( (!_text) &&
-           (_length > 0u) )      ||
+           (_length > 0u) )  ||
          ( (!_out) &&
            (_capacity > 0u) ) )
     {

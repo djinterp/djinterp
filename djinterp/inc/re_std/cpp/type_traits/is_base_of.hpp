@@ -75,9 +75,9 @@ TABLE OF CONTENTS
         #else
             #define RE_STD_HAS_IS_BASE_OF  0
         #endif
-    #elif ( defined(RE_STD_COMPILER_GCC)   ||                                  \
-            defined(RE_STD_COMPILER_CLANG) ||                                  \
-            defined(RE_STD_COMPILER_MSVC)  ||                                  \
+    #elif ( defined(RE_STD_COMPILER_GCC)    ||                                 \
+            defined(RE_STD_COMPILER_CLANG)  ||                                 \
+            defined(RE_STD_COMPILER_MSVC)   ||                                 \
             defined(RE_STD_COMPILER_INTEL) )
         #define RE_STD_HAS_IS_BASE_OF      1
     #else
@@ -145,8 +145,8 @@ template<typename Base,
          typename Derived>
 struct is_base_of
     : integral_constant<bool,
-        ( is_class<typename remove_cv<Base>::type>::value    &&
-          is_class<typename remove_cv<Derived>::type>::value &&
+        ( is_class<typename remove_cv<Base>::type>::value     &&
+          is_class<typename remove_cv<Derived>::type>::value  &&
           ( is_same<typename remove_cv<Base>::type,
                     typename remove_cv<Derived>::type>::value ||
             internal::is_base_of_probe_<

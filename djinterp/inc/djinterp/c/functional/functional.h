@@ -1475,8 +1475,8 @@ TABLE OF CONTENTS
         void*       _context                                                   \
     )                                                                          \
     {                                                                          \
-        if ( (!_input)  ||                                                     \
-             (!_output) ||                                                     \
+        if ( (!_input)   ||                                                    \
+             (!_output)  ||                                                    \
              (!_context) )                                                     \
         {                                                                      \
             return false;                                                      \
@@ -1501,8 +1501,8 @@ TABLE OF CONTENTS
         void*       _context                                                   \
     )                                                                          \
     {                                                                          \
-        if ( (!_input)  ||                                                     \
-             (!_output) ||                                                     \
+        if ( (!_input)   ||                                                    \
+             (!_output)  ||                                                    \
              (!_context) )                                                     \
         {                                                                      \
             return false;                                                      \
@@ -1527,8 +1527,8 @@ TABLE OF CONTENTS
         void*       _context                                                   \
     )                                                                          \
     {                                                                          \
-        if ( (!_input)  ||                                                     \
-             (!_output) ||                                                     \
+        if ( (!_input)   ||                                                    \
+             (!_output)  ||                                                    \
              (!_context) )                                                     \
         {                                                                      \
             return false;                                                      \
@@ -1553,8 +1553,8 @@ TABLE OF CONTENTS
         void*       _context                                                   \
     )                                                                          \
     {                                                                          \
-        if ( (!_input)  ||                                                     \
-             (!_output) ||                                                     \
+        if ( (!_input)   ||                                                    \
+             (!_output)  ||                                                    \
              (!_context) )                                                     \
         {                                                                      \
             return false;                                                      \
@@ -1882,8 +1882,8 @@ struct dj_acc_mean_state
         void*       _context                                                   \
     )                                                                          \
     {                                                                          \
-        return ( (predicate1)(_element, _context) &&                           \
-                 (predicate2)(_element, _context) &&                           \
+        return ( (predicate1)(_element, _context)  &&                          \
+                 (predicate2)(_element, _context)  &&                          \
                  (predicate3)(_element, _context) );                           \
     }
 
@@ -1901,8 +1901,8 @@ struct dj_acc_mean_state
         void*       _context                                                   \
     )                                                                          \
     {                                                                          \
-        return ( (predicate1)(_element, _context) ||                           \
-                 (predicate2)(_element, _context) ||                           \
+        return ( (predicate1)(_element, _context)  ||                          \
+                 (predicate2)(_element, _context)  ||                          \
                  (predicate3)(_element, _context) );                           \
     }
 
@@ -2554,8 +2554,8 @@ d_functional_last_index_of(
     {                                                                          \
         type _intermediate;                                                    \
                                                                                \
-        return ( (_input)  &&                                                  \
-                 (_output) &&                                                  \
+        return ( (_input)   &&                                                 \
+                 (_output)  &&                                                 \
                  ((first)(_input, &_intermediate, _context)) )                 \
         ? (second)(&_intermediate,                                             \
                     _output,                                                   \
@@ -2583,9 +2583,9 @@ d_functional_last_index_of(
         type _tmp1;                                                            \
         type _tmp2;                                                            \
                                                                                \
-        return ( (_input)  &&                                                  \
-                 (_output) &&                                                  \
-                 ( (first)(_input, &_tmp1, _context)) &&                       \
+        return ( (_input)                              &&                      \
+                 (_output)                             &&                      \
+                 ( (first)(_input, &_tmp1, _context))  &&                      \
                    (second)(&_tmp1, &_tmp2, _context)) )                       \
         ? (third)(&_tmp2,                                                      \
                   _output,                                                     \

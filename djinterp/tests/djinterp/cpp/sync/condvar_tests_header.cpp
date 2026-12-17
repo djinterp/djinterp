@@ -61,9 +61,9 @@ tests_header_is_idempotent
 bool tests_header_is_idempotent()
 {
     const bool intact =
-        ( (sizeof(DPortableOnce) > 0)                             &&
-          (sizeof(DPortableCondvar<DNullLockPolicy>) > 0)         &&
-          (sizeof(DPortableCondvar<DExclusiveLockPolicy>) > 0)    &&
+        ( (sizeof(DPortableOnce) > 0)                           &&
+          (sizeof(DPortableCondvar<DNullLockPolicy>) > 0)       &&
+          (sizeof(DPortableCondvar<DExclusiveLockPolicy>) > 0)  &&
           (sizeof(internal::DNoOpCondvar) > 0) );
 
     return intact;
@@ -137,13 +137,13 @@ bool tests_header_pulls_its_dependencies()
 
     // and the policies really are nameable from here
     const bool policies_are_nameable =
-        ( (sizeof(DNullLockPolicy) > 0)      &&
-          (sizeof(DExclusiveLockPolicy) > 0) &&
+        ( (sizeof(DNullLockPolicy) > 0)       &&
+          (sizeof(DExclusiveLockPolicy) > 0)  &&
           (sizeof(DTimedLockPolicy) > 0) );
 
-    return ( has_cpp_core        &&
-             has_c_core          &&
-             has_lock_policy     &&
+    return ( has_cpp_core     &&
+             has_c_core       &&
+             has_lock_policy  &&
              policies_are_nameable );
 }
 
@@ -165,11 +165,11 @@ bool tests_header_provides_the_std_facilities()
     typedef std::unique_lock<std::mutex> exclusive_lock;
 
     const bool nameable =
-        ( (sizeof(std::condition_variable) > 0)     &&
-          (sizeof(std::condition_variable_any) > 0) &&
-          (sizeof(std::mutex) > 0)                  &&
-          (sizeof(std::timed_mutex) > 0)            &&
-          (sizeof(std::once_flag) > 0)              &&
+        ( (sizeof(std::condition_variable) > 0)      &&
+          (sizeof(std::condition_variable_any) > 0)  &&
+          (sizeof(std::mutex) > 0)                   &&
+          (sizeof(std::timed_mutex) > 0)             &&
+          (sizeof(std::once_flag) > 0)               &&
           (sizeof(exclusive_lock) > 0) );
 
     const bool cv_status_is_an_enum =
@@ -179,8 +179,8 @@ bool tests_header_provides_the_std_facilities()
     const bool chrono_is_here =
         (std::chrono::milliseconds(2) > std::chrono::milliseconds(1));
 
-    return ( nameable            &&
-             cv_status_is_an_enum &&
+    return ( nameable              &&
+             cv_status_is_an_enum  &&
              chrono_is_here );
 }
 
@@ -197,11 +197,11 @@ tests_header_defines_no_stray_macros
 */
 bool tests_header_defines_no_stray_macros()
 {
-#if ( defined(d_thread_yield)       || \
-      defined(hardware_concurrency) || \
-      defined(DPortableOnce)        || \
-      defined(DPortableCondvar)     || \
-      defined(DNoOpCondvar)         || \
+#if ( defined(d_thread_yield)        || \
+      defined(hardware_concurrency)  || \
+      defined(DPortableOnce)         || \
+      defined(DPortableCondvar)      || \
+      defined(DNoOpCondvar)          || \
       defined(condvar_selector) )
     const bool names_are_not_macros = false;
 #else

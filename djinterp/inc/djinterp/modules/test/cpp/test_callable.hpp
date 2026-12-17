@@ -230,8 +230,8 @@ public:
         DTestCallableId _id
     ) const D_NOEXCEPT
     {
-        return ( (_id != k_no_callable)              &&
-                 (m_index_of(_id) < m_thunks.size()) &&
+        return ( (_id != k_no_callable)               &&
+                 (m_index_of(_id) < m_thunks.size())  &&
                  (static_cast<bool>(m_thunks[m_index_of(_id)])) );
     }
 

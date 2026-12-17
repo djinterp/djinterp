@@ -202,8 +202,8 @@ NS_INTERNAL
     {
         dj_math_imax whole = 0;
 
-        return ( (_value.is_exact()) &&
-                 (_value.to(whole)) &&
+        return ( (_value.is_exact())  &&
+                 (_value.to(whole))   &&
                  (whole == _whole) );
     }
 
@@ -366,8 +366,8 @@ NS_INTERNAL
         // are many
         for (std::size_t i = 0; ( (square) && (i < operands.size()) ); ++i)
         {
-            const bool row = ( (kind == expr_op_kind::matrix) &&
-                               (expr_is_application(operands[i])) &&
+            const bool row = ( (kind == expr_op_kind::matrix)      &&
+                               (expr_is_application(operands[i]))  &&
                                (expr_op_of(operands[i]).kind ==
                                     expr_op_kind::row) );
             const std::vector<expr_term> elements =
@@ -506,8 +506,8 @@ NS_INTERNAL
     )
     {
         // a power, of two operands
-        if ( (!expr_is_application(_term)) ||
-             (expr_op_of(_term).kind != expr_op_kind::pow) ||
+        if ( (!expr_is_application(_term))                  ||
+             (expr_op_of(_term).kind != expr_op_kind::pow)  ||
              (expr_operands_of(_term).size() != 2) )
         {
             return _term;
@@ -518,8 +518,8 @@ NS_INTERNAL
         value           number;
 
         // x ^ 1, of no matrix or a square one
-        if ( (expr_exact_number(exponent, number)) &&
-             (expr_is_exactly(number, 1)) &&
+        if ( (expr_exact_number(exponent, number))  &&
+             (expr_is_exactly(number, 1))           &&
              ( (!expr_holds_matrix(base)) ||
                (expr_square_matrix(base)) ) )
         {
@@ -527,16 +527,16 @@ NS_INTERNAL
         }
 
         // x ^ 0
-        if ( (expr_exact_number(exponent, number)) &&
-             (expr_is_exactly(number, 0)) &&
+        if ( (expr_exact_number(exponent, number))  &&
+             (expr_is_exactly(number, 0))           &&
              (expr_well_formed(base)) )
         {
             return expr_number(value(1));
         }
 
         // 1 ^ x
-        if ( (expr_exact_number(base, number)) &&
-             (expr_is_exactly(number, 1)) &&
+        if ( (expr_exact_number(base, number))  &&
+             (expr_is_exactly(number, 1))       &&
              (expr_well_formed(exponent)) )
         {
             return expr_number(value(1));
@@ -857,8 +857,8 @@ NS_INTERNAL
 
             for (std::size_t k = 0; ( (k < _b.size()) && (!matched) ); ++k)
             {
-                if ( (!taken[k]) &&
-                     (!matrix_b[k]) &&
+                if ( (!taken[k])     &&
+                     (!matrix_b[k])  &&
                      (expr_same_factor(_a[i],
                                        _b[k])) )
                 {

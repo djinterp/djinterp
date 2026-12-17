@@ -179,8 +179,8 @@ TABLE OF CONTENTS
 #endif  // D_CFG_ENV_DB2_PLATFORM
 
 // validation: the switch must name one of its three values
-#if ( (D_CFG_ENV_DB2_PLATFORM != D_CFG_ENV_DB2_PLATFORM_LUW) &&                \
-      (D_CFG_ENV_DB2_PLATFORM != D_CFG_ENV_DB2_PLATFORM_ZOS) &&                \
+#if ( (D_CFG_ENV_DB2_PLATFORM != D_CFG_ENV_DB2_PLATFORM_LUW)  &&               \
+      (D_CFG_ENV_DB2_PLATFORM != D_CFG_ENV_DB2_PLATFORM_ZOS)  &&               \
       (D_CFG_ENV_DB2_PLATFORM != D_CFG_ENV_DB2_PLATFORM_ISERIES) )
     #error "D_CFG_ENV_DB2_PLATFORM must be one of its _PLATFORM_* values"
 #endif

@@ -130,8 +130,8 @@ d_internal_math_fmod_pure_f(
     }
 
     // an infinite x, or y zero: NaN
-    if ( (_x > FLT_MAX)  ||
-         (_x < -FLT_MAX) ||
+    if ( (_x > FLT_MAX)   ||
+         (_x < -FLT_MAX)  ||
          (_y == (float)0) )
     {
         return d_internal_math_nan_f();
@@ -252,8 +252,8 @@ d_internal_math_remainder_pure_f(
     }
 
     // an infinite x, or y zero: NaN
-    if ( (_x > FLT_MAX)  ||
-         (_x < -FLT_MAX) ||
+    if ( (_x > FLT_MAX)   ||
+         (_x < -FLT_MAX)  ||
          (_y == (float)0) )
     {
         return d_internal_math_nan_f();
@@ -388,8 +388,8 @@ d_internal_math_remquo_pure_f(
     {
         result = _y;
     }
-    else if ( (_x > FLT_MAX)  ||
-              (_x < -FLT_MAX) ||
+    else if ( (_x > FLT_MAX)   ||
+              (_x < -FLT_MAX)  ||
               (_y == (float)0) )
     {
         result = d_internal_math_nan_f();
@@ -564,8 +564,8 @@ d_internal_math_fmod_pure_dbl(
     }
 
     // an infinite x, or y zero: NaN
-    if ( (_x > DBL_MAX)  ||
-         (_x < -DBL_MAX) ||
+    if ( (_x > DBL_MAX)   ||
+         (_x < -DBL_MAX)  ||
          (_y == (double)0) )
     {
         return d_internal_math_nan_dbl();
@@ -686,8 +686,8 @@ d_internal_math_remainder_pure_dbl(
     }
 
     // an infinite x, or y zero: NaN
-    if ( (_x > DBL_MAX)  ||
-         (_x < -DBL_MAX) ||
+    if ( (_x > DBL_MAX)   ||
+         (_x < -DBL_MAX)  ||
          (_y == (double)0) )
     {
         return d_internal_math_nan_dbl();
@@ -822,8 +822,8 @@ d_internal_math_remquo_pure_dbl(
     {
         result = _y;
     }
-    else if ( (_x > DBL_MAX)  ||
-              (_x < -DBL_MAX) ||
+    else if ( (_x > DBL_MAX)   ||
+              (_x < -DBL_MAX)  ||
               (_y == (double)0) )
     {
         result = d_internal_math_nan_dbl();
@@ -998,8 +998,8 @@ d_internal_math_fmod_pure_ldbl(
     }
 
     // an infinite x, or y zero: NaN
-    if ( (_x > LDBL_MAX)  ||
-         (_x < -LDBL_MAX) ||
+    if ( (_x > LDBL_MAX)   ||
+         (_x < -LDBL_MAX)  ||
          (_y == (long double)0) )
     {
         return d_internal_math_nan_ldbl();
@@ -1120,8 +1120,8 @@ d_internal_math_remainder_pure_ldbl(
     }
 
     // an infinite x, or y zero: NaN
-    if ( (_x > LDBL_MAX)  ||
-         (_x < -LDBL_MAX) ||
+    if ( (_x > LDBL_MAX)   ||
+         (_x < -LDBL_MAX)  ||
          (_y == (long double)0) )
     {
         return d_internal_math_nan_ldbl();
@@ -1256,8 +1256,8 @@ d_internal_math_remquo_pure_ldbl(
     {
         result = _y;
     }
-    else if ( (_x > LDBL_MAX)  ||
-              (_x < -LDBL_MAX) ||
+    else if ( (_x > LDBL_MAX)   ||
+              (_x < -LDBL_MAX)  ||
               (_y == (long double)0) )
     {
         result = d_internal_math_nan_ldbl();

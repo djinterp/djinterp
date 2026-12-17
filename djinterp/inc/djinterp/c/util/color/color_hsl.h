@@ -95,11 +95,11 @@ d_color_hsl_is_valid(
     struct dj_color_hsl _hsl
 )
 {
-    return ( (_hsl.h >= 0.0f)  &&
-             (_hsl.h < 360.0f) &&
-             (_hsl.s >= 0.0f)  &&
-             (_hsl.s <= 1.0f)  &&
-             (_hsl.l >= 0.0f)  &&
+    return ( (_hsl.h >= 0.0f)   &&
+             (_hsl.h < 360.0f)  &&
+             (_hsl.s >= 0.0f)   &&
+             (_hsl.s <= 1.0f)   &&
+             (_hsl.l >= 0.0f)   &&
              (_hsl.l <= 1.0f) );
 }
 

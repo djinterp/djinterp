@@ -1452,8 +1452,8 @@ is_secure(
     DUrlScheme::value _scheme
 )
 {
-    return ( (_scheme == DUrlScheme::https) ||
-             (_scheme == DUrlScheme::wss)   ||
+    return ( (_scheme == DUrlScheme::https)  ||
+             (_scheme == DUrlScheme::wss)    ||
              (_scheme == DUrlScheme::ftps) );
 }
 
@@ -1504,14 +1504,14 @@ is_unreserved(
 )
 {
     return ( ( (_c >= 'A') &&
-               (_c <= 'Z') ) ||
+               (_c <= 'Z') )  ||
              ( (_c >= 'a') &&
-               (_c <= 'z') ) ||
+               (_c <= 'z') )  ||
              ( (_c >= '0') &&
-               (_c <= '9') ) ||
-             (_c == '-')     ||
-             (_c == '.')     ||
-             (_c == '_')     ||
+               (_c <= '9') )  ||
+             (_c == '-')      ||
+             (_c == '.')      ||
+             (_c == '_')      ||
              (_c == '~') );
 }
 
@@ -1785,8 +1785,8 @@ split_url(
     // RFC 3986 decides; only an absolute URL with "//" is split
     if ( (::d_net_url_parse(text,
                             &url,
-                            D_NULLPTR) != D_NET_URL_OK) ||
-         (!::d_net_url_is_absolute(&url))               ||
+                            D_NULLPTR) != D_NET_URL_OK)  ||
+         (!::d_net_url_is_absolute(&url))                ||
          (!url.has_authority) )
     {
         return false;

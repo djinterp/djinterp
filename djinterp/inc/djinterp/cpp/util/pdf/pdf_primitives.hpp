@@ -454,8 +454,8 @@ struct DPdfColor
      */
     template<typename Model,
              typename = typename std::enable_if<
-                 ( (is_color_model<Model>::value)                  &&
-                   (!std::is_same<clean_t<Model>, DRgb>::value)    &&
+                 ( (is_color_model<Model>::value)                &&
+                   (!std::is_same<clean_t<Model>, DRgb>::value)  &&
                    (!std::is_same<clean_t<Model>, DCmyk>::value) )>::type>
     DPdfColor(
         const Model& _c
@@ -678,9 +678,9 @@ is_monospace_font(
     DPdfBaseFont _font
 ) D_NOEXCEPT
 {
-    return ( (_font == DPdfBaseFont::courier)         ||
-             (_font == DPdfBaseFont::courier_bold)    ||
-             (_font == DPdfBaseFont::courier_oblique) ||
+    return ( (_font == DPdfBaseFont::courier)          ||
+             (_font == DPdfBaseFont::courier_bold)     ||
+             (_font == DPdfBaseFont::courier_oblique)  ||
              (_font == DPdfBaseFont::courier_bold_oblique) );
 }
 
@@ -1571,8 +1571,8 @@ struct DPdfImage
      */
     bool valid() const D_NOEXCEPT
     {
-        return ( (width > 0)  &&
-                 (height > 0) &&
+        return ( (width > 0)   &&
+                 (height > 0)  &&
                  (samples.size() >= expected_size()) );
     }
 };

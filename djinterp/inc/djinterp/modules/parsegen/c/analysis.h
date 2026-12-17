@@ -363,10 +363,10 @@ d_parsegen_node_facts_at(
 )
 {
     // a node outside the facts has none
-    if ( (!_facts)                                  ||
-         (!_facts->nodes)                           ||
-         (_node < 0)                                ||
-         ((uint32_t)_node >= _facts->node_count)    )
+    if ( (!_facts)                                ||
+         (!_facts->nodes)                         ||
+         (_node < 0)                              ||
+         ((uint32_t)_node >= _facts->node_count)  )
     {
         return NULL;
     }
@@ -389,10 +389,10 @@ d_parsegen_rule_facts_at(
 )
 {
     // a rule outside the facts has none
-    if ( (!_facts)                                  ||
-         (!_facts->rules)                           ||
-         (_rule < 0)                                ||
-         ((uint32_t)_rule >= _facts->rule_count)    )
+    if ( (!_facts)                                ||
+         (!_facts->rules)                         ||
+         (_rule < 0)                              ||
+         ((uint32_t)_rule >= _facts->rule_count)  )
     {
         return NULL;
     }

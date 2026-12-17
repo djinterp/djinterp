@@ -56,7 +56,7 @@
 // RE_STD_CFG_ISO_STRICT
 //   switch: re_std's ISO strict mode, turned on when a djinterp build turns
 // on D_CFG_ENV_ISO_STRICT; otherwise re_std's own default (0) stands.
-#if ( (defined(D_CFG_ENV_ISO_STRICT)) &&                                       \
+#if ( defined(D_CFG_ENV_ISO_STRICT) &&                                         \
       (D_CFG_IS_ON(D_CFG_ENV_ISO_STRICT)) )
     #ifndef RE_STD_CFG_ISO_STRICT
         #define RE_STD_CFG_ISO_STRICT 1

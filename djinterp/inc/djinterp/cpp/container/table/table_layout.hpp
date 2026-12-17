@@ -193,9 +193,9 @@ template<typename A,
          typename B>
 struct regions_overlap
     : std::integral_constant<bool,
-        ( (A::row0 < B::row0 + B::rows) &&
-          (B::row0 < A::row0 + A::rows) &&
-          (A::col0 < B::col0 + B::cols) &&
+        ( (A::row0 < B::row0 + B::rows)  &&
+          (B::row0 < A::row0 + A::rows)  &&
+          (A::col0 < B::col0 + B::cols)  &&
           (B::col0 < A::col0 + A::cols) )>
 {};
 
@@ -205,9 +205,9 @@ template<typename Inner,
          typename Outer>
 struct region_within
     : std::integral_constant<bool,
-        ( (Inner::row0 >= Outer::row0) &&
-          (Inner::col0 >= Outer::col0) &&
-          (Inner::row0 + Inner::rows <= Outer::row0 + Outer::rows) &&
+        ( (Inner::row0 >= Outer::row0)                              &&
+          (Inner::col0 >= Outer::col0)                              &&
+          (Inner::row0 + Inner::rows <= Outer::row0 + Outer::rows)  &&
           (Inner::col0 + Inner::cols <= Outer::col0 + Outer::cols) )>
 {};
 
@@ -307,8 +307,8 @@ NS_INTERNAL
              typename... Rs>
     struct all_within<H, W, R0, Rs...>
         : std::integral_constant<bool,
-            ( (R0::row0 + R0::rows <= H) &&
-              (R0::col0 + R0::cols <= W) &&
+            ( (R0::row0 + R0::rows <= H)  &&
+              (R0::col0 + R0::cols <= W)  &&
               all_within<H, W, Rs...>::value )>
     {};
 
@@ -462,7 +462,7 @@ NS_INTERNAL
     struct split_valid_impl<DSplit<Parent, Pieces...>>
         : std::integral_constant<bool,
             ( all_within_region<Parent, Pieces...>::value  &&
-              pairwise_disjoint<Pieces...>::value           &&
+              pairwise_disjoint<Pieces...>::value          &&
               (extent_sum<Pieces...>::value == Parent::extent) )>
     {};
 
@@ -571,9 +571,9 @@ regions_overlap_rt(
     const DRegionValue& _b
 ) D_NOEXCEPT
 {
-    return ( (_a.m_row0 < _b.m_row0 + _b.m_rows) &&
-             (_b.m_row0 < _a.m_row0 + _a.m_rows) &&
-             (_a.m_col0 < _b.m_col0 + _b.m_cols) &&
+    return ( (_a.m_row0 < _b.m_row0 + _b.m_rows)  &&
+             (_b.m_row0 < _a.m_row0 + _a.m_rows)  &&
+             (_a.m_col0 < _b.m_col0 + _b.m_cols)  &&
              (_b.m_col0 < _a.m_col0 + _a.m_cols) );
 }
 

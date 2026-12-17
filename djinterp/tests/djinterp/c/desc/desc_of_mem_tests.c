@@ -229,13 +229,13 @@ d_tests_desc_of_mem_caught(
                             "a changed type is caught");
     D_TEST_CHECK(_suite,
                  ( (strcmp(rows[0].type,
-                           "dj_tests_of_kept") == 0) &&
-                   (rows[0].field == NULL) &&
+                           "dj_tests_of_kept") == 0)  &&
+                   (rows[0].field == NULL)            &&
                    (rows[0].recorded == rows[0].actual) ));
     D_TEST_CHECK(_suite,
                  ( (strcmp(rows[1].field,
-                           "weight") == 0) &&
-                   (rows[1].recorded == rows[1].actual) &&
+                           "weight") == 0)               &&
+                   (rows[1].recorded == rows[1].actual)  &&
                    (rows[1].recorded_width == rows[1].actual_width) ));
     D_TEST_CHECK(_suite,
                  rows[2].recorded != rows[2].actual);
@@ -245,11 +245,11 @@ d_tests_desc_of_mem_caught(
     D_TEST_CHECK(_suite,
                  ( (d_desc_of_holds(rows,
                                     2u,
-                                    &index) == 1) &&
-                   (index == 2u) &&
+                                    &index) == 1)  &&
+                   (index == 2u)                   &&
                    (d_desc_of_holds(rows,
                                     4u,
-                                    &index) == 0) &&
+                                    &index) == 0)  &&
                    (index == 2u) ));
 
     memcpy(other,
@@ -341,11 +341,11 @@ d_tests_desc_of_mem_arena(
                  ( (d_tests_of_is(&keep,
                                   "used",
                                   0u,
-                                  d_arena_used(&arena))) &&
+                                  d_arena_used(&arena)))      &&
                    (d_tests_of_is(&keep,
                                   "capacity",
                                   0u,
-                                  d_arena_capacity(&arena))) &&
+                                  d_arena_capacity(&arena)))  &&
                    (d_tests_of_is(&keep,
                                   "region_count",
                                   0u,
@@ -353,21 +353,21 @@ d_tests_desc_of_mem_arena(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_flag(&keep,
                                     "fixed",
-                                    1u)) &&
+                                    1u))  &&
                    (d_tests_of_flag(&keep,
                                     "caller_buffer",
-                                    1u)) &&
+                                    1u))  &&
                    (d_tests_of_is(&keep,
                                   "max_bytes",
                                   0u,
                                   0u)) ));
 #if (D_INTERNAL_MEM_STATS == 1)
     D_TESTS_FACT(_suite,
-                 ( (keep.enters == 1u) &&
+                 ( (keep.enters == 1u)                      &&
                    (d_tests_of_is(&keep,
                                   "bytes_live",
                                   1u,
-                                  arena.stats.bytes_live)) &&
+                                  arena.stats.bytes_live))  &&
                    (d_tests_of_is(&keep,
                                   "bytes_reserved",
                                   1u,
@@ -455,26 +455,26 @@ d_tests_desc_of_mem_chain(
     D_TEST_CHECK(_suite,
                  ( (d_arena_allocate(&arena,
                                      100u,
-                                     8u) != NULL) &&
+                                     8u) != NULL)  &&
                    (d_arena_allocate(&arena,
                                      1500u,
-                                     8u) != NULL) &&
+                                     8u) != NULL)  &&
                    (d_arena_region_count(&arena) == 2u) ));
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_arena),
                                      &arena,
-                                     &keep) == 0) &&
+                                     &keep) == 0)         &&
                    (d_tests_of_is(&keep,
                                   "region_count",
                                   0u,
-                                  2u)) &&
+                                  2u))                    &&
                    (d_tests_of_is(&keep,
                                   "used",
                                   0u,
-                                  d_arena_used(&arena))) &&
+                                  d_arena_used(&arena)))  &&
                    (d_tests_of_flag(&keep,
                                     "fixed",
-                                    0u)) &&
+                                    0u))                  &&
                    (d_tests_of_is(&keep,
                                   "max_bytes",
                                   0u,
@@ -591,11 +591,11 @@ d_tests_desc_of_mem_pool(
                  ( (d_tests_of_is(&keep,
                                   "live",
                                   0u,
-                                  d_pool_size(&pool))) &&
+                                  d_pool_size(&pool)))      &&
                    (d_tests_of_is(&keep,
                                   "capacity",
                                   0u,
-                                  d_pool_capacity(&pool))) &&
+                                  d_pool_capacity(&pool)))  &&
                    (d_tests_of_is(&keep,
                                   "slot_size",
                                   0u,
@@ -604,11 +604,11 @@ d_tests_desc_of_mem_pool(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_text(&keep,
                                     "policy",
-                                    "free_list")) &&
+                                    "free_list"))  &&
                    (d_tests_of_is(&keep,
                                   "live",
                                   0u,
-                                  2u)) &&
+                                  2u))             &&
                    (d_tests_of_is(&keep,
                                   "free_count",
                                   0u,
@@ -704,10 +704,10 @@ d_tests_desc_of_mem_source(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_mem_source),
                                      &source,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_flag(&keep,
                                     "set",
-                                    0u)) &&
+                                    0u))           &&
                    (d_tests_of_text(&keep,
                                     "name",
                                     NULL)) ));
@@ -728,10 +728,10 @@ d_tests_desc_of_mem_source(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_mem_source),
                                      &source,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_flag(&keep,
                                     "set",
-                                    1u)) &&
+                                    1u))           &&
                    (d_tests_of_flag(&keep,
                                     "reallocates",
                                     0u)) ));
@@ -814,11 +814,11 @@ d_tests_desc_of_mem_block_tally(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_mem_stats),
                                      &stats,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_is(&keep,
                                   "live_count",
                                   0u,
-                                  2u)) &&
+                                  2u))             &&
                    (d_tests_of_is(&keep,
                                   "bytes_live",
                                   0u,
@@ -890,10 +890,10 @@ d_tests_desc_of_mem_declare(
     (void)d_test_suite_test(_suite,
                             "each type declares by its name");
     D_TEST_CHECK(_suite,
-                 ( (d_desc_declare(D_DESC_OF(dj_arena)) == 0) &&
-                   (d_desc_declare(D_DESC_OF(dj_pool)) == 0) &&
-                   (d_desc_declare(D_DESC_OF(dj_mem_source)) == 0) &&
-                   (d_desc_declare(D_DESC_OF(dj_mem_block)) == 0) &&
+                 ( (d_desc_declare(D_DESC_OF(dj_arena)) == 0)       &&
+                   (d_desc_declare(D_DESC_OF(dj_pool)) == 0)        &&
+                   (d_desc_declare(D_DESC_OF(dj_mem_source)) == 0)  &&
+                   (d_desc_declare(D_DESC_OF(dj_mem_block)) == 0)   &&
                    (d_desc_declare(D_DESC_OF(dj_mem_stats)) == 0) ));
 
     return;

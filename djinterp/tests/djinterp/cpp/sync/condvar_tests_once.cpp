@@ -318,8 +318,8 @@ bool tests_once_runs_exactly_once_under_contention()
         racers[static_cast<std::size_t>(i)].join();
     }
 
-    return ( all_returned            &&
-             (body_runs.load() == 1) &&
+    return ( all_returned             &&
+             (body_runs.load() == 1)  &&
              (returned.load()  == k_waiters) );
 }
 
@@ -366,8 +366,8 @@ bool tests_once_publishes_the_result_to_every_caller()
         racers[static_cast<std::size_t>(i)].join();
     }
 
-    return ( all_returned                     &&
-             (body_runs.load() == 1)          &&
+    return ( all_returned             &&
+             (body_runs.load() == 1)  &&
              (saw_the_value.load() == k_waiters) );
 }
 
@@ -464,9 +464,9 @@ bool tests_once_accepts_any_callable()
 
     as_member.call(&target::hit, &object);
 
-    return ( (lambda_calls.load()   == 1) &&
-             (function_calls.load() == 1) &&
-             (functor_calls.load()  == 1) &&
+    return ( (lambda_calls.load()   == 1)  &&
+             (function_calls.load() == 1)  &&
+             (functor_calls.load()  == 1)  &&
              (object.hits           == 1) );
 }
 

@@ -193,8 +193,8 @@ d_git_path_join(
 {
     const size_t left  = strlen(_directory);
     const size_t right = strlen(_name);
-    const bool   slash = ( (left > 0u)                      &&
-                           (right > 0u)                     &&
+    const bool   slash = ( (left > 0u)   &&
+                           (right > 0u)  &&
                            (_directory[left - 1u] != '/') );
     char* const  path  = malloc(left + right + 2u);
 
@@ -379,8 +379,8 @@ d_internal_absolute(
         const size_t size = end - at;
 
         // a name kept, or the last taken away
-        if ( (size == 2u) &&
-             (joined[at] == '.') &&
+        if ( (size == 2u)         &&
+             (joined[at] == '.')  &&
              (joined[at + 1u] == '.') )
         {
             // back past the last name, and the slash before it
@@ -534,9 +534,9 @@ d_internal_trim_end(
 
     // spaces, tabs and line endings
     while ( (length > 0u) &&
-            ( (_text[length - 1u] == '\n') ||
-              (_text[length - 1u] == '\r') ||
-              (_text[length - 1u] == ' ')  ||
+            ( (_text[length - 1u] == '\n')  ||
+              (_text[length - 1u] == '\r')  ||
+              (_text[length - 1u] == ' ')   ||
               (_text[length - 1u] == '\t') ) )
     {
         _text[--length] = '\0';
@@ -662,8 +662,8 @@ d_git_repo_parse_hex(
 {
     const size_t size = d_git_repo_hash_size(_repo);
 
-    return ( (_hex) &&
-             (strlen(_hex) == (size * 2u)) &&
+    return ( (_hex)                         &&
+             (strlen(_hex) == (size * 2u))  &&
              (d_internal_parse_hex_of(_hex,
                                       size,
                                       _out)) );
@@ -796,9 +796,9 @@ d_internal_headref(
         const char* at = &text[4];
 
         // white space after the colon
-        while ( (*at == ' ') ||
-                (*at == '\t') ||
-                (*at == '\n') ||
+        while ( (*at == ' ')   ||
+                (*at == '\t')  ||
+                (*at == '\n')  ||
                 (*at == '\r') )
         {
             ++at;
@@ -890,9 +890,9 @@ d_internal_is_git_dir(
                                                                "refs")
                                              : NULL;
 
-        is = ( (objects) &&
-               (refs)    &&
-               (d_internal_is_dir( (store) ? store : objects )) &&
+        is = ( (objects)                                         &&
+               (refs)                                            &&
+               (d_internal_is_dir( (store) ? store : objects ))  &&
                (d_internal_is_dir(refs)) );
         free(common);
         free(objects);
@@ -1059,8 +1059,8 @@ d_internal_discover_at(
     }
 
     // a .git directory, or the directory itself
-    if ( (dot) &&
-         (d_internal_is_dir(dot)) &&
+    if ( (dot)                     &&
+         (d_internal_is_dir(dot))  &&
          (d_internal_is_git_dir(dot)) )
     {
         _out->git_dir   = dot;
@@ -1331,8 +1331,8 @@ d_internal_read_format(
 
     // of format 1, an extension git does not know refuses the repository
     for (size_t at = 0u;
-         ( (read)                     &&
-           (_out->version >= 1)       &&
+         ( (read)                &&
+           (_out->version >= 1)  &&
            (at < records.entry_count) );
          ++at)
     {
@@ -1760,13 +1760,13 @@ d_internal_gitdir_try(
         // compared in either case, when asked
         for (size_t at = 0u; at < _prefix; ++at)
         {
-            const char left  = ( (_icase) &&
-                                 (_pattern[at] >= 'A') &&
+            const char left  = ( (_icase)               &&
+                                 (_pattern[at] >= 'A')  &&
                                  (_pattern[at] <= 'Z') )
                                ? (char)(_pattern[at] + 32)
                                : _pattern[at];
-            const char right = ( (_icase) &&
-                                 (_text[at] >= 'A') &&
+            const char right = ( (_icase)            &&
+                                 (_text[at] >= 'A')  &&
                                  (_text[at] <= 'Z') )
                                ? (char)(_text[at] + 32)
                                : _text[at];
@@ -1822,8 +1822,8 @@ d_internal_gitdir_pattern(
     *_out_prefix = 0u;
 
     // a relative pattern, `./`, or one not absolute
-    if ( (expanded) &&
-         (expanded[0] == '.') &&
+    if ( (expanded)            &&
+         (expanded[0] == '.')  &&
          (expanded[1] == '/') )
     {
         real = d_git_file_real(_file);
@@ -1989,8 +1989,8 @@ d_internal_by_branch(
                                     "**");
     }
 
-    const bool holds = ( (branch) &&
-                         (!pattern.failed) &&
+    const bool holds = ( (branch)           &&
+                         (!pattern.failed)  &&
                          (d_git_text_wildmatch(pattern.text,
                                                pattern.length,
                                                branch,
@@ -2050,10 +2050,10 @@ d_internal_read_urls(
         // a remote's url, with a subsection and a value
         if ( (strncmp(key,
                       "remote.",
-                      7u) == 0)  &&
-             (last > &key[6])                     &&
+                      7u) == 0)     &&
+             (last > &key[6])       &&
              (strcmp(last,
-                     ".url") == 0)          &&
+                     ".url") == 0)  &&
              (pass.settings[at].value) )
         {
             _loader->urls[_loader->url_count++] = pass.settings[at].value;
@@ -2090,8 +2090,8 @@ d_internal_by_url(
     *_out_holds = _loader->unconditional;
 
     // the URLs, read once, before the first is asked of
-    if ( (!_loader->unconditional) &&
-         (!_loader->urls_read) &&
+    if ( (!_loader->unconditional)  &&
+         (!_loader->urls_read)      &&
          (!d_internal_read_urls(_loader)) )
     {
         return false;
@@ -2209,11 +2209,11 @@ d_internal_setting_includes(
     bool              holds = false;
 
     // a URL where a hasconfig include may not have one
-    if ( (_loader->forbid_urls)                 &&
+    if ( (_loader->forbid_urls)  &&
          (strncmp(_key,
                   "remote.",
-                  7u) == 0)    &&
-         (last > &_key[6])                      &&
+                  7u) == 0)      &&
+         (last > &_key[6])       &&
          (strcmp(last,
                  ".url") == 0) )
     {
@@ -2234,8 +2234,8 @@ d_internal_setting_includes(
     }
     else if ( (strncmp(_key,
                        "includeif.",
-                       10u) != 0) ||
-              (last <= &_key[9])                       ||
+                       10u) != 0)  ||
+              (last <= &_key[9])   ||
               (strcmp(last,
                       ".path") != 0) )
     {
@@ -2479,8 +2479,8 @@ d_internal_command_pair(
            sizeof(key));
 
     // a key git takes
-    if ( (!_key) ||
-         (_key[0] == '\0') ||
+    if ( (!_key)            ||
+         (_key[0] == '\0')  ||
          (!d_git_text_key(&key,
                           _key)) )
     {
@@ -2529,8 +2529,8 @@ d_internal_load_count(
         return true;
     }
     else if ( (!d_git_text_int(count,
-                               &total)) ||
-              (total < 0) ||
+                               &total))  ||
+              (total < 0)                ||
               (total > 2147483647) )
     {
         return d_git_repo_fail(_loader->repo,
@@ -2623,9 +2623,9 @@ d_internal_sq_step(
         }
 
         // out of the quotes: an escaped quote or bang, and back in
-        if ( (at[1] == '\\')    &&
+        if ( (at[1] == '\\')     &&
              ( (at[2] == '\'') ||
-               (at[2] == '!') ) &&
+               (at[2] == '!') )  &&
              (at[3] == '\'') )
         {
             (void)d_git_buffer_add_char(_out,
@@ -2790,21 +2790,21 @@ d_internal_load_all(
     }
 
     const bool loaded =
-        ( (local)                                                     &&
-          (worktree)                                                  &&
+        ( (local)                                            &&
+          (worktree)                                         &&
           ( (skip) ||
             (d_internal_load_scope(_loader,
                                    (system) ? system : "/etc/gitconfig",
-                                   D_GIT_SCOPE_SYSTEM)) )             &&
-          (d_internal_load_global(_loader))                           &&
+                                   D_GIT_SCOPE_SYSTEM)) )    &&
+          (d_internal_load_global(_loader))                  &&
           (d_internal_load_scope(_loader,
                                  local,
-                                 D_GIT_SCOPE_LOCAL))  &&
+                                 D_GIT_SCOPE_LOCAL))         &&
           ( (!_loader->worktree_config) ||
             (d_internal_load_scope(_loader,
                                    worktree,
-                                   D_GIT_SCOPE_WORKTREE)) )           &&
-          (d_internal_load_count(_loader))                            &&
+                                   D_GIT_SCOPE_WORKTREE)) )  &&
+          (d_internal_load_count(_loader))                   &&
           (d_internal_load_parameters(_loader)) );
 
     free(local);
@@ -2934,8 +2934,8 @@ d_internal_work_tree(
         return d_internal_absolute(_repo->git_dir,
                                    _format->worktree);
     }
-    else if ( (!linked) &&
-              (_format->bare_set) &&
+    else if ( (!linked)            &&
+              (_format->bare_set)  &&
               (_format->bare) )
     {
         free(found);
@@ -3354,10 +3354,10 @@ d_internal_refname_ok(
     size_t       start  = 0u;
 
     // the whole must be a name, not "@", and not end with `.` or `/`
-    if ( (length == 0u)                     ||
+    if ( (length == 0u)               ||
          (strcmp(_name,
-                 "@") == 0)          ||
-         (_name[length - 1u] == '.')        ||
+                 "@") == 0)           ||
+         (_name[length - 1u] == '.')  ||
          (_name[length - 1u] == '/') )
     {
         return false;
@@ -3375,8 +3375,8 @@ d_internal_refname_ok(
             const size_t size = at - start;
 
             // empty, beginning with `.`, or ending with ".lock"
-            if ( (size == 0u)                                  ||
-                 (_name[start] == '.')                         ||
+            if ( (size == 0u)           ||
+                 (_name[start] == '.')  ||
                  ( (size >= 5u) &&
                    (memcmp(&_name[at - 5u],
                            ".lock",
@@ -3391,12 +3391,12 @@ d_internal_refname_ok(
         }
 
         // a byte, or a pair, git refuses
-        if ( (c < 0x20u)                 ||
-             (c == 0x7Fu)                ||
+        if ( (c < 0x20u)                  ||
+             (c == 0x7Fu)                 ||
              (strchr(" ~^:?*[\\",
-                     (int)c))            ||
+                     (int)c))             ||
              ( (c == '.')              &&
-               (_name[at + 1u] == '.') ) ||
+               (_name[at + 1u] == '.') )  ||
              ( (c == '@')              &&
                (_name[at + 1u] == '{') ) )
         {
@@ -3428,10 +3428,10 @@ d_internal_worktree_ref(
     {
         return ( (strncmp(_name,
                           "refs/worktree/",
-                          14u) == 0) ||
+                          14u) == 0)  ||
                  (strncmp(_name,
                           "refs/bisect/",
-                          12u) == 0)   ||
+                          12u) == 0)  ||
                  (strncmp(_name,
                           "refs/rewritten/",
                           15u) == 0) );
@@ -3544,14 +3544,14 @@ d_internal_read_loose(
         raw          = (*_out_target) ? D_INTERNAL_RAW_SYMBOLIC
                                       : D_INTERNAL_RAW_BROKEN;
     }
-    else if ( (strlen(text) >= (size * 2u))                          &&
+    else if ( (strlen(text) >= (size * 2u))    &&
               (d_internal_parse_hex_of(text,
                                        size,
-                                       _out))            &&
-              ( (text[size * 2u] == '\0') ||
-                (text[size * 2u] == ' ')  ||
-                (text[size * 2u] == '\t') ||
-                (text[size * 2u] == '\n') ||
+                                       _out))  &&
+              ( (text[size * 2u] == '\0')  ||
+                (text[size * 2u] == ' ')   ||
+                (text[size * 2u] == '\t')  ||
+                (text[size * 2u] == '\n')  ||
                 (text[size * 2u] == '\r') ) )
     {
         raw = D_INTERNAL_RAW_OID;
@@ -3617,8 +3617,8 @@ d_internal_packed_line(
     else if (_line[0] == '^')
     {
         // a ref before it to peel
-        if ( (_repo->packed_count == 0u) ||
-             (_length < (1u + (size * 2u))) ||
+        if ( (_repo->packed_count == 0u)     ||
+             (_length < (1u + (size * 2u)))  ||
              (!d_internal_parse_hex_of(&_line[1],
                                        size,
                                        &_repo->packed[_repo->packed_count - 1u]
@@ -3639,8 +3639,8 @@ d_internal_packed_line(
            sizeof(ref));
 
     // a name, a space, and a ref
-    if ( (_length < ((size * 2u) + 2u))                   ||
-         (_line[size * 2u] != ' ')                        ||
+    if ( (_length < ((size * 2u) + 2u))  ||
+         (_line[size * 2u] != ' ')       ||
          (!d_internal_parse_hex_of(_line,
                                    size,
                                    &ref.oid)) )
@@ -3714,8 +3714,8 @@ d_internal_packed_read(
 
     // each line
     for (size_t at = 0u;
-         ( (text)        &&
-           (read)        &&
+         ( (text)  &&
+           (read)  &&
            (at < length) );)
     {
         const char* const end  = memchr(&text[at],
@@ -3939,9 +3939,9 @@ d_git_repo_symbolic(
     char*             target = NULL;
 
     // a ref git allows, read but not followed
-    if ( (!_repo) ||
-         (!_name) ||
-         (!d_internal_refname_ok(_name)) ||
+    if ( (!_repo)                         ||
+         (!_name)                         ||
+         (!d_internal_refname_ok(_name))  ||
          (d_internal_read_raw(_repo,
                               _name,
                               &oid,
@@ -4200,8 +4200,8 @@ d_internal_ref_peel(
     struct dj_git_oid at = _ref->oid;
 
     // packed-refs's peeled line, for a ref packed and not loose
-    if ( (packed != D_GIT_REPO_NONE) &&
-         (_repo->packed[packed].has_peeled) &&
+    if ( (packed != D_GIT_REPO_NONE)         &&
+         (_repo->packed[packed].has_peeled)  &&
          (d_git_repo_same_oid(_repo,
                               &_repo->packed[packed].oid,
                               &at)) )
@@ -4220,8 +4220,8 @@ d_internal_ref_peel(
         const bool           read   = d_git_repo_read(_repo,
                                                       &at,
                                                       &object);
-        const bool           is     = ( (read)                            &&
-                                        (object.type == D_GIT_OBJECT_TAG) &&
+        const bool           is     = ( (read)                             &&
+                                        (object.type == D_GIT_OBJECT_TAG)  &&
                                         (d_git_repo_parse_tag(_repo,
                                                               &object,
                                                               &tag)) );
@@ -4282,10 +4282,10 @@ d_git_repo_refs(
                                        ( (!linked)                  ||
                                          ( (d_internal_walk_refs(
                                              &own,
-                                             "refs/worktree"))    &&
+                                             "refs/worktree"))  &&
                                            (d_internal_walk_refs(
                                                &own,
-                                               "refs/bisect"))    &&
+                                               "refs/bisect"))  &&
                                            (d_internal_walk_refs(
                                                &own,
                                                "refs/rewritten")) ) ) );
@@ -4523,8 +4523,8 @@ d_internal_short(
 )
 {
     // a prefix of a length git reads, all hex
-    if ( (_length < 4u) ||
-         (_length > (d_git_repo_hash_size(_repo) * 2u)) ||
+    if ( (_length < 4u)                                  ||
+         (_length > (d_git_repo_hash_size(_repo) * 2u))  ||
          (!d_internal_all_hex(_name,
                               _length)) )
     {
@@ -4581,12 +4581,12 @@ d_internal_reflog_line(
     const size_t hex  = hash * 2u;
 
     // two names in hex, a space after each
-    if ( (strlen(_line) < ((hex * 2u) + 2u)) ||
-         (_line[hex] != ' ') ||
-         (_line[(hex * 2u) + 1u] != ' ') ||
+    if ( (strlen(_line) < ((hex * 2u) + 2u))         ||
+         (_line[hex] != ' ')                         ||
+         (_line[(hex * 2u) + 1u] != ' ')             ||
          (!d_internal_parse_hex_of(_line,
                                    hash,
-                                   &_out->old_oid)) ||
+                                   &_out->old_oid))  ||
          (!d_internal_parse_hex_of(&_line[hex + 1u],
                                    hash,
                                    &_out->new_oid)) )
@@ -4630,9 +4630,9 @@ d_internal_reflog_line(
     }
 
     // a time not 0, then the zone: a space, a sign, four digits
-    if ( (at == digits)     ||
-         (!nonzero)         ||
-         (at[0] != ' ')     ||
+    if ( (at == digits)  ||
+         (!nonzero)      ||
+         (at[0] != ' ')  ||
          ( (at[1] != '+') &&
            (at[1] != '-') ) )
     {
@@ -4710,8 +4710,8 @@ d_internal_reflog_read(
     // each line a newline ends; a last one without is skipped, as git
     // skips it
     for (char* line = _out->text;
-         ( (_out->entries) &&
-           (line)          &&
+         ( (_out->entries)  &&
+           (line)           &&
            (*line != '\0') );)
     {
         char* const end = strchr(line,
@@ -4855,8 +4855,8 @@ d_internal_reflog_nth(
                 ? log.entries[at].new_oid
                 : now;
     }
-    else if ( (_nth == count) &&
-              (count > 0u) &&
+    else if ( (_nth == count)  &&
+              (count > 0u)     &&
               (!d_internal_is_null(_repo,
                                    &log.entries[0].old_oid)) )
     {
@@ -4962,8 +4962,8 @@ d_internal_log_of(
                                     dj_internal_rules[rule][1]);
 
         // a ref there, leading somewhere: its log, or its target's
-        if ( (!full.failed) &&
-             (d_internal_refname_ok(full.text)) &&
+        if ( (!full.failed)                      &&
+             (d_internal_refname_ok(full.text))  &&
              (d_git_repo_resolve(_repo,
                                  full.text,
                                  &oid,
@@ -5008,11 +5008,11 @@ d_internal_branch_named(
     unsigned long nth = 0u;
 
     // a prior checkout
-    if ( (_length > 4u) &&
+    if ( (_length > 4u)                &&
          (strncmp(_name,
                   "@{-",
-                  3u) == 0) &&
-         (_name[_length - 1u] == '}') &&
+                  3u) == 0)            &&
+         (_name[_length - 1u] == '}')  &&
          (d_internal_digits(&_name[3],
                             _length - 4u,
                             &nth)) )
@@ -5065,8 +5065,8 @@ d_internal_prior_checkout(
         // a checkout, the nth
         if ( (strncmp(message,
                       prefix,
-                      sizeof(prefix) - 1u) == 0) &&
-             (to) &&
+                      sizeof(prefix) - 1u) == 0)  &&
+             (to)                                 &&
              (++seen == _nth) )
         {
             branch = d_internal_dup(&message[sizeof(prefix) - 1u],
@@ -5132,10 +5132,10 @@ d_internal_map_refspec(
     const size_t length = strlen(_ref);
 
     // the text around the star matches
-    if ( (length < (before + after)) ||
+    if ( (length < (before + after))  ||
          (strncmp(_ref,
                   spec,
-                  before) != 0) ||
+                  before) != 0)       ||
          (strncmp(&_ref[length - after],
                   star + 1,
                   after) != 0) )
@@ -5302,8 +5302,8 @@ d_internal_digits(
     for (size_t at = 0u; at < _length; ++at)
     {
         // one that is not, or a number too large
-        if ( (_text[at] < '0') ||
-             (_text[at] > '9') ||
+        if ( (_text[at] < '0')  ||
+             (_text[at] > '9')  ||
              (*_out > 100000000u) )
         {
             return false;
@@ -5389,8 +5389,8 @@ d_internal_at_mark(
     }
 
     // a prior checkout, an upstream, a reflog's nth
-    if ( (length > 1u) &&
-         (inner[0] == '-') &&
+    if ( (length > 1u)      &&
+         (inner[0] == '-')  &&
          (d_internal_digits(&inner[1],
                             length - 1u,
                             &nth)) )
@@ -5566,8 +5566,8 @@ d_internal_describe(
     for (size_t at = _length; at-- > 2u;)
     {
         // the `g`, after its `-`
-        if ( (d_internal_hex_digit(_name[at]) < 0) &&
-             (_name[at] == 'g') &&
+        if ( (d_internal_hex_digit(_name[at]) < 0)  &&
+             (_name[at] == 'g')                     &&
              (_name[at - 1u] == '-') )
         {
             return d_internal_short(_repo,
@@ -5815,8 +5815,8 @@ d_internal_suffix(
     size_t at = _length;
 
     // back past the digits
-    while ( (at > 0u) &&
-            (_name[at - 1u] >= '0') &&
+    while ( (at > 0u)                &&
+            (_name[at - 1u] >= '0')  &&
             (_name[at - 1u] <= '9') )
     {
         --at;
@@ -5878,8 +5878,8 @@ d_internal_onion(
     }
 
     // not one
-    if ( (_length < 3u) ||
-         (_name[_length - 1u] != '}') ||
+    if ( (_length < 3u)                ||
+         (_name[_length - 1u] != '}')  ||
          (open <= 1u) )
     {
         return false;
@@ -6010,11 +6010,11 @@ d_internal_rev_part(
     return ( (d_internal_basic(_repo,
                                _name,
                                _length,
-                               _out))    ||
+                               _out))     ||
              (d_internal_describe(_repo,
                                   _name,
                                   _length,
-                                  _out)) ||
+                                  _out))  ||
              (d_internal_short(_repo,
                                _name,
                                _length,
@@ -6076,8 +6076,8 @@ d_internal_index_rev(
     struct dj_git_oid*  _out
 )
 {
-    const bool        staged = ( (_name[1] >= '0') &&
-                                 (_name[1] <= '3') &&
+    const bool        staged = ( (_name[1] >= '0')  &&
+                                 (_name[1] <= '3')  &&
                                  (_name[2] == ':') );
     const unsigned    stage  = (staged) ? (unsigned)(_name[1] - '0') : 0u;
     const char* const path   = (staged) ? &_name[3] : &_name[1];
@@ -6125,8 +6125,8 @@ d_git_repo_rev(
 )
 {
     // a repository, and a revision
-    if ( (!_repo) ||
-         (!_name) ||
+    if ( (!_repo)  ||
+         (!_name)  ||
          (_name[0] == '\0') )
     {
         return (_repo) ? d_git_repo_fail(_repo,
@@ -6502,8 +6502,8 @@ d_internal_parse_node(
     struct dj_git_commit commit = {0};
     const bool           read   = ( (d_git_repo_read(_walker->repo,
                                                      &_walker->nodes[_node].oid,
-                                                     &object))           &&
-                                    (object.type == D_GIT_OBJECT_COMMIT) &&
+                                                     &object))            &&
+                                    (object.type == D_GIT_OBJECT_COMMIT)  &&
                                     (d_git_repo_parse_commit(_walker->repo,
                                                              &object,
                                                              &commit)) );
@@ -7135,8 +7135,8 @@ d_internal_read_shallow(
 
     // each line
     for (char* line = text;
-         ( (line)          &&
-           (read)          &&
+         ( (line)  &&
+           (read)  &&
            (*line != '\0') );)
     {
         char* const end = strchr(line,
@@ -7474,8 +7474,8 @@ d_internal_limit(
 
     // the kept that came out interesting, as many as asked
     for (size_t at = 0u;
-         ( (went)                             &&
-           (at < kept.count)                  &&
+         ( (went)             &&
+           (at < kept.count)  &&
            ( (_options->most == 0u)         ||
              (_out->count < _options->most) ) );
          ++at)
@@ -7547,8 +7547,8 @@ d_internal_walk_path(
 )
 {
     // no path, or the top
-    if ( (!_path) ||
-         (_path[0] == '\0') ||
+    if ( (!_path)            ||
+         (_path[0] == '\0')  ||
          (strcmp(_path,
                  ".") == 0) )
     {
@@ -7625,15 +7625,15 @@ d_git_repo_log(
                                   &limited);
     }
 
-    walked = ( (walked) &&
+    walked = ( (walked)                                 &&
                (d_internal_queue_starts(&walker,
-                                        &starts)) &&
+                                        &starts))       &&
                ( (limited) ? d_internal_limit(&walker,
                                               _options,
                                               _out)
                            : d_internal_stream(&walker,
                                                _options,
-                                               _out) ) &&
+                                               _out) )  &&
                (!walker.failed) );
     free(starts.items);
     free(path);
@@ -7882,8 +7882,8 @@ d_git_repo_merge_base(
            sizeof(*_out));
 
     // a repository and two commits
-    if ( (!_repo) ||
-         (!_left) ||
+    if ( (!_repo)  ||
+         (!_left)  ||
          (!_right) )
     {
         return false;
@@ -7917,10 +7917,10 @@ d_git_repo_merge_base(
                        ? d_internal_node_of(&walker,
                                             &right)
                        : D_GIT_REPO_NONE;
-    bool         found = ( (two != D_GIT_REPO_NONE) &&
-                           (d_internal_read_shallow(&walker)) &&
+    bool         found = ( (two != D_GIT_REPO_NONE)            &&
+                           (d_internal_read_shallow(&walker))  &&
                            (d_internal_parse_node(&walker,
-                                                  one)) &&
+                                                  one))        &&
                            (d_internal_parse_node(&walker,
                                                   two)) );
 

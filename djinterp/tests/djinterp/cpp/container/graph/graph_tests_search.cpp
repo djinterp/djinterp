@@ -476,9 +476,9 @@ tests_graph_reach()
                                     v[2],
                                     DGraphDirection::out,
                                     std::back_inserter(reached)) == 4u);
-    D_TEST_REQUIRE( (reached[0] == v[2]) &&
-                    (reached[1] == v[1]) &&
-                    (reached[2] == v[3]) &&
+    D_TEST_REQUIRE( (reached[0] == v[2])  &&
+                    (reached[1] == v[1])  &&
+                    (reached[2] == v[3])  &&
                     (reached[3] == v[4]) );
     D_TEST_REQUIRE(graph.remove_vertex(v[5]));
     D_TEST_REQUIRE(gt_refused(graph_is_reachable(graph,
@@ -575,9 +575,9 @@ tests_graph_cycles()
     D_TEST_REQUIRE(!graph_is_acyclic(graph));
     D_TEST_REQUIRE(graph_find_cycle(graph,
                                     std::back_inserter(cycle)) == 4u);
-    D_TEST_REQUIRE( (cycle[0] == e[3]) &&
-                    (cycle[1] == e[5]) &&
-                    (cycle[2] == back) &&
+    D_TEST_REQUIRE( (cycle[0] == e[3])  &&
+                    (cycle[1] == e[5])  &&
+                    (cycle[2] == back)  &&
                     (cycle[3] == e[2]) );
 
     DGtWeighted          pair(static_cast<unsigned int>(
@@ -665,9 +665,9 @@ tests_graph_components()
     DGraphPartition strong = graph_strong_components(ring);
 
     D_TEST_REQUIRE(strong.count() == 3u);
-    D_TEST_REQUIRE( (*strong.component_of(w[5]) == 0u) &&
-                    (*strong.component_of(w[0]) == 1u) &&
-                    (*strong.component_of(w[1]) == 2u) &&
+    D_TEST_REQUIRE( (*strong.component_of(w[5]) == 0u)  &&
+                    (*strong.component_of(w[0]) == 1u)  &&
+                    (*strong.component_of(w[1]) == 2u)  &&
                     (*strong.component_of(w[4]) == 2u) );
 
     // a swap exchanges two partitions whole
@@ -715,8 +715,8 @@ tests_graph_paths()
                                                         DGtByValue());
 
     D_TEST_REQUIRE(light.has_value());
-    D_TEST_REQUIRE( (light->source() == v[0]) &&
-                    (*light->distance(v[4]) == 7.0) &&
+    D_TEST_REQUIRE( (light->source() == v[0])        &&
+                    (*light->distance(v[4]) == 7.0)  &&
                     (*light->hops(v[4]) == 4u) );
     D_TEST_REQUIRE(*light->vertices(v[4],
                                     std::back_inserter(route)) == 5u);
@@ -731,9 +731,9 @@ tests_graph_paths()
                                 std::back_inserter(edges)) == 4u);
     D_TEST_REQUIRE( (edges[0] == e[1]) &&
                     (edges[3] == e[5]) );
-    D_TEST_REQUIRE( (light->edge_to(v[4]) == e[5]) &&
-                    (light->previous(v[4]) == v[3]) &&
-                    (light->edge_to(v[0]).is_none()) &&
+    D_TEST_REQUIRE( (light->edge_to(v[4]) == e[5])    &&
+                    (light->previous(v[4]) == v[3])   &&
+                    (light->edge_to(v[0]).is_none())  &&
                     (light->previous(v[0]).is_none()) );
 
     const DGtPaths against = graph_paths_dijkstra<double>(
@@ -803,8 +803,8 @@ tests_graph_path_errors()
                               DGraphError::unreached));
     D_TEST_REQUIRE(gt_refused(paths->check(DGraphVertexId(99u, 1u)),
                               DGraphError::invalid_handle));
-    D_TEST_REQUIRE( (paths->check(v[3]).has_value()) &&
-                    (!paths->reached(v[5])) &&
+    D_TEST_REQUIRE( (paths->check(v[3]).has_value())  &&
+                    (!paths->reached(v[5]))           &&
                     (paths->edge_to(v[5]).is_none()) );
     D_TEST_REQUIRE(gt_refused(graph_paths_dijkstra<double>(
                                   graph,

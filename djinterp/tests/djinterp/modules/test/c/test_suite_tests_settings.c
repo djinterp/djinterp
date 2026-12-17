@@ -238,10 +238,10 @@ d_tests_test_suite_settings_knobs(void)
     D_TEST_EXPECT(!options.timing);
 #endif
 
-    D_TEST_EXPECT( (D_TEST_SUITE_TIME_NS == 0) &&
-                   (D_TEST_SUITE_TIME_US == 1) &&
-                   (D_TEST_SUITE_TIME_MS == 2) &&
-                   (D_TEST_SUITE_TIME_S == 3)  &&
+    D_TEST_EXPECT( (D_TEST_SUITE_TIME_NS == 0)  &&
+                   (D_TEST_SUITE_TIME_US == 1)  &&
+                   (D_TEST_SUITE_TIME_MS == 2)  &&
+                   (D_TEST_SUITE_TIME_S == 3)   &&
                    (D_TEST_SUITE_TIME_AUTO == 4) );
     D_TEST_EXPECT(d_test_suite_console() ==
                   ((D_INTERNAL_TEST_SUITE_OUTPUT_STREAM == 1) ? stderr
@@ -515,8 +515,8 @@ d_tests_test_suite_settings_stop(void)
 
     D_TEST_REQUIRE(report != NULL);
     D_TEST_EXPECT(code == D_TEST_SUITE_EXIT_FAILED);
-    D_TEST_EXPECT( (summary.tests == 3)        &&
-                   (summary.tests_failed == 1) &&
+    D_TEST_EXPECT( (summary.tests == 3)         &&
+                   (summary.tests_failed == 1)  &&
                    (summary.tests_not_run == 1) );
     D_TEST_EXPECT(d_tests_test_suite_contains(report,
                                               "[NOT RUN] third\n"));
@@ -554,9 +554,9 @@ d_tests_test_suite_settings_stop(void)
 
     D_TEST_REQUIRE(suite != NULL);
     D_TEST_REQUIRE( (d_test_suite_module(suite,
-                                         "stopmod")) &&
+                                         "stopmod"))   &&
                     (d_test_suite_block(suite,
-                                        "stopblock")) &&
+                                        "stopblock"))  &&
                     (d_test_suite_test(suite,
                                        "ran")) );
     D_TEST_CHECK(suite,

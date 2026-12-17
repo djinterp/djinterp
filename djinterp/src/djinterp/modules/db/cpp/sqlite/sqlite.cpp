@@ -361,16 +361,16 @@ DFailure sqlite_layer::fail(
     const char* said = nullptr;
 
     // the connection's words, where they are about this failure
-    if ( (_result > 0)                   &&
-         (_result != SQLITE_MISUSE_CODE) &&
+    if ( (_result > 0)                    &&
+         (_result != SQLITE_MISUSE_CODE)  &&
          (_db) )
     {
         said = d_sqlite_error_message(_db);
     }
 
     // otherwise the result's
-    if ( (!said)                                 ||
-         (said[0] == '\0')                       ||
+    if ( (!said)            ||
+         (said[0] == '\0')  ||
          (std::strcmp(said, "not an error") == 0) )
     {
         said = d_sqlite_result_message(_result);
@@ -1006,7 +1006,7 @@ bool sqlite_connection::is_in_memory() const noexcept
 
     // the name, or the flag, or bytes in the file's place
     if ( (m_main_deserialized)  ||
-         (path == ":memory:") ||
+         (path == ":memory:")   ||
          ((flags & static_cast<int>(sqlite_open_flag::memory)) != 0) )
     {
         return true;

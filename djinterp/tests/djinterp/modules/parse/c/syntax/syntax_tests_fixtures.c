@@ -94,8 +94,8 @@ d_tests_syntax_read(
     d_lex_destroy(lexer);
 
     // an empty text, one past the room, or one that cannot be grouped
-    if ( (_run->count == 0u)                    ||
-         (_run->count >= D_TESTS_SYNTAX_TOKENS) ||
+    if ( (_run->count == 0u)                     ||
+         (_run->count >= D_TESTS_SYNTAX_TOKENS)  ||
          (!d_syntax_group(_run->tokens,
                           _run->count,
                           &_run->groups)) )
@@ -239,18 +239,18 @@ d_tests_syntax_check(
     }
 
     // the item's kind, statement, name and parameters, as expected
-    if ( (item)                                               &&
-         (item->kind == _expect->kind)                        &&
-         (item->statement == _expect->statement)              &&
+    if ( (item)                                                &&
+         (item->kind == _expect->kind)                         &&
+         (item->statement == _expect->statement)               &&
          (d_tests_syntax_spelled(_run,
                                  item->name,
-                                 _expect->name))              &&
+                                 _expect->name))               &&
          ( (_expect->params == D_TESTS_SYNTAX_ANY) ||
            (d_tests_syntax_params(_run,
-                                  item) == _expect->params) ) &&
-         ((item->flags & _expect->set) == _expect->set)       &&
-         ((item->flags & _expect->clear) == 0u)               &&
-         (item->level == _expect->level)                      &&
+                                  item) == _expect->params) )  &&
+         ((item->flags & _expect->set) == _expect->set)        &&
+         ((item->flags & _expect->clear) == 0u)                &&
+         (item->level == _expect->level)                       &&
          ( (!_expect->reaches) ||
            (item->last >= (uint32_t)d_tests_syntax_find(_run,
                                                         _expect->reaches,
@@ -357,8 +357,8 @@ d_tests_syntax_pp_text(
                                                : D_SYNTAX_NONE;
 
         // a missing token, or a depth or total that differs
-        if ( (at == run.count)                                       ||
-             (run.items.pp_of[at] != _expect[i].pp)                  ||
+        if ( (at == run.count)                       ||
+             (run.items.pp_of[at] != _expect[i].pp)  ||
              ( (_expect[i].total != D_TESTS_SYNTAX_PP_ANY) &&
                ( (item == D_SYNTAX_NONE) ||
                  (run.items.items[item].pp_total != _expect[i].total) ) ) )

@@ -349,8 +349,8 @@ int d_mongodb_cursor_fetch(
 )
 {
     // a cursor, a page, and somewhere for it
-    if ( (!_cursor) ||
-         (!_rows)   ||
+    if ( (!_cursor)  ||
+         (!_rows)    ||
          (_max == 0u) )
     {
         return (_cursor) ? d_internal_mongodb_answer(_cursor->db,
@@ -742,8 +742,8 @@ int d_mongodb_change_stream_fetch(
 )
 {
     // a stream, a page, and somewhere for it
-    if ( (!_stream) ||
-         (!_rows)   ||
+    if ( (!_stream)  ||
+         (!_rows)    ||
          (_max == 0u) )
     {
         return (_stream) ? d_internal_mongodb_answer(_stream->db,
@@ -767,8 +767,8 @@ int d_mongodb_change_stream_fetch(
                                             false);
 
     // the events, until the page is full or a wait goes by
-    while ( (ok)           &&
-            (count < _max) &&
+    while ( (ok)            &&
+            (count < _max)  &&
             (mongoc_change_stream_next(_stream->stream, &event)) )
     {
         ok = d_internal_mongodb_rows_document(&builder, event, db->format);

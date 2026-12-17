@@ -201,29 +201,29 @@ namespace
         const dm::expr_term half = dm::reify(dm::constant(2.5));
         const dm::expr_term two  = dm::reify(dm::constant(2.0));
 
-        D_TESTS_EXPECT( (d_tests_text(half) == "2.5") &&
-                        (d_tests_kind(half) == D_MATH_VALUE_DOUBLE) &&
-                        (d_tests_text(two) == "2") &&
+        D_TESTS_EXPECT( (d_tests_text(half) == "2.5")                &&
+                        (d_tests_kind(half) == D_MATH_VALUE_DOUBLE)  &&
+                        (d_tests_text(two) == "2")                   &&
                         (d_tests_kind(two) == D_MATH_VALUE_INTEGER),
                         "a double its double; an integral one the exact "
                         "integer");
         D_TESTS_EXPECT( (d_tests_text(dm::reify(dm::constant(-0.0))) ==
-                             "(-0)") &&
+                             "(-0)")                                          &&
                         (d_tests_kind(dm::reify(dm::constant(-0.0))) ==
-                             D_MATH_VALUE_DOUBLE) &&
+                             D_MATH_VALUE_DOUBLE)                             &&
                         (d_tests_kind(dm::reify(dm::constant(
-                             9007199254740992.0))) == D_MATH_VALUE_DOUBLE) &&
+                             9007199254740992.0))) == D_MATH_VALUE_DOUBLE)    &&
                         (d_tests_kind(dm::reify(dm::constant(
-                             -9007199254740991.0))) == D_MATH_VALUE_INTEGER) &&
+                             -9007199254740991.0))) == D_MATH_VALUE_INTEGER)  &&
                         (d_tests_text(dm::reify(dm::constant(2.5e300))) ==
                              "2.5e+300"),
                         "-0, 2^53 and 2.5e300 doubles; -(2^53 - 1) exact");
         D_TESTS_EXPECT( (d_tests_kind(dm::reify(dm::constant(7))) ==
-                             D_MATH_VALUE_INTEGER) &&
+                             D_MATH_VALUE_INTEGER)  &&
                         (d_tests_kind(dm::reify(dm::constant(0.75f))) ==
-                             D_MATH_VALUE_FLOAT) &&
+                             D_MATH_VALUE_FLOAT)    &&
                         (d_tests_text(dm::reify(dm::constant(true))) ==
-                             "true") &&
+                             "true")                &&
                         (dm::expr_is_constant(
                              dm::reify(dm::constant(false)))),
                         "an int exact, a float its float, a bool the "
@@ -231,9 +231,9 @@ namespace
         D_TESTS_EXPECT( d_tests_text(dm::reify(dm::constant(
                             dm::vec3{ 1.0, 2.5, -3.0 }))) == "[1, 2.5, (-3)]",
                         "a vec3 a vector literal");
-        D_TESTS_EXPECT( (d_tests_text(dm::reify(dv::x)) == "x") &&
-                        (d_tests_text(dm::reify(dv::y)) == "y") &&
-                        (d_tests_text(dm::reify(dv::z)) == "z") &&
+        D_TESTS_EXPECT( (d_tests_text(dm::reify(dv::x)) == "x")  &&
+                        (d_tests_text(dm::reify(dv::y)) == "y")  &&
+                        (d_tests_text(dm::reify(dv::z)) == "z")  &&
                         (d_tests_text(dm::reify(dv::t)) == "t"),
                         "x, y, z and t by index");
         D_TESTS_EXPECT( (d_tests_text(dm::reify(dv::rho * dm::cos(dv::theta)
@@ -271,9 +271,9 @@ namespace
                                     dm::when(dv::x < 1.0, dv::x * dv::x),
                                     dm::otherwise(dv::y)));
 
-        D_TESTS_EXPECT( (d_tests_text(arith) == "2 * (x * x) + 1") &&
-                        (d_tests_text(mixed) == "-(x + y) * z") &&
-                        (d_tests_text(dm::reify(2 * dv::x)) == "2 * x") &&
+        D_TESTS_EXPECT( (d_tests_text(arith) == "2 * (x * x) + 1")       &&
+                        (d_tests_text(mixed) == "-(x + y) * z")          &&
+                        (d_tests_text(dm::reify(2 * dv::x)) == "2 * x")  &&
                         (d_tests_text(dm::reify(dv::x / dv::y - 0.1)) ==
                              "x / y - 0.1"),
                         "+ - * / and unary -, in the expression's shape");
@@ -291,11 +291,11 @@ namespace
         D_TESTS_EXPECT( (d_tests_text(dm::reify(dm::piecewise(
                              dm::when(dv::x < 0.0, -dv::x),
                              dm::when(dv::x > 5.0, dv::y)))) ==
-                             "piecewise(when(x < 0, -x), otherwise(y))") &&
+                             "piecewise(when(x < 0, -x), otherwise(y))")  &&
                         (d_tests_text(dm::reify(dm::vec(dv::x,
                                                         dv::y * 2.0,
                                                         3.0))) ==
-                             "[x, y * 2, 3]") &&
+                             "[x, y * 2, 3]")                             &&
                         (d_tests_text(dm::reify(dm::dot(
                              dm::constant(dm::vec3{ 1.0, 2.5, -3.0 }),
                              dm::variable_node<0, dm::vec3>()))) ==
@@ -312,13 +312,13 @@ namespace
             const double b = 0.35 + (0.07 * i);
             const double c = 2.0 - (0.13 * i);
 
-            back = back &&
-                   d_tests_reads_back(arith, a, b, c) &&
-                   d_tests_reads_back(mixed, a, b, c) &&
-                   d_tests_reads_back(fns, a, b, c) &&
-                   d_tests_reads_back(more, a, b, c) &&
-                   d_tests_reads_back(rel, a, b, c) &&
-                   d_tests_reads_back(pw, a, b, c) &&
+            back = back                                &&
+                   d_tests_reads_back(arith, a, b, c)  &&
+                   d_tests_reads_back(mixed, a, b, c)  &&
+                   d_tests_reads_back(fns, a, b, c)    &&
+                   d_tests_reads_back(more, a, b, c)   &&
+                   d_tests_reads_back(rel, a, b, c)    &&
+                   d_tests_reads_back(pw, a, b, c)     &&
                    d_tests_reads_back(dm::reify(dv::x / dv::y - 0.1),
                                       a, b, c);
         }
@@ -365,30 +365,30 @@ namespace
             const double b = 0.71 + (0.0137 * i);
             const double c = 1.9 - (0.0173 * i);
 
-            arith = arith &&
+            arith = arith                                    &&
                     d_tests_same_bits(d_tests_value(t1, a, b, c),
-                                      e1(a, b, c)) &&
+                                      e1(a, b, c))           &&
                     d_tests_same_bits(d_tests_value(t2, a, b, c),
-                                      e2(a, b, c)) &&
+                                      e2(a, b, c))           &&
                     d_tests_same_bits(d_tests_value(t3, a, b, c),
-                                      e3(a, b, c)) &&
+                                      e3(a, b, c))           &&
                     d_tests_same_bits(d_tests_value(t4, a, b, c),
                                       e4(a, b, c));
-            logic = logic &&
+            logic = logic                                    &&
                     (d_tests_value(trel, a, b, c) ==
-                         (rel(a, b, c) ? 1.0 : 0.0)) &&
+                         (rel(a, b, c) ? 1.0 : 0.0))         &&
                     d_tests_same_bits(d_tests_value(tpw, a, b, c),
                                       pw(a, b, c));
-            fns   = fns &&
+            fns   = fns                                      &&
                     d_tests_within_ulp(d_tests_value(dm::reify(dm::sin(dv::x)),
                                                      a, b, c),
-                                       dm::sin(dv::x)(a)) &&
+                                       dm::sin(dv::x)(a))    &&
                     d_tests_within_ulp(d_tests_value(dm::reify(dm::cos(dv::x)),
                                                      a, b, c),
-                                       dm::cos(dv::x)(a)) &&
+                                       dm::cos(dv::x)(a))    &&
                     d_tests_within_ulp(d_tests_value(dm::reify(dm::tan(dv::x)),
                                                      a, b, c),
-                                       dm::tan(dv::x)(a)) &&
+                                       dm::tan(dv::x)(a))    &&
                     d_tests_within_ulp(d_tests_value(dm::reify(dm::atan(dv::x)),
                                                      a, b, c),
                                        dm::atan(dv::x)(a));
@@ -397,19 +397,19 @@ namespace
             // sin, cos and tan are exp_pure, log_pure, sin_pure, cos_pure
             // and tan_pure (ruling 12, S478, S496, S526, S586), but under
             // D_CFG_MATH_LIBRARY 1, where they are the C library's (S536)
-            fns   = fns &&
+            fns   = fns                                      &&
                     d_tests_same_bits(d_tests_value(dm::reify(dm::exp(dv::x)),
                                                     a, b, c),
-                                      dm::exp(dv::x)(a)) &&
+                                      dm::exp(dv::x)(a))     &&
                     d_tests_same_bits(d_tests_value(dm::reify(dm::log(dv::y)),
                                                     a, b, c),
-                                      dm::log(dv::y)(a, b)) &&
+                                      dm::log(dv::y)(a, b))  &&
                     d_tests_same_bits(d_tests_value(dm::reify(dm::sin(dv::x)),
                                                     a, b, c),
-                                      dm::sin(dv::x)(a)) &&
+                                      dm::sin(dv::x)(a))     &&
                     d_tests_same_bits(d_tests_value(dm::reify(dm::cos(dv::x)),
                                                     a, b, c),
-                                      dm::cos(dv::x)(a)) &&
+                                      dm::cos(dv::x)(a))     &&
                     d_tests_same_bits(d_tests_value(dm::reify(dm::tan(dv::x)),
                                                     a, b, c),
                                       dm::tan(dv::x)(a));
@@ -447,9 +447,9 @@ namespace
         const dm::expr_term t2 = dm::reify(d2);
 
         D_TESTS_EXPECT( (d_tests_text(t1) ==
-                             "1 * sin(x) + x * (cos(x) * 1)") &&
+                             "1 * sin(x) + x * (cos(x) * 1)")  &&
                         (d_tests_text(dm::expr_simplify(t1)) ==
-                             "sin(x) + x * cos(x)") &&
+                             "sin(x) + x * cos(x)")            &&
                         (d_tests_text(dm::expr_simplify(t2)) == "6 * x + 2"),
                         "a derivative's tree as the rules built it, and "
                         "simplified, its coefficients exact");
@@ -462,9 +462,9 @@ namespace
             const double a = -1.7 + (0.071 * i);
             const double b = 0.4 + (0.05 * i);
 
-            same = same &&
+            same = same                      &&
                    d_tests_same_bits(d_tests_value(t2, a, b, 0.0),
-                                     d2(a)) &&
+                                     d2(a))  &&
                    d_tests_same_bits(d_tests_value(dm::reify(d3), a, b, 0.0),
                                      d3(a, b));
         }
@@ -489,9 +489,9 @@ namespace
         const dm::expr_term third = dm::reify(dm::rational<2, 6>() * dv::x);
         const dm::expr_term whole = dm::reify(dm::rational<4, 2>() + dv::x);
 
-        D_TESTS_EXPECT( (d_tests_text(third) == "(1/3) * x") &&
+        D_TESTS_EXPECT( (d_tests_text(third) == "(1/3) * x")  &&
                         (d_tests_kind(dm::expr_operands_of(third)[0]) ==
-                             D_MATH_VALUE_RATIONAL) &&
+                             D_MATH_VALUE_RATIONAL)           &&
                         (d_tests_text(whole) == "2 + x"),
                         "a rational an exact fraction, an integer where its "
                         "denominator is 1");

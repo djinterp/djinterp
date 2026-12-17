@@ -650,8 +650,8 @@ is_less_variable_name(
     const char* _name
 )
 {
-    return ( (_name != D_NULLPTR) &&
-             (_name[0] == '@')  &&
+    return ( (_name != D_NULLPTR)  &&
+             (_name[0] == '@')     &&
              (_name[1] != '\0') );
 }
 
@@ -668,8 +668,8 @@ is_less_property_variable_name(
     const char* _name
 )
 {
-    return ( (_name != D_NULLPTR) &&
-             (_name[0] == '$')  &&
+    return ( (_name != D_NULLPTR)  &&
+             (_name[0] == '$')     &&
              (_name[1] != '\0') );
 }
 
@@ -713,9 +713,9 @@ is_less_mixin_selector(
     const char* _selector
 )
 {
-    return ( (_selector != D_NULLPTR)    &&
+    return ( (_selector != D_NULLPTR)   &&
              ( (_selector[0] == '.') ||
-               (_selector[0] == '#') ) &&
+               (_selector[0] == '#') )  &&
              (less_internal_has_paren(_selector)) );
 }
 

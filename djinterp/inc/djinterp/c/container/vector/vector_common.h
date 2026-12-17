@@ -152,9 +152,9 @@ TABLE OF CONTENTS
         static_assert(
             D_INTERNAL_VECTOR_GROWTH_FACTOR_OK,
             "D_VECTOR_GROWTH_FACTOR must be over 1 and under SIZE_MAX/1024.");
-    #elif ( (!defined(D_ENV_LANG_DETECTED_CPP))                &&            \
-            ( (defined(__clang__))                             ||            \
-              ( (defined(__GNUC__))                            &&            \
+    #elif ( !defined(D_ENV_LANG_DETECTED_CPP)                &&              \
+            ( defined(__clang__)                             ||              \
+              ( defined(__GNUC__)                            &&              \
                 ( (__GNUC__ > 4) ||                                          \
                   ( (__GNUC__ == 4) && (__GNUC_MINOR__ >= 6) ) ) ) ) )
         __extension__

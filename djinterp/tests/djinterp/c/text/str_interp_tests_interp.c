@@ -379,8 +379,8 @@ d_tests_str_interp_alloc(
         err = d_str_interp_alloc(ctx,
                                  "Hello WHO",
                                  &result);
-        test_correct = ( (err == D_STR_INTERP_SUCCESS) &&
-                         (result != NULL)              &&
+        test_correct = ( (err == D_STR_INTERP_SUCCESS)  &&
+                         (result != NULL)               &&
                          (d_strequals(result,
                                       d_strnlen(result,
                                                 256),
@@ -413,8 +413,8 @@ d_tests_str_interp_alloc(
         err = d_str_interp_alloc(ctx,
                                  "",
                                  &result);
-        test_empty = ( (err == D_STR_INTERP_SUCCESS) &&
-                       (result != NULL)              &&
+        test_empty = ( (err == D_STR_INTERP_SUCCESS)  &&
+                       (result != NULL)               &&
                        (result[0] == '\0') );
         if (result)
         {
@@ -436,8 +436,8 @@ d_tests_str_interp_alloc(
         err = d_str_interp_alloc(ctx,
                                  "abc",
                                  &result);
-        test_no_match = ( (err == D_STR_INTERP_SUCCESS) &&
-                          (result != NULL)              &&
+        test_no_match = ( (err == D_STR_INTERP_SUCCESS)  &&
+                          (result != NULL)               &&
                           (d_strequals(result,
                                        d_strnlen(result,
                                                  256),
@@ -469,8 +469,8 @@ d_tests_str_interp_alloc(
         err = d_str_interp_alloc(ctx,
                                  "aXb",
                                  &result);
-        test_expansion = ( (err == D_STR_INTERP_SUCCESS) &&
-                           (result != NULL)              &&
+        test_expansion = ( (err == D_STR_INTERP_SUCCESS)  &&
+                           (result != NULL)               &&
                            (d_strequals(result,
                                         d_strnlen(result,
                                                   256),
@@ -496,8 +496,8 @@ d_tests_str_interp_alloc(
         err = d_str_interp_alloc(ctx,
                                  "aLONGNAMEb",
                                  &result);
-        test_contraction = ( (err == D_STR_INTERP_SUCCESS) &&
-                             (result != NULL)              &&
+        test_contraction = ( (err == D_STR_INTERP_SUCCESS)  &&
+                             (result != NULL)               &&
                              (d_strequals(result,
                                           d_strnlen(result,
                                                     256),

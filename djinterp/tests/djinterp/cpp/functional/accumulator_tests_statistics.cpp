@@ -136,9 +136,9 @@ run_statistics_tests
 */
 bool run_statistics_tests()
 {
-    return ( test_statistics_mean()       &&
-             test_statistics_variance()   &&
-             test_statistics_stddev()     &&
+    return ( test_statistics_mean()      &&
+             test_statistics_variance()  &&
+             test_statistics_stddev()    &&
              test_statistics_degenerate() );
 }
 

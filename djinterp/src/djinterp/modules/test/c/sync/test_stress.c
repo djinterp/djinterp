@@ -685,9 +685,9 @@ d_test_stress_run_chaos(
     d_internal_stress_clear(_report);
 
     // nothing to run: what is owned goes back
-    if ( (_options->ops == NULL)        ||
-         (_options->op_count == 0u)     ||
-         (_options->thread_count == 0u) ||
+    if ( (_options->ops == NULL)         ||
+         (_options->op_count == 0u)      ||
+         (_options->thread_count == 0u)  ||
          (_options->iterations == 0u) )
     {
         return d_internal_stress_refuse(_options->release,

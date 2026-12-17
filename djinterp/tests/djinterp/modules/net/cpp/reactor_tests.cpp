@@ -282,13 +282,13 @@ tests_reactor_mask()
 
     mask |= net::DEventMask::hangup;
     result = D_TESTS_NET_CHECK( (net::has_event(mask,
-                                                net::DEventMask::readable))  &&
+                                                net::DEventMask::readable))   &&
                                 (net::has_event(mask,
-                                                net::DEventMask::hangup))    &&
+                                                net::DEventMask::hangup))     &&
                                 (!net::has_event(mask,
-                                                 net::DEventMask::writable)) &&
-                                (net::any_event(mask))                       &&
-                                (!net::any_event(net::DEventMask::none))     &&
+                                                 net::DEventMask::writable))  &&
+                                (net::any_event(mask))                        &&
+                                (!net::any_event(net::DEventMask::none))      &&
                                 ((mask & net::DEventMask::readable) ==
                                  net::DEventMask::readable),
                                 "masks combine and test") && result;
@@ -329,16 +329,16 @@ tests_reactor_dispatch()
     const bool    first   = (loop.run_once(1000) == net::DIoError::none);
     const bool    quiet   = (loop.run_once(20) == net::DIoError::none);
 
-    result = D_TESTS_NET_CHECK( (loop.is_valid()) &&
-                                (added)           &&
-                                (written == 1)    &&
-                                (first)           &&
-                                (calls == 1)      &&
+    result = D_TESTS_NET_CHECK( (loop.is_valid())  &&
+                                (added)            &&
+                                (written == 1)     &&
+                                (first)            &&
+                                (calls == 1)       &&
                                 (net::has_event(seen,
                                                 net::DEventMask::readable)),
                                 "a ready descriptor's callback runs") && result;
-    result = D_TESTS_NET_CHECK( (quiet)      &&
-                                (calls == 1) &&
+    result = D_TESTS_NET_CHECK( (quiet)       &&
+                                (calls == 1)  &&
                                 (loop.handle_count() == 0u),
                                 "removing itself took effect after dispatch") &&
              result;
@@ -390,15 +390,15 @@ tests_reactor_echo()
                               '\0');
 
     const bool short_ok =
-        ( (live.started)                                           &&
+        ( (live.started)                                            &&
           (connector.connect(where,
-                             first) == net::DIoError::none)        &&
+                             first) == net::DIoError::none)         &&
           (net::write_all(*first,
                           "ping",
-                          4u) == net::DIoError::none)              &&
+                          4u) == net::DIoError::none)               &&
           (net::read_exactly(*first,
                              &reply[0],
-                             reply.size()) == net::DIoError::none) &&
+                             reply.size()) == net::DIoError::none)  &&
           (reply == "ping") );
 
     first.reset();
@@ -417,15 +417,15 @@ tests_reactor_echo()
     }
 
     const bool bulk_ok =
-        ( (live.started)                                          &&
+        ( (live.started)                                           &&
           (connector.connect(where,
-                             bulk) == net::DIoError::none)        &&
+                             bulk) == net::DIoError::none)         &&
           (net::write_all(*bulk,
                           sent.data(),
-                          sent.size()) == net::DIoError::none)    &&
+                          sent.size()) == net::DIoError::none)     &&
           (net::read_exactly(*bulk,
                              &back[0],
-                             back.size()) == net::DIoError::none) &&
+                             back.size()) == net::DIoError::none)  &&
           (back == sent) );
 
     bulk.reset();
@@ -436,15 +436,15 @@ tests_reactor_echo()
     char             after = 0;
 
     const bool bye_ok =
-        ( (live.started)                                              &&
+        ( (live.started)                                               &&
           (connector.connect(where,
-                             last) == net::DIoError::none)            &&
+                             last) == net::DIoError::none)             &&
           (net::write_all(*last,
                           "bye",
-                          3u) == net::DIoError::none)                 &&
+                          3u) == net::DIoError::none)                  &&
           (net::read_exactly(*last,
                              &farewell[0],
-                             farewell.size()) == net::DIoError::none) &&
+                             farewell.size()) == net::DIoError::none)  &&
           (farewell == "farewell") );
     const net::DIoResult end =
         (bye_ok) ? last->read(&after,
@@ -475,16 +475,16 @@ tests_reactor_echo()
     result = D_TESTS_NET_CHECK(short_ok,
                                "a short message echoes") && result;
     result = D_TESTS_NET_CHECK(bulk_ok,
-                               "a megabyte queues and comes back whole") &&
+                               "a megabyte queues and comes back whole")   &&
              result;
-    result = D_TESTS_NET_CHECK( (bye_ok)                           &&
-                                (end.error == net::DIoError::none) &&
+    result = D_TESTS_NET_CHECK( (bye_ok)                            &&
+                                (end.error == net::DIoError::none)  &&
                                 (end.count == 0u),
-                                "a goodbye is answered before the close") &&
+                                "a goodbye is answered before the close")  &&
              result;
-    result = D_TESTS_NET_CHECK( (live.tallied.connects == 3)          &&
-                                (live.tallied.closes == 3)            &&
-                                (live.outcome == net::DIoError::none) &&
+    result = D_TESTS_NET_CHECK( (live.tallied.connects == 3)           &&
+                                (live.tallied.closes == 3)             &&
+                                (live.outcome == net::DIoError::none)  &&
                                 (live.server.connection_count() == 0u),
                                 "three connects, three closes, a clean "
                                 "stop") && result;

@@ -2804,10 +2804,10 @@ constexpr bool dynamodb_does_tagging<Type, std::void_t<
 // diagnostics + batch ops).
 template<typename Type>
 constexpr bool dynamodb_is_full_connection =
-    ( dynamodb_does_item_ops<clean_t<Type>>         &&
-      dynamodb_does_query_scan<clean_t<Type>>       &&
-      dynamodb_does_table_management<clean_t<Type>> &&
-      dynamodb_does_diagnostics<clean_t<Type>>      &&
+    ( dynamodb_does_item_ops<clean_t<Type>>          &&
+      dynamodb_does_query_scan<clean_t<Type>>        &&
+      dynamodb_does_table_management<clean_t<Type>>  &&
+      dynamodb_does_diagnostics<clean_t<Type>>       &&
       dynamodb_does_batch_ops<clean_t<Type>> );
 
 

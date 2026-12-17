@@ -2469,10 +2469,10 @@ d_array_slice_range(
 
     if ( (!d_array_internal_position(_start,
                                      _length,
-                                     &start_index)) ||
+                                     &start_index))  ||
          (!d_array_internal_position(_end,
                                      _length,
-                                     &end_index)) ||
+                                     &end_index))    ||
          (start_index > end_index) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
@@ -2527,8 +2527,8 @@ d_array_sort(
     fn_comparator    _comparator
 )
 {
-    if ( (!_array)        ||
-         (!_element_size) ||
+    if ( (!_array)         ||
+         (!_element_size)  ||
          (!_comparator) )
     {
         return;

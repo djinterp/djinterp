@@ -1041,8 +1041,8 @@ strftime(
 {
     struct dj_libc_text text = { _buffer, _capacity, 0u, 0 };
 
-    if ( (_capacity == 0u) ||
-         (_format == NULL) ||
+    if ( (_capacity == 0u)  ||
+         (_format == NULL)  ||
          (_tm == NULL) )
     {
         return 0u;

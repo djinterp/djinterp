@@ -537,8 +537,8 @@ d_internal_libssh2_handshake(
                                 code);
 
     // a broken link is the link's failure, not the handshake's
-    if ( (status == D_SSH_ERROR_TRANSPORT) ||
-         (status == D_SSH_ERROR_TIMED_OUT) ||
+    if ( (status == D_SSH_ERROR_TRANSPORT)  ||
+         (status == D_SSH_ERROR_TIMED_OUT)  ||
          (status == D_SSH_ERROR_OUT_OF_MEMORY) )
     {
         return status;
@@ -1176,8 +1176,8 @@ d_internal_libssh2_channel_pty(
     unsigned int                                  length  = 0;
 
     if ( (!d_internal_libssh2_length(_term,
-                                     &length)) ||
-         (_columns > (unsigned int)INT_MAX)        ||
+                                     &length))  ||
+         (_columns > (unsigned int)INT_MAX)     ||
          (_rows > (unsigned int)INT_MAX) )
     {
         return D_SSH_ERROR_INVALID_ARGUMENT;

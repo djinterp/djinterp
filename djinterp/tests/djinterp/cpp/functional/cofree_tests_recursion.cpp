@@ -99,8 +99,8 @@ bool tests_env_layer_map_holes()
     const ::djinterp::DEnvLayer< int, opt, int > m =
         ::djinterp::functor_map(e, dbl());
 
-    return ( (m.m_ann == 7) &&
-             m.m_layer.m_has &&
+    return ( (m.m_ann == 7)   &&
+             m.m_layer.m_has  &&
              (m.m_layer.m_val == 8) );
 }
 
@@ -136,8 +136,8 @@ bool tests_env_layer_map_type_change()
     const ::djinterp::DEnvLayer< int, opt, std::string > m =
         ::djinterp::functor_map(e, show());
 
-    return ( (m.m_ann == 7) &&
-             m.m_layer.m_has &&
+    return ( (m.m_ann == 7)   &&
+             m.m_layer.m_has  &&
              (m.m_layer.m_val == "4") );
 }
 
@@ -227,8 +227,8 @@ bool tests_project_reads_head_and_children()
     const ::djinterp::DEnvLayer< int, opt, cf_t > peeled =
         ::djinterp::recursive_traits< cf_t >::project(chain);
 
-    return ( (peeled.m_ann == 3) &&
-             peeled.m_layer.m_has &&
+    return ( (peeled.m_ann == 3)   &&
+             peeled.m_layer.m_has  &&
              (peeled.m_layer.m_val.head() == 2) );
 }
 
@@ -353,8 +353,8 @@ bool tests_annotated_cata_many_algebras()
         ::djinterp::annotated_cata<std::size_t>(DLenAlg(), chain);
     const int         top   = ::djinterp::annotated_cata<int>(DMaxAlg(), chain);
 
-    return ( (total == 6) &&
-             (count == static_cast<std::size_t>(3)) &&
+    return ( (total == 6)                            &&
+             (count == static_cast<std::size_t>(3))  &&
              (top   == 3) );
 }
 

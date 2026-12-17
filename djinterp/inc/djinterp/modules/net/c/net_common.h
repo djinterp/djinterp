@@ -1379,8 +1379,8 @@ d_net_ascii_is_space(
     char _c
 )
 {
-    return ( (d_net_ascii_is_blank(_c)) ||
-             (_c == '\r')               ||
+    return ( (d_net_ascii_is_blank(_c))  ||
+             (_c == '\r')                ||
              (_c == '\n') );
 }
 

@@ -421,8 +421,8 @@ d_layout_add_node(
 {
     struct dj_layout_node* child = NULL;
 
-    if ( (_parent == NULL) ||
-         (_node == NULL) ||
+    if ( (_parent == NULL)  ||
+         (_node == NULL)    ||
          (_parent->is_leaf) )
     {
         return NULL;

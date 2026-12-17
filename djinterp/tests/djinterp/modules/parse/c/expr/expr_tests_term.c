@@ -55,14 +55,14 @@ d_tests_expr_term(void)
                                                    5u);
     const uint32_t ahead[2] = { lt, 99u };
 
-    ok = d_tests_expr_expect(( (ok)      &&
-                               (a == 0u) &&
-                               (b == 1u) &&
+    ok = d_tests_expr_expect(( (ok)       &&
+                               (a == 0u)  &&
+                               (b == 1u)  &&
                                (lt == 2u) ),
                              "nodes are appended in order",
                              __LINE__);
-    ok = d_tests_expr_expect(( (ok)                      &&
-                               (t.nodes[lt].depth == 2u) &&
+    ok = d_tests_expr_expect(( (ok)                       &&
+                               (t.nodes[lt].depth == 2u)  &&
                                (t.depth == 2u) ),
                              "depth is kept",
                              __LINE__);
@@ -95,8 +95,8 @@ d_tests_expr_term(void)
                                                  &t,
                                                  both);
 
-    ok = d_tests_expr_expect(( (ok)         &&
-                               (copy == 3u) &&
+    ok = d_tests_expr_expect(( (ok)          &&
+                               (copy == 3u)  &&
                                (u.node_count == 4u) ),
                              "a shared node is copied once",
                              __LINE__);
@@ -122,10 +122,10 @@ d_tests_expr_term(void)
                                         room,
                                         need);
 
-        ok = d_tests_expr_expect(( (ok)                                 &&
-                                   (need <= sizeof(room))               &&
-                                   (short_copy == D_PARSE_EXPR_NO_NODE) &&
-                                   (made == copy)                       &&
+        ok = d_tests_expr_expect(( (ok)                                  &&
+                                   (need <= sizeof(room))                &&
+                                   (short_copy == D_PARSE_EXPR_NO_NODE)  &&
+                                   (made == copy)                        &&
                                    (d_parse_expr_term_equal(&t,
                                                             both,
                                                             &w,
@@ -144,12 +144,12 @@ d_tests_expr_term(void)
                              "the copy is equal, spans and all",
                              __LINE__);
     u.nodes[0].offset = 7u;
-    ok = d_tests_expr_expect(( (ok)                             &&
+    ok = d_tests_expr_expect(( (ok)                              &&
                                (d_parse_expr_term_equal(&t,
                                                         both,
                                                         &u,
                                                         copy,
-                                                        false)) &&
+                                                        false))  &&
                                (!d_parse_expr_term_equal(&t,
                                                          both,
                                                          &u,
@@ -233,16 +233,16 @@ d_tests_expr_signature(void)
                                                           0u)) ),
                              "a sealed signature refuses more",
                              __LINE__);
-    ok = d_tests_expr_expect(( (ok)                              &&
+    ok = d_tests_expr_expect(( (ok)                               &&
                                (d_parse_expr_find_op(&s,
-                                                     O_POW))     &&
+                                                     O_POW))      &&
                                (d_parse_expr_find_op(&s,
                                                      O_POW)->precedence ==
-                                80)                              &&
+                                80)                               &&
                                (d_parse_expr_find_roles(&s,
                                                         C_LP,
                                                         D_PARSE_EXPR_OPERATOR,
-                                                        &count)) &&
+                                                        &count))  &&
                                (count == 1u) ),
                              "operators and roles are found",
                              __LINE__);
@@ -305,9 +305,9 @@ d_tests_expr_signature(void)
                                                              &sink)) ),
                              "an unsound table does not seal",
                              __LINE__);
-    ok = d_tests_expr_expect(( (ok)                                          &&
-                               (sink.count == 5u)                            &&
-                               (items[0].domain == D_PARSE_DIAG_DOMAIN_EXPR) &&
+    ok = d_tests_expr_expect(( (ok)                                           &&
+                               (sink.count == 5u)                             &&
+                               (items[0].domain == D_PARSE_DIAG_DOMAIN_EXPR)  &&
                                (items[0].code ==
                                 D_PARSE_EXPR_DIAG_BAD_SIGNATURE) ),
                              "each of its five faults is reported",

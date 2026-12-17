@@ -265,9 +265,9 @@ NS_INTERNAL
     template<typename Type>
     struct has_static_extent_of<Type, true>
         : std::integral_constant<bool,
-              ( has_extent_check<Type>::value          ||
+              ( has_extent_check<Type>::value     ||
                 ( has_tuple_size_check<Type>::value  &&
-                  has_data_method<Type>::value )       ||
+                  has_data_method<Type>::value )  ||
                 is_c_array<Type>::value )>
     {};
 
@@ -700,9 +700,9 @@ private:
 
 public:
     static constexpr bool value =
-        ( is_contiguous_array<Type>::value           &&
-          !std::is_void<Elem>::value                 &&
-          std::is_trivially_copyable<Elem>::value    &&
+        ( is_contiguous_array<Type>::value         &&
+          !std::is_void<Elem>::value               &&
+          std::is_trivially_copyable<Elem>::value  &&
           std::is_trivially_destructible<Elem>::value );
 };
 
@@ -747,9 +747,9 @@ private:
 
 public:
     static constexpr bool value =
-        ( is_contiguous_array<cleaned>::value    &&
+        ( is_contiguous_array<cleaned>::value  &&
           ( has_size_accessor<cleaned>::value  ||
-            is_c_array<cleaned>::value )         &&
+            is_c_array<cleaned>::value )       &&
           !is_immutable_array<cleaned>::value );
 };
 
@@ -969,12 +969,12 @@ private:
     using cleaned = clean_t<Type>;
 
     static constexpr bool duck_value =
-        ( internal::has_push_back_check<cleaned>::value         ||
-          internal::has_clear_check<cleaned>::value             ||
-          has_resize_method<cleaned>::value                     ||
-          has_reserve_method<cleaned>::value                    ||
-          internal::has_fill_check<cleaned>::value              ||
-          internal::has_swap_check<cleaned>::value              ||
+        ( internal::has_push_back_check<cleaned>::value  ||
+          internal::has_clear_check<cleaned>::value      ||
+          has_resize_method<cleaned>::value              ||
+          has_reserve_method<cleaned>::value             ||
+          internal::has_fill_check<cleaned>::value       ||
+          internal::has_swap_check<cleaned>::value       ||
           internal::has_mutable_subscript_check<cleaned>::value );
 
     // a C array is mutable unless its elements are const
@@ -1009,8 +1009,8 @@ private:
 
     static constexpr bool duck_value =
         ( ( is_contiguous_array<cleaned>::value  ||
-            is_c_array<cleaned>::value )         &&
-          !is_mutable_array<cleaned>::value      &&
+            is_c_array<cleaned>::value )     &&
+          !is_mutable_array<cleaned>::value  &&
           !is_constexpr_array<cleaned>::value );
 
     // a C array is immutable when its elements are const
@@ -1177,8 +1177,8 @@ private:
 
 public:
     static constexpr bool value =
-        ( has_data_method<cleaned>::value     &&
-          has_size_accessor<cleaned>::value   &&
+        ( has_data_method<cleaned>::value    &&
+          has_size_accessor<cleaned>::value  &&
           !is_iterable_array<cleaned>::value );
 };
 

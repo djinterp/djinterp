@@ -614,9 +614,9 @@ d_tests_replace(
                    "%s/out.story",
                    _work);
     d_tests_check(d_tests_write(two,
-                                dj_internal_new_two) &&
+                                dj_internal_new_two)    &&
                   d_tests_write(three,
-                                dj_internal_new_three) &&
+                                dj_internal_new_three)  &&
                   d_tests_write(wav,
                                 "RIFF"),
                   "the sources are written");
@@ -713,13 +713,13 @@ d_tests_replace(
                     (strcmp(a,
                             dj_internal_audio_a) == 0) ),
                   "an unreplaced part is unchanged");
-    d_tests_check((story) &&
+    d_tests_check((story)                                       &&
                   (strstr(story,
-                          "CD4B37A403367B7F6AAC0211DCCA7302")) &&
+                          "CD4B37A403367B7F6AAC0211DCCA7302"))  &&
                   (strstr(story,
-                          "6dOo12G5we8qeOod34fLXQ==")) &&
+                          "6dOo12G5we8qeOod34fLXQ=="))          &&
                   (strstr(story,
-                          "8c94ec6c8c2a2f46fd811e976f15b361")) &&
+                          "8c94ec6c8c2a2f46fd811e976f15b361"))  &&
                   (!strstr(story,
                            "331CD7C7563C586123B19760D084E44F")),
                   "story.xml's checksums are rewritten, upper hex and base64");
@@ -727,8 +727,8 @@ d_tests_replace(
                   (strstr(theme,
                           "CD4B37A403367B7F6AAC0211DCCA7302")),
                   "the theme's copy is rewritten too");
-    d_tests_check(( (before)             &&
-                    (after)              &&
+    d_tests_check(( (before)  &&
+                    (after)   &&
                     (strcmp(before,
                             after) == 0) ),
                   "a slide part is copied as it was");
@@ -925,12 +925,12 @@ d_tests_audio(void)
                             100u);
     d_tests_check(d_audio_facts(bytes,
                                 length,
-                                &facts) &&
-                  (facts.format == D_AUDIO_MP3) &&
-                  (facts.frames == 100u) &&
-                  (facts.samples == 115200u) &&
-                  (facts.rate == 44100u) &&
-                  (facts.channels == 1u) &&
+                                &facts)          &&
+                  (facts.format == D_AUDIO_MP3)  &&
+                  (facts.frames == 100u)         &&
+                  (facts.samples == 115200u)     &&
+                  (facts.rate == 44100u)         &&
+                  (facts.channels == 1u)         &&
                   (facts.milliseconds == 2612u),
                   "100 frames of MPEG-1 layer III play 2612 ms");
     d_tests_check(strcmp(d_audio_format_name(facts.format),
@@ -950,8 +950,8 @@ d_tests_audio(void)
                                   100u);
     d_tests_check(d_audio_facts(bytes,
                                 length,
-                                &facts) &&
-                  (facts.frames == 100u) &&
+                                &facts)   &&
+                  (facts.frames == 100u)  &&
                   (facts.milliseconds == 2612u),
                   "an ID3v2 tag in front is not audio");
 
@@ -1022,11 +1022,11 @@ d_tests_audio(void)
                  1000u);
     d_tests_check(d_audio_facts(bytes,
                                 length,
-                                &facts) &&
-                  (facts.frames == 100u) &&
-                  (facts.delay == 576u) &&
-                  (facts.padding == 1000u) &&
-                  (facts.samples == 115200u - 1576u) &&
+                                &facts)               &&
+                  (facts.frames == 100u)              &&
+                  (facts.delay == 576u)               &&
+                  (facts.padding == 1000u)            &&
+                  (facts.samples == 115200u - 1576u)  &&
                   (facts.milliseconds == 2576u),
                   "an Info frame is not audio, nor LAME's delay and padding");
 
@@ -1043,10 +1043,10 @@ d_tests_audio(void)
                  576u);
     d_tests_check(d_audio_facts(bytes,
                                 length,
-                                &facts) &&
-                  (facts.frames == 100u) &&
-                  (facts.delay == 576u) &&
-                  (facts.padding == 576u) &&
+                                &facts)    &&
+                  (facts.frames == 100u)   &&
+                  (facts.delay == 576u)    &&
+                  (facts.padding == 576u)  &&
                   (facts.samples == 115200u - 1152u),
                   "the LAME tag is found past every Xing field");
 
@@ -1060,8 +1060,8 @@ d_tests_audio(void)
            4u);
     d_tests_check(d_audio_facts(bytes,
                                 length,
-                                &facts) &&
-                  (facts.frames == 50u) &&
+                                &facts)  &&
+                  (facts.frames == 50u)  &&
                   (facts.milliseconds == 1306u),
                   "a VBRI frame is not audio");
 
@@ -1072,11 +1072,11 @@ d_tests_audio(void)
                             50u);
     d_tests_check(d_audio_facts(bytes,
                                 length,
-                                &facts) &&
-                  (facts.frames == 50u) &&
-                  (facts.samples == 28800u) &&
-                  (facts.rate == 22050u) &&
-                  (facts.channels == 2u) &&
+                                &facts)      &&
+                  (facts.frames == 50u)      &&
+                  (facts.samples == 28800u)  &&
+                  (facts.rate == 22050u)     &&
+                  (facts.channels == 2u)     &&
                   (facts.milliseconds == 1306u),
                   "MPEG-2 layer III: 576 samples a frame, at 22.05 kHz");
 
@@ -1141,11 +1141,11 @@ d_tests_audio(void)
     length = 56u + 88200u;
     d_tests_check(d_audio_facts(bytes,
                                 length,
-                                &facts) &&
-                  (facts.format == D_AUDIO_WAV) &&
-                  (facts.samples == 22050u) &&
-                  (facts.channels == 2u) &&
-                  (facts.milliseconds == 1000u) &&
+                                &facts)          &&
+                  (facts.format == D_AUDIO_WAV)  &&
+                  (facts.samples == 22050u)      &&
+                  (facts.channels == 2u)         &&
+                  (facts.milliseconds == 1000u)  &&
                   (strcmp(d_audio_format_name(facts.format),
                           "wav") == 0),
                   "a WAV file's data over its block size, past an odd chunk");
@@ -1162,9 +1162,9 @@ d_tests_audio(void)
     // neither
     d_tests_check( (!d_audio_facts((const unsigned char*)"hello",
                                    5u,
-                                   &facts)) &&
-                   (facts.format == D_AUDIO_UNKNOWN) &&
-                   (facts.milliseconds == 0u) &&
+                                   &facts))           &&
+                   (facts.format == D_AUDIO_UNKNOWN)  &&
+                   (facts.milliseconds == 0u)         &&
                    (d_audio_format_name(facts.format)[0] == '\0'),
                    "text has no facts, and they are zero");
     d_tests_check(!d_audio_facts(NULL,
@@ -1699,8 +1699,8 @@ d_tests_make_course(
                 "ContentType=\"application/story+xml\" /><Default "
                 "Extension=\"mp3\" ContentType=\"audio/mp3\" /></Types>",
                 dj_internal_xml_head);
-    ok = ( (ok)                       &&
-           (xml.ok)                   &&
+    ok = ( (ok)      &&
+           (xml.ok)  &&
            (d_tests_add_text(zip,
                              "[Content_Types].xml",
                              buffer)) );
@@ -1743,8 +1743,8 @@ d_tests_make_course(
 
     d_tests_say(&xml,
                 "</sceneLst></story>");
-    ok = ( (ok)                       &&
-           (xml.ok)                   &&
+    ok = ( (ok)      &&
+           (xml.ok)  &&
            (d_tests_add_text(zip,
                              "story/story.xml",
                              buffer)) );
@@ -1766,8 +1766,8 @@ d_tests_make_course(
 
     d_tests_say(&xml,
                 "</Relationships>");
-    ok = ( (ok)                       &&
-           (xml.ok)                   &&
+    ok = ( (ok)      &&
+           (xml.ok)  &&
            (d_tests_add_text(zip,
                              "story/_rels/story.xml.rels",
                              buffer)) );
@@ -1779,8 +1779,8 @@ d_tests_make_course(
     d_tests_media_xml(&xml);
     d_tests_say(&xml,
                 "</theme>");
-    ok = ( (ok)                       &&
-           (xml.ok)                   &&
+    ok = ( (ok)      &&
+           (xml.ok)  &&
            (d_tests_add_text(zip,
                              "story/theme/theme.xml",
                              buffer)) );
@@ -1801,8 +1801,8 @@ d_tests_make_course(
                        sizeof(name),
                        "story/slides/slide%zu.xml",
                        at + 1u);
-        ok = ( (ok)                       &&
-               (xml.ok)                   &&
+        ok = ( (ok)      &&
+               (xml.ok)  &&
                (d_tests_add_text(zip,
                                  name,
                                  buffer)) );
@@ -1831,8 +1831,8 @@ d_tests_make_course(
                        sizeof(name),
                        "story/slides/_rels/slide%zu.xml.rels",
                        at + 1u);
-        ok = ( (ok)                       &&
-               (xml.ok)                   &&
+        ok = ( (ok)      &&
+               (xml.ok)  &&
                (d_tests_add_text(zip,
                                  name,
                                  buffer)) );
@@ -1845,8 +1845,8 @@ d_tests_make_course(
                 "media/MUSIC_bed.mp3\" Id=\"M0\" /></Relationships>",
                 dj_internal_xml_head,
                 dj_internal_rels_open);
-    ok = ( (ok)                       &&
-           (xml.ok)                   &&
+    ok = ( (ok)      &&
+           (xml.ok)  &&
            (d_tests_add_text(zip,
                              "story/slideLayouts/_rels/slideLayout1.xml.rels",
                              buffer)) );
@@ -1925,21 +1925,21 @@ d_tests_layers(
     d_tests_check((strcmp(d_story_layer_name(_story,
                                              4,
                                              1),
-                          "Correct") == 0) &&
+                          "Correct") == 0)    &&
                   (strcmp(d_story_layer_name(_story,
                                              4,
                                              2),
-                          "Try again") == 0) &&
+                          "Try again") == 0)  &&
                   (d_story_layer_length(_story,
                                         4,
                                         1) == 5000L),
                   "2.1's layers, named, each its own timeline");
     d_tests_check((d_story_sound_count(_story,
                                        2,
-                                       0) == 2u) &&
+                                       0) == 2u)  &&
                   (d_story_sound_count(_story,
                                        3,
-                                       0) == 0u) &&
+                                       0) == 0u)  &&
                   (d_story_sound_count(_story,
                                        4,
                                        2) == 1u),
@@ -1948,16 +1948,16 @@ d_tests_layers(
                                               2,
                                               0,
                                               2),
-                          "NARR_two_2.mp3") == 0) &&
+                          "NARR_two_2.mp3") == 0)              &&
                   (strcmp(d_story_sound_media(_story,
                                               2,
                                               0,
                                               2),
-                          "story/media/NARR_two_2.mp3") == 0) &&
+                          "story/media/NARR_two_2.mp3") == 0)  &&
                   (d_story_sound_start(_story,
                                        2,
                                        0,
-                                       2) == 3500L) &&
+                                       2) == 3500L)            &&
                   (d_story_sound_length(_story,
                                         2,
                                         0,
@@ -1975,19 +1975,19 @@ d_tests_layers(
                   "a layer's sound");
     d_tests_check((d_story_resolve_layer(_story,
                                          4,
-                                         "") == 0u) &&
+                                         "") == 0u)           &&
                   (d_story_resolve_layer(_story,
                                          4,
-                                         "BASE") == 0u) &&
+                                         "BASE") == 0u)       &&
                   (d_story_resolve_layer(_story,
                                          4,
-                                         "correct") == 1u) &&
+                                         "correct") == 1u)    &&
                   (d_story_resolve_layer(_story,
                                          4,
-                                         "try-again") == 2u) &&
+                                         "try-again") == 2u)  &&
                   (d_story_resolve_layer(_story,
                                          4,
-                                         "TRY_AGAIN") == 2u) &&
+                                         "TRY_AGAIN") == 2u)  &&
                   (d_story_resolve_layer(_story,
                                          4,
                                          "2") == 2u),
@@ -1995,21 +1995,21 @@ d_tests_layers(
     d_tests_check((d_story_resolve_layer(_story,
                                          4,
                                          "Wrong") ==
-                   D_STORY_NONE) &&
+                   D_STORY_NONE)                                &&
                   (d_story_resolve_layer(_story,
                                          1,
-                                         "1") == D_STORY_NONE) &&
+                                         "1") == D_STORY_NONE)  &&
                   (d_story_resolve_layer(_story,
                                          9,
                                          "") == D_STORY_NONE),
                   "a layer that is not there is none");
     d_tests_check((d_story_layer_length(_story,
                                         1,
-                                        1) == -1L) &&
+                                        1) == -1L)  &&
                   (d_story_sound_length(_story,
                                         1,
                                         0,
-                                        2) == -1L) &&
+                                        2) == -1L)  &&
                   (d_story_sound_label(_story,
                                        9,
                                        0,
@@ -2089,21 +2089,21 @@ d_tests_placing(
                    _work);
     d_tests_check(d_tests_write_silence(welcome,
                                         200u,
-                                        "new_welcome.mp3") &&
+                                        "new_welcome.mp3")          &&
                   d_tests_write_silence(added,
                                         77u,
-                                        "new_add.mp3") &&
+                                        "new_add.mp3")              &&
                   d_tests_write_silence(first,
                                         115u,
-                                        "new_first.mp3") &&
+                                        "new_first.mp3")            &&
                   d_tests_write_silence(twin,
                                         dj_internal_clips[1].frames,
-                                        dj_internal_clips[1].name) &&
+                                        dj_internal_clips[1].name)  &&
                   d_tests_write_silence(music,
                                         300u,
-                                        "new_music.mp3") &&
+                                        "new_music.mp3")            &&
                   d_tests_write(text,
-                                "not audio at all\n") &&
+                                "not audio at all\n")               &&
                   d_tests_write(garbage,
                                 "not audio at all\n"),
                   "the sources are written");
@@ -2142,15 +2142,15 @@ d_tests_placing(
                   "a clip is added to 1.2");
     d_tests_check((d_story_sound_count(_story,
                                        2,
-                                       0) == 3u) &&
+                                       0) == 3u)      &&
                   (d_story_sound_start(_story,
                                        2,
                                        0,
-                                       3) == 6608L) &&
+                                       3) == 6608L)   &&
                   (d_story_sound_length(_story,
                                         2,
                                         0,
-                                        3) == 2011L) &&
+                                        3) == 2011L)  &&
                   (d_story_layer_length(_story,
                                         2,
                                         0) == 8750L),
@@ -2167,11 +2167,11 @@ d_tests_placing(
                   "a clip is added to 1.3, which had none");
     d_tests_check((d_story_sound_count(_story,
                                        3,
-                                       0) == 1u) &&
+                                       0) == 1u)      &&
                   (d_story_sound_length(_story,
                                         3,
                                         0,
-                                        1) == 3004L) &&
+                                        1) == 3004L)  &&
                   (d_story_layer_length(_story,
                                         3,
                                         0) == 5000L),
@@ -2204,14 +2204,14 @@ d_tests_placing(
                                          1,
                                          text,
                                          why,
-                                         sizeof(why)) == D_STORY_FAILED) &&
+                                         sizeof(why)) == D_STORY_FAILED)  &&
                   (d_story_add_audio(_story,
                                      4,
                                      2,
                                      text,
                                      3500L,
                                      why,
-                                     sizeof(why)) == D_STORY_FAILED) &&
+                                     sizeof(why)) == D_STORY_FAILED)      &&
                   (strstr(why,
                           "not an audio file") != NULL),
                   "a file that is not audio is refused");
@@ -2229,11 +2229,11 @@ d_tests_placing(
                                          1,
                                          garbage,
                                          why,
-                                         sizeof(why)) == D_STORY_REPLACED) &&
+                                         sizeof(why)) == D_STORY_REPLACED)  &&
                   (d_story_sound_length(_story,
                                         4,
                                         1,
-                                        1) == 2403L) &&
+                                        1) == 2403L)                        &&
                   (strstr(d_story_notes(_story),
                           "could not be read")
                    != NULL),
@@ -2244,21 +2244,21 @@ d_tests_placing(
                                          1,
                                          welcome,
                                          why,
-                                         sizeof(why)) == D_STORY_ABSENT) &&
+                                         sizeof(why)) == D_STORY_ABSENT)  &&
                   (d_story_replace_sound(_story,
                                          1,
                                          1,
                                          1,
                                          welcome,
                                          why,
-                                         sizeof(why)) == D_STORY_ABSENT) &&
+                                         sizeof(why)) == D_STORY_ABSENT)  &&
                   (d_story_replace_sound(_story,
                                          1,
                                          0,
                                          2,
                                          welcome,
                                          why,
-                                         sizeof(why)) == D_STORY_ABSENT) &&
+                                         sizeof(why)) == D_STORY_ABSENT)  &&
                   (d_story_add_audio(_story,
                                      1,
                                      3,
@@ -2298,15 +2298,15 @@ d_tests_placing(
                       "it holds the clip replaced and its timeline");
         d_tests_check((d_story_sound_count(back,
                                            2,
-                                           0) == 3u) &&
+                                           0) == 3u)      &&
                       (d_story_sound_start(back,
                                            2,
                                            0,
-                                           3) == 6608L) &&
+                                           3) == 6608L)   &&
                       (d_story_sound_length(back,
                                             2,
                                             0,
-                                            3) == 2011L) &&
+                                            3) == 2011L)  &&
                       (d_story_layer_length(back,
                                             2,
                                             0) == 8750L),
@@ -2331,16 +2331,16 @@ d_tests_placing(
     char* const one   = d_tests_part(out,
                                      "story/slides/slide1.xml");
 
-    d_tests_check(( (story)                 &&
+    d_tests_check(( (story)                  &&
                     (strstr(story,
-                            "new_add.mp3")) &&
-                    (theme)                 &&
+                            "new_add.mp3"))  &&
+                    (theme)                  &&
                     (strstr(theme,
                             "new_add.mp3")) ),
                   "the new asset is in story.xml and theme.xml");
-    d_tests_check(( (one)                    &&
+    d_tests_check(( (one)                     &&
                     (strstr(one,
-                            "min=\"6250\"")) &&
+                            "min=\"6250\""))  &&
                     (strstr(one,
                             "dur=\"6250\"")) ),
                   "a title shown to the timeline's end is shown to the new "
@@ -2356,11 +2356,11 @@ d_tests_placing(
                                                 why,
                                                 sizeof(why));
 
-    d_tests_check( (again) &&
+    d_tests_check( (again)                             &&
                    (d_story_sound_length(again,
                                          1,
                                          0,
-                                         1) == 4205L) &&
+                                         1) == 4205L)  &&
                    (d_story_sound_count(again,
                                         2,
                                         0) == 2u),
@@ -2410,8 +2410,8 @@ main(
                                              NULL,
                                              10);
 
-        return ( (frames > 0u) &&
-                 (frames <= 100000u) &&
+        return ( (frames > 0u)        &&
+                 (frames <= 100000u)  &&
                  (d_tests_write_silence(_argv[2],
                                         (unsigned)frames,
                                         _argv[4])) ) ? 0 : 1;

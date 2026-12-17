@@ -682,9 +682,9 @@ private:
         while (i < m_literal.size())
         {
             // escape: emit the prefix as a literal char and skip
-            if ( (m_escape != '\0')                            &&
-                 (m_literal[i] == static_cast<char>(m_escape)) &&
-                 ((i + 1 + pfx_len) <= m_literal.size())       &&
+            if ( (m_escape != '\0')                             &&
+                 (m_literal[i] == static_cast<char>(m_escape))  &&
+                 ((i + 1 + pfx_len) <= m_literal.size())        &&
                  (m_literal.compare(i + 1,
                                     pfx_len,
                                     m_prefix) == 0) )

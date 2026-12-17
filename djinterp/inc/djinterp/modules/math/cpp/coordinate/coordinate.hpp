@@ -265,8 +265,8 @@ struct coord_convert
     typedef typename From::point_type from_point;
     typedef typename To::point_type   to_point;
 
-    D_STATIC_ASSERT(( (From::dimension == To::dimension) ||
-                      (From::is_cartesian) ||
+    D_STATIC_ASSERT(( (From::dimension == To::dimension)  ||
+                      (From::is_cartesian)                ||
                       (To::is_cartesian) ),
                     "coord_convert: dimension mismatch between coordinate "
                     "systems.");

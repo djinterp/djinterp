@@ -214,10 +214,10 @@ d_tests_smtp_buffer(
 
     const bool text = ( (d_smtp_buffer_append_text(&buffer,
                                                    "abc") ==
-                         D_SMTP_OK) &&
+                         D_SMTP_OK)  &&
                         (d_smtp_buffer_append_number(&buffer,
                                                      1234u) ==
-                         D_SMTP_OK) &&
+                         D_SMTP_OK)  &&
                         (strcmp(storage,
                                 "abc1234") == 0) );
 
@@ -228,8 +228,8 @@ d_tests_smtp_buffer(
 
     const bool full = ( (d_smtp_buffer_append_text(&buffer,
                                                    "y") ==
-                         D_SMTP_ERROR_LINE_TOO_LONG) &&
-                        (buffer.length == 7u)        &&
+                         D_SMTP_ERROR_LINE_TOO_LONG)  &&
+                        (buffer.length == 7u)         &&
                         (strcmp(storage,
                                 "abc1234") == 0) );
 
@@ -281,15 +281,15 @@ d_tests_smtp_reply(
                                                            1,
                                                            &length);
     const bool               multiline =
-        ( (fed == D_SMTP_OK)                    &&
-          (reply.code == 250u)                  &&
-          (reply.line_count == 3u)              &&
-          (reply.complete)                      &&
+        ( (fed == D_SMTP_OK)                     &&
+          (reply.code == 250u)                   &&
+          (reply.line_count == 3u)               &&
+          (reply.complete)                       &&
           (strcmp(reply.text,
-                  "first\nsecond\nthird") == 0) &&
+                  "first\nsecond\nthird") == 0)  &&
           (d_tests_smtp_span_is(second,
                                 length,
-                                "second"))      &&
+                                "second"))       &&
           (d_smtp_reply_line(&reply,
                              3,
                              &length) == NULL) );
@@ -301,13 +301,13 @@ d_tests_smtp_reply(
 
     const bool enhanced =
         ( (d_tests_smtp_feed(&reply,
-                             "550 5.1.1 User unknown") == D_SMTP_OK) &&
-          (reply.status.status_class == 5u)                          &&
-          (reply.status.subject == 1u)                               &&
-          (reply.status.detail == 1u)                                &&
+                             "550 5.1.1 User unknown") == D_SMTP_OK)  &&
+          (reply.status.status_class == 5u)                           &&
+          (reply.status.subject == 1u)                                &&
+          (reply.status.detail == 1u)                                 &&
           (d_tests_smtp_feed(&reply,
                              "250 5.1.1 not a status") ==
-           D_SMTP_OK)                                                &&
+           D_SMTP_OK)                                                 &&
           (reply.status.status_class == 0u) );
 
     result = D_TESTS_NET_ASSERT(enhanced,
@@ -318,11 +318,11 @@ d_tests_smtp_reply(
     const bool broken =
         ( (d_tests_smtp_feed(&reply,
                              "250-a\r\n251 b") ==
-           D_SMTP_ERROR_PROTOCOL)                               &&
+           D_SMTP_ERROR_PROTOCOL)                                &&
           (d_tests_smtp_feed(&reply,
-                             "25") == D_SMTP_ERROR_PROTOCOL)    &&
+                             "25") == D_SMTP_ERROR_PROTOCOL)     &&
           (d_tests_smtp_feed(&reply,
-                             "150 x") == D_SMTP_ERROR_PROTOCOL) &&
+                             "150 x") == D_SMTP_ERROR_PROTOCOL)  &&
           (d_tests_smtp_feed(&reply,
                              "250x") == D_SMTP_ERROR_PROTOCOL) );
 
@@ -335,18 +335,18 @@ d_tests_smtp_reply(
         ( (d_smtp_reply_format(&out,
                                250u,
                                NULL,
-                               "a\nb") == D_SMTP_OK)          &&
+                               "a\nb") == D_SMTP_OK)           &&
           (d_smtp_reply_format(&out,
                                550u,
                                &status,
-                               "No") == D_SMTP_OK)            &&
+                               "No") == D_SMTP_OK)             &&
           (strcmp(storage,
-                  "250-a\r\n250 b\r\n550 5.1.1 No\r\n") == 0) &&
+                  "250-a\r\n250 b\r\n550 5.1.1 No\r\n") == 0)  &&
           (d_smtp_reply_format(&out,
                                250u,
                                NULL,
                                "a\rb") ==
-           D_SMTP_ERROR_INVALID_ARGUMENT)                     &&
+           D_SMTP_ERROR_INVALID_ARGUMENT)                      &&
           (d_smtp_reply_format(&out,
                                199u,
                                NULL,
@@ -358,10 +358,10 @@ d_tests_smtp_reply(
                                 "replies format with hyphens and status",
                                 _suite) && result;
 
-    const bool classes = ( (d_smtp_code_is_positive(250u))     &&
-                           (d_smtp_code_is_intermediate(354u)) &&
-                           (d_smtp_code_is_transient(451u))    &&
-                           (d_smtp_code_is_permanent(550u))    &&
+    const bool classes = ( (d_smtp_code_is_positive(250u))      &&
+                           (d_smtp_code_is_intermediate(354u))  &&
+                           (d_smtp_code_is_transient(451u))     &&
+                           (d_smtp_code_is_permanent(550u))     &&
                            (!d_smtp_code_is_positive(354u)) );
 
     result = D_TESTS_NET_ASSERT(classes,
@@ -415,10 +415,10 @@ d_tests_smtp_capabilities(
                                     D_SMTP_AUTH_XOAUTH2  |
                                     D_SMTP_AUTH_CRAM_MD5;
     const bool parsed = ( (d_smtp_capabilities_parse(&capabilities,
-                                                     &reply) == D_SMTP_OK) &&
-                          (capabilities.extensions == extensions)          &&
-                          (capabilities.auth == mechanisms)                &&
-                          (capabilities.size_limit == 35882577u)           &&
+                                                     &reply) == D_SMTP_OK)  &&
+                          (capabilities.extensions == extensions)           &&
+                          (capabilities.auth == mechanisms)                 &&
+                          (capabilities.size_limit == 35882577u)            &&
                           (capabilities.extended) );
 
     result = D_TESTS_NET_ASSERT(parsed,
@@ -427,13 +427,13 @@ d_tests_smtp_capabilities(
                                 _suite) && result;
 
     const bool names = ( (strcmp(d_smtp_auth_name(D_SMTP_AUTH_CRAM_MD5),
-                                 "CRAM-MD5") == 0) &&
+                                 "CRAM-MD5") == 0)  &&
                          (d_smtp_auth_from_name("xoauth2",
                                                 7) ==
-                          D_SMTP_AUTH_XOAUTH2)     &&
+                          D_SMTP_AUTH_XOAUTH2)      &&
                          (d_smtp_auth_from_name("GSSAPI",
                                                 6) ==
-                          D_SMTP_AUTH_NONE)        &&
+                          D_SMTP_AUTH_NONE)         &&
                          (d_smtp_auth_name(D_SMTP_AUTH_NONE) == NULL) );
 
     result = D_TESTS_NET_ASSERT(names,
@@ -516,10 +516,10 @@ d_tests_smtp_validation(
 
     const bool domains = ( (d_smtp_domain_is_valid("[127.0.0.1]",
                                                    11,
-                                                   false)) &&
+                                                   false))  &&
                            (d_smtp_domain_is_valid("localhost",
                                                    9,
-                                                   false)) &&
+                                                   false))  &&
                            (!d_smtp_domain_is_valid("a..b",
                                                     4,
                                                     false)) );
@@ -556,14 +556,14 @@ d_tests_smtp_commands(
 
     const bool verbs = ( (d_smtp_command_parse("ehlo  host.example  ",
                                                20,
-                                               &command) == D_SMTP_OK) &&
-                         (command.verb == D_SMTP_VERB_EHLO)            &&
+                                               &command) == D_SMTP_OK)  &&
+                         (command.verb == D_SMTP_VERB_EHLO)             &&
                          (d_tests_smtp_span_is(command.argument,
                                                command.argument_length,
-                                               "host.example"))        &&
+                                               "host.example"))         &&
                          (d_smtp_command_parse("XYZZY",
                                                5,
-                                               &command) == D_SMTP_OK) &&
+                                               &command) == D_SMTP_OK)  &&
                          (command.verb == D_SMTP_VERB_UNKNOWN) );
 
     result = D_TESTS_NET_ASSERT(verbs,
@@ -601,20 +601,20 @@ d_tests_smtp_commands(
     const char* end    = cursor + strlen(cursor);
     const bool  first  = ( (d_smtp_parameter_next(&cursor,
                                                   end,
-                                                  &parameter)) &&
+                                                  &parameter))  &&
                            (d_tests_smtp_span_is(parameter.keyword,
                                                  parameter.keyword_length,
-                                                 "SIZE"))      &&
+                                                 "SIZE"))       &&
                            (d_tests_smtp_span_is(parameter.value,
                                                  parameter.value_length,
                                                  "100")) );
     const bool  second = ( (d_smtp_parameter_next(&cursor,
                                                   end,
-                                                  &parameter)) &&
+                                                  &parameter))  &&
                            (d_tests_smtp_span_is(parameter.keyword,
                                                  parameter.keyword_length,
-                                                 "SMTPUTF8"))  &&
-                           (parameter.value == NULL)           &&
+                                                 "SMTPUTF8"))   &&
+                           (parameter.value == NULL)            &&
                            (!d_smtp_parameter_next(&cursor,
                                                    end,
                                                    &parameter)) );
@@ -723,12 +723,12 @@ d_tests_smtp_base64(
         D_TESTS_NET_ASSERT(( (d_smtp_buffer_append_base64(&small,
                                                           "foo",
                                                           3) ==
-                              D_SMTP_ERROR_LINE_TOO_LONG) &&
+                              D_SMTP_ERROR_LINE_TOO_LONG)  &&
                              (d_smtp_buffer_append_from_base64(&small,
                                                                "Zm9vYg==",
                                                                8) ==
-                              D_SMTP_ERROR_LINE_TOO_LONG) &&
-                             (small.length == 2u)         &&
+                              D_SMTP_ERROR_LINE_TOO_LONG)  &&
+                             (small.length == 2u)          &&
                              (strcmp(storage,
                                      "ab") == 0) ),
                            TEST,
@@ -845,18 +845,18 @@ d_tests_smtp_data(
     const bool  unstuff = ( (d_smtp_data_unstuff(".",
                                                  1,
                                                  &payload,
-                                                 &size))  &&
+                                                 &size))   &&
                             (!d_smtp_data_unstuff("..x",
                                                   3,
                                                   &payload,
-                                                  &size)) &&
+                                                  &size))  &&
                             (d_tests_smtp_span_is(payload,
                                                   size,
-                                                  ".x"))  &&
+                                                  ".x"))   &&
                             (!d_smtp_data_unstuff("y",
                                                   1,
                                                   &payload,
-                                                  &size)) &&
+                                                  &size))  &&
                             (d_tests_smtp_span_is(payload,
                                                   size,
                                                   "y")) );
@@ -1004,9 +1004,9 @@ d_tests_smtp_errors_from_net(
     // each row, in the enum's order
     for (size_t i = 0u; i < count; ++i)
     {
-        table = ( (FROM_NET[i].net == (enum dj_net_error)i) &&
+        table = ( (FROM_NET[i].net == (enum dj_net_error)i)  &&
                   (d_smtp_error_from_net(FROM_NET[i].net) ==
-                   FROM_NET[i].error)                      &&
+                   FROM_NET[i].error)                        &&
                   (table) );
     }
 

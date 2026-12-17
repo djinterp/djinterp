@@ -264,9 +264,9 @@ d_tests_ak_gzip_codec(void)
                                                    NULL) == D_PACK_STATUS_OK);
     }
     D_TESTS_AK_CHECK( (d_tests_ak_gzip_is(read.name,
-                                          "notes.txt")) &&
-                      (read.mtime == 1700000000u)       &&
-                      (read.os == (int32_t)plain[9])    &&
+                                          "notes.txt"))  &&
+                      (read.mtime == 1700000000u)        &&
+                      (read.os == (int32_t)plain[9])     &&
                       (!read.name_truncated) );
     D_TESTS_AK_CHECK( (dj_internal_tests_ak_gzip_size == n) &&
                       (memcmp(dj_internal_tests_ak_gzip_bytes,
@@ -293,8 +293,8 @@ d_tests_ak_gzip_codec(void)
                          d_tests_ak_gzip_sink(),
                          NULL) == D_PACK_STATUS_OK);
     D_TESTS_AK_CHECK( (d_tests_ak_gzip_is(read.name,
-                                          "hello.txt")) &&
-                      (read.mtime == 1700000000u)       &&
+                                          "hello.txt"))  &&
+                      (read.mtime == 1700000000u)        &&
                       (read.os == 3) );
     D_TESTS_AK_CHECK( (dj_internal_tests_ak_gzip_size == n) &&
                       (memcmp(dj_internal_tests_ak_gzip_bytes,
@@ -321,8 +321,8 @@ d_tests_ak_gzip_codec(void)
                          0u,
                          d_tests_ak_gzip_sink(),
                          NULL) == D_PACK_STATUS_OK);
-    D_TESTS_AK_CHECK( (read.name.length == 0u) &&
-                      (read.name_truncated)    &&
+    D_TESTS_AK_CHECK( (read.name.length == 0u)  &&
+                      (read.name_truncated)     &&
                       (read.mtime == 1700000000u) );
     D_TESTS_AK_CHECK(d_decompress_gzip_to_sink(
                          dj_internal_tests_ak_gzip_n,
@@ -394,8 +394,8 @@ d_tests_ak_gzip_gz(void)
                                         NULL,
                                         d_tests_ak_gzip_sink(),
                                         NULL) == D_PACK_STATUS_OK);
-    D_TESTS_AK_CHECK( (gz != NULL)                      &&
-                      (gz_size == dj_internal_tests_ak_gzip_size) &&
+    D_TESTS_AK_CHECK( (gz != NULL)                                 &&
+                      (gz_size == dj_internal_tests_ak_gzip_size)  &&
                       (memcmp(gz,
                               dj_internal_tests_ak_gzip_bytes,
                               gz_size) == 0) );
@@ -405,9 +405,9 @@ d_tests_ak_gzip_gz(void)
                                      &got,
                                      &layout,
                                      &status));
-    D_TESTS_AK_CHECK( (got != NULL)              &&
-                      (got[0].name.length == 0u) &&
-                      (got[0].mtime == 0)        &&
+    D_TESTS_AK_CHECK( (got != NULL)               &&
+                      (got[0].name.length == 0u)  &&
+                      (got[0].mtime == 0)         &&
                       (got[0].data.size == n) );
     free(got);
     free(gz);
@@ -428,11 +428,11 @@ d_tests_ak_gzip_gz(void)
                                      &got,
                                      &layout,
                                      &status));
-    D_TESTS_AK_CHECK( (got != NULL)                     &&
+    D_TESTS_AK_CHECK( (got != NULL)                      &&
                       (d_tests_ak_gzip_is(got[0].name,
-                                          "notes.txt")) &&
-                      (got[0].mtime == 1700000000)      &&
-                      (got[0].data.size == n)           &&
+                                          "notes.txt"))  &&
+                      (got[0].mtime == 1700000000)       &&
+                      (got[0].data.size == n)            &&
                       (memcmp(got[0].data.data,
                               dj_internal_tests_ak_gzip_text,
                               n) == 0) );
@@ -455,9 +455,9 @@ d_tests_ak_gzip_gz(void)
                                      &got,
                                      &layout,
                                      &status));
-    D_TESTS_AK_CHECK( (got != NULL)                        &&
+    D_TESTS_AK_CHECK( (got != NULL)                         &&
                       (d_tests_ak_gzip_is(got[0].name,
-                                          "original.txt")) &&
+                                          "original.txt"))  &&
                       (got[0].mtime == 0) );
     free(got);
     free(gz);
@@ -469,11 +469,11 @@ d_tests_ak_gzip_gz(void)
                                      &got,
                                      &layout,
                                      &status));
-    D_TESTS_AK_CHECK( (got != NULL)                     &&
+    D_TESTS_AK_CHECK( (got != NULL)                      &&
                       (d_tests_ak_gzip_is(got[0].name,
-                                          "hello.txt")) &&
-                      (got[0].mtime == 1700000000)      &&
-                      (got[0].data.size == n)           &&
+                                          "hello.txt"))  &&
+                      (got[0].mtime == 1700000000)       &&
+                      (got[0].data.size == n)            &&
                       ((const char*)got[0].data.data ==
                        got[0].name.data + got[0].name.length + 1u) );
     free(got);
@@ -573,8 +573,8 @@ d_tests_ak_gzip_tar_gz(void)
                                      &got,
                                      &layout,
                                      &status));
-    D_TESTS_AK_CHECK( (got != NULL)              &&
-                      (layout.entry_count == 2u) &&
+    D_TESTS_AK_CHECK( (got != NULL)               &&
+                      (layout.entry_count == 2u)  &&
                       (d_tests_ak_has(got,
                                       layout.entry_count,
                                       "b.txt",
@@ -833,8 +833,8 @@ d_tests_ak_gzip_os_archive(void)
                             &opt,
                             &size,
                             &status);
-    D_TESTS_AK_CHECK( (out != NULL) &&
-                      (size > 9u)   &&
+    D_TESTS_AK_CHECK( (out != NULL)  &&
+                      (size > 9u)    &&
                       (out[9] == 255u) );
     free(out);
     out = d_tests_ak_create(D_FORMAT_ID_TAR_GZ,
@@ -843,8 +843,8 @@ d_tests_ak_gzip_os_archive(void)
                             &opt,
                             &size,
                             &status);
-    D_TESTS_AK_CHECK( (out != NULL) &&
-                      (size > 9u)   &&
+    D_TESTS_AK_CHECK( (out != NULL)  &&
+                      (size > 9u)    &&
                       (out[9] == 255u) );
     free(out);
 
@@ -856,8 +856,8 @@ d_tests_ak_gzip_os_archive(void)
                             &opt,
                             &size,
                             &status);
-    D_TESTS_AK_CHECK( (out != NULL) &&
-                      (size > 9u)   &&
+    D_TESTS_AK_CHECK( (out != NULL)  &&
+                      (size > 9u)    &&
                       (out[9] == 3u) );
     free(out);
     opt.gz.os = 11;
@@ -867,8 +867,8 @@ d_tests_ak_gzip_os_archive(void)
                             &opt,
                             &size,
                             &status);
-    D_TESTS_AK_CHECK( (out != NULL) &&
-                      (size > 9u)   &&
+    D_TESTS_AK_CHECK( (out != NULL)  &&
+                      (size > 9u)    &&
                       (out[9] == 11u) );
     free(out);
     opt.gz.os = 0;
@@ -878,8 +878,8 @@ d_tests_ak_gzip_os_archive(void)
                             &opt,
                             &size,
                             &status);
-    D_TESTS_AK_CHECK( (out != NULL) &&
-                      (size > 9u)   &&
+    D_TESTS_AK_CHECK( (out != NULL)  &&
+                      (size > 9u)    &&
                       (out[9] == 0u) );
     free(out);
     opt.gz.os = D_GZIP_OS_ZLIB;
@@ -889,8 +889,8 @@ d_tests_ak_gzip_os_archive(void)
                             &opt,
                             &size,
                             &status);
-    D_TESTS_AK_CHECK( (out != NULL) &&
-                      (size > 9u)   &&
+    D_TESTS_AK_CHECK( (out != NULL)  &&
+                      (size > 9u)    &&
                       ((int)out[9] == d_tests_ak_gzip_zlib_os()) );
     free(out);
 

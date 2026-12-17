@@ -264,15 +264,15 @@ d_tests_url_parts_are(
 )
 {
     return ( (d_tests_url_text_is(_url->scheme,
-                                  _expect->scheme))   &&
+                                  _expect->scheme))    &&
              (d_tests_url_text_is(_url->userinfo,
-                                  _expect->userinfo)) &&
+                                  _expect->userinfo))  &&
              (d_tests_url_text_is(_url->host,
-                                  _expect->host))     &&
+                                  _expect->host))      &&
              (d_tests_url_text_is(_url->path,
-                                  _expect->path))     &&
+                                  _expect->path))      &&
              (d_tests_url_text_is(_url->query,
-                                  _expect->query))    &&
+                                  _expect->query))     &&
              (d_tests_url_text_is(_url->fragment,
                                   _expect->fragment)) );
 }
@@ -293,18 +293,18 @@ d_tests_url_kinds_hold(void)
 
     return ( (d_tests_url_parse_cstr("http://10.0.0.1/",
                                      &ipv4,
-                                     NULL) == D_NET_URL_OK) &&
-             (ipv4.host_kind == D_NET_URL_HOST_IPV4)        &&
+                                     NULL) == D_NET_URL_OK)  &&
+             (ipv4.host_kind == D_NET_URL_HOST_IPV4)         &&
              (d_tests_url_parse_cstr("http://[fe80::1%25en0]:9/",
                                      &ipv6,
-                                     NULL) == D_NET_URL_OK) &&
-             (ipv6.host_kind == D_NET_URL_HOST_IPV6)        &&
+                                     NULL) == D_NET_URL_OK)  &&
+             (ipv6.host_kind == D_NET_URL_HOST_IPV6)         &&
              (d_tests_url_text_is(ipv6.host,
-                                  "fe80::1%25en0"))         &&
-             (ipv6.port == 9u)                              &&
+                                  "fe80::1%25en0"))          &&
+             (ipv6.port == 9u)                               &&
              (d_tests_url_parse_cstr("http://[v7.a:b]/",
                                      &future,
-                                     NULL) == D_NET_URL_OK) &&
+                                     NULL) == D_NET_URL_OK)  &&
              (future.host_kind == D_NET_URL_HOST_IPVFUTURE) );
 }
 
@@ -324,21 +324,21 @@ d_tests_url_marks_hold(void)
 
     return ( (d_tests_url_parse_cstr("http://@h:?",
                                      &marked,
-                                     NULL) == D_NET_URL_OK) &&
-             (marked.has_userinfo)                          &&
-             (marked.has_port)                              &&
-             (marked.has_query)                             &&
-             (!marked.has_fragment)                         &&
-             (marked.port_text.length == 0u)                &&
+                                     NULL) == D_NET_URL_OK)  &&
+             (marked.has_userinfo)                           &&
+             (marked.has_port)                               &&
+             (marked.has_query)                              &&
+             (!marked.has_fragment)                          &&
+             (marked.port_text.length == 0u)                 &&
              (d_tests_url_parse_cstr("//h/p",
                                      &network,
-                                     NULL) == D_NET_URL_OK) &&
-             (network.has_authority)                        &&
-             (!d_net_url_is_absolute(&network))             &&
+                                     NULL) == D_NET_URL_OK)  &&
+             (network.has_authority)                         &&
+             (!d_net_url_is_absolute(&network))              &&
              (d_tests_url_parse_cstr("",
                                      &empty,
-                                     NULL) == D_NET_URL_OK) &&
-             (!empty.has_authority)                         &&
+                                     NULL) == D_NET_URL_OK)  &&
+             (!empty.has_authority)                          &&
              (empty.path.length == 0u) );
 }
 
@@ -369,11 +369,11 @@ d_tests_net_url_components(
     const bool full = ( (d_tests_url_parse_cstr(
                              "https://user:pw@Example.COM:8443/a/b;p?q=1#f",
                              &url,
-                             NULL) == D_NET_URL_OK)            &&
+                             NULL) == D_NET_URL_OK)             &&
                         (d_tests_url_parts_are(&url,
-                                               &FULL))         &&
-                        (url.port == 8443u)                    &&
-                        (url.host_kind == D_NET_URL_HOST_NAME) &&
+                                               &FULL))          &&
+                        (url.port == 8443u)                     &&
+                        (url.host_kind == D_NET_URL_HOST_NAME)  &&
                         (d_net_url_is_absolute(&url)) );
 
     result = D_TESTS_NET_ASSERT(full,
@@ -415,11 +415,11 @@ d_tests_url_authority_ok(
 
     return ( (d_net_url_parse_authority(d_tests_url_cstr(_text),
                                         &url,
-                                        NULL) == D_NET_URL_OK) &&
-             (url.has_authority)                               &&
+                                        NULL) == D_NET_URL_OK)  &&
+             (url.has_authority)                                &&
              (d_tests_url_text_is(url.host,
-                                  _host))                      &&
-             (url.port == _port)                               &&
+                                  _host))                       &&
+             (url.port == _port)                                &&
              (url.host_kind == _kind) );
 }
 
@@ -444,8 +444,8 @@ d_tests_url_authority_refused(
 
     return ( (d_net_url_parse_authority(d_tests_url_cstr(_text),
                                         &url,
-                                        &where) == _error) &&
-             (where == _at)                                &&
+                                        &where) == _error)  &&
+             (where == _at)                                 &&
              (url.text.data == NULL) );
 }
 
@@ -470,19 +470,19 @@ d_tests_net_url_authority(
                  (d_tests_url_authority_ok("example.com:8080",
                                            "example.com",
                                            8080u,
-                                           D_NET_URL_HOST_NAME))   &&
+                                           D_NET_URL_HOST_NAME))    &&
                  (d_tests_url_authority_ok("[::1]:443",
                                            "::1",
                                            443u,
-                                           D_NET_URL_HOST_IPV6))   &&
+                                           D_NET_URL_HOST_IPV6))    &&
                  (d_tests_url_authority_ok("",
                                            "",
                                            0u,
-                                           D_NET_URL_HOST_NAME))   &&
+                                           D_NET_URL_HOST_NAME))    &&
                  (d_net_url_parse_authority(d_tests_url_cstr("user@h"),
                                             &user,
-                                            NULL) == D_NET_URL_OK) &&
-                 (user.has_userinfo)                               &&
+                                            NULL) == D_NET_URL_OK)  &&
+                 (user.has_userinfo)                                &&
                  (d_tests_url_text_is(user.userinfo,
                                       "user")),
                  "d_net_url_parse_authority",
@@ -491,10 +491,10 @@ d_tests_net_url_authority(
     result = D_TESTS_NET_ASSERT(
                  (d_tests_url_authority_refused("h/x",
                                                 D_NET_URL_ERROR_HOST,
-                                                1u)) &&
+                                                1u))  &&
                  (d_tests_url_authority_refused("h:99999",
                                                 D_NET_URL_ERROR_PORT,
-                                                2u)) &&
+                                                2u))  &&
                  (d_tests_url_authority_refused("[::1",
                                                 D_NET_URL_ERROR_IP_LITERAL,
                                                 0u)),
@@ -539,8 +539,8 @@ d_tests_net_url_refusals(
                                    &at);
 
         // a match, or the first mismatch recorded
-        if ( (found == REFUSALS[i].error) &&
-             (at == REFUSALS[i].at)       &&
+        if ( (found == REFUSALS[i].error)  &&
+             (at == REFUSALS[i].at)        &&
              (url.text.data == NULL) )
         {
             matched += 1u;
@@ -697,11 +697,11 @@ d_tests_net_url_format(
         // parsed, recomposed, and unchanged
         if ( (d_tests_url_parse_cstr(ROUND_TRIPS[i],
                                      &url,
-                                     NULL) == D_NET_URL_OK) &&
+                                     NULL) == D_NET_URL_OK)  &&
              (d_net_url_format(&url,
                                text,
                                sizeof(text),
-                               &length) == D_NET_URL_OK)    &&
+                               &length) == D_NET_URL_OK)     &&
              (strcmp(text,
                      ROUND_TRIPS[i]) == 0) )
         {
@@ -711,12 +711,12 @@ d_tests_net_url_format(
 
     const bool sized = ( (d_tests_url_parse_cstr(ROUND_TRIPS[0],
                                                  &url,
-                                                 NULL) == D_NET_URL_OK) &&
+                                                 NULL) == D_NET_URL_OK)  &&
                          (d_net_url_format(&url,
                                            NULL,
                                            0u,
                                            &length) ==
-                          D_NET_URL_ERROR_BUFFER_TOO_SMALL)             &&
+                          D_NET_URL_ERROR_BUFFER_TOO_SMALL)              &&
                          (length == strlen(ROUND_TRIPS[0])) );
 
     result = D_TESTS_NET_ASSERT(same == count,
@@ -752,24 +752,24 @@ d_tests_url_resolve_edges(
 
     return ( (d_tests_url_parse_cstr("../g",
                                      &ref,
-                                     NULL) == D_NET_URL_OK)       &&
+                                     NULL) == D_NET_URL_OK)        &&
              (d_net_url_resolve(&ref,
                                 &ref,
                                 target,
                                 sizeof(target),
-                                &length) == D_NET_URL_ERROR_BASE) &&
+                                &length) == D_NET_URL_ERROR_BASE)  &&
              (d_net_url_resolve(_base,
                                 &ref,
                                 NULL,
                                 0u,
                                 &length) ==
-              D_NET_URL_ERROR_BUFFER_TOO_SMALL)                   &&
-             (length >= strlen("http://a/b/g"))                   &&
+              D_NET_URL_ERROR_BUFFER_TOO_SMALL)                    &&
+             (length >= strlen("http://a/b/g"))                    &&
              (d_net_url_resolve(_base,
                                 &ref,
                                 target,
                                 length + 1u,
-                                &length) == D_NET_URL_OK)         &&
+                                &length) == D_NET_URL_OK)          &&
              (strcmp(target,
                      "http://a/b/g") == 0) );
 }
@@ -809,12 +809,12 @@ d_tests_net_url_resolve(
         // parsed, resolved, and as the RFC says
         if ( (d_tests_url_parse_cstr(RESOLUTIONS[i].input,
                                      &ref,
-                                     NULL) == D_NET_URL_OK) &&
+                                     NULL) == D_NET_URL_OK)  &&
              (d_net_url_resolve(&base,
                                 &ref,
                                 target,
                                 sizeof(target),
-                                &length) == D_NET_URL_OK)   &&
+                                &length) == D_NET_URL_OK)    &&
              (strcmp(target,
                      RESOLUTIONS[i].expected) == 0) )
         {
@@ -870,11 +870,11 @@ d_tests_url_matches(
         // parsed, normalized, and as expected
         if ( (d_tests_url_parse_cstr(_pairs[i].input,
                                      &url,
-                                     NULL) == D_NET_URL_OK) &&
+                                     NULL) == D_NET_URL_OK)  &&
              (d_net_url_normalize(&url,
                                   text,
                                   sizeof(text),
-                                  &length) == D_NET_URL_OK) &&
+                                  &length) == D_NET_URL_OK)  &&
              (strcmp(text,
                      _pairs[i].expected) == 0) )
         {
@@ -932,8 +932,8 @@ d_tests_url_encodes_to(
                                _part,
                                text,
                                sizeof(text),
-                               &length) == D_NET_URL_OK) &&
-             (length == strlen(_expected))               &&
+                               &length) == D_NET_URL_OK)  &&
+             (length == strlen(_expected))                &&
              (strcmp(text,
                      _expected) == 0) );
 }
@@ -1025,11 +1025,11 @@ d_tests_net_url_percent(
                                                     D_NET_URL_PART_QUERY,
                                                     "a%20b/c?d%23e%25f")) );
     const bool reversed = ( (d_tests_url_decodes_to("a%20b%2Fc%3Fd%23e%25f",
-                                                    RAW))  &&
+                                                    RAW))   &&
                             (d_tests_url_decodes_to("%41%42",
-                                                    "AB")) &&
+                                                    "AB"))  &&
                             (d_tests_url_decodes_to("%zz",
-                                                    NULL)) &&
+                                                    NULL))  &&
                             (d_tests_url_decodes_to("%4",
                                                     NULL)) );
 
@@ -1070,12 +1070,12 @@ d_tests_url_reaches(void)
         // parsed, reached, and exactly as listed
         if ( (d_tests_url_parse_cstr(ENDPOINTS[i].url,
                                      &url,
-                                     NULL) == D_NET_URL_OK) &&
+                                     NULL) == D_NET_URL_OK)  &&
              (d_net_url_endpoint(&url,
-                                 &endpoint) == D_NET_OK)    &&
+                                 &endpoint) == D_NET_OK)     &&
              (strcmp(endpoint.host,
-                     ENDPOINTS[i].host) == 0)               &&
-             (endpoint.port == ENDPOINTS[i].port)           &&
+                     ENDPOINTS[i].host) == 0)                &&
+             (endpoint.port == ENDPOINTS[i].port)            &&
              (endpoint.protocol == D_NET_PROTOCOL_TCP) )
         {
             reached += 1u;
@@ -1136,11 +1136,11 @@ d_tests_net_url_endpoints(
     bool              result = true;
 
     const bool schemes = ( (d_net_url_default_port(
-                                d_tests_url_cstr("HTTPS")) == 443u) &&
+                                d_tests_url_cstr("HTTPS")) == 443u)  &&
                            (d_net_url_default_port(
-                                d_tests_url_cstr("gopher")) == 0u)  &&
+                                d_tests_url_cstr("gopher")) == 0u)   &&
                            (d_net_url_scheme_is_tls(
-                                d_tests_url_cstr("Wss")))           &&
+                                d_tests_url_cstr("Wss")))            &&
                            (!d_net_url_scheme_is_tls(
                                  d_tests_url_cstr("http"))) );
 

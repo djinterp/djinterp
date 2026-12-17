@@ -420,8 +420,8 @@ d_internal_resolve(
                                     '/');
         const size_t span  = (slash) ? (size_t)(slash - at) : strlen(at);
 
-        if ( (span == 2u) &&
-             (at[0] == '.') &&
+        if ( (span == 2u)    &&
+             (at[0] == '.')  &&
              (at[1] == '.') )
         {
             // `..` removes the segment before it, if there is one
@@ -791,12 +791,12 @@ d_internal_each_media(
                                                   "TargetMode");
 
         // a media relationship to a part of the package is visited
-        if ( (type)                               &&
-             (target)                             &&
+        if ( (type)                                &&
+             (target)                              &&
              ( (strcmp(type,
                        "media") == 0)           ||
                (d_internal_ends_with(type,
-                                     "/media")) ) &&
+                                     "/media")) )  &&
              ( (!mode)                   ||
                (strcmp(mode,
                        "External") != 0) ) )
@@ -1176,8 +1176,8 @@ d_internal_scene_slides(
 
         // the scene list, a scene in it, and a slide id in a scene; an empty
         // scene list holds nothing, and opens nothing
-        if ( (list_depth == 0) &&
-             (opens) &&
+        if ( (list_depth == 0)  &&
+             (opens)            &&
              (d_xml_is(&token,
                        "sceneLst")) )
         {
@@ -1189,8 +1189,8 @@ d_internal_scene_slides(
         {
             scene++;
         }
-        else if ( (list_depth > 0) &&
-                  (scene > 0) &&
+        else if ( (list_depth > 0)  &&
+                  (scene > 0)       &&
                   (d_xml_is(&token,
                             "sldId")) )
         {
@@ -1276,8 +1276,8 @@ d_internal_named_slides(
         // only a slide part, named by its number, is a slide
         if ( (strncmp(name,
                       prefix,
-                      sizeof(prefix) - 1u) != 0)   ||
-             (name[sizeof(prefix) - 1u] < '0')                    ||
+                      sizeof(prefix) - 1u) != 0)  ||
+             (name[sizeof(prefix) - 1u] < '0')    ||
              (name[sizeof(prefix) - 1u] > '9') )
         {
             continue;
@@ -1442,8 +1442,8 @@ d_internal_build(
 
         struct dj_internal_slide_media target = { _state->story, slide };
 
-        const bool ok = ( (slide != D_STORY_NONE)          &&
-                          (rels)                           &&
+        const bool ok = ( (slide != D_STORY_NONE)  &&
+                          (rels)                   &&
                           (d_internal_each_media(_state->zip,
                                                  rels,
                                                  directory,
@@ -2278,8 +2278,8 @@ d_internal_long_attribute(
     if ( (!d_xml_attribute(_token,
                            _name,
                            &raw,
-                           &length)) ||
-         (length == 0)                                    ||
+                           &length))  ||
+         (length == 0)                ||
          (length > 20u) )
     {
         return _fallback;
@@ -2632,9 +2632,9 @@ d_internal_map_slide(
             ok    = (layer != NULL);
         }
         // a layer over it
-        else if ( (here == 2L) &&
+        else if ( (here == 2L)            &&
                   (d_xml_is(&token,
-                            "sldLayer")) &&
+                            "sldLayer"))  &&
                   (d_internal_named(names[1],
                                     sizes[1],
                                     "sldLayerLst")) )
@@ -2649,10 +2649,10 @@ d_internal_map_slide(
             ok    = (layer != NULL);
         }
         // a layer's timeline: its length
-        else if ( (owner >= 0L) &&
-                  (here == owner + 1L) &&
+        else if ( (owner >= 0L)          &&
+                  (here == owner + 1L)   &&
                   (d_xml_is(&token,
-                            "tmProps")) &&
+                            "tmProps"))  &&
                   (!layer->has_length) )
         {
             layer->has_length = d_internal_value_at(&token,
@@ -2665,10 +2665,10 @@ d_internal_map_slide(
                                                           -1L);
         }
         // a layer's shape list
-        else if ( (owner >= 0L) &&
-                  (here == owner + 1L) &&
+        else if ( (owner >= 0L)           &&
+                  (here == owner + 1L)    &&
                   (d_xml_is(&token,
-                            "shapeLst")) &&
+                            "shapeLst"))  &&
                   (!layer->has_list) )
         {
             layer->has_list = true;
@@ -2714,17 +2714,17 @@ d_internal_map_slide(
             }
         }
         // an object's timeline
-        else if ( (object >= 0L) &&
-                  (timed) &&
-                  (!timed->timed) &&
-                  (here == object + 2L) &&
+        else if ( (object >= 0L)                  &&
+                  (timed)                         &&
+                  (!timed->timed)                 &&
+                  (here == object + 2L)           &&
                   (d_internal_named(names[object + 1L],
                                     sizes[object + 1L],
-                                    "tmCtxLst")) &&
+                                    "tmCtxLst"))  &&
                   ( (d_xml_is(&token,
-                              "tmCtx")) ||
+                              "tmCtx"))     ||
                     (d_xml_is(&token,
-                              "txtTmCtx")) ||
+                              "txtTmCtx"))  ||
                     (d_xml_is(&token,
                               "sndTmCtx")) ) )
         {
@@ -2745,8 +2745,8 @@ d_internal_map_slide(
             timed->until_end = ( (d_xml_attribute(&token,
                                                   "untilEnd",
                                                   &until,
-                                                  &length)) &&
-                                 (length == 4u)             &&
+                                                  &length))  &&
+                                 (length == 4u)              &&
                                  (memcmp(until,
                                          "true",
                                          4u) == 0) );
@@ -2808,8 +2808,8 @@ d_internal_map_slide(
     free(sizes);
 
     // malformed markup is not a slide to change
-    if ( (!ok) ||
-         (token.kind == D_XML_ERROR) ||
+    if ( (!ok)                        ||
+         (token.kind == D_XML_ERROR)  ||
          (_out->layer_count == 0) )
     {
         d_internal_release_map(_out);
@@ -2867,9 +2867,9 @@ d_internal_read_assets(
                         &token)) )
     {
         // an audio asset begins
-        if ( (token.kind == D_XML_START) &&
+        if ( (token.kind == D_XML_START)  &&
              (d_xml_is(&token,
-                       "audio")) &&
+                       "audio"))          &&
              (d_internal_has_attribute(&token,
                                        "g")) )
         {
@@ -2901,15 +2901,15 @@ d_internal_read_assets(
             }
         }
         // its checksum
-        else if ( (inside) &&
-                  (token.kind == D_XML_START) &&
+        else if ( (inside)                     &&
+                  (token.kind == D_XML_START)  &&
                   (d_xml_is(&token,
                             "stream")) )
         {
             stream = true;
         }
-        else if ( (inside) &&
-                  (stream) &&
+        else if ( (inside)  &&
+                  (stream)  &&
                   (token.kind == D_XML_TEXT) )
         {
             struct dj_internal_asset* const asset =
@@ -3792,9 +3792,9 @@ d_internal_add_audio(
                    rel);
 
     // the part, then the model's sound
-    if ( (!addition->part) ||
-         (!addition->display) ||
-         (!addition->source) ||
+    if ( (!addition->part)     ||
+         (!addition->display)  ||
+         (!addition->source)   ||
          (!d_zip_add(state->zip,
                      name,
                      _bytes,
@@ -3895,9 +3895,9 @@ d_internal_asset_text(
                                        strlen((folder) ? folder : "");
     char* const              out     = malloc(size);
 
-    if ( (display) &&
-         (source) &&
-         (folder) &&
+    if ( (display)  &&
+         (source)   &&
+         (folder)   &&
          (out) )
     {
         (void)snprintf(out,
@@ -3938,8 +3938,8 @@ d_internal_asset_text(
     free(source);
     free(folder);
 
-    if ( (!display) ||
-         (!source) ||
+    if ( (!display)  ||
+         (!source)   ||
          (!folder) )
     {
         free(out);
@@ -4198,9 +4198,9 @@ d_internal_write_assets(
         while (d_xml_next(&xml,
                           &token))
         {
-            if ( (token.kind == D_XML_START) &&
+            if ( (token.kind == D_XML_START)  &&
                  (d_xml_is(&token,
-                           "audio")) &&
+                           "audio"))          &&
                  (d_internal_has_attribute(&token,
                                            "g")) )
             {
@@ -4209,24 +4209,24 @@ d_internal_write_assets(
                 has_props = false;
                 has_md5   = false;
             }
-            else if ( (inside) &&
-                      (token.kind == D_XML_START) &&
+            else if ( (inside)                     &&
+                      (token.kind == D_XML_START)  &&
                       (d_xml_is(&token,
                                 "stream")) )
             {
                 in_stream = true;
             }
-            else if ( (inside) &&
-                      (in_stream) &&
+            else if ( (inside)     &&
+                      (in_stream)  &&
                       (token.kind == D_XML_TEXT) )
             {
                 has_md5 = d_internal_hex_digest(token.text,
                                                 token.text_length,
                                                 md5);
             }
-            else if ( (inside) &&
+            else if ( (inside)                         &&
                       ( (token.kind == D_XML_EMPTY) ||
-                        (token.kind == D_XML_START) ) &&
+                        (token.kind == D_XML_START) )  &&
                       (d_xml_is(&token,
                                 "props")) )
             {
@@ -4237,8 +4237,8 @@ d_internal_write_assets(
                                                         "file");
 
                 // the folder Storyline keeps decoded copies in
-                if ( (file) &&
-                     (cache[0] == '\0') &&
+                if ( (file)              &&
+                     (cache[0] == '\0')  &&
                      (d_internal_base_name(file) != file) )
                 {
                     const size_t span = (size_t)(d_internal_base_name(file) -
@@ -4582,8 +4582,8 @@ d_internal_write_slide(
                     &_state->changes[_changes[at]];
 
                 if ( (strcmp(_guids[at],
-                             timed->asset) != 0) ||
-                     (!change->measured) ||
+                             timed->asset) != 0)  ||
+                     (!change->measured)          ||
                      (!timed->timed) )
                 {
                     continue;
@@ -4613,8 +4613,8 @@ d_internal_write_slide(
             const struct dj_internal_addition* const addition =
                 &_state->additions[at];
 
-            if ( (addition->applied) ||
-                 (addition->slide != _slide) ||
+            if ( (addition->applied)          ||
+                 (addition->slide != _slide)  ||
                  (addition->layer != layer) )
             {
                 continue;
@@ -4697,9 +4697,9 @@ d_internal_write_slide(
         }
 
         // the layer's end, and what is shown to it
-        if ( (grew) &&
-             (each->has_length) &&
-             (each->length >= 0L) &&
+        if ( (grew)                &&
+             (each->has_length)    &&
+             (each->length >= 0L)  &&
              (end > each->length) )
         {
             d_internal_edit_number(&edits,
@@ -4711,9 +4711,9 @@ d_internal_write_slide(
             {
                 const struct dj_internal_timed* const timed = &each->timed[k];
 
-                if ( (timed->timed) &&
-                     (timed->until_end) &&
-                     (timed->start >= 0L) &&
+                if ( (timed->timed)        &&
+                     (timed->until_end)    &&
+                     (timed->start >= 0L)  &&
                      ( (timed->start + timed->duration) == each->length ) )
                 {
                     d_internal_edit_number(&edits,
@@ -4943,9 +4943,9 @@ d_internal_write_content_types(
                                                          "Extension");
 
             known = ( (known)                       ||
-                      ( (extension)                   &&
+                      ( (extension)                    &&
                         (d_internal_ends_with(extension,
-                                              "mp3")) &&
+                                              "mp3"))  &&
                         (strlen(extension) == 3u) ) );
             free(extension);
         }
@@ -5021,8 +5021,8 @@ d_internal_write_sounds(
                                     count);
     }
 
-    ok = ( (ok)                                     &&
-           (d_internal_write_relationships(_state)) &&
+    ok = ( (ok)                                      &&
+           (d_internal_write_relationships(_state))  &&
            (d_internal_write_content_types(_state)) );
 
     free(guids);
@@ -5184,12 +5184,12 @@ d_internal_open(
     struct dj_internal_slide_part* parts = NULL;
     size_t                         count = 0;
 
-    bool ok = ( (state->zip)                         &&
+    bool ok = ( (state->zip)                          &&
                 (d_internal_scene_slides(state->zip,
                                          &parts,
                                          &count,
                                          _problem,
-                                         _capacity)) &&
+                                         _capacity))  &&
                 (d_internal_count_uses(state)) );
 
     // a scene list that names no slide leaves the slides' names to order them
@@ -5238,8 +5238,8 @@ d_internal_open(
     if (!ok)
     {
         // a reason not yet given is given now
-        if ( (_problem) &&
-             (_capacity > 0) &&
+        if ( (_problem)       &&
+             (_capacity > 0)  &&
              (_problem[0] == '\0') )
         {
             (void)d_internal_problem(_problem,
@@ -5455,8 +5455,8 @@ d_internal_replace(
     if ( (added) &&
          (index != D_ZIP_NONE) )
     {
-        const bool  kept    = ( (measured)                    &&
-                                (facts.format == D_AUDIO_MP3) &&
+        const bool  kept    = ( (measured)                     &&
+                                (facts.format == D_AUDIO_MP3)  &&
                                 (d_zip_replace(state->zip,
                                                index,
                                                _bytes,
@@ -5466,8 +5466,8 @@ d_internal_replace(
 
         free(full);
 
-        if ( (!kept) ||
-             (!display) ||
+        if ( (!kept)     ||
+             (!display)  ||
              (!source) )
         {
             free(display);
@@ -5788,10 +5788,10 @@ d_internal_save(
 
     return ( (d_internal_write_sounds(state,
                                       _problem,
-                                      _capacity))    &&
+                                      _capacity))     &&
              (d_internal_apply_checksums(state,
                                          _problem,
-                                         _capacity)) &&
+                                         _capacity))  &&
              (d_zip_save(state->zip,
                          _path,
                          _problem,

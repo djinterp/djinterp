@@ -388,7 +388,7 @@ TABLE OF CONTENTS
     // D_CFG_ENV_USING_SQLITE was not enabled the sentinel is 0 and we skip
     // cleanly (no reference to SQLITE_VERSION_NUMBER).
     #if ( (D_ENV_SQLITE_HEADER_INCLUDED) &&                                    \
-          (defined(SQLITE_VERSION_NUMBER)) )
+          defined(SQLITE_VERSION_NUMBER) )
         #define D_ENV_SQLITE_DETECTED          1
         #define D_ENV_SQLITE_VERSION_ID        SQLITE_VERSION_NUMBER
         #define D_ENV_SQLITE_VERSION_MAJOR                                     \
@@ -778,8 +778,8 @@ TABLE OF CONTENTS
     // D_ENV_SQLITE_HAS_ANY_FTS
     //   feature: 1 if any full-text search engine is available.
     #define D_ENV_SQLITE_HAS_ANY_FTS                                           \
-        ( (D_ENV_SQLITE_HAS_FTS3) ||                                           \
-          (D_ENV_SQLITE_HAS_FTS4) ||                                           \
+        ( (D_ENV_SQLITE_HAS_FTS3)  ||                                          \
+          (D_ENV_SQLITE_HAS_FTS4)  ||                                          \
           (D_ENV_SQLITE_HAS_FTS5) )
 
 
@@ -1198,7 +1198,7 @@ TABLE OF CONTENTS
     //   configuration: 1 if memory usage statistics tracking is enabled.
     // Enabled by default; disabled via SQLITE_DEFAULT_MEMSTATUS=0.
     #ifndef D_ENV_SQLITE_HAS_MEMSTATUS
-        #if ( (defined(SQLITE_DEFAULT_MEMSTATUS)) &&                           \
+        #if ( defined(SQLITE_DEFAULT_MEMSTATUS) &&                             \
               (SQLITE_DEFAULT_MEMSTATUS == 0) )
             #define D_ENV_SQLITE_HAS_MEMSTATUS 0
         #else
@@ -1305,9 +1305,9 @@ TABLE OF CONTENTS
     // and wxSQLite3. Detected via SQLITE_HAS_CODEC or
     // SQLITE_ENABLE_SEE.
     #ifndef D_ENV_SQLITE_HAS_ENCRYPTION
-        #if ( (defined(SQLITE_HAS_CODEC))  ||                                  \
-              (defined(SQLITE_ENABLE_SEE)) ||                                  \
-              (defined(SQLCIPHER_VERSION)) )
+        #if ( defined(SQLITE_HAS_CODEC)   ||                                   \
+              defined(SQLITE_ENABLE_SEE)  ||                                   \
+              defined(SQLCIPHER_VERSION) )
             #define D_ENV_SQLITE_HAS_ENCRYPTION 1
         #else
             #define D_ENV_SQLITE_HAS_ENCRYPTION 0
@@ -1354,7 +1354,7 @@ TABLE OF CONTENTS
     // Enabled via SQLITE_USE_URI. Default on since 3.7.7+, but
     // SQLITE_USE_URI=1 makes it the default for sqlite3_open().
     #ifndef D_ENV_SQLITE_HAS_URI_FILENAMES
-        #if ( (defined(SQLITE_USE_URI)) ||                                     \
+        #if ( defined(SQLITE_USE_URI) ||                                       \
               (D_ENV_SQLITE_VERSION_AT_LEAST(3, 7, 7)) )
             #define D_ENV_SQLITE_HAS_URI_FILENAMES 1
         #else
@@ -1766,10 +1766,10 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if CTEs, window functions, UPSERT,
     // RETURNING, and generated columns are all available.
     #define D_ENV_SQLITE_HAS_MODERN_SQL                                        \
-        ( (D_ENV_SQLITE_HAS_CTE)              &&                               \
-          (D_ENV_SQLITE_HAS_WINDOW_FUNCTIONS) &&                               \
-          (D_ENV_SQLITE_HAS_UPSERT)           &&                               \
-          (D_ENV_SQLITE_HAS_RETURNING)        &&                               \
+        ( (D_ENV_SQLITE_HAS_CTE)               &&                              \
+          (D_ENV_SQLITE_HAS_WINDOW_FUNCTIONS)  &&                              \
+          (D_ENV_SQLITE_HAS_UPSERT)            &&                              \
+          (D_ENV_SQLITE_HAS_RETURNING)         &&                              \
           (D_ENV_SQLITE_HAS_GENERATED_COLUMNS) )
 
     // 19.1.2
@@ -1777,8 +1777,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if JSON is built-in with -> / ->>
     // operators and JSONB support.
     #define D_ENV_SQLITE_HAS_MODERN_JSON                                       \
-        ( (D_ENV_SQLITE_JSON_IS_BUILTIN)    &&                                 \
-          (D_ENV_SQLITE_HAS_JSON_OPERATORS) &&                                 \
+        ( (D_ENV_SQLITE_JSON_IS_BUILTIN)     &&                                \
+          (D_ENV_SQLITE_HAS_JSON_OPERATORS)  &&                                \
           (D_ENV_SQLITE_HAS_JSONB) )
 
     // 19.1.3
@@ -1786,8 +1786,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if DROP COLUMN, RENAME COLUMN, and
     // generated columns are all available.
     #define D_ENV_SQLITE_HAS_MODERN_DDL                                        \
-        ( (D_ENV_SQLITE_HAS_DROP_COLUMN)   &&                                  \
-          (D_ENV_SQLITE_HAS_RENAME_COLUMN) &&                                  \
+        ( (D_ENV_SQLITE_HAS_DROP_COLUMN)    &&                                 \
+          (D_ENV_SQLITE_HAS_RENAME_COLUMN)  &&                                 \
           (D_ENV_SQLITE_HAS_GENERATED_COLUMNS) )
 
     // 19.1.4
@@ -1810,10 +1810,10 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if the SQLite version has all "modern"
     // capabilities (roughly 3.40.0+ with comprehensive feature set).
     #define D_ENV_SQLITE_IS_FULLY_MODERN                                       \
-        ( (D_ENV_SQLITE_HAS_MODERN_SQL)  &&                                    \
-          (D_ENV_SQLITE_HAS_MODERN_JSON) &&                                    \
-          (D_ENV_SQLITE_HAS_MODERN_DDL)  &&                                    \
-          (D_ENV_SQLITE_HAS_STRICT_MODE) &&                                    \
+        ( (D_ENV_SQLITE_HAS_MODERN_SQL)   &&                                   \
+          (D_ENV_SQLITE_HAS_MODERN_JSON)  &&                                   \
+          (D_ENV_SQLITE_HAS_MODERN_DDL)   &&                                   \
+          (D_ENV_SQLITE_HAS_STRICT_MODE)  &&                                   \
           (D_ENV_SQLITE_HAS_WAL) )
 
 #else

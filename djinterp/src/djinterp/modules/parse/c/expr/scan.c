@@ -41,10 +41,10 @@ d_internal_scan_name_start(
 )
 {
     return ( ( (_c >= 'a') &&
-               (_c <= 'z') ) ||
+               (_c <= 'z') )  ||
              ( (_c >= 'A') &&
-               (_c <= 'Z') ) ||
-             (_c == '_')     ||
+               (_c <= 'Z') )  ||
+             (_c == '_')      ||
              (_c >= 0x80u) );
 }
 
@@ -92,10 +92,10 @@ d_internal_scan_blank(
     unsigned char _c
 )
 {
-    return ( (_c == ' ')  ||
-             (_c == '\t') ||
-             (_c == '\r') ||
-             (_c == '\f') ||
+    return ( (_c == ' ')   ||
+             (_c == '\t')  ||
+             (_c == '\r')  ||
+             (_c == '\f')  ||
              (_c == '\v') );
 }
 
@@ -134,8 +134,8 @@ d_internal_scan_weigh(
 )
 {
     // a spelling to weigh, and one longer than the best
-    if ( (!_spelling)                          ||
-         (_spelling[0] == '\0')                ||
+    if ( (!_spelling)            ||
+         (_spelling[0] == '\0')  ||
          (_class == D_PARSE_EXPR_CLASS_END) )
     {
         return;
@@ -144,10 +144,10 @@ d_internal_scan_weigh(
     const size_t length = strlen(_spelling);
 
     // too long for the text, no longer than the best, or not the whole offered
-    if ( (length > (size_t)_best->avail)      ||
-         (length <= (size_t)_best->length)    ||
+    if ( (length > (size_t)_best->avail)       ||
+         (length <= (size_t)_best->length)     ||
          ( (_best->whole) &&
-           (length != (size_t)_best->avail) ) ||
+           (length != (size_t)_best->avail) )  ||
          (memcmp(_spelling,
                  _best->text,
                  length) != 0) )
@@ -307,8 +307,8 @@ d_internal_scan_number(
     }
 
     // a point, where a digit follows it
-    if ( ((i + 1u) < n)                      &&
-         (t[i] == '.')                       &&
+    if ( ((i + 1u) < n)  &&
+         (t[i] == '.')   &&
          (d_internal_scan_digit(t[i + 1u])) )
     {
         i += 2u;
@@ -651,13 +651,13 @@ d_parse_expr_scan(
 )
 {
     // everything given, and a text whose offsets fit 32 bits
-    if ( (!_source)                       ||
-         (!_scanner)                      ||
-         (!_signature)                    ||
-         (!_config)                       ||
+    if ( (!_source)                        ||
+         (!_scanner)                       ||
+         (!_signature)                     ||
+         (!_config)                        ||
          ( (!_text) &&
-           (_length > 0u) )               ||
-         (_length >= (size_t)0xFFFFFFFFu) ||
+           (_length > 0u) )                ||
+         (_length >= (size_t)0xFFFFFFFFu)  ||
          ( (_config->word_count > 0u) &&
            (!_config->words) ) )
     {

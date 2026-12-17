@@ -997,8 +997,8 @@ d_arg_option_as(
 )
 {
     // validate the parameters
-    if ( (!_option) ||
-         (!_type)   ||
+    if ( (!_option)  ||
+         (!_type)    ||
          (!_target) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;

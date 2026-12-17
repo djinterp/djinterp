@@ -474,9 +474,9 @@ namespace
 
         friend bool operator==(const t_quat& _a, const t_quat& _b)
         {
-            return ( (_a.w == _b.w) &&
-                     (_a.x == _b.x) &&
-                     (_a.y == _b.y) &&
+            return ( (_a.w == _b.w)  &&
+                     (_a.x == _b.x)  &&
+                     (_a.y == _b.y)  &&
                      (_a.z == _b.z) );
         }
     };
@@ -554,8 +554,8 @@ struct number_traits<t_ratio>
             static_cast<long>(std::sqrt(static_cast<double>(_x.den)));
 
         // the squares' roots, exactly
-        if ( (_x.num >= 0) &&
-             ((n * n) == _x.num) &&
+        if ( (_x.num >= 0)        &&
+             ((n * n) == _x.num)  &&
              ((d * d) == _x.den) )
         {
             return t_ratio(n, d);
@@ -699,25 +699,25 @@ namespace
                                static_cast<Type>(most - 1), most };
         bool roots_ok = true;
 
-        D_TESTS_EXPECT( (traits::is_specialized) &&
-                        (traits::is_exact) &&
-                        (traits::is_integer) &&
-                        (!traits::is_field) &&
-                        (traits::is_commutative) &&
+        D_TESTS_EXPECT( (traits::is_specialized)  &&
+                        (traits::is_exact)        &&
+                        (traits::is_integer)      &&
+                        (!traits::is_field)       &&
+                        (traits::is_commutative)  &&
                         (traits::is_ordered),
                         _name);
-        D_TESTS_EXPECT( (traits::zero() == static_cast<Type>(0)) &&
-                        (traits::one() == static_cast<Type>(1)) &&
-                        (traits::tolerance() == static_cast<Type>(0)) &&
-                        (traits::epsilon() == static_cast<Type>(0)) &&
-                        (traits::epsilon(most) == static_cast<Type>(0)) &&
+        D_TESTS_EXPECT( (traits::zero() == static_cast<Type>(0))         &&
+                        (traits::one() == static_cast<Type>(1))          &&
+                        (traits::tolerance() == static_cast<Type>(0))    &&
+                        (traits::epsilon() == static_cast<Type>(0))      &&
+                        (traits::epsilon(most) == static_cast<Type>(0))  &&
                         (traits::tolerance(most, static_cast<Type>(1)) ==
-                         static_cast<Type>(0)) &&
+                         static_cast<Type>(0))                           &&
                         (traits::magnitude(most) == most),
                         _name);
-        D_TESTS_EXPECT( (traits::abs(most) == most) &&
+        D_TESTS_EXPECT( (traits::abs(most) == most)  &&
                         (traits::abs(static_cast<Type>(0)) ==
-                         static_cast<Type>(0)) &&
+                         static_cast<Type>(0))       &&
                         ( (!_signed) ||
                           ( (traits::abs(static_cast<Type>(least + 1)) ==
                              most) &&
@@ -772,42 +772,42 @@ namespace
                                 std::numeric_limits<Type>::infinity() };
         bool roots_ok = true;
 
-        D_TESTS_EXPECT( (traits::is_specialized) &&
-                        (!traits::is_exact) &&
-                        (!traits::is_integer) &&
-                        (traits::is_field) &&
-                        (traits::is_commutative) &&
+        D_TESTS_EXPECT( (traits::is_specialized)  &&
+                        (!traits::is_exact)       &&
+                        (!traits::is_integer)     &&
+                        (traits::is_field)        &&
+                        (traits::is_commutative)  &&
                         (traits::is_ordered),
                         _name);
 
         // four epsilons, relative (S157): times the larger magnitude
-        D_TESTS_EXPECT( (traits::zero() == static_cast<Type>(0)) &&
-                        (traits::one() == static_cast<Type>(1)) &&
+        D_TESTS_EXPECT( (traits::zero() == static_cast<Type>(0))    &&
+                        (traits::one() == static_cast<Type>(1))     &&
                         (d_tests_same_real(traits::epsilon(),
                                            std::numeric_limits<Type>::
-                                               epsilon())) &&
+                                               epsilon()))          &&
                         (d_tests_same_real(traits::epsilon(
                                                static_cast<Type>(1e10)),
                                            std::numeric_limits<Type>::
-                                               epsilon())) &&
+                                               epsilon()))          &&
                         (d_tests_same_real(traits::tolerance(),
                                            static_cast<Type>(4) *
                                            std::numeric_limits<Type>::
-                                               epsilon())) &&
+                                               epsilon()))          &&
                         (d_tests_same_real(
                             traits::tolerance(static_cast<Type>(-8),
                                               static_cast<Type>(2)),
                             static_cast<Type>(32) *
-                            std::numeric_limits<Type>::epsilon())) &&
+                            std::numeric_limits<Type>::epsilon()))  &&
                         (d_tests_same_real(traits::magnitude(
                                                static_cast<Type>(-2.5)),
                                            static_cast<Type>(2.5))),
                         _name);
         D_TESTS_EXPECT( (traits::abs(static_cast<Type>(-2.5)) ==
-                         static_cast<Type>(2.5)) &&
+                         static_cast<Type>(2.5))                            &&
                         (traits::abs(static_cast<Type>(2.5)) ==
-                         static_cast<Type>(2.5)) &&
-                        (traits::to_double(static_cast<Type>(0.5)) == 0.5) &&
+                         static_cast<Type>(2.5))                            &&
+                        (traits::to_double(static_cast<Type>(0.5)) == 0.5)  &&
                         (traits::from_double(0.25) == static_cast<Type>(0.25)),
                         _name);
 
@@ -862,25 +862,25 @@ namespace
     {
         typedef dm::number_traits<t_real> traits;
 
-        D_TESTS_EXPECT( (!traits::is_specialized) &&
-                        (!traits::is_exact) &&
-                        (!traits::is_integer) &&
-                        (traits::is_field) &&
-                        (traits::is_commutative) &&
+        D_TESTS_EXPECT( (!traits::is_specialized)  &&
+                        (!traits::is_exact)        &&
+                        (!traits::is_integer)      &&
+                        (traits::is_field)         &&
+                        (traits::is_commutative)   &&
                         (traits::is_ordered),
                         "the primary template's flags");
-        D_TESTS_EXPECT( (traits::zero().v == 0.0) &&
-                        (traits::one().v == 1.0) &&
+        D_TESTS_EXPECT( (traits::zero().v == 0.0)                   &&
+                        (traits::one().v == 1.0)                    &&
                         (d_tests_same_real(traits::epsilon().v,
                                            std::numeric_limits<double>::
-                                               epsilon())) &&
+                                               epsilon()))          &&
                         (d_tests_same_real(traits::tolerance().v,
                                            4.0 *
                                            std::numeric_limits<double>::
-                                               epsilon())) &&
-                        (traits::magnitude(t_real(-3.5)).v == 3.5) &&
-                        (traits::abs(t_real(-3.5)).v == 3.5) &&
-                        (traits::to_double(t_real(0.75)) == 0.75) &&
+                                               epsilon()))          &&
+                        (traits::magnitude(t_real(-3.5)).v == 3.5)  &&
+                        (traits::abs(t_real(-3.5)).v == 3.5)        &&
+                        (traits::to_double(t_real(0.75)) == 0.75)   &&
                         (traits::from_double(-0.25).v == -0.25),
                         "the primary template, through double");
         D_TESTS_EXPECT( (d_tests_same_real(traits::sqrt(t_real(2.0)).v,
@@ -890,14 +890,14 @@ namespace
                         "the primary template's root, the double's");
 
         // an integral type with no traits of its own: exact, and an integer
-        D_TESTS_EXPECT( (!dm::number_traits<char>::is_specialized) &&
-                        (dm::number_traits<char>::is_exact) &&
-                        (dm::number_traits<char>::is_integer) &&
-                        (!dm::number_traits<char>::is_field) &&
-                        (dm::number_traits<wchar_t>::is_integer) &&
-                        (dm::number_traits<bool>::is_integer) &&
-                        (dm::number_traits<char>::sqrt(99) == 9) &&
-                        (dm::number_traits<char>::epsilon() == 0) &&
+        D_TESTS_EXPECT( (!dm::number_traits<char>::is_specialized)  &&
+                        (dm::number_traits<char>::is_exact)         &&
+                        (dm::number_traits<char>::is_integer)       &&
+                        (!dm::number_traits<char>::is_field)        &&
+                        (dm::number_traits<wchar_t>::is_integer)    &&
+                        (dm::number_traits<bool>::is_integer)       &&
+                        (dm::number_traits<char>::sqrt(99) == 9)    &&
+                        (dm::number_traits<char>::epsilon() == 0)   &&
                         (dm::number_traits<char>::tolerance() == 0),
                         "the primary template's flags, an integral type, "
                         "its root exact");
@@ -907,13 +907,13 @@ namespace
             const la::vector<t_real, 2> p(3.0, 4.0);
             const la::vector<t_real, 2> q(1.0, -2.0);
 
-            D_TESTS_EXPECT( (p.norm().v == 5.0) &&
-                            (p.plus(q).x().v == 4.0) &&
-                            (p.minus(q).y().v == 6.0) &&
-                            (p.scaled(t_real(2.0)).y().v == 8.0) &&
-                            (p.divided(t_real(2.0)).x().v == 1.5) &&
-                            (p.dot(q).v == -5.0) &&
-                            (p == p) &&
+            D_TESTS_EXPECT( (p.norm().v == 5.0)                    &&
+                            (p.plus(q).x().v == 4.0)               &&
+                            (p.minus(q).y().v == 6.0)              &&
+                            (p.scaled(t_real(2.0)).y().v == 8.0)   &&
+                            (p.divided(t_real(2.0)).x().v == 1.5)  &&
+                            (p.dot(q).v == -5.0)                   &&
+                            (p == p)                               &&
                             (!(p == q)),
                             "the generic path over the primary template");
         }
@@ -938,32 +938,32 @@ namespace
         const Value two   = 2;
         const Value third = Value::ratio(1, 3);
 
-        D_TESTS_EXPECT( (traits::is_specialized) &&
-                        (!traits::is_exact) &&
-                        (!traits::is_integer) &&
-                        (traits::is_field) &&
-                        (traits::is_commutative) &&
+        D_TESTS_EXPECT( (traits::is_specialized)  &&
+                        (!traits::is_exact)       &&
+                        (!traits::is_integer)     &&
+                        (traits::is_field)        &&
+                        (traits::is_commutative)  &&
                         (traits::is_ordered),
                         _name);
 
         // zero and one, exact; the tolerance four of a double's epsilons
         D_TESTS_EXPECT( (d_tests_is(traits::zero(), D_MATH_VALUE_INTEGER,
-                                    Value(0))) &&
+                                    Value(0)))  &&
                         (d_tests_is(traits::one(), D_MATH_VALUE_INTEGER,
-                                    Value(1))) &&
+                                    Value(1)))  &&
                         (d_tests_is(traits::tolerance(), D_MATH_VALUE_DOUBLE,
                                     Value(4.0 * DBL_EPSILON))),
                         _name);
 
         // the precision a value carries, by kind; 0 where it is exact
         D_TESTS_EXPECT( (d_tests_is(traits::epsilon(third),
-                                    D_MATH_VALUE_INTEGER, Value(0))) &&
+                                    D_MATH_VALUE_INTEGER, Value(0)))  &&
                         (d_tests_is(traits::epsilon(Value(0.5f)),
                                     D_MATH_VALUE_FLOAT, Value(FLT_EPSILON)))
-                        &&
+                                                                      &&
                         (d_tests_is(traits::epsilon(Value(0.5)),
                                     D_MATH_VALUE_DOUBLE, Value(DBL_EPSILON)))
-                        &&
+                                                                      &&
                         (d_tests_is(traits::epsilon(Value(0.5L)),
                                     D_MATH_VALUE_LONG_DOUBLE,
                                     Value(LDBL_EPSILON))),
@@ -972,49 +972,49 @@ namespace
         // a pair's tolerance: 0 where both are exact (S158), else four of
         // the larger epsilon times the larger magnitude (S157)
         D_TESTS_EXPECT( (d_tests_is(traits::tolerance(two, third),
-                                    D_MATH_VALUE_INTEGER, Value(0))) &&
+                                    D_MATH_VALUE_INTEGER, Value(0)))  &&
                         (traits::tolerance(two, Value(0.5)).compare(
                              Value(8.0 * DBL_EPSILON)) ==
-                         D_MATH_VALUE_EQUAL) &&
+                         D_MATH_VALUE_EQUAL)                          &&
                         (traits::tolerance(Value(0.5f), Value(-4.0)).compare(
                              Value(16.0 * FLT_EPSILON)) ==
-                         D_MATH_VALUE_EQUAL) &&
+                         D_MATH_VALUE_EQUAL)                          &&
                         (d_tests_is(traits::magnitude(Value(-3)),
                                     D_MATH_VALUE_INTEGER, Value(3))),
                         _name);
 
         // |x|: the class's own
         D_TESTS_EXPECT( (d_tests_is(traits::abs(Value(-3)),
-                                    D_MATH_VALUE_INTEGER, Value(3))) &&
+                                    D_MATH_VALUE_INTEGER, Value(3)))   &&
                         (d_tests_is(traits::abs(Value::ratio(-1, 2)),
                                     D_MATH_VALUE_RATIONAL,
-                                    Value::ratio(1, 2))) &&
+                                    Value::ratio(1, 2)))               &&
                         (d_tests_is(traits::abs(Value(-2.5)),
-                                    D_MATH_VALUE_DOUBLE, Value(2.5))) &&
+                                    D_MATH_VALUE_DOUBLE, Value(2.5)))  &&
                         (traits::abs(Value(D_MATH_VALUE_ERROR_POLE)).kind() ==
                          D_MATH_VALUE_ERROR),
                         _name);
 
         // through double, and back; no number is a NaN
         D_TESTS_EXPECT( (d_tests_same_real(traits::to_double(third),
-                                           1.0 / 3.0)) &&
-                        (traits::to_double(two) == 2.0) &&
+                                           1.0 / 3.0))   &&
+                        (traits::to_double(two) == 2.0)  &&
                         (traits::to_double(Value()) !=
-                         traits::to_double(Value())) &&
+                         traits::to_double(Value()))     &&
                         (d_tests_is(traits::from_double(0.5),
                                     D_MATH_VALUE_DOUBLE, Value(0.5))),
                         _name);
 
         // the root: exact for the square of a rational of the family
         D_TESTS_EXPECT( (d_tests_is(traits::sqrt(Value(0)),
-                                    D_MATH_VALUE_INTEGER, Value(0))) &&
+                                    D_MATH_VALUE_INTEGER, Value(0)))   &&
                         (d_tests_is(traits::sqrt(Value(1)),
-                                    D_MATH_VALUE_INTEGER, Value(1))) &&
+                                    D_MATH_VALUE_INTEGER, Value(1)))   &&
                         (d_tests_is(traits::sqrt(Value(144)),
-                                    D_MATH_VALUE_INTEGER, Value(12))) &&
+                                    D_MATH_VALUE_INTEGER, Value(12)))  &&
                         (d_tests_is(traits::sqrt(Value::ratio(9, 49)),
                                     D_MATH_VALUE_RATIONAL,
-                                    Value::ratio(3, 7))) &&
+                                    Value::ratio(3, 7)))               &&
                         (d_tests_is(traits::sqrt(Value(2147395600L)),
                                     D_MATH_VALUE_INTEGER, Value(46340))),
                         _name);
@@ -1022,10 +1022,10 @@ namespace
         // otherwise the long double's, correctly rounded
         D_TESTS_EXPECT( (d_tests_is(traits::sqrt(two),
                                     D_MATH_VALUE_LONG_DOUBLE,
-                                    Value(std::sqrt(2.0L)))) &&
+                                    Value(std::sqrt(2.0L))))         &&
                         (d_tests_is(traits::sqrt(third),
                                     D_MATH_VALUE_LONG_DOUBLE,
-                                    Value(std::sqrt(1.0L / 3.0L)))) &&
+                                    Value(std::sqrt(1.0L / 3.0L))))  &&
                         (d_tests_is(traits::sqrt(Value(2.25)),
                                     D_MATH_VALUE_LONG_DOUBLE, Value(1.5L))),
                         _name);
@@ -1033,18 +1033,18 @@ namespace
         // an exact negative number has none; an inexact one's is a NaN; an
         // error is its own; what is no number, a domain error
         D_TESTS_EXPECT( (traits::sqrt(Value(-4)).kind() ==
-                         D_MATH_VALUE_ERROR) &&
+                         D_MATH_VALUE_ERROR)                           &&
                         (traits::sqrt(Value::ratio(-1, 4)).kind() ==
-                         D_MATH_VALUE_ERROR) &&
+                         D_MATH_VALUE_ERROR)                           &&
                         (traits::sqrt(Value(-2.0)).kind() ==
-                         D_MATH_VALUE_LONG_DOUBLE) &&
+                         D_MATH_VALUE_LONG_DOUBLE)                     &&
                         (traits::sqrt(Value(-2.0)) !=
-                         traits::sqrt(Value(-2.0))) &&
+                         traits::sqrt(Value(-2.0)))                    &&
                         (traits::sqrt(Value(D_MATH_VALUE_ERROR_POLE))
                              .c_value().code ==
-                         static_cast<int>(D_MATH_VALUE_ERROR_POLE)) &&
+                         static_cast<int>(D_MATH_VALUE_ERROR_POLE))    &&
                         (traits::sqrt(Value()).c_value().code ==
-                         static_cast<int>(D_MATH_VALUE_ERROR_DOMAIN)) &&
+                         static_cast<int>(D_MATH_VALUE_ERROR_DOMAIN))  &&
                         (traits::sqrt(Value(true)).c_value().code ==
                          static_cast<int>(D_MATH_VALUE_ERROR_DOMAIN)),
                         _name);
@@ -1241,13 +1241,13 @@ namespace
 
         D_TESTS_EXPECT( (d_tests_type_of(iv + iv) ==
                          d_tests_type_of(dm::common_number<
-                             dm::inline_value, dm::inline_value>::type())) &&
+                             dm::inline_value, dm::inline_value>::type()))  &&
                         (d_tests_type_of(iv + v) ==
                          d_tests_type_of(dm::common_number<
-                             dm::inline_value, dm::value>::type())) &&
+                             dm::inline_value, dm::value>::type()))         &&
                         (d_tests_type_of(v - iv) ==
                          d_tests_type_of(dm::common_number<
-                             dm::value, dm::inline_value>::type())) &&
+                             dm::value, dm::inline_value>::type()))         &&
                         (d_tests_type_of(v * v) ==
                          d_tests_type_of(dm::common_number<
                              dm::value, dm::value>::type())),
@@ -1329,12 +1329,12 @@ namespace
                             _ratio(want3[k], 1L)) );
         }
 
-        D_TESTS_EXPECT( (la::determinant(h3) == _ratio(1L, 2160L)) &&
-                        (entries_ok) &&
+        D_TESTS_EXPECT( (la::determinant(h3) == _ratio(1L, 2160L))  &&
+                        (entries_ok)                                &&
                         (h3.times(i3) ==
-                         la::matrix<Type, 3, 3>::identity()) &&
-                        (i3.times(h3).is_identity(traits::zero())) &&
-                        (h3.is_symmetric(traits::zero())) &&
+                         la::matrix<Type, 3, 3>::identity())        &&
+                        (i3.times(h3).is_identity(traits::zero()))  &&
+                        (h3.is_symmetric(traits::zero()))           &&
                         (la::is_invertible(h3, traits::zero())),
                         _name);
 
@@ -1353,9 +1353,9 @@ namespace
             const la::matrix<Type, 3, 2> x = la::solve(h3, b);
             const la::vector<Type, 3>    v = la::solve(h3, b.col(1));
 
-            D_TESTS_EXPECT( (x == i3.times(b)) &&
-                            (h3.times(x) == b) &&
-                            (v == x.col(1)) &&
+            D_TESTS_EXPECT( (x == i3.times(b))  &&
+                            (h3.times(x) == b)  &&
+                            (v == x.col(1))     &&
                             (x(0, 0) == _ratio(96L, 1L)),
                             _name);
         }
@@ -1366,10 +1366,10 @@ namespace
             const la::matrix<Type, 4, 4> h4 = d_tests_hilbert<Type, 4>(_ratio);
             const la::matrix<Type, 4, 4> i4 = la::inverse(h4);
 
-            D_TESTS_EXPECT( (la::determinant(h4) == _ratio(1L, 6048000L)) &&
-                            (i4(0, 0) == _ratio(16L, 1L)) &&
-                            (i4(2, 2) == _ratio(6480L, 1L)) &&
-                            (i4(3, 1) == _ratio(1680L, 1L)) &&
+            D_TESTS_EXPECT( (la::determinant(h4) == _ratio(1L, 6048000L))  &&
+                            (i4(0, 0) == _ratio(16L, 1L))                  &&
+                            (i4(2, 2) == _ratio(6480L, 1L))                &&
+                            (i4(3, 1) == _ratio(1680L, 1L))                &&
                             (h4.times(i4) ==
                              la::matrix<Type, 4, 4>::identity()),
                             _name);
@@ -1396,37 +1396,37 @@ namespace
         const dm::value half = dm::value::ratio(1, 2);
 
         D_TESTS_EXPECT( (d_tests_is(zero.x(), D_MATH_VALUE_INTEGER,
-                                    dm::value(0))) &&
+                                    dm::value(0)))  &&
                         (d_tests_is(v3::zeros().z(), D_MATH_VALUE_INTEGER,
-                                    dm::value(0))) &&
+                                    dm::value(0)))  &&
                         (d_tests_is(v3::basis<1>().y(), D_MATH_VALUE_INTEGER,
-                                    dm::value(1))) &&
+                                    dm::value(1)))  &&
                         (d_tests_is(v3::basis<1>().x(), D_MATH_VALUE_INTEGER,
                                     dm::value(0))),
                         "a vector of values: zero by default");
         D_TESTS_EXPECT( (d_tests_is(a.norm(), D_MATH_VALUE_INTEGER,
-                                    dm::value(3))) &&
+                                    dm::value(3)))            &&
                         (d_tests_is(p.norm(), D_MATH_VALUE_INTEGER,
-                                    dm::value(5))) &&
+                                    dm::value(5)))            &&
                         (d_tests_is(unit.x(), D_MATH_VALUE_RATIONAL,
-                                    dm::value::ratio(3, 5))) &&
+                                    dm::value::ratio(3, 5)))  &&
                         (d_tests_is(unit.y(), D_MATH_VALUE_RATIONAL,
-                                    dm::value::ratio(4, 5))) &&
-                        (unit.is_unit()) &&
+                                    dm::value::ratio(4, 5)))  &&
+                        (unit.is_unit())                      &&
                         (d_tests_is(p.distance(v2(0, 0)), D_MATH_VALUE_INTEGER,
                                     dm::value(5))),
                         "a vector of values: exact norms");
         D_TESTS_EXPECT( (d_tests_is(a.dot(b), D_MATH_VALUE_RATIONAL,
-                                    dm::value::ratio(-5, 6))) &&
+                                    dm::value::ratio(-5, 6)))        &&
                         (a.cross(b) == v3(dm::value::ratio(8, 3),
                                           dm::value::ratio(2, 3),
-                                          dm::value::ratio(-2, 1))) &&
-                        (a.plus(b).minus(b) == a) &&
-                        (a.scaled(half).divided(half) == a) &&
+                                          dm::value::ratio(-2, 1)))  &&
+                        (a.plus(b).minus(b) == a)                    &&
+                        (a.scaled(half).divided(half) == a)          &&
                         (d_tests_is(a.sum(), D_MATH_VALUE_INTEGER,
-                                    dm::value(5))) &&
+                                    dm::value(5)))                   &&
                         (d_tests_is(b.min_coeff(), D_MATH_VALUE_INTEGER,
-                                    dm::value(-1))) &&
+                                    dm::value(-1)))                  &&
                         (d_tests_is(b.projected_onto(a).x(),
                                     D_MATH_VALUE_RATIONAL,
                                     dm::value::ratio(-5, 54))),
@@ -1439,9 +1439,9 @@ namespace
             const dm::value right = v2(1, 0).angle_to(v2(0, 1));
             double          angle = 0.0;
 
-            D_TESTS_EXPECT( (right.kind() == D_MATH_VALUE_DOUBLE) &&
-                            (right.to(angle)) &&
-                            (d_tests_same_real(angle, 1.5707963267948966)) &&
+            D_TESTS_EXPECT( (right.kind() == D_MATH_VALUE_DOUBLE)           &&
+                            (right.to(angle))                               &&
+                            (d_tests_same_real(angle, 1.5707963267948966))  &&
                             (d_tests_is(v2(2, 0).angle_to(v2(5, 0)),
                                         D_MATH_VALUE_DOUBLE,
                                         dm::value(0.0))),
@@ -1464,14 +1464,14 @@ namespace
         const m2        inv = la::inverse(a);
 
         D_TESTS_EXPECT( (d_tests_is(m2()(1, 0), D_MATH_VALUE_INTEGER,
-                                    dm::value(0))) &&
+                                    dm::value(0)))              &&
                         (d_tests_is(m2::identity()(1, 1), D_MATH_VALUE_INTEGER,
-                                    dm::value(1))) &&
+                                    dm::value(1)))              &&
                         (d_tests_is(la::determinant(a), D_MATH_VALUE_RATIONAL,
-                                    dm::value::ratio(13, 2))) &&
-                        (a.times(inv) == m2::identity()) &&
+                                    dm::value::ratio(13, 2)))   &&
+                        (a.times(inv) == m2::identity())        &&
                         (d_tests_is(inv(0, 1), D_MATH_VALUE_RATIONAL,
-                                    dm::value::ratio(-1, 13))) &&
+                                    dm::value::ratio(-1, 13)))  &&
                         (d_tests_is(a.trace(), D_MATH_VALUE_INTEGER,
                                     dm::value(5))),
                         "a matrix of values: exact");
@@ -1502,11 +1502,11 @@ namespace
                 const m2                       inv2 = la::inverse(s);
 
                 D_TESTS_EXPECT( (d_tests_same_real(traits::to_double(x[0]),
-                                                   1.0)) &&
+                                                   1.0))                   &&
                                 (d_tests_same_real(traits::to_double(x[1]),
-                                                   1.0)) &&
+                                                   1.0))                   &&
                                 (d_tests_same_real(
-                                    traits::to_double(inv2(0, 0)), -1.0)) &&
+                                    traits::to_double(inv2(0, 0)), -1.0))  &&
                                 (d_tests_same_real(
                                     traits::to_double(inv2(1, 0)), 1.0)),
                                 "a matrix of inexact values: solve and "
@@ -1540,11 +1540,11 @@ namespace
             const dm::value                square = big * big;
             const dm::value                dot    = a.dot(b);
 
-            D_TESTS_EXPECT( (square.kind() == D_MATH_VALUE_BOXED) &&
-                            (dot.kind() == D_MATH_VALUE_BOXED) &&
-                            (dot == square + 11) &&
-                            (dot - square == 11) &&
-                            (a.cross(b).x() == 4 - 6) &&
+            D_TESTS_EXPECT( (square.kind() == D_MATH_VALUE_BOXED)  &&
+                            (dot.kind() == D_MATH_VALUE_BOXED)     &&
+                            (dot == square + 11)                   &&
+                            (dot - square == 11)                   &&
+                            (a.cross(b).x() == 4 - 6)              &&
                             (a.cross(b).y() == (2 * big) - (4 * big)),
                             "wide integers in a vector: exact past "
                             "dj_math_imax");
@@ -1573,15 +1573,15 @@ namespace
         const v3 b(t_ratio(1L, 2L), t_ratio(-1), t_ratio(1L, 3L));
         const v2 p(3, 4);
 
-        D_TESTS_EXPECT( (v3() == v3(0, 0, 0)) &&
-                        (v3::basis<2>() == v3(0, 0, 1)) &&
-                        (a.norm() == t_ratio(3)) &&
+        D_TESTS_EXPECT( (v3() == v3(0, 0, 0))                    &&
+                        (v3::basis<2>() == v3(0, 0, 1))          &&
+                        (a.norm() == t_ratio(3))                 &&
                         (p.normalized() == v2(t_ratio(3L, 5L),
-                                              t_ratio(4L, 5L))) &&
-                        (a.dot(b) == t_ratio(-5L, 6L)) &&
+                                              t_ratio(4L, 5L)))  &&
+                        (a.dot(b) == t_ratio(-5L, 6L))           &&
                         (a.cross(b) == v3(t_ratio(8L, 3L), t_ratio(2L, 3L),
-                                          t_ratio(-2))) &&
-                        (a.equals(a, t_ratio(0))) &&
+                                          t_ratio(-2)))          &&
+                        (a.equals(a, t_ratio(0)))                &&
                         (!a.equals(b)),
                         "a vector of the test's rationals: exact");
 
@@ -1591,18 +1591,18 @@ namespace
                         (!a.equals(v3(t_ratio(501L, 500L), t_ratio(2),
                                       t_ratio(2)))),
                         "the test's rationals' tolerance, by default");
-        D_TESTS_EXPECT( (traits::is_specialized) &&
-                        (traits::is_exact) &&
-                        (!traits::is_integer) &&
-                        (traits::is_field) &&
-                        (traits::is_commutative) &&
-                        (traits::is_ordered) &&
+        D_TESTS_EXPECT( (traits::is_specialized)                            &&
+                        (traits::is_exact)                                  &&
+                        (!traits::is_integer)                               &&
+                        (traits::is_field)                                  &&
+                        (traits::is_commutative)                            &&
+                        (traits::is_ordered)                                &&
                         (traits::magnitude(t_ratio(-3L, 4L)) ==
-                         t_ratio(3L, 4L)) &&
-                        (traits::epsilon() == t_ratio(0)) &&
+                         t_ratio(3L, 4L))                                   &&
+                        (traits::epsilon() == t_ratio(0))                   &&
                         (traits::tolerance(a.x(), b.x()) ==
-                         t_ratio(1L, 1000L)) &&
-                        (traits::sqrt(t_ratio(9L, 4L)) == t_ratio(3L, 2L)) &&
+                         t_ratio(1L, 1000L))                                &&
+                        (traits::sqrt(t_ratio(9L, 4L)) == t_ratio(3L, 2L))  &&
                         (traits::sqrt(t_ratio(2)) == t_ratio(92682L, 65536L)),
                         "the test's rationals' traits");
 
@@ -1644,13 +1644,13 @@ namespace
         q33          a;
         q32          b;
 
-        D_TESTS_EXPECT( (traits::is_specialized) &&
-                        (traits::is_exact) &&
-                        (traits::is_field) &&
-                        (!traits::is_commutative) &&
-                        (!traits::is_ordered) &&
-                        ((i * j) == k) &&
-                        ((j * i) == -k) &&
+        D_TESTS_EXPECT( (traits::is_specialized)   &&
+                        (traits::is_exact)         &&
+                        (traits::is_field)         &&
+                        (!traits::is_commutative)  &&
+                        (!traits::is_ordered)      &&
+                        ((i * j) == k)             &&
+                        ((j * i) == -k)            &&
                         (traits::magnitude(d_tests_q(1, 1, 1, 1)) ==
                          t_ratio(4)),
                         "the test's quaternions: products not commuting");
@@ -1677,17 +1677,17 @@ namespace
             const q32                   x   = la::solve(a, b);
             const la::vector<t_quat, 3> v   = la::solve(a, b.col(0));
 
-            D_TESTS_EXPECT( (a.times(inv) == q33::identity()) &&
-                            (inv.times(a) == q33::identity()) &&
+            D_TESTS_EXPECT( (a.times(inv) == q33::identity())  &&
+                            (inv.times(a) == q33::identity())  &&
                             (inv(0, 0) == t_quat(t_ratio(1L, 3L),
                                                  t_ratio(1L, 6L),
                                                  t_ratio(1L, 6L),
                                                  t_ratio(0))),
                             "the test's quaternions: the inverse, exact, "
                             "on both sides");
-            D_TESTS_EXPECT( (a.times(x) == b) &&
-                            (x == inv.times(b)) &&
-                            (v == x.col(0)) &&
+            D_TESTS_EXPECT( (a.times(x) == b)    &&
+                            (x == inv.times(b))  &&
+                            (v == x.col(0))      &&
                             (x(0, 0) == t_quat(t_ratio(7L, 18L),
                                                t_ratio(-5L, 18L),
                                                t_ratio(-2L, 3L),
@@ -1768,8 +1768,8 @@ static_assert( (d_tests_ce_hilbert(false) == 2160) &&
                (d_tests_ce_hilbert(true) == 192),
                "the Hilbert matrix's determinant and inverse, constant "
                "expressions");
-static_assert( (dm::number_traits<double>::sqrt(2.25) == 1.5) &&
-               (dm::number_traits<int>::sqrt(99) == 9) &&
+static_assert( (dm::number_traits<double>::sqrt(2.25) == 1.5)  &&
+               (dm::number_traits<int>::sqrt(99) == 9)         &&
                (dm::number_traits<dm::inline_value>::sqrt(
                     dm::inline_value::ratio(25, 4)) ==
                 dm::inline_value::ratio(5, 2)),
@@ -1795,30 +1795,30 @@ static_assert( (d_tests_ce_value_norm() == 13) &&
 #endif
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
-static_assert( (dm::number<int>) &&
-               (dm::number<long double>) &&
-               (dm::number<dm::inline_value>) &&
-               (dm::number<dm::value>) &&
-               (dm::number<t_ratio>) &&
-               (dm::number<t_real>) &&
-               (!dm::number<bool>) &&
+static_assert( (dm::number<int>)               &&
+               (dm::number<long double>)       &&
+               (dm::number<dm::inline_value>)  &&
+               (dm::number<dm::value>)         &&
+               (dm::number<t_ratio>)           &&
+               (dm::number<t_real>)            &&
+               (!dm::number<bool>)             &&
                (!dm::number<const char*>),
                "the concept number");
 #endif
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 static_assert( (d_tests_same_type<dm::common_number_t<char, short>,
-                                  int>::value) &&
+                                  int>::value)                &&
                (d_tests_same_type<dm::common_number_t<unsigned, long>,
-                                  decltype(1u + 1L)>::value) &&
+                                  decltype(1u + 1L)>::value)  &&
                (d_tests_same_type<dm::common_number_t<float, int>,
-                                  float>::value) &&
+                                  float>::value)              &&
                (d_tests_same_type<dm::common_number_t<dm::inline_value,
                                                       double>,
-                dm::inline_value>::value) &&
+                dm::inline_value>::value)                     &&
                (d_tests_same_type<dm::common_number_t<dm::inline_value,
                                                       dm::value>,
-                dm::value>::value) &&
+                dm::value>::value)                            &&
                (d_tests_same_type<dm::common_number_t<t_ratio, t_ratio>,
                                   t_ratio>::value),
                "common_number_t (C++11)");
@@ -1833,10 +1833,10 @@ namespace
     {
 #if ( D_ENV_LANG_IS_CPP14_OR_HIGHER &&                                        \
       !D_QUAL_CONSTEXPR_IS_STRIPPED )
-        D_TESTS_EXPECT( (d_tests_ce_dot() == 32) &&
-                        (d_tests_ce_norm() == 5) &&
-                        (d_tests_ce_zero()) &&
-                        (d_tests_ce_hilbert(false) == 2160) &&
+        D_TESTS_EXPECT( (d_tests_ce_dot() == 32)             &&
+                        (d_tests_ce_norm() == 5)             &&
+                        (d_tests_ce_zero())                  &&
+                        (d_tests_ce_hilbert(false) == 2160)  &&
                         (d_tests_ce_hilbert(true) == 192),
                         "the constant expressions, at run time");
 #endif
@@ -1867,8 +1867,8 @@ main()
     d_tests_constant_evaluation();
 
     // every box given back
-    D_TESTS_EXPECT( (g_live == 0) &&
-                    (g_made > 0) &&
+    D_TESTS_EXPECT( (g_live == 0)  &&
+                    (g_made > 0)   &&
                     (g_pairs > 0),
                     "every box given back");
 

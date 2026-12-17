@@ -61,9 +61,9 @@ d_predicate_and_eval(
     const void*                    _element
 )
 {
-    return ( (_combo != NULL)                                      &&
+    return ( (_combo != NULL)                        &&
              (_combo->predicate1(_element,
-                                 _combo->context1))      &&
+                                 _combo->context1))  &&
              (_combo->predicate2(_element,
                                  _combo->context2)) );
 }

@@ -159,8 +159,8 @@ NS_TESTING
         []() -> bool
         {
             auto opt = ::djinterp::make_option<DFkey::delta, DArgA>();
-            return ( opt.key == DFkey::delta ) &&
-                   ( opt.arg_count == 1u )    &&
+            return ( opt.key == DFkey::delta )  &&
+                   ( opt.arg_count == 1u )      &&
                    ( opt.has_args == true );
         } });
 

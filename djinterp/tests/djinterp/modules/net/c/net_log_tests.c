@@ -68,15 +68,15 @@ d_tests_net_log_rows(
     {
         const struct dj_msg_code* code = _rows[i].code;
 
-        D_TESTS_NET_LOG_CHECK( (code->number == _rows[i].number)     &&
-                               (code->module == _module)             &&
-                               (code->class_id == _rows[i].class_id) &&
+        D_TESTS_NET_LOG_CHECK( (code->number == _rows[i].number)      &&
+                               (code->module == _module)              &&
+                               (code->class_id == _rows[i].class_id)  &&
                                (code->grade == _rows[i].grade) );
         D_TESTS_NET_LOG_CHECK( (i < _module->count) &&
                                (_module->codes[i] == code) );
 #if D_CFG_LOG_CODES
-        D_TESTS_NET_LOG_CHECK( (code->name != NULL) &&
-                               (code->text != NULL) &&
+        D_TESTS_NET_LOG_CHECK( (code->name != NULL)  &&
+                               (code->text != NULL)  &&
                                (code->facts != NULL) );
 #endif  // D_CFG_LOG_CODES
     }

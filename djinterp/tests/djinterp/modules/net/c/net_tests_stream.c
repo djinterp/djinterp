@@ -179,19 +179,19 @@ d_tests_net_dispatch_edges(
                                                       &octet,
                                                       1u),
                                 0u,
-                                D_NET_ERROR_INVALID_ARGUMENT)) &&
+                                D_NET_ERROR_INVALID_ARGUMENT))  &&
                            (d_tests_net_result_is(
                                 d_net_connection_read(&empty,
                                                       &octet,
                                                       1u),
                                 0u,
-                                D_NET_ERROR_INVALID_ARGUMENT)) &&
+                                D_NET_ERROR_INVALID_ARGUMENT))  &&
                            (d_tests_net_result_is(
                                 d_net_connection_write(&liar,
                                                        NULL,
                                                        1u),
                                 0u,
-                                D_NET_ERROR_INVALID_ARGUMENT)) &&
+                                D_NET_ERROR_INVALID_ARGUMENT))  &&
                            (!d_net_connection_is_open(&empty)) );
     const bool nothing = ( (d_tests_net_result_is(d_net_connection_read(&liar,
                                                                         NULL,
@@ -236,10 +236,10 @@ d_tests_net_dispatch(
     bool                     result = true;
 
     const bool init = ( (d_net_connection_init(&liar,
-                                               &LIAR_OPERATIONS))     &&
+                                               &LIAR_OPERATIONS))      &&
                         (!d_net_connection_init(&empty,
-                                                &PARTIAL_OPERATIONS)) &&
-                        (empty.vtable == NULL)                        &&
+                                                &PARTIAL_OPERATIONS))  &&
+                        (empty.vtable == NULL)                         &&
                         (!d_net_connection_init(NULL,
                                                 &LIAR_OPERATIONS)) );
     const bool held = ( (d_tests_net_result_is(d_net_connection_read(&liar,
@@ -310,9 +310,9 @@ d_tests_net_complete(
                           (missing) );
     }
 
-    return D_TESTS_NET_ASSERT( (d_net_connection_is_complete(&adopted))  &&
-                               (!d_net_connection_is_complete(&refused)) &&
-                               (!d_net_connection_is_complete(NULL))     &&
+    return D_TESTS_NET_ASSERT( (d_net_connection_is_complete(&adopted))   &&
+                               (!d_net_connection_is_complete(&refused))  &&
+                               (!d_net_connection_is_complete(NULL))      &&
                                (missing),
                                "d_net_connection_is_complete",
                                "complete only with all four operations",
@@ -349,9 +349,9 @@ d_tests_net_lifetime_end(
     d_net_connection_destroy(&minimal.base);
     d_net_connection_destroy(NULL);
 
-    const bool destroyed = ( (full.closes == 3u)    &&
-                             (full.destroys == 1u)  &&
-                             (minimal.closes == 1u) &&
+    const bool destroyed = ( (full.closes == 3u)     &&
+                             (full.destroys == 1u)   &&
+                             (minimal.closes == 1u)  &&
                              (!minimal.open) );
 
     return D_TESTS_NET_ASSERT( ( (closed) &&
@@ -377,8 +377,8 @@ d_tests_net_endpoint_emptied(
     struct dj_net_endpoint* _address
 )
 {
-    const bool emptied = ( (!_known)                   &&
-                           (_address->host[0] == '\0') &&
+    const bool emptied = ( (!_known)                    &&
+                           (_address->host[0] == '\0')  &&
                            (_address->port == 0u) );
 
     _address->host[0] = 'z';
@@ -412,15 +412,15 @@ d_tests_net_endpoints_unknown(
     return ( (d_tests_net_endpoint_emptied(
                   d_net_connection_local_endpoint(&_full->base,
                                                   &address),
-                  &address)) &&
+                  &address))  &&
              (d_tests_net_endpoint_emptied(
                   d_net_connection_remote_endpoint(&_minimal->base,
                                                    &address),
-                  &address)) &&
+                  &address))  &&
              (d_tests_net_endpoint_emptied(
                   d_net_connection_local_endpoint(&incomplete,
                                                   &address),
-                  &address)) &&
+                  &address))  &&
              (!d_net_connection_remote_endpoint(&_full->base,
                                                 NULL)) );
 }
@@ -453,38 +453,38 @@ d_tests_net_lifetime(
 
     const bool halves = ( (d_net_connection_shutdown(&full.base,
                                                      D_NET_SHUTDOWN_WRITE) ==
-                           D_NET_OK)                                   &&
-                          (full.last_shutdown == D_NET_SHUTDOWN_WRITE) &&
+                           D_NET_OK)                                    &&
+                          (full.last_shutdown == D_NET_SHUTDOWN_WRITE)  &&
                           (d_net_connection_shutdown(&minimal.base,
                                                      D_NET_SHUTDOWN_BOTH) ==
-                           D_NET_OK)                                   &&
+                           D_NET_OK)                                    &&
                           (d_net_connection_shutdown(&full.base,
                                                      (enum dj_net_shutdown)9) ==
-                           D_NET_ERROR_INVALID_ARGUMENT)               &&
+                           D_NET_ERROR_INVALID_ARGUMENT)                &&
                           (full.shutdowns == 1u) );
 
     const bool unknown = d_tests_net_endpoints_unknown(&full,
                                                        &minimal);
     const bool remote  = ( (d_net_connection_remote_endpoint(&full.base,
-                                                             &address)) &&
+                                                             &address))  &&
                            (strcmp(address.host,
-                                   "192.0.2.1") == 0)                   &&
+                                   "192.0.2.1") == 0)                    &&
                            (address.port == 80u) );
 
     full.knows_local = true;
 
     const bool local   = ( (d_net_connection_local_endpoint(&full.base,
-                                                            &address)) &&
+                                                            &address))  &&
                            (strcmp(address.host,
-                                   "198.51.100.7") == 0)               &&
+                                   "198.51.100.7") == 0)                &&
                            (address.port == 8080u) );
 
     result = D_TESTS_NET_ASSERT(halves,
                                 TEST,
                                 "shutdown reaches, defaults, and validates",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(( (remote) &&
-                                  (local)  &&
+    result = D_TESTS_NET_ASSERT(( (remote)  &&
+                                  (local)   &&
                                   (unknown) ),
                                 TEST,
                                 "endpoints are reported, or emptied",
@@ -526,27 +526,27 @@ d_tests_net_available(
                            sizeof(octets));
 
     const bool known = ( (d_net_connection_available(&full.base,
-                                                     &count)) &&
-                         (count == 3u)                        &&
+                                                     &count))  &&
+                         (count == 3u)                         &&
                          (d_tests_net_result_is(
                               d_net_connection_read(&full.base,
                                                     octets,
                                                     2u),
                               2u,
-                              D_NET_OK))                      &&
+                              D_NET_OK))                       &&
                          (d_net_connection_available(&full.base,
-                                                     &count)) &&
+                                                     &count))  &&
                          (count == 1u) );
 
     count = 7u;
 
     const bool unknown = ( (!d_net_connection_available(&minimal.base,
-                                                        &count)) &&
-                           (count == 0u)                         &&
+                                                        &count))  &&
+                           (count == 0u)                          &&
                            (!d_net_connection_available(&empty,
-                                                        &count)) &&
+                                                        &count))  &&
                            (!d_net_connection_available(NULL,
-                                                        &count)) &&
+                                                        &count))  &&
                            (!d_net_connection_available(&full.base,
                                                         NULL)) );
 
@@ -662,9 +662,9 @@ d_tests_net_exact_writes(
     const bool whole = ( (d_net_write_all(&mock.base,
                                           source,
                                           sizeof(source),
-                                          &done) == D_NET_OK) &&
-                         (done == 10u)                        &&
-                         (mock.writes == 5u)                  &&
+                                          &done) == D_NET_OK)  &&
+                         (done == 10u)                         &&
+                         (mock.writes == 5u)                   &&
                          (memcmp(target,
                                  source,
                                  sizeof(source)) == 0) );
@@ -769,8 +769,8 @@ d_tests_net_exact(
     const bool whole = ( (d_net_read_exactly(&mock.base,
                                              target,
                                              10u,
-                                             &done) == D_NET_OK) &&
-                         (done == 10u)                           &&
+                                             &done) == D_NET_OK)  &&
+                         (done == 10u)                            &&
                          (memcmp(target,
                                  source,
                                  sizeof(source)) == 0) );
@@ -778,8 +778,8 @@ d_tests_net_exact(
                                              target,
                                              1u,
                                              &done) ==
-                          D_NET_ERROR_INVALID_ARGUMENT) &&
-                         (done == 0u)                   &&
+                          D_NET_ERROR_INVALID_ARGUMENT)  &&
+                         (done == 0u)                    &&
                          (d_net_read_exactly(&mock.base,
                                              NULL,
                                              0u,
@@ -842,8 +842,8 @@ d_tests_net_pumps(
 
     const bool copied = ( (d_net_pump(&source.base,
                                       &sink.base,
-                                      &total) == D_NET_OK) &&
-                          (total == sizeof(data))          &&
+                                      &total) == D_NET_OK)  &&
+                          (total == sizeof(data))           &&
                           (memcmp(target,
                                   data,
                                   sizeof(data)) == 0) );
@@ -857,8 +857,8 @@ d_tests_net_pumps(
 
     const bool stalled = ( (d_net_pump(&source.base,
                                        &sink.base,
-                                       &total) == D_NET_ERROR_CLOSED) &&
-                           (total == 100u)                            &&
+                                       &total) == D_NET_ERROR_CLOSED)  &&
+                           (total == 100u)                             &&
                            (d_net_pump(&source.base,
                                        NULL,
                                        NULL) ==
@@ -914,8 +914,8 @@ d_tests_net_read_all_stops(
     const bool full = ( (d_net_read_all(&mock.base,
                                         d_tests_net_sink(&buffer),
                                         &total) ==
-                         D_NET_ERROR_MESSAGE_TOO_LARGE) &&
-                        (buffer.length == 5000u)        &&
+                         D_NET_ERROR_MESSAGE_TOO_LARGE)  &&
+                        (buffer.length == 5000u)         &&
                         (total < 5000u) );
 
     d_tests_net_mock_input(&mock,
@@ -926,8 +926,8 @@ d_tests_net_read_all_stops(
     const bool torn = ( (d_net_read_all(&mock.base,
                                         d_tests_net_sink(&buffer),
                                         &total) ==
-                         D_NET_ERROR_CONNECTION_RESET) &&
-                        (total == 100u)                &&
+                         D_NET_ERROR_CONNECTION_RESET)  &&
+                        (total == 100u)                 &&
                         (d_net_read_all(&mock.base,
                                         none,
                                         NULL) ==
@@ -977,8 +977,8 @@ d_tests_net_bulk(
 
     const bool drained = ( (d_net_read_all(&mock.base,
                                            d_tests_net_sink(&buffer),
-                                           &total) == D_NET_OK) &&
-                           (total == sizeof(data))              &&
+                                           &total) == D_NET_OK)  &&
+                           (total == sizeof(data))               &&
                            (memcmp(target,
                                    data,
                                    sizeof(data)) == 0) );
@@ -1141,8 +1141,8 @@ d_tests_net_frame_reads(
                                                 back,
                                                 sizeof(back),
                                                 &length) ==
-                               D_NET_OK)                  &&
-                              (length == sizeof(payload)) &&
+                               D_NET_OK)                   &&
+                              (length == sizeof(payload))  &&
                               (memcmp(back,
                                       payload,
                                       sizeof(payload)) == 0) );
@@ -1157,8 +1157,8 @@ d_tests_net_frame_reads(
                                           &length) == D_NET_ERROR_CLOSED) &&
                         (length == sizeof(payload)) );
 
-    result = D_TESTS_NET_ASSERT(( (writes == 2u)         &&
-                                  (sent == sizeof(wire)) &&
+    result = D_TESTS_NET_ASSERT(( (writes == 2u)          &&
+                                  (sent == sizeof(wire))  &&
                                   (back_again) ),
                                 TEST,
                                 "a large frame makes the round trip",
@@ -1243,9 +1243,9 @@ d_tests_net_frames(
                                             "hello",
                                             5u,
                                             D_NET_FRAME_MAX) ==
-                          D_NET_OK)                               &&
-                         (mock.writes == 1u)                      &&
-                         (mock.output_length == sizeof(EXPECTED)) &&
+                          D_NET_OK)                                &&
+                         (mock.writes == 1u)                       &&
+                         (mock.output_length == sizeof(EXPECTED))  &&
                          (memcmp(wire,
                                  EXPECTED,
                                  sizeof(EXPECTED)) == 0) );
@@ -1258,11 +1258,11 @@ d_tests_net_frames(
                                            NULL,
                                            0u,
                                            D_NET_FRAME_MAX) ==
-                         D_NET_OK)                                      &&
-                        (mock.output_length == D_NET_FRAME_HEADER_SIZE) &&
+                         D_NET_OK)                                       &&
+                        (mock.output_length == D_NET_FRAME_HEADER_SIZE)  &&
                         (memcmp(wire,
                                 EXPECTED,
-                                3u) == 0)                               &&
+                                3u) == 0)                                &&
                         (wire[3] == 0u) );
 
     result = D_TESTS_NET_ASSERT(whole,
@@ -1324,8 +1324,8 @@ d_tests_net_frame_sink_stops(
                                                   d_tests_net_sink(&buffer),
                                                   100u,
                                                   &length) ==
-                            D_NET_ERROR_MESSAGE_TOO_LARGE) &&
-                           (buffer.length == 0u)           &&
+                            D_NET_ERROR_MESSAGE_TOO_LARGE)  &&
+                           (buffer.length == 0u)            &&
                            (length == sizeof(payload)) );
 
     d_tests_net_mock_input(&reader,
@@ -1337,8 +1337,8 @@ d_tests_net_frame_sink_stops(
                                                d_tests_net_sink(&buffer),
                                                D_NET_FRAME_MAX,
                                                NULL) ==
-                         D_NET_ERROR_MESSAGE_TOO_LARGE) &&
-                        (buffer.length == 100u)         &&
+                         D_NET_ERROR_MESSAGE_TOO_LARGE)  &&
+                        (buffer.length == 100u)          &&
                         (d_net_read_frame_sink(&reader.base,
                                                none,
                                                D_NET_FRAME_MAX,
@@ -1397,9 +1397,9 @@ d_tests_net_frames_sink(
                                                 d_tests_net_sink(&buffer),
                                                 D_NET_FRAME_MAX,
                                                 &length) ==
-                          D_NET_OK)                         &&
-                         (length == sizeof(payload))        &&
-                         (buffer.length == sizeof(payload)) &&
+                          D_NET_OK)                          &&
+                         (length == sizeof(payload))         &&
+                         (buffer.length == sizeof(payload))  &&
                          (memcmp(target,
                                  payload,
                                  sizeof(payload)) == 0) );

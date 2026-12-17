@@ -107,10 +107,10 @@ d_tests_buffer_common_remove_element(
 
         {
             int* arr = (int*)elements;
-            bool correct = ( (count == 4) &&
-                             (arr[0] == 10) &&
-                             (arr[1] == 20) &&
-                             (arr[2] == 40) &&
+            bool correct = ( (count == 4)    &&
+                             (arr[0] == 10)  &&
+                             (arr[1] == 20)  &&
+                             (arr[2] == 40)  &&
                              (arr[3] == 50) );
 
             result &= D_TEST_CHECK_MSG(_suite,
@@ -249,9 +249,9 @@ d_tests_buffer_common_remove_range(
 
         {
             int* arr = (int*)elements;
-            bool correct = ( (count == 3) &&
-                             (arr[0] == 10) &&
-                             (arr[1] == 50) &&
+            bool correct = ( (count == 3)    &&
+                             (arr[0] == 10)  &&
+                             (arr[1] == 50)  &&
                              (arr[2] == 60) );
 
             result &= D_TEST_CHECK_MSG(_suite,
@@ -352,9 +352,9 @@ d_tests_buffer_common_consume_front(
 
         {
             int* arr = (int*)elements;
-            bool correct = ( (count == 3) &&
-                             (arr[0] == 30) &&
-                             (arr[1] == 40) &&
+            bool correct = ( (count == 3)    &&
+                             (arr[0] == 30)  &&
+                             (arr[1] == 40)  &&
                              (arr[2] == 50) );
 
             result &= D_TEST_CHECK_MSG(_suite,
@@ -444,9 +444,9 @@ d_tests_buffer_common_consume_back(
 
         {
             int* arr = (int*)elements;
-            bool correct = ( (count == 3) &&
-                             (arr[0] == 10) &&
-                             (arr[1] == 20) &&
+            bool correct = ( (count == 3)    &&
+                             (arr[0] == 10)  &&
+                             (arr[1] == 20)  &&
                              (arr[2] == 30) );
 
             result &= D_TEST_CHECK_MSG(_suite,

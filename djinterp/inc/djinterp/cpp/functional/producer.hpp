@@ -336,8 +336,8 @@ NS_INTERNAL
         {
             // exhausted if step is zero, or if direction would not
             // close the gap
-            if ( (m_step == Int(0)) ||
-                 ( (m_step > Int(0)) && (m_current >= m_end) ) ||
+            if ( (m_step == Int(0))                             ||
+                 ( (m_step > Int(0)) && (m_current >= m_end) )  ||
                  ( (m_step < Int(0)) && (m_current <= m_end) ) )
             {
                 return no_step<Int>();

@@ -52,8 +52,8 @@ d_tests_ptr_vector_new(
             D_TEST_CHECK_MSG(
                 _suite,
                 "new_zero_capacity_state",
-                ( (vec->count == 0) &&
-                  (vec->capacity == 0) &&
+                ( (vec->count == 0)     &&
+                  (vec->capacity == 0)  &&
                   (vec->elements == NULL) ),
                 "Zero-capacity vector: count=0, capacity=0, elements=NULL");
 
@@ -73,8 +73,8 @@ d_tests_ptr_vector_new(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "new_valid_state",
-                      ( (vec->count == 0) &&
-                        (vec->capacity == 10) &&
+                      ( (vec->count == 0)      &&
+                        (vec->capacity == 10)  &&
                         (vec->elements != NULL) ),
                       "Valid vector: count=0, capacity=10, elements allocated");
 
@@ -228,8 +228,8 @@ d_tests_ptr_vector_new_from_array(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "new_from_array_elements_copied",
-                                   ( (vec->elements[0] == source[0]) &&
-                                     (vec->elements[1] == source[1]) &&
+                                   ( (vec->elements[0] == source[0])  &&
+                                     (vec->elements[1] == source[1])  &&
                                      (vec->elements[2] == source[2]) ),
                                    "Elements should match source array");
 
@@ -291,8 +291,8 @@ d_tests_ptr_vector_new_from_args(
     {
         result &= D_TEST_CHECK_MSG(_suite,
                                    "new_from_args_elements",
-                                   ( (vec->elements[0] == &g_test_values[0]) &&
-                                     (vec->elements[1] == &g_test_values[1]) &&
+                                   ( (vec->elements[0] == &g_test_values[0])  &&
+                                     (vec->elements[1] == &g_test_values[1])  &&
                                      (vec->elements[2] == &g_test_values[2]) ),
                                    "Elements should match variadic args");
 
@@ -306,8 +306,8 @@ d_tests_ptr_vector_new_from_args(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "new_from_args_single",
-                  ( (vec != NULL) &&
-                    (vec->count == 1) &&
+                  ( (vec != NULL)      &&
+                    (vec->count == 1)  &&
                     (*(int*)vec->elements[0] == 500) ),
                   "Single arg should create vector with one element (500)");
 
@@ -389,8 +389,8 @@ d_tests_ptr_vector_new_copy(
             result &= D_TEST_CHECK_MSG(
                           _suite,
                           "new_copy_shallow",
-                          ( (copy->elements[0] == original->elements[0]) &&
-                            (copy->elements[1] == original->elements[1]) &&
+                          ( (copy->elements[0] == original->elements[0])  &&
+                            (copy->elements[1] == original->elements[1])  &&
                             (copy->elements[2] == original->elements[2]) ),
                           "Shallow copy: element pointers should be same");
 
@@ -482,8 +482,8 @@ d_tests_ptr_vector_new_fill(
                                 &vec);
     result &= D_TEST_CHECK_MSG(_suite,
                                "new_fill_valid",
-                               ( (vec != NULL) &&
-                                 (vec->count == 5) &&
+                               ( (vec != NULL)      &&
+                                 (vec->count == 5)  &&
                                  (vec->capacity >= 5) ),
                                "Valid fill should succeed with count=5");
 
@@ -566,8 +566,8 @@ d_tests_ptr_vector_new_merge(
                                      &vec3,
                                      &g_test_values[4]);
 
-    if ( (vec1) &&
-         (vec2) &&
+    if ( (vec1)  &&
+         (vec2)  &&
          (vec3) )
     {
         // test 2: merge with NULL vector in arguments
@@ -604,13 +604,13 @@ d_tests_ptr_vector_new_merge(
             result &= D_TEST_CHECK_MSG(_suite,
                                        "new_merge_order",
                                        ( (merged->elements[0] ==
-                                          &g_test_values[0]) &&
+                                          &g_test_values[0])  &&
                                          (merged->elements[1] ==
-                                          &g_test_values[1]) &&
+                                          &g_test_values[1])  &&
                                          (merged->elements[2] ==
-                                          &g_test_values[2]) &&
+                                          &g_test_values[2])  &&
                                          (merged->elements[3] ==
-                                          &g_test_values[3]) &&
+                                          &g_test_values[3])  &&
                                          (merged->elements[4] ==
                                           &g_test_values[4]) ),
                                        "Merged elements should be in order");

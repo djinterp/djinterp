@@ -324,9 +324,9 @@ d_desc_wants(
     uint32_t                   _importance
 )
 {
-    return ( (_sink->stopped == 0u)                                 &&
-             (_layer < (uint32_t)D_DESC_LAYER_COUNT)                &&
-             ((_sink->layers & ((uint32_t)1u << _layer)) != 0u)     &&
+    return ( (_sink->stopped == 0u)                              &&
+             (_layer < (uint32_t)D_DESC_LAYER_COUNT)             &&
+             ((_sink->layers & ((uint32_t)1u << _layer)) != 0u)  &&
              (_importance <= (uint32_t)_sink->importance) ) ? 1 : 0;
 }
 
@@ -465,8 +465,8 @@ d_desc_enter(
     }
 
     // a machine that refuses the level stops the run
-    if ( (_sink->machine != NULL)        &&
-         (_sink->machine->enter != NULL) &&
+    if ( (_sink->machine != NULL)         &&
+         (_sink->machine->enter != NULL)  &&
          (_sink->machine->enter(_sink->context,
                                 _key,
                                 _label,
@@ -502,8 +502,8 @@ d_desc_leave(
     --_sink->depth;
 
     // a machine that refuses to leave stops the run
-    if ( (_sink->machine != NULL)        &&
-         (_sink->machine->leave != NULL) &&
+    if ( (_sink->machine != NULL)         &&
+         (_sink->machine->leave != NULL)  &&
          (_sink->machine->leave(_sink->context,
                                 _sink->depth) != 0) )
     {

@@ -346,9 +346,9 @@ digits_of(
     for (std::size_t at = _at; at < _text.size(); ++at)
     {
         const char each  = _text[at];
-        const bool apart = ( (each == '_')            &&
-                             (!_digits.empty())       &&
-                             (at + 1u < _text.size()) &&
+        const bool apart = ( (each == '_')             &&
+                             (!_digits.empty())        &&
+                             (at + 1u < _text.size())  &&
                              (digit_of(_text[at + 1u],
                                        _base) >= 0) );
 
@@ -1322,8 +1322,8 @@ report_new_issues(
         for (const DIssue& old : _before.issues)
         {
             seen = ( (seen) ||
-                     ( (old.row == each.row)     &&
-                       (old.level == each.level) &&
+                     ( (old.row == each.row)      &&
+                       (old.level == each.level)  &&
                        (old.message == each.message) ) );
         }
 
@@ -1699,9 +1699,9 @@ register_djin()
     if (!made.made)
     {
         made.made =
-            ( (D_OPTION_ENV_VIEW(&made.frame, made.storage).is_ok) &&
+            ( (D_OPTION_ENV_VIEW(&made.frame, made.storage).is_ok)  &&
               (d_option_env_set_name(&made.frame,
-                                     DJIN_NAME).is_ok)             &&
+                                     DJIN_NAME).is_ok)              &&
               (d_option_env_declare_all(
                    &made.frame,
                    djin_rows,

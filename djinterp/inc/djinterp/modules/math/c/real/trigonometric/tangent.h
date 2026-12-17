@@ -399,8 +399,8 @@ d_internal_math_negative_f(
         return (_x < (float)0);
     }
 
-#if ( (defined(D_ENV_COMPILER_GCC)) ||                                         \
-      (defined(D_ENV_COMPILER_CLANG)) )
+#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
+      defined(D_ENV_COMPILER_CLANG) )
     return (__builtin_copysignf((float)1, _x) < (float)0);
 #else
     return (((float)1 / _x) < (float)0);
@@ -632,8 +632,8 @@ d_internal_math_negative_dbl(
         return (_x < (double)0);
     }
 
-#if ( (defined(D_ENV_COMPILER_GCC)) ||                                         \
-      (defined(D_ENV_COMPILER_CLANG)) )
+#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
+      defined(D_ENV_COMPILER_CLANG) )
     return (__builtin_copysign((double)1, _x) < (double)0);
 #else
     return (((double)1 / _x) < (double)0);
@@ -925,8 +925,8 @@ d_internal_math_negative_ldbl(
         return (_x < (long double)0);
     }
 
-#if ( (defined(D_ENV_COMPILER_GCC)) ||                                         \
-      (defined(D_ENV_COMPILER_CLANG)) )
+#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
+      defined(D_ENV_COMPILER_CLANG) )
     return (__builtin_copysignl((long double)1, _x) < (long double)0);
 #else
     return (((long double)1 / _x) < (long double)0);

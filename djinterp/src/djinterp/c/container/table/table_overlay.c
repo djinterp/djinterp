@@ -35,8 +35,8 @@ d_table_overlay_admits_row(
     size_t                         _width
 )
 {
-    if ( (!_table) ||
-         (!_overlay) ||
+    if ( (!_table)    ||
+         (!_overlay)  ||
          (!_row) )
     {
         return D_TABLE_STATUS_INVALID_ARGUMENT;
@@ -79,9 +79,9 @@ d_table_overlay_admits_row(
 
     // sigma: the seam between the last existing row and this one
     if ( (d_table_overlay_wears(_overlay,
-                                D_TABLE_RESTRICTION_SORTED)) &&
-         (_overlay->compare != NULL)                                   &&
-         (_table->extent[0] != 0)                                           &&
+                                D_TABLE_RESTRICTION_SORTED))  &&
+         (_overlay->compare != NULL)                          &&
+         (_table->extent[0] != 0)                             &&
          (_width != 0) )
     {
         const void* last = d_table_cell_const(_table,
@@ -98,8 +98,8 @@ d_table_overlay_admits_row(
 
     // mu_m^E: a repeated key, counted over the first column
     if ( (d_table_overlay_wears(_overlay,
-                                D_TABLE_RESTRICTION_MULTIPLICITY)) &&
-         (_overlay->compare != NULL)                                         &&
+                                D_TABLE_RESTRICTION_MULTIPLICITY))  &&
+         (_overlay->compare != NULL)                                &&
          (_width != 0) )
     {
         const void* candidate = d_table_overlay_key(_overlay,
@@ -184,8 +184,8 @@ d_table_overlay_holds(
 
     // sigma along the row positions
     if ( (d_table_overlay_wears(_overlay,
-                                D_TABLE_RESTRICTION_SORTED)) &&
-         (_overlay->compare != NULL)                                   &&
+                                D_TABLE_RESTRICTION_SORTED))  &&
+         (_overlay->compare != NULL)                          &&
          (_table->extent[1] != 0) )
     {
         for (r = 1; r < (size_t)_table->extent[0]; ++r)
@@ -205,8 +205,8 @@ d_table_overlay_holds(
 
     // mu_m^E over the keys of the first column
     if ( (d_table_overlay_wears(_overlay,
-                                D_TABLE_RESTRICTION_MULTIPLICITY)) &&
-         (_overlay->compare != NULL)                                         &&
+                                D_TABLE_RESTRICTION_MULTIPLICITY))  &&
+         (_overlay->compare != NULL)                                &&
          (_table->extent[1] != 0) )
     {
         for (r = 0; r < (size_t)_table->extent[0]; ++r)

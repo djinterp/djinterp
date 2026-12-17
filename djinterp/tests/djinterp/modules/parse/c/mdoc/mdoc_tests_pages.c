@@ -165,8 +165,8 @@ d_internal_read_through(
                                                    page->size,
                                                    &errors,
                                                    &warnings);
-        const bool fair = ( (kept)                  &&
-                            (errors == 0u)          &&
+        const bool fair = ( (kept)          &&
+                            (errors == 0u)  &&
                             ( (!_quiet) ||
                               (warnings == 0u) ) );
 

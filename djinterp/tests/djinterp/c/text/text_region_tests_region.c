@@ -45,11 +45,11 @@ d_tests_text_region_gives(
                                              _text,
                                              strlen(_text),
                                              &length);
-    const bool  same   = ( (out != NULL)                 &&
-                           (length == strlen(_expected)) &&
+    const bool  same   = ( (out != NULL)                  &&
+                           (length == strlen(_expected))  &&
                            (memcmp(out,
                                    _expected,
-                                   length) == 0)         &&
+                                   length) == 0)          &&
                            (out[length] == '\0') );
 
     free(out);
@@ -277,10 +277,10 @@ d_tests_text_region_write(void)
                               NULL,
                               0u,
                               &length);
-    D_TEST_EXPECT( (out != NULL) &&
+    D_TEST_EXPECT( (out != NULL)                             &&
                    (strcmp(out,
                            "<!-- dawk:begin api -->\n"
-                           "<!-- dawk:end api -->\n") == 0) &&
+                           "<!-- dawk:end api -->\n") == 0)  &&
                    (length == strlen(out)) );
     free(out);
 

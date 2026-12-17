@@ -215,9 +215,9 @@ d_fs_names(
 )
 {
     // parameter validation first
-    if ( (!_directory)             ||
-         (_directory[0] == '\0')   ||
-         (!_names)                 ||
+    if ( (!_directory)            ||
+         (_directory[0] == '\0')  ||
+         (!_names)                ||
          (!_count) )
     {
         return false;
@@ -422,8 +422,8 @@ d_fs_names(
 )
 {
     // parameter validation first
-    if ( (!_directory) ||
-         (!_names)     ||
+    if ( (!_directory)  ||
+         (!_names)      ||
          (!_count) )
     {
         return false;
@@ -581,8 +581,8 @@ d_fs_make_directory(
                                  (path[1] == ':') );
 
         // each parent in turn, past a root and a doubled separator
-        if ( (separates) &&
-             (!root) &&
+        if ( (separates)  &&
+             (!root)      &&
              (!doubled) )
         {
             const char kept = path[at];

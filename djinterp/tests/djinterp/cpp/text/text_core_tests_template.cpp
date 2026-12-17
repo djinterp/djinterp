@@ -121,14 +121,14 @@ d_tests_text_core_template_parser(void)
     const parser                        unset;
 
     D_TESTS_TEXT_CHECK(greeting.segment_count() == 3);
-    D_TESTS_TEXT_CHECK( (three)              &&
-                        (!parts[0].m_is_key) &&
+    D_TESTS_TEXT_CHECK( (three)               &&
+                        (!parts[0].m_is_key)  &&
                         (greeting.text(parts[0]) == "Hello ") );
-    D_TESTS_TEXT_CHECK( (three)             &&
-                        (parts[1].m_is_key) &&
-                        (greeting.text(parts[1]) == "name") );
     D_TESTS_TEXT_CHECK( (three)              &&
-                        (!parts[2].m_is_key) &&
+                        (parts[1].m_is_key)  &&
+                        (greeting.text(parts[1]) == "name") );
+    D_TESTS_TEXT_CHECK( (three)               &&
+                        (!parts[2].m_is_key)  &&
                         (greeting.text(parts[2]) == "!") );
     D_TESTS_TEXT_CHECK(greeting.key_count() == 1);
     D_TESTS_TEXT_CHECK(greeting.literal_size() == 7);
@@ -136,9 +136,9 @@ d_tests_text_core_template_parser(void)
     D_TESTS_TEXT_CHECK(!greeting.empty());
 
     // in order, repeats kept
-    D_TESTS_TEXT_CHECK( (keys.size() == 3) &&
-                        (keys[0] == "a")   &&
-                        (keys[1] == "b")   &&
+    D_TESTS_TEXT_CHECK( (keys.size() == 3)  &&
+                        (keys[0] == "a")    &&
+                        (keys[1] == "b")    &&
                         (keys[2] == "a") );
     D_TESTS_TEXT_CHECK( (many.segment_count() == 5) &&
                         (many.literal_size() == 2) );
@@ -183,8 +183,8 @@ d_tests_text_core_template_dialect(void)
     const text_template           braced("{{{a}}}");
     std::vector<std::string_view> keys = trimmed.keys();
 
-    D_TESTS_TEXT_CHECK( (keys.size() == 2)  &&
-                        (keys[0] == "name") &&
+    D_TESTS_TEXT_CHECK( (keys.size() == 2)   &&
+                        (keys[0] == "name")  &&
                         (keys[1] == "name") );
     D_TESTS_TEXT_CHECK(trimmed.render({{"name", "x"}}) == "x|x");
 
@@ -255,9 +255,9 @@ d_tests_text_core_template_render(void)
     D_TESTS_TEXT_CHECK(out == "> Dear Ada, tea at four.");
 
     D_TESTS_TEXT_CHECK(letter.format() == "Dear {who}, {what} at {when}.");
-    D_TESTS_TEXT_CHECK( (keys.size() == 3)  &&
-                        (keys[0] == "who")  &&
-                        (keys[1] == "what") &&
+    D_TESTS_TEXT_CHECK( (keys.size() == 3)   &&
+                        (keys[0] == "who")   &&
+                        (keys[1] == "what")  &&
                         (keys[2] == "when") );
     D_TESTS_TEXT_CHECK( (letter.key_count() == 3) &&
                         (letter.segment_count() == 7) );
@@ -416,9 +416,9 @@ d_tests_text_core_template_pattern(void)
     D_TESTS_TEXT_CHECK( (age != NULL) &&
                         (*age == "36") );
     D_TESTS_TEXT_CHECK(reader.render(read.m_captures) == text);
-    D_TESTS_TEXT_CHECK( (made.size() == 2)   &&
-                        (seen.size() == 2)   &&
-                        (made[0] == seen[0]) &&
+    D_TESTS_TEXT_CHECK( (made.size() == 2)    &&
+                        (seen.size() == 2)    &&
+                        (made[0] == seen[0])  &&
                         (made[1] == seen[1]) );
 
     return;

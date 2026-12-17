@@ -42,10 +42,10 @@ bool tests_and_match()
     ok =
         ok && (pattern_and(DTagPattern("a", 1, true), DTagPattern("b", 2, true))
                    .match(0));
-    ok = ok &&
+    ok = ok  &&
          (!pattern_and(DTagPattern("a", 1, true), DTagPattern("b", 2, false))
                .match(0));
-    ok = ok &&
+    ok = ok  &&
          (!pattern_and(DTagPattern("a", 1, false), DTagPattern("b", 2, true))
                .match(0));
 

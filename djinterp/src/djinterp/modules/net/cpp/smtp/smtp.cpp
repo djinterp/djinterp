@@ -605,8 +605,8 @@ NS_INTERNAL
     ) D_NOEXCEPT
     {
         // the call made the session from it: it stays, the old one goes
-        if ( (_made)     &&
-             (!_had_tls) &&
+        if ( (_made)      &&
+             (!_had_tls)  &&
              (_state->kernel.has_tls) )
         {
             std::swap(_state->context,
@@ -1250,9 +1250,9 @@ NS_INTERNAL
         ::dj_net_error _error
     ) D_NOEXCEPT
     {
-        return ( (_error == D_NET_ERROR_TIMED_OUT)          ||
-                 (_error == D_NET_ERROR_INTERRUPTED)        ||
-                 (_error == D_NET_ERROR_CONNECTION_ABORTED) ||
+        return ( (_error == D_NET_ERROR_TIMED_OUT)           ||
+                 (_error == D_NET_ERROR_INTERRUPTED)         ||
+                 (_error == D_NET_ERROR_CONNECTION_ABORTED)  ||
                  (_error == D_NET_ERROR_CONNECTION_RESET) );
     }
 
@@ -1559,11 +1559,11 @@ DVoidResult DClient::open(
 
     // nothing to verify an optional upgrade against: none is attempted
     const bool unchecked = ( (_options.mode ==
-                              smtp::DSecurity::starttls_optional) &&
-                             (_options.local)                    &&
-                             (_options.tls.server_name.empty())  &&
-                             (_options.tls.verify_peer)          &&
-                             (!_options.tls.context)             &&
+                              smtp::DSecurity::starttls_optional)  &&
+                             (_options.local)                      &&
+                             (_options.tls.server_name.empty())    &&
+                             (_options.tls.verify_peer)            &&
+                             (!_options.tls.context)               &&
                              (!_options.tls.lease.get()) );
 
     // a context for a mode that can use one

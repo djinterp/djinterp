@@ -65,8 +65,8 @@ d_ftp_internal_mlsx_split(
                                       length);
 
     // at least one fact, and the last one terminated
-    if ( (length == 0u)                                  ||
-         (!equals)                                       ||
+    if ( (length == 0u)  ||
+         (!equals)       ||
          (_line.data[start + length - 1u] != ';') )
     {
         return false;

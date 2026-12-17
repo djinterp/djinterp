@@ -866,10 +866,10 @@ d_parsegen_node_at(
 )
 {
     // reject a missing grammar, absent storage, and an index outside the arena
-    if ( (!_grammar)                                    ||
-         (!_grammar->nodes)                             ||
-         (_index < 0)                                   ||
-         ((uint32_t)_index >= _grammar->node_count)     )
+    if ( (!_grammar)                                 ||
+         (!_grammar->nodes)                          ||
+         (_index < 0)                                ||
+         ((uint32_t)_index >= _grammar->node_count)  )
     {
         return NULL;
     }
@@ -892,9 +892,9 @@ d_parsegen_rule_at(
 )
 {
     // an index past the rules names no rule
-    if ( (!_grammar)                            ||
-         (!_grammar->rules)                     ||
-         (_index >= _grammar->rule_count)       )
+    if ( (!_grammar)                       ||
+         (!_grammar->rules)                ||
+         (_index >= _grammar->rule_count)  )
     {
         return NULL;
     }

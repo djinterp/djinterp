@@ -343,8 +343,8 @@ public:
         {
             return ( ( (m_at_end) &&
                        (_rhs.m_at_end) ) ||
-                     ( (!m_at_end) &&
-                       (!_rhs.m_at_end) &&
+                     ( (!m_at_end)       &&
+                       (!_rhs.m_at_end)  &&
                        (m_chunk_start == _rhs.m_chunk_start) ) );
         }
 

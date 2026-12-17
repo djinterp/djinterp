@@ -181,13 +181,13 @@ bool tests_write_on_a_shared_pointer_is_strongly_safe()
         caught = true;
     }
 
-    return ( caught                          &&
-             (&writer.read() == shared_block) &&
-             (&reader.read() == shared_block) &&
-             (writer.read().value == 5)      &&
-             (reader.read().value == 5)      &&
-             (writer.use_count() == 2)       &&
-             (reader.use_count() == 2)       &&
+    return ( caught                            &&
+             (&writer.read() == shared_block)  &&
+             (&reader.read() == shared_block)  &&
+             (writer.read().value == 5)        &&
+             (reader.read().value == 5)        &&
+             (writer.use_count() == 2)         &&
+             (reader.use_count() == 2)         &&
              (probe_live().load() == live_before) );
 }
 
@@ -227,11 +227,11 @@ bool tests_detach_is_strongly_safe()
         caught = true;
     }
 
-    return ( caught                             &&
-             static_cast<bool>(pointer)         &&
-             (&pointer.read() == original)      &&
-             (pointer.read().value == 3)        &&
-             (pointer.use_count() == 1)         &&
+    return ( caught                         &&
+             static_cast<bool>(pointer)     &&
+             (&pointer.read() == original)  &&
+             (pointer.read().value == 3)    &&
+             (pointer.use_count() == 1)     &&
              (probe_live().load() == live_before) );
 }
 
@@ -272,8 +272,8 @@ bool tests_state_replace_is_strongly_safe()
         caught = true;
     }
 
-    return ( caught                             &&
-             (state.read().value == 1)          &&
+    return ( caught                     &&
+             (state.read().value == 1)  &&
              (state.version() == version_before) );
 }
 
@@ -329,10 +329,10 @@ bool tests_state_write_bumps_the_version_even_when_the_clone_throws()
     // happened
     const bool still_sharing = (snapshot.use_count() == 2);
 
-    return ( caught                &&
-             the_value_survived    &&
-             the_version_moved     &&   // <-- the bug, pinned
-             the_snapshot_is_old   &&
+    return ( caught               &&
+             the_value_survived   &&
+             the_version_moved    &&   // <-- the bug, pinned
+             the_snapshot_is_old  &&
              still_sharing );
 }
 
@@ -378,8 +378,8 @@ bool tests_state_modify_bumps_the_version_even_when_the_callable_throws()
         caught = true;
     }
 
-    return ( caught                                     &&
-             (state.read() == 1)                        &&
+    return ( caught               &&
+             (state.read() == 1)  &&
              (state.version() == (version_before + 1)) );
 }
 
@@ -465,18 +465,18 @@ bool tests_a_snapshot_survives_a_failed_write()
     }
 
     const bool snapshot_intact =
-        ( (snapshot.get().value == 4) &&
-          (&snapshot.get() == frozen) &&
+        ( (snapshot.get().value == 4)  &&
+          (&snapshot.get() == frozen)  &&
           (snapshot.version() == 0) );
 
     // and the state still works: this write clones, as the failed one should
     // have
     state.write().value = 6;
 
-    return ( snapshot_intact             &&
-             (state.read().value == 6)   &&
-             (snapshot.get().value == 4) &&
-             (&snapshot.get() == frozen) &&
+    return ( snapshot_intact              &&
+             (state.read().value == 6)    &&
+             (snapshot.get().value == 4)  &&
+             (&snapshot.get() == frozen)  &&
              (snapshot.use_count() == 1) );
 }
 

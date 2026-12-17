@@ -363,9 +363,9 @@ word_of(
 
         // a letter or a digit, after the gap before it
         if ( ( (c >= 'a') &&
-               (c <= 'z') ) ||
+               (c <= 'z') )  ||
              ( (c >= 'A') &&
-               (c <= 'Z') ) ||
+               (c <= 'Z') )  ||
              ( (c >= '0') &&
                (c <= '9') ) )
         {
@@ -1281,9 +1281,9 @@ separated_digits(
     for (std::size_t at = _at; at < _text.size(); ++at)
     {
         const char each  = _text[at];
-        const bool apart = ( (each == '_')            &&
-                             (last_digit)             &&
-                             (at + 1u < _text.size()) &&
+        const bool apart = ( (each == '_')             &&
+                             (last_digit)              &&
+                             (at + 1u < _text.size())  &&
                              (_text[at + 1u] != '_') );
 
         // a `_` not between two others
@@ -1357,8 +1357,8 @@ read_whole(
                                                   base);
 
     // every digit read, none of another base
-    if ( (digits.empty())           ||
-         (result.ec != std::errc()) ||
+    if ( (digits.empty())            ||
+         (result.ec != std::errc())  ||
          (result.ptr != end) )
     {
         return false;
@@ -1390,8 +1390,8 @@ read_real(
 )
 {
     // nothing, or a sign alone
-    if ( (_text.empty()) ||
-         (_text == "+")  ||
+    if ( (_text.empty())  ||
+         (_text == "+")   ||
          (_text == "-") )
     {
         return false;
@@ -1404,8 +1404,8 @@ read_real(
                                               end,
                                               _value);
 
-    return ( (found.ec == std::errc()) &&
-             (found.ptr == end)        &&
+    return ( (found.ec == std::errc())  &&
+             (found.ptr == end)         &&
              (std::isfinite(_value)) );
 }
 
@@ -1428,8 +1428,8 @@ read_real(
 )
 {
     // nothing, or a sign alone
-    if ( (_text.empty()) ||
-         (_text == "+")  ||
+    if ( (_text.empty())  ||
+         (_text == "+")   ||
          (_text == "-") )
     {
         return false;
@@ -1440,8 +1440,8 @@ read_real(
                                      &end);
 
     // not all of it read, or not finite
-    if ( (end == nullptr) ||
-         (*end != '\0')   ||
+    if ( (end == nullptr)  ||
+         (*end != '\0')    ||
          (!std::isfinite(value)) )
     {
         return false;
@@ -1571,8 +1571,8 @@ read_colour(
     DRgba value = 0;
 
     // not a colour
-    if ( (_text.empty())   ||
-         (_text[0] != '#') ||
+    if ( (_text.empty())    ||
+         (_text[0] != '#')  ||
          (!parse_rgba(_text,
                       value)) )
     {
@@ -1798,8 +1798,8 @@ set_setting(
 
         case DSettingKind::real:
             read = ( (read_real(_value,
-                                value))      &&
-                     (value >= _setting.low) &&
+                                value))       &&
+                     (value >= _setting.low)  &&
                      (value <= _setting.high) );
             break;
 
@@ -1936,10 +1936,10 @@ member_of(
                                               end,
                                               index);
 
-    return ( (_value.type == DJsonType::array) &&
-             (!_step.empty())                  &&
-             (read.ec == std::errc())          &&
-             (read.ptr == end)                 &&
+    return ( (_value.type == DJsonType::array)  &&
+             (!_step.empty())                   &&
+             (read.ec == std::errc())           &&
+             (read.ptr == end)                  &&
              (index < _value.items.size()) )
            ? &_value.items[index]
            : nullptr;

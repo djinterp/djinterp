@@ -65,8 +65,8 @@ d_internal_path_in(
     const char* _set
 )
 {
-    return ( (_set != NULL) &&
-             (_c != '\0')   &&
+    return ( (_set != NULL)  &&
+             (_c != '\0')    &&
              (strchr(_set,
                      _c) != NULL) );
 }
@@ -228,8 +228,8 @@ d_path_span_next(
 )
 {
     // nothing to step through
-    if ( (!_span)       ||
-         (!_span->text) ||
+    if ( (!_span)        ||
+         (!_span->text)  ||
          (!_cursor) )
     {
         return false;
@@ -440,10 +440,10 @@ d_path_span_meet(
 )
 {
     // paths in different anchors are in different spaces
-    if ( (!_a)       ||
-         (!_b)       ||
-         (!_a->text) ||
-         (!_b->text) ||
+    if ( (!_a)        ||
+         (!_b)        ||
+         (!_a->text)  ||
+         (!_b->text)  ||
          (!d_internal_path_same_anchor(_a,
                                        _b)) )
     {
@@ -459,10 +459,10 @@ d_path_span_meet(
     // the labels both have, in order
     while ( (d_path_span_next(_a,
                               &cursor_a,
-                              &a)) &&
+                              &a))  &&
             (d_path_span_next(_b,
                               &cursor_b,
-                              &b)) &&
+                              &b))  &&
             (d_path_label_equal(a,
                                 b,
                                 _a->grammar)) )
@@ -539,9 +539,9 @@ d_internal_path_kind(
 )
 {
     // only a grammar that reads them has dot labels
-    if ( (!_dots)             ||
-         (_label.length == 0) ||
-         (_label.length > 2)  ||
+    if ( (!_dots)              ||
+         (_label.length == 0)  ||
+         (_label.length > 2)   ||
          (_label.text[0] != '.') )
     {
         return D_INTERNAL_PATH_LABEL;
@@ -753,8 +753,8 @@ d_path_span_render(
 )
 {
     // an empty span renders as nothing
-    if ( (!_span)       ||
-         (!_span->text) ||
+    if ( (!_span)        ||
+         (!_span->text)  ||
          (!_span->grammar) )
     {
         if ( (_buf) &&
@@ -789,10 +789,10 @@ d_path_span_render_join(
 )
 {
     // an anchored path is taken from nothing but its anchor
-    if ( (!_base)       ||
-         (!_base->text) ||
-         (!_more)       ||
-         (!_more->text) ||
+    if ( (!_base)        ||
+         (!_base->text)  ||
+         (!_more)        ||
+         (!_more->text)  ||
          (d_path_span_is_anchored(_more)) )
     {
         return d_path_span_render(( (_more) &&

@@ -2973,8 +2973,8 @@ operator|(
 template<typename Container,
          typename Adapter,
          typename std::enable_if<
-             ( has_begin_end<Container>::value &&
-               !is_view<Container>::value     &&
+             ( has_begin_end<Container>::value  &&
+               !is_view<Container>::value       &&
                is_adapter<Adapter>::value ),
              int>::type = 0>
 D_CONSTEXPR
@@ -3293,8 +3293,8 @@ operator|(
 template<typename Container,
          typename Terminal,
          typename std::enable_if<
-             ( has_begin_end<Container>::value &&
-               !is_view<Container>::value      &&
+             ( has_begin_end<Container>::value  &&
+               !is_view<Container>::value       &&
                is_terminal<Terminal>::value ),
              int>::type = 0>
 D_CONSTEXPR

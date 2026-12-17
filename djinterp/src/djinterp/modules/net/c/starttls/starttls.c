@@ -770,8 +770,8 @@ d_internal_check_context(
     }
 
     // a client checking names must be told whom to expect
-    if ( (_options->role == D_STARTTLS_ROLE_CLIENT) &&
-         (tls->plan.verify_hostname)                &&
+    if ( (_options->role == D_STARTTLS_ROLE_CLIENT)  &&
+         (tls->plan.verify_hostname)                 &&
          ( (!_options->server_name) ||
            (_options->server_name[0] == '\0') ) )
     {
@@ -807,9 +807,9 @@ d_internal_check_options(
     }
 
     // enumerations in range, and room for the shortest line limit in use
-    if ( ((unsigned int)_options->role   > D_STARTTLS_ROLE_SERVER)     ||
-         ((unsigned int)_options->policy < D_STARTTLS_POLICY_DISABLED) ||
-         ((unsigned int)_options->policy > D_STARTTLS_POLICY_REQUIRED) ||
+    if ( ((unsigned int)_options->role   > D_STARTTLS_ROLE_SERVER)      ||
+         ((unsigned int)_options->policy < D_STARTTLS_POLICY_DISABLED)  ||
+         ((unsigned int)_options->policy > D_STARTTLS_POLICY_REQUIRED)  ||
          (_options->buffer_bytes < D_STARTTLS_BUFFER_MIN) )
     {
         return D_STARTTLS_ERROR_INVALID_ARGUMENT;
@@ -909,9 +909,9 @@ d_internal_check_leftover(
 
     // a server must not look further, and a connection that cannot count
     // leaves the rest to the handshake
-    if ( (_session->role != D_STARTTLS_ROLE_CLIENT)          ||
+    if ( (_session->role != D_STARTTLS_ROLE_CLIENT)  ||
          (!d_net_connection_available(_session->connection,
-                                      &waiting))             ||
+                                      &waiting))     ||
          (waiting == 0) )
     {
         return D_STARTTLS_OK;
@@ -1020,8 +1020,8 @@ d_starttls_init(
     struct dj_net_connection*         _connection
 )
 {
-    if ( (!_session) ||
-         (!_options) ||
+    if ( (!_session)  ||
+         (!_options)  ||
          (!_connection) )
     {
         return D_STARTTLS_ERROR_INVALID_ARGUMENT;
@@ -1207,9 +1207,9 @@ d_starttls_recv(
     size_t*                     _received
 )
 {
-    if ( (!_session)  ||
-         (!_buffer)   ||
-         (!_received) ||
+    if ( (!_session)   ||
+         (!_buffer)    ||
+         (!_received)  ||
          (_capacity == 0) )
     {
         return D_STARTTLS_ERROR_INVALID_ARGUMENT;
@@ -1420,8 +1420,8 @@ d_starttls_recv_line(
     size_t*                     _length
 )
 {
-    if ( (!_session) ||
-         (!_line)    ||
+    if ( (!_session)  ||
+         (!_line)     ||
          (!_length) )
     {
         return D_STARTTLS_ERROR_INVALID_ARGUMENT;
@@ -1486,9 +1486,9 @@ d_starttls_negotiate(
     bool                                 _offered
 )
 {
-    if ( (!_session)             ||
-         (!_negotiator)          ||
-         (!_negotiator->request) ||
+    if ( (!_session)              ||
+         (!_negotiator)           ||
+         (!_negotiator->request)  ||
          (!_negotiator->reply) )
     {
         return D_STARTTLS_ERROR_INVALID_ARGUMENT;

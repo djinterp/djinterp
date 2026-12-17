@@ -274,8 +274,8 @@ d_file_seek_stream64(
                             NULL,
                             "stream is NULL",
                             -1);
-    D_INTERNAL_FILE_REQUIRE(( (_whence == SEEK_SET) ||
-                              (_whence == SEEK_CUR) ||
+    D_INTERNAL_FILE_REQUIRE(( (_whence == SEEK_SET)  ||
+                              (_whence == SEEK_CUR)  ||
                               (_whence == SEEK_END) ),
                             EINVAL,
                             "d_file_seek_stream64",

@@ -1533,8 +1533,8 @@ private:
 
 public:
     static D_CONSTEXPR bool value =
-        ( internal::is_filter_iterable<clean_type>::value &&
-          has_value_type<clean_type>::value               &&
+        ( internal::is_filter_iterable<clean_type>::value  &&
+          has_value_type<clean_type>::value                &&
           is_output_capable<clean_type>::value );
 };
 
@@ -1638,9 +1638,9 @@ private:
 public:
     static D_CONSTEXPR bool value =
         ( is_detected<internal::result_ok_expr,
-                                clean_type>::value       &&
+                                clean_type>::value  &&
           is_detected<internal::result_indices_expr,
-                                clean_type>::value       &&
+                                clean_type>::value  &&
           is_detected<internal::result_elements_expr,
                                 clean_type>::value );
 };

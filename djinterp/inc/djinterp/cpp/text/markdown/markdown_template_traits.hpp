@@ -601,9 +601,9 @@ template<typename Type>
 struct has_any_render_method
 {
     static D_CONSTEXPR_VAR bool value =
-        ( (has_render_to_markdown_method<Type>::value) ||
-          (has_render_to_html_method<Type>::value) ||
-          (has_render_to_xml_method<Type>::value) ||
+        ( (has_render_to_markdown_method<Type>::value)  ||
+          (has_render_to_html_method<Type>::value)      ||
+          (has_render_to_xml_method<Type>::value)       ||
           (has_render_to_plaintext_method<Type>::value) );
 };
 
@@ -658,9 +658,9 @@ struct is_markdown_block
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_block_kind_access<Type>::value) &&
-          ( (has_children_access<Type>::value) ||
-            (has_inlines_method<Type>::value)  ||
-            (has_blocks_method<Type>::value)   ||
+          ( (has_children_access<Type>::value)  ||
+            (has_inlines_method<Type>::value)   ||
+            (has_blocks_method<Type>::value)    ||
             (has_text_access<Type>::value) ) );
 };
 
@@ -682,8 +682,8 @@ struct is_markdown_inline
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_inline_kind_access<Type>::value) &&
-          ( (has_text_access<Type>::value)     ||
-            (has_children_access<Type>::value) ||
+          ( (has_text_access<Type>::value)      ||
+            (has_children_access<Type>::value)  ||
             (has_url_access<Type>::value) ) );
 };
 
@@ -862,8 +862,8 @@ template<typename Type>
 struct is_markdown_backend_complete
 {
     static D_CONSTEXPR_VAR bool value =
-        ( (has_block_type_alias<Type>::value)  &&
-          (has_inline_type_alias<Type>::value) &&
+        ( (has_block_type_alias<Type>::value)   &&
+          (has_inline_type_alias<Type>::value)  &&
           (has_document_type_alias<Type>::value) );
 };
 

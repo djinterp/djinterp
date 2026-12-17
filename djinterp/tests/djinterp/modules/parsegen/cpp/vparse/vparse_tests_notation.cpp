@@ -188,14 +188,14 @@ bool tests_notation_large_grammar()
                                                             &junk_read);
 
     // each text is past the default limit, and the grammars are read whole
-    if ( (!past_default_limit(chain))            ||
-         (!past_default_limit(choices))          ||
-         (!chain_read)                           ||
-         (chained.m_rules.size() != 1000u)         ||
-         (!choice_read)                          ||
-         (chosen.m_rules.size() != 2u)             ||
-         (chosen.m_rules[0].m_alts.size() != 10000u) ||
-         (junk_read)                             ||
+    if ( (!past_default_limit(chain))                 ||
+         (!past_default_limit(choices))               ||
+         (!chain_read)                                ||
+         (chained.m_rules.size() != 1000u)            ||
+         (!choice_read)                               ||
+         (chosen.m_rules.size() != 2u)                ||
+         (chosen.m_rules[0].m_alts.size() != 10000u)  ||
+         (junk_read)                                  ||
          (!junk.m_rules.empty()) )
     {
         return false;
@@ -215,7 +215,7 @@ bool tests_notation_large_grammar()
     vp::DSession session;
 
     return ( (session.load(chain, vp::DFrontend::metacircular).m_ok)  &&
-             (session.match("xyz0").m_ok)                            &&
+             (session.match("xyz0").m_ok)                             &&
              (!session.match("xyz").m_ok)                            );
 }
 

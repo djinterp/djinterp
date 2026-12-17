@@ -441,8 +441,8 @@ bool arrange(
 
     ImGuiDockNode* middle = central(root);
 
-    if ( (_way <= 0)               ||
-         (windows.size() < 2)      ||
+    if ( (_way <= 0)           ||
+         (windows.size() < 2)  ||
          (middle == nullptr) )
     {
         ImGui::DockBuilderFinish(_space);
@@ -521,8 +521,8 @@ void choose_tab(
     ImGuiWindow* _window
 )
 {
-    if ( (_window == nullptr)                  ||
-         (_window->DockNode == nullptr)        ||
+    if ( (_window == nullptr)            ||
+         (_window->DockNode == nullptr)  ||
          (_window->DockNode->TabBar == nullptr) )
     {
         return;
@@ -587,8 +587,8 @@ bool settled(
     const space_times& times = spaces()[_space];
     const int          now   = ImGui::GetFrameCount();
 
-    return ( (times.since >= 0)                 &&
-             (now - times.since >= SETTLING)    &&
+    return ( (times.since >= 0)               &&
+             (now - times.since >= SETTLING)  &&
              (now - times.laid >= SETTLING) );
 }
 
@@ -1347,8 +1347,8 @@ grid_point control_spot(
 {
     const auto found = spots().find(_key);
 
-    if ( (found == spots().end())                                ||
-         (found->second.context != ImGui::GetCurrentContext())   ||
+    if ( (found == spots().end())                               ||
+         (found->second.context != ImGui::GetCurrentContext())  ||
          (ImGui::GetFrameCount() - found->second.frame > 1) )
     {
         return grid_point{};
@@ -1365,8 +1365,8 @@ bool window_seen(
 {
     const auto found = seen().find(_key);
 
-    return ( (found != seen().end())                                 &&
-             (found->second.context == ImGui::GetCurrentContext())   &&
+    return ( (found != seen().end())                                &&
+             (found->second.context == ImGui::GetCurrentContext())  &&
              (ImGui::GetFrameCount() - found->second.frame <= 1) );
 }
 
@@ -1455,8 +1455,8 @@ void set_tab_places(
         // pinned moved to where that one is
         ImGuiTabBar* bar = node->TabBar;
 
-        if ( (bar == nullptr) ||
-             (_pinned.empty()) ||
+        if ( (bar == nullptr)   ||
+             (_pinned.empty())  ||
              (bar->ReorderRequestTabId != 0) )
         {
             continue;
@@ -1623,8 +1623,8 @@ void draw_dock_space(
 
     // laid out, once the nodes have their sizes, it says so: the request
     // lasts until then
-    if ( (way >= 0)         &&
-         (settled(space))   &&
+    if ( (way >= 0)        &&
+         (settled(space))  &&
          (arrange(space,
                   _attrs.as_string("documents", ""),
                   static_cast<int>(way))) )
@@ -1669,8 +1669,8 @@ void draw_dock_window(
     imgui_frame       inner;
 
     // where it docks when it is first shown, or has just been moved here
-    if ( (dockable) &&
-         (space != 0) &&
+    if ( (dockable)    &&
+         (space != 0)  &&
          ( (placed) ||
            (ImGui::FindWindowByName(name.c_str()) == nullptr) ) )
     {
@@ -1781,18 +1781,18 @@ void draw_dock_window(
     // right-click, for the tab's menu - with every tab of the node, in
     // order
     ImGuiWindow*      window  = ImGui::GetCurrentWindow();
-    const bool        docked  = ( (window->DockIsActive) &&
-                                  (window->DockNode != nullptr) &&
-                                  (!window->DockNode->IsHiddenTabBar()) &&
+    const bool        docked  = ( (window->DockIsActive)                 &&
+                                  (window->DockNode != nullptr)          &&
+                                  (!window->DockNode->IsHiddenTabBar())  &&
                                   (!window->DockNode->IsNoTabBar()) );
     const ImRect      tab     = window->DC.DockTabItemRect;
     const ImGuiIO&    io      = ImGui::GetIO();
     const std::string renames = _attrs.as_string("rename_action", "");
     const std::string menus   = _attrs.as_string("tab_menu_action", "");
 
-    if ( (docked)           &&
-         (!renames.empty()) &&
-         (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) &&
+    if ( (docked)                                              &&
+         (!renames.empty())                                    &&
+         (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))  &&
          (tab.Contains(io.MouseClickedPos[ImGuiMouseButton_Left])) )
     {
         option_set payload;
@@ -1801,9 +1801,9 @@ void draw_dock_window(
         inner.post(renames, std::move(payload));
     }
 
-    if ( (docked)         &&
-         (!menus.empty()) &&
-         (ImGui::IsMouseClicked(ImGuiMouseButton_Right)) &&
+    if ( (docked)                                         &&
+         (!menus.empty())                                 &&
+         (ImGui::IsMouseClicked(ImGuiMouseButton_Right))  &&
          (tab.Contains(io.MouseClickedPos[ImGuiMouseButton_Right])) )
     {
         std::string every;
@@ -1831,8 +1831,8 @@ void draw_dock_window(
 
     // pinned: a pin in the room its name leaves at its tab's left, drawn
     // over the tab where the dock node drew it
-    if ( (docked) &&
-         (pinned) &&
+    if ( (docked)  &&
+         (pinned)  &&
          (window->DockNode->HostWindow != nullptr) )
     {
         ImDrawList* list = window->DockNode->HostWindow->DrawList;
@@ -1887,22 +1887,22 @@ void draw_dock_window(
         float                   from  = left;
         float                   to    = right;
 
-        if ( (seen.found) &&
-             (over == 1) &&
+        if ( (seen.found)  &&
+             (over == 1)   &&
              (seen.bits_to > seen.bits_from) )
         {
             from = seen.bits_from;
             to   = seen.bits_to;
         }
-        else if ( (seen.found) &&
-                  (over == 2) &&
+        else if ( (seen.found)  &&
+                  (over == 2)   &&
                   (seen.symbols_to > seen.symbols_from) )
         {
             from = seen.symbols_from;
             to   = seen.symbols_to;
         }
-        else if ( (seen.found) &&
-                  (over == 3) &&
+        else if ( (seen.found)  &&
+                  (over == 3)   &&
                   (seen.values_to > seen.values_from) )
         {
             from = seen.values_from;
@@ -1973,8 +1973,8 @@ void draw_dock_window(
 
     // its name typed over its tab, while it is renamed: Enter or a click
     // away keeps it, Escape does not
-    if ( (shown) &&
-         (docked) &&
+    if ( (shown)   &&
+         (docked)  &&
          (_attrs.as_bool("renaming", false)) )
     {
         std::string& typed = tab_drafts()[key];
@@ -2003,8 +2003,8 @@ void draw_dock_window(
 
         const bool escaped = ( (ImGui::IsItemActive()) &&
                                (ImGui::IsKeyPressed(ImGuiKey_Escape)) );
-        const bool left    = ( (!first) &&
-                               (!ImGui::IsItemActive()) &&
+        const bool left    = ( (!first)                  &&
+                               (!ImGui::IsItemActive())  &&
                                (!entered) );
 
         ImGui::PopClipRect();
@@ -2053,9 +2053,9 @@ void draw_dock_window(
         // Ctrl and the wheel over it: a step of zoom, in or out
         const std::string zooms = _attrs.as_string("zoom_action", "");
 
-        if ( (!zooms.empty())            &&
-             (io.KeyCtrl)                &&
-             (io.MouseWheel != 0.0f)     &&
+        if ( (!zooms.empty())         &&
+             (io.KeyCtrl)             &&
+             (io.MouseWheel != 0.0f)  &&
              (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows)) )
         {
             option_set payload;

@@ -2252,11 +2252,11 @@ constexpr bool sqlite_does_attach<T, std::void_t<
 // interface.
 template<typename T>
 constexpr bool sqlite_is_full_connection =
-    ( can_connect<clean_t<T>>               &&
-      can_disconnect<clean_t<T>>            &&
-      can_execute_query<clean_t<T>>         &&
-      sqlite_does_journal<clean_t<T>>       &&
-      sqlite_does_pragma<clean_t<T>>        &&
+    ( can_connect<clean_t<T>>          &&
+      can_disconnect<clean_t<T>>       &&
+      can_execute_query<clean_t<T>>    &&
+      sqlite_does_journal<clean_t<T>>  &&
+      sqlite_does_pragma<clean_t<T>>   &&
       sqlite_can_query_schema<clean_t<T>> );
 
 

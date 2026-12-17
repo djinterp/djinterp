@@ -592,8 +592,8 @@ public:
         DStressReport report{};
 
         // nothing to run
-        if ( (m_thread_count == 0) ||
-             (m_iterations == 0) ||
+        if ( (m_thread_count == 0)  ||
+             (m_iterations == 0)    ||
              (!m_operation) )
         {
             return report;
@@ -1036,9 +1036,9 @@ public:
         DStressReport report{};
 
         // nothing to run, or weights past what the draws count
-        if ( (m_thread_count == 0) ||
-             (m_iterations == 0) ||
-             (m_ops.empty()) ||
+        if ( (m_thread_count == 0)  ||
+             (m_iterations == 0)    ||
+             (m_ops.empty())        ||
              (!m_weights_countable()) )
         {
             return report;

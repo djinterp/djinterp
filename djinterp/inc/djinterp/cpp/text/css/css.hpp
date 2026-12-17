@@ -1124,9 +1124,9 @@ is_custom_property_name(
     const char* _name
 )
 {
-    return ( (_name != D_NULLPTR) &&
-             (_name[0] == '-')  &&
-             (_name[1] == '-')  &&
+    return ( (_name != D_NULLPTR)  &&
+             (_name[0] == '-')     &&
+             (_name[1] == '-')     &&
              (_name[2] != '\0') );
 }
 
@@ -1796,8 +1796,8 @@ template<typename Type>
 struct has_any_render_method
 {
     static D_CONSTEXPR_VAR bool value =
-        ( (has_render_to_css_method<Type>::value) ||
-          (has_render_to_minified_css_method<Type>::value) ||
+        ( (has_render_to_css_method<Type>::value)           ||
+          (has_render_to_minified_css_method<Type>::value)  ||
           (has_render_to_scss_method<Type>::value) );
 };
 
@@ -1831,9 +1831,9 @@ struct is_css_rule
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_rule_kind_access<Type>::value) &&
-          ( (has_selector_access<Type>::value) ||
-            (has_at_keyword_access<Type>::value) ||
-            (has_declarations_access<Type>::value) ||
+          ( (has_selector_access<Type>::value)      ||
+            (has_at_keyword_access<Type>::value)    ||
+            (has_declarations_access<Type>::value)  ||
             (has_rules_access<Type>::value) ) );
 };
 
@@ -2024,8 +2024,8 @@ template<typename Type>
 struct is_css_backend_complete
 {
     static D_CONSTEXPR_VAR bool value =
-        ( (has_rule_type_alias<Type>::value) &&
-          (has_declaration_type_alias<Type>::value) &&
+        ( (has_rule_type_alias<Type>::value)         &&
+          (has_declaration_type_alias<Type>::value)  &&
           (has_stylesheet_type_alias<Type>::value) );
 };
 
@@ -2223,8 +2223,8 @@ concept flavoured_css_stylesheet = ( ( css_stylesheet_type<Type> ) &&
 //   concept: a declaration exposing both property and value
 // mutators.
 template<typename Type>
-concept mutable_css_declaration = ( ( css_declaration_type<Type> )           &&
-                                    ( has_set_property_method<Type>::value ) &&
+concept mutable_css_declaration = ( ( css_declaration_type<Type> )            &&
+                                    ( has_set_property_method<Type>::value )  &&
                                     ( has_set_value_method<Type>::value ) );
 
 // mutable_css_rule
@@ -2259,11 +2259,11 @@ concept scss_renderable_stylesheet =
 //   concept: a stylesheet exposing every render target plus
 // both metadata accessors.
 template<typename Type>
-concept full_css_stylesheet = ( ( css_stylesheet_type<Type> )       &&
-                                ( levelled_css_stylesheet<Type> )   &&
-                                ( flavoured_css_stylesheet<Type> )  &&
-                                ( css_renderable_stylesheet<Type> ) &&
-                                ( minifiable_stylesheet<Type> )     &&
+concept full_css_stylesheet = ( ( css_stylesheet_type<Type> )        &&
+                                ( levelled_css_stylesheet<Type> )    &&
+                                ( flavoured_css_stylesheet<Type> )   &&
+                                ( css_renderable_stylesheet<Type> )  &&
+                                ( minifiable_stylesheet<Type> )      &&
                                 ( scss_renderable_stylesheet<Type> ) );
 
 // 15.19  Backend concepts
@@ -2279,8 +2279,8 @@ concept css_backend_type =
 //   concept: a CSS backend that additionally exposes the full
 // nested-type-alias protocol AND a make_stylesheet factory.
 template<typename Type>
-concept complete_css_backend = ( ( css_backend_type<Type> )               &&
-                                 ( is_css_backend_complete<Type>::value ) &&
+concept complete_css_backend = ( ( css_backend_type<Type> )                &&
+                                 ( is_css_backend_complete<Type>::value )  &&
                                  ( has_make_stylesheet_method<Type>::value ) );
 
 }   // namespace css

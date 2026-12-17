@@ -201,8 +201,8 @@ int d_internal_postgres_set_config(
 )
 {
     // parameter validation
-    if ( (!_db) ||
-         (!d_internal_postgres_name_ok(_name)) ||
+    if ( (!_db)                                 ||
+         (!d_internal_postgres_name_ok(_name))  ||
          (!_value) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -230,8 +230,8 @@ int d_internal_postgres_current_setting(
     char* value = NULL;
 
     // parameter validation
-    if ( (!_db) ||
-         (!d_internal_postgres_name_ok(_name)) ||
+    if ( (!_db)                                 ||
+         (!d_internal_postgres_name_ok(_name))  ||
          (!_value) )
     {
         return D_DB_INVALID_ARGUMENT;

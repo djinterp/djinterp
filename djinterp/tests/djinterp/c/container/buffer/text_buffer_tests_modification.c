@@ -186,9 +186,9 @@ d_tests_text_buffer_set_buffer(
                                        (char**)&str);
         result &= D_TEST_CHECK_MSG(_suite,
                                    "set_buf_content",
-                                   ( (d_text_buffer_length(buffer) == 3) &&
-                                     (str[0] == 'X') &&
-                                     (str[1] == 'Y') &&
+                                   ( (d_text_buffer_length(buffer) == 3)  &&
+                                     (str[0] == 'X')                      &&
+                                     (str[1] == 'Y')                      &&
                                      (str[2] == 'Z') ),
                                    "Content should be 'XYZ'");
 

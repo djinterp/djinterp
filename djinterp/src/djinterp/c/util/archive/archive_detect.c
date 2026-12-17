@@ -49,9 +49,9 @@ d_archive_zip_find_eocd(
     // backward from the last place one can begin
     for (i = (_size - 22u) + 1u; i-- > 0u; )
     {
-        if ( (p[i]      == (unsigned char)'P') &&
-             (p[i + 1u] == (unsigned char)'K') &&
-             (p[i + 2u] == 0x05u)              &&
+        if ( (p[i]      == (unsigned char)'P')  &&
+             (p[i + 1u] == (unsigned char)'K')  &&
+             (p[i + 2u] == 0x05u)               &&
              (p[i + 3u] == 0x06u) )
         {
             return i;
@@ -143,8 +143,8 @@ d_archive_zip_local_methods(
     bool                 whole = true;
 
     // each local header, until the central directory
-    while ( (in != NULL) &&
-            ((pos + 4u) <= _size) &&
+    while ( (in != NULL)           &&
+            ((pos + 4u) <= _size)  &&
             (d_internal_archive_read_u32_le(in,
                                             pos) == 0x04034B50u) )
     {
@@ -208,8 +208,8 @@ d_archive_tar_has_ustar_magic(
     size_t      _size
 )
 {
-    return ( (_data != NULL) &&
-             (_size >= 263u) &&
+    return ( (_data != NULL)  &&
+             (_size >= 263u)  &&
              (memcmp((const unsigned char*)_data + 257u,
                      "ustar",
                      5u) == 0) );

@@ -1177,9 +1177,9 @@ public:
         {
             const DEntry& one = m_entries[i];
 
-            if ( (one.kind == _kind) &&
+            if ( (one.kind == _kind)  &&
                  ( (one.own) ||
-                   (!_quiet) ) &&
+                   (!_quiet) )        &&
                  (D_TEST_VERDICT_CONSUMED(one.fn(payload))) )
             {
                 break;
@@ -1231,8 +1231,8 @@ private:
 #endif  // !D_INTERNAL_TEST_SUITE_LISTENERS
 
         // a kind outside the alphabet, or nothing to call
-        if ( (_kind < 0) ||
-             (_kind >= static_cast<int>(D_TEST_EVENT_KIND_COUNT)) ||
+        if ( (_kind < 0)                                           ||
+             (_kind >= static_cast<int>(D_TEST_EVENT_KIND_COUNT))  ||
              (!_fn) )
         {
             return 0;
@@ -1458,8 +1458,8 @@ NS_INTERNAL
         }
 
         // the run's listeners, told of it with the test's node
-        if ( (_tally.control != nullptr)            &&
-             (_tally.control->listeners != nullptr) &&
+        if ( (_tally.control != nullptr)             &&
+             (_tally.control->listeners != nullptr)  &&
              (_tally.view != nullptr) )
         {
             dj_test_suite_event_check check{};
@@ -1774,8 +1774,8 @@ NS_INTERNAL
                           0);
         }
         // true with no check at all: the return is the one check
-        else if ( (_returned) &&
-                  (_tally.checks.load(std::memory_order_relaxed) == 0) &&
+        else if ( (_returned)                                           &&
+                  (_tally.checks.load(std::memory_order_relaxed) == 0)  &&
                   (!_tally.skipped) )
         {
             _tally.checks.store(1,
@@ -2092,23 +2092,23 @@ NS_INTERNAL
 
         return ( (test_child_get(_in,
                                  _at,
-                                 magic))                  &&
-                 (magic == D_INTERNAL_TEST_CHILD_MAGIC) &&
+                                 magic))                 &&
+                 (magic == D_INTERNAL_TEST_CHILD_MAGIC)  &&
                  (test_child_get(_in,
                                  _at,
-                                 _head.ret))              &&
+                                 _head.ret))             &&
                  (test_child_get(_in,
                                  _at,
-                                 _head.checks))           &&
+                                 _head.checks))          &&
                  (test_child_get(_in,
                                  _at,
-                                 _head.updated))          &&
+                                 _head.updated))         &&
                  (test_child_get(_in,
                                  _at,
-                                 _head.stop))             &&
+                                 _head.stop))            &&
                  (test_child_get(_in,
                                  _at,
-                                 _head.pause))            &&
+                                 _head.pause))           &&
                  (test_child_get(_in,
                                  _at,
                                  _head.count)) );
@@ -2147,10 +2147,10 @@ NS_INTERNAL
             // its kind, its text, and whether it has a message
             if ( (!test_child_get(_in,
                                   _at,
-                                  kind))          ||
+                                  kind))           ||
                  (!test_child_get_text(_in,
                                        _at,
-                                       one.text)) ||
+                                       one.text))  ||
                  (!test_child_get(_in,
                                   _at,
                                   has)) )
@@ -2643,8 +2643,8 @@ run_test(
                               returned);
 
     // returned past its own limit
-    if ( (_test.timeout_ms != 0) &&
-         (!tally.skipped) &&
+    if ( (_test.timeout_ms != 0)  &&
+         (!tally.skipped)         &&
          (elapsed > static_cast<uint64_t>(_test.timeout_ms) * 1000000u) )
     {
         char text[96] = {0};
@@ -3301,10 +3301,10 @@ NS_INTERNAL
         }
 
         // a test that returned past its limit fails; isolation holds its own
-        if ( (ran) &&
-             (!tally.skipped) &&
-             (limit != 0) &&
-             (mode != DTestTimeoutMode::isolate) &&
+        if ( (ran)                                &&
+             (!tally.skipped)                     &&
+             (limit != 0)                         &&
+             (mode != DTestTimeoutMode::isolate)  &&
              (elapsed > static_cast<uint64_t>(limit) * 1000000u) )
         {
             char text[96] = {0};
@@ -3649,8 +3649,8 @@ NS_INTERNAL
                              _module_last);
 
         // its teardown, when its setup ran and held and a test of it ended
-        if ( (block_owed) &&
-             (block_last.any) &&
+        if ( (block_owed)      &&
+             (block_last.any)  &&
              (!test_hook_held(b.teardown)) )
         {
             test_fail_after(_run.blocks[block_last.block][block_last.test],
@@ -3766,8 +3766,8 @@ run_module_tests(
     }
 
     // the module's teardown, likewise
-    if ( (module_owed) &&
-         (module_last.any) &&
+    if ( (module_owed)      &&
+         (module_last.any)  &&
          (!internal::test_hook_held(_module.teardown)) )
     {
         internal::test_fail_after(
@@ -5921,8 +5921,8 @@ NS_INTERNAL
                     const DTestRun& r = _runs[m].blocks[bi][ti];
 
                     // neither passed nor failed
-                    if ( (!r.selected) ||
-                         (r.not_run) ||
+                    if ( (!r.selected)  ||
+                         (r.not_run)    ||
                          (r.status == DTestStatus::skipped) )
                     {
                         continue;
@@ -5993,10 +5993,10 @@ NS_INTERNAL
         // all three, or the build has no listeners to bind it by
         else if ( (_told.own(D_TEST_EVENT_TEST_END,
                              &d_test_junit_listen,
-                             junit) == 0) ||
+                             junit) == 0)  ||
                   (_told.own(D_TEST_EVENT_CHECK_FAILED,
                              &d_test_junit_listen,
-                             junit) == 0) ||
+                             junit) == 0)  ||
                   (_told.own(D_TEST_EVENT_SESSION_END,
                              &d_test_junit_listen,
                              junit) == 0) )

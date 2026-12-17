@@ -38,8 +38,8 @@ d_internal_env_name_ok(
     const char* _name
 )
 {
-    return ( (_name != NULL)    &&
-             (_name[0] != '\0') &&
+    return ( (_name != NULL)     &&
+             (_name[0] != '\0')  &&
              (strchr(_name,
                      '=') == NULL) );
 }

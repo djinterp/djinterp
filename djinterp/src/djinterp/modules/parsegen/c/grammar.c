@@ -639,9 +639,9 @@ d_parsegen_literal(
                                          D_PARSEGEN_NO_NODE);
 
     // a multi-symbol literal is a capability of its own, so declare it
-    if ( (node != D_PARSEGEN_NO_NODE) &&
-         (_text[0] != '\0')           &&
-         (_text[1] != '\0')           )
+    if ( (node != D_PARSEGEN_NO_NODE)  &&
+         (_text[0] != '\0')            &&
+         (_text[1] != '\0')            )
     {
         _grammar->features |= D_PARSEGEN_LITERAL_STRING;
     }
@@ -828,9 +828,9 @@ d_parsegen_repeat(
     {
         _grammar->features |= D_PARSEGEN_BOUNDED_REPEAT;
     }
-    else if ( (node != D_PARSEGEN_NO_NODE)          &&
-              (_maximum != D_PARSEGEN_UNBOUNDED)    &&
-              (_maximum != 1u)                      )
+    else if ( (node != D_PARSEGEN_NO_NODE)        &&
+              (_maximum != D_PARSEGEN_UNBOUNDED)  &&
+              (_maximum != 1u)                    )
     {
         _grammar->features |= D_PARSEGEN_BOUNDED_REPEAT;
     }
@@ -955,9 +955,9 @@ d_parsegen_token(
     uint32_t                    _terminal
 )
 {
-    if ( (!_grammar)                                  ||
-         (_terminal >= _grammar->terminal_count)      ||
-         (_terminal > 0x7FFFFFFFu)                    )
+    if ( (!_grammar)                              ||
+         (_terminal >= _grammar->terminal_count)  ||
+         (_terminal > 0x7FFFFFFFu)                )
     {
         return D_PARSEGEN_NO_NODE;
     }
@@ -1040,9 +1040,9 @@ d_parsegen_rule_add(
 )
 {
     // reject a missing grammar, a nameless rule, and a body that is not a node
-    if ( (!_grammar)                            ||
-         (!_name)                               ||
-         (_name[0] == '\0')                     ||
+    if ( (!_grammar)         ||
+         (!_name)            ||
+         (_name[0] == '\0')  ||
          (!d_parsegen_node_at(_grammar,
                               _body)) )
     {
@@ -1218,9 +1218,9 @@ d_parsegen_grammar_internal_terminals(
                 ok = 0;
             }
         }
-        else if ( (node->kind == (uint16_t)D_PARSEGEN_NODE_CLASS)   ||
-                  (node->kind == (uint16_t)D_PARSEGEN_NODE_LITERAL) ||
-                  (node->kind == (uint16_t)D_PARSEGEN_NODE_ANY)     )
+        else if ( (node->kind == (uint16_t)D_PARSEGEN_NODE_CLASS)    ||
+                  (node->kind == (uint16_t)D_PARSEGEN_NODE_LITERAL)  ||
+                  (node->kind == (uint16_t)D_PARSEGEN_NODE_ANY)      )
         {
             byte_node = (int32_t)index;
         }

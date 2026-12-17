@@ -98,8 +98,8 @@ judge(
     for (const DResolvedRow& each : _trial.named.rows)
     {
         // another symbol already has the name
-        if ( (each.id != _trial.added)       &&
-             (each.kind == DRowKind::symbol) &&
+        if ( (each.id != _trial.added)        &&
+             (each.kind == DRowKind::symbol)  &&
              (each.full == found->full) )
         {
             _trial.refused = found->full + " is already another symbol's "
@@ -524,8 +524,8 @@ move_by(
         const long target = static_cast<long>(i) + _step;
 
         // past either end
-        if ( (target < 0)                                           ||
-             (target >= static_cast<long>(parent->children.size())) ||
+        if ( (target < 0)                                            ||
+             (target >= static_cast<long>(parent->children.size()))  ||
              (_step == 0) )
         {
             return false;

@@ -101,8 +101,8 @@ d_tests_ptr_vector_append(
                                    ( (d_container_ok(d_ptr_vector_append(
                                                          vec,
                                                          (const void**)source,
-                                                         3))) &&
-                                     (vec->count == 3) &&
+                                                         3)))  &&
+                                     (vec->count == 3)         &&
                                      (vec->elements[0] ==
                                       &g_append_test_values[3]) ),
                                    "Append to empty vector should succeed");
@@ -123,9 +123,9 @@ d_tests_ptr_vector_append(
                       ( (d_container_ok(d_ptr_vector_append(
                                             vec,
                                             (const void**)source,
-                                            3))) &&
-                        (vec->count == 5) &&
-                        (vec->elements[0] == &g_append_test_values[0]) &&
+                                            3)))                        &&
+                        (vec->count == 5)                               &&
+                        (vec->elements[0] == &g_append_test_values[0])  &&
                         (vec->elements[2] == &g_append_test_values[3]) ),
                       "Original preserved, new elements appended");
 
@@ -207,9 +207,9 @@ d_tests_ptr_vector_append_vector(
                       _suite,
                       "append_vector_success",
                       ( (d_container_ok(d_ptr_vector_append_vector(dest,
-                                                                   src))) &&
-                        (dest->count == 4) &&
-                        (dest->elements[2] == &g_append_test_values[2]) &&
+                                                                   src)))  &&
+                        (dest->count == 4)                                 &&
+                        (dest->elements[2] == &g_append_test_values[2])    &&
                         (src->count == 2) ),
                       "Append vector should succeed, src unchanged");
 
@@ -273,9 +273,9 @@ d_tests_ptr_vector_prepend(
                       ( (d_container_ok(d_ptr_vector_prepend(
                                             vec,
                                             (const void**)source,
-                                            3))) &&
-                        (vec->count == 5) &&
-                        (vec->elements[0] == &g_append_test_values[0]) &&
+                                            3)))                        &&
+                        (vec->count == 5)                               &&
+                        (vec->elements[0] == &g_append_test_values[0])  &&
                         (vec->elements[3] == &g_append_test_values[5]) ),
                       "New elements prepended, original shifted");
 
@@ -340,9 +340,9 @@ d_tests_ptr_vector_prepend_vector(
                       _suite,
                       "prepend_vector_success",
                       ( (d_container_ok(d_ptr_vector_prepend_vector(dest,
-                                                                    src))) &&
-                        (dest->count == 4) &&
-                        (dest->elements[0] == &g_append_test_values[0]) &&
+                                                                    src)))  &&
+                        (dest->count == 4)                                  &&
+                        (dest->elements[0] == &g_append_test_values[0])     &&
                         (dest->elements[2] == &g_append_test_values[2]) ),
                       "Source prepended, destination shifted");
 

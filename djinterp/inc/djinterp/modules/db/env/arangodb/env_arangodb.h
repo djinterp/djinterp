@@ -378,7 +378,7 @@ TABLE OF CONTENTS
     // D_CFG_ENV_USING_ARANGODB was not enabled the sentinel is 0 and we skip
     // cleanly (no reference to ARANGODB_VERSION_MAJOR).
     #if ( (D_ENV_ARANGODB_CPP_HEADER_INCLUDED) &&                              \
-          (defined(ARANGODB_VERSION_MAJOR)) )
+          defined(ARANGODB_VERSION_MAJOR) )
         #define D_ENV_ARANGO_DETECTED          1
         #define D_ENV_ARANGO_VERSION_MAJOR     ARANGODB_VERSION_MAJOR
         #define D_ENV_ARANGO_VERSION_MINOR     ARANGODB_VERSION_MINOR
@@ -583,9 +583,9 @@ TABLE OF CONTENTS
     // D_ENV_ARANGO_IS_ENTERPRISE
     //   detection: 1 if Enterprise edition is detected.
     #ifndef D_ENV_ARANGO_IS_ENTERPRISE
-        #if ( (defined(USE_ENTERPRISE))      ||                                \
-              (defined(ARANGODB_ENTERPRISE)) ||                                \
-              (defined(D_ENV_ARANGO_DETECTED_ENTERPRISE)) )
+        #if ( defined(USE_ENTERPRISE)       ||                                 \
+              defined(ARANGODB_ENTERPRISE)  ||                                 \
+              defined(D_ENV_ARANGO_DETECTED_ENTERPRISE) )
             #define D_ENV_ARANGO_IS_ENTERPRISE 1
         #else
             #define D_ENV_ARANGO_IS_ENTERPRISE 0
@@ -616,8 +616,8 @@ TABLE OF CONTENTS
     // D_ENV_ARANGO_HAS_FUERTE
     //   feature: detect if the C++ fuerte HTTP/VST driver is available.
     #ifndef D_ENV_ARANGO_HAS_FUERTE
-        #if ( (defined(FUERTE_VERSION)) ||                                     \
-              (defined(FUERTE_VERSION_ID)) )
+        #if ( defined(FUERTE_VERSION) ||                                       \
+              defined(FUERTE_VERSION_ID) )
             #define D_ENV_ARANGO_HAS_FUERTE 1
         #else
             #define D_ENV_ARANGO_HAS_FUERTE 0
@@ -630,9 +630,9 @@ TABLE OF CONTENTS
     // library is available. VelocyPack is ArangoDB's compact binary
     // JSON-compatible format used on the wire and for internal storage.
     #ifndef D_ENV_ARANGO_HAS_VELOCYPACK
-        #if ( (defined(VELOCYPACK_VERSION))     ||                             \
-              (defined(VELOCYPACK_HAS_BUILDER)) ||                             \
-              (defined(VELOCYPACK_VELOCYPACK_H)) )
+        #if ( defined(VELOCYPACK_VERSION)      ||                              \
+              defined(VELOCYPACK_HAS_BUILDER)  ||                              \
+              defined(VELOCYPACK_VELOCYPACK_H) )
             #define D_ENV_ARANGO_HAS_VELOCYPACK 1
         #else
             #define D_ENV_ARANGO_HAS_VELOCYPACK 0
@@ -1403,10 +1403,10 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if ArangoSearch, analyzers, search-alias
     // Views, inverted indexes, and nested search are all available.
     #define D_ENV_ARANGO_HAS_MODERN_SEARCH                                     \
-        ( (D_ENV_ARANGO_HAS_ARANGOSEARCH)       &&                             \
-          (D_ENV_ARANGO_HAS_ANALYZERS)          &&                             \
-          (D_ENV_ARANGO_HAS_SEARCH_ALIAS_VIEWS) &&                             \
-          (D_ENV_ARANGO_HAS_INDEX_INVERTED)     &&                             \
+        ( (D_ENV_ARANGO_HAS_ARANGOSEARCH)        &&                            \
+          (D_ENV_ARANGO_HAS_ANALYZERS)           &&                            \
+          (D_ENV_ARANGO_HAS_SEARCH_ALIAS_VIEWS)  &&                            \
+          (D_ENV_ARANGO_HAS_INDEX_INVERTED)      &&                            \
           (D_ENV_ARANGO_HAS_NESTED_SEARCH) )
 
     // 19.1.2
@@ -1414,8 +1414,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if AQL window functions, late
     // materialization, and computed values are all available.
     #define D_ENV_ARANGO_HAS_MODERN_AQL                                        \
-        ( (D_ENV_ARANGO_HAS_AQL_WINDOW)               &&                       \
-          (D_ENV_ARANGO_HAS_AQL_LATE_MATERIALIZATION) &&                       \
+        ( (D_ENV_ARANGO_HAS_AQL_WINDOW)                &&                      \
+          (D_ENV_ARANGO_HAS_AQL_LATE_MATERIALIZATION)  &&                      \
           (D_ENV_ARANGO_HAS_AQL_COMPUTED_VALUES) )
 
     // 19.1.3
@@ -1423,8 +1423,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if K_PATHS, ALL_SHORTEST_PATHS, and Pregel
     // are all available.
     #define D_ENV_ARANGO_HAS_MODERN_GRAPH                                      \
-        ( (D_ENV_ARANGO_HAS_AQL_K_PATHS)            &&                         \
-          (D_ENV_ARANGO_HAS_AQL_ALL_SHORTEST_PATHS) &&                         \
+        ( (D_ENV_ARANGO_HAS_AQL_K_PATHS)             &&                        \
+          (D_ENV_ARANGO_HAS_AQL_ALL_SHORTEST_PATHS)  &&                        \
           (D_ENV_ARANGO_HAS_PREGEL) )
 
     // 19.1.4
@@ -1432,8 +1432,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if OneShard, write concern, and cluster
     // transactions are all available.
     #define D_ENV_ARANGO_HAS_MODERN_CLUSTER                                    \
-        ( (D_ENV_ARANGO_HAS_ONESHARD)      &&                                  \
-          (D_ENV_ARANGO_HAS_WRITE_CONCERN) &&                                  \
+        ( (D_ENV_ARANGO_HAS_ONESHARD)       &&                                 \
+          (D_ENV_ARANGO_HAS_WRITE_CONCERN)  &&                                 \
           (D_ENV_ARANGO_HAS_CLUSTER_TRX) )
 
     // 19.1.5
@@ -1441,10 +1441,10 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if all core Enterprise features are
     // available (SmartGraphs, encryption, LDAP, hot backup, audit log).
     #define D_ENV_ARANGO_HAS_ENTERPRISE_SUITE                                  \
-        ( (D_ENV_ARANGO_HAS_SMART_GRAPHS)       &&                             \
-          (D_ENV_ARANGO_HAS_ENCRYPTION_AT_REST) &&                             \
-          (D_ENV_ARANGO_HAS_AUTH_LDAP)          &&                             \
-          (D_ENV_ARANGO_HAS_HOT_BACKUP)         &&                             \
+        ( (D_ENV_ARANGO_HAS_SMART_GRAPHS)        &&                            \
+          (D_ENV_ARANGO_HAS_ENCRYPTION_AT_REST)  &&                            \
+          (D_ENV_ARANGO_HAS_AUTH_LDAP)           &&                            \
+          (D_ENV_ARANGO_HAS_HOT_BACKUP)          &&                            \
           (D_ENV_ARANGO_HAS_AUDIT_LOG) )
 
     // 19.1.6
@@ -1452,10 +1452,10 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if ArangoDB has a comprehensive modern
     // feature set (roughly 3.10+ with search, AQL, graph, and cluster).
     #define D_ENV_ARANGO_IS_FULLY_MODERN                                       \
-        ( (D_ENV_ARANGO_HAS_MODERN_SEARCH)  &&                                 \
-          (D_ENV_ARANGO_HAS_MODERN_AQL)     &&                                 \
-          (D_ENV_ARANGO_HAS_MODERN_GRAPH)   &&                                 \
-          (D_ENV_ARANGO_HAS_MODERN_CLUSTER) &&                                 \
+        ( (D_ENV_ARANGO_HAS_MODERN_SEARCH)   &&                                \
+          (D_ENV_ARANGO_HAS_MODERN_AQL)      &&                                \
+          (D_ENV_ARANGO_HAS_MODERN_GRAPH)    &&                                \
+          (D_ENV_ARANGO_HAS_MODERN_CLUSTER)  &&                                \
           (D_ENV_ARANGO_HAS_STREAMING_TRX) )
 
 

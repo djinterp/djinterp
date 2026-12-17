@@ -620,9 +620,9 @@ d_parsegen_rule_sets_compute(
     struct dj_parse_diag_sink*        _diag
 )
 {
-    if ( (!_grammar) ||
-         (!_arena)   ||
-         (!_sets)    )
+    if ( (!_grammar)  ||
+         (!_arena)    ||
+         (!_sets)     )
     {
         return -1;
     }
@@ -643,10 +643,10 @@ d_parsegen_rule_sets_compute(
             sizeof(int32_t),
             sizeof(int32_t));
 
-    if ( (!members)                                        ||
+    if ( (!members)                                     ||
          (d_parsegen_termset_alloc(&carry,
                                    _arena,
-                                   _sets->width) != 0)     ||
+                                   _sets->width) != 0)  ||
          (d_parsegen_rulesets_internal_bind(_grammar,
                                             _arena,
                                             _sets) != 0) )

@@ -963,8 +963,8 @@ public:
 
         // a cell with no alignment of its own inherits its column's
         if ( (!attr_has(_attrs,
-                        doc_attr_align))          &&
-             (m_cell_index < m_col_aligns.size()) &&
+                        doc_attr_align))           &&
+             (m_cell_index < m_col_aligns.size())  &&
              (!m_col_aligns[m_cell_index].empty()) )
         {
             _merged.set(doc_attr_align,

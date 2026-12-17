@@ -558,8 +558,8 @@ d_internal_math_exp_accurate_ldbl(
 
         // on a midpoint, the rounding went the way rest.low does not:
         // a whole gap the other way, and what is left changes sign
-        if ( (left != 0.0L) &&
-             (rest.low != 0.0L) &&
+        if ( (left != 0.0L)      &&
+             (rest.low != 0.0L)  &&
              ((left > 0.0L) == (rest.low > 0.0L)) )
         {
             const long double next = high + (left + left);
@@ -1087,9 +1087,9 @@ d_internal_math_cbrt_pure_f(
 )
 {
     // NaN, the zeros and the infinities are their own cube roots
-    if ( (_x != _x) ||
-         (_x == (float)0) ||
-         (_x > FLT_MAX) ||
+    if ( (_x != _x)        ||
+         (_x == (float)0)  ||
+         (_x > FLT_MAX)    ||
          (_x < -FLT_MAX) )
     {
         return _x;
@@ -1449,9 +1449,9 @@ d_internal_math_hypot_pure_f(
 )
 {
     // an infinity gives +inf, the other NaN or not
-    if ( (_x > FLT_MAX)  ||
-         (_x < -FLT_MAX) ||
-         (_y > FLT_MAX)  ||
+    if ( (_x > FLT_MAX)   ||
+         (_x < -FLT_MAX)  ||
+         (_y > FLT_MAX)   ||
          (_y < -FLT_MAX) )
     {
         return d_internal_math_infinity_f();
@@ -1714,9 +1714,9 @@ d_internal_math_cbrt_pure_dbl(
 )
 {
     // NaN, the zeros and the infinities are their own cube roots
-    if ( (_x != _x) ||
-         (_x == (double)0) ||
-         (_x > DBL_MAX) ||
+    if ( (_x != _x)         ||
+         (_x == (double)0)  ||
+         (_x > DBL_MAX)     ||
          (_x < -DBL_MAX) )
     {
         return _x;
@@ -2076,9 +2076,9 @@ d_internal_math_hypot_pure_dbl(
 )
 {
     // an infinity gives +inf, the other NaN or not
-    if ( (_x > DBL_MAX)  ||
-         (_x < -DBL_MAX) ||
-         (_y > DBL_MAX)  ||
+    if ( (_x > DBL_MAX)   ||
+         (_x < -DBL_MAX)  ||
+         (_y > DBL_MAX)   ||
          (_y < -DBL_MAX) )
     {
         return d_internal_math_infinity_dbl();
@@ -2341,9 +2341,9 @@ d_internal_math_cbrt_pure_ldbl(
 )
 {
     // NaN, the zeros and the infinities are their own cube roots
-    if ( (_x != _x) ||
-         (_x == (long double)0) ||
-         (_x > LDBL_MAX) ||
+    if ( (_x != _x)              ||
+         (_x == (long double)0)  ||
+         (_x > LDBL_MAX)         ||
          (_x < -LDBL_MAX) )
     {
         return _x;
@@ -2703,9 +2703,9 @@ d_internal_math_hypot_pure_ldbl(
 )
 {
     // an infinity gives +inf, the other NaN or not
-    if ( (_x > LDBL_MAX)  ||
-         (_x < -LDBL_MAX) ||
-         (_y > LDBL_MAX)  ||
+    if ( (_x > LDBL_MAX)   ||
+         (_x < -LDBL_MAX)  ||
+         (_y > LDBL_MAX)   ||
          (_y < -LDBL_MAX) )
     {
         return d_internal_math_infinity_ldbl();

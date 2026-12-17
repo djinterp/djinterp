@@ -151,8 +151,8 @@ d_internal_scan(
     size_t digits = 0;
 
     // the integer part
-    while ( (at < _length)     &&
-            (_text[at] >= '0') &&
+    while ( (at < _length)      &&
+            (_text[at] >= '0')  &&
             (_text[at] <= '9') )
     {
         at++;
@@ -165,8 +165,8 @@ d_internal_scan(
     {
         at++;
 
-        while ( (at < _length)     &&
-                (_text[at] >= '0') &&
+        while ( (at < _length)      &&
+                (_text[at] >= '0')  &&
                 (_text[at] <= '9') )
         {
             at++;
@@ -199,8 +199,8 @@ d_internal_scan(
 
         size_t exponent = 0;
 
-        while ( (probe < _length)     &&
-                (_text[probe] >= '0') &&
+        while ( (probe < _length)      &&
+                (_text[probe] >= '0')  &&
                 (_text[probe] <= '9') )
         {
             probe++;
@@ -343,8 +343,8 @@ d_awk_number_to_text(
                            _capacity,
                            (_number < 0.0) ? "-inf" : "inf");
     }
-    else if ( (_number == floor(_number))              &&
-              (_number >= -9223372036854775296.0)      &&
+    else if ( (_number == floor(_number))          &&
+              (_number >= -9223372036854775296.0)  &&
               (_number <= 9223372036854775296.0) )
     {
         // POSIX renders an integral value as if by %d, and that holds past
@@ -1020,8 +1020,8 @@ d_awk_value_compare(
     const bool left_numeric  = ( (left == D_AWK_VAL_NUMBER)  ||
                                  (left == D_AWK_VAL_STRNUM)  ||
                                  (left == D_AWK_VAL_UNINIT) );
-    const bool right_numeric = ( (right == D_AWK_VAL_NUMBER) ||
-                                 (right == D_AWK_VAL_STRNUM) ||
+    const bool right_numeric = ( (right == D_AWK_VAL_NUMBER)  ||
+                                 (right == D_AWK_VAL_STRNUM)  ||
                                  (right == D_AWK_VAL_UNINIT) );
 
     // both sides numeric means a numeric comparison
@@ -1279,9 +1279,9 @@ d_awk_array_find(
     {
         const struct dj_internal_entry* entry = &_array->entries[cursor];
 
-        if ( (entry->key)                                        &&
-             (entry->hash == hash)                               &&
-             (entry->length == _length)                          &&
+        if ( (entry->key)                &&
+             (entry->hash == hash)       &&
+             (entry->length == _length)  &&
              ((_length == 0) ||
               (memcmp(entry->key,
                       _key,
@@ -1427,9 +1427,9 @@ d_awk_array_delete(
     {
         struct dj_internal_entry* entry = &_array->entries[cursor];
 
-        if ( (entry->key)                                        &&
-             (entry->hash == hash)                               &&
-             (entry->length == _length)                          &&
+        if ( (entry->key)                &&
+             (entry->hash == hash)       &&
+             (entry->length == _length)  &&
              ((_length == 0) ||
               (memcmp(entry->key,
                       _key,
@@ -1533,8 +1533,8 @@ d_awk_subscript_join(
 )
 {
     // parameter validation first
-    if ( (!_parts)     ||
-         (!_lengths)   ||
+    if ( (!_parts)    ||
+         (!_lengths)  ||
          (_count == 0) )
     {
         // terminate the buffer even when there is nothing to join

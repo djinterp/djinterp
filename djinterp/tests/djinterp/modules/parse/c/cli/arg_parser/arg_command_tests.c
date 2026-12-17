@@ -1993,8 +1993,8 @@ d_tests_arg_command_run_cases(
         _cases[index](&each);
         (void)d_arg_buffer_append_text(_out,
                                        d_arg_buffer_text(&run.transcript));
-        held = ( (held)                        &&
-                 (!run.failed)                 &&
+        held = ( (held)         &&
+                 (!run.failed)  &&
                  (run.transcript.failed == 0) );
         d_tests_arg_end(&run);
     }
@@ -2960,9 +2960,9 @@ d_tests_arg_command_flag_sums(void)
                                                              WIDE_COUNT,
                                                              FLAG_SUMS_WIDE);
 
-    return ( (sums)     &&
-             (wide)     &&
-             (sums_max) &&
+    return ( (sums)      &&
+             (wide)      &&
+             (sums_max)  &&
              (wide_max) );
 }
 
@@ -8296,9 +8296,9 @@ d_tests_arg_command_swept(void)
     const bool version = d_tests_arg_command_swept_version();
     const bool reports = d_tests_arg_command_swept_reports();
 
-    return ( (option)  &&
-             (command) &&
-             (version) &&
+    return ( (option)   &&
+             (command)  &&
+             (version)  &&
              (reports) );
 }
 

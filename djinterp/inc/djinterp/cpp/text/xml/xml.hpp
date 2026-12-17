@@ -668,8 +668,8 @@ template<typename Type>
 struct has_traversal
 {
     static D_CONSTEXPR_VAR bool value =
-        ( (has_children_method<Type>::value)     ||
-          (has_get_children_method<Type>::value) ||
+        ( (has_children_method<Type>::value)      ||
+          (has_get_children_method<Type>::value)  ||
           (has_first_child_method<Type>::value) );
 };
 
@@ -807,8 +807,8 @@ struct DXmlNodeClass
 
     // mutability
     static D_CONSTEXPR_VAR bool is_mutable =
-        ( (has_set_attr) ||
-          (has_add_kid)  ||
+        ( (has_set_attr)  ||
+          (has_add_kid)   ||
           (has_set_text_method<Type>::value) );
 };
 
@@ -1031,8 +1031,8 @@ template<typename Type>
 struct is_xml_backend_complete
 {
     static D_CONSTEXPR_VAR bool value =
-        ( (has_node_type_alias<Type>::value)      &&
-          (has_attribute_type_alias<Type>::value) &&
+        ( (has_node_type_alias<Type>::value)       &&
+          (has_attribute_type_alias<Type>::value)  &&
           (has_document_type_alias<Type>::value) );
 };
 
@@ -1143,8 +1143,8 @@ concept xml_document_type =
 // at least one of set_attribute, add_child, or set_text.
 template<typename Type>
 concept mutable_xml_node = ( (xml_node_type<Type>) &&
-                             ( (has_set_attribute_method<Type>::value) ||
-                               (has_add_child_method<Type>::value)     ||
+                             ( (has_set_attribute_method<Type>::value)  ||
+                               (has_add_child_method<Type>::value)      ||
                                (has_set_text_method<Type>::value) ) );
 
 // parseable_xml_document
@@ -1175,9 +1175,9 @@ concept savable_xml_document = ( (xml_document_type<Type>) &&
 // structural protocol - name, kind, attributes, children,
 // and text - regardless of mutability.
 template<typename Type>
-concept full_xml_node = ( (xml_node_type<Type>)          &&
-                          (has_kind_access<Type>::value) &&
-                          (has_text_access<Type>::value) &&
+concept full_xml_node = ( (xml_node_type<Type>)           &&
+                          (has_kind_access<Type>::value)  &&
+                          (has_text_access<Type>::value)  &&
                           ( (has_attributes_method<Type>::value) ||
                             (has_get_attributes_method<Type>::value) ) );
 
@@ -1186,9 +1186,9 @@ concept full_xml_node = ( (xml_node_type<Type>)          &&
 // document protocol - root + every prolog accessor + read +
 // write.
 template<typename Type>
-concept full_xml_document = ( (xml_document_type<Type>)          &&
-                              (has_version_method<Type>::value)  &&
-                              (has_encoding_method<Type>::value) &&
+concept full_xml_document = ( (xml_document_type<Type>)           &&
+                              (has_version_method<Type>::value)   &&
+                              (has_encoding_method<Type>::value)  &&
                               (has_write_method<Type>::value) );
 
 // 13.4   Backend concepts
@@ -1207,8 +1207,8 @@ concept xml_backend_type =
 // clear to be plugged into `DXmlNode<Backend>` and
 // `DXmlDocument<Backend>` without further specialisation.
 template<typename Type>
-concept complete_xml_backend = ( (xml_backend_type<Type>)               &&
-                                 (is_xml_backend_complete<Type>::value) &&
+concept complete_xml_backend = ( (xml_backend_type<Type>)                &&
+                                 (is_xml_backend_complete<Type>::value)  &&
                                  (has_make_document_method<Type>::value) );
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS

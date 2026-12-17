@@ -77,28 +77,28 @@ d_tests_html_printer(void)
     D_TESTS_TEXT_CHECK(
         ( (DHtmlPrintPolicy::form_of(
                                  "br",
-                                 true) == DElementForm::voidlike) &&
+                                 true) == DElementForm::voidlike)   &&
           (DHtmlPrintPolicy::form_of(
                                  "br",
-                                 false) == DElementForm::voidlike) &&
+                                 false) == DElementForm::voidlike)  &&
           (DHtmlPrintPolicy::form_of(
                                  "param",
                                  true) == DElementForm::voidlike) ));
     D_TESTS_TEXT_CHECK(
         ( (DHtmlPrintPolicy::form_of(
                                  "div",
-                                 true) == DElementForm::paired) &&
+                                 true) == DElementForm::paired)   &&
           (DHtmlPrintPolicy::form_of(
                                  "div",
-                                 false) == DElementForm::paired) &&
+                                 false) == DElementForm::paired)  &&
           (DHtmlPrintPolicy::form_of(
                                  "my-widget",
                                  true) == DElementForm::paired) ));
 
     d_tests_html_printer_build(doc);
     out = doc.to_string();
-    D_TESTS_TEXT_CHECK( (out.find("<br>") != std::string::npos)  &&
-                        (out.find("</br>") == std::string::npos) &&
+    D_TESTS_TEXT_CHECK( (out.find("<br>") != std::string::npos)   &&
+                        (out.find("</br>") == std::string::npos)  &&
                         (out.find("<br/>") == std::string::npos) );
     D_TESTS_TEXT_CHECK( (out.find("<param>") != std::string::npos) &&
                         (out.find("</param>") == std::string::npos) );

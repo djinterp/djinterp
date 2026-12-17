@@ -97,8 +97,8 @@ d_tests_text_same(
     const char* _expected
 )
 {
-    const bool same = ( (_got != NULL)      &&
-                        (_expected != NULL) &&
+    const bool same = ( (_got != NULL)       &&
+                        (_expected != NULL)  &&
                         (std::strcmp(_got,
                                      _expected) == 0) );
 

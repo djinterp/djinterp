@@ -66,8 +66,8 @@ d_tests_face_same_token(
     const ::dj_parse_expr_token& _b
 )
 {
-    return ( (_a.cls == _b.cls)       && (_a.flags == _b.flags)   &&
-             (_a.offset == _b.offset) && (_a.length == _b.length) &&
+    return ( (_a.cls == _b.cls)       && (_a.flags == _b.flags)    &&
+             (_a.offset == _b.offset) && (_a.length == _b.length)  &&
              (_a.value == _b.value) );
 }
 
@@ -95,19 +95,19 @@ d_tests_face_same_mixfix(
     const ::dj_parse_expr_mixfix& _b
 )
 {
-    bool same = ( (_a.lead == _b.lead)                   &&
-                  (_a.parts == _b.parts)                 &&
-                  (_a.list_hole == _b.list_hole)         &&
-                  (_a.tail == _b.tail)                   &&
-                  (_a.separator == _b.separator)         &&
-                  (_a.row_separator == _b.row_separator) &&
-                  (_a.row_op == _b.row_op)               &&
-                  (_a.rows_op == _b.rows_op)             &&
-                  (_a.min_items == _b.min_items)         &&
-                  (_a.max_items == _b.max_items)         &&
-                  (_a.hole_mode == _b.hole_mode)         &&
+    bool same = ( (_a.lead == _b.lead)                             &&
+                  (_a.parts == _b.parts)                           &&
+                  (_a.list_hole == _b.list_hole)                   &&
+                  (_a.tail == _b.tail)                             &&
+                  (_a.separator == _b.separator)                   &&
+                  (_a.row_separator == _b.row_separator)           &&
+                  (_a.row_op == _b.row_op)                         &&
+                  (_a.rows_op == _b.rows_op)                       &&
+                  (_a.min_items == _b.min_items)                   &&
+                  (_a.max_items == _b.max_items)                   &&
+                  (_a.hole_mode == _b.hole_mode)                   &&
                   (d_tests_face_same_text(_a.separator_spelling,
-                                          _b.separator_spelling)) &&
+                                          _b.separator_spelling))  &&
                   (d_tests_face_same_text(_a.row_separator_spelling,
                                           _b.row_separator_spelling)) );
 
@@ -190,14 +190,14 @@ d_tests_face_parity_text(
                                                 _options);
     const ::dj_parse_expr_result& cr = c.m_result;
     const bool       result =
-        ( (bound)                                   &&
-          (f.status() == cr.status)                 &&
-          (f.root() == cr.root)                     &&
-          (f.errors() == cr.errors)                 &&
-          (f.domain() == cr.domain)                 &&
-          (f.code() == cr.code)                     &&
-          (f.diag_index() == cr.diag_index)         &&
-          (d_tests_face_same_span(f.span(), cr.span)) &&
+        ( (bound)                                      &&
+          (f.status() == cr.status)                    &&
+          (f.root() == cr.root)                        &&
+          (f.errors() == cr.errors)                    &&
+          (f.domain() == cr.domain)                    &&
+          (f.code() == cr.code)                        &&
+          (f.diag_index() == cr.diag_index)            &&
+          (d_tests_face_same_span(f.span(), cr.span))  &&
           (d_tests_face_same_token(f.next(), cr.next)) );
     const bool       term   = ( (bound) &&
                                 (d_tests_face_same_nodes(&c.m_term,
@@ -210,12 +210,12 @@ d_tests_face_parity_text(
         const ::dj_parse_diagnostic&              cd = c.m_sink.items[i];
         const djinterp::parse::expr::DDiagnostic& fd = f.diagnostics()[i];
 
-        diags = ( (fd.severity() == cd.severity) &&
+        diags = ( (fd.severity() == cd.severity)                         &&
                   (fd.continuation() ==
-                   ((cd.flags & D_PARSE_DIAG_FLAG_CONTINUATION) != 0u)) &&
-                  (fd.domain() == cd.domain) &&
-                  (fd.code() == cd.code) &&
-                  (d_tests_face_same_span(fd.span(), cd.span)) &&
+                   ((cd.flags & D_PARSE_DIAG_FLAG_CONTINUATION) != 0u))  &&
+                  (fd.domain() == cd.domain)                             &&
+                  (fd.code() == cd.code)                                 &&
+                  (d_tests_face_same_span(fd.span(), cd.span))           &&
                   (fd.message() == d_parse_diag_message(&c.m_sink, &cd)) );
     }
 
@@ -511,10 +511,10 @@ d_tests_face_c_atom(
     const char* const           text = static_cast<const char*>(_ctx);
     const ::dj_parse_expr_node& node = _term->nodes[_node];
 
-    return ( (_write(_write_ctx, "{", 1u) == 1u) &&
+    return ( (_write(_write_ctx, "{", 1u) == 1u)  &&
              ( (node.length == 0u) ||
                (_write(_write_ctx, text + node.offset, node.length) ==
-                node.length) ) &&
+                node.length) )                    &&
              (_write(_write_ctx, "}", 1u) == 1u) );
 }
 
@@ -599,12 +599,12 @@ d_tests_face_parity_signature(void)
     const ::dj_parse_expr_signature* c = sides.c();
     const ::dj_parse_expr_signature* f = sides.face().get();
 
-    D_TEST_REQUIRE( (c->op_count == f->op_count) &&
-                    (c->role_count == f->role_count) &&
+    D_TEST_REQUIRE( (c->op_count == f->op_count)      &&
+                    (c->role_count == f->role_count)  &&
                     (c->op_count == 19u) );
-    D_TEST_REQUIRE( (c->juxtapose == f->juxtapose) &&
-                    (c->may_juxtapose == f->may_juxtapose) &&
-                    (c->juxtapose_ctx == f->juxtapose_ctx) &&
+    D_TEST_REQUIRE( (c->juxtapose == f->juxtapose)          &&
+                    (c->may_juxtapose == f->may_juxtapose)  &&
+                    (c->juxtapose_ctx == f->juxtapose_ctx)  &&
                     (c->flags == f->flags) );
 
     for (re_std::uint32_t i = 0u; i < c->op_count; ++i)
@@ -612,11 +612,11 @@ d_tests_face_parity_signature(void)
         const ::dj_parse_expr_op& x = c->ops[i];
         const ::dj_parse_expr_op& y = f->ops[i];
 
-        D_TEST_REQUIRE( (x.id == y.id) && (x.form == y.form) &&
-                        (x.assoc == y.assoc) && (x.flags == y.flags) &&
-                        (x.precedence == y.precedence) &&
-                        (x.join == y.join) &&
-                        (d_tests_face_same_text(x.spelling, y.spelling)) &&
+        D_TEST_REQUIRE( (x.id == y.id) && (x.form == y.form)              &&
+                        (x.assoc == y.assoc) && (x.flags == y.flags)      &&
+                        (x.precedence == y.precedence)                    &&
+                        (x.join == y.join)                                &&
+                        (d_tests_face_same_text(x.spelling, y.spelling))  &&
                         (d_tests_face_same_mixfix(x.mixfix, y.mixfix)) );
     }
 
@@ -625,10 +625,10 @@ d_tests_face_parity_signature(void)
         const ::dj_parse_expr_role& x = c->roles[i];
         const ::dj_parse_expr_role& y = f->roles[i];
 
-        D_TEST_REQUIRE( (x.cls == y.cls) && (x.position == y.position) &&
-                        (x.kind == y.kind) && (x.flags == y.flags) &&
-                        (x.op == y.op) && (x.modes == y.modes) &&
-                        (x.order == y.order) && (x.custom == y.custom) &&
+        D_TEST_REQUIRE( (x.cls == y.cls) && (x.position == y.position)  &&
+                        (x.kind == y.kind) && (x.flags == y.flags)      &&
+                        (x.op == y.op) && (x.modes == y.modes)          &&
+                        (x.order == y.order) && (x.custom == y.custom)  &&
                         (x.custom_ctx == y.custom_ctx) );
     }
 
@@ -688,8 +688,8 @@ d_tests_face_parity_built(void)
     fn[5]   = f.apply(D_TESTS_FACE_O_SUB, pair, 2u, 0u, 10u);
     f.set_root(fn[5]);
 
-    bool same = ( (d_tests_face_same_nodes(&c, f.get())) &&
-                  (d_parse_expr_term_verify(&c) == f.verify()) &&
+    bool same = ( (d_tests_face_same_nodes(&c, f.get()))        &&
+                  (d_parse_expr_term_verify(&c) == f.verify())  &&
                   (f.has_holes()) );
 
     for (re_std::uint32_t i = 0u; ( (same) && (i < 6u) ); ++i)
@@ -714,10 +714,10 @@ d_tests_face_parity_built(void)
 
     const DTerm f_whole(f);
 
-    same = ( (same) && (c_at == f_at) &&
-             (d_tests_face_same_nodes(&c_copy, f_copy.get())) &&
-             (d_parse_expr_term_assign(&c_whole, &c)) &&
-             (f_whole.good()) &&
+    same = ( (same) && (c_at == f_at)                          &&
+             (d_tests_face_same_nodes(&c_copy, f_copy.get()))  &&
+             (d_parse_expr_term_assign(&c_whole, &c))          &&
+             (f_whole.good())                                  &&
              (d_tests_face_same_nodes(&c_whole, f_whole.get())) );
 
     d_parse_expr_term_release(&c_whole);

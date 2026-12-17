@@ -589,9 +589,9 @@ d_internal_emit_include(
     }
 
     // a `//` comment, and nothing else, after the directive
-    if ( ((last - first) >= 2u)                            &&
-         ((last - first) < D_INTERNAL_DLINE_SUMMARY_MAX)   &&
-         (_bytes[first] == '/')                            &&
+    if ( ((last - first) >= 2u)                           &&
+         ((last - first) < D_INTERNAL_DLINE_SUMMARY_MAX)  &&
+         (_bytes[first] == '/')                           &&
          (_bytes[first + 1u] == '/') )
     {
         char summary[D_INTERNAL_DLINE_SUMMARY_MAX] = "";
@@ -706,8 +706,8 @@ d_line_build_text(
 )
 {
     // parameter validation first
-    if ( (!_tree)                  ||
-         (_file == D_DSS_NO_INDEX) ||
+    if ( (!_tree)                   ||
+         (_file == D_DSS_NO_INDEX)  ||
          ( (!_text)       &&
            (_length > 0u) ) )
     {
@@ -766,8 +766,8 @@ d_line_build_text(
         size_t content = end;
 
         // a CR that precedes a terminator is the terminator's, not the line's
-        if ( (end < (_length - skip))     &&
-             (content > start)            &&
+        if ( (end < (_length - skip))  &&
+             (content > start)         &&
              (body[content - 1u] == '\r') )
         {
             facts.cr = true;
@@ -809,8 +809,8 @@ d_line_build(
 )
 {
     // parameter validation first
-    if ( (!_tree)                  ||
-         (!_path)                  ||
+    if ( (!_tree)  ||
+         (!_path)  ||
          (_file == D_DSS_NO_INDEX) )
     {
         return D_DSS_NO_INDEX;

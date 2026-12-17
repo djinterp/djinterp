@@ -99,72 +99,72 @@ d_tests_expr_scan_signature(
 
     return ( (d_parse_expr_define_atom(_s,
                                        C_NAME,
-                                       0u))       &&
+                                       0u))        &&
              (d_parse_expr_define_atom(_s,
                                        C_NUM,
-                                       0u))       &&
+                                       0u))        &&
              (d_parse_expr_define_atom(_s,
                                        C_STRING,
-                                       0u))       &&
+                                       0u))        &&
              (d_parse_expr_define_op(_s,
                                      O_LT,
                                      D_PARSE_EXPR_FORM_INFIX,
                                      10,
                                      D_PARSE_EXPR_ASSOC_NONE,
                                      0u,
-                                     "<"))        &&
+                                     "<"))         &&
              (d_parse_expr_define_op(_s,
                                      O_LE,
                                      D_PARSE_EXPR_FORM_INFIX,
                                      10,
                                      D_PARSE_EXPR_ASSOC_NONE,
                                      0u,
-                                     "<="))       &&
+                                     "<="))        &&
              (d_parse_expr_define_op(_s,
                                      O_AND,
                                      D_PARSE_EXPR_FORM_INFIX,
                                      5,
                                      D_PARSE_EXPR_ASSOC_LEFT,
                                      D_PARSE_EXPR_OP_WORD,
-                                     "and"))      &&
+                                     "and"))       &&
              (d_parse_expr_define_op(_s,
                                      O_NEG,
                                      D_PARSE_EXPR_FORM_PREFIX,
                                      20,
                                      D_PARSE_EXPR_ASSOC_RIGHT,
                                      0u,
-                                     "-"))        &&
+                                     "-"))         &&
              (d_parse_expr_define_mixfix(_s,
                                          O_GROUP,
                                          0,
                                          0u,
                                          0u,
-                                         _group)) &&
+                                         _group))  &&
              (d_parse_expr_define_token(_s,
                                         C_LT,
                                         D_PARSE_EXPR_OPERATOR,
                                         O_LT,
-                                        0u))      &&
+                                        0u))       &&
              (d_parse_expr_define_token(_s,
                                         C_LE,
                                         D_PARSE_EXPR_OPERATOR,
                                         O_LE,
-                                        0u))      &&
+                                        0u))       &&
              (d_parse_expr_define_token(_s,
                                         C_AND,
                                         D_PARSE_EXPR_OPERATOR,
                                         O_AND,
-                                        0u))      &&
+                                        0u))       &&
              (d_parse_expr_define_token(_s,
                                         C_MINUS,
                                         D_PARSE_EXPR_OPERAND,
                                         O_NEG,
-                                        0u))      &&
+                                        0u))       &&
              (d_parse_expr_define_token(_s,
                                         C_LP,
                                         D_PARSE_EXPR_OPERAND,
                                         O_GROUP,
-                                        0u))      &&
+                                        0u))       &&
              (d_parse_expr_signature_seal(_s,
                                           NULL)) );
 }
@@ -203,10 +203,10 @@ d_tests_expr_scan_holds(
         const int                  want =
             (_want[i].cls == D_PARSE_EXPR_CLASS_END) ? 0 : 1;
 
-        ok = d_tests_expr_expect( ( (got == want)                 &&
-                                    (k.cls == _want[i].cls)       &&
-                                    (k.offset == _want[i].offset) &&
-                                    (k.length == _want[i].length) &&
+        ok = d_tests_expr_expect( ( (got == want)                  &&
+                                    (k.cls == _want[i].cls)        &&
+                                    (k.offset == _want[i].offset)  &&
+                                    (k.length == _want[i].length)  &&
                                     (k.flags == _want[i].flags) ),
                                   _what,
                                   _line);
@@ -310,11 +310,11 @@ d_tests_expr_scan_tokens(void)
                                                   5u)) ),
                              "a scan of a text with a stray",
                              __LINE__);
-    ok = d_tests_expr_expect(( (ok)                   &&
+    ok = d_tests_expr_expect(( (ok)                    &&
                                (source.next(source.ctx,
                                             D_PARSE_EXPR_OPERAND,
                                             1u,
-                                            &k) == 1) &&
+                                            &k) == 1)  &&
                                (source.next(source.ctx,
                                             D_PARSE_EXPR_OPERATOR,
                                             1u,
@@ -405,14 +405,14 @@ d_tests_expr_scan(void)
                                  &s,
                                  &config,
                                  text,
-                                 strlen(text)))                             &&
+                                 strlen(text)))  &&
               (d_parse_expr_parse(&s,
                                   &source,
                                   &run.options,
                                   &run.term,
                                   &run.sink,
                                   &run.result) ==
-               D_PARSE_EXPR_OK)                                             &&
+               D_PARSE_EXPR_OK)                  &&
               (strcmp(d_tests_expr_sexpr(&run.term,
                                          run.result.root,
                                          &b),
@@ -573,8 +573,8 @@ d_tests_expr_incomplete(void)
                                   0u,
                                   &waiting,
                                   &other) ==
-               D_PARSE_EXPR_ERROR) &&
-              (waiting > 0u)       &&
+               D_PARSE_EXPR_ERROR)  &&
+              (waiting > 0u)        &&
               (other == 0u) );
 
         ok = d_tests_expr_expect(( (ok) &&
@@ -592,8 +592,8 @@ d_tests_expr_incomplete(void)
                                   0u,
                                   &waiting,
                                   &other) ==
-               D_PARSE_EXPR_ERROR) &&
-              (waiting == 0u)      &&
+               D_PARSE_EXPR_ERROR)  &&
+              (waiting == 0u)       &&
               (other > 0u) );
 
         ok = d_tests_expr_expect(( (ok) &&
@@ -617,8 +617,8 @@ d_tests_expr_incomplete(void)
         ok      = d_tests_expr_expect(( (ok) &&
                                         ( ( (status == D_PARSE_EXPR_OK) &&
                                             (waiting == 0u) ) ||
-                                          ( (status == D_PARSE_EXPR_ERROR) &&
-                                            (waiting > 0u)                 &&
+                                          ( (status == D_PARSE_EXPR_ERROR)  &&
+                                            (waiting > 0u)                  &&
                                             (other == 0u) ) ) ),
                                       text,
                                       __LINE__);
@@ -635,27 +635,27 @@ d_tests_expr_incomplete(void)
                              __LINE__);
 
     // a stray, then a bracket the end leaves open: one of each
-    ok = d_tests_expr_expect(( (ok)                 &&
+    ok = d_tests_expr_expect(( (ok)                  &&
                                (d_tests_expr_waits(&s,
                                                    "a < # (b",
                                                    0u,
                                                    &waiting,
                                                    &other) ==
-                                D_PARSE_EXPR_ERROR) &&
-                               (waiting == 1u)      &&
+                                D_PARSE_EXPR_ERROR)  &&
+                               (waiting == 1u)       &&
                                (other == 1u) ),
                              "a stray before a bracket the end leaves open",
                              __LINE__);
 
     // a stopping token inside an open bracket: unclosed, and not waiting
     ok = d_tests_expr_expect(
-             ( (ok)                                               &&
+             ( (ok)                                                &&
                (d_tests_expr_waits(&s,
                                    "(a < b #",
                                    D_PARSE_EXPR_OPTION_STOP,
                                    &waiting,
-                                   &other) == D_PARSE_EXPR_ERROR) &&
-               (waiting == 0u)                                    &&
+                                   &other) == D_PARSE_EXPR_ERROR)  &&
+               (waiting == 0u)                                     &&
                (other > 0u) ),
              "a bracket a stopping token leaves open",
              __LINE__);
@@ -770,8 +770,8 @@ d_tests_expr_scratch(void)
                                  __LINE__);
 
         ok = d_tests_expr_expect(
-                 ( (ok)   &&
-                   (read) &&
+                 ( (ok)    &&
+                   (read)  &&
                    (strcmp(got,
                            first) == 0) ),
                  (pass == 1) ? "a parse in the caller's scratch"
@@ -781,9 +781,9 @@ d_tests_expr_scratch(void)
     }
 
     ok = d_tests_expr_expect(
-             ( (ok)                   &&
-               (need > 0u)            &&
-               (need <= sizeof(room)) &&
+             ( (ok)                    &&
+               (need > 0u)             &&
+               (need <= sizeof(room))  &&
                ( (sizeof(size_t) > 4u) ||
                  (d_parse_expr_scratch_size(0xFFFFFFFFu) == 0u) ) ),
              "the scratch's size",

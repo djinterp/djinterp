@@ -404,8 +404,8 @@ d_tests_edges_##S(void)                                                        \
     {                                                                          \
         const T a[3] = { MAXV, MAXV, -MAXV };                                  \
         const T b[3] = { one, one, one };                                      \
-        D_TESTS_EXPECT( (d_vector_dot_##S(a, b, 3u) == MAXV) &&                \
-                        (d_vector_sum_##S(a, 3u) == MAXV) &&                   \
+        D_TESTS_EXPECT( (d_vector_dot_##S(a, b, 3u) == MAXV)  &&               \
+                        (d_vector_sum_##S(a, 3u) == MAXV)     &&               \
                         (g_fuses ||                                            \
                          (d_vector_dot_fast_##S(a, b, 3u) > MAXV)),            \
                         #S " a sum the formula overflows: MAX");               \
@@ -438,10 +438,10 @@ d_tests_edges_##S(void)                                                        \
         const T b[3] = { (T)3, one, one };                                     \
         d_vector_cross_##S(out, a, b);                                         \
         d_vector_cross_fast_##S(want, a, b);                                   \
-        D_TESTS_EXPECT( (out[0] == want[0]) &&                                 \
+        D_TESTS_EXPECT( (out[0] == want[0])        &&                          \
                         ((signbit(out[0]) != 0) ==                             \
-                         (signbit(want[0]) != 0)) &&                           \
-                        (signbit(out[0]) != 0) &&                              \
+                         (signbit(want[0]) != 0))  &&                          \
+                        (signbit(out[0]) != 0)     &&                          \
                         (out[1] == want[1]) && (out[2] == want[2]),            \
                         #S " a cross product's -0, as the formula gives it");  \
     }                                                                          \
@@ -452,10 +452,10 @@ d_tests_edges_##S(void)                                                        \
         const T b[3] = { one, (T)0, inf };                                     \
         const T z[3] = { (T)0, one, one };                                     \
         const T d    = d_vector_dot_##S(a, b, 3u);                             \
-        D_TESTS_EXPECT( (d == d_vector_dot_fast_##S(a, b, 3u)) &&              \
+        D_TESTS_EXPECT( (d == d_vector_dot_fast_##S(a, b, 3u))  &&             \
                         (d_vector_dot_##S(a, z, 3u) !=                         \
-                         d_vector_dot_##S(a, z, 3u)) &&                        \
-                        (d_vector_sum_##S(a, 3u) == inf) &&                    \
+                         d_vector_dot_##S(a, z, 3u))            &&             \
+                        (d_vector_sum_##S(a, 3u) == inf)        &&             \
                         (d_matrix_trace_##S(a, 1u) == inf),                    \
                         #S " NaNs and infinities as the formula gives them");  \
     }                                                                          \
@@ -952,8 +952,8 @@ d_tests_cedges_##S(void)                                                       \
             d_complex_make_##S(tiny * p10, (T)0) };                            \
         d_complex_matrix_multiply_##S(&out, a, b, 1u, 2u, 1u);                 \
         d_complex_matrix_multiply_fast_##S(&fast, a, b, 1u, 2u, 1u);           \
-        D_TESTS_EXPECT( (out.part[0] == tiny) &&                               \
-                        (fast.part[0] == tiny * (T)2) &&                       \
+        D_TESTS_EXPECT( (out.part[0] == tiny)          &&                      \
+                        (fast.part[0] == tiny * (T)2)  &&                      \
                         (out.part[1] == (T)0) && (!signbit(out.part[1])),      \
                         #S " a complex subnormal part below the midpoint: "    \
                            "tiny");                                            \

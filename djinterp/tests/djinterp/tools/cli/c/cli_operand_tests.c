@@ -197,15 +197,15 @@ d_internal_cli_operand_files(
                                        "one\n");
 
 #if (D_TESTS_ARG_FILES_POSIX == 1)
-    made = ( (made)                                    &&
+    made = ( (made)                                     &&
              (d_tests_arg_files_file(_files,
                                      "example:x",
-                                     "a file\n"))      &&
+                                     "a file\n"))       &&
              (d_tests_arg_files_folder(_files,
-                                       "example:dir")) &&
+                                       "example:dir"))  &&
              (d_tests_arg_files_link(_files,
                                      "example:link",
-                                     "notes.txt"))     &&
+                                     "notes.txt"))      &&
              (d_tests_arg_files_link(_files,
                                      "example:gone",
                                      "nowhere.txt")) );
@@ -333,19 +333,19 @@ d_tests_cli_operand_nulls(void)
     held = D_TESTS_CLI_CHECK(( (d_internal_cli_operand_refused(NULL,
                                                                "ex:a",
                                                                "ex",
-                                                               "x"))  &&
+                                                               "x"))   &&
                                (d_internal_cli_operand_refused(&program,
                                                                NULL,
                                                                "ex",
-                                                               "x"))  &&
+                                                               "x"))   &&
                                (d_internal_cli_operand_refused(&program,
                                                                "ex:a",
                                                                NULL,
-                                                               "x"))  &&
+                                                               "x"))   &&
                                (d_internal_cli_operand_refused(&program,
                                                                "ex:a",
                                                                "ex",
-                                                               NULL)) &&
+                                                               NULL))  &&
                                (d_cli_named_operand(&program,
                                                     "ex:a",
                                                     "ex",
@@ -360,28 +360,28 @@ d_tests_cli_operand_nulls(void)
                 ( (d_internal_cli_operand_refused(&program,
                                                   "c:a",
                                                   "c",
-                                                  "x")) &&
+                                                  "x"))  &&
                   (d_internal_cli_operand_refused(&program,
                                                   ":a",
                                                   "",
-                                                  "x")) &&
+                                                  "x"))  &&
                   (d_internal_cli_operand_refused(&program,
                                                   "Ex:a",
                                                   "Ex",
-                                                  "x")) &&
+                                                  "x"))  &&
                   (d_internal_cli_operand_refused(&program,
                                                   "e1:a",
                                                   "e1",
-                                                  "x")) &&
+                                                  "x"))  &&
                   (d_cli_named_operand(&program,
                                        "ex:a",
                                        "ex",
                                        "x",
                                        &name) ==
-                   D_ARG_OK)                            &&
-                  (name != NULL)                        &&
-                  (name[0] == 'a')                      &&
-                  (out.length == 0u)                    &&
+                   D_ARG_OK)                             &&
+                  (name != NULL)                         &&
+                  (name[0] == 'a')                       &&
+                  (out.length == 0u)                     &&
                   (err.length == 0u) ),
                 "N02",
                 "prefixes R13 does not allow, and one it does")) &&

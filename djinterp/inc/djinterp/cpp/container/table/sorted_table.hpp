@@ -546,8 +546,8 @@ public:
 
         // unique-key overlay: an equivalent key already present is overwritten
         // in place (no allocation, and the row keeps its sorted position)
-        if ( UniqueKeys &&
-             (pos < m_base.rows()) &&
+        if ( UniqueKeys             &&
+             (pos < m_base.rows())  &&
              (!m_cmp(key, key_at(pos))) )
         {
             std::copy(_row.begin(), _row.end(), m_base.row(pos).begin());

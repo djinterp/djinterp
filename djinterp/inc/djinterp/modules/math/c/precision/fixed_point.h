@@ -522,8 +522,8 @@ d_internal_math_exp_fixed_round_dbl(
         sticky = sticky || (d_internal_math_exp_fixed_bit_dbl(_a, k) != 0);
     }
 
-    if ( (_s > 0) &&
-         (d_internal_math_exp_fixed_bit_dbl(_a, _s - 1) != 0) &&
+    if ( (_s > 0)                                              &&
+         (d_internal_math_exp_fixed_bit_dbl(_a, _s - 1) != 0)  &&
          ( sticky || (d_internal_math_exp_fixed_bit_dbl(_a, _s) != 0) ) )
     {
         m += 1.0;

@@ -104,19 +104,19 @@ tests_metadata_concepts_mirrors()
     D_MC_CHECK(!concepts::has_metadata_container_type<DMcNone>);
 
     // cross-name independence, in all three shapes
-    D_MC_CHECK( (concepts::has_metadata<DMcMember>)       &&
-                (!concepts::has_metadata_type<DMcMember>) &&
+    D_MC_CHECK( (concepts::has_metadata<DMcMember>)        &&
+                (!concepts::has_metadata_type<DMcMember>)  &&
                 (!concepts::has_metadata_container_type<DMcMember>) );
-    D_MC_CHECK( (concepts::has_metadata_type<DMctNested>) &&
-                (!concepts::has_metadata<DMctNested>)     &&
+    D_MC_CHECK( (concepts::has_metadata_type<DMctNested>)  &&
+                (!concepts::has_metadata<DMctNested>)      &&
                 (!concepts::has_metadata_container_type<DMctNested>) );
-    D_MC_CHECK( (concepts::has_metadata_container_type<DMccMethod>) &&
-                (!concepts::has_metadata<DMccMethod>)               &&
+    D_MC_CHECK( (concepts::has_metadata_container_type<DMccMethod>)  &&
+                (!concepts::has_metadata<DMccMethod>)                &&
                 (!concepts::has_metadata_type<DMccMethod>) );
 
     // all three at once, for a conforming type
-    D_MC_CHECK( (concepts::has_metadata<DMcAllNames>)      &&
-                (concepts::has_metadata_type<DMcAllNames>) &&
+    D_MC_CHECK( (concepts::has_metadata<DMcAllNames>)       &&
+                (concepts::has_metadata_type<DMcAllNames>)  &&
                 (concepts::has_metadata_container_type<DMcAllNames>) );
 
     return true;

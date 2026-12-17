@@ -321,7 +321,7 @@ TABLE OF CONTENTS
     // D_CFG_ENV_USING_CASSANDRA was not enabled the sentinel is 0 and we
     // skip cleanly (no reference to CASS_VERSION_MAJOR).
     #if ( (D_ENV_CASSANDRA_HEADER_INCLUDED) &&                                 \
-          (defined(CASS_VERSION_MAJOR)) )
+          defined(CASS_VERSION_MAJOR) )
         #define D_ENV_CASS_DRIVER_DETECTED    1
         #define D_ENV_CASS_DRIVER_MAJOR       CASS_VERSION_MAJOR
         #define D_ENV_CASS_DRIVER_MINOR       CASS_VERSION_MINOR
@@ -1018,8 +1018,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if UDTs, tuples, and frozen collections
     // are all available (Cassandra 2.1+).
     #define D_ENV_CASS_HAS_ADVANCED_TYPES                                      \
-        ( (D_ENV_CASS_HAS_UDT)    &&                                           \
-          (D_ENV_CASS_HAS_TUPLES) &&                                           \
+        ( (D_ENV_CASS_HAS_UDT)     &&                                          \
+          (D_ENV_CASS_HAS_TUPLES)  &&                                          \
           (D_ENV_CASS_HAS_FROZEN_COLLECTIONS) )
 
     // 16.1.2
@@ -1043,8 +1043,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if RBAC, SSL, and audit logging are all
     // available.
     #define D_ENV_CASS_HAS_MODERN_SECURITY                                     \
-        ( (D_ENV_CASS_HAS_RBAC) &&                                             \
-          (D_ENV_CASS_HAS_SSL)  &&                                             \
+        ( (D_ENV_CASS_HAS_RBAC)  &&                                            \
+          (D_ENV_CASS_HAS_SSL)   &&                                            \
           (D_ENV_CASS_HAS_AUDIT_LOG) )
 
     // 16.1.5
@@ -1061,10 +1061,10 @@ TABLE OF CONTENTS
     // feature set (roughly Cassandra 5.0+ with modern indexing, user
     // logic, change data capture, virtual tables, and modern security).
     #define D_ENV_CASS_IS_FULLY_MODERN                                         \
-        ( (D_ENV_CASS_HAS_MODERN_INDEXING) &&                                  \
-          (D_ENV_CASS_HAS_USER_LOGIC)      &&                                  \
-          (D_ENV_CASS_HAS_CDC)             &&                                  \
-          (D_ENV_CASS_HAS_VIRTUAL_TABLES)  &&                                  \
+        ( (D_ENV_CASS_HAS_MODERN_INDEXING)  &&                                 \
+          (D_ENV_CASS_HAS_USER_LOGIC)       &&                                 \
+          (D_ENV_CASS_HAS_CDC)              &&                                 \
+          (D_ENV_CASS_HAS_VIRTUAL_TABLES)   &&                                 \
           (D_ENV_CASS_HAS_MODERN_SECURITY) )
 
 

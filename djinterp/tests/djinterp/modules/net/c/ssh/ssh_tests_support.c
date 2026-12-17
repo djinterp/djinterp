@@ -30,9 +30,9 @@ d_tests_ssh_fixture_open(
     d_tests_ssh_toy_init(&_fixture->toy);
 
     return ( (d_tests_ssh_toy_connect(&_fixture->toy,
-                                      &_fixture->session))        &&
+                                      &_fixture->session))         &&
              (d_ssh_channel_open(&_fixture->session,
-                                 &_fixture->channel) == D_SSH_OK) &&
+                                 &_fixture->channel) == D_SSH_OK)  &&
              (d_ssh_channel_exec(&_fixture->channel,
                                  "cat") == D_SSH_OK) );
 }

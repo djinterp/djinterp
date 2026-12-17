@@ -1510,8 +1510,8 @@ d_internal_ordinal_abbrev_i64_raw(
 
     for (unsigned i = digits; i-- > 0u;)
     {
-        if ( (_flags & D_NTS_FR_FLAG_COMMAS) &&
-             (i != (digits - 1u))          &&
+        if ( (_flags & D_NTS_FR_FLAG_COMMAS)  &&
+             (i != (digits - 1u))             &&
              (((i + 1u) % 3u) == 0u) )
         {
             d_internal_put_char(_dst,

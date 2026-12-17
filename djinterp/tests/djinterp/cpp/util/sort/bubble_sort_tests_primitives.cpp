@@ -97,8 +97,8 @@ tests_bubble_sort_pass_reports_last_exchange()
     result.check(bubble_pass_ints(data,
                                   1,
                                   3) == 2);
-    result.check( (data[0] == 1) &&
-                  (data[1] == 2) &&
+    result.check( (data[0] == 1)  &&
+                  (data[1] == 2)  &&
                   (data[2] == 3) );
 
     //   Ordered now, so a second pass exchanges nothing and returns 0 - the
@@ -182,8 +182,8 @@ tests_bubble_sort_pass_degenerate_runs()
                                   2,
                                   4) == 3);
     result.check(data[0] == 9);
-    result.check( (data[1] == 2) &&
-                  (data[2] == 1) &&
+    result.check( (data[1] == 2)  &&
+                  (data[2] == 1)  &&
                   (data[3] == 3) );
     result.check(data[4] == 0);
 

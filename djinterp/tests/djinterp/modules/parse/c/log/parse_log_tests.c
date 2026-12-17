@@ -23,8 +23,8 @@
 //   constant: 1 where the lines the tests expect can be written: the log's
 // codes carry their names and templates, and diagnostics their facts and
 // text.
-#if ( (D_INTERNAL_PARSE_DIAG_TEXT == 1)  &&                                   \
-      (D_INTERNAL_PARSE_DIAG_FACTS == 1) &&                                   \
+#if ( (D_INTERNAL_PARSE_DIAG_TEXT == 1)   &&                                  \
+      (D_INTERNAL_PARSE_DIAG_FACTS == 1)  &&                                  \
       D_CFG_PARSE_LOG_CODES )
     #define D_TESTS_PARSE_LOG_LINES  1
 #else
@@ -986,8 +986,8 @@ d_tests_parse_log_json_case(
                          _case->code);
 
     // the log reset, and the code known with its words
-    if ( (!d_tests_parse_log_reset()) ||
-         (!code)                      ||
+    if ( (!d_tests_parse_log_reset())  ||
+         (!code)                       ||
          (!code->text) )
     {
         return false;
@@ -1023,9 +1023,9 @@ d_tests_parse_log_json_case(
     // the body the log wrote must be the message the sink holds
     if ( (d_parse_diag_report(&sink,
                               &report,
-                              1u) != 0)          ||
+                              1u) != 0)           ||
          (!d_tests_parse_log_body(body,
-                                  sizeof(body))) ||
+                                  sizeof(body)))  ||
          (strcmp(body,
                  d_parse_diag_message(&sink,
                                       &items[0])) != 0) )

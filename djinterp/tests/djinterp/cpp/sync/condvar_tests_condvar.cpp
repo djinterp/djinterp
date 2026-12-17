@@ -45,8 +45,8 @@ tests_condvar_is_default_constructible
 bool tests_condvar_is_default_constructible()
 {
     D_CONSTEXPR bool constructible =
-        ( std::is_default_constructible<null_cv>::value      &&
-          std::is_default_constructible<exclusive_cv>::value &&
+        ( std::is_default_constructible<null_cv>::value       &&
+          std::is_default_constructible<exclusive_cv>::value  &&
           std::is_default_constructible<timed_cv>::value );
 
     static_assert(constructible,
@@ -74,11 +74,11 @@ tests_condvar_is_not_copyable
 bool tests_condvar_is_not_copyable()
 {
     D_CONSTEXPR bool no_copy =
-        ( !std::is_copy_constructible<null_cv>::value      &&
-          !std::is_copy_assignable<null_cv>::value         &&
-          !std::is_copy_constructible<exclusive_cv>::value &&
-          !std::is_copy_assignable<exclusive_cv>::value    &&
-          !std::is_copy_constructible<timed_cv>::value     &&
+        ( !std::is_copy_constructible<null_cv>::value       &&
+          !std::is_copy_assignable<null_cv>::value          &&
+          !std::is_copy_constructible<exclusive_cv>::value  &&
+          !std::is_copy_assignable<exclusive_cv>::value     &&
+          !std::is_copy_constructible<timed_cv>::value      &&
           !std::is_copy_assignable<timed_cv>::value );
 
     static_assert(no_copy, "a DPortableCondvar must not be copyable");
@@ -102,9 +102,9 @@ tests_condvar_is_not_movable
 bool tests_condvar_is_not_movable()
 {
     D_CONSTEXPR bool no_move =
-        ( !std::is_move_constructible<null_cv>::value      &&
-          !std::is_move_assignable<null_cv>::value         &&
-          !std::is_move_constructible<exclusive_cv>::value &&
+        ( !std::is_move_constructible<null_cv>::value       &&
+          !std::is_move_assignable<null_cv>::value          &&
+          !std::is_move_constructible<exclusive_cv>::value  &&
           !std::is_move_assignable<exclusive_cv>::value );
 
     // ...even though the no-op condvar it wraps IS movable
@@ -128,7 +128,7 @@ bool tests_condvar_exposes_its_condvar_type()
 {
     D_CONSTEXPR bool agrees_with_the_selector =
         ( std::is_same<null_cv::condvar_type,
-                       internal::condvar_selector<DNoOpMutex>::type>::value &&
+                       internal::condvar_selector<DNoOpMutex>::type>::value  &&
           std::is_same<exclusive_cv::condvar_type,
                        internal::condvar_selector<std::mutex>::type>::value  &&
           std::is_same<timed_cv::condvar_type,
@@ -158,11 +158,11 @@ bool tests_condvar_notify_is_noexcept()
     timed_cv     timed;
 
     D_CONSTEXPR bool all_noexcept =
-        ( noexcept(std::declval<null_cv&>().notify_one())      &&
-          noexcept(std::declval<null_cv&>().notify_all())      &&
-          noexcept(std::declval<exclusive_cv&>().notify_one()) &&
-          noexcept(std::declval<exclusive_cv&>().notify_all()) &&
-          noexcept(std::declval<timed_cv&>().notify_one())     &&
+        ( noexcept(std::declval<null_cv&>().notify_one())       &&
+          noexcept(std::declval<null_cv&>().notify_all())       &&
+          noexcept(std::declval<exclusive_cv&>().notify_one())  &&
+          noexcept(std::declval<exclusive_cv&>().notify_all())  &&
+          noexcept(std::declval<timed_cv&>().notify_one())      &&
           noexcept(std::declval<timed_cv&>().notify_all()) );
 
     static_assert(all_noexcept,
@@ -238,8 +238,8 @@ tests_condvar_costs_exactly_its_condvar
 bool tests_condvar_costs_exactly_its_condvar()
 {
     const bool exact =
-        ( (sizeof(null_cv) == sizeof(null_cv::condvar_type))           &&
-          (sizeof(exclusive_cv) == sizeof(exclusive_cv::condvar_type)) &&
+        ( (sizeof(null_cv) == sizeof(null_cv::condvar_type))            &&
+          (sizeof(exclusive_cv) == sizeof(exclusive_cv::condvar_type))  &&
           (sizeof(timed_cv) == sizeof(timed_cv::condvar_type)) );
 
     const bool the_null_one_is_a_byte = (sizeof(null_cv) == 1);
@@ -257,10 +257,10 @@ tests_condvar_has_no_vtable
 bool tests_condvar_has_no_vtable()
 {
     D_CONSTEXPR bool plain =
-        ( !std::is_polymorphic<null_cv>::value             &&
-          !std::is_polymorphic<exclusive_cv>::value        &&
-          !std::is_polymorphic<timed_cv>::value            &&
-          !std::has_virtual_destructor<exclusive_cv>::value &&
+        ( !std::is_polymorphic<null_cv>::value               &&
+          !std::is_polymorphic<exclusive_cv>::value          &&
+          !std::is_polymorphic<timed_cv>::value              &&
+          !std::has_virtual_destructor<exclusive_cv>::value  &&
           !std::is_abstract<exclusive_cv>::value );
 
     static_assert(plain, "a DPortableCondvar must have no vtable");
@@ -328,8 +328,8 @@ bool tests_condvar_instances_are_independent()
     b.rescue();
     waiter.join();
 
-    return ( reached_the_wait &&
-             still_waiting    &&
+    return ( reached_the_wait  &&
+             still_waiting     &&
              woke );
 }
 

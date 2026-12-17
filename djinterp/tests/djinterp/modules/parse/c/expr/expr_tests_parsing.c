@@ -127,19 +127,19 @@ d_tests_expr_code_table(void)
                               CLASSES[k]) == 0) );
         }
 
-        graded = ( (graded) &&
-                   (known)  &&
+        graded = ( (graded)  &&
+                   (known)   &&
                    (strcmp(row->grade,
                            "REJECTED") == 0) );
         facts  = ( (facts) &&
                    (d_tests_expr_template_holds(row)) );
     }
 
-    named = ( (named)                              &&
+    named = ( (named)                               &&
               (strcmp(D_TESTS_EXPR_CODE_ROWS[D_PARSE_EXPR_DIAG_MISMATCHED].name,
-                      "mismatched") == 0)          &&
+                      "mismatched") == 0)           &&
               (strcmp(D_TESTS_EXPR_CODE_ROWS[D_PARSE_EXPR_DIAG_REFUSED].cls,
-                      "CONSTRAINT_VIOLATED") == 0) &&
+                      "CONSTRAINT_VIOLATED") == 0)  &&
               (strcmp(D_TESTS_EXPR_CODE_ROWS[D_PARSE_EXPR_DIAG_REFUSED].facts,
                       "()") == 0) );
 
@@ -227,11 +227,11 @@ d_tests_expr_stop(void)
                                               run.result.root,
                                               &b);
         const bool  held =
-            ( (run.status == STOPS[i].status)              &&
+            ( (run.status == STOPS[i].status)               &&
               ( (run.status != D_PARSE_EXPR_OK) ||
                 (strcmp(got,
-                        STOPS[i].term) == 0) )             &&
-              (run.result.next.cls == STOPS[i].next_class) &&
+                        STOPS[i].term) == 0) )              &&
+              (run.result.next.cls == STOPS[i].next_class)  &&
               (run.result.next.offset == STOPS[i].next_offset) );
 
         // a case that did not stop as expected says how it read
@@ -262,9 +262,9 @@ d_tests_expr_stop(void)
                                  "a + b ; c",
                                  D_TESTS_EXPR_LEX_DAWK);
         ok = d_tests_expr_expect(
-                 ( (ok)                                              &&
-                   (run.status == D_PARSE_EXPR_ERROR)                &&
-                   (run.result.code == D_PARSE_EXPR_DIAG_UNEXPECTED) &&
+                 ( (ok)                                               &&
+                   (run.status == D_PARSE_EXPR_ERROR)                 &&
+                   (run.result.code == D_PARSE_EXPR_DIAG_UNEXPECTED)  &&
                    (run.result.next.cls == D_PARSE_EXPR_CLASS_END) ),
                  "without the option the parse reads to the end",
                  __LINE__);
@@ -321,12 +321,12 @@ d_tests_expr_subparse_one(
                                           run.result.root,
                                           &b);
     const bool  held =
-        ( (run.status == _case->status)                              &&
+        ( (run.status == _case->status)                  &&
           ( (run.status != D_PARSE_EXPR_OK) ||
             ( (strcmp(got,
                       _case->term) == 0) &&
-              (d_parse_expr_term_verify(&run.term)) ) )              &&
-          (run.result.next.cls == _case->next_class)                 &&
+              (d_parse_expr_term_verify(&run.term)) ) )  &&
+          (run.result.next.cls == _case->next_class)     &&
           (run.result.next.offset == _case->next_offset) );
 
     // a case that did not read as expected says how it read
@@ -466,21 +466,21 @@ d_tests_expr_subparse(void)
         group.hole_mode = 3u;
         d_parse_expr_signature_init_heap(&bad);
         ok = d_tests_expr_expect(
-                 ( (ok)                                 &&
+                 ( (ok)                                  &&
                    (d_parse_expr_define_atom(&bad,
                                              C_NAME,
-                                             0u))       &&
+                                             0u))        &&
                    (d_parse_expr_define_mixfix(&bad,
                                                O_GROUP,
                                                0,
                                                0u,
                                                D_PARSE_EXPR_OP_TRANSPARENT,
-                                               &group)) &&
+                                               &group))  &&
                    (d_parse_expr_define_token(&bad,
                                               C_LP,
                                               D_PARSE_EXPR_OPERAND,
                                               O_GROUP,
-                                              0u))      &&
+                                              0u))       &&
                    (!d_parse_expr_signature_seal(&bad,
                                                  NULL)) ),
                  "a hole mode of two bits is refused",
@@ -498,18 +498,18 @@ d_tests_expr_subparse(void)
                sizeof(run));
         d_parse_expr_signature_init_heap(&q);
         ok = d_tests_expr_expect(
-                 ( (ok)                                                  &&
+                 ( (ok)                                                   &&
                    (d_parse_expr_define_atom(&q,
                                              C_NAME,
-                                             0u))                        &&
+                                             0u))                         &&
                    (d_tests_expr_dawk_custom(&q,
                                              C_QMARK,
                                              D_PARSE_EXPR_OPERAND,
                                              0u,
                                              0u,
-                                             d_tests_expr_sub_declines)) &&
+                                             d_tests_expr_sub_declines))  &&
                    (d_parse_expr_signature_seal(&q,
-                                                NULL))                   &&
+                                                NULL))                    &&
                    (d_tests_expr_parse(&run,
                                        &q,
                                        "? a",
@@ -665,24 +665,24 @@ d_tests_expr_hooks(void)
         raw.custom     = d_tests_expr_raw;
         raw.custom_ctx = (declines) ? &m : NULL;
         d_parse_expr_signature_init_heap(&s);
-        ok = ( (ok)                             &&
-               (count == 3)                     &&
+        ok = ( (ok)                              &&
+               (count == 3)                      &&
                (d_parse_expr_define_atom(&s,
                                          C_NAME,
-                                         0u))   &&
+                                         0u))    &&
                (d_parse_expr_define_role(&s,
-                                         &raw)) &&
+                                         &raw))  &&
                (d_parse_expr_define_op(&s,
                                        O_CONCAT,
                                        D_PARSE_EXPR_FORM_INFIX,
                                        90,
                                        D_PARSE_EXPR_ASSOC_LEFT,
                                        D_PARSE_EXPR_OP_FLATTEN,
-                                       ""))     &&
+                                       ""))      &&
                (d_parse_expr_juxtapose(&s,
                                        O_CONCAT,
                                        NULL,
-                                       NULL))   &&
+                                       NULL))    &&
                (d_parse_expr_signature_seal(&s,
                                             NULL)) );
         d_parse_expr_source_array(&m.inner,
@@ -702,13 +702,13 @@ d_tests_expr_hooks(void)
         ok = d_tests_expr_expect(
                  ( (ok) &&
                    (( (declines)
-                      ? ( (run.status == D_PARSE_EXPR_FATAL)              &&
-                          (run.result.domain == D_PARSE_DIAG_DOMAIN_CORE) &&
+                      ? ( (run.status == D_PARSE_EXPR_FATAL)               &&
+                          (run.result.domain == D_PARSE_DIAG_DOMAIN_CORE)  &&
                           (run.result.code == D_PARSE_DIAG_BAD_ARGUMENT) )
-                      : ( (run.status == D_PARSE_EXPR_OK) &&
-                          (m.count >= 3u)                 &&
-                          (m.modes[0] == 1u)              &&
-                          (m.modes[1] == 4u)              &&
+                      : ( (run.status == D_PARSE_EXPR_OK)  &&
+                          (m.count >= 3u)                  &&
+                          (m.modes[0] == 1u)               &&
+                          (m.modes[1] == 4u)               &&
                           (m.modes[2] == 1u) ) )) ),
                  (declines) ? "a token left in another mode stops the parse"
                             : "a hook reads in its own mode",
@@ -783,8 +783,8 @@ d_tests_expr_message_of(
         _expected = "";
     }
 
-    const bool held = ( (run.status == D_PARSE_EXPR_ERROR) &&
-                        (got)                              &&
+    const bool held = ( (run.status == D_PARSE_EXPR_ERROR)  &&
+                        (got)                               &&
                         (strcmp(got,
                                 _expected) == 0) );
 
@@ -959,10 +959,10 @@ d_tests_expr_diagnostics(void)
 
     const struct dj_parse_diagnostic* note = &run.items[1];
     const bool                        noted =
-        ( (run.sink.count == 2u)                                    &&
-          (note->severity == D_PARSE_SEVERITY_NOTE)                 &&
-          ((note->flags & D_PARSE_DIAG_FLAG_CONTINUATION) != 0u)    &&
-          (note->span.offset == 6u)                                 &&
+        ( (run.sink.count == 2u)                                  &&
+          (note->severity == D_PARSE_SEVERITY_NOTE)               &&
+          ((note->flags & D_PARSE_DIAG_FLAG_CONTINUATION) != 0u)  &&
+          (note->span.offset == 6u)                               &&
           (note->code == run.items[0].code) );
 
     ok = d_tests_expr_expect(( (ok) &&
@@ -979,10 +979,10 @@ d_tests_expr_diagnostics(void)
                              "a < b == c",
                              0u);
     ok = d_tests_expr_expect(
-             ( (ok)                                                     &&
-               (run.sink.count == 2u)                                   &&
-               (run.items[1].span.offset == 2u)                         &&
-               (run.items[1].code == D_PARSE_EXPR_DIAG_NON_ASSOCIATIVE) &&
+             ( (ok)                                                      &&
+               (run.sink.count == 2u)                                    &&
+               (run.items[1].span.offset == 2u)                          &&
+               (run.items[1].code == D_PARSE_EXPR_DIAG_NON_ASSOCIATIVE)  &&
                (strcmp(d_parse_diag_message(&run.sink,
                                             &run.items[0]),
                        (D_INTERNAL_PARSE_DIAG_TEXT == 1)
@@ -1073,9 +1073,9 @@ d_tests_expr_limits(void)
                              0u);
 
     const bool refused =
-        ( (run.status == D_PARSE_EXPR_ERROR)              &&
-          (run.result.domain == D_PARSE_DIAG_DOMAIN_USER) &&
-          (run.result.code == 7u)                         &&
+        ( (run.status == D_PARSE_EXPR_ERROR)               &&
+          (run.result.domain == D_PARSE_DIAG_DOMAIN_USER)  &&
+          (run.result.code == 7u)                          &&
           (run.result.span.offset == 4u) );
 
     ok = d_tests_expr_expect(( (ok) &&
@@ -1113,8 +1113,8 @@ d_tests_expr_limits(void)
                              0u);
 
     const bool stopped_at =
-        ( (run.status == D_PARSE_EXPR_FATAL)              &&
-          (run.result.code == D_PARSE_EXPR_DIAG_TOO_DEEP) &&
+        ( (run.status == D_PARSE_EXPR_FATAL)               &&
+          (run.result.code == D_PARSE_EXPR_DIAG_TOO_DEEP)  &&
           (run.result.span.offset == 10u) );
 
     ok = d_tests_expr_expect(( (ok) &&
@@ -1175,8 +1175,8 @@ d_tests_expr_limits(void)
                              &s,
                              "* * * * 1",
                              0u);
-    ok = d_tests_expr_expect(( (ok)                      &&
-                               (run.result.errors == 2u) &&
+    ok = d_tests_expr_expect(( (ok)                       &&
+                               (run.result.errors == 2u)  &&
                                (run.result.root == D_PARSE_EXPR_NO_NODE) ),
                              "the allowance of errors stops the parse",
                              __LINE__);
@@ -1210,10 +1210,10 @@ d_tests_expr_limits(void)
                              &fixed,
                              NULL,
                              &result);
-    ok = d_tests_expr_expect(( (ok)                                        &&
-                               (result.status == D_PARSE_EXPR_FATAL)       &&
-                               (result.domain == D_PARSE_DIAG_DOMAIN_CORE) &&
-                               (result.code == D_PARSE_DIAG_CAPACITY)      &&
+    ok = d_tests_expr_expect(( (ok)                                         &&
+                               (result.status == D_PARSE_EXPR_FATAL)        &&
+                               (result.domain == D_PARSE_DIAG_DOMAIN_CORE)  &&
+                               (result.code == D_PARSE_DIAG_CAPACITY)       &&
                                (result.diag_index == 0xFFFFFFFFu) ),
                              "a full term is capacity, no sink needed",
                              __LINE__);

@@ -65,8 +65,8 @@ d_tests_byte_array_default(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "byte_array_default_elements",
-                  ( (arr1[1] == 0x10) &&
-                    (arr1[2] == 0x20) &&
+                  ( (arr1[1] == 0x10)  &&
+                    (arr1[2] == 0x20)  &&
                     (arr1[3] == 0x30) ),
                   "D_BYTE_ARRAY elements should follow count byte");
 
@@ -74,9 +74,9 @@ d_tests_byte_array_default(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "byte_array_default_two",
-                  ( (sizeof(arr2) == 3) &&
-                    (arr2[0] == 2) &&
-                    (arr2[1] == 0xEE) &&
+                  ( (sizeof(arr2) == 3)  &&
+                    (arr2[0] == 2)       &&
+                    (arr2[1] == 0xEE)    &&
                     (arr2[2] == 0xFF) ),
                   "D_BYTE_ARRAY two elements: {count=2, elem=0xEE, elem=0xFF}");
 
@@ -125,8 +125,8 @@ d_tests_byte_array_init(
     // test 2: elements correct
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_init_elements",
-                               ( (arr[1] == 0xAA) &&
-                                 (arr[2] == 0xBB) &&
+                               ( (arr[1] == 0xAA)  &&
+                                 (arr[2] == 0xBB)  &&
                                  (arr[3] == 0xCC) ),
                                "D_BYTE_ARRAY_INIT elements are correct");
 
@@ -140,10 +140,10 @@ d_tests_byte_array_init(
     // test 4: embedded layout correct (0x00, [count=2, 1, 2], 0xFF)
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_init_embedded_values",
-                               ( (combined[0] == 0x00) &&
-                                 (combined[1] == 2) &&
-                                 (combined[2] == 1) &&
-                                 (combined[3] == 2) &&
+                               ( (combined[0] == 0x00)  &&
+                                 (combined[1] == 2)     &&
+                                 (combined[2] == 1)     &&
+                                 (combined[3] == 2)     &&
                                  (combined[4] == 0xFF) ),
                                "D_BYTE_ARRAY_INIT embedded values correct");
 
@@ -227,9 +227,9 @@ d_tests_byte_array_1_x(
     // first 4-byte element: 0x12345678 -> {0x78, 0x56, 0x34, 0x12}
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_1_4_element",
-                               ( (arr1_4[1] == 0x78) &&
-                                 (arr1_4[2] == 0x56) &&
-                                 (arr1_4[3] == 0x34) &&
+                               ( (arr1_4[1] == 0x78)  &&
+                                 (arr1_4[2] == 0x56)  &&
+                                 (arr1_4[3] == 0x34)  &&
                                  (arr1_4[4] == 0x12) ),
                                "D_BYTE_ARRAY_1_4 element little-endian");
 
@@ -297,8 +297,8 @@ d_tests_byte_array_2_x(
     // elements follow
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_2_1_elements",
-                               ( (arr2_1[2] == 0xAA) &&
-                                 (arr2_1[3] == 0xBB) &&
+                               ( (arr2_1[2] == 0xAA)  &&
+                                 (arr2_1[3] == 0xBB)  &&
                                  (arr2_1[4] == 0xCC) ),
                                "D_BYTE_ARRAY_2_1 elements correct");
 
@@ -335,9 +335,9 @@ d_tests_byte_array_2_x(
     // first element: 0xDEADBEEF -> {0xEF, 0xBE, 0xAD, 0xDE}
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_2_4_element",
-                               ( (arr2_4[2] == 0xEF) &&
-                                 (arr2_4[3] == 0xBE) &&
-                                 (arr2_4[4] == 0xAD) &&
+                               ( (arr2_4[2] == 0xEF)  &&
+                                 (arr2_4[3] == 0xBE)  &&
+                                 (arr2_4[4] == 0xAD)  &&
                                  (arr2_4[5] == 0xDE) ),
                                "D_BYTE_ARRAY_2_4 element little-endian");
 
@@ -379,9 +379,9 @@ d_tests_byte_array_4_x(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "byte_array_4_1_count",
-                  ( (arr4_1[0] == 0x02) &&
-                    (arr4_1[1] == 0x00) &&
-                    (arr4_1[2] == 0x00) &&
+                  ( (arr4_1[0] == 0x02)  &&
+                    (arr4_1[1] == 0x00)  &&
+                    (arr4_1[2] == 0x00)  &&
                     (arr4_1[3] == 0x00) ),
                   "D_BYTE_ARRAY_4_1 count as 4-byte little-endian");
 
@@ -403,27 +403,27 @@ d_tests_byte_array_4_x(
     // count = 2 as 4-byte
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_4_4_count",
-                               ( (arr4_4[0] == 0x02) &&
-                                 (arr4_4[1] == 0x00) &&
-                                 (arr4_4[2] == 0x00) &&
+                               ( (arr4_4[0] == 0x02)  &&
+                                 (arr4_4[1] == 0x00)  &&
+                                 (arr4_4[2] == 0x00)  &&
                                  (arr4_4[3] == 0x00) ),
                                "D_BYTE_ARRAY_4_4 count correct");
 
     // first element: 0x12345678 at offset 4
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_4_4_elem0",
-                               ( (arr4_4[4] == 0x78) &&
-                                 (arr4_4[5] == 0x56) &&
-                                 (arr4_4[6] == 0x34) &&
+                               ( (arr4_4[4] == 0x78)  &&
+                                 (arr4_4[5] == 0x56)  &&
+                                 (arr4_4[6] == 0x34)  &&
                                  (arr4_4[7] == 0x12) ),
                                "D_BYTE_ARRAY_4_4 first element correct");
 
     // second element: 0xDEADBEEF at offset 8
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_4_4_elem1",
-                               ( (arr4_4[8] == 0xEF) &&
-                                 (arr4_4[9] == 0xBE) &&
-                                 (arr4_4[10] == 0xAD) &&
+                               ( (arr4_4[8] == 0xEF)   &&
+                                 (arr4_4[9] == 0xBE)   &&
+                                 (arr4_4[10] == 0xAD)  &&
                                  (arr4_4[11] == 0xDE) ),
                                "D_BYTE_ARRAY_4_4 second element correct");
 
@@ -470,8 +470,8 @@ d_tests_byte_array_8_x(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "byte_array_8_1_count",
-                  ( (arr8_1[0] == 0x02) &&
-                    (arr8_1[1] == 0x00) &&
+                  ( (arr8_1[0] == 0x02)  &&
+                    (arr8_1[1] == 0x00)  &&
                     (arr8_1[7] == 0x00) ),
                   "D_BYTE_ARRAY_8_1 count as 8-byte little-endian");
 
@@ -573,16 +573,16 @@ d_tests_byte_array_custom(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_custom_4_1_count",
-                               ( (arr_c3[0] == 0x03) &&
-                                 (arr_c3[1] == 0x00) &&
-                                 (arr_c3[2] == 0x00) &&
+                               ( (arr_c3[0] == 0x03)  &&
+                                 (arr_c3[1] == 0x00)  &&
+                                 (arr_c3[2] == 0x00)  &&
                                  (arr_c3[3] == 0x00) ),
                                "D_BYTE_ARRAY_CUSTOM(4, 1) count as 4-byte");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_custom_4_1_elements",
-                               ( (arr_c3[4] == 0xAA) &&
-                                 (arr_c3[5] == 0xBB) &&
+                               ( (arr_c3[4] == 0xAA)  &&
+                                 (arr_c3[5] == 0xBB)  &&
                                  (arr_c3[6] == 0xCC) ),
                                "D_BYTE_ARRAY_CUSTOM(4, 1) elements correct");
 

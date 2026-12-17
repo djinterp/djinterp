@@ -137,9 +137,9 @@ bool d_tests_parse_charset_membership(void)
         return false;
     }
 
-    return ( (!negated.test('\n'))       &&
-             (negated.test('x'))         &&
-             (negated.count() == 255u)   );
+    return ( (!negated.test('\n'))      &&
+             (negated.test('x'))        &&
+             (negated.count() == 255u)  );
 }
 
 /*
@@ -226,11 +226,11 @@ bool d_tests_parse_pool_intern(void)
     const re_std::uint32_t other  = fixed.intern("Letter");
 
     // interning is the whole point: one blob, one index, however often asked
-    if ( (first != second)                                  ||
-         (first == other)                                   ||
-         (fixed.size() != 2u)                               ||
-         (std::strcmp(fixed.text(first), "Digit") != 0)     ||
-         (std::strcmp(fixed.text(other), "Letter") != 0)    )
+    if ( (first != second)                                ||
+         (first == other)                                 ||
+         (fixed.size() != 2u)                             ||
+         (std::strcmp(fixed.text(first), "Digit") != 0)   ||
+         (std::strcmp(fixed.text(other), "Letter") != 0)  )
     {
         return false;
     }
@@ -337,12 +337,12 @@ bool build(
 
     _at.halt = _code.emit(P_HALT);
 
-    return ( (_at.digits != D_PARSE_POOL_NONE)   &&
-             (_at.name != D_PARSE_POOL_NONE)     &&
-             (_at.jump == 0)                     &&
-             (_at.halt == 3)                     &&
-             (_code.size() == 4u)                &&
-             (_code.patch(_at.jump, _at.halt))   );
+    return ( (_at.digits != D_PARSE_POOL_NONE)  &&
+             (_at.name != D_PARSE_POOL_NONE)    &&
+             (_at.jump == 0)                    &&
+             (_at.halt == 3)                    &&
+             (_code.size() == 4u)               &&
+             (_code.patch(_at.jump, _at.halt))  );
 }
 
 /*
@@ -363,9 +363,9 @@ bool d_tests_parse_program_build(void)
     DProgram                       code(FAMILY_TOY);
     layout                        at = { 0u, 0u, 0, 0 };
 
-    if ( (!toy_registry(ops))                               ||
-         (!build(code, at))                                 ||
-         (!code.verify(ops, TOY_SHAPES, P_COUNT, &diag))    )
+    if ( (!toy_registry(ops))                             ||
+         (!build(code, at))                               ||
+         (!code.verify(ops, TOY_SHAPES, P_COUNT, &diag))  )
     {
         return false;
     }
@@ -406,20 +406,20 @@ bool d_tests_parse_program_faults(void)
     DProgram                       code(FAMILY_TOY);
     layout                        at = { 0u, 0u, 0, 0 };
 
-    if ( (!toy_registry(ops))       ||
-         (!toy_registry(foreign))   ||
-         (!build(code, at))         ||
+    if ( (!toy_registry(ops))      ||
+         (!toy_registry(foreign))  ||
+         (!build(code, at))        ||
          (!code.patch(at.jump, 99)) )
     {
         return false;
     }
 
     // the branch now leaves the program
-    if ( (code.verify(ops, TOY_SHAPES, P_COUNT, &diag))     ||
-         (code.verified())                                  ||
+    if ( (code.verify(ops, TOY_SHAPES, P_COUNT, &diag))  ||
+         (code.verified())                               ||
          (!diag[0].is(D_PARSE_DIAG_DOMAIN_PROGRAM,
-                      D_PARSE_DIAG_BAD_TARGET))             ||
-         (diag[0].where().offset != 0u)                     )
+                      D_PARSE_DIAG_BAD_TARGET))          ||
+         (diag[0].where().offset != 0u)                  )
     {
         return false;
     }
@@ -427,10 +427,10 @@ bool d_tests_parse_program_faults(void)
     diag.clear();
 
     // repaired, it is still the wrong family's program for this registry
-    return ( (code.patch(at.jump, at.halt))                            &&
-             (!code.verify(foreign, TOY_SHAPES, P_COUNT, &diag))       &&
+    return ( (code.patch(at.jump, at.halt))                       &&
+             (!code.verify(foreign, TOY_SHAPES, P_COUNT, &diag))  &&
              (diag[0].is(D_PARSE_DIAG_DOMAIN_PROGRAM,
-                         D_PARSE_DIAG_FAMILY_MISMATCH))                );
+                         D_PARSE_DIAG_FAMILY_MISMATCH))           );
 }
 
 /*
@@ -505,20 +505,20 @@ bool d_tests_parse_program_transport(void)
 
     const std::size_t needed = code.write(nullptr, 0u);
 
-    if ( (needed == 0u)                                    ||
-         (needed > sizeof(buffer))                         ||
-         (code.write(buffer, sizeof(buffer)) != needed)    ||
-         (!restored.read(buffer, needed, &diag))           )
+    if ( (needed == 0u)                                  ||
+         (needed > sizeof(buffer))                       ||
+         (code.write(buffer, sizeof(buffer)) != needed)  ||
+         (!restored.read(buffer, needed, &diag))         )
     {
         return false;
     }
 
-    return ( (restored.digest() == code.digest())                       &&
-             (restored.space() == FAMILY_TOY)                           &&
-             (restored.size() == code.size())                           &&
-             (!diag.failed())                                           &&
-             (std::strcmp(restored.name_at(at.name), "Number") == 0)    &&
-             (restored.set_at(at.digits) != nullptr)                    );
+    return ( (restored.digest() == code.digest())                     &&
+             (restored.space() == FAMILY_TOY)                         &&
+             (restored.size() == code.size())                         &&
+             (!diag.failed())                                         &&
+             (std::strcmp(restored.name_at(at.name), "Number") == 0)  &&
+             (restored.set_at(at.digits) != nullptr)                  );
 }
 
 /*
@@ -540,10 +540,10 @@ bool d_tests_parse_program_transport_refusal(void)
         garbage[index] = static_cast<unsigned char>(index);
     }
 
-    return ( (!rejected.read(garbage, sizeof(garbage), &diag))      &&
-             (diag.failed())                                        &&
+    return ( (!rejected.read(garbage, sizeof(garbage), &diag))  &&
+             (diag.failed())                                    &&
              (diag[0].is(D_PARSE_DIAG_DOMAIN_PROGRAM,
-                         D_PARSE_DIAG_BAD_FORMAT))                  );
+                         D_PARSE_DIAG_BAD_FORMAT))              );
 }
 #endif  // D_INTERNAL_PARSE_PROGRAM_HEAP && D_INTERNAL_PARSE_PROGRAM_TRANSPORT
 

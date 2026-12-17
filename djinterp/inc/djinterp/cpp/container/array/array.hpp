@@ -404,8 +404,8 @@ public:
 #if D_ENV_CPP_FEATURE_LANG_CONDITIONAL_EXPLICIT
     template<typename... Args,
              typename = typename std::enable_if<
-                 ( !internal::array_is_self_arg<DArray, Args...>::value &&
-                   (sizeof...(Args) <= extent)                         &&
+                 ( !internal::array_is_self_arg<DArray, Args...>::value  &&
+                   (sizeof...(Args) <= extent)                           &&
                    internal::array_args_cast<value_type,
                                              Args...>::value )
              >::type>
@@ -420,8 +420,8 @@ public:
     // before C++20 the one-value case is its own constructor: explicit
     template<typename Arg,
              typename = typename std::enable_if<
-                 ( !internal::array_is_self_arg<DArray, Arg>::value &&
-                   (1 <= extent)                                    &&
+                 ( !internal::array_is_self_arg<DArray, Arg>::value  &&
+                   (1 <= extent)                                     &&
                    internal::array_args_cast<value_type, Arg>::value )
              >::type>
     constexpr explicit
@@ -434,8 +434,8 @@ public:
     // and two or more values, implicit
     template<typename... Args,
              typename = typename std::enable_if<
-                 ( (sizeof...(Args) >= 2)     &&
-                   (sizeof...(Args) <= extent) &&
+                 ( (sizeof...(Args) >= 2)       &&
+                   (sizeof...(Args) <= extent)  &&
                    internal::array_args_cast<value_type,
                                              Args...>::value )
              >::type>

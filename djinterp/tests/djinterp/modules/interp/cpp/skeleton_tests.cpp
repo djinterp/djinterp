@@ -273,8 +273,8 @@ runs_as(
     const DOutcome out  = evaluate(parse_line(_text),
                                    table_of,
                                    _input);
-    const bool     held = ( (out.result == _value)  &&
-                            (out.status == _status) &&
+    const bool     held = ( (out.result == _value)   &&
+                            (out.status == _status)  &&
                             (seen == _seen) );
 
     // it came to something else: said
@@ -406,9 +406,9 @@ d_tests_interp_read_refused()
     for (const auto& each : cases)
     {
         const DScript read    = parse_line(each.text);
-        const bool    refused = ( (!read.ok())             &&
-                                  (!read.errors().empty()) &&
-                                  (read.term() == nullptr) &&
+        const bool    refused = ( (!read.ok())              &&
+                                  (!read.errors().empty())  &&
+                                  (read.term() == nullptr)  &&
                                   (read.sexpr().empty()) );
 
         // read, or refused at another offset
@@ -479,10 +479,10 @@ d_tests_interp_read_logic()
     bool                   held    = reads_as(cases,
                                               sizeof(cases) / sizeof(cases[0]));
 
-    held = ( (D_TEST_EXPECT( (words.ok())                                    &&
-                             (words.sexpr() == line.sexpr())                 &&
+    held = ( (D_TEST_EXPECT( (words.ok())                                     &&
+                             (words.sexpr() == line.sexpr())                  &&
                              (words.sexpr() ==
-                              "and(>(cmd(size), 100), not(==(cmd(x), -2)))") &&
+                              "and(>(cmd(size), 100), not(==(cmd(x), -2)))")  &&
                              (words.tokens()[2].cls ==
                               djinterp::interp::token_number) )) &&
              (held) );
@@ -518,9 +518,9 @@ d_tests_interp_read_argv()
         { "echo", "a;b", "|x", "a b" });
     bool          held  = true;
 
-    held = ( (D_TEST_EXPECT( (words.ok())                     &&
-                             (words.tokens().size() == 8u)    &&
-                             (words.tokens()[3].offset == 8u) &&
+    held = ( (D_TEST_EXPECT( (words.ok())                      &&
+                             (words.tokens().size() == 8u)     &&
+                             (words.tokens()[3].offset == 8u)  &&
                              (words.tokens()[3].length == 4u) )) &&
              (held) );
     held = ( (djinterp::test::check_text("words: the line's term",
@@ -627,14 +627,14 @@ d_tests_interp_values()
     DValue copy  = list;
     DValue moved = std::move(copy);
 
-    held = ( (D_TEST_EXPECT( (copy.kind() == DValue::nothing)                &&
-                             (moved == list)                                 &&
-                             (moved.get() != list.get())                     &&
-                             (d_value_tag(list.get()) == D_VALUE_LIST)       &&
-                             (DValue::of(list.get()) == list)                &&
-                             (DValue::of(nullptr).kind() == DValue::nothing) &&
-                             (list.size() == 2u)                             &&
-                             (fields.size() == 2u)                           &&
+    held = ( (D_TEST_EXPECT( (copy.kind() == DValue::nothing)                 &&
+                             (moved == list)                                  &&
+                             (moved.get() != list.get())                      &&
+                             (d_value_tag(list.get()) == D_VALUE_LIST)        &&
+                             (DValue::of(list.get()) == list)                 &&
+                             (DValue::of(nullptr).kind() == DValue::nothing)  &&
+                             (list.size() == 2u)                              &&
+                             (fields.size() == 2u)                            &&
                              (DValue::of_integer(1).size() == 0u) )) &&
              (held) );
 
@@ -785,8 +785,8 @@ d_tests_interp_run_trouble()
     DOutcome out = evaluate(parse_line("echo x | fail | seen z"),
                             table_of);
 
-    held = ( (D_TEST_EXPECT( (out.status == 2)  &&
-                             (out.offset == 9u) &&
+    held = ( (D_TEST_EXPECT( (out.status == 2)   &&
+                             (out.offset == 9u)  &&
                              (out.length == 4u) )) &&
              (held) );
     held = ( (djinterp::test::check_text("trouble: a stage's",
@@ -795,8 +795,8 @@ d_tests_interp_run_trouble()
              (held) );
     out  = evaluate(parse_line("echo | nosuch a"),
                     table_of);
-    held = ( (D_TEST_EXPECT( (out.status == 2)  &&
-                             (out.offset == 7u) &&
+    held = ( (D_TEST_EXPECT( (out.status == 2)   &&
+                             (out.offset == 7u)  &&
                              (out.length == 8u) )) &&
              (held) );
     held = ( (djinterp::test::check_text("trouble: no such command",
@@ -813,8 +813,8 @@ d_tests_interp_run_trouble()
              (held) );
     out  = evaluate(parse_line("a |"),
                     table_of);
-    held = ( (D_TEST_EXPECT( (out.status == 2)      &&
-                             (!out.message.empty()) &&
+    held = ( (D_TEST_EXPECT( (out.status == 2)       &&
+                             (!out.message.empty())  &&
                              (out.offset == 3u) )) &&
              (held) );
 
@@ -1044,10 +1044,10 @@ d_tests_interp_run_compare()
     const DOutcome  pattern  = evaluate(parse_line("echo x =~ '('"),
                                         table_of);
 
-    held = ( (D_TEST_EXPECT( (order.status == 2)                &&
+    held = ( (D_TEST_EXPECT( (order.status == 2)                 &&
                              (order.message ==
-                              "'<' does not order \"x\" and 3") &&
-                             (order.offset == 9u)               &&
+                              "'<' does not order \"x\" and 3")  &&
+                             (order.offset == 9u)                &&
                              (order.length == 7u) )) &&
              (held) );
     held = ( (D_TEST_EXPECT( (lists.status == 2) &&

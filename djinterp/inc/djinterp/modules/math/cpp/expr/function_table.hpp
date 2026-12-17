@@ -789,8 +789,8 @@ NS_INTERNAL
         static_cast<void>(_context);
 
         // a part past w not 0, or a NaN: no real number
-        if ( (_arguments[1] != Type(0)) ||
-             (_arguments[2] != Type(0)) ||
+        if ( (_arguments[1] != Type(0))  ||
+             (_arguments[2] != Type(0))  ||
              (_arguments[3] != Type(0)) )
         {
             return expr_nan_of<Type>::make();

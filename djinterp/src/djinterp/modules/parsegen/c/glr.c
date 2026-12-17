@@ -757,9 +757,9 @@ d_parsegen_glr_internal_fnode(
             &D_INTERNAL_GLR_FNODE(_glr, found);
 
         // the same symbol, span and value is the same forest node
-        if ( (node->symbol == _symbol) &&
-             (node->start == _start)   &&
-             (node->end == _end)       &&
+        if ( (node->symbol == _symbol)  &&
+             (node->start == _start)    &&
+             (node->end == _end)        &&
              (d_parsegen_glr_internal_same_value(_glr,
                                                  node->value,
                                                  _value)) )
@@ -853,13 +853,13 @@ d_parsegen_glr_internal_family(
             family->family.first_child;
 
         // the same production over the same children is the same family
-        if ( (family->owner == _owner)                        &&
-             (family->family.production == _production)       &&
-             (family->family.child_count == _count)           &&
+        if ( (family->owner == _owner)                   &&
+             (family->family.production == _production)  &&
+             (family->family.child_count == _count)      &&
              ( (_count == 0u) ||
                (memcmp(&D_INTERNAL_GLR_CHILD(_glr, first),
                        _children,
-                       (size_t)_count * 4u) == 0) )           )
+                       (size_t)_count * 4u) == 0) )      )
         {
             return 0;
         }
@@ -1044,9 +1044,9 @@ d_parsegen_glr_internal_schedule(
             &D_INTERNAL_GLR_REDUCTION(_glr, found);
 
         // the same node, production, length and label is the same reduction
-        if ( (r->node == _node)             &&
-             (r->production == _production) &&
-             (r->length == _length)         &&
+        if ( (r->node == _node)              &&
+             (r->production == _production)  &&
+             (r->length == _length)          &&
              (r->label == _label) )
         {
             return 0;
@@ -1409,8 +1409,8 @@ d_parsegen_glr_internal_link(
         return -1;
     }
 
-    if ( (fresh == 1)    &&
-         (_length != 0u) &&
+    if ( (fresh == 1)     &&
+         (_length != 0u)  &&
          (d_parsegen_glr_internal_reductions_of(_glr,
                                                 from,
                                                 0,
@@ -1840,20 +1840,20 @@ d_parsegen_glr_internal_shift_edge(
 
         // a new node has its empty reductions; a new edge, the reductions
         // through it
-        if ( (fresh < 0)                                                  ||
+        if ( (fresh < 0)                                             ||
              ( (made) &&
                (d_parsegen_glr_internal_reductions_of(
                     _glr,
                     to,
                     1,
                     D_INTERNAL_GLR_NONE,
-                    D_INTERNAL_GLR_NONE) != 0) )                          ||
+                    D_INTERNAL_GLR_NONE) != 0) )                     ||
              ( (fresh == 1) &&
                (d_parsegen_glr_internal_reductions_of(_glr,
                                                       to,
                                                       0,
                                                       _node,
-                                                      leaf) != 0) )       )
+                                                      leaf) != 0) )  )
         {
             return -1;
         }
@@ -2151,10 +2151,10 @@ d_parsegen_glr_internal_lookahead(
                            n,
                            (uint32_t)sizeof(struct dj_parsegen_termset));
 
-    if ( (!best)             ||
-         (!reached)          ||
-         (!bits)             ||
-         (!_glr->skip_index) ||
+    if ( (!best)              ||
+         (!reached)           ||
+         (!bits)              ||
+         (!_glr->skip_index)  ||
          (!_glr->lookahead) )
     {
         return -1;
@@ -2267,11 +2267,11 @@ d_parsegen_glr_internal_empties(
             }
 
             // the production's symbols, while each is a nullable nonterminal
-            while ( (at < count)                                        &&
+            while ( (at < count)                  &&
                     (t->rhs[t->production_rhs[p] + at] >=
-                     t->terminal_count)                                 &&
+                     t->terminal_count)           &&
                     (t->symbol_flags[t->rhs[t->production_rhs[p] + at]] &
-                     D_PARSEGEN_SYMBOL_NULLABLE)                        )
+                     D_PARSEGEN_SYMBOL_NULLABLE)  )
             {
                 at++;
             }
@@ -2388,9 +2388,9 @@ d_parsegen_glr_internal_accept(
                 // an edge to the start's node gives the top a family; at a
                 // limit, the parse stops
                 if ( ( (D_INTERNAL_GLR_GEDGE(_glr, e).target !=
-                        _glr->start_node[k])                               ||
+                        _glr->start_node[k])  ||
                        (d_parsegen_glr_internal_top(_glr) ==
-                        D_INTERNAL_GLR_NONE)                               ||
+                        D_INTERNAL_GLR_NONE)  ||
                        (d_parsegen_glr_internal_family(
                             _glr,
                             _glr->top,
@@ -2888,8 +2888,8 @@ d_parsegen_glr_internal_seal(
                                                  4u);
     uint32_t                                next   = 0u;
 
-    if ( (!sealed) ||
-         (!items)  ||
+    if ( (!sealed)  ||
+         (!items)   ||
          (!temp) )
     {
         return -1;
@@ -3059,12 +3059,12 @@ d_parsegen_glr_internal_init(
                                                                        inner,
                                                                        4u);
 
-    if ( (!_glr->scratch.data)  ||
-         (!_glr->pointers.data) ||
-         (!_glr->value)         ||
-         (!_glr->head)          ||
-         (!_glr->pending)       ||
-         (!_glr->start_node)    ||
+    if ( (!_glr->scratch.data)   ||
+         (!_glr->pointers.data)  ||
+         (!_glr->value)          ||
+         (!_glr->head)           ||
+         (!_glr->pending)        ||
+         (!_glr->start_node)     ||
          (!_glr->empty_index) )
     {
         return -1;
@@ -3131,11 +3131,11 @@ d_parsegen_glr_internal_run(
         }
 
         if ( (d_parsegen_glr_internal_reduce_all(_glr,
-                                                 position) != 0) ||
+                                                 position) != 0)  ||
              (d_parsegen_glr_internal_accept(_glr,
-                                             position) != 0)     ||
+                                             position) != 0)      ||
              (d_parsegen_glr_internal_shift(_glr,
-                                            position) != 0)      )
+                                            position) != 0)       )
         {
             return -1;
         }
@@ -3304,9 +3304,9 @@ d_parsegen_parse(
     struct dj_parse_diag_sink*              _diag
 )
 {
-    if ( (!_tables)  ||
-         (!_lattice) ||
-         (!_arena)   ||
+    if ( (!_tables)   ||
+         (!_lattice)  ||
+         (!_arena)    ||
          (!_forest) )
     {
         return -1;
@@ -3328,9 +3328,9 @@ d_parsegen_parse(
     _forest->tables  = _tables;
     _forest->lattice = _lattice;
 
-    if ( (_lattice->positions == 0u) ||
+    if ( (_lattice->positions == 0u)  ||
          ( (_lattice->edge_count > 0u) &&
-           (!_lattice->edges) )      ||
+           (!_lattice->edges) )       ||
          (_tables->start_count == 0u) )
     {
         return d_parsegen_glr_internal_bad_input(
@@ -3376,11 +3376,11 @@ d_parsegen_parse_bytes(
     struct dj_parse_diag_sink*              _diag
 )
 {
-    if ( (!_tables)    ||
-         (!_arena)     ||
-         (!_forest)    ||
+    if ( (!_tables)     ||
+         (!_arena)      ||
+         (!_forest)     ||
          ( (_length > 0u) &&
-           (!_bytes) ) ||
+           (!_bytes) )  ||
          (_length >= (size_t)D_PARSEGEN_SKIP) )
     {
         return -1;
@@ -3464,8 +3464,8 @@ d_parsegen_forest_value(
     uint32_t                         _node
 )
 {
-    if ( (!_forest)                  ||
-         (_forest->value_size == 0u) ||
+    if ( (!_forest)                   ||
+         (_forest->value_size == 0u)  ||
          (_node >= _forest->node_count) )
     {
         return NULL;
@@ -3485,8 +3485,8 @@ d_parsegen_forest_child(
     uint32_t                         _index
 )
 {
-    if ( (!_forest)                         ||
-         (_family >= _forest->family_count) ||
+    if ( (!_forest)                          ||
+         (_family >= _forest->family_count)  ||
          (_index >= _forest->families[_family].child_count) )
     {
         return D_PARSEGEN_LR_NONE;
@@ -3529,8 +3529,8 @@ d_parsegen_forest_stack_edge(
     uint32_t*                        _label
 )
 {
-    if ( (!_forest)                            ||
-         (_node >= _forest->stacks.node_count) ||
+    if ( (!_forest)                             ||
+         (_node >= _forest->stacks.node_count)  ||
          (_index >= _forest->stacks.nodes[_node].edge_count) )
     {
         return D_PARSEGEN_LR_NONE;

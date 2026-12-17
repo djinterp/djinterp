@@ -333,11 +333,11 @@ struct mariadb_layer
         int _result
     ) noexcept
     {
-        return ( (_result == 2006) ||
-                 (_result == 2013) ||
-                 (_result == 2055) ||
-                 (_result == 4031) ||
-                 (_result == 1927) ||
+        return ( (_result == 2006)  ||
+                 (_result == 2013)  ||
+                 (_result == 2055)  ||
+                 (_result == 4031)  ||
+                 (_result == 1927)  ||
                  (_result == 1053) );
     }
 
@@ -2779,8 +2779,8 @@ mysql_common_connection<Derived, DbType>::m_supports_modern_sql() const noexcept
                 (m_supports(D_MARIADB_FEATURE_SYSTEM_VERSIONING)) )
             : m_supports(D_MARIADB_FEATURE_LATERAL_DERIVED);
 
-    return ( (own) &&
-             (m_supports(D_MARIADB_FEATURE_WINDOW_FUNCTIONS)) &&
+    return ( (own)                                             &&
+             (m_supports(D_MARIADB_FEATURE_WINDOW_FUNCTIONS))  &&
              (m_supports(D_MARIADB_FEATURE_CTE)) );
 }
 
@@ -3291,10 +3291,10 @@ constexpr bool mysql_does_diagnostics =
 // diagnostics + escape).
 template<typename Type>
 constexpr bool mysql_is_full_connection =
-    ( is_full_vendor<clean_t<Type>>              &&
-      mysql_does_charset<clean_t<Type>>          &&
-      mysql_does_multi_result<clean_t<Type>>     &&
-      mysql_does_diagnostics<clean_t<Type>>      &&
+    ( is_full_vendor<clean_t<Type>>           &&
+      mysql_does_charset<clean_t<Type>>       &&
+      mysql_does_multi_result<clean_t<Type>>  &&
+      mysql_does_diagnostics<clean_t<Type>>   &&
       mysql_can_escape_string<clean_t<Type>> );
 
 

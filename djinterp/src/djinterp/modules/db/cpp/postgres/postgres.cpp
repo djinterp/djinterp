@@ -315,9 +315,9 @@ std::string first_line(
     // the severity: one word, a colon and two spaces, as the server writes
     const std::string::size_type label = line.find(":  ");
 
-    if ( (label != std::string::npos) &&
-         (label > 0u)                 &&
-         (label <= 16u)               &&
+    if ( (label != std::string::npos)  &&
+         (label > 0u)                  &&
+         (label <= 16u)                &&
          (line.find(' ') > label) )
     {
         line.erase(0u, label + 3u);
@@ -412,8 +412,8 @@ bool split_hosts(
         std::string       port;
 
         // an IPv6 address in brackets, or a name or address and a port
-        if ( (!entry.empty()) &&
-             (entry[0] == '[') &&
+        if ( (!entry.empty())   &&
+             (entry[0] == '[')  &&
              (entry.find(']') != std::string::npos) )
         {
             const std::size_t close = entry.find(']');

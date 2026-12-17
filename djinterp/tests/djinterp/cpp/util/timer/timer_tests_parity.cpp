@@ -224,10 +224,10 @@ parity_same(
     const re_std::uint64_t now = parity_now();
 
     return ( (static_cast<re_std::uint64_t>(_pair.cpp.elapsed().count()) ==
-              c_elapsed(_pair))                                          &&
-             (_pair.cpp.running() == d_timer_ns64_running(&_pair.c.base)) &&
+              c_elapsed(_pair))                                            &&
+             (_pair.cpp.running() == d_timer_ns64_running(&_pair.c.base))  &&
              (_pair.cpp.expired() ==
-              d_timer_ns64_limited_expired_at(&_pair.c, now))            &&
+              d_timer_ns64_limited_expired_at(&_pair.c, now))              &&
              ( (!_pair.has_limit) ||
                (static_cast<re_std::uint64_t>(
                     _pair.cpp.remaining().count()) ==
@@ -392,8 +392,8 @@ bool tests_timer_parity_scripts()
                     break;
                 }
 
-                if ( (!agreed) ||
-                     (!parity_same(pairs[0])) ||
+                if ( (!agreed)                 ||
+                     (!parity_same(pairs[0]))  ||
                      (!parity_same(pairs[1])) )
                 {
                     std::printf("    [parity] limit %lld, script %zu, step "

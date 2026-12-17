@@ -225,9 +225,9 @@ d_ftp_internal_unix_mode(
     }
 
     // the only markers
-    if ( (_field.length == 11u)   &&
-         (_field.data[10] != '+') &&
-         (_field.data[10] != '.') &&
+    if ( (_field.length == 11u)    &&
+         (_field.data[10] != '+')  &&
+         (_field.data[10] != '.')  &&
          (_field.data[10] != '@') )
     {
         return false;
@@ -272,8 +272,8 @@ d_internal_read_iso_date(
     const struct dj_pack_text day   = { _token.data + 8u, 2u };
 
     // digits between the dashes
-    if ( (!d_ftp_internal_is_number(year))  ||
-         (!d_ftp_internal_is_number(month)) ||
+    if ( (!d_ftp_internal_is_number(year))   ||
+         (!d_ftp_internal_is_number(month))  ||
          (!d_ftp_internal_is_number(day)) )
     {
         return false;
@@ -318,12 +318,12 @@ d_internal_unix_calendar(
     uint64_t                  day       = 0u;
 
     // a month name, then a day of the month
-    if ( (month == 0u)                              ||
-         (_next.length > 2u)                        ||
+    if ( (month == 0u)                       ||
+         (_next.length > 2u)                 ||
          (!d_ftp_internal_parse_uint(_next.data,
                                      _next.length,
                                      31u,
-                                     &day))         ||
+                                     &day))  ||
          (day == 0u) )
     {
         return false;
@@ -506,8 +506,8 @@ d_internal_unix_fields(
     uint64_t size = 0;
 
     // a device's "major," "minor" pair stands where a size would
-    if ( (end >= 2u)                                             &&
-         (_fields[end - 2u].length > 0u)                         &&
+    if ( (end >= 2u)                      &&
+         (_fields[end - 2u].length > 0u)  &&
          (_fields[end - 2u].data[_fields[end - 2u].length - 1u] ==
           ',') )
     {

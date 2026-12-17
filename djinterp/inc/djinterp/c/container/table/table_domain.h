@@ -536,8 +536,8 @@ d_table_domain_contains2(
     size_t                 _column
 )
 {
-    return ( (_domain.rank == D_TABLE_RANK_TABLE)          &&
-             (_row    < (size_t)_domain.extent[0])         &&
+    return ( (_domain.rank == D_TABLE_RANK_TABLE)   &&
+             (_row    < (size_t)_domain.extent[0])  &&
              (_column < (size_t)_domain.extent[1]) );
 }
 

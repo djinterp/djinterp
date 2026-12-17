@@ -101,7 +101,7 @@ run_iterator_tests
 */
 bool run_iterator_tests()
 {
-    return ( test_iterator_traversal() &&
+    return ( test_iterator_traversal()  &&
              test_iterator_reset()      &&
              test_iterator_empty() );
 }

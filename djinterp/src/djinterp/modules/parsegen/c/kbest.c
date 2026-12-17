@@ -616,8 +616,8 @@ d_parsegen_kbest_init(
     struct dj_arena*                 _arena
 )
 {
-    if ( (!_kbest)  ||
-         (!_forest) ||
+    if ( (!_kbest)   ||
+         (!_forest)  ||
          (!_arena) )
     {
         return -1;
@@ -762,8 +762,8 @@ d_parsegen_kbest_family(
                            _kbest->state
                          : NULL;
 
-    if ( (!kb)                             ||
-         (_node >= kb->forest->node_count) ||
+    if ( (!kb)                              ||
+         (_node >= kb->forest->node_count)  ||
          (_rank >= kb->nodes[_node].found_count) )
     {
         return D_PARSEGEN_LR_NONE;

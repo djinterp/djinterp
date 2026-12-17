@@ -49,10 +49,10 @@ bool tests_state_default_constructs_its_value()
         DCowState<tracked> state;
 
         const bool ready =
-            ( (probe_constructions().load() == 1) &&
-              (probe_copies().load() == 0)        &&
-              (probe_live().load() == 1)          &&
-              (state.read().first == 0)           &&
+            ( (probe_constructions().load() == 1)  &&
+              (probe_copies().load() == 0)         &&
+              (probe_live().load() == 1)           &&
+              (state.read().first == 0)            &&
               (state.version() == 0) );
 
         // check if the state failed to bring a value into being
@@ -87,10 +87,10 @@ bool tests_state_constructs_from_an_lvalue()
     static_assert(is_explicit,
                   "the value constructor must be explicit");
 
-    return ( (probe_copies().load() == 1) &&
-             (probe_moves().load() == 0)  &&
-             (state.read().first == 4)    &&
-             (&state.read() != &source)   &&
+    return ( (probe_copies().load() == 1)  &&
+             (probe_moves().load() == 0)   &&
+             (state.read().first == 4)     &&
+             (&state.read() != &source)    &&
              is_explicit );
 }
 
@@ -107,8 +107,8 @@ bool tests_state_constructs_from_an_rvalue()
 
     DCowState<tracked> state{ tracked(6, 7) };
 
-    return ( (probe_moves().load() == 1)  &&
-             (probe_copies().load() == 0) &&
+    return ( (probe_moves().load() == 1)   &&
+             (probe_copies().load() == 0)  &&
              (state.read().first == 6) );
 }
 
@@ -236,10 +236,10 @@ bool tests_state_declares_the_cow_strategy_tag()
 {
     D_CONSTEXPR bool tagged_cow =
         ( std::is_same<DCowState<int>::concurrency_strategy_tag,
-                       DCowStrategyTag>::value &&
+                       DCowStrategyTag>::value  &&
           std::is_same<
               DCowState<int, DNullLockPolicy>::concurrency_strategy_tag,
-              DCowStrategyTag>::value          &&
+              DCowStrategyTag>::value           &&
           std::is_same<
               DCowState<tracked,
               DExclusiveLockPolicy>::concurrency_strategy_tag,
@@ -247,9 +247,9 @@ bool tests_state_declares_the_cow_strategy_tag()
 
     D_CONSTEXPR bool not_some_other_tag =
         ( !std::is_same<DCowState<int>::concurrency_strategy_tag,
-                        DLockedStrategyTag>::value &&
+                        DLockedStrategyTag>::value  &&
           !std::is_same<DCowState<int>::concurrency_strategy_tag,
-                        DRcuStrategyTag>::value    &&
+                        DRcuStrategyTag>::value     &&
           !std::is_same<DCowState<int>::concurrency_strategy_tag,
                         DNoneStrategyTag>::value );
 
@@ -286,9 +286,9 @@ bool tests_state_read_returns_the_value()
 
     const tracked& value = state.read();
 
-    return ( returns_const_reference &&
-             (value.first == 1)      &&
-             (value.second == 2)     &&
+    return ( returns_const_reference  &&
+             (value.first == 1)       &&
+             (value.second == 2)      &&
              (probe_copies().load() == copies_after_construction) );
 }
 
@@ -316,10 +316,10 @@ bool tests_state_version_starts_at_zero()
 
     static_assert(is_64_bit, "the version must be a uint64");
 
-    return ( (defaulted.version() == 0)   &&
-             (from_value.version() == 0)  &&
-             (from_rvalue.version() == 0) &&
-             is_noexcept                  &&
+    return ( (defaulted.version() == 0)    &&
+             (from_value.version() == 0)   &&
+             (from_rvalue.version() == 0)  &&
+             is_noexcept                   &&
              is_64_bit );
 }
 
@@ -359,8 +359,8 @@ bool tests_state_exposes_its_mutex()
         state.mutex().unlock();
     }
 
-    return ( hands_out_a_mutable_mutex &&
-             is_noexcept               &&
+    return ( hands_out_a_mutable_mutex  &&
+             is_noexcept                &&
              lockable );
 }
 

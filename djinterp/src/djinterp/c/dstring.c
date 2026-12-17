@@ -143,8 +143,8 @@ d_string_internal_splice(
     const uintptr_t at    = (uintptr_t)_bytes;
 
     // a replacement inside the string's own text, by its offset
-    const bool   inside = ( (_string->text != NULL) &&
-                            (at >= first)           &&
+    const bool   inside = ( (_string->text != NULL)  &&
+                            (at >= first)            &&
                             (at <= first + size) );
     const size_t offset = inside ? (size_t)(at - first) : 0;
 
@@ -1496,8 +1496,8 @@ d_string_find_char_from(
 {
     size_t start_pos = 0;
 
-    if ( (!_string)       ||
-         (!_string->text) ||
+    if ( (!_string)        ||
+         (!_string->text)  ||
          (!d_index_convert_safe(_start,
                                 _string->size,
                                 &start_pos)) )
@@ -1953,8 +1953,8 @@ d_string_starts_with(
     const struct dj_string* _prefix
 )
 {
-    return ( (_string) &&
-             (_prefix) &&
+    return ( (_string)  &&
+             (_prefix)  &&
              (_prefix->size <= _string->size) )
         ? (memcmp(_string->text,
                   _prefix->text,
@@ -2903,8 +2903,8 @@ d_string_replace_all_cstr(
     const char*       _new
 )
 {
-    if ( (_string == NULL) ||
-         (_old == NULL)    ||
+    if ( (_string == NULL)  ||
+         (_old == NULL)     ||
          (_new == NULL) )
     {
         return false;
@@ -3629,8 +3629,8 @@ d_string_split(
     struct dj_string***     _tokens
 )
 {
-    if ( (_string == NULL) ||
-         (_delim == NULL)  ||
+    if ( (_string == NULL)  ||
+         (_delim == NULL)   ||
          (_tokens == NULL) )
     {
         return 0;

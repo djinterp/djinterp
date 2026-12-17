@@ -1096,12 +1096,12 @@ d_tests_arg_type_builtin_descriptors(void)
     {
         const struct dj_arg_type* const type = d_arg_type_builtin(builtin);
 
-        described = ( (described)                &&
-                      (type != NULL)             &&
-                      (type->convert != NULL)    &&
-                      (type->format != NULL)     &&
-                      (type->type_size_min == 1) &&
-                      (type->type_size_max == 1) &&
+        described = ( (described)                 &&
+                      (type != NULL)              &&
+                      (type->convert != NULL)     &&
+                      (type->format != NULL)      &&
+                      (type->type_size_min == 1)  &&
+                      (type->type_size_max == 1)  &&
                       (type->expected == 1) );
     }
 
@@ -1116,25 +1116,25 @@ d_tests_arg_type_builtin_descriptors(void)
     const struct dj_arg_type* const text    = d_arg_type_builtin(
                                                   D_ARG_BUILTIN_STRING);
 
-    return ( (described)                                                &&
+    return ( (described)                                    &&
              (strcmp(boolean->name,
-                     "BOOLEAN") == 0)                                   &&
-             (boolean->flags == D_ARG_TYPE_FLAG_BOOL)                   &&
+                     "BOOLEAN") == 0)                       &&
+             (boolean->flags == D_ARG_TYPE_FLAG_BOOL)       &&
              (strcmp(number->name,
-                     "INT") == 0)                                       &&
+                     "INT") == 0)                           &&
              (number->flags == (D_ARG_TYPE_FLAG_INTEGER |
-                                D_ARG_TYPE_FLAG_SIGNED))                &&
-             (number->size == sizeof(int))                              &&
+                                D_ARG_TYPE_FLAG_SIGNED))    &&
+             (number->size == sizeof(int))                  &&
              (strcmp(count->name,
-                     "UINT") == 0)                                      &&
-             (count->flags == D_ARG_TYPE_FLAG_INTEGER)                  &&
-             (count->size == sizeof(size_t))                            &&
+                     "UINT") == 0)                          &&
+             (count->flags == D_ARG_TYPE_FLAG_INTEGER)      &&
+             (count->size == sizeof(size_t))                &&
              (strcmp(real->name,
-                     "FLOAT") == 0)                                     &&
-             ((real->flags & D_ARG_TYPE_FLAG_FLOAT) != 0u)              &&
+                     "FLOAT") == 0)                         &&
+             ((real->flags & D_ARG_TYPE_FLAG_FLOAT) != 0u)  &&
              (strcmp(text->name,
-                     "TEXT") == 0)                                      &&
-             (text->flags == D_ARG_TYPE_FLAG_STRING)                    &&
+                     "TEXT") == 0)                          &&
+             (text->flags == D_ARG_TYPE_FLAG_STRING)        &&
              (strcmp(d_arg_type_builtin(D_ARG_BUILTIN_CHAR)->name,
                      "CHAR") == 0) );
 }
@@ -1245,24 +1245,24 @@ d_tests_arg_type_intmax(void)
     const bool read =
         ( (d_arg_parse_intmax(d_pack_text_from_cstr("-9223372036854775808"),
                               D_ARG_INTEGER_C,
-                              &low) == D_ARG_OK)                       &&
+                              &low) == D_ARG_OK)   &&
           (d_arg_parse_intmax(d_pack_text_from_cstr("0x7fffffffffffffff"),
                               D_ARG_INTEGER_C,
-                              &high) == D_ARG_OK)                      &&
+                              &high) == D_ARG_OK)  &&
           (d_arg_parse_uintmax(d_pack_text_from_cstr("18446744073709551615"),
                                D_ARG_INTEGER_C,
-                               &top) == D_ARG_OK)                      &&
+                               &top) == D_ARG_OK)  &&
           (d_arg_parse_uintmax(d_pack_text_from_cstr("0xffffffffffffffff"),
                                D_ARG_INTEGER_C,
-                               &hex) == D_ARG_OK)                      &&
+                               &hex) == D_ARG_OK)  &&
           (d_arg_parse_uintmax(d_pack_text_from_cstr("-1"),
                                D_ARG_INTEGER_C,
                                &refused) == D_ARG_ERROR_CONVERSION) );
-    const bool wide = ( (INTMAX_MAX == INT64_MAX)                      &&
-                        (low == INT64_MIN)                             &&
-                        (high == INT64_MAX)                            &&
-                        (top == UINT64_MAX)                            &&
-                        (hex == UINT64_MAX)                            &&
+    const bool wide = ( (INTMAX_MAX == INT64_MAX)  &&
+                        (low == INT64_MIN)         &&
+                        (high == INT64_MAX)        &&
+                        (top == UINT64_MAX)        &&
+                        (hex == UINT64_MAX)        &&
                         (refused == 7u) );
     const bool past =
         ( (d_arg_parse_intmax(d_pack_text_from_cstr("9223372036854775808"),
@@ -1272,8 +1272,8 @@ d_tests_arg_type_intmax(void)
                                D_ARG_INTEGER_C,
                                &top) == D_ARG_ERROR_CONVERSION) );
 
-    return ( (read) &&
-             (wide) &&
+    return ( (read)  &&
+             (wide)  &&
              (past) );
 }
 
@@ -1423,23 +1423,23 @@ d_tests_arg_type_floating(void)
 
     const bool narrow = ( (d_tests_arg_type_convert(D_ARG_BUILTIN_FLOAT,
                                                     "0.1",
-                                                    &tenth) == D_ARG_OK)    &&
-                          (tenth.single == TENTH)                           &&
+                                                    &tenth) == D_ARG_OK)  &&
+                          (tenth.single == TENTH)                         &&
                           (d_tests_arg_type_convert(D_ARG_BUILTIN_FLOAT,
                                                     "3.4028235e38",
-                                                    &most) == D_ARG_OK)     &&
-                          (most.single == FLT_MAX)                          &&
+                                                    &most) == D_ARG_OK)   &&
+                          (most.single == FLT_MAX)                        &&
                           (d_tests_arg_type_convert(D_ARG_BUILTIN_FLOAT,
                                                     "3.5e38",
-                                                    &over) == D_ARG_OK)     &&
+                                                    &over) == D_ARG_OK)   &&
                           (isinf(over.single)) );
     const bool extended =
         ( (d_arg_parse_long_double(d_pack_text_from_cstr("2.5"),
                                    &wide) == D_ARG_OK) &&
           (wide == 2.5L) );
 
-    return ( (held)   &&
-             (narrow) &&
+    return ( (held)    &&
+             (narrow)  &&
              (extended) );
 }
 
@@ -1463,32 +1463,32 @@ d_tests_arg_type_floating_special(void)
     double zero    = 0.0;
 
     const bool read = ( (d_arg_parse_double(d_pack_text_from_cstr("INF"),
-                                            &up) == D_ARG_OK)          &&
+                                            &up) == D_ARG_OK)       &&
                         (d_arg_parse_double(d_pack_text_from_cstr("-inf"),
-                                            &down) == D_ARG_OK)        &&
+                                            &down) == D_ARG_OK)     &&
                         (d_arg_parse_double(
                              d_pack_text_from_cstr("infinity"),
-                             &word) == D_ARG_OK)                       &&
+                             &word) == D_ARG_OK)                    &&
                         (d_arg_parse_double(d_pack_text_from_cstr("NaN"),
-                                            &missing) == D_ARG_OK)     &&
+                                            &missing) == D_ARG_OK)  &&
                         (d_arg_parse_double(d_pack_text_from_cstr("1e400"),
-                                            &huge) == D_ARG_OK)        &&
+                                            &huge) == D_ARG_OK)     &&
                         (d_arg_parse_double(d_pack_text_from_cstr("-1e400"),
-                                            &tiny) == D_ARG_OK)        &&
+                                            &tiny) == D_ARG_OK)     &&
                         (d_arg_parse_double(d_pack_text_from_cstr("-0"),
                                             &zero) == D_ARG_OK) );
 
-    return ( (read)                                  &&
-             (isinf(up))                             &&
-             (up > 0.0)                              &&
-             (isinf(down))                           &&
-             (down < 0.0)                            &&
-             (isinf(word))                           &&
-             (isnan(missing))                        &&
-             (isinf(huge))                           &&
-             (isinf(tiny))                           &&
-             (tiny < 0.0)                            &&
-             (zero == 0.0)                           &&
+    return ( (read)            &&
+             (isinf(up))       &&
+             (up > 0.0)        &&
+             (isinf(down))     &&
+             (down < 0.0)      &&
+             (isinf(word))     &&
+             (isnan(missing))  &&
+             (isinf(huge))     &&
+             (isinf(tiny))     &&
+             (tiny < 0.0)      &&
+             (zero == 0.0)     &&
              (signbit(zero)) );
 }
 
@@ -1539,8 +1539,8 @@ d_tests_arg_type_floating_locale(void)
     double       point   = 0.0;
     double       comma   = 0.0;
     const bool   read    = ( (d_arg_parse_double(d_pack_text_from_cstr("1.5"),
-                                                 &point) == D_ARG_OK)      &&
-                             (point == 1.5)                                &&
+                                                 &point) == D_ARG_OK)  &&
+                             (point == 1.5)                            &&
                              (d_arg_parse_double(d_pack_text_from_cstr("1,5"),
                                                  &comma)
                               == D_ARG_ERROR_CONVERSION) );
@@ -1759,11 +1759,11 @@ d_tests_arg_type_empty_is_zero(void)
                                          &empty,
                                          NULL);
 
-        held = ( (held)                                  &&
-                 (first == D_ARG_OK)                     &&
-                 (second == D_ARG_OK)                    &&
+        held = ( (held)                         &&
+                 (first == D_ARG_OK)            &&
+                 (second == D_ARG_OK)           &&
                  (d_tests_arg_type_zero(builtin,
-                                        &one))           &&
+                                        &one))  &&
                  (d_tests_arg_type_zero(builtin,
                                         &empty)) );
     }
@@ -1800,8 +1800,8 @@ d_tests_arg_type_failure_keeps_target(void)
                                                     "x7",
                                                     &value);
 
-        held = ( (held)                                &&
-                 (status == D_ARG_ERROR_CONVERSION)    &&
+        held = ( (held)                              &&
+                 (status == D_ARG_ERROR_CONVERSION)  &&
                  (memcmp(&value,
                          &before,
                          sizeof(value)) == 0) );
@@ -1840,10 +1840,10 @@ d_tests_arg_type_text_types(void)
                                       &text,
                                       NULL);
 
-    return ( (pointed == D_ARG_OK)              &&
-             (string.string == values[0].data)  &&
-             (spanned == D_ARG_OK)              &&
-             (text.text.data == values[0].data) &&
+    return ( (pointed == D_ARG_OK)               &&
+             (string.string == values[0].data)   &&
+             (spanned == D_ARG_OK)               &&
+             (text.text.data == values[0].data)  &&
              (text.text.length == 5u) );
 }
 
@@ -1874,13 +1874,13 @@ d_tests_arg_type_format(void)
     const double below    = -HUGE_VAL;
     const double missing  = (double)NAN;
 
-    return ( (held)                                               &&
+    return ( (held)                             &&
              (d_tests_arg_type_writes(D_ARG_BUILTIN_DOUBLE,
                                       &infinite,
-                                      "inf"))                     &&
+                                      "inf"))   &&
              (d_tests_arg_type_writes(D_ARG_BUILTIN_DOUBLE,
                                       &below,
-                                      "-inf"))                    &&
+                                      "-inf"))  &&
              (d_tests_arg_type_writes(D_ARG_BUILTIN_DOUBLE,
                                       &missing,
                                       "nan")) );
@@ -1899,21 +1899,21 @@ d_tests_arg_type_arguments(void)
 
     return ( (d_arg_parse_long(one,
                                D_ARG_INTEGER_C,
-                               NULL) == D_ARG_ERROR_BAD_ARGUMENT)   &&
+                               NULL) == D_ARG_ERROR_BAD_ARGUMENT)    &&
              (d_arg_parse_ulong(one,
                                 D_ARG_INTEGER_C,
-                                NULL) == D_ARG_ERROR_BAD_ARGUMENT)  &&
+                                NULL) == D_ARG_ERROR_BAD_ARGUMENT)   &&
              (d_arg_parse_intmax(one,
                                  D_ARG_INTEGER_C,
-                                 NULL) == D_ARG_ERROR_BAD_ARGUMENT) &&
+                                 NULL) == D_ARG_ERROR_BAD_ARGUMENT)  &&
              (d_arg_parse_double(one,
-                                 NULL) == D_ARG_ERROR_BAD_ARGUMENT) &&
+                                 NULL) == D_ARG_ERROR_BAD_ARGUMENT)  &&
              (d_arg_parse_long_double(one,
                                       NULL)
-              == D_ARG_ERROR_BAD_ARGUMENT)                          &&
+              == D_ARG_ERROR_BAD_ARGUMENT)                           &&
              (d_arg_parse_bool(one,
                                D_ARG_INTEGER_C,
-                               NULL) == D_ARG_ERROR_BAD_ARGUMENT)   &&
+                               NULL) == D_ARG_ERROR_BAD_ARGUMENT)    &&
              (d_arg_flag_value(one,
                                D_ARG_INTEGER_C,
                                NULL) == D_ARG_ERROR_BAD_ARGUMENT) );
@@ -1941,21 +1941,21 @@ d_tests_arg_type_descriptor_arguments(void)
                                           1u,
                                           &target,
                                           NULL)
-                            == D_ARG_ERROR_BAD_ARGUMENT)   &&
+                            == D_ARG_ERROR_BAD_ARGUMENT)  &&
                            (d_arg_convert(&COLOR,
                                           &one,
                                           1u,
                                           NULL,
                                           NULL)
-                            == D_ARG_ERROR_BAD_ARGUMENT)   &&
+                            == D_ARG_ERROR_BAD_ARGUMENT)  &&
                            (d_arg_format(NULL,
                                          &target,
                                          sink)
-                            == D_ARG_ERROR_BAD_ARGUMENT)   &&
+                            == D_ARG_ERROR_BAD_ARGUMENT)  &&
                            (d_arg_format(&COLOR,
                                          NULL,
                                          sink)
-                            == D_ARG_ERROR_BAD_ARGUMENT)   &&
+                            == D_ARG_ERROR_BAD_ARGUMENT)  &&
                            (d_arg_format(&NO_FORMAT,
                                          &target,
                                          sink)
@@ -2011,8 +2011,8 @@ d_tests_arg_type_custom_descriptor(void)
                                           1u,
                                           &color,
                                           &context)
-                            == D_ARG_ERROR_CONVERSION)                    &&
-                           (color == COLOR_GREEN)                         &&
+                            == D_ARG_ERROR_CONVERSION)  &&
+                           (color == COLOR_GREEN)       &&
                            (d_tests_arg_same("reason",
                                              d_arg_buffer_text(&reason),
                                              "not a color: purple")) );
@@ -2027,8 +2027,8 @@ d_tests_arg_type_custom_descriptor(void)
     d_arg_buffer_release(&reason);
     d_arg_buffer_release(&written);
 
-    return ( (read)    &&
-             (refused) &&
+    return ( (read)     &&
+             (refused)  &&
              (wrote) );
 }
 
@@ -2067,11 +2067,11 @@ d_tests_arg_type_sums(void)
         }
 
         d_arg_buffer_clear(&buffer);
-        held = ( (held)                                                  &&
+        held = ( (held)                                   &&
                  (d_arg_sum_values(values,
                                    SUM_ROWS[index].count,
                                    D_ARG_INTEGER_C,
-                                   &buffer) == D_ARG_OK)                 &&
+                                   &buffer) == D_ARG_OK)  &&
                  (d_tests_arg_same("sum",
                                    d_arg_buffer_text(&buffer),
                                    SUM_ROWS[index].sum)) );

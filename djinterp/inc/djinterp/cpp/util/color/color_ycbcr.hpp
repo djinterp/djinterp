@@ -110,8 +110,8 @@ struct DYcbcr : dj_color_ycbcr
         const DYcbcr& _rhs
     )
     {
-        return ( (_lhs.y  == _rhs.y)  &&
-                 (_lhs.cb == _rhs.cb) &&
+        return ( (_lhs.y  == _rhs.y)   &&
+                 (_lhs.cb == _rhs.cb)  &&
                  (_lhs.cr == _rhs.cr) );
     }
 

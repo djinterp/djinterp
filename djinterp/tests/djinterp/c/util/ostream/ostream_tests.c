@@ -349,8 +349,8 @@ d_tests_ostream_init(void)
                                 d_tests_ostream_as_pack(&sink),
                                 NULL,
                                 D_OSTREAM_UTF8_REPLACE |
-                                D_OSTREAM_UTF8_REFUSE) == 0) &&
-                           (d_ostream_status(&os) == D_OSTREAM_INVALID) &&
+                                D_OSTREAM_UTF8_REFUSE) == 0)             &&
+                           (d_ostream_status(&os) == D_OSTREAM_INVALID)  &&
                            (d_ostream_utf8(&os) == 0) );
     D_TESTS_OSTREAM_CHECK(d_ostream_init(NULL,
                                          d_tests_ostream_as_pack(&sink),
@@ -537,10 +537,10 @@ d_tests_ostream_failure(void)
         D_TESTS_OSTREAM_CHECK(d_ostream_fail(&os,
                                              D_OSTREAM_INVALID,
                                              EINVAL) == 0);
-        D_TESTS_OSTREAM_CHECK( (kept.size == 3u) &&
+        D_TESTS_OSTREAM_CHECK( (kept.size == 3u)  &&
                                (memcmp(kept.data,
                                        "abc",
-                                       3u) == 0) &&
+                                       3u) == 0)  &&
                                (d_ostream_status(&os) == D_OSTREAM_INVALID) );
         (void)d_ostream_close(&os);
         free(kept.data);
@@ -1079,8 +1079,8 @@ d_tests_ostream_printf(void)
                            "%s",
                            long_text);
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
-    D_TESTS_OSTREAM_CHECK( (strlen(array) == 15u)            &&
-                           (d_ostream_written(&os) == 1000u) &&
+    D_TESTS_OSTREAM_CHECK( (strlen(array) == 15u)             &&
+                           (d_ostream_written(&os) == 1000u)  &&
                            (d_ostream_fixed_truncated(&fixed) == 1) );
     D_TESTS_OSTREAM_CHECK(d_ostream_printf(&os,
                                            "x") == 0);
@@ -1538,8 +1538,8 @@ d_tests_ostream_append_writer(
     struct dj_ostream os;
     char* const       record = (char*)malloc(_size);
     void* const       buffer = malloc(D_TESTS_OSTREAM_APPEND_BUFFER);
-    int               ok     = ( (record != NULL) &&
-                                 (buffer != NULL) &&
+    int               ok     = ( (record != NULL)  &&
+                                 (buffer != NULL)  &&
                                  (d_ostream_open_file(&os,
                                                       _path,
                                                       1) == 1) );
@@ -1601,8 +1601,8 @@ d_tests_ostream_append_torn(
     size_t      next[2] = { 0u, 0u };
     size_t      whole   = 0u;
 
-    if ( (file != NULL)   &&
-         (record != NULL) &&
+    if ( (file != NULL)    &&
+         (record != NULL)  &&
          (want != NULL) )
     {
         while (fread(record,
@@ -1684,11 +1684,11 @@ d_tests_ostream_append(void)
 
         for (int w = 0; w < 2; ++w)
         {
-            if ( (writer[w] > 0)           &&
+            if ( (writer[w] > 0)            &&
                  (waitpid(writer[w],
                           &status,
-                          0) == writer[w]) &&
-                 (WIFEXITED(status))       &&
+                          0) == writer[w])  &&
+                 (WIFEXITED(status))        &&
                  (WEXITSTATUS(status) == 0) )
             {
                 ++exited;
@@ -1749,8 +1749,8 @@ d_tests_ostream_console(void)
                            O_WRONLY | O_CREAT | O_TRUNC,
                            0600);
 
-    D_TESTS_OSTREAM_CHECK( (saved >= 0) &&
-                           (file >= 0)  &&
+    D_TESTS_OSTREAM_CHECK( (saved >= 0)  &&
+                           (file >= 0)   &&
                            (dup2(file,
                                  1) == 1) );
     (void)close(file);
@@ -2090,10 +2090,10 @@ d_tests_ostream_random_verify(
     }
     else if (_state->kind == 3)
     {
-        D_TESTS_OSTREAM_CHECK( (d_string_length(_state->string) == _length) &&
+        D_TESTS_OSTREAM_CHECK( (d_string_length(_state->string) == _length)  &&
                                (memcmp(d_string_cstr(_state->string),
                                        _model,
-                                       _length) == 0)                       &&
+                                       _length) == 0)                        &&
                                (d_string_cstr(_state->string)[_length] ==
                                 '\0') );
         d_string_free(_state->string);
@@ -2104,10 +2104,10 @@ d_tests_ostream_random_verify(
                                                          : _state->capacity;
 
         D_TESTS_OSTREAM_CHECK( (d_ostream_fixed_length(&_state->fixed) ==
-                                kept) &&
+                                kept)               &&
                                (memcmp(_state->array,
                                        _model,
-                                       kept) == 0) &&
+                                       kept) == 0)  &&
                                ( (d_ostream_fixed_truncated(
                                       &_state->fixed) != 0) ==
                                  (_length > _state->capacity) ) );
@@ -2332,9 +2332,9 @@ d_tests_ostream_locale_point(
     // "1", the point, "5"
     length = strlen(text);
 
-    if ( (length < 3u)              ||
-         (text[0] != '1')           ||
-         (text[length - 1u] != '5') ||
+    if ( (length < 3u)               ||
+         (text[0] != '1')            ||
+         (text[length - 1u] != '5')  ||
          ((length - 2u) >= _capacity) )
     {
         return false;

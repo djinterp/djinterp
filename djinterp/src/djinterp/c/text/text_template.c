@@ -469,8 +469,8 @@ d_text_template_set_markers(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_prefix)   ||
+    if ( (!_template)  ||
+         (!_prefix)    ||
          (!_suffix) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -731,8 +731,8 @@ d_text_template_bind_string(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_key)      ||
+    if ( (!_template)  ||
+         (!_key)       ||
          (!_value) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -768,8 +768,8 @@ d_text_template_bind_string_n(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_key)      ||
+    if ( (!_template)  ||
+         (!_key)       ||
          (!_value) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -852,8 +852,8 @@ d_text_template_bind_template(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_key)      ||
+    if ( (!_template)  ||
+         (!_key)       ||
          (!_nested) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -920,8 +920,8 @@ d_text_template_bind_function(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_key)      ||
+    if ( (!_template)  ||
+         (!_key)       ||
          (!_fn) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -1086,9 +1086,9 @@ d_text_template_bind_list(
 )
 {
     // validate parameters
-    if ( (!_template)      ||
-         (!_key)           ||
-         (!_item_template) ||
+    if ( (!_template)       ||
+         (!_key)            ||
+         (!_item_template)  ||
          (!_bind_fn) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -1222,8 +1222,8 @@ d_text_template_update_string(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_key)      ||
+    if ( (!_template)  ||
+         (!_key)       ||
          (!_value) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -2064,8 +2064,8 @@ d_text_template_render(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_format)   ||
+    if ( (!_template)  ||
+         (!_format)    ||
          (!_buffer) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -2133,8 +2133,8 @@ d_text_template_render_alloc(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_format)   ||
+    if ( (!_template)  ||
+         (!_format)    ||
          (!_result) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -2195,8 +2195,8 @@ d_text_template_render_length(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_format)   ||
+    if ( (!_template)  ||
+         (!_format)    ||
          (!_length) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -2309,8 +2309,8 @@ d_text_template_wrap_keys(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_input)    ||
+    if ( (!_template)  ||
+         (!_input)     ||
          (!_buffer) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -2402,8 +2402,8 @@ d_text_template_wrap_keys_alloc(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_input)    ||
+    if ( (!_template)  ||
+         (!_input)     ||
          (!_result) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;

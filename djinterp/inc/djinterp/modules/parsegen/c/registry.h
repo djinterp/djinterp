@@ -354,9 +354,9 @@ d_parsegen_registry_at(
 )
 {
     // reject a missing registry, absent storage, and an index past the table
-    if ( (!_registry)                   ||
-         (!_registry->stages)           ||
-         (_index >= _registry->count)   )
+    if ( (!_registry)                  ||
+         (!_registry->stages)          ||
+         (_index >= _registry->count)  )
     {
         return NULL;
     }

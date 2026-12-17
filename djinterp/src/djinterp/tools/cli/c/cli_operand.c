@@ -144,11 +144,11 @@ d_cli_named_operand(
     }
 
     // parameter validation
-    if ( (!_program) ||
-         (!_word)    ||
-         (!_prefix)  ||
-         (!_what)    ||
-         (!_name)    ||
+    if ( (!_program)  ||
+         (!_word)     ||
+         (!_prefix)   ||
+         (!_what)     ||
+         (!_name)     ||
          (!d_internal_cli_operand_prefix(_prefix)) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -159,8 +159,8 @@ d_cli_named_operand(
     // a file's name
     if ( (strncmp(_word,
                   _prefix,
-                  length) != 0) ||
-         (_word[length] != ':') ||
+                  length) != 0)  ||
+         (_word[length] != ':')  ||
          (_word[length + 1u] == '\0') )
     {
         return D_ARG_OK;

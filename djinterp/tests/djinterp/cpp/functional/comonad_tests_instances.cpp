@@ -95,8 +95,8 @@ bool tests_pair_env_focus_positions()
     const int                         focus = ::djinterp::extract(w);          // second
     const std::pair<std::string, int> r     = ::djinterp::extend(w, DCoFocusX2());
 
-    return ( (focus == 10)        &&   // focus is the second component
-             (r.first == "env")   &&   // environment (first) preserved
+    return ( (focus == 10)       &&   // focus is the second component
+             (r.first == "env")  &&   // environment (first) preserved
              (r.second == 20) );       // focus (second) recomputed
 }
 
@@ -184,8 +184,8 @@ bool tests_kv_env_focus_positions()
     const ::djinterp::DKvPair<std::string, int> r =
         ::djinterp::extend(w, DCoFocusX2());
 
-    return ( (focus == 10)       &&   // focus is the value
-             (r.key == "k")     &&   // environment (key) preserved
+    return ( (focus == 10)   &&   // focus is the value
+             (r.key == "k")  &&   // environment (key) preserved
              (r.value == 20) );      // focus (value) recomputed
 }
 
@@ -204,9 +204,9 @@ bool tests_kv_extend_key_only_equality()
     const ::djinterp::DKvPair<int, int> mapped =
         ::djinterp::extend(base, DCoFocusX2());
 
-    return ( (mapped == base)        &&   // key-only equality: key unchanged
-             (base.value == 1)     &&
-             (mapped.value == 2)   &&   // value really did change
+    return ( (mapped == base)     &&   // key-only equality: key unchanged
+             (base.value == 1)    &&
+             (mapped.value == 2)  &&   // value really did change
              (mapped.key == 5) );
 }
 

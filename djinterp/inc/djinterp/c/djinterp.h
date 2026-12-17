@@ -375,11 +375,11 @@ TABLE OF CONTENTS
 // the type, not the macro it may come from.
 //   pre-definable: define both before including this header to override.
 #ifndef D_LONG_LONG_DIAG_PUSH
-    #if ( (D_ENV_HAS_LONG_LONG)                &&                             \
-          (D_ENV_LANG_USING_CPP)               &&                             \
-          (!D_ENV_LANG_IS_CPP11_OR_HIGHER)     &&                             \
-          ( (defined(D_ENV_COMPILER_GCC)) ||                                  \
-            (defined(D_ENV_COMPILER_CLANG)) ) )
+    #if ( (D_ENV_HAS_LONG_LONG)             &&                                \
+          (D_ENV_LANG_USING_CPP)            &&                                \
+          (!D_ENV_LANG_IS_CPP11_OR_HIGHER)  &&                                \
+          ( defined(D_ENV_COMPILER_GCC) ||                                    \
+            defined(D_ENV_COMPILER_CLANG) ) )
         #define D_LONG_LONG_DIAG_PUSH                                         \
             _Pragma("GCC diagnostic push")                                    \
             _Pragma("GCC diagnostic ignored \"-Wlong-long\"")
@@ -412,8 +412,8 @@ TABLE OF CONTENTS
 // syntax the compiler itself must accept.
 #if defined(__clang__)
     #define D_INTERNAL_STATIC_ASSERT_EXTENSION 1
-#elif ( (defined(__GNUC__))                    &&                              \
-        (!defined(__cplusplus))                &&                              \
+#elif ( defined(__GNUC__)      &&                                              \
+        !defined(__cplusplus)  &&                                              \
         ( (__GNUC__ > 4) ||                                                    \
           ( (__GNUC__ == 4) && (__GNUC_MINOR__ >= 6) ) ) )
     #define D_INTERNAL_STATIC_ASSERT_EXTENSION 1
@@ -728,8 +728,8 @@ TABLE OF CONTENTS
 
     // D_CONSTEXPR_INLINE_VAR
     //   qualifier: D_CONSTEXPR alone, since C has no inline variables.
-    #if ( !defined(D_CONSTEXPR_INLINE_VAR) &&                                 \
-          (D_INTERNAL_CFG_CONSTEXPR == 1)  &&                                 \
+    #if ( !defined(D_CONSTEXPR_INLINE_VAR)  &&                                \
+          (D_INTERNAL_CFG_CONSTEXPR == 1)   &&                                \
           (D_INTERNAL_CFG_INLINE == 1) )
         #define D_CONSTEXPR_INLINE_VAR      D_CONSTEXPR
     #endif

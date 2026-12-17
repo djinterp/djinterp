@@ -213,8 +213,8 @@ d_internal_option_env_report_why(
     };
 
     // without the row, every reason is said in its stock words
-    switch ( ( (_decl != NULL) ||
-               (_report->reason == (int32_t)D_OPTION_ENV_REASON_SOURCE) ||
+    switch ( ( (_decl != NULL)                                           ||
+               (_report->reason == (int32_t)D_OPTION_ENV_REASON_SOURCE)  ||
                (_report->reason == (int32_t)D_OPTION_ENV_REASON_FRAME) )
                  ? _report->reason : -1 )
     {

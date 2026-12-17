@@ -1204,8 +1204,8 @@ d_internal_complex_log1p_ldbl(
 
             // the low part's correction: below the angle's last place, its
             // square below 2^-2P of it; d is finite while |z| < 2^30
-            if ( (u.low != 0.0L) &&
-                 (ax < big) &&
+            if ( (u.low != 0.0L)  &&
+                 (ax < big)       &&
                  (ay < big) )
             {
                 angle = d_internal_math_two_sum_ldbl(
@@ -1795,8 +1795,8 @@ d_internal_complex_exp2_ldbl(
 
         // x infinite, y finite and not 0: +0 or +inf in the angle's
         // directions; and past either end of every family's range
-        if ( (d_internal_complex_is_inf_ldbl(x)) ||
-             (x >= (long double)16600) ||
+        if ( (d_internal_complex_is_inf_ldbl(x))  ||
+             (x >= (long double)16600)            ||
              (x <= (long double)-16600) )
         {
             const bool up = (x > (long double)0);

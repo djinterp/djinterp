@@ -49,8 +49,8 @@ bool d_tests_string_fn_strtok_r(struct dj_test_suite* _suite)
     token = d_strtok_r(str1, ",", &saveptr1);
     test_basic_tokenize = (token != NULL) && (strcmp(token, "one") == 0);
     token = d_strtok_r(NULL, ",", &saveptr1);
-    test_basic_tokenize = test_basic_tokenize &&
-                         (token != NULL) &&
+    test_basic_tokenize = test_basic_tokenize                          &&
+                         (token != NULL)                               &&
                          (strcmp(token, "two") == 0);
 
     // test 2: multiple delimiters (spaces)
@@ -58,8 +58,8 @@ bool d_tests_string_fn_strtok_r(struct dj_test_suite* _suite)
     token = d_strtok_r(str2, " ", &saveptr2);
     test_multiple_delims = (token != NULL) && (strcmp(token, "hello") == 0);
     token = d_strtok_r(NULL, " ", &saveptr2);
-    test_multiple_delims = test_multiple_delims &&
-                          (token != NULL) &&
+    test_multiple_delims = test_multiple_delims                        &&
+                          (token != NULL)                              &&
                           (strcmp(token, "world") == 0);
 
     // test 3: NULL string on continuation (use fresh string since str1 was modified)
@@ -74,8 +74,8 @@ bool d_tests_string_fn_strtok_r(struct dj_test_suite* _suite)
     token = d_strtok_r(str3, ":", &saveptr1);
     test_empty_tokens = (token != NULL) && (strcmp(token, "a") == 0);
     token = d_strtok_r(NULL, ":", &saveptr1);
-    test_empty_tokens = test_empty_tokens &&
-                       (token != NULL) &&
+    test_empty_tokens = test_empty_tokens                              &&
+                       (token != NULL)                                 &&
                        (strcmp(token, "b") == 0);
 
     // test 5: state preserved between calls
@@ -89,7 +89,7 @@ bool d_tests_string_fn_strtok_r(struct dj_test_suite* _suite)
     tok5 = d_strtok_r(NULL, "-", &save5);
     tok6 = d_strtok_r(NULL, "-", &save6);
 
-    test_state_preserved = (tok5 != NULL) && (strcmp(tok5, "2") == 0) &&
+    test_state_preserved = (tok5 != NULL) && (strcmp(tok5, "2") == 0)  &&
                           (tok6 != NULL) && (strcmp(tok6, "b") == 0);
 
     // test 6: single token
@@ -365,18 +365,18 @@ bool d_tests_string_fn_strchrnul(struct dj_test_suite* _suite)
 
     // test 1: character found
     result = d_strchrnul(test_str, 'o');
-    test_found = (result != NULL) && (*result == 'o') &&
+    test_found = (result != NULL) && (*result == 'o')       &&
                 (result == &test_str[4]);
 
     // test 2: character not found returns end
     result = d_strchrnul(test_str, 'x');
-    test_not_found = (result != NULL) && (*result == '\0') &&
+    test_not_found = (result != NULL) && (*result == '\0')  &&
                     (result == &test_str[strlen(test_str)]);
 
     // test 3: finds first occurrence
     const char* multi_o_str = "multiple o's here";
     result = d_strchrnul(multi_o_str, 'o');
-    test_first_occurrence = (result != NULL) &&
+    test_first_occurrence = (result != NULL)                &&
                            (result == strchr(multi_o_str, 'o'));
 
     // test 4: NULL string

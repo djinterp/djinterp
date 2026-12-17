@@ -60,8 +60,8 @@ d_tests_enum_map_entry_basic_macros(
     struct dj_enum_map_entry e3 = D_ENUM_ENTRY(D_TEST_COLOR_ENUM_MAP_ENTRY_BLUE,
                                                test_str);
     bool test_pointer_types = ( (e3.key ==
-                                 (int)D_TEST_COLOR_ENUM_MAP_ENTRY_BLUE) &&
-                                (e3.value == (void*)test_str) &&
+                                 (int)D_TEST_COLOR_ENUM_MAP_ENTRY_BLUE)  &&
+                                (e3.value == (void*)test_str)            &&
                                 (strcmp((char*)e3.value,
                                         "hello") == 0) );
 
@@ -138,8 +138,8 @@ d_tests_enum_map_entry_typed_macros(
     struct dj_enum_map_entry e1 = D_ENUM_ENTRY_STR(
                                       D_TEST_COLOR_ENUM_MAP_ENTRY_RED,
                                       "red");
-    bool test_str_entry = (e1.key == (int)D_TEST_COLOR_ENUM_MAP_ENTRY_RED) &&
-                          (e1.value != NULL) &&
+    bool test_str_entry = (e1.key == (int)D_TEST_COLOR_ENUM_MAP_ENTRY_RED)    &&
+                          (e1.value != NULL)                                  &&
                           (strcmp((char*)e1.value,
                                   "red") == 0);
 
@@ -147,7 +147,7 @@ d_tests_enum_map_entry_typed_macros(
     struct dj_enum_map_entry e2 = D_ENUM_ENTRY_INT(
                                       D_TEST_COLOR_ENUM_MAP_ENTRY_GREEN,
                                       42);
-    bool test_int_entry = (e2.key == (int)D_TEST_COLOR_ENUM_MAP_ENTRY_GREEN) &&
+    bool test_int_entry = (e2.key == (int)D_TEST_COLOR_ENUM_MAP_ENTRY_GREEN)  &&
                           ((intptr_t)e2.value == 42);
 
     // test 3: D_ENUM_ENTRY_NULL
@@ -161,9 +161,9 @@ d_tests_enum_map_entry_typed_macros(
     struct dj_enum_map_entry e4 = D_ENUM_ENTRY_SELF(
                                       D_TEST_COLOR_ENUM_MAP_ENTRY_YELLOW);
     bool test_self_entry = ( (e4.key ==
-                              (int)D_TEST_COLOR_ENUM_MAP_ENTRY_YELLOW) &&
+                              (int)D_TEST_COLOR_ENUM_MAP_ENTRY_YELLOW)  &&
                              ((intptr_t)e4.value ==
-                              (int)D_TEST_COLOR_ENUM_MAP_ENTRY_YELLOW) &&
+                              (int)D_TEST_COLOR_ENUM_MAP_ENTRY_YELLOW)  &&
                              (e4.key == (intptr_t)e4.value) );
 
     // test 5: integer value preservation
@@ -181,9 +181,9 @@ d_tests_enum_map_entry_typed_macros(
     // test 7: string literals accessible
     struct dj_enum_map_entry e7 = D_ENUM_ENTRY_STR(200,
                                                    "Hello, World!");
-    bool test_str_accessible = (e7.key == 200) &&
+    bool test_str_accessible = (e7.key == 200)                                &&
                                (strcmp((char*)e7.value,
-                                       "Hello, World!") == 0) &&
+                                       "Hello, World!") == 0)                 &&
                                (strlen((char*)e7.value) == 13);
 
     // build result tree
@@ -393,7 +393,7 @@ d_tests_enum_map_entry_sentinel_macros(
 
     // test 1: D_ENUM_ENTRY_SENTINEL creates sentinel
     struct dj_enum_map_entry sent = D_ENUM_ENTRY_SENTINEL;
-    bool test_creates_sentinel = (sent.key == D_ENUM_MAP_SENTINEL_KEY) &&
+    bool test_creates_sentinel = (sent.key == D_ENUM_MAP_SENTINEL_KEY)  &&
                                 (sent.value == NULL);
 
     // test 2: D_ENUM_ENTRY_IS_SENTINEL detects sentinel
@@ -412,8 +412,8 @@ d_tests_enum_map_entry_sentinel_macros(
     struct dj_enum_map_entry normal2 = D_ENUM_ENTRY_NULL(0);
     struct dj_enum_map_entry normal3 = D_ENUM_ENTRY_INT(INT_MAX,
                                                         42);
-    bool test_false_for_normal = !D_ENUM_ENTRY_IS_SENTINEL(normal1) &&
-                                !D_ENUM_ENTRY_IS_SENTINEL(normal2) &&
+    bool test_false_for_normal = !D_ENUM_ENTRY_IS_SENTINEL(normal1)     &&
+                                !D_ENUM_ENTRY_IS_SENTINEL(normal2)      &&
                                 !D_ENUM_ENTRY_IS_SENTINEL(normal3);
 
     // test 6: multiple sentinels are equal

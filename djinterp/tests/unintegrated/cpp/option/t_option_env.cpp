@@ -127,21 +127,21 @@ void view()
     const uint32_t           width = env.find("width");
 
     D_TESTS_OPTION_ENV_CHECK(env.get() == &frame);
-    D_TESTS_OPTION_ENV_CHECK( (width == 0u) &&
-                              (env.find(std::string("title")) == 4u) &&
-                              (env.find("nothing") == D_OPTION_ENV_NONE) &&
-                              (env.find_scope("narrow") == 1u) &&
+    D_TESTS_OPTION_ENV_CHECK( (width == 0u)                               &&
+                              (env.find(std::string("title")) == 4u)      &&
+                              (env.find("nothing") == D_OPTION_ENV_NONE)  &&
+                              (env.find_scope("narrow") == 1u)            &&
                               (env.find_scope("wide") == D_OPTION_ENV_NONE) );
 
     // the defaults, typed and as text
-    D_TESTS_OPTION_ENV_CHECK( (env.integer(width) == 80) &&
-                              (env.integer(env.find("color")) == 1) &&
-                              (!env.boolean(env.find("verbose"))) &&
-                              (env.real(env.find("ratio")) == 0.5) &&
+    D_TESTS_OPTION_ENV_CHECK( (env.integer(width) == 80)             &&
+                              (env.integer(env.find("color")) == 1)  &&
+                              (!env.boolean(env.find("verbose")))    &&
+                              (env.real(env.find("ratio")) == 0.5)   &&
                               (std::strcmp(env.text(env.find("title")),
                                            "untitled") == 0) );
-    D_TESTS_OPTION_ENV_CHECK( (env.format(env.find("color")) == "auto") &&
-                              (env.format(width) == "80") &&
+    D_TESTS_OPTION_ENV_CHECK( (env.format(env.find("color")) == "auto")  &&
+                              (env.format(width) == "80")                &&
                               (env.format(D_OPTION_ENV_NONE).empty()) );
     D_TESTS_OPTION_ENV_CHECK(env.source(width) ==
                              static_cast<int32_t>(D_OPTION_ENV_SOURCE_DEFAULT));
@@ -152,10 +152,10 @@ void view()
     D_TESTS_OPTION_ENV_CHECK(env.set("width", "100",
                                      D_OPTION_ENV_SOURCE_FILE));
     D_TESTS_OPTION_ENV_CHECK(env.set("width", "120"));
-    D_TESTS_OPTION_ENV_CHECK( (env.integer(width) == 100) &&
+    D_TESTS_OPTION_ENV_CHECK( (env.integer(width) == 100)      &&
                               (env.source(width) ==
                                static_cast<int32_t>(
-                                   D_OPTION_ENV_SOURCE_FILE)) &&
+                                   D_OPTION_ENV_SOURCE_FILE))  &&
                               (env.generation() != before) );
     D_TESTS_OPTION_ENV_CHECK(env.put("narrow.width=40"));
     D_TESTS_OPTION_ENV_CHECK( (env.integer(width, env.find_scope("narrow")) ==
@@ -167,8 +167,8 @@ void view()
                               (env.integer(width) == 100) );
     D_TESTS_OPTION_ENV_CHECK(env.load("verbose; color=always; ratio=0.25",
                                       D_OPTION_ENV_SOURCE_FILE));
-    D_TESTS_OPTION_ENV_CHECK( (env.boolean(env.find("verbose"))) &&
-                              (env.format(env.find("color")) == "always") &&
+    D_TESTS_OPTION_ENV_CHECK( (env.boolean(env.find("verbose")))           &&
+                              (env.format(env.find("color")) == "always")  &&
                               (env.real(env.find("ratio")) == 0.25) );
 
     // a value as text, long enough to leave the stack
@@ -178,10 +178,10 @@ void view()
     D_TESTS_OPTION_ENV_CHECK(env.format(env.find("title")) == long_title);
 
     // failures: their status, and nothing bound
-    D_TESTS_OPTION_ENV_CHECK( (!env.set("width", "2000")) &&
+    D_TESTS_OPTION_ENV_CHECK( (!env.set("width", "2000"))              &&
                               (env.status() ==
                                static_cast<int32_t>(
-                                   D_OPTION_STATUS_INVALID_ARGUMENT)) &&
+                                   D_OPTION_STATUS_INVALID_ARGUMENT))  &&
                               (env.integer(width) == 100) );
     D_TESTS_OPTION_ENV_CHECK( (!env.set("widht", "10")) &&
                               (env.status() ==
@@ -195,9 +195,9 @@ void view()
                               (env.status() ==
                                static_cast<int32_t>(
                                    D_OPTION_STATUS_INVALID_ARGUMENT)) );
-    D_TESTS_OPTION_ENV_CHECK( (env.suggest("widht") != D_NULLPTR) &&
+    D_TESTS_OPTION_ENV_CHECK( (env.suggest("widht") != D_NULLPTR)  &&
                               (std::strcmp(env.suggest("widht"),
-                                           "width") == 0) &&
+                                           "width") == 0)          &&
                               (env.suggest("zzzzzz") == D_NULLPTR) );
 
     // unbinding: the next binding by standing holds
@@ -295,8 +295,8 @@ void overrides()
     {
         djinterp::DOptionEnvOverride scoped(*env.get(), "narrow.width", "30");
 
-        D_TESTS_OPTION_ENV_CHECK( (scoped.ok()) &&
-                                  (env.integer(0u, 1u) == 30) &&
+        D_TESTS_OPTION_ENV_CHECK( (scoped.ok())                &&
+                                  (env.integer(0u, 1u) == 30)  &&
                                   (env.integer(0u) == 100) );
     }
 
@@ -325,10 +325,10 @@ void overrides()
         djinterp::DOptionEnvOverride none(*env.get(), "nothing", "1");
         djinterp::DOptionEnvOverride null(*env.get(), "width", D_NULLPTR);
 
-        D_TESTS_OPTION_ENV_CHECK( (!bad.ok()) &&
+        D_TESTS_OPTION_ENV_CHECK( (!bad.ok())                              &&
                                   (bad.status() ==
                                    static_cast<int32_t>(
-                                       D_OPTION_STATUS_INVALID_ARGUMENT)) &&
+                                       D_OPTION_STATUS_INVALID_ARGUMENT))  &&
                                   (env.integer(0u) == 100) );
         D_TESTS_OPTION_ENV_CHECK( (!none.ok()) &&
                                   (none.status() ==
@@ -379,17 +379,17 @@ void named()
 
     djinterp::DOptionEnvView env(&frame);
 
-    D_TESTS_OPTION_ENV_CHECK( (env.integer(0u) == 1000) &&
-                              (env.format(0u) == "1000") &&
+    D_TESTS_OPTION_ENV_CHECK( (env.integer(0u) == 1000)   &&
+                              (env.format(0u) == "1000")  &&
                               (env.text(0u) == D_NULLPTR) );
     D_TESTS_OPTION_ENV_CHECK(env.put("max_depth=Unbounded"));
     D_TESTS_OPTION_ENV_CHECK( (env.integer(0u) ==
-                               static_cast<int64_t>(0xFFFFFFFFu)) &&
-                              (env.format(0u) == "unbounded") &&
-                              (env.text(0u) != D_NULLPTR) &&
+                               static_cast<int64_t>(0xFFFFFFFFu))  &&
+                              (env.format(0u) == "unbounded")      &&
+                              (env.text(0u) != D_NULLPTR)          &&
                               (std::strcmp(env.text(0u), "unbounded") == 0) );
-    D_TESTS_OPTION_ENV_CHECK( (!env.put("max_depth=65536")) &&
-                              (env.put("max_depth=65535")) &&
+    D_TESTS_OPTION_ENV_CHECK( (!env.put("max_depth=65536"))  &&
+                              (env.put("max_depth=65535"))   &&
                               (env.format(0u) == "65535") );
 
     return;
@@ -452,8 +452,8 @@ void checked()
                                          D_OPTION_ENV_SOURCE_FILE, text)) &&
                               (text == "always") );
     D_TESTS_OPTION_ENV_CHECK( (!env.check("width", "0",
-                                          D_OPTION_ENV_SOURCE_FILE, text)) &&
-                              (text.empty()) &&
+                                          D_OPTION_ENV_SOURCE_FILE, text))  &&
+                              (text.empty())                                &&
                               (env.status() == static_cast<int32_t>(
                                    D_OPTION_STATUS_INVALID_ARGUMENT)) );
     D_TESTS_OPTION_ENV_CHECK( (env.check("title", "a;b",
@@ -478,13 +478,13 @@ void declared()
 
     std::printf("  a djin declared from its tables\n");
 
-    D_TESTS_OPTION_ENV_CHECK( (d_tcpp_settings == 2) &&
-                              (d_tcpp_setting_capped == 1) &&
-                              (d_tcpp_scopes == 1) &&
+    D_TESTS_OPTION_ENV_CHECK( (d_tcpp_settings == 2)        &&
+                              (d_tcpp_setting_capped == 1)  &&
+                              (d_tcpp_scopes == 1)          &&
                               (d_tcpp_scope_log == 0) );
-    D_TESTS_OPTION_ENV_CHECK( (capped.unbuilt == d_option_env_true) &&
-                              (capped.unbuilt_count == 1u) &&
-                              (capped.integer == 0) &&
+    D_TESTS_OPTION_ENV_CHECK( (capped.unbuilt == d_option_env_true)  &&
+                              (capped.unbuilt_count == 1u)           &&
+                              (capped.integer == 0)                  &&
                               (std::strcmp(capped.knob,
                                            "D_TESTS_DJIN_CAP") == 0) );
 

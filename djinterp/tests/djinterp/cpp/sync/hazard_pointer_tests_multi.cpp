@@ -51,9 +51,9 @@ bool tests_multi_reports_its_geometry()
     DMultiHazardDomain<2> domain(3);
     DMultiHazardDomain<2> defaulted;
 
-    return ( (domain.capacity() == 3)          &&
-             (domain.total_slots() == 6)       &&
-             (defaulted.capacity() == 64)      &&
+    return ( (domain.capacity() == 3)      &&
+             (domain.total_slots() == 6)   &&
+             (defaulted.capacity() == 64)  &&
              (defaulted.total_slots() == 128) );
 #else
     return true;
@@ -148,8 +148,8 @@ bool tests_acquire_group_hands_out_a_group()
     DHazardRecord* group = domain.acquire_slot_group();
 
     const bool handed_out =
-        ( (group != nullptr) &&
-          (group[0].active.load() == true) &&
+        ( (group != nullptr)                &&
+          (group[0].active.load() == true)  &&
           (group[0].protected_ptr.load() == nullptr) );
 
     if (group)
@@ -183,13 +183,13 @@ bool tests_group_is_contiguous_and_fully_active()
     DHazardRecord* second = domain.acquire_slot_group();
 
     const bool all_three_active =
-        ( first[0].active.load() &&
-          first[1].active.load() &&
+        ( first[0].active.load()  &&
+          first[1].active.load()  &&
           first[2].active.load() );
 
     const bool contiguous =
-        ( (first != nullptr)  &&
-          (second != nullptr) &&
+        ( (first != nullptr)   &&
+          (second != nullptr)  &&
           ((second - first) == 3) );   // groups sit 3 records apart
 
     domain.release_slot_group(first);
@@ -220,9 +220,9 @@ bool tests_acquire_group_fills_then_returns_null()
     DHazardRecord* overflow = domain.acquire_slot_group();
 
     const bool filled_then_failed =
-        ( (a != nullptr) &&
-          (b != nullptr) &&
-          (c != nullptr) &&
+        ( (a != nullptr)  &&
+          (b != nullptr)  &&
+          (c != nullptr)  &&
           (overflow == nullptr) );
 
     domain.release_slot_group(b);
@@ -359,8 +359,8 @@ bool tests_multi_collect_gathers_across_groups()
     domain.release_slot_group(group_one);
     domain.release_slot_group(group_two);
 
-    return ( (gathered.size() == 2) &&
-             found_first            &&
+    return ( (gathered.size() == 2)  &&
+             found_first             &&
              found_second );
 #else
     return true;

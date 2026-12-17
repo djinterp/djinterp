@@ -202,9 +202,9 @@ TABLE OF CONTENTS
 
 // 2.1    Ranges
 //------------------------------------------------------------------------------
-#if ( (D_CFG_NORM(D_CFG_OPTION_ENV_REGISTRY_BINDINGS) < 1)  ||                 \
-      (D_CFG_NORM(D_CFG_OPTION_ENV_REGISTRY_VARIABLES) < 1) ||                 \
-      (D_CFG_NORM(D_CFG_OPTION_ENV_REGISTRY_TEXT) < 1)      ||                 \
+#if ( (D_CFG_NORM(D_CFG_OPTION_ENV_REGISTRY_BINDINGS) < 1)   ||                \
+      (D_CFG_NORM(D_CFG_OPTION_ENV_REGISTRY_VARIABLES) < 1)  ||                \
+      (D_CFG_NORM(D_CFG_OPTION_ENV_REGISTRY_TEXT) < 1)       ||                \
       (D_CFG_NORM(D_CFG_OPTION_ENV_REGISTRY_DJINS) < 1) )
     #error "D_CFG_OPTION_ENV_REGISTRY_* sizes must be positive"
 #endif

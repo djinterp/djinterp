@@ -112,8 +112,8 @@ bool tests_shared_timed_descriptors()
     static_assert(DSharedTimedLockPolicy::is_timed,
                   "shared_timed policy IS timed");
 
-    return ( DSharedTimedLockPolicy::is_threadsafe &&
-             DSharedTimedLockPolicy::is_shared     &&
+    return ( DSharedTimedLockPolicy::is_threadsafe  &&
+             DSharedTimedLockPolicy::is_shared      &&
              DSharedTimedLockPolicy::is_timed );
 #else
     return true;

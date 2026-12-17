@@ -379,9 +379,9 @@ d_tests_text_buffer_comparison_all(
     d_test_suite_block(_suite,
                        "text_buffer_comparison_all");
 
-    return d_tests_text_buffer_compare(_suite)        &&
-           d_tests_text_buffer_compare_string(_suite) &&
-           d_tests_text_buffer_compare_n(_suite)      &&
-           d_tests_text_buffer_equals(_suite)         &&
+    return d_tests_text_buffer_compare(_suite)         &&
+           d_tests_text_buffer_compare_string(_suite)  &&
+           d_tests_text_buffer_compare_n(_suite)       &&
+           d_tests_text_buffer_equals(_suite)          &&
            d_tests_text_buffer_equals_string(_suite);
 }

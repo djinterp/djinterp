@@ -66,8 +66,8 @@ tests_header_is_idempotent
 bool tests_header_is_idempotent()
 {
     const bool intact =
-        ( (sizeof(DScopedReadLock<DExclusiveLockPolicy>) > 0)  &&
-          (sizeof(DScopedWriteLock<DExclusiveLockPolicy>) > 0) &&
+        ( (sizeof(DScopedReadLock<DExclusiveLockPolicy>) > 0)   &&
+          (sizeof(DScopedWriteLock<DExclusiveLockPolicy>) > 0)  &&
           (sizeof(DScopedTryLock<DExclusiveLockPolicy>) > 0) );
 
     return intact;
@@ -126,8 +126,8 @@ bool tests_header_pulls_its_dependencies()
 #endif
 
     const bool policies_are_nameable =
-        ( (sizeof(DNullLockPolicy) > 0)      &&
-          (sizeof(DExclusiveLockPolicy) > 0) &&
+        ( (sizeof(DNullLockPolicy) > 0)       &&
+          (sizeof(DExclusiveLockPolicy) > 0)  &&
           (sizeof(DNoOpMutex) > 0) );
 
     return (has_lock_policy && policies_are_nameable);
@@ -150,8 +150,8 @@ tests_header_provides_the_std_facilities
 bool tests_header_provides_the_std_facilities()
 {
     const bool nameable =
-        ( (sizeof(std::mutex) > 0)                       &&
-          (sizeof(std::unique_lock<std::mutex>) > 0)     &&
+        ( (sizeof(std::mutex) > 0)                    &&
+          (sizeof(std::unique_lock<std::mutex>) > 0)  &&
           (sizeof(std::chrono::milliseconds) > 0) );
 
     // a duration is constructible and readable, through lock_guard.hpp alone
@@ -210,10 +210,10 @@ bool tests_entities_live_in_the_djinterp_namespace()
     D_CONSTEXPR bool flat =
         ( std::is_same<DScopedReadLock<DExclusiveLockPolicy>,
                        ::djinterp::DScopedReadLock<
-                           DExclusiveLockPolicy> >::value        &&
+                           DExclusiveLockPolicy> >::value  &&
           std::is_same<DScopedWriteLock<DExclusiveLockPolicy>,
                        ::djinterp::DScopedWriteLock<
-                           DExclusiveLockPolicy> >::value        &&
+                           DExclusiveLockPolicy> >::value  &&
           std::is_same<DScopedTryLock<DExclusiveLockPolicy>,
                        ::djinterp::DScopedTryLock<
                            DExclusiveLockPolicy> >::value );
@@ -235,10 +235,10 @@ tests_header_defines_no_stray_macros
 */
 bool tests_header_defines_no_stray_macros()
 {
-#if ( defined(scoped_read_lock)  || \
-      defined(scoped_write_lock) || \
-      defined(scoped_try_lock)   || \
-      defined(scoped_timed_lock) || \
+#if ( defined(scoped_read_lock)   || \
+      defined(scoped_write_lock)  || \
+      defined(scoped_try_lock)    || \
+      defined(scoped_timed_lock)  || \
       defined(upgrade_lock) )
     const bool names_are_types = false;
 #else
@@ -268,9 +268,9 @@ bool tests_the_guards_are_gated_by_standard()
 {
     // always at the floor
     const bool blocking_present =
-        ( (sizeof(DScopedReadLock<DExclusiveLockPolicy>) > 0)  &&
-          (sizeof(DScopedWriteLock<DExclusiveLockPolicy>) > 0) &&
-          (sizeof(DScopedTryLock<DExclusiveLockPolicy>) > 0)   &&
+        ( (sizeof(DScopedReadLock<DExclusiveLockPolicy>) > 0)   &&
+          (sizeof(DScopedWriteLock<DExclusiveLockPolicy>) > 0)  &&
+          (sizeof(DScopedTryLock<DExclusiveLockPolicy>) > 0)    &&
           (sizeof(DScopedTimedLock<DTimedLockPolicy>) > 0) );
 
     // DUpgradeLock exactly tracks C++17

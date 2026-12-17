@@ -144,10 +144,10 @@ d_tests_text_buffer_set_char(
                                        (char**)&str);
         result &= D_TEST_CHECK_MSG(_suite,
                                    "set_char_content",
-                                   ( (str[0] == 'X') &&
-                                     (str[1] == 'B') &&
-                                     (str[2] == 'C') &&
-                                     (str[3] == 'D') &&
+                                   ( (str[0] == 'X')  &&
+                                     (str[1] == 'B')  &&
+                                     (str[2] == 'C')  &&
+                                     (str[3] == 'D')  &&
                                      (str[4] == 'Z') ),
                                    "Content should be 'XBCDZ'");
 
@@ -309,8 +309,8 @@ d_tests_text_buffer_get_range_string(
                                              &substr);
         result &= D_TEST_CHECK_MSG(_suite,
                                    "get_range_single",
-                                   ( (substr != NULL) &&
-                                     (substr[0] == 'H') &&
+                                   ( (substr != NULL)    &&
+                                     (substr[0] == 'H')  &&
                                      (substr[1] == '\0') ),
                                    "Range [0,1) should be 'H'");
 
@@ -354,8 +354,8 @@ d_tests_text_buffer_access_all(
     d_test_suite_block(_suite,
                        "text_buffer_access_all");
 
-    return d_tests_text_buffer_get_char(_suite)   &&
-           d_tests_text_buffer_set_char(_suite)   &&
-           d_tests_text_buffer_get_string(_suite) &&
+    return d_tests_text_buffer_get_char(_suite)    &&
+           d_tests_text_buffer_set_char(_suite)    &&
+           d_tests_text_buffer_get_string(_suite)  &&
            d_tests_text_buffer_get_range_string(_suite);
 }

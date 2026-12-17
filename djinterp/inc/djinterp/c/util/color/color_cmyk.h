@@ -99,13 +99,13 @@ d_color_cmyk_is_valid(
     struct dj_color_cmyk _cmyk
 )
 {
-    return ( (_cmyk.c >= 0.0f) &&
-             (_cmyk.c <= 1.0f) &&
-             (_cmyk.m >= 0.0f) &&
-             (_cmyk.m <= 1.0f) &&
-             (_cmyk.y >= 0.0f) &&
-             (_cmyk.y <= 1.0f) &&
-             (_cmyk.k >= 0.0f) &&
+    return ( (_cmyk.c >= 0.0f)  &&
+             (_cmyk.c <= 1.0f)  &&
+             (_cmyk.m >= 0.0f)  &&
+             (_cmyk.m <= 1.0f)  &&
+             (_cmyk.y >= 0.0f)  &&
+             (_cmyk.y <= 1.0f)  &&
+             (_cmyk.k >= 0.0f)  &&
              (_cmyk.k <= 1.0f) );
 }
 

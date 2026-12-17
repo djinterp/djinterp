@@ -284,8 +284,8 @@ session_file(
 
     D_TESTS_FTP_INTEROP_CHECK( (d_ftp_client_command(_c,
                                                      D_FTP_COMMAND_SIZE,
-                                                     _name) == D_FTP_OK) &&
-                               (_c->reply.code == 213u)                  &&
+                                                     _name) == D_FTP_OK)  &&
+                               (_c->reply.code == 213u)                   &&
                                (strtoul(_c->reply.text.data,
                                         NULL,
                                         10) == sizeof g_body) );
@@ -293,8 +293,8 @@ session_file(
                               _name,
                               sink_mem,
                               &back);
-    D_TESTS_FTP_INTEROP_CHECK( (e == D_FTP_OK)                &&
-                               (back.length == sizeof g_body) &&
+    D_TESTS_FTP_INTEROP_CHECK( (e == D_FTP_OK)                 &&
+                               (back.length == sizeof g_body)  &&
                                (memcmp(g_back,
                                        g_body,
                                        sizeof g_body) == 0) );

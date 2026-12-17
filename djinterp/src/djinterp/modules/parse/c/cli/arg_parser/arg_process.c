@@ -167,11 +167,11 @@ d_arg_internal_run_callback(
              : status;
 
     // the final callback, of a command that was used
-    if ( (status == D_ARG_OK)                           &&
-         (_command->parsed > 0u)                        &&
-         (!_suppress_final)                             &&
-         ( (d_arg_command_name(_command)[0] != '\0') ||
-           (d_arg_command_count_all(_command) > 0u)  ||
+    if ( (status == D_ARG_OK)     &&
+         (_command->parsed > 0u)  &&
+         (!_suppress_final)       &&
+         ( (d_arg_command_name(_command)[0] != '\0')  ||
+           (d_arg_command_count_all(_command) > 0u)   ||
            (_command->parent == NULL) ) )
     {
         status = d_arg_internal_process_call(_command,
@@ -234,8 +234,8 @@ d_arg_internal_process_groups_first(
     {
         struct dj_arg_command* const group = _command->subcommands.items[index];
 
-        if ( (d_arg_command_name(group)[0] == '\0')   &&
-             (group->parse_complete_fn != NULL)       &&
+        if ( (d_arg_command_name(group)[0] == '\0')  &&
+             (group->parse_complete_fn != NULL)      &&
              (d_arg_command_count_all(group) > 0u) )
         {
             status = d_arg_internal_process_callbacks(group,
@@ -276,13 +276,13 @@ d_arg_internal_process_version(
     bool                              trigger = false;
 
     // the flag given at the priority, and true
-    if ( (!version)                                           ||
-         (version->callback_priority != _priority)            ||
-         (version->results.count == 0u)                       ||
-         (d_arg_option_callback_run(version))                 ||
+    if ( (!version)                                 ||
+         (version->callback_priority != _priority)  ||
+         (version->results.count == 0u)             ||
+         (d_arg_option_callback_run(version))       ||
          (d_arg_parse_bool(version->results.items[0],
                            version->integer_rule,
-                           &trigger) != D_ARG_OK)             ||
+                           &trigger) != D_ARG_OK)   ||
          (!trigger) )
     {
         return D_ARG_OK;
@@ -416,8 +416,8 @@ d_arg_internal_process_asks(
     int                         _priority
 )
 {
-    return ( (_flag != NULL)                           &&
-             (_flag->results.count > 0u)               &&
+    return ( (_flag != NULL)              &&
+             (_flag->results.count > 0u)  &&
              (_flag->callback_priority == _priority) );
 }
 
@@ -1183,8 +1183,8 @@ d_arg_internal_process_option_list(
         status = d_arg_internal_process_join_step(_out,
                                                   &mark);
 
-        if ( (status == D_ARG_OK)              &&
-             (option != _command->help)        &&
+        if ( (status == D_ARG_OK)        &&
+             (option != _command->help)  &&
              (option != _command->help_all) )
         {
             status = d_arg_option_name(option,
@@ -1381,10 +1381,10 @@ d_arg_internal_process_skipped(
     const size_t min = _command->require_option_min;
     const size_t max = _command->require_option_max;
 
-    return ( (d_arg_command_name(_group)[0] == '\0')               &&
+    return ( (d_arg_command_name(_group)[0] == '\0')            &&
              (!d_arg_command_has_flag(_group,
-                                      D_ARG_COMMAND_REQUIRED))     &&
-             (d_arg_command_count_all(_group) == 0u)               &&
+                                      D_ARG_COMMAND_REQUIRED))  &&
+             (d_arg_command_count_all(_group) == 0u)            &&
              ( ( (min > 0u) &&
                  (min <= _used) ) ||
                ( (max > 0u) &&
@@ -1435,9 +1435,9 @@ d_arg_internal_process_sub_requirements(
                        (d_arg_command_name(sub)[0] == '\0') )
                      ? d_arg_internal_process_requirements(sub)
                      : D_ARG_OK;
-            status = ( (status == D_ARG_OK)                             &&
+            status = ( (status == D_ARG_OK)                              &&
                        (d_arg_command_has_flag(sub,
-                                               D_ARG_COMMAND_REQUIRED)) &&
+                                               D_ARG_COMMAND_REQUIRED))  &&
                        (d_arg_command_count_all(sub) == 0u) )
                      ? d_arg_internal_process_refuse(_command,
                                                      D_ARG_ERROR_REQUIRED,

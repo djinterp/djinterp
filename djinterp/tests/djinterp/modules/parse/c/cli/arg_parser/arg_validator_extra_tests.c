@@ -1400,8 +1400,8 @@ d_tests_arg_extra_word_convert(
     (void)_context;
 
     // one value, of a length a word has
-    if ( (_count != 1u)                         ||
-         (_values[0].length == 0u)              ||
+    if ( (_count != 1u)             ||
+         (_values[0].length == 0u)  ||
          (_values[0].length > (size_t)WORD_MAX) )
     {
         return D_ARG_ERROR_CONVERSION;
@@ -1614,9 +1614,9 @@ d_tests_arg_extra_type_integers(void)
                                                  D_ARG_BUILTIN_UINT64,
                                                  T_U64);
 
-    return ( (whole)   &&
-             (natural) &&
-             (small)   &&
+    return ( (whole)    &&
+             (natural)  &&
+             (small)    &&
              (wide) );
 }
 
@@ -1654,11 +1654,11 @@ d_tests_arg_extra_type_others(void)
                                                   d_arg_validator_number(),
                                                   T_NUMBER);
 
-    return ( (real)   &&
-             (single) &&
-             (letter) &&
-             (truth)  &&
-             (text)   &&
+    return ( (real)    &&
+             (single)  &&
+             (letter)  &&
+             (truth)   &&
+             (text)    &&
              (number) );
 }
 
@@ -1741,10 +1741,10 @@ d_tests_arg_extra_bound_integers(void)
                                                               7),
                                   B_ONE);
 
-    return ( (whole)   &&
-             (natural) &&
-             (longer)  &&
-             (wide)    &&
+    return ( (whole)    &&
+             (natural)  &&
+             (longer)   &&
+             (wide)     &&
              (one) );
 }
 
@@ -1779,8 +1779,8 @@ d_tests_arg_extra_bound_others(void)
                                                                -0.5),
                                   B_NEG);
 
-    return ( (real)   &&
-             (letter) &&
+    return ( (real)    &&
+             (letter)  &&
              (below) );
 }
 
@@ -1900,9 +1900,9 @@ d_tests_arg_extra_departures(void)
                           CLAMPED_COUNT,
                           DEPARTED_BU8);
 
-    return ( (address) &&
-             (real)    &&
-             (single)  &&
+    return ( (address)  &&
+             (real)     &&
+             (single)   &&
              (byte) );
 }
 
@@ -1936,24 +1936,24 @@ d_tests_arg_extra_construction(void)
     mute.convert = NULL;
     list.flags  |= D_ARG_TYPE_FLAG_CONTAINER;
 
-    return ( (d_tests_arg_extra_unmade(d_arg_validator_type(NULL)))      &&
-             (d_tests_arg_extra_unmade(d_arg_validator_type(&mute)))     &&
-             (d_tests_arg_extra_unmade(d_arg_validator_type(&list)))     &&
+    return ( (d_tests_arg_extra_unmade(d_arg_validator_type(NULL)))    &&
+             (d_tests_arg_extra_unmade(d_arg_validator_type(&mute)))   &&
+             (d_tests_arg_extra_unmade(d_arg_validator_type(&list)))   &&
              (d_tests_arg_extra_unmade(d_arg_validator_bound(NULL,
                                                              &low,
-                                                             &high)))    &&
+                                                             &high)))  &&
              (d_tests_arg_extra_unmade(d_arg_validator_bound(text,
                                                              &low,
-                                                             &high)))    &&
+                                                             &high)))  &&
              (d_tests_arg_extra_unmade(d_arg_validator_bound(&mute,
                                                              &low,
-                                                             &high)))    &&
+                                                             &high)))  &&
              (d_tests_arg_extra_unmade(d_arg_validator_bound(&list,
                                                              &low,
-                                                             &high)))    &&
+                                                             &high)))  &&
              (d_tests_arg_extra_unmade(d_arg_validator_bound(whole,
                                                              NULL,
-                                                             &high)))    &&
+                                                             &high)))  &&
              (d_tests_arg_extra_unmade(d_arg_validator_bound(whole,
                                                              &low,
                                                              NULL))) );
@@ -1975,23 +1975,23 @@ d_tests_arg_extra_value_kinds(void)
 
     return ( (d_tests_arg_kind_of(
                   d_arg_validator_type(
-                      d_arg_type_builtin(D_ARG_BUILTIN_INT))) == number)     &&
+                      d_arg_type_builtin(D_ARG_BUILTIN_INT))) == number)      &&
              (d_tests_arg_kind_of(
                   d_arg_validator_type(
-                      d_arg_type_builtin(D_ARG_BUILTIN_DOUBLE))) == number)  &&
+                      d_arg_type_builtin(D_ARG_BUILTIN_DOUBLE))) == number)   &&
              (d_tests_arg_kind_of(
                   d_arg_validator_type(
-                      d_arg_type_builtin(D_ARG_BUILTIN_CHAR))) == number)    &&
+                      d_arg_type_builtin(D_ARG_BUILTIN_CHAR))) == number)     &&
              (d_tests_arg_kind_of(
                   d_arg_validator_type(
-                      d_arg_type_builtin(D_ARG_BUILTIN_BOOL))) == number)    &&
-             (d_tests_arg_kind_of(d_arg_validator_number()) == number)       &&
+                      d_arg_type_builtin(D_ARG_BUILTIN_BOOL))) == number)     &&
+             (d_tests_arg_kind_of(d_arg_validator_number()) == number)        &&
              (d_tests_arg_kind_of(d_arg_validator_bound_long(0L,
-                                                             1L)) == number) &&
-             (d_tests_arg_kind_of(d_arg_validator_valid_ipv4()) == number)   &&
+                                                             1L)) == number)  &&
+             (d_tests_arg_kind_of(d_arg_validator_valid_ipv4()) == number)    &&
              (d_tests_arg_kind_of(
                   d_arg_validator_type(
-                      d_arg_type_builtin(D_ARG_BUILTIN_STRING))) == 0u)      &&
+                      d_arg_type_builtin(D_ARG_BUILTIN_STRING))) == 0u)       &&
              (d_tests_arg_kind_of(d_arg_validator_type(&WORD_TYPE)) == 0u) );
 }
 
@@ -2045,12 +2045,12 @@ d_tests_arg_extra_in_a_parse(void)
                                              "x",
                                              P_COUNT_WORD);
 
-    return ( (bare)  &&
-             (whole) &&
-             (word)  &&
-             (real)  &&
-             (high)  &&
-             (low)   &&
+    return ( (bare)   &&
+             (whole)  &&
+             (word)   &&
+             (real)   &&
+             (high)   &&
+             (low)    &&
              (bad) );
 }
 

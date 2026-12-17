@@ -221,8 +221,8 @@ int d_postgres_exec_changes(
 )
 {
     // parameter validation
-    if ( (!_db)      ||
-         (!_changes) ||
+    if ( (!_db)       ||
+         (!_changes)  ||
          (!_sql) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -245,8 +245,8 @@ int d_postgres_execf_changes(
     va_list args;
 
     // parameter validation
-    if ( (!_db)      ||
-         (!_changes) ||
+    if ( (!_db)       ||
+         (!_changes)  ||
          (!_format) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -277,8 +277,8 @@ int d_postgres_query_int64(
 )
 {
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_sql) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -301,8 +301,8 @@ int d_postgres_query_int64f(
     va_list args;
 
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_format) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -329,8 +329,8 @@ int d_postgres_query_double(
 )
 {
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_sql) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -353,8 +353,8 @@ int d_postgres_query_doublef(
     va_list args;
 
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_format) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -381,8 +381,8 @@ int d_postgres_query_text(
 )
 {
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_sql) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -405,8 +405,8 @@ int d_postgres_query_textf(
     va_list args;
 
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_format) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -432,8 +432,8 @@ int d_postgres_query_bool(
 )
 {
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_sql) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -456,8 +456,8 @@ int d_postgres_query_boolf(
     va_list args;
 
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_format) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -488,8 +488,8 @@ int d_postgres_query_rows(
     PGresult* result_rows = NULL;
 
     // parameter validation
-    if ( (!_db)   ||
-         (!_rows) ||
+    if ( (!_db)    ||
+         (!_rows)  ||
          (!_sql) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -535,11 +535,11 @@ int d_postgres_query_rows_params(
     PGresult* result_rows = NULL;
 
     // parameter validation
-    if ( (!_db)                     ||
-         (!_rows)                   ||
-         (!_sql)                    ||
+    if ( (!_db)              ||
+         (!_rows)            ||
+         (!_sql)             ||
          ( (!_values) &&
-           (_count != 0u) )         ||
+           (_count != 0u) )  ||
          (_count > 65535u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -583,8 +583,8 @@ int d_postgres_query_rowsf(
     va_list                     args;
 
     // parameter validation
-    if ( (!_db)   ||
-         (!_rows) ||
+    if ( (!_db)    ||
+         (!_rows)  ||
          (!_format) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -644,8 +644,8 @@ char* d_postgres_quote_identifier(
     struct dj_internal_db_buffer quoted = { NULL, 0u, 0u };
 
     // a name, quoted and terminated, or nothing
-    if ( (!_name)                                                     ||
-         (!d_internal_postgres_quote_name(NULL, &quoted, _name))      ||
+    if ( (!_name)                                                 ||
+         (!d_internal_postgres_quote_name(NULL, &quoted, _name))  ||
          (!d_internal_db_buffer_append(&quoted, "", 1u)) )
     {
         d_internal_db_buffer_release(&quoted);

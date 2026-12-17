@@ -130,20 +130,20 @@ TABLE OF CONTENTS
 // A pre-defined D_ENV_*_DETECTED_* result makes 1 the default, and an
 // explicit setting still wins (decision 118 of the register).
 #ifndef D_CFG_ENV_MARIADB_CUSTOM
-    #if ( (defined(D_ENV_MARIADB_DETECTED_VERSION)) ||                         \
-          (defined(D_ENV_MARIADB_DETECTED_5_5))     ||                         \
-          (defined(D_ENV_MARIADB_DETECTED_10_0))    ||                         \
-          (defined(D_ENV_MARIADB_DETECTED_10_1))    ||                         \
-          (defined(D_ENV_MARIADB_DETECTED_10_2))    ||                         \
-          (defined(D_ENV_MARIADB_DETECTED_10_3))    ||                         \
-          (defined(D_ENV_MARIADB_DETECTED_10_4))    ||                         \
-          (defined(D_ENV_MARIADB_DETECTED_10_5))    ||                         \
-          (defined(D_ENV_MARIADB_DETECTED_10_6))    ||                         \
-          (defined(D_ENV_MARIADB_DETECTED_10_11))   ||                         \
-          (defined(D_ENV_MARIADB_DETECTED_11_0))    ||                         \
-          (defined(D_ENV_MARIADB_DETECTED_11_4))    ||                         \
-          (defined(D_ENV_MARIADB_DETECTED_11_8))    ||                         \
-          (defined(D_ENV_MARIADB_DETECTED_12_3)) )
+    #if ( defined(D_ENV_MARIADB_DETECTED_VERSION)  ||                          \
+          defined(D_ENV_MARIADB_DETECTED_5_5)      ||                          \
+          defined(D_ENV_MARIADB_DETECTED_10_0)     ||                          \
+          defined(D_ENV_MARIADB_DETECTED_10_1)     ||                          \
+          defined(D_ENV_MARIADB_DETECTED_10_2)     ||                          \
+          defined(D_ENV_MARIADB_DETECTED_10_3)     ||                          \
+          defined(D_ENV_MARIADB_DETECTED_10_4)     ||                          \
+          defined(D_ENV_MARIADB_DETECTED_10_5)     ||                          \
+          defined(D_ENV_MARIADB_DETECTED_10_6)     ||                          \
+          defined(D_ENV_MARIADB_DETECTED_10_11)    ||                          \
+          defined(D_ENV_MARIADB_DETECTED_11_0)     ||                          \
+          defined(D_ENV_MARIADB_DETECTED_11_4)     ||                          \
+          defined(D_ENV_MARIADB_DETECTED_11_8)     ||                          \
+          defined(D_ENV_MARIADB_DETECTED_12_3) )
         #define D_CFG_ENV_MARIADB_CUSTOM 1
     #else
         #define D_CFG_ENV_MARIADB_CUSTOM 0

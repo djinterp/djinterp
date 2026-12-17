@@ -461,13 +461,13 @@ namespace
             sum += *it;
         }
 
-        D_TESTS_EXPECT( (good.is_valid()) &&
-                        (good.size() == 5u) &&
+        D_TESTS_EXPECT( (good.is_valid())    &&
+                        (good.size() == 5u)  &&
                         (sum == 4 + 5 + 6 + 7 + 8),
                         "runtime_open_interval (3, 9)", sum);
-        D_TESTS_EXPECT( (!bad.is_valid()) &&
-                        (bad.size() == 0u) &&
-                        (!bad.contains(3)) &&
+        D_TESTS_EXPECT( (!bad.is_valid())   &&
+                        (bad.size() == 0u)  &&
+                        (!bad.contains(3))  &&
                         (bad.begin() == bad.end()),
                         "an invalid runtime_open_interval is empty", 0);
         D_TESTS_EXPECT(good.to_string() == "(3, 9)", "runtime text", 0);
@@ -552,8 +552,8 @@ namespace
         D_TESTS_EXPECT( (all_int::normalize(INT_MIN) == 0.0) &&
                         (all_int::normalize(INT_MAX) == 1.0),
                         "every int normalized", 0);
-        D_TESTS_EXPECT( (non_negative::clamp(INT_MIN) == 0) &&
-                        (non_negative::clamp(INT_MAX) == INT_MAX) &&
+        D_TESTS_EXPECT( (non_negative::clamp(INT_MIN) == 0)        &&
+                        (non_negative::clamp(INT_MAX) == INT_MAX)  &&
                         (non_negative::last() == INT_MAX),
                         "a bound at INT_MAX", 0);
         D_TESTS_EXPECT((!interval<int, 4, 4, false, true>::overlaps(
@@ -586,8 +586,8 @@ namespace
         D_TESTS_EXPECT( (open_reals::first() == d_math_next_up(0.5)) &&
                         (open_reals::last() == d_math_next_down(2.5)),
                         "an open interval's first and last", 0);
-        D_TESTS_EXPECT( (open_reals::clamp(0.0) == d_math_next_up(0.5)) &&
-                        (!open_reals::contains(0.5)) &&
+        D_TESTS_EXPECT( (open_reals::clamp(0.0) == d_math_next_up(0.5))  &&
+                        (!open_reals::contains(0.5))                     &&
                         (open_reals::contains(d_math_next_up(0.5))),
                         "clamp lands inside an open bound", 0);
         static_assert(open_reals::as_closed::lower_bound ==
@@ -595,9 +595,9 @@ namespace
                       "as_closed moves an open bound to its neighbour");
 
         // a stride: 0, 0.5, 1, 1.5, 2
-        D_TESTS_EXPECT( (halves::size() == 5u) &&
-                        (halves::at(3) == 1.5) &&
-                        (halves::contains(1.5)) &&
+        D_TESTS_EXPECT( (halves::size() == 5u)   &&
+                        (halves::at(3) == 1.5)   &&
+                        (halves::contains(1.5))  &&
                         (!halves::contains(1.25)),
                         "a floating-point stride", 0);
         D_TESTS_EXPECT(halves::intersects(

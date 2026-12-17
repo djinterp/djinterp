@@ -184,16 +184,16 @@ d_internal_cli_try_file(
     const int            reason = errno;
 
     // a regular file of that name
-    if ( (status == D_ARG_OK) &&
-         (looked == 0)        &&
+    if ( (status == D_ARG_OK)  &&
+         (looked == 0)         &&
          (S_ISREG(mode)) )
     {
         status = d_arg_buffer_append(_found,
                                      path.data,
                                      path.length);
     }
-    else if ( (status == D_ARG_OK) &&
-              (looked != 0)        &&
+    else if ( (status == D_ARG_OK)  &&
+              (looked != 0)         &&
               (reason == ENOMEM) )
     {
         // no memory to ask with: said as that, not as no module
@@ -322,10 +322,10 @@ d_internal_cli_module_names(
     const size_t      length = d_cli_internal_stem_length(file);
 
     // the program's name, a `-`, and something after it
-    if ( (length > own + 1u) &&
+    if ( (length > own + 1u)  &&
          (strncmp(file,
                   _program,
-                  own) == 0) &&
+                  own) == 0)  &&
          (file[own] == '-') )
     {
         status = d_arg_buffer_printf(_tagged,
@@ -449,31 +449,31 @@ d_internal_cli_placeholder(
     const size_t length = strlen(_name);
 
     // ${NAME}
-    if ( (_left >= length + 3u) &&
-         (_at[0] == '$')        &&
-         (_at[1] == '{')        &&
+    if ( (_left >= length + 3u)  &&
+         (_at[0] == '$')         &&
+         (_at[1] == '{')         &&
          (strncmp(_at + 2,
                   _name,
-                  length) == 0) &&
+                  length) == 0)  &&
          (_at[length + 2u] == '}') )
     {
         return length + 3u;
     }
 
     // $NAME, where the name ends
-    if ( (_left >= length + 1u) &&
-         (_at[0] == '$')        &&
+    if ( (_left >= length + 1u)  &&
+         (_at[0] == '$')         &&
          (strncmp(_at + 1,
                   _name,
                   length) == 0) )
     {
         const char next = (_left > length + 1u) ? _at[length + 1u] : '\0';
         const bool word = ( ( (next >= 'a') &&
-                              (next <= 'z') ) ||
+                              (next <= 'z') )  ||
                             ( (next >= 'A') &&
-                              (next <= 'Z') ) ||
+                              (next <= 'Z') )  ||
                             ( (next >= '0') &&
-                              (next <= '9') ) ||
+                              (next <= '9') )  ||
                             (next == '_') );
 
         return (word) ? 0u : (length + 1u);
@@ -562,8 +562,8 @@ d_internal_cli_expand(
             at     += own;
 
             // a root's separator stands for the one after it
-            at += ( (at < _length)                            &&
-                    (d_internal_cli_is_separator(_entry[at])) &&
+            at += ( (at < _length)                             &&
+                    (d_internal_cli_is_separator(_entry[at]))  &&
                     (d_internal_cli_is_separator(
                          _executable[origin - 1u])) )
                   ? 1u
@@ -797,8 +797,8 @@ d_cli_plugin_find_with(
 )
 {
     // parameter validation
-    if ( (!_program) ||
-         (!_name)    ||
+    if ( (!_program)  ||
+         (!_name)     ||
          (!_found) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -1126,8 +1126,8 @@ d_cli_module_load(
 )
 {
     // parameter validation
-    if ( (!_module) ||
-         (!_path)   ||
+    if ( (!_module)  ||
+         (!_path)    ||
          (!_program) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -1794,8 +1794,8 @@ d_cli_program_set_plugin_path(
                        : NULL;
 
     // a list given, and no room for it
-    if ( (copy == NULL)  &&
-         (_path != NULL) &&
+    if ( (copy == NULL)   &&
+         (_path != NULL)  &&
          (*_path != '\0') )
     {
         _program->status = D_ARG_ERROR_OUT_OF_MEMORY;
@@ -1920,9 +1920,9 @@ d_cli_program_init_plugin(
 )
 {
     // parameter validation
-    if ( (!_host)                                               ||
-         (_host->abi != D_CLI_PLUGIN_ABI)                       ||
-         (_host->size < (uint32_t)D_CLI_PLUGIN_HOST_FIRST_SIZE) ||
+    if ( (!_host)                                                ||
+         (_host->abi != D_CLI_PLUGIN_ABI)                        ||
+         (_host->size < (uint32_t)D_CLI_PLUGIN_HOST_FIRST_SIZE)  ||
          (!_host->program) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;

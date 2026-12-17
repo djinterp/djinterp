@@ -568,8 +568,8 @@ public:
             // both point at the same start and neither is exhausted.
             return ( ( (m_exhausted) &&
                        (_rhs.m_exhausted) ) ||
-                     ( (!m_exhausted) &&
-                       (!_rhs.m_exhausted) &&
+                     ( (!m_exhausted)       &&
+                       (!_rhs.m_exhausted)  &&
                        (m_start == _rhs.m_start) ) );
         }
 

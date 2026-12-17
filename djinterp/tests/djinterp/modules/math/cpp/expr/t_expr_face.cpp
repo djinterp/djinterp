@@ -163,31 +163,31 @@
 // D_TESTS_MODULE_READ
 //   1 where each of math/expr/'s twenty-six headers was read: at every
 // level, as each defines its guard before its floor.
-#if ( defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_HPP)  &&                       \
-      defined(DJINTERP_MATH_EXPR_ARITHMETIC_HPP)      &&                       \
-      defined(DJINTERP_MATH_EXPR_COMPLEX_KIND_HPP)    &&                       \
-      defined(DJINTERP_MATH_EXPR_DERIVATIVE_HPP)      &&                       \
-      defined(DJINTERP_MATH_EXPR_EVALUATE_HPP)        &&                       \
-      defined(DJINTERP_MATH_EXPR_EXPR_HPP)            &&                       \
-      defined(DJINTERP_MATH_EXPR_EXPR_COMMON_HPP)     &&                       \
-      defined(DJINTERP_MATH_EXPR_FUNCTION_TABLE_HPP)  &&                       \
-      defined(DJINTERP_MATH_EXPR_LOGIC_HPP)           &&                       \
-      defined(DJINTERP_MATH_EXPR_MATRIX_FUNCTION_HPP) &&                       \
-      defined(DJINTERP_MATH_EXPR_MATRIX_KIND_HPP)     &&                       \
-      defined(DJINTERP_MATH_EXPR_MATRIX_KIND_STORAGE_HPP)    &&                \
-      defined(DJINTERP_MATH_EXPR_MATRIX_KIND_ARITHMETIC_HPP) &&                \
-      defined(DJINTERP_MATH_EXPR_MATRIX_KIND_TRANSPOSE_HPP)  &&                \
-      defined(DJINTERP_MATH_EXPR_NUMERIC_HPP)         &&                       \
-      defined(DJINTERP_MATH_EXPR_OPERATOR_HPP)        &&                       \
-      defined(DJINTERP_MATH_EXPR_PARSE_HPP)           &&                       \
-      defined(DJINTERP_MATH_EXPR_PROGRAM_HPP)         &&                       \
-      defined(DJINTERP_MATH_EXPR_QUATERNION_KIND_HPP) &&                       \
-      defined(DJINTERP_MATH_EXPR_RENDER_HPP)          &&                       \
-      defined(DJINTERP_MATH_EXPR_ROTATION_HPP)        &&                       \
-      defined(DJINTERP_MATH_EXPR_SIMPLIFY_HPP)        &&                       \
-      defined(DJINTERP_MATH_EXPR_SUBSTITUTE_HPP)      &&                       \
-      defined(DJINTERP_MATH_EXPR_SUMMATION_HPP)       &&                       \
-      defined(DJINTERP_MATH_EXPR_TERM_HPP)            &&                       \
+#if ( defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_HPP)          &&               \
+      defined(DJINTERP_MATH_EXPR_ARITHMETIC_HPP)              &&               \
+      defined(DJINTERP_MATH_EXPR_COMPLEX_KIND_HPP)            &&               \
+      defined(DJINTERP_MATH_EXPR_DERIVATIVE_HPP)              &&               \
+      defined(DJINTERP_MATH_EXPR_EVALUATE_HPP)                &&               \
+      defined(DJINTERP_MATH_EXPR_EXPR_HPP)                    &&               \
+      defined(DJINTERP_MATH_EXPR_EXPR_COMMON_HPP)             &&               \
+      defined(DJINTERP_MATH_EXPR_FUNCTION_TABLE_HPP)          &&               \
+      defined(DJINTERP_MATH_EXPR_LOGIC_HPP)                   &&               \
+      defined(DJINTERP_MATH_EXPR_MATRIX_FUNCTION_HPP)         &&               \
+      defined(DJINTERP_MATH_EXPR_MATRIX_KIND_HPP)             &&               \
+      defined(DJINTERP_MATH_EXPR_MATRIX_KIND_STORAGE_HPP)     &&               \
+      defined(DJINTERP_MATH_EXPR_MATRIX_KIND_ARITHMETIC_HPP)  &&               \
+      defined(DJINTERP_MATH_EXPR_MATRIX_KIND_TRANSPOSE_HPP)   &&               \
+      defined(DJINTERP_MATH_EXPR_NUMERIC_HPP)                 &&               \
+      defined(DJINTERP_MATH_EXPR_OPERATOR_HPP)                &&               \
+      defined(DJINTERP_MATH_EXPR_PARSE_HPP)                   &&               \
+      defined(DJINTERP_MATH_EXPR_PROGRAM_HPP)                 &&               \
+      defined(DJINTERP_MATH_EXPR_QUATERNION_KIND_HPP)         &&               \
+      defined(DJINTERP_MATH_EXPR_RENDER_HPP)                  &&               \
+      defined(DJINTERP_MATH_EXPR_ROTATION_HPP)                &&               \
+      defined(DJINTERP_MATH_EXPR_SIMPLIFY_HPP)                &&               \
+      defined(DJINTERP_MATH_EXPR_SUBSTITUTE_HPP)              &&               \
+      defined(DJINTERP_MATH_EXPR_SUMMATION_HPP)               &&               \
+      defined(DJINTERP_MATH_EXPR_TERM_HPP)                    &&               \
       defined(DJINTERP_MATH_EXPR_TOKEN_HPP) )
     #define D_TESTS_MODULE_READ 1
 #else

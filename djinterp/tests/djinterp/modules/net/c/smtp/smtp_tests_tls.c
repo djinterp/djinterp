@@ -122,11 +122,11 @@ d_tests_smtp_preface(
 {
     return ( (d_tests_net_peer_say(_peer,
                                    "",
-                                   "220 mail.example ESMTP\r\n")) &&
+                                   "220 mail.example ESMTP\r\n"))  &&
              (d_tests_net_peer_say(_peer,
                                    "EHLO c.example\r\n",
                                    "250-mail.example\r\n250-STARTTLS\r\n"
-                                   "250 SIZE 100\r\n"))           &&
+                                   "250 SIZE 100\r\n"))            &&
              (d_tests_net_peer_say(_peer,
                                    "STARTTLS\r\n",
                                    _go_ahead)) );
@@ -199,17 +199,17 @@ d_tests_smtp_upgraded(
 {
     const struct dj_smtp_client* client = &_world->client;
 
-    return ( (_upgraded == D_SMTP_OK)                            &&
-             (client->secure)                                    &&
-             (client->state == D_SMTP_CLIENT_READY)              &&
+    return ( (_upgraded == D_SMTP_OK)                             &&
+             (client->secure)                                     &&
+             (client->state == D_SMTP_CLIENT_READY)               &&
              (client->capabilities.extensions ==
-              D_SMTP_EXTENSION_AUTH)                             &&
-             (client->capabilities.auth == D_SMTP_AUTH_PLAIN)    &&
-             (client->capabilities.size_limit == 0u)             &&
-             (client->tls_status == D_TLS_OK)                    &&
-             (d_smtp_client_tls_session(client) == &client->tls) &&
+              D_SMTP_EXTENSION_AUTH)                              &&
+             (client->capabilities.auth == D_SMTP_AUTH_PLAIN)     &&
+             (client->capabilities.size_limit == 0u)              &&
+             (client->tls_status == D_TLS_OK)                     &&
+             (d_smtp_client_tls_session(client) == &client->tls)  &&
              (strcmp(_world->toy.last_host,
-                     D_TESTS_NET_TOY_SERVER_NAME) == 0)          &&
+                     D_TESTS_NET_TOY_SERVER_NAME) == 0)           &&
              (strcmp(_world->toy.last_sni,
                      D_TESTS_NET_TOY_SERVER_NAME) == 0) );
 }
@@ -230,13 +230,13 @@ d_tests_smtp_full_script(
 {
     return ( (d_tests_smtp_world_open(_world,
                                       D_TLS_ROLE_CLIENT,
-                                      true))                    &&
+                                      true))                     &&
              (d_tests_smtp_preface(_world->peer,
-                                   "220 2.0.0 Ready\r\n"))      &&
-             (d_tests_smtp_handshake(_world->peer))             &&
+                                   "220 2.0.0 Ready\r\n"))       &&
+             (d_tests_smtp_handshake(_world->peer))              &&
              (d_tests_net_peer_say_sealed(_world->peer,
                                           "AUTH PLAIN",
-                                          "235 2.7.0 Yes\r\n")) &&
+                                          "235 2.7.0 Yes\r\n"))  &&
              (d_tests_net_peer_say_sealed(_world->peer,
                                           "QUIT\r\n",
                                           "221 2.0.0 Bye\r\n")) );
@@ -313,12 +313,12 @@ d_tests_smtp_starttls_client(
                                 _suite) && result;
     result = D_TESTS_NET_ASSERT(
                  ( (d_tests_smtp_sent(world.peer,
-                                      &wire))                         &&
-                   (world.toy.shutdowns == 1)                         &&
-                   (world.toy.destroys == 1)                          &&
-                   (d_smtp_client_tls_session(&world.client) == NULL) &&
-                   (!world.client.secure)                             &&
-                   (!world.client.authenticated)                      &&
+                                      &wire))                          &&
+                   (world.toy.shutdowns == 1)                          &&
+                   (world.toy.destroys == 1)                           &&
+                   (d_smtp_client_tls_session(&world.client) == NULL)  &&
+                   (!world.client.secure)                              &&
+                   (!world.client.authenticated)                       &&
                    (world.peer->closes == 0) ),
                  TEST,
                  "the wire, close_notify at close, the connection kept",
@@ -344,17 +344,17 @@ d_tests_smtp_starttls_unnamed(
     const bool                 scripted =
         ( (d_tests_smtp_world_open(&world,
                                    D_TLS_ROLE_CLIENT,
-                                   false))              &&
+                                   false))               &&
           (d_tests_smtp_preface(world.peer,
-                                "220 2.0.0 Ready\r\n")) &&
+                                "220 2.0.0 Ready\r\n"))  &&
           (d_tests_smtp_handshake(world.peer)) );
     const bool                 upgraded =
-        ( (scripted)                                &&
+        ( (scripted)                                 &&
           (d_tests_smtp_upgrade(&world,
-                                NULL) == D_SMTP_OK) &&
-          (world.client.secure)                     &&
+                                NULL) == D_SMTP_OK)  &&
+          (world.client.secure)                      &&
           (strcmp(world.toy.last_host,
-                  "(null)") == 0)                   &&
+                  "(null)") == 0)                    &&
           (strcmp(world.toy.last_sni,
                   "(null)") == 0) );
 
@@ -390,28 +390,28 @@ d_tests_smtp_refusals_before(
     return ( (d_smtp_client_starttls(NULL,
                                      &_world->tls,
                                      NAME) ==
-              D_SMTP_ERROR_INVALID_ARGUMENT) &&
+              D_SMTP_ERROR_INVALID_ARGUMENT)  &&
              (d_smtp_client_starttls(client,
                                      NULL,
                                      NAME) ==
-              D_SMTP_ERROR_INVALID_ARGUMENT) &&
+              D_SMTP_ERROR_INVALID_ARGUMENT)  &&
              (d_smtp_client_starttls(client,
                                      _server,
                                      NAME) ==
-              D_SMTP_ERROR_INVALID_ARGUMENT) &&
+              D_SMTP_ERROR_INVALID_ARGUMENT)  &&
              (d_smtp_client_starttls(client,
                                      &empty,
                                      NAME) ==
-              D_SMTP_ERROR_INVALID_ARGUMENT) &&
+              D_SMTP_ERROR_INVALID_ARGUMENT)  &&
              (d_smtp_client_starttls(client,
                                      &_world->tls,
                                      NULL) ==
-              D_SMTP_ERROR_INVALID_ARGUMENT) &&
+              D_SMTP_ERROR_INVALID_ARGUMENT)  &&
              (d_smtp_client_starttls(client,
                                      &_world->tls,
                                      "not a host") ==
-              D_SMTP_ERROR_INVALID_ARGUMENT) &&
-             (_world->peer->sent == sent)    &&
+              D_SMTP_ERROR_INVALID_ARGUMENT)  &&
+             (_world->peer->sent == sent)     &&
              (client->state == D_SMTP_CLIENT_READY) );
 }
 
@@ -439,39 +439,39 @@ d_tests_smtp_refused_states(
     const bool                      secure     =
         ( (d_tests_net_peer_say(_world->peer,
                                 "",
-                                "220 x\r\n"))    &&
+                                "220 x\r\n"))     &&
           (d_tests_net_peer_say(_world->peer,
                                 "EHLO c.example\r\n",
-                                "250 x\r\n"))    &&
+                                "250 x\r\n"))     &&
           (d_tests_net_peer_say(_world->peer,
                                 "",
-                                "220 x\r\n"))    &&
+                                "220 x\r\n"))     &&
           (d_tests_net_peer_say(_world->peer,
                                 "EHLO c.example\r\n",
-                                "250 x\r\n"))    &&
+                                "250 x\r\n"))     &&
           (d_tests_smtp_open(client,
                              connection,
-                             true) == D_SMTP_OK) &&
+                             true) == D_SMTP_OK)  &&
           (d_smtp_client_starttls(client,
                                   &_world->tls,
                                   NAME) == D_SMTP_ERROR_STATE) );
 
     d_smtp_client_close(client);
 
-    return ( (secure)                                             &&
+    return ( (secure)                                              &&
              (d_smtp_client_attach(client,
                                    connection,
-                                   false) == D_SMTP_OK)           &&
-             (d_smtp_client_greeting(client) == D_SMTP_OK)        &&
+                                   false) == D_SMTP_OK)            &&
+             (d_smtp_client_greeting(client) == D_SMTP_OK)         &&
              (d_smtp_client_starttls(client,
                                      &_world->tls,
-                                     NAME) == D_SMTP_ERROR_STATE) &&
+                                     NAME) == D_SMTP_ERROR_STATE)  &&
              (d_smtp_client_hello(client,
-                                  "c.example") == D_SMTP_OK)      &&
+                                  "c.example") == D_SMTP_OK)       &&
              (d_smtp_client_starttls(client,
                                      &_world->tls,
                                      NAME) ==
-              D_SMTP_ERROR_UNSUPPORTED)                           &&
+              D_SMTP_ERROR_UNSUPPORTED)                            &&
              (d_tests_net_peer_sent(_world->peer,
                                     "EHLO c.example\r\n"
                                     "EHLO c.example\r\n")) );
@@ -501,13 +501,13 @@ d_tests_smtp_starttls_refusals(
     const bool                 ready  =
         ( (d_tests_smtp_world_open(&world,
                                    D_TLS_ROLE_CLIENT,
-                                   true))                 &&
+                                   true))                  &&
           (d_tests_net_toy_context(&server,
                                    &toy,
                                    D_TLS_ROLE_SERVER,
-                                   false))                &&
+                                   false))                 &&
           (d_tests_smtp_preface(world.peer,
-                                "454 4.7.0 Not now\r\n")) &&
+                                "454 4.7.0 Not now\r\n"))  &&
           (d_tests_smtp_open(&world.client,
                              d_tests_net_peer_connection(world.peer,
                                                          true),
@@ -517,14 +517,14 @@ d_tests_smtp_starttls_refusals(
                           (d_tests_smtp_refusals_before(&world,
                                                         &server)) );
     const bool later  =
-        ( (ready)                                     &&
+        ( (ready)                                      &&
           (d_smtp_client_starttls(&world.client,
                                   &world.tls,
                                   D_TESTS_NET_TOY_SERVER_NAME) ==
-           D_SMTP_ERROR_REJECTED)                     &&
-          (world.client.reply.code == 454u)           &&
-          (world.client.state == D_SMTP_CLIENT_READY) &&
-          (!world.client.secure)                      &&
+           D_SMTP_ERROR_REJECTED)                      &&
+          (world.client.reply.code == 454u)            &&
+          (world.client.state == D_SMTP_CLIENT_READY)  &&
+          (!world.client.secure)                       &&
           (world.toy.creates == 0) );
 
     d_tls_context_destroy(&server);
@@ -581,9 +581,9 @@ d_tests_smtp_injected(
 
     if ( (d_tests_smtp_world_open(&world,
                                   D_TLS_ROLE_CLIENT,
-                                  true))         &&
+                                  true))          &&
          (d_tests_smtp_preface(world.peer,
-                               _case->go_ahead)) &&
+                               _case->go_ahead))  &&
          ( (!_case->behind) ||
            (d_tests_net_peer_say(world.peer,
                                  "",
@@ -592,9 +592,9 @@ d_tests_smtp_injected(
         world.peer->uncounted = _case->uncounted;
         refused = ( (d_tests_smtp_upgrade(&world,
                                           D_TESTS_NET_TOY_SERVER_NAME) ==
-                     _case->status)                                &&
-                    (world.client.state == D_SMTP_CLIENT_QUIT)     &&
-                    (world.client.tls_status == _case->tls_status) &&
+                     _case->status)                                 &&
+                    (world.client.state == D_SMTP_CLIENT_QUIT)      &&
+                    (world.client.tls_status == _case->tls_status)  &&
                     (world.toy.creates == _case->creates) );
     }
 
@@ -692,9 +692,9 @@ d_tests_smtp_breached(
 
     if ( (d_tests_smtp_world_open(&world,
                                   D_TLS_ROLE_CLIENT,
-                                  true))               &&
+                                  true))                &&
          (d_tests_smtp_preface(world.peer,
-                               "220 2.0.0 Ready\r\n")) &&
+                               "220 2.0.0 Ready\r\n"))  &&
          ( (!_case->replies) ||
            (d_tests_smtp_handshake(world.peer)) ) )
     {
@@ -712,16 +712,16 @@ d_tests_smtp_breached(
                                          : world.peer->fail_after;
         failed = ( (d_tests_smtp_upgrade(&world,
                                          D_TESTS_NET_TOY_SERVER_NAME) ==
-                    _case->status)                                 &&
-                   (world.client.state == D_SMTP_CLIENT_QUIT)      &&
-                   (world.client.tls_status == _case->tls_status)  &&
-                   (world.client.reader.net_error == _case->cause) &&
+                    _case->status)                                  &&
+                   (world.client.state == D_SMTP_CLIENT_QUIT)       &&
+                   (world.client.tls_status == _case->tls_status)   &&
+                   (world.client.reader.net_error == _case->cause)  &&
                    ( (d_smtp_client_tls_session(&world.client) != NULL) ==
                      made ) );
         d_smtp_client_close(&world.client);
-        failed = ( (failed)                                           &&
-                   (d_smtp_client_tls_session(&world.client) == NULL) &&
-                   (world.client.tls_status == _case->tls_status)     &&
+        failed = ( (failed)                                            &&
+                   (d_smtp_client_tls_session(&world.client) == NULL)  &&
+                   (world.client.tls_status == _case->tls_status)      &&
                    (world.toy.destroys == ((made) ? 1 : 0)) );
     }
 
@@ -833,16 +833,16 @@ d_tests_smtp_after_upgrade(
 
     if ( (d_tests_smtp_world_open(&world,
                                   D_TLS_ROLE_CLIENT,
-                                  true))                             &&
+                                  true))                          &&
          (d_tests_smtp_preface(world.peer,
-                               "220 2.0.0 Ready\r\n"))               &&
-         (d_tests_smtp_handshake(world.peer))                        &&
+                               "220 2.0.0 Ready\r\n"))            &&
+         (d_tests_smtp_handshake(world.peer))                     &&
          ( (!_case->answers) ||
            (d_tests_net_peer_say_sealed(world.peer,
                                         "NOOP\r\n",
                                         (_case->closes)
                                         ? D_TESTS_NET_TOY_CLOSE
-                                        : "250 2.0.0 OK\r\n")) ) &&
+                                        : "250 2.0.0 OK\r\n")) )  &&
          (d_tests_smtp_upgrade(&world,
                                D_TESTS_NET_TOY_SERVER_NAME) == D_SMTP_OK) )
     {
@@ -852,8 +852,8 @@ d_tests_smtp_after_upgrade(
         world.peer->resets     = _case->resets;
         world.peer->fail_after = (_case->resets) ? world.peer->sent
                                                  : world.peer->fail_after;
-        failed = ( (d_smtp_client_noop(&world.client) == _case->status) &&
-                   (world.client.tls_status == _case->tls_status)       &&
+        failed = ( (d_smtp_client_noop(&world.client) == _case->status)  &&
+                   (world.client.tls_status == _case->tls_status)        &&
                    (world.client.reader.net_error == _case->cause) );
     }
 
@@ -879,20 +879,20 @@ d_tests_smtp_corrupt_hello(void)
 
     if ( (d_tests_smtp_world_open(&world,
                                   D_TLS_ROLE_CLIENT,
-                                  true))               &&
+                                  true))                &&
          (d_tests_smtp_preface(world.peer,
-                               "220 2.0.0 Ready\r\n")) &&
+                               "220 2.0.0 Ready\r\n"))  &&
          (d_tests_smtp_handshake(world.peer)) )
     {
         world.toy.read_status = D_TLS_ERROR_PROTOCOL;
         failed = ( (d_tests_smtp_upgrade(&world,
                                          D_TESTS_NET_TOY_SERVER_NAME) ==
-                    D_SMTP_ERROR_TLS)                                &&
-                   (world.client.secure)                             &&
-                   (world.client.state == D_SMTP_CLIENT_HELLO)       &&
-                   (world.client.capabilities.extensions == 0u)      &&
-                   (world.client.capabilities.size_limit == 0u)      &&
-                   (world.client.tls_status == D_TLS_ERROR_PROTOCOL) &&
+                    D_SMTP_ERROR_TLS)                                 &&
+                   (world.client.secure)                              &&
+                   (world.client.state == D_SMTP_CLIENT_HELLO)        &&
+                   (world.client.capabilities.extensions == 0u)       &&
+                   (world.client.capabilities.size_limit == 0u)       &&
+                   (world.client.tls_status == D_TLS_ERROR_PROTOCOL)  &&
                    (world.client.reader.net_error ==
                     D_NET_ERROR_PROTOCOL) );
     }
@@ -1049,13 +1049,13 @@ d_tests_smtp_judged(
         judged = ( (d_smtp_error_from_tls_session(&session,
                                                   _result,
                                                   &status,
-                                                  &cause) == _status) &&
-                   (status == _tls_status)                    &&
-                   (cause == _cause)                          &&
+                                                  &cause) == _status)  &&
+                   (status == _tls_status)                             &&
+                   (cause == _cause)                                   &&
                    (d_smtp_error_from_tls_session(&session,
                                                   _result,
                                                   NULL,
-                                                  NULL) == _status)   &&
+                                                  NULL) == _status)    &&
                    (d_smtp_error_from_tls_session(&session,
                                                   D_SMTP_OK,
                                                   &status,
@@ -1100,13 +1100,13 @@ d_tests_smtp_unjudged(void)
             NULL,
             D_SMTP_ERROR_CLOSED,
             &status,
-            &cause) == D_SMTP_ERROR_CLOSED)   &&
+            &cause) == D_SMTP_ERROR_CLOSED)             &&
                  (d_smtp_error_from_tls_session(
                      &session,
                      D_SMTP_ERROR_PROTOCOL,
                      &status,
-                     &cause) == D_SMTP_ERROR_PROTOCOL) &&
-                 (status == D_TLS_ERROR_STATE)                            &&
+                     &cause) == D_SMTP_ERROR_PROTOCOL)  &&
+                 (status == D_TLS_ERROR_STATE)          &&
                  (cause == D_NET_ERROR_ADDRESS_IN_USE) );
         d_tls_session_destroy(&session);
     }
@@ -1200,13 +1200,13 @@ d_tests_smtp_server_world(
 
     return ( (d_tests_smtp_world_open(_world,
                                       D_TLS_ROLE_SERVER,
-                                      false))              &&
+                                      false))               &&
              (d_tests_net_peer_say(_world->peer,
                                    "",
-                                   _plaintext))            &&
+                                   _plaintext))             &&
              (d_tests_net_peer_say(_world->peer,
                                    "Ready to start TLS\r\n",
-                                   D_TESTS_NET_TOY_HELLO)) &&
+                                   D_TESTS_NET_TOY_HELLO))  &&
              ( (!_sealed) ||
                (d_tests_net_peer_say(_world->peer,
                                      D_TESTS_NET_TOY_REPLY,
@@ -1309,10 +1309,10 @@ d_tests_smtp_dropped_sealed(void)
                                   script))
     {
         dropped = ( (d_tests_smtp_serve_world(&world) ==
-                     D_SMTP_ERROR_PROTOCOL)    &&
+                     D_SMTP_ERROR_PROTOCOL)     &&
                     (strstr((const char*)world.peer->output,
-                            sealed) != NULL)   &&
-                    (world.toy.shutdowns == 1) &&
+                            sealed) != NULL)    &&
+                    (world.toy.shutdowns == 1)  &&
                     (world.toy.destroys == 1) );
     }
 
@@ -1379,17 +1379,17 @@ d_tests_smtp_starttls_server(
                                  "every byte as expected, NOOP unanswered",
                                  _suite) && result;
     result =
-        D_TESTS_NET_ASSERT(( (world.inbox.messages == 1u) &&
+        D_TESTS_NET_ASSERT(( (world.inbox.messages == 1u)  &&
                              (strcmp(world.inbox.user,
-                                     "alice") == 0)       &&
+                                     "alice") == 0)        &&
                              (strcmp(world.inbox.data,
                                      "Subject: s\r\n\r\nsecret\r\n") == 0) ),
                            TEST,
                            "AUTH and a message, under TLS",
                            _suite) && result;
-    result = D_TESTS_NET_ASSERT( ( (world.toy.creates == 1)   &&
-                                   (world.toy.shutdowns == 1) &&
-                                   (world.toy.destroys == 1)  &&
+    result = D_TESTS_NET_ASSERT( ( (world.toy.creates == 1)    &&
+                                   (world.toy.shutdowns == 1)  &&
+                                   (world.toy.destroys == 1)   &&
                                    (world.peer->closes == 0) ),
                                  TEST,
                                  "close_notify, the session released",
@@ -1432,12 +1432,12 @@ d_tests_smtp_refused_upgrade(
 
         world.peer->hangs_up = true;
         world.config.tls     = (_without) ? NULL : world.config.tls;
-        refused = ( (d_tests_smtp_serve_world(&world) == D_SMTP_OK) &&
+        refused = ( (d_tests_smtp_serve_world(&world) == D_SMTP_OK)  &&
                     (strstr(output,
-                            _reply) != NULL)                        &&
+                            _reply) != NULL)                         &&
                     ( (!_without) ||
                       (strstr(output,
-                              "250 STARTTLS") == NULL) )            &&
+                              "250 STARTTLS") == NULL) )             &&
                     (world.toy.creates == 0) );
     }
 
@@ -1478,9 +1478,9 @@ d_tests_smtp_sealed_refusal(
                                   "EHLO c.example\r\nSTARTTLS\r\n",
                                   script))
     {
-        refused = ( (d_tests_smtp_serve_world(&world) == D_SMTP_OK) &&
+        refused = ( (d_tests_smtp_serve_world(&world) == D_SMTP_OK)  &&
                     (strstr((const char*)world.peer->output,
-                            sealed) != NULL)                        &&
+                            sealed) != NULL)                         &&
                     (world.toy.creates == 1) );
     }
 
@@ -1583,10 +1583,10 @@ d_tests_smtp_server_breached(
     const bool                 scripted      =
         ( (d_tests_smtp_world_open(&world,
                                    D_TLS_ROLE_SERVER,
-                                   false))                         &&
+                                   false))                          &&
           (d_tests_net_peer_say(world.peer,
                                 "",
-                                "EHLO c.example\r\nSTARTTLS\r\n")) &&
+                                "EHLO c.example\r\nSTARTTLS\r\n"))  &&
           ( (!_case->hello) ||
             (d_tests_net_peer_say(world.peer,
                                   "Ready to start TLS\r\n",
@@ -1607,11 +1607,11 @@ d_tests_smtp_server_breached(
                             (_case->replies) ? D_TESTS_NET_TOY_REPLY
                             : "",
                             false);
-        failed = ( (d_tests_smtp_serve_world(&world) == _case->status) &&
+        failed = ( (d_tests_smtp_serve_world(&world) == _case->status)  &&
                    (d_tests_smtp_sent(world.peer,
-                                      &wire))                          &&
-                   (world.toy.creates == 1)                            &&
-                   (world.toy.destroys == _case->sessions)             &&
+                                      &wire))                           &&
+                   (world.toy.creates == 1)                             &&
+                   (world.toy.destroys == _case->sessions)              &&
                    (world.toy.shutdowns == 0) );
     }
 

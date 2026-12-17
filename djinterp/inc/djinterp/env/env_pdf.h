@@ -411,7 +411,7 @@ TABLE OF CONTENTS
 //   capability: 1 only when cairo's headers report the PDF surface backend
 // was actually compiled in (requires <cairo.h> included beforehand).
 #ifndef D_ENV_PDF_CAIRO_PDF_BACKEND_ENABLED
-    #if ( (defined(CAIRO_HAS_PDF_SURFACE)) &&                                  \
+    #if ( defined(CAIRO_HAS_PDF_SURFACE) &&                                    \
           (CAIRO_HAS_PDF_SURFACE) )
         #define D_ENV_PDF_CAIRO_PDF_BACKEND_ENABLED 1
     #else
@@ -681,9 +681,9 @@ TABLE OF CONTENTS
 // D_ENV_PDF_HAS_GENERATION_LIB
 //   aggregate: 1 if ANY PDF generation (write) library is detected.
 #ifndef D_ENV_PDF_HAS_GENERATION_LIB
-    #if ( (D_ENV_PDF_HAS_LIBHARU)   ||                                         \
-          (D_ENV_PDF_HAS_PDFHUMMUS) ||                                         \
-          (D_ENV_PDF_HAS_PODOFO)    ||                                         \
+    #if ( (D_ENV_PDF_HAS_LIBHARU)    ||                                        \
+          (D_ENV_PDF_HAS_PDFHUMMUS)  ||                                        \
+          (D_ENV_PDF_HAS_PODOFO)     ||                                        \
           (D_ENV_PDF_HAS_CAIRO_PDF) )
         #define D_ENV_PDF_HAS_GENERATION_LIB 1
     #else
@@ -695,9 +695,9 @@ TABLE OF CONTENTS
 // D_ENV_PDF_HAS_RENDER_LIB
 //   aggregate: 1 if ANY PDF render / parse library is detected.
 #ifndef D_ENV_PDF_HAS_RENDER_LIB
-    #if ( (D_ENV_PDF_HAS_POPPLER) ||                                           \
-          (D_ENV_PDF_HAS_MUPDF)   ||                                           \
-          (D_ENV_PDF_HAS_PDFIUM)  ||                                           \
+    #if ( (D_ENV_PDF_HAS_POPPLER)  ||                                          \
+          (D_ENV_PDF_HAS_MUPDF)    ||                                          \
+          (D_ENV_PDF_HAS_PDFIUM)   ||                                          \
           (D_ENV_PDF_HAS_PODOFO) )
         #define D_ENV_PDF_HAS_RENDER_LIB 1
     #else

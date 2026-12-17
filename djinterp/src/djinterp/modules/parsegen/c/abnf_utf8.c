@@ -204,8 +204,8 @@ d_parsegen_utf8_range(
     uint32_t                    _last
 )
 {
-    if ( (!_grammar)      ||
-         (_first > _last) ||
+    if ( (!_grammar)       ||
+         (_first > _last)  ||
          (_last > 0x10FFFFu) )
     {
         return D_PARSEGEN_NO_NODE;

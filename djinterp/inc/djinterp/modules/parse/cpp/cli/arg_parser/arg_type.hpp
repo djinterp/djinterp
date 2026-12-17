@@ -2676,8 +2676,8 @@ int internal::DConversionFailure::operator()(
     const char* const words = internal::exception_words(_exception);
 
     // the exception's own words, when it has any and a reason is asked for
-    if ( (words != D_NULLPTR)               &&
-         (m_context != D_NULLPTR)           &&
+    if ( (words != D_NULLPTR)      &&
+         (m_context != D_NULLPTR)  &&
          (m_context->message != D_NULLPTR) )
     {
         (void)d_arg_buffer_append_cstr(m_context->message,
@@ -2976,8 +2976,8 @@ int internal::DContainerFill<Container>::single(
         return D_ARG_OK;
     }
 
-    const bool skip_remaining = ( (m_count == 2u)                  &&
-                                  (DText(m_values[0]) == "{}")      &&
+    const bool skip_remaining = ( (m_count == 2u)               &&
+                                  (DText(m_values[0]) == "{}")  &&
                                   (internal::is_separator(m_values[1])) );
 
     // each value an element, converted as its own type converts

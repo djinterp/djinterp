@@ -193,8 +193,8 @@ d_internal_tests_filter_union_part2(
     struct dj_filter_chain* chain_a = d_filter_chain_new();
     struct dj_filter_chain* chain_b = d_filter_chain_new();
 
-    if ( (u) &&
-         (chain_a) &&
+    if ( (u)        &&
+         (chain_a)  &&
          (chain_b) )
     {
         d_filter_chain_add_where(chain_a,
@@ -352,8 +352,8 @@ d_tests_filter_intersection(
     struct dj_filter_chain* chain_a = d_filter_chain_new();
     struct dj_filter_chain* chain_b = d_filter_chain_new();
 
-    if ( (inter) &&
-         (chain_a) &&
+    if ( (inter)    &&
+         (chain_a)  &&
          (chain_b) )
     {
         d_filter_chain_add_where(chain_a,
@@ -388,8 +388,8 @@ d_tests_filter_intersection(
     chain_a = d_filter_chain_new();
     chain_b = d_filter_chain_new();
 
-    if ( (inter) &&
-         (chain_a) &&
+    if ( (inter)    &&
+         (chain_a)  &&
          (chain_b) )
     {
         d_filter_intersection_add(inter,

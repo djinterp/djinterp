@@ -297,8 +297,8 @@ d_internal_cm_newline(
 )
 {
     uint32_t at   = _s->pos;
-    bool     hard = ( (at > 1u)                     &&
-                      (_s->text[at - 1u] == ' ')    &&
+    bool     hard = ( (at > 1u)                   &&
+                      (_s->text[at - 1u] == ' ')  &&
                       (_s->text[at - 2u] == ' ') );
     uint32_t from = at;
 
@@ -465,9 +465,9 @@ d_internal_cm_backticks(
 
     // one space stripped from each end, where both have one and the code is not
     // all spaces
-    if ( (nonspace)       &&
-         (w >= 2u)        &&
-         (code[0] == ' ') &&
+    if ( (nonspace)        &&
+         (w >= 2u)         &&
+         (code[0] == ' ')  &&
          (code[w - 1u] == ' ') )
     {
         code += 1;
@@ -753,9 +753,9 @@ d_internal_cm_autolink(
                            text.size);
 
     // the storage is full
-    if ( (link == NULL)     ||
-         (node == NULL)     ||
-         (url.data == NULL) ||
+    if ( (link == NULL)      ||
+         (node == NULL)      ||
+         (url.data == NULL)  ||
          (text.data == NULL) )
     {
         _s->failed = true;
@@ -873,8 +873,8 @@ d_internal_cm_before(
     do
     {
         back -= 1u;
-    } while ( (back > 0u)                       &&
-              ((_s->text[back] & 0xC0) == 0x80) &&
+    } while ( (back > 0u)                        &&
+              ((_s->text[back] & 0xC0) == 0x80)  &&
               (_at - back < 4u) );
 
     // bytes that are no UTF-8 count as one character, not whitespace
@@ -944,12 +944,12 @@ d_internal_cm_delim_run(
     const uint32_t after = d_internal_cm_after(_s,
                                                _s->pos);
     const bool     left  = ( (!d_internal_cm_is_space(after)) &&
-                             ( (!d_internal_cm_is_punct(after)) ||
-                               (d_internal_cm_is_space(before)) ||
+                             ( (!d_internal_cm_is_punct(after))  ||
+                               (d_internal_cm_is_space(before))  ||
                                (d_internal_cm_is_punct(before)) ) );
     const bool     right = ( (!d_internal_cm_is_space(before)) &&
-                             ( (!d_internal_cm_is_punct(before)) ||
-                               (d_internal_cm_is_space(after))   ||
+                             ( (!d_internal_cm_is_punct(before))  ||
+                               (d_internal_cm_is_space(after))    ||
                                (d_internal_cm_is_punct(after)) ) );
 
     // an underscore opens or closes only at a word's edge
@@ -1178,11 +1178,11 @@ d_internal_cm_find_opener(
     {
         // a match: the same character, and no sum of lengths that is a multiple
         // of three unless both are
-        if ( (opener->can_open != 0u)  &&
-             (opener->c == _closer->c) &&
+        if ( (opener->can_open != 0u)   &&
+             (opener->c == _closer->c)  &&
              ( (!( (_closer->can_open != 0u) ||
-                   (opener->can_close != 0u) )) ||
-               ((_closer->length % 3u) == 0u) ||
+                   (opener->can_close != 0u) ))  ||
+               ((_closer->length % 3u) == 0u)    ||
                (((opener->length + _closer->length) % 3u) != 0u) ) )
         {
             return opener;
@@ -1431,8 +1431,8 @@ d_internal_cm_lookup(
     uint32_t                          hash = 2166136261u;
 
     // no definitions, or no label
-    if ( (refs == NULL)          ||
-         (refs->buckets == NULL) ||
+    if ( (refs == NULL)           ||
+         (refs->buckets == NULL)  ||
          (!d_internal_cm_normalize(_s->reader,
                                    _label,
                                    _size,
@@ -1455,8 +1455,8 @@ d_internal_cm_lookup(
          ref = ref->chain)
     {
         // this label
-        if ( (ref->hash == hash)           &&
-             (ref->label_size == key.size) &&
+        if ( (ref->hash == hash)            &&
+             (ref->label_size == key.size)  &&
              (memcmp(ref->label,
                      key.data,
                      (size_t)key.size) == 0) )
@@ -1781,8 +1781,8 @@ d_internal_cm_join_text(
         {
             d_internal_cm_unlink(node);
         }
-        else if ( (node->type == (uint8_t)D_PARSE_COMMONMARK_NODE_TEXT)   &&
-                  (next != NULL)                                          &&
+        else if ( (node->type == (uint8_t)D_PARSE_COMMONMARK_NODE_TEXT)  &&
+                  (next != NULL)                                         &&
                   (next->type == (uint8_t)D_PARSE_COMMONMARK_NODE_TEXT) )
         {
             // text that does not adjoin in the leaf's text needs a copy
@@ -1879,16 +1879,16 @@ d_internal_cm_read_inlines(
 
     // the leaf's trailing whitespace left out
     while ( (s->size > 0u) &&
-            ( (s->text[s->size - 1u] == ' ') ||
-              (s->text[s->size - 1u] == '\t') ||
+            ( (s->text[s->size - 1u] == ' ')   ||
+              (s->text[s->size - 1u] == '\t')  ||
               (s->text[s->size - 1u] == '\n') ) )
     {
         s->size -= 1u;
     }
 
     // each inline, to the text's end
-    while ( (s->root != NULL)  &&
-            (s->pos < s->size) &&
+    while ( (s->root != NULL)   &&
+            (s->pos < s->size)  &&
             (!s->failed) )
     {
         d_internal_cm_parse_one(s);
@@ -2048,8 +2048,8 @@ d_internal_cm_keep_reference(
             "definitions");
 
     // the storage is full
-    if ( (refs == NULL) ||
-         (ref == NULL)  ||
+    if ( (refs == NULL)  ||
+         (ref == NULL)   ||
          (!d_internal_cm_normalize(_reader,
                                    _label->data,
                                    _label->size,
@@ -2129,9 +2129,9 @@ d_internal_cm_read_reference(
                                            &label);
 
     // no label, or no colon after it
-    if ( (at == 0u)         ||
-         (label.size == 0u) ||
-         (at >= _size)      ||
+    if ( (at == 0u)          ||
+         (label.size == 0u)  ||
+         (at >= _size)       ||
          (_text[at] != ':') )
     {
         return 0u;

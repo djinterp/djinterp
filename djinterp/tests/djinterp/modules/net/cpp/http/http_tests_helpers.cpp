@@ -160,14 +160,14 @@ header_lookup()
                     "Accept",
                     "*/*");
 
-    return ( (list.size() == 3u)                                       &&
-             (list[0].first == "Content-Type")                         &&
+    return ( (list.size() == 3u)                                        &&
+             (list[0].first == "Content-Type")                          &&
              (net::header_value(list,
-                                "content-type") == "application/json") &&
+                                "content-type") == "application/json")  &&
              (net::has_header(list,
-                              "X-API-KEY"))                            &&
+                              "X-API-KEY"))                             &&
              (!net::has_header(list,
-                               "Content_Type"))                        &&
+                               "Content_Type"))                         &&
              (net::find_header(list,
                                "accept") == &list[2]) );
 }
@@ -199,10 +199,10 @@ split_one(
     net::DUrlParts parts;
 
     return ( (net::split_url(_case.url,
-                             parts))                           &&
-             (parts.userinfo == _case.userinfo)                &&
-             (parts.host == _case.host)                        &&
-             (static_cast<unsigned>(parts.port) == _case.port) &&
+                             parts))                            &&
+             (parts.userinfo == _case.userinfo)                 &&
+             (parts.host == _case.host)                         &&
+             (static_cast<unsigned>(parts.port) == _case.port)  &&
              (parts.path == _case.path) );
 }
 
@@ -245,9 +245,9 @@ split_urls()
 
     // the scheme, query and fragment, still as written
     all = ( (net::split_url("HTTPS://Ex.com:8443/a/b?q=1#f",
-                            parts))   &&
-            (parts.scheme == "HTTPS") &&
-            (parts.query == "q=1")    &&
+                            parts))    &&
+            (parts.scheme == "HTTPS")  &&
+            (parts.query == "q=1")     &&
             (parts.fragment == "f") ) && all;
     parts.host = "untouched";
 
@@ -273,9 +273,9 @@ bool
 tests_http_helpers_names()
 {
     const bool names = ( (same(net::to_string(net::DHttpMethod::delete_),
-                               "DELETE")) &&
+                               "DELETE"))  &&
                          (same(net::to_string(net::DHttpMethod::other),
-                               ""))       &&
+                               ""))        &&
                          (same(net::to_string(net::DHttpVersion::http_1_1),
                                "HTTP/1.1")) );
 
@@ -297,8 +297,8 @@ tests_http_helpers_lenient()
     net::DHttpMethod::value method = net::DHttpMethod::get;
 
     const bool lenient = ( (net::method_from_string("post",
-                                                    method))  &&
-                           (method == net::DHttpMethod::post) &&
+                                                    method))   &&
+                           (method == net::DHttpMethod::post)  &&
                            (!net::method_from_string("PROPFIND",
                                                      method)) );
 
@@ -336,11 +336,11 @@ bool
 tests_http_helpers_statuses()
 {
     const bool statuses = ( (net::classify(404) ==
-                             net::DHttpStatusClass::client_error) &&
+                             net::DHttpStatusClass::client_error)  &&
                             (net::classify(200) ==
-                             net::DHttpStatusClass::successful)   &&
+                             net::DHttpStatusClass::successful)    &&
                             (net::classify(99) ==
-                             net::DHttpStatusClass::none)         &&
+                             net::DHttpStatusClass::none)          &&
                             (same(net::reason_phrase(net::DHttpStatus::ok),
                                   "OK"))                           &&
                             (same(net::reason_phrase(404),
@@ -361,9 +361,9 @@ bool
 tests_http_helpers_tables()
 {
     const bool tables = ( (same(net::http_field::accept,
-                                "Accept"))       &&
+                                "Accept"))        &&
                           (same(net::http_field::content_type,
-                                "Content-Type")) &&
+                                "Content-Type"))  &&
                           (same(net::http_media::json,
                                 "application/json")) );
 

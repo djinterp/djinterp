@@ -117,8 +117,8 @@ tests_selection_sort_pass_sub_run()
                                          std::less<int>());
 
     result.check(data[0] == 9);
-    result.check( (data[1] == 1) &&
-                  (data[2] == 2) &&
+    result.check( (data[1] == 1)  &&
+                  (data[2] == 2)  &&
                   (data[3] == 3) );
     result.check(data[4] == 0);
 

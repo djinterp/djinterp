@@ -372,8 +372,8 @@ d_edit_insert_line(
     FILE* const handle = fopen(_path,
                                "rb");
 
-    if ( (!handle)    ||
-         (_line == 0) ||
+    if ( (!handle)     ||
+         (_line == 0)  ||
          (!_text) )
     {
         if (handle)
@@ -459,8 +459,8 @@ d_edit_insert_line(
     const bool crlf = (start > 0u)
                     ? ( (start >= 2u)                &&
                         (source[start - 2u] == '\r') )
-                    : ( (next < read)               &&
-                        (next > 0u)                 &&
+                    : ( (next < read)  &&
+                        (next > 0u)    &&
                         (source[next - 1u] == '\r') );
 
     const char* const eol    = crlf ? "\r\n" : "\n";
@@ -667,8 +667,8 @@ d_internal_edit_shift(
 {
     size_t begin = 0u;
     size_t at    = 0u;
-    bool   ok    = ( (_first != 0u)                               &&
-                     (_last >= _first)                            &&
+    bool   ok    = ( (_first != 0u)     &&
+                     (_last >= _first)  &&
                      (d_internal_edit_line_start(_source,
                                                  _size,
                                                  _first,
@@ -726,8 +726,8 @@ d_internal_edit_shift(
         }
 
         // a line that holds something moves; an empty one is copied as is
-        if ( (ok)   &&
-             (_out) &&
+        if ( (ok)    &&
+             (_out)  &&
              (spaces < length) )
         {
             const size_t skip = (_delta < 0) ? (size_t)(-(long)_delta) : 0u;
@@ -790,9 +790,9 @@ d_edit_replace_lines(
 )
 {
     size_t      size   = 0u;
-    char* const source = ( (_path)            &&
-                           (_text)            &&
-                           (_first != 0u)     &&
+    char* const source = ( (_path)         &&
+                           (_text)         &&
+                           (_first != 0u)  &&
                            (_last >= _first) )
                        ? d_internal_edit_load(_path,
                                               &size)
@@ -801,16 +801,16 @@ d_edit_replace_lines(
     size_t      end    = 0u;
 
     // the run must lie wholly within the file
-    if ( (!source)                                    ||
+    if ( (!source)                              ||
          (!d_internal_edit_line_start(source,
                                       size,
                                       _first,
-                                      &begin))        ||
-         (begin >= size)                              ||
+                                      &begin))  ||
+         (begin >= size)                        ||
          (!d_internal_edit_line_start(source,
                                       size,
                                       _last,
-                                      &end))          ||
+                                      &end))    ||
          (end >= size) )
     {
         free(source);
@@ -822,8 +822,8 @@ d_edit_replace_lines(
     const char* first_end = memchr(source + begin,
                                    '\n',
                                    size - begin);
-    const bool  crlf      = ( (first_end)                &&
-                              (first_end > source + begin) &&
+    const bool  crlf      = ( (first_end)                   &&
+                              (first_end > source + begin)  &&
                               (first_end[-1] == '\r') );
 
     // the last line's text ends at its terminator, which is kept
@@ -833,8 +833,8 @@ d_edit_replace_lines(
         ++end;
     }
 
-    if ( (end > begin) &&
-         (source[end - 1u] == '\r') &&
+    if ( (end > begin)               &&
+         (source[end - 1u] == '\r')  &&
          (end < size) )
     {
         --end;

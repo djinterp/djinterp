@@ -198,8 +198,8 @@ struct non_unique_index
 template<typename Type>
 struct is_index_strategy
     : std::integral_constant<bool,
-        ( std::is_same<clean_t<Type>, linear_index_strategy>::value ||
-          std::is_same<clean_t<Type>, sorted_index_strategy>::value ||
+        ( std::is_same<clean_t<Type>, linear_index_strategy>::value  ||
+          std::is_same<clean_t<Type>, sorted_index_strategy>::value  ||
           std::is_same<clean_t<Type>, hashed_index_strategy>::value )>
 {};
 

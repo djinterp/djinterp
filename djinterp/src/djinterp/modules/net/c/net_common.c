@@ -298,8 +298,8 @@ d_internal_protocol_is_valid(
     enum dj_net_protocol _protocol
 )
 {
-    return ( (_protocol == D_NET_PROTOCOL_TCP) ||
-             (_protocol == D_NET_PROTOCOL_UDP) ||
+    return ( (_protocol == D_NET_PROTOCOL_TCP)  ||
+             (_protocol == D_NET_PROTOCOL_UDP)  ||
              (_protocol == D_NET_PROTOCOL_UNIX) );
 }
 
@@ -598,9 +598,9 @@ d_net_endpoint_equal(
     const struct dj_pack_text host_a = d_net_endpoint_host(_a);
     const struct dj_pack_text host_b = d_net_endpoint_host(_b);
 
-    return ( (_a->port == _b->port)             &&
-             (_a->protocol == _b->protocol)     &&
-             (host_a.length == host_b.length)   &&
+    return ( (_a->port == _b->port)            &&
+             (_a->protocol == _b->protocol)    &&
+             (host_a.length == host_b.length)  &&
              (memcmp(host_a.data,
                      host_b.data,
                      host_a.length) == 0) );
@@ -620,8 +620,8 @@ d_net_endpoint_set(
 )
 {
     // parameter validation
-    if ( (!_endpoint)                            ||
-         (!d_internal_text_is_valid(_host))           ||
+    if ( (!_endpoint)                        ||
+         (!d_internal_text_is_valid(_host))  ||
          (!d_internal_protocol_is_valid(_protocol)) )
     {
         return D_NET_ERROR_INVALID_ARGUMENT;
@@ -692,8 +692,8 @@ d_net_endpoint_parse_parts(
 )
 {
     // parameter validation
-    if ( (!_out_host) ||
-         (!_out_port) ||
+    if ( (!_out_host)  ||
+         (!_out_port)  ||
          (!d_internal_text_is_valid(_text)) )
     {
         return D_NET_ERROR_INVALID_ARGUMENT;
@@ -712,8 +712,8 @@ d_net_endpoint_parse_parts(
     // the text must take a form, around a host that is present and whole
     if ( (!d_internal_split(_text,
                             &host,
-                            &port))         ||
-         (host.length == 0u)           ||
+                            &port))  ||
+         (host.length == 0u)         ||
          (d_internal_text_contains(host,
                                    '\0')) )
     {
@@ -934,10 +934,10 @@ d_net_connection_init(
     }
 
     // the four required operations must all be present
-    if ( (!_vtable)          ||
-         (!_vtable->read)    ||
-         (!_vtable->write)   ||
-         (!_vtable->is_open) ||
+    if ( (!_vtable)           ||
+         (!_vtable->read)     ||
+         (!_vtable->write)    ||
+         (!_vtable->is_open)  ||
          (!_vtable->close) )
     {
         _connection->vtable = NULL;
@@ -960,11 +960,11 @@ d_net_connection_is_complete(
     const struct dj_net_connection* _connection
 )
 {
-    return ( (_connection != NULL)                  &&
-             (_connection->vtable != NULL)          &&
-             (_connection->vtable->read != NULL)    &&
-             (_connection->vtable->write != NULL)   &&
-             (_connection->vtable->is_open != NULL) &&
+    return ( (_connection != NULL)                   &&
+             (_connection->vtable != NULL)           &&
+             (_connection->vtable->read != NULL)     &&
+             (_connection->vtable->write != NULL)    &&
+             (_connection->vtable->is_open != NULL)  &&
              (_connection->vtable->close != NULL) );
 }
 
@@ -1103,8 +1103,8 @@ d_net_connection_shutdown(
 {
     // parameter validation
     if ( (!d_net_connection_is_complete(_connection)) ||
-         ( (_mode != D_NET_SHUTDOWN_READ)  &&
-           (_mode != D_NET_SHUTDOWN_WRITE) &&
+         ( (_mode != D_NET_SHUTDOWN_READ)   &&
+           (_mode != D_NET_SHUTDOWN_WRITE)  &&
            (_mode != D_NET_SHUTDOWN_BOTH) ) )
     {
         return D_NET_ERROR_INVALID_ARGUMENT;
@@ -1716,8 +1716,8 @@ d_net_ascii_ieq(
 )
 {
     // parameter validation, and the lengths
-    if ( (!d_internal_net_ascii_text_ok(_a)) ||
-         (!d_internal_net_ascii_text_ok(_b)) ||
+    if ( (!d_internal_net_ascii_text_ok(_a))  ||
+         (!d_internal_net_ascii_text_ok(_b))  ||
          (_a.length != _b.length) )
     {
         return false;

@@ -142,8 +142,8 @@ void d_internal_tests_wasi_streams(void)
           "a stream write");
 
     data = d_file_read_all("w.txt", &length);
-    CHECK( (data != NULL) &&
-           (length == 4)  &&
+    CHECK( (data != NULL)  &&
+           (length == 4)   &&
            (memcmp(data, "wasi", 4) == 0),
            "  reads back");
     free(data);

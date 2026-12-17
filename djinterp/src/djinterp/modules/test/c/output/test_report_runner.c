@@ -189,10 +189,10 @@ d_internal_test_report_builder_refresh(
     struct dj_ostream* ostream = NULL;
 
     // a named output, not yet open, not yet failed
-    if ( (_builder->options.output != NULL)                         &&
+    if ( (_builder->options.output != NULL)       &&
          (strcmp(_builder->options.output,
-                 D_TEST_SUITE_OUTPUT_NONE) != 0)                    &&
-         (_builder->opened == NULL)                                 &&
+                 D_TEST_SUITE_OUTPUT_NONE) != 0)  &&
+         (_builder->opened == NULL)               &&
          (!_builder->unopened) )
     {
         _builder->opened = d_internal_test_report_builder_fopen(
@@ -249,8 +249,8 @@ d_internal_test_report_builder_write(
     struct dj_ostream* ostream = NULL;
 
     // the console is off, or nothing to write
-    if ( (!_builder->console) ||
-         (_text == NULL)      ||
+    if ( (!_builder->console)  ||
+         (_text == NULL)       ||
          (_length == 0) )
     {
         return;
@@ -1354,8 +1354,8 @@ d_internal_test_report_builder_render(
     // one for each module, as a report of its own with the run's cover: a
     // view of the module, nothing copied
     for (i = 0;
-         ( (ok) &&
-           (split) &&
+         ( (ok)     &&
+           (split)  &&
            (i < count) );
          ++i)
     {
@@ -1724,13 +1724,13 @@ d_internal_test_report_builder_write_archived(
     config.naming_context = NULL;
     config.archive_name   = "report";
 
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_bundle_write_to_disk(
               &bundle,
               &config,
               &d_internal_test_report_builder_container_path,
               &where) != 0);
-    ok = (ok) &&
+    ok = (ok)  &&
          (!where.failed);
 
     // named once it is on disk
@@ -2517,8 +2517,8 @@ d_test_report_builder_close_unit(
     size_t                      i       = 0;
 
     // parameter validation
-    if ( (_builder == NULL)                                   ||
-         (!_builder->console)                                 ||
+    if ( (_builder == NULL)    ||
+         (!_builder->console)  ||
          (d_internal_test_report_builder_target(_builder,
                                                    &unit) !=
               D_INTERNAL_TEST_REPORT_BUILDER_UNIT) )

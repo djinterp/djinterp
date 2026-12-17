@@ -72,28 +72,28 @@ d_internal_djin_world_make(
     _world->awk.settings = &_world->awk_frame;
 
     return ( (d_option_env_registry_init(&_world->registry,
-                                         "djinterp").is_ok)                &&
+                                         "djinterp").is_ok)                 &&
              (d_tests_djin_frame_make(&_world->awk_frame,
                                       &_world->rooms[0],
                                       "awk",
                                       dj_tests_djin_awk_rows,
-                                      4))                                  &&
+                                      4))                                   &&
              (d_tests_djin_frame_make(&_world->printer_frame,
                                       &_world->rooms[1],
                                       "printer",
                                       dj_tests_djin_printer_rows,
-                                      1))                                  &&
+                                      1))                                   &&
              (d_djin_set_init(&_world->set,
                               _world->slots,
                               4,
                               &_world->registry,
-                              dj_tests_djin_reserved) == D_DJIN_STATUS_OK) &&
+                              dj_tests_djin_reserved) == D_DJIN_STATUS_OK)  &&
              (d_djin_register(&_world->set,
                               &_world->awk) ==
-                  D_DJIN_STATUS_OK)                                        &&
+                  D_DJIN_STATUS_OK)                                         &&
              (d_djin_register(&_world->set,
                               &_world->bare) ==
-                  D_DJIN_STATUS_OK)                                        &&
+                  D_DJIN_STATUS_OK)                                         &&
              (d_option_env_registry_add(&_world->registry,
                                         &_world->printer_frame).is_ok) );
 }
@@ -672,11 +672,11 @@ d_tests_djin_write_refused(
 
     result = ( (D_TEST_CHECK_MSG(_suite,
                                  "write_one_refused",
-                                 ( (made)                           &&
+                                 ( (made)                            &&
                                    (d_internal_djin_one_refused(&world,
-                                                                0)) &&
+                                                                0))  &&
                                    (d_internal_djin_one_refused(&world,
-                                                                1)) &&
+                                                                1))  &&
                                    (d_internal_djin_one_refused(&world,
                                                                 2)) ),
                                  "any one write refused is answered -1")) &&
@@ -700,10 +700,10 @@ d_tests_djin_write_refused(
                     "write_nothing",
                     ( (d_djin_write_list(
                           NULL,
-                          d_pack_sink_from_buffer(&buffer)) == -1)  &&
+                          d_pack_sink_from_buffer(&buffer)) == -1)   &&
                       (d_djin_write_description(
                            NULL,
-                           d_pack_sink_from_buffer(&buffer)) == -1) &&
+                           d_pack_sink_from_buffer(&buffer)) == -1)  &&
                       (d_djin_write_frame(
                            &nameless,
                            d_pack_sink_from_buffer(&buffer)) == -1) ),

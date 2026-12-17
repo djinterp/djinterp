@@ -415,11 +415,11 @@ d_arg_internal_extra_ipv4_part(
 {
     struct dj_arg_internal_integer number = D_INTERNAL_ARG_INTEGER_INIT;
     const bool                     read   =
-        ( (_part.length > 0u)                                &&
+        ( (_part.length > 0u)                                 &&
           (d_arg_internal_read_integer(_part,
                                        _validation->integer_rule,
-                                       &number) == D_ARG_OK) &&
-          (!number.overflow)                                 &&
+                                       &number) == D_ARG_OK)  &&
+          (!number.overflow)                                  &&
           (number.magnitude <= ( (number.negative)
                                  ? ((uintmax_t)INT_MAX + 1u)
                                  : (uintmax_t)INT_MAX )) );

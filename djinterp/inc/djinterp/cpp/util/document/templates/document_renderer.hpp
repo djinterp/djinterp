@@ -974,8 +974,8 @@ private:
         size_type _v = 0;
         size_type _i = 0;
 
-        while ( (_i < _s.size()) &&
-                (_s[_i] >= '0')  &&
+        while ( (_i < _s.size())  &&
+                (_s[_i] >= '0')   &&
                 (_s[_i] <= '9') )
         {
             const size_type _d = static_cast<size_type>(_s[_i] - '0');

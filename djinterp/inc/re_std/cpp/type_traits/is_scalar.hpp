@@ -95,9 +95,9 @@ namespace re_std
     template<typename Type>
     struct is_scalar
         : integral_constant<bool,
-              ( is_arithmetic<Type>::value      ||
-                is_enum<Type>::value            ||
-                is_pointer<Type>::value         ||
+              ( is_arithmetic<Type>::value  ||
+                is_enum<Type>::value        ||
+                is_pointer<Type>::value     ||
                 is_member_pointer<Type>::value )>
     {};
 

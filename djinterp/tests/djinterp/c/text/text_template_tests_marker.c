@@ -170,8 +170,8 @@ d_tests_text_template_set_markers(
         err = d_text_template_set_markers(tmpl,
                                           "#",
                                           "#");
-        test_single_char = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
-                             (tmpl->marker.prefix_length == 1) &&
+        test_single_char = ( (err == D_TEXT_TEMPLATE_SUCCESS)   &&
+                             (tmpl->marker.prefix_length == 1)  &&
                              (tmpl->marker.suffix_length == 1) );
         d_text_template_free(tmpl);
     }
@@ -190,14 +190,14 @@ d_tests_text_template_set_markers(
 
         pfx = d_text_template_get_prefix(tmpl);
         sfx = d_text_template_get_suffix(tmpl);
-        test_repeated = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                          (pfx != NULL)                    &&
-                          (sfx != NULL)                    &&
+        test_repeated = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
+                          (pfx != NULL)                     &&
+                          (sfx != NULL)                     &&
                           (d_strequals(pfx,
                                        d_strnlen(pfx,
                                                  32),
                                        "${",
-                                       2))                 &&
+                                       2))                  &&
                           (d_strequals(sfx,
                                        d_strnlen(sfx,
                                                  32),
@@ -217,8 +217,8 @@ d_tests_text_template_set_markers(
         err = d_text_template_set_markers(tmpl,
                                           "{{",
                                           "}}");
-        test_bindings_kept = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                               (tmpl->binding_count == 1)       &&
+        test_bindings_kept = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
+                               (tmpl->binding_count == 1)        &&
                                (d_text_template_has_binding(tmpl,
                                                             "key")) );
         d_text_template_free(tmpl);

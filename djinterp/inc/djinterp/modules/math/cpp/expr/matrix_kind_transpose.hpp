@@ -214,8 +214,8 @@ NS_INTERNAL
         }
 
         // two matrices of one shape
-        if ( (!expr_matrix_held(_a.c_value())) ||
-             (!expr_matrix_held(_b.c_value())) ||
+        if ( (!expr_matrix_held(_a.c_value()))  ||
+             (!expr_matrix_held(_b.c_value()))  ||
              (expr_matrix_box_of(_a.c_value()).shape !=
                   expr_matrix_box_of(_b.c_value()).shape) )
         {

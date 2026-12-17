@@ -208,8 +208,8 @@ d_tests_json_samples_help(void)
     // it reads, with nothing reported, as ten members
     const uint32_t root = d_parse_json_tree_root(&s.tree);
 
-    D_TEST_REQUIRE( (s.read)                 &&
-                    (s.run.sink.count == 0u) &&
+    D_TEST_REQUIRE( (s.read)                  &&
+                    (s.run.sink.count == 0u)  &&
                     (d_tests_json_count_of(&s.tree,
                                            root) == 10u) );
 
@@ -239,9 +239,9 @@ d_tests_json_samples_help(void)
                                               "reserved");
 
     D_TEST_REQUIRE( (d_tests_json_count_of(&s.tree,
-                                           settings) == 64u) &&
+                                           settings) == 64u)  &&
                     (d_tests_json_count_of(&s.tree,
-                                           djins) == 5u)     &&
+                                           djins) == 5u)      &&
                     (d_tests_json_count_of(&s.tree,
                                            reserved) == 9u) );
 
@@ -261,9 +261,9 @@ d_tests_json_samples_help(void)
     D_TEST_REQUIRE( (d_parse_json_tree_integer(&s.tree,
                                                code,
                                                &value) ==
-                     (int)D_PARSE_JSON_INTEGER_EXACT)   &&
+                     (int)D_PARSE_JSON_INTEGER_EXACT)    &&
                     (d_parse_json_integer_i32(&value,
-                                              &status)) &&
+                                              &status))  &&
                     (status == 2) );
 
     // the first setting's default is null, and it gives no range
@@ -289,8 +289,8 @@ d_tests_json_samples_help(void)
                                                                depth,
                                                                "default"),
                                                &value) ==
-                     (int)D_PARSE_JSON_INTEGER_EXACT) &&
-                    (value.low == 1000u)              &&
+                     (int)D_PARSE_JSON_INTEGER_EXACT)  &&
+                    (value.low == 1000u)               &&
                     (value.high == 0u) );
 
     return true;
@@ -319,18 +319,18 @@ d_tests_json_samples_set(void)
                                              root,
                                              "command");
 
-    D_TEST_REQUIRE( (s.read)                                    &&
-                    (s.run.sink.count == 0u)                    &&
+    D_TEST_REQUIRE( (s.read)                                &&
+                    (s.run.sink.count == 0u)                &&
                     (d_tests_json_text_is(&s.tree,
                                           d_tests_json_at(&s.tree,
                                                           command,
                                                           "name"),
-                                          "set"))               &&
+                                          "set"))           &&
                     (d_tests_json_text_is(&s.tree,
                                           d_tests_json_at(&s.tree,
                                                           command,
                                                           "path"),
-                                          "djinterp set"))      &&
+                                          "djinterp set"))  &&
                     (d_tests_json_count_of(&s.tree,
                                            d_tests_json_at(&s.tree,
                                                            root,

@@ -211,8 +211,8 @@ void tests_fs_pipe(
                   return false;
               }
 
-              return ( (p.close(ec)) &&
-                       (!ec.failed()) &&
+              return ( (p.close(ec))   &&
+                       (!ec.failed())  &&
                        (p.exited()) );
           });
 
@@ -227,8 +227,8 @@ void tests_fs_pipe(
                   return false;
               }
 
-              return ( (p.close(ec))         &&
-                       (p.exited())          &&
+              return ( (p.close(ec))  &&
+                       (p.exited())   &&
                        (p.exit_status() == 0) );
           });
 
@@ -246,9 +246,9 @@ void tests_fs_pipe(
               // close() succeeded (the pipe closed, the child was reaped)
               // AND the command reported failure. Both, at once, is the
               // whole design: an exit code is information, not an I/O error.
-              return ( (p.close(ec))          &&
-                       (!ec.failed())         &&
-                       (p.exited())           &&
+              return ( (p.close(ec))   &&
+                       (!ec.failed())  &&
+                       (p.exited())    &&
                        (p.exit_status() != 0) );
           });
 
@@ -265,8 +265,8 @@ void tests_fs_pipe(
               }
 
               // the SHELL ran and reported 127; nothing about the pipe broke
-              return ( (p.close(ec))  &&
-                       (!ec.failed()) &&
+              return ( (p.close(ec))   &&
+                       (!ec.failed())  &&
                        (p.exit_status() != 0) );
           });
 

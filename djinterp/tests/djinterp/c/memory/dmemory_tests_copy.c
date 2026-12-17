@@ -83,8 +83,8 @@ bool d_tests_dmemory_memcpy(struct dj_test_suite* _suite)
     // test 5: preserve surrounding data
     memset(guard_dest, D_TESTS_MEMORY_PATTERN_B, sizeof(guard_dest));
     d_memcpy(&guard_dest[16], src, 32);
-    test_preserve_surrounding = (guard_dest[15] == D_TESTS_MEMORY_PATTERN_B) &&
-                               (guard_dest[48] == D_TESTS_MEMORY_PATTERN_B) &&
+    test_preserve_surrounding = (guard_dest[15] == D_TESTS_MEMORY_PATTERN_B)  &&
+                               (guard_dest[48] == D_TESTS_MEMORY_PATTERN_B)   &&
                                (memcmp(&guard_dest[16], src, 32) == 0);
 
     // test 6: unaligned addresses

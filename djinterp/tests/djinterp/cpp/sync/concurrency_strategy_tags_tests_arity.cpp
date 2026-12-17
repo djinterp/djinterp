@@ -141,8 +141,8 @@ tests_arity_is_a_total_order
 bool tests_arity_is_a_total_order()
 {
     D_CONSTEXPR bool ordered =
-        ( (arity::swmr < arity::mwmr)    &&
-          !(arity::mwmr < arity::swmr)   &&
+        ( (arity::swmr < arity::mwmr)   &&
+          !(arity::mwmr < arity::swmr)  &&
           (arity::mwmr > arity::swmr) );
 
     D_CONSTEXPR bool reflexive =
@@ -169,8 +169,8 @@ bool tests_arity_is_not_a_boolean()
 {
     D_CONSTEXPR bool not_a_bool =
         ( std::is_convertible<DConcurrencyArity::value, bool>::value  &&
-          !std::is_same<DConcurrencyArity::value, bool>::value         &&
-          !std::is_integral<DConcurrencyArity::value>::value           &&
+          !std::is_same<DConcurrencyArity::value, bool>::value        &&
+          !std::is_integral<DConcurrencyArity::value>::value          &&
           !std::is_convertible<bool, DConcurrencyArity::value>::value );
 
     static_assert(not_a_bool, "an arity is a coordinate, not a flag");

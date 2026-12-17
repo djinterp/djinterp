@@ -217,7 +217,7 @@ TABLE OF CONTENTS
 #if RE_STD_HAS_HEADER_INTTYPES
     #define RE_STD_INTERNAL_STDINT_PLATFORM_USABLE 1
 #elif ( (RE_STD_HAS_HEADER_STDINT) &&                                          \
-        (defined(__INT32_TYPE__)) )
+        defined(__INT32_TYPE__) )
     #define RE_STD_INTERNAL_STDINT_PLATFORM_USABLE 1
 #else
     #define RE_STD_INTERNAL_STDINT_PLATFORM_USABLE 0
@@ -304,7 +304,7 @@ TABLE OF CONTENTS
         #endif  // __STDC_FORMAT_MACROS
     #endif  // RE_STD_LANG_IS_CPP == 1
 
-    #if ( (defined(RE_STD_HAS_HEADER_INTTYPES)) &&                             \
+    #if ( defined(RE_STD_HAS_HEADER_INTTYPES) &&                               \
           (RE_STD_HAS_HEADER_INTTYPES == 1) )
         // std
         #include <inttypes.h>  // intN_t, INTN_MAX, INTN_C, PRIdN, SCNdN, ...
@@ -312,10 +312,10 @@ TABLE OF CONTENTS
         // std
         #include <stdint.h>    // intN_t, INTN_MAX, INTN_C, ...
 
-        #if ( (!defined(_GCC_STDINT_H))                      &&                \
-              (!defined(__CLANG_STDINT_H))                   &&                \
+        #if ( !defined(_GCC_STDINT_H)                        &&                \
+              !defined(__CLANG_STDINT_H)                     &&                \
               (RE_STD_INTERNAL_HEADER_INTTYPES_STATED == 0)  &&                \
-              (defined(__has_include)) )
+              defined(__has_include) )
             #if __has_include(<inttypes.h>)
                 // std; "file not found" from inside Clang's own
                 // <inttypes.h> means this build has none: see above
@@ -412,8 +412,8 @@ TABLE OF CONTENTS
 // (GCC 4.5 and later, Clang, and compilers that emulate them). Pre-defining
 // RE_STD_INTERNAL_STDINT_USE_LIMITS to 1 forces the <limits.h> derivation
 // instead, so that tests can exercise it on those compilers.
-#if ( (defined(__INT32_TYPE__)) &&                                            \
-      ( (!defined(RE_STD_INTERNAL_STDINT_USE_LIMITS)) ||                       \
+#if ( defined(__INT32_TYPE__) &&                                              \
+      ( !defined(RE_STD_INTERNAL_STDINT_USE_LIMITS) ||                         \
         (RE_STD_INTERNAL_STDINT_USE_LIMITS != 1) ) )
     #define RE_STD_INTERNAL_STDINT_PREDEFINED 1
 #else
@@ -429,40 +429,40 @@ TABLE OF CONTENTS
 // would not be, and the platform's choice is taken over the compiler's
 // (below, at the pointer-holding family).
 #if (RE_STD_INTERNAL_STDINT_PREDEFINED == 1)
-    #if ( (defined(__INT8_TYPE__))  &&                                        \
-          (defined(__UINT8_TYPE__)) &&                                        \
-          (defined(__INT8_MAX__))   &&                                        \
-          (defined(__UINT8_MAX__)) )
+    #if ( defined(__INT8_TYPE__)   &&                                         \
+          defined(__UINT8_TYPE__)  &&                                         \
+          defined(__INT8_MAX__)    &&                                         \
+          defined(__UINT8_MAX__) )
         #define RE_STD_INTERNAL_STDINT_8_S           __INT8_TYPE__
         #define RE_STD_INTERNAL_STDINT_8_U           __UINT8_TYPE__
         #define RE_STD_INTERNAL_STDINT_8_SMAX        __INT8_MAX__
         #define RE_STD_INTERNAL_STDINT_8_UMAX        __UINT8_MAX__
     #endif
 
-    #if ( (defined(__INT16_TYPE__))  &&                                       \
-          (defined(__UINT16_TYPE__)) &&                                       \
-          (defined(__INT16_MAX__))   &&                                       \
-          (defined(__UINT16_MAX__)) )
+    #if ( defined(__INT16_TYPE__)   &&                                        \
+          defined(__UINT16_TYPE__)  &&                                        \
+          defined(__INT16_MAX__)    &&                                        \
+          defined(__UINT16_MAX__) )
         #define RE_STD_INTERNAL_STDINT_16_S          __INT16_TYPE__
         #define RE_STD_INTERNAL_STDINT_16_U          __UINT16_TYPE__
         #define RE_STD_INTERNAL_STDINT_16_SMAX       __INT16_MAX__
         #define RE_STD_INTERNAL_STDINT_16_UMAX       __UINT16_MAX__
     #endif
 
-    #if ( (defined(__INT32_TYPE__))  &&                                       \
-          (defined(__UINT32_TYPE__)) &&                                       \
-          (defined(__INT32_MAX__))   &&                                       \
-          (defined(__UINT32_MAX__)) )
+    #if ( defined(__INT32_TYPE__)   &&                                        \
+          defined(__UINT32_TYPE__)  &&                                        \
+          defined(__INT32_MAX__)    &&                                        \
+          defined(__UINT32_MAX__) )
         #define RE_STD_INTERNAL_STDINT_32_S          __INT32_TYPE__
         #define RE_STD_INTERNAL_STDINT_32_U          __UINT32_TYPE__
         #define RE_STD_INTERNAL_STDINT_32_SMAX       __INT32_MAX__
         #define RE_STD_INTERNAL_STDINT_32_UMAX       __UINT32_MAX__
     #endif
 
-    #if ( (defined(__INT64_TYPE__))  &&                                       \
-          (defined(__UINT64_TYPE__)) &&                                       \
-          (defined(__INT64_MAX__))   &&                                       \
-          (defined(__UINT64_MAX__)) )
+    #if ( defined(__INT64_TYPE__)   &&                                        \
+          defined(__UINT64_TYPE__)  &&                                        \
+          defined(__INT64_MAX__)    &&                                        \
+          defined(__UINT64_MAX__) )
         #define RE_STD_INTERNAL_STDINT_64_S          __INT64_TYPE__
         #define RE_STD_INTERNAL_STDINT_64_U          __UINT64_TYPE__
         #define RE_STD_INTERNAL_STDINT_64_SMAX       __INT64_MAX__
@@ -480,10 +480,10 @@ TABLE OF CONTENTS
             RE_STD_INTERNAL_STDINT_8_SMAX
         #define RE_STD_INTERNAL_STDINT_LEAST8_UMAX                             \
             RE_STD_INTERNAL_STDINT_8_UMAX
-    #elif ( (defined(__INT_LEAST8_TYPE__))  &&                                \
-            (defined(__UINT_LEAST8_TYPE__)) &&                                \
-            (defined(__INT_LEAST8_MAX__))   &&                                \
-            (defined(__UINT_LEAST8_MAX__)) )
+    #elif ( defined(__INT_LEAST8_TYPE__)   &&                                 \
+            defined(__UINT_LEAST8_TYPE__)  &&                                 \
+            defined(__INT_LEAST8_MAX__)    &&                                 \
+            defined(__UINT_LEAST8_MAX__) )
         #define RE_STD_INTERNAL_STDINT_LEAST8_S      __INT_LEAST8_TYPE__
         #define RE_STD_INTERNAL_STDINT_LEAST8_U      __UINT_LEAST8_TYPE__
         #define RE_STD_INTERNAL_STDINT_LEAST8_SMAX   __INT_LEAST8_MAX__
@@ -497,10 +497,10 @@ TABLE OF CONTENTS
             RE_STD_INTERNAL_STDINT_16_SMAX
         #define RE_STD_INTERNAL_STDINT_LEAST16_UMAX                            \
             RE_STD_INTERNAL_STDINT_16_UMAX
-    #elif ( (defined(__INT_LEAST16_TYPE__))  &&                               \
-            (defined(__UINT_LEAST16_TYPE__)) &&                               \
-            (defined(__INT_LEAST16_MAX__))   &&                               \
-            (defined(__UINT_LEAST16_MAX__)) )
+    #elif ( defined(__INT_LEAST16_TYPE__)   &&                                \
+            defined(__UINT_LEAST16_TYPE__)  &&                                \
+            defined(__INT_LEAST16_MAX__)    &&                                \
+            defined(__UINT_LEAST16_MAX__) )
         #define RE_STD_INTERNAL_STDINT_LEAST16_S     __INT_LEAST16_TYPE__
         #define RE_STD_INTERNAL_STDINT_LEAST16_U     __UINT_LEAST16_TYPE__
         #define RE_STD_INTERNAL_STDINT_LEAST16_SMAX  __INT_LEAST16_MAX__
@@ -514,10 +514,10 @@ TABLE OF CONTENTS
             RE_STD_INTERNAL_STDINT_32_SMAX
         #define RE_STD_INTERNAL_STDINT_LEAST32_UMAX                            \
             RE_STD_INTERNAL_STDINT_32_UMAX
-    #elif ( (defined(__INT_LEAST32_TYPE__))  &&                               \
-            (defined(__UINT_LEAST32_TYPE__)) &&                               \
-            (defined(__INT_LEAST32_MAX__))   &&                               \
-            (defined(__UINT_LEAST32_MAX__)) )
+    #elif ( defined(__INT_LEAST32_TYPE__)   &&                                \
+            defined(__UINT_LEAST32_TYPE__)  &&                                \
+            defined(__INT_LEAST32_MAX__)    &&                                \
+            defined(__UINT_LEAST32_MAX__) )
         #define RE_STD_INTERNAL_STDINT_LEAST32_S     __INT_LEAST32_TYPE__
         #define RE_STD_INTERNAL_STDINT_LEAST32_U     __UINT_LEAST32_TYPE__
         #define RE_STD_INTERNAL_STDINT_LEAST32_SMAX  __INT_LEAST32_MAX__
@@ -531,10 +531,10 @@ TABLE OF CONTENTS
             RE_STD_INTERNAL_STDINT_64_SMAX
         #define RE_STD_INTERNAL_STDINT_LEAST64_UMAX                            \
             RE_STD_INTERNAL_STDINT_64_UMAX
-    #elif ( (defined(__INT_LEAST64_TYPE__))  &&                               \
-            (defined(__UINT_LEAST64_TYPE__)) &&                               \
-            (defined(__INT_LEAST64_MAX__))   &&                               \
-            (defined(__UINT_LEAST64_MAX__)) )
+    #elif ( defined(__INT_LEAST64_TYPE__)   &&                                \
+            defined(__UINT_LEAST64_TYPE__)  &&                                \
+            defined(__INT_LEAST64_MAX__)    &&                                \
+            defined(__UINT_LEAST64_MAX__) )
         #define RE_STD_INTERNAL_STDINT_LEAST64_S     __INT_LEAST64_TYPE__
         #define RE_STD_INTERNAL_STDINT_LEAST64_U     __UINT_LEAST64_TYPE__
         #define RE_STD_INTERNAL_STDINT_LEAST64_SMAX  __INT_LEAST64_MAX__
@@ -548,12 +548,12 @@ TABLE OF CONTENTS
     // freestanding build takes, declares what it predefines. So in a
     // hosted build for such a target, where the compiler says `long` the
     // family is the 32-bit exact-width one, which is `int`
-    #if ( (defined(__linux__))                      &&                        \
-          (defined(__mips__))                       &&                        \
-          (RE_STD_POINTER_BITS == 32)               &&                        \
-          (defined(__INTPTR_MAX__))                 &&                        \
-          (defined(RE_STD_INTERNAL_STDINT_32_S)) )
-        #if ( (defined(__STDC_HOSTED__)) &&                                   \
+    #if ( defined(__linux__)           &&                                     \
+          defined(__mips__)            &&                                     \
+          (RE_STD_POINTER_BITS == 32)  &&                                     \
+          defined(__INTPTR_MAX__)      &&                                     \
+          defined(RE_STD_INTERNAL_STDINT_32_S) )
+        #if ( defined(__STDC_HOSTED__) &&                                     \
               (__STDC_HOSTED__ == 0) )
             //   the compiler's own header: its word stands
         #elif (RE_STD_INTERNAL_STDINT_CLASS(__INTPTR_MAX__) == 3)
@@ -569,21 +569,21 @@ TABLE OF CONTENTS
         #endif
     #endif
 
-    #if ( (!defined(RE_STD_INTERNAL_STDINT_PTR_S)) &&                         \
-          (defined(__INTPTR_TYPE__))               &&                         \
-          (defined(__UINTPTR_TYPE__))              &&                         \
-          (defined(__INTPTR_MAX__))                &&                         \
-          (defined(__UINTPTR_MAX__)) )
+    #if ( !defined(RE_STD_INTERNAL_STDINT_PTR_S)  &&                          \
+          defined(__INTPTR_TYPE__)                &&                          \
+          defined(__UINTPTR_TYPE__)               &&                          \
+          defined(__INTPTR_MAX__)                 &&                          \
+          defined(__UINTPTR_MAX__) )
         #define RE_STD_INTERNAL_STDINT_PTR_S         __INTPTR_TYPE__
         #define RE_STD_INTERNAL_STDINT_PTR_U         __UINTPTR_TYPE__
         #define RE_STD_INTERNAL_STDINT_PTR_SMAX      __INTPTR_MAX__
         #define RE_STD_INTERNAL_STDINT_PTR_UMAX      __UINTPTR_MAX__
     #endif
 
-    #if ( (defined(__INTMAX_TYPE__))  &&                                      \
-          (defined(__UINTMAX_TYPE__)) &&                                      \
-          (defined(__INTMAX_MAX__))   &&                                      \
-          (defined(__UINTMAX_MAX__)) )
+    #if ( defined(__INTMAX_TYPE__)   &&                                       \
+          defined(__UINTMAX_TYPE__)  &&                                       \
+          defined(__INTMAX_MAX__)    &&                                       \
+          defined(__UINTMAX_MAX__) )
         #define RE_STD_INTERNAL_STDINT_MAX_S         __INTMAX_TYPE__
         #define RE_STD_INTERNAL_STDINT_MAX_U         __UINTMAX_TYPE__
         #define RE_STD_INTERNAL_STDINT_MAX_SMAX      __INTMAX_MAX__
@@ -656,13 +656,13 @@ TABLE OF CONTENTS
     // wide (Clang's tce target has a 32-bit one)
     #if (RE_STD_HAS_LONG_LONG != 1)
         #define RE_STD_INTERNAL_STDINT_LLONG_BITS 0
-    #elif ( (defined(__SIZEOF_LONG_LONG__)) &&                                \
-            (defined(__CHAR_BIT__)) )
+    #elif ( defined(__SIZEOF_LONG_LONG__) &&                                  \
+            defined(__CHAR_BIT__) )
         #define RE_STD_INTERNAL_STDINT_LLONG_BITS                             \
             (__SIZEOF_LONG_LONG__ * __CHAR_BIT__)
     #elif ( ( (RE_STD_LANG_IS_C99_OR_HIGHER) ||                                \
               (RE_STD_LANG_IS_CPP11_OR_HIGHER) ) &&                            \
-            (defined(ULLONG_MAX)) )
+            defined(ULLONG_MAX) )
         #if ( ((ULLONG_MAX >> 31) >> 31) == 3 )
             #define RE_STD_INTERNAL_STDINT_LLONG_BITS 64
         #else
@@ -776,14 +776,14 @@ TABLE OF CONTENTS
             RE_STD_INTERNAL_STDINT_64_SMAX
         #define RE_STD_INTERNAL_STDINT_MAX_UMAX                                \
             RE_STD_INTERNAL_STDINT_64_UMAX
-    #elif ( (defined(RE_STD_INTERNAL_STDINT_32_S))  &&                         \
-            (RE_STD_CFG_ISO_STRICT == 0)        &&                             \
+    #elif ( defined(RE_STD_INTERNAL_STDINT_32_S)  &&                           \
+            (RE_STD_CFG_ISO_STRICT == 0)          &&                           \
             ( ( (RE_STD_INTERNAL_STDINT_LLONG_BITS >= 1) &&                    \
                 (RE_STD_INTERNAL_STDINT_LLONG_BITS <= 32) ) ||                 \
-              ( (!defined(LLONG_MAX))            &&                           \
-                (!defined(__LONG_LONG_MAX__))    &&                           \
-                (!defined(__SIZEOF_LONG_LONG__)) &&                           \
-                (!defined(_I64_MAX)) ) ) )
+              ( !defined(LLONG_MAX)             &&                            \
+                !defined(__LONG_LONG_MAX__)     &&                            \
+                !defined(__SIZEOF_LONG_LONG__)  &&                            \
+                !defined(_I64_MAX) ) ) )
         #define RE_STD_INTERNAL_STDINT_MAX_S         RE_STD_INTERNAL_STDINT_32_S
         #define RE_STD_INTERNAL_STDINT_MAX_U         RE_STD_INTERNAL_STDINT_32_U
         #define RE_STD_INTERNAL_STDINT_MAX_SMAX                                \
@@ -816,7 +816,7 @@ TABLE OF CONTENTS
 // other is a C library's. Where none was included, on the own backend, it is
 // the header the platform backend would include: the compiler's own in a
 // freestanding build, a C library's in a hosted one.
-#if ( (defined(__STDC_HOSTED__)) &&                                            \
+#if ( defined(__STDC_HOSTED__) &&                                              \
       (__STDC_HOSTED__ == 0) )
     #define RE_STD_INTERNAL_STDINT_FREESTANDING 1
 #else
@@ -826,7 +826,7 @@ TABLE OF CONTENTS
 #if (RE_STD_INTERNAL_STDINT_USE_PLATFORM == 1)
     #if defined(_GCC_STDINT_H)
         #define RE_STD_INTERNAL_STDINT_FAST_HEADER 1
-    #elif ( (defined(__CLANG_STDINT_H)) &&                                     \
+    #elif ( defined(__CLANG_STDINT_H) &&                                       \
             (RE_STD_INTERNAL_STDINT_FREESTANDING == 1) )
         #define RE_STD_INTERNAL_STDINT_FAST_HEADER 2
     #else
@@ -888,9 +888,9 @@ TABLE OF CONTENTS
     #define RE_STD_INTERNAL_STDINT_FAST_FROM 2
 #elif (RE_STD_INTERNAL_STDINT_FAST_HEADER != 3)
     #define RE_STD_INTERNAL_STDINT_FAST_FROM 0
-#elif ( ( (defined(__GLIBC__)) ||                                              \
-          (defined(__UCLIBC__)) ) &&                                           \
-        (defined(__WORDSIZE)) )
+#elif ( ( defined(__GLIBC__) ||                                                \
+          defined(__UCLIBC__) ) &&                                             \
+        defined(__WORDSIZE) )
     #define RE_STD_INTERNAL_STDINT_FAST_FROM 3
     #if (__WORDSIZE == 64)
         #define RE_STD_INTERNAL_STDINT_FAST8_IS  8
@@ -916,17 +916,17 @@ TABLE OF CONTENTS
         #define RE_STD_INTERNAL_STDINT_FAST32_IS 32
         #define RE_STD_INTERNAL_STDINT_FAST64_IS 64
     #endif  // __LP64__
-#elif ( (defined(__APPLE__))   ||                                              \
-        (defined(__MINGW32__)) ||                                              \
-        (defined(__wasi__)) )
+#elif ( defined(__APPLE__)    ||                                               \
+        defined(__MINGW32__)  ||                                               \
+        defined(__wasi__) )
     #define RE_STD_INTERNAL_STDINT_FAST_FROM 3
     #define RE_STD_INTERNAL_STDINT_FAST8_IS  8
     #define RE_STD_INTERNAL_STDINT_FAST16_IS 16
     #define RE_STD_INTERNAL_STDINT_FAST32_IS 32
     #define RE_STD_INTERNAL_STDINT_FAST64_IS 64
-#elif ( (defined(__FreeBSD__)) ||                                              \
-        (defined(__OpenBSD__)) ||                                              \
-        (defined(__DragonFly__)) )
+#elif ( defined(__FreeBSD__)  ||                                               \
+        defined(__OpenBSD__)  ||                                               \
+        defined(__DragonFly__) )
     #define RE_STD_INTERNAL_STDINT_FAST_FROM 3
     #define RE_STD_INTERNAL_STDINT_FAST8_IS  32
     #define RE_STD_INTERNAL_STDINT_FAST16_IS 32
@@ -938,20 +938,20 @@ TABLE OF CONTENTS
     #define RE_STD_INTERNAL_STDINT_FAST16_IS 32
     #define RE_STD_INTERNAL_STDINT_FAST32_IS 32
     #define RE_STD_INTERNAL_STDINT_FAST64_IS 64
-#elif ( (defined(__NetBSD__)) ||                                               \
-        (defined(__NEWLIB__)) ||                                               \
-        (defined(__EMSCRIPTEN__)) )
+#elif ( defined(__NetBSD__)  ||                                                \
+        defined(__NEWLIB__)  ||                                                \
+        defined(__EMSCRIPTEN__) )
     #define RE_STD_INTERNAL_STDINT_FAST_FROM 1
-#elif ( (defined(__GNUC__))         &&                                         \
-        (!defined(__clang__))       &&                                         \
-        (!defined(__INTEL_COMPILER)) &&                                        \
-        (defined(__gnu_linux__))    &&                                         \
-        (!defined(__GLIBC__))       &&                                         \
-        (!defined(__UCLIBC__)) )
+#elif ( defined(__GNUC__)           &&                                         \
+        !defined(__clang__)         &&                                         \
+        !defined(__INTEL_COMPILER)  &&                                         \
+        defined(__gnu_linux__)      &&                                         \
+        !defined(__GLIBC__)         &&                                         \
+        !defined(__UCLIBC__) )
     #define RE_STD_INTERNAL_STDINT_FAST_FROM 0
-#elif ( (defined(__GNUC__))   &&                                               \
-        (!defined(__clang__)) &&                                               \
-        (!defined(__INTEL_COMPILER)) )
+#elif ( defined(__GNUC__)    &&                                                \
+        !defined(__clang__)  &&                                                \
+        !defined(__INTEL_COMPILER) )
     #define RE_STD_INTERNAL_STDINT_FAST_FROM 1
 #else
     #define RE_STD_INTERNAL_STDINT_FAST_FROM 0
@@ -999,40 +999,40 @@ TABLE OF CONTENTS
 #endif  // RE_STD_INTERNAL_STDINT_64_S
 
 #if (RE_STD_INTERNAL_STDINT_FAST_FROM == 1)
-    #if ( (defined(__INT_FAST8_TYPE__))  &&                                    \
-          (defined(__UINT_FAST8_TYPE__)) &&                                    \
-          (defined(__INT_FAST8_MAX__))   &&                                    \
-          (defined(__UINT_FAST8_MAX__)) )
+    #if ( defined(__INT_FAST8_TYPE__)   &&                                     \
+          defined(__UINT_FAST8_TYPE__)  &&                                     \
+          defined(__INT_FAST8_MAX__)    &&                                     \
+          defined(__UINT_FAST8_MAX__) )
         #define RE_STD_INTERNAL_STDINT_FAST8_S     __INT_FAST8_TYPE__
         #define RE_STD_INTERNAL_STDINT_FAST8_U     __UINT_FAST8_TYPE__
         #define RE_STD_INTERNAL_STDINT_FAST8_SMAX  __INT_FAST8_MAX__
         #define RE_STD_INTERNAL_STDINT_FAST8_UMAX  __UINT_FAST8_MAX__
     #endif
 
-    #if ( (defined(__INT_FAST16_TYPE__))  &&                                   \
-          (defined(__UINT_FAST16_TYPE__)) &&                                   \
-          (defined(__INT_FAST16_MAX__))   &&                                   \
-          (defined(__UINT_FAST16_MAX__)) )
+    #if ( defined(__INT_FAST16_TYPE__)   &&                                    \
+          defined(__UINT_FAST16_TYPE__)  &&                                    \
+          defined(__INT_FAST16_MAX__)    &&                                    \
+          defined(__UINT_FAST16_MAX__) )
         #define RE_STD_INTERNAL_STDINT_FAST16_S     __INT_FAST16_TYPE__
         #define RE_STD_INTERNAL_STDINT_FAST16_U     __UINT_FAST16_TYPE__
         #define RE_STD_INTERNAL_STDINT_FAST16_SMAX  __INT_FAST16_MAX__
         #define RE_STD_INTERNAL_STDINT_FAST16_UMAX  __UINT_FAST16_MAX__
     #endif
 
-    #if ( (defined(__INT_FAST32_TYPE__))  &&                                   \
-          (defined(__UINT_FAST32_TYPE__)) &&                                   \
-          (defined(__INT_FAST32_MAX__))   &&                                   \
-          (defined(__UINT_FAST32_MAX__)) )
+    #if ( defined(__INT_FAST32_TYPE__)   &&                                    \
+          defined(__UINT_FAST32_TYPE__)  &&                                    \
+          defined(__INT_FAST32_MAX__)    &&                                    \
+          defined(__UINT_FAST32_MAX__) )
         #define RE_STD_INTERNAL_STDINT_FAST32_S     __INT_FAST32_TYPE__
         #define RE_STD_INTERNAL_STDINT_FAST32_U     __UINT_FAST32_TYPE__
         #define RE_STD_INTERNAL_STDINT_FAST32_SMAX  __INT_FAST32_MAX__
         #define RE_STD_INTERNAL_STDINT_FAST32_UMAX  __UINT_FAST32_MAX__
     #endif
 
-    #if ( (defined(__INT_FAST64_TYPE__))  &&                                   \
-          (defined(__UINT_FAST64_TYPE__)) &&                                   \
-          (defined(__INT_FAST64_MAX__))   &&                                   \
-          (defined(__UINT_FAST64_MAX__)) )
+    #if ( defined(__INT_FAST64_TYPE__)   &&                                    \
+          defined(__UINT_FAST64_TYPE__)  &&                                    \
+          defined(__INT_FAST64_MAX__)    &&                                    \
+          defined(__UINT_FAST64_MAX__) )
         #define RE_STD_INTERNAL_STDINT_FAST64_S     __INT_FAST64_TYPE__
         #define RE_STD_INTERNAL_STDINT_FAST64_U     __UINT_FAST64_TYPE__
         #define RE_STD_INTERNAL_STDINT_FAST64_SMAX  __INT_FAST64_MAX__
@@ -1137,112 +1137,112 @@ TABLE OF CONTENTS
 // this header defines for a family depend on it, and the formats on the
 // family being there at all (6.1.1), so a family is present or absent as a
 // whole.
-#if ( (defined(RE_STD_INTERNAL_STDINT_8_S))                          &&        \
-      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_8_SMAX))      &&   \
+#if ( defined(RE_STD_INTERNAL_STDINT_8_S)                             &&       \
+      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_8_SMAX))  &&       \
       (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_8_UMAX)) )
     #define RE_STD_INTERNAL_STDINT_8_OK 1
 #else
     #define RE_STD_INTERNAL_STDINT_8_OK 0
 #endif
 
-#if ( (defined(RE_STD_INTERNAL_STDINT_16_S))                         &&        \
-      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_16_SMAX))     &&   \
+#if ( defined(RE_STD_INTERNAL_STDINT_16_S)                             &&      \
+      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_16_SMAX))  &&      \
       (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_16_UMAX)) )
     #define RE_STD_INTERNAL_STDINT_16_OK 1
 #else
     #define RE_STD_INTERNAL_STDINT_16_OK 0
 #endif
 
-#if ( (defined(RE_STD_INTERNAL_STDINT_32_S))                         &&        \
-      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_32_SMAX))     &&   \
+#if ( defined(RE_STD_INTERNAL_STDINT_32_S)                             &&      \
+      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_32_SMAX))  &&      \
       (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_32_UMAX)) )
     #define RE_STD_INTERNAL_STDINT_32_OK 1
 #else
     #define RE_STD_INTERNAL_STDINT_32_OK 0
 #endif
 
-#if ( (defined(RE_STD_INTERNAL_STDINT_64_S))                         &&        \
-      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_64_SMAX))     &&   \
+#if ( defined(RE_STD_INTERNAL_STDINT_64_S)                             &&      \
+      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_64_SMAX))  &&      \
       (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_64_UMAX)) )
     #define RE_STD_INTERNAL_STDINT_64_OK 1
 #else
     #define RE_STD_INTERNAL_STDINT_64_OK 0
 #endif
 
-#if ( (defined(RE_STD_INTERNAL_STDINT_LEAST8_S))                     &&        \
-      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_LEAST8_SMAX)) &&   \
+#if ( defined(RE_STD_INTERNAL_STDINT_LEAST8_S)                             &&  \
+      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_LEAST8_SMAX))  &&  \
       (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_LEAST8_UMAX)) )
     #define RE_STD_INTERNAL_STDINT_LEAST8_OK 1
 #else
     #define RE_STD_INTERNAL_STDINT_LEAST8_OK 0
 #endif
 
-#if ( (defined(RE_STD_INTERNAL_STDINT_LEAST16_S))                     &&       \
-      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_LEAST16_SMAX)) &&  \
+#if ( defined(RE_STD_INTERNAL_STDINT_LEAST16_S)                             && \
+      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_LEAST16_SMAX))  && \
       (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_LEAST16_UMAX)) )
     #define RE_STD_INTERNAL_STDINT_LEAST16_OK 1
 #else
     #define RE_STD_INTERNAL_STDINT_LEAST16_OK 0
 #endif
 
-#if ( (defined(RE_STD_INTERNAL_STDINT_LEAST32_S))                     &&       \
-      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_LEAST32_SMAX)) &&  \
+#if ( defined(RE_STD_INTERNAL_STDINT_LEAST32_S)                             && \
+      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_LEAST32_SMAX))  && \
       (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_LEAST32_UMAX)) )
     #define RE_STD_INTERNAL_STDINT_LEAST32_OK 1
 #else
     #define RE_STD_INTERNAL_STDINT_LEAST32_OK 0
 #endif
 
-#if ( (defined(RE_STD_INTERNAL_STDINT_LEAST64_S))                     &&       \
-      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_LEAST64_SMAX)) &&  \
+#if ( defined(RE_STD_INTERNAL_STDINT_LEAST64_S)                             && \
+      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_LEAST64_SMAX))  && \
       (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_LEAST64_UMAX)) )
     #define RE_STD_INTERNAL_STDINT_LEAST64_OK 1
 #else
     #define RE_STD_INTERNAL_STDINT_LEAST64_OK 0
 #endif
 
-#if ( (defined(RE_STD_INTERNAL_STDINT_PTR_S))                        &&        \
-      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_PTR_SMAX))    &&   \
+#if ( defined(RE_STD_INTERNAL_STDINT_PTR_S)                             &&     \
+      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_PTR_SMAX))  &&     \
       (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_PTR_UMAX)) )
     #define RE_STD_INTERNAL_STDINT_PTR_OK 1
 #else
     #define RE_STD_INTERNAL_STDINT_PTR_OK 0
 #endif
 
-#if ( (defined(RE_STD_INTERNAL_STDINT_MAX_S))                        &&        \
-      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_MAX_SMAX))    &&   \
+#if ( defined(RE_STD_INTERNAL_STDINT_MAX_S)                             &&     \
+      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_MAX_SMAX))  &&     \
       (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_MAX_UMAX)) )
     #define RE_STD_INTERNAL_STDINT_MAX_OK 1
 #else
     #define RE_STD_INTERNAL_STDINT_MAX_OK 0
 #endif
 
-#if ( (defined(RE_STD_INTERNAL_STDINT_FAST8_S))                     &&         \
-      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_FAST8_SMAX)) &&    \
+#if ( defined(RE_STD_INTERNAL_STDINT_FAST8_S)                             &&   \
+      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_FAST8_SMAX))  &&   \
       (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_FAST8_UMAX)) )
     #define RE_STD_INTERNAL_STDINT_FAST8_OK 1
 #else
     #define RE_STD_INTERNAL_STDINT_FAST8_OK 0
 #endif
 
-#if ( (defined(RE_STD_INTERNAL_STDINT_FAST16_S))                     &&        \
-      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_FAST16_SMAX)) &&   \
+#if ( defined(RE_STD_INTERNAL_STDINT_FAST16_S)                             &&  \
+      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_FAST16_SMAX))  &&  \
       (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_FAST16_UMAX)) )
     #define RE_STD_INTERNAL_STDINT_FAST16_OK 1
 #else
     #define RE_STD_INTERNAL_STDINT_FAST16_OK 0
 #endif
 
-#if ( (defined(RE_STD_INTERNAL_STDINT_FAST32_S))                     &&        \
-      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_FAST32_SMAX)) &&   \
+#if ( defined(RE_STD_INTERNAL_STDINT_FAST32_S)                             &&  \
+      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_FAST32_SMAX))  &&  \
       (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_FAST32_UMAX)) )
     #define RE_STD_INTERNAL_STDINT_FAST32_OK 1
 #else
     #define RE_STD_INTERNAL_STDINT_FAST32_OK 0
 #endif
 
-#if ( (defined(RE_STD_INTERNAL_STDINT_FAST64_S))                     &&        \
-      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_FAST64_SMAX)) &&   \
+#if ( defined(RE_STD_INTERNAL_STDINT_FAST64_S)                             &&  \
+      (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_FAST64_SMAX))  &&  \
       (RE_STD_INTERNAL_STDINT_USABLE(RE_STD_INTERNAL_STDINT_FAST64_UMAX)) )
     #define RE_STD_INTERNAL_STDINT_FAST64_OK 1
 #else
@@ -1260,11 +1260,11 @@ TABLE OF CONTENTS
 
 #if (RE_STD_INTERNAL_STDINT_USE_OWN == 1)
 
-#if ( (RE_STD_HAS_LONG_LONG == 1)                                   &&         \
-      (RE_STD_LANG_IS_CPP == 1)                                  &&         \
-      (!RE_STD_LANG_IS_CPP11_OR_HIGHER)                             &&         \
-      ( (defined(RE_STD_COMPILER_CLANG)) ||                                    \
-        ( (defined(RE_STD_COMPILER_GCC)) &&                                    \
+#if ( (RE_STD_HAS_LONG_LONG == 1)        &&                                    \
+      (RE_STD_LANG_IS_CPP == 1)          &&                                 \
+      (!RE_STD_LANG_IS_CPP11_OR_HIGHER)  &&                                    \
+      ( defined(RE_STD_COMPILER_CLANG) ||                                      \
+        ( defined(RE_STD_COMPILER_GCC) &&                                      \
           (RE_STD_COMPILER_VERSION_AT_LEAST(4, 6, 0)) ) ) )
     #define RE_STD_INTERNAL_STDINT_QUIET_LONG_LONG 1
     #pragma GCC diagnostic push
@@ -1387,28 +1387,28 @@ TABLE OF CONTENTS
 // Exact-width limits
 //   constant: INTN_MIN, INTN_MAX and UINTN_MAX for N = 8, 16, 32, 64.
 #if ( (RE_STD_INTERNAL_STDINT_8_OK == 1) &&                                    \
-      (!defined(INT8_MAX)) )
+      !defined(INT8_MAX) )
     #define INT8_MAX           RE_STD_INTERNAL_STDINT_8_SMAX
     #define INT8_MIN           (-INT8_MAX - 1)
     #define UINT8_MAX          RE_STD_INTERNAL_STDINT_8_UMAX
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_16_OK == 1) &&                                   \
-      (!defined(INT16_MAX)) )
+      !defined(INT16_MAX) )
     #define INT16_MAX          RE_STD_INTERNAL_STDINT_16_SMAX
     #define INT16_MIN          (-INT16_MAX - 1)
     #define UINT16_MAX         RE_STD_INTERNAL_STDINT_16_UMAX
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_32_OK == 1) &&                                   \
-      (!defined(INT32_MAX)) )
+      !defined(INT32_MAX) )
     #define INT32_MAX          RE_STD_INTERNAL_STDINT_32_SMAX
     #define INT32_MIN          (-INT32_MAX - 1)
     #define UINT32_MAX         RE_STD_INTERNAL_STDINT_32_UMAX
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_64_OK == 1) &&                                   \
-      (!defined(INT64_MAX)) )
+      !defined(INT64_MAX) )
     #define INT64_MAX          RE_STD_INTERNAL_STDINT_64_SMAX
     #define INT64_MIN          (-INT64_MAX - 1)
     #define UINT64_MAX         RE_STD_INTERNAL_STDINT_64_UMAX
@@ -1418,28 +1418,28 @@ TABLE OF CONTENTS
 // Minimum-width limits
 //   constant: INT_LEASTN_MIN, INT_LEASTN_MAX and UINT_LEASTN_MAX.
 #if ( (RE_STD_INTERNAL_STDINT_LEAST8_OK == 1) &&                               \
-      (!defined(INT_LEAST8_MAX)) )
+      !defined(INT_LEAST8_MAX) )
     #define INT_LEAST8_MAX     RE_STD_INTERNAL_STDINT_LEAST8_SMAX
     #define INT_LEAST8_MIN     (-INT_LEAST8_MAX - 1)
     #define UINT_LEAST8_MAX    RE_STD_INTERNAL_STDINT_LEAST8_UMAX
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_LEAST16_OK == 1) &&                              \
-      (!defined(INT_LEAST16_MAX)) )
+      !defined(INT_LEAST16_MAX) )
     #define INT_LEAST16_MAX    RE_STD_INTERNAL_STDINT_LEAST16_SMAX
     #define INT_LEAST16_MIN    (-INT_LEAST16_MAX - 1)
     #define UINT_LEAST16_MAX   RE_STD_INTERNAL_STDINT_LEAST16_UMAX
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_LEAST32_OK == 1) &&                              \
-      (!defined(INT_LEAST32_MAX)) )
+      !defined(INT_LEAST32_MAX) )
     #define INT_LEAST32_MAX    RE_STD_INTERNAL_STDINT_LEAST32_SMAX
     #define INT_LEAST32_MIN    (-INT_LEAST32_MAX - 1)
     #define UINT_LEAST32_MAX   RE_STD_INTERNAL_STDINT_LEAST32_UMAX
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_LEAST64_OK == 1) &&                              \
-      (!defined(INT_LEAST64_MAX)) )
+      !defined(INT_LEAST64_MAX) )
     #define INT_LEAST64_MAX    RE_STD_INTERNAL_STDINT_LEAST64_SMAX
     #define INT_LEAST64_MIN    (-INT_LEAST64_MAX - 1)
     #define UINT_LEAST64_MAX   RE_STD_INTERNAL_STDINT_LEAST64_UMAX
@@ -1450,14 +1450,14 @@ TABLE OF CONTENTS
 //   constant: INTPTR_MIN, INTPTR_MAX, UINTPTR_MAX, INTMAX_MIN, INTMAX_MAX and
 // UINTMAX_MAX.
 #if ( (RE_STD_INTERNAL_STDINT_PTR_OK == 1) &&                                  \
-      (!defined(INTPTR_MAX)) )
+      !defined(INTPTR_MAX) )
     #define INTPTR_MAX         RE_STD_INTERNAL_STDINT_PTR_SMAX
     #define INTPTR_MIN         (-INTPTR_MAX - 1)
     #define UINTPTR_MAX        RE_STD_INTERNAL_STDINT_PTR_UMAX
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_MAX_OK == 1) &&                                  \
-      (!defined(INTMAX_MAX)) )
+      !defined(INTMAX_MAX) )
     #define INTMAX_MAX         RE_STD_INTERNAL_STDINT_MAX_SMAX
     #define INTMAX_MIN         (-INTMAX_MAX - 1)
     #define UINTMAX_MAX        RE_STD_INTERNAL_STDINT_MAX_UMAX
@@ -1471,28 +1471,28 @@ TABLE OF CONTENTS
 // family's formats, which section 6 supplies on the same terms, would stand
 // for a family that tests as absent.
 #if ( (RE_STD_INTERNAL_STDINT_FAST8_OK == 1) &&                                \
-      (!defined(INT_FAST8_MAX)) )
+      !defined(INT_FAST8_MAX) )
     #define INT_FAST8_MAX      RE_STD_INTERNAL_STDINT_FAST8_SMAX
     #define INT_FAST8_MIN      (-INT_FAST8_MAX - 1)
     #define UINT_FAST8_MAX     RE_STD_INTERNAL_STDINT_FAST8_UMAX
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_FAST16_OK == 1) &&                               \
-      (!defined(INT_FAST16_MAX)) )
+      !defined(INT_FAST16_MAX) )
     #define INT_FAST16_MAX     RE_STD_INTERNAL_STDINT_FAST16_SMAX
     #define INT_FAST16_MIN     (-INT_FAST16_MAX - 1)
     #define UINT_FAST16_MAX    RE_STD_INTERNAL_STDINT_FAST16_UMAX
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_FAST32_OK == 1) &&                               \
-      (!defined(INT_FAST32_MAX)) )
+      !defined(INT_FAST32_MAX) )
     #define INT_FAST32_MAX     RE_STD_INTERNAL_STDINT_FAST32_SMAX
     #define INT_FAST32_MIN     (-INT_FAST32_MAX - 1)
     #define UINT_FAST32_MAX    RE_STD_INTERNAL_STDINT_FAST32_UMAX
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_FAST64_OK == 1) &&                               \
-      (!defined(INT_FAST64_MAX)) )
+      !defined(INT_FAST64_MAX) )
     #define INT_FAST64_MAX     RE_STD_INTERNAL_STDINT_FAST64_SMAX
     #define INT_FAST64_MIN     (-INT_FAST64_MAX - 1)
     #define UINT_FAST64_MAX    RE_STD_INTERNAL_STDINT_FAST64_UMAX
@@ -1517,9 +1517,9 @@ TABLE OF CONTENTS
 // PTRDIFF_MIN / PTRDIFF_MAX, RE_STD_INTERNAL_STDINT_OWN_PTRDIFF
 //   constant: the range of ptrdiff_t, and (internal) 1 where this header
 // defined it, 0 where the platform had or the build cannot spell the type.
-#if ( (defined(__PTRDIFF_MAX__))                   &&                         \
+#if ( defined(__PTRDIFF_MAX__)                          &&                    \
       (RE_STD_INTERNAL_STDINT_USABLE(__PTRDIFF_MAX__))  &&                     \
-      (!defined(PTRDIFF_MAX)) )
+      !defined(PTRDIFF_MAX) )
     #define RE_STD_INTERNAL_STDINT_OWN_PTRDIFF 1
     #define PTRDIFF_MAX        __PTRDIFF_MAX__
     #define PTRDIFF_MIN        (-PTRDIFF_MAX - 1)
@@ -1533,9 +1533,9 @@ TABLE OF CONTENTS
 // it. A platform header may define it where this one will not: mingw-w64's
 // <limits.h> does, and on 64-bit Windows an ISO strict C++98 build then has
 // a SIZE_MAX it cannot read, a `long long` literal.
-#if ( (defined(__SIZE_MAX__))                      &&                         \
-      (RE_STD_INTERNAL_STDINT_USABLE(__SIZE_MAX__))     &&                     \
-      (!defined(SIZE_MAX)) )
+#if ( defined(__SIZE_MAX__)                          &&                       \
+      (RE_STD_INTERNAL_STDINT_USABLE(__SIZE_MAX__))  &&                        \
+      !defined(SIZE_MAX) )
     #define RE_STD_INTERNAL_STDINT_OWN_SIZE 1
     #define SIZE_MAX           __SIZE_MAX__
 #else
@@ -1553,12 +1553,12 @@ TABLE OF CONTENTS
 // where the public names are defined here, from them, and 0 where the
 // platform had defined them. dstdint.c reads the internal names, which no
 // platform header can define anew.
-#if ( (defined(__FreeBSD__))       &&                                         \
-      (defined(__LONG_MAX__))      &&                                         \
-      ( (defined(__x86_64__))  ||                                             \
-        (defined(__aarch64__)) ||                                             \
-        (defined(__riscv))     ||                                             \
-        (defined(__arm__)) ) )
+#if ( defined(__FreeBSD__)   &&                                               \
+      defined(__LONG_MAX__)  &&                                               \
+      ( defined(__x86_64__)   ||                                              \
+        defined(__aarch64__)  ||                                              \
+        defined(__riscv)      ||                                              \
+        defined(__arm__) ) )
     #define RE_STD_INTERNAL_STDINT_SIG_ATOMIC_MAX  __LONG_MAX__
     #define RE_STD_INTERNAL_STDINT_SIG_ATOMIC_MIN  (-__LONG_MAX__ - 1)
 #elif defined(__SIG_ATOMIC_MAX__)
@@ -1571,8 +1571,8 @@ TABLE OF CONTENTS
     #endif
 #endif
 
-#if ( (defined(RE_STD_INTERNAL_STDINT_SIG_ATOMIC_MAX)) &&                     \
-      (!defined(SIG_ATOMIC_MAX)) )
+#if ( defined(RE_STD_INTERNAL_STDINT_SIG_ATOMIC_MAX) &&                       \
+      !defined(SIG_ATOMIC_MAX) )
     #define RE_STD_INTERNAL_STDINT_OWN_SIG_ATOMIC 1
     #define SIG_ATOMIC_MAX     RE_STD_INTERNAL_STDINT_SIG_ATOMIC_MAX
     #define SIG_ATOMIC_MIN     RE_STD_INTERNAL_STDINT_SIG_ATOMIC_MIN
@@ -1585,8 +1585,8 @@ TABLE OF CONTENTS
 //   constant: the range of wchar_t, and (internal) 1 where this header
 // defined it. The minimum of an unsigned wchar_t is written as a difference
 // so that it has the maximum's type.
-#if ( (defined(__WCHAR_MAX__)) &&                                             \
-      (!defined(WCHAR_MAX)) )
+#if ( defined(__WCHAR_MAX__) &&                                               \
+      !defined(WCHAR_MAX) )
     #define RE_STD_INTERNAL_STDINT_OWN_WCHAR 1
     #define WCHAR_MAX          __WCHAR_MAX__
     #if defined(__WCHAR_MIN__)
@@ -1607,8 +1607,8 @@ TABLE OF CONTENTS
 // whatever the compiler predefines (Clang says `unsigned int` for riscv64).
 //   RE_STD_INTERNAL_STDINT_WINT_MIN and _MAX (internal) and
 // RE_STD_INTERNAL_STDINT_OWN_WINT are as their SIG_ATOMIC counterparts.
-#if ( (defined(__FreeBSD__)) &&                                               \
-      (defined(__INT_MAX__)) )
+#if ( defined(__FreeBSD__) &&                                                 \
+      defined(__INT_MAX__) )
     #define RE_STD_INTERNAL_STDINT_WINT_MAX  __INT_MAX__
     #define RE_STD_INTERNAL_STDINT_WINT_MIN  (-__INT_MAX__ - 1)
 #elif defined(__WINT_MAX__)
@@ -1622,8 +1622,8 @@ TABLE OF CONTENTS
     #endif
 #endif
 
-#if ( (defined(RE_STD_INTERNAL_STDINT_WINT_MAX)) &&                           \
-      (!defined(WINT_MAX)) )
+#if ( defined(RE_STD_INTERNAL_STDINT_WINT_MAX) &&                             \
+      !defined(WINT_MAX) )
     #define RE_STD_INTERNAL_STDINT_OWN_WINT 1
     #define WINT_MAX           RE_STD_INTERNAL_STDINT_WINT_MAX
     #define WINT_MIN           RE_STD_INTERNAL_STDINT_WINT_MIN
@@ -1688,7 +1688,7 @@ TABLE OF CONTENTS
 //   macro: INTN_C(c) and UINTN_C(c), the constant `c` with the type of
 // int_leastN_t / uint_leastN_t after promotion; usable in #if.
 #if ( (RE_STD_INTERNAL_STDINT_LEAST8_OK == 1) &&                               \
-      (!defined(INT8_C)) )
+      !defined(INT8_C) )
     #define INT8_C(_c)                                                        \
         RE_STD_INTERNAL_STDINT_C(_c, RE_STD_INTERNAL_STDINT_LEAST8_SMAX)
     #define UINT8_C(_c)                                                       \
@@ -1696,7 +1696,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_LEAST16_OK == 1) &&                              \
-      (!defined(INT16_C)) )
+      !defined(INT16_C) )
     #define INT16_C(_c)                                                       \
         RE_STD_INTERNAL_STDINT_C(_c, RE_STD_INTERNAL_STDINT_LEAST16_SMAX)
     #define UINT16_C(_c)                                                      \
@@ -1704,7 +1704,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_LEAST32_OK == 1) &&                              \
-      (!defined(INT32_C)) )
+      !defined(INT32_C) )
     #define INT32_C(_c)                                                       \
         RE_STD_INTERNAL_STDINT_C(_c, RE_STD_INTERNAL_STDINT_LEAST32_SMAX)
     #define UINT32_C(_c)                                                      \
@@ -1712,7 +1712,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_LEAST64_OK == 1) &&                              \
-      (!defined(INT64_C)) )
+      !defined(INT64_C) )
     #define INT64_C(_c)                                                       \
         RE_STD_INTERNAL_STDINT_C(_c, RE_STD_INTERNAL_STDINT_LEAST64_SMAX)
     #define UINT64_C(_c)                                                      \
@@ -1724,7 +1724,7 @@ TABLE OF CONTENTS
 //   macro: INTMAX_C(c) and UINTMAX_C(c), the constant `c` with the type of
 // intmax_t / uintmax_t.
 #if ( (RE_STD_INTERNAL_STDINT_MAX_OK == 1) &&                                  \
-      (!defined(INTMAX_C)) )
+      !defined(INTMAX_C) )
     #define INTMAX_C(_c)                                                      \
         RE_STD_INTERNAL_STDINT_C(_c, RE_STD_INTERNAL_STDINT_MAX_SMAX)
     #define UINTMAX_C(_c)                                                     \
@@ -1757,99 +1757,99 @@ TABLE OF CONTENTS
 // brought <stdint.h> with it. A format is a string, and needs no spelling of
 // the type; with it the family is whole, as every other is, and `#ifdef
 // INT64_MAX` remains a sufficient test.
-#if ( (defined(INT8_MAX))                     &&                              \
-      (defined(RE_STD_INTERNAL_STDINT_8_S)) )
+#if ( defined(INT8_MAX)                     &&                                \
+      defined(RE_STD_INTERNAL_STDINT_8_S) )
     #define RE_STD_INTERNAL_STDINT_8_FMT 1
 #else
     #define RE_STD_INTERNAL_STDINT_8_FMT 0
 #endif
 
-#if ( (defined(INT16_MAX))                    &&                              \
-      (defined(RE_STD_INTERNAL_STDINT_16_S)) )
+#if ( defined(INT16_MAX)                    &&                                \
+      defined(RE_STD_INTERNAL_STDINT_16_S) )
     #define RE_STD_INTERNAL_STDINT_16_FMT 1
 #else
     #define RE_STD_INTERNAL_STDINT_16_FMT 0
 #endif
 
-#if ( (defined(INT32_MAX))                    &&                              \
-      (defined(RE_STD_INTERNAL_STDINT_32_S)) )
+#if ( defined(INT32_MAX)                    &&                                \
+      defined(RE_STD_INTERNAL_STDINT_32_S) )
     #define RE_STD_INTERNAL_STDINT_32_FMT 1
 #else
     #define RE_STD_INTERNAL_STDINT_32_FMT 0
 #endif
 
-#if ( (defined(INT64_MAX))                    &&                              \
-      (defined(RE_STD_INTERNAL_STDINT_64_S)) )
+#if ( defined(INT64_MAX)                    &&                                \
+      defined(RE_STD_INTERNAL_STDINT_64_S) )
     #define RE_STD_INTERNAL_STDINT_64_FMT 1
 #else
     #define RE_STD_INTERNAL_STDINT_64_FMT 0
 #endif
 
-#if ( (defined(INT_LEAST8_MAX))               &&                              \
-      (defined(RE_STD_INTERNAL_STDINT_LEAST8_S)) )
+#if ( defined(INT_LEAST8_MAX)               &&                                \
+      defined(RE_STD_INTERNAL_STDINT_LEAST8_S) )
     #define RE_STD_INTERNAL_STDINT_LEAST8_FMT 1
 #else
     #define RE_STD_INTERNAL_STDINT_LEAST8_FMT 0
 #endif
 
-#if ( (defined(INT_LEAST16_MAX))              &&                              \
-      (defined(RE_STD_INTERNAL_STDINT_LEAST16_S)) )
+#if ( defined(INT_LEAST16_MAX)              &&                                \
+      defined(RE_STD_INTERNAL_STDINT_LEAST16_S) )
     #define RE_STD_INTERNAL_STDINT_LEAST16_FMT 1
 #else
     #define RE_STD_INTERNAL_STDINT_LEAST16_FMT 0
 #endif
 
-#if ( (defined(INT_LEAST32_MAX))              &&                              \
-      (defined(RE_STD_INTERNAL_STDINT_LEAST32_S)) )
+#if ( defined(INT_LEAST32_MAX)              &&                                \
+      defined(RE_STD_INTERNAL_STDINT_LEAST32_S) )
     #define RE_STD_INTERNAL_STDINT_LEAST32_FMT 1
 #else
     #define RE_STD_INTERNAL_STDINT_LEAST32_FMT 0
 #endif
 
-#if ( (defined(INT_LEAST64_MAX))              &&                              \
-      (defined(RE_STD_INTERNAL_STDINT_LEAST64_S)) )
+#if ( defined(INT_LEAST64_MAX)              &&                                \
+      defined(RE_STD_INTERNAL_STDINT_LEAST64_S) )
     #define RE_STD_INTERNAL_STDINT_LEAST64_FMT 1
 #else
     #define RE_STD_INTERNAL_STDINT_LEAST64_FMT 0
 #endif
 
-#if ( (defined(INTPTR_MAX))                   &&                              \
-      (defined(RE_STD_INTERNAL_STDINT_PTR_S)) )
+#if ( defined(INTPTR_MAX)                   &&                                \
+      defined(RE_STD_INTERNAL_STDINT_PTR_S) )
     #define RE_STD_INTERNAL_STDINT_PTR_FMT 1
 #else
     #define RE_STD_INTERNAL_STDINT_PTR_FMT 0
 #endif
 
-#if ( (defined(INTMAX_MAX))                   &&                              \
-      (defined(RE_STD_INTERNAL_STDINT_MAX_S)) )
+#if ( defined(INTMAX_MAX)                   &&                                \
+      defined(RE_STD_INTERNAL_STDINT_MAX_S) )
     #define RE_STD_INTERNAL_STDINT_MAX_FMT 1
 #else
     #define RE_STD_INTERNAL_STDINT_MAX_FMT 0
 #endif
 
-#if ( (defined(INT_FAST8_MAX))                &&                              \
-      (defined(RE_STD_INTERNAL_STDINT_FAST8_S)) )
+#if ( defined(INT_FAST8_MAX)                &&                                \
+      defined(RE_STD_INTERNAL_STDINT_FAST8_S) )
     #define RE_STD_INTERNAL_STDINT_FAST8_FMT 1
 #else
     #define RE_STD_INTERNAL_STDINT_FAST8_FMT 0
 #endif
 
-#if ( (defined(INT_FAST16_MAX))               &&                              \
-      (defined(RE_STD_INTERNAL_STDINT_FAST16_S)) )
+#if ( defined(INT_FAST16_MAX)               &&                                \
+      defined(RE_STD_INTERNAL_STDINT_FAST16_S) )
     #define RE_STD_INTERNAL_STDINT_FAST16_FMT 1
 #else
     #define RE_STD_INTERNAL_STDINT_FAST16_FMT 0
 #endif
 
-#if ( (defined(INT_FAST32_MAX))               &&                              \
-      (defined(RE_STD_INTERNAL_STDINT_FAST32_S)) )
+#if ( defined(INT_FAST32_MAX)               &&                                \
+      defined(RE_STD_INTERNAL_STDINT_FAST32_S) )
     #define RE_STD_INTERNAL_STDINT_FAST32_FMT 1
 #else
     #define RE_STD_INTERNAL_STDINT_FAST32_FMT 0
 #endif
 
-#if ( (defined(INT_FAST64_MAX))               &&                              \
-      (defined(RE_STD_INTERNAL_STDINT_FAST64_S)) )
+#if ( defined(INT_FAST64_MAX)               &&                                \
+      defined(RE_STD_INTERNAL_STDINT_FAST64_S) )
     #define RE_STD_INTERNAL_STDINT_FAST64_FMT 1
 #else
     #define RE_STD_INTERNAL_STDINT_FAST64_FMT 0
@@ -1868,9 +1868,9 @@ TABLE OF CONTENTS
 // 64-bit formats with `I64` and leaves the 8-bit scanf formats out, so the
 // header's own formats are the platform's there too. A build that has
 // included no header of that runtime, a freestanding one, has C's formats.
-#if ( (defined(__MINGW32__))            &&                                     \
-      (!defined(_UCRT))                 &&                                     \
-      (defined(__USE_MINGW_ANSI_STDIO)) )
+#if ( defined(__MINGW32__)  &&                                                 \
+      !defined(_UCRT)       &&                                                 \
+      defined(__USE_MINGW_ANSI_STDIO) )
     #if (__USE_MINGW_ANSI_STDIO == 0)
         #define RE_STD_INTERNAL_STDINT_MS_STDIO 1
     #else
@@ -2093,7 +2093,7 @@ TABLE OF CONTENTS
 // minimum-width (LEASTN), pointer-holding (PTR), greatest-width (MAX) and,
 // where they are described, fastest minimum-width (FASTN) families.
 #if ( (RE_STD_INTERNAL_STDINT_8_FMT == 1) &&                                   \
-      (!defined(PRId8)) )
+      !defined(PRId8) )
     #define PRId8        RE_STD_INTERNAL_STDINT_PRILEN_8 "d"
     #define PRIi8        RE_STD_INTERNAL_STDINT_PRILEN_8 "i"
     #define PRIo8        RE_STD_INTERNAL_STDINT_PRILEN_8 "o"
@@ -2103,7 +2103,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_16_FMT == 1) &&                                  \
-      (!defined(PRId16)) )
+      !defined(PRId16) )
     #define PRId16       RE_STD_INTERNAL_STDINT_PRILEN_16 "d"
     #define PRIi16       RE_STD_INTERNAL_STDINT_PRILEN_16 "i"
     #define PRIo16       RE_STD_INTERNAL_STDINT_PRILEN_16 "o"
@@ -2113,7 +2113,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_32_FMT == 1) &&                                  \
-      (!defined(PRId32)) )
+      !defined(PRId32) )
     #define PRId32       RE_STD_INTERNAL_STDINT_PRILEN_32 "d"
     #define PRIi32       RE_STD_INTERNAL_STDINT_PRILEN_32 "i"
     #define PRIo32       RE_STD_INTERNAL_STDINT_PRILEN_32 "o"
@@ -2123,7 +2123,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_64_FMT == 1) &&                                  \
-      (!defined(PRId64)) )
+      !defined(PRId64) )
     #define PRId64       RE_STD_INTERNAL_STDINT_PRILEN_64 "d"
     #define PRIi64       RE_STD_INTERNAL_STDINT_PRILEN_64 "i"
     #define PRIo64       RE_STD_INTERNAL_STDINT_PRILEN_64 "o"
@@ -2133,7 +2133,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_LEAST8_FMT == 1) &&                              \
-      (!defined(PRIdLEAST8)) )
+      !defined(PRIdLEAST8) )
     #define PRIdLEAST8   RE_STD_INTERNAL_STDINT_PRILEN_LEAST8 "d"
     #define PRIiLEAST8   RE_STD_INTERNAL_STDINT_PRILEN_LEAST8 "i"
     #define PRIoLEAST8   RE_STD_INTERNAL_STDINT_PRILEN_LEAST8 "o"
@@ -2143,7 +2143,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_LEAST16_FMT == 1) &&                             \
-      (!defined(PRIdLEAST16)) )
+      !defined(PRIdLEAST16) )
     #define PRIdLEAST16  RE_STD_INTERNAL_STDINT_PRILEN_LEAST16 "d"
     #define PRIiLEAST16  RE_STD_INTERNAL_STDINT_PRILEN_LEAST16 "i"
     #define PRIoLEAST16  RE_STD_INTERNAL_STDINT_PRILEN_LEAST16 "o"
@@ -2153,7 +2153,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_LEAST32_FMT == 1) &&                             \
-      (!defined(PRIdLEAST32)) )
+      !defined(PRIdLEAST32) )
     #define PRIdLEAST32  RE_STD_INTERNAL_STDINT_PRILEN_LEAST32 "d"
     #define PRIiLEAST32  RE_STD_INTERNAL_STDINT_PRILEN_LEAST32 "i"
     #define PRIoLEAST32  RE_STD_INTERNAL_STDINT_PRILEN_LEAST32 "o"
@@ -2163,7 +2163,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_LEAST64_FMT == 1) &&                             \
-      (!defined(PRIdLEAST64)) )
+      !defined(PRIdLEAST64) )
     #define PRIdLEAST64  RE_STD_INTERNAL_STDINT_PRILEN_LEAST64 "d"
     #define PRIiLEAST64  RE_STD_INTERNAL_STDINT_PRILEN_LEAST64 "i"
     #define PRIoLEAST64  RE_STD_INTERNAL_STDINT_PRILEN_LEAST64 "o"
@@ -2173,7 +2173,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_PTR_FMT == 1) &&                                 \
-      (!defined(PRIdPTR)) )
+      !defined(PRIdPTR) )
     #define PRIdPTR      RE_STD_INTERNAL_STDINT_PRILEN_PTR "d"
     #define PRIiPTR      RE_STD_INTERNAL_STDINT_PRILEN_PTR "i"
     #define PRIoPTR      RE_STD_INTERNAL_STDINT_PRILEN_PTR "o"
@@ -2183,7 +2183,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_MAX_FMT == 1) &&                                 \
-      (!defined(PRIdMAX)) )
+      !defined(PRIdMAX) )
     #define PRIdMAX      RE_STD_INTERNAL_STDINT_PRILEN_MAX "d"
     #define PRIiMAX      RE_STD_INTERNAL_STDINT_PRILEN_MAX "i"
     #define PRIoMAX      RE_STD_INTERNAL_STDINT_PRILEN_MAX "o"
@@ -2193,7 +2193,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_FAST8_FMT == 1) &&                               \
-      (!defined(PRIdFAST8)) )
+      !defined(PRIdFAST8) )
     #define PRIdFAST8    RE_STD_INTERNAL_STDINT_PRILEN_FAST8 "d"
     #define PRIiFAST8    RE_STD_INTERNAL_STDINT_PRILEN_FAST8 "i"
     #define PRIoFAST8    RE_STD_INTERNAL_STDINT_PRILEN_FAST8 "o"
@@ -2203,7 +2203,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_FAST16_FMT == 1) &&                              \
-      (!defined(PRIdFAST16)) )
+      !defined(PRIdFAST16) )
     #define PRIdFAST16   RE_STD_INTERNAL_STDINT_PRILEN_FAST16 "d"
     #define PRIiFAST16   RE_STD_INTERNAL_STDINT_PRILEN_FAST16 "i"
     #define PRIoFAST16   RE_STD_INTERNAL_STDINT_PRILEN_FAST16 "o"
@@ -2213,7 +2213,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_FAST32_FMT == 1) &&                              \
-      (!defined(PRIdFAST32)) )
+      !defined(PRIdFAST32) )
     #define PRIdFAST32   RE_STD_INTERNAL_STDINT_PRILEN_FAST32 "d"
     #define PRIiFAST32   RE_STD_INTERNAL_STDINT_PRILEN_FAST32 "i"
     #define PRIoFAST32   RE_STD_INTERNAL_STDINT_PRILEN_FAST32 "o"
@@ -2223,7 +2223,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_FAST64_FMT == 1) &&                              \
-      (!defined(PRIdFAST64)) )
+      !defined(PRIdFAST64) )
     #define PRIdFAST64   RE_STD_INTERNAL_STDINT_PRILEN_FAST64 "d"
     #define PRIiFAST64   RE_STD_INTERNAL_STDINT_PRILEN_FAST64 "i"
     #define PRIoFAST64   RE_STD_INTERNAL_STDINT_PRILEN_FAST64 "o"
@@ -2239,9 +2239,9 @@ TABLE OF CONTENTS
 //   constant: SCNdN, SCNiN, SCNoN, SCNuN and SCNxN for the same families as
 // the printf formats. Those of the 8-bit families need `hh`, and are left out
 // where scanf has none (6.2.4).
-#if ( (RE_STD_INTERNAL_STDINT_8_FMT == 1) &&                                   \
-      (RE_STD_INTERNAL_STDINT_HAS_HH == 1) &&                                  \
-      (!defined(SCNd8)) )
+#if ( (RE_STD_INTERNAL_STDINT_8_FMT == 1)   &&                                 \
+      (RE_STD_INTERNAL_STDINT_HAS_HH == 1)  &&                                 \
+      !defined(SCNd8) )
     #define SCNd8        RE_STD_INTERNAL_STDINT_SCNLEN_8 "d"
     #define SCNi8        RE_STD_INTERNAL_STDINT_SCNLEN_8 "i"
     #define SCNo8        RE_STD_INTERNAL_STDINT_SCNLEN_8 "o"
@@ -2250,7 +2250,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_16_FMT == 1) &&                                  \
-      (!defined(SCNd16)) )
+      !defined(SCNd16) )
     #define SCNd16       RE_STD_INTERNAL_STDINT_SCNLEN_16 "d"
     #define SCNi16       RE_STD_INTERNAL_STDINT_SCNLEN_16 "i"
     #define SCNo16       RE_STD_INTERNAL_STDINT_SCNLEN_16 "o"
@@ -2259,7 +2259,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_32_FMT == 1) &&                                  \
-      (!defined(SCNd32)) )
+      !defined(SCNd32) )
     #define SCNd32       RE_STD_INTERNAL_STDINT_SCNLEN_32 "d"
     #define SCNi32       RE_STD_INTERNAL_STDINT_SCNLEN_32 "i"
     #define SCNo32       RE_STD_INTERNAL_STDINT_SCNLEN_32 "o"
@@ -2268,7 +2268,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_64_FMT == 1) &&                                  \
-      (!defined(SCNd64)) )
+      !defined(SCNd64) )
     #define SCNd64       RE_STD_INTERNAL_STDINT_SCNLEN_64 "d"
     #define SCNi64       RE_STD_INTERNAL_STDINT_SCNLEN_64 "i"
     #define SCNo64       RE_STD_INTERNAL_STDINT_SCNLEN_64 "o"
@@ -2276,9 +2276,9 @@ TABLE OF CONTENTS
     #define SCNx64       RE_STD_INTERNAL_STDINT_SCNLEN_64 "x"
 #endif
 
-#if ( (RE_STD_INTERNAL_STDINT_LEAST8_FMT == 1) &&                              \
-      (RE_STD_INTERNAL_STDINT_HAS_HH == 1) &&                                  \
-      (!defined(SCNdLEAST8)) )
+#if ( (RE_STD_INTERNAL_STDINT_LEAST8_FMT == 1)  &&                             \
+      (RE_STD_INTERNAL_STDINT_HAS_HH == 1)      &&                             \
+      !defined(SCNdLEAST8) )
     #define SCNdLEAST8   RE_STD_INTERNAL_STDINT_SCNLEN_LEAST8 "d"
     #define SCNiLEAST8   RE_STD_INTERNAL_STDINT_SCNLEN_LEAST8 "i"
     #define SCNoLEAST8   RE_STD_INTERNAL_STDINT_SCNLEN_LEAST8 "o"
@@ -2287,7 +2287,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_LEAST16_FMT == 1) &&                             \
-      (!defined(SCNdLEAST16)) )
+      !defined(SCNdLEAST16) )
     #define SCNdLEAST16  RE_STD_INTERNAL_STDINT_SCNLEN_LEAST16 "d"
     #define SCNiLEAST16  RE_STD_INTERNAL_STDINT_SCNLEN_LEAST16 "i"
     #define SCNoLEAST16  RE_STD_INTERNAL_STDINT_SCNLEN_LEAST16 "o"
@@ -2296,7 +2296,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_LEAST32_FMT == 1) &&                             \
-      (!defined(SCNdLEAST32)) )
+      !defined(SCNdLEAST32) )
     #define SCNdLEAST32  RE_STD_INTERNAL_STDINT_SCNLEN_LEAST32 "d"
     #define SCNiLEAST32  RE_STD_INTERNAL_STDINT_SCNLEN_LEAST32 "i"
     #define SCNoLEAST32  RE_STD_INTERNAL_STDINT_SCNLEN_LEAST32 "o"
@@ -2305,7 +2305,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_LEAST64_FMT == 1) &&                             \
-      (!defined(SCNdLEAST64)) )
+      !defined(SCNdLEAST64) )
     #define SCNdLEAST64  RE_STD_INTERNAL_STDINT_SCNLEN_LEAST64 "d"
     #define SCNiLEAST64  RE_STD_INTERNAL_STDINT_SCNLEN_LEAST64 "i"
     #define SCNoLEAST64  RE_STD_INTERNAL_STDINT_SCNLEN_LEAST64 "o"
@@ -2314,7 +2314,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_PTR_FMT == 1) &&                                 \
-      (!defined(SCNdPTR)) )
+      !defined(SCNdPTR) )
     #define SCNdPTR      RE_STD_INTERNAL_STDINT_SCNLEN_PTR "d"
     #define SCNiPTR      RE_STD_INTERNAL_STDINT_SCNLEN_PTR "i"
     #define SCNoPTR      RE_STD_INTERNAL_STDINT_SCNLEN_PTR "o"
@@ -2323,7 +2323,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_MAX_FMT == 1) &&                                 \
-      (!defined(SCNdMAX)) )
+      !defined(SCNdMAX) )
     #define SCNdMAX      RE_STD_INTERNAL_STDINT_SCNLEN_MAX "d"
     #define SCNiMAX      RE_STD_INTERNAL_STDINT_SCNLEN_MAX "i"
     #define SCNoMAX      RE_STD_INTERNAL_STDINT_SCNLEN_MAX "o"
@@ -2331,9 +2331,9 @@ TABLE OF CONTENTS
     #define SCNxMAX      RE_STD_INTERNAL_STDINT_SCNLEN_MAX "x"
 #endif
 
-#if ( (RE_STD_INTERNAL_STDINT_FAST8_FMT == 1) &&                               \
-      (RE_STD_INTERNAL_STDINT_HAS_HH == 1) &&                                  \
-      (!defined(SCNdFAST8)) )
+#if ( (RE_STD_INTERNAL_STDINT_FAST8_FMT == 1)  &&                              \
+      (RE_STD_INTERNAL_STDINT_HAS_HH == 1)     &&                              \
+      !defined(SCNdFAST8) )
     #define SCNdFAST8    RE_STD_INTERNAL_STDINT_SCNLEN_FAST8 "d"
     #define SCNiFAST8    RE_STD_INTERNAL_STDINT_SCNLEN_FAST8 "i"
     #define SCNoFAST8    RE_STD_INTERNAL_STDINT_SCNLEN_FAST8 "o"
@@ -2342,7 +2342,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_FAST16_FMT == 1) &&                              \
-      (!defined(SCNdFAST16)) )
+      !defined(SCNdFAST16) )
     #define SCNdFAST16   RE_STD_INTERNAL_STDINT_SCNLEN_FAST16 "d"
     #define SCNiFAST16   RE_STD_INTERNAL_STDINT_SCNLEN_FAST16 "i"
     #define SCNoFAST16   RE_STD_INTERNAL_STDINT_SCNLEN_FAST16 "o"
@@ -2351,7 +2351,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_FAST32_FMT == 1) &&                              \
-      (!defined(SCNdFAST32)) )
+      !defined(SCNdFAST32) )
     #define SCNdFAST32   RE_STD_INTERNAL_STDINT_SCNLEN_FAST32 "d"
     #define SCNiFAST32   RE_STD_INTERNAL_STDINT_SCNLEN_FAST32 "i"
     #define SCNoFAST32   RE_STD_INTERNAL_STDINT_SCNLEN_FAST32 "o"
@@ -2360,7 +2360,7 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (RE_STD_INTERNAL_STDINT_FAST64_FMT == 1) &&                              \
-      (!defined(SCNdFAST64)) )
+      !defined(SCNdFAST64) )
     #define SCNdFAST64   RE_STD_INTERNAL_STDINT_SCNLEN_FAST64 "d"
     #define SCNiFAST64   RE_STD_INTERNAL_STDINT_SCNLEN_FAST64 "i"
     #define SCNoFAST64   RE_STD_INTERNAL_STDINT_SCNLEN_FAST64 "o"

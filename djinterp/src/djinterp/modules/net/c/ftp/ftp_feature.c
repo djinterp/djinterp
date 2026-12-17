@@ -83,9 +83,9 @@ d_internal_has_token(
         size_t end = position;
 
         // the token runs to the next separator
-        while ( (end < _list.length)                     &&
-                (_list.data[end] != ';')                 &&
-                (_list.data[end] != ',')                 &&
+        while ( (end < _list.length)      &&
+                (_list.data[end] != ';')  &&
+                (_list.data[end] != ',')  &&
                 (!d_net_ascii_is_blank(_list.data[end])) )
         {
             end++;

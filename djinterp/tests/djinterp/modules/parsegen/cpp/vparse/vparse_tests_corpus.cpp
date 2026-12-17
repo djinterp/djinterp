@@ -189,9 +189,9 @@ bool tests_corpus_generate()
     const vp::peg::DProgram                parser = vp::gen::compile(grammar);
 
     // one seed, one corpus; two seeds, two
-    if ( (first.empty())                         ||
-         (texts_of(first) != texts_of(again))    ||
-         (texts_of(first) == texts_of(other))    ||
+    if ( (first.empty())                       ||
+         (texts_of(first) != texts_of(again))  ||
+         (texts_of(first) == texts_of(other))  ||
          (!first[0].m_derived) )
     {
         return false;
@@ -248,17 +248,17 @@ bool tests_corpus_generate()
     {
         // a walk longer than one digit
         if ( (each.m_derived) &&
-             ( (each.m_text.size() != 1u) ||
-               (each.m_text[0] < '0') ||
+             ( (each.m_text.size() != 1u)  ||
+               (each.m_text[0] < '0')      ||
                (each.m_text[0] > '9') ) )
         {
             return false;
         }
     }
 
-    return ( (misses > 0u)                                           &&
+    return ( (misses > 0u)                        &&
              (vp::corpus::generate(rules_of("S = S 'a' ;"),
-                                   how).empty())                     &&
+                                   how).empty())  &&
              (!vp::corpus::generate(rules_of("S = S 'a' | 'b' ;"),
                                     how).empty()) );
 }
@@ -302,9 +302,9 @@ bool tests_corpus_compare()
                                                                   ENOUGH);
 
     // one language, and an alternative short of it
-    if ( (same.m_inputs != inputs.size())     ||
-         (!same.m_differences.empty())        ||
-         (same.m_matched == 0u)               ||
+    if ( (same.m_inputs != inputs.size())  ||
+         (!same.m_differences.empty())     ||
+         (same.m_matched == 0u)            ||
          (found.m_differences.empty()) )
     {
         return false;
@@ -322,8 +322,8 @@ bool tests_corpus_compare()
                                                             ENOUGH);
 
         // the input named is not one the two disagree on
-        if ( (!full.m_ok)        ||
-             (less.m_ok)         ||
+        if ( (!full.m_ok)          ||
+             (less.m_ok)           ||
              (!each.m_first.m_ok)  ||
              (each.m_second.m_ok) )
         {
@@ -352,13 +352,13 @@ bool tests_corpus_compare()
                             10000L);
 
     return ( (short_of.m_differences.size() == 1u)            &&
-             (!short_of.m_differences[0].m_first.m_finished)      &&
-             (short_of.m_differences[0].m_second.m_finished)      &&
-             (short_of.m_differences[0].m_second.m_ok)            &&
+             (!short_of.m_differences[0].m_first.m_finished)  &&
+             (short_of.m_differences[0].m_second.m_finished)  &&
+             (short_of.m_differences[0].m_second.m_ok)        &&
              (loops.m_differences.size() == 1u)               &&
-             (!loops.m_differences[0].m_first.m_ok)               &&
-             (!loops.m_differences[0].m_second.m_ok)              &&
-             (!loops.m_differences[0].m_first.m_finished)         &&
+             (!loops.m_differences[0].m_first.m_ok)           &&
+             (!loops.m_differences[0].m_second.m_ok)          &&
+             (!loops.m_differences[0].m_first.m_finished)     &&
              (memo.m_differences.empty())                     &&
              (memo.m_second_steps < memo.m_first_steps) );
 }

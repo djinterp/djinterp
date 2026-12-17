@@ -2253,9 +2253,9 @@ void paths_search(
     DScratchDirectory        files(FILES);
 
     // the folder, and a file in it
-    if ( (!files.make_folder("folder"))         ||
+    if ( (!files.make_folder("folder"))  ||
          (!files.make("folder/inner.txt",
-                      "x"))                     ||
+                      "x"))              ||
          (!files.ok()) )
     {
         _run.note("the scratch directory was not made");

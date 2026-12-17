@@ -158,13 +158,13 @@ d_tests_starttls_counts(
     char   bytes[5] = { 0 };
 
     return ( (d_tests_starttls_write_text(_peer,
-                                          "12345"))                  &&
+                                          "12345"))                   &&
              (d_net_connection_available(_session->connection,
-                                         &waiting))                  &&
-             (waiting == 5)                                          &&
+                                         &waiting))                   &&
+             (waiting == 5)                                           &&
              (d_starttls_recv_exact(_session,
                                     bytes,
-                                    sizeof(bytes)) == D_STARTTLS_OK) &&
+                                    sizeof(bytes)) == D_STARTTLS_OK)  &&
              (memcmp(bytes,
                      "12345",
                      sizeof(bytes)) == 0) );
@@ -239,13 +239,13 @@ d_tests_starttls_tcp_exchange(
     const bool talked  =
         ( (d_tests_starttls_tcp_session(&session,
                                         &connection,
-                                        true))            &&
+                                        true))             &&
           (d_tests_starttls_write_text(sockets[1],
-                                       "220 ready\r\n"))  &&
+                                       "220 ready\r\n"))   &&
           (d_tests_starttls_line_is(&session,
-                                    "220 ready"))         &&
+                                    "220 ready"))          &&
           (d_starttls_send_line(&session,
-                                "QUIT") == D_STARTTLS_OK) &&
+                                "QUIT") == D_STARTTLS_OK)  &&
           (d_tests_starttls_read_text(sockets[1],
                                       "QUIT\r\n")) );
     const bool counted = ( (talked) &&
@@ -255,14 +255,14 @@ d_tests_starttls_tcp_exchange(
     (void)close(sockets[1]);
 
     const bool ended   =
-        ( (counted)                                                  &&
+        ( (counted)                                                   &&
           (d_starttls_recv_line(&session,
                                 &line,
-                                &length) == D_STARTTLS_ERROR_CLOSED) &&
+                                &length) == D_STARTTLS_ERROR_CLOSED)  &&
           (d_starttls_get_state(&session) ==
-           D_STARTTLS_STATE_PLAINTEXT)                               &&
-          (d_starttls_close(&session) == D_STARTTLS_OK)              &&
-          (!d_tcp_connection_is_open(&connection))                   &&
+           D_STARTTLS_STATE_PLAINTEXT)                                &&
+          (d_starttls_close(&session) == D_STARTTLS_OK)               &&
+          (!d_tcp_connection_is_open(&connection))                    &&
           (d_tests_starttls_is_closed(sockets[0])) );
 
     d_starttls_destroy(&session);
@@ -318,8 +318,8 @@ d_tests_starttls_tcp_ownership(
 
     d_starttls_destroy(&session);
 
-    const bool kept  = ( (lent)                                  &&
-                         (d_tcp_connection_is_open(&connection)) &&
+    const bool kept  = ( (lent)                                   &&
+                         (d_tcp_connection_is_open(&connection))  &&
                          (!d_tests_starttls_is_closed(sockets[0])) );
     const bool owned = d_tests_starttls_tcp_session(&session,
                                                     &connection,
@@ -327,8 +327,8 @@ d_tests_starttls_tcp_ownership(
 
     d_starttls_destroy(&session);
 
-    const bool gone = ( (owned)                                  &&
-                        (!d_tcp_connection_is_open(&connection)) &&
+    const bool gone = ( (owned)                                   &&
+                        (!d_tcp_connection_is_open(&connection))  &&
                         (d_tests_starttls_is_closed(sockets[0])) );
 
     d_tcp_connection_close(&connection);
@@ -378,15 +378,15 @@ d_tests_starttls_tcp_deadline(
 
     const bool expired =
         ( (d_tcp_connection_set_timeout(&connection,
-                                        50L) == D_NET_OK)           &&
+                                        50L) == D_NET_OK)            &&
           (d_tests_starttls_tcp_session(&session,
                                         &connection,
-                                        true))                      &&
+                                        true))                       &&
           (d_starttls_recv_line(&session,
                                 &line,
                                 &length) ==
-           D_STARTTLS_ERROR_TIMED_OUT)                              &&
-          (d_starttls_net_error(&session) == D_NET_ERROR_TIMED_OUT) &&
+           D_STARTTLS_ERROR_TIMED_OUT)                               &&
+          (d_starttls_net_error(&session) == D_NET_ERROR_TIMED_OUT)  &&
           (d_starttls_get_state(&session) ==
            D_STARTTLS_STATE_FAILED) );
 
@@ -443,14 +443,14 @@ d_tests_starttls_tcp_vanished(
     (void)close(sockets[1]);
 
     const bool failed =
-        ( (listening)                                               &&
+        ( (listening)                                                &&
           (d_tests_starttls_tcp_session(&session,
                                         &connection,
-                                        true))                      &&
+                                        true))                       &&
           (d_starttls_send_line(&session,
-                                "NOOP") == D_STARTTLS_ERROR_CLOSED) &&
+                                "NOOP") == D_STARTTLS_ERROR_CLOSED)  &&
           (d_starttls_net_error(&session) ==
-           D_NET_ERROR_CONNECTION_RESET)                            &&
+           D_NET_ERROR_CONNECTION_RESET)                             &&
           (d_starttls_get_state(&session) == D_STARTTLS_STATE_FAILED) );
 
     d_starttls_destroy(&session);

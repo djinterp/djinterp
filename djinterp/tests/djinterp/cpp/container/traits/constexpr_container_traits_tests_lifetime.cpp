@@ -55,33 +55,33 @@ tests_size_lifetime_disjuncts()
     D_CCT_LIFE(DLifetime::both, DSizeLifetime<iter_pair>::value);
 
     // each of those fixtures really does carry ONE signal and no other
-    D_CCT_CHECK(has_constexpr_container_tag<DTagTrue>::value &&
-                !has_constexpr_extent<DTagTrue>::value       &&
-                !has_tuple_size<DTagTrue>::value             &&
+    D_CCT_CHECK(has_constexpr_container_tag<DTagTrue>::value  &&
+                !has_constexpr_extent<DTagTrue>::value        &&
+                !has_tuple_size<DTagTrue>::value              &&
                 !has_constexpr_iteration<DTagTrue>::value);
 
-    D_CCT_CHECK(has_constexpr_extent<extent_static>::value              &&
-                !has_constexpr_container_tag<extent_static>::value      &&
-                !has_tuple_size<extent_static>::value                   &&
-                !has_constexpr_size_expression<extent_static>::value    &&
+    D_CCT_CHECK(has_constexpr_extent<extent_static>::value            &&
+                !has_constexpr_container_tag<extent_static>::value    &&
+                !has_tuple_size<extent_static>::value                 &&
+                !has_constexpr_size_expression<extent_static>::value  &&
                 !has_constexpr_iteration<extent_static>::value);
 
-    D_CCT_CHECK(has_tuple_size<tuple_conformer>::value                    &&
-                !has_constexpr_container_tag<tuple_conformer>::value      &&
-                !has_constexpr_extent<tuple_conformer>::value             &&
-                !has_constexpr_size_expression<tuple_conformer>::value    &&
+    D_CCT_CHECK(has_tuple_size<tuple_conformer>::value                  &&
+                !has_constexpr_container_tag<tuple_conformer>::value    &&
+                !has_constexpr_extent<tuple_conformer>::value           &&
+                !has_constexpr_size_expression<tuple_conformer>::value  &&
                 !has_constexpr_iteration<tuple_conformer>::value);
 
-    D_CCT_CHECK(has_constexpr_size_expression<size_constexpr>::value    &&
-                !has_constexpr_container_tag<size_constexpr>::value     &&
-                !has_constexpr_extent<size_constexpr>::value            &&
-                !has_tuple_size<size_constexpr>::value                  &&
+    D_CCT_CHECK(has_constexpr_size_expression<size_constexpr>::value  &&
+                !has_constexpr_container_tag<size_constexpr>::value   &&
+                !has_constexpr_extent<size_constexpr>::value          &&
+                !has_tuple_size<size_constexpr>::value                &&
                 !has_constexpr_iteration<size_constexpr>::value);
 
-    D_CCT_CHECK(has_constexpr_iteration<iter_pair>::value                 &&
-                !has_constexpr_container_tag<iter_pair>::value            &&
-                !has_constexpr_extent<iter_pair>::value                   &&
-                !has_tuple_size<iter_pair>::value                         &&
+    D_CCT_CHECK(has_constexpr_iteration<iter_pair>::value       &&
+                !has_constexpr_container_tag<iter_pair>::value  &&
+                !has_constexpr_extent<iter_pair>::value         &&
+                !has_tuple_size<iter_pair>::value               &&
                 !has_constexpr_size_expression<iter_pair>::value);
 
     return ok;

@@ -228,8 +228,8 @@ d_internal_quaternion_narrow_d2_f(
 
         // a finite sum the conversion took past the largest finite float
         if ( ( (near > FLT_MAX) ||
-               (near < -FLT_MAX) ) &&
-             (hi <= DBL_MAX) &&
+               (near < -FLT_MAX) )  &&
+             (hi <= DBL_MAX)        &&
              (hi >= -DBL_MAX) )
         {
             const double gap = (double)FLT_MAX -
@@ -637,8 +637,8 @@ d_quaternion_divide_f(
 )
 {
     // finite, b not 0: the kernel
-    if ( (d_internal_quaternion_all_finite_f(_a, 4u)) &&
-         (d_internal_quaternion_all_finite_f(_b, 4u)) &&
+    if ( (d_internal_quaternion_all_finite_f(_a, 4u))  &&
+         (d_internal_quaternion_all_finite_f(_b, 4u))  &&
          (!d_internal_quaternion_all_zero_f(_b, 4u)) )
     {
         d_internal_quaternion_quotient_f(_out, _a, _b, true);
@@ -670,8 +670,8 @@ d_quaternion_left_divide_f(
 )
 {
     // finite, a not 0: the kernel
-    if ( (d_internal_quaternion_all_finite_f(_a, 4u)) &&
-         (d_internal_quaternion_all_finite_f(_b, 4u)) &&
+    if ( (d_internal_quaternion_all_finite_f(_a, 4u))  &&
+         (d_internal_quaternion_all_finite_f(_b, 4u))  &&
          (!d_internal_quaternion_all_zero_f(_a, 4u)) )
     {
         d_internal_quaternion_quotient_f(_out, _b, _a, false);
@@ -913,8 +913,8 @@ d_quaternion_rotate_f(
     d_internal_quaternion_widen_f(v, _v, 3u);
 
     // no rotation: a zero q, a NaN or an infinity
-    if ( (!d_internal_quaternion_finite_ldbl(q, 4u)) ||
-         (!d_internal_quaternion_finite_ldbl(v, 3u)) ||
+    if ( (!d_internal_quaternion_finite_ldbl(q, 4u))  ||
+         (!d_internal_quaternion_finite_ldbl(v, 3u))  ||
          (d_internal_quaternion_is_zero_ldbl(q, 4u)) )
     {
         d_internal_quaternion_nans_f(_out, 3u);
@@ -1879,8 +1879,8 @@ d_internal_quaternion_log_lib_f(
             d_internal_math_pow2_f(-((FLT_MANT_DIG / 2) + 2));
 
         // r far below w > 0: v / w, atan2(r, w) / r being 1 / w
-        if ( (p.w > (float)0) &&
-             (!d_internal_complex_is_inf_f(p.w)) &&
+        if ( (p.w > (float)0)                     &&
+             (!d_internal_complex_is_inf_f(p.w))  &&
              (p.r < (p.w * tiny)) )
         {
             for (i = 0u; i < 3u; ++i)
@@ -2017,9 +2017,9 @@ d_internal_quaternion_sqrt_lib_f(
             d_complex_make_f(p.w, p.r));
 
         // the real part the larger, q finite: v / (2 Re), as 2 Re Im = r
-        if ( (!d_internal_complex_is_inf_f(p.r)) &&
-             (!d_internal_complex_is_inf_f(p.w)) &&
-             (c.part[0] >= c.part[1]) &&
+        if ( (!d_internal_complex_is_inf_f(p.r))  &&
+             (!d_internal_complex_is_inf_f(p.w))  &&
+             (c.part[0] >= c.part[1])             &&
              (c.part[0] > (float)0) )
         {
             const float twice = (float)2 * c.part[0];

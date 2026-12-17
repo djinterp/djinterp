@@ -258,8 +258,8 @@ struct DTestSummary
     D_CONSTEXPR
     bool all_passed() const D_NOEXCEPT
     {
-        return ( (failed  == 0) &&
-                 (errored == 0) &&
+        return ( (failed  == 0)  &&
+                 (errored == 0)  &&
                  (pending == 0) );
     }
 

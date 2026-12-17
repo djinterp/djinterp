@@ -99,8 +99,8 @@ namespace internal
     template<typename T>
     struct is_cmp_category
         : integral_constant<bool,
-              is_same<T, partial_ordering>::value ||
-              is_same<T, weak_ordering>::value    ||
+              is_same<T, partial_ordering>::value  ||
+              is_same<T, weak_ordering>::value     ||
               is_same<T, strong_ordering>::value>
     {};
 

@@ -47,8 +47,8 @@ d_tests_smtp_line_is(
                                                            sizeof(line),
                                                            &length);
 
-    return ( (read == _status)             &&
-             (length == strlen(_expected)) &&
+    return ( (read == _status)              &&
+             (length == strlen(_expected))  &&
              (strcmp(line,
                      _expected) == 0) );
 }
@@ -72,18 +72,18 @@ d_tests_smtp_reader_ends(
 {
     const bool ended = ( (d_tests_smtp_line_is(_reader,
                                                D_SMTP_ERROR_CLOSED,
-                                               "partial")) &&
+                                               "partial"))  &&
                          (d_tests_smtp_line_is(_reader,
                                                D_SMTP_ERROR_CLOSED,
-                                               ""))        &&
+                                               ""))         &&
                          (_reader->net_error == D_NET_OK) );
 
     d_smtp_reader_init(_reader,
                        _connection);
 
-    return ( (ended)                          &&
-             (!_reader->crlf)                 &&
-             (_reader->net_error == D_NET_OK) &&
+    return ( (ended)                           &&
+             (!_reader->crlf)                  &&
+             (_reader->net_error == D_NET_OK)  &&
              (d_smtp_reader_pending(_reader) == 0u) );
 }
 
@@ -136,10 +136,10 @@ d_tests_smtp_reader_lines(
                          (!reader.crlf) );
     const bool empty = ( (d_tests_smtp_line_is(&reader,
                                                D_SMTP_OK,
-                                               "250 c")) &&
+                                               "250 c"))  &&
                          (d_tests_smtp_line_is(&reader,
                                                D_SMTP_OK,
-                                               ""))      &&
+                                               ""))       &&
                          (reader.crlf) );
 
     result = D_TESTS_NET_ASSERT(crlf,
@@ -238,10 +238,10 @@ d_tests_smtp_edge_line(
         held = ( (d_smtp_reader_line(&reader,
                                      line,
                                      _capacity,
-                                     &length) == _status) &&
-                 (length == _length)                      &&
-                 (line[length] == '\0')                   &&
-                 (reader.crlf)                            &&
+                                     &length) == _status)  &&
+                 (length == _length)                       &&
+                 (line[length] == '\0')                    &&
+                 (reader.crlf)                             &&
                  (d_tests_smtp_line_is(&reader,
                                        D_SMTP_OK,
                                        "next")) );
@@ -290,15 +290,15 @@ d_tests_smtp_spilled_line(
            4u);
 
     // the buffer's worth, then the rest of the line and the next one
-    if ( (peer)                                      &&
-         (line)                                      &&
+    if ( (peer)                                       &&
+         (line)                                       &&
          (d_tests_net_peer_say_bytes(peer,
                                      "",
                                      bytes,
-                                     sizeof(bytes))) &&
+                                     sizeof(bytes)))  &&
          (d_tests_net_peer_say(peer,
                                "",
-                               rest))                &&
+                               rest))                 &&
          (d_tests_net_peer_say(peer,
                                "",
                                "\r\n")) )
@@ -309,11 +309,11 @@ d_tests_smtp_spilled_line(
         whole = ( (d_smtp_reader_line(&reader,
                                       line,
                                       _capacity,
-                                      &length) == _status) &&
-                  (length == _length)                      &&
+                                      &length) == _status)  &&
+                  (length == _length)                       &&
                   (strspn(line,
-                          "b") == _length)                 &&
-                  (line[_length] == '\0')                  &&
+                          "b") == _length)                  &&
+                  (line[_length] == '\0')                   &&
                   (d_tests_smtp_line_is(&reader,
                                         D_SMTP_OK,
                                         "ok")) );
@@ -363,13 +363,13 @@ d_tests_smtp_reader_limits(
                                            line,
                                            sizeof(line),
                                            &length) ==
-                        D_SMTP_ERROR_LINE_TOO_LONG) &&
+                        D_SMTP_ERROR_LINE_TOO_LONG)  &&
                        (strcmp(line,
-                               "0123456") == 0)     &&
-                       (length == 7u)               &&
+                               "0123456") == 0)      &&
+                       (length == 7u)                &&
                        (d_tests_smtp_line_is(&reader,
                                              D_SMTP_OK,
-                                             "ok")) &&
+                                             "ok"))  &&
                        (d_tests_smtp_line_is(&reader,
                                              D_SMTP_OK,
                                              "a\rb")) );
@@ -434,24 +434,24 @@ d_tests_smtp_reader_refusals(
     return ( (d_smtp_reader_line(NULL,
                                  line,
                                  sizeof(line),
-                                 &length) == D_SMTP_ERROR_INVALID_ARGUMENT) &&
+                                 &length) == D_SMTP_ERROR_INVALID_ARGUMENT)  &&
              (d_smtp_reader_line(&unbound,
                                  line,
                                  sizeof(line),
-                                 &length) == D_SMTP_ERROR_INVALID_ARGUMENT) &&
-             (unbound.net_error == D_NET_OK)                                &&
+                                 &length) == D_SMTP_ERROR_INVALID_ARGUMENT)  &&
+             (unbound.net_error == D_NET_OK)                                 &&
              (d_smtp_reader_line(_reader,
                                  NULL,
                                  sizeof(line),
-                                 &length) == D_SMTP_ERROR_INVALID_ARGUMENT) &&
+                                 &length) == D_SMTP_ERROR_INVALID_ARGUMENT)  &&
              (d_smtp_reader_line(_reader,
                                  line,
                                  0u,
-                                 &length) == D_SMTP_ERROR_INVALID_ARGUMENT) &&
+                                 &length) == D_SMTP_ERROR_INVALID_ARGUMENT)  &&
              (d_smtp_reader_line(_reader,
                                  line,
                                  sizeof(line),
-                                 NULL) == D_SMTP_ERROR_INVALID_ARGUMENT)    &&
+                                 NULL) == D_SMTP_ERROR_INVALID_ARGUMENT)     &&
              (d_smtp_reader_pending(NULL) == 0u) );
 }
 
@@ -493,8 +493,8 @@ d_tests_smtp_reader_cause(
                                                        true));
         failed = ( (d_tests_smtp_line_is(&reader,
                                          _status,
-                                         _held))          &&
-                   (d_smtp_reader_pending(&reader) == 0u) &&
+                                         _held))           &&
+                   (d_smtp_reader_pending(&reader) == 0u)  &&
                    (reader.net_error == _cause) );
         d_smtp_reader_init(&reader,
                            &peer->base);
@@ -541,8 +541,8 @@ d_tests_smtp_reader_failures(
                  (d_smtp_reader_pending(&reader) == 3u)  &&
                  (d_tests_smtp_reader_refusals(&reader)) );
         d_smtp_reader_discard(&reader);
-        kept = ( (kept)                                 &&
-                 (d_smtp_reader_pending(&reader) == 0u) &&
+        kept = ( (kept)                                  &&
+                 (d_smtp_reader_pending(&reader) == 0u)  &&
                  (d_tests_smtp_line_is(&reader,
                                        D_SMTP_ERROR_CLOSED,
                                        "")) );

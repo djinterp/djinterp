@@ -163,7 +163,7 @@ TABLE OF CONTENTS
 // D_INTERNAL_SQLITE_SOURCE before its first include; everything else keeps
 // env's default. A value the build gave first wins.
 #if ( (D_CFG_IS_ON(D_CFG_SQLITE)) &&                                           \
-      (defined(D_INTERNAL_SQLITE_SOURCE)) )
+      defined(D_INTERNAL_SQLITE_SOURCE) )
     #ifndef D_CFG_ENV_USING_SQLITE
         #define D_CFG_ENV_USING_SQLITE 1
     #endif  // D_CFG_ENV_USING_SQLITE

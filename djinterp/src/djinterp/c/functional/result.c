@@ -229,9 +229,9 @@ d_result_map(
 )
 {
     // an unusable request leaves the destination alone
-    if ( (!d_result_is_valid(_in))  ||
-         (!d_result_is_valid(_out)) ||
-         (!_transform)              )
+    if ( (!d_result_is_valid(_in))   ||
+         (!d_result_is_valid(_out))  ||
+         (!_transform)               )
     {
         return false;
     }
@@ -275,9 +275,9 @@ d_result_map_err(
 )
 {
     // an unusable request leaves the destination alone
-    if ( (!d_result_is_valid(_in))  ||
-         (!d_result_is_valid(_out)) ||
-         (!_transform)              )
+    if ( (!d_result_is_valid(_in))   ||
+         (!d_result_is_valid(_out))  ||
+         (!_transform)               )
     {
         return false;
     }
@@ -322,10 +322,10 @@ d_result_bimap(
 )
 {
     // both mappings must exist, since either arm may be the live one
-    if ( (!d_result_is_valid(_in))  ||
-         (!d_result_is_valid(_out)) ||
-         (!_on_value)               ||
-         (!_on_error)               )
+    if ( (!d_result_is_valid(_in))   ||
+         (!d_result_is_valid(_out))  ||
+         (!_on_value)                ||
+         (!_on_error)                )
     {
         return false;
     }
@@ -371,9 +371,9 @@ d_result_bind(
 )
 {
     // an unusable request leaves the destination alone
-    if ( (!d_result_is_valid(_in))  ||
-         (!d_result_is_valid(_out)) ||
-         (!_arrow)                  )
+    if ( (!d_result_is_valid(_in))   ||
+         (!d_result_is_valid(_out))  ||
+         (!_arrow)                   )
     {
         return false;
     }
@@ -447,9 +447,9 @@ d_result_drive(
 )
 {
     // an error is an empty sequence, not a failure of the drive
-    if ( (!d_result_is_ok(_result))      ||
-         (!d_reducer_is_valid(_reducer)) ||
-         (!_state)                       )
+    if ( (!d_result_is_ok(_result))       ||
+         (!d_reducer_is_valid(_reducer))  ||
+         (!_state)                        )
     {
         return 0;
     }

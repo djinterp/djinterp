@@ -536,8 +536,8 @@ d_internal_mapped(
                          _candidate->new_after));
     }
 
-    return ( (_new != D_MAKE_NONE) &&
-             (_new >= _candidate->before) &&
+    return ( (_new != D_MAKE_NONE)         &&
+             (_new >= _candidate->before)  &&
              (_new < _candidate->new_after) );
 }
 
@@ -622,14 +622,14 @@ d_internal_same_statement(
                                                     _candidate->start) );
 
     // the statement itself, and its last line when the splice is not in it
-    if ( (a->kind != b->kind) ||
-         (a->depth != b->depth) ||
-         (a->orphan != b->orphan) ||
+    if ( (a->kind != b->kind)                          ||
+         (a->depth != b->depth)                        ||
+         (a->orphan != b->orphan)                      ||
          (d_internal_moved(a->line,
-                           shift) != b->line) ||
+                           shift) != b->line)          ||
          ( (apart) &&
            (d_internal_moved(a->end_line,
-                             shift) != b->end_line) ) ||
+                             shift) != b->end_line) )  ||
          (!d_internal_mapped(_candidate,
                              a->next_branch,
                              b->next_branch)) )
@@ -851,11 +851,11 @@ d_internal_outside_comments(
 
         // the same place and line, and its statement
         if ( (d_internal_moved(a->start,
-                               shift) != b->start) ||
+                               shift) != b->start)  ||
              (d_internal_moved(a->end,
-                               shift) != b->end) ||
+                               shift) != b->end)    ||
              (d_internal_moved(a->line,
-                               lines) != b->line) ||
+                               lines) != b->line)   ||
              (!d_internal_mapped(_candidate,
                                  a->within,
                                  b->within)) )
@@ -979,8 +979,8 @@ d_internal_build(
     for (size_t index = 0; index < length; index++)
     {
         // a CR before a lone line feed
-        if ( (crlf) &&
-             (_text[index] == '\n') &&
+        if ( (crlf)                  &&
+             (_text[index] == '\n')  &&
              ( (index == 0u) ||
                (_text[index - 1u] != '\r') ) )
         {
@@ -1272,8 +1272,8 @@ d_internal_has_part(
     }
     else if (_part == D_MAKE_PART_NAME)
     {
-        return ( (kind == D_MAKE_ASSIGNMENT) ||
-                 (kind == D_MAKE_DEFINE) ||
+        return ( (kind == D_MAKE_ASSIGNMENT)  ||
+                 (kind == D_MAKE_DEFINE)      ||
                  (_statement->name.end > _statement->name.start) );
     }
     else if (_part == D_MAKE_PART_SEPARATOR)
@@ -1313,9 +1313,9 @@ d_internal_one_for_one(
     size_t                              _statement
 )
 {
-    return ( (_candidate->before == _statement) &&
-             (_candidate->old_after == _statement + 1u) &&
-             (_candidate->new_after == _statement + 1u) &&
+    return ( (_candidate->before == _statement)          &&
+             (_candidate->old_after == _statement + 1u)  &&
+             (_candidate->new_after == _statement + 1u)  &&
              (_candidate->records.statements[_statement].kind ==
               _doc->records.statements[_statement].kind) );
 }
@@ -1364,8 +1364,8 @@ d_make_doc_set(
 )
 {
     // parameter validation first
-    if ( (!_doc) ||
-         (!_text) ||
+    if ( (!_doc)   ||
+         (!_text)  ||
          ((size_t)_part > (size_t)D_MAKE_PART_ORDER_ONLY) )
     {
         return (_doc) ? d_internal_fail(_doc,
@@ -1391,8 +1391,8 @@ d_make_doc_set(
     const size_t        index                   = d_internal_part_index(_part);
     const size_t        length                  = strlen(_text);
 
-    const bool  ended = ( (_part != D_MAKE_PART_BODY) ||
-                          (length == 0u) ||
+    const bool  ended = ( (_part != D_MAKE_PART_BODY)  ||
+                          (length == 0u)               ||
                           (_text[length - 1u] == '\n') );
     char* const text  = malloc(length + 2u);
 
@@ -1429,10 +1429,10 @@ d_make_doc_set(
     // one statement for one, the part the text, the rest as it was
     if ( (!d_internal_one_for_one(_doc,
                                   &candidate,
-                                  _statement)) ||
+                                  _statement))  ||
          (!d_internal_holds_change(&candidate,
                                    _statement,
-                                   index)) ||
+                                   index))      ||
          (!d_internal_same_statement(_doc,
                                      &candidate,
                                      _statement,
@@ -1576,8 +1576,8 @@ d_internal_words_back(
     const size_t        length                      = strlen(_change->written);
 
     // as many words as asked, all of them seen
-    if ( ((long)new_count != (long)old_count + _change->how) ||
-         (old_count > D_INTERNAL_WORDS) ||
+    if ( ((long)new_count != (long)old_count + _change->how)  ||
+         (old_count > D_INTERNAL_WORDS)                       ||
          (new_count > D_INTERNAL_WORDS) )
     {
         return false;
@@ -1652,11 +1652,11 @@ d_internal_word_change(
     // one rule for one, its words as asked, the rest as it was
     if ( (!d_internal_one_for_one(_doc,
                                   &candidate,
-                                  _statement)) ||
+                                  _statement))  ||
          (!d_internal_words_back(_doc,
                                  &candidate,
                                  _statement,
-                                 _change)) ||
+                                 _change))      ||
          (!d_internal_same_statement(_doc,
                                      &candidate,
                                      _statement,
@@ -1691,8 +1691,8 @@ d_make_doc_set_word(
     struct dj_internal_words change                  = {0};
 
     // parameter validation first
-    if ( (!_doc) ||
-         (!_text) ||
+    if ( (!_doc)   ||
+         (!_text)  ||
          (!d_internal_word_part(_doc,
                                 _statement,
                                 _part,
@@ -1707,8 +1707,8 @@ d_make_doc_set_word(
                                       D_INTERNAL_WORDS);
 
     // a word the part has, and a text that fits
-    if ( (_word >= count) ||
-         (_word >= D_INTERNAL_WORDS) ||
+    if ( (_word >= count)             ||
+         (_word >= D_INTERNAL_WORDS)  ||
          (strlen(_text) >= sizeof(change.text)) )
     {
         return d_internal_fail(_doc,
@@ -1813,9 +1813,9 @@ d_internal_word_place(
                                          : _rule->targets.start );
         const bool   blank = ( (at > 0u) &&
                                (d_internal_is_space(file[at - 1u])) );
-        const bool   more  = ( (at < _rule->end) &&
-                               (file[at] != '\n') &&
-                               (file[at] != '\r') &&
+        const bool   more  = ( (at < _rule->end)   &&
+                               (file[at] != '\n')  &&
+                               (file[at] != '\r')  &&
                                (!d_internal_is_space(file[at])) );
 
         where = at;
@@ -1853,8 +1853,8 @@ d_make_doc_insert_word(
     struct dj_internal_words change                  = {0};
 
     // parameter validation first
-    if ( (!_doc) ||
-         (!_text) ||
+    if ( (!_doc)   ||
+         (!_text)  ||
          (!d_internal_word_part(_doc,
                                 _statement,
                                 _part,
@@ -1869,8 +1869,8 @@ d_make_doc_insert_word(
                                       D_INTERNAL_WORDS);
 
     // a place the part has, and a word that fits
-    if ( (_place > count) ||
-         (count >= D_INTERNAL_WORDS) ||
+    if ( (_place > count)             ||
+         (count >= D_INTERNAL_WORDS)  ||
          (strlen(_text) + 4u >= sizeof(change.text)) )
     {
         return d_internal_fail(_doc,
@@ -2002,9 +2002,9 @@ d_internal_commands(
     size_t count = 0;
 
     // each recipe line after the rule
-    while ( (_rule + 1u + count < _doc->records.statement_count) &&
+    while ( (_rule + 1u + count < _doc->records.statement_count)  &&
             (_doc->records.statements[_rule + 1u + count].kind ==
-             D_MAKE_RECIPE) &&
+             D_MAKE_RECIPE)                                       &&
             (!_doc->records.statements[_rule + 1u + count].orphan) )
     {
         count++;
@@ -2075,8 +2075,8 @@ d_make_doc_add_command(
                                          first->start,
                                          first->end) - first->start)
                    : 1u;
-    const bool                            needs  = ( (where == _doc->length) &&
-                                                     (where > 0u) &&
+    const bool                            needs  = ( (where == _doc->length)  &&
+                                                     (where > 0u)             &&
                                                      (_doc->text[where - 1u] !=
                                                       '\n') );
     const size_t                          length = strlen(_text);
@@ -2136,13 +2136,13 @@ d_make_doc_add_command(
             : NULL;
 
     // one recipe line more, under the rule, its command the text
-    if ( (candidate.old_after != candidate.before) ||
-         (candidate.new_after != candidate.before + 1u) ||
-         (candidate.before != index) ||
-         (!added) ||
-         (added->kind != D_MAKE_RECIPE) ||
-         (added->orphan) ||
-         (added->text.end - added->text.start != length) ||
+    if ( (candidate.old_after != candidate.before)        ||
+         (candidate.new_after != candidate.before + 1u)   ||
+         (candidate.before != index)                      ||
+         (!added)                                         ||
+         (added->kind != D_MAKE_RECIPE)                   ||
+         (added->orphan)                                  ||
+         (added->text.end - added->text.start != length)  ||
          (memcmp(candidate.text + added->text.start,
                  _text,
                  length) != 0) )
@@ -2201,8 +2201,8 @@ d_make_doc_remove_command(
     }
 
     // it alone went
-    if ( (candidate.before != _statement) ||
-         (candidate.old_after != _statement + 1u) ||
+    if ( (candidate.before != _statement)          ||
+         (candidate.old_after != _statement + 1u)  ||
          (candidate.new_after != _statement) )
     {
         return d_internal_refuse(_doc,
@@ -2239,8 +2239,8 @@ d_internal_lines_text(
 )
 {
     const size_t length = strlen(_text);
-    const bool   before = ( (_where == _doc->length) &&
-                            (_where > 0u) &&
+    const bool   before = ( (_where == _doc->length)  &&
+                            (_where > 0u)             &&
                             (_doc->text[_where - 1u] != '\n') );
     const bool   after  = ( (length > 0u) &&
                             (_text[length - 1u] != '\n') );
@@ -2311,8 +2311,8 @@ d_internal_as_alone(
         const struct dj_make_statement* const b =
             &_candidate->records.statements[_candidate->before + at];
 
-        same = ( (a->start + offset == b->start) &&
-                 (a->end + offset == b->end) &&
+        same = ( (a->start + offset == b->start)  &&
+                 (a->end + offset == b->end)      &&
                  ( (a->kind == b->kind) ||
                    (a->orphan) ) );
     }
@@ -2372,16 +2372,16 @@ d_internal_lead(
         }
 
         // a comment alone on the line just above, or the lead ends
-        if ( (comment->within != D_MAKE_NONE) ||
-             (line < floor) ||
+        if ( (comment->within != D_MAKE_NONE)  ||
+             (line < floor)                    ||
              (d_make_skip_blanks(_doc->text,
                                  line,
                                  comment->start) !=
-              comment->start) ||
+              comment->start)                  ||
              (!( ( (gap == 1u) &&
                    (_doc->text[comment->end] == '\n') ) ||
-                 ( (gap == 2u) &&
-                   (_doc->text[comment->end] == '\r') &&
+                 ( (gap == 2u)                         &&
+                   (_doc->text[comment->end] == '\r')  &&
                    (_doc->text[comment->end + 1u] == '\n') ) )) )
         {
             break;
@@ -2431,10 +2431,10 @@ d_internal_statements_change(
                                                             _splice.end,
                                                             text,
                                                             &candidate);
-    const bool                   read      = ( (tried)                      &&
-                                               (candidate.before == _first) &&
+    const bool                   read      = ( (tried)                       &&
+                                               (candidate.before == _first)  &&
                                                (candidate.old_after ==
-                                                _first + _count)            &&
+                                                _first + _count)             &&
                                                (d_internal_as_alone(_doc,
                                                                     &candidate,
                                                                     text)) );
@@ -2468,8 +2468,8 @@ d_make_doc_insert_statements(
 )
 {
     // parameter validation first
-    if ( (!_doc) ||
-         (!_text) ||
+    if ( (!_doc)   ||
+         (!_text)  ||
          (_before > _doc->records.statement_count) )
     {
         return (_doc) ? d_internal_fail(_doc,
@@ -2524,8 +2524,8 @@ d_make_doc_set_statement(
                                                       _text,
                                                       strlen(_text),
                                                       _doc->dialect,
-                                                      NULL))              &&
-                                         (alone.statement_count == 1u)    &&
+                                                      NULL))            &&
+                                         (alone.statement_count == 1u)  &&
                                          ( (alone.statements[0].kind ==
                                             kind)                       ||
                                            (alone.statements[0].orphan) ) );
@@ -2560,8 +2560,8 @@ d_make_doc_remove_statements(
 )
 {
     // parameter validation first
-    if ( (!_doc) ||
-         (_first > _last) ||
+    if ( (!_doc)           ||
+         (_first > _last)  ||
          (_last >= _doc->records.statement_count) )
     {
         return (_doc) ? d_internal_fail(_doc,
@@ -2583,8 +2583,8 @@ d_make_doc_remove_statements(
     }
 
     // they alone went
-    if ( (candidate.before != _first) ||
-         (candidate.old_after != _last + 1u) ||
+    if ( (candidate.before != _first)         ||
+         (candidate.old_after != _last + 1u)  ||
          (candidate.new_after != _first) )
     {
         return d_internal_refuse(_doc,
@@ -2640,8 +2640,8 @@ d_make_doc_save(
     size_t      length = 0;
     char* const there  = d_text_read(path,
                                      &length);
-    const bool  same   = ( (there) &&
-                           (length == _doc->length) &&
+    const bool  same   = ( (there)                   &&
+                           (length == _doc->length)  &&
                            (memcmp(there,
                                    _doc->text,
                                    length) == 0) );

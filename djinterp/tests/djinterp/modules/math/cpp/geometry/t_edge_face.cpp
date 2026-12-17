@@ -129,35 +129,35 @@ namespace
         const dm::polyline_edge<car, 3> line(pts);
 
         D_TESTS_EXPECT( (line.at(static_cast<T>(1.5)) ==
-                         p2(3, 2)) &&
-                        (line.at(static_cast<T>(-1)) == o) &&
-                        (line.at(static_cast<T>(9)) == xy) &&
+                         p2(3, 2))                          &&
+                        (line.at(static_cast<T>(-1)) == o)  &&
+                        (line.at(static_cast<T>(9)) == xy)  &&
                         (line.closed_form_length() == static_cast<T>(7)),
                         "a polyline: a point, both clamps, its length");
 
         const T                half_pi = dm::half_pi_of<T>();
         const dm::arc<car>     quarter(o, static_cast<T>(2), 0, half_pi);
 
-        D_TESTS_EXPECT( (quarter.start() == p2(2, 0)) &&
+        D_TESTS_EXPECT( (quarter.start() == p2(2, 0))  &&
                         (d_tests_near(quarter.end()[0], static_cast<T>(0),
-                                      _tol)) &&
+                                      _tol))           &&
                         (d_tests_near(quarter.end()[1], static_cast<T>(2),
-                                      _tol)) &&
+                                      _tol))           &&
                         (d_tests_near(quarter.closed_form_length(), half_pi * 2,
-                                      _tol)) &&
-                        (!quarter.is_full_circle()) &&
+                                      _tol))           &&
+                        (!quarter.is_full_circle())    &&
                         (dm::arc<car>().is_full_circle()),
                         "a quarter arc and a full circle");
 
         const dm::quadratic_bezier<car> qb(o, x, xy);
         const dm::cubic_bezier<car>     cb(o, x, xy, p2(0, 4));
 
-        D_TESTS_EXPECT( (qb.start() == o) &&
-                        (qb.end() == xy) &&
+        D_TESTS_EXPECT( (qb.start() == o)                       &&
+                        (qb.end() == xy)                        &&
                         (qb.at(static_cast<T>(0.5)) ==
-                         p2(static_cast<T>(2.25), 1)) &&
-                        (cb.at(static_cast<T>(0)) == o) &&
-                        (cb.at(static_cast<T>(1)) == p2(0, 4)) &&
+                         p2(static_cast<T>(2.25), 1))           &&
+                        (cb.at(static_cast<T>(0)) == o)         &&
+                        (cb.at(static_cast<T>(1)) == p2(0, 4))  &&
                         (cb.at(static_cast<T>(0.5)) ==
                          p2(static_cast<T>(2.25), static_cast<T>(2))),
                         "Bezier curves' ends and midpoints");

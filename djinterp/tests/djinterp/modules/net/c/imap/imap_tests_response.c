@@ -377,22 +377,22 @@ d_tests_imap_response_row(
         (d_imap_response_parse(d_pack_text_from_cstr(_row->line),
                                &response) == D_IMAP_OK);
 
-    return ( (parsed)                                     &&
-             (response.kind == _row->kind)                &&
-             (response.condition == _row->condition)      &&
-             (response.code == _row->code)                &&
-             ((response.has_number == 1) == _row->numbered) &&
-             (response.number == _row->number)            &&
+    return ( (parsed)                                        &&
+             (response.kind == _row->kind)                   &&
+             (response.condition == _row->condition)         &&
+             (response.code == _row->code)                   &&
+             ((response.has_number == 1) == _row->numbered)  &&
+             (response.number == _row->number)               &&
              (d_tests_imap_span_is(response.tag,
-                                   _row->tag))            &&
+                                   _row->tag))               &&
              (d_tests_imap_span_is(response.keyword,
-                                   _row->keyword))        &&
+                                   _row->keyword))           &&
              (d_tests_imap_span_is(response.code_name,
-                                   _row->code_name))      &&
+                                   _row->code_name))         &&
              (d_tests_imap_span_is(response.code_argument,
-                                   _row->argument))       &&
+                                   _row->argument))          &&
              (d_tests_imap_span_is(response.text,
-                                   _row->text))           &&
+                                   _row->text))              &&
              (d_tests_imap_span_is(response.rest,
                                    _row->rest)) );
 }
@@ -449,8 +449,8 @@ d_tests_imap_response_refusals(
             d_imap_response_parse(d_pack_text_from_cstr(REFUSED[i].input),
                                   &response);
 
-        result = D_TESTS_NET_ASSERT( (error == REFUSED[i].error) &&
-                                     (response.kind == 7)        &&
+        result = D_TESTS_NET_ASSERT( (error == REFUSED[i].error)  &&
+                                     (response.kind == 7)         &&
                                      (response.number == 7u),
                                      "d_imap_response_parse",
                                      REFUSED[i].what,
@@ -568,10 +568,10 @@ d_tests_imap_render_token(
         "*"
     };
 
-    const bool texted   = ( (_token->kind == D_IMAP_TOKEN_ATOM)    ||
-                            (_token->kind == D_IMAP_TOKEN_NUMBER)  ||
-                            (_token->kind == D_IMAP_TOKEN_QUOTED)  ||
-                            (_token->kind == D_IMAP_TOKEN_LITERAL) ||
+    const bool texted   = ( (_token->kind == D_IMAP_TOKEN_ATOM)     ||
+                            (_token->kind == D_IMAP_TOKEN_NUMBER)   ||
+                            (_token->kind == D_IMAP_TOKEN_QUOTED)   ||
+                            (_token->kind == D_IMAP_TOKEN_LITERAL)  ||
                             (_token->kind == D_IMAP_TOKEN_FLAG) );
     char       head[48] = { 0 };
 
@@ -743,11 +743,11 @@ d_tests_imap_lexer(
 
     const bool rest =
         ( (d_tests_imap_span_is(d_imap_lexer_rest(&lexer),
-                                " C"))                           &&
-          (d_imap_lexer_rest(NULL).length == 0u)                 &&
+                                " C"))                                  &&
+          (d_imap_lexer_rest(NULL).length == 0u)                        &&
           (d_imap_lexer_next(NULL,
                              0u,
-                             &token) == D_IMAP_ERROR_INVALID_ARGUMENT) &&
+                             &token) == D_IMAP_ERROR_INVALID_ARGUMENT)  &&
           (d_imap_lexer_next(&lexer,
                              0u,
                              NULL) == D_IMAP_ERROR_INVALID_ARGUMENT) );
@@ -783,11 +783,11 @@ d_tests_imap_partial_row(
                                                        0u,
                                                        &token);
 
-    return ( (error == D_IMAP_ERROR_INCOMPLETE) &&
-             (lexer.position == 0u)             &&
+    return ( (error == D_IMAP_ERROR_INCOMPLETE)  &&
+             (lexer.position == 0u)              &&
              ( (_row->kind < 0) ||
-               ( (token.kind == _row->kind)     &&
-                 (token.number == _row->number) &&
+               ( (token.kind == _row->kind)      &&
+                 (token.number == _row->number)  &&
                  (d_tests_imap_span_is(token.text,
                                        _row->present)) ) ) );
 }
@@ -836,18 +836,18 @@ d_tests_imap_literal_arrives(void)
         partial.length = head + present;
         held = ( (d_imap_lexer_next(&partial,
                                     0u,
-                                    &token) == D_IMAP_ERROR_INCOMPLETE) &&
-                 (partial.position == saved.position)                   &&
-                 (token.kind == D_IMAP_TOKEN_LITERAL)                   &&
-                 (token.number == 11u)                                  &&
+                                    &token) == D_IMAP_ERROR_INCOMPLETE)  &&
+                 (partial.position == saved.position)                    &&
+                 (token.kind == D_IMAP_TOKEN_LITERAL)                    &&
+                 (token.number == 11u)                                   &&
                  (token.text.length == present) );
     }
 
-    return ( (held)                                      &&
+    return ( (held)                                    &&
              (d_imap_lexer_next(&lexer,
                                 0u,
-                                &token) == D_IMAP_OK)    &&
-             (token.kind == D_IMAP_TOKEN_LITERAL)        &&
+                                &token) == D_IMAP_OK)  &&
+             (token.kind == D_IMAP_TOKEN_LITERAL)      &&
              (d_tests_imap_span_is(token.text,
                                    "Hello world")) );
 }
@@ -970,10 +970,10 @@ d_tests_imap_decode(
 
     const bool refused =
         ( (d_imap_string_decode(deaf,
-                                &token) == D_IMAP_ERROR_INVALID_ARGUMENT) &&
+                                &token) == D_IMAP_ERROR_INVALID_ARGUMENT)  &&
           (d_imap_mailbox_decode(deaf,
                                  &token,
-                                 0u) == D_IMAP_ERROR_INVALID_ARGUMENT)    &&
+                                 0u) == D_IMAP_ERROR_INVALID_ARGUMENT)     &&
           (d_imap_string_decode(d_tests_imap_capture_sink(NULL),
                                 NULL) == D_IMAP_ERROR_INVALID_ARGUMENT) );
 

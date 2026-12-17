@@ -146,9 +146,9 @@ d_option_env_registry_add(
 )
 {
     // a named djin, not the registry's own frame, is needed
-    if ( (_registry == NULL)     ||
-         (_djin == NULL)         ||
-         (_djin->name == NULL)   ||
+    if ( (_registry == NULL)    ||
+         (_djin == NULL)        ||
+         (_djin->name == NULL)  ||
          (_djin == &_registry->frame) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -350,8 +350,8 @@ d_internal_option_env_registry_route(
 
     // skip the blanks and dashes before the name
     while ( (at < _size) &&
-            ( (_text[at] == ' ')  ||
-              (_text[at] == '\t') ||
+            ( (_text[at] == ' ')   ||
+              (_text[at] == '\t')  ||
               (_text[at] == '-') ) )
     {
         ++at;
@@ -362,12 +362,12 @@ d_internal_option_env_registry_route(
     // the name runs over letters, digits, '_' and '.'
     while ( (at < _size) &&
             ( ( (_text[at] >= 'a') &&
-                (_text[at] <= 'z') ) ||
+                (_text[at] <= 'z') )  ||
               ( (_text[at] >= 'A') &&
-                (_text[at] <= 'Z') ) ||
+                (_text[at] <= 'Z') )  ||
               ( (_text[at] >= '0') &&
-                (_text[at] <= '9') ) ||
-              (_text[at] == '_') ||
+                (_text[at] <= '9') )  ||
+              (_text[at] == '_')      ||
               (_text[at] == '.') ) )
     {
         ++at;
@@ -444,8 +444,8 @@ d_internal_option_env_registry_no_djin(
     }
 
     // nor is the registry's own name
-    if ( (own != NULL) &&
-         (strlen(own) == head) &&
+    if ( (own != NULL)          &&
+         (strlen(own) == head)  &&
          (memcmp(own,
                  _name,
                  head) == 0) )
@@ -498,10 +498,10 @@ d_option_env_registry_check_from(
                                 _result,
                                 _checked);
 
-    if ( (_checked != NULL) &&
-         (_checked->size >= (uint32_t)sizeof(struct dj_option_env_checked)) &&
-         (_checked->reason == (int32_t)D_OPTION_ENV_REASON_NAME) &&
-         (target == &_registry->frame) &&
+    if ( (_checked != NULL)                                                  &&
+         (_checked->size >= (uint32_t)sizeof(struct dj_option_env_checked))  &&
+         (_checked->reason == (int32_t)D_OPTION_ENV_REASON_NAME)             &&
+         (target == &_registry->frame)                                       &&
          d_internal_option_env_registry_no_djin(_registry,
                                                 _name,
                                                 _name_size) )
@@ -616,8 +616,8 @@ d_option_env_registry_load(
 
         // skip the line's leading blanks
         while ( (first < at) &&
-                ( (_script[first] == ' ')  ||
-                  (_script[first] == '\t') ||
+                ( (_script[first] == ' ')   ||
+                  (_script[first] == '\t')  ||
                   (_script[first] == '\r') ) )
         {
             ++first;
@@ -855,15 +855,15 @@ d_option_env_registry_take_option(
     struct dj_option_result result =
         d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
 
-    if ( (_registry == NULL)     ||
-         (_argv == NULL)         ||
-         (_at == NULL)           ||
-         (*_at < 0)              ||
-         (*_at >= _argc)         ||
-         (_argv[*_at] == NULL)   ||
+    if ( (_registry == NULL)    ||
+         (_argv == NULL)        ||
+         (_at == NULL)          ||
+         (*_at < 0)             ||
+         (*_at >= _argc)        ||
+         (_argv[*_at] == NULL)  ||
          (strncmp(_argv[*_at],
                   "--",
-                  2u) != 0) ||
+                  2u) != 0)     ||
          (_argv[*_at][2] == '\0') )
     {
         return 0;
@@ -1105,8 +1105,8 @@ d_option_env_registry_suggest(
     size_t length = 0u;
 
     // a registry and a name are needed, and a buffer where room is given
-    if ( (_registry == NULL) ||
-         (_name == NULL)     ||
+    if ( (_registry == NULL)  ||
+         (_name == NULL)      ||
          ( (_buffer == NULL) &&
            (_capacity != 0u) ) )
     {
@@ -1124,8 +1124,8 @@ d_option_env_registry_suggest(
                       : NULL;
 
     // a head neither a djin nor a scope answers to may be a misspelt djin
-    if ( (dot != NULL) &&
-         (djin == NULL) &&
+    if ( (dot != NULL)   &&
+         (djin == NULL)  &&
          (!d_option_env_find_scope(&_registry->frame,
                                    _name,
                                    head).is_ok) )

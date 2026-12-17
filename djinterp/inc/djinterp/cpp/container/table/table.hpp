@@ -1175,8 +1175,8 @@ public:
             static_cast<re_std::uint64_t>(
                 (std::numeric_limits<std::size_t>::max)());
 
-        if ( (_rr > _max) ||
-             (_cc > _max) ||
+        if ( (_rr > _max)  ||
+             (_cc > _max)  ||
              ( (_cc != 0) &&
                (_rr > (_max / _cc)) ) )
         {

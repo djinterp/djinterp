@@ -243,13 +243,13 @@ NS_INTERNAL
 
     // the C outcomes are the C++ ones, value for value
     static_assert( (static_cast<int>(DConcurrentRunOutcome::success) ==
-                    D_TEST_CONCURRENT_SUCCESS) &&
+                    D_TEST_CONCURRENT_SUCCESS)      &&
                    (static_cast<int>(DConcurrentRunOutcome::thread_threw) ==
-                    D_TEST_CONCURRENT_FAILED) &&
+                    D_TEST_CONCURRENT_FAILED)       &&
                    (static_cast<int>(DConcurrentRunOutcome::timed_out) ==
-                    D_TEST_CONCURRENT_TIMED_OUT) &&
+                    D_TEST_CONCURRENT_TIMED_OUT)    &&
                    (static_cast<int>(DConcurrentRunOutcome::not_started) ==
-                    D_TEST_CONCURRENT_NOT_STARTED) &&
+                    D_TEST_CONCURRENT_NOT_STARTED)  &&
                    (static_cast<int>(DConcurrentRunOutcome::unknown) ==
                     D_TEST_CONCURRENT_UNKNOWN),
                    "DConcurrentRunOutcome must match the C outcomes");

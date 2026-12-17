@@ -1311,9 +1311,9 @@ private:
     {
         node_type* n = _node;
 
-        while (n != nullptr &&
-               n != m_root_ptr() &&
-               !n->m_terminal.m_present &&
+        while (n != nullptr              &&
+               n != m_root_ptr()         &&
+               !n->m_terminal.m_present  &&
                n->child_count() == 1u)
         {
             node_type* parent = n->parent;
@@ -1381,8 +1381,8 @@ private:
         bool             _is_root
     ) const D_NOEXCEPT
     {
-        if (!_is_root &&
-            (_node->m_bit_index < k_key_bits) &&
+        if (!_is_root                          &&
+            (_node->m_bit_index < k_key_bits)  &&
             (_node->child_count() < 2u))
         {
             return false;   // a bit range with nothing to choose between

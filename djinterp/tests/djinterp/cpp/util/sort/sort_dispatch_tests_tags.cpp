@@ -83,10 +83,10 @@ tests_sort_dispatch_tag_properties()
     //   Merge sort is the only algorithm in the set that is not in place -
     // it is the one that allocates a buffer.
     result.check(!DMergeSortTag::is_in_place);
-    result.check( (DBubbleSortTag::is_in_place)    &&
-                  (DSelectionSortTag::is_in_place) &&
-                  (DInsertionSortTag::is_in_place) &&
-                  (DQuickSortTag::is_in_place)     &&
+    result.check( (DBubbleSortTag::is_in_place)     &&
+                  (DSelectionSortTag::is_in_place)  &&
+                  (DInsertionSortTag::is_in_place)  &&
+                  (DQuickSortTag::is_in_place)      &&
                   (DHeapSortTag::is_in_place) );
 
     //   The matrix has one source: each tag inherits its algorithm's traits

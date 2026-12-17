@@ -58,9 +58,9 @@ using DDk   = diff_key;
             DImap target; target.with(DDk::alpha, 1).with(DDk::beta, 2);
             DImap source; source.with(DDk::beta, 99).with(DDk::gamma, 3);
             ::djinterp::option_merge(target, source, DMergeMode::overwrite);
-            return ( target.size() == 3u                    &&
-                     target.find(DDk::alpha)->value == 1     &&   // untouched
-                     target.find(DDk::beta)->value  == 99    &&   // overwritten
+            return ( target.size() == 3u                   &&
+                     target.find(DDk::alpha)->value == 1   &&   // untouched
+                     target.find(DDk::beta)->value  == 99  &&   // overwritten
                      target.find(DDk::gamma)->value == 3 );       // inserted
         } });
 
@@ -88,10 +88,10 @@ using DDk   = diff_key;
             DImap target; target.with(DDk::alpha, 1).with(DDk::beta, 2);
             DImap source; source.with(DDk::beta, 99).with(DDk::gamma, 3);
             ::djinterp::option_merge(target, source, DMergeMode::add_new_only);
-            return ( target.size() == 3u                    &&
-                     target.find(DDk::alpha)->value == 1     &&   // untouched
+            return ( target.size() == 3u                  &&
+                     target.find(DDk::alpha)->value == 1  &&   // untouched
                      // NOT overwritten
-                     target.find(DDk::beta)->value  == 2     &&
+                     target.find(DDk::beta)->value  == 2  &&
                      target.find(DDk::gamma)->value == 3 );       // inserted
         } });
 
@@ -108,7 +108,7 @@ using DDk   = diff_key;
                 ::djinterp::option_merge(target, source,
                                          DMergeMode::keep_existing);
             return ( n == 1u                              &&
-                     target.find(DDk::beta)->value  == 2   &&     // kept
+                     target.find(DDk::beta)->value  == 2  &&     // kept
                      target.find(DDk::gamma)->value == 3 );        // inserted
         } });
 
@@ -137,8 +137,8 @@ using DDk   = diff_key;
             DImap source;
             std::size_t n =
                 ::djinterp::option_merge(target, source, DMergeMode::overwrite);
-            return ( n == 0u                             &&
-                     target.size() == 2u                 &&
+            return ( n == 0u                              &&
+                     target.size() == 2u                  &&
                      target.find(DDk::alpha)->value == 1  &&
                      target.find(DDk::beta)->value  == 2 );
         } });
@@ -160,9 +160,9 @@ using DDk   = diff_key;
                 ::djinterp::option_merge(an_target, an_source,
                                          DMergeMode::add_new_only);
 
-            return ( ov_n == 2u && ov_target.size() == 2u &&
-                     an_n == 2u && an_target.size() == 2u &&
-                     ov_target.find(DDk::beta)->value == 99 &&
+            return ( ov_n == 2u && ov_target.size() == 2u    &&
+                     an_n == 2u && an_target.size() == 2u    &&
+                     ov_target.find(DDk::beta)->value == 99  &&
                      an_target.find(DDk::gamma)->value == 3 );
         } });
 
@@ -206,13 +206,13 @@ using DDk   = diff_key;
                                          DMergeMode::add_new_only);
 
             // both reassigned
-            return ( ov_n == 2u                           &&
-                     ov_target.find(DDk::alpha)->value == 9 &&
-                     ov_target.find(DDk::beta)->value  == 8 &&
+            return ( ov_n == 2u                              &&
+                     ov_target.find(DDk::alpha)->value == 9  &&
+                     ov_target.find(DDk::beta)->value  == 8  &&
                      // nothing inserted
-                     an_n == 0u                           &&
+                     an_n == 0u                              &&
                      // originals kept
-                     an_target.find(DDk::alpha)->value == 1 &&
+                     an_target.find(DDk::alpha)->value == 1  &&
                      an_target.find(DDk::beta)->value  == 2 );
         } });
 

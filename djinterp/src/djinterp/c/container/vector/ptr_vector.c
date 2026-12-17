@@ -385,8 +385,8 @@ d_ptr_vector_new_merge(
         current = va_arg(args,
                          struct dj_ptr_vector*);
 
-        if ( (current)              &&
-             (current->count > 0)   &&
+        if ( (current)             &&
+             (current->count > 0)  &&
              (current->elements) )
         {
             status = d_ptr_vector_append(result,

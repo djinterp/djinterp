@@ -2114,8 +2114,8 @@ DConnectionState
 database_connection<Derived, DbType>::m_effective_state() const noexcept
 {
     // a statement may have found the connection lost
-    if ( (this->m_state == DConnectionState::connected) &&
-         (m_session)                                    &&
+    if ( (this->m_state == DConnectionState::connected)  &&
+         (m_session)                                     &&
          (m_session->lost()) )
     {
         return DConnectionState::error;

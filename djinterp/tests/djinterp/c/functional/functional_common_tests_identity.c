@@ -62,10 +62,10 @@ d_tests_functional_identity_transformer(
                                             &triple_size);
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "identity_transformer: whole element",
-                                   ran                &&
-                                   (copy[0] == 1.5)   &&
-                                   (copy[1] == -2.25) &&
-                                   (copy[2] == 3.0)   &&
+                                   ran                 &&
+                                   (copy[0] == 1.5)    &&
+                                   (copy[1] == -2.25)  &&
+                                   (copy[2] == 3.0)    &&
                                    (copy[3] == 9.0),
                                    "expected 3 doubles, the 4th untouched");
 
@@ -152,9 +152,9 @@ d_tests_functional_identity_predicate(
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "identity_predicate: context ignored",
                                    (d_functional_identity_predicate(&flags[0],
-                                                                    &ctx)) &&
+                                                                    &ctx))   &&
                                    (!d_functional_identity_predicate(&flags[1],
-                                                                     &ctx)) &&
+                                                                     &ctx))  &&
                                    (!d_functional_identity_predicate(NULL,
                                                                      &ctx)),
                                    "expected the same results with one");

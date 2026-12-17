@@ -618,8 +618,8 @@ d_tests_event_declare(void)
                         D_INTERNAL_EVENT_U64(0xb44c3f29UL,
                                              0xd73bd510UL));
     D_TESTS_EVENT_CHECK(D_EVENT_ARITY(t_pair) == 2u);
-    D_TESTS_EVENT_CHECK( (view.data == (void*)&block) &&
-                         (view.size == sizeof(block)) &&
+    D_TESTS_EVENT_CHECK( (view.data == (void*)&block)  &&
+                         (view.size == sizeof(block))  &&
                          (view.arity == 2u) );
 #endif
     D_TESTS_EVENT_CHECK(strcmp(D_EVENT_NAME(t_empty),
@@ -1083,12 +1083,12 @@ d_tests_event_table_fixed(void)
                                              NULL,
                                              &id) == D_EVENT_OK) &&
                          (id == 5u) );
-    D_TESTS_EVENT_CHECK( (d_event_table_count(&table) == 5u)         &&
-                         (d_event_table_enabled_count(&table) == 5u) &&
+    D_TESTS_EVENT_CHECK( (d_event_table_count(&table) == 5u)          &&
+                         (d_event_table_enabled_count(&table) == 5u)  &&
                          (d_event_table_count_for(&table,
-                                                  k1) == 3u) &&
+                                                  k1) == 3u)          &&
                          (d_event_table_count_for(&table,
-                                                  k2) == 2u) &&
+                                                  k2) == 2u)          &&
                          (d_event_table_key_count(&table) == 2u) );
     D_TESTS_EVENT_CHECK(d_event_table_has_entries_for(&table,
                                                       k1));
@@ -1155,10 +1155,10 @@ d_tests_event_table_fixed(void)
     D_TESTS_EVENT_CHECK(d_event_table_for_each(&table,
                                                &d_internal_event_collect,
                                                &ids) == 5u);
-    D_TESTS_EVENT_CHECK( (ids.ids[0] == 1u) &&
-                         (ids.ids[1] == 2u) &&
-                         (ids.ids[2] == 4u) &&
-                         (ids.ids[3] == 5u) &&
+    D_TESTS_EVENT_CHECK( (ids.ids[0] == 1u)  &&
+                         (ids.ids[1] == 2u)  &&
+                         (ids.ids[2] == 4u)  &&
+                         (ids.ids[3] == 5u)  &&
                          (ids.ids[4] == 6u) );
 
     // a visitor returning false stops the walk after that entry
@@ -1178,9 +1178,9 @@ d_tests_event_table_fixed(void)
     D_TESTS_EVENT_CHECK( (d_event_table_for_each_key(&table,
                                                      k1,
                                                      &d_internal_event_collect,
-                                                     &ids) == 3u) &&
-                         (ids.ids[0] == 1u) &&
-                         (ids.ids[1] == 5u) &&
+                                                     &ids) == 3u)  &&
+                         (ids.ids[0] == 1u)                        &&
+                         (ids.ids[1] == 5u)                        &&
                          (ids.ids[2] == 6u) );
 
     // the mask's three-way results, with the count following the mask
@@ -1232,8 +1232,8 @@ d_tests_event_table_fixed(void)
     // clear runs every remaining hook once; handler ids are never reused
     dj_internal_event_freed = 0;
     d_event_table_clear(&table);
-    D_TESTS_EVENT_CHECK( (d_event_table_count(&table) == 0u)         &&
-                         (d_event_table_enabled_count(&table) == 0u) &&
+    D_TESTS_EVENT_CHECK( (d_event_table_count(&table) == 0u)          &&
+                         (d_event_table_enabled_count(&table) == 0u)  &&
                          (dj_internal_event_freed == 1) );
     D_TESTS_EVENT_CHECK( (d_event_table_bind(&table,
                                              k1,
@@ -1321,8 +1321,8 @@ d_tests_event_table_alloc_stats(
 
     // a zeroed table yields the zero record
     none = d_event_table_get_stats(&zeroed);
-    D_TESTS_EVENT_CHECK( (none.total_buckets == 0u) &&
-                         (none.key_count == 0u)     &&
+    D_TESTS_EVENT_CHECK( (none.total_buckets == 0u)  &&
+                         (none.key_count == 0u)      &&
                          (none.load_factor == 0.0) );
 
     return;
@@ -1613,11 +1613,11 @@ d_tests_event_merge(void)
                                      NULL);
     D_TESTS_EVENT_CHECK(d_internal_event_logged("pqr"));
     D_TESTS_EVENT_CHECK( (d_event_table_contains(&a,
-                                                 3u))    &&
+                                                 3u))     &&
                          (d_event_table_contains(&a,
-                                                 4u))    &&
+                                                 4u))     &&
                          (!d_event_table_is_enabled(&a,
-                                                    4u)) &&
+                                                    4u))  &&
                          (d_event_table_enabled_count(&a) == 3u) );
 
     // merged letters borrow their state: unbinding one runs no hook
@@ -1627,9 +1627,9 @@ d_tests_event_merge(void)
                          (dj_internal_event_freed == 0) );
 
     // the other table is unchanged
-    D_TESTS_EVENT_CHECK( (d_event_table_count(&b) == 2u)    &&
+    D_TESTS_EVENT_CHECK( (d_event_table_count(&b) == 2u)  &&
                          (d_event_table_contains(&b,
-                                                 1u))   &&
+                                                 1u))     &&
                          (!d_event_table_is_enabled(&b,
                                                     2u)) );
 
@@ -1637,8 +1637,8 @@ d_tests_event_merge(void)
     D_TESTS_EVENT_CHECK( (d_event_table_merge(&a,
                                               &c,
                                               &merged) ==
-                          D_EVENT_OK) &&
-                         (merged == 0u) &&
+                          D_EVENT_OK)    &&
+                         (merged == 0u)  &&
                          (d_event_table_count(&a) == 3u) );
     D_TESTS_EVENT_CHECK( (d_event_table_merge(&c,
                                               &b,
@@ -1655,10 +1655,10 @@ d_tests_event_merge(void)
     D_TESTS_EVENT_CHECK( (d_event_table_merge(&c,
                                               &c,
                                               &merged) ==
-                          D_EVENT_OK) &&
-                         (merged == 2u) &&
+                          D_EVENT_OK)                         &&
+                         (merged == 2u)                       &&
                          (d_event_table_count_for(&c,
-                                                  k1) == 2u) &&
+                                                  k1) == 2u)  &&
                          (d_event_table_count_for(&c,
                                                   k2) == 2u) );
 
@@ -1671,8 +1671,8 @@ d_tests_event_merge(void)
     D_TESTS_EVENT_CHECK( (d_event_table_merge(&d,
                                               &b,
                                               &merged) ==
-                          D_EVENT_ERR_CAPACITY) &&
-                         (merged == 1u) &&
+                          D_EVENT_ERR_CAPACITY)  &&
+                         (merged == 1u)          &&
                          (d_event_table_count(&d) == 2u) );
     D_TESTS_EVENT_CHECK( (d_event_table_merge(NULL,
                                               &b,
@@ -1739,8 +1739,8 @@ d_tests_event_dispatch(void)
     struct dj_dispatch_result result = d_event_registry_dispatch(&r,
                                                                  k,
                                                                  NULL);
-    D_TESTS_EVENT_CHECK( (result.invoked == 0u) &&
-                         (result.outcome == (int32_t)D_VERDICT_PASS) &&
+    D_TESTS_EVENT_CHECK( (result.invoked == 0u)                       &&
+                         (result.outcome == (int32_t)D_VERDICT_PASS)  &&
                          (!d_dispatch_result_consumed(&result)) );
     result = d_event_registry_dispatch(NULL,
                                        k,
@@ -1776,9 +1776,9 @@ d_tests_event_dispatch(void)
     result = d_event_registry_dispatch(&r,
                                        k,
                                        NULL);
-    D_TESTS_EVENT_CHECK( (d_internal_event_logged("ab"))       &&
-                         (result.invoked == 2u)                &&
-                         (d_dispatch_result_consumed(&result)) &&
+    D_TESTS_EVENT_CHECK( (d_internal_event_logged("ab"))        &&
+                         (result.invoked == 2u)                 &&
+                         (d_dispatch_result_consumed(&result))  &&
                          (c.calls == 0) );
 
     // the occurrence form is the same fold
@@ -1791,8 +1791,8 @@ d_tests_event_dispatch(void)
     struct dj_dispatch_result again = d_event_registry_dispatch_occurrence(
                                           &r,
                                           &occurrence);
-    D_TESTS_EVENT_CHECK( (again.invoked == result.invoked) &&
-                         (again.outcome == result.outcome) &&
+    D_TESTS_EVENT_CHECK( (again.invoked == result.invoked)  &&
+                         (again.outcome == result.outcome)  &&
                          (d_internal_event_logged("ab")) );
     again = d_event_registry_dispatch_occurrence(&r,
                                                  NULL);
@@ -1829,9 +1829,9 @@ d_tests_event_dispatch(void)
     result = d_event_registry_dispatch(&r,
                                        kmask,
                                        NULL);
-    D_TESTS_EVENT_CHECK( (d_internal_event_logged("xz"))                &&
-                         (result.invoked == 2u)                         &&
-                         (result.outcome == (int32_t)D_VERDICT_PASS)    &&
+    D_TESTS_EVENT_CHECK( (d_internal_event_logged("xz"))              &&
+                         (result.invoked == 2u)                       &&
+                         (result.outcome == (int32_t)D_VERDICT_PASS)  &&
                          (d_event_table_count_for(&r.table,
                                                   kmask) == 3u) );
     (void)d_event_table_enable(&r.table,
@@ -1840,8 +1840,8 @@ d_tests_event_dispatch(void)
     result = d_event_registry_dispatch(&r,
                                        kmask,
                                        NULL);
-    D_TESTS_EVENT_CHECK( (d_internal_event_logged("xyz")) &&
-                         (result.invoked == 3u)           &&
+    D_TESTS_EVENT_CHECK( (d_internal_event_logged("xyz"))  &&
+                         (result.invoked == 3u)            &&
                          (result.outcome == (int32_t)D_VERDICT_PASS) );
 
     // the payload reaches every letter, untouched by the core
@@ -1977,8 +1977,8 @@ d_tests_event_snapshot(void)
     D_TESTS_EVENT_CHECK(d_internal_event_logged("ul"));
     D_TESTS_EVENT_CHECK( (u.target_gone) &&
                          (l.freed_seen == 0) );
-    D_TESTS_EVENT_CHECK( (dj_internal_event_freed == 1) &&
-                         (dj_internal_event_freed_last == &l) &&
+    D_TESTS_EVENT_CHECK( (dj_internal_event_freed == 1)        &&
+                         (dj_internal_event_freed_last == &l)  &&
                          (d_event_table_count_for(&r.table,
                                                   k) == 1u) );
     u.action = D_TESTS_EVENT_ACT_NONE;
@@ -2065,9 +2065,9 @@ d_tests_event_snapshot(void)
     (void)d_event_registry_dispatch(&r,
                                     k,
                                     NULL);
-    D_TESTS_EVENT_CHECK( (d_internal_event_logged("cde"))          &&
-                         (d_event_table_count(&r.table) == 0u)     &&
-                         (dj_internal_event_freed == 1)            &&
+    D_TESTS_EVENT_CHECK( (d_internal_event_logged("cde"))       &&
+                         (d_event_table_count(&r.table) == 0u)  &&
+                         (dj_internal_event_freed == 1)         &&
                          (l.freed_seen == 0) );
 
     // after the reap the table is whole again
@@ -2109,9 +2109,9 @@ d_tests_event_snapshot(void)
     (void)d_event_registry_dispatch(&r,
                                     k,
                                     NULL);
-    D_TESTS_EVENT_CHECK( (d_internal_event_logged("xy")) &&
-                         (dj_internal_event_freed == 1)  &&
-                         (r.table.entries == NULL)       &&
+    D_TESTS_EVENT_CHECK( (d_internal_event_logged("xy"))  &&
+                         (dj_internal_event_freed == 1)   &&
+                         (r.table.entries == NULL)        &&
                          (r.table.bucket_count == 0u) );
 
     // nested: a letter unbound inside a nested dispatch is still folded by
@@ -2155,9 +2155,9 @@ d_tests_event_snapshot(void)
     (void)d_event_registry_dispatch(&r,
                                     kk,
                                     NULL);
-    D_TESTS_EVENT_CHECK( (d_internal_event_logged("fhg")) &&
-                         (g.freed_seen == 0)              &&
-                         (dj_internal_event_freed == 1)   &&
+    D_TESTS_EVENT_CHECK( (d_internal_event_logged("fhg"))  &&
+                         (g.freed_seen == 0)               &&
+                         (dj_internal_event_freed == 1)    &&
                          (d_event_table_count_for(&r.table,
                                                   kk) == 1u) );
     d_event_registry_dispose(&r);
@@ -2257,12 +2257,12 @@ d_tests_event_run(void)
                                                     v,
                                                     sizeof(int),
                                                     3u);
-    D_TESTS_EVENT_CHECK( (run.occurrences == 3u)      &&
-                         (run.handlers_invoked == 4u) &&
+    D_TESTS_EVENT_CHECK( (run.occurrences == 3u)       &&
+                         (run.handlers_invoked == 4u)  &&
                          (run.consumed_count == 2u) );
     D_TESTS_EVENT_CHECK(d_internal_event_logged("p0p1q2p2"));
-    D_TESTS_EVENT_CHECK( (v[0] == 1) &&
-                         (v[1] == 102) &&
+    D_TESTS_EVENT_CHECK( (v[0] == 1)    &&
+                         (v[1] == 102)  &&
                          (v[2] == 3) );
 
     // a trace of empty payloads passes NULL throughout
@@ -2364,9 +2364,9 @@ d_tests_event_staging(void)
                                                       steps,
                                                       4u,
                                                       &word) == D_EVENT_OK);
-    D_TESTS_EVENT_CHECK( (d_event_word_size(&word) == 2u) &&
-                         (word.flags == 0u)               &&
-                         (word.steps[0].state == &p)      &&
+    D_TESTS_EVENT_CHECK( (d_event_word_size(&word) == 2u)  &&
+                         (word.flags == 0u)                &&
+                         (word.steps[0].state == &p)       &&
                          (word.steps[1].state == &q) );
 
     // a truncated word is reported, holding the prefix that fitted
@@ -2375,8 +2375,8 @@ d_tests_event_staging(void)
                                                         steps,
                                                         1u,
                                                         &cut) ==
-                          D_EVENT_ERR_CAPACITY) &&
-                         (cut.count == 1u) &&
+                          D_EVENT_ERR_CAPACITY)  &&
+                         (cut.count == 1u)       &&
                          (cut.steps[0].state == &p) );
     D_TESTS_EVENT_CHECK(d_event_registry_compile_into(NULL,
                                                       k,
@@ -2423,9 +2423,9 @@ d_tests_event_staging(void)
                                                           sizeof(int),
                                                           4u);
 
-        D_TESTS_EVENT_CHECK( (run.occurrences == drive.occurrences)       &&
-                             (run.consumed_count == drive.consumed_count) &&
-                             (d_internal_event_logged(run_log))           &&
+        D_TESTS_EVENT_CHECK( (run.occurrences == drive.occurrences)        &&
+                             (run.consumed_count == drive.consumed_count)  &&
+                             (d_internal_event_logged(run_log))            &&
                              (memcmp(first,
                                      second,
                                      sizeof(first)) == 0) );
@@ -2444,8 +2444,8 @@ d_tests_event_staging(void)
     D_TESTS_EVENT_CHECK( (d_event_word_run_one(&word,
                                                &x,
                                                &invoked) ==
-                          (int32_t)D_VERDICT_PASS) &&
-                         (invoked == 2u) &&
+                          (int32_t)D_VERDICT_PASS)  &&
+                         (invoked == 2u)            &&
                          (d_internal_event_logged("p1q2")) );
     D_TESTS_EVENT_CHECK(d_event_word_run_one(NULL,
                                              &x,
@@ -2462,8 +2462,8 @@ d_tests_event_staging(void)
         D_TESTS_EVENT_CHECK( (d_event_registry_compile(&r,
                                                        k,
                                                        &owned) ==
-                              D_EVENT_OK) &&
-                             (owned.count == 2u) &&
+                              D_EVENT_OK)         &&
+                             (owned.count == 2u)  &&
                              ((owned.flags & D_EVENT_WORD_FLAG_OWNS_STORAGE)
                               != 0u) );
         d_event_word_dispose(&owned);
@@ -2475,9 +2475,9 @@ d_tests_event_staging(void)
         D_TESTS_EVENT_CHECK( (d_event_registry_compile(
                                   &r,
                                   d_event_key_of_name("nobody"),
-                                  &empty) == D_EVENT_OK) &&
-                             (empty.count == 0u)        &&
-                             (empty.steps == NULL)      &&
+                                  &empty) == D_EVENT_OK)  &&
+                             (empty.count == 0u)          &&
+                             (empty.steps == NULL)        &&
                              (empty.flags == 0u) );
         d_event_word_dispose(&empty);
     }
@@ -2814,14 +2814,14 @@ d_tests_event_queue(void)
                                                         sizeof(w),
                                                         1u));
     const struct dj_event_slot* slot = d_event_queue_peek(&d.queue);
-    D_TESTS_EVENT_CHECK( (slot != NULL)              &&
-                         (slot->key == k)            &&
-                         (slot->size == sizeof(int)) &&
+    D_TESTS_EVENT_CHECK( (slot != NULL)               &&
+                         (slot->key == k)             &&
+                         (slot->size == sizeof(int))  &&
                          (slot->arity == 1u) );
     struct dj_event_payload view = d_event_queue_payload(&d.queue,
                                                          slot);
-    D_TESTS_EVENT_CHECK( (view.size == sizeof(int)) &&
-                         (view.data != NULL)        &&
+    D_TESTS_EVENT_CHECK( (view.size == sizeof(int))  &&
+                         (view.data != NULL)         &&
                          (*(const int*)view.data == 42) );
     d_event_queue_clear(&d.queue);
 
@@ -2879,9 +2879,9 @@ d_tests_event_queue(void)
 
     (void)d_event_dispatcher_process_all(&d,
                                          NULL);
-    D_TESTS_EVENT_CHECK( (dj_internal_event_wrap_seen == 200) &&
-                         (dj_internal_event_wrap_bad == 0)    &&
-                         (d.queue.count == 0u) &&
+    D_TESTS_EVENT_CHECK( (dj_internal_event_wrap_seen == 200)  &&
+                         (dj_internal_event_wrap_bad == 0)     &&
+                         (d.queue.count == 0u)                 &&
                          (d.queue.bytes_used == 0u) );
 
     // re-entrancy: a handler's enqueue waits for the next call, and a
@@ -2912,8 +2912,8 @@ d_tests_event_queue(void)
     d_internal_event_log_reset();
     D_TESTS_EVENT_CHECK(d_event_dispatcher_process_all(&d,
                                                        NULL) == 1u);
-    D_TESTS_EVENT_CHECK( (d_internal_event_logged("r"))    &&
-                         (reenter.nested == 0u)            &&
+    D_TESTS_EVENT_CHECK( (d_internal_event_logged("r"))  &&
+                         (reenter.nested == 0u)          &&
                          (d_event_dispatcher_pending(&d) == 1u) );
     d_internal_event_log_reset();
     D_TESTS_EVENT_CHECK( (d_event_dispatcher_process_all(&d,
@@ -2945,8 +2945,8 @@ d_tests_event_queue(void)
                                                         1u));
     d_internal_event_log_reset();
     D_TESTS_EVENT_CHECK( (d_event_dispatcher_process_all(&d,
-                                                         NULL) == 1u) &&
-                         (d_internal_event_logged("c"))                      &&
+                                                         NULL) == 1u)  &&
+                         (d_internal_event_logged("c"))                &&
                          (d_event_dispatcher_pending(&d) == 0u) );
 
     // ... and its dispose was refused: the queue still works
@@ -2961,11 +2961,11 @@ d_tests_event_queue(void)
                                                          NULL) == 1u) );
 
     // counts through the facade
-    D_TESTS_EVENT_CHECK( (d_event_dispatcher_handler_count(&d) == 6u)     &&
-                         (d_event_dispatcher_enabled_count(&d) == 6u)     &&
+    D_TESTS_EVENT_CHECK( (d_event_dispatcher_handler_count(&d) == 6u)  &&
+                         (d_event_dispatcher_enabled_count(&d) == 6u)  &&
                          (d_event_dispatcher_handler_count_for(&d,
                                                                k) ==
-                          2u)                                             &&
+                          2u)                                          &&
                          (d_event_dispatcher_footprint(&d) ==
                           sizeof(struct dj_event_dispatcher)) );
 
@@ -3011,8 +3011,8 @@ d_tests_event_queue(void)
                              (merged == 1u) );
         D_TESTS_EVENT_CHECK( (d_event_dispatcher_handler_count_for(&d,
                                                                    k) ==
-                              3u) &&
-                             (d_event_dispatcher_pending(&d) == 0u) &&
+                              3u)                                    &&
+                             (d_event_dispatcher_pending(&d) == 0u)  &&
                              (d_event_dispatcher_pending(&other) == 1u) );
         d_event_dispatcher_dispose(&other);
     }

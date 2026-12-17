@@ -535,8 +535,8 @@ d_array_common_init_slice(
     dj_index     _start
 )
 {
-    if ( (!_destination) ||
-         (!_count) ||
+    if ( (!_destination)  ||
+         (!_count)        ||
          (!_source) )
     {
         if (_destination)
@@ -646,9 +646,9 @@ d_array_common_init_slice_reverse(
 )
 {
     // the reverse of no elements is an empty array
-    if ( (_destination) &&
-         (_count) &&
-         (_element_size) &&
+    if ( (_destination)   &&
+         (_count)         &&
+         (_element_size)  &&
          (!_source_count) )
     {
         *(_destination) = NULL;
@@ -985,8 +985,8 @@ d_array_common_fill(
 {
     // an array without storage is empty: nothing to fill
     if ( ( (!_elements) &&
-           (_count > 0) ) ||
-         (!_element_size) ||
+           (_count > 0) )  ||
+         (!_element_size)  ||
          (!_fill_value) )
     {
         return -1;
@@ -1636,10 +1636,10 @@ d_array_common_reverse(
         // swap elements
         if ( d_memcpy(temp_buffer,
                       left_ptr,
-                      _element_size) &&
+                      _element_size)  &&
              d_memcpy(left_ptr,
                       right_ptr,
-                      _element_size)   &&
+                      _element_size)  &&
              d_memcpy(right_ptr,
                       temp_buffer,
                       _element_size) )
@@ -1923,9 +1923,9 @@ d_array_common_sort(
     fn_comparator _comparator
 )
 {
-    if ( (!_elements)     ||
-         (!_element_size) ||
-         (!_comparator)   ||
+    if ( (!_elements)      ||
+         (!_element_size)  ||
+         (!_comparator)    ||
          (_count <= 1) )
     {
         return;
@@ -1969,8 +1969,8 @@ d_array_common_free_elements_deep(
     fn_free _free_fn
 )
 {
-    if ( (!_count)    ||
-         (!_elements) ||
+    if ( (!_count)     ||
+         (!_elements)  ||
          (!_free_fn) )
     {
         return;

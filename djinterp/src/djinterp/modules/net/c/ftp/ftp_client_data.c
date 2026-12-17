@@ -393,9 +393,9 @@ d_internal_client_listen(
     _client->net_error = error;
 
     // the port it picked, as the commands name it
-    if ( (error != D_NET_OK)                                        ||
+    if ( (error != D_NET_OK)                       ||
          (!d_tcp_listener_local_endpoint(_listener,
-                                         &bound))                   ||
+                                         &bound))  ||
          (!d_internal_client_endpoint(&bound,
                                       _out_local)) )
     {
@@ -479,8 +479,8 @@ d_internal_client_active(
 
     // EPRT where wanted, where not yet refused, or where PORT cannot serve
     if ( (error == D_FTP_OK)                           &&
-         ( (local.family == D_FTP_FAMILY_IPV6)    ||
-           (mode == D_FTP_DATA_EXTENDED_ACTIVE)   ||
+         ( (local.family == D_FTP_FAMILY_IPV6)   ||
+           (mode == D_FTP_DATA_EXTENDED_ACTIVE)  ||
            ( (mode == D_FTP_DATA_ACTIVE_AUTO) &&
              (!_client->extended_refused) ) ) )
     {
@@ -552,9 +552,9 @@ d_internal_client_accept(
     // the connection must come from the server
     if ( (error == D_NET_OK)                                  &&
          ( (!d_tcp_connection_remote_endpoint(&_client->control.tcp,
-                                              &expected))           ||
+                                              &expected))  ||
            (!d_tcp_connection_remote_endpoint(&_client->data.tcp,
-                                              &actual))             ||
+                                              &actual))    ||
            (strcmp(expected.host,
                    actual.host) != 0) ) )
     {
@@ -650,8 +650,8 @@ d_internal_client_begin(
 {
     const enum dj_ftp_data_mode mode     = _client->options.data_mode;
     const bool                  active   =
-        ( (mode == D_FTP_DATA_ACTIVE_AUTO) ||
-          (mode == D_FTP_DATA_ACTIVE)      ||
+        ( (mode == D_FTP_DATA_ACTIVE_AUTO)  ||
+          (mode == D_FTP_DATA_ACTIVE)       ||
           (mode == D_FTP_DATA_EXTENDED_ACTIVE) );
     struct dj_tcp_listener      listener = { 0 };
 
@@ -1251,9 +1251,9 @@ d_ftp_client_retrieve(
 )
 {
     // parameter validation
-    if ( (!_client)         ||
-         (!_path)           ||
-         (_path[0] == '\0') ||
+    if ( (!_client)          ||
+         (!_path)            ||
+         (_path[0] == '\0')  ||
          (!_sink) )
     {
         return D_FTP_ERROR_INVALID_ARGUMENT;
@@ -1292,9 +1292,9 @@ d_ftp_client_store(
 )
 {
     // parameter validation
-    if ( (!_client)         ||
-         (!_path)           ||
-         (_path[0] == '\0') ||
+    if ( (!_client)          ||
+         (!_path)            ||
+         (_path[0] == '\0')  ||
          (!_source) )
     {
         return D_FTP_ERROR_INVALID_ARGUMENT;

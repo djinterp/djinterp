@@ -150,8 +150,8 @@ transform_fail_on_3(
 {
     (void)_context;
 
-    if ( (!_input) ||
-         (!_output) ||
+    if ( (!_input)   ||
+         (!_output)  ||
          (*(const int*)_input == 3) )
     {
         return false;
@@ -295,10 +295,10 @@ d_tests_fc_map(
                                "map should succeed");
     result &= D_TEST_CHECK_MSG(_suite,
                                "map_output_values",
-                               ( (output[0] == 2) &&
-                                 (output[1] == 4) &&
-                                 (output[2] == 6) &&
-                                 (output[3] == 8) &&
+                               ( (output[0] == 2)  &&
+                                 (output[1] == 4)  &&
+                                 (output[2] == 6)  &&
+                                 (output[3] == 8)  &&
                                  (output[4] == 10) ),
                                "output should be [2, 4, 6, 8, 10]");
 
@@ -310,9 +310,9 @@ d_tests_fc_map(
                                                     5,
                                                     sizeof(int),
                                                     transform_fail_on_3,
-                                                    NULL)) &&
-                                 (part[0] == 1) &&
-                                 (part[1] == 2) &&
+                                                    NULL))  &&
+                                 (part[0] == 1)             &&
+                                 (part[1] == 2)             &&
                                  (part[2] == 0) ),
                                "should fail, keeping [1, 2]");
 
@@ -434,9 +434,9 @@ d_tests_fc_filter(
                                                       sizeof(int),
                                                       pred_is_positive,
                                                       NULL,
-                                                      &out_count)) &&
-                                 (out_count == 3u) &&
-                                 (output[0] == 1) &&
+                                                      &out_count))  &&
+                                 (out_count == 3u)                  &&
+                                 (output[0] == 1)                   &&
                                  (output[2] == 3) ),
                                "all 3 positives are kept, in order");
 
@@ -449,10 +449,10 @@ d_tests_fc_filter(
                                                       sizeof(int),
                                                       pred_is_even,
                                                       NULL,
-                                                      &out_count)) &&
-                                 (out_count == 3u) &&
-                                 (in_place[0] == 2) &&
-                                 (in_place[1] == 4) &&
+                                                      &out_count))  &&
+                                 (out_count == 3u)                  &&
+                                 (in_place[0] == 2)                 &&
+                                 (in_place[1] == 4)                 &&
                                  (in_place[2] == 6) ),
                                "in place, [1..6] becomes [2, 4, 6]");
 
@@ -648,10 +648,10 @@ d_tests_fc_for_each(
                           NULL);
 
     {
-        bool correct = ( (input[0] == 2) &&
-                         (input[1] == 3) &&
-                         (input[2] == 4) &&
-                         (input[3] == 5) &&
+        bool correct = ( (input[0] == 2)  &&
+                         (input[1] == 3)  &&
+                         (input[2] == 4)  &&
+                         (input[3] == 5)  &&
                          (input[4] == 6) );
 
         result &= D_TEST_CHECK_MSG(_suite,

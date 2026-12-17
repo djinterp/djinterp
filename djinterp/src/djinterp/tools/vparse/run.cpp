@@ -345,8 +345,8 @@ std::vector<std::string> label_entries(
                              (ins.m_op == vp::peg::MEMO) );
 
         // a call into the program
-        if ( (calls) &&
-             (ins.m_arg >= 0) &&
+        if ( (calls)           &&
+             (ins.m_arg >= 0)  &&
              (static_cast<std::size_t>(ins.m_arg) < labels.size()) )
         {
             labels[static_cast<std::size_t>(ins.m_arg)] =
@@ -364,8 +364,8 @@ std::string entry_name(
     int                             _target
 )
 {
-    if ( (_target >= 0) &&
-         (static_cast<std::size_t>(_target) < _entry.size()) &&
+    if ( (_target >= 0)                                       &&
+         (static_cast<std::size_t>(_target) < _entry.size())  &&
          (!_entry[static_cast<std::size_t>(_target)].empty()) )
     {
         return _entry[static_cast<std::size_t>(_target)];
@@ -496,15 +496,15 @@ void analyse(
             _program[static_cast<std::size_t>(step.m_ip)];
         const bool            last     = ((k + 1) == _pass.m_trace.size());
         const bool            entered  =
-            ( (ins.m_op == vp::peg::MEMO) &&
-              (!last) &&
+            ( (ins.m_op == vp::peg::MEMO)  &&
+              (!last)                      &&
               (_pass.m_trace[k + 1].m_calls == (step.m_calls + 1)) );
         const bool            answered = ( (ins.m_op == vp::peg::MEMO) &&
                                            (!entered) );
-        const bool            test     = ( (ins.m_op == vp::peg::CHAR) ||
-                                           (ins.m_op == vp::peg::ANY)  ||
-                                           (ins.m_op == vp::peg::SET)  ||
-                                           (ins.m_op == vp::peg::FAIL) ||
+        const bool            test     = ( (ins.m_op == vp::peg::CHAR)  ||
+                                           (ins.m_op == vp::peg::ANY)   ||
+                                           (ins.m_op == vp::peg::SET)   ||
+                                           (ins.m_op == vp::peg::FAIL)  ||
                                            (answered) );
         const bool            failed =
             ( (test) &&
@@ -543,9 +543,9 @@ void analyse(
 
         // a rule's failure at the frontier says what it wanted there; the
         // memo's answer says it again, and was heard the first time
-        if ( (failed) &&
-             (!in_gate) &&
-             (!answered) &&
+        if ( (failed)     &&
+             (!in_gate)   &&
+             (!answered)  &&
              (step.m_off == _pass.m_far.m_offset) )
         {
             _pass.m_far.m_stack = stack_names();
@@ -555,9 +555,9 @@ void analyse(
 
         // the gate's ANY succeeding means input remained where the match
         // ended: the end of the input was expected there
-        if ( (in_gate) &&
-             (ins.m_op == vp::peg::ANY) &&
-             (!failed) &&
+        if ( (in_gate)                   &&
+             (ins.m_op == vp::peg::ANY)  &&
+             (!failed)                   &&
              (step.m_off == _pass.m_far.m_offset) )
         {
             if (_pass.m_far.m_expected.empty())
@@ -1458,8 +1458,8 @@ DListing program_listing(
                   entry_name(_entry,
                              ins.m_arg);
         }
-        else if ( (ins.m_op == vp::peg::CHOICE) ||
-                  (ins.m_op == vp::peg::COMMIT) ||
+        else if ( (ins.m_op == vp::peg::CHOICE)  ||
+                  (ins.m_op == vp::peg::COMMIT)  ||
                   (ins.m_op == vp::peg::JUMP) )
         {
             key = label + " " + text.substr(0, text.find(' ')) + " " +
@@ -2247,10 +2247,10 @@ DRefusal refusal_of(
     out.m_sentence = headline(_run);
 
     // a reading of the notation that stopped at a place in the grammar
-    if ( (!_run.m_read_ok)                      &&
-         (_run.m_request.m_frontend != "ebnf")    &&
-         (!_run.m_reading.m_matched)              &&
-         (_run.m_reading.m_error != "step limit") &&
+    if ( (!_run.m_read_ok)                         &&
+         (_run.m_request.m_frontend != "ebnf")     &&
+         (!_run.m_reading.m_matched)               &&
+         (_run.m_reading.m_error != "step limit")  &&
          (_run.m_reading.m_far.m_offset >= 0) )
     {
         const std::pair<int, int> at = line_col(_run.m_request.m_grammar,

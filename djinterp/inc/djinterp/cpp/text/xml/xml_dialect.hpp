@@ -134,8 +134,8 @@ NS_INTERNAL
         DXmlDialectFlag _flag
     )
     {
-        return ( (_flag == DXmlDialectFlag::canonical_1_0) ||
-                 (_flag == DXmlDialectFlag::canonical_1_1) ||
+        return ( (_flag == DXmlDialectFlag::canonical_1_0)  ||
+                 (_flag == DXmlDialectFlag::canonical_1_1)  ||
                  (_flag == DXmlDialectFlag::canonical_exclusive_1_0) );
     }
 
@@ -222,9 +222,9 @@ NS_INTERNAL
     )
     {
         return ( ( (_c >= 'A') &&
-                   (_c <= 'Z') ) ||
+                   (_c <= 'Z') )  ||
                  ( (_c >= 'a') &&
-                   (_c <= 'z') ) ||
+                   (_c <= 'z') )  ||
                  (_c == '_') );
     }
 
@@ -241,11 +241,11 @@ NS_INTERNAL
         char _c
     )
     {
-        return ( (xml_dialect_is_name_start_char_helper(_c)) ||
+        return ( (xml_dialect_is_name_start_char_helper(_c))  ||
                  ( (_c >= '0') &&
-                   (_c <= '9') )                             ||
-                 (_c == '-')                                 ||
-                 (_c == '.')                                 ||
+                   (_c <= '9') )                              ||
+                 (_c == '-')                                  ||
+                 (_c == '.')                                  ||
                  (_c == ':') );
     }
 

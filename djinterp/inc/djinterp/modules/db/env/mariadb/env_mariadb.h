@@ -529,10 +529,10 @@ TABLE OF CONTENTS
     // MariaDB LTS releases: 10.6 (ended 2026.07.06), 10.11 (until 2028),
     // 11.4 (until 2029), 11.8 (until 2028) and 12.3 (until 2029).
     #define D_ENV_MARIADB_IS_LTS                                               \
-        ( (D_ENV_MARIADB_IS_10_6)  ||                                          \
-          (D_ENV_MARIADB_IS_10_11) ||                                          \
-          (D_ENV_MARIADB_IS_11_4)  ||                                          \
-          (D_ENV_MARIADB_IS_11_8)  ||                                          \
+        ( (D_ENV_MARIADB_IS_10_6)   ||                                         \
+          (D_ENV_MARIADB_IS_10_11)  ||                                         \
+          (D_ENV_MARIADB_IS_11_4)   ||                                         \
+          (D_ENV_MARIADB_IS_11_8)   ||                                         \
           (D_ENV_MARIADB_IS_12_3) )
 
 
@@ -554,8 +554,8 @@ TABLE OF CONTENTS
     //   feature: detect MariaDB Connector/C (standalone C client library,
     // distinct from libmysqlclient).
     #ifndef D_ENV_MARIADB_HAS_CONNECTOR_C
-        #if ( (defined(MARIADB_PACKAGE_VERSION)) ||                            \
-              (defined(MARIADB_CLIENT_VERSION_STR)) )
+        #if ( defined(MARIADB_PACKAGE_VERSION) ||                              \
+              defined(MARIADB_CLIENT_VERSION_STR) )
             #define D_ENV_MARIADB_HAS_CONNECTOR_C 1
         #else
             #define D_ENV_MARIADB_HAS_CONNECTOR_C 0
@@ -762,7 +762,7 @@ TABLE OF CONTENTS
     //   feature: MariaDB ColumnStore engine (columnar analytics engine).
     // Integrated into MariaDB server packages since 10.5.4.
     #ifndef D_ENV_MARIADB_HAS_COLUMNSTORE
-        #if ( (defined(MCS_VERSION_ID)) ||                                     \
+        #if ( defined(MCS_VERSION_ID) ||                                       \
               (D_ENV_MARIADB_VERSION_AT_LEAST(10, 5, 4)) )
             #define D_ENV_MARIADB_HAS_COLUMNSTORE 1
         #else
@@ -1315,9 +1315,9 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if window functions, CTEs, sequences, and
     // system-versioned tables are all available.
     #define D_ENV_MARIADB_HAS_MODERN_SQL                                       \
-        ( (D_ENV_MARIADB_HAS_WINDOW_FUNCTIONS) &&                              \
-          (D_ENV_MARIADB_HAS_CTE)              &&                              \
-          (D_ENV_MARIADB_HAS_SEQUENCES)        &&                              \
+        ( (D_ENV_MARIADB_HAS_WINDOW_FUNCTIONS)  &&                             \
+          (D_ENV_MARIADB_HAS_CTE)               &&                             \
+          (D_ENV_MARIADB_HAS_SEQUENCES)         &&                             \
           (D_ENV_MARIADB_HAS_SYSTEM_VERSIONED_TABLES) )
 
     // 16.1.2
@@ -1325,8 +1325,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if ed25519, PAM v2, and unix_socket are
     // all available.
     #define D_ENV_MARIADB_HAS_MODERN_AUTH                                      \
-        ( (D_ENV_MARIADB_HAS_AUTH_ED25519) &&                                  \
-          (D_ENV_MARIADB_HAS_AUTH_PAM_V2)  &&                                  \
+        ( (D_ENV_MARIADB_HAS_AUTH_ED25519)  &&                                 \
+          (D_ENV_MARIADB_HAS_AUTH_PAM_V2)   &&                                 \
           (D_ENV_MARIADB_HAS_PLUGGABLE_AUTH) )
 
     // 16.1.3
@@ -1341,8 +1341,8 @@ TABLE OF CONTENTS
     // D_ENV_MARIADB_HAS_HA_SUITE
     //   macro: evaluates to 1 if Galera 4 + mariabackup are available.
     #define D_ENV_MARIADB_HAS_HA_SUITE                                         \
-        ( (D_ENV_MARIADB_HAS_GALERA_4)       &&                                \
-          (D_ENV_MARIADB_HAS_MARIADB_BACKUP) &&                                \
+        ( (D_ENV_MARIADB_HAS_GALERA_4)        &&                               \
+          (D_ENV_MARIADB_HAS_MARIADB_BACKUP)  &&                               \
           (D_ENV_MARIADB_HAS_GTID) )
 
     // 16.1.5
@@ -1350,9 +1350,9 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if roles, encryption at rest, and account
     // locking are all available.
     #define D_ENV_MARIADB_HAS_MODERN_SECURITY                                  \
-        ( (D_ENV_MARIADB_HAS_ROLES)                   &&                       \
-          (D_ENV_MARIADB_HAS_DATA_AT_REST_ENCRYPTION) &&                       \
-          (D_ENV_MARIADB_HAS_ACCOUNT_LOCKING)         &&                       \
+        ( (D_ENV_MARIADB_HAS_ROLES)                    &&                      \
+          (D_ENV_MARIADB_HAS_DATA_AT_REST_ENCRYPTION)  &&                      \
+          (D_ENV_MARIADB_HAS_ACCOUNT_LOCKING)          &&                      \
           (D_ENV_MARIADB_HAS_PASSWORD_EXPIRY) )
 
     // 16.1.6
@@ -1360,10 +1360,10 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if MariaDB has a comprehensive modern
     // feature set (roughly MariaDB 10.6+).
     #define D_ENV_MARIADB_IS_FULLY_MODERN                                      \
-        ( (D_ENV_MARIADB_HAS_MODERN_SQL)  &&                                   \
-          (D_ENV_MARIADB_HAS_MODERN_AUTH) &&                                   \
-          (D_ENV_MARIADB_HAS_MODERN_DDL)  &&                                   \
-          (D_ENV_MARIADB_HAS_HA_SUITE)    &&                                   \
+        ( (D_ENV_MARIADB_HAS_MODERN_SQL)   &&                                  \
+          (D_ENV_MARIADB_HAS_MODERN_AUTH)  &&                                  \
+          (D_ENV_MARIADB_HAS_MODERN_DDL)   &&                                  \
+          (D_ENV_MARIADB_HAS_HA_SUITE)     &&                                  \
           (D_ENV_MARIADB_HAS_MODERN_SECURITY) )
 
 

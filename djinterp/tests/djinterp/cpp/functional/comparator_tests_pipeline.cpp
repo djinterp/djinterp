@@ -141,7 +141,7 @@ run_pipeline_tests
 */
 bool run_pipeline_tests()
 {
-    return ( test_pipeline_then_adapter()           &&
+    return ( test_pipeline_then_adapter()            &&
              test_pipeline_reversed_adapter()        &&
              test_pipeline_reversed_adapter_equiv()  &&
              test_pipeline_combined_adapters()       &&

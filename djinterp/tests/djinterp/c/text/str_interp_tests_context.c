@@ -63,8 +63,8 @@ d_tests_str_interp_context_new(
         d_str_interp_add_specifier(ctx1,
                                    "key",
                                    "val");
-        test_independent = ( (test_independent)           &&
-                             (ctx1->specifier_count == 1) &&
+        test_independent = ( (test_independent)            &&
+                             (ctx1->specifier_count == 1)  &&
                              (ctx2->specifier_count == 0) );
     }
 
@@ -278,11 +278,11 @@ d_tests_str_interp_context_clear(
 
         // test 6: old specifiers are gone
         test_specs_gone = ( (!d_str_interp_has_specifier(ctx,
-                                                         "alpha")) &&
+                                                         "alpha"))  &&
                             (!d_str_interp_has_specifier(ctx,
-                                                         "beta"))  &&
+                                                         "beta"))   &&
                             (!d_str_interp_has_specifier(ctx,
-                                                         "gamma")) &&
+                                                         "gamma"))  &&
                             ( d_str_interp_has_specifier(ctx,
                                                          "delta")) );
 

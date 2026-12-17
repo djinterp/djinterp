@@ -232,8 +232,8 @@ public:
         A0 _x,
         A1 _y,
         typename re_std::enable_if<
-            ( (N == 2) &&
-              internal::linalg_component<A0, Type>::value &&
+            ( (N == 2)                                     &&
+              internal::linalg_component<A0, Type>::value  &&
               internal::linalg_component<A1, Type>::value ),
         int>::type = 0
     ) D_NOEXCEPT
@@ -252,9 +252,9 @@ public:
         A1 _y,
         A2 _z,
         typename re_std::enable_if<
-            ( (N == 3) &&
-              internal::linalg_component<A0, Type>::value &&
-              internal::linalg_component<A1, Type>::value &&
+            ( (N == 3)                                     &&
+              internal::linalg_component<A0, Type>::value  &&
+              internal::linalg_component<A1, Type>::value  &&
               internal::linalg_component<A2, Type>::value ),
         int>::type = 0
     ) D_NOEXCEPT
@@ -276,10 +276,10 @@ public:
         A2 _z,
         A3 _w,
         typename re_std::enable_if<
-            ( (N == 4) &&
-              internal::linalg_component<A0, Type>::value &&
-              internal::linalg_component<A1, Type>::value &&
-              internal::linalg_component<A2, Type>::value &&
+            ( (N == 4)                                     &&
+              internal::linalg_component<A0, Type>::value  &&
+              internal::linalg_component<A1, Type>::value  &&
+              internal::linalg_component<A2, Type>::value  &&
               internal::linalg_component<A3, Type>::value ),
         int>::type = 0
     ) D_NOEXCEPT
@@ -296,8 +296,8 @@ public:
     // Type itself (C++11).
     template<typename... Args,
              typename re_std::enable_if<
-                 ( (sizeof...(Args) == N) &&
-                   (N > 4) &&
+                 ( (sizeof...(Args) == N)  &&
+                   (N > 4)                 &&
                    internal::all_components<Type, Args...>::value ),
                  int>::type = 0>
     D_CONSTEXPR_CPP14

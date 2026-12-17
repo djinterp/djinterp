@@ -69,8 +69,8 @@ namespace re_std
 template<typename Type>
 struct is_object
     : integral_constant<bool,
-          ( !is_function<Type>::value  &&
-            !is_reference<Type>::value &&
+          ( !is_function<Type>::value   &&
+            !is_reference<Type>::value  &&
             !is_void<Type>::value )>
 {};
 

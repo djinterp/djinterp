@@ -142,8 +142,8 @@ void d_tests_database_fails(
     int                      _line
 )
 {
-    d_tests_database_expect( (!_result)                        &&
-                             (_result.error().m_kind == _kind) &&
+    d_tests_database_expect( (!_result)                         &&
+                             (_result.error().m_kind == _kind)  &&
                              (_result.error().m_code == _code),
                              _what,
                              _line );
@@ -203,14 +203,14 @@ void d_tests_database_failures(void)
     const db::DFailure     same{ db::failure_kind::query, 42, "q" };
     const db::DFailure     other{ db::failure_kind::connection, 42, "q" };
 
-    D_TESTS_DATABASE_CHECK( (held)         &&
-                            (held == 42)   &&
+    D_TESTS_DATABASE_CHECK( (held)        &&
+                            (held == 42)  &&
                             (held != 41) );
-    D_TESTS_DATABASE_CHECK( (!failed)                                     &&
+    D_TESTS_DATABASE_CHECK( (!failed)                          &&
                             (failed.error().m_kind ==
-                             db::failure_kind::query)                     &&
-                            (failed.error().m_code == 42)                 &&
-                            (failed.error().m_message == "q")             &&
+                             db::failure_kind::query)          &&
+                            (failed.error().m_code == 42)      &&
+                            (failed.error().m_message == "q")  &&
                             (failed != 42) );
     D_TESTS_DATABASE_CHECK( (failed.error() == same) &&
                             (failed.error() != other) );
@@ -268,20 +268,20 @@ void d_tests_database_configuration(void)
 
     const db::connection_config config;
 
-    D_TESTS_DATABASE_CHECK( (config.host == "localhost") &&
-                            (config.port == 0u)          &&
-                            (config.database.empty())    &&
-                            (config.username.empty())    &&
+    D_TESTS_DATABASE_CHECK( (config.host == "localhost")  &&
+                            (config.port == 0u)           &&
+                            (config.database.empty())     &&
+                            (config.username.empty())     &&
                             (config.password.empty()) );
-    D_TESTS_DATABASE_CHECK( (!config.charset) &&
-                            (!config.schema)  &&
+    D_TESTS_DATABASE_CHECK( (!config.charset)  &&
+                            (!config.schema)   &&
                             (!config.ssl_ca) );
     D_TESTS_DATABASE_CHECK(config.connect_timeout ==
                            std::chrono::seconds(30));
     D_TESTS_DATABASE_CHECK( (config.read_timeout.count() == 0) &&
                             (config.write_timeout.count() == 0) );
-    D_TESTS_DATABASE_CHECK( (!config.auto_reconnect) &&
-                            (!config.enable_ssl)     &&
+    D_TESTS_DATABASE_CHECK( (!config.auto_reconnect)  &&
+                            (!config.enable_ssl)      &&
                             (config.verify_ssl) );
     D_TESTS_DATABASE_CHECK(config.max_packet_size == 16u * 1024u * 1024u);
     D_TESTS_DATABASE_CHECK(config.custom_options.empty());
@@ -311,10 +311,10 @@ void d_tests_database_uris(void)
             "postgresql://me:p%40ss@[::1]:5433/app%20db?sslmode=require&"
             "application_name=x"));
 
-    D_TESTS_DATABASE_CHECK( (full.host == "::1")          &&
-                            (full.port == 5433u)          &&
-                            (full.database == "app db")   &&
-                            (full.username == "me")       &&
+    D_TESTS_DATABASE_CHECK( (full.host == "::1")         &&
+                            (full.port == 5433u)         &&
+                            (full.database == "app db")  &&
+                            (full.username == "me")      &&
                             (full.password == "p@ss") );
     D_TESTS_DATABASE_CHECK( (full.enable_ssl) &&
                             (!full.verify_ssl) );
@@ -338,9 +338,9 @@ void d_tests_database_uris(void)
     const db::connection_config mysql = D_TESTS_DATABASE_MUST(
         db::parse_connection_string("mysql://root@db.example"));
 
-    D_TESTS_DATABASE_CHECK( (mysql.host == "db.example") &&
-                            (mysql.port == 0u)           &&
-                            (mysql.username == "root")   &&
+    D_TESTS_DATABASE_CHECK( (mysql.host == "db.example")  &&
+                            (mysql.port == 0u)            &&
+                            (mysql.username == "root")    &&
                             (mysql.database.empty()) );
     D_TESTS_DATABASE_CHECK(
         D_TESTS_DATABASE_MUST(db::parse_connection_string(
@@ -395,13 +395,13 @@ void d_tests_database_keywords(void)
             "sslmode=verify-ca sslrootcert=/ca.pem connect_timeout=7 "
             "client_encoding=UTF8 search_path=app"));
 
-    D_TESTS_DATABASE_CHECK( (libpq.host == "db")             &&
-                            (libpq.port == 5432u)            &&
-                            (libpq.database == "my db")      &&
-                            (libpq.username == "me")         &&
+    D_TESTS_DATABASE_CHECK( (libpq.host == "db")         &&
+                            (libpq.port == 5432u)        &&
+                            (libpq.database == "my db")  &&
+                            (libpq.username == "me")     &&
                             (libpq.password == "it's \\") );
-    D_TESTS_DATABASE_CHECK( (libpq.enable_ssl) &&
-                            (libpq.verify_ssl) &&
+    D_TESTS_DATABASE_CHECK( (libpq.enable_ssl)  &&
+                            (libpq.verify_ssl)  &&
                             (libpq.ssl_ca == std::string("/ca.pem")) );
     D_TESTS_DATABASE_CHECK(libpq.connect_timeout == std::chrono::seconds(7));
     D_TESTS_DATABASE_CHECK( (libpq.charset == std::string("UTF8")) &&
@@ -411,10 +411,10 @@ void d_tests_database_keywords(void)
         db::parse_connection_string(
             "Server=db;Database=app;Uid=me;Pwd=secret;Port=1433;Driver=x"));
 
-    D_TESTS_DATABASE_CHECK( (odbc.host == "db")         &&
-                            (odbc.database == "app")    &&
-                            (odbc.username == "me")     &&
-                            (odbc.password == "secret") &&
+    D_TESTS_DATABASE_CHECK( (odbc.host == "db")          &&
+                            (odbc.database == "app")     &&
+                            (odbc.username == "me")      &&
+                            (odbc.password == "secret")  &&
                             (odbc.port == 1433u) );
     D_TESTS_DATABASE_CHECK(odbc.custom_options.at("Driver") == "x");
 
@@ -451,14 +451,14 @@ void d_tests_database_keywords(void)
                            std::string::npos);
     D_TESTS_DATABASE_CHECK(built.find("connect_timeout") ==
                            std::string::npos);
-    D_TESTS_DATABASE_CHECK( (again.host == made.host)                   &&
-                            (again.port == made.port)                   &&
-                            (again.database == made.database)           &&
-                            (again.username == made.username)           &&
-                            (again.password == made.password)           &&
-                            (again.charset == made.charset)             &&
-                            (again.enable_ssl)                          &&
-                            (!again.verify_ssl)                         &&
+    D_TESTS_DATABASE_CHECK( (again.host == made.host)          &&
+                            (again.port == made.port)          &&
+                            (again.database == made.database)  &&
+                            (again.username == made.username)  &&
+                            (again.password == made.password)  &&
+                            (again.charset == made.charset)    &&
+                            (again.enable_ssl)                 &&
+                            (!again.verify_ssl)                &&
                             (again.custom_options == made.custom_options) );
 
     return;
@@ -790,17 +790,17 @@ void d_tests_database_pool(void)
                                             pool_settings(2, 3, none, none));
 
         D_TESTS_DATABASE_OK(pool.result());
-        D_TESTS_DATABASE_CHECK( (counts.made == 2) &&
-                                (pool.idle_connections() == 2) &&
+        D_TESTS_DATABASE_CHECK( (counts.made == 2)              &&
+                                (pool.idle_connections() == 2)  &&
                                 (pool.active_connections() == 0) );
         {
             auto a = D_TESTS_DATABASE_MUST(pool.acquire());
             auto b = D_TESTS_DATABASE_MUST(pool.acquire());
             auto c = D_TESTS_DATABASE_MUST(pool.acquire());
 
-            D_TESTS_DATABASE_CHECK( (a->connected()) &&
-                                    (pool.active_connections() == 3) &&
-                                    (pool.idle_connections() == 0) &&
+            D_TESTS_DATABASE_CHECK( (a->connected())                  &&
+                                    (pool.active_connections() == 3)  &&
+                                    (pool.idle_connections() == 0)    &&
                                     (counts.made == 3) );
             D_TESTS_DATABASE_FAILS(pool.acquire(), connection, 0);
             D_TESTS_DATABASE_CHECK(pool.waiting_requests() == 0);
@@ -833,9 +833,9 @@ void d_tests_database_pool(void)
 
         auto kept = D_TESTS_DATABASE_MUST(pool.acquire());
 
-        D_TESTS_DATABASE_CHECK( (kept->id() == 3) &&
-                                (pool.idle_connections() == 0) &&
-                                (pool.total_connections() == 1) &&
+        D_TESTS_DATABASE_CHECK( (kept->id() == 3)                &&
+                                (pool.idle_connections() == 0)   &&
+                                (pool.total_connections() == 1)  &&
                                 (counts.made == 3) );
     }
 
@@ -886,9 +886,9 @@ void d_tests_database_pool(void)
             config);
 
         D_TESTS_DATABASE_CHECK( (D_TESTS_DATABASE_MUST(
-                                     pool.acquire())->id() == 1) &&
-                                (counts.queries == 1) &&
-                                (counts.last_query == "SELECT 1") &&
+                                     pool.acquire())->id() == 1)   &&
+                                (counts.queries == 1)              &&
+                                (counts.last_query == "SELECT 1")  &&
                                 (counts.pings == 0) );
 
         counts.query_fails = true;

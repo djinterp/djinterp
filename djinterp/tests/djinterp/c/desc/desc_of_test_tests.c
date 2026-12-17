@@ -131,14 +131,14 @@ d_tests_desc_of_test_summary(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_test_summary),
                                      &summary,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_flag(&keep,
                                     "passed",
-                                    0u)) &&
+                                    0u))           &&
                    (d_tests_of_is(&keep,
                                   "tests_passed",
                                   0u,
-                                  26u)) &&
+                                  26u))            &&
                    (d_tests_of_is(&keep,
                                   "checks_failed",
                                   0u,
@@ -224,18 +224,18 @@ d_tests_desc_of_test_summary_stop(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_test_summary),
                                      &summary,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_flag(&keep,
                                     "passed",
-                                    0u)) &&
+                                    0u))           &&
                    (d_tests_of_is(&keep,
                                   "tests_passed",
                                   0u,
-                                  20u)) &&
+                                  20u))            &&
                    (d_tests_of_is(&keep,
                                   "tests_not_run",
                                   0u,
-                                  6u)) &&
+                                  6u))             &&
                    (d_tests_of_is(&keep,
                                   "checks_updated",
                                   0u,
@@ -244,8 +244,8 @@ d_tests_desc_of_test_summary_stop(
                                                       "elapsed_ns",
                                                       0u);
     D_TESTS_FACT(_suite,
-                 ( (fact != NULL) &&
-                   (fact->value.kind == D_OSTREAM_VALUE_REAL) &&
+                 ( (fact != NULL)                              &&
+                   (fact->value.kind == D_OSTREAM_VALUE_REAL)  &&
                    (fact->value.real == 1500.0) ));
 #if D_TESTS_OF_FULL_BUILD
     (void)d_tests_of_say(D_DESC_OF(dj_test_summary),
@@ -272,14 +272,14 @@ d_tests_desc_of_test_summary_stop(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_test_summary),
                                      &summary,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_flag(&keep,
                                     "passed",
-                                    0u)) &&
+                                    0u))           &&
                    (d_tests_of_is(&keep,
                                   "tests_passed",
                                   0u,
-                                  4u)) &&
+                                  4u))             &&
                    (d_tests_of_text(&keep,
                                     "elapsed_ns",
                                     NULL)) ));
@@ -331,19 +331,19 @@ d_tests_desc_of_test_options(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
                                      &options,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_text(&keep,
                                     "show",
-                                    "tests")) &&
+                                    "tests"))      &&
                    (d_tests_of_flag(&keep,
                                     "table",
-                                    1u)) &&
+                                    1u))           &&
                    (d_tests_of_text(&keep,
                                     "filter",
-                                    NULL)) &&
+                                    NULL))         &&
                    (d_tests_of_text(&keep,
                                     "stream",
-                                    "stdout")) &&
+                                    "stdout"))     &&
                    (d_tests_of_text(&keep,
                                     "output",
                                     NULL)) ));
@@ -386,10 +386,10 @@ d_tests_desc_of_test_options(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
                                      &options,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_text(&keep,
                                     "stream",
-                                    "ostream")) &&
+                                    "ostream"))    &&
                    (d_tests_of_text(&keep,
                                     "output",
                                     NULL)) ));
@@ -409,10 +409,10 @@ d_tests_desc_of_test_options(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
                                      &options,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_text(&keep,
                                     "stream",
-                                    "file")) &&
+                                    "file"))       &&
                    (d_tests_of_text(&keep,
                                     "output",
                                     "report.txt")) ));
@@ -432,10 +432,10 @@ d_tests_desc_of_test_options(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
                                      &options,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_text(&keep,
                                     "stream",
-                                    "none")) &&
+                                    "none"))       &&
                    (d_tests_of_text(&keep,
                                     "output",
                                     NULL)) ));
@@ -551,27 +551,27 @@ d_tests_desc_of_test_settings(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
                                      &options,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_flag(&keep,
                                     "timing",
-                                    1u)) &&
+                                    1u))           &&
                    (d_tests_of_text(&keep,
                                     "time_unit",
-                                    "ms")) &&
+                                    "ms"))         &&
                    (d_tests_of_flag(&keep,
                                     "stop_on_failure",
-                                    0u)) &&
+                                    0u))           &&
                    (d_tests_of_is(&keep,
                                   "max_failures",
                                   0u,
-                                  3u)) &&
+                                  3u))             &&
                    (d_tests_of_is(&keep,
                                   "repeat",
                                   0u,
-                                  5u)) &&
+                                  5u))             &&
                    (d_tests_of_text(&keep,
                                     "repeat_until",
-                                    "failure")) &&
+                                    "failure"))    &&
                    (d_tests_of_flag(&keep,
                                     "update",
                                     1u)) ));
@@ -637,13 +637,13 @@ d_tests_desc_of_test_settings(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
                                      &options,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_text(&keep,
                                     "time_unit",
-                                    "auto")) &&
+                                    "auto"))       &&
                    (d_tests_of_text(&keep,
                                     "repeat_until",
-                                    "all")) &&
+                                    "all"))        &&
                    (d_tests_of_text(&keep,
                                     "max_failures",
                                     NULL)) ));
@@ -660,10 +660,10 @@ d_tests_desc_of_test_settings(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
                                      &options,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_text(&keep,
                                     "time_unit",
-                                    NULL)) &&
+                                    NULL))         &&
                    (d_tests_of_text(&keep,
                                     "repeat_until",
                                     NULL)) ));
@@ -695,18 +695,18 @@ d_tests_desc_of_test_specs(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_test_module_spec),
                                      &d_tests_of_module,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_text(&keep,
                                     "name",
-                                    "dtime")) &&
+                                    "dtime"))      &&
                    (d_tests_of_is(&keep,
                                   "block_count",
                                   0u,
-                                  1u)) &&
+                                  1u))             &&
                    (d_tests_of_is(&keep,
                                   "test_count",
                                   0u,
-                                  2u)) &&
+                                  2u))             &&
                    (d_tests_of_is(&keep,
                                   "test_count",
                                   1u,
@@ -715,10 +715,10 @@ d_tests_desc_of_test_specs(
                                                       "test",
                                                       2u);
     D_TESTS_FACT(_suite,
-                 ( (fact != NULL) &&
-                   (fact->value.text != NULL) &&
+                 ( (fact != NULL)                &&
+                   (fact->value.text != NULL)    &&
                    (strcmp(fact->value.text,
-                           "d_tests_one") == 0) &&
+                           "d_tests_one") == 0)  &&
                    (keep.enters == 2u) ));
 #if D_TESTS_OF_FULL_BUILD
     (void)d_tests_of_say(D_DESC_OF(dj_test_module_spec),
@@ -782,10 +782,10 @@ d_tests_desc_of_test_declare(
     (void)d_test_suite_test(_suite,
                             "each type declares by its name");
     D_TEST_CHECK(_suite,
-                 ( (d_desc_declare(D_DESC_OF(dj_test_summary)) == 0) &&
-                   (d_desc_declare(D_DESC_OF(dj_test_suite_options)) == 0) &&
-                   (d_desc_declare(D_DESC_OF(dj_test_module_spec)) == 0) &&
-                   (d_desc_declare(D_DESC_OF(dj_test_block_spec)) == 0) &&
+                 ( (d_desc_declare(D_DESC_OF(dj_test_summary)) == 0)        &&
+                   (d_desc_declare(D_DESC_OF(dj_test_suite_options)) == 0)  &&
+                   (d_desc_declare(D_DESC_OF(dj_test_module_spec)) == 0)    &&
+                   (d_desc_declare(D_DESC_OF(dj_test_block_spec)) == 0)     &&
                    (d_desc_declare(D_DESC_OF(dj_test_case_spec)) == 0) ));
 
     return;

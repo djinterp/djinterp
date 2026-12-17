@@ -85,17 +85,17 @@ d_tests_less_detached_factories(void)
     less_new import = make_import<less_backend>("a.less");
     less_new plugin = make_plugin<less_backend>("p.js");
 
-    D_TESTS_TEXT_CHECK( (var.valid())                               &&
-                        (var->is_variable_declaration())            &&
-                        (var.backend_handle()->property == "@w")    &&
-                        (at_var.backend_handle()->property == "@h") &&
+    D_TESTS_TEXT_CHECK( (var.valid())                                &&
+                        (var->is_variable_declaration())             &&
+                        (var.backend_handle()->property == "@w")     &&
+                        (at_var.backend_handle()->property == "@h")  &&
                         (var.backend_handle()->parent == nullptr) );
-    D_TESTS_TEXT_CHECK( (mixin->is_mixin_call()) &&
-                        (mixin->is_guarded())    &&
+    D_TESTS_TEXT_CHECK( (mixin->is_mixin_call())  &&
+                        (mixin->is_guarded())     &&
                         (mixin->selector() == ".m(@a) when (@a > 0)") );
     D_TESTS_TEXT_CHECK( (mixin->add_declaration("width",
-                                                "@a").valid()) &&
-                        (mixin->is_mixin_definition())         &&
+                                                "@a").valid())  &&
+                        (mixin->is_mixin_definition())          &&
                         (mixin->is_parametric_mixin()) );
     D_TESTS_TEXT_CHECK( (call->is_mixin_call()) &&
                         (call->selector() == ".m(1)") );
@@ -130,20 +130,20 @@ d_tests_less_detached_adopt(void)
                            djinterp::css::make_style_rule<less_backend>("a"));
 
     D_TESTS_TEXT_CHECK(
-        ( (call.valid()) &&
-          (call.is_mixin_call()) &&
-          (call.backend_handle()->parent == held.backend_handle()) &&
-          (plain.valid()) &&
+        ( (call.valid())                                            &&
+          (call.is_mixin_call())                                    &&
+          (call.backend_handle()->parent == held.backend_handle())  &&
+          (plain.valid())                                           &&
           (held.rule_count() == 2u) ));
-    D_TESTS_TEXT_CHECK( (!less_rule().adopt(std::move(mixin)).valid()) &&
-                        (!sheet.adopt(less_new()).valid())             &&
+    D_TESTS_TEXT_CHECK( (!less_rule().adopt(std::move(mixin)).valid())  &&
+                        (!sheet.adopt(less_new()).valid())              &&
                         (mixin.valid()) );
-    D_TESTS_TEXT_CHECK( (!held.adopt(std::move(mixin)).valid()) &&
-                        (!call.adopt(std::move(mixin)).valid()) &&
+    D_TESTS_TEXT_CHECK( (!held.adopt(std::move(mixin)).valid())  &&
+                        (!call.adopt(std::move(mixin)).valid())  &&
                         (mixin.valid()) );
     D_TESTS_TEXT_CHECK( (sheet.adopt(std::move(mixin)).backend_handle() ==
-                         held.backend_handle()) &&
-                        (!mixin.valid()) &&
+                         held.backend_handle())  &&
+                        (!mixin.valid())         &&
                         (sheet.rule_count() == 1u) );
     D_TESTS_TEXT_CHECK(
         ( (sheet.adopt(djinterp::css::make_comment<less_backend>(
@@ -158,15 +158,15 @@ d_tests_less_detached_adopt(void)
                         (css_sheet.rule_count() == 1u) );
 
     const bool adopts =
-        ( (d_tests_less_adopts<less_sheet, less_new>::value) &&
-          (d_tests_less_adopts<less_sheet, less_css_new>::value) &&
-          (d_tests_less_adopts<less_rule, less_css_new>::value) &&
+        ( (d_tests_less_adopts<less_sheet, less_new>::value)      &&
+          (d_tests_less_adopts<less_sheet, less_css_new>::value)  &&
+          (d_tests_less_adopts<less_rule, less_css_new>::value)   &&
           (std::is_same<decltype(std::declval<less_sheet&>().adopt(
                                      std::declval<less_css_new>())),
                         less_rule>::value) );
     const bool refused =
-        ( (!d_tests_less_adopts<less_sheet, less_rule>::value) &&
-          (!d_tests_less_adopts<less_rule, less_new&>::value) &&
+        ( (!d_tests_less_adopts<less_sheet, less_rule>::value)  &&
+          (!d_tests_less_adopts<less_rule, less_new&>::value)   &&
           (!std::is_constructible<less_new, less_css_new&&>::value) );
 
     D_TESTS_TEXT_CHECK(adopts);

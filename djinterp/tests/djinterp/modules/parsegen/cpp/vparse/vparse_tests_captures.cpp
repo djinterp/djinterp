@@ -117,8 +117,8 @@ bool tests_captures_trace()
         return false;
     }
 
-    if ( (static_cast<long>(trace.size()) != (m.m_steps + 1))    ||
-         (trace.back().find("| MATCH") == std::string::npos) ||
+    if ( (static_cast<long>(trace.size()) != (m.m_steps + 1))  ||
+         (trace.back().find("| MATCH") == std::string::npos)   ||
          (st.m_offset != in.size())                            ||
          (m.m_ext != nullptr) )
     {
@@ -133,9 +133,9 @@ bool tests_captures_trace()
         return false;
     }
 
-    if ( (plain_caps.size() != caps.size())     ||
-         (plain_caps[0].m_tag != caps[0].m_tag)     ||
-         (plain_caps[0].m_start != caps[0].m_start) ||
+    if ( (plain_caps.size() != caps.size())          ||
+         (plain_caps[0].m_tag != caps[0].m_tag)      ||
+         (plain_caps[0].m_start != caps[0].m_start)  ||
          (plain_caps[0].m_end != caps[0].m_end) )
     {
         return false;
@@ -167,7 +167,7 @@ bool tests_captures_trace()
     }
 
     return ( (limited.m_offset == 0)                  &&
-             (short_machine.m_error == "step limit") &&
+             (short_machine.m_error == "step limit")  &&
              (short_machine.m_steps == 3) );
 }
 

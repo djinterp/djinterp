@@ -677,8 +677,8 @@ value_text(
 )
 {
     // nothing to say
-    if ( (_row.kind != DRowKind::symbol) ||
-         (!_row.error.empty())           ||
+    if ( (_row.kind != DRowKind::symbol)  ||
+         (!_row.error.empty())            ||
          (!_row.has_value) )
     {
         return "-";
@@ -712,8 +712,8 @@ bits_text(
 )
 {
     // a group, a macro, or a symbol in error
-    if ( (_row.kind != DRowKind::symbol) ||
-         (_row.def == DDefKind::macro)   ||
+    if ( (_row.kind != DRowKind::symbol)  ||
+         (_row.def == DDefKind::macro)    ||
          (!_row.error.empty()) )
     {
         return "-";
@@ -881,10 +881,10 @@ values_named(
     for (const DResolvedRow& value : _resolution.rows)
     {
         // a value of the range, resolved, that the bits hold
-        if ( (value.kind == DRowKind::symbol)     &&
-             (value.def == DDefKind::field_value) &&
-             (value.field == _range.id)           &&
-             (value.error.empty())                &&
+        if ( (value.kind == DRowKind::symbol)      &&
+             (value.def == DDefKind::field_value)  &&
+             (value.field == _range.id)            &&
+             (value.error.empty())                 &&
              (value.bits.slice(_range.span_lsb,
                                _range.span_width) == _field) )
         {
@@ -992,8 +992,8 @@ decode_row(
             _made.bits.push(DJsonValue::string(_row.full));
         }
     }
-    else if ( (_row.def == DDefKind::range) &&
-              (_row.span_lsb >= 0)          &&
+    else if ( (_row.def == DDefKind::range)  &&
+              (_row.span_lsb >= 0)           &&
               (_row.span_width > 0) )
     {
         decode_range(_resolution,
@@ -1002,8 +1002,8 @@ decode_row(
                      _made);
     }
     else if ( ( (_row.def == DDefKind::literal) ||
-                (_row.def == DDefKind::expression) ) &&
-              (_row.has_value)                       &&
+                (_row.def == DDefKind::expression) )  &&
+              (_row.has_value)                        &&
               (_row.bits == _value) )
     {
         _made.equals.push(DJsonValue::string(_row.full));
@@ -1178,10 +1178,10 @@ run_decode(
     if ( (!json_or_text(_program,
                         _command,
                         _request.format,
-                        json)) ||
+                        json))  ||
          (!read_source(_program,
                        _request.sheet,
-                       read))  ||
+                       read))   ||
          (!read_values(_program,
                        _command,
                        _request.values,
@@ -1269,8 +1269,8 @@ symbol_bits(
     for (const DResolvedRow& each : _resolution.rows)
     {
         // named so: kept while it is the only one
-        if ( (found == nullptr)              &&
-             (each.kind == DRowKind::symbol) &&
+        if ( (found == nullptr)               &&
+             (each.kind == DRowKind::symbol)  &&
              (each.local == _name) )
         {
             ++count;
@@ -1852,10 +1852,10 @@ run_gen(
                      _command,
                      _request.date,
                      date) !=
-          D_CLI_EXIT_OK)      ||
+          D_CLI_EXIT_OK)       ||
          (!read_source(_program,
                        operand,
-                       read)) ||
+                       read))  ||
          (apply_settings(_program,
                          _command,
                          _request,

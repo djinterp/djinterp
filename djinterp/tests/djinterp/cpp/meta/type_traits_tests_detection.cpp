@@ -280,9 +280,9 @@ bool type_traits_tests_detection()
 
     // ---- nonesuch ----
     record_assertion(verdict,
-        ( std::is_default_constructible<nonesuch>::value == false &&
-          std::is_copy_constructible   <nonesuch>::value == false &&
-          std::is_destructible         <nonesuch>::value == false &&
+        ( std::is_default_constructible<nonesuch>::value == false  &&
+          std::is_copy_constructible   <nonesuch>::value == false  &&
+          std::is_destructible         <nonesuch>::value == false  &&
           std::is_copy_assignable      <nonesuch>::value == false ),
         "nonesuch: uninstantiable (all five special members rejected)");
 

@@ -124,8 +124,8 @@ d_internal_is_verb(
 )
 {
     // one to D_FTP_VERB_MAX characters, the first a letter
-    if ( (_length == 0u)                   ||
-         (_length > D_FTP_VERB_MAX)        ||
+    if ( (_length == 0u)             ||
+         (_length > D_FTP_VERB_MAX)  ||
          (!d_net_ascii_is_alpha(_text[0])) )
     {
         return false;

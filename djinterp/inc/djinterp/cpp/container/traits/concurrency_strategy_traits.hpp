@@ -632,11 +632,11 @@ template<typename Type>
 struct is_concurrent_container
 {
     static constexpr bool value =
-        ( is_locked_container_v<Type>       ||
-          is_cow_container_v<Type>          ||
-          is_rcu_container_v<Type>          ||
-          is_atomic_container_v<Type>       ||
-          is_hazard_container_v<Type>       ||
+        ( is_locked_container_v<Type>  ||
+          is_cow_container_v<Type>     ||
+          is_rcu_container_v<Type>     ||
+          is_atomic_container_v<Type>  ||
+          is_hazard_container_v<Type>  ||
           is_vacuously_concurrent_v<Type> );
 };
 

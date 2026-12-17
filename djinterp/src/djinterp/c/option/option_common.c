@@ -371,9 +371,9 @@ d_option_project_value(
     //   a unary option projects to the absent carrier; so does a valued one
     // whose block is missing, since there is no value of the requested kind
     // to be had either way.
-    if ( (_option == NULL) ||
-         (_values == NULL) ||
-         ((_option->flags & D_OPTION_FLAG_UNARY) != 0u) ||
+    if ( (_option == NULL)                               ||
+         (_values == NULL)                               ||
+         ((_option->flags & D_OPTION_FLAG_UNARY) != 0u)  ||
          (_option->value_size == 0u) )
     {
         return carrier;
@@ -525,8 +525,8 @@ d_option_slot(
 )
 {
     // no option, no values, or no value size: no slot
-    if ( (_option == NULL) ||
-         (_values == NULL) ||
+    if ( (_option == NULL)  ||
+         (_values == NULL)  ||
          (_option->value_size == 0u) )
     {
         return NULL;
@@ -546,8 +546,8 @@ d_option_slot_const(
 )
 {
     // no option, no values, or no value size: no slot
-    if ( (_option == NULL) ||
-         (_values == NULL) ||
+    if ( (_option == NULL)  ||
+         (_values == NULL)  ||
          (_option->value_size == 0u) )
     {
         return NULL;

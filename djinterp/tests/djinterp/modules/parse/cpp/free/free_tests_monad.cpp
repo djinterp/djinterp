@@ -36,8 +36,8 @@ bool tests_free_pure()
 {
     const DParseResult<int> r = run(dp::free_pure<int>(42), "abc");
 
-    return ( r.ok() &&
-             (r.value() == 42) &&
+    return ( r.ok()             &&
+             (r.value() == 42)  &&
              (run_pos(dp::free_pure<int>(42), "abc") == 0) );
 }
 
@@ -52,8 +52,8 @@ bool tests_free_lift_match()
 {
     const DParseResult<char> r = run(dp::free_lift(atom_char('a')), "abc");
 
-    return ( r.ok() &&
-             (r.value() == 'a') &&
+    return ( r.ok()              &&
+             (r.value() == 'a')  &&
              (run_pos(dp::free_lift(atom_char('a')), "abc") == 1) );
 }
 
@@ -162,8 +162,8 @@ bool tests_free_bind_nested()
     const DParseResult<char> r =
         run(dp::free_bind(dp::free_lift(atom_char('a')), then_bc()), "abc");
 
-    return ( r.ok() &&
-             (r.value() == 'c') &&
+    return ( r.ok()              &&
+             (r.value() == 'c')  &&
              (run_pos(dp::free_bind(dp::free_lift(atom_char('a')), then_bc()), "abc") == 3) );
 }
 

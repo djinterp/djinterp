@@ -189,8 +189,8 @@ bool tests_collect_gathers_the_protected_pointers()
     domain.release(first);
     domain.release(second);
 
-    return ( (gathered.size() == 2) &&
-             found_first            &&
+    return ( (gathered.size() == 2)  &&
+             found_first             &&
              found_second );
 #else
     return true;
@@ -282,9 +282,9 @@ bool tests_collect_skips_null_and_inactive_slots()
     domain.release(real);
     domain.release(inactive);
 
-    return ( found_real       &&
-             (!found_stale)   &&
-             (!found_null)    &&
+    return ( found_real      &&
+             (!found_stale)  &&
+             (!found_null)   &&
              (gathered.size() == 1) );
 #else
     return true;

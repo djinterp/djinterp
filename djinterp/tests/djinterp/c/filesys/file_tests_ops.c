@@ -54,8 +54,8 @@ bool d_internal_tests_fs_file_has(
     want_len = strlen(_want);
     size     = 0;
     data     = d_file_read_all(_path, &size);
-    match    = (data != NULL) &&
-               (size == want_len) &&
+    match    = (data != NULL)      &&
+               (size == want_len)  &&
                (memcmp(data, _want, want_len) == 0);
 
     if (data)

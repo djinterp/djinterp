@@ -280,8 +280,8 @@ d_arg_internal_member_duplicate(
         (char*)malloc(_set->text_size);
 
     // each part, or none
-    if ( (!copy)    ||
-         (!members) ||
+    if ( (!copy)     ||
+         (!members)  ||
          (!text) )
     {
         free(text);
@@ -1533,8 +1533,8 @@ d_arg_internal_member_given(
 )
 {
     // an array for the count, and a count that can be allocated
-    if ( ( (_source->values == NULL) &&
-           (_source->pairs == NULL)  &&
+    if ( ( (_source->values == NULL)  &&
+           (_source->pairs == NULL)   &&
            (_source->count > 0u) )                         ||
          (_source->count >
           ((size_t)-1 / sizeof(struct dj_arg_internal_member))) )

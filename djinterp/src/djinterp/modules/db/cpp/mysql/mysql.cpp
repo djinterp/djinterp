@@ -194,10 +194,10 @@ bool mysql_connection::is_lts_release() const noexcept
                      (series == 907ul) );
 
         case D_MARIADB_FLAVOR_MARIADB:
-            return ( (series == 1006ul) ||
-                     (series == 1011ul) ||
-                     (series == 1104ul) ||
-                     (series == 1108ul) ||
+            return ( (series == 1006ul)  ||
+                     (series == 1011ul)  ||
+                     (series == 1104ul)  ||
+                     (series == 1108ul)  ||
                      (series == 1203ul) );
 
         case D_MARIADB_FLAVOR_UNKNOWN:

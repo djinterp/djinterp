@@ -3204,10 +3204,10 @@ constexpr bool redis_does_persistence<Type, std::void_t<
 // diagnostics + expiration).
 template<typename Type>
 constexpr bool redis_is_full_connection =
-    ( redis_does_command_dispatch<clean_t<Type>> &&
-      redis_does_key_ops<clean_t<Type>>          &&
-      redis_does_hash_ops<clean_t<Type>>         &&
-      redis_does_diagnostics<clean_t<Type>>      &&
+    ( redis_does_command_dispatch<clean_t<Type>>  &&
+      redis_does_key_ops<clean_t<Type>>           &&
+      redis_does_hash_ops<clean_t<Type>>          &&
+      redis_does_diagnostics<clean_t<Type>>       &&
       redis_can_expire<clean_t<Type>> );
 
 

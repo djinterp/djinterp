@@ -432,8 +432,8 @@ d_internal_ostream_refuse(
     int32_t            _error
 )
 {
-    if ( (_os->status == D_OSTREAM_OK)                   &&
-         ((_os->flags & D_INTERNAL_OSTREAM_CLOSED) == 0) &&
+    if ( (_os->status == D_OSTREAM_OK)                    &&
+         ((_os->flags & D_INTERNAL_OSTREAM_CLOSED) == 0)  &&
          (d_internal_ostream_is_made(_os) != 0) )
     {
         (void)d_internal_ostream_push(_os);
@@ -782,17 +782,17 @@ d_ostream_init(
     const int32_t versioned = ( (_ops == NULL) ||
                                 (D_INTERNAL_OSTREAM_HAS_SLOT(_ops,
                                                              query)) ) ? 1 : 0;
-    const int32_t storage   = ( (versioned != 0) &&
-                                (_ops != NULL)   &&
+    const int32_t storage   = ( (versioned != 0)  &&
+                                (_ops != NULL)    &&
                                 (_ops->grow != NULL) ) ? 1 : 0;
 
     // exactly one of a write and a grow, a close slot for what is owned, and
     // one choice for invalid UTF-8 at most
-    if ( (versioned == 0)                          ||
-         ((_sink.write != NULL) == (storage != 0)) ||
+    if ( (versioned == 0)                           ||
+         ((_sink.write != NULL) == (storage != 0))  ||
          ( ((_os->flags & D_OSTREAM_OWNS_CONTEXT) != 0) &&
            ( (_ops == NULL) ||
-             (_ops->close == NULL) ) )             ||
+             (_ops->close == NULL) ) )              ||
          ((_os->flags & D_INTERNAL_OSTREAM_UTF8) == D_INTERNAL_OSTREAM_UTF8) )
     {
         _os->sink.write   = NULL;
@@ -837,8 +837,8 @@ d_ostream_set_buffer(
     size_t             _capacity
 )
 {
-    if ( (d_internal_ostream_ready(_os) == 0)      ||
-         (d_internal_ostream_is_storage(_os) != 0) ||
+    if ( (d_internal_ostream_ready(_os) == 0)       ||
+         (d_internal_ostream_is_storage(_os) != 0)  ||
          (d_internal_ostream_drain(_os) == 0) )
     {
         return 0;
@@ -933,8 +933,8 @@ d_ostream_close(
                                             (ok != 0) ? 1 : 0,
                                             saved);
         }
-        else if ( (_os->status == D_OSTREAM_OK) &&
-                  (_os->ops != NULL)            &&
+        else if ( (_os->status == D_OSTREAM_OK)  &&
+                  (_os->ops != NULL)             &&
                   (_os->ops->flush != NULL) )
         {
             const int     saved = d_internal_ostream_errno_clear();
@@ -1040,8 +1040,8 @@ d_ostream_reserve_slow(
                                                        : NULL;
     }
 
-    if ( ((size_t)(_os->limit - _os->cur) < need) &&
-         (_os->capacity >= need)                  &&
+    if ( ((size_t)(_os->limit - _os->cur) < need)  &&
+         (_os->capacity >= need)                   &&
          (d_internal_ostream_drain(_os) == 0) )
     {
         return NULL;
@@ -1076,10 +1076,10 @@ d_ostream_commit_slow(
 
     const size_t added = (size_t)(_os->cur - _os->end);
 
-    if ( ((_os->flags & D_OSTREAM_LINE_BUFFERED) != 0) &&
+    if ( ((_os->flags & D_OSTREAM_LINE_BUFFERED) != 0)  &&
          (memchr(_os->end,
                  '\n',
-                 added) != NULL)                       &&
+                 added) != NULL)                        &&
          (d_internal_ostream_drain(_os) == 0) )
     {
         return 0;
@@ -1425,9 +1425,9 @@ d_ostream_is_ok(
     const struct dj_ostream* _os
 )
 {
-    return ( (_os != NULL)                          &&
-             (d_internal_ostream_is_made(_os) != 0) &&
-             (_os->status == D_OSTREAM_OK)          &&
+    return ( (_os != NULL)                           &&
+             (d_internal_ostream_is_made(_os) != 0)  &&
+             (_os->status == D_OSTREAM_OK)           &&
              ((_os->flags & D_INTERNAL_OSTREAM_CLOSED) == 0) ) ? 1 : 0;
 }
 
@@ -1506,10 +1506,10 @@ d_ostream_query(
 
     d_internal_ostream_info_clear(_out);
 
-    if ( (_os == NULL)                                   ||
-         (d_internal_ostream_is_made(_os) == 0)          ||
-         ((_os->flags & D_INTERNAL_OSTREAM_CLOSED) != 0) ||
-         (_os->ops == NULL)                              ||
+    if ( (_os == NULL)                                    ||
+         (d_internal_ostream_is_made(_os) == 0)           ||
+         ((_os->flags & D_INTERNAL_OSTREAM_CLOSED) != 0)  ||
+         (_os->ops == NULL)                               ||
          (_os->ops->query == NULL) )
     {
         return 0;
@@ -1539,8 +1539,8 @@ d_ostream_set_utf8(
 )
 {
     if ( (_os == NULL) ||
-         ( (_policy != 0)                      &&
-           (_policy != D_OSTREAM_UTF8_REPLACE) &&
+         ( (_policy != 0)                       &&
+           (_policy != D_OSTREAM_UTF8_REPLACE)  &&
            (_policy != D_OSTREAM_UTF8_REFUSE) ) )
     {
         return 0;
@@ -1959,9 +1959,9 @@ d_internal_ostream_fanout_is_valid(
     const struct dj_ostream_fanout* _fanout
 )
 {
-    if ( (_fanout == NULL)          ||
-         (_fanout->targets == NULL) ||
-         (_fanout->count == 0u)     ||
+    if ( (_fanout == NULL)           ||
+         (_fanout->targets == NULL)  ||
+         (_fanout->count == 0u)      ||
          ( (_fanout->policy != D_OSTREAM_FANOUT_ALL) &&
            (_fanout->policy != D_OSTREAM_FANOUT_ANY) ) )
     {

@@ -88,8 +88,8 @@ DPath make_tree(
         return DPath();
     }
 
-    if ( (!fs_test_write(root / DPath("a.txt"), "a", 1))   ||
-         (!fs_test_write(sub / DPath("b.txt"), "b", 1))    ||
+    if ( (!fs_test_write(root / DPath("a.txt"), "a", 1))  ||
+         (!fs_test_write(sub / DPath("b.txt"), "b", 1))   ||
          (!fs_test_write(deeper / DPath("c.txt"), "c", 1)) )
     {
         return DPath();
@@ -306,8 +306,8 @@ void tests_fs_recursive(
 
               return ( (!walk(fs_test_path("no_such_walk_root"),
                               [&count](const DPath&, unsigned, bool) { ++count; },
-                              ec)) &&
-                       (ec.failed()) &&
+                              ec))    &&
+                       (ec.failed())  &&
                        (count == 0) );
           });
 
@@ -393,8 +393,8 @@ void tests_fs_recursive(
                   return false;
               }
 
-              return ( (remove_all(root, ec)) &&
-                       (!ec.failed())         &&
+              return ( (remove_all(root, ec))  &&
+                       (!ec.failed())          &&
                        (!fs_test_exists(root)) );
           });
 
@@ -452,8 +452,8 @@ void tests_fs_recursive(
                   return false;
               }
 
-              return ( (remove_all(root, ec)) &&
-                       (remove_all(root, ec)) &&
+              return ( (remove_all(root, ec))  &&
+                       (remove_all(root, ec))  &&
                        (!ec.failed()) );
           });
 
@@ -505,8 +505,8 @@ void tests_fs_recursive(
 
                             // deleting through the link would destroy the
                             // fixture the rest of the suite depends on
-                            ok = remove_all(root, ec)    &&
-                                 (!fs_test_exists(root)) &&
+                            ok = remove_all(root, ec)     &&
+                                 (!fs_test_exists(root))  &&
                                  fs_test_exists(target);
 
                             return ok;

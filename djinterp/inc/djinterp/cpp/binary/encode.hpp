@@ -415,9 +415,9 @@ encode_into(
 template<typename Sink,
          typename Type,
          typename std::enable_if<
-             ( std::is_integral<clean_t<Type>>::value    &&
-               !std::is_same<clean_t<Type>, bool>::value &&
-               ( sizeof(clean_t<Type>) <= 8 )            &&
+             ( std::is_integral<clean_t<Type>>::value     &&
+               !std::is_same<clean_t<Type>, bool>::value  &&
+               ( sizeof(clean_t<Type>) <= 8 )             &&
                !has_member_encode_into<clean_t<Type>, Sink>::value ),
              int>::type = 0>
 void
@@ -478,9 +478,9 @@ encode_into(
 template<typename Sink,
          typename Type,
          typename std::enable_if<
-             ( std::is_floating_point<clean_t<Type>>::value          &&
+             ( std::is_floating_point<clean_t<Type>>::value  &&
                ( ( sizeof(clean_t<Type>) == 4 ) ||
-                 ( sizeof(clean_t<Type>) == 8 ) )                    &&
+                 ( sizeof(clean_t<Type>) == 8 ) )            &&
                !has_member_encode_into<clean_t<Type>, Sink>::value ),
              int>::type = 0>
 void
@@ -538,8 +538,8 @@ NS_INTERNAL
     // a non-container) selects the primary and reports false without a
     // sizeof.
     template<typename Type,
-             bool = ( std::is_integral<Type>::value       ||
-                      std::is_floating_point<Type>::value ||
+             bool = ( std::is_integral<Type>::value        ||
+                      std::is_floating_point<Type>::value  ||
                       std::is_enum<Type>::value )>
     struct encode_builtin_leaf_ok : std::false_type
     {};
@@ -549,10 +549,10 @@ NS_INTERNAL
     template<typename Type>
     struct encode_builtin_leaf_ok<Type, true>
         : std::integral_constant<bool,
-              ( std::is_enum<Type>::value                 ||
-                std::is_same<Type, bool>::value           ||
+              ( std::is_enum<Type>::value        ||
+                std::is_same<Type, bool>::value  ||
                 ( std::is_integral<Type>::value &&
-                  ( sizeof(Type) <= 8 ) )                 ||
+                  ( sizeof(Type) <= 8 ) )        ||
                 ( std::is_floating_point<Type>::value &&
                   ( ( sizeof(Type) == 4 ) ||
                     ( sizeof(Type) == 8 ) ) ) )>

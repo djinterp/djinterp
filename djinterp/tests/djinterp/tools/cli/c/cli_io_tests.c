@@ -101,24 +101,24 @@ d_tests_cli_io_streams(void)
     const struct dj_pack_sink err  = d_cli_sink_error();
     bool                      held = true;
 
-    held = ( (D_TESTS_CLI_CHECK(( (d_cli_is_standard("-"))   &&
-                                  (!d_cli_is_standard("--")) &&
-                                  (!d_cli_is_standard(""))   &&
-                                  (!d_cli_is_standard("-x")) &&
-                                  (!d_cli_is_standard(" -")) &&
+    held = ( (D_TESTS_CLI_CHECK(( (d_cli_is_standard("-"))    &&
+                                  (!d_cli_is_standard("--"))  &&
+                                  (!d_cli_is_standard(""))    &&
+                                  (!d_cli_is_standard("-x"))  &&
+                                  (!d_cli_is_standard(" -"))  &&
                                   (!d_cli_is_standard("./-")) ),
                                 "S01",
                                 "only `-` is a standard stream")) &&
              (held) );
-    held = ( (D_TESTS_CLI_CHECK(( (out.write != NULL)   &&
-                                  (err.write != NULL)   &&
-                                  (out.context == NULL) &&
+    held = ( (D_TESTS_CLI_CHECK(( (out.write != NULL)    &&
+                                  (err.write != NULL)    &&
+                                  (out.context == NULL)  &&
                                   (err.context != NULL) ),
                                 "S02",
                                 "the sinks of standard output and error")) &&
              (held) );
-    held = ( (D_TESTS_CLI_CHECK(( (!d_cli_is_terminal(-1)) &&
-                                  (!d_cli_is_terminal(3))  &&
+    held = ( (D_TESTS_CLI_CHECK(( (!d_cli_is_terminal(-1))  &&
+                                  (!d_cli_is_terminal(3))   &&
                                   (!d_cli_is_terminal(99)) ),
                                 "S03",
                                 "no terminal past the standard streams")) &&
@@ -210,11 +210,11 @@ d_internal_cli_io_colour_odd(void)
                ( (!d_internal_cli_io_wanted(NULL,
                                             "xterm",
                                             (int)D_CLI_STREAM_INPUT,
-                                            (int)D_CLI_COLOUR_AUTO)) &&
+                                            (int)D_CLI_COLOUR_AUTO))  &&
                  (!d_internal_cli_io_wanted(NULL,
                                             "xterm",
                                             7,
-                                            (int)D_CLI_COLOUR_AUTO)) &&
+                                            (int)D_CLI_COLOUR_AUTO))  &&
                  (d_internal_cli_io_wanted(NULL,
                                            "xterm",
                                            (int)D_CLI_STREAM_ERROR,
@@ -259,11 +259,11 @@ d_tests_cli_io_colour(void)
                 ( (d_internal_cli_io_wanted("1",
                                             "xterm",
                                             (int)D_CLI_STREAM_ERROR,
-                                            (int)D_CLI_COLOUR_ALWAYS) == on) &&
+                                            (int)D_CLI_COLOUR_ALWAYS) == on)  &&
                   (d_internal_cli_io_wanted(NULL,
                                             "dumb",
                                             (int)D_CLI_STREAM_OUTPUT,
-                                            (int)D_CLI_COLOUR_ALWAYS) == on) &&
+                                            (int)D_CLI_COLOUR_ALWAYS) == on)  &&
                   (!d_internal_cli_io_wanted(NULL,
                                              "xterm",
                                              (int)D_CLI_STREAM_ERROR,
@@ -275,11 +275,11 @@ d_tests_cli_io_colour(void)
                 ( (!d_internal_cli_io_wanted("1",
                                              "xterm",
                                              (int)D_CLI_STREAM_ERROR,
-                                             (int)D_CLI_COLOUR_AUTO)) &&
+                                             (int)D_CLI_COLOUR_AUTO))  &&
                   (!d_internal_cli_io_wanted("",
                                              "dumb",
                                              (int)D_CLI_STREAM_ERROR,
-                                             (int)D_CLI_COLOUR_AUTO)) &&
+                                             (int)D_CLI_COLOUR_AUTO))  &&
                   (!d_internal_cli_io_wanted(NULL,
                                              "dumb",
                                              (int)D_CLI_STREAM_OUTPUT,
@@ -352,15 +352,15 @@ d_tests_cli_io_columns(void)
     else
     {
         held = D_TESTS_CLI_CHECK(
-                   ( (d_internal_cli_io_columns_with("120") == 120u)     &&
-                     (d_internal_cli_io_columns_with("1") == 1u)         &&
-                     (d_internal_cli_io_columns_with("10000") == 10000u) &&
-                     (d_internal_cli_io_columns_with("10001") == 0u)     &&
-                     (d_internal_cli_io_columns_with("0") == 0u)         &&
-                     (d_internal_cli_io_columns_with("-80") == 0u)       &&
-                     (d_internal_cli_io_columns_with("80x") == 0u)       &&
-                     (d_internal_cli_io_columns_with("abc") == 0u)       &&
-                     (d_internal_cli_io_columns_with("") == 0u)          &&
+                   ( (d_internal_cli_io_columns_with("120") == 120u)      &&
+                     (d_internal_cli_io_columns_with("1") == 1u)          &&
+                     (d_internal_cli_io_columns_with("10000") == 10000u)  &&
+                     (d_internal_cli_io_columns_with("10001") == 0u)      &&
+                     (d_internal_cli_io_columns_with("0") == 0u)          &&
+                     (d_internal_cli_io_columns_with("-80") == 0u)        &&
+                     (d_internal_cli_io_columns_with("80x") == 0u)        &&
+                     (d_internal_cli_io_columns_with("abc") == 0u)        &&
+                     (d_internal_cli_io_columns_with("") == 0u)           &&
                      (d_internal_cli_io_columns_with(NULL) == 0u) ),
                    "T01",
                    "COLUMNS, when it is a whole number from 1 to 10000");
@@ -401,13 +401,13 @@ d_internal_cli_io_read_back(
     const int  status = d_cli_read_file(_name,
                                         &data,
                                         &length);
-    const bool held   = ( (status == 0)              &&
-                          (data != NULL)             &&
-                          (length == _length)        &&
+    const bool held   = ( (status == 0)               &&
+                          (data != NULL)              &&
+                          (length == _length)         &&
                           ( (_length == 0u) ||
                             (memcmp(data,
                                     _bytes,
-                                    _length) == 0) ) &&
+                                    _length) == 0) )  &&
                           (data[length] == '\0') );
 
     d_cli_free(data);
@@ -435,12 +435,12 @@ d_internal_cli_io_to_read(
 {
     return ( (d_tests_arg_files_file(_files,
                                      "empty.txt",
-                                     ""))                 &&
+                                     ""))                  &&
              (d_tests_arg_files_folder(_files,
-                                       "dir"))            &&
+                                       "dir"))             &&
              (d_tests_cli_file_write("bytes.bin",
                                      BYTES,
-                                     sizeof(BYTES) - 1u)) &&
+                                     sizeof(BYTES) - 1u))  &&
              (d_tests_cli_file_write("big.bin",
                                      _big,
                                      D_TESTS_CLI_IO_BIG)) );
@@ -503,16 +503,16 @@ d_tests_cli_io_reading(void)
     size_t size = 99u;
     held = ( (D_TESTS_CLI_CHECK(( (d_cli_read_file("missing.txt",
                                                    &data,
-                                                   &size) == ENOENT) &&
-                                  (data == NULL)                     &&
+                                                   &size) == ENOENT)  &&
+                                  (data == NULL)                      &&
                                   (size == 0u) ),
                                 "R04",
                                 "a file that is not there: ENOENT")) &&
              (held) );
     held = ( (D_TESTS_CLI_CHECK(( (d_cli_read_file("dir",
                                                    &data,
-                                                   &size) == EISDIR) &&
-                                  (data == NULL)                     &&
+                                                   &size) == EISDIR)  &&
+                                  (data == NULL)                      &&
                                   (size == 0u) ),
                                 "R05",
                                 "a directory: EISDIR")) &&
@@ -650,13 +650,13 @@ d_internal_cli_io_modes(
     const mode_t mask = d_internal_cli_io_umask(022);
     bool         held = ( (d_tests_arg_files_file(_files,
                                                   "private.txt",
-                                                  "old")) &&
+                                                  "old"))  &&
                           (d_tests_arg_files_mode(_files,
                                                   "private.txt",
-                                                  0600u)) &&
+                                                  0600u))  &&
                           (d_tests_arg_files_file(_files,
                                                   "tool.sh",
-                                                  "old")) &&
+                                                  "old"))  &&
                           (d_tests_arg_files_mode(_files,
                                                   "tool.sh",
                                                   0755u)) );
@@ -707,13 +707,13 @@ d_internal_cli_io_links(
     struct stat status = {0};
     bool        held   = ( (d_tests_arg_files_file(_files,
                                                    "target.txt",
-                                                   "old"))         &&
+                                                   "old"))          &&
                            (d_tests_arg_files_link(_files,
                                                    "link.txt",
-                                                   "target.txt"))  &&
+                                                   "target.txt"))   &&
                            (d_tests_arg_files_link(_files,
                                                    "dangling.txt",
-                                                   "nowhere.txt")) &&
+                                                   "nowhere.txt"))  &&
                            (d_tests_arg_files_link(_files,
                                                    "loop.txt",
                                                    "loop.txt")) );
@@ -723,21 +723,21 @@ d_internal_cli_io_links(
                                 "the links could not be made")) &&
              (D_TESTS_CLI_CHECK(( (d_cli_write_file("link.txt",
                                                     "through",
-                                                    7u) == 0)  &&
+                                                    7u) == 0)   &&
                                   (d_tests_cli_file_holds("target.txt",
                                                           "through",
-                                                          7u)) &&
+                                                          7u))  &&
                                   (lstat("link.txt",
-                                         &status) == 0)        &&
+                                         &status) == 0)         &&
                                   (S_ISLNK(status.st_mode)) ),
                                 "W04",
                                 "a link's file replaced, and the link kept")) );
     held = ( (D_TESTS_CLI_CHECK(( (d_cli_write_file("dangling.txt",
                                                     "file",
-                                                    4u) == 0) &&
+                                                    4u) == 0)  &&
                                   (lstat("dangling.txt",
-                                         &status) == 0)       &&
-                                  (S_ISREG(status.st_mode))   &&
+                                         &status) == 0)        &&
+                                  (S_ISREG(status.st_mode))    &&
                                   (d_tests_cli_file_holds("dangling.txt",
                                                           "file",
                                                           4u)) ),
@@ -747,9 +747,9 @@ d_internal_cli_io_links(
              (held) );
     held = ( (D_TESTS_CLI_CHECK(( (d_cli_write_file("loop.txt",
                                                     "x",
-                                                    1u) == ELOOP) &&
+                                                    1u) == ELOOP)  &&
                                   (lstat("loop.txt",
-                                         &status) == 0)           &&
+                                         &status) == 0)            &&
                                   (S_ISLNK(status.st_mode)) ),
                                 "W08",
                                 "a link round a loop refused, and kept")) &&
@@ -797,19 +797,19 @@ d_internal_cli_io_files(
     held = ( (D_TESTS_CLI_CHECK(
                   ( (d_cli_write_file("old.txt",
                                       "new",
-                                      3u) == 0)                 &&
+                                      3u) == 0)                  &&
                     (d_tests_cli_file_holds("old.txt",
                                             "new",
-                                            3u))                &&
+                                            3u))                 &&
                     (d_cli_write_file("empty.txt",
                                       NULL,
-                                      0u) == 0)                 &&
+                                      0u) == 0)                  &&
                     (d_tests_cli_file_holds("empty.txt",
                                             "",
-                                            0u))                &&
+                                            0u))                 &&
                     (d_cli_write_file("big.bin",
                                       _big,
-                                      D_TESTS_CLI_IO_BIG) == 0) &&
+                                      D_TESTS_CLI_IO_BIG) == 0)  &&
                     (d_tests_cli_file_holds("big.bin",
                                             _big,
                                             D_TESTS_CLI_IO_BIG)) ),
@@ -940,12 +940,12 @@ d_internal_cli_io_fifo(
 
     struct stat status = {0};
 
-    return D_TESTS_CLI_CHECK(( (read_ == 5L)         &&
+    return D_TESTS_CLI_CHECK(( (read_ == 5L)          &&
                                (memcmp(got,
                                        "piped",
-                                       5u) == 0)     &&
+                                       5u) == 0)      &&
                                (lstat("fifo",
-                                      &status) == 0) &&
+                                      &status) == 0)  &&
                                (S_ISFIFO(status.st_mode)) ),
                              "D02",
                              "a FIFO written to, and still a FIFO");
@@ -973,9 +973,9 @@ d_tests_cli_io_special(void)
     bool                      held   =
         D_TESTS_CLI_CHECK(( (d_cli_write_file("/dev/null",
                                               "nothing",
-                                              7u) == 0) &&
+                                              7u) == 0)  &&
                             (stat("/dev/null",
-                                  &status) == 0)        &&
+                                  &status) == 0)         &&
                             (S_ISCHR(status.st_mode)) ),
                           "D01",
                           "/dev/null written to, and still "
@@ -1057,9 +1057,9 @@ d_tests_cli_io_standard(void)
 
     d_tests_cli_restore(0,
                         saved);
-    held = D_TESTS_CLI_CHECK(( (held)                         &&
-                               (read_ == 0)                   &&
-                               (length == sizeof(BYTES) - 1u) &&
+    held = D_TESTS_CLI_CHECK(( (held)                          &&
+                               (read_ == 0)                    &&
+                               (length == sizeof(BYTES) - 1u)  &&
                                (memcmp(data,
                                        BYTES,
                                        length) == 0) ),
@@ -1117,19 +1117,19 @@ d_tests_cli_io_nulls(void)
 
     return D_TESTS_CLI_CHECK(( (d_cli_read_file(NULL,
                                                 &data,
-                                                &length) == EINVAL) &&
+                                                &length) == EINVAL)  &&
                                (d_cli_read_file("x",
                                                 NULL,
-                                                &length) == EINVAL) &&
+                                                &length) == EINVAL)  &&
                                (d_cli_read_file("x",
                                                 &data,
-                                                NULL) == EINVAL)    &&
+                                                NULL) == EINVAL)     &&
                                (d_cli_write_file(NULL,
                                                  "x",
-                                                 1u) == EINVAL)     &&
+                                                 1u) == EINVAL)      &&
                                (d_cli_write_file("x",
                                                  NULL,
-                                                 1u) == EINVAL)     &&
+                                                 1u) == EINVAL)      &&
                                (!d_cli_is_standard(NULL)) ),
                              "N01",
                              "EINVAL for what the calls were not given");

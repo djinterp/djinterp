@@ -187,8 +187,8 @@ TABLE OF CONTENTS
 // D_INTERNAL_DB_FACE_CONCEPTS
 //   constant: 1 from C++20 where the language and the library have concepts:
 // face::connection, and the guards' check of the face they are given.
-#if ( (D_ENV_LANG_IS_CPP20_OR_HIGHER)   &&                                    \
-      (D_ENV_CPP_FEATURE_LANG_CONCEPTS) &&                                    \
+#if ( (D_ENV_LANG_IS_CPP20_OR_HIGHER)    &&                                   \
+      (D_ENV_CPP_FEATURE_LANG_CONCEPTS)  &&                                   \
       (D_ENV_CPP_FEATURE_STL_CONCEPTS) )
     #define D_INTERNAL_DB_FACE_CONCEPTS 1
 #else
@@ -210,8 +210,8 @@ TABLE OF CONTENTS
 // D_INTERNAL_DB_FACE_CHAR8
 //   constant: 1 from C++20 where the language and the library have char8_t:
 // string arguments as UTF-8 literals (u8"...") and std::u8string.
-#if ( (D_ENV_LANG_IS_CPP20_OR_HIGHER) &&                                      \
-      (D_ENV_CPP_FEATURE_LANG_CHAR8_T) &&                                     \
+#if ( (D_ENV_LANG_IS_CPP20_OR_HIGHER)   &&                                    \
+      (D_ENV_CPP_FEATURE_LANG_CHAR8_T)  &&                                    \
       (D_ENV_CPP_FEATURE_STL_CHAR8_T) )
     #define D_INTERNAL_DB_FACE_CHAR8 1
 #else
@@ -223,8 +223,8 @@ TABLE OF CONTENTS
 //   constant: 1 when the `f` forms check a literal format against their
 // arguments at compile time: the knob on (cfg_db_face.h), and C++20 with
 // consteval and concepts.
-#if ( (D_CFG_DB_FACE_FORMAT_CHECK)       &&                                   \
-      (D_INTERNAL_DB_FACE_CONCEPTS)      &&                                   \
+#if ( (D_CFG_DB_FACE_FORMAT_CHECK)   &&                                       \
+      (D_INTERNAL_DB_FACE_CONCEPTS)  &&                                       \
       (D_ENV_CPP_FEATURE_LANG_CONSTEVAL) )
     #define D_INTERNAL_DB_FACE_FORMAT_CHECK 1
 #else
@@ -383,9 +383,9 @@ namespace internal
 
     public:
         static constexpr bool value =
-            ( ( (std::is_arithmetic<plain>::value)                 ||
-                (std::is_pointer<plain>::value)                    ||
-                (std::is_same<plain, std::nullptr_t>::value)       ||
+            ( ( (std::is_arithmetic<plain>::value)            ||
+                (std::is_pointer<plain>::value)               ||
+                (std::is_same<plain, std::nullptr_t>::value)  ||
                 ( (std::is_enum<plain>::value) &&
                   (std::is_convertible<plain, int>::value) ) ) &&
               (vararg_safe<Types...>::value) );
@@ -549,8 +549,8 @@ namespace internal
         {
             using pointee = std::remove_cv_t<std::remove_pointer_t<plain>>;
 
-            if constexpr ( (std::is_same_v<pointee, char>)        ||
-                           (std::is_same_v<pointee, signed char>) ||
+            if constexpr ( (std::is_same_v<pointee, char>)         ||
+                           (std::is_same_v<pointee, signed char>)  ||
                            (std::is_same_v<pointee, unsigned char>) )
             {
                 return arg_kind::text;
@@ -703,10 +703,10 @@ namespace internal
             {
                 return ( ( (_rank == 0u) &&
                            ( (_kind == arg_kind::signed_int) ||
-                             (_kind == arg_kind::unsigned_int) ) )      ||
+                             (_kind == arg_kind::unsigned_int) ) )   ||
                          ( (_rank == 1u) &&
                            ( (_kind == arg_kind::signed_long) ||
-                             (_kind == arg_kind::unsigned_long) ) )    ||
+                             (_kind == arg_kind::unsigned_long) ) )  ||
                          ( (_rank == 2u) &&
                            ( (_kind == arg_kind::signed_long_long) ||
                              (_kind == arg_kind::unsigned_long_long) ) ) );
@@ -731,9 +731,9 @@ namespace internal
             }
             case arg_want::pointer:
             {
-                return ( (_kind == arg_kind::text)        ||
-                         (_kind == arg_kind::null)        ||
-                         (_kind == arg_kind::int_pointer) ||
+                return ( (_kind == arg_kind::text)         ||
+                         (_kind == arg_kind::null)         ||
+                         (_kind == arg_kind::int_pointer)  ||
                          (_kind == arg_kind::pointer) );
             }
             case arg_want::int_pointer:
@@ -899,9 +899,9 @@ namespace internal
             const char letter = _format[at];
 
             // a modifier only the integers take, and z only %u
-            if ( ( (rank != 0u)    &&
-                   (letter != 'd') &&
-                   (letter != 'i') &&
+            if ( ( (rank != 0u)     &&
+                   (letter != 'd')  &&
+                   (letter != 'i')  &&
                    (letter != 'u') ) ||
                  ( (rank == 3u) &&
                    (letter != 'u') ) )
@@ -1020,12 +1020,12 @@ namespace internal
             ++at;
 
             // the flags
-            while ( (_format[at] == '-') ||
-                    (_format[at] == '+') ||
-                    (_format[at] == ' ') ||
-                    (_format[at] == '#') ||
-                    (_format[at] == '!') ||
-                    (_format[at] == '0') ||
+            while ( (_format[at] == '-')  ||
+                    (_format[at] == '+')  ||
+                    (_format[at] == ' ')  ||
+                    (_format[at] == '#')  ||
+                    (_format[at] == '!')  ||
+                    (_format[at] == '0')  ||
                     (_format[at] == ',') )
             {
                 ++at;

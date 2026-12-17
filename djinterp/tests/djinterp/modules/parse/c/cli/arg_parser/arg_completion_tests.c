@@ -18156,8 +18156,8 @@ d_tests_arg_completion_typed(
         : NULL;
 
     // nothing to bind without the types and a variable
-    if ( (!string)   ||
-         (!type)     ||
+    if ( (!string)  ||
+         (!type)    ||
          (!variable) )
     {
         _run->failed = true;
@@ -18586,8 +18586,8 @@ d_tests_arg_completion_compare(
 )
 {
     char* const expected = d_tests_arg_completion_join(_expected);
-    const bool  held     = ( (expected != NULL)          &&
-                             (_written->failed == 0)     &&
+    const bool  held     = ( (expected != NULL)       &&
+                             (_written->failed == 0)  &&
                              (d_tests_arg_same(_name,
                                                d_arg_buffer_text(_written),
                                                expected)) );

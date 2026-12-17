@@ -101,9 +101,9 @@ tests_compress_gzip_default_header()
                                    back,
                                    header) == status_ok);
     D_CP_CHECK(back == in);
-    D_CP_CHECK( (header.name.empty()) &&
-                (header.mtime == 0u)  &&
-                (header.os == 255)    &&
+    D_CP_CHECK( (header.name.empty())  &&
+                (header.mtime == 0u)   &&
+                (header.os == 255)     &&
                 (!header.name_truncated) );
 
     return true;
@@ -142,9 +142,9 @@ tests_compress_gzip_header_round_trip()
                                  stream,
                                  header) == status_ok);
     D_CP_CHECK( (gzip_byte(stream,
-                           0) == 0x1Fu) &&
+                           0) == 0x1Fu)  &&
                 (gzip_byte(stream,
-                           1) == 0x8Bu) &&
+                           1) == 0x8Bu)  &&
                 ((gzip_byte(stream,
                             3) & 0x08u) != 0u) );
     D_CP_CHECK((gzip_byte(stream,
@@ -167,9 +167,9 @@ tests_compress_gzip_header_round_trip()
                                    back,
                                    read) == status_ok);
     D_CP_CHECK(back == in);
-    D_CP_CHECK( (read.name == name)         &&
-                (read.mtime == 1763500000u) &&
-                (read.os == 3)              &&
+    D_CP_CHECK( (read.name == name)          &&
+                (read.mtime == 1763500000u)  &&
+                (read.os == 3)               &&
                 (!read.name_truncated) );
 
     return true;
@@ -205,8 +205,8 @@ tests_compress_gzip_names()
     D_CP_CHECK(try_decompress_gzip(stream,
                                    back,
                                    read) == status_ok);
-    D_CP_CHECK( (read.name == header.name) &&
-                (!read.name_truncated)     &&
+    D_CP_CHECK( (read.name == header.name)  &&
+                (!read.name_truncated)      &&
                 (back == in) );
 
     header.name.assign(gzip_name_max + 10u,
@@ -218,8 +218,8 @@ tests_compress_gzip_names()
                                    back,
                                    read) == status_ok);
     D_CP_CHECK( (read.name == header.name.substr(0,
-                                                 gzip_name_max)) &&
-                (read.name_truncated)                            &&
+                                                 gzip_name_max))  &&
+                (read.name_truncated)                             &&
                 (back == in) );
 
     header.name = std::string("a\0b",

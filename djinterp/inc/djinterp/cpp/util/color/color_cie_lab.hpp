@@ -125,8 +125,8 @@ struct DCieXyz : dj_color_xyz
         const DCieXyz& _rhs
     )
     {
-        return ( (_lhs.x == _rhs.x) &&
-                 (_lhs.y == _rhs.y) &&
+        return ( (_lhs.x == _rhs.x)  &&
+                 (_lhs.y == _rhs.y)  &&
                  (_lhs.z == _rhs.z) );
     }
 
@@ -240,8 +240,8 @@ struct DCieLab : dj_color_lab
         const DCieLab& _rhs
     )
     {
-        return ( (_lhs.l == _rhs.l) &&
-                 (_lhs.a == _rhs.a) &&
+        return ( (_lhs.l == _rhs.l)  &&
+                 (_lhs.a == _rhs.a)  &&
                  (_lhs.b == _rhs.b) );
     }
 

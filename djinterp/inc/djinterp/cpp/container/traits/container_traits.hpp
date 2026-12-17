@@ -776,9 +776,9 @@ struct is_upper_bounded
 
     static constexpr bool value =
         ( has_valid_size_interval_v<clean_type>  ||
-          is_c_array_v<clean_type>              ||
-          is_std_array_v<clean_type>            ||
-          has_fixed_size_v<clean_type>          ||
+          is_c_array_v<clean_type>               ||
+          is_std_array_v<clean_type>             ||
+          has_fixed_size_v<clean_type>           ||
           has_bounded_capacity_v<clean_type> );
 };
 
@@ -994,8 +994,8 @@ struct is_fundamental_container
     using clean_type = clean_t<Type>;
 
     static constexpr bool value =
-        ( is_c_array_v<clean_type>   ||
-          is_std_array_v<clean_type> ||
+        ( is_c_array_v<clean_type>    ||
+          is_std_array_v<clean_type>  ||
           !is_underlying_container_v<clean_type> );
 };
 

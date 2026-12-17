@@ -62,8 +62,8 @@ d_ssh_internal_host_valid(
 )
 {
     // a name, and not a marker such as @revoked
-    if ( (!_host)             ||
-         (_host[0] == '\0')   ||
+    if ( (!_host)            ||
+         (_host[0] == '\0')  ||
          (_host[0] == '@') )
     {
         return false;
@@ -75,10 +75,10 @@ d_ssh_internal_host_valid(
         const unsigned char c = (unsigned char)_host[length];
 
         // what a pattern would read as its own is no host name
-        if ( (c < 0x21)               ||
-             (c > 0x7E)               ||
+        if ( (c < 0x21)                ||
+             (c > 0x7E)                ||
              (strchr(",*?![]|#",
-                     (int)c) != NULL) ||
+                     (int)c) != NULL)  ||
              (length >= 255) )
         {
             return false;
@@ -299,9 +299,9 @@ d_internal_hashed_match(
                             &hash_size);
 
     // salt and hash both SHA-1's size, or no match
-    if ( (salt_status != D_NET_CODEC_OK)       ||
-         (hash_status != D_NET_CODEC_OK)       ||
-         (salt_size != D_NET_DIGEST_SHA1_SIZE) ||
+    if ( (salt_status != D_NET_CODEC_OK)        ||
+         (hash_status != D_NET_CODEC_OK)        ||
+         (salt_size != D_NET_DIGEST_SHA1_SIZE)  ||
          (hash_size != D_NET_DIGEST_SHA1_SIZE) )
     {
         return false;
@@ -393,8 +393,8 @@ d_internal_token(
         start++;
     }
 
-    if ( (*start == '\0') ||
-         (*start == '\r') ||
+    if ( (*start == '\0')  ||
+         (*start == '\r')  ||
          (*start == '\n') )
     {
         *_cursor = start;
@@ -404,9 +404,9 @@ d_internal_token(
 
     char* end = start;
 
-    while ( (*end != '\0')                &&
-            (!d_net_ascii_is_blank(*end)) &&
-            (*end != '\r')                &&
+    while ( (*end != '\0')                 &&
+            (!d_net_ascii_is_blank(*end))  &&
+            (*end != '\r')                 &&
             (*end != '\n') )
     {
         end++;
@@ -554,14 +554,14 @@ d_internal_scan_line(
 
     // a @cert-authority line vouches for certificates, not for this key, and
     // an unknown marker is not understood well enough to act on
-    if ( (!field)                            ||
-         (!type)                             ||
-         (!encoded)                          ||
+    if ( (!field)                         ||
+         (!type)                          ||
+         (!encoded)                       ||
          ( (marker) &&
            (strcmp(marker,
-                   "@revoked") != 0) )       ||
+                   "@revoked") != 0) )    ||
          (!d_internal_scan_names(_scan,
-                                 field)) ||
+                                 field))  ||
          (!d_internal_scan_key(_scan,
                                type,
                                encoded,
@@ -570,8 +570,8 @@ d_internal_scan_line(
         return;
     }
 
-    const bool same = ( (_scan->key)              &&
-                        (size == _scan->key_size) &&
+    const bool same = ( (_scan->key)               &&
+                        (size == _scan->key_size)  &&
                         (memcmp(_scan->blob,
                                 _scan->key,
                                 size) == 0) );
@@ -631,8 +631,8 @@ d_ssh_internal_scan_file(
         const size_t length = strlen(_scan->line);
 
         // a line too long for the buffer: not a file ssh wrote
-        if ( (length > 0)                          &&
-             (_scan->line[length - 1] != '\n')     &&
+        if ( (length > 0)                       &&
+             (_scan->line[length - 1] != '\n')  &&
              (!feof(file)) )
         {
             status = D_SSH_ERROR_KNOWN_HOSTS;
@@ -909,8 +909,8 @@ d_internal_append_line(
     // look at the last byte, if there is one
     if ( (fseek(file,
                 0,
-                SEEK_END) == 0) &&
-         (ftell(file) > 0)      &&
+                SEEK_END) == 0)  &&
+         (ftell(file) > 0)       &&
          (fseek(file,
                 -1,
                 SEEK_END) == 0) )

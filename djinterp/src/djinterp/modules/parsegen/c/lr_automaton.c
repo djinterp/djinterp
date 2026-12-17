@@ -103,8 +103,8 @@ d_parsegen_lr_internal_closure(
 
         // a terminal, a complete item, or a nonterminal already added adds
         // nothing
-        if ( (next == D_PARSEGEN_LR_NONE)                               ||
-             (next < g->terminals)                                      ||
+        if ( (next == D_PARSEGEN_LR_NONE)  ||
+             (next < g->terminals)         ||
              (_build->stamp[next - g->terminals] == _build->generation) )
         {
             continue;
@@ -619,8 +619,8 @@ d_parsegen_lr_internal_successors(
                                      &_automaton->trans_target);
 
         // the target state, and the transition to it
-        if ( (target == D_PARSEGEN_LR_NONE) ||
-             (!sym)                         ||
+        if ( (target == D_PARSEGEN_LR_NONE)  ||
+             (!sym)                          ||
              (!tgt) )
         {
             return -1;
@@ -669,31 +669,31 @@ d_parsegen_lr_internal_lr0_begin(
                                                                _table->capacity,
                                                                4u);
 
-    if ( (!_table->slots)                                              ||
+    if ( (!_table->slots)                                               ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &_automaton->kernel_index,
                                           4u,
-                                          256u) != 0)                  ||
+                                          256u) != 0)                   ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &_automaton->kernel,
                                           4u,
-                                          1024u) != 0)                 ||
+                                          1024u) != 0)                  ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &_automaton->trans_index,
                                           4u,
-                                          256u) != 0)                  ||
+                                          256u) != 0)                   ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &_automaton->trans_symbol,
                                           4u,
-                                          1024u) != 0)                 ||
+                                          1024u) != 0)                  ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &_automaton->trans_target,
                                           4u,
-                                          1024u) != 0)                 ||
+                                          1024u) != 0)                  ||
          (!d_parsegen_lr_internal_vec_push(_build,
-                                           &_automaton->kernel_index)) ||
+                                           &_automaton->kernel_index))  ||
          (!d_parsegen_lr_internal_vec_push(_build,
-                                           &_automaton->trans_index))  )
+                                           &_automaton->trans_index))   )
     {
         return -1;
     }
@@ -724,15 +724,15 @@ d_parsegen_lr_internal_lr0(
 
     if ( (d_parsegen_lr_internal_lr0_begin(_build,
                                            _automaton,
-                                           &table) != 0)               ||
+                                           &table) != 0)  ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &pairs,
                                           8u,
-                                          256u) != 0)                  ||
+                                          256u) != 0)     ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &group,
                                           4u,
-                                          256u) != 0)                  )
+                                          256u) != 0)     )
     {
         return -1;
     }
@@ -846,12 +846,12 @@ d_parsegen_lr_internal_finish_arrays(
                                                 count,
                                                 4u);
 
-    if ( (!_automaton->accessing)    ||
-         (!_automaton->pred_index)   ||
-         (!_automaton->pred)         ||
-         (!_automaton->accept_state) ||
-         (!_automaton->trans_goto)   ||
-         (!_automaton->goto_trans)   ||
+    if ( (!_automaton->accessing)     ||
+         (!_automaton->pred_index)    ||
+         (!_automaton->pred)          ||
+         (!_automaton->accept_state)  ||
+         (!_automaton->trans_goto)    ||
+         (!_automaton->goto_trans)    ||
          (!_automaton->goto_state) )
     {
         return -1;
@@ -1025,10 +1025,10 @@ d_parsegen_lr_internal_digraph(
     uint32_t        top   = 0u;
     uint32_t        calls = 0u;
 
-    if ( (!mark)  ||
-         (!stack) ||
-         (!frame) ||
-         (!edge)  ||
+    if ( (!mark)   ||
+         (!stack)  ||
+         (!frame)  ||
+         (!edge)   ||
          (!depth) )
     {
         return -1;
@@ -1405,30 +1405,30 @@ d_parsegen_lr_internal_lalr(
                         gotos,
                         (uint32_t)sizeof(struct dj_parsegen_termset));
 
-    if ( (!_lalr->read)                              ||
-         (!_lalr->follow)                            ||
+    if ( (!_lalr->read)                               ||
+         (!_lalr->follow)                             ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &reads,
                                           8u,
-                                          256u))     ||
+                                          256u))      ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &includes,
                                           8u,
-                                          256u))     ||
+                                          256u))      ||
          (d_parsegen_lr_internal_vec_init(
               _build,
               &lookback,
               (uint32_t)sizeof(struct dj_parsegen_lr_lookback),
-              1024u))                                ||
+              1024u))                                 ||
          (d_parsegen_lr_internal_reads(_build,
                                        _automaton,
                                        _lalr,
-                                       &reads) != 0) ||
+                                       &reads) != 0)  ||
          (d_parsegen_lr_internal_csr(_build,
                                      &reads,
                                      gotos,
                                      &index,
-                                     &edges) != 0)   ||
+                                     &edges) != 0)    ||
          (d_parsegen_lr_internal_digraph(_build,
                                          gotos,
                                          index,
@@ -1522,8 +1522,8 @@ d_parsegen_lr_internal_lookahead(
 
     // each entry of the state with the item unites its goto's FOLLOW
     for (;
-         ( (low < _lalr->lookback_count)          &&
-           (_lalr->lookback[low].state == _state) &&
+         ( (low < _lalr->lookback_count)           &&
+           (_lalr->lookback[low].state == _state)  &&
            (_lalr->lookback[low].item == _item) );
          low++)
     {

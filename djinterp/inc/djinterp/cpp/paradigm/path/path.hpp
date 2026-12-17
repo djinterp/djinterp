@@ -912,20 +912,20 @@ path_is_absolute(
     }
 
     // Windows drive letter: C:\ or C:/
-    if ( (_path.size() >= 3)                         &&
+    if ( (_path.size() >= 3)        &&
          ( ( (_path[0] >= 'A') &&
              (_path[0] <= 'Z') ) ||
            ( (_path[0] >= 'a') &&
-             (_path[0] <= 'z') ) )                   &&
-         (_path[1] == ':')                           &&
+             (_path[0] <= 'z') ) )  &&
+         (_path[1] == ':')          &&
          (path_is_separator(_path[2])) )
     {
         return true;
     }
 
     // UNC path: \\server or //server
-    if ( (_path.size() >= 2)           &&
-         (path_is_separator(_path[0])) &&
+    if ( (_path.size() >= 2)            &&
+         (path_is_separator(_path[0]))  &&
          (path_is_separator(_path[1])) )
     {
         return true;

@@ -1492,8 +1492,8 @@ d_internal_arena_grow_in_place(
     struct dj_arena_region* const region = d_internal_arena_current(_arena);
 
     // only the most recent allocation can grow in place
-    if ( (!region)                          ||
-         (_arena->last_ptr != _ptr)         ||
+    if ( (!region)                   ||
+         (_arena->last_ptr != _ptr)  ||
          (_arena->last_size != _old_bytes) )
     {
         return false;
@@ -1506,9 +1506,9 @@ d_internal_arena_grow_in_place(
 
     // it must still end the region's used bytes, and the region have room
     if ( ((dj_mem_size)(offset + _old_bytes + D_MEM_REDZONE_BYTES) !=
-              region->used)                                          ||
+              region->used)                 ||
          (d_mem_add_would_overflow(region->used,
-                                   delta))                           ||
+                                   delta))  ||
          ((dj_mem_size)(region->used + delta) > region->capacity) )
     {
         return false;
@@ -1548,8 +1548,8 @@ d_arena_extend(
 )
 {
     // a NULL argument, or a shrink, is refused
-    if ( (!_arena)                  ||
-         (!_ptr)                    ||
+    if ( (!_arena)  ||
+         (!_ptr)    ||
          (_new_bytes < _old_bytes) )
     {
         return NULL;
@@ -1611,8 +1611,8 @@ d_arena_pop_last(
     struct dj_arena_region* const region = d_internal_arena_current(_arena);
 
     // only the most recent allocation comes back
-    if ( (!region)                      ||
-         (_arena->last_ptr != _ptr)     ||
+    if ( (!region)                   ||
+         (_arena->last_ptr != _ptr)  ||
          (_arena->last_size != _bytes) )
     {
         return false;

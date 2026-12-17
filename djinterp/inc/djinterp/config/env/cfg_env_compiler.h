@@ -36,13 +36,13 @@
         // the section's bit is set
         #define D_CFG_ENV_COMPILER_ENABLED 0
     #elif ( (D_CFG_ENV_CUSTOM > 0) &&                                          \
-            ( (defined(D_ENV_DETECTED_COMPILER_CLANG))       ||                \
-              (defined(D_ENV_DETECTED_COMPILER_APPLE_CLANG)) ||                \
-              (defined(D_ENV_DETECTED_COMPILER_GCC))         ||                \
-              (defined(D_ENV_DETECTED_COMPILER_MSVC))        ||                \
-              (defined(D_ENV_DETECTED_COMPILER_INTEL))       ||                \
-              (defined(D_ENV_DETECTED_COMPILER_BORLAND))     ||                \
-              (defined(D_ENV_DETECTED_COMPILER_UNKNOWN)) ) )
+            ( defined(D_ENV_DETECTED_COMPILER_CLANG)        ||                 \
+              defined(D_ENV_DETECTED_COMPILER_APPLE_CLANG)  ||                 \
+              defined(D_ENV_DETECTED_COMPILER_GCC)          ||                 \
+              defined(D_ENV_DETECTED_COMPILER_MSVC)         ||                 \
+              defined(D_ENV_DETECTED_COMPILER_INTEL)        ||                 \
+              defined(D_ENV_DETECTED_COMPILER_BORLAND)      ||                 \
+              defined(D_ENV_DETECTED_COMPILER_UNKNOWN) ) )
         // a pre-defined result switches the section off
         #define D_CFG_ENV_COMPILER_ENABLED 0
     #else

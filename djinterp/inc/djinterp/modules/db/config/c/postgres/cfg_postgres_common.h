@@ -142,7 +142,7 @@ TABLE OF CONTENTS
 // D_INTERNAL_POSTGRES_SOURCE before its first include; everything else keeps
 // env's default. A value the build gave first wins.
 #if ( (D_CFG_IS_ON(D_CFG_POSTGRES)) &&                                         \
-      (defined(D_INTERNAL_POSTGRES_SOURCE)) )
+      defined(D_INTERNAL_POSTGRES_SOURCE) )
     #ifndef D_CFG_ENV_USING_POSTGRESQL
         #define D_CFG_ENV_USING_POSTGRESQL 1
     #endif  // D_CFG_ENV_USING_POSTGRESQL

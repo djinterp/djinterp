@@ -211,9 +211,9 @@ namespace
                             "a power, generic and C, by squaring: two "
                             "squares and two products by A; the 0th the "
                             "identity in each");
-            D_TESTS_EXPECT( (d_tests_same(sq.trace_fast(), sqr.trace().v)) &&
+            D_TESTS_EXPECT( (d_tests_same(sq.trace_fast(), sqr.trace().v))  &&
                             (d_tests_same(trace_fast(sq),
-                                          sqr.trace_fast().v)) &&
+                                          sqr.trace_fast().v))              &&
                             (d_tests_same(sq.trace(),
                                           d_matrix_trace(sq.data(), 3u))),
                             "trace, generic and C");
@@ -228,8 +228,8 @@ namespace
             const vector<double, 3> mv  = sq.times_fast(v);
             const vector<t_real, 3> mvr = sqr.times(vr);
 
-            D_TESTS_EXPECT( (d_tests_same(mv[0], mvr[0].v)) &&
-                            (d_tests_same(mv[1], mvr[1].v)) &&
+            D_TESTS_EXPECT( (d_tests_same(mv[0], mvr[0].v))  &&
+                            (d_tests_same(mv[1], mvr[1].v))  &&
                             (d_tests_same(mv[2], mvr[2].v)),
                             "a matrix-vector product, generic and C");
         }
@@ -266,8 +266,8 @@ namespace
             D_TESTS_EXPECT(a.plus(a.transposed()).is_symmetric(
                                static_cast<Type>(0)),
                            "A + A^T is symmetric");
-            D_TESTS_EXPECT( (a.power(0) == id) &&
-                            (a.power(1) == a.times(id)) &&
+            D_TESTS_EXPECT( (a.power(0) == id)           &&
+                            (a.power(1) == a.times(id))  &&
                             (a.power(2) == a.times(a.times(id))),
                             "powers");
             D_TESTS_EXPECT(a.times(b).transposed().equals(
@@ -280,9 +280,9 @@ namespace
             const vector<Type, 3> v(a_e[0], a_e[1], a_e[2]);
             const vector<Type, 3> av = a.times(v);
 
-            D_TESTS_EXPECT( (av[0] == a.row(0).dot(v)) &&
-                            (av[1] == a.row(1).dot(v)) &&
-                            (av[2] == a.row(2).dot(v)) &&
+            D_TESTS_EXPECT( (av[0] == a.row(0).dot(v))  &&
+                            (av[1] == a.row(1).dot(v))  &&
+                            (av[2] == a.row(2).dot(v))  &&
                             (a(v) == av),
                             "a matrix-vector product is row dot products");
         }
@@ -294,35 +294,35 @@ namespace
         const matrix<Type, 3, 2> m32(e32);
         const matrix<Type, 2, 2> p = m23.times(m32);
 
-        D_TESTS_EXPECT( (p(0, 0) == static_cast<Type>(58)) &&
-                        (p(0, 1) == static_cast<Type>(64)) &&
-                        (p(1, 0) == static_cast<Type>(139)) &&
+        D_TESTS_EXPECT( (p(0, 0) == static_cast<Type>(58))   &&
+                        (p(0, 1) == static_cast<Type>(64))   &&
+                        (p(1, 0) == static_cast<Type>(139))  &&
                         (p(1, 1) == static_cast<Type>(154)),
                         "a 2x3 by 3x2 product");
-        D_TESTS_EXPECT( (m23.transposed()(2, 1) == static_cast<Type>(6)) &&
-                        (m23.col(2)[1] == static_cast<Type>(6)) &&
+        D_TESTS_EXPECT( (m23.transposed()(2, 1) == static_cast<Type>(6))  &&
+                        (m23.col(2)[1] == static_cast<Type>(6))           &&
                         (m23.row(1)[0] == static_cast<Type>(4)),
                         "rows, columns and the transpose of a 2x3");
-        D_TESTS_EXPECT( (m23 * static_cast<Type>(2) == m23.scaled(2)) &&
-                        (static_cast<Type>(2) * m23 == m23.scaled(2)) &&
-                        (m23 + m23 == m23.scaled(2)) &&
-                        (m23 - m23 == matrix<Type, 2, 3>::zeros()) &&
-                        (-m23 == m23.negated()) &&
-                        (m23 * m32 == p) &&
+        D_TESTS_EXPECT( (m23 * static_cast<Type>(2) == m23.scaled(2))  &&
+                        (static_cast<Type>(2) * m23 == m23.scaled(2))  &&
+                        (m23 + m23 == m23.scaled(2))                   &&
+                        (m23 - m23 == matrix<Type, 2, 3>::zeros())     &&
+                        (-m23 == m23.negated())                        &&
+                        (m23 * m32 == p)                               &&
                         (m23 != m23.with(0, 0, static_cast<Type>(9))),
                         "the operators");
-        D_TESTS_EXPECT( (multiply(m23, m32) == p) &&
-                        (transpose(m23) == m23.transposed()) &&
-                        (add(m23, m23) == m23.scaled(2)) &&
-                        (trace(p) == static_cast<Type>(212)) &&
-                        (d_tests_same(frobenius_norm(p), p.norm())) &&
+        D_TESTS_EXPECT( (multiply(m23, m32) == p)                    &&
+                        (transpose(m23) == m23.transposed())         &&
+                        (add(m23, m23) == m23.scaled(2))             &&
+                        (trace(p) == static_cast<Type>(212))         &&
+                        (d_tests_same(frobenius_norm(p), p.norm()))  &&
                         (approx_equal(p, p)),
                         "the procedural spellings");
         D_TESTS_EXPECT( (djinterp::math::linalg::identity<Type, 2>() ==
-                         matrix<Type, 2, 2>::identity()) &&
+                         matrix<Type, 2, 2>::identity())  &&
                         (matrix<Type, 2, 2>::diagonal(
                              vector<Type, 2>(3, 4))(1, 1) ==
-                         static_cast<Type>(4)) &&
+                         static_cast<Type>(4))            &&
                         (matrix<Type, 2, 3>::filled(static_cast<Type>(1))
                              .norm_squared() == static_cast<Type>(6)),
                         "the factories");
@@ -341,9 +341,9 @@ namespace
         const int            e[4] = { 1, 2, 3, 4 };
         const matrix<int, 2, 2> m(e);
 
-        D_TESTS_EXPECT( (m.power(2)(0, 0) == 7) &&
-                        (m.power(2)(1, 1) == 22) &&
-                        (m.trace() == 5) &&
+        D_TESTS_EXPECT( (m.power(2)(0, 0) == 7)   &&
+                        (m.power(2)(1, 1) == 22)  &&
+                        (m.trace() == 5)          &&
                         (m.transposed()(0, 1) == 3),
                         "an int matrix");
         D_TESTS_EXPECT(m.norm() == 5, "an int norm: through double, truncated");

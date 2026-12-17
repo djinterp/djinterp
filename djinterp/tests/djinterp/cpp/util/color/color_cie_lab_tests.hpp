@@ -147,8 +147,8 @@ ce_xyz_same(
     channel_t      _z
 )
 {
-    return ( (_col.x == _x) &&
-             (_col.y == _y) &&
+    return ( (_col.x == _x)  &&
+             (_col.y == _y)  &&
              (_col.z == _z) );
 }
 
@@ -164,8 +164,8 @@ ce_lab_same(
     channel_t      _b
 )
 {
-    return ( (_col.l == _l) &&
-             (_col.a == _a) &&
+    return ( (_col.l == _l)  &&
+             (_col.a == _a)  &&
              (_col.b == _b) );
 }
 

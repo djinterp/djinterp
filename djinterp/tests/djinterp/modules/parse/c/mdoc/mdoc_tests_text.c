@@ -93,12 +93,12 @@ d_tests_mdoc_text_replaced(void)
     D_TEST_REQUIRE( (run.items[0].code == (uint16_t)D_PARSE_MDOC_DIAG_NUL)  &&
                     (run.items[0].span.line == 1u)                          &&
                     (run.items[0].span.column == 2u) );
-    D_TEST_REQUIRE( (run.items[1].code == (uint16_t)D_PARSE_MDOC_DIAG_UTF8) &&
-                    (run.items[1].span.column == 5u)                        &&
-                    (run.items[2].code == (uint16_t)D_PARSE_MDOC_DIAG_UTF8) &&
+    D_TEST_REQUIRE( (run.items[1].code == (uint16_t)D_PARSE_MDOC_DIAG_UTF8)  &&
+                    (run.items[1].span.column == 5u)                         &&
+                    (run.items[2].code == (uint16_t)D_PARSE_MDOC_DIAG_UTF8)  &&
                     (run.items[2].span.column == 6u) );
-    D_TEST_REQUIRE( (run.items[3].code == (uint16_t)D_PARSE_MDOC_DIAG_UTF8) &&
-                    (run.items[3].span.line == 2u)                          &&
+    D_TEST_REQUIRE( (run.items[3].code == (uint16_t)D_PARSE_MDOC_DIAG_UTF8)  &&
+                    (run.items[3].span.line == 2u)                           &&
                     (run.items[3].span.column == 5u) );
     D_TEST_REQUIRE(run.reader.warnings == 4u);
     d_tests_mdoc_close(&run);

@@ -440,9 +440,9 @@ TABLE OF CONTENTS
     #if ( (D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)) &&                                \
           (D_ENV_SSH_HAS_BCRYPT_H) )
         #define D_ENV_SSH_RANDOM_SOURCE D_ENV_SSH_RANDOM_BCRYPT
-    #elif ( (D_ENV_IS_OS_FLAG_IN_BLOCK(D_ENV_OS_ID, 0x0)) ||                   \
-            (D_ENV_IS_OS_FLAG_IN_BLOCK(D_ENV_OS_ID, 0x4)) ||                   \
-            (D_ENV_IS_OS_FLAG_IN_BLOCK(D_ENV_OS_ID, 0x9)) ||                   \
+    #elif ( (D_ENV_IS_OS_FLAG_IN_BLOCK(D_ENV_OS_ID, 0x0))  ||                  \
+            (D_ENV_IS_OS_FLAG_IN_BLOCK(D_ENV_OS_ID, 0x4))  ||                  \
+            (D_ENV_IS_OS_FLAG_IN_BLOCK(D_ENV_OS_ID, 0x9))  ||                  \
             (D_ENV_IS_OS_FLAG_IN_BLOCK(D_ENV_OS_ID, 0xA)) )
         #define D_ENV_SSH_RANDOM_SOURCE D_ENV_SSH_RANDOM_ARC4RANDOM
     #elif ( (D_ENV_OS_ID == D_ENV_OS_FLAG_LINUX) &&                            \

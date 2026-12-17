@@ -81,9 +81,9 @@ d_internal_tests_test_suite_one_test(
 )
 {
     const bool opened = ( (d_test_suite_module(_suite,
-                                               "outmod")) &&
+                                               "outmod"))   &&
                           (d_test_suite_block(_suite,
-                                              "outblock")) &&
+                                              "outblock"))  &&
                           (d_test_suite_test(_suite,
                                              "outtest")) );
 

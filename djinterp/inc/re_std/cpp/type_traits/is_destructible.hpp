@@ -137,8 +137,8 @@ namespace re_std
         //   function: routes to the four cases per [meta.unary.prop].
         template<typename Type,
                  bool     IsExcluded =
-                     ( is_void<Type>::value           ||
-                       is_function<Type>::value       ||
+                     ( is_void<Type>::value      ||
+                       is_function<Type>::value  ||
                        is_unbounded_array<Type>::value ),
                  bool     IsRef = is_reference<Type>::value>
         struct is_destructible_dispatch;

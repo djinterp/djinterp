@@ -111,9 +111,9 @@ namespace
             const matrix<Type, 2, 2> r2 =
                 djinterp::math::linalg::rotation_2d(a);
 
-            D_TESTS_EXPECT( (d_tests_same(r2(0, 0), c)) &&
-                            (d_tests_same(r2(0, 1), static_cast<Type>(-s))) &&
-                            (d_tests_same(r2(1, 0), s)) &&
+            D_TESTS_EXPECT( (d_tests_same(r2(0, 0), c))                      &&
+                            (d_tests_same(r2(0, 1), static_cast<Type>(-s)))  &&
+                            (d_tests_same(r2(1, 0), s))                      &&
                             (d_tests_same(r2(1, 1), c)),
                             "rotation_2d is the plain cosine and sine");
 
@@ -121,12 +121,12 @@ namespace
             const m3 rx = djinterp::math::linalg::rotation_x(a);
             const m3 ry = djinterp::math::linalg::rotation_y(a);
 
-            D_TESTS_EXPECT( (rz(0, 0) == r2(0, 0)) &&
-                            (rz(1, 0) == r2(1, 0)) &&
+            D_TESTS_EXPECT( (rz(0, 0) == r2(0, 0))  &&
+                            (rz(1, 0) == r2(1, 0))  &&
                             (rz(2, 2) == static_cast<Type>(1)),
                             "rotation_z is rotation_2d in the xy plane");
-            D_TESTS_EXPECT( (rx(1, 2) == -s) &&
-                            (ry(0, 2) == s) &&
+            D_TESTS_EXPECT( (rx(1, 2) == -s)  &&
+                            (ry(0, 2) == s)   &&
                             (ry(2, 0) == -s),
                             "rotation_x and rotation_y's layouts");
 
@@ -191,9 +191,9 @@ namespace
 
         D_TESTS_EXPECT( (djinterp::math::linalg::transform_direction(
                              t, vector<int, 2>(2, 5)) ==
-                         vector<int, 2>(6, 15)) &&
+                         vector<int, 2>(6, 15))              &&
                         (djinterp::math::linalg::to_homogeneous(
-                             vector<int, 2>(7, 8))[2] == 1) &&
+                             vector<int, 2>(7, 8))[2] == 1)  &&
                         (djinterp::math::linalg::translation_2d(4, 5)(1, 2)
                              == 5),
                         "integer transforms");

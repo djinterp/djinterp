@@ -273,21 +273,21 @@ namespace
         if ( (_a.kind == D_MATH_VALUE_BOXED) ||
              (_b.kind == D_MATH_VALUE_BOXED) )
         {
-            return ( (_a.kind == _b.kind) &&
-                     (_a.type == _b.type) &&
-                     (_a.flags == _b.flags) &&
-                     (_a.box != D_NULLPTR) &&
-                     (_b.box != D_NULLPTR) &&
+            return ( (_a.kind == _b.kind)    &&
+                     (_a.type == _b.type)    &&
+                     (_a.flags == _b.flags)  &&
+                     (_a.box != D_NULLPTR)   &&
+                     (_b.box != D_NULLPTR)   &&
                      (d_math_value_cmp(_a, _b) == D_MATH_VALUE_EQUAL) );
         }
 
-        return ( (_a.kind == _b.kind) &&
-                 (_a.flags == _b.flags) &&
-                 (_a.code == _b.code) &&
-                 (_a.exact.num == _b.exact.num) &&
-                 (_a.exact.den == _b.exact.den) &&
-                 (d_tests_same_real(_a.real, _b.real)) &&
-                 (_a.type == _b.type) &&
+        return ( (_a.kind == _b.kind)                   &&
+                 (_a.flags == _b.flags)                 &&
+                 (_a.code == _b.code)                   &&
+                 (_a.exact.num == _b.exact.num)         &&
+                 (_a.exact.den == _b.exact.den)         &&
+                 (d_tests_same_real(_a.real, _b.real))  &&
+                 (_a.type == _b.type)                   &&
                  (_a.box == _b.box) );
     }
 
@@ -703,8 +703,8 @@ namespace
             const dm::value        held  = third;
             dm::inline_value       back;
 
-            D_TESTS_EXPECT( (d_tests_same(held.c_value(), third.c_value())) &&
-                            (held.to(back)) &&
+            D_TESTS_EXPECT( (d_tests_same(held.c_value(), third.c_value()))  &&
+                            (held.to(back))                                  &&
                             (d_tests_same(back.c_value(), third.c_value())),
                             "an inline value as a value, and back",
                             held.c_value(), third.c_value());
@@ -738,12 +738,12 @@ namespace
         const dj_math_value& _x
     )
     {
-        return ( (_made.kind() == _x.kind) &&
-                 (_made.flags() == _x.flags) &&
-                 (_made.rank() == d_math_value_rank(_x)) &&
+        return ( (_made.kind() == _x.kind)                          &&
+                 (_made.flags() == _x.flags)                        &&
+                 (_made.rank() == d_math_value_rank(_x))            &&
                  (std::strcmp(_made.kind_name(),
-                              d_math_value_kind_name(_x)) == 0) &&
-                 (_made.is_number() == d_math_value_is_number(_x)) &&
+                              d_math_value_kind_name(_x)) == 0)     &&
+                 (_made.is_number() == d_math_value_is_number(_x))  &&
                  (_made.is_exact() == d_math_value_is_exact(_x)) );
     }
 
@@ -791,20 +791,20 @@ namespace
         const bool c_b  = (_x.kind == D_MATH_VALUE_BOOLEAN);
         const bool c_e  = (_x.kind == D_MATH_VALUE_ERROR);
 
-        return ( (to_f == c_f) &&
-                 (d_tests_same_real(f, want_f)) &&
-                 (to_d == c_d) &&
-                 (d_tests_same_real(d, want_d)) &&
-                 (to_ld == c_ld) &&
-                 (d_tests_same_real(ld, want_ld)) &&
-                 (to_r == c_r) &&
-                 (r.num == want_r.num) &&
-                 (r.den == want_r.den) &&
-                 (to_n == c_n) &&
-                 (n == (c_n ? want_r.num : -123)) &&
-                 (to_b == c_b) &&
-                 (truth == (c_b ? (_x.code != 0) : false)) &&
-                 (to_e == c_e) &&
+        return ( (to_f == c_f)                              &&
+                 (d_tests_same_real(f, want_f))             &&
+                 (to_d == c_d)                              &&
+                 (d_tests_same_real(d, want_d))             &&
+                 (to_ld == c_ld)                            &&
+                 (d_tests_same_real(ld, want_ld))           &&
+                 (to_r == c_r)                              &&
+                 (r.num == want_r.num)                      &&
+                 (r.den == want_r.den)                      &&
+                 (to_n == c_n)                              &&
+                 (n == (c_n ? want_r.num : -123))           &&
+                 (to_b == c_b)                              &&
+                 (truth == (c_b ? (_x.code != 0) : false))  &&
+                 (to_e == c_e)                              &&
                  (error == (c_e ? static_cast<dj_math_value_error>(_x.code)
                                 : D_MATH_VALUE_ERROR_RANGE)) );
     }
@@ -857,10 +857,10 @@ namespace
             {
                 const dm::inline_value y = d_tests_inline_of(_x);
 
-                D_TESTS_EXPECT( (d_tests_queries(y, _x)) &&
-                                (d_tests_conversions(y, _x)) &&
-                                (d_tests_same((-y).c_value(), neg)) &&
-                                (d_tests_same((+y).c_value(), _x)) &&
+                D_TESTS_EXPECT( (d_tests_queries(y, _x))             &&
+                                (d_tests_conversions(y, _x))         &&
+                                (d_tests_same((-y).c_value(), neg))  &&
+                                (d_tests_same((+y).c_value(), _x))   &&
                                 (d_tests_same(abs(y).c_value(), abs_x)),
                                 "an inline value alone", _x, y.c_value());
             }
@@ -978,13 +978,13 @@ namespace
         dj_math_value_order _order
     )
     {
-        bool ok = ( (_a.compare(_b) == _order) &&
-                    ((_a == _b) == (_order == D_MATH_VALUE_EQUAL)) &&
-                    ((_a != _b) == (_order != D_MATH_VALUE_EQUAL)) &&
-                    ((_a < _b) == (_order == D_MATH_VALUE_LESS)) &&
-                    ((_a > _b) == (_order == D_MATH_VALUE_GREATER)) &&
+        bool ok = ( (_a.compare(_b) == _order)                          &&
+                    ((_a == _b) == (_order == D_MATH_VALUE_EQUAL))      &&
+                    ((_a != _b) == (_order != D_MATH_VALUE_EQUAL))      &&
+                    ((_a < _b) == (_order == D_MATH_VALUE_LESS))        &&
+                    ((_a > _b) == (_order == D_MATH_VALUE_GREATER))     &&
                     ((_a <= _b) == ( (_order == D_MATH_VALUE_LESS) ||
-                                     (_order == D_MATH_VALUE_EQUAL) )) &&
+                                     (_order == D_MATH_VALUE_EQUAL) ))  &&
                     ((_a >= _b) == ( (_order == D_MATH_VALUE_GREATER) ||
                                      (_order == D_MATH_VALUE_EQUAL) )) );
 
@@ -1078,9 +1078,9 @@ namespace
         }
 
         // the operands' boxes held as before, and nothing left
-        D_TESTS_EXPECT( (g_live == live) &&
+        D_TESTS_EXPECT( (g_live == live)                        &&
                         ( (!a_boxed) ||
-                          (d_tests_holders(_a) == a_holders) ) &&
+                          (d_tests_holders(_a) == a_holders) )  &&
                         ( (!b_boxed) ||
                           (d_tests_holders(_b) == b_holders) ),
                         "nothing left held, two", _a, _b);
@@ -1147,15 +1147,15 @@ namespace
         const dj_math_value    three = d_math_value_from_int(3);
 
         // the types
-        D_TESTS_EXPECT( (d_tests_type(iv + 1) == 2) &&
-                        (d_tests_type(1 - iv) == 2) &&
-                        (d_tests_type(iv * 2.5) == 2) &&
-                        (d_tests_type(-iv) == 2) &&
-                        (d_tests_type(abs(iv)) == 2) &&
-                        (d_tests_type(iv + v) == 1) &&
-                        (d_tests_type(v / iv) == 1) &&
-                        (d_tests_type(v - 1) == 1) &&
-                        (d_tests_type(2.0 * v) == 1) &&
+        D_TESTS_EXPECT( (d_tests_type(iv + 1) == 2)    &&
+                        (d_tests_type(1 - iv) == 2)    &&
+                        (d_tests_type(iv * 2.5) == 2)  &&
+                        (d_tests_type(-iv) == 2)       &&
+                        (d_tests_type(abs(iv)) == 2)   &&
+                        (d_tests_type(iv + v) == 1)    &&
+                        (d_tests_type(v / iv) == 1)    &&
+                        (d_tests_type(v - 1) == 1)     &&
+                        (d_tests_type(2.0 * v) == 1)   &&
                         (d_tests_type(abs(v)) == 1),
                         "an inline value with a number stays inline; with a "
                         "value it is a value", v.c_value(), iv.c_value());
@@ -1172,11 +1172,11 @@ namespace
             dj_math_value large = d_math_value_add(
                 d_math_value_from_uint(D_MATH_UMAX_MAX), half);
 
-            D_TESTS_EXPECT( (d_tests_same((v + iv).c_value(), sum)) &&
-                            (d_tests_same((iv + v).c_value(), sum)) &&
-                            (d_tests_same((1 - v).c_value(), diff)) &&
-                            (d_tests_same((2.0 * v).c_value(), prod)) &&
-                            (d_tests_same((iv / 4).c_value(), quot)) &&
+            D_TESTS_EXPECT( (d_tests_same((v + iv).c_value(), sum))    &&
+                            (d_tests_same((iv + v).c_value(), sum))    &&
+                            (d_tests_same((1 - v).c_value(), diff))    &&
+                            (d_tests_same((2.0 * v).c_value(), prod))  &&
+                            (d_tests_same((iv / 4).c_value(), quot))   &&
                             (d_tests_same((D_MATH_UMAX_MAX + v).c_value(),
                                           large)),
                             "mixed results", sum, large);
@@ -1189,19 +1189,19 @@ namespace
         }
 
         // the comparisons
-        D_TESTS_EXPECT( (v < 1) &&
-                        (1 > v) &&
-                        (v == 0.5) &&
-                        (0.5 == v) &&
-                        (v != iv) &&
-                        (iv > v) &&
-                        (iv == 3) &&
-                        (3 <= iv) &&
-                        (!(v == true)) &&
-                        (v != true) &&
-                        (!(dm::value(true) < dm::value(1))) &&
-                        (dm::value(false) < dm::value(true)) &&
-                        (dm::value() == dm::value()) &&
+        D_TESTS_EXPECT( (v < 1)                               &&
+                        (1 > v)                               &&
+                        (v == 0.5)                            &&
+                        (0.5 == v)                            &&
+                        (v != iv)                             &&
+                        (iv > v)                              &&
+                        (iv == 3)                             &&
+                        (3 <= iv)                             &&
+                        (!(v == true))                        &&
+                        (v != true)                           &&
+                        (!(dm::value(true) < dm::value(1)))   &&
+                        (dm::value(false) < dm::value(true))  &&
+                        (dm::value() == dm::value())          &&
                         (!(dm::value(D_MATH_VALUE_ERROR_POLE) ==
                            dm::value(D_MATH_VALUE_ERROR_POLE))),
                         "mixed comparisons", v.c_value(), iv.c_value());
@@ -1250,8 +1250,8 @@ namespace
         {
             const dm::value copy(five);
 
-            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 1, 0)) &&
-                            (d_tests_holders(five.c_value()) == 2u) &&
+            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 1, 0))  &&
+                            (d_tests_holders(five.c_value()) == 2u)   &&
                             (d_tests_identical(copy.c_value(),
                                                five.c_value())),
                             "a copy retains once", copy.c_value(),
@@ -1277,9 +1277,9 @@ namespace
 
             detached = held.detach();
 
-            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 1, 0)) &&
-                            (held.kind() == D_MATH_VALUE_NONE) &&
-                            (d_tests_identical(detached, five.c_value())) &&
+            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 1, 0))       &&
+                            (held.kind() == D_MATH_VALUE_NONE)             &&
+                            (d_tests_identical(detached, five.c_value()))  &&
                             (d_tests_holders(five.c_value()) == 2u),
                             "detach hands the hold over, and leaves none",
                             detached, held.c_value());
@@ -1316,9 +1316,9 @@ namespace
             // a box over an inline value: one retain
             target = five;
 
-            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 1, 0)) &&
+            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 1, 0))  &&
                             (d_tests_identical(target.c_value(),
-                                               five.c_value())) &&
+                                               five.c_value()))       &&
                             (d_tests_holders(five.c_value()) == 2u),
                             "a box assigned over an inline value",
                             target.c_value(), five.c_value());
@@ -1326,10 +1326,10 @@ namespace
             // a box over a box: one retain, one release
             target = seven;
 
-            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 2, 1)) &&
+            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 2, 1))  &&
                             (d_tests_identical(target.c_value(),
-                                               seven.c_value())) &&
-                            (d_tests_holders(five.c_value()) == 1u) &&
+                                               seven.c_value()))      &&
+                            (d_tests_holders(five.c_value()) == 1u)   &&
                             (d_tests_holders(seven.c_value()) == 2u),
                             "a box assigned over a box", target.c_value(),
                             seven.c_value());
@@ -1338,8 +1338,8 @@ namespace
             target = alias;
 
             D_TESTS_EXPECT( (d_tests_identical(target.c_value(),
-                                               seven.c_value())) &&
-                            (d_tests_holders(seven.c_value()) == 2u) &&
+                                               seven.c_value()))      &&
+                            (d_tests_holders(seven.c_value()) == 2u)  &&
                             ( (g_retains - retains) -
                               (g_releases - releases) == 1 ),
                             "a value assigned itself", target.c_value(),
@@ -1350,8 +1350,8 @@ namespace
             releases = g_releases;
             target   = 4;
 
-            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 0, 1)) &&
-                            (target == 4) &&
+            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 0, 1))  &&
+                            (target == 4)                             &&
                             (d_tests_holders(seven.c_value()) == 1u),
                             "an inline value assigned over a box",
                             target.c_value(), seven.c_value());
@@ -1362,11 +1362,11 @@ namespace
             releases = g_releases;
             target += five;
 
-            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 0, 1)) &&
-                            (target == -2) &&
-                            (target.kind() == D_MATH_VALUE_BOXED) &&
-                            (d_tests_holders(target.c_value()) == 1u) &&
-                            (d_tests_holders(seven.c_value()) == 1u) &&
+            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 0, 1))   &&
+                            (target == -2)                             &&
+                            (target.kind() == D_MATH_VALUE_BOXED)      &&
+                            (d_tests_holders(target.c_value()) == 1u)  &&
+                            (d_tests_holders(seven.c_value()) == 1u)   &&
                             (d_tests_holders(five.c_value()) == 1u),
                             "an assignment form over a box",
                             target.c_value(), seven.c_value());
@@ -1389,8 +1389,8 @@ namespace
 
             only = alias;
 
-            D_TESTS_EXPECT( (g_live == live) &&
-                            (d_tests_holders(only.c_value()) == 1u) &&
+            D_TESTS_EXPECT( (g_live == live)                         &&
+                            (d_tests_holders(only.c_value()) == 1u)  &&
                             (only == 9),
                             "the only holder assigned itself", only.c_value(),
                             d_tests_none());
@@ -1426,15 +1426,15 @@ namespace
 
             a.swap(b);
 
-            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 0, 0)) &&
-                            (a == -7) &&
+            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 0, 0))  &&
+                            (a == -7)                                 &&
                             (d_tests_identical(b.c_value(), five.c_value())),
                             "swap, the member", a.c_value(), b.c_value());
 
             swap(a, b);
 
-            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 0, 0)) &&
-                            (b == -7) &&
+            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 0, 0))  &&
+                            (b == -7)                                 &&
                             (d_tests_identical(a.c_value(), five.c_value())),
                             "swap, the free function", a.c_value(),
                             b.c_value());
@@ -1449,10 +1449,10 @@ namespace
 
             dm::value moved(std::move(source));
 
-            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 0, 0)) &&
-                            (source.kind() == D_MATH_VALUE_NONE) &&
+            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 0, 0))  &&
+                            (source.kind() == D_MATH_VALUE_NONE)      &&
                             (d_tests_identical(moved.c_value(),
-                                               five.c_value())) &&
+                                               five.c_value()))       &&
                             (d_tests_holders(five.c_value()) == 2u),
                             "a move, constructing", moved.c_value(),
                             source.c_value());
@@ -1466,11 +1466,11 @@ namespace
             releases = g_releases;
             target   = std::move(moved);
 
-            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 0, 1)) &&
-                            (moved.kind() == D_MATH_VALUE_NONE) &&
+            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 0, 1))  &&
+                            (moved.kind() == D_MATH_VALUE_NONE)       &&
                             (d_tests_identical(target.c_value(),
-                                               five.c_value())) &&
-                            (d_tests_holders(five.c_value()) == 2u) &&
+                                               five.c_value()))       &&
+                            (d_tests_holders(five.c_value()) == 2u)   &&
                             (g_live == live - 1),
                             "a move, assigning", target.c_value(),
                             moved.c_value());
@@ -1480,9 +1480,9 @@ namespace
             releases = g_releases;
             target   = std::move(alias);
 
-            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 0, 0)) &&
+            D_TESTS_EXPECT( (d_tests_calls(retains, releases, 0, 0))  &&
                             (d_tests_identical(target.c_value(),
-                                               five.c_value())) &&
+                                               five.c_value()))       &&
                             (d_tests_holders(five.c_value()) == 2u),
                             "a value moved into itself", target.c_value(),
                             five.c_value());
@@ -1557,12 +1557,12 @@ namespace
             const dm::value sum = five + five;
             const dm::value neg = -five;
 
-            D_TESTS_EXPECT( (d_tests_holders(five.c_value()) == 1u) &&
-                            (g_live == live + 2) &&
-                            (sum.c_value().box != five.c_value().box) &&
-                            (d_tests_holders(sum.c_value()) == 1u) &&
-                            (sum.c_value().type == &g_counted) &&
-                            (sum == 10) &&
+            D_TESTS_EXPECT( (d_tests_holders(five.c_value()) == 1u)    &&
+                            (g_live == live + 2)                       &&
+                            (sum.c_value().box != five.c_value().box)  &&
+                            (d_tests_holders(sum.c_value()) == 1u)     &&
+                            (sum.c_value().type == &g_counted)         &&
+                            (sum == 10)                                &&
                             (neg == -5),
                             "an operation's result, a box of its own",
                             sum.c_value(), neg.c_value());
@@ -1606,11 +1606,11 @@ namespace
 
             g_refuse_next = false;
 
-            D_TESTS_EXPECT( (want.kind == D_MATH_VALUE_ERROR) &&
+            D_TESTS_EXPECT( (want.kind == D_MATH_VALUE_ERROR)              &&
                             (want.code ==
-                             static_cast<int>(D_MATH_VALUE_ERROR_MEMORY)) &&
-                            (d_tests_same(sum.c_value(), want)) &&
-                            (d_tests_same(neg.c_value(), want)) &&
+                             static_cast<int>(D_MATH_VALUE_ERROR_MEMORY))  &&
+                            (d_tests_same(sum.c_value(), want))            &&
+                            (d_tests_same(neg.c_value(), want))            &&
                             (d_tests_identical(copy.c_value(),
                                                big.c_value())),
                             "storage refused: a memory error", sum.c_value(),
@@ -1714,15 +1714,15 @@ static_assert(d_tests_ce_whole() == 2, "to() in a constant expression");
 static_assert( (d_tests_ce_unsigned().kind() == D_MATH_VALUE_LONG_DOUBLE) &&
                (d_tests_ce_unsigned().flags() == D_MATH_VALUE_FLAG_INEXACT),
                "an unsigned past dj_math_imax, G2's flagged long double");
-static_assert( (dm::inline_value(1) < dm::inline_value(1.5)) &&
-               (abs(dm::inline_value(-3)) == 3) &&
+static_assert( (dm::inline_value(1) < dm::inline_value(1.5))                 &&
+               (abs(dm::inline_value(-3)) == 3)                              &&
                ((-dm::inline_value::ratio(1, 2)).compare(0) ==
-                D_MATH_VALUE_LESS) &&
+                D_MATH_VALUE_LESS)                                           &&
                (dm::inline_value(D_MATH_VALUE_ERROR_POLE).compare(1) ==
-                D_MATH_VALUE_UNORDERED) &&
+                D_MATH_VALUE_UNORDERED)                                      &&
                (dm::inline_value(std::numeric_limits<double>::quiet_NaN()) !=
-                dm::inline_value(std::numeric_limits<double>::quiet_NaN())) &&
-               (dm::inline_value(true).rank() == 0) &&
+                dm::inline_value(std::numeric_limits<double>::quiet_NaN()))  &&
+               (dm::inline_value(true).rank() == 0)                          &&
                (dm::inline_value(2.5f).rank() == D_MATH_VALUE_RANK_FLOAT),
                "an inline value's comparisons and queries in a constant "
                "expression");
@@ -1759,10 +1759,10 @@ namespace
         const dj_math_value held   = x.detach();
         dm::inline_value    inlined;
 
-        return ( (held.kind == D_MATH_VALUE_INTEGER) &&
-                 (held.exact.num == 7) &&
-                 (x.kind() == D_MATH_VALUE_NONE) &&
-                 (dm::value(held).to(inlined)) &&
+        return ( (held.kind == D_MATH_VALUE_INTEGER)  &&
+                 (held.exact.num == 7)                &&
+                 (x.kind() == D_MATH_VALUE_NONE)      &&
+                 (dm::value(held).to(inlined))        &&
                  (inlined == 7) );
     }
 }  // namespace
@@ -1771,44 +1771,44 @@ static_assert(d_tests_ce_value() == dm::value::ratio(3, 2),
               "a value's ownership in a constant expression (C++20)");
 static_assert(d_tests_ce_detach(), "detach in a constant expression");
 static_assert( ((dm::value(1) <=> dm::value(2)) ==
-                std::partial_ordering::less) &&
+                std::partial_ordering::less)        &&
                ((dm::value(2.0) <=> dm::value(2)) ==
-                std::partial_ordering::equivalent) &&
+                std::partial_ordering::equivalent)  &&
                ((dm::value(D_MATH_VALUE_ERROR_POLE) <=> dm::value(1)) ==
-                std::partial_ordering::unordered) &&
+                std::partial_ordering::unordered)   &&
                ((dm::inline_value::ratio(1, 3) <=> 0.25) ==
                 std::partial_ordering::greater),
                "<=> as a constant expression");
 #endif
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
-static_assert( (dm::number<dm::value>) &&
-               (dm::number<dm::inline_value>) &&
-               (dm::number<int>) &&
-               (dm::number<double>) &&
-               (dm::number<long double>) &&
-               (!dm::number<bool>) &&
-               (!dm::number<const char*>) &&
+static_assert( (dm::number<dm::value>)         &&
+               (dm::number<dm::inline_value>)  &&
+               (dm::number<int>)               &&
+               (dm::number<double>)            &&
+               (dm::number<long double>)       &&
+               (!dm::number<bool>)             &&
+               (!dm::number<const char*>)      &&
                (!dm::number<void*>),
                "the concept number");
 #endif
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-static_assert( (std::is_nothrow_move_constructible<dm::value>::value) &&
-               (std::is_nothrow_move_assignable<dm::value>::value) &&
+static_assert( (std::is_nothrow_move_constructible<dm::value>::value)  &&
+               (std::is_nothrow_move_assignable<dm::value>::value)     &&
                (std::is_nothrow_copy_constructible<dm::value>::value),
                "a value's moves and copies cannot fail (C++11)");
-static_assert( (!std::is_constructible<dm::value, const char*>::value) &&
-               (!std::is_constructible<dm::value, int*>::value) &&
+static_assert( (!std::is_constructible<dm::value, const char*>::value)  &&
+               (!std::is_constructible<dm::value, int*>::value)         &&
                (!std::is_constructible<dm::inline_value, void*>::value),
                "no pointer converts to a value (C++11)");
 static_assert( (std::is_trivially_destructible<dm::inline_value>::value) &&
                (!std::is_trivially_destructible<dm::value>::value),
                "an inline value holds nothing to give back (C++11)");
-static_assert( (std::is_convertible<int, dm::value>::value) &&
-               (std::is_convertible<dm::inline_value, dm::value>::value) &&
-               (!std::is_convertible<dm::value, dm::inline_value>::value) &&
-               (!std::is_convertible<dj_math_value, dm::value>::value) &&
+static_assert( (std::is_convertible<int, dm::value>::value)                &&
+               (std::is_convertible<dm::inline_value, dm::value>::value)   &&
+               (!std::is_convertible<dm::value, dm::inline_value>::value)  &&
+               (!std::is_convertible<dj_math_value, dm::value>::value)     &&
                (std::is_constructible<dm::value, dj_math_value>::value),
                "the conversions, implicit and explicit (C++11)");
 #endif
@@ -1822,11 +1822,11 @@ namespace
     {
 #if ( D_ENV_LANG_IS_CPP14_OR_HIGHER &&                                        \
       !D_QUAL_CONSTEXPR_IS_STRIPPED )
-        D_TESTS_EXPECT( (d_tests_ce_sum() == dm::inline_value::ratio(1, 2)) &&
-                        (d_tests_ce_assign() == -2) &&
+        D_TESTS_EXPECT( (d_tests_ce_sum() == dm::inline_value::ratio(1, 2))  &&
+                        (d_tests_ce_assign() == -2)                          &&
                         (d_tests_ce_past().flags() ==
-                         D_MATH_VALUE_FLAG_INEXACT) &&
-                        (d_tests_ce_whole() == 2) &&
+                         D_MATH_VALUE_FLAG_INEXACT)                          &&
+                        (d_tests_ce_whole() == 2)                            &&
                         (d_tests_ce_unsigned().flags() ==
                          D_MATH_VALUE_FLAG_INEXACT),
                         "the constant expressions, at run time",
@@ -1861,8 +1861,8 @@ main()
     d_tests_release_operands();
 
     // every box given back, and only the refusals asked for refused
-    D_TESTS_EXPECT( (g_live == 0) &&
-                    (g_made > 0) &&
+    D_TESTS_EXPECT( (g_live == 0)  &&
+                    (g_made > 0)   &&
                     (g_refused == 3),
                     "every box given back", d_tests_none(), d_tests_none());
 

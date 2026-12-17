@@ -65,15 +65,15 @@ void d_tests_db_log_rows(
     {
         const struct dj_msg_code* code = _rows[i].code;
 
-        D_TESTS_DB_LOG_CHECK( (code->number == _rows[i].number)     &&
-                               (code->module == _module)             &&
-                               (code->class_id == _rows[i].class_id) &&
+        D_TESTS_DB_LOG_CHECK( (code->number == _rows[i].number)       &&
+                               (code->module == _module)              &&
+                               (code->class_id == _rows[i].class_id)  &&
                                (code->grade == _rows[i].grade) );
         D_TESTS_DB_LOG_CHECK( (i < _module->count) &&
                                (_module->codes[i] == code) );
 #if D_CFG_LOG_CODES
-        D_TESTS_DB_LOG_CHECK( (code->name != NULL) &&
-                               (code->text != NULL) &&
+        D_TESTS_DB_LOG_CHECK( (code->name != NULL)   &&
+                               (code->text != NULL)  &&
                                (code->facts != NULL) );
 #endif  // D_CFG_LOG_CODES
     }
@@ -403,9 +403,9 @@ void d_tests_db_log_settings(void)
     D_TESTS_DB_LOG_CHECK(result.is_ok);
     scope  = result.is_ok ? result.payload.value : 0u;
 
-    D_TESTS_DB_LOG_CHECK( (strcmp(rows[0].name, "vendor_message") == 0) &&
-                          (rows[0].kind == D_OPTION_ENV_KIND_BOOL) &&
-                          (rows[0].knob != NULL) &&
+    D_TESTS_DB_LOG_CHECK( (strcmp(rows[0].name, "vendor_message") == 0)  &&
+                          (rows[0].kind == D_OPTION_ENV_KIND_BOOL)       &&
+                          (rows[0].knob != NULL)                         &&
                           (strcmp(rows[0].knob,
                                   "D_CFG_DB_LOG_VENDOR_MESSAGE") == 0) );
     D_TESTS_DB_LOG_CHECK(d_option_env_bool(&frame, scope, var) ==

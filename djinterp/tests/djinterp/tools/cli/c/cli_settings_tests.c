@@ -47,8 +47,8 @@
 //   macro: 1 where the suite has its sections: the option core built, and
 // the kit built for testing, which lets go of a run's settings
 // (d_cli_settings_reset).
-#if ( (defined(D_TESTING)) &&                                                  \
-      (D_TESTING == 1)      &&                                                 \
+#if ( defined(D_TESTING)  &&                                                   \
+      (D_TESTING == 1)    &&                                                   \
       (RE_STD_HAS_INT64) )
     #define D_TESTS_CLI_SETTINGS_ON 1
 #else
@@ -162,16 +162,16 @@ d_internal_cli_settings_make(
                                   NULL,
                                   NULL);
 
-    return ( (show != NULL)                                &&
+    return ( (show != NULL)                                 &&
              (d_arg_command_add_option(root,
                                        "--level",
-                                       "a level") != NULL) &&
+                                       "a level") != NULL)  &&
              (d_arg_command_add_option(root,
                                        "-o,--output",
-                                       "a file") != NULL)  &&
+                                       "a file") != NULL)   &&
              (d_arg_command_add_option(show,
                                        "--mode",
-                                       "a mode") != NULL)  &&
+                                       "a mode") != NULL)   &&
              (d_arg_command_add_option(show,
                                        "WORD",
                                        "words") != NULL) );
@@ -219,9 +219,9 @@ d_internal_cli_settings_home(
 
     // the home as the file's for each system, and its folder made
     if ( (!d_tests_cli_setenv("XDG_CONFIG_HOME",
-                              home)) ||
+                              home))  ||
          (!d_tests_cli_setenv("APPDATA",
-                              home)) ||
+                              home))  ||
          (d_dir_create_parents(folder,
                                0755u) != 0) )
     {
@@ -723,14 +723,14 @@ d_internal_cli_settings_make_probe(
     }
 
     return ( (d_internal_cli_settings_make(_program,
-                                           _parser))                        &&
+                                           _parser))                         &&
              (D_OPTION_ENV_VIEW(&dj_internal_tests_cli_settings_probe,
-                                dj_internal_tests_cli_settings_room).is_ok) &&
+                                dj_internal_tests_cli_settings_room).is_ok)  &&
              (d_option_env_set_name(&dj_internal_tests_cli_settings_probe,
-                                    "probe").is_ok)                         &&
+                                    "probe").is_ok)                          &&
              (d_option_env_declare_all(&dj_internal_tests_cli_settings_probe,
                                        dj_internal_tests_cli_settings_secret,
-                                       1u).is_ok)                           &&
+                                       1u).is_ok)                            &&
              (d_option_env_registry_add(
                   registry,
                   &dj_internal_tests_cli_settings_probe).is_ok) );
@@ -999,30 +999,30 @@ d_internal_cli_settings_headers(void)
     bool held = D_TESTS_CLI_CHECK(
                     ( (d_cli_settings_next_header(TEXT,
                                                   0u,
-                                                  &header))  &&
-                      (header.at == 8u)                      &&
-                      (header.end == 15u)                    &&
-                      (header.size == 1u)                    &&
-                      (header.name[0] == 'x')                &&
+                                                  &header))   &&
+                      (header.at == 8u)                       &&
+                      (header.end == 15u)                     &&
+                      (header.size == 1u)                     &&
+                      (header.name[0] == 'x')                 &&
                       (d_cli_settings_next_header(TEXT,
                                                   header.end,
-                                                  &header))  &&
-                      (header.at == 26u)                     &&
-                      (header.size == 1u)                    &&
-                      (header.name[0] == '*')                &&
+                                                  &header))   &&
+                      (header.at == 26u)                      &&
+                      (header.size == 1u)                     &&
+                      (header.name[0] == '*')                 &&
                       (!d_cli_settings_next_header(TEXT,
                                                    header.end,
-                                                   &header)) &&
-                      (header.at == sizeof(TEXT) - 1u)       &&
+                                                   &header))  &&
+                      (header.at == sizeof(TEXT) - 1u)        &&
                       (header.size == 0u) ),
                     "N05",
                     "each header where a statement could begin, and none past");
     held = ( (D_TESTS_CLI_CHECK(
                 ( (d_cli_settings_next_header(WRONG,
                                               0u,
-                                              &header)) &&
-                  (header.at == 0u)                     &&
-                  (header.size == 0u)                   &&
+                                              &header))  &&
+                  (header.at == 0u)                      &&
+                  (header.size == 0u)                    &&
                   (!d_cli_settings_next_header(NULL,
                                                0u,
                                                &header)) ),
@@ -1032,16 +1032,16 @@ d_internal_cli_settings_headers(void)
     held = ( (D_TESTS_CLI_CHECK(
                 ( (d_cli_settings_section_reads("PROG",
                                                 4u,
-                                                "prog"))  &&
+                                                "prog"))   &&
                   (d_cli_settings_section_reads("*",
                                                 1u,
-                                                NULL))    &&
+                                                NULL))     &&
                   (!d_cli_settings_section_reads("prog",
                                                  4u,
-                                                 NULL))   &&
+                                                 NULL))    &&
                   (!d_cli_settings_section_reads("pro",
                                                  3u,
-                                                 "prog")) &&
+                                                 "prog"))  &&
                   (!d_cli_settings_section_reads("other",
                                                  5u,
                                                  "prog")) ),
@@ -1281,13 +1281,13 @@ d_tests_cli_settings_unknown_djin(void)
              (held) );
     held = ( (D_TESTS_CLI_CHECK(( (!d_cli_settings_foreign("net.depth",
                                                            9u,
-                                                           "3")) &&
+                                                           "3"))  &&
                                   (d_cli_settings_foreign("nosuch.depth",
                                                           12u,
-                                                          "3"))  &&
+                                                          "3"))   &&
                                   (!d_cli_settings_foreign("nodot",
                                                            5u,
-                                                           "3")) &&
+                                                           "3"))  &&
                                   (!d_cli_settings_foreign("cli.plugin_search",
                                                            17u,
                                                            "x")) ),
@@ -1300,13 +1300,13 @@ d_tests_cli_settings_unknown_djin(void)
              (held) );
     held = ( (D_TESTS_CLI_CHECK(( (d_cli_settings_foreign("net.depth",
                                                           9u,
-                                                          "3"))  &&
+                                                          "3"))   &&
                                   (d_cli_settings_foreign("nosuch.depth",
                                                           12u,
-                                                          "3"))  &&
+                                                          "3"))   &&
                                   (!d_cli_settings_foreign("nodot",
                                                            5u,
-                                                           "3")) &&
+                                                           "3"))  &&
                                   (!d_cli_settings_foreign("cli.plugin_search",
                                                            17u,
                                                            "x")) ),
@@ -1375,12 +1375,12 @@ d_tests_cli_settings_reads(void)
 
     bool held = D_TESTS_CLI_CHECK(
                     ( (strcmp(d_cli_settings_plugin_search(),
-                              D_CFG_CLI_PLUGIN_SEARCH) == 0)           &&
-                      (d_cli_settings_plugin_path() == NULL)           &&
+                              D_CFG_CLI_PLUGIN_SEARCH) == 0)            &&
+                      (d_cli_settings_plugin_path() == NULL)            &&
                       (d_cli_settings_plugin_strict_version(
-                           (int)D_CLI_PLUGIN_VERSIONS_WARN) == false)  &&
+                           (int)D_CLI_PLUGIN_VERSIONS_WARN) == false)   &&
                       (d_cli_settings_plugin_strict_version(
-                           (int)D_CLI_PLUGIN_VERSIONS_REFUSE) == true) &&
+                           (int)D_CLI_PLUGIN_VERSIONS_REFUSE) == true)  &&
                       (d_cli_settings_plugin_strict_version(
                            (int)D_CLI_PLUGIN_VERSIONS_DEFAULT) ==
                        (D_INTERNAL_CLI_PLUGIN_STRICT_VERSION == 1)) ),
@@ -1398,12 +1398,12 @@ d_tests_cli_settings_reads(void)
     char                  path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
     held = ( (d_internal_cli_settings_home(path,
                                            sizeof(path),
-                                           NULL)) &&
+                                           NULL))  &&
              (d_tests_cli_start(&program,
                                 &parser,
                                 d_internal_cli_settings_make,
                                 &out,
-                                &err))            &&
+                                &err))             &&
              (held) );
     held = ( (D_TESTS_CLI_CHECK(
                 ( (d_cli_program_run(&program,
@@ -1571,9 +1571,9 @@ d_tests_cli_settings_privileged(void)
     d_cli_settings_reset();
     held =
         ( (D_TESTS_CLI_CHECK(
-               ( (d_cli_settings_djin() != NULL)           &&
+               ( (d_cli_settings_djin() != NULL)            &&
                  (!d_cli_settings_privileged(
-                      (int)D_CLI_PLUGIN_PRIVILEGED_TRUST)) &&
+                      (int)D_CLI_PLUGIN_PRIVILEGED_TRUST))  &&
                  (d_cli_settings_closed() ==
                   ( (D_INTERNAL_CLI_PLUGIN_VARIABLE == 0) ||
                     (D_INTERNAL_CLI_PRIVILEGED_REFUSE == 1) )) ),
@@ -1689,18 +1689,18 @@ d_internal_cli_settings_make_hooked(
 
     root->flags |= D_ARG_COMMAND_NON_STANDARD_NAMES;
 
-    return ( (show != NULL)                                         &&
+    return ( (show != NULL)                                          &&
              (d_cli_program_add_plugin(_program,
                                        NULL,
                                        "pre",
-                                       "a plugin command") != NULL) &&
+                                       "a plugin command") != NULL)  &&
              (d_arg_command_add_option(root,
                                        "-o,--output",
-                                       "a file") != NULL)           &&
+                                       "a file") != NULL)            &&
              (d_arg_command_add_option(root,
                                        "-ab",
                                        "a multi-letter short option") !=
-              NULL)                                                 &&
+              NULL)                                                  &&
              (d_arg_command_add_option(show,
                                        "WORD",
                                        "words") != NULL) );
@@ -1861,18 +1861,18 @@ d_internal_cli_settings_hook_plugin(void)
         held = ( (!d_cli_program_parse(&program,
                                        4,
                                        line,
-                                       &exit))                    &&
-                 (pre != NULL)                                    &&
+                                       &exit))                     &&
+                 (pre != NULL)                                     &&
                  (d_arg_command_each_remaining(pre,
                                                false,
                                                d_internal_cli_settings_kept,
-                                               kept) == D_ARG_OK) &&
+                                               kept) == D_ARG_OK)  &&
                  (strcmp(kept,
                          "--x.y=1 --cli.plugin_strict_version=false") ==
-                  0)                                              &&
+                  0)                                               &&
                  (d_cli_settings_plugin_strict_version(
                       (int)D_CLI_PLUGIN_VERSIONS_DEFAULT) ==
-                  (D_INTERNAL_CLI_PLUGIN_STRICT_VERSION == 1))    &&
+                  (D_INTERNAL_CLI_PLUGIN_STRICT_VERSION == 1))     &&
                  (err.length == 0u) );
     }
 
@@ -1959,10 +1959,10 @@ d_internal_cli_settings_hook_own(void)
         held = ( (d_cli_program_parse(&program,
                                       4,
                                       line,
-                                      &exit))                              &&
-                 (exit == D_CLI_EXIT_TROUBLE)                              &&
-                 (dj_internal_tests_cli_settings_counted == 2)             &&
-                 (parser.setting_hook == d_internal_cli_settings_own_hook) &&
+                                      &exit))                               &&
+                 (exit == D_CLI_EXIT_TROUBLE)                               &&
+                 (dj_internal_tests_cli_settings_counted == 2)              &&
+                 (parser.setting_hook == d_internal_cli_settings_own_hook)  &&
                  (d_cli_settings_plugin_strict_version(
                       (int)D_CLI_PLUGIN_VERSIONS_DEFAULT) == false) );
     }

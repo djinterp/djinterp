@@ -561,8 +561,8 @@ TABLE OF CONTENTS
 // D_ENV_IS_OS_MOBILE
 //   macro: 1 for iOS, Android, and Bada; 0 otherwise.
 #define D_ENV_IS_OS_MOBILE(OS_FLAG)                                            \
-    ( ((OS_FLAG) == D_ENV_OS_FLAG_IOS)     ||                                  \
-      ((OS_FLAG) == D_ENV_OS_FLAG_ANDROID) ||                                  \
+    ( ((OS_FLAG) == D_ENV_OS_FLAG_IOS)      ||                                 \
+      ((OS_FLAG) == D_ENV_OS_FLAG_ANDROID)  ||                                 \
       ((OS_FLAG) == D_ENV_OS_FLAG_BADA) )
 
 // 2.2.2
@@ -648,10 +648,10 @@ TABLE OF CONTENTS
 //   macro: 1 when the OS is likely to be POSIX-compliant: the Unix, BSD, and
 // Solaris blocks, macOS, and Android; 0 otherwise.
 #define D_ENV_IS_OS_POSIX_COMPLIANT(OS_FLAG)                                   \
-    ( (D_ENV_IS_OS_FLAG_UNIX(OS_FLAG))          ||                             \
-      (D_ENV_IS_OS_FLAG_IN_BLOCK(OS_FLAG, 0x4)) ||                             \
-      (D_ENV_IS_OS_FLAG_IN_BLOCK(OS_FLAG, 0x5)) ||                             \
-      ((OS_FLAG) == D_ENV_OS_FLAG_MACOS)        ||                             \
+    ( (D_ENV_IS_OS_FLAG_UNIX(OS_FLAG))           ||                            \
+      (D_ENV_IS_OS_FLAG_IN_BLOCK(OS_FLAG, 0x4))  ||                            \
+      (D_ENV_IS_OS_FLAG_IN_BLOCK(OS_FLAG, 0x5))  ||                            \
+      ((OS_FLAG) == D_ENV_OS_FLAG_MACOS)         ||                            \
       ((OS_FLAG) == D_ENV_OS_FLAG_ANDROID) )
 
 // 2.3.2
@@ -659,8 +659,8 @@ TABLE OF CONTENTS
 //   macro: 1 for the Unix (Linux included), Apple, and BSD blocks, the systems
 // expected to provide the traditional POSIX headers and functions; 0 otherwise.
 #define D_ENV_IS_OS_POSIX_LIKE(OS_FLAG)                                        \
-    ( (D_ENV_IS_OS_FLAG_UNIX(OS_FLAG))          ||                             \
-      (D_ENV_IS_OS_FLAG_IN_BLOCK(OS_FLAG, 0x0)) ||                             \
+    ( (D_ENV_IS_OS_FLAG_UNIX(OS_FLAG))           ||                            \
+      (D_ENV_IS_OS_FLAG_IN_BLOCK(OS_FLAG, 0x0))  ||                            \
       (D_ENV_IS_OS_FLAG_IN_BLOCK(OS_FLAG, 0x4)) )
 
 // 2.3.3
@@ -781,9 +781,9 @@ TABLE OF CONTENTS
             //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "Windows (16-bit)"
 
-        #elif ( (defined(__WIN32__))   ||                                      \
-                (defined(__TOS_WIN__)) ||                                      \
-                (defined(__WINDOWS__)) )
+        #elif ( defined(__WIN32__)    ||                                       \
+                defined(__TOS_WIN__)  ||                                       \
+                defined(__WINDOWS__) )
             // D_ENV_OS_ID
             //   constant: the operating system env detected, as a
             // D_ENV_OS_FLAG_* value.
@@ -794,10 +794,10 @@ TABLE OF CONTENTS
 
         // 3.1.1.4
         // MS-DOS
-        #elif ( (defined(MSDOS))     ||                                        \
-                (defined(_MSDOS))    ||                                        \
-                (defined(__MSDOS__)) ||                                        \
-                (defined(__DOS__)) )
+        #elif ( defined(MSDOS)      ||                                         \
+                defined(_MSDOS)     ||                                         \
+                defined(__MSDOS__)  ||                                         \
+                defined(__DOS__) )
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_MSDOS
             // D_ENV_OS_NAME
             //   constant: the operating system's name, as a string.
@@ -837,9 +837,9 @@ TABLE OF CONTENTS
 
         // 3.1.1.7
         // Solaris
-        #elif ( (defined(__sun))  ||                                           \
-                (defined(__SVR4)) ||                                           \
-                (defined(__svr4__)) )
+        #elif ( defined(__sun)   ||                                            \
+                defined(__SVR4)  ||                                            \
+                defined(__svr4__) )
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_SOLARIS
             // D_ENV_OS_NAME
             //   constant: the operating system's name, as a string.
@@ -876,9 +876,9 @@ TABLE OF CONTENTS
 
         // 3.1.1.9
         // Unix variants
-        #elif ( (defined(__unix__)) ||                                         \
-                (defined(__unix))   ||                                         \
-                (defined(unix)) )
+        #elif ( defined(__unix__)  ||                                          \
+                defined(__unix)    ||                                          \
+                defined(unix) )
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_UNIX
             // D_ENV_OS_NAME
             //   constant: the operating system's name, as a string.
@@ -886,8 +886,8 @@ TABLE OF CONTENTS
 
         // 3.1.1.10
         // Legacy and discontinued systems
-        #elif ( (defined(_AIX)) ||                                             \
-                (defined(__TOS_AIX__)) )
+        #elif ( defined(_AIX) ||                                               \
+                defined(__TOS_AIX__) )
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_AIX
             // D_ENV_OS_NAME
             //   constant: the operating system's name, as a string.
@@ -902,8 +902,8 @@ TABLE OF CONTENTS
             //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "HP-UX"
 
-        #elif ( (defined(sgi)) ||                                              \
-                (defined(__sgi)) )
+        #elif ( defined(sgi) ||                                                \
+                defined(__sgi) )
             // D_ENV_OS_ID
             //   constant: the operating system env detected, as a
             // D_ENV_OS_FLAG_* value.
@@ -921,8 +921,8 @@ TABLE OF CONTENTS
             //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "QNX"
 
-        #elif ( (defined(__VMS)) ||                                            \
-                (defined(VMS)) )
+        #elif ( defined(__VMS) ||                                              \
+                defined(VMS) )
             // D_ENV_OS_ID
             //   constant: the operating system env detected, as a
             // D_ENV_OS_FLAG_* value.

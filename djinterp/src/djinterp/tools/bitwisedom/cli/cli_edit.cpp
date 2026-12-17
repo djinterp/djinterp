@@ -227,8 +227,8 @@ run_new(
 
     // a --width that is no width a sheet can have
     if ( (!read_number(_request.width,
-                       width)) ||
-         (width < 1)           ||
+                       width))  ||
+         (width < 1)            ||
          (width > MAX_WIDTH) )
     {
         return _program.usage_error(_command,
@@ -624,9 +624,9 @@ parts_fit(
     }
 
     // a range's own bits give its width
-    if ( (_kind == DDefKind::range) &&
+    if ( (_kind == DDefKind::range)  &&
          (given(_command,
-                "--bits"))          &&
+                "--bits"))           &&
          (given(_command,
                 "--width")) )
     {
@@ -739,8 +739,8 @@ read_range(
     _lsb   = static_cast<int>(low);
     _width = static_cast<int>(high - low + 1);
 
-    return ( (read)     &&
-             (low >= 0) &&
+    return ( (read)      &&
+             (low >= 0)  &&
              (high < MAX_WIDTH) );
 }
 
@@ -774,8 +774,8 @@ define_bit(
     // a --bit that is no bit of the sheet
     if ( (_options.bit != NEXT) &&
          ( (!read_number(_options.bit,
-                         at)) ||
-           (at < 0)           ||
+                         at))  ||
+           (at < 0)            ||
            (at >= _sheet.width) ) )
     {
         return _program.usage_error(_command,
@@ -969,10 +969,10 @@ value_parts(
     const DResolvedRow* range = _resolution.find(_row.field);
 
     // offset binary's bias, where none was given
-    if ( (_row.enc == DEncoding::offset_binary) &&
-         (_row.bias == 0)                       &&
+    if ( (_row.enc == DEncoding::offset_binary)  &&
+         (_row.bias == 0)                        &&
          (!given(_command,
-                 "--bias"))                     &&
+                 "--bias"))                      &&
          (range != nullptr) )
     {
         _row.bias = default_bias(range->span_width);
@@ -1019,9 +1019,9 @@ define_value(
     const DResolvedRow* range = _resolution.find(field);
 
     // the field is not a range, or is the value itself
-    if ( (range == nullptr)                ||
-         (range->kind != DRowKind::symbol) ||
-         (range->def != DDefKind::range)   ||
+    if ( (range == nullptr)                 ||
+         (range->kind != DRowKind::symbol)  ||
+         (range->def != DDefKind::range)    ||
          (field == _row.id) )
     {
         return _program.usage_error(_command,
@@ -1270,8 +1270,8 @@ row_colour(
     DRgba read = 0;
 
     // not #RRGGBB or #RRGGBBAA
-    if ( (_colour.empty())   ||
-         (_colour[0] != '#') ||
+    if ( (_colour.empty())    ||
+         (_colour[0] != '#')  ||
          (!parse_rgba(_colour,
                       read)) )
     {
@@ -1410,8 +1410,8 @@ row_form(
     if ( (given(_command,
                 "--digits")) &&
          ( (!read_number(_options.digits,
-                         digits)) ||
-           (digits < 0)           ||
+                         digits))  ||
+           (digits < 0)            ||
            (digits > 64) ) )
     {
         return _program.usage_error(_command,
@@ -1591,9 +1591,9 @@ keep_trial(
     const DResolvedRow* now   = _tried.named.find(_tried.added);
     const DRow*         made  = find_row(_tried.result,
                                          _tried.added);
-    const bool          span  = ( (now != nullptr)     &&
-                                  (made != nullptr)    &&
-                                  (now->span_lsb >= 0) &&
+    const bool          span  = ( (now != nullptr)      &&
+                                  (made != nullptr)     &&
+                                  (now->span_lsb >= 0)  &&
                                   (made->def != DDefKind::field_value) );
     const std::string   where = span ? ", at " +
                                        runs_text(DWide::run(now->span_lsb,

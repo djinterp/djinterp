@@ -202,8 +202,8 @@ operator==(
     const expr_error& _b
 )
 {
-    return ( (_a.status == _b.status) &&
-             (_a.offset == _b.offset) &&
+    return ( (_a.status == _b.status)  &&
+             (_a.offset == _b.offset)  &&
              (_a.message == _b.message) );
 }
 
@@ -334,8 +334,8 @@ NS_INTERNAL
     struct expr_floating
     {
         static const bool value =
-            ( (std::is_same<Type, float>::value)  ||
-              (std::is_same<Type, double>::value) ||
+            ( (std::is_same<Type, float>::value)   ||
+              (std::is_same<Type, double>::value)  ||
               (std::is_same<Type, long double>::value) );
     };
 

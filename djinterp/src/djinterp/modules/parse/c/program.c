@@ -315,10 +315,10 @@ d_parse_program_patch(
 )
 {
     // reject a missing program and a counter outside the stream
-    if ( (!_program)                            ||
-         (!_program->code)                      ||
-         (_pc < 0)                              ||
-         ((uint32_t)_pc >= _program->count)     )
+    if ( (!_program)                         ||
+         (!_program->code)                   ||
+         (_pc < 0)                           ||
+         ((uint32_t)_pc >= _program->count)  )
     {
         return -1;
     }

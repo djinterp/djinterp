@@ -48,8 +48,8 @@ d_tests_commonmark_samples_prose(void)
         d_tests_commonmark_datum("djinterp.prose.txt");
     const struct dj_tests_commonmark_datum* expected =
         d_tests_commonmark_datum("djinterp.prose.expected");
-    D_TEST_REQUIRE( (page != NULL)                     &&
-                    (expected != NULL)                 &&
+    D_TEST_REQUIRE( (page != NULL)      &&
+                    (expected != NULL)  &&
                     (expected->size < sizeof(want)) );
 
     D_TEST_REQUIRE(d_tests_commonmark_read(&run,
@@ -186,12 +186,12 @@ d_tests_commonmark_samples_refused(void)
         {
             const struct dj_parse_commonmark_event* e = &run.events[k];
 
-            found = ( (e->kind != (uint8_t)D_PARSE_COMMONMARK_EVENT_EXIT) &&
-                      (e->node == (uint8_t)cases[i].node)                 &&
-                      ((e->flags & cases[i].flag) == cases[i].flag)       &&
+            found = ( (e->kind != (uint8_t)D_PARSE_COMMONMARK_EVENT_EXIT)  &&
+                      (e->node == (uint8_t)cases[i].node)                  &&
+                      ((e->flags & cases[i].flag) == cases[i].flag)        &&
                       ( (cases[i].level == 0u) ||
-                        (e->level == cases[i].level) )                    &&
-                      (e->span.line == cases[i].line)                     &&
+                        (e->level == cases[i].level) )                     &&
+                      (e->span.line == cases[i].line)                      &&
                       (e->span.column == cases[i].column) );
         }
 

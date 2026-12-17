@@ -40,8 +40,8 @@
 // _WIN32_WINNT
 //   knob (Windows'): Vista's API at least, for WSAPoll, where nothing asked
 // for more; it precedes every include.
-#if ( (defined(_WIN32)) &&                                                    \
-      (!defined(_WIN32_WINNT)) )
+#if ( defined(_WIN32) &&                                                      \
+      !defined(_WIN32_WINNT) )
     #define _WIN32_WINNT 0x0600
 #endif  // _WIN32
 // WIN32_LEAN_AND_MEAN, NOMINMAX
@@ -897,8 +897,8 @@ bool d_tests_postgres_same_page(
 )
 {
     // the same columns, and as many rows as expected
-    if ( (_page->column_count != _all->column_count) ||
-         (_page->row_count != _count)                ||
+    if ( (_page->column_count != _all->column_count)  ||
+         (_page->row_count != _count)                 ||
          ((_first + _count) > _all->row_count) )
     {
         return false;
@@ -907,8 +907,8 @@ bool d_tests_postgres_same_page(
     for (size_t c = 0u; c < _all->column_count; ++c)
     {
         // a column named or typed otherwise
-        if ( (strcmp(_page->columns[c].name, _all->columns[c].name) != 0) ||
-             (_page->columns[c].type != _all->columns[c].type)            ||
+        if ( (strcmp(_page->columns[c].name, _all->columns[c].name) != 0)  ||
+             (_page->columns[c].type != _all->columns[c].type)             ||
              (strcmp(_page->columns[c].type_name,
                      _all->columns[c].type_name) != 0) )
         {
@@ -1789,8 +1789,8 @@ void d_tests_postgres_connect_failures(void)
                             d_postgres_connect(&options, &db, &reason),
                             D_POSTGRES_SQLSTATE_CANNOT_CONNECT);
     D_TESTS_POSTGRES_CHECK(db == NULL);
-    D_TESTS_POSTGRES_CHECK( (reason) &&
-                            (strlen(reason) > 0u) &&
+    D_TESTS_POSTGRES_CHECK( (reason)               &&
+                            (strlen(reason) > 0u)  &&
                             (reason[strlen(reason) - 1u] != '\n') );
     d_db_free(reason);
     reason = NULL;
@@ -2441,10 +2441,10 @@ bool d_tests_postgres_settled(
     const struct dj_db_pending* _pending
 )
 {
-    return ( (_pending->socket == D_DB_SOCKET_NONE) &&
-             (_pending->events == 0u)               &&
-             (_pending->timeout_ms == 0u)           &&
-             (_pending->deadline == 0.0)            &&
+    return ( (_pending->socket == D_DB_SOCKET_NONE)  &&
+             (_pending->events == 0u)                &&
+             (_pending->timeout_ms == 0u)            &&
+             (_pending->deadline == 0.0)             &&
              (_pending->state == 0u) );
 }
 
@@ -2521,9 +2521,9 @@ void d_tests_postgres_connect_nonblocking(void)
     D_TESTS_POSTGRES_CHECK(pending.socket != D_DB_SOCKET_NONE);
     D_TESTS_POSTGRES_CHECK((pending.events & D_DB_WAIT_WRITE) != 0u);
     D_TESTS_POSTGRES_CHECK( (d_tests_postgres_is_set("PGCONNECT_TIMEOUT")) ||
-                            ( ((pending.events & D_DB_WAIT_TIMEOUT) != 0u) &&
-                              (pending.timeout_ms > 0u)                    &&
-                              (pending.timeout_ms <= 10000u)               &&
+                            ( ((pending.events & D_DB_WAIT_TIMEOUT) != 0u)  &&
+                              (pending.timeout_ms > 0u)                     &&
+                              (pending.timeout_ms <= 10000u)                &&
                               (pending.deadline > 0.0) ) );
 
     // nothing came before the deadline: the same wait again
@@ -2550,8 +2550,8 @@ void d_tests_postgres_connect_nonblocking(void)
     D_TESTS_POSTGRES_CHECK(waits > 0);
     D_TESTS_POSTGRES_CHECK(reason == NULL);
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_settled(&pending));
-    D_TESTS_POSTGRES_CHECK( (db) &&
-                            (PQstatus(db) == CONNECTION_OK) &&
+    D_TESTS_POSTGRES_CHECK( (db)                             &&
+                            (PQstatus(db) == CONNECTION_OK)  &&
                             (d_tests_postgres_digits_from_startup(db)) );
 
     // made already: done at once
@@ -2607,8 +2607,8 @@ void d_tests_postgres_connect_nonblocking(void)
                             &pending,
                             NULL,
                             NULL));
-    D_TESTS_POSTGRES_CHECK( (db) &&
-                            (d_tests_postgres_digits_from_startup(db)) &&
+    D_TESTS_POSTGRES_CHECK( (db)                                        &&
+                            (d_tests_postgres_digits_from_startup(db))  &&
                             (d_tests_postgres_text_is(
                                  db,
                                  "SHOW application_name",
@@ -2652,8 +2652,8 @@ void d_tests_postgres_connect_nonblocking(void)
                             D_POSTGRES_SQLSTATE_CANNOT_CONNECT);
     D_TESTS_POSTGRES_CHECK(db == NULL);
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_settled(&pending));
-    D_TESTS_POSTGRES_CHECK( (reason) &&
-                            (strlen(reason) > 0u) &&
+    D_TESTS_POSTGRES_CHECK( (reason)               &&
+                            (strlen(reason) > 0u)  &&
                             (reason[strlen(reason) - 1u] != '\n') );
     d_db_free(reason);
     reason = NULL;
@@ -2762,9 +2762,9 @@ void d_tests_postgres_connect_timeouts(void)
     address.sin_port        = 0;
 
     // a socket that listens and never answers
-    if ( (mute < 0) ||
-         (bind(mute, (struct sockaddr*)&address, length) != 0) ||
-         (listen(mute, 4) != 0) ||
+    if ( (mute < 0)                                             ||
+         (bind(mute, (struct sockaddr*)&address, length) != 0)  ||
+         (listen(mute, 4) != 0)                                 ||
          (getsockname(mute, (struct sockaddr*)&address, &length) != 0) )
     {
         D_TESTS_POSTGRES_CHECK(!"a listening socket");
@@ -3105,8 +3105,8 @@ void d_tests_postgres_cancels(void)
         }
 
         D_TESTS_POSTGRES_OK(db, result);
-        D_TESTS_POSTGRES_CHECK( (cancel == NULL) &&
-                                (reason == NULL) &&
+        D_TESTS_POSTGRES_CHECK( (cancel == NULL)  &&
+                                (reason == NULL)  &&
                                 (d_tests_postgres_settled(&pending)) );
         d_tests_postgres_canceled(db);
 
@@ -3128,8 +3128,8 @@ void d_tests_postgres_cancels(void)
                                                         &pending,
                                                         &reason),
                                 D_DB_UNSUPPORTED);
-        D_TESTS_POSTGRES_CHECK( (cancel == NULL) &&
-                                (reason == NULL) &&
+        D_TESTS_POSTGRES_CHECK( (cancel == NULL)  &&
+                                (reason == NULL)  &&
                                 (d_tests_postgres_settled(&pending)) );
     }
 
@@ -3721,16 +3721,16 @@ void d_tests_postgres_rows_values(void)
         const struct dj_db_value* const one = &rows.values[0];
         const struct dj_db_value* const two = &rows.values[8];
 
-        D_TESTS_POSTGRES_CHECK( (one[1].type == D_DB_VALUE_INTEGER) &&
-                                (one[1].as.integer == 1)            &&
+        D_TESTS_POSTGRES_CHECK( (one[1].type == D_DB_VALUE_INTEGER)  &&
+                                (one[1].as.integer == 1)             &&
                                 (two[1].as.integer == 0) );
-        D_TESTS_POSTGRES_CHECK( (one[2].type == D_DB_VALUE_INTEGER) &&
-                                (one[2].as.integer == INT64_MIN)    &&
+        D_TESTS_POSTGRES_CHECK( (one[2].type == D_DB_VALUE_INTEGER)  &&
+                                (one[2].as.integer == INT64_MIN)     &&
                                 (two[2].as.integer == INT64_MAX) );
         D_TESTS_POSTGRES_CHECK( (one[3].type == D_DB_VALUE_REAL) &&
                                 (one[3].as.real == 0.30000000000000004) );
-        D_TESTS_POSTGRES_CHECK( (two[3].type == D_DB_VALUE_REAL) &&
-                                (isinf(two[3].as.real))          &&
+        D_TESTS_POSTGRES_CHECK( (two[3].type == D_DB_VALUE_REAL)  &&
+                                (isinf(two[3].as.real))           &&
                                 (two[3].as.real < 0.0) );
         D_TESTS_POSTGRES_CHECK( (one[4].type == D_DB_VALUE_REAL) &&
                                 (one[4].as.real == 0.25) );
@@ -3739,16 +3739,16 @@ void d_tests_postgres_rows_values(void)
         D_TESTS_POSTGRES_CHECK( (one[6].type == D_DB_VALUE_TEXT) &&
                                 (strcmp(one[6].as.text, "it's") == 0) );
         D_TESTS_POSTGRES_CHECK(
-            (one[7].type == D_DB_VALUE_BLOB) &&
-            (one[7].size == 3u)              &&
+            (one[7].type == D_DB_VALUE_BLOB)  &&
+            (one[7].size == 3u)               &&
             (memcmp(one[7].as.blob, "\0\xff\0", 3u) == 0));
         D_TESTS_POSTGRES_CHECK( (two[4].type == D_DB_VALUE_NULL) &&
                                 (two[5].type == D_DB_VALUE_NULL) );
-        D_TESTS_POSTGRES_CHECK( (two[6].type == D_DB_VALUE_TEXT) &&
-                                (two[6].size == 0u)              &&
+        D_TESTS_POSTGRES_CHECK( (two[6].type == D_DB_VALUE_TEXT)  &&
+                                (two[6].size == 0u)               &&
                                 (two[6].as.text[0] == '\0') );
-        D_TESTS_POSTGRES_CHECK( (two[7].type == D_DB_VALUE_BLOB) &&
-                                (two[7].size == 0u)              &&
+        D_TESTS_POSTGRES_CHECK( (two[7].type == D_DB_VALUE_BLOB)  &&
+                                (two[7].size == 0u)               &&
                                 (two[7].as.blob) );
     }
 
@@ -3761,11 +3761,11 @@ void d_tests_postgres_rows_values(void)
                                               "SELECT 'NaN'::float8, "
                                               "'Infinity'::float8, "
                                               "'NaN'::numeric"));
-    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)                      &&
-                            (rows.values[0].type == D_DB_VALUE_REAL)    &&
-                            (isnan(rows.values[0].as.real))             &&
-                            (isinf(rows.values[1].as.real))             &&
-                            (rows.values[2].type == D_DB_VALUE_TEXT)    &&
+    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)                    &&
+                            (rows.values[0].type == D_DB_VALUE_REAL)  &&
+                            (isnan(rows.values[0].as.real))           &&
+                            (isinf(rows.values[1].as.real))           &&
+                            (rows.values[2].type == D_DB_VALUE_TEXT)  &&
                             (strcmp(rows.values[2].as.text, "NaN") == 0) );
     d_db_rows_free(&rows);
     D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "SET bytea_output = escape"));
@@ -3787,10 +3787,10 @@ void d_tests_postgres_rows_values(void)
                                               "SELECT id AS ident, t, 1 + 1 "
                                               "FROM v WHERE id = 1"));
     D_TESTS_POSTGRES_CHECK(
-        (rows.column_count == 3u)                       &&
-        (strcmp(rows.columns[0].name, "ident") == 0)    &&
-        (strcmp(rows.columns[1].name, "t") == 0)        &&
-        (strcmp(rows.columns[2].name, "?column?") == 0) &&
+        (rows.column_count == 3u)                        &&
+        (strcmp(rows.columns[0].name, "ident") == 0)     &&
+        (strcmp(rows.columns[1].name, "t") == 0)         &&
+        (strcmp(rows.columns[2].name, "?column?") == 0)  &&
         (rows.values[2].as.integer == 2));
     d_db_rows_free(&rows);
 
@@ -3800,8 +3800,8 @@ void d_tests_postgres_rows_values(void)
                                               &rows,
                                               "SELECT id, t FROM v "
                                               "WHERE false"));
-    D_TESTS_POSTGRES_CHECK( (rows.column_count == 2u) &&
-                            (rows.row_count == 0u)    &&
+    D_TESTS_POSTGRES_CHECK( (rows.column_count == 2u)  &&
+                            (rows.row_count == 0u)     &&
                             (rows.values == NULL) );
     d_db_rows_free(&rows);
     D_TESTS_POSTGRES_OK(db,
@@ -3809,8 +3809,8 @@ void d_tests_postgres_rows_values(void)
                                               &rows,
                                               "UPDATE v SET t = 'x' "
                                               "WHERE id = 2"));
-    D_TESTS_POSTGRES_CHECK( (rows.column_count == 0u) &&
-                            (rows.row_count == 0u)    &&
+    D_TESTS_POSTGRES_CHECK( (rows.column_count == 0u)  &&
+                            (rows.row_count == 0u)     &&
                             (rows.columns == NULL) );
     D_TESTS_POSTGRES_CHECK(
         d_tests_postgres_text_is(db, "SELECT t FROM v WHERE id = 2", "x"));
@@ -3865,8 +3865,8 @@ void d_tests_postgres_rows_values(void)
                             d_postgres_query_rows(db, &rows,
                                                   "SELECT r, -2.5::float8 "
                                                   "FROM v WHERE id = 1"));
-        D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)           &&
-                                (rows.values[0].as.real == 0.25) &&
+        D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)            &&
+                                (rows.values[0].as.real == 0.25)  &&
                                 (rows.values[1].as.real == -2.5) );
         d_db_rows_free(&rows);
         (void)setlocale(LC_NUMERIC, "C");
@@ -3953,11 +3953,11 @@ void d_tests_postgres_rows_types(void)
                                                    "SELECT NULL::%s AS c",
                                                    expected[i].declared));
 
-        const bool typed = ( (rows.column_count == 1u)                  &&
-                             (rows.row_count == 1u)                     &&
-                             (rows.columns[0].type == expected[i].type) &&
+        const bool typed = ( (rows.column_count == 1u)                   &&
+                             (rows.row_count == 1u)                      &&
+                             (rows.columns[0].type == expected[i].type)  &&
                              (strcmp(rows.columns[0].type_name,
-                                     expected[i].name) == 0)            &&
+                                     expected[i].name) == 0)             &&
                              (rows.values[0].type == D_DB_VALUE_NULL) );
 
         // say which type was misread, beyond the line
@@ -3982,10 +3982,10 @@ void d_tests_postgres_rows_types(void)
     D_TESTS_POSTGRES_OK(db,
                         d_postgres_query_rows(db, &rows,
                                               "SELECT pg_sleep(0)"));
-    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)                         &&
-                            (rows.columns[0].type == D_DB_TYPE_NONE)       &&
-                            (strcmp(rows.columns[0].type_name, "void") == 0) &&
-                            (rows.values[0].type == D_DB_VALUE_TEXT)       &&
+    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)                            &&
+                            (rows.columns[0].type == D_DB_TYPE_NONE)          &&
+                            (strcmp(rows.columns[0].type_name, "void") == 0)  &&
+                            (rows.values[0].type == D_DB_VALUE_TEXT)          &&
                             (rows.values[0].size == 0u) );
     d_db_rows_free(&rows);
 
@@ -4050,9 +4050,9 @@ void d_tests_postgres_rows_params(void)
         (d_db_value_bool(d_db_rows_value(&rows, 0u, 2u), &flag) == 0) &&
         (flag));
     D_TESTS_POSTGRES_CHECK(
-        (d_db_rows_value(&rows, 0u, 3u)) &&
-        (d_db_rows_value(&rows, 0u, 3u)->type == D_DB_VALUE_BLOB) &&
-        (d_db_rows_value(&rows, 0u, 3u)->size == 2u) &&
+        (d_db_rows_value(&rows, 0u, 3u))                           &&
+        (d_db_rows_value(&rows, 0u, 3u)->type == D_DB_VALUE_BLOB)  &&
+        (d_db_rows_value(&rows, 0u, 3u)->size == 2u)               &&
         (memcmp(d_db_rows_value(&rows, 0u, 3u)->as.blob, "\x01\x02", 2u) ==
          0));
     d_db_rows_free(&rows);
@@ -4583,8 +4583,8 @@ void d_tests_postgres_binding(void)
         D_TESTS_POSTGRES_CHECK(v[5].as.integer == 1);
         D_TESTS_POSTGRES_CHECK( (v[6].type == D_DB_VALUE_TEXT) &&
                                 (strcmp(v[6].as.text, "it's") == 0) );
-        D_TESTS_POSTGRES_CHECK( (v[7].type == D_DB_VALUE_BLOB) &&
-                                (v[7].size == 3u)              &&
+        D_TESTS_POSTGRES_CHECK( (v[7].type == D_DB_VALUE_BLOB)  &&
+                                (v[7].size == 3u)               &&
                                 (memcmp(v[7].as.blob, "\0\1\0", 3u) == 0) );
         D_TESTS_POSTGRES_CHECK( (v[9 + 8].type == D_DB_VALUE_REAL) &&
                                 (isnan(v[9 + 8].as.real)) );
@@ -4596,8 +4596,8 @@ void d_tests_postgres_binding(void)
                                 (v[18 + 7].type == D_DB_VALUE_NULL) );
         D_TESTS_POSTGRES_CHECK( (isinf(v[27 + 8].as.real)) &&
                                 (v[27 + 8].as.real < 0.0) );
-        D_TESTS_POSTGRES_CHECK( (v[36 + 1].type == D_DB_VALUE_NULL) &&
-                                (v[36 + 4].type == D_DB_VALUE_NULL) &&
+        D_TESTS_POSTGRES_CHECK( (v[36 + 1].type == D_DB_VALUE_NULL)  &&
+                                (v[36 + 4].type == D_DB_VALUE_NULL)  &&
                                 (v[36 + 8].type == D_DB_VALUE_NULL) );
     }
 
@@ -4736,13 +4736,13 @@ void d_tests_postgres_running(void)
     for (int run = 0; run < 2; ++run)
     {
         D_TESTS_POSTGRES_OK(db, d_postgres_execute_query(select, &rows));
-        D_TESTS_POSTGRES_CHECK( (rows.column_count == 2u)                 &&
-                                (rows.row_count == 2u)                    &&
-                                (rows.values[0].as.integer == 1)          &&
+        D_TESTS_POSTGRES_CHECK( (rows.column_count == 2u)         &&
+                                (rows.row_count == 2u)            &&
+                                (rows.values[0].as.integer == 1)  &&
                                 (strcmp(rows.values[1].as.text,
-                                        "one") == 0)                      &&
+                                        "one") == 0)              &&
                                 (rows.values[3].size ==
-                                 sizeof(longest) - 1u)                    &&
+                                 sizeof(longest) - 1u)            &&
                                 (strcmp(rows.values[3].as.text,
                                         longest) == 0) );
         d_db_rows_free(&rows);
@@ -5056,8 +5056,8 @@ void d_tests_postgres_cursors(void)
 
     // the rows all at once, to hold the pages to
     D_TESTS_POSTGRES_OK(db, d_postgres_execute_query(select, &all));
-    D_TESTS_POSTGRES_CHECK( (all.column_count == 6u) &&
-                            (all.row_count == 5u)    &&
+    D_TESTS_POSTGRES_CHECK( (all.column_count == 6u)  &&
+                            (all.row_count == 5u)     &&
                             (all.values[13].size == 70000u) );
 
     // pages of two: 1 and 2, 3 and 4, then 5 alone, which ends the run
@@ -5153,8 +5153,8 @@ void d_tests_postgres_cursors(void)
     D_TESTS_POSTGRES_RESULT(db, d_postgres_exec(db, "SELECT 1"), busy);
     rows = marker;
     D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(insert, 3u, &rows));
-    D_TESTS_POSTGRES_CHECK( (rows.column_count == 0u) &&
-                            (rows.row_count == 0u)    &&
+    D_TESTS_POSTGRES_CHECK( (rows.column_count == 0u)  &&
+                            (rows.row_count == 0u)     &&
                             (rows.columns == NULL) );
     D_TESTS_POSTGRES_RESULT(db, d_postgres_fetch_rows(insert, 3u, &rows),
                             D_DB_INVALID_ARGUMENT);
@@ -5319,8 +5319,8 @@ void d_tests_postgres_large_objects(void)
     d_tests_postgres_start("postgres_protocol", "large objects");
 
     // nothing more without a server, or memory
-    if ( (!db)    ||
-         (!bytes) ||
+    if ( (!db)     ||
+         (!bytes)  ||
          (!back) )
     {
         D_TESTS_POSTGRES_CHECK( (db != NULL) && (bytes != NULL) &&
@@ -5340,8 +5340,8 @@ void d_tests_postgres_large_objects(void)
 
     FILE* file = d_file_open_stream(in, "wb");
 
-    D_TESTS_POSTGRES_CHECK( (file != NULL) &&
-                            (fwrite(bytes, 1u, size, file) == size) &&
+    D_TESTS_POSTGRES_CHECK( (file != NULL)                           &&
+                            (fwrite(bytes, 1u, size, file) == size)  &&
                             (d_file_close_stream(file) == 0) );
 
     // in and out again, outside a transaction
@@ -5350,9 +5350,9 @@ void d_tests_postgres_large_objects(void)
                             (PQtransactionStatus(db) == PQTRANS_IDLE) );
     D_TESTS_POSTGRES_OK(db, d_postgres_lo_export(db, oid, out));
     file = d_file_open_stream(out, "rb");
-    D_TESTS_POSTGRES_CHECK( (file != NULL) &&
-                            (fread(back, 1u, size, file) == size) &&
-                            (fgetc(file) == EOF) &&
+    D_TESTS_POSTGRES_CHECK( (file != NULL)                         &&
+                            (fread(back, 1u, size, file) == size)  &&
+                            (fgetc(file) == EOF)                   &&
                             (memcmp(bytes, back, size) == 0) );
 
     if (file)
@@ -6303,10 +6303,10 @@ void d_tests_postgres_table_listing(void)
                                 "CREATE SEQUENCE s; CREATE TEMP TABLE tmp "
                                 "(x int)"));
     D_TESTS_POSTGRES_OK(db, d_postgres_list_tables(db, NULL, &names));
-    D_TESTS_POSTGRES_CHECK( (names.count == 3u)                   &&
-                            (strcmp(names.names[0], "B") == 0)    &&
-                            (strcmp(names.names[1], "_c") == 0)   &&
-                            (strcmp(names.names[2], "a") == 0)    &&
+    D_TESTS_POSTGRES_CHECK( (names.count == 3u)                  &&
+                            (strcmp(names.names[0], "B") == 0)   &&
+                            (strcmp(names.names[1], "_c") == 0)  &&
+                            (strcmp(names.names[2], "a") == 0)   &&
                             (names.names[3] == NULL) );
     d_db_name_list_free(&names);
     D_TESTS_POSTGRES_OK(db, d_postgres_list_tables(db, "pg_temp", &names));
@@ -6314,8 +6314,8 @@ void d_tests_postgres_table_listing(void)
                             (strcmp(names.names[0], "tmp") == 0) );
     d_db_name_list_free(&names);
     D_TESTS_POSTGRES_OK(db, d_postgres_list_tables(db, "no_such", &names));
-    D_TESTS_POSTGRES_CHECK( (names.count == 0u) &&
-                            (names.names) &&
+    D_TESTS_POSTGRES_CHECK( (names.count == 0u)  &&
+                            (names.names)        &&
                             (names.names[0] == NULL) );
     d_db_name_list_free(&names);
 
@@ -6567,8 +6567,8 @@ void d_tests_postgres_check_attributes(
 
     D_TESTS_POSTGRES_CHECK( (id) && (id->not_null) && (!id->default_sql) &&
                             (id->primary_key == 1) );
-    D_TESTS_POSTGRES_CHECK( (flag) && (flag->not_null) &&
-                            (flag->default_sql) &&
+    D_TESTS_POSTGRES_CHECK( (flag) && (flag->not_null)  &&
+                            (flag->default_sql)         &&
                             (strcmp(flag->default_sql, "true") == 0) );
     D_TESTS_POSTGRES_CHECK( (name) && (name->not_null) &&
                             (name->primary_key == 0) );
@@ -6892,9 +6892,9 @@ void d_tests_postgres_defaults(void)
         D_TESTS_POSTGRES_OK(db, d_postgres_list_columns(db, NULL, "d",
                                                         &columns));
         D_TESTS_POSTGRES_CHECK(
-            (d_tests_postgres_find_column(&columns, "twice")) &&
-            (!d_tests_postgres_find_column(&columns, "twice")->default_sql) &&
-            (d_tests_postgres_find_column(&columns, "twice")->generated) &&
+            (d_tests_postgres_find_column(&columns, "twice"))                &&
+            (!d_tests_postgres_find_column(&columns, "twice")->default_sql)  &&
+            (d_tests_postgres_find_column(&columns, "twice")->generated)     &&
             (!d_tests_postgres_find_column(&columns, "b")->generated));
         d_db_column_list_free(&columns);
     }
@@ -7167,7 +7167,7 @@ void d_tests_postgres_column_listing(void)
                                 "CREATE VIEW v AS SELECT a, z FROM t; "
                                 "CREATE TABLE empty ()"));
     D_TESTS_POSTGRES_OK(db, d_postgres_list_columns(db, NULL, "t", &columns));
-    D_TESTS_POSTGRES_CHECK( (columns.count == 2u)                         &&
+    D_TESTS_POSTGRES_CHECK( (columns.count == 2u)                        &&
                             (strcmp(columns.columns[0].name, "z") == 0)  &&
                             (strcmp(columns.columns[1].name, "a") == 0)  &&
                             (strcmp(columns.columns[1].type, "text") == 0) );
@@ -7682,10 +7682,10 @@ void d_tests_postgres_triggers(void)
     D_TESTS_POSTGRES_CHECK(d_postgres_has_trigger(db, NULL, "audit", "t"));
     D_TESTS_POSTGRES_CHECK(!d_postgres_has_trigger(db, NULL, "Also", "t"));
     D_TESTS_POSTGRES_OK(db, d_postgres_list_triggers(db, NULL, NULL, &names));
-    D_TESTS_POSTGRES_CHECK( (names.count == 3u) &&
-                            (strcmp(names.names[0], "Also") == 0) &&
+    D_TESTS_POSTGRES_CHECK( (names.count == 3u)                           &&
+                            (strcmp(names.names[0], "Also") == 0)         &&
                             (d_tests_postgres_count_name(&names,
-                                                         "audit") == 2u) &&
+                                                         "audit") == 2u)  &&
                             (d_tests_postgres_sorted(&names)) );
     d_db_name_list_free(&names);
     D_TESTS_POSTGRES_OK(db, d_postgres_list_triggers(db, schema, "t", &names));
@@ -7808,8 +7808,8 @@ void d_tests_postgres_sequences(void)
     D_TESTS_POSTGRES_CHECK(d_postgres_has_sequence(db, schema, "t_id_seq"));
     D_TESTS_POSTGRES_CHECK(!d_postgres_has_sequence(db, NULL, "t"));
     D_TESTS_POSTGRES_OK(db, d_postgres_list_sequences(db, NULL, &names));
-    D_TESTS_POSTGRES_CHECK( (names.count == 2u)                       &&
-                            (strcmp(names.names[0], "s") == 0)        &&
+    D_TESTS_POSTGRES_CHECK( (names.count == 2u)                 &&
+                            (strcmp(names.names[0], "s") == 0)  &&
                             (strcmp(names.names[1], "t_id_seq") == 0) );
     d_db_name_list_free(&names);
     D_TESTS_POSTGRES_RESULT(db, d_postgres_create_sequence(db, NULL, "s", 0u),
@@ -9211,16 +9211,16 @@ void d_tests_postgres_sent_statements(void)
                                 "INSERT INTO t VALUES (1), (2); "
                                 "SELECT 'x' AS s"));
     D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
-    D_TESTS_POSTGRES_CHECK( (rows.column_count == 1u) &&
-                            (strcmp(rows.columns[0].name, "a") == 0) &&
+    D_TESTS_POSTGRES_CHECK( (rows.column_count == 1u)                 &&
+                            (strcmp(rows.columns[0].name, "a") == 0)  &&
                             (changes == 1) );
     d_db_rows_free(&rows);
     D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
     D_TESTS_POSTGRES_CHECK( (rows.column_count == 0u) && (changes == 2) );
     d_db_rows_free(&rows);
     D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, NULL));
-    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u) &&
-                            (d_db_rows_value(&rows, 0u, 0u)) &&
+    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)            &&
+                            (d_db_rows_value(&rows, 0u, 0u))  &&
                             (strcmp(d_db_rows_value(&rows, 0u, 0u)->as.text,
                                     "x") == 0) );
     d_db_rows_free(&rows);
@@ -9237,8 +9237,8 @@ void d_tests_postgres_sent_statements(void)
                             D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
 
     // what has come read, until the result is whole
-    while ( (d_postgres_is_busy(db)) &&
-            (consumed == 0)          &&
+    while ( (d_postgres_is_busy(db))  &&
+            (consumed == 0)           &&
             (waits < 100000000) )
     {
         consumed = d_postgres_consume_input(db);
@@ -9388,8 +9388,8 @@ void d_tests_postgres_chunked_rows(void)
     D_TESTS_POSTGRES_OK(db, d_postgres_set_chunked_rows(db, 1));
     D_TESTS_POSTGRES_CHECK(
         d_tests_postgres_rows_read(db, &total, &last, &count) == 6);
-    D_TESTS_POSTGRES_CHECK( (total == 5u) &&
-                            (last == 0u)  &&
+    D_TESTS_POSTGRES_CHECK( (total == 5u)  &&
+                            (last == 0u)   &&
                             (count == 5) );
 
     // more than one, where libpq has it
@@ -9403,8 +9403,8 @@ void d_tests_postgres_chunked_rows(void)
         D_TESTS_POSTGRES_OK(db, d_postgres_set_chunked_rows(db, 2));
         D_TESTS_POSTGRES_CHECK(
             d_tests_postgres_rows_read(db, &total, &last, &count) == 4);
-        D_TESTS_POSTGRES_CHECK( (total == 5u) &&
-                                (last == 0u)  &&
+        D_TESTS_POSTGRES_CHECK( (total == 5u)  &&
+                                (last == 0u)   &&
                                 (count == 5) );
     }
     else
@@ -9425,8 +9425,8 @@ void d_tests_postgres_chunked_rows(void)
     D_TESTS_POSTGRES_OK(db, d_postgres_set_chunked_rows(db, 1));
     D_TESTS_POSTGRES_CHECK(
         d_tests_postgres_rows_read(db, &total, &last, &count) == 5);
-    D_TESTS_POSTGRES_CHECK( (total == 3u) &&
-                            (last == 0u)  &&
+    D_TESTS_POSTGRES_CHECK( (total == 3u)  &&
+                            (last == 0u)   &&
                             (count == 2) );
 
     // the statements after the first
@@ -9557,8 +9557,8 @@ void d_tests_postgres_pipelines(void)
         // the first batch: rows, a count, a failure, one skipped, the point
         D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
         D_TESTS_POSTGRES_CHECK(
-            (d_db_value_int64(d_db_rows_value(&rows, 0u, 0u), &number) == 0) &&
-            (number == 10) &&
+            (d_db_value_int64(d_db_rows_value(&rows, 0u, 0u), &number) == 0)  &&
+            (number == 10)                                                    &&
             (strcmp(rows.columns[0].name, "a") == 0));
         d_db_rows_free(&rows);
         D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
@@ -9638,8 +9638,8 @@ void d_tests_postgres_pipelines(void)
         D_TESTS_POSTGRES_CHECK(rows.row_count == 1u);
         d_db_rows_free(&rows);
         D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
-        D_TESTS_POSTGRES_CHECK( (rows.row_count == 0u) &&
-                                (rows.column_count == 1u) &&
+        D_TESTS_POSTGRES_CHECK( (rows.row_count == 0u)     &&
+                                (rows.column_count == 1u)  &&
                                 (changes == 2) );
         d_db_rows_free(&rows);
         D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
@@ -9648,8 +9648,8 @@ void d_tests_postgres_pipelines(void)
         D_TESTS_POSTGRES_OK(db, d_postgres_set_chunked_rows(db, 1));
         D_TESTS_POSTGRES_CHECK(
             d_tests_postgres_rows_read(db, &total, &last, &count) == 3);
-        D_TESTS_POSTGRES_CHECK( (total == 2u) &&
-                                (last == 0u)  &&
+        D_TESTS_POSTGRES_CHECK( (total == 2u)  &&
+                                (last == 0u)   &&
                                 (count == 2) );
         D_TESTS_POSTGRES_RESULT(db,
                                 d_postgres_set_chunked_rows(db, 1),
@@ -9670,8 +9670,8 @@ void d_tests_postgres_pipelines(void)
         D_TESTS_POSTGRES_OK(db, d_postgres_send_query(db, "SELECT 43"));
         D_TESTS_POSTGRES_OK(db, d_postgres_pipeline_flush(db));
 
-        while ( (d_postgres_is_busy(db)) &&
-                (consumed == 0)          &&
+        while ( (d_postgres_is_busy(db))  &&
+                (consumed == 0)           &&
                 (waits < 100000000u) )
         {
             consumed = d_postgres_consume_input(db);
@@ -9905,8 +9905,8 @@ void d_tests_postgres_sent_without_blocking(void)
                                 &pending,
                                 &rows,
                                 &changes));
-    D_TESTS_POSTGRES_CHECK( (rows.column_count == 1u) &&
-                            (strcmp(rows.columns[0].name, "a") == 0) &&
+    D_TESTS_POSTGRES_CHECK( (rows.column_count == 1u)                 &&
+                            (strcmp(rows.columns[0].name, "a") == 0)  &&
                             (changes == 1) );
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_settled(&pending));
     d_db_rows_free(&rows);
@@ -9930,8 +9930,8 @@ void d_tests_postgres_sent_without_blocking(void)
                                 &pending,
                                 &rows,
                                 NULL));
-    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u) &&
-                            (d_db_rows_value(&rows, 0u, 0u)) &&
+    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)            &&
+                            (d_db_rows_value(&rows, 0u, 0u))  &&
                             (strcmp(d_db_rows_value(&rows, 0u, 0u)->as.text,
                                     "x") == 0) );
     d_db_rows_free(&rows);
@@ -10078,9 +10078,9 @@ void d_tests_postgres_sent_without_blocking(void)
                                     &rows,
                                     NULL));
         D_TESTS_POSTGRES_CHECK(
-            (rows.row_count == 1u) &&
+            (rows.row_count == 1u)  &&
             (d_db_value_int64(d_db_rows_value(&rows, 0u, 0u), &number) ==
-             0) &&
+             0)                     &&
             (number == expected));
         d_db_rows_free(&rows);
     }
@@ -10094,8 +10094,8 @@ void d_tests_postgres_sent_without_blocking(void)
                                 &pending,
                                 &rows,
                                 &changes));
-    D_TESTS_POSTGRES_CHECK( (rows.row_count == 0u) &&
-                            (rows.column_count == 1u) &&
+    D_TESTS_POSTGRES_CHECK( (rows.row_count == 0u)     &&
+                            (rows.column_count == 1u)  &&
                             (changes == 3) );
     d_db_rows_free(&rows);
     D_TESTS_POSTGRES_RESULT(db, d_tests_postgres_drive_next(
@@ -10473,8 +10473,8 @@ void d_tests_postgres_statements_without_blocking(void)
                                                          add,
                                                          &pending,
                                                          &rows));
-    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u) &&
-                            (d_tests_postgres_first_int(&rows, 0u) == 42) &&
+    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)                         &&
+                            (d_tests_postgres_first_int(&rows, 0u) == 42)  &&
                             (d_tests_postgres_settled(&pending)) );
     d_db_rows_free(&rows);
     D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_query_continue(add,
@@ -10612,9 +10612,9 @@ void d_tests_postgres_statements_without_blocking(void)
                                     &pending,
                                     &rows));
         D_TESTS_POSTGRES_CHECK(
-            (rows.column_count == 2u) &&
-            (strcmp(rows.columns[1].name, "label") == 0) &&
-            (rows.row_count == ((page < 2) ? 2u : 1u)) &&
+            (rows.column_count == 2u)                     &&
+            (strcmp(rows.columns[1].name, "label") == 0)  &&
+            (rows.row_count == ((page < 2) ? 2u : 1u))    &&
             (d_tests_postgres_first_int(&rows, 0u) == (int64_t)(2 * page + 1)));
         d_db_rows_free(&rows);
     }

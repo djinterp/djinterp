@@ -793,8 +793,8 @@ d_tests_arg_argv(
 )
 {
     // validate the parameters
-    if ( (!_run)   ||
-         (!_words) ||
+    if ( (!_run)    ||
+         (!_words)  ||
          (!_argc) )
     {
         return NULL;
@@ -1155,10 +1155,10 @@ d_tests_arg_case_run(
 
     const bool unset = d_tests_arg_case_variables(_case->variables,
                                                   false);
-    const bool held  = ( (made)                          &&
-                         (set)                           &&
-                         (unset)                         &&
-                         (!run.failed)                   &&
+    const bool held  = ( (made)         &&
+                         (set)          &&
+                         (unset)        &&
+                         (!run.failed)  &&
                          (run.transcript.failed == 0) );
 
     (void)d_arg_buffer_append_text(_out,
@@ -1216,8 +1216,8 @@ d_tests_arg_cases(
 
     d_arg_buffer_release(&written);
 
-    return ( (same) &&
-             (ran)  &&
+    return ( (same)  &&
+             (ran)   &&
              (kept) );
 }
 
@@ -1251,8 +1251,8 @@ d_tests_arg_step_run(
     (void)d_arg_buffer_append_text(_out,
                                    d_arg_buffer_text(&run.transcript));
 
-    const bool held = ( (app != NULL)                &&
-                        (!run.failed)                &&
+    const bool held = ( (app != NULL)  &&
+                        (!run.failed)  &&
                         (run.transcript.failed == 0) );
 
     // a case that did not run says so
@@ -1307,8 +1307,8 @@ d_tests_arg_steps(
 
     d_arg_buffer_release(&written);
 
-    return ( (same) &&
-             (ran)  &&
+    return ( (same)  &&
+             (ran)   &&
              (kept) );
 }
 

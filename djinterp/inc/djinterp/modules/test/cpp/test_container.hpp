@@ -216,10 +216,10 @@ private:
 
 public:
     static constexpr bool value =
-        ( has_value_type<clean_type>::value    &&
-          has_begin_end<clean_type>::value     &&
-          has_size_accessor<clean_type>::value &&
-          has_empty_method<clean_type>::value  &&
+        ( has_value_type<clean_type>::value     &&
+          has_begin_end<clean_type>::value      &&
+          has_size_accessor<clean_type>::value  &&
+          has_empty_method<clean_type>::value   &&
           internal::container_element_evaluable<
               clean_type,
               has_value_type<clean_type>::value>::value );

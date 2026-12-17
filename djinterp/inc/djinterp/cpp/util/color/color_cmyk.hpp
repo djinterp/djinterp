@@ -113,9 +113,9 @@ struct DCmyk : dj_color_cmyk
         const DCmyk& _rhs
     )
     {
-        return ( (_lhs.c == _rhs.c) &&
-                 (_lhs.m == _rhs.m) &&
-                 (_lhs.y == _rhs.y) &&
+        return ( (_lhs.c == _rhs.c)  &&
+                 (_lhs.m == _rhs.m)  &&
+                 (_lhs.y == _rhs.y)  &&
                  (_lhs.k == _rhs.k) );
     }
 

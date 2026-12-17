@@ -36,8 +36,8 @@ d_syntax_is_opener(
     int _kind
 )
 {
-    return ( (_kind == D_TOKEN_BRACE_OPEN)   ||
-             (_kind == D_TOKEN_BRACKET_OPEN) ||
+    return ( (_kind == D_TOKEN_BRACE_OPEN)    ||
+             (_kind == D_TOKEN_BRACKET_OPEN)  ||
              (_kind == D_TOKEN_PAREN_OPEN) );
 }
 
@@ -50,8 +50,8 @@ d_syntax_is_closer(
     int _kind
 )
 {
-    return ( (_kind == D_TOKEN_BRACE_CLOSE)   ||
-             (_kind == D_TOKEN_BRACKET_CLOSE) ||
+    return ( (_kind == D_TOKEN_BRACE_CLOSE)    ||
+             (_kind == D_TOKEN_BRACKET_CLOSE)  ||
              (_kind == D_TOKEN_PAREN_CLOSE) );
 }
 
@@ -84,9 +84,9 @@ d_syntax_is_directive_start(
     const struct dj_token* _token
 )
 {
-    return ( (_token)                                            &&
-             (_token->kind == D_TOKEN_HASH)                      &&
-             ((_token->flags & D_TOKEN_FLAG_LINE_START)   != 0u) &&
+    return ( (_token)                                             &&
+             (_token->kind == D_TOKEN_HASH)                       &&
+             ((_token->flags & D_TOKEN_FLAG_LINE_START)   != 0u)  &&
              ((_token->flags & D_TOKEN_FLAG_IN_DIRECTIVE) != 0u) );
 }
 
@@ -142,8 +142,8 @@ d_internal_close_bracket(
     uint32_t partner = _open;
 
     // out through the open groups to one this closer closes
-    while ( (partner != D_SYNTAX_NONE) &&
-            (partner != _directive)    &&
+    while ( (partner != D_SYNTAX_NONE)  &&
+            (partner != _directive)     &&
             (d_syntax_closer_for(_tokens[partner].kind) !=
              _tokens[_at].kind) )
     {

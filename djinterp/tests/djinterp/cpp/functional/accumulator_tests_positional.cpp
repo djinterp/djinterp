@@ -114,9 +114,9 @@ run_positional_tests
 */
 bool run_positional_tests()
 {
-    return ( test_positional_first()       &&
-             test_positional_last()        &&
-             test_positional_nth()         &&
+    return ( test_positional_first()  &&
+             test_positional_last()   &&
+             test_positional_nth()    &&
              test_positional_empty_edges() );
 }
 

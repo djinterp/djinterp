@@ -480,10 +480,10 @@ d_internal_test_suite_fire(
         const struct dj_test_suite_listener* const one = &_suite->listeners[i];
 
         // a quiet run tells only the suite's own
-        if ( (one->fn) &&
-             (one->kind == _kind) &&
+        if ( (one->fn)                        &&
+             (one->kind == _kind)             &&
              ( (one->own) ||
-               (_suite->options.listeners) ) &&
+               (_suite->options.listeners) )  &&
              (D_TEST_VERDICT_CONSUMED(one->fn(one->context,
                                               &payload))) )
         {
@@ -579,8 +579,8 @@ d_internal_test_suite_fire_node(
             const uint64_t now = d_clock_ns();
 
             // a hang: named, and the run ends; nothing else can end it
-            if ( (dog->armed) &&
-                 (now > dog->started_ns) &&
+            if ( (dog->armed)             &&
+                 (now > dog->started_ns)  &&
                  ((now - dog->started_ns) / 1000000u >
                   (uint64_t)dog->limit_ms) )
             {
@@ -929,9 +929,9 @@ d_internal_test_suite_fail_after(
 )
 {
     const size_t open   = _suite->open_test;
-    const bool   passed = ( (_suite->nodes[_index].checks_failed == 0) &&
-                            (_suite->nodes[_index].checks != 0)        &&
-                            (!_suite->nodes[_index].skipped)           &&
+    const bool   passed = ( (_suite->nodes[_index].checks_failed == 0)  &&
+                            (_suite->nodes[_index].checks != 0)         &&
+                            (!_suite->nodes[_index].skipped)            &&
                             (!_suite->nodes[_index].not_run) );
 
     // a test the run did not reach is not failed by a teardown
@@ -978,7 +978,7 @@ d_internal_test_suite_hold_limit(
     // skipped, unlimited, isolated, or within its limit
     if ( (test->skipped)                                                 ||
          (test->limit_ms == 0)                                           ||
-         (_suite->options.timeout_mode == D_TEST_SUITE_TIMEOUT_ISOLATE) ||
+         (_suite->options.timeout_mode == D_TEST_SUITE_TIMEOUT_ISOLATE)  ||
          (test->elapsed_ns <= (uint64_t)test->limit_ms * 1000000u) )
     {
         return;
@@ -1026,8 +1026,8 @@ d_internal_test_suite_close_test(
 
     const size_t               index = _suite->open_test;
     struct dj_test_suite_node* test  = &_suite->nodes[index];
-    const bool                 ran   = ( (!test->guarded) &&
-                                         (!test->not_run) &&
+    const bool                 ran   = ( (!test->guarded)  &&
+                                         (!test->not_run)  &&
                                          (!test->paused) );
 
     test->closed = true;
@@ -1127,10 +1127,10 @@ d_internal_test_suite_close_block(
     const size_t index = _suite->open_block;
 
     // its teardown, when its setup ran and held and a test of it ended
-    if ( (_suite->block_set_up)                               &&
-         (!_suite->block_guard)                               &&
-         (!_suite->module_guard)                              &&
-         (_suite->block_last != D_INTERNAL_TEST_SUITE_NONE)   &&
+    if ( (_suite->block_set_up)                              &&
+         (!_suite->block_guard)                              &&
+         (!_suite->module_guard)                             &&
+         (_suite->block_last != D_INTERNAL_TEST_SUITE_NONE)  &&
          (!d_internal_test_suite_hook(_suite->block_hooks.teardown)) )
     {
         char* const text = d_internal_test_suite_hook_text(
@@ -1250,9 +1250,9 @@ d_internal_test_suite_end(
     {
         const struct dj_test_suite_node* const node = &_suite->nodes[i];
 
-        if ( (node->kind != D_INTERNAL_TEST_SUITE_KIND_TEST) ||
-             (node->skipped) ||
-             (node->not_run) ||
+        if ( (node->kind != D_INTERNAL_TEST_SUITE_KIND_TEST)  ||
+             (node->skipped)                                  ||
+             (node->not_run)                                  ||
              (node->omitted) )
         {
             continue;
@@ -1855,10 +1855,10 @@ d_internal_test_suite_put(
     size_t needed = 0;
 
     // a failed note stays failed; the bytes and a NUL must be representable
-    if ( (_writer->failed) ||
+    if ( (_writer->failed)     ||
          (d_ckd_add(&needed,
                     _writer->length,
-                    _length)) ||
+                    _length))  ||
          (d_ckd_add(&needed,
                     needed,
                     (size_t)1)) )
@@ -2743,9 +2743,9 @@ d_internal_test_suite_mode_built(
     int _mode
 )
 {
-    return ( (_mode == D_TEST_SUITE_TIMEOUT_AFTER)        ||
+    return ( (_mode == D_TEST_SUITE_TIMEOUT_AFTER)  ||
              ( (_mode == D_TEST_SUITE_TIMEOUT_WATCHDOG) &&
-               (D_TEST_SUITE_HAS_WATCHDOG) )               ||
+               (D_TEST_SUITE_HAS_WATCHDOG) )        ||
              ( (_mode == D_TEST_SUITE_TIMEOUT_ISOLATE) &&
                (D_TEST_SUITE_HAS_ISOLATE) ) );
 }
@@ -3032,8 +3032,8 @@ d_internal_test_suite_parse_document_setting(
                                            "text", "wiki", "xml", NULL };
     static const char* const splits[]  = { "whole-run", "per-module", NULL };
 
-    D_STATIC_ASSERT( (D_DOC_FORMAT_COUNT == 7) &&
-                     (D_DOC_FORMAT_PDF == 2) &&
+    D_STATIC_ASSERT( (D_DOC_FORMAT_COUNT == 7)  &&
+                     (D_DOC_FORMAT_PDF == 2)    &&
                      (D_DOC_FORMAT_XML == 6),
                      "--document's words follow enum dj_doc_format");
 
@@ -3204,8 +3204,8 @@ d_test_suite_options_parse(
 )
 {
     // parameter validation
-    if ( (!_options) ||
-         (_argc < 1) ||
+    if ( (!_options)  ||
+         (_argc < 1)  ||
          (!_argv) )
     {
         return 0;
@@ -3476,8 +3476,8 @@ d_test_suite_vnote(
     bool no_memory = false;
 
     // parameter validation; a note needs a node
-    if ( (!_suite)  ||
-         (!_format) ||
+    if ( (!_suite)   ||
+         (!_format)  ||
          (_suite->open_last == D_INTERNAL_TEST_SUITE_NONE) )
     {
         return false;
@@ -4011,10 +4011,10 @@ d_internal_test_suite_selected(
 
     return ( ( (_module) &&
                (strstr(_module,
-                       _filter)) ) ||
+                       _filter)) )  ||
              ( (_block) &&
                (strstr(_block,
-                       _filter)) ) ||
+                       _filter)) )  ||
              ( (_test) &&
                (strstr(_test,
                        _filter)) ) );
@@ -4298,15 +4298,15 @@ d_internal_test_suite_selected(
                                                       &flags[i])) );
         }
 
-        whole = ( (whole) &&
+        whole = ( (whole)                                      &&
                   (d_internal_test_suite_take_text(_suite,
                                                    _at,
                                                    _end,
-                                                   &text)) &&
+                                                   &text))     &&
                   (d_internal_test_suite_take_text(_suite,
                                                    _at,
                                                    _end,
-                                                   &message)) &&
+                                                   &message))  &&
                   (d_internal_test_suite_take_text(_suite,
                                                    _at,
                                                    _end,
@@ -4712,8 +4712,8 @@ d_internal_test_suite_run_case(
 
     // a test the run did not reach, a paused one, and one a failed hook
     // guards, run nothing
-    if ( (test->not_run) ||
-         (test->paused)  ||
+    if ( (test->not_run)  ||
+         (test->paused)   ||
          (test->guarded) )
     {
         d_internal_test_suite_close_test(_suite);
@@ -4773,8 +4773,8 @@ d_internal_test_suite_run_case(
                                     NULL,
                                     0);
     }
-    else if ( (returned)               &&
-              (test->checks == checks) &&
+    else if ( (returned)                &&
+              (test->checks == checks)  &&
               (!test->skipped) )
     {
         d_internal_test_suite_count(_suite,
@@ -4860,8 +4860,8 @@ d_test_suite_add_module(
             // the row's own limit, for the test it opens
             _suite->row_limit = test->timeout_ms;
 
-            const bool test_open = ( (module_open) &&
-                                     (block_open)  &&
+            const bool test_open = ( (module_open)  &&
+                                     (block_open)   &&
                                      (d_internal_test_suite_open(
                                           _suite,
                                           D_INTERNAL_TEST_SUITE_KIND_TEST,
@@ -5407,8 +5407,8 @@ d_internal_test_suite_print_node(
 
     const char* const word   = d_internal_test_suite_verdict(node);
     const bool        listed =
-        ( (_suite->options.show != D_TEST_SUITE_SHOW_FAILURES) ||
-          (word[0] == 'F') ||
+        ( (_suite->options.show != D_TEST_SUITE_SHOW_FAILURES)  ||
+          (word[0] == 'F')                                      ||
           (word[0] == 'S') );
 
     *_notes = ( (listed) &&
@@ -6045,8 +6045,8 @@ d_internal_test_suite_report(
     {
         code = D_TEST_SUITE_EXIT_ERROR;
     }
-    else if ( (_summary->tests_failed != 0)  ||
-              (_summary->tests_not_run != 0) ||
+    else if ( (_summary->tests_failed != 0)   ||
+              (_summary->tests_not_run != 0)  ||
               (_summary->tests == 0) )
     {
         code = D_TEST_SUITE_EXIT_FAILED;
@@ -6237,9 +6237,9 @@ d_test_suite_on(
 {
 #if D_INTERNAL_TEST_SUITE_LISTENERS
     // parameter validation; a kind of the alphabet
-    if ( (!_suite) ||
-         (!_fn)    ||
-         (_kind < 0) ||
+    if ( (!_suite)    ||
+         (!_fn)       ||
+         (_kind < 0)  ||
          (_kind >= (int)D_TEST_EVENT_KIND_COUNT) )
     {
         return 0;
@@ -6290,10 +6290,10 @@ d_test_suite_off(
 )
 {
     // parameter validation
-    if ( (!_suite)            ||
-         (!_suite->listeners) ||
-         (_handle == 0)       ||
-         (_handle > D_INTERNAL_TEST_SUITE_LISTENERS_MAX) ||
+    if ( (!_suite)                                        ||
+         (!_suite->listeners)                             ||
+         (_handle == 0)                                   ||
+         (_handle > D_INTERNAL_TEST_SUITE_LISTENERS_MAX)  ||
          (!_suite->listeners[_handle - 1].fn) )
     {
         return false;
@@ -6630,9 +6630,9 @@ d_internal_test_suite_junit_text(
             {
                 const unsigned char u = (unsigned char)*c;
 
-                fputc( ( (u < 0x20u) &&
-                         (u != '\t') &&
-                         (u != '\n') &&
+                fputc( ( (u < 0x20u)  &&
+                         (u != '\t')  &&
+                         (u != '\n')  &&
                          (u != '\r') ) ? '?' : *c,
                        _file);
                 break;
@@ -6772,8 +6772,8 @@ d_internal_test_suite_junit_write(
         while ( (last < _junit->count) &&
                 ( ( (!module) &&
                     (!_junit->cases[last].module) ) ||
-                  ( (module) &&
-                    (_junit->cases[last].module) &&
+                  ( (module)                      &&
+                    (_junit->cases[last].module)  &&
                     (strcmp(module,
                             _junit->cases[last].module) == 0) ) ) )
         {
@@ -7031,8 +7031,8 @@ d_test_suite_report_junit(
 )
 {
     // parameter validation; one report a suite
-    if ( (!_suite) ||
-         (!_path)  ||
+    if ( (!_suite)  ||
+         (!_path)   ||
          (_suite->junit) )
     {
         return false;
@@ -7062,8 +7062,8 @@ d_test_suite_report_junit(
     };
 
     // all three, or none
-    if ( (on[0] == 0) ||
-         (on[1] == 0) ||
+    if ( (on[0] == 0)  ||
+         (on[1] == 0)  ||
          (on[2] == 0) )
     {
         for (size_t i = 0; i < 3; i++)
@@ -8532,11 +8532,11 @@ d_test_suite_check_text_at(
 
     // the update mode: an expected file that differs, or is missing, is
     // rewritten with what the test produced, and the check fails to say so
-    if ( (!same)                                            &&
-         (got.state == D_INTERNAL_TEST_SUITE_TEXT_OK)       &&
-         (!_expected.text)                                  &&
-         (_expected.path)                                   &&
-         (want.state != D_INTERNAL_TEST_SUITE_TEXT_NO_MEMORY) &&
+    if ( (!same)                                               &&
+         (got.state == D_INTERNAL_TEST_SUITE_TEXT_OK)          &&
+         (!_expected.text)                                     &&
+         (_expected.path)                                      &&
+         (want.state != D_INTERNAL_TEST_SUITE_TEXT_NO_MEMORY)  &&
          (d_test_suite_updating(suite)) )
     {
         const int error = d_internal_test_suite_write_file(_expected.path,
@@ -8575,8 +8575,8 @@ d_test_suite_check_text_at(
 
     // a file or a note that memory could not hold is the suite's error
     if ( (suite) &&
-         ( (got.state == D_INTERNAL_TEST_SUITE_TEXT_NO_MEMORY)  ||
-           (want.state == D_INTERNAL_TEST_SUITE_TEXT_NO_MEMORY) ||
+         ( (got.state == D_INTERNAL_TEST_SUITE_TEXT_NO_MEMORY)   ||
+           (want.state == D_INTERNAL_TEST_SUITE_TEXT_NO_MEMORY)  ||
            (note.failed) ) )
     {
         suite->error = true;
@@ -8590,8 +8590,8 @@ d_test_suite_check_text_at(
                                                     _line);
 
     // the note: beneath the check, or after its line on stderr
-    if ( (!same)        &&
-         (note.text)    &&
+    if ( (!same)      &&
+         (note.text)  &&
          (!note.failed) )
     {
         d_internal_test_suite_place_note(suite,
@@ -9063,9 +9063,9 @@ d_internal_test_suite_utf8(
     }
 
     // overlong, a surrogate, or past Unicode
-    if ( (code < least) ||
+    if ( (code < least)         ||
          ( (code >= 0xD800u) &&
-           (code <= 0xDFFFu) ) ||
+           (code <= 0xDFFFu) )  ||
          (code > 0x10FFFFu) )
     {
         return 0;
@@ -9195,7 +9195,7 @@ d_test_suite_color_on(
         struct dj_ostream_info info = {0};
 
         return ( (d_ostream_query(_ostream,
-                                  &info) != 0) &&
+                                  &info) != 0)  &&
                  (info.is_terminal != 0)        &&
                  (info.has_vt != 0) );
     }

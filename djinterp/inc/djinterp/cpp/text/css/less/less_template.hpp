@@ -489,8 +489,8 @@ public:
         const std::size_t       open  = sel.find('(',
                                                  after);
         const std::size_t       close = sel.rfind(')');
-        if ( (open == DLessString::npos)  ||
-             (close == DLessString::npos) ||
+        if ( (open == DLessString::npos)   ||
+             (close == DLessString::npos)  ||
              (close <= open + 1) )
         {
             return sel.substr(after);
@@ -871,10 +871,10 @@ NS_INTERNAL
 
         const bool at = ::djinterp::css::is_at_rule_kind(_node.rule_kind);
 
-        if ( (_node.rule_kind != K::comment)           &&
-             (_node.rule_kind != K::declaration_block) &&
-             (_node.rule_kind != K::style_rule)        &&
-             (_node.rule_kind != K::keyframe_rule)     &&
+        if ( (_node.rule_kind != K::comment)            &&
+             (_node.rule_kind != K::declaration_block)  &&
+             (_node.rule_kind != K::style_rule)         &&
+             (_node.rule_kind != K::keyframe_rule)      &&
              (!at) )
         {
             return;

@@ -76,9 +76,9 @@ bool tests_is_alternative_cvref_decays()
     const bool as_volatile   = ::djinterp::is_alternative< volatile opt<int> >::value;
     const bool str_const_ref = ::djinterp::is_alternative< const opt<std::string>& >::value;
 
-    return ( as_const_ref  &&
-             as_rvalue_ref &&
-             as_volatile   &&
+    return ( as_const_ref   &&
+             as_rvalue_ref  &&
+             as_volatile    &&
              str_const_ref );
 }
 
@@ -97,9 +97,9 @@ bool tests_protocol_orthogonality()
     const bool bag_is_fold  = ::djinterp::is_foldable< bag<int> >::value;      // true
     const bool bag_not_alt  = ::djinterp::is_alternative< bag<int> >::value;   // false
 
-    return ( opt_is_alt      &&
-             (!opt_not_fold) &&
-             bag_is_fold     &&
+    return ( opt_is_alt       &&
+             (!opt_not_fold)  &&
+             bag_is_fold      &&
              (!bag_not_alt) );
 }
 
@@ -156,9 +156,9 @@ bool tests_value_type_present_absent()
     const bool absent_string = has_alt_value_type< std::string >::value;
     const bool absent_bag    = has_alt_value_type< bag<int> >::value;   // foldable, not alt
 
-    return ( present_opt      &&
-             (!absent_int)    &&
-             (!absent_string) &&
+    return ( present_opt       &&
+             (!absent_int)     &&
+             (!absent_string)  &&
              (!absent_bag) );
 }
 
@@ -189,9 +189,9 @@ bool tests_alt_traits_markers()
     const opt<int> c = ::djinterp::alternative_traits< opt<int> >::choice(
         opt<int>(1), opt<int>(2));
 
-    return ( specialized      &&
-             value_is_int     &&
-             (!e.m_engaged)      &&
+    return ( specialized     &&
+             value_is_int    &&
+             (!e.m_engaged)  &&
              (c == opt<int>(1)) );
 }
 

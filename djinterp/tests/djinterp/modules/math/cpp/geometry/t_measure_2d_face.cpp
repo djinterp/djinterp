@@ -92,9 +92,9 @@ namespace
 
         // (near: 2 pi r and pi r r round where 6 pi and 9 pi round once)
         D_TESTS_EXPECT( (d_tests_near(dm::perimeter(c), 6 * dm::pi_of<T>(),
-                                      _tol)) &&
+                                      _tol))  &&
                         (d_tests_near(dm::area(c), 9 * dm::pi_of<T>(),
-                                      _tol)) &&
+                                      _tol))  &&
                         (dm::centroid(c) == p2(1, 2)),
                         "a circle's closed forms");
         // (Green's integrand takes central differences of step 2 pi /
@@ -118,9 +118,9 @@ namespace
                                       dm::polygon<car, 3>(v));
         const dm::aabb<2, T> cb = dm::bounding_box_of_circle(c);
 
-        D_TESTS_EXPECT( (pb.m_min == p2(-1, -3)) &&
-                        (pb.m_max == p2(4, 5)) &&
-                        (cb.m_min == p2(-2, -1)) &&
+        D_TESTS_EXPECT( (pb.m_min == p2(-1, -3))  &&
+                        (pb.m_max == p2(4, 5))    &&
+                        (cb.m_min == p2(-2, -1))  &&
                         (cb.m_max == p2(4, 5)),
                         "bounding boxes");
 

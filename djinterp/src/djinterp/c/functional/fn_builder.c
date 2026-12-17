@@ -316,8 +316,8 @@ d_fn_builder_execute(
     // a builder, and both arrays whenever there is anything to run
     if ( (!_builder) ||
          ( (_count > 0u) &&
-           ( (!_input) ||
-             (!_output) ||
+           ( (!_input)   ||
+             (!_output)  ||
              (_element_size == 0u) ) ) )
     {
         return false;

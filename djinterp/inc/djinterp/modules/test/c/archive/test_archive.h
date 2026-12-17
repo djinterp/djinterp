@@ -227,8 +227,8 @@ d_test_archive_name_length(
 )
 {
     // one trailing separator, dropped
-    if ( (_name != NULL)   &&
-         (_length > 0u)    &&
+    if ( (_name != NULL)  &&
+         (_length > 0u)   &&
          (_name[_length - 1u] == '/') )
     {
         return (_length - 1u);
@@ -498,9 +498,9 @@ d_test_archive_files_preserved(
         }
 
         // missing, a directory now, or other bytes
-        if ( (got == NULL)                          ||
-             (got->is_directory != 0)               ||
-             (got->data.size != src->data.size)     ||
+        if ( (got == NULL)                       ||
+             (got->is_directory != 0)            ||
+             (got->data.size != src->data.size)  ||
              ( (src->data.size > 0u) &&
                (memcmp(got->data.data,
                        src->data.data,

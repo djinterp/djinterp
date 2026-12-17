@@ -87,22 +87,22 @@ d_tests_css_detached_factories(void)
     css_new note    = make_comment<css_backend>("n");
     css_new frame   = make_keyframe<css_backend>("0%, 100%");
 
-    D_TESTS_TEXT_CHECK( (style.valid())                                  &&
-                        (style->rule_kind() == DCssRuleKind::style_rule) &&
-                        (style->selector() == "p, a")                    &&
+    D_TESTS_TEXT_CHECK( (style.valid())                                   &&
+                        (style->rule_kind() == DCssRuleKind::style_rule)  &&
+                        (style->selector() == "p, a")                     &&
                         (style.backend_handle()->parent == nullptr) );
     D_TESTS_TEXT_CHECK(
-        ( (at->at_keyword() == "layer") &&
-          (at->prelude() == "base")     &&
+        ( (at->at_keyword() == "layer")  &&
+          (at->prelude() == "base")      &&
           (at->at_rule_kind() == at_rule_kind_from_name("layer")) ));
-    D_TESTS_TEXT_CHECK( (media->at_keyword() == "media") &&
-                        (media->prelude() == "screen")   &&
+    D_TESTS_TEXT_CHECK( (media->at_keyword() == "media")  &&
+                        (media->prelude() == "screen")    &&
                         (media->at_rule_kind() == DCssAtRuleKind::media) );
-    D_TESTS_TEXT_CHECK( (support->at_keyword() == "supports") &&
-                        (frames->at_keyword() == "keyframes") &&
-                        (frames->prelude() == "spin")         &&
-                        (face->at_keyword() == "font-face")   &&
-                        (face->prelude().empty())             &&
+    D_TESTS_TEXT_CHECK( (support->at_keyword() == "supports")  &&
+                        (frames->at_keyword() == "keyframes")  &&
+                        (frames->prelude() == "spin")          &&
+                        (face->at_keyword() == "font-face")    &&
+                        (face->prelude().empty())              &&
                         (import->prelude() == "url(a.css)") );
     D_TESTS_TEXT_CHECK( (charset->at_keyword() == "charset") &&
                         (charset->prelude() == "\"UTF-8\"") );
@@ -145,22 +145,22 @@ d_tests_css_detached_adopt(void)
     css_rule  placed;
 
     D_TESTS_TEXT_CHECK(
-        ( (inner.valid()) &&
-          (inner.selector() == "h1") &&
-          (inner.backend_handle()->parent == held.backend_handle()) &&
+        ( (inner.valid())                                            &&
+          (inner.selector() == "h1")                                 &&
+          (inner.backend_handle()->parent == held.backend_handle())  &&
           (held.rule_count() == 1u) ));
     D_TESTS_TEXT_CHECK( (!css_rule().adopt(std::move(media)).valid()) &&
                         (media.valid()) );
     D_TESTS_TEXT_CHECK( (!sheet.adopt(css_new()).valid()) &&
                         (!held.adopt(css_new()).valid()) );
-    D_TESTS_TEXT_CHECK( (!held.adopt(std::move(media)).valid())  &&
-                        (!inner.adopt(std::move(media)).valid()) &&
+    D_TESTS_TEXT_CHECK( (!held.adopt(std::move(media)).valid())   &&
+                        (!inner.adopt(std::move(media)).valid())  &&
                         (media.valid()) );
 
     placed = sheet.adopt(std::move(media));
-    D_TESTS_TEXT_CHECK( (!media.valid())                                   &&
-                        (placed.backend_handle() == held.backend_handle()) &&
-                        (sheet.rule_count() == 1u)                         &&
+    D_TESTS_TEXT_CHECK( (!media.valid())                                    &&
+                        (placed.backend_handle() == held.backend_handle())  &&
+                        (sheet.rule_count() == 1u)                          &&
                         (sheet.rule_at(0).rule_count() == 1u) );
     D_TESTS_TEXT_CHECK( (sheet.adopt(make_comment<css_backend>("c")).valid()) &&
                         (sheet.rule_count() == 2u) );
@@ -170,19 +170,19 @@ d_tests_css_detached_adopt(void)
     css_rule to     = frames.add_keyframe("to");
 
     D_TESTS_TEXT_CHECK(
-        ( (from.valid()) &&
-          (to.valid()) &&
-          (frames.rule_count() == 2u) &&
-          (frames.rule_at(1).backend_handle() == to.backend_handle()) &&
-          (to.rule_kind() == DCssRuleKind::keyframe_rule) &&
+        ( (from.valid())                                               &&
+          (to.valid())                                                 &&
+          (frames.rule_count() == 2u)                                  &&
+          (frames.rule_at(1).backend_handle() == to.backend_handle())  &&
+          (to.rule_kind() == DCssRuleKind::keyframe_rule)              &&
           (to.selector() == "to") ));
     D_TESTS_TEXT_CHECK(!css_rule().add_keyframe("x").valid());
 
-    const bool refused = ( (d_tests_css_adopts<css_sheet, css_new>::value)   &&
-                           (d_tests_css_adopts<css_rule, css_new>::value)    &&
-                           (!d_tests_css_adopts<css_sheet, css_rule>::value) &&
-                           (!d_tests_css_adopts<css_rule, css_rule>::value)  &&
-                           (!d_tests_css_adopts<css_sheet, css_new&>::value) &&
+    const bool refused = ( (d_tests_css_adopts<css_sheet, css_new>::value)    &&
+                           (d_tests_css_adopts<css_rule, css_new>::value)     &&
+                           (!d_tests_css_adopts<css_sheet, css_rule>::value)  &&
+                           (!d_tests_css_adopts<css_rule, css_rule>::value)   &&
+                           (!d_tests_css_adopts<css_sheet, css_new&>::value)  &&
                            (!d_tests_css_adopts<css_rule, css_new&>::value) );
 
     D_TESTS_TEXT_CHECK(refused);

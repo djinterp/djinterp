@@ -269,10 +269,10 @@ d_test_thread_start(
     struct dj_test_thread_shared* s = NULL;
 
     // not an idle thread
-    if ( (_thread == NULL)                                  ||
-         (_thread->shared == NULL)                          ||
+    if ( (_thread == NULL)              ||
+         (_thread->shared == NULL)      ||
          (d_atomic_load_int(&_thread->shared->state) !=
-              (int)D_TEST_THREAD_IDLE)                      ||
+              (int)D_TEST_THREAD_IDLE)  ||
          (_thread->shared->detached) )
     {
         return false;

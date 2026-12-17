@@ -112,10 +112,10 @@ bool d_internal_mongodb_encode(
     for (cursor = _text; (ok) && (*cursor); ++cursor)
     {
         const unsigned char c = (unsigned char)*cursor;
-        const bool          plain = ( ( (c >= 'a') && (c <= 'z') ) ||
-                                      ( (c >= 'A') && (c <= 'Z') ) ||
-                                      ( (c >= '0') && (c <= '9') ) ||
-                                      (strchr("-._~", (int)c))     ||
+        const bool          plain = ( ( (c >= 'a') && (c <= 'z') )  ||
+                                      ( (c >= 'A') && (c <= 'Z') )  ||
+                                      ( (c >= '0') && (c <= '9') )  ||
+                                      (strchr("-._~", (int)c))      ||
                                       (strchr(_keep, (int)c)) );
         const char          escape[3] = { '%', HEX[c >> 4], HEX[c & 0x0Fu] };
 
@@ -149,9 +149,9 @@ int d_internal_mongodb_host_uri(
                                                 : "localhost";
     const char* const colon  = strchr(host, ':');
     const bool        socket = (host[0] == '/');
-    const bool        ipv6   = ( (!socket)        &&
-                                 (host[0] != '[') &&
-                                 (colon)          &&
+    const bool        ipv6   = ( (!socket)         &&
+                                 (host[0] != '[')  &&
+                                 (colon)           &&
                                  (strchr(colon + 1, ':')) );
     char              port[8] = "";
 
@@ -176,13 +176,13 @@ int d_internal_mongodb_host_uri(
 
     const char* const keep = (socket) ? "" : "[]:!$&'()*+,;=";
     const bool        ok   =
-        ( (d_internal_db_buffer_append(_out, "mongodb://", 10u))     &&
+        ( (d_internal_db_buffer_append(_out, "mongodb://", 10u))   &&
           ( (!ipv6) ||
-            (d_internal_db_buffer_append(_out, "[", 1u)) )          &&
-          (d_internal_mongodb_encode(_out, host, keep))              &&
+            (d_internal_db_buffer_append(_out, "[", 1u)) )         &&
+          (d_internal_mongodb_encode(_out, host, keep))            &&
           ( (!ipv6) ||
-            (d_internal_db_buffer_append(_out, "]", 1u)) )          &&
-          (d_internal_db_buffer_append(_out, port, strlen(port)))    &&
+            (d_internal_db_buffer_append(_out, "]", 1u)) )         &&
+          (d_internal_db_buffer_append(_out, port, strlen(port)))  &&
           (d_internal_db_buffer_append(_out, "/", 1u)) );
 
     return (ok) ? 0
@@ -219,8 +219,8 @@ bool d_internal_mongodb_given_uri(
 
     const size_t head = (size_t)(hosts - _uri) + span;
 
-    return ( (d_internal_db_buffer_append(_out, _uri, head)) &&
-             (d_internal_db_buffer_append(_out, "/", 1u))    &&
+    return ( (d_internal_db_buffer_append(_out, _uri, head))  &&
+             (d_internal_db_buffer_append(_out, "/", 1u))     &&
              (d_internal_db_buffer_append(_out,
                                           _uri + head,
                                           strlen(_uri + head))) );
@@ -271,8 +271,8 @@ int d_internal_mongodb_uri_text(
         }
 
         // an option needs its name and its value
-        if ( (!setting->text)  ||
-             (!*setting->text) ||
+        if ( (!setting->text)   ||
+             (!*setting->text)  ||
              (!setting->value) )
         {
             return d_internal_mongodb_answer(_db,
@@ -283,9 +283,9 @@ int d_internal_mongodb_uri_text(
 
         result = ( (d_internal_db_buffer_append(_out,
                                                 (first) ? "?" : "&",
-                                                1u))                        &&
-                   (d_internal_mongodb_encode(_out, setting->text, ""))     &&
-                   (d_internal_db_buffer_append(_out, "=", 1u))             &&
+                                                1u))                     &&
+                   (d_internal_mongodb_encode(_out, setting->text, ""))  &&
+                   (d_internal_db_buffer_append(_out, "=", 1u))          &&
                    (d_internal_mongodb_encode(_out,
                                               (const char*)setting->value,
                                               ",:")) )
@@ -505,8 +505,8 @@ int d_internal_mongodb_apply_properties(
         const size_t      length = strcspn(cursor, ",");
         const char* const colon  = (const char*)memchr(cursor, ':', length);
 
-        ok = ( (colon)          &&
-               (colon > cursor) &&
+        ok = ( (colon)           &&
+               (colon > cursor)  &&
                (bson_append_utf8(&properties,
                                  cursor,
                                  (int)(colon - cursor),
@@ -550,8 +550,8 @@ int d_internal_mongodb_apply_api(
     mongoc_server_api_version_t version = MONGOC_SERVER_API_V1;
 
     // a version the driver knows, and flags the layer does
-    if ( (!_setting->text)                                                ||
-         (!mongoc_server_api_version_from_string(_setting->text, &version)) ||
+    if ( (!_setting->text)                                                   ||
+         (!mongoc_server_api_version_from_string(_setting->text, &version))  ||
          ((_setting->number & ~known) != 0ul) )
     {
         return d_internal_mongodb_answer(_db,
@@ -742,8 +742,8 @@ int d_internal_mongodb_apply_defaults(
     }
 
     // the name the server logs
-    if ( (APP_NAME[0] != '\0')              &&
-         (!mongoc_uri_get_appname(_uri))    &&
+    if ( (APP_NAME[0] != '\0')            &&
+         (!mongoc_uri_get_appname(_uri))  &&
          (!mongoc_uri_set_appname(_uri, APP_NAME)) )
     {
         return d_internal_mongodb_answer(_db,
@@ -853,8 +853,8 @@ int d_internal_mongodb_read_hello(
                               mongoc_client_get_uri(_db->client),
                               MONGOC_URI_LOADBALANCED,
                               false);
-    const bool router   = ( (bson_iter_init_find(&field, _reply, "msg")) &&
-                            (BSON_ITER_HOLDS_UTF8(&field))              &&
+    const bool router   = ( (bson_iter_init_find(&field, _reply, "msg"))  &&
+                            (BSON_ITER_HOLDS_UTF8(&field))                &&
                             (strcmp(bson_iter_utf8(&field, NULL),
                                     "isdbgrid") == 0) );
     const bool ghost    = ( (bson_iter_init_find(&field,
@@ -921,8 +921,8 @@ void d_internal_mongodb_read_build(
     _db->version = 0ul;
 
     // the number, from its first three parts
-    if ( (bson_iter_init_find(&field, _reply, "versionArray")) &&
-         (BSON_ITER_HOLDS_ARRAY(&field))                       &&
+    if ( (bson_iter_init_find(&field, _reply, "versionArray"))  &&
+         (BSON_ITER_HOLDS_ARRAY(&field))                        &&
          (bson_iter_recurse(&field, &part)) )
     {
         while ( (index < 3u) &&
@@ -1280,9 +1280,9 @@ int d_internal_mongodb_check_connect(
 )
 {
     // each of the three
-    if ( (_db)                       &&
+    if ( (_db)               &&
          ( (_settings) ||
-           (_count == 0u) )          &&
+           (_count == 0u) )  &&
          ( (!_options->uri) ||
            ( (!_options->host) &&
              (_options->port == 0u) ) ) )

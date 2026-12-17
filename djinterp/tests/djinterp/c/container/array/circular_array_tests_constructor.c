@@ -273,8 +273,8 @@ d_tests_circular_array_new_from_arr(
         data_ptr = (int*)arr->elements;
         result &= D_TEST_CHECK_MSG(_suite,
                                    "from_arr_truncate_data",
-                                   ( (data_ptr[0] == 10) &&
-                                     (data_ptr[1] == 20) &&
+                                   ( (data_ptr[0] == 10)  &&
+                                     (data_ptr[1] == 20)  &&
                                      (data_ptr[2] == 30) ),
                                    "Only first 3 elements should be copied");
 
@@ -306,8 +306,8 @@ d_tests_circular_array_new_from_arr(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "from_arr_zero_count_empty",
-                               ( (arr != NULL) &&
-                                 (arr->count == 0) &&
+                               ( (arr != NULL)      &&
+                                 (arr->count == 0)  &&
                                  (arr->capacity == 5) ),
                                "The ring should be empty, with its capacity");
 
@@ -379,8 +379,8 @@ d_tests_circular_array_new_from_args(
         int* data_ptr = (int*)arr->elements;
         result &= D_TEST_CHECK_MSG(_suite,
                                    "from_args_data",
-                                   ( (data_ptr[0] == 100) &&
-                                     (data_ptr[1] == 200) &&
+                                   ( (data_ptr[0] == 100)  &&
+                                     (data_ptr[1] == 200)  &&
                                      (data_ptr[2] == 300) ),
                                    "Data should match arguments");
 
@@ -425,8 +425,8 @@ d_tests_circular_array_new_from_args(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "from_args_zero_count_empty",
-                               ( (arr != NULL) &&
-                                 (arr->count == 0) &&
+                               ( (arr != NULL)      &&
+                                 (arr->count == 0)  &&
                                  (arr->capacity == 5) ),
                                "The ring should be empty, with its capacity");
 
@@ -528,8 +528,8 @@ d_tests_circular_array_new_copy(
             data_ptr = (int*)copy->elements;
             result &= D_TEST_CHECK_MSG(_suite,
                                        "copy_partial_data",
-                                       ( (data_ptr[0] == 10) &&
-                                         (data_ptr[1] == 20) &&
+                                       ( (data_ptr[0] == 10)  &&
+                                         (data_ptr[1] == 20)  &&
                                          (data_ptr[2] == 30) ),
                                        "Copy should have same data");
 
@@ -585,8 +585,8 @@ d_tests_circular_array_new_copy(
             // logical order should be: 20, 30, 40
             result &= D_TEST_CHECK_MSG(_suite,
                                        "copy_wraparound_order",
-                                       ( (data_ptr[0] == 20) &&
-                                         (data_ptr[1] == 30) &&
+                                       ( (data_ptr[0] == 20)  &&
+                                         (data_ptr[1] == 30)  &&
                                          (data_ptr[2] == 40) ),
                                        "Copy should preserve logical order");
 
@@ -747,8 +747,8 @@ d_tests_circular_array_new_fill(
         int* data_ptr = (int*)arr->elements;
         result &= D_TEST_CHECK_MSG(_suite,
                                    "new_fill_data",
-                                   ( (data_ptr[0] == 42) &&
-                                     (data_ptr[2] == 42) &&
+                                   ( (data_ptr[0] == 42)  &&
+                                     (data_ptr[2] == 42)  &&
                                      (data_ptr[4] == 42) ),
                                    "All elements should be filled");
 

@@ -321,8 +321,8 @@ d_timer_ref_is_valid(
     struct dj_timer_ref _ref
 )
 {
-    return ( (_ref.ops != NULL)   &&
-             (_ref.timer != NULL) &&
+    return ( (_ref.ops != NULL)    &&
+             (_ref.timer != NULL)  &&
              ( (_ref.type == (unsigned char)D_COUNTER_U32) ||
                (_ref.type == (unsigned char)D_COUNTER_U64) ) );
 }

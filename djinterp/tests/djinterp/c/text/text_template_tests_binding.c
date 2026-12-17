@@ -179,8 +179,8 @@ d_tests_text_template_bind_string(
         err = d_text_template_bind_string(tmpl,
                                           "name",
                                           "Bob");
-        test_duplicate = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                           (tmpl->binding_count == 1)       &&
+        test_duplicate = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
+                           (tmpl->binding_count == 1)        &&
                            (d_strequals(tmpl->bindings[0].value.string.text,
                                         tmpl->bindings[0].value.string.length,
                                         "Bob",
@@ -209,11 +209,11 @@ d_tests_text_template_bind_string(
             }
         }
 
-        test_grows = ( (test_grows)                         &&
-                       (tmpl->binding_count == 100u)        &&
-                       (tmpl->binding_capacity >= 100u)     &&
+        test_grows = ( (test_grows)                          &&
+                       (tmpl->binding_count == 100u)         &&
+                       (tmpl->binding_capacity >= 100u)      &&
                        (d_text_template_has_binding(tmpl,
-                                                    "k00")) &&
+                                                    "k00"))  &&
                        (d_text_template_has_binding(tmpl,
                                                     "k99")) );
 
@@ -349,8 +349,8 @@ d_tests_text_template_bind_string_n(
                                             8,
                                             "Bob",
                                             3);
-        test_substring = ( (err == D_TEXT_TEMPLATE_SUCCESS)    &&
-                           (tmpl->bindings[1].key_length == 8) &&
+        test_substring = ( (err == D_TEXT_TEMPLATE_SUCCESS)     &&
+                           (tmpl->bindings[1].key_length == 8)  &&
                            (d_strequals(tmpl->bindings[1].key,
                                         8,
                                         "username",
@@ -474,8 +474,8 @@ d_tests_text_template_bind_template(
         err = d_text_template_bind_string(parent,
                                           "child",
                                           "override");
-        test_replaces = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                          (parent->binding_count == 1)     &&
+        test_replaces = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
+                          (parent->binding_count == 1)      &&
                           (parent->bindings[0].type ==
                            D_TEXT_TEMPLATE_BINDING_STRING) );
     }
@@ -661,8 +661,8 @@ d_tests_text_template_bind_function(
                   "shared",
                   d_internal_dummy_template_fn,
                   NULL);
-        test_replaces = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                          (tmpl->binding_count == 1)       &&
+        test_replaces = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
+                          (tmpl->binding_count == 1)        &&
                           (tmpl->bindings[0].type ==
                            D_TEXT_TEMPLATE_BINDING_FUNCTION) );
 
@@ -845,10 +845,10 @@ d_tests_text_template_bind_list(
 
         // test 7: NULL options -> all defaults (zeroed)
         test_null_opts =
-            ( (tmpl->bindings[0].value.list.options.separator == NULL) &&
-              (tmpl->bindings[0].value.list.options.empty_text == NULL) &&
-              (tmpl->bindings[0].value.list.options.number_pad_width == 0) &&
-              (tmpl->bindings[0].value.list.options.number_pad_char == 0) &&
+            ( (tmpl->bindings[0].value.list.options.separator == NULL)      &&
+              (tmpl->bindings[0].value.list.options.empty_text == NULL)     &&
+              (tmpl->bindings[0].value.list.options.number_pad_width == 0)  &&
+              (tmpl->bindings[0].value.list.options.number_pad_char == 0)   &&
               (tmpl->bindings[0].value.list.options.number_from_zero ==
                false) );
 
@@ -874,17 +874,17 @@ d_tests_text_template_bind_list(
                   &opts);
 
         test_opts_copied =
-            ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+            ( (err == D_TEXT_TEMPLATE_SUCCESS)                               &&
               (tmpl->bindings[0].value.list.options.separator !=
-               opts.separator) &&
+               opts.separator)                                               &&
               (strcmp(tmpl->bindings[0].value.list.options.separator,
-                      ", ") == 0) &&
+                      ", ") == 0)                                            &&
               (tmpl->bindings[0].value.list.options.empty_text !=
-               opts.empty_text) &&
+               opts.empty_text)                                              &&
               (strcmp(tmpl->bindings[0].value.list.options.empty_text,
-                      "(none)") == 0) &&
-              (tmpl->bindings[0].value.list.options.number_pad_width == 3) &&
-              (tmpl->bindings[0].value.list.options.number_pad_char == '0') &&
+                      "(none)") == 0)                                        &&
+              (tmpl->bindings[0].value.list.options.number_pad_width == 3)   &&
+              (tmpl->bindings[0].value.list.options.number_pad_char == '0')  &&
               (tmpl->bindings[0].value.list.options.number_from_zero ==
                true) );
 
@@ -901,8 +901,8 @@ d_tests_text_template_bind_list(
                   d_internal_dummy_list_fn,
                   NULL,
                   NULL);
-        test_replaces = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                          (tmpl->binding_count == 1)       &&
+        test_replaces = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
+                          (tmpl->binding_count == 1)        &&
                           (tmpl->bindings[0].type ==
                            D_TEXT_TEMPLATE_BINDING_LIST) );
     }
@@ -1358,8 +1358,8 @@ d_tests_text_template_rebind(
                                           1,
                                           "xyzuvw",
                                           2);
-        test_prefix = ( (first == D_TEXT_TEMPLATE_SUCCESS) &&
-                        (again == D_TEXT_TEMPLATE_SUCCESS) &&
+        test_prefix = ( (first == D_TEXT_TEMPLATE_SUCCESS)  &&
+                        (again == D_TEXT_TEMPLATE_SUCCESS)  &&
                         (d_internal_renders(tmpl,
                                             "<xy>")) );
 
@@ -1370,8 +1370,8 @@ d_tests_text_template_rebind(
                                           1,
                                           "QQ",
                                           2);
-        test_length = ( (by_length == D_TEXT_TEMPLATE_SUCCESS)    &&
-                        (d_text_template_binding_count(tmpl) == 1) &&
+        test_length = ( (by_length == D_TEXT_TEMPLATE_SUCCESS)      &&
+                        (d_text_template_binding_count(tmpl) == 1)  &&
                         (d_internal_renders(tmpl,
                                             "<QQ>")) );
 
@@ -1400,12 +1400,12 @@ d_tests_text_template_rebind(
                                       d_internal_dummy_list_fn,
                                       NULL,
                                       &options);
-        test_kinds = ( (as_template == D_TEXT_TEMPLATE_SUCCESS)   &&
-                       (after_template == 1)                      &&
-                       (as_function == D_TEXT_TEMPLATE_SUCCESS)   &&
-                       (renders_function)                         &&
-                       (as_list == D_TEXT_TEMPLATE_SUCCESS)       &&
-                       (d_text_template_binding_count(tmpl) == 1) &&
+        test_kinds = ( (as_template == D_TEXT_TEMPLATE_SUCCESS)    &&
+                       (after_template == 1)                       &&
+                       (as_function == D_TEXT_TEMPLATE_SUCCESS)    &&
+                       (renders_function)                          &&
+                       (as_list == D_TEXT_TEMPLATE_SUCCESS)        &&
+                       (d_text_template_binding_count(tmpl) == 1)  &&
                        (d_internal_renders(tmpl,
                                            "<none>")) );
 
@@ -1414,8 +1414,8 @@ d_tests_text_template_rebind(
             d_text_template_update_string(tmpl,
                                           "k",
                                           "v");
-        test_update = ( (updated == D_TEXT_TEMPLATE_SUCCESS)      &&
-                        (d_text_template_binding_count(tmpl) == 1) &&
+        test_update = ( (updated == D_TEXT_TEMPLATE_SUCCESS)        &&
+                        (d_text_template_binding_count(tmpl) == 1)  &&
                         (d_internal_renders(tmpl,
                                             "<v>")) );
     }

@@ -323,10 +323,10 @@ d_lookup_view_make(
     struct dj_lookup_view view = D_LOOKUP_VIEW_INIT;
 
     // reject a view that cannot describe a record, or a key it cannot reach
-    if ( (!_records)                          ||
-         (_key_size == 0u)                    ||
-         (_stride == 0u)                      ||
-         (_stride > (size_t)UINT32_MAX)       ||
+    if ( (!_records)                     ||
+         (_key_size == 0u)               ||
+         (_stride == 0u)                 ||
+         (_stride > (size_t)UINT32_MAX)  ||
          (!d_kv_fits(_key_offset,
                      _key_size,
                      (uint32_t)_stride)) )
@@ -360,9 +360,9 @@ d_lookup_view_is_empty(
     const struct dj_lookup_view* _view
 )
 {
-    return ( (!_view)             ||
-             (!_view->records)    ||
-             (_view->stride == 0u) ||
+    return ( (!_view)               ||
+             (!_view->records)      ||
+             (_view->stride == 0u)  ||
              (_view->count == 0u) );
 }
 

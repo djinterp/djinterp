@@ -39,14 +39,14 @@ d_internal_tests_report_doc_section(
     const struct dj_layout_node* first = NULL;
 
     // a section of that title, with something in it
-    if ( (_node == NULL) ||
-         (_node->is_leaf) ||
-         (_node->op != D_REPORT_OP_SECTION) ||
+    if ( (_node == NULL)                           ||
+         (_node->is_leaf)                          ||
+         (_node->op != D_REPORT_OP_SECTION)        ||
          (d_doc_attributes_find(&_node->bag,
-                                "title") == NULL) ||
+                                "title") == NULL)  ||
          (strcmp(d_doc_attributes_find(&_node->bag,
                                        "title"),
-                 _title) != 0) ||
+                 _title) != 0)                     ||
          (_node->children.count == 0u) )
     {
         return false;
@@ -54,8 +54,8 @@ d_internal_tests_report_doc_section(
 
     first = _node->children.items[0];
 
-    return ( (first->is_leaf) &&
-             (first->atom.kind == D_LAYOUT_ATOM_BODY_REF) &&
+    return ( (first->is_leaf)                              &&
+             (first->atom.kind == D_LAYOUT_ATOM_BODY_REF)  &&
              (strcmp(first->atom.text,
                      _key) == 0) );
 }

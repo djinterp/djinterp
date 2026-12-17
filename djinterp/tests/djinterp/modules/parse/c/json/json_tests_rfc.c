@@ -138,8 +138,8 @@ d_tests_json_rfc_refused(void)
         (void)d_tests_json_read_all(&run);
 
         D_TEST_REQUIRE( (d_tests_json_last(&run) ==
-                         (int)D_PARSE_JSON_EVENT_ERROR) &&
-                        (run.sink.count == 1u)          &&
+                         (int)D_PARSE_JSON_EVENT_ERROR)  &&
+                        (run.sink.count == 1u)           &&
                         (run.items[0].code == cases[i].code) );
     }
 

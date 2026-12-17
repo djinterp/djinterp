@@ -834,8 +834,8 @@ d_internal_put_cardinal_group(
     if (_group == 1u)
     {
         // millón, billón and trillón take "un"; the thousands do not
-        if ( (_index == 2u) ||
-             (_index == 4u) ||
+        if ( (_index == 2u)  ||
+             (_index == 4u)  ||
              (_index == 6u) )
         {
             d_internal_put_mem(_dst,
@@ -1142,8 +1142,8 @@ d_internal_ordinal_abbrev_i64_raw(
                             digits[idx]);
         n = idx;
 
-        if ( (_flags & D_NTS_ES_FLAG_GROUP_DOTS) &&
-             (n != 0u)                         &&
+        if ( (_flags & D_NTS_ES_FLAG_GROUP_DOTS)  &&
+             (n != 0u)                            &&
              ((n % 3u) == 0u) )
         {
             d_internal_put_char(_dst,

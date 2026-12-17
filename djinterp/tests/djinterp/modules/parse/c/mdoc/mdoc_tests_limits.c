@@ -79,12 +79,12 @@ d_tests_mdoc_limits_depth(void)
                                       page,
                                       past,
                                       D_PARSE_MDOC_OPT_NONE));
-    D_TEST_REQUIRE( (run.count == 0u)                                    &&
-                    (run.last == (int)D_PARSE_MDOC_EVENT_ERROR)          &&
-                    (run.reader.errors == 1u)                            &&
-                    (run.sink.count == 1u)                               &&
+    D_TEST_REQUIRE( (run.count == 0u)                            &&
+                    (run.last == (int)D_PARSE_MDOC_EVENT_ERROR)  &&
+                    (run.reader.errors == 1u)                    &&
+                    (run.sink.count == 1u)                       &&
                     (run.items[0].code ==
-                     (uint16_t)D_PARSE_MDOC_DIAG_TOO_DEEP)               &&
+                     (uint16_t)D_PARSE_MDOC_DIAG_TOO_DEEP)       &&
                     (run.items[0].severity ==
                      (uint8_t)D_PARSE_SEVERITY_FATAL) );
     d_tests_mdoc_close(&run);
@@ -155,8 +155,8 @@ d_tests_mdoc_limits_storage(void)
                                  NULL);
 
     // each event, more storage offered after each, and refused
-    while ( (kind == (int)D_PARSE_MDOC_EVENT_ENTER) ||
-            (kind == (int)D_PARSE_MDOC_EVENT_EXIT)  ||
+    while ( (kind == (int)D_PARSE_MDOC_EVENT_ENTER)  ||
+            (kind == (int)D_PARSE_MDOC_EVENT_EXIT)   ||
             (kind == (int)D_PARSE_MDOC_EVENT_LEAF) )
     {
         d_parse_mdoc_reader_storage(&run.reader,
@@ -186,10 +186,10 @@ d_tests_mdoc_limits_storage(void)
     const struct dj_parse_diagnostic* d = d_parse_diag_at(&run.sink,
                                                           0u);
 
-    D_TEST_REQUIRE( (d != NULL)                                      &&
-                    (d->code == (uint16_t)D_PARSE_MDOC_DIAG_STORAGE) &&
-                    (d->severity == (uint8_t)D_PARSE_SEVERITY_FATAL) &&
-                    (run.sink.count == 1u)                           &&
+    D_TEST_REQUIRE( (d != NULL)                                       &&
+                    (d->code == (uint16_t)D_PARSE_MDOC_DIAG_STORAGE)  &&
+                    (d->severity == (uint8_t)D_PARSE_SEVERITY_FATAL)  &&
+                    (run.sink.count == 1u)                            &&
                     (run.reader.errors == 1u) );
     d_tests_mdoc_close(&run);
 

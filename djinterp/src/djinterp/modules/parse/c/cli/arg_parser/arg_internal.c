@@ -184,8 +184,8 @@ d_arg_internal_decimal_point(void)
     const struct lconv* const conventions = localeconv();
 
     // a missing or empty point is the C locale's
-    if ( (!conventions)                       ||
-         (!conventions->decimal_point)        ||
+    if ( (!conventions)                 ||
+         (!conventions->decimal_point)  ||
          (conventions->decimal_point[0] == '\0') )
     {
         return ".";
@@ -228,9 +228,9 @@ d_arg_internal_real_input(
         const char c = _text.data[index];
 
         // the locale's point, where it is not `.`, is not this module's
-        if ( (!is_dot)                                &&
-             (c == _point[0])                         &&
-             (point_length <= (_text.length - index)) &&
+        if ( (!is_dot)                                 &&
+             (c == _point[0])                          &&
+             (point_length <= (_text.length - index))  &&
              (memcmp(_text.data + index,
                      _point,
                      point_length) == 0) )
@@ -952,8 +952,8 @@ d_arg_internal_store_real(
                                : (long double)DBL_MAX;
 
     // a finite value must lie within a narrower type's range
-    if ( (finite)                         &&
-         (_size != sizeof(long double))   &&
+    if ( (finite)                        &&
+         (_size != sizeof(long double))  &&
          ( (_value > limit) ||
            (_value < -limit) ) )
     {
@@ -1286,15 +1286,15 @@ d_arg_internal_names_match(
     for (;;)
     {
         // step over ignored underscores on each side
-        while ( (_underscore)                 &&
-                (index_a < _a.length)         &&
+        while ( (_underscore)          &&
+                (index_a < _a.length)  &&
                 (_a.data[index_a] == '_') )
         {
             ++index_a;
         }
 
-        while ( (_underscore)                 &&
-                (index_b < _b.length)         &&
+        while ( (_underscore)          &&
+                (index_b < _b.length)  &&
                 (_b.data[index_b] == '_') )
         {
             ++index_b;
@@ -1383,9 +1383,9 @@ d_arg_internal_checked_multiply(
     const int a = *_a;
 
     // a zero or a one never overflows
-    if ( (a == 0)  ||
-         (_b == 0) ||
-         (a == 1)  ||
+    if ( (a == 0)   ||
+         (_b == 0)  ||
+         (a == 1)   ||
          (_b == 1) )
     {
         *_a = a * _b;
@@ -1872,9 +1872,9 @@ d_arg_internal_text_real(
 
     // a shortest number within the type's digits reads better fixed: 100,
     // not 1e+02, as CLI11's to_string writes it
-    if ( (_precision == 0)        &&
-         (exponent >= digits)     &&
-         (exponent < last)        &&
+    if ( (_precision == 0)     &&
+         (exponent >= digits)  &&
+         (exponent < last)     &&
          (!d_arg_internal_real_print(_out,
                                      _real,
                                      _value,
@@ -1911,8 +1911,8 @@ d_arg_internal_number_of(
     // floating point by its size
     if ((flags & D_ARG_TYPE_FLAG_FLOAT) != 0u)
     {
-        return ( (size == sizeof(float))  ||
-                 (size == sizeof(double)) ||
+        return ( (size == sizeof(float))   ||
+                 (size == sizeof(double))  ||
                  (size == sizeof(long double)) )
                ? D_ARG_INTERNAL_NUMBER_REAL
                : D_ARG_INTERNAL_NUMBER_NONE;
@@ -1920,10 +1920,10 @@ d_arg_internal_number_of(
 
     // integers and characters of a width the exact types cover
     if ( ((flags & (D_ARG_TYPE_FLAG_INTEGER | D_ARG_TYPE_FLAG_CHAR)) == 0u) ||
-         ( (size != 1u) &&
-           (size != 2u) &&
-           (size != 4u) &&
-           (size != 8u) &&
+         ( (size != 1u)  &&
+           (size != 2u)  &&
+           (size != 4u)  &&
+           (size != 8u)  &&
            (size != sizeof(intmax_t)) ) )
     {
         return D_ARG_INTERNAL_NUMBER_NONE;
@@ -2244,8 +2244,8 @@ d_arg_internal_number_write(
 )
 {
     // validate the parameters
-    if ( (!_type)   ||
-         (!_object) ||
+    if ( (!_type)    ||
+         (!_object)  ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;

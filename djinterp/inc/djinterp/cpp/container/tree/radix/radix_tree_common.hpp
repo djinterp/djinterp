@@ -557,8 +557,8 @@ struct has_option_flags
 template<typename Type>
 struct is_radix_tree_base
     : re_std::bool_constant<
-          ( has_options_type<Type>::value &&
-            has_option_flags<Type>::value &&
+          ( has_options_type<Type>::value  &&
+            has_option_flags<Type>::value  &&
             has_radix_value<Type>::value )>
 {};
 
@@ -850,9 +850,9 @@ container_option_axis_valid(
 {
     return (
         ( internal::popcount_constexpr(static_cast<unsigned>(
-              container_option_mutability(_flags))) <= 1u ) &&
+              container_option_mutability(_flags))) <= 1u )  &&
         ( internal::popcount_constexpr(static_cast<unsigned>(
-              container_option_ordering(_flags))) <= 1u ) &&
+              container_option_ordering(_flags))) <= 1u )    &&
         ( internal::popcount_constexpr(static_cast<unsigned>(
               container_option_storage(_flags))) <= 1u ) );
 }

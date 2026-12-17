@@ -330,8 +330,8 @@ d_internal_reply_repeats_code(
                               3u) == 0);
 
     return ( (same) &&
-             ( (_count == 3u)              ||
-               (_parser->prefix[3] == ' ') ||
+             ( (_count == 3u)               ||
+               (_parser->prefix[3] == ' ')  ||
                (_parser->prefix[3] == '-') ) );
 }
 
@@ -423,10 +423,10 @@ d_internal_reply_open(
     const char* const prefix = _parser->prefix;
 
     // a reply opens with a three-digit code
-    if ( (_count < 3u)                      ||
-         (prefix[0] < '1')                  ||
-         (prefix[0] > '6')                  ||
-         (!d_net_ascii_is_digit(prefix[1])) ||
+    if ( (_count < 3u)                       ||
+         (prefix[0] < '1')                   ||
+         (prefix[0] > '6')                   ||
+         (!d_net_ascii_is_digit(prefix[1]))  ||
          (!d_net_ascii_is_digit(prefix[2])) )
     {
         return D_FTP_INTERNAL_LINE_BAD;
@@ -583,8 +583,8 @@ d_internal_reply_step(
 {
     // Telnet command sequences, CR, and NUL are not reply text
     if ( (!d_ftp_internal_telnet_accept(&_parser->telnet,
-                                        _byte)) ||
-         (_byte == '\r')                        ||
+                                        _byte))  ||
+         (_byte == '\r')                         ||
          (_byte == '\0') )
     {
         return D_FTP_INTERNAL_LINE_MORE;
@@ -648,9 +648,9 @@ d_ftp_reply_parser_feed(
 )
 {
     // parameter validation
-    if ( (!_parser)   ||
-         (!_out_used) ||
-         (!_out)      ||
+    if ( (!_parser)    ||
+         (!_out_used)  ||
+         (!_out)       ||
          ( (!_data) &&
            (_length > 0u) ) )
     {
@@ -717,8 +717,8 @@ d_internal_after_break(
     }
 
     // CR LF is a single break
-    if ( (_text[_position] == '\r')        &&
-         ((_position + 1u) < _length)      &&
+    if ( (_text[_position] == '\r')    &&
+         ((_position + 1u) < _length)  &&
          (_text[_position + 1u] == '\n') )
     {
         return _position + 2u;

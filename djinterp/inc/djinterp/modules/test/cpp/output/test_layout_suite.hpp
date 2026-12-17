@@ -403,8 +403,8 @@ surfaces_equivalent()
                                                         sig,
                                                         body);
 
-    return ( (a == b) &&
-             (a == c) &&
+    return ( (a == b)  &&
+             (a == c)  &&
              (a == d) );
 }
 

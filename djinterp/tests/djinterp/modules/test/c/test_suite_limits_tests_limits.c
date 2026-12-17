@@ -239,7 +239,7 @@ d_internal_tests_test_suite_limits_has(
 // 1.  TESTS
 //==============================================================================
 
-#if ( D_TEST_SUITE_HAS_WATCHDOG && (!defined(_WIN32)) )
+#if ( D_TEST_SUITE_HAS_WATCHDOG && !defined(_WIN32) )
 #if !defined(_WIN32)
     // the case meets the watchdog in a child process: fork's, so never
     // Windows'; said again where check_crt_calls reads it

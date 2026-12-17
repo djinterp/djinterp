@@ -110,11 +110,11 @@ NS_INTERNAL
                  decltype(&Type::is_right_open)>>
         : std::integral_constant<bool,
               ( (interval_static_member<
-                     decltype(&Type::lower_bound)>::value)  &&
+                     decltype(&Type::lower_bound)>::value)   &&
                 (interval_static_member<
-                     decltype(&Type::upper_bound)>::value)  &&
+                     decltype(&Type::upper_bound)>::value)   &&
                 (interval_static_bool<
-                     decltype(&Type::is_left_open)>::value) &&
+                     decltype(&Type::is_left_open)>::value)  &&
                 (interval_static_bool<
                      decltype(&Type::is_right_open)>::value) )>
     {};

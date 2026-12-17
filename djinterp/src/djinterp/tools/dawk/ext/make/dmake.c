@@ -198,8 +198,8 @@ d_make_continues(
 )
 {
     // a line that does not end in a backslash ends
-    if ( (!_text)        ||
-         (_end <= _start) ||
+    if ( (!_text)          ||
+         (_end <= _start)  ||
          (_text[_end - 1u] != '\\') )
     {
         return false;
@@ -356,8 +356,8 @@ d_make_lines_read(
                                           _out->length)
                                  : NULL;
 
-    _out->crlf = ( (feed) &&
-                   (feed > _out->text) &&
+    _out->crlf = ( (feed)               &&
+                   (feed > _out->text)  &&
                    (feed[-1] == '\r') );
 
     return true;
@@ -425,9 +425,9 @@ d_internal_word_in(
         // the bytes that agree, letters folded when asked
         while ( (same < _length) &&
                 ( (entry[same] == _word[same]) ||
-                  ( (_fold) &&
-                    (_word[same] >= 'A') &&
-                    (_word[same] <= 'Z') &&
+                  ( (_fold)               &&
+                    (_word[same] >= 'A')  &&
+                    (_word[same] <= 'Z')  &&
                     (entry[same] == (char)(_word[same] - 'A' + 'a')) ) ) )
         {
             same++;
@@ -464,9 +464,9 @@ d_internal_name_end(
     // the letters and dashes of the name
     while ( (at < _end) &&
             ( ( (_text[at] >= 'a') &&
-                (_text[at] <= 'z') ) ||
+                (_text[at] <= 'z') )  ||
               ( (_text[at] >= 'A') &&
-                (_text[at] <= 'Z') ) ||
+                (_text[at] <= 'Z') )  ||
               (_text[at] == '-') ) )
     {
         at++;
@@ -501,9 +501,9 @@ d_internal_name_ends(
     const char next = _text[_at];
 
     return !( ( (next >= '0') &&
-                (next <= '9') ) ||
-              (next == '_') ||
-              (next == '.') ||
+                (next <= '9') )  ||
+              (next == '_')      ||
+              (next == '.')      ||
               (next == '-') );
 }
 
@@ -538,9 +538,9 @@ d_internal_calls_gnu(
                                                      _end);
 
             // a function's name, then a blank
-            if ( (after < _end) &&
+            if ( (after < _end)              &&
                  ( (_text[after] == ' ') ||
-                   (_text[after] == '\t') ) &&
+                   (_text[after] == '\t') )  &&
                  (d_internal_word_in(dj_internal_gnu_functions,
                                      _text + name,
                                      after - name,
@@ -639,9 +639,9 @@ d_internal_line_dialect(
                                  _text + at,
                                  after - at,
                                  false)) &&
-             ( (after == end) ||
-               (_text[after] == ' ') ||
-               (_text[after] == '\t') ||
+             ( (after == end)          ||
+               (_text[after] == ' ')   ||
+               (_text[after] == '\t')  ||
                (_text[after] == '(') ) )
         {
             *_out = D_MAKE_GNU;
@@ -703,16 +703,16 @@ d_internal_suggests_gnu(
 
     // a table of the two: `:=` but not `::=`, and a `%` before a rule's
     // colon
-    if ( (equal < end) &&
-         (equal > _line->start) &&
-         (_text[equal - 1u] == ':') &&
+    if ( (equal < end)               &&
+         (equal > _line->start)      &&
+         (_text[equal - 1u] == ':')  &&
          ( (equal - 1u == _line->start) ||
            (_text[equal - 2u] != ':') ) )
     {
         return true;
     }
-    else if ( (colon < end) &&
-              (colon < equal) &&
+    else if ( (colon < end)    &&
+              (colon < equal)  &&
               (memchr(_text + _line->start,
                       '%',
                       colon - _line->start)) )
@@ -987,8 +987,8 @@ d_internal_continuation(
         {
             return 2u;
         }
-        else if ( (_at + 2u < _end) &&
-                  (_text[_at + 1u] == '\r') &&
+        else if ( (_at + 2u < _end)          &&
+                  (_text[_at + 1u] == '\r')  &&
                   (_text[_at + 2u] == '\n') )
         {
             return 3u;
@@ -1011,11 +1011,11 @@ d_internal_is_blank(
     char _byte
 )
 {
-    return ( (_byte == ' ')  ||
-             (_byte == '\t') ||
-             (_byte == '\v') ||
-             (_byte == '\f') ||
-             (_byte == '\r') ||
+    return ( (_byte == ' ')   ||
+             (_byte == '\t')  ||
+             (_byte == '\v')  ||
+             (_byte == '\f')  ||
+             (_byte == '\r')  ||
              (_byte == '\n') );
 }
 
@@ -1115,8 +1115,8 @@ d_make_word_end(
     size_t at = _at;
 
     // the bytes of the word
-    while ( (at < _end) &&
-            (!d_internal_is_blank(_text[at])) &&
+    while ( (at < _end)                        &&
+            (!d_internal_is_blank(_text[at]))  &&
             (d_internal_continuation(_text,
                                      at,
                                      _end) == 0u) )

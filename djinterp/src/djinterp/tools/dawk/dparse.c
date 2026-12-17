@@ -274,8 +274,8 @@ d_internal_offset(
 )
 {
     // a place outside what was indexed is the end of the source
-    if ( (_line == 0u)                  ||
-         (_line > _p->line_count)       ||
+    if ( (_line == 0u)             ||
+         (_line > _p->line_count)  ||
          (!_p->line_starts) )
     {
         return _p->source_length;
@@ -409,9 +409,9 @@ d_internal_advance(
 
     // what has been read now ends with the token consumed, unless it only
     // separates statements
-    if ( (!_p->at_end)                                 &&
-         (_p->token.kind != D_AWK_TOK_NEWLINE)         &&
-         (_p->token.kind != D_AWK_TOK_SEMI)            &&
+    if ( (!_p->at_end)                          &&
+         (_p->token.kind != D_AWK_TOK_NEWLINE)  &&
+         (_p->token.kind != D_AWK_TOK_SEMI)     &&
          (_p->token_end > _p->content_end) )
     {
         _p->content_end = _p->token_end;
@@ -941,8 +941,8 @@ d_internal_is_lvalue(
         return false;
     }
 
-    return ( (_node->kind == D_AWK_N_VAR)   ||
-             (_node->kind == D_AWK_N_FIELD) ||
+    return ( (_node->kind == D_AWK_N_VAR)    ||
+             (_node->kind == D_AWK_N_FIELD)  ||
              (_node->kind == D_AWK_N_INDEX) );
 }
 
@@ -1048,8 +1048,8 @@ d_internal_check_builtin(
     if ( ( (strcmp(_node->text,
                    "sub") == 0)  ||
            (strcmp(_node->text,
-                   "gsub") == 0) )   &&
-         (_node->count > 2u)                      &&
+                   "gsub") == 0) )  &&
+         (_node->count > 2u)        &&
          (!d_internal_is_lvalue(_node->list[2])) )
     {
         (void)snprintf(message,
@@ -1788,8 +1788,8 @@ d_internal_binary_left(
         }
 
         // a `>` inside a print argument list is redirection, not comparison
-        if ( (matched)                                  &&
-             (_p->no_gt)                                &&
+        if ( (matched)    &&
+             (_p->no_gt)  &&
              (_p->token.kind == D_AWK_TOK_GT) )
         {
             matched = false;
@@ -1849,9 +1849,9 @@ d_internal_unary(
 {
     // a sign or negation wraps whatever the rung below produces
     if ( (d_internal_check(_p,
-                           D_AWK_TOK_NOT))   ||
+                           D_AWK_TOK_NOT))    ||
          (d_internal_check(_p,
-                           D_AWK_TOK_MINUS)) ||
+                           D_AWK_TOK_MINUS))  ||
          (d_internal_check(_p,
                            D_AWK_TOK_PLUS)) )
     {
@@ -2087,11 +2087,11 @@ d_internal_relational(
 
     const enum dj_awk_token_kind kind          = _p->token.kind;
     const bool                   is_relational =
-        ( (kind == D_AWK_TOK_LT) ||
-          (kind == D_AWK_TOK_LE) ||
-          (kind == D_AWK_TOK_NE) ||
-          (kind == D_AWK_TOK_EQ) ||
-          (kind == D_AWK_TOK_GE) ||
+        ( (kind == D_AWK_TOK_LT)  ||
+          (kind == D_AWK_TOK_LE)  ||
+          (kind == D_AWK_TOK_NE)  ||
+          (kind == D_AWK_TOK_EQ)  ||
+          (kind == D_AWK_TOK_GE)  ||
           ( (kind == D_AWK_TOK_GT) &&
             (!_p->no_gt) ) );
 
@@ -2376,12 +2376,12 @@ d_internal_expr(
 
     const enum dj_awk_token_kind kind      = _p->token.kind;
     const bool                   is_assign =
-        ( (kind == D_AWK_TOK_ASSIGN)     ||
-          (kind == D_AWK_TOK_ADD_ASSIGN) ||
-          (kind == D_AWK_TOK_SUB_ASSIGN) ||
-          (kind == D_AWK_TOK_MUL_ASSIGN) ||
-          (kind == D_AWK_TOK_DIV_ASSIGN) ||
-          (kind == D_AWK_TOK_MOD_ASSIGN) ||
+        ( (kind == D_AWK_TOK_ASSIGN)      ||
+          (kind == D_AWK_TOK_ADD_ASSIGN)  ||
+          (kind == D_AWK_TOK_SUB_ASSIGN)  ||
+          (kind == D_AWK_TOK_MUL_ASSIGN)  ||
+          (kind == D_AWK_TOK_DIV_ASSIGN)  ||
+          (kind == D_AWK_TOK_MOD_ASSIGN)  ||
           (kind == D_AWK_TOK_POW_ASSIGN) );
 
     // an assignment is recognised only when the left side accepts one
@@ -2491,12 +2491,12 @@ d_internal_print(
     _p->no_gt = true;
 
     // an argument list is optional for print and required for printf
-    if ( (!_p->at_end)                                    &&
-         (_p->token.kind != D_AWK_TOK_NEWLINE)            &&
-         (_p->token.kind != D_AWK_TOK_SEMI)               &&
-         (_p->token.kind != D_AWK_TOK_RBRACE)             &&
-         (_p->token.kind != D_AWK_TOK_GT)                 &&
-         (_p->token.kind != D_AWK_TOK_APPEND)             &&
+    if ( (!_p->at_end)                          &&
+         (_p->token.kind != D_AWK_TOK_NEWLINE)  &&
+         (_p->token.kind != D_AWK_TOK_SEMI)     &&
+         (_p->token.kind != D_AWK_TOK_RBRACE)   &&
+         (_p->token.kind != D_AWK_TOK_GT)       &&
+         (_p->token.kind != D_AWK_TOK_APPEND)   &&
          (_p->token.kind != D_AWK_TOK_PIPE) )
     {
         do
@@ -2518,9 +2518,9 @@ d_internal_print(
 
     // a redirection target is parsed but not yet executable
     if ( (d_internal_check(_p,
-                           D_AWK_TOK_GT))     ||
+                           D_AWK_TOK_GT))      ||
          (d_internal_check(_p,
-                           D_AWK_TOK_APPEND)) ||
+                           D_AWK_TOK_APPEND))  ||
          (d_internal_check(_p,
                            D_AWK_TOK_PIPE)) )
     {
@@ -2950,15 +2950,15 @@ d_internal_statement_body(
 
     // the jump statements, three of which take an optional expression
     if ( (d_internal_check(_p,
-                           D_AWK_TOK_NEXT))     ||
+                           D_AWK_TOK_NEXT))      ||
          (d_internal_check(_p,
-                           D_AWK_TOK_NEXTFILE)) ||
+                           D_AWK_TOK_NEXTFILE))  ||
          (d_internal_check(_p,
-                           D_AWK_TOK_BREAK))    ||
+                           D_AWK_TOK_BREAK))     ||
          (d_internal_check(_p,
-                           D_AWK_TOK_CONTINUE)) ||
+                           D_AWK_TOK_CONTINUE))  ||
          (d_internal_check(_p,
-                           D_AWK_TOK_EXIT))     ||
+                           D_AWK_TOK_EXIT))      ||
          (d_internal_check(_p,
                            D_AWK_TOK_RETURN)) )
     {
@@ -2988,10 +2988,10 @@ d_internal_statement_body(
         // exit and return take an optional value, which a sign may begin
         // though no operand of a concatenation may
         if ( ( (kind == D_AWK_N_EXIT)   ||
-               (kind == D_AWK_N_RETURN) )            &&
-             (!_p->at_end)                           &&
-             ( (d_internal_starts_expr(_p->token.kind)) ||
-               (_p->token.kind == D_AWK_TOK_PLUS)       ||
+               (kind == D_AWK_N_RETURN) )  &&
+             (!_p->at_end)                 &&
+             ( (d_internal_starts_expr(_p->token.kind))  ||
+               (_p->token.kind == D_AWK_TOK_PLUS)        ||
                (_p->token.kind == D_AWK_TOK_MINUS) ) )
         {
             node->a = d_internal_expr(_p);
@@ -3191,15 +3191,15 @@ d_internal_block(
         // a statement ends at a newline, a `;` or the brace closing the
         // block, or is one that ended with a brace or a terminator of its
         // own; another may not simply follow it
-        if ( (!_p->at_end) &&
+        if ( (!_p->at_end)                           &&
              (!d_internal_check(_p,
-                                D_AWK_TOK_RBRACE)) &&
+                                D_AWK_TOK_RBRACE))   &&
              (!d_internal_check(_p,
-                                D_AWK_TOK_NEWLINE)) &&
+                                D_AWK_TOK_NEWLINE))  &&
              (!d_internal_check(_p,
-                                D_AWK_TOK_SEMI)) &&
-             (_p->previous != D_AWK_TOK_RBRACE) &&
-             (_p->previous != D_AWK_TOK_NEWLINE) &&
+                                D_AWK_TOK_SEMI))     &&
+             (_p->previous != D_AWK_TOK_RBRACE)      &&
+             (_p->previous != D_AWK_TOK_NEWLINE)     &&
              (_p->previous != D_AWK_TOK_SEMI) )
         {
             char message[128] = {0};
@@ -3505,8 +3505,8 @@ d_awk_parse(
                                 sizeof(*parser.line_starts));
 
     // abandon the parse when any handle could not be held
-    if ( (!parser.lexer)       ||
-         (!parser.program)     ||
+    if ( (!parser.lexer)    ||
+         (!parser.program)  ||
          (!parser.line_starts) )
     {
         d_awk_lexer_free(parser.lexer);

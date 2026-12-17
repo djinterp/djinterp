@@ -110,8 +110,8 @@ struct DHsv : dj_color_hsv
         const DHsv& _rhs
     )
     {
-        return ( (_lhs.h == _rhs.h) &&
-                 (_lhs.s == _rhs.s) &&
+        return ( (_lhs.h == _rhs.h)  &&
+                 (_lhs.s == _rhs.s)  &&
                  (_lhs.v == _rhs.v) );
     }
 

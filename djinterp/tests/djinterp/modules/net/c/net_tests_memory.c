@@ -64,22 +64,22 @@ d_tests_net_pipe_refusals(
                            storage,
                            4u,
                            storage + 4,
-                           4u) == D_NET_ERROR_INVALID_ARGUMENT) &&
+                           4u) == D_NET_ERROR_INVALID_ARGUMENT)  &&
           (d_net_pipe_init(&pipe,
                            NULL,
                            4u,
                            storage + 4,
-                           4u) == D_NET_ERROR_INVALID_ARGUMENT) &&
+                           4u) == D_NET_ERROR_INVALID_ARGUMENT)  &&
           (d_net_pipe_init(&pipe,
                            storage,
                            0u,
                            storage + 4,
-                           4u) == D_NET_ERROR_INVALID_ARGUMENT) &&
+                           4u) == D_NET_ERROR_INVALID_ARGUMENT)  &&
           (d_net_pipe_init(&pipe,
                            storage,
                            4u,
                            storage + 4,
-                           0u) == D_NET_ERROR_INVALID_ARGUMENT) &&
+                           0u) == D_NET_ERROR_INVALID_ARGUMENT)  &&
           (pipe.ends[0].base.vtable == NULL) );
     const bool unknown =
         ( (d_net_pipe_connection(NULL,
@@ -145,12 +145,12 @@ d_tests_net_pipe_chunked(
                          D_NET_PIPE_B,
                          1u);
 
-    return ( (chunked)                         &&
+    return ( (chunked)                          &&
              (d_tests_net_memory_is(d_net_connection_read(b,
                                                           _read + 5,
                                                           5u),
                                     1u,
-                                    D_NET_OK)) &&
+                                    D_NET_OK))  &&
              (d_tests_net_memory_is(d_net_connection_write(b,
                                                            _bytes,
                                                            5u),
@@ -198,17 +198,17 @@ d_tests_net_pipe_limits(
                                                         bytes,
                                                         10u),
                                  8u,
-                                 D_NET_OK))                &&
+                                 D_NET_OK))                 &&
           (d_tests_net_memory_is(d_net_connection_write(a,
                                                         bytes,
                                                         1u),
                                  0u,
-                                 D_NET_ERROR_WOULD_BLOCK)) &&
+                                 D_NET_ERROR_WOULD_BLOCK))  &&
           (d_tests_net_memory_is(d_net_connection_read(b,
                                                        read,
                                                        3u),
                                  3u,
-                                 D_NET_OK))                &&
+                                 D_NET_OK))                 &&
           (d_tests_net_memory_is(d_net_connection_write(a,
                                                         bytes + 8,
                                                         2u),
@@ -218,8 +218,8 @@ d_tests_net_pipe_limits(
                                                   bytes,
                                                   read);
 
-    return D_TESTS_NET_ASSERT( ( (full)    &&
-                                 (chunked) &&
+    return D_TESTS_NET_ASSERT( ( (full)     &&
+                                 (chunked)  &&
                                  (memcmp(read,
                                          bytes,
                                          6u) == 0) ),
@@ -286,9 +286,9 @@ d_tests_net_pipe_wrap(
                              size - out.count).count;
         }
 
-        same = ( (same)              &&
-                 (in.count == size)  &&
-                 (out.count == size) &&
+        same = ( (same)               &&
+                 (in.count == size)   &&
+                 (out.count == size)  &&
                  (memcmp(piece,
                          back,
                          size) == 0) );
@@ -330,13 +330,13 @@ d_tests_net_pipe_framing(
                                                    D_NET_PIPE_A),
                              "framed",
                              6u,
-                             16u) == D_NET_OK)   &&
+                             16u) == D_NET_OK)    &&
           (d_net_read_frame(d_net_pipe_connection(_pipe,
                                                   D_NET_PIPE_B),
                             read,
                             sizeof(read),
-                            &count) == D_NET_OK) &&
-          (count == 6u)                          &&
+                            &count) == D_NET_OK)  &&
+          (count == 6u)                           &&
           (memcmp(read,
                   "framed",
                   6u) == 0) );
@@ -386,39 +386,39 @@ d_tests_net_pipes(
                                                               D_NET_PIPE_B);
 
     const bool exchanged =
-        ( (made)                                           &&
-          (d_net_connection_is_open(a))                    &&
+        ( (made)                                            &&
+          (d_net_connection_is_open(a))                     &&
           (d_tests_net_memory_is(d_net_connection_read(b,
                                                        read,
                                                        16u),
                                  0u,
-                                 D_NET_ERROR_WOULD_BLOCK)) &&
+                                 D_NET_ERROR_WOULD_BLOCK))  &&
           (d_net_write_all(a,
                            "hello",
                            5u,
-                           NULL) == D_NET_OK)              &&
+                           NULL) == D_NET_OK)               &&
           (d_net_connection_available(b,
-                                      &count))             &&
-          (count == 5u)                                    &&
+                                      &count))              &&
+          (count == 5u)                                     &&
           (d_tests_net_memory_is(d_net_connection_read(b,
                                                        read,
                                                        16u),
                                  5u,
-                                 D_NET_OK))                &&
+                                 D_NET_OK))                 &&
           (memcmp(read,
                   "hello",
-                  5u) == 0)                                &&
+                  5u) == 0)                                 &&
           (d_net_write_all(b,
                            "hi",
                            2u,
-                           NULL) == D_NET_OK)              &&
+                           NULL) == D_NET_OK)               &&
           (d_net_read_exactly(a,
                               read,
                               2u,
-                              NULL) == D_NET_OK)           &&
+                              NULL) == D_NET_OK)            &&
           (memcmp(read,
                   "hi",
-                  2u) == 0)                                &&
+                  2u) == 0)                                 &&
           (!d_net_connection_remote_endpoint(a,
                                              &address)) );
 
@@ -464,51 +464,51 @@ d_tests_net_pipe_halves(
         ( (d_net_write_all(a,
                            "abc",
                            3u,
-                           NULL) == D_NET_OK)                           &&
+                           NULL) == D_NET_OK)                            &&
           (d_net_connection_shutdown(a,
-                                     D_NET_SHUTDOWN_WRITE) == D_NET_OK) &&
+                                     D_NET_SHUTDOWN_WRITE) == D_NET_OK)  &&
           (d_tests_net_memory_is(d_net_connection_write(a,
                                                         "d",
                                                         1u),
                                  0u,
-                                 D_NET_ERROR_CLOSED))                   &&
+                                 D_NET_ERROR_CLOSED))                    &&
           (d_tests_net_memory_is(d_net_connection_read(b,
                                                        read,
                                                        8u),
                                  3u,
-                                 D_NET_OK))                             &&
+                                 D_NET_OK))                              &&
           (d_net_connection_available(b,
-                                      &count))                          &&
-          (count == 0u)                                                 &&
+                                      &count))                           &&
+          (count == 0u)                                                  &&
           (d_tests_net_memory_is(d_net_connection_read(b,
                                                        read,
                                                        8u),
                                  0u,
-                                 D_NET_OK))                             &&
+                                 D_NET_OK))                              &&
           (d_net_connection_is_open(a)) );
     const bool reading =
         ( (d_net_write_all(b,
                            "uvw",
                            3u,
-                           NULL) == D_NET_OK)                          &&
+                           NULL) == D_NET_OK)                           &&
           (d_tests_net_memory_is(d_net_connection_read(a,
                                                        read,
                                                        8u),
                                  3u,
-                                 D_NET_OK))                            &&
+                                 D_NET_OK))                             &&
           (d_net_write_all(b,
                            "xyz",
                            3u,
-                           NULL) == D_NET_OK)                          &&
+                           NULL) == D_NET_OK)                           &&
           (d_net_connection_shutdown(a,
-                                     D_NET_SHUTDOWN_READ) == D_NET_OK) &&
+                                     D_NET_SHUTDOWN_READ) == D_NET_OK)  &&
           (d_tests_net_memory_is(d_net_connection_read(a,
                                                        read,
                                                        8u),
                                  0u,
-                                 D_NET_OK))                            &&
+                                 D_NET_OK))                             &&
           (d_net_connection_available(a,
-                                      &count))                         &&
+                                      &count))                          &&
           (count == 0u) );
 
     return D_TESTS_NET_ASSERT( ( (written) &&
@@ -551,35 +551,35 @@ d_tests_net_pipe_closed(
     d_net_connection_close(a);
 
     const bool closed =
-        ( (!d_net_connection_is_open(a))              &&
+        ( (!d_net_connection_is_open(a))               &&
           (d_tests_net_memory_is(d_net_connection_read(a,
                                                        read,
                                                        8u),
                                  0u,
-                                 D_NET_ERROR_CLOSED)) &&
+                                 D_NET_ERROR_CLOSED))  &&
           (d_tests_net_memory_is(d_net_connection_write(a,
                                                         "x",
                                                         1u),
                                  0u,
-                                 D_NET_ERROR_CLOSED)) &&
+                                 D_NET_ERROR_CLOSED))  &&
           (d_net_connection_shutdown(a,
                                      D_NET_SHUTDOWN_BOTH) ==
-           D_NET_ERROR_CLOSED)                        &&
+           D_NET_ERROR_CLOSED)                         &&
           (!d_net_connection_available(a,
-                                       &count))       &&
+                                       &count))        &&
           (count == 0u) );
     const bool peer =
-        ( (d_net_connection_is_open(b))     &&
+        ( (d_net_connection_is_open(b))      &&
           (d_tests_net_memory_is(d_net_connection_read(b,
                                                        read,
                                                        8u),
                                  4u,
-                                 D_NET_OK)) &&
+                                 D_NET_OK))  &&
           (d_tests_net_memory_is(d_net_connection_read(b,
                                                        read,
                                                        8u),
                                  0u,
-                                 D_NET_OK)) &&
+                                 D_NET_OK))  &&
           (d_tests_net_memory_is(d_net_connection_write(b,
                                                         "y",
                                                         1u),
@@ -666,13 +666,13 @@ d_tests_net_memory_writes(
                                                         "ab",
                                                         2u),
                                  2u,
-                                 D_NET_OK))                     &&
+                                 D_NET_OK))                      &&
           (d_tests_net_memory_is(d_net_connection_write(&memory.base,
                                                         "cdef",
                                                         4u),
                                  2u,
-                                 D_NET_ERROR_CONNECTION_RESET)) &&
-          (buffer.length == 4u)                                 &&
+                                 D_NET_ERROR_CONNECTION_RESET))  &&
+          (buffer.length == 4u)                                  &&
           (memcmp(storage,
                   "abcd",
                   4u) == 0) );
@@ -723,10 +723,10 @@ d_tests_net_memory_afresh(
                                                           read,
                                                           8u),
                                     6u,
-                                    D_NET_OK)) &&
+                                    D_NET_OK))  &&
              (memcmp(read,
                      "uvwxyz",
-                     6u) == 0)                 &&
+                     6u) == 0)                  &&
              (d_tests_net_memory_is(d_net_connection_read(&_memory->base,
                                                           read,
                                                           8u),
@@ -766,17 +766,17 @@ d_tests_net_memory_reads(
                                                        read,
                                                        8u),
                                  3u,
-                                 D_NET_OK))      &&
+                                 D_NET_OK))       &&
           (d_net_connection_available(&memory.base,
-                                      &count))   &&
-          (count == 5u)                          &&
+                                      &count))    &&
+          (count == 5u)                           &&
           (d_net_read_exactly(&memory.base,
                               read + 3,
                               5u,
-                              NULL) == D_NET_OK) &&
+                              NULL) == D_NET_OK)  &&
           (memcmp(read,
                   "abcdefgh",
-                  8u) == 0)                      &&
+                  8u) == 0)                       &&
           (d_tests_net_memory_is(d_net_connection_read(&memory.base,
                                                        read,
                                                        8u),
@@ -796,8 +796,8 @@ d_tests_net_memory_reads(
 
     const bool afresh = d_tests_net_memory_afresh(&memory);
 
-    return D_TESTS_NET_ASSERT( ( (chunked) &&
-                                 (stalled) &&
+    return D_TESTS_NET_ASSERT( ( (chunked)  &&
+                                 (stalled)  &&
                                  (afresh) ),
                                "dj_net_memory",
                                "reads follow the input, then end or stall",
@@ -838,14 +838,14 @@ d_tests_net_memory(
     d_net_connection_close(&memory.base);
 
     const bool closed =
-        ( (!d_net_connection_is_open(&memory.base))   &&
+        ( (!d_net_connection_is_open(&memory.base))    &&
           (!d_net_connection_available(&memory.base,
-                                       &count))       &&
+                                       &count))        &&
           (d_tests_net_memory_is(d_net_connection_read(&memory.base,
                                                        read,
                                                        8u),
                                  0u,
-                                 D_NET_ERROR_CLOSED)) &&
+                                 D_NET_ERROR_CLOSED))  &&
           (d_tests_net_memory_is(d_net_connection_write(&memory.base,
                                                         "x",
                                                         1u),

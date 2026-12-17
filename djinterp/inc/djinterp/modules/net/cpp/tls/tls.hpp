@@ -831,12 +831,12 @@ private:
     DIoError::value m_settle()
     {
         const bool certificate =
-            ( (!m_certificate_file.empty())            ||
-              (m_config.certificate_file != D_NULLPTR) ||
+            ( (!m_certificate_file.empty())             ||
+              (m_config.certificate_file != D_NULLPTR)  ||
               (m_config.certificate_pem.length > 0u) );
         const bool key         =
-            ( (!m_private_key_file.empty())            ||
-              (m_config.private_key_file != D_NULLPTR) ||
+            ( (!m_private_key_file.empty())             ||
+              (m_config.private_key_file != D_NULLPTR)  ||
               (m_config.private_key_pem.length > 0u) );
 
         // half an identity, or a server without one, waits for the rest
@@ -1189,8 +1189,8 @@ public:
     D_NODISCARD
     bool is_open() const D_OVERRIDE
     {
-        return ( (m_state != D_NULLPTR)                               &&
-                 (::d_net_connection_is_open(&m_state->session.base)) &&
+        return ( (m_state != D_NULLPTR)                                &&
+                 (::d_net_connection_is_open(&m_state->session.base))  &&
                  (m_transport->is_open()) );
     }
 

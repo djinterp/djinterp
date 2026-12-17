@@ -506,8 +506,8 @@ d_quaternion_divide_ldbl(
 )
 {
     // finite, b not 0: the kernel
-    if ( (d_internal_quaternion_all_finite_ldbl(_a, 4u)) &&
-         (d_internal_quaternion_all_finite_ldbl(_b, 4u)) &&
+    if ( (d_internal_quaternion_all_finite_ldbl(_a, 4u))  &&
+         (d_internal_quaternion_all_finite_ldbl(_b, 4u))  &&
          (!d_internal_quaternion_all_zero_ldbl(_b, 4u)) )
     {
         d_internal_quaternion_quotient_ldbl(_out, _a, _b, true);
@@ -539,8 +539,8 @@ d_quaternion_left_divide_ldbl(
 )
 {
     // finite, a not 0: the kernel
-    if ( (d_internal_quaternion_all_finite_ldbl(_a, 4u)) &&
-         (d_internal_quaternion_all_finite_ldbl(_b, 4u)) &&
+    if ( (d_internal_quaternion_all_finite_ldbl(_a, 4u))  &&
+         (d_internal_quaternion_all_finite_ldbl(_b, 4u))  &&
          (!d_internal_quaternion_all_zero_ldbl(_a, 4u)) )
     {
         d_internal_quaternion_quotient_ldbl(_out, _b, _a, false);
@@ -783,8 +783,8 @@ d_quaternion_rotate_ldbl(
     d_internal_quaternion_widen_ldbl(v, _v, 3u);
 
     // no rotation: a zero q, a NaN or an infinity
-    if ( (!d_internal_quaternion_finite_ldbl(q, 4u)) ||
-         (!d_internal_quaternion_finite_ldbl(v, 3u)) ||
+    if ( (!d_internal_quaternion_finite_ldbl(q, 4u))  ||
+         (!d_internal_quaternion_finite_ldbl(v, 3u))  ||
          (d_internal_quaternion_is_zero_ldbl(q, 4u)) )
     {
         d_internal_quaternion_nans_ldbl(_out, 3u);
@@ -1750,8 +1750,8 @@ d_internal_quaternion_log_lib_ldbl(
             d_internal_math_pow2_ldbl(-((LDBL_MANT_DIG / 2) + 2));
 
         // r far below w > 0: v / w, atan2(r, w) / r being 1 / w
-        if ( (p.w > (long double)0) &&
-             (!d_internal_complex_is_inf_ldbl(p.w)) &&
+        if ( (p.w > (long double)0)                  &&
+             (!d_internal_complex_is_inf_ldbl(p.w))  &&
              (p.r < (p.w * tiny)) )
         {
             for (i = 0u; i < 3u; ++i)
@@ -1888,9 +1888,9 @@ d_internal_quaternion_sqrt_lib_ldbl(
             d_complex_make_ldbl(p.w, p.r));
 
         // the real part the larger, q finite: v / (2 Re), as 2 Re Im = r
-        if ( (!d_internal_complex_is_inf_ldbl(p.r)) &&
-             (!d_internal_complex_is_inf_ldbl(p.w)) &&
-             (c.part[0] >= c.part[1]) &&
+        if ( (!d_internal_complex_is_inf_ldbl(p.r))  &&
+             (!d_internal_complex_is_inf_ldbl(p.w))  &&
+             (c.part[0] >= c.part[1])                &&
              (c.part[0] > (long double)0) )
         {
             const long double twice = (long double)2 * c.part[0];

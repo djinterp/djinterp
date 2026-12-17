@@ -44,11 +44,11 @@
 // fallback is not compiled. sleep() used to be the fallback everywhere,
 // including where POSIX is missing.
 #if ( ( (D_TIME_HAS_NANOSLEEP) &&                                              \
-        (defined(D_TIME_PLATFORM_POSIX)) ) ||                                  \
-      (defined(D_TIME_PLATFORM_WINDOWS)) )
+        defined(D_TIME_PLATFORM_POSIX) ) ||                                    \
+      defined(D_TIME_PLATFORM_WINDOWS) )
     #define D_INTERNAL_TIME_SLEEP_FALLBACK 0
 #elif ( (D_ENV_LANG_IS_C11_OR_HIGHER) &&                                       \
-        (!defined(__STDC_NO_THREADS__)) )
+        !defined(__STDC_NO_THREADS__) )
     #define D_INTERNAL_TIME_SLEEP_FALLBACK 1
 #elif defined(D_TIME_PLATFORM_POSIX)
     #define D_INTERNAL_TIME_SLEEP_FALLBACK 2
@@ -955,8 +955,8 @@ d_nanosleep(
                                  (_req->tv_nsec / D_TIME_NSEC_PER_MSEC));
 
     // handle sub-millisecond requests
-    if ( (milliseconds == 0) &&
-         (_req->tv_sec == 0) &&
+    if ( (milliseconds == 0)  &&
+         (_req->tv_sec == 0)  &&
          (_req->tv_nsec > 0) )
     {
         milliseconds = 1;
@@ -969,8 +969,8 @@ d_nanosleep(
     LARGE_INTEGER start     = {0};
 
     // without a counter, one sleep is all there is
-    if ( (!QueryPerformanceFrequency(&frequency)) ||
-         (frequency.QuadPart <= 0)                ||
+    if ( (!QueryPerformanceFrequency(&frequency))  ||
+         (frequency.QuadPart <= 0)                 ||
          (!QueryPerformanceCounter(&start)) )
     {
         Sleep(milliseconds);
@@ -1434,11 +1434,11 @@ d_time_internal_is_space(
     char _c
 )
 {
-    return ( (_c == ' ')  ||
-             (_c == '\t') ||
-             (_c == '\n') ||
-             (_c == '\v') ||
-             (_c == '\f') ||
+    return ( (_c == ' ')   ||
+             (_c == '\t')  ||
+             (_c == '\n')  ||
+             (_c == '\v')  ||
+             (_c == '\f')  ||
              (_c == '\r') );
 }
 
@@ -1723,16 +1723,16 @@ d_time_internal_offset(
     }
 
     // a colon before the minutes is skipped where minutes follow it
-    if ( (_parse->input[0] == ':') &&
-         (_parse->input[1] >= '0') &&
+    if ( (_parse->input[0] == ':')  &&
+         (_parse->input[1] >= '0')  &&
          (_parse->input[1] <= '9') )
     {
         ++_parse->input;
     }
 
     // minutes, if any digit follows, must be two
-    if ( (*_parse->input >= '0') &&
-         (*_parse->input <= '9') &&
+    if ( (*_parse->input >= '0')  &&
+         (*_parse->input <= '9')  &&
          (!d_time_internal_digits(_parse,
                                   2,
                                   &minutes)) )
@@ -2213,11 +2213,11 @@ d_time_internal_settle(
     // whole its day of the year, and the day of the year gives the month
     // and the day, or must agree with those the input gave
     if ( (_parse->year) &&
-         ( ( (!_parse->yday)                  &&
-             (_parse->week >= 0)              &&
-             (_parse->wday)                   &&
+         ( ( (!_parse->yday)      &&
+             (_parse->week >= 0)  &&
+             (_parse->wday)       &&
              ( (!_parse->month) ||
-               (!_parse->mday) )              &&
+               (!_parse->mday) )  &&
              (!d_time_internal_from_week(_parse)) ) ||
            ( (_parse->yday) &&
              (!d_time_internal_from_yday(_parse)) ) ) )
@@ -2226,8 +2226,8 @@ d_time_internal_settle(
     }
 
     // a whole date gives the day of the year and of the week
-    if ( (_parse->year)  &&
-         (_parse->month) &&
+    if ( (_parse->year)   &&
+         (_parse->month)  &&
          (_parse->mday) )
     {
         const int year = tm->tm_year + 1900;
@@ -2263,8 +2263,8 @@ d_strptime(
 )
 {
     // parameter validation
-    if ( (!_s)      ||
-         (!_format) ||
+    if ( (!_s)       ||
+         (!_format)  ||
          (!_tm) )
     {
         return NULL;
@@ -2307,9 +2307,9 @@ d_strftime_s(
 )
 {
     // parameter validation
-    if ( (!_s)      ||
-         (!_format) ||
-         (!_tm)     ||
+    if ( (!_s)       ||
+         (!_format)  ||
+         (!_tm)      ||
          (_maxsize == 0) )
     {
         if ( (_s) &&
@@ -2344,8 +2344,8 @@ d_timespec_add(
 )
 {
     // parameter validation
-    if ( (!_a)      ||
-         (!_b)      ||
+    if ( (!_a)  ||
+         (!_b)  ||
          (!_result) )
     {
         return;
@@ -2377,8 +2377,8 @@ d_timespec_sub(
 )
 {
     // parameter validation
-    if ( (!_a)      ||
-         (!_b)      ||
+    if ( (!_a)  ||
+         (!_b)  ||
          (!_result) )
     {
         return;

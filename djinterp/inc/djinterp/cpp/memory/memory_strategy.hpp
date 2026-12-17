@@ -458,8 +458,8 @@ public:
         size_type _count
     )
     {
-        if ( (_count == 0) ||
-             (_count > Count) ||
+        if ( (_count == 0)     ||
+             (_count > Count)  ||
              (m_used > (Count - _count)) )
         {
             internal::fail_allocation();

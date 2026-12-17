@@ -133,13 +133,13 @@ interp_piece_is(
     const char*                   _raw
 )
 {
-    return ( (_piece->kind == _kind)                                   &&
-             (_piece->length == strlen(_text))                         &&
+    return ( (_piece->kind == _kind)               &&
+             (_piece->length == strlen(_text))     &&
              (memcmp(_piece->begin,
                      _text,
-                     _piece->length) == 0)       &&
-             (_piece->raw != NULL)                                     &&
-             (_piece->raw_length == strlen(_raw))                      &&
+                     _piece->length) == 0)         &&
+             (_piece->raw != NULL)                 &&
+             (_piece->raw_length == strlen(_raw))  &&
              (memcmp(_piece->raw,
                      _raw,
                      _piece->raw_length) == 0)      );

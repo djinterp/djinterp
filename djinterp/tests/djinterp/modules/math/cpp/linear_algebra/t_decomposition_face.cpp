@@ -101,17 +101,17 @@ namespace
         const m3 a(ae);
         const la::lu_decomposition<T, 3> f = la::lu(a);
 
-        D_TESTS_EXPECT( (!f.is_singular()) &&
-                        (d_tests_near(f.determinant(), T(-16), _tol * 16)) &&
+        D_TESTS_EXPECT( (!f.is_singular())                                  &&
+                        (d_tests_near(f.determinant(), T(-16), _tol * 16))  &&
                         (d_tests_near_m(f.p().times(a), f.l().times(f.u()),
                                         _tol * 16)),
                         "LU: P A = L U, the determinant");
 
         const v3 x = f.solve(v3(5, -2, 9));
 
-        D_TESTS_EXPECT( (d_tests_near(x[0], T(1), _tol * 16)) &&
-                        (d_tests_near(x[1], T(1), _tol * 16)) &&
-                        (d_tests_near(x[2], T(2), _tol * 16)) &&
+        D_TESTS_EXPECT( (d_tests_near(x[0], T(1), _tol * 16))  &&
+                        (d_tests_near(x[1], T(1), _tol * 16))  &&
+                        (d_tests_near(x[2], T(2), _tol * 16))  &&
                         (d_tests_near_m(a.times(f.inverse()), m3::identity(),
                                         _tol * 16)),
                         "LU: solve and inverse");
@@ -132,8 +132,8 @@ namespace
 
         D_TESTS_EXPECT( (d_tests_near_m(q.transposed().times(q),
                                         la::matrix<T, 4, 4>::identity(),
-                                        _tol * 16)) &&
-                        (d_tests_near_m(q.times(g.r()), tall, _tol * 64)) &&
+                                        _tol * 16))                        &&
+                        (d_tests_near_m(q.times(g.r()), tall, _tol * 64))  &&
                         (d_tests_near(g.r()(1, 0), T(0), _tol * 16)),
                         "QR: Q orthogonal, R upper, Q R = A");
 
@@ -144,17 +144,17 @@ namespace
         const la::cholesky_decomposition<T, 3> h = la::cholesky(spd);
         const T  le[9] = { 2, 0, 0, 1, 2, 0, 1, 1, 2 };
 
-        D_TESTS_EXPECT( (h.is_spd()) &&
-                        (h.l() == m3(le)) &&
-                        (h.determinant() == T(64)) &&
+        D_TESTS_EXPECT( (h.is_spd())                &&
+                        (h.l() == m3(le))           &&
+                        (h.determinant() == T(64))  &&
                         (d_tests_near_m(m3(le).times(m3(le).transposed()),
                                         spd, _tol)),
                         "Cholesky: the factor and the determinant");
 
         const v3 y = h.solve(v3(8, 10, 11));
 
-        D_TESTS_EXPECT( (d_tests_near(y[0], T(1), _tol * 16)) &&
-                        (d_tests_near(y[1], T(1), _tol * 16)) &&
+        D_TESTS_EXPECT( (d_tests_near(y[0], T(1), _tol * 16))  &&
+                        (d_tests_near(y[1], T(1), _tol * 16))  &&
                         (d_tests_near(y[2], T(1), _tol * 16)),
                         "Cholesky: solve");
 

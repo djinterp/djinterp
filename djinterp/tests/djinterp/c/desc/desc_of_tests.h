@@ -45,9 +45,9 @@ TABLE OF CONTENTS
 //   constant: 1 when the build's prose is the default build's, whose texts
 // the suite expects, with or without articles.
 #define D_TESTS_OF_FULL_BUILD                                                  \
-    ( (D_CFG_DESC_ENABLED) &&                                                  \
-      (D_CFG_DESC_UNITS) &&                                                    \
-      (D_CFG_DESC_RING_MAX == 3) &&                                            \
+    ( (D_CFG_DESC_ENABLED)        &&                                           \
+      (D_CFG_DESC_UNITS)          &&                                           \
+      (D_CFG_DESC_RING_MAX == 3)  &&                                           \
       (D_CFG_DESC_LAYERS_BUILT == 0x1FF) )
 
 // D_TESTS_OF_A

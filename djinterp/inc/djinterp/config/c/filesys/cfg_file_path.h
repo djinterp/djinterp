@@ -268,8 +268,8 @@ TABLE OF CONTENTS
       (D_CFG_NORM(D_CFG_FILE_PATH_SYNTAX) == D_CFG_FILE_PATH_SYNTAX_POSIX) )
     #error "D_CFG_FILE_PATH_OUT_SEP must be '/' under POSIX syntax"
 #endif
-#if ( (D_CFG_FILE_PATH_OUT_SEP == '/')               &&                        \
-      (!D_CFG_IS_ON(D_CFG_FILE_PATH_ACCEPT_ALT_SEP)) &&                        \
+#if ( (D_CFG_FILE_PATH_OUT_SEP == '/')                &&                       \
+      (!D_CFG_IS_ON(D_CFG_FILE_PATH_ACCEPT_ALT_SEP))  &&                       \
       (D_CFG_NORM(D_CFG_FILE_PATH_SYNTAX) == D_CFG_FILE_PATH_SYNTAX_WINDOWS) )
     #error "D_CFG_FILE_PATH_OUT_SEP '/' needs D_CFG_FILE_PATH_ACCEPT_ALT_SEP"
 #endif

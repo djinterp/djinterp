@@ -41,12 +41,12 @@ d_internal_tests_test_timer_event_bind(
                                       0,
                                       0,
                                       0,
-                                      0) == D_EVENT_OK) &&
+                                      0) == D_EVENT_OK)    &&
              (d_event_dispatcher_bind(_dispatcher,
                                       D_TESTS_TEST_TIMER_EVENT_BEGIN,
                                       d_timer_event_step(_start),
                                       NULL,
-                                      &id) == D_EVENT_OK) &&
+                                      &id) == D_EVENT_OK)  &&
              (d_event_dispatcher_bind(_dispatcher,
                                       D_TESTS_TEST_TIMER_EVENT_END,
                                       d_timer_event_step(_stop),

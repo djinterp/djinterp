@@ -126,7 +126,7 @@ namespace internal
              typename Period>
     RE_STD_CONSTEXPR
     typename enable_if<
-        internal::is_duration<To>::value &&
+        internal::is_duration<To>::value  &&
         !treat_as_floating_point<typename To::rep>::value,
         To>::type
     round(const duration<Rep, Period>& _d)
@@ -141,7 +141,7 @@ namespace internal
              typename Duration>
     RE_STD_CONSTEXPR
     typename enable_if<
-        internal::is_duration<To>::value &&
+        internal::is_duration<To>::value  &&
         !treat_as_floating_point<typename To::rep>::value,
         time_point<Clock, To> >::type
     round(const time_point<Clock, Duration>& _t)

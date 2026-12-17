@@ -124,8 +124,8 @@ d_internal_math_sign_set_f(
     float _x
 )
 {
-#if ( (defined(D_ENV_COMPILER_GCC)) ||                                         \
-      (defined(D_ENV_COMPILER_CLANG)) )
+#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
+      defined(D_ENV_COMPILER_CLANG) )
     return (__builtin_copysignf((float)1, _x) < (float)0);
 #else
     if (_x != _x)
@@ -681,8 +681,8 @@ d_internal_math_sign_set_dbl(
     double _x
 )
 {
-#if ( (defined(D_ENV_COMPILER_GCC)) ||                                         \
-      (defined(D_ENV_COMPILER_CLANG)) )
+#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
+      defined(D_ENV_COMPILER_CLANG) )
     return (__builtin_copysign((double)1, _x) < (double)0);
 #else
     if (_x != _x)
@@ -1238,8 +1238,8 @@ d_internal_math_sign_set_ldbl(
     long double _x
 )
 {
-#if ( (defined(D_ENV_COMPILER_GCC)) ||                                         \
-      (defined(D_ENV_COMPILER_CLANG)) )
+#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
+      defined(D_ENV_COMPILER_CLANG) )
     return (__builtin_copysignl((long double)1, _x) < (long double)0);
 #else
     if (_x != _x)

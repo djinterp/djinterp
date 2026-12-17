@@ -386,8 +386,8 @@ d_arg_internal_unit_times_float(
     const float product = d_arg_internal_float_stored(a * b);
 
     // an overflow its factors did not bring
-    if ( (isinf(product)) &&
-         (!isinf(a))      &&
+    if ( (isinf(product))  &&
+         (!isinf(a))       &&
          (!isinf(b)) )
     {
         return false;
@@ -424,8 +424,8 @@ d_arg_internal_unit_times_double(
     const double product = d_arg_internal_double_stored(a * b);
 
     // an overflow its factors did not bring
-    if ( (isinf(product)) &&
-         (!isinf(a))      &&
+    if ( (isinf(product))  &&
+         (!isinf(a))       &&
          (!isinf(b)) )
     {
         return false;
@@ -460,8 +460,8 @@ d_arg_internal_unit_times_long_double(
     const long double product = _a * _b;
 
     // an overflow its factors did not bring
-    if ( (isinf(product)) &&
-         (!isinf(_a))     &&
+    if ( (isinf(product))  &&
+         (!isinf(_a))      &&
          (!isinf(_b)) )
     {
         return false;
@@ -538,9 +538,9 @@ d_arg_internal_unit_times_integer(
     }
 
     // by 0 or 1 nothing overflows
-    if ( (_a->s == 0) ||
-         (_b->s == 0) ||
-         (_a->s == 1) ||
+    if ( (_a->s == 0)  ||
+         (_b->s == 0)  ||
+         (_a->s == 1)  ||
          (_b->s == 1) )
     {
         _a->s *= _b->s;
@@ -549,8 +549,8 @@ d_arg_internal_unit_times_integer(
     }
 
     // with the least value anything else overflows
-    if ( (_a->s == INTMAX_MIN)                     ||
-         (_b->s == INTMAX_MIN)                     ||
+    if ( (_a->s == INTMAX_MIN)  ||
+         (_b->s == INTMAX_MIN)  ||
          (d_arg_internal_unit_overflows(_a->s,
                                         _b->s)) )
     {
@@ -1036,8 +1036,8 @@ d_arg_internal_units_copy(
         (char*)malloc(source->text_size);
 
     // each allocation, or none
-    if ( (!copy)  ||
-         (!units) ||
+    if ( (!copy)   ||
+         (!units)  ||
          (!text) )
     {
         free(text);
@@ -1609,10 +1609,10 @@ d_arg_validator_as_number_with_unit(
 {
     // an arithmetic type, and units to read
     if ( (d_arg_internal_number_of(_number) ==
-          (int)D_ARG_INTERNAL_NUMBER_NONE)               ||
-         (!d_arg_internal_type_convertible(_number))     ||
+          (int)D_ARG_INTERNAL_NUMBER_NONE)            ||
+         (!d_arg_internal_type_convertible(_number))  ||
          ( (!_units) &&
-           (_count > 0u) )                               ||
+           (_count > 0u) )                            ||
          ( (_units != NULL) &&
            (!d_arg_internal_units_given(_units,
                                         _count)) ) )
@@ -1697,8 +1697,8 @@ d_arg_internal_size_factor(
 
     // a prefix, alone or with `b`, `i` or `ib` after it
     if ( (!prefix)                                      ||
-         ( (!binary)                                &&
-           (after.length > 0u)                      &&
+         ( (!binary)            &&
+           (after.length > 0u)  &&
            (!d_arg_internal_equal_nocase_cstr(after,
                                               "b")) ) )
     {

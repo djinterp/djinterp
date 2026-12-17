@@ -146,8 +146,8 @@ TABLE OF CONTENTS
 // D_INTERNAL_FILE_SYNC_DATA_ONLY
 //   resolved: 1 when d_file_sync_fd lowers to fdatasync: on Linux, with
 // descriptors to sync.
-#if ( (D_CFG_IS_ON(D_CFG_FILE_SYNC_DATA_ONLY)) &&                              \
-      (D_INTERNAL_FILE_OS_LINUX == 1) &&                                       \
+#if ( (D_CFG_IS_ON(D_CFG_FILE_SYNC_DATA_ONLY))  &&                             \
+      (D_INTERNAL_FILE_OS_LINUX == 1)           &&                             \
       (D_INTERNAL_FILE_BACKEND != D_CFG_FILE_BACKEND_STDC) )
     #define D_INTERNAL_FILE_SYNC_DATA_ONLY 1
 #else
@@ -168,8 +168,8 @@ TABLE OF CONTENTS
 // D_INTERNAL_FILE_SYNC_FULL
 //   resolved: 1 when d_file_sync_fd lowers to fcntl(F_FULLFSYNC): on Apple's
 // systems, with descriptors to sync.
-#if ( (D_CFG_IS_ON(D_CFG_FILE_SYNC_FULL)) &&                                   \
-      (D_INTERNAL_FILE_SYNC_APPLE == 1) &&                                     \
+#if ( (D_CFG_IS_ON(D_CFG_FILE_SYNC_FULL))  &&                                  \
+      (D_INTERNAL_FILE_SYNC_APPLE == 1)    &&                                  \
       (D_INTERNAL_FILE_BACKEND != D_CFG_FILE_BACKEND_STDC) )
     #define D_INTERNAL_FILE_SYNC_FULL 1
 #else

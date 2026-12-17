@@ -40,6 +40,13 @@ _SPEC = importlib.util.spec_from_file_location(
     "blank_lines", os.path.join(ROOT, "scripts", "ci", "blank_lines.py"))
 blank_lines = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(blank_lines)
+# the guides' boolean operators (ruled 2026.12.15), by CI's own rule too:
+# every header is written as scripts/ci/bool_operators.py would leave it
+_SPEC = importlib.util.spec_from_file_location(
+    "bool_operators", os.path.join(ROOT, "scripts", "ci",
+                                   "bool_operators.py"))
+bool_operators = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(bool_operators)
 
 # the umbrellas' date (decision 169)
 UMBRELLA_DATE = "2026.12.05"
@@ -97,7 +104,8 @@ def outputs():
             name, lambda n, lines, sections: banner(
                 n, lines, created_on=UMBRELLA_DATE, revised_on=UMBRELLA_DATE,
                 sections=sections))
-    return dict((name, blank_lines.fix(fold_text(text))[0])
+    return dict((name, blank_lines.fix(
+                    bool_operators.align(fold_text(text))[0])[0])
                 for name, text in files.items())
 
 

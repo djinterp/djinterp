@@ -113,9 +113,9 @@ public:
         }
 
         // C++98 has no 64-bit type of its own
-        if ( (m_constants)                     &&
-             (m_gen.level == DStandard::cpp98) &&
-             (m_sheet.width > 32)              &&
+        if ( (m_constants)                      &&
+             (m_gen.level == DStandard::cpp98)  &&
+             (m_sheet.width > 32)               &&
              (!m_wide) )
         {
             m_note("C++98 has no long long; a constant wider than 32 bits is "
@@ -149,9 +149,9 @@ public:
         }
 
         // the whole sheet, its contents, in the djinterp style with sections
-        if ( (whole)          &&
-             (m_djinterp)     &&
-             (m_gen.sections) &&
+        if ( (whole)           &&
+             (m_djinterp)      &&
+             (m_gen.sections)  &&
              (!m_headings.empty()) )
         {
             m_write_contents();
@@ -190,8 +190,8 @@ public:
                       whole);
 
         // the whole sheet's namespace, closed
-        if ( (whole)       &&
-             (m_constants) &&
+        if ( (whole)        &&
+             (m_constants)  &&
              (!m_gen.name_space.empty()) )
         {
             m_blank();
@@ -206,8 +206,8 @@ public:
         }
 
         // the guard's end, two lines below
-        if ( (whole)       &&
-             (m_gen.guard) &&
+        if ( (whole)        &&
+             (m_gen.guard)  &&
              (!m_gen.pragma_once) )
         {
             m_blank();
@@ -310,13 +310,13 @@ private:
             depth -= ( (each == ')') ||
                        (each == '}') ) ? 1 : 0;
 
-            const bool op    = ( (each == ' ')          &&
-                                 (i + 2 < _body.size()) &&
-                                 (_body[i + 2] == ' ')  &&
+            const bool op    = ( (each == ' ')           &&
+                                 (i + 2 < _body.size())  &&
+                                 (_body[i + 2] == ' ')   &&
                                  (std::string("|&^+*").find(_body[i + 1]) !=
                                   std::string::npos) );
-            const bool comma = ( (each == ',')          &&
-                                 (i + 1 < _body.size()) &&
+            const bool comma = ( (each == ',')           &&
+                                 (i + 1 < _body.size())  &&
                                  (_body[i + 1] == ' ') );
 
             // an operator or a comma inside the brackets
@@ -701,11 +701,11 @@ private:
     )
     {
         // a line before it that is no empty line or rule
-        if ( (_first > 0)                               &&
-             (!m_lines[_first - 1].empty())             &&
+        if ( (_first > 0)                                &&
+             (!m_lines[_first - 1].empty())              &&
              (m_lines[_first - 1].compare(0,
                                           4,
-                                          "//==") != 0) &&
+                                          "//==") != 0)  &&
              (m_lines[_first - 1].compare(0,
                                           4,
                                           "//--") != 0) )
@@ -1133,8 +1133,8 @@ private:
     {
         return ( (m_wide) &&
                  ( (_source.def == DDefKind::expression) ||
-                   ( (_source.def == DDefKind::literal) &&
-                     (!_source.negative)                &&
+                   ( (_source.def == DDefKind::literal)  &&
+                     (!_source.negative)                 &&
                      (_row.bits.highest() >= INTEGER_WIDTH) ) ) );
     }
 
@@ -1492,8 +1492,8 @@ private:
         const DRow&           _source
     ) const
     {
-        return ( (_made.enabled)        &&
-                 (_made.wide == m_wide) &&
+        return ( (_made.enabled)         &&
+                 (_made.wide == m_wide)  &&
                  ((_made.applies & applies_bit(_source.def)) != 0) );
     }
 
@@ -1510,8 +1510,8 @@ private:
         const std::string&    _key
     )
     {
-        return ( (_made.name.find(_key) != std::string::npos)   ||
-                 (_made.params.find(_key) != std::string::npos) ||
+        return ( (_made.name.find(_key) != std::string::npos)    ||
+                 (_made.params.find(_key) != std::string::npos)  ||
                  (_made.body.find(_key) != std::string::npos) );
     }
 
@@ -2307,8 +2307,8 @@ private:
         int ordinal = 0;
 
         // symbols straight under the sheet open a section of their own
-        if ( (_depth == 0)           &&
-             (m_has_symbols(_group)) &&
+        if ( (_depth == 0)            &&
+             (m_has_symbols(_group))  &&
              (m_has_groups(_group)) )
         {
             ++ordinal;
@@ -2487,16 +2487,16 @@ private:
             if (!m_lines.empty())
             {
                 // empty lines past two, cut
-                while ( (m_lines.size() >= 2)    &&
-                        (m_lines.back().empty()) &&
+                while ( (m_lines.size() >= 2)     &&
+                        (m_lines.back().empty())  &&
                         (m_lines[m_lines.size() - 2].empty()) )
                 {
                     m_lines.pop_back();
                 }
 
                 // two empty lines
-                while ( (m_lines.size() < 2)      ||
-                        (!m_lines.back().empty()) ||
+                while ( (m_lines.size() < 2)       ||
+                        (!m_lines.back().empty())  ||
                         (!m_lines[m_lines.size() - 2].empty()) )
                 {
                     m_blank();
@@ -2635,15 +2635,15 @@ private:
         bool        _inside
     )
     {
-        const bool        numbered = ( (m_djinterp)     &&
-                                       (m_gen.sections) &&
+        const bool        numbered = ( (m_djinterp)      &&
+                                       (m_gen.sections)  &&
                                        (m_scope == nullptr) );
         const std::size_t column   = m_column_for(_group);
 
         // the sheet's own symbols, under their section when there is one
-        if ( (_depth == 0)           &&
-             (numbered)              &&
-             (m_has_symbols(_group)) &&
+        if ( (_depth == 0)            &&
+             (numbered)               &&
+             (m_has_symbols(_group))  &&
              (m_has_groups(_group)) )
         {
             m_write_heading(m_headings.front());
@@ -2653,8 +2653,8 @@ private:
         for (const DRow& child : _group.children)
         {
             // a symbol to be written
-            if ( (child.kind == DRowKind::symbol) &&
-                 (child.emit)                     &&
+            if ( (child.kind == DRowKind::symbol)  &&
+                 (child.emit)                      &&
                  ( (_inside) ||
                    (m_chosen(child.id)) ) )
             {
@@ -2670,8 +2670,8 @@ private:
                               (m_chosen(child.id)) );
 
             // nothing in it to be written
-            if ( (!can_contain(child)) ||
-                 (!child.emit)         ||
+            if ( (!can_contain(child))  ||
+                 (!child.emit)          ||
                  (!m_holds_chosen(child,
                                   in)) )
             {
@@ -3454,8 +3454,8 @@ one_line(
     for (char& c : _text)
     {
         // a line break or a tab
-        if ( (c == '\n') ||
-             (c == '\r') ||
+        if ( (c == '\n')  ||
+             (c == '\r')  ||
              (c == '\t') )
         {
             c = ' ';
@@ -3485,8 +3485,8 @@ generate_simple_defines(
     for (const DResolvedRow& item : _res.rows)
     {
         // a row that is not a symbol, has no name, or did not resolve
-        if ( (item.kind != DRowKind::symbol) ||
-             (item.full.empty())             ||
+        if ( (item.kind != DRowKind::symbol)  ||
+             (item.full.empty())              ||
              (!item.error.empty()) )
         {
             continue;

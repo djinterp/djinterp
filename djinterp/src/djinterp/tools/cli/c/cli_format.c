@@ -200,8 +200,8 @@ d_internal_cli_word_end(
     size_t end = _index;
 
     // on to the next space, line break or end
-    while ( (end < _length)     &&
-            (_text[end] != ' ') &&
+    while ( (end < _length)      &&
+            (_text[end] != ' ')  &&
             (_text[end] != '\n') )
     {
         ++end;
@@ -323,9 +323,9 @@ d_internal_cli_shown_command(
     const struct dj_arg_command* _command
 )
 {
-    return ( (!d_arg_command_is_option_group(_command)) &&
+    return ( (!d_arg_command_is_option_group(_command))  &&
              ( (_command->group == NULL) ||
-               (_command->group[0] != '\0') )           &&
+               (_command->group[0] != '\0') )            &&
              (!d_arg_command_has_flag(_command,
                                       D_ARG_COMMAND_DISABLED)) );
 }
@@ -366,8 +366,8 @@ d_internal_cli_optional_value(
 )
 {
     // only a flag with a type name to show
-    if ( (_option->expected_max != 0) ||
-         (_option->type_name == NULL) ||
+    if ( (_option->expected_max != 0)  ||
+         (_option->type_name == NULL)  ||
          (_option->type_name[0] == '\0') )
     {
         return false;
@@ -378,8 +378,8 @@ d_internal_cli_optional_value(
     {
         // this one, with a default value other than false
         if ( (strcmp(_option->flag_names.items[index],
-                     _name) == 0)                 &&
-             (index < _option->flag_values.count) &&
+                     _name) == 0)                  &&
+             (index < _option->flag_values.count)  &&
              (strcmp(_option->flag_values.items[index],
                      "false") != 0) )
         {
@@ -519,8 +519,8 @@ d_internal_cli_option_left(
              : status;
 
     // a short name alone takes its value after a space
-    return ( (status == D_ARG_OK)         &&
-             (_option->expected_max != 0) &&
+    return ( (status == D_ARG_OK)          &&
+             (_option->expected_max != 0)  &&
              (_option->long_names.count == 0u) )
            ? d_arg_buffer_printf(_out,
                                  " %s",
@@ -547,9 +547,9 @@ d_internal_cli_option_right(
                                           d_arg_option_description(_option));
 
     // the default, for an option that takes a value
-    if ( (status == D_ARG_OK)            &&
-         (_option->expected_max != 0)    &&
-         (_option->default_text != NULL) &&
+    if ( (status == D_ARG_OK)             &&
+         (_option->expected_max != 0)     &&
+         (_option->default_text != NULL)  &&
          (_option->default_text[0] != '\0') )
     {
         status = d_arg_buffer_printf(_out,
@@ -1066,8 +1066,8 @@ d_internal_cli_description(
                                                         length);
 
     // the first letter upper-cased
-    if ( (status == D_ARG_OK)      &&
-         (sentence.data[0] >= 'a') &&
+    if ( (status == D_ARG_OK)       &&
+         (sentence.data[0] >= 'a')  &&
          (sentence.data[0] <= 'z') )
     {
         sentence.data[0] = (char)(sentence.data[0] - 'a' + 'A');
@@ -1082,11 +1082,11 @@ d_internal_cli_description(
     }
 
     // a full stop, where the text ends without a mark
-    if ( (status == D_ARG_OK)       &&
-         (length > 0u)              &&
-         (text[length - 1u] != '.') &&
-         (text[length - 1u] != '?') &&
-         (text[length - 1u] != '!') &&
+    if ( (status == D_ARG_OK)        &&
+         (length > 0u)               &&
+         (text[length - 1u] != '.')  &&
+         (text[length - 1u] != '?')  &&
+         (text[length - 1u] != '!')  &&
          (text[length - 1u] != ':') )
     {
         sentence.length = length;
@@ -1334,14 +1334,14 @@ d_internal_cli_collect_group(
         const struct dj_arg_option* const each     =
             _command->options.items[index];
         const bool                        standard =
-            ( (each == _command->help)     ||
-              (each == _command->help_all) ||
+            ( (each == _command->help)      ||
+              (each == _command->help_all)  ||
               (each == _command->version) );
 
         // a named option help shows, standard or not as asked, in the group
-        if ( (!d_arg_option_is_positional(each)) &&
-             (d_internal_cli_shown_option(each)) &&
-             (standard == _standard)             &&
+        if ( (!d_arg_option_is_positional(each))  &&
+             (d_internal_cli_shown_option(each))  &&
+             (standard == _standard)              &&
              (strcmp(d_internal_cli_option_group(each),
                      _group) == 0) )
         {
@@ -1371,8 +1371,8 @@ d_internal_cli_reads_responses(
     const struct dj_cli_program* const program =
         (const struct dj_cli_program*)_formatter->context;
 
-    return ( (program != NULL)         &&
-             (program->parser != NULL) &&
+    return ( (program != NULL)          &&
+             (program->parser != NULL)  &&
              ((program->flags & D_CLI_PROGRAM_RESPONSE_FILES) != 0u) );
 #else
     (void)_formatter;
@@ -1475,8 +1475,8 @@ d_internal_cli_collect_options(
                                               groups[known],
                                               false,
                                               _page);
-        status = ( (status == D_ARG_OK) &&
-                   (responses)          &&
+        status = ( (status == D_ARG_OK)  &&
+                   (responses)           &&
                    (strcmp(groups[known],
                            "Options") == 0) )
                  ? d_internal_cli_add_responses(_page)
@@ -1494,8 +1494,8 @@ d_internal_cli_collect_options(
     }
 
     // a command with no Options of its own: one, for `@FILE`
-    if ( (status == D_ARG_OK) &&
-         (responses)          &&
+    if ( (status == D_ARG_OK)  &&
+         (responses)           &&
          (!said) )
     {
         d_internal_cli_section(_page,
@@ -1591,10 +1591,10 @@ d_internal_cli_collect_held(
         const struct dj_arg_option* const each = _holder->options.items[index];
 
         // only a named option help shows, not the standard ones
-        if ( (d_arg_option_is_positional(each))   ||
-             (!d_internal_cli_shown_option(each)) ||
-             (each == _above->help)               ||
-             (each == _above->help_all)           ||
+        if ( (d_arg_option_is_positional(each))    ||
+             (!d_internal_cli_shown_option(each))  ||
+             (each == _above->help)                ||
+             (each == _above->help_all)            ||
              (each == _above->version) )
         {
             continue;
@@ -1669,8 +1669,8 @@ d_internal_cli_collect_global(
     }
 
     // `@FILE`, with the options the program reads wherever they stand
-    if ( (status == D_ARG_OK)                     &&
-         (d_internal_cli_above(_command) != NULL) &&
+    if ( (status == D_ARG_OK)                      &&
+         (d_internal_cli_above(_command) != NULL)  &&
          (d_internal_cli_reads_responses(_formatter)) )
     {
         // the heading, where no global option gave it
@@ -1983,8 +1983,8 @@ d_internal_cli_footer(
     d_arg_buffer_release(&footer);
 
     // the root of a program the kit made: what its exit statuses mean
-    return ( (status == D_ARG_OK)       &&
-             (_command->parent == NULL) &&
+    return ( (status == D_ARG_OK)        &&
+             (_command->parent == NULL)  &&
              (_formatter->context != NULL) )
            ? d_internal_cli_exit_statuses(_width,
                                           _out)
@@ -2066,8 +2066,8 @@ d_internal_cli_make_help(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_command)   ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -2131,8 +2131,8 @@ d_internal_cli_make_usage(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_command)   ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -2250,10 +2250,10 @@ d_internal_cli_parser_group(
                                    _out);
 
     // not the page's options, or a program that reads no response files
-    if ( (status != D_ARG_OK)                 ||
-         (_positional)                        ||
-         (!d_internal_cli_is_options(_group)) ||
-         (program == NULL)                    ||
+    if ( (status != D_ARG_OK)                  ||
+         (_positional)                         ||
+         (!d_internal_cli_is_options(_group))  ||
+         (program == NULL)                     ||
          ((program->flags & D_CLI_PROGRAM_RESPONSE_FILES) == 0u) )
     {
         return status;

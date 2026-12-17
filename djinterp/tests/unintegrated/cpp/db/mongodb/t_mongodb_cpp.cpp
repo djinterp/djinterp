@@ -124,8 +124,8 @@ void d_tests_mongodb_cpp_name(
     digits = (digits) ? digits + (sizeof(key) - 1u) : "0";
 
     // the digits, as far as they go and the name has room
-    while ( (*digits >= '0')         &&
-            (*digits <= '9')         &&
+    while ( (*digits >= '0')  &&
+            (*digits <= '9')  &&
             (length + 1u < _size) )
     {
         _out[length++] = *digits++;
@@ -215,8 +215,8 @@ void d_tests_mongodb_cpp_documents(
         d_mongodb_find(_db, 0, "c", "{\"n\": 1}",
                        "{\"projection\": {\"_id\": 0}}", &rows) == 0);
     D_TESTS_MONGODB_CPP_CHECK(
-        (rows.row_count == 1u) && (rows.column_count == 1u) &&
-        (rows.columns[0].type == D_DB_TYPE_JSON) &&
+        (rows.row_count == 1u) && (rows.column_count == 1u)  &&
+        (rows.columns[0].type == D_DB_TYPE_JSON)             &&
         (std::strcmp(rows.values[0].as.text,
                      "{ \"n\" : { \"$numberInt\" : \"1\" } }") == 0));
     d_db_rows_free(&rows);
@@ -242,8 +242,8 @@ void d_tests_mongodb_cpp_documents(
         d_mongodb_set_document_format(_db, D_MONGODB_BSON) == 0);
     D_TESTS_MONGODB_CPP_CHECK(
         d_mongodb_find_one(_db, 0, "c", "{\"n\": 4}", 0, &rows) == 0);
-    D_TESTS_MONGODB_CPP_CHECK( (rows.row_count == 1u) &&
-                               (rows.values[0].type == D_DB_VALUE_BLOB) &&
+    D_TESTS_MONGODB_CPP_CHECK( (rows.row_count == 1u)                    &&
+                               (rows.values[0].type == D_DB_VALUE_BLOB)  &&
                                (rows.values[0].size > 5u) );
     d_db_rows_free(&rows);
     D_TESTS_MONGODB_CPP_CHECK(
@@ -310,8 +310,8 @@ void d_tests_mongodb_cpp_commands(
     D_TESTS_MONGODB_CPP_CHECK(
         d_mongodb_gridfs_upload(_db, 0, 0, "f", bytes, 3u, 0, &file) == 0);
     D_TESTS_MONGODB_CPP_CHECK(
-        (d_mongodb_gridfs_download(_db, 0, 0, file, &data, &size) == 0) &&
-        (size == 3u) &&
+        (d_mongodb_gridfs_download(_db, 0, 0, file, &data, &size) == 0)  &&
+        (size == 3u)                                                     &&
         (std::memcmp(data, bytes, 3u) == 0));
     d_db_free(data);
     d_db_free(file);
@@ -342,8 +342,8 @@ void d_tests_mongodb_cpp_session(
     d_db_free(reply);
     D_TESTS_MONGODB_CPP_CHECK(d_mongodb_use_database(_db, name) == 0);
     D_TESTS_MONGODB_CPP_CHECK(
-        (d_mongodb_current_database(_db, &current) == 0) &&
-        (current) &&
+        (d_mongodb_current_database(_db, &current) == 0)  &&
+        (current)                                         &&
         (std::strcmp(current, name) == 0));
     d_db_free(current);
     D_TESTS_MONGODB_CPP_CHECK(d_mongodb_server_version(_db) != 0);

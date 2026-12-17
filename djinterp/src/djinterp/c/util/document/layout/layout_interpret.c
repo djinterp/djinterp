@@ -379,11 +379,11 @@ d_internal_layout_outline_push(
     if ( (!d_internal_layout_text_copy(d_doc_attributes_value_or(_bag,
                                                                  "number",
                                                                  ""),
-                                       &entry.number)) ||
+                                       &entry.number))  ||
          (!d_internal_layout_text_copy(d_doc_attributes_value_or(_bag,
                                                                  "title",
                                                                  ""),
-                                       &entry.title)) ||
+                                       &entry.title))   ||
          (!d_internal_layout_text_copy(d_doc_attributes_value_or(_bag,
                                                                  "anchor",
                                                                  ""),
@@ -514,10 +514,10 @@ d_internal_layout_emit_leaf(
 
     done = ( (d_string_append_buffer(&text,
                                      "[unresolved: ",
-                                     13u)) &&
+                                     13u))                       &&
              (d_string_append_buffer(&text,
                                      _node->atom.text,
-                                     strlen(_node->atom.text))) &&
+                                     strlen(_node->atom.text)))  &&
              (d_string_append_buffer(&text,
                                      "]",
                                      1u)) ) ? 1 : 0;
@@ -653,8 +653,8 @@ d_layout_emit_child(
     const struct dj_doc_renderer*    _renderer
 )
 {
-    if ( (_children == NULL) ||
-         (_children->ctx == NULL) ||
+    if ( (_children == NULL)       ||
+         (_children->ctx == NULL)  ||
          (_renderer == NULL) )
     {
         return 0;

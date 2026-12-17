@@ -273,12 +273,12 @@ d_tests_imap_datetime_same(
     const struct dj_imap_datetime* _b
 )
 {
-    return ( (_a->year == _b->year)     &&
-             (_a->month == _b->month)   &&
-             (_a->day == _b->day)       &&
-             (_a->hour == _b->hour)     &&
-             (_a->minute == _b->minute) &&
-             (_a->second == _b->second) &&
+    return ( (_a->year == _b->year)      &&
+             (_a->month == _b->month)    &&
+             (_a->day == _b->day)        &&
+             (_a->hour == _b->hour)      &&
+             (_a->minute == _b->minute)  &&
+             (_a->second == _b->second)  &&
              (_a->zone == _b->zone) );
 }
 
@@ -309,8 +309,8 @@ d_tests_imap_seqset_parsed(
 
     // each range, on success
     for (size_t i = 0u;
-         ( (same)               &&
-           (error == D_IMAP_OK) &&
+         ( (same)                &&
+           (error == D_IMAP_OK)  &&
            (i < count) );
          ++i)
     {
@@ -371,30 +371,30 @@ d_tests_imap_seqset_room(
         ( (d_imap_seqset_parse(text,
                                NULL,
                                0u,
-                               &count) == D_IMAP_ERROR_BUFFER_TOO_SMALL) &&
-          (count == 3u)                                                  &&
+                               &count) == D_IMAP_ERROR_BUFFER_TOO_SMALL)  &&
+          (count == 3u)                                                   &&
           (d_imap_seqset_parse(text,
                                two,
                                2u,
-                               &count) == D_IMAP_ERROR_BUFFER_TOO_SMALL) &&
-          (count == 3u)                                                  &&
-          (two[0].first == 1u)                                           &&
+                               &count) == D_IMAP_ERROR_BUFFER_TOO_SMALL)  &&
+          (count == 3u)                                                   &&
+          (two[0].first == 1u)                                            &&
           (two[1].first == 7u) );
     const bool refused =
         ( (d_imap_seqset_parse(text,
                                NULL,
                                2u,
-                               &count) == D_IMAP_ERROR_INVALID_ARGUMENT) &&
+                               &count) == D_IMAP_ERROR_INVALID_ARGUMENT)  &&
           (d_imap_seqset_parse(text,
                                two,
                                2u,
-                               NULL) == D_IMAP_ERROR_INVALID_ARGUMENT)   &&
+                               NULL) == D_IMAP_ERROR_INVALID_ARGUMENT)    &&
           (d_imap_seqset_write(d_tests_imap_capture_sink(&capture),
                                two,
-                               0u) == D_IMAP_ERROR_INVALID_ARGUMENT)     &&
+                               0u) == D_IMAP_ERROR_INVALID_ARGUMENT)      &&
           (d_imap_seqset_write(d_tests_imap_capture_sink(&capture),
                                NULL,
-                               1u) == D_IMAP_ERROR_INVALID_ARGUMENT)     &&
+                               1u) == D_IMAP_ERROR_INVALID_ARGUMENT)      &&
           (capture.length == 0u) );
 
     result = D_TESTS_NET_ASSERT(counted,
@@ -463,19 +463,19 @@ d_tests_imap_seqset_members(
     member = ( (d_imap_seqset_contains(&reversed,
                                        1u,
                                        3u,
-                                       9u))  &&
+                                       9u))   &&
                (d_imap_seqset_contains(&starred,
                                        1u,
                                        4u,
-                                       3u))  &&
+                                       3u))   &&
                (!d_imap_seqset_contains(&starred,
                                         1u,
                                         2u,
-                                        3u)) &&
+                                        3u))  &&
                (!d_imap_seqset_contains(NULL,
                                         1u,
                                         1u,
-                                        1u)) &&
+                                        1u))  &&
                (member) );
 
     return D_TESTS_NET_ASSERT(member,

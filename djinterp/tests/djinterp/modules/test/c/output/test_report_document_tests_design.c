@@ -77,10 +77,10 @@ d_internal_tests_report_doc_is_pdf(
     const struct dj_string* _bytes
 )
 {
-    return ( (_bytes->size > 16u) &&
+    return ( (_bytes->size > 16u)  &&
              (memcmp(_bytes->text,
                      "%PDF-",
-                     5u) == 0) &&
+                     5u) == 0)     &&
              (strstr(_bytes->text + _bytes->size - 8u,
                      "%%EOF") != NULL) );
 }

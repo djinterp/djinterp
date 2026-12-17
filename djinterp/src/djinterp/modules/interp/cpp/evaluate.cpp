@@ -820,8 +820,8 @@ number_at(
     }
 
     // not a text, or texts not counted
-    if ( (!_text)                              ||
-         (d_value_tag(_value) != D_VALUE_TEXT) ||
+    if ( (!_text)                               ||
+         (d_value_tag(_value) != D_VALUE_TEXT)  ||
          ((text = d_value_text(_value,
                                &length)) == nullptr) )
     {
@@ -945,8 +945,8 @@ matches(
     const DValue& _b
 )
 {
-    const bool        texts   = ( ( (_a.kind() == DValue::text)    ||
-                                    (_a.kind() == DValue::integer) ||
+    const bool        texts   = ( ( (_a.kind() == DValue::text)     ||
+                                    (_a.kind() == DValue::integer)  ||
                                     (_a.kind() == DValue::real) ) &&
                                   (_b.kind() == DValue::text) );
     const std::string subject = (_a.kind() == DValue::text) ? _a.as_text()
@@ -1004,9 +1004,9 @@ compared(
 )
 {
     static const char* const SPELLED[] = { "<", "<=", ">", ">=" };
-    const bool               numeric   = ( (_a.kind() == DValue::integer) ||
-                                           (_a.kind() == DValue::real)    ||
-                                           (_b.kind() == DValue::integer) ||
+    const bool               numeric   = ( (_a.kind() == DValue::integer)  ||
+                                           (_a.kind() == DValue::real)     ||
+                                           (_b.kind() == DValue::integer)  ||
                                            (_b.kind() == DValue::real) );
     DNumber                  a         = {};
     DNumber                  b         = {};
@@ -1032,10 +1032,10 @@ compared(
     }
 
     // two numbers, or texts that read as numbers: by their order
-    if ( (numeric)      &&
+    if ( (numeric)       &&
          (number_of(_a,
                     true,
-                    a)) &&
+                    a))  &&
          (number_of(_b,
                     true,
                     b)) )
@@ -1284,12 +1284,12 @@ give(
     parent.first  = (parent.any) ? parent.first : _outcome;
     parent.last   = _outcome;
     parent.any    = true;
-    parent.broken = ( (parent.broken)           ||
+    parent.broken = ( (parent.broken)            ||
                       ( (trouble) &&
                         ( (parent.op == (re_std::uint32_t)op_pipe) ||
-                          (logic) ) )           ||
+                          (logic) ) )            ||
                       ( (parent.op == (re_std::uint32_t)op_and) &&
-                        (!truth_of(_outcome)) ) ||
+                        (!truth_of(_outcome)) )  ||
                       ( (parent.op == (re_std::uint32_t)op_or) &&
                         (truth_of(_outcome)) ) );
 
@@ -1317,8 +1317,8 @@ folded(
     const re_std::uint32_t op = _frame.op;
 
     // a sequence, a pipeline, or trouble: the last outcome
-    if ( (op == (re_std::uint32_t)op_seq)  ||
-         (op == (re_std::uint32_t)op_pipe) ||
+    if ( (op == (re_std::uint32_t)op_seq)   ||
+         (op == (re_std::uint32_t)op_pipe)  ||
          (_frame.last.status == STATUS_TROUBLE) )
     {
         return _frame.last;
@@ -1410,8 +1410,8 @@ enter(
     // a construct with operands: a frame for it
     if ( (node->kind == D_PARSE_EXPR_NODE_APPLY) &&
          ( (node->op == (re_std::uint32_t)op_seq) ||
-           ( (node->op >= (re_std::uint32_t)op_pipe)  &&
-             (node->op <= (re_std::uint32_t)op_match) &&
+           ( (node->op >= (re_std::uint32_t)op_pipe)   &&
+             (node->op <= (re_std::uint32_t)op_match)  &&
              (node->op != (re_std::uint32_t)op_group) ) ) )
     {
         const DOutcome none{ DValue(), STATUS_YES, std::string(), 0u, 0u };

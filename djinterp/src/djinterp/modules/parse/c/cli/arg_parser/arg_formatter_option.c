@@ -51,8 +51,8 @@ d_arg_format_group_default(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_options)   ||
+    if ( (!_formatter)  ||
+         (!_options)    ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -99,8 +99,8 @@ d_arg_format_option_name_default(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_option)    ||
+    if ( (!_formatter)  ||
+         (!_option)     ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -130,8 +130,8 @@ d_arg_format_option_desc_default(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_option)    ||
+    if ( (!_formatter)  ||
+         (!_option)     ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -154,8 +154,8 @@ d_arg_format_option_usage_default(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_option)    ||
+    if ( (!_formatter)  ||
+         (!_option)     ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -295,8 +295,8 @@ d_arg_internal_help_sorted(
 
         // back past each name that sorts after its own
         for (size_t at = _sorted->count - 1u;
-             ( (status == D_ARG_OK) &&
-               (at > 0u)            &&
+             ( (status == D_ARG_OK)  &&
+               (at > 0u)             &&
                (d_arg_internal_help_before(_sorted->items[at],
                                            _sorted->items[at - 1u],
                                            &first,
@@ -645,8 +645,8 @@ d_arg_format_option_opts_default(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_option)    ||
+    if ( (!_formatter)  ||
+         (!_option)     ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -1128,8 +1128,8 @@ d_arg_format_option_default(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_option)    ||
+    if ( (!_formatter)  ||
+         (!_option)     ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;

@@ -465,8 +465,8 @@ struct DNeedsRecursiveFlatten
         container_flatten_strategy_v<Type>;
 
     static constexpr bool value =
-        ( s == DFlattenStrategy::recursive ||
-          s == DFlattenStrategy::dfs       ||
+        ( s == DFlattenStrategy::recursive  ||
+          s == DFlattenStrategy::dfs        ||
           s == DFlattenStrategy::bfs );
 };
 

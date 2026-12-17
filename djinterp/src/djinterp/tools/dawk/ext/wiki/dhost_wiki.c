@@ -183,8 +183,8 @@ d_internal_set_span(
                                                &length);
 
     // a span not there is nothing
-    if ( (_start == D_WIKI_NONE) ||
-         (_end < _start) ||
+    if ( (_start == D_WIKI_NONE)  ||
+         (_end < _start)          ||
          (_end > length) )
     {
         return d_awk_value_set_string(_out,
@@ -254,8 +254,8 @@ d_internal_page(
     const size_t handle = d_internal_index(_handle);
 
     // a handle in the list, to a page not closed
-    if ( (handle == 0u) ||
-         (handle > _host->page_count) ||
+    if ( (handle == 0u)                ||
+         (handle > _host->page_count)  ||
          (!_host->pages[handle - 1u]) )
     {
         (void)snprintf(_host->error,
@@ -296,8 +296,8 @@ d_internal_dialect(
     const size_t handle = d_internal_index(_value);
 
     // else a page's handle, open
-    if ( (handle > 0u) &&
-         (handle <= _host->page_count) &&
+    if ( (handle > 0u)                  &&
+         (handle <= _host->page_count)  &&
          (_host->pages[handle - 1u]) )
     {
         return d_wiki_doc_dialect(_host->pages[handle - 1u]);
@@ -727,8 +727,8 @@ d_internal_wiki_close(
     (void)_capacity;
 
     // a page open, freed, its place kept
-    if ( (handle == 0u) ||
-         (handle > host->page_count) ||
+    if ( (handle == 0u)               ||
+         (handle > host->page_count)  ||
          (!host->pages[handle - 1u]) )
     {
         d_awk_value_set_number(_out,
@@ -1904,9 +1904,9 @@ d_internal_wiki_section(
 
     // its level, and the lines it runs over
     if ( (d_internal_same(field,
-                          "level")) ||
+                          "level"))  ||
          (d_internal_same(field,
-                          "line")) ||
+                          "line"))   ||
          (d_internal_same(field,
                           "end_line")) )
     {
@@ -2079,13 +2079,13 @@ d_internal_wiki_find_section(
 
         // its title, its anchor, or its path
         if ( (strcmp(heading->title,
-                     name) == 0) ||
+                     name) == 0)  ||
              (strcmp(heading->anchor,
-                     name) == 0) ||
+                     name) == 0)  ||
              ( (d_internal_section_path(wiki,
                                         index,
-                                        &path)) &&
-               (path.text) &&
+                                        &path))  &&
+               (path.text)                       &&
                (strcmp(path.text,
                        name) == 0) ) )
         {
@@ -2171,9 +2171,9 @@ d_internal_wiki_heading(
 
     // its level, line, and whether it stands at the page's top
     if ( (d_internal_same(field,
-                          "level")) ||
+                          "level"))  ||
          (d_internal_same(field,
-                          "line")) ||
+                          "line"))   ||
          (d_internal_same(field,
                           "top")) )
     {
@@ -2307,9 +2307,9 @@ d_internal_wiki_link(
 
     // its line, column, and whether it is shown in place
     if ( (d_internal_same(field,
-                          "line")) ||
+                          "line"))    ||
          (d_internal_same(field,
-                          "column")) ||
+                          "column"))  ||
          (d_internal_same(field,
                           "embedded")) )
     {
@@ -2411,11 +2411,11 @@ d_internal_wiki_find_link(
         // its destination as written, or the page it names
         if ( (strcmp(link->target,
                      name) == 0) ||
-             ( ( (link->to == D_WIKI_TO_PAGE) ||
-                 (link->to == D_WIKI_TO_CATEGORY) ||
-                 (link->to == D_WIKI_TO_FILE) ||
-                 (link->to == D_WIKI_TO_IMAGE) ) &&
-               (link->page[0] != '\0') &&
+             ( ( (link->to == D_WIKI_TO_PAGE)      ||
+                 (link->to == D_WIKI_TO_CATEGORY)  ||
+                 (link->to == D_WIKI_TO_FILE)      ||
+                 (link->to == D_WIKI_TO_IMAGE) )  &&
+               (link->page[0] != '\0')            &&
                (d_wiki_same_page(link->page,
                                  name,
                                  wiki->dialect)) ) )
@@ -2510,9 +2510,9 @@ d_internal_wiki_template(
 
     // its line, its column, and how many arguments it has
     if ( (d_internal_same(field,
-                          "line")) ||
+                          "line"))    ||
          (d_internal_same(field,
-                          "column")) ||
+                          "column"))  ||
          (d_internal_same(field,
                           "args")) )
     {
@@ -3089,8 +3089,8 @@ d_internal_wiki_set_link(
     (void)_capacity;
 
     // a handle to no page, or text that could not be copied
-    if ( (!doc)       ||
-         (!target)    ||
+    if ( (!doc)     ||
+         (!target)  ||
          ( (_count > 3u) &&
            (!label) ) )
     {
@@ -3718,8 +3718,8 @@ d_internal_wiki_set_region(
     (void)_capacity;
 
     // a handle to no page, or text that could not be copied
-    if ( (!doc) ||
-         (!name) ||
+    if ( (!doc)   ||
+         (!name)  ||
          (!text) )
     {
         free(name);
@@ -3785,8 +3785,8 @@ d_internal_wiki_add_region(
     (void)_capacity;
 
     // a handle to no page, or text that could not be copied
-    if ( (!doc) ||
-         (!name) ||
+    if ( (!doc)   ||
+         (!name)  ||
          (!text) )
     {
         free(name);
@@ -3921,8 +3921,8 @@ d_internal_wiki_set_arg(
     (void)_capacity;
 
     // a handle to no page, or text that could not be copied
-    if ( (!doc) ||
-         (!key) ||
+    if ( (!doc)  ||
+         (!key)  ||
          (!value) )
     {
         free(key);
@@ -4694,8 +4694,8 @@ d_internal_names(
         dialect = d_internal_dialect(_host,
                                      _args[0]);
     }
-    else if ( (_which == 0) &&
-              (first) &&
+    else if ( (_which == 0)  &&
+              (first)        &&
               (d_wiki_dialect_of(first) != D_WIKI_OTHER) )
     {
         dialect = d_wiki_dialect_of(first);
@@ -5100,8 +5100,8 @@ d_internal_match(
         do
         {
             // a range, a-z, or a byte
-            if ( (at[1] == '-') &&
-                 (at[2] != ']') &&
+            if ( (at[1] == '-')  &&
+                 (at[2] != ']')  &&
                  (at[2] != '\0') )
             {
                 matched = ( (matched)             ||
@@ -5173,8 +5173,8 @@ d_internal_matches_any(
         }
 
         // the pattern, to the next space
-        while ( (*at != '\0') &&
-                (*at != ' ') &&
+        while ( (*at != '\0')  &&
+                (*at != ' ')   &&
                 (length < (sizeof(pattern) - 1u)) )
         {
             pattern[length++] = *at++;

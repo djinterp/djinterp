@@ -169,16 +169,16 @@ tests_metadata_extraction_absent()
 
     // and each alias fails on its own account: carrying one name does
     // not make the other two extractable
-    D_MT_CHECK( (mt_extracts_metadata<DMdMember>::value)       &&
-                (!mt_extracts_metadata_type<DMdMember>::value) &&
+    D_MT_CHECK( (mt_extracts_metadata<DMdMember>::value)        &&
+                (!mt_extracts_metadata_type<DMdMember>::value)  &&
                 (!mt_extracts_container_type<DMdMember>::value) );
-    D_MT_CHECK( (mt_extracts_metadata_type<DMdtNested>::value) &&
-                (!mt_extracts_metadata<DMdtNested>::value)     &&
+    D_MT_CHECK( (mt_extracts_metadata_type<DMdtNested>::value)  &&
+                (!mt_extracts_metadata<DMdtNested>::value)      &&
                 (!mt_extracts_container_type<DMdtNested>::value) );
 
     // a fully conforming type extracts on all three
-    D_MT_CHECK( (mt_extracts_metadata<DMdAllNames>::value)      &&
-                (mt_extracts_metadata_type<DMdAllNames>::value) &&
+    D_MT_CHECK( (mt_extracts_metadata<DMdAllNames>::value)       &&
+                (mt_extracts_metadata_type<DMdAllNames>::value)  &&
                 (mt_extracts_container_type<DMdAllNames>::value) );
 
     return true;

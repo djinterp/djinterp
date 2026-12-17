@@ -202,8 +202,8 @@ d_tests_markup_string_sections(void)
                         (gate.render(off_zero) == "[]") );
     D_TESTS_TEXT_CHECK( (gate.render(off_empty) == "[]") &&
                         (gate.render(unbound) == "[]") );
-    D_TESTS_TEXT_CHECK( (on.is_truthy("show"))         &&
-                        (!off_false.is_truthy("show")) &&
+    D_TESTS_TEXT_CHECK( (on.is_truthy("show"))          &&
+                        (!off_false.is_truthy("show"))  &&
                         (!unbound.is_truthy("show")) );
 
     first.set("name",

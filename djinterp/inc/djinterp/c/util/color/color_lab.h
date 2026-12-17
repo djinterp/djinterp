@@ -227,8 +227,8 @@ d_color_xyz_is_valid(
     struct dj_color_xyz _xyz
 )
 {
-    return ( (_xyz.x >= 0.0f) &&
-             (_xyz.y >= 0.0f) &&
+    return ( (_xyz.x >= 0.0f)  &&
+             (_xyz.y >= 0.0f)  &&
              (_xyz.z >= 0.0f) );
 }
 

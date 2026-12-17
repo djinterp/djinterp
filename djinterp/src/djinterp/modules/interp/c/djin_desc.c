@@ -113,8 +113,8 @@ d_internal_djin_desc_commands(
 )
 {
     // no commands, or a sink that stopped before their level
-    if ( (_djin->commands == NULL)    ||
-         (_djin->command_count == 0u) ||
+    if ( (_djin->commands == NULL)     ||
+         (_djin->command_count == 0u)  ||
          (d_desc_enter(_sink,
                        "commands",
                        NULL) == 0) )
@@ -181,19 +181,19 @@ d_djin_describer(
                                     "name",
                                     djin->name,
                                     (uint32_t)D_DESC_LAYER_IDENTITY,
-                                    0u) != 0)        ||
+                                    0u) != 0)         ||
          (d_internal_djin_desc_text(_sink,
                                     "version",
                                     djin->version,
                                     (uint32_t)D_DESC_LAYER_IDENTITY,
-                                    0u) != 0)        ||
+                                    0u) != 0)         ||
          (d_internal_djin_desc_text(_sink,
                                     "summary",
                                     djin->summary,
                                     (uint32_t)D_DESC_LAYER_INTENT,
-                                    0u) != 0)        ||
+                                    0u) != 0)         ||
          (d_internal_djin_desc_commands(djin,
-                                        _sink) != 0) ||
+                                        _sink) != 0)  ||
          (d_internal_djin_desc_settings(djin->settings,
                                         _sink) != 0) )
     {
@@ -258,9 +258,9 @@ d_djin_command_describer(
         (const struct dj_djin_command_of*)_object;
 
     // parameter validation
-    if ( (of == NULL)          ||
-         (of->djin == NULL)    ||
-         (of->command == NULL) ||
+    if ( (of == NULL)           ||
+         (of->djin == NULL)     ||
+         (of->command == NULL)  ||
          (_sink == NULL) )
     {
         return -1;

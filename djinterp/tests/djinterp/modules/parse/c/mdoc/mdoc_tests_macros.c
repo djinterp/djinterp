@@ -181,11 +181,11 @@ d_tests_mdoc_macros_table(void)
             d_parse_mdoc_macro_traits(macro);
 
         const bool kept =
-            ( (macro != (int)D_PARSE_MDOC_MACRO_NONE)                     &&
+            ( (macro != (int)D_PARSE_MDOC_MACRO_NONE)  &&
               ((traits & D_PARSE_MDOC_TRAIT_CLASS) ==
-               (uint32_t)row->kind)                                       &&
+               (uint32_t)row->kind)                    &&
               (((traits & D_PARSE_MDOC_TRAIT_CALLABLE) != 0u) ==
-               row->callable)                                             &&
+               row->callable)                          &&
               (((traits & D_PARSE_MDOC_TRAIT_PARSED) != 0u) ==
                row->parsed) );
 

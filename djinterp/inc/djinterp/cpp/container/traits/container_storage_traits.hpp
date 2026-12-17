@@ -144,8 +144,8 @@ NS_DJINTERP
 template<typename Type>
 struct has_static_storage_signal
     : std::integral_constant<bool,
-          ( (std::extent<clean_t<Type>>::value != 0)  ||
-            has_constexpr_extent<clean_t<Type>>::value ||
+          ( (std::extent<clean_t<Type>>::value != 0)    ||
+            has_constexpr_extent<clean_t<Type>>::value  ||
             has_tuple_size<clean_t<Type>>::value )>
 {};
 

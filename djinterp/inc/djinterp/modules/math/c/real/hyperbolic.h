@@ -526,8 +526,8 @@ d_internal_math_sinh_pure_f(
                                           : (long double)_x;
 
     // NaN, and the values that are their own hyperbolic sines
-    if ( (_x != _x) ||
-         (a > (long double)FLT_MAX) ||
+    if ( (_x != _x)                  ||
+         (a > (long double)FLT_MAX)  ||
          (a < d_internal_math_pow2_ldbl(-(LDBL_MANT_DIG / 2) - 1)) )
     {
         return _x;
@@ -770,8 +770,8 @@ d_internal_math_asinh_pure_f(
                                           : (long double)_x;
 
     // NaN, and the values that are their own
-    if ( (_x != _x) ||
-         (a > (long double)FLT_MAX) ||
+    if ( (_x != _x)                  ||
+         (a > (long double)FLT_MAX)  ||
          (a < d_internal_math_pow2_ldbl(-(LDBL_MANT_DIG / 2) - 1)) )
     {
         return _x;
@@ -1029,8 +1029,8 @@ d_internal_math_sinh_pure_dbl(
                                           : (long double)_x;
 
     // NaN, and the values that are their own hyperbolic sines
-    if ( (_x != _x) ||
-         (a > (long double)DBL_MAX) ||
+    if ( (_x != _x)                  ||
+         (a > (long double)DBL_MAX)  ||
          (a < d_internal_math_pow2_ldbl(-(LDBL_MANT_DIG / 2) - 1)) )
     {
         return _x;
@@ -1273,8 +1273,8 @@ d_internal_math_asinh_pure_dbl(
                                           : (long double)_x;
 
     // NaN, and the values that are their own
-    if ( (_x != _x) ||
-         (a > (long double)DBL_MAX) ||
+    if ( (_x != _x)                  ||
+         (a > (long double)DBL_MAX)  ||
          (a < d_internal_math_pow2_ldbl(-(LDBL_MANT_DIG / 2) - 1)) )
     {
         return _x;
@@ -1532,8 +1532,8 @@ d_internal_math_sinh_pure_ldbl(
                                           : (long double)_x;
 
     // NaN, and the values that are their own hyperbolic sines
-    if ( (_x != _x) ||
-         (a > (long double)LDBL_MAX) ||
+    if ( (_x != _x)                   ||
+         (a > (long double)LDBL_MAX)  ||
          (a < d_internal_math_pow2_ldbl(-(LDBL_MANT_DIG / 2) - 1)) )
     {
         return _x;
@@ -1777,8 +1777,8 @@ d_internal_math_asinh_pure_ldbl(
                                           : (long double)_x;
 
     // NaN, and the values that are their own
-    if ( (_x != _x) ||
-         (a > (long double)LDBL_MAX) ||
+    if ( (_x != _x)                   ||
+         (a > (long double)LDBL_MAX)  ||
          (a < d_internal_math_pow2_ldbl(-(LDBL_MANT_DIG / 2) - 1)) )
     {
         return _x;

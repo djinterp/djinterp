@@ -192,8 +192,8 @@ d_internal_url_host(
     // RFC 3986's host and port; a host there is, and no port 0
     if ( (d_net_url_parse_authority(authority,
                                     &parsed,
-                                    NULL) != D_NET_URL_OK) ||
-         (parsed.host.length == 0u)                       ||
+                                    NULL) != D_NET_URL_OK)  ||
+         (parsed.host.length == 0u)                         ||
          ( (parsed.port_text.length > 0u) &&
            (parsed.port == 0u) ) )
     {
@@ -243,8 +243,8 @@ d_internal_url_path(
                                 ";type="))
         {
             // any other type refuses the URL
-            if ( (code != 'a') &&
-                 (code != 'i') &&
+            if ( (code != 'a')  &&
+                 (code != 'i')  &&
                  (code != 'd') )
             {
                 return D_FTP_ERROR_MALFORMED;
@@ -410,9 +410,9 @@ d_ftp_url_parse(
 
     // encoded throughout, and a scheme that ends in "://"
     if ( (!d_internal_url_clean(_text,
-                                _length))      ||
-         ((scheme_end + 3u) > _length)             ||
-         (_text[scheme_end + 1u] != '/')           ||
+                                _length))  ||
+         ((scheme_end + 3u) > _length)     ||
+         (_text[scheme_end + 1u] != '/')   ||
          (_text[scheme_end + 2u] != '/') )
     {
         return D_FTP_ERROR_MALFORMED;

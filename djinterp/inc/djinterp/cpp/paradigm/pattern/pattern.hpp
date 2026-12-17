@@ -901,12 +901,12 @@ using pattern = DPattern<Derived>;
     struct is_pattern
     {
         static constexpr bool value =
-            ( pattern_has_input_type <Type>::value &&
-              pattern_has_key_type   <Type>::value &&
-              pattern_has_value_type <Type>::value &&
-              pattern_has_do_match   <Type>::value &&
-              pattern_has_do_extract <Type>::value &&
-              pattern_has_do_render  <Type>::value &&
+            ( pattern_has_input_type <Type>::value  &&
+              pattern_has_key_type   <Type>::value  &&
+              pattern_has_value_type <Type>::value  &&
+              pattern_has_do_match   <Type>::value  &&
+              pattern_has_do_extract <Type>::value  &&
+              pattern_has_do_render  <Type>::value  &&
               pattern_has_do_rewrite <Type>::value );
     };
 

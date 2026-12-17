@@ -195,8 +195,8 @@ int d_sqlite_exec_changes(
 )
 {
     // parameter validation
-    if ( (!_db)      ||
-         (!_changes) ||
+    if ( (!_db)       ||
+         (!_changes)  ||
          (!_sql) )
     {
         return SQLITE_MISUSE;
@@ -217,8 +217,8 @@ int d_sqlite_execf_changes(
 )
 {
     // parameter validation
-    if ( (!_db)      ||
-         (!_changes) ||
+    if ( (!_db)       ||
+         (!_changes)  ||
          (!_format) )
     {
         return SQLITE_MISUSE;
@@ -251,8 +251,8 @@ int d_sqlite_query_int64(
 )
 {
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_sql) )
     {
         return SQLITE_MISUSE;
@@ -284,8 +284,8 @@ int d_sqlite_query_int64f(
 )
 {
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_format) )
     {
         return SQLITE_MISUSE;
@@ -323,8 +323,8 @@ int d_sqlite_query_double(
 )
 {
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_sql) )
     {
         return SQLITE_MISUSE;
@@ -356,8 +356,8 @@ int d_sqlite_query_doublef(
 )
 {
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_format) )
     {
         return SQLITE_MISUSE;
@@ -395,8 +395,8 @@ int d_sqlite_query_text(
 )
 {
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_sql) )
     {
         return SQLITE_MISUSE;
@@ -428,8 +428,8 @@ int d_sqlite_query_textf(
 )
 {
     // parameter validation
-    if ( (!_db)    ||
-         (!_value) ||
+    if ( (!_db)     ||
+         (!_value)  ||
          (!_format) )
     {
         return SQLITE_MISUSE;
@@ -470,8 +470,8 @@ int d_sqlite_query_rows(
 )
 {
     // parameter validation
-    if ( (!_db)   ||
-         (!_rows) ||
+    if ( (!_db)    ||
+         (!_rows)  ||
          (!_sql) )
     {
         return SQLITE_MISUSE;
@@ -507,8 +507,8 @@ int d_sqlite_query_rowsf(
 )
 {
     // parameter validation
-    if ( (!_db)   ||
-         (!_rows) ||
+    if ( (!_db)    ||
+         (!_rows)  ||
          (!_format) )
     {
         return SQLITE_MISUSE;

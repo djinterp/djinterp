@@ -28,7 +28,7 @@
 NS_DJINTERP
 NS_TESTING
 
-#if ( (defined(__cpp_concepts)) &&                                            \
+#if ( defined(__cpp_concepts) &&                                              \
       (__cpp_concepts >= 201907L) )
 
 /*

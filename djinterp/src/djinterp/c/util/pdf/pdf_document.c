@@ -238,10 +238,10 @@ d_pdf_document_dispose(
     struct dj_pdf_backend* const backend = _doc->backend;
 
     // destroy the context only if the facade was given it to own
-    if ( (d_pdf_backend_is_valid(backend))  &&
-         (backend->owns_context != 0)       &&
+    if ( (d_pdf_backend_is_valid(backend))   &&
+         (backend->owns_context != 0)        &&
          (D_INTERNAL_PDF_HAS_SLOT(backend,
-                                  destroy)) &&
+                                  destroy))  &&
          (backend->destroy != NULL) )
     {
         backend->destroy(backend->context);

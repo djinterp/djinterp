@@ -603,8 +603,8 @@ static const char* const dj_internal_test_desc_color_keys[] =
     "auto", "always", "never"
 };
 
-D_STATIC_ASSERT(( (D_TEST_SUITE_COLOR_AUTO == 0) &&
-                  (D_TEST_SUITE_COLOR_ALWAYS == 1) &&
+D_STATIC_ASSERT(( (D_TEST_SUITE_COLOR_AUTO == 0)    &&
+                  (D_TEST_SUITE_COLOR_ALWAYS == 1)  &&
                   (D_TEST_SUITE_COLOR_NEVER == 2) ),
                 "test_desc: dj_internal_test_desc_color_keys follows "
                 "D_TEST_SUITE_COLOR_*'s order");
@@ -616,10 +616,10 @@ static const char* const dj_internal_test_desc_time_keys[] =
     "ns", "us", "ms", "s", "auto"
 };
 
-D_STATIC_ASSERT(( (D_TEST_SUITE_TIME_NS == 0) &&
-                  (D_TEST_SUITE_TIME_US == 1) &&
-                  (D_TEST_SUITE_TIME_MS == 2) &&
-                  (D_TEST_SUITE_TIME_S == 3) &&
+D_STATIC_ASSERT(( (D_TEST_SUITE_TIME_NS == 0)  &&
+                  (D_TEST_SUITE_TIME_US == 1)  &&
+                  (D_TEST_SUITE_TIME_MS == 2)  &&
+                  (D_TEST_SUITE_TIME_S == 3)   &&
                   (D_TEST_SUITE_TIME_AUTO == 4) ),
                 "test_desc: dj_internal_test_desc_time_keys follows "
                 "D_TEST_SUITE_TIME_*'s order");
@@ -760,8 +760,8 @@ d_internal_test_desc_options_plan(
     uint32_t bits = 0u;
 
     // a filter, said from the line ring out
-    if ( (_ring >= D_DESC_RING_LINE) &&
-         (options->filter != NULL) &&
+    if ( (_ring >= D_DESC_RING_LINE)  &&
+         (options->filter != NULL)    &&
          (options->filter[0] != '\0') )
     {
         bits |= D_TEST_DESC_OPT_IF_FILTER;
@@ -1186,16 +1186,16 @@ d_internal_test_desc_spec_bits(
     uint32_t bits = 0u;
 
     // a named spec's name, from the line ring out
-    if ( (_ring >= D_DESC_RING_LINE) &&
-         (_name != NULL) &&
+    if ( (_ring >= D_DESC_RING_LINE)  &&
+         (_name != NULL)              &&
          (_name[0] != '\0') )
     {
         bits |= D_TEST_DESC_SPEC_IF_NAMED;
     }
 
     // its description, in a sentence
-    if ( (_ring >= D_DESC_RING_SENTENCE) &&
-         (_descriptor != NULL) &&
+    if ( (_ring >= D_DESC_RING_SENTENCE)  &&
+         (_descriptor != NULL)            &&
          (_descriptor[0] != '\0') )
     {
         bits |= D_TEST_DESC_SPEC_IF_DESCRIBED;
@@ -1440,8 +1440,8 @@ d_internal_test_desc_block_contents(
 
     // each test's name, while the sink takes them
     for (size_t index = 0u;
-         ( (spec->tests != NULL) &&
-           (index < spec->count) &&
+         ( (spec->tests != NULL)  &&
+           (index < spec->count)  &&
            (stopped == 0) );
          ++index)
     {
@@ -1480,8 +1480,8 @@ d_internal_test_desc_module_contents(
 
     // each block a level down, while the sink takes them
     for (size_t index = 0u;
-         ( (spec->blocks != NULL) &&
-           (index < spec->count) &&
+         ( (spec->blocks != NULL)  &&
+           (index < spec->count)   &&
            (stopped == 0) );
          ++index)
     {

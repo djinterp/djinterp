@@ -38,7 +38,7 @@
     #include "../../../../../inc/djinterp/cpp/text/writer.hpp"  // make_writer
 #endif
 #if ( (D_ENV_LANG_IS_CPP20_OR_HIGHER) &&                                       \
-      (defined(__has_include)) )
+      defined(__has_include) )
     #if __has_include(<format>)
         // std
         #include <format>  // std::format_to
@@ -131,8 +131,8 @@ group_fixed()
     out << "abcdef";
     D_TESTS_OUTPUT_CHECK(out.close());
     D_TESTS_OUTPUT_CHECK( (std::strcmp(small,
-                                       "abc") == 0) &&
-                          (out.written() == 6)      &&
+                                       "abc") == 0)  &&
+                          (out.written() == 6)       &&
                           (out.fixed_truncated()) );
 
     D_TESTS_OUTPUT_CHECK(out.attach_counter());

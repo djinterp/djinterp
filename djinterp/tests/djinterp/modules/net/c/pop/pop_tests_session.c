@@ -49,15 +49,15 @@ d_tests_pop_greet(
                              "POP3 ready <1.2@host>");
 
     return ( (d_pop_send_response(_ends->server,
-                                  &greeting) == D_POP_OK)   &&
+                                  &greeting) == D_POP_OK)    &&
              (d_pop_reader_read_line(&_ends->client_reader,
                                      _ends->client,
-                                     &line) == D_POP_OK)    &&
+                                     &line) == D_POP_OK)     &&
              (d_pop_response_parse(line,
-                                   &response) == D_POP_OK)  &&
-             (response.indicator == D_POP_INDICATOR_OK)     &&
+                                   &response) == D_POP_OK)   &&
+             (response.indicator == D_POP_INDICATOR_OK)      &&
              (d_pop_apop_timestamp(response.text,
-                                   &timestamp) == D_POP_OK) &&
+                                   &timestamp) == D_POP_OK)  &&
              (d_tests_pop_text_is(timestamp,
                                   "<1.2@host>")) );
 }
@@ -90,19 +90,19 @@ d_tests_pop_serve_retr(
 
     return ( (d_pop_reader_read_line(&_ends->server_reader,
                                      _ends->server,
-                                     &line) == D_POP_OK) &&
+                                     &line) == D_POP_OK)  &&
              (d_pop_command_parse(line,
-                                  &command) == D_POP_OK) &&
-             (command.command == D_POP_COMMAND_RETR)     &&
-             (command.arg_count == 1u)                   &&
+                                  &command) == D_POP_OK)  &&
+             (command.command == D_POP_COMMAND_RETR)      &&
+             (command.arg_count == 1u)                    &&
              (d_tests_pop_text_is(command.args[0],
-                                  "1"))                  &&
+                                  "1"))                   &&
              (d_pop_send_response(_ends->server,
-                                  &status) == D_POP_OK)  &&
+                                  &status) == D_POP_OK)   &&
              (d_pop_body_encode(&encoder,
                                 BODY,
                                 sizeof(BODY) - 1u,
-                                out) == D_POP_OK)        &&
+                                out) == D_POP_OK)         &&
              (d_pop_body_encode_finish(&encoder,
                                        out) == D_POP_OK) );
 }
@@ -134,19 +134,19 @@ d_tests_pop_fetch(
     d_pop_body_decoder_init(&decoder);
 
     return ( (d_pop_send_command(_ends->client,
-                                 &retr) == D_POP_OK)       &&
-             (d_tests_pop_serve_retr(_ends))               &&
+                                 &retr) == D_POP_OK)        &&
+             (d_tests_pop_serve_retr(_ends))                &&
              (d_pop_reader_read_line(&_ends->client_reader,
                                      _ends->client,
-                                     &line) == D_POP_OK)   &&
+                                     &line) == D_POP_OK)    &&
              (d_pop_response_parse(line,
-                                   &response) == D_POP_OK) &&
-             (response.indicator == D_POP_INDICATOR_OK)    &&
+                                   &response) == D_POP_OK)  &&
+             (response.indicator == D_POP_INDICATOR_OK)     &&
              (d_pop_reader_read_body(&_ends->client_reader,
                                      _ends->client,
                                      &decoder,
                                      d_tests_pop_capture_sink(_body)) ==
-              D_POP_OK)                                    &&
+              D_POP_OK)                                     &&
              (d_tests_pop_capture_is(_body,
                                      "a\r\nb\r\n.c\r\n")) );
 }
@@ -173,25 +173,25 @@ d_tests_pop_quit(
                              "bye");
 
     return ( (d_pop_send_command(_ends->client,
-                                 &quit) == D_POP_OK)               &&
+                                 &quit) == D_POP_OK)                &&
              (d_pop_reader_read_line(&_ends->server_reader,
                                      _ends->server,
-                                     &line) == D_POP_OK)           &&
+                                     &line) == D_POP_OK)            &&
              (d_tests_pop_text_is(line,
-                                  "QUIT"))                         &&
+                                  "QUIT"))                          &&
              (d_pop_send_response(_ends->server,
-                                  &bye) == D_POP_OK)               &&
+                                  &bye) == D_POP_OK)                &&
              (d_net_connection_shutdown(_ends->server,
                                         D_NET_SHUTDOWN_WRITE) ==
-              D_NET_OK)                                            &&
+              D_NET_OK)                                             &&
              (d_pop_reader_read_line(&_ends->client_reader,
                                      _ends->client,
-                                     &line) == D_POP_OK)           &&
+                                     &line) == D_POP_OK)            &&
              (d_tests_pop_text_is(line,
-                                  "+OK bye"))                      &&
+                                  "+OK bye"))                       &&
              (d_pop_reader_read_line(&_ends->client_reader,
                                      _ends->client,
-                                     &line) == D_POP_ERROR_CLOSED) &&
+                                     &line) == D_POP_ERROR_CLOSED)  &&
              (d_pop_reader_buffered(&_ends->client_reader) == 0u) );
 }
 
@@ -233,9 +233,9 @@ d_tests_pop_session(
     d_pop_reader_init(&ends.server_reader);
     d_pop_reader_init(&ends.client_reader);
 
-    const bool talked = ( (d_tests_pop_greet(&ends)) &&
+    const bool talked = ( (d_tests_pop_greet(&ends))  &&
                           (d_tests_pop_fetch(&ends,
-                                             &body)) &&
+                                             &body))  &&
                           (d_tests_pop_quit(&ends)) );
 
     return D_TESTS_NET_ASSERT(talked,

@@ -1086,8 +1086,8 @@ NS_INTERNAL
         int                   _served
     )
     {
-        return ( (_options.keep_alive) &&
-                 (_wants_keep) &&
+        return ( (_options.keep_alive)  &&
+                 (_wants_keep)          &&
                  ( (_options.max_requests_per_connection <= 0) ||
                    ((_served + 1) < _options.max_requests_per_connection) ) );
     }
@@ -1348,8 +1348,8 @@ public:
             if (got != net::DIoError::none)
             {
                 // a connection the peer gave up on: carry on
-                if ( (got == net::DIoError::connection_aborted) ||
-                     (got == net::DIoError::interrupted) ||
+                if ( (got == net::DIoError::connection_aborted)  ||
+                     (got == net::DIoError::interrupted)         ||
                      (got == net::DIoError::out_of_memory) )
                 {
                     continue;

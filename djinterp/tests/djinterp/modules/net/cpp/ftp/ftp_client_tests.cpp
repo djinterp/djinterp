@@ -211,8 +211,8 @@ tests_ftp_client_plain(void)
         D_TESTS_FTP_CLIENT_CHECK(c.connect("127.0.0.1",
                                            s.port) ==
                                  ftp::DError::none);
-        D_TESTS_FTP_CLIENT_CHECK( (c.connected())  &&
-                                  (!c.logged_in()) &&
+        D_TESTS_FTP_CLIENT_CHECK( (c.connected())   &&
+                                  (!c.logged_in())  &&
                                   (!c.control_secured()) );
         D_TESTS_FTP_CLIENT_CHECK( (c.login() == ftp::DError::none) &&
                                   (c.logged_in()) );
@@ -332,8 +332,8 @@ tests_ftp_client_secure(void)
         D_TESTS_FTP_CLIENT_CHECK(c.quit() == ftp::DError::none);
     }
     d_tests_ftps_server_stop(&s);
-    D_TESTS_FTP_CLIENT_CHECK( (s.data_tls >= 1)   &&
-                              (s.data_plain == 0) &&
+    D_TESTS_FTP_CLIENT_CHECK( (s.data_tls >= 1)    &&
+                              (s.data_plain == 0)  &&
                               (!s.saw_user_in_clear) );
     d_tls_context_destroy(&context);
 

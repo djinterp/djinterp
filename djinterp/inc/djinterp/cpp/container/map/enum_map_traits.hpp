@@ -446,8 +446,8 @@ template<typename E>
 struct has_any_enum_sentinel
 {
     static constexpr bool value =
-        ( has_enum_sentinel_count_v<E>     ||
-          has_enum_sentinel_count_alt_v<E> ||
+        ( has_enum_sentinel_count_v<E>      ||
+          has_enum_sentinel_count_alt_v<E>  ||
           has_enum_sentinel_range_v<E> );
 };
 
@@ -476,10 +476,10 @@ template<typename E>
 struct has_known_enum_count
 {
     static constexpr bool value =
-        ( has_enum_info_count_v<E>         ||
-          has_enum_sentinel_count_v<E>     ||
-          has_enum_sentinel_count_alt_v<E> ||
-          has_enum_sentinel_range_v<E>     ||
+        ( has_enum_info_count_v<E>          ||
+          has_enum_sentinel_count_v<E>      ||
+          has_enum_sentinel_count_alt_v<E>  ||
+          has_enum_sentinel_range_v<E>      ||
           has_enum_info_range_v<E> );
 };
 
@@ -680,9 +680,9 @@ template<typename E>
 struct is_dense_enum
 {
     static constexpr bool value =
-        ( std::is_enum_v<E>               &&
-          has_known_enum_count_v<E>       &&
-          enum_count_of_v<E> > 0          &&
+        ( std::is_enum_v<E>          &&
+          has_known_enum_count_v<E>  &&
+          enum_count_of_v<E> > 0     &&
           ( has_known_enum_first_v<E>     ||
             has_enum_sentinel_count_v<E>  ||
             has_enum_sentinel_count_alt_v<E> ) );

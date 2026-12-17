@@ -159,9 +159,9 @@ d_registry_find_lookup_entry(
     const char*               _key
 )
 {
-    if ( (!_registry)         ||
-         (!_key)              ||
-         (!_registry->lookup) ||
+    if ( (!_registry)          ||
+         (!_key)               ||
+         (!_registry->lookup)  ||
          (!_registry->lookup_count) )
     {
         return NULL;
@@ -359,8 +359,8 @@ d_registry_lookup_entry_is_canonical(
 )
 {
 
-    if ( (!_registry) ||
-         (!_e)       ||
+    if ( (!_registry)  ||
+         (!_e)         ||
          (_e->row_index >= _registry->count) )
     {
         return false;
@@ -657,8 +657,8 @@ d_registry_sort_lookup(
     struct dj_registry* _registry
 )
 {
-    if ( (!_registry)         ||
-         (!_registry->lookup) ||
+    if ( (!_registry)          ||
+         (!_registry->lookup)  ||
          (_registry->lookup_count <= 1) )
     {
         return;
@@ -1034,8 +1034,8 @@ d_internal_registry_check_batch(
             // the run of equal keys from i
             j = i + 1;
 
-            while ( (j < _count) &&
-                    (_entries[i].key) &&
+            while ( (j < _count)       &&
+                    (_entries[i].key)  &&
                     (keycmp(_entries[i].key,
                             _entries[j].key) == 0) )
             {
@@ -1220,8 +1220,8 @@ d_registry_add_rows_with(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if ( (_mode != D_CONTAINER_BATCH_DEFAULT) &&
-         (_mode != D_CONTAINER_BATCH_ATOMIC) &&
+    if ( (_mode != D_CONTAINER_BATCH_DEFAULT)  &&
+         (_mode != D_CONTAINER_BATCH_ATOMIC)   &&
          (_mode != D_CONTAINER_BATCH_PARTIAL) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
@@ -1318,8 +1318,8 @@ d_registry_set(
 )
 {
 
-    if ( (!_registry) ||
-         (!_key)      ||
+    if ( (!_registry)  ||
+         (!_key)       ||
          (!_row) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -1518,8 +1518,8 @@ d_registry_add_alias(
     const char*         _alias
 )
 {
-    if ( (!_registry) ||
-         (!_key)      ||
+    if ( (!_registry)  ||
+         (!_key)       ||
          (!_alias) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -1715,8 +1715,8 @@ d_registry_add_aliases_with(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if ( (_mode != D_CONTAINER_BATCH_DEFAULT) &&
-         (_mode != D_CONTAINER_BATCH_ATOMIC) &&
+    if ( (_mode != D_CONTAINER_BATCH_DEFAULT)  &&
+         (_mode != D_CONTAINER_BATCH_ATOMIC)   &&
          (_mode != D_CONTAINER_BATCH_PARTIAL) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);

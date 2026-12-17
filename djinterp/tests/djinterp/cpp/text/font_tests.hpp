@@ -164,8 +164,8 @@ struct probe_color
         const probe_color& _o
     ) const noexcept
     {
-        return ( (r == _o.r) &&
-                 (g == _o.g) &&
+        return ( (r == _o.r)  &&
+                 (g == _o.g)  &&
                  (b == _o.b) );
     }
 };
@@ -389,39 +389,39 @@ static_flags_agree() noexcept
 {
     using f = DFont<Feat, probe_color>;
 
-    return ( (f::features              == Feat)                         &&
+    return ( (f::features              == Feat)                          &&
              (f::has_underline         == has_ff(Feat,
-                                                 ff_underline))         &&
+                                                 ff_underline))          &&
              (f::has_strikethrough     == has_ff(Feat,
-                                                 ff_strikethrough))     &&
+                                                 ff_strikethrough))      &&
              (f::has_overline          == has_ff(Feat,
-                                                 ff_overline))          &&
+                                                 ff_overline))           &&
              (f::has_small_caps        == has_ff(Feat,
-                                                 ff_small_caps))        &&
+                                                 ff_small_caps))         &&
              (f::has_all_caps          == has_ff(Feat,
-                                                 ff_all_caps))          &&
+                                                 ff_all_caps))           &&
              (f::has_subscript         == has_ff(Feat,
-                                                 ff_subscript))         &&
+                                                 ff_subscript))          &&
              (f::has_superscript       == has_ff(Feat,
-                                                 ff_superscript))       &&
+                                                 ff_superscript))        &&
              (f::has_letter_spacing    == has_ff(Feat,
-                                                 ff_letter_spacing))    &&
+                                                 ff_letter_spacing))     &&
              (f::has_line_height       == has_ff(Feat,
-                                                 ff_line_height))       &&
+                                                 ff_line_height))        &&
              (f::has_stretch           == has_ff(Feat,
-                                                 ff_stretch))           &&
+                                                 ff_stretch))            &&
              (f::has_spacing           == has_ff(Feat,
-                                                 ff_spacing))           &&
+                                                 ff_spacing))            &&
              (f::has_color             == has_ff(Feat,
-                                                 ff_color))             &&
+                                                 ff_color))              &&
              (f::has_background        == has_ff(Feat,
-                                                 ff_background))        &&
+                                                 ff_background))         &&
              (f::has_opentype_features == has_ff(Feat,
-                                                 ff_opentype_features)) &&
+                                                 ff_opentype_features))  &&
              (f::has_variable_axes     == has_ff(Feat,
-                                                 ff_variable_axes))     &&
+                                                 ff_variable_axes))      &&
              (f::has_script_hint       == has_ff(Feat,
-                                                 ff_script_hint))       &&
+                                                 ff_script_hint))        &&
              (f::has_backend_handles   == has_ff(Feat,
                                                  ff_backend_handles)) );
 }
@@ -438,38 +438,38 @@ traits_track_the_flags() noexcept
     using f = DFont<Feat, probe_color>;
 
     return ( (has_font_underline_v<f>       == has_ff(Feat,
-                                                      ff_underline)) &&
+                                                      ff_underline))         &&
              (has_font_strikethrough_v<f>   == has_ff(Feat,
-                                                      ff_strikethrough)) &&
+                                                      ff_strikethrough))     &&
              (has_font_overline_v<f>        == has_ff(Feat,
-                                                      ff_overline)) &&
+                                                      ff_overline))          &&
              (has_font_small_caps_v<f>      == has_ff(Feat,
-                                                      ff_small_caps)) &&
+                                                      ff_small_caps))        &&
              (has_font_all_caps_v<f>        == has_ff(Feat,
-                                                      ff_all_caps)) &&
+                                                      ff_all_caps))          &&
              (has_font_subscript_v<f>       == has_ff(Feat,
-                                                      ff_subscript)) &&
+                                                      ff_subscript))         &&
              (has_font_superscript_v<f>     == has_ff(Feat,
-                                                      ff_superscript)) &&
+                                                      ff_superscript))       &&
              (has_font_letter_spacing_v<f>  == has_ff(Feat,
-                                                      ff_letter_spacing)) &&
+                                                      ff_letter_spacing))    &&
              (has_font_line_height_v<f>     == has_ff(Feat,
-                                                      ff_line_height)) &&
+                                                      ff_line_height))       &&
              (has_font_stretch_v<f>         == has_ff(Feat,
-                                                      ff_stretch)) &&
+                                                      ff_stretch))           &&
              (has_font_spacing_v<f>         == has_ff(Feat,
-                                                      ff_spacing)) &&
+                                                      ff_spacing))           &&
              (has_font_color_v<f>           == has_ff(Feat,
-                                                      ff_color)) &&
+                                                      ff_color))             &&
              (has_font_background_v<f>      == has_ff(Feat,
-                                                      ff_background)) &&
+                                                      ff_background))        &&
              (has_font_opentype_features_v<f> == has_ff(
                                                      Feat,
-                                                     ff_opentype_features)) &&
+                                                     ff_opentype_features))  &&
              (has_font_variable_axes_v<f>   == has_ff(Feat,
-                                                      ff_variable_axes)) &&
+                                                      ff_variable_axes))     &&
              (has_font_script_hint_v<f>     == has_ff(Feat,
-                                                      ff_script_hint)) &&
+                                                      ff_script_hint))       &&
              (has_font_backend_handles_v<f> == has_ff(Feat,
                                                       ff_backend_handles)) );
 }
@@ -677,7 +677,7 @@ probe_rich() noexcept
 //==============================================================================
 // section 11; C++20 face only.
 
-#if ( (defined(__cpp_concepts)) &&                                            \
+#if ( defined(__cpp_concepts) &&                                              \
       (__cpp_concepts >= 201907L) )
 
 // concept_probe

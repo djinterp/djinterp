@@ -1251,9 +1251,9 @@ NS_INTERNAL
     template<typename Type>
     struct interval_structural_check
         : re_std::integral_constant<bool,
-              ( has_lower_bound<Type>::value  &&
-                has_upper_bound<Type>::value  &&
-                has_is_left_open<Type>::value &&
+              ( has_lower_bound<Type>::value   &&
+                has_upper_bound<Type>::value   &&
+                has_is_left_open<Type>::value  &&
                 has_is_right_open<Type>::value )>
     {};
 
@@ -1483,9 +1483,9 @@ NS_INTERNAL
     template<typename Type>
     struct degenerate_interval_check<Type, true>
         : re_std::integral_constant<bool,
-              ( (!(Type::lower_bound < Type::upper_bound)) &&
-                (!(Type::upper_bound < Type::lower_bound)) &&
-                (!Type::is_left_open)                      &&
+              ( (!(Type::lower_bound < Type::upper_bound))  &&
+                (!(Type::upper_bound < Type::lower_bound))  &&
+                (!Type::is_left_open)                       &&
                 (!Type::is_right_open) )>
     {};
 

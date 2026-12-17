@@ -162,13 +162,13 @@ d_internal_doc_md_escape(
         }
 
         if ( ( (_cell) &&
-               (c == '|') ) ||
-             (c == '\\') ||
-             (c == '`') ||
-             (c == '*') ||
-             (c == '_') ||
-             (c == '[') ||
-             (c == ']') ||
+               (c == '|') )  ||
+             (c == '\\')     ||
+             (c == '`')      ||
+             (c == '*')      ||
+             (c == '_')      ||
+             (c == '[')      ||
+             (c == ']')      ||
              (c == '<') )
         {
             if (!d_internal_doc_md_put(_out,
@@ -226,17 +226,17 @@ d_internal_doc_md_emphasised(
 
     return ( (d_internal_doc_md_put(_out,
                                     "**",
-                                    bold ? 2u : 0u)) &&
+                                    bold ? 2u : 0u))    &&
              (d_internal_doc_md_put(_out,
                                     "*",
-                                    italic ? 1u : 0u)) &&
+                                    italic ? 1u : 0u))  &&
              (d_internal_doc_md_escape(_out,
                                        _text,
                                        _length,
-                                       _cell)) &&
+                                       _cell))          &&
              (d_internal_doc_md_put(_out,
                                     "*",
-                                    italic ? 1u : 0u)) &&
+                                    italic ? 1u : 0u))  &&
              (d_internal_doc_md_put(_out,
                                     "**",
                                     bold ? 2u : 0u)) ) ? 1 : 0;
@@ -431,11 +431,11 @@ d_internal_doc_md_emit_row(
     {
         if ( (!d_internal_doc_md_out(_md,
                                      " ",
-                                     1u)) ||
+                                     1u))                    ||
              ( (i < _count) &&
                (!d_internal_doc_md_out(_md,
                                        _cells[i].text,
-                                       _cells[i].length)) ) ||
+                                       _cells[i].length)) )  ||
              (!d_internal_doc_md_out(_md,
                                      " |",
                                      2u)) )
@@ -565,13 +565,13 @@ d_internal_doc_md_heading(
         (struct dj_doc_markdown_renderer*)_context;
     const size_t level = (_level < 1u) ? 1u : ( (_level > 6u) ? 6u : _level );
 
-    return ( (d_internal_doc_md_separate(md)) &&
+    return ( (d_internal_doc_md_separate(md))  &&
              (d_internal_doc_md_out(md,
                                     "###### ",
-                                    level)) &&
+                                    level))    &&
              (d_internal_doc_md_out(md,
                                     " ",
-                                    1u)) &&
+                                    1u))       &&
              (d_internal_doc_md_paragraph(md,
                                           _text,
                                           _length,
@@ -889,11 +889,11 @@ d_internal_doc_md_table_column(
     if ( (!d_internal_doc_md_room(&md->headers,
                                   &capacity,
                                   md->columns,
-                                  sizeof(*md->headers))) ||
+                                  sizeof(*md->headers)))  ||
          (!d_internal_doc_md_room(&md->aligns,
                                   &md->columns_capacity,
                                   md->columns,
-                                  sizeof(*md->aligns))) ||
+                                  sizeof(*md->aligns)))   ||
          (!d_internal_doc_md_escape(&tmp,
                                     _header,
                                     _length,

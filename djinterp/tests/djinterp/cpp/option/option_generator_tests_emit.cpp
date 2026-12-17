@@ -135,8 +135,8 @@ NS_TESTING
         {
             constexpr auto s = osi::emit_set<specs_seed>::make();
             constexpr bool ok =
-                ( s.get<setting::width>()  == 10 ) &&
-                ( s.get<setting::height>() == 20 ) &&
+                ( s.get<setting::width>()  == 10 )  &&
+                ( s.get<setting::height>() == 20 )  &&
                 s.contains<setting::visible>();
             static_assert(ok, "emit make seeds width/height, visible present");
             return ok;
@@ -154,8 +154,8 @@ NS_TESTING
                 osi::DKvSpec<setting::depth, 333> >;
             constexpr auto s = osi::emit_set<specs_order>::make();
             constexpr bool ok =
-                ( s.get<setting::width>()  == 111 ) &&
-                ( s.get<setting::height>() == 222 ) &&
+                ( s.get<setting::width>()  == 111 )  &&
+                ( s.get<setting::height>() == 222 )  &&
                 ( s.get<setting::depth>()  == 333 );
             static_assert(ok, "emit make preserves slot order");
             return ok;

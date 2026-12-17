@@ -76,7 +76,7 @@ bool d_tests_dtime_clock_gettime(struct dj_test_suite* _suite)
     // test 5: tv_nsec is within valid range
     memset(&ts1, 0, sizeof(ts1));
     d_clock_gettime(CLOCK_REALTIME, &ts1);
-    test_nsec_valid_range = (ts1.tv_nsec >= 0) &&
+    test_nsec_valid_range = (ts1.tv_nsec >= 0)         &&
                             (ts1.tv_nsec < D_TIME_NSEC_PER_SEC);
 
     // test 6: consecutive calls show time progression (or at least no regression)
@@ -95,7 +95,7 @@ bool d_tests_dtime_clock_gettime(struct dj_test_suite* _suite)
     }
 
     d_clock_gettime(CLOCK_MONOTONIC, &ts2);
-    test_time_progression = (ts2.tv_sec > ts1.tv_sec) ||
+    test_time_progression = (ts2.tv_sec > ts1.tv_sec)  ||
                             ( (ts2.tv_sec == ts1.tv_sec) &&
                               (ts2.tv_nsec >= ts1.tv_nsec) );
 
@@ -216,7 +216,7 @@ bool d_tests_dtime_clock_getres(struct dj_test_suite* _suite)
     // test 5: tv_nsec is within valid range
     memset(&res, 0xFF, sizeof(res));
     d_clock_getres(CLOCK_REALTIME, &res);
-    test_nsec_valid_range = (res.tv_nsec >= 0) &&
+    test_nsec_valid_range = (res.tv_nsec >= 0)  &&
                             (res.tv_nsec < D_TIME_NSEC_PER_SEC);
 
     // test 6: returns 0 on success
@@ -232,7 +232,7 @@ bool d_tests_dtime_clock_getres(struct dj_test_suite* _suite)
     // resolution should be less than 1ms (1000000 ns) on most modern systems
     memset(&res, 0xFF, sizeof(res));
     d_clock_getres(CLOCK_MONOTONIC, &res);
-    test_high_resolution = (res.tv_sec == 0) &&
+    test_high_resolution = (res.tv_sec == 0)    &&
                            (res.tv_nsec <= 1000000);  // at most 1ms
 
     // build result tree
@@ -323,7 +323,7 @@ bool d_tests_dtime_timespec_get(struct dj_test_suite* _suite)
     // test 4: tv_nsec is within valid range
     memset(&ts1, 0, sizeof(ts1));
     d_timespec_get(&ts1, TIME_UTC);
-    test_nsec_valid_range = (ts1.tv_nsec >= 0) &&
+    test_nsec_valid_range = (ts1.tv_nsec >= 0)         &&
                             (ts1.tv_nsec < D_TIME_NSEC_PER_SEC);
 
     // test 5: returns 0 for NULL timespec
@@ -351,7 +351,7 @@ bool d_tests_dtime_timespec_get(struct dj_test_suite* _suite)
     }
 
     d_timespec_get(&ts2, TIME_UTC);
-    test_time_progression = (ts2.tv_sec > ts1.tv_sec) ||
+    test_time_progression = (ts2.tv_sec > ts1.tv_sec)  ||
                             ( (ts2.tv_sec == ts1.tv_sec) &&
                               (ts2.tv_nsec >= ts1.tv_nsec) );
 

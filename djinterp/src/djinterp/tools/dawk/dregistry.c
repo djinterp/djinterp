@@ -138,8 +138,8 @@ d_registry_derive(
                                                               _node_index,
                                                               "top");
 
-        if ( (!top)                     ||
-             (top[0] == '\0')           ||
+        if ( (!top)            ||
+             (top[0] == '\0')  ||
              (strlen(top) >= _out_size) )
         {
             return false;
@@ -459,8 +459,8 @@ d_registry_repair(
                           ? (node->start_column - 1u)
                           : 0u;
 
-        if ( (run == 0)   ||
-             (run > want) ||
+        if ( (run == 0)    ||
+             (run > want)  ||
              (head == 0) )
         {
             return false;

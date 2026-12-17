@@ -65,22 +65,22 @@ d_internal_engine_complete(
     const struct dj_ssh_engine_vtable* _engine
 )
 {
-    return ( (_engine->create)           &&
-             (_engine->handshake)        &&
-             (_engine->host_key)         &&
-             (_engine->auth_methods)     &&
-             (_engine->auth_password)    &&
-             (_engine->auth_key_file)    &&
-             (_engine->auth_agent)       &&
-             (_engine->auth_interactive) &&
-             (_engine->channel_open)     &&
-             (_engine->channel_request)  &&
-             (_engine->channel_read)     &&
-             (_engine->channel_write)    &&
-             (_engine->channel_send_eof) &&
-             (_engine->channel_close)    &&
-             (_engine->channel_free)     &&
-             (_engine->disconnect)       &&
+    return ( (_engine->create)            &&
+             (_engine->handshake)         &&
+             (_engine->host_key)          &&
+             (_engine->auth_methods)      &&
+             (_engine->auth_password)     &&
+             (_engine->auth_key_file)     &&
+             (_engine->auth_agent)        &&
+             (_engine->auth_interactive)  &&
+             (_engine->channel_open)      &&
+             (_engine->channel_request)   &&
+             (_engine->channel_read)      &&
+             (_engine->channel_write)     &&
+             (_engine->channel_send_eof)  &&
+             (_engine->channel_close)     &&
+             (_engine->channel_free)      &&
+             (_engine->disconnect)        &&
              (_engine->destroy) );
 }
 
@@ -1033,8 +1033,8 @@ d_internal_options_check(
     dj_ssh_socket                _socket
 )
 {
-    if ( (!_options)       ||
-         (!_options->host) ||
+    if ( (!_options)        ||
+         (!_options->host)  ||
          (_socket == D_SSH_SOCKET_INVALID) )
     {
         return D_SSH_ERROR_INVALID_ARGUMENT;
@@ -1048,16 +1048,16 @@ d_internal_options_check(
     const enum dj_ssh_host_key_policy policy = _options->host_key_policy;
 
     // the engine, the port, the policy, and the algorithm lists
-    if ( (!d_internal_engine_complete(_options->engine))          ||
-         (_options->port == 0)                                        ||
-         (_options->port > 65535)                                     ||
-         (policy < D_SSH_HOST_KEY_STRICT)                             ||
-         (policy > D_SSH_HOST_KEY_INSECURE_ACCEPT_ANY)                ||
+    if ( (!d_internal_engine_complete(_options->engine))           ||
+         (_options->port == 0)                                     ||
+         (_options->port > 65535)                                  ||
+         (policy < D_SSH_HOST_KEY_STRICT)                          ||
+         (policy > D_SSH_HOST_KEY_INSECURE_ACCEPT_ANY)             ||
          ( (policy == D_SSH_HOST_KEY_CALLBACK) &&
-           (!_options->decide) )                                      ||
-         (!d_internal_list_valid(_options->algorithms.kex))       ||
-         (!d_internal_list_valid(_options->algorithms.host_keys)) ||
-         (!d_internal_list_valid(_options->algorithms.ciphers))   ||
+           (!_options->decide) )                                   ||
+         (!d_internal_list_valid(_options->algorithms.kex))        ||
+         (!d_internal_list_valid(_options->algorithms.host_keys))  ||
+         (!d_internal_list_valid(_options->algorithms.ciphers))    ||
          (!d_internal_list_valid(_options->algorithms.macs)) )
     {
         return D_SSH_ERROR_INVALID_ARGUMENT;

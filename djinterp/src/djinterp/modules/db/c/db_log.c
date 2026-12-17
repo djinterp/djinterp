@@ -145,9 +145,9 @@ d_db_log_status_code(
     const int    postgres = d_internal_db_log_system_is(_system,
                                                         "postgresql");
     const int    own      =
-        ( d_internal_db_log_system_is(_system, "mysql")   ||
-          d_internal_db_log_system_is(_system, "mariadb") ||
-          d_internal_db_log_system_is(_system, "sqlite")  ||
+        ( d_internal_db_log_system_is(_system, "mysql")    ||
+          d_internal_db_log_system_is(_system, "mariadb")  ||
+          d_internal_db_log_system_is(_system, "sqlite")   ||
           d_internal_db_log_system_is(_system, "mongodb") ) ? 1 : 0;
     const int    with_state = ( state && (own == 0) ) ? 1 : 0;
     const int    with_code  = ( (postgres == 0) &&

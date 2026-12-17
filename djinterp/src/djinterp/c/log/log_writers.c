@@ -1109,9 +1109,9 @@ d_internal_log_otlp_named(
     struct dj_ostream       os = { 0 };
     struct dj_ostream_fixed fixed = { 0 };
 
-    if ( (_depth != 0u) ||
-         (_key == NULL) ||
-         (_state->module == NULL) ||
+    if ( (_depth != 0u)            ||
+         (_key == NULL)            ||
+         (_state->module == NULL)  ||
          (_state->names == D_LOG_OTLP_NAMES_KEYS) )
     {
         d_internal_log_otlp_key(_state,

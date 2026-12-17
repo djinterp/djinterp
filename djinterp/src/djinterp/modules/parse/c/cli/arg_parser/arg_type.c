@@ -73,8 +73,8 @@ d_arg_internal_first_value(
                                                     0u);
 
     // a missing or NULL value reads as empty
-    if ( (_values != NULL)         &&
-         (_count > 0u)             &&
+    if ( (_values != NULL)  &&
+         (_count > 0u)      &&
          (_values[0].data != NULL) )
     {
         first = _values[0];
@@ -188,8 +188,8 @@ d_arg_internal_unsigned_value(
     // an unsigned integer is never negative, nor too wide
     if ( (d_arg_internal_read_integer(_text,
                                       _rule,
-                                      &integer) != D_ARG_OK) ||
-         (integer.negative)                                  ||
+                                      &integer) != D_ARG_OK)  ||
+         (integer.negative)                                   ||
          (integer.overflow) )
     {
         return D_ARG_ERROR_CONVERSION;
@@ -350,8 +350,8 @@ d_arg_internal_flag_shaped(
         ++index;
     }
 
-    return !( ((_text.length - index) >= 2u)    &&
-              (_text.data[index] == '0')        &&
+    return !( ((_text.length - index) >= 2u)  &&
+              (_text.data[index] == '0')      &&
               ( (_text.data[index + 1u] == 'o') ||
                 (_text.data[index + 1u] == 'O') ) );
 }
@@ -463,8 +463,8 @@ d_arg_internal_convert_char(
     // otherwise a small integer
     if ( (d_arg_internal_signed_value(text,
                                       d_arg_internal_rule_of(_context),
-                                      &value) != D_ARG_OK) ||
-         (value < INT8_MIN)                                ||
+                                      &value) != D_ARG_OK)  ||
+         (value < INT8_MIN)                                 ||
          (value > INT8_MAX) )
     {
         return D_ARG_ERROR_CONVERSION;
@@ -1153,11 +1153,11 @@ d_arg_internal_sum_integers(
 
         if ( (d_arg_internal_signed_value(_values[index],
                                           _rule,
-                                          &value) != D_ARG_OK) ||
-             (value < INT64_MIN)                               ||
-             (value > INT64_MAX)                               ||
+                                          &value) != D_ARG_OK)  ||
+             (value < INT64_MIN)                                ||
+             (value > INT64_MAX)                                ||
              ( (value > 0) &&
-               (sum > (INT64_MAX - (int64_t)value)) )          ||
+               (sum > (INT64_MAX - (int64_t)value)) )           ||
              ( (value < 0) &&
                (sum < (INT64_MIN - (int64_t)value)) ) )
         {
@@ -1280,8 +1280,8 @@ d_arg_parse_long(
     // an integer within `long`
     if ( (d_arg_internal_signed_value(_text,
                                       _rule,
-                                      &value) != D_ARG_OK) ||
-         (value < LONG_MIN)                                ||
+                                      &value) != D_ARG_OK)  ||
+         (value < LONG_MIN)                                 ||
          (value > LONG_MAX) )
     {
         return D_ARG_ERROR_CONVERSION;
@@ -1471,8 +1471,8 @@ d_arg_parse_bool(
 
     // otherwise an integer, true above zero, which whitespace may precede
     // but not follow, in the shape strtoll reads
-    if ( (d_arg_internal_is_space(_text.data[_text.length - 1u])) ||
-         (!d_arg_internal_flag_shaped(_text))                     ||
+    if ( (d_arg_internal_is_space(_text.data[_text.length - 1u]))  ||
+         (!d_arg_internal_flag_shaped(_text))                      ||
          (d_arg_internal_read_integer(_text,
                                       _rule,
                                       &integer) != D_ARG_OK) )
@@ -1508,8 +1508,8 @@ d_arg_flag_value(
     // a flag value within `long`
     if ( (d_arg_flag_value_intmax(_text,
                                   _rule,
-                                  &value) != D_ARG_OK) ||
-         (value < LONG_MIN)                            ||
+                                  &value) != D_ARG_OK)  ||
+         (value < LONG_MIN)                             ||
          (value > LONG_MAX) )
     {
         return D_ARG_ERROR_CONVERSION;
@@ -1562,12 +1562,12 @@ d_arg_flag_value_intmax(
 
     // otherwise an integer within `long long`, which whitespace may precede
     // but not follow, in the shape strtoll reads
-    if ( (d_arg_internal_is_space(_text.data[_text.length - 1u])) ||
-         (!d_arg_internal_flag_shaped(_text))                     ||
+    if ( (d_arg_internal_is_space(_text.data[_text.length - 1u]))  ||
+         (!d_arg_internal_flag_shaped(_text))                      ||
          (d_arg_internal_signed_value(_text,
                                       _rule,
-                                      &value) != D_ARG_OK)        ||
-         (value < LLONG_MIN)                                      ||
+                                      &value) != D_ARG_OK)         ||
+         (value < LLONG_MIN)                                       ||
          (value > LLONG_MAX) )
     {
         return D_ARG_ERROR_CONVERSION;
@@ -1593,9 +1593,9 @@ d_arg_convert(
 )
 {
     // a descriptor that converts, a target, and values for a count
-    if ( (!_type)          ||
-         (!_type->convert) ||
-         (!_target)        ||
+    if ( (!_type)           ||
+         (!_type->convert)  ||
+         (!_target)         ||
          ( (!_values) &&
            (_count > 0u) ) )
     {

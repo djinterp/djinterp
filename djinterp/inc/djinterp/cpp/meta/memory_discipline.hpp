@@ -236,8 +236,8 @@ discipline_allocates(
     DMemoryDiscipline::value _d
 ) noexcept
 {
-    return ( ( _d == DMemoryDiscipline::individual ) ||
-             ( _d == DMemoryDiscipline::pooled )     ||
+    return ( ( _d == DMemoryDiscipline::individual )  ||
+             ( _d == DMemoryDiscipline::pooled )      ||
              ( _d == DMemoryDiscipline::arena ) );
 }
 
@@ -322,8 +322,8 @@ discipline_siting_consistent(
     DStorageDuration::value  _s
 ) noexcept
 {
-    return ( ( discipline_implies_siting(_d) == DStorageDuration::unknown ) ||
-             ( is_unknown_storage(_s) )                                     ||
+    return ( ( discipline_implies_siting(_d) == DStorageDuration::unknown )  ||
+             ( is_unknown_storage(_s) )                                      ||
              ( discipline_implies_siting(_d) == DStorageDuration::static_storage
                    ? has_static_storage_component(_s)
                    : has_dynamic_storage_component(_s) ) );

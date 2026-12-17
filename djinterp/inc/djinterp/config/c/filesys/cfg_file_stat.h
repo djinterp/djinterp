@@ -204,9 +204,9 @@ TABLE OF CONTENTS
 // (glibc 2.28+, under _GNU_SOURCE, which STATX_BTIME arrives with) as well as
 // the knob; the KERNEL's support is a runtime question the module handles by
 // falling back.
-#if ( (D_CFG_IS_ON(D_CFG_FILE_STAT_USE_STATX)) &&                              \
-      (D_CFG_IS_ON(D_CFG_FILE_HAS_STATX)) &&                                   \
-      (defined(STATX_BTIME)) )
+#if ( (D_CFG_IS_ON(D_CFG_FILE_STAT_USE_STATX))  &&                             \
+      (D_CFG_IS_ON(D_CFG_FILE_HAS_STATX))       &&                             \
+      defined(STATX_BTIME) )
     #define D_INTERNAL_FILE_STAT_STATX 1
 #else
     #define D_INTERNAL_FILE_STAT_STATX 0
@@ -234,10 +234,10 @@ TABLE OF CONTENTS
 // D_INTERNAL_FILE_STAT_BSD_BIRTH
 //   internal: which BSD stat carries a creation time: 1 FreeBSD, 2 NetBSD,
 // 0 any other system.
-#if ( (defined(D_ENV_OS_ID)) &&                                                \
+#if ( defined(D_ENV_OS_ID) &&                                                  \
       (D_ENV_OS_ID == D_ENV_OS_FLAG_BSD_FREE) )
     #define D_INTERNAL_FILE_STAT_BSD_BIRTH 1
-#elif ( (defined(D_ENV_OS_ID)) &&                                              \
+#elif ( defined(D_ENV_OS_ID) &&                                                \
         (D_ENV_OS_ID == D_ENV_OS_FLAG_BSD_NET) )
     #define D_INTERNAL_FILE_STAT_BSD_BIRTH 2
 #else
@@ -247,11 +247,11 @@ TABLE OF CONTENTS
 // D_INTERNAL_FILE_STAT_BIRTHTIME
 //   internal: 1 when a creation time is asked for, allowed, and reported by
 // this system (Windows, Darwin, a BSD that has one, or Linux's statx).
-#if ( (D_CFG_IS_ON(D_CFG_FILE_STAT_BIRTHTIME)) &&                              \
-      (D_CFG_IS_ON(D_CFG_FILE_HAS_BIRTHTIME)) &&                               \
-      ( (D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)) ||                                 \
-        (D_INTERNAL_FILE_OS_DARWIN == 1) ||                                    \
-        (D_INTERNAL_FILE_STAT_BSD_BIRTH != 0) ||                               \
+#if ( (D_CFG_IS_ON(D_CFG_FILE_STAT_BIRTHTIME))  &&                             \
+      (D_CFG_IS_ON(D_CFG_FILE_HAS_BIRTHTIME))   &&                             \
+      ( (D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32))    ||                              \
+        (D_INTERNAL_FILE_OS_DARWIN == 1)       ||                              \
+        (D_INTERNAL_FILE_STAT_BSD_BIRTH != 0)  ||                              \
         (D_INTERNAL_FILE_STAT_STATX == 1) ) )
     #define D_INTERNAL_FILE_STAT_BIRTHTIME 1
 #else

@@ -105,7 +105,7 @@ TABLE OF CONTENTS
 // Every header a freestanding implementation need not provide reads 0 where
 // this is 0; <new>, <typeinfo>, <exception> and <limits>, which C++98
 // requires even of freestanding implementations, do not depend on it.
-#if ( (defined(__STDC_HOSTED__)) &&                                            \
+#if ( defined(__STDC_HOSTED__) &&                                              \
       (__STDC_HOSTED__) )
     #define D_INTERNAL_ENV_CPP98_HOSTED 1
 #else
@@ -128,7 +128,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_VECTOR
 //   feature: 1 if <vector> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_VECTOR
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_VECTOR 1
     #else
@@ -140,7 +140,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_LIST
 //   feature: 1 if <list> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_LIST
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_LIST 1
     #else
@@ -152,7 +152,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_DEQUE
 //   feature: 1 if <deque> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_DEQUE
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_DEQUE 1
     #else
@@ -164,7 +164,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_QUEUE
 //   feature: 1 if <queue> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_QUEUE
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_QUEUE 1
     #else
@@ -176,7 +176,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_STACK
 //   feature: 1 if <stack> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_STACK
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_STACK 1
     #else
@@ -188,7 +188,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_MAP
 //   feature: 1 if <map> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_MAP
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_MAP 1
     #else
@@ -200,7 +200,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_SET
 //   feature: 1 if <set> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_SET
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_SET 1
     #else
@@ -212,7 +212,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_BITSET
 //   feature: 1 if <bitset> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_BITSET
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_BITSET 1
     #else
@@ -226,7 +226,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_ALGORITHM
 //   feature: 1 if <algorithm> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_ALGORITHM
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_ALGORITHM 1
     #else
@@ -238,7 +238,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_ITERATOR
 //   feature: 1 if <iterator> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_ITERATOR
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_ITERATOR 1
     #else
@@ -250,7 +250,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_FUNCTIONAL
 //   feature: 1 if <functional> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_FUNCTIONAL
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_FUNCTIONAL 1
     #else
@@ -262,7 +262,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_NUMERIC
 //   feature: 1 if <numeric> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_NUMERIC
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_NUMERIC 1
     #else
@@ -276,7 +276,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_STRING
 //   feature: 1 if <string> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_STRING
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_STRING 1
     #else
@@ -289,10 +289,10 @@ TABLE OF CONTENTS
 //   feature: 1 if <locale> is available (C++98), 0 otherwise. Assumed
 // absent on AVR and Android, where locale support may be missing.
 #ifndef D_ENV_CPP98_HAS_LOCALE
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
-        #if ( (!defined(__AVR__)) &&                                           \
-              (!defined(__ANDROID__)) )
+        #if ( !defined(__AVR__) &&                                             \
+              !defined(__ANDROID__) )
             #define D_ENV_CPP98_HAS_LOCALE 1
         #else
             #define D_ENV_CPP98_HAS_LOCALE 0
@@ -310,7 +310,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_IOSTREAM
 //   feature: 1 if <iostream> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_IOSTREAM
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_IOSTREAM 1
     #else
@@ -322,7 +322,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_ISTREAM
 //   feature: 1 if <istream> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_ISTREAM
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_ISTREAM 1
     #else
@@ -334,7 +334,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_OSTREAM
 //   feature: 1 if <ostream> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_OSTREAM
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_OSTREAM 1
     #else
@@ -346,7 +346,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_FSTREAM
 //   feature: 1 if <fstream> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_FSTREAM
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_FSTREAM 1
     #else
@@ -358,7 +358,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_SSTREAM
 //   feature: 1 if <sstream> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_SSTREAM
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_SSTREAM 1
     #else
@@ -370,7 +370,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_IOMANIP
 //   feature: 1 if <iomanip> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_IOMANIP
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_IOMANIP 1
     #else
@@ -382,7 +382,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_IOS
 //   feature: 1 if <ios> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_IOS
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_IOS 1
     #else
@@ -394,7 +394,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_IOSFWD
 //   feature: 1 if <iosfwd> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_IOSFWD
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_IOSFWD 1
     #else
@@ -406,7 +406,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_STREAMBUF
 //   feature: 1 if <streambuf> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_STREAMBUF
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_STREAMBUF 1
     #else
@@ -420,7 +420,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_UTILITY
 //   feature: 1 if <utility> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_UTILITY
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_UTILITY 1
     #else
@@ -433,7 +433,7 @@ TABLE OF CONTENTS
 //   feature: 1 if <memory> is available (C++98, in its limited C++98
 // form), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_MEMORY
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_MEMORY 1
     #else
@@ -459,9 +459,9 @@ TABLE OF CONTENTS
 // defined.
 #ifndef D_ENV_CPP98_HAS_TYPEINFO
     #if defined(__cplusplus)
-        #if ( (!defined(__GXX_RTTI)) &&                                        \
-              (!defined(_CPPRTTI))   &&                                        \
-              (!defined(__INTEL_RTTI__)) )
+        #if ( !defined(__GXX_RTTI)  &&                                         \
+              !defined(_CPPRTTI)    &&                                         \
+              !defined(__INTEL_RTTI__) )
             #define D_ENV_CPP98_HAS_TYPEINFO 0
         #else
             #define D_ENV_CPP98_HAS_TYPEINFO 1
@@ -481,9 +481,9 @@ TABLE OF CONTENTS
 // _CPPUNWIND is defined.
 #ifndef D_ENV_CPP98_HAS_EXCEPTION
     #if defined(__cplusplus)
-        #if ( (!defined(__cpp_exceptions)) &&                                  \
-              (!defined(__EXCEPTIONS))     &&                                  \
-              (!defined(_CPPUNWIND)) )
+        #if ( !defined(__cpp_exceptions)  &&                                   \
+              !defined(__EXCEPTIONS)      &&                                   \
+              !defined(_CPPUNWIND) )
             #define D_ENV_CPP98_HAS_EXCEPTION 0
         #else
             #define D_ENV_CPP98_HAS_EXCEPTION 1
@@ -501,11 +501,11 @@ TABLE OF CONTENTS
 //   feature: 1 if <stdexcept> is available (C++98) and exceptions are on, 0
 // otherwise, as for D_ENV_CPP98_HAS_EXCEPTION.
 #ifndef D_ENV_CPP98_HAS_STDEXCEPT
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
-        #if ( (!defined(__cpp_exceptions)) &&                                  \
-              (!defined(__EXCEPTIONS))     &&                                  \
-              (!defined(_CPPUNWIND)) )
+        #if ( !defined(__cpp_exceptions)  &&                                   \
+              !defined(__EXCEPTIONS)      &&                                   \
+              !defined(_CPPUNWIND) )
             #define D_ENV_CPP98_HAS_STDEXCEPT 0
         #else
             #define D_ENV_CPP98_HAS_STDEXCEPT 1
@@ -535,7 +535,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_COMPLEX
 //   feature: 1 if <complex> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_COMPLEX
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_COMPLEX 1
     #else
@@ -547,7 +547,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_VALARRAY
 //   feature: 1 if <valarray> is available (C++98), 0 otherwise.
 #ifndef D_ENV_CPP98_HAS_VALARRAY
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_INTERNAL_ENV_CPP98_HOSTED) )
         #define D_ENV_CPP98_HAS_VALARRAY 1
     #else
@@ -567,48 +567,48 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_ALL_CONTAINERS
 //   feature: 1 if all C++98 container headers are available.
 #define D_ENV_CPP98_HAS_ALL_CONTAINERS                                         \
-    ( (D_ENV_CPP98_HAS_VECTOR) &&                                              \
-      (D_ENV_CPP98_HAS_LIST)   &&                                              \
-      (D_ENV_CPP98_HAS_DEQUE)  &&                                              \
-      (D_ENV_CPP98_HAS_QUEUE)  &&                                              \
-      (D_ENV_CPP98_HAS_STACK)  &&                                              \
-      (D_ENV_CPP98_HAS_MAP)    &&                                              \
-      (D_ENV_CPP98_HAS_SET)    &&                                              \
+    ( (D_ENV_CPP98_HAS_VECTOR)  &&                                             \
+      (D_ENV_CPP98_HAS_LIST)    &&                                             \
+      (D_ENV_CPP98_HAS_DEQUE)   &&                                             \
+      (D_ENV_CPP98_HAS_QUEUE)   &&                                             \
+      (D_ENV_CPP98_HAS_STACK)   &&                                             \
+      (D_ENV_CPP98_HAS_MAP)     &&                                             \
+      (D_ENV_CPP98_HAS_SET)     &&                                             \
       (D_ENV_CPP98_HAS_BITSET) )
 
 // 2.1.2
 // D_ENV_CPP98_HAS_ALL_ALGORITHMS
 //   feature: 1 if all C++98 algorithm/iterator headers are available.
 #define D_ENV_CPP98_HAS_ALL_ALGORITHMS                                         \
-    ( (D_ENV_CPP98_HAS_ALGORITHM)  &&                                          \
-      (D_ENV_CPP98_HAS_ITERATOR)   &&                                          \
-      (D_ENV_CPP98_HAS_FUNCTIONAL) &&                                          \
+    ( (D_ENV_CPP98_HAS_ALGORITHM)   &&                                         \
+      (D_ENV_CPP98_HAS_ITERATOR)    &&                                         \
+      (D_ENV_CPP98_HAS_FUNCTIONAL)  &&                                         \
       (D_ENV_CPP98_HAS_NUMERIC) )
 
 // 2.1.3
 // D_ENV_CPP98_HAS_ALL_IOSTREAMS
 //   feature: 1 if all C++98 I/O stream headers are available.
 #define D_ENV_CPP98_HAS_ALL_IOSTREAMS                                          \
-    ( (D_ENV_CPP98_HAS_IOSTREAM) &&                                            \
-      (D_ENV_CPP98_HAS_ISTREAM)  &&                                            \
-      (D_ENV_CPP98_HAS_OSTREAM)  &&                                            \
-      (D_ENV_CPP98_HAS_FSTREAM)  &&                                            \
-      (D_ENV_CPP98_HAS_SSTREAM)  &&                                            \
-      (D_ENV_CPP98_HAS_IOMANIP)  &&                                            \
-      (D_ENV_CPP98_HAS_IOS)      &&                                            \
-      (D_ENV_CPP98_HAS_IOSFWD)   &&                                            \
+    ( (D_ENV_CPP98_HAS_IOSTREAM)  &&                                           \
+      (D_ENV_CPP98_HAS_ISTREAM)   &&                                           \
+      (D_ENV_CPP98_HAS_OSTREAM)   &&                                           \
+      (D_ENV_CPP98_HAS_FSTREAM)   &&                                           \
+      (D_ENV_CPP98_HAS_SSTREAM)   &&                                           \
+      (D_ENV_CPP98_HAS_IOMANIP)   &&                                           \
+      (D_ENV_CPP98_HAS_IOS)       &&                                           \
+      (D_ENV_CPP98_HAS_IOSFWD)    &&                                           \
       (D_ENV_CPP98_HAS_STREAMBUF) )
 
 // 2.1.4
 // D_ENV_CPP98_HAS_ALL_UTILITIES
 //   feature: 1 if all C++98 utility headers are available.
 #define D_ENV_CPP98_HAS_ALL_UTILITIES                                          \
-    ( (D_ENV_CPP98_HAS_UTILITY)   &&                                           \
-      (D_ENV_CPP98_HAS_MEMORY)    &&                                           \
-      (D_ENV_CPP98_HAS_NEW)       &&                                           \
-      (D_ENV_CPP98_HAS_TYPEINFO)  &&                                           \
-      (D_ENV_CPP98_HAS_EXCEPTION) &&                                           \
-      (D_ENV_CPP98_HAS_STDEXCEPT) &&                                           \
+    ( (D_ENV_CPP98_HAS_UTILITY)    &&                                          \
+      (D_ENV_CPP98_HAS_MEMORY)     &&                                          \
+      (D_ENV_CPP98_HAS_NEW)        &&                                          \
+      (D_ENV_CPP98_HAS_TYPEINFO)   &&                                          \
+      (D_ENV_CPP98_HAS_EXCEPTION)  &&                                          \
+      (D_ENV_CPP98_HAS_STDEXCEPT)  &&                                          \
       (D_ENV_CPP98_HAS_LIMITS) )
 
 // 2.1.5
@@ -624,12 +624,12 @@ TABLE OF CONTENTS
 // D_ENV_CPP98_HAS_FULL_STL
 //   feature: 1 if the complete C++98 standard library is available.
 #define D_ENV_CPP98_HAS_FULL_STL                                               \
-    ( (D_ENV_CPP98_HAS_ALL_CONTAINERS) &&                                      \
-      (D_ENV_CPP98_HAS_ALL_ALGORITHMS) &&                                      \
-      (D_ENV_CPP98_HAS_ALL_IOSTREAMS)  &&                                      \
-      (D_ENV_CPP98_HAS_ALL_UTILITIES)  &&                                      \
-      (D_ENV_CPP98_HAS_ALL_NUMERICS)   &&                                      \
-      (D_ENV_CPP98_HAS_STRING)         &&                                      \
+    ( (D_ENV_CPP98_HAS_ALL_CONTAINERS)  &&                                     \
+      (D_ENV_CPP98_HAS_ALL_ALGORITHMS)  &&                                     \
+      (D_ENV_CPP98_HAS_ALL_IOSTREAMS)   &&                                     \
+      (D_ENV_CPP98_HAS_ALL_UTILITIES)   &&                                     \
+      (D_ENV_CPP98_HAS_ALL_NUMERICS)    &&                                     \
+      (D_ENV_CPP98_HAS_STRING)          &&                                     \
       (D_ENV_CPP98_HAS_LOCALE) )
 
 #endif  // DJINTERP_ENV_CPP_ENV_CPP98_H

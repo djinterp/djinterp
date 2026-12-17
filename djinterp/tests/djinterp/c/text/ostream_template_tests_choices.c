@@ -610,15 +610,15 @@ d_tests_template_utf8_choices(void)
     D_TESTS_TEMPLATE_CHECK( (d_ostream_spec_parse(&spec,
                                                   "!json!refuse",
                                                   12u)
-                             == D_OSTREAM_TEMPLATE_OK) &&
-                            (spec.convert == D_OSTREAM_CONVERT_JSON) &&
+                             == D_OSTREAM_TEMPLATE_OK)                &&
+                            (spec.convert == D_OSTREAM_CONVERT_JSON)  &&
                             (spec.flags == D_OSTREAM_SPEC_UTF8_REFUSE) );
     D_TESTS_TEMPLATE_CHECK( (d_ostream_spec_parse(&spec,
                                                   "!xml!replace:>4",
                                                   15u)
-                             == D_OSTREAM_TEMPLATE_OK) &&
-                            (spec.convert == D_OSTREAM_CONVERT_XML) &&
-                            (spec.flags == D_OSTREAM_SPEC_UTF8_REPLACE) &&
+                             == D_OSTREAM_TEMPLATE_OK)                   &&
+                            (spec.convert == D_OSTREAM_CONVERT_XML)      &&
+                            (spec.flags == D_OSTREAM_SPEC_UTF8_REPLACE)  &&
                             (spec.width == 4u) );
     D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
                                                 "!csv!refuse",
@@ -654,8 +654,8 @@ d_tests_template_utf8_choices(void)
                                  "ab{n!xml!refuse:>3}",
                                  d_tests_template_lookup_n,
                                  NULL,
-                                 &error) == D_OSTREAM_TEMPLATE_OK) &&
-                            (compiled.count == 2u)                 &&
+                                 &error) == D_OSTREAM_TEMPLATE_OK)  &&
+                            (compiled.count == 2u)                  &&
                             (ops[1].spec.flags == D_OSTREAM_SPEC_UTF8_REFUSE) );
 
     // the stream's choice, kept; refused when bad, or both at once
@@ -822,8 +822,8 @@ d_tests_template_grouping_rules(void)
     D_TESTS_TEMPLATE_CHECK( (d_ostream_spec_parse(&spec,
                                                   "!csv:>9.1Lf",
                                                   11u)
-                             == D_OSTREAM_TEMPLATE_OK) &&
-                            (spec.flags == D_OSTREAM_SPEC_LOCALE) &&
+                             == D_OSTREAM_TEMPLATE_OK)             &&
+                            (spec.flags == D_OSTREAM_SPEC_LOCALE)  &&
                             (spec.type == 'f') );
 
     // JSON, through a specification made by hand: no group is written
@@ -919,20 +919,20 @@ d_tests_template_locale_form(void)
     D_TESTS_TEMPLATE_CHECK( (d_ostream_grouping_set(&german,
                                                     ",",
                                                     ".",
-                                                    "\3") == 0)   &&
+                                                    "\3") == 0)    &&
                             (d_ostream_grouping_set(&india,
                                                     ".",
                                                     ",",
-                                                    "\3\2") == 0) &&
+                                                    "\3\2") == 0)  &&
                             (d_ostream_grouping_set(&french,
                                                     ",",
                                                     D_TESTS_TEMPLATE_NNBSP,
-                                                    "\3") == 0)   &&
+                                                    "\3") == 0)    &&
                             (d_ostream_grouping_set(
                                  &pashto,
                                  D_TESTS_TEMPLATE_ARABIC_POINT,
                                  D_TESTS_TEMPLATE_ARABIC_SEPARATOR,
-                                 "\3") == 0)                      &&
+                                 "\3") == 0)                       &&
                             (d_ostream_grouping_set(&plain,
                                                     ",",
                                                     "",
@@ -1126,9 +1126,9 @@ d_tests_template_record_is(
 )
 {
     return ( (strcmp(_grouping->decimal_point,
-                     _point) == 0)     &&
+                     _point) == 0)      &&
              (strcmp(_grouping->separator,
-                     _separator) == 0) &&
+                     _separator) == 0)  &&
              (strcmp(_grouping->sizes,
                      _sizes) == 0) ) ? 1 : 0;
 }
@@ -1345,10 +1345,10 @@ d_tests_template_table_lookup(
     for (const char* at = facts; *at != '\0'; ++at)
     {
         if ( ( (at[0] == '(') ||
-               (at[0] == ' ') )    &&
+               (at[0] == ' ') )     &&
              (strncmp(at + 1,
                       _name,
-                      _size) == 0) &&
+                      _size) == 0)  &&
              ( (at[1 + _size] == ',') ||
                (at[1 + _size] == ')') ) )
         {

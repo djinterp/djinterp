@@ -67,11 +67,11 @@ d_internal_url_is_unreserved(
     char _c
 )
 {
-    return ( (d_net_ascii_is_alpha(_c)) ||
-             (d_net_ascii_is_digit(_c)) ||
-             (_c == '-')                ||
-             (_c == '.')                ||
-             (_c == '_')                ||
+    return ( (d_net_ascii_is_alpha(_c))  ||
+             (d_net_ascii_is_digit(_c))  ||
+             (_c == '-')                 ||
+             (_c == '.')                 ||
+             (_c == '_')                 ||
              (_c == '~') );
 }
 
@@ -120,9 +120,9 @@ d_internal_url_is_pchar(
     char _c
 )
 {
-    return ( (d_internal_url_is_unreserved(_c)) ||
-             (d_internal_url_is_sub_delim(_c))  ||
-             (_c == ':')                   ||
+    return ( (d_internal_url_is_unreserved(_c))  ||
+             (d_internal_url_is_sub_delim(_c))   ||
+             (_c == ':')                         ||
              (_c == '@') );
 }
 
@@ -146,9 +146,9 @@ d_internal_url_allows_userinfo(
     char _c
 )
 {
-    return ( (d_internal_url_is_unreserved(_c)) ||
-             (d_internal_url_is_sub_delim(_c))  ||
-             (_c == ':')                   ||
+    return ( (d_internal_url_is_unreserved(_c))  ||
+             (d_internal_url_is_sub_delim(_c))   ||
+             (_c == ':')                         ||
              (_c == '%') );
 }
 
@@ -165,8 +165,8 @@ d_internal_url_allows_name(
     char _c
 )
 {
-    return ( (d_internal_url_is_unreserved(_c)) ||
-             (d_internal_url_is_sub_delim(_c))  ||
+    return ( (d_internal_url_is_unreserved(_c))  ||
+             (d_internal_url_is_sub_delim(_c))   ||
              (_c == '%') );
 }
 
@@ -182,8 +182,8 @@ d_internal_url_allows_path(
     char _c
 )
 {
-    return ( (d_internal_url_is_pchar(_c)) ||
-             (_c == '/')              ||
+    return ( (d_internal_url_is_pchar(_c))  ||
+             (_c == '/')                    ||
              (_c == '%') );
 }
 
@@ -234,8 +234,8 @@ d_internal_url_allows_future(
     char _c
 )
 {
-    return ( (d_internal_url_is_unreserved(_c)) ||
-             (d_internal_url_is_sub_delim(_c))  ||
+    return ( (d_internal_url_is_unreserved(_c))  ||
+             (d_internal_url_is_sub_delim(_c))   ||
              (_c == ':') );
 }
 
@@ -334,8 +334,8 @@ d_internal_url_put(
 )
 {
     // write only while everything so far has fit
-    if ( (_writer->buffer)                                  &&
-         (_piece.length > 0u)                               &&
+    if ( (_writer->buffer)     &&
+         (_piece.length > 0u)  &&
          (_writer->length + _piece.length < _writer->capacity) )
     {
         memcpy(_writer->buffer + _writer->length,

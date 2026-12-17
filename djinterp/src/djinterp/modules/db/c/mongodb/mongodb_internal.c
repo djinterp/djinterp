@@ -200,10 +200,10 @@ int d_internal_mongodb_pack(
     }
 
     // the server's codes, and a write concern's, unchanged
-    if ( (!_from_bson)                                            &&
+    if ( (!_from_bson)                                                 &&
          ( (_error->domain == (uint32_t)MONGOC_ERROR_SERVER) ||
-           (_error->domain == (uint32_t)MONGOC_ERROR_WRITE_CONCERN) ) &&
-         (_error->code > 0u)                                      &&
+           (_error->domain == (uint32_t)MONGOC_ERROR_WRITE_CONCERN) )  &&
+         (_error->code > 0u)                                           &&
          (_error->code < (uint32_t)D_MONGODB_CLIENT_ERRORS) )
     {
         return (int)_error->code;
@@ -296,8 +296,8 @@ const char* d_internal_mongodb_reply_name(
         bson_iter_t top;
         bson_iter_t found;
 
-        if ( (bson_iter_init(&top, _reply))                         &&
-             (bson_iter_find_descendant(&top, PATHS[index], &found)) &&
+        if ( (bson_iter_init(&top, _reply))                           &&
+             (bson_iter_find_descendant(&top, PATHS[index], &found))  &&
              (BSON_ITER_HOLDS_UTF8(&found)) )
         {
             return bson_iter_utf8(&found, NULL);
@@ -407,8 +407,8 @@ int d_internal_mongodb_record(
                                            : NULL;
 
     // a failure the server's transaction did not survive marks it failed
-    if ( (_aborts)      &&
-         (_db->session) &&
+    if ( (_aborts)       &&
+         (_db->session)  &&
          (mongoc_client_session_in_transaction(_db->session)) )
     {
         _db->failed = true;
@@ -466,9 +466,9 @@ int d_internal_mongodb_fail_with(
 
     const bool aborts = ( (_session) &&
                           ( (_error->domain ==
-                             (uint32_t)MONGOC_ERROR_SERVER)           ||
+                             (uint32_t)MONGOC_ERROR_SERVER)         ||
                             (_error->domain ==
-                             (uint32_t)MONGOC_ERROR_WRITE_CONCERN)    ||
+                             (uint32_t)MONGOC_ERROR_WRITE_CONCERN)  ||
                             ( (_reply) &&
                               (mongoc_error_has_label(
                                   _reply,
@@ -604,8 +604,8 @@ int d_internal_mongodb_reply_failure_with(
         ( (bson_iter_init(&top, _reply)) &&
           (bson_iter_find_descendant(&top, "writeErrors.0.code", &code)) );
     const bool concern =
-        ( (!written)                    &&
-          (bson_iter_init(&top, _reply)) &&
+        ( (!written)                      &&
+          (bson_iter_init(&top, _reply))  &&
           (bson_iter_find_descendant(&top, "writeConcernError.code", &code)) );
 
     // nothing failed
@@ -624,11 +624,11 @@ int d_internal_mongodb_reply_failure_with(
                            : D_MONGODB_LAYER_UNDESCRIBED;
 
     const bool has_message =
-        ( (bson_iter_init(&top, _reply)) &&
+        ( (bson_iter_init(&top, _reply))         &&
           (bson_iter_find_descendant(&top,
                                      (written) ? "writeErrors.0.errmsg"
                                                : "writeConcernError.errmsg",
-                                     &message)) &&
+                                     &message))  &&
           (BSON_ITER_HOLDS_UTF8(&message)) );
 
     uint32_t          length = 0u;
@@ -679,9 +679,9 @@ const char* d_internal_mongodb_skip_space(
     const char* cursor = _text;
 
     // JSON's four, and no others
-    while ( (*cursor == ' ')  ||
-            (*cursor == '\t') ||
-            (*cursor == '\n') ||
+    while ( (*cursor == ' ')   ||
+            (*cursor == '\t')  ||
+            (*cursor == '\n')  ||
             (*cursor == '\r') )
     {
         ++cursor;
@@ -834,9 +834,9 @@ void d_internal_mongodb_scan_space(
 {
     // JSON's four, and no others
     while ( (_scan->at < _scan->end) &&
-            ( (*_scan->at == ' ')  ||
-              (*_scan->at == '\t') ||
-              (*_scan->at == '\n') ||
+            ( (*_scan->at == ' ')   ||
+              (*_scan->at == '\t')  ||
+              (*_scan->at == '\n')  ||
               (*_scan->at == '\r') ) )
     {
         ++_scan->at;
@@ -863,18 +863,18 @@ size_t d_internal_mongodb_escape_length(
     size_t            digits = 0u;
 
     // one of JSON's eight
-    if ( (kind != '\0') &&
-         (kind != 'u')  &&
+    if ( (kind != '\0')  &&
+         (kind != 'u')   &&
          (strchr("\"\\/bfnrt", kind)) )
     {
         return 2u;
     }
 
     // \u, and four hex digits
-    while ( (kind == 'u')                             &&
-            (digits < 4u)                             &&
-            (_scan->at + 2 + digits < _scan->end)     &&
-            (_scan->at[2 + digits] != '\0')           &&
+    while ( (kind == 'u')                          &&
+            (digits < 4u)                          &&
+            (_scan->at + 2 + digits < _scan->end)  &&
+            (_scan->at[2 + digits] != '\0')        &&
             (strchr(HEX, _scan->at[2 + digits])) )
     {
         ++digits;
@@ -1061,9 +1061,9 @@ bool d_internal_mongodb_scan_literal(
 
     // one of the three
     if ( ( (length == 4u) &&
-           (memcmp(start, "true", 4u) == 0) ) ||
+           (memcmp(start, "true", 4u) == 0) )   ||
          ( (length == 5u) &&
-           (memcmp(start, "false", 5u) == 0) ) ||
+           (memcmp(start, "false", 5u) == 0) )  ||
          ( (length == 4u) &&
            (memcmp(start, "null", 4u) == 0) ) )
     {
@@ -1585,7 +1585,7 @@ int d_internal_mongodb_parse_value(
 
     // {"v": the value}
     if ( (!d_internal_db_buffer_append(&wrapped, "{\"v\":", 5u))   ||
-         (!d_internal_db_buffer_append(&wrapped, _text, _length)) ||
+         (!d_internal_db_buffer_append(&wrapped, _text, _length))  ||
          (!d_internal_db_buffer_append(&wrapped, "}", 1u)) )
     {
         d_internal_db_buffer_release(&wrapped);
@@ -1765,9 +1765,9 @@ d_internal_mongodb_value_json(
     bson_destroy(&holder);
 
     // the writer's text must be the shape it always is
-    if ( (!text)                                               ||
-         (length < (prefix + suffix))                          ||
-         (memcmp(text, VALUE_PREFIX, prefix) != 0)             ||
+    if ( (!text)                                    ||
+         (length < (prefix + suffix))               ||
+         (memcmp(text, VALUE_PREFIX, prefix) != 0)  ||
          (memcmp(text + length - suffix, VALUE_SUFFIX, suffix) != 0) )
     {
         bson_free(text);
@@ -2019,8 +2019,8 @@ int d_internal_mongodb_options(
     }
 
     // the handle's time limit, for a read that names none
-    if ( ((_what & D_INTERNAL_MONGODB_READ) != 0u) &&
-         (_db->max_time_ms > 0)                    &&
+    if ( ((_what & D_INTERNAL_MONGODB_READ) != 0u)  &&
+         (_db->max_time_ms > 0)                     &&
          (!bson_has_field(_opts, "maxTimeMS")) )
     {
         BSON_APPEND_INT64(_opts, "maxTimeMS", _db->max_time_ms);
@@ -2201,8 +2201,8 @@ bool d_internal_mongodb_rows_page(
     *_more = true;
 
     // documents, up to the page's end or the cursor's
-    while ( (ok)     &&
-            (*_more) &&
+    while ( (ok)      &&
+            (*_more)  &&
             (count < _max) )
     {
         *_more = mongoc_cursor_next(_cursor, &document);
@@ -2249,8 +2249,8 @@ int d_internal_mongodb_cursor_rows(
     const bson_t*             reply    = NULL;
 
     // the cursor's failure, which ends it
-    if ( (ok)    &&
-         (!more) &&
+    if ( (ok)     &&
+         (!more)  &&
          (mongoc_cursor_error_document(_cursor, &error, &reply)) )
     {
         d_internal_db_rows_release(&builder);
@@ -2389,8 +2389,8 @@ d_internal_mongodb_kind_of(
     {
         bson_iter_t type;
 
-        *_kind = ( (bson_iter_init_find(&type, entry, "type")) &&
-                   (BSON_ITER_HOLDS_UTF8(&type))              &&
+        *_kind = ( (bson_iter_init_find(&type, entry, "type"))  &&
+                   (BSON_ITER_HOLDS_UTF8(&type))                &&
                    (strcmp(bson_iter_utf8(&type, NULL), "view") == 0) )
                      ? D_INTERNAL_MONGODB_VIEW
                      : D_INTERNAL_MONGODB_COLLECTION;
@@ -2458,8 +2458,8 @@ d_internal_mongodb_list_kind(
     {
         bson_iter_t name;
 
-        ok = ( (!bson_iter_init_find(&name, entry, "name")) ||
-               (!BSON_ITER_HOLDS_UTF8(&name))              ||
+        ok = ( (!bson_iter_init_find(&name, entry, "name"))  ||
+               (!BSON_ITER_HOLDS_UTF8(&name))                ||
                (d_internal_db_names_add(&builder,
                                         bson_iter_utf8(&name, NULL))) );
     }
@@ -2870,8 +2870,8 @@ bool d_internal_mongodb_wc_field(
             return true;
         }
 
-        return ( (d_internal_mongodb_integer(_field, &_fields->w)) &&
-                 (_fields->w > 0)                                  &&
+        return ( (d_internal_mongodb_integer(_field, &_fields->w))  &&
+                 (_fields->w > 0)                                   &&
                  (_fields->w <= INT32_MAX) );
     }
 
@@ -2931,9 +2931,9 @@ int d_internal_mongodb_write_concern(
     }
 
     // the default, which is no concern at all
-    if ( (fields.w < 0)       &&
-         (!fields.tag)        &&
-         (fields.journal < 0) &&
+    if ( (fields.w < 0)        &&
+         (!fields.tag)         &&
+         (fields.journal < 0)  &&
          (fields.timeout < 0) )
     {
         return 0;
@@ -3114,8 +3114,8 @@ bool d_internal_mongodb_read_pref(
     }
 
     // a staleness of -1, none, or of 90 seconds at least
-    return ( (strcmp(key, "maxStalenessSeconds") == 0)              &&
-             (d_internal_mongodb_integer(_field, &_prefs->staleness)) &&
+    return ( (strcmp(key, "maxStalenessSeconds") == 0)                 &&
+             (d_internal_mongodb_integer(_field, &_prefs->staleness))  &&
              ( (_prefs->staleness == -1) ||
                (_prefs->staleness >= 90) ) );
 }
@@ -3466,10 +3466,10 @@ int d_internal_mongodb_run_cursor(
     *_cursor = NULL;
 
     // a cursor, which takes the reply
-    if ( (result == 0)                                   &&
-         (bson_iter_init_find(&field, _reply, "cursor")) &&
-         (BSON_ITER_HOLDS_DOCUMENT(&field))              &&
-         (bson_iter_recurse(&field, &batch))             &&
+    if ( (result == 0)                                    &&
+         (bson_iter_init_find(&field, _reply, "cursor"))  &&
+         (BSON_ITER_HOLDS_DOCUMENT(&field))               &&
+         (bson_iter_recurse(&field, &batch))              &&
          (bson_iter_find(&batch, "firstBatch")) )
     {
         *_cursor = mongoc_cursor_new_from_command_reply_with_opts(_db->client,

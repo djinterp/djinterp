@@ -305,9 +305,9 @@ d_internal_cli_root_options(
                                          (int)D_ARG_MULTI_TAKE_ALL);
 
     return ( (d_arg_option_set_type_name(define,
-                                         "NAME") == D_ARG_OK) &&
+                                         "NAME") == D_ARG_OK)  &&
              (d_arg_option_set_type_name(level,
-                                         "N") == D_ARG_OK)    &&
+                                         "N") == D_ARG_OK)     &&
              (d_arg_option_set_default_text(level,
                                             "3") == D_ARG_OK) );
 }
@@ -341,11 +341,11 @@ d_internal_cli_show(
 
     return ( (d_internal_cli_operand(show,
                                      "SHEET",
-                                     "the sheet to list"))                  &&
+                                     "the sheet to list"))                   &&
              (d_arg_command_add_flag(show,
                                      "--all",
-                                     "every row, hidden ones too") != NULL) &&
-             (out != NULL)                                                  &&
+                                     "every row, hidden ones too") != NULL)  &&
+             (out != NULL)                                                   &&
              (d_arg_option_set_type_name(out,
                                          "FILE") == D_ARG_OK) );
 }
@@ -371,14 +371,14 @@ d_internal_cli_group(
                                   NULL,
                                   NULL);
 
-    return ( (group != NULL)                           &&
+    return ( (group != NULL)                            &&
              (d_cli_program_add_command(_program,
                                         group,
                                         "one",
                                         "the group's first command",
                                         d_internal_cli_work_named,
                                         NULL,
-                                        NULL) != NULL) &&
+                                        NULL) != NULL)  &&
              (d_cli_program_add_command(_program,
                                         group,
                                         "two",
@@ -410,9 +410,9 @@ d_internal_cli_make_commands_with(
                              _parser,
                              "prog",
                              "1.2",
-                             _flags) != D_ARG_OK)          ||
-         (!d_internal_cli_root_options(&_parser->command)) ||
-         (!d_internal_cli_show(_program))                  ||
+                             _flags) != D_ARG_OK)           ||
+         (!d_internal_cli_root_options(&_parser->command))  ||
+         (!d_internal_cli_show(_program))                   ||
          (!d_internal_cli_operand(d_cli_program_add_command(
                                    _program,
                                    NULL,
@@ -422,7 +422,7 @@ d_internal_cli_make_commands_with(
                                    NULL,
                                    NULL),
                                   "SHEET",
-                                  "the sheet to check"))   ||
+                                  "the sheet to check"))    ||
          (!d_internal_cli_group(_program)) )
     {
         return false;
@@ -1384,10 +1384,10 @@ d_internal_cli_make_repeated(
                                               "what to choose")
                                         : NULL;
 
-    return ( (group != NULL)                                          &&
+    return ( (group != NULL)                                           &&
              (d_arg_command_add_option(group,
                                        "--kind",
-                                       "the kind to choose") != NULL) &&
+                                       "the kind to choose") != NULL)  &&
              (d_arg_command_add_flag(pick,
                                      "--fast,!--no-fast",
                                      "choose quickly, or not") != NULL) );
@@ -2142,18 +2142,18 @@ d_internal_cli_standard_options(
     const bool held =
         D_TESTS_CLI_CHECK(( (_program->quiet ==
                             d_arg_command_option(_root,
-                                                 "--quiet"))         &&
+                                                 "--quiet"))          &&
                             (_program->verbose ==
                              d_arg_command_option(_root,
-                                                  "-v"))             &&
+                                                  "-v"))              &&
                             (_program->colour_option ==
                              d_arg_command_option(_root,
-                                                  "--color"))        &&
+                                                  "--color"))         &&
                             (_program->colour_alias ==
                              d_arg_command_option(_root,
-                                                  "--colour"))       &&
+                                                  "--colour"))        &&
                             (d_arg_command_option(_root,
-                                                  "--help") != NULL) &&
+                                                  "--help") != NULL)  &&
                             (d_arg_command_option(_root,
                                                   "--version") != NULL) ),
                           "M02",
@@ -2202,12 +2202,12 @@ d_internal_cli_making_fields(void)
 
     held = ( (D_TESTS_CLI_CHECK(( (strcmp(
                                        program.name,
-                                       "prog") == 0)                         &&
+                                       "prog") == 0)                          &&
                                   (strcmp(program.version,
-                                          "1.2") == 0)                       &&
-                                  (program.flags == D_CLI_PROGRAM_COMMANDS)  &&
-                                  (program.verbosity == 0)                   &&
-                                  (program.colour == (int)D_CLI_COLOUR_AUTO) &&
+                                          "1.2") == 0)                        &&
+                                  (program.flags == D_CLI_PROGRAM_COMMANDS)   &&
+                                  (program.verbosity == 0)                    &&
+                                  (program.colour == (int)D_CLI_COLOUR_AUTO)  &&
                                   (program.parser == &parser) ),
                                 "M01",
                                 "the program's fields")) &&
@@ -2268,11 +2268,11 @@ d_internal_cli_making_standard(void)
     const size_t after  = parser.command.subcommands.count;
 
 #if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
-    held = ( (D_TESTS_CLI_CHECK(( (!ended)                                   &&
-                                  (status == -1)                             &&
-                                  (after == before + 2u)                     &&
+    held = ( (D_TESTS_CLI_CHECK(( (!ended)                                    &&
+                                  (status == -1)                              &&
+                                  (after == before + 2u)                      &&
                                   (program.help_command ==
-                                   parser.command.subcommands.items[before]) &&
+                                   parser.command.subcommands.items[before])  &&
                                   (program.completion_command ==
                                    parser.command.subcommands.items[before +
                                                                     1u]) ),
@@ -2282,11 +2282,11 @@ d_internal_cli_making_standard(void)
              (held) );
 #else
     // a parser without completion: help alone
-    held = ( (D_TESTS_CLI_CHECK(( (!ended)                                   &&
-                                  (status == -1)                             &&
-                                  (after == before + 1u)                     &&
+    held = ( (D_TESTS_CLI_CHECK(( (!ended)                                    &&
+                                  (status == -1)                              &&
+                                  (after == before + 1u)                      &&
                                   (program.help_command ==
-                                   parser.command.subcommands.items[before]) &&
+                                   parser.command.subcommands.items[before])  &&
                                   (program.completion_command == NULL) ),
                                 "M05",
                                 "help, last, at the first parse")) &&
@@ -2548,10 +2548,10 @@ d_internal_cli_failed_making(
                                          argv);
 
     bool held = D_TESTS_CLI_CHECK(
-                    ( (made == (int)D_ARG_ERROR_OPTION_ALREADY_ADDED) &&
-                      (program.status == made)                        &&
-                      (program.name == NULL)                          &&
-                      (status == D_CLI_EXIT_TROUBLE)                  &&
+                    ( (made == (int)D_ARG_ERROR_OPTION_ALREADY_ADDED)  &&
+                      (program.status == made)                         &&
+                      (program.name == NULL)                           &&
+                      (status == D_CLI_EXIT_TROUBLE)                   &&
                       (out.length == 0u) ),
                     _tag,
                     "a program not made keeps why, and its run is trouble");
@@ -2891,13 +2891,13 @@ d_internal_cli_completion(
 
     d_tests_cli_finish(&program,
                        &parser);
-    held = D_TESTS_CLI_CHECK(( (status == D_CLI_EXIT_OK) &&
-                               (err.length == 0u)        &&
-                               (out.data != NULL)        &&
+    held = D_TESTS_CLI_CHECK(( (status == D_CLI_EXIT_OK)  &&
+                               (err.length == 0u)         &&
+                               (out.data != NULL)         &&
                                (strstr(out.data,
-                                       "prog") != NULL)  &&
+                                       "prog") != NULL)   &&
                                (strstr(out.data,
-                                       "show") != NULL)  &&
+                                       "show") != NULL)   &&
                                (strstr(out.data,
                                        "--level") != NULL) ),
                              _tag,
@@ -3459,10 +3459,10 @@ d_internal_cli_runtime_list(void)
 
     runtime[count] = NULL;
 
-    return D_TESTS_CLI_CHECK(( (count > 0)                          &&
+    return D_TESTS_CLI_CHECK(( (count > 0)                           &&
                                (d_internal_cli_taken_again(count,
                                                            runtime,
-                                                           &again)) &&
+                                                           &again))  &&
                                (again == 0u) ),
                              "A02",
                              "a list as long as main's, another first word: "
@@ -3856,19 +3856,19 @@ d_internal_cli_version_kit(void)
     static const struct dj_cli_build here = D_CLI_BUILD_INIT;
     const struct dj_cli_build* const kit  = d_cli_kit_build();
 
-    return D_TESTS_CLI_CHECK(( (kit != NULL)                             &&
+    return D_TESTS_CLI_CHECK(( (kit != NULL)                              &&
                                (d_internal_cli_same_part(kit->compiler,
-                                                         here.compiler)) &&
-                               (kit->major == here.major)                &&
-                               (kit->minor == here.minor)                &&
-                               (kit->patch == here.patch)                &&
+                                                         here.compiler))  &&
+                               (kit->major == here.major)                 &&
+                               (kit->minor == here.minor)                 &&
+                               (kit->patch == here.patch)                 &&
                                (d_internal_cli_same_part(kit->system,
-                                                         here.system))   &&
+                                                         here.system))    &&
                                (d_internal_cli_same_part(kit->machine,
-                                                         here.machine))  &&
+                                                         here.machine))   &&
                                (d_internal_cli_same_part(kit->type,
-                                                         here.type))     &&
-                               (kit->language != NULL)                   &&
+                                                         here.type))      &&
+                               (kit->language != NULL)                    &&
                                (kit->language[0] == 'C') ),
                              "V12",
                              "the kit's build, as this unit's compiler "
@@ -3925,20 +3925,20 @@ d_internal_cli_version_refused(void)
                             &dj_internal_version_build);
     d_cli_program_set_build(&program,
                             NULL);
-    held = ( (held)                                                     &&
-             (program.build_lines == NULL)                              &&
-             (program.status == D_ARG_OK)                               &&
-             (program.build.compiler == NULL)                           &&
+    held = ( (held)                                                      &&
+             (program.build_lines == NULL)                               &&
+             (program.status == D_ARG_OK)                                &&
+             (program.build.compiler == NULL)                            &&
              (d_cli_program_add_build(NULL,
                                       "k",
-                                      "v") == D_ARG_ERROR_BAD_ARGUMENT) &&
+                                      "v") == D_ARG_ERROR_BAD_ARGUMENT)  &&
              (d_cli_program_add_build(&program,
                                       "k",
-                                      "v") == D_ARG_OK)                 &&
+                                      "v") == D_ARG_OK)                  &&
              (d_cli_program_add_build(&program,
                                       "k2",
-                                      "a: b") == D_ARG_OK)              &&
-             (program.build_lines != NULL)                              &&
+                                      "a: b") == D_ARG_OK)               &&
+             (program.build_lines != NULL)                               &&
              (strcmp(program.build_lines,
                      "k: v\nk2: a: b\n") == 0) );
     d_tests_cli_finish(&program,
@@ -4163,12 +4163,12 @@ d_internal_cli_nulls_running(
                                   _parser,
                                   "prog",
                                   NULL,
-                                  0u) == D_ARG_ERROR_BAD_ARGUMENT) &&
+                                  0u) == D_ARG_ERROR_BAD_ARGUMENT)  &&
               (d_cli_program_init(_program,
                                   NULL,
                                   "prog",
                                   NULL,
-                                  0u) == D_ARG_ERROR_BAD_ARGUMENT) &&
+                                  0u) == D_ARG_ERROR_BAD_ARGUMENT)  &&
               (d_cli_program_init(_program,
                                   _parser,
                                   NULL,
@@ -4183,20 +4183,20 @@ d_internal_cli_nulls_running(
                 ( (d_cli_program_parse(NULL,
                                        1,
                                        argv,
-                                       &status))                       &&
-                  (status == D_CLI_EXIT_TROUBLE)                       &&
+                                       &status))                        &&
+                  (status == D_CLI_EXIT_TROUBLE)                        &&
                   (d_cli_program_parse(_program,
                                        1,
                                        argv,
-                                       NULL))                          &&
+                                       NULL))                           &&
                   (d_cli_program_parse(_program,
                                        1,
                                        argv,
-                                       &status))                       &&
+                                       &status))                        &&
                   (d_cli_program_run(NULL,
                                      1,
-                                     argv) == D_CLI_EXIT_TROUBLE)      &&
-                  (d_cli_program_dispatch(NULL) == D_CLI_EXIT_TROUBLE) &&
+                                     argv) == D_CLI_EXIT_TROUBLE)       &&
+                  (d_cli_program_dispatch(NULL) == D_CLI_EXIT_TROUBLE)  &&
                   (d_cli_program_dispatch(_program) == D_CLI_EXIT_TROUBLE) ),
                 "N02",
                 "parsing and running nothing, or a program not made")) &&
@@ -4247,22 +4247,22 @@ d_tests_cli_program_nulls(void)
                "x");
 
     return ( (D_TESTS_CLI_CHECK(
-                ( (d_cli_program_command(NULL) == NULL)                   &&
-                  (d_cli_program_verbosity(NULL) == 0)                    &&
+                ( (d_cli_program_command(NULL) == NULL)                    &&
+                  (d_cli_program_verbosity(NULL) == 0)                     &&
                   (!d_cli_program_colour(NULL,
-                                         (int)D_CLI_STREAM_ERROR))        &&
+                                         (int)D_CLI_STREAM_ERROR))         &&
                   (d_cli_program_set_main(NULL,
                                           d_internal_cli_work_nothing,
                                           NULL,
                                           NULL) ==
-                   D_ARG_ERROR_BAD_ARGUMENT)                              &&
+                   D_ARG_ERROR_BAD_ARGUMENT)                               &&
                   (d_cli_command_path(NULL,
-                                      &path) == D_ARG_ERROR_BAD_ARGUMENT) &&
+                                      &path) == D_ARG_ERROR_BAD_ARGUMENT)  &&
                   (d_cli_command_path(&parser.command,
-                                      NULL) == D_ARG_ERROR_BAD_ARGUMENT)  &&
+                                      NULL) == D_ARG_ERROR_BAD_ARGUMENT)   &&
                   (d_cli_usage_error(NULL,
                                      NULL,
-                                     "x") == D_CLI_EXIT_TROUBLE)          &&
+                                     "x") == D_CLI_EXIT_TROUBLE)           &&
                   (path.length == 0u) ),
                 "N03",
                 "queries and settings given nothing")) &&

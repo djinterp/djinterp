@@ -1421,8 +1421,8 @@ d_internal_tls_openssl_context_create(
 )
 {
     // parameter validation
-    if ( (_config == NULL) ||
-         (_plan == NULL)   ||
+    if ( (_config == NULL)  ||
+         (_plan == NULL)    ||
          (_out_context == NULL) )
     {
         return D_TLS_ERROR_INVALID_ARGUMENT;
@@ -1493,8 +1493,8 @@ d_internal_tls_openssl_session_attach(
     BIO* const outbound = BIO_new(BIO_s_mem());
 
     // all three, or none
-    if ( (library == NULL) ||
-         (inbound == NULL) ||
+    if ( (library == NULL)  ||
+         (inbound == NULL)  ||
          (outbound == NULL) )
     {
         SSL_free(library);
@@ -1757,8 +1757,8 @@ d_internal_tls_openssl_drain(
 )
 {
     // parameter validation
-    if ( (_session == NULL) ||
-         (_buffer == NULL)  ||
+    if ( (_session == NULL)  ||
+         (_buffer == NULL)   ||
          (_out_size == NULL) )
     {
         return D_TLS_ERROR_INVALID_ARGUMENT;
@@ -1860,9 +1860,9 @@ d_internal_tls_openssl_read(
 )
 {
     // parameter validation
-    if ( (_session == NULL) ||
-         (_buffer == NULL)  ||
-         (_capacity == 0)   ||
+    if ( (_session == NULL)  ||
+         (_buffer == NULL)   ||
+         (_capacity == 0)    ||
          (_out_read == NULL) )
     {
         return D_TLS_ERROR_INVALID_ARGUMENT;
@@ -1916,9 +1916,9 @@ d_internal_tls_openssl_write(
 )
 {
     // parameter validation
-    if ( (_session == NULL) ||
-         (_data == NULL)    ||
-         (_size == 0)       ||
+    if ( (_session == NULL)  ||
+         (_data == NULL)     ||
+         (_size == 0)        ||
          (_out_written == NULL) )
     {
         return D_TLS_ERROR_INVALID_ARGUMENT;

@@ -154,9 +154,9 @@ namespace
         if ( (_a.is_err()) ||
              (_b.is_err()) )
         {
-            return ( (_a.is_err()) &&
-                     (_b.is_err()) &&
-                     (_a.error().status == _b.error().status) &&
+            return ( (_a.is_err())                             &&
+                     (_b.is_err())                             &&
+                     (_a.error().status == _b.error().status)  &&
                      (_a.error().message == _b.error().message) );
         }
 
@@ -391,9 +391,9 @@ namespace
             if (program.is_err())
             {
                 ++tally.refused;
-                ok = ( (fold_all.is_err()) &&
+                ok = ( (fold_all.is_err())           &&
                        (fold_all.error().status ==
-                            program.error().status) &&
+                            program.error().status)  &&
                        (fold_all.error().message ==
                             program.error().message) );
             }
@@ -430,11 +430,11 @@ namespace
         unsigned             _count
     )
     {
-        return ( (_tally.compiled + _tally.refused == _count) &&
-                 (_tally.compiled * 3 > _count) &&
-                 (_tally.compiled * 10 < _count * 9) &&
-                 (_tally.refused * 10 > _count) &&
-                 ( (_tally.numbers * 3) > (_tally.compiled * 2 * 2) ) &&
+        return ( (_tally.compiled + _tally.refused == _count)          &&
+                 (_tally.compiled * 3 > _count)                        &&
+                 (_tally.compiled * 10 < _count * 9)                   &&
+                 (_tally.refused * 10 > _count)                        &&
+                 ( (_tally.numbers * 3) > (_tally.compiled * 2 * 2) )  &&
                  (_tally.errors * 20 > _tally.compiled * 2) );
     }
 
@@ -457,20 +457,20 @@ namespace
         const d_tests_tally cl = d_tests_against_fold<
             m::complex<long double> >(n, "complex<long double>");
 
-        D_TESTS_EXPECT( (d_tests_counted(f, n)) &&
-                        (d_tests_counted(d, n)) &&
-                        (d_tests_counted(l, n)) &&
-                        (d_tests_counted(cf, n)) &&
-                        (d_tests_counted(cd, n)) &&
+        D_TESTS_EXPECT( (d_tests_counted(f, n))   &&
+                        (d_tests_counted(d, n))   &&
+                        (d_tests_counted(l, n))   &&
+                        (d_tests_counted(cf, n))  &&
+                        (d_tests_counted(cd, n))  &&
                         (d_tests_counted(cl, n)),
                         "in each type, a third or more of the terms taken "
                         "and a tenth or more refused; of the runs, two "
                         "thirds or more numbers and a twentieth or more "
                         "errors: no check above vacuous");
-        D_TESTS_EXPECT( (f.compiled == d.compiled) &&
-                        (d.compiled == l.compiled) &&
-                        (cf.compiled == f.compiled) &&
-                        (cd.compiled == f.compiled) &&
+        D_TESTS_EXPECT( (f.compiled == d.compiled)   &&
+                        (d.compiled == l.compiled)   &&
+                        (cf.compiled == f.compiled)  &&
+                        (cd.compiled == f.compiled)  &&
                         (cl.compiled == f.compiled),
                         "every type took the same terms: what the compiler "
                         "refuses depends on the term, not the type");
@@ -508,24 +508,24 @@ namespace
             m::expr_evaluate<m::complex<double> >(
                 term, m::at("x", m::value(-4)).at("y", m::value(0)));
 
-        D_TESTS_EXPECT( (program.variables().size() == 2) &&
-                        (program.variables()[0] == "x") &&
-                        (program.variables()[1] == "y") &&
-                        (d_tests_same_bits(program.run(doubles), folded)) &&
+        D_TESTS_EXPECT( (program.variables().size() == 2)                  &&
+                        (program.variables()[0] == "x")                    &&
+                        (program.variables()[1] == "y")                    &&
+                        (d_tests_same_bits(program.run(doubles), folded))  &&
                         (d_tests_same_bits(program.run(values.data()),
-                                           folded)) &&
-                        (d_tests_same_bits(program.run(values), folded)) &&
+                                           folded))                        &&
+                        (d_tests_same_bits(program.run(values), folded))   &&
                         (d_tests_same_bits(program.run(bindings).value(),
                                            folded)),
                         "a run of doubles, of math::values, of a vector, "
                         "and of bindings in another order: the fold's "
                         "answer, bit for bit");
         D_TESTS_EXPECT( (d_tests_same_bits(complex.run(negative),
-                                           root.value())) &&
+                                           root.value()))  &&
                         (d_tests_same_bits(
                              complex.run(m::at("x", m::value(-4))
                                              .at("y", m::value(0))).value(),
-                             root.value())) &&
+                             root.value()))                &&
                         (root.value().imag() != 0.0),
                         "in math::complex<double>, sqrt(-4 + 2) by the "
                         "fold's rule: a run of math::values and of "
@@ -558,11 +558,11 @@ namespace
         const m::expr_result<double>   fold_unbound =
             m::expr_evaluate<double>(term, m::at("c", 1.0));
 
-        D_TESTS_EXPECT( (own.size() == 3) &&
-                        (own[0] == "b") &&
-                        (own[1] == "a") &&
-                        (own[2] == "c") &&
-                        (m::expr_variables(m::expr_term()).empty()) &&
+        D_TESTS_EXPECT( (own.size() == 3)                            &&
+                        (own[0] == "b")                              &&
+                        (own[1] == "a")                              &&
+                        (own[2] == "c")                              &&
+                        (m::expr_variables(m::expr_term()).empty())  &&
                         (m::expr_variables(d_tests_term("1 + pi")).empty()),
                         "expr_variables: each once, in the order first "
                         "read, b, a, c; none of a term made by default, or "
@@ -572,19 +572,19 @@ namespace
                                            (7.0 - (3.0 * 2.0)) + 7.0)),
                         "names given in another order, one the term does "
                         "not read: each value in its slot, b - a c + b");
-        D_TESTS_EXPECT( (short_of.is_err()) &&
+        D_TESTS_EXPECT( (short_of.is_err())                    &&
                         (short_of.error().status ==
-                            m::expr_status::unbound_variable) &&
-                        (fold_short.is_err()) &&
+                            m::expr_status::unbound_variable)  &&
+                        (fold_short.is_err())                  &&
                         (short_of.error().message ==
                             fold_short.error().message),
                         "a name read and not given, c: refused, the fold's "
                         "error where no binding names it");
-        D_TESTS_EXPECT( (unbound.is_err()) &&
+        D_TESTS_EXPECT( (unbound.is_err())                     &&
                         (unbound.error().status ==
-                            m::expr_status::unbound_variable) &&
+                            m::expr_status::unbound_variable)  &&
                         (unbound.error().message ==
-                            fold_unbound.error().message) &&
+                            fold_unbound.error().message)      &&
                         (unbound.error().message.find("b") !=
                             std::string::npos),
                         "a run of bindings naming c alone: unbound_variable "
@@ -660,12 +660,12 @@ namespace
             const m::expr_program<m::complex<double> > complex =
                 m::expr_compile<m::complex<double> >(term).value();
 
-            ok = ( (ok) &&
-                   (real.depth() == n + 1) &&
-                   (complex.depth() == n + 1) &&
+            ok = ( (ok)                                                      &&
+                   (real.depth() == n + 1)                                   &&
+                   (complex.depth() == n + 1)                                &&
                    (d_tests_same_bits(real.run(&x),
                         m::expr_evaluate<double>(term,
-                                                 m::at("x", 0.7)).value())) &&
+                                                 m::at("x", 0.7)).value()))  &&
                    (d_tests_same_bits(complex.run(seven),
                         m::expr_evaluate<m::complex<double> >(
                             term, m::at("x", 0.7)).value())) );
@@ -712,9 +712,9 @@ namespace
                              none.run(static_cast<const double*>(
                                  D_NULLPTR))),
                         "a program made by default: no variable, a NaN");
-        D_TESTS_EXPECT( (made_deep.is_ok()) &&
+        D_TESTS_EXPECT( (made_deep.is_ok())                  &&
                         (made_deep.value().depth() >
-                             D_CFG_MATH_EXPR_PROGRAM_STACK) &&
+                             D_CFG_MATH_EXPR_PROGRAM_STACK)  &&
                         (d_tests_same_bits(made_deep.value().run(&x),
                                            fold_deep.value())),
                         "a term 200 sums deep, its stack past the frame's: "
@@ -724,9 +724,9 @@ namespace
                        "in double and math::complex<double>: the fold's "
                        "answer, the first in the frame, the second on the "
                        "heap");
-        D_TESTS_EXPECT( (ten_fold.is_ok()) &&
-                        (ten_fold.value().real() == 11.5) &&
-                        (ten_fold.value().imag() == 0.0) &&
+        D_TESTS_EXPECT( (ten_fold.is_ok())                 &&
+                        (ten_fold.value().real() == 11.5)  &&
+                        (ten_fold.value().imag() == 0.0)   &&
                         (d_tests_same_bits(
                              m::expr_compile<m::complex<double> >(ten)
                                  .value().run(bound),
@@ -738,15 +738,15 @@ namespace
                              complex.run(minus4, real),
                              m::expr_evaluate<m::complex<double> >(
                                  root, m::at("x", m::value(-4)), real)
-                                 .value())) &&
+                                 .value()))                     &&
                         (complex.run(minus4, real).real() !=
-                             complex.run(minus4, real).real()) &&
+                             complex.run(minus4, real).real())  &&
                         (complex.run(minus4).imag() == 2.0),
                         "the context given to each evaluator: sqrt(-4) in "
                         "math::complex<double> 2i, and a NaN under "
                         "real_results, as the fold's (S340)");
-        D_TESTS_EXPECT( (small.size() == 3) &&
-                        (small.depth() == 2) &&
+        D_TESTS_EXPECT( (small.size() == 3)   &&
+                        (small.depth() == 2)  &&
                         (d_tests_same_bits(small.run(
                              static_cast<const double*>(D_NULLPTR)), 3.0)),
                         "1 + 2: three steps, two deep, 3");
@@ -768,9 +768,9 @@ namespace
         const m::expr_result<Type> folded =
             m::expr_evaluate<Type>(_term, m::at("x", 0.5));
 
-        return ( (made.is_err()) &&
-                 (folded.is_err()) &&
-                 (made.error().status == folded.error().status) &&
+        return ( (made.is_err())                                 &&
+                 (folded.is_err())                               &&
+                 (made.error().status == folded.error().status)  &&
                  (made.error().message == folded.error().message) );
     }
 
@@ -796,8 +796,8 @@ namespace
         const m::expr_term crowded = m::expr_application(
             m::expr_op_kind::add, std::vector<m::expr_term>({ x, x, x }));
 
-        D_TESTS_EXPECT( (d_tests_same_error<double>(unknown)) &&
-                        (d_tests_same_error<cd>(unknown)) &&
+        D_TESTS_EXPECT( (d_tests_same_error<double>(unknown))  &&
+                        (d_tests_same_error<cd>(unknown))      &&
                         (m::expr_compile<double>(unknown, { "x" })
                              .error().status ==
                             m::expr_status::unknown_name),
@@ -807,9 +807,9 @@ namespace
                         (d_tests_same_error<cd>(indexed)),
                         "indexing of three indices: the fold's error, in "
                         "double and complex<double>");
-        D_TESTS_EXPECT( (d_tests_same_error<double>(lonely)) &&
-                        (d_tests_same_error<cd>(lonely)) &&
-                        (d_tests_same_error<double>(crowded)) &&
+        D_TESTS_EXPECT( (d_tests_same_error<double>(lonely))   &&
+                        (d_tests_same_error<cd>(lonely))       &&
+                        (d_tests_same_error<double>(crowded))  &&
                         (d_tests_same_error<cd>(crowded)),
                         "a sum of one operand and of three: the fold's "
                         "error, in double and complex<double>");
@@ -831,16 +831,16 @@ namespace
         const m::expr bad = m::parse("x +");
         const double  values[] = { 3.0, 1.0 };
 
-        D_TESTS_EXPECT( (f.compile<double>().is_ok()) &&
+        D_TESTS_EXPECT( (f.compile<double>().is_ok())            &&
                         (d_tests_same_bits(
                              f.compile<double>().value().run(values),
-                             8.0)) &&
+                             8.0))                               &&
                         (f.compile<double>({ "y", "x" }).value()
-                             .variables()[0] == "y") &&
-                        (bad.compile<float>().is_err()) &&
+                             .variables()[0] == "y")             &&
+                        (bad.compile<float>().is_err())          &&
                         (bad.compile<float>().error().message ==
-                             bad.error().message) &&
-                        (bad.compile<double>({ "x" }).is_err()) &&
+                             bad.error().message)                &&
+                        (bad.compile<double>({ "x" }).is_err())  &&
                         (bad.compile<double>({ "x" }).error().message ==
                              bad.error().message),
                         "expr's compile: x ^ 2 - y at 3 and 1, 8; names "

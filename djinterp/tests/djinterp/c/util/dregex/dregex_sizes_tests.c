@@ -74,10 +74,10 @@ d_tests_node_pool(void)
         const int index = d_internal_node_new(&parser,
                                               D_INTERNAL_NODE_EMPTY);
 
-        D_TESTS_DREGEX_SIZES_CHECK( (index == -1)                           &&
-                                    (parser.status == D_REGEX_ERR_MEMORY)   &&
-                                    (parser.nodes == NULL)                  &&
-                                    (parser.node_capacity == capacities[i]) &&
+        D_TESTS_DREGEX_SIZES_CHECK( (index == -1)                            &&
+                                    (parser.status == D_REGEX_ERR_MEMORY)    &&
+                                    (parser.nodes == NULL)                   &&
+                                    (parser.node_capacity == capacities[i])  &&
                                     (parser.node_count == capacities[i]),
                                     (i == 0u) ? "node pool: doubling wraps"
                                               : "node pool: bytes wrap");
@@ -118,9 +118,9 @@ d_tests_class_pool(void)
 
         const int index = d_internal_class_new(&parser);
 
-        D_TESTS_DREGEX_SIZES_CHECK( (index == -1)                         &&
-                                    (parser.status == D_REGEX_ERR_MEMORY) &&
-                                    (parser.classes == NULL)              &&
+        D_TESTS_DREGEX_SIZES_CHECK( (index == -1)                          &&
+                                    (parser.status == D_REGEX_ERR_MEMORY)  &&
+                                    (parser.classes == NULL)               &&
                                     (parser.class_capacity == capacities[i]),
                                     (i == 0u) ? "class pool: doubling wraps"
                                               : "class pool: bytes wrap");
@@ -162,9 +162,9 @@ d_tests_program(void)
         const int address = d_internal_emit(&emitter,
                                             D_INTERNAL_OP_MATCH);
 
-        D_TESTS_DREGEX_SIZES_CHECK( (address == -1)                        &&
-                                    (emitter.status == D_REGEX_ERR_MEMORY) &&
-                                    (emitter.program == NULL)              &&
+        D_TESTS_DREGEX_SIZES_CHECK( (address == -1)                         &&
+                                    (emitter.status == D_REGEX_ERR_MEMORY)  &&
+                                    (emitter.program == NULL)               &&
                                     (emitter.capacity == capacities[i]),
                                     (i == 0u) ? "program: doubling wraps"
                                               : "program: bytes wrap");
@@ -204,12 +204,12 @@ d_tests_scratch(void)
         const bool made = d_internal_scratch_new(&regex,
                                                  slots[i]);
 
-        D_TESTS_DREGEX_SIZES_CHECK( (!made)                       &&
-                                    (regex.list_a.pc == NULL)     &&
-                                    (regex.list_a.starts == NULL) &&
-                                    (regex.list_b.pc == NULL)     &&
-                                    (regex.list_b.starts == NULL) &&
-                                    (regex.seen == NULL)          &&
+        D_TESTS_DREGEX_SIZES_CHECK( (!made)                        &&
+                                    (regex.list_a.pc == NULL)      &&
+                                    (regex.list_a.starts == NULL)  &&
+                                    (regex.list_b.pc == NULL)      &&
+                                    (regex.list_b.starts == NULL)  &&
+                                    (regex.seen == NULL)           &&
                                     (regex.stack == NULL),
                                     (i == 0u)
                                         ? "scratch: start offsets' bytes wrap"
@@ -288,12 +288,12 @@ d_tests_capture_state(void)
                                                        &regex,
                                                        cases[i].extent);
 
-        D_TESTS_DREGEX_SIZES_CHECK( (!made)                     &&
-                                    (state.marks == NULL)       &&
-                                    (state.best == NULL)        &&
-                                    (state.undo == NULL)        &&
-                                    (state.choice == NULL)      &&
-                                    (state.undo_capacity == 0u) &&
+        D_TESTS_DREGEX_SIZES_CHECK( (!made)                      &&
+                                    (state.marks == NULL)        &&
+                                    (state.best == NULL)         &&
+                                    (state.undo == NULL)         &&
+                                    (state.choice == NULL)       &&
+                                    (state.undo_capacity == 0u)  &&
                                     (state.choice_capacity == 0u),
                                     cases[i].what);
     }
@@ -315,8 +315,8 @@ d_tests_capture_state(void)
                                                    &small,
                                                    5u);
 
-    D_TESTS_DREGEX_SIZES_CHECK( (made)                        &&
-                                (state.undo_capacity == 200u) &&
+    D_TESTS_DREGEX_SIZES_CHECK( (made)                         &&
+                                (state.undo_capacity == 200u)  &&
                                 (state.choice_capacity == 200u),
                                 "capture: a small pattern gets its buffers");
     free(state.marks);

@@ -140,8 +140,8 @@ d_tests_codec_hex_strings(
                                            D_NET_HEX_UPPER,
                                            text,
                                            sizeof(text),
-                                           &length) == D_NET_CODEC_OK) &&
-                         (length == 512)                               &&
+                                           &length) == D_NET_CODEC_OK)  &&
+                         (length == 512)                                &&
                          (memcmp(text + 0x5a * 2,
                                  "5A5B",
                                  4) == 0) );
@@ -150,8 +150,8 @@ d_tests_codec_hex_strings(
     const bool back_upper = ( (d_net_hex_decode(encoded,
                                                 back,
                                                 sizeof(back),
-                                                &size) == D_NET_CODEC_OK) &&
-                              (size == 256)                               &&
+                                                &size) == D_NET_CODEC_OK)  &&
+                              (size == 256)                                &&
                               (memcmp(back,
                                       all,
                                       256) == 0) );
@@ -166,19 +166,19 @@ d_tests_codec_hex_strings(
                                      D_NET_HEX_LOWER,
                                      text,
                                      sizeof(text),
-                                     NULL) == D_NET_CODEC_OK)               &&
+                                     NULL) == D_NET_CODEC_OK)                &&
                    (memcmp(text + 0xfe * 2,
                            "feff",
-                           5) == 0)                                         &&
+                           5) == 0)                                          &&
                    (d_net_hex_decode(odd,
                                      back,
                                      sizeof(back),
-                                     &size) == D_NET_CODEC_ERROR_MALFORMED) &&
-                   (size == 0)                                              &&
+                                     &size) == D_NET_CODEC_ERROR_MALFORMED)  &&
+                   (size == 0)                                               &&
                    (d_net_hex_decode(stray,
                                      back,
                                      sizeof(back),
-                                     &size) == D_NET_CODEC_ERROR_MALFORMED) &&
+                                     &size) == D_NET_CODEC_ERROR_MALFORMED)  &&
                    (back[0] == 0) ),
                  TEST,
                  "lower case; odd counts and stray characters refused",
@@ -218,26 +218,26 @@ d_tests_codec_hex_buffers(
                                                0u,
                                                NULL,
                                                0,
-                                               &length) == D_NET_CODEC_OK) &&
-                             (length == 4)                                 &&
+                                               &length) == D_NET_CODEC_OK)  &&
+                             (length == 4)                                  &&
                              (d_net_hex_decode(digits,
                                                NULL,
                                                0,
-                                               &size) == D_NET_CODEC_OK)   &&
-                             (size == 2)                                   &&
+                                               &size) == D_NET_CODEC_OK)    &&
+                             (size == 2)                                    &&
                              (d_net_hex_encode(octets,
                                                0u,
                                                out,
                                                4,
                                                &length) ==
-                              D_NET_CODEC_ERROR_BUFFER_TOO_SMALL)          &&
-                             (out[0] == '\0')                              &&
+                              D_NET_CODEC_ERROR_BUFFER_TOO_SMALL)           &&
+                             (out[0] == '\0')                               &&
                              (d_net_hex_decode(digits,
                                                out + 1,
                                                1,
                                                &size) ==
-                              D_NET_CODEC_ERROR_BUFFER_TOO_SMALL)          &&
-                             (size == 2)                                   &&
+                              D_NET_CODEC_ERROR_BUFFER_TOO_SMALL)           &&
+                             (size == 2)                                    &&
                              (strcmp(out + 1,
                                      "ept") == 0) ),
                            TEST,
@@ -249,12 +249,12 @@ d_tests_codec_hex_buffers(
                                                out,
                                                sizeof(out),
                                                NULL) ==
-                              D_NET_CODEC_ERROR_INVALID_ARGUMENT) &&
+                              D_NET_CODEC_ERROR_INVALID_ARGUMENT)  &&
                              (d_net_hex_decode(digits,
                                                out,
                                                sizeof(out),
                                                NULL) ==
-                              D_NET_CODEC_ERROR_INVALID_ARGUMENT) &&
+                              D_NET_CODEC_ERROR_INVALID_ARGUMENT)  &&
                              (d_net_hex_decode(missing,
                                                out,
                                                sizeof(out),
@@ -291,8 +291,8 @@ d_tests_codec_hex_limits(void)
                                0u,
                                NULL,
                                0,
-                               &length) == D_NET_CODEC_OK) &&
-             (length == SIZE_MAX - 1u)                     &&
+                               &length) == D_NET_CODEC_OK)  &&
+             (length == SIZE_MAX - 1u)                      &&
              (d_net_hex_encode(beyond,
                                0u,
                                NULL,
@@ -327,33 +327,33 @@ d_tests_codec_hex_edges_encode(void)
                                0u,
                                out,
                                sizeof(out),
-                               &length) == D_NET_CODEC_OK) &&
-             (length == 0)                                 &&
-             (out[0] == '\0')                              &&
+                               &length) == D_NET_CODEC_OK)  &&
+             (length == 0)                                  &&
+             (out[0] == '\0')                               &&
              (d_net_hex_encode(missing,
                                0u,
                                out,
                                sizeof(out),
                                &length) ==
-              D_NET_CODEC_ERROR_INVALID_ARGUMENT)          &&
+              D_NET_CODEC_ERROR_INVALID_ARGUMENT)           &&
              (d_net_hex_encode(octets,
                                0u,
                                NULL,
                                1,
                                &length) ==
-              D_NET_CODEC_ERROR_INVALID_ARGUMENT)          &&
+              D_NET_CODEC_ERROR_INVALID_ARGUMENT)           &&
              (d_net_hex_encode(octets,
                                0u,
                                tiny,
                                sizeof(tiny),
                                &length) ==
-              D_NET_CODEC_ERROR_BUFFER_TOO_SMALL)          &&
-             (tiny[0] == '\0')                             &&
+              D_NET_CODEC_ERROR_BUFFER_TOO_SMALL)           &&
+             (tiny[0] == '\0')                              &&
              (d_net_hex_encode(octets,
                                0u,
                                out,
                                sizeof(out),
-                               &length) == D_NET_CODEC_OK) &&
+                               &length) == D_NET_CODEC_OK)  &&
              (memcmp(out,
                      "01ab\0XX",
                      7) == 0) );
@@ -386,29 +386,29 @@ d_tests_codec_hex_edges_decode(void)
     return ( (d_net_hex_decode(none,
                                back,
                                sizeof(back),
-                               &size) == D_NET_CODEC_OK)              &&
-             (size == 0)                                              &&
+                               &size) == D_NET_CODEC_OK)               &&
+             (size == 0)                                               &&
              (d_net_hex_decode(missing,
                                back,
                                sizeof(back),
                                &size) ==
-              D_NET_CODEC_ERROR_INVALID_ARGUMENT)                     &&
+              D_NET_CODEC_ERROR_INVALID_ARGUMENT)                      &&
              (d_net_hex_decode(digits,
                                NULL,
                                1,
                                &size) ==
-              D_NET_CODEC_ERROR_INVALID_ARGUMENT)                     &&
+              D_NET_CODEC_ERROR_INVALID_ARGUMENT)                      &&
              (d_net_hex_decode(first,
                                back,
                                sizeof(back),
-                               &size) == D_NET_CODEC_ERROR_MALFORMED) &&
+                               &size) == D_NET_CODEC_ERROR_MALFORMED)  &&
              (d_net_hex_decode(digits,
                                back,
                                sizeof(back),
-                               &size) == D_NET_CODEC_OK)              &&
-             (size == 2)                                              &&
-             (back[0] == 0xffu)                                       &&
-             (back[1] == 0x00u)                                       &&
+                               &size) == D_NET_CODEC_OK)               &&
+             (size == 2)                                               &&
+             (back[0] == 0xffu)                                        &&
+             (back[1] == 0x00u)                                        &&
              (back[2] == 0x33u) );
 }
 

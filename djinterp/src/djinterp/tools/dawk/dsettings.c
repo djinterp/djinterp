@@ -271,9 +271,9 @@ d_internal_validate(
                                    &end,
                                    10);
 
-        if ( (end == _value)          ||
-             (*end != '\0')           ||
-             (number < _def->minimum) ||
+        if ( (end == _value)           ||
+             (*end != '\0')            ||
+             (number < _def->minimum)  ||
              (number > _def->maximum) )
         {
             (void)snprintf(_error,
@@ -555,8 +555,8 @@ d_settings_set(
     size_t                 _error_size
 )
 {
-    if ( (!_settings) ||
-         (!_name)     ||
+    if ( (!_settings)  ||
+         (!_name)      ||
          (!_value) )
     {
         return false;
@@ -797,8 +797,8 @@ d_settings_is(
     const char* const text = d_settings_text(_settings,
                                              _name);
 
-    return ( (text)               &&
-             (_word)              &&
+    return ( (text)   &&
+             (_word)  &&
              (strcmp(text,
                      _word) == 0) );
 }
@@ -919,8 +919,8 @@ d_settings_take_option(
     // only --name options, and not --settings
     if ( (strncmp(argument,
                   "--",
-                  2u) != 0)          ||
-         (argument[2] == '\0')       ||
+                  2u) != 0)     ||
+         (argument[2] == '\0')  ||
          (strcmp(argument,
                  "--settings") == 0) )
     {

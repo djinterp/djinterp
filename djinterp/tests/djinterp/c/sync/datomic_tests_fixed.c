@@ -72,11 +72,11 @@ bool d_tests_datomic_fixed_uint8(
 
     d_atomic_store_uint8(&neighbours[1], (uint8_t)0x30u);
     result = D_TEST_CHECK_MSG(_suite, "fetch_ops",
-        (d_atomic_fetch_add_uint8(&neighbours[1], (uint8_t)0x10u) == 0x30u) &&
-        (d_atomic_fetch_sub_uint8(&neighbours[1], (uint8_t)0x01u) == 0x40u) &&
-        (d_atomic_fetch_or_uint8(&neighbours[1], (uint8_t)0x40u) == 0x3Fu)  &&
-        (d_atomic_fetch_xor_uint8(&neighbours[1], (uint8_t)0x0Fu) == 0x7Fu) &&
-        (d_atomic_fetch_and_uint8(&neighbours[1], (uint8_t)0x60u) == 0x70u) &&
+        (d_atomic_fetch_add_uint8(&neighbours[1], (uint8_t)0x10u) == 0x30u)  &&
+        (d_atomic_fetch_sub_uint8(&neighbours[1], (uint8_t)0x01u) == 0x40u)  &&
+        (d_atomic_fetch_or_uint8(&neighbours[1], (uint8_t)0x40u) == 0x3Fu)   &&
+        (d_atomic_fetch_xor_uint8(&neighbours[1], (uint8_t)0x0Fu) == 0x7Fu)  &&
+        (d_atomic_fetch_and_uint8(&neighbours[1], (uint8_t)0x60u) == 0x70u)  &&
         (d_atomic_load_uint8(&neighbours[1]) == 0x60u),
         "fetch ops") && result;
 

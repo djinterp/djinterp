@@ -341,8 +341,8 @@ struct is_unique_key_map
 
     // detect insert returning pair<iter, bool>
     static constexpr bool value =
-        ( is_map_structured_v<C> &&
-          is_detected_v<map_find_expr_t, C> &&
+        ( is_map_structured_v<C>             &&
+          is_detected_v<map_find_expr_t, C>  &&
           is_detected_v<map_insert_pair_expr_t, C> );
 };
 
@@ -528,8 +528,8 @@ struct is_sorted_map
     using C = clean_t<Type>;
 
     static constexpr bool value =
-        ( is_map_structured_v<C>    &&
-          has_key_compare_v<C>      &&
+        ( is_map_structured_v<C>  &&
+          has_key_compare_v<C>    &&
           !has_hasher_type_v<C> );
 };
 
@@ -564,8 +564,8 @@ struct is_map_overlay
     using C = clean_t<Type>;
 
     static constexpr bool value =
-        ( is_map_structured_v<C>                      &&
-          is_detected_v<map_overlay_strategy_expr_t, C> &&
+        ( is_map_structured_v<C>                         &&
+          is_detected_v<map_overlay_strategy_expr_t, C>  &&
           is_detected_v<map_backing_type_expr_t, C> );
 };
 
@@ -875,8 +875,8 @@ constexpr bool map_can_erase_key<Type,
 //   tagless trait: true if find + count + contains are all available.
 template<typename Type>
 constexpr bool map_does_full_lookup =
-    ( map_can_find<Type>     &&
-      map_can_count<Type>    &&
+    ( map_can_find<Type>   &&
+      map_can_count<Type>  &&
       map_can_contains<Type> );
 
 // map_does_ordered_lookup
@@ -893,8 +893,8 @@ constexpr bool map_does_ordered_lookup =
 // available.
 template<typename Type>
 constexpr bool map_does_full_mutation =
-    ( map_can_insert<Type>            &&
-      map_can_erase_key<Type>         &&
+    ( map_can_insert<Type>     &&
+      map_can_erase_key<Type>  &&
       map_can_insert_or_assign<Type> );
 
 

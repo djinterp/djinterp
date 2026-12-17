@@ -128,9 +128,9 @@ d_internal_swap_holder(
                                                       at);
 
         // a present twin of the same kind on the same line
-        if ( (other->present)            &&
-             (other->type == node->type) &&
-             (other->line == node->line) &&
+        if ( (other->present)             &&
+             (other->type == node->type)  &&
+             (other->line == node->line)  &&
              (strcmp(d_node_text(_tree,
                                  other->text),
                      _derived) == 0) )
@@ -180,13 +180,13 @@ d_internal_swap_runs(
     const size_t b1     = b0 + b->width;
 
     // both runs where the line says, and room for the swap
-    if ( (a1 > b0)                   ||
-         (b1 > length)               ||
-         ((length + 1u) > _out_size) ||
+    if ( (a1 > b0)                    ||
+         (b1 > length)                ||
+         ((length + 1u) > _out_size)  ||
          (strncmp(_line + a0,
                   d_node_text(_tree,
                               a->text),
-                  a->width) != 0)    ||
+                  a->width) != 0)     ||
          (strncmp(_line + b0,
                   d_node_text(_tree,
                               b->text),
@@ -244,8 +244,8 @@ d_internal_redundant(
                                                  _node);
 
     // a node with a parent and a value
-    if ( (!node)                               ||
-         (node->parent == D_DSS_NO_INDEX)      ||
+    if ( (!node)                           ||
+         (node->parent == D_DSS_NO_INDEX)  ||
          (node->first_child == D_DSS_NO_INDEX) )
     {
         return false;
@@ -286,8 +286,8 @@ d_internal_redundant(
                                                       sibling);
 
         // one present, of the same kind, with a value
-        if ( (!other->present)                      ||
-             (other->type != node->type)            ||
+        if ( (!other->present)            ||
+             (other->type != node->type)  ||
              (other->first_child == D_DSS_NO_INDEX) )
         {
             continue;
@@ -650,8 +650,8 @@ d_internal_severity(
                     d_dss_value_at(_sheet,
                                    declaration->first_value + term);
 
-                if ( (named)                            &&
-                     (named->kind == D_DSS_VALUE_IDENT) &&
+                if ( (named)                             &&
+                     (named->kind == D_DSS_VALUE_IDENT)  &&
                      (strcmp(d_dss_text(_sheet,
                                         named->text),
                              _property) == 0) )
@@ -1205,10 +1205,10 @@ d_internal_append_line(
                                 : NULL;
 
     // a line that continues the last segment extends it
-    if ( (last)                                               &&
-         (last->file == _file)                                &&
-         (last->layer == _layer)                              &&
-         ((last->source_first + last->count) == _source_line) &&
+    if ( (last)                                                &&
+         (last->file == _file)                                 &&
+         (last->layer == _layer)                               &&
+         ((last->source_first + last->count) == _source_line)  &&
          ((last->combined_first + last->count) == _x->lines) )
     {
         ++last->count;
@@ -1592,8 +1592,8 @@ d_internal_expand(
                                                   (size_t)(stop - named - 6))
                                  : NULL;
 
-                    if ( (!stop)            ||
-                         (!layer)           ||
+                    if ( (!stop)   ||
+                         (!layer)  ||
                          (layer[0] == '\0') )
                     {
                         (void)snprintf(_x->error,
@@ -1765,8 +1765,8 @@ d_internal_assign_layers(
 
             const char* const start = scan;
 
-            while ( (*scan)        &&
-                    (*scan != ',') &&
+            while ( (*scan)         &&
+                    (*scan != ',')  &&
                     (*scan != ' ') )
             {
                 ++scan;
@@ -1881,7 +1881,7 @@ d_internal_tokens_command(
 
     // --renumber converts headings under a base
     if ( (strcmp(command,
-                 "--renumber") == 0) &&
+                 "--renumber") == 0)  &&
          (_argc == 4)                 &&
          (strcmp(_argv[2],
                  "--base") == 0) )
@@ -1893,13 +1893,13 @@ d_internal_tokens_command(
 
     // one of them with the wrong arguments
     if ( (strcmp(command,
-                 "--tokens") == 0)      ||
+                 "--tokens") == 0)       ||
          (strcmp(command,
-                 "--same-tokens") == 0) ||
+                 "--same-tokens") == 0)  ||
          (strcmp(command,
-                 "--moved-lines") == 0) ||
+                 "--moved-lines") == 0)  ||
          (strcmp(command,
-                 "--renumber") == 0)    ||
+                 "--renumber") == 0)     ||
          (strncmp(command,
                   "--clang-tokens=",
                   15u) == 0) )
@@ -2415,9 +2415,9 @@ main(
     uint32_t* const                 candidates =
         malloc((d_dss_rule_count(sheet) + 1u) * sizeof(uint32_t));
 
-    if ( (!index)      ||
-         (!cascade)    ||
-         (!schema)     ||
+    if ( (!index)    ||
+         (!cascade)  ||
+         (!schema)   ||
          (!candidates) )
     {
         (void)fprintf(stderr,
@@ -2675,7 +2675,7 @@ main(
                     // A violation names no value for rules to compete over,
                     // so each rule's stands, as it does under the lint
                     // driver and the rule harness
-                    if ( (first_match)                      &&
+                    if ( (first_match)               &&
                          (strcmp(claim,
                                  "violation") != 0)  &&
                          (!d_cascade_wins(cascade,
@@ -2747,8 +2747,8 @@ main(
                                                declaration->first_value);
                             const bool worded =
                                 ( (strcmp(claim,
-                                          "violation") == 0) &&
-                                  (said)                             &&
+                                          "violation") == 0)  &&
+                                  (said)                      &&
                                   (said->text != D_DSS_NO_INDEX) );
 
                             ++listed;
@@ -2767,8 +2767,8 @@ main(
                         }
 
                         // an advisory is reported and never repaired
-                        if ( (!fixing)                             ||
-                             (repaired_this_file)                  ||
+                        if ( (!fixing)             ||
+                             (repaired_this_file)  ||
                              (severity == D_CHECK_SEVERITY_ADVISE) )
                         {
                             continue;
@@ -2827,8 +2827,8 @@ main(
                                                declaration->first_value);
 
                             const bool none =
-                                ( (display_value) &&
-                                  (display_value->text != D_DSS_NO_INDEX) &&
+                                ( (display_value)                          &&
+                                  (display_value->text != D_DSS_NO_INDEX)  &&
                                   (strcmp(d_dss_text(sheet,
                                                      display_value->text),
                                           "none") == 0) );
@@ -2842,11 +2842,11 @@ main(
                                               node);
 
                                 // a redundant line, the whole of it, is deleted
-                                if ( (gone)                           &&
-                                     (gone->line != 0)                &&
-                                     (gone->start_column == 1u)       &&
+                                if ( (gone)                        &&
+                                     (gone->line != 0)             &&
+                                     (gone->start_column == 1u)    &&
                                      (d_internal_redundant(tree,
-                                                           node))     &&
+                                                           node))  &&
                                      (d_edit_delete_line(record,
                                                          gone->line)) )
                                 {
@@ -3063,9 +3063,9 @@ main(
 
                         const bool geometric =
                             ( (strcmp(property,
-                                      "width")        == 0) ||
+                                      "width")        == 0)  ||
                               (strcmp(property,
-                                      "end-column")   == 0) ||
+                                      "end-column")   == 0)  ||
                               (strcmp(property,
                                       "start-column") == 0) );
 

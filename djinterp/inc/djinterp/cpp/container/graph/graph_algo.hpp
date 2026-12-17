@@ -247,9 +247,9 @@ public:
         DGraphVertexId _vertex
     ) const D_NOEXCEPT
     {
-        return ( (_vertex.index() < m_component.size()) &&
-                 (!_vertex.is_none()) &&
-                 (m_generation[_vertex.index()] == _vertex.generation()) &&
+        return ( (_vertex.index() < m_component.size())                   &&
+                 (!_vertex.is_none())                                     &&
+                 (m_generation[_vertex.index()] == _vertex.generation())  &&
                  (m_component[_vertex.index()] != internal::GRAPH_NIL) );
     }
 
@@ -288,8 +288,8 @@ public:
         DGraphVertexId _second
     ) const D_NOEXCEPT
     {
-        return ( (contains(_first)) &&
-                 (contains(_second)) &&
+        return ( (contains(_first))   &&
+                 (contains(_second))  &&
                  (m_component[_first.index()] ==
                   m_component[_second.index()]) );
     }

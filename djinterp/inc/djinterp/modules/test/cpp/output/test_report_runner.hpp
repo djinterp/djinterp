@@ -774,8 +774,8 @@ public:
     void close_unit()
     {
         // no unit is open, or the console is off
-        if ( (!m_have_module) ||
-             (m_report.modules[m_module_index].units.empty()) ||
+        if ( (!m_have_module)                                  ||
+             (m_report.modules[m_module_index].units.empty())  ||
              (!m_console) )
         {
             return;

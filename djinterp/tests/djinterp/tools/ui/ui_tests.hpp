@@ -96,9 +96,9 @@ same_rgb(
 )
 {
     return ( (near(_a.r,
-                   _b.r)) &&
+                   _b.r))  &&
              (near(_a.g,
-                   _b.g)) &&
+                   _b.g))  &&
              (near(_a.b,
                    _b.b)) );
 }

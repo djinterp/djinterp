@@ -230,8 +230,8 @@ NS_INTERNAL
         const expr_result<expr_shape> shape = expr_shape_of(_m);
 
         // no matrix, or neither 3 by 3 nor 4 by 4
-        if ( (shape.is_err()) ||
-             (shape.value().rows != shape.value().columns) ||
+        if ( (shape.is_err())                               ||
+             (shape.value().rows != shape.value().columns)  ||
              ( (shape.value().rows != 3) &&
                (shape.value().rows != 4) ) )
         {
@@ -783,8 +783,8 @@ NS_INTERNAL
         {
             static_cast<void>(_m[i].to(r[i]));
 
-            if ( (!(r[i] == r[i])) ||
-                 (r[i] > std::numeric_limits<Type>::max()) ||
+            if ( (!(r[i] == r[i]))                          ||
+                 (r[i] > std::numeric_limits<Type>::max())  ||
                  (r[i] < -std::numeric_limits<Type>::max()) )
             {
                 return expr_quaternion_dense(
@@ -1057,8 +1057,8 @@ expr_quaternion_slerp(
     }
 
     // no number, an exact 0, or no real t
-    if ( (internal::expr_rotation_operand_failed(_p, failed)) ||
-         (internal::expr_rotation_operand_failed(_q, failed)) ||
+    if ( (internal::expr_rotation_operand_failed(_p, failed))  ||
+         (internal::expr_rotation_operand_failed(_q, failed))  ||
          (!internal::expr_complex_real_number(_t)) )
     {
         return value(D_MATH_VALUE_ERROR_DOMAIN);

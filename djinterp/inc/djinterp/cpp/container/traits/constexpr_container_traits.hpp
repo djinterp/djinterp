@@ -214,10 +214,10 @@ private:
 
 public:
     static constexpr DLifetime::value value =
-        ( ( has_constexpr_container_tag<clean_type>::value   ||
-            has_constexpr_extent<clean_type>::value          ||
-            has_tuple_size<clean_type>::value                ||
-            has_constexpr_size_expression<clean_type>::value ||
+        ( ( has_constexpr_container_tag<clean_type>::value    ||
+            has_constexpr_extent<clean_type>::value           ||
+            has_tuple_size<clean_type>::value                 ||
+            has_constexpr_size_expression<clean_type>::value  ||
             has_constexpr_iteration<clean_type>::value )
               ? DLifetime::both
               : DLifetime::runtime );

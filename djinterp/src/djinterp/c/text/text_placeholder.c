@@ -32,11 +32,11 @@ d_internal_text_ph_is_space(
     char _c
 )
 {
-    return ( (_c == ' ') ||
-             (_c == '\t') ||
-             (_c == '\n') ||
-             (_c == '\r') ||
-             (_c == '\f') ||
+    return ( (_c == ' ')   ||
+             (_c == '\t')  ||
+             (_c == '\n')  ||
+             (_c == '\r')  ||
+             (_c == '\f')  ||
              (_c == '\v') ) ? 1 : 0;
 }
 
@@ -143,8 +143,8 @@ d_text_placeholder_render(
     {
         // an escaped brace is one literal brace
         if ( ( (_format[i] == '{') ||
-               (_format[i] == '}') ) &&
-             ((i + 1u) < _length) &&
+               (_format[i] == '}') )  &&
+             ((i + 1u) < _length)     &&
              (_format[i + 1u] == _format[i]) )
         {
             if ( (!d_internal_text_ph_put(_out,

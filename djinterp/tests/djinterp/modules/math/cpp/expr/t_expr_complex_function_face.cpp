@@ -201,10 +201,10 @@ namespace
     {
         m::complex<Type> got;
 
-        return ( (m::expr_is_complex(_value)) &&
+        return ( (m::expr_is_complex(_value))       &&
                  (m::internal::expr_complex_type_of(_value.c_value()) ==
-                      d_tests_kind_of<Type>()) &&
-                 (m::expr_complex_to(_value, got)) &&
+                      d_tests_kind_of<Type>())      &&
+                 (m::expr_complex_to(_value, got))  &&
                  (d_tests_same_complex(got, _z)) );
     }
 
@@ -281,8 +281,8 @@ namespace
     {
         const m::value got = d_tests_value_of(_text, _bindings);
 
-        return ( (got.is_number()) &&
-                 (got.is_exact() == _want.is_exact()) &&
+        return ( (got.is_number())                     &&
+                 (got.is_exact() == _want.is_exact())  &&
                  (got == _want) );
     }
 
@@ -478,18 +478,18 @@ namespace
         {
             const m::expr_function* f = table.find(one[k]);
 
-            all = ( (all) &&
-                    (f != D_NULLPTR) &&
-                    (f->min_arity == 1) &&
+            all = ( (all)                &&
+                    (f != D_NULLPTR)     &&
+                    (f->min_arity == 1)  &&
                     (f->max_arity == 1) );
         }
 
-        D_TESTS_EXPECT( (all) &&
-                        (table.find("min") != D_NULLPTR) &&
-                        (table.find("min")->min_arity == 1) &&
-                        (table.find("min")->max_arity == m::expr_variadic) &&
-                        (table.find("max") != D_NULLPTR) &&
-                        (table.find("max")->max_arity == m::expr_variadic) &&
+        D_TESTS_EXPECT( (all)                                               &&
+                        (table.find("min") != D_NULLPTR)                    &&
+                        (table.find("min")->min_arity == 1)                 &&
+                        (table.find("min")->max_arity == m::expr_variadic)  &&
+                        (table.find("max") != D_NULLPTR)                    &&
+                        (table.find("max")->max_arity == m::expr_variadic)  &&
                         (table.size() == 58),
                         "log1p, expm1, asinh, acosh, atanh and sign of one "
                         "argument, min and max of any number from 1 (S203, "
@@ -513,10 +513,10 @@ namespace
         {
             const m::expr_function* f = table.find(names[k]);
 
-            all = ( (all) &&
-                    (f != D_NULLPTR) &&
-                    (f->evaluate_complex_float != D_NULLPTR) &&
-                    (f->evaluate_complex_double != D_NULLPTR) &&
+            all = ( (all)                                      &&
+                    (f != D_NULLPTR)                           &&
+                    (f->evaluate_complex_float != D_NULLPTR)   &&
+                    (f->evaluate_complex_double != D_NULLPTR)  &&
                     (f->evaluate_complex_long_double != D_NULLPTR) );
         }
 
@@ -529,16 +529,16 @@ namespace
         const m::expr_named_constant* pi =
             m::expr_standard_constants().find("pi");
 
-        D_TESTS_EXPECT( (im != D_NULLPTR) &&
-                        (pi != D_NULLPTR) &&
+        D_TESTS_EXPECT( (im != D_NULLPTR)                                     &&
+                        (pi != D_NULLPTR)                                     &&
                         (d_tests_same_complex(im->as_complex_double,
-                                              m::complex<double>(0.0, 1.0))) &&
+                                              m::complex<double>(0.0, 1.0)))  &&
                         (d_tests_same_complex(im->as_complex_float,
                                               m::complex<float>(0.0f,
-                                                                1.0f))) &&
+                                                                1.0f)))       &&
                         (d_tests_same_complex(
                              im->as_complex_long_double,
-                             m::complex<long double>(0.0L, 1.0L))) &&
+                             m::complex<long double>(0.0L, 1.0L)))            &&
                         (d_tests_same_complex(pi->as_complex_double,
                                               m::complex<double>(
                                                   pi->as_double))),
@@ -581,32 +581,32 @@ namespace
     d_tests_exact_values()
     {
         D_TESTS_EXPECT( (d_tests_valued("sqrt(2im)",
-                                        d_tests_complex(1, 1, 1, 1))) &&
+                                        d_tests_complex(1, 1, 1, 1)))   &&
                         (d_tests_valued("sqrt(-2im)",
-                                        d_tests_complex(1, 1, -1, 1))) &&
+                                        d_tests_complex(1, 1, -1, 1)))  &&
                         (d_tests_valued("sqrt(3 + 4im)",
-                                        d_tests_complex(2, 1, 1, 1))) &&
+                                        d_tests_complex(2, 1, 1, 1)))   &&
                         (d_tests_valued("sqrt(-3 - 4im)",
-                                        d_tests_complex(1, 1, -2, 1))) &&
+                                        d_tests_complex(1, 1, -2, 1)))  &&
                         (d_tests_valued("sqrt(-4)",
-                                        d_tests_complex(0, 1, 2, 1))) &&
+                                        d_tests_complex(0, 1, 2, 1)))   &&
                         (d_tests_valued("sqrt(-1/4)",
-                                        d_tests_complex(0, 1, 1, 2))) &&
+                                        d_tests_complex(0, 1, 1, 2)))   &&
                         (d_tests_valued("sqrt(-7/36 + 6/9im)",
-                                        d_tests_complex(1, 2, 2, 3))) &&
+                                        d_tests_complex(1, 2, 2, 3)))   &&
                         (d_tests_valued("sqrt(0im)", m::value(0))),
                         "sqrt exact where the root is a Gaussian rational: "
                         "sqrt(2im) 1 + im, sqrt(-4) 2im");
         D_TESTS_EXPECT( (d_tests_valued("(2im) ^ (1/2)",
-                                        d_tests_complex(1, 1, 1, 1))) &&
+                                        d_tests_complex(1, 1, 1, 1)))   &&
                         (d_tests_valued("(-4) ^ (3/2)",
-                                        d_tests_complex(0, 1, -8, 1))) &&
+                                        d_tests_complex(0, 1, -8, 1)))  &&
                         (d_tests_valued("(-4) ^ (1/4)",
-                                        d_tests_complex(1, 1, 1, 1))) &&
+                                        d_tests_complex(1, 1, 1, 1)))   &&
                         (d_tests_valued("(-2 + 2im) ^ (1/3)",
-                                        d_tests_complex(1, 1, 1, 1))) &&
+                                        d_tests_complex(1, 1, 1, 1)))   &&
                         (d_tests_valued("(-2 + 2im) ^ (-2/3)",
-                                        d_tests_complex(0, 1, -1, 2))) &&
+                                        d_tests_complex(0, 1, -1, 2)))  &&
                         (d_tests_valued("(-4) ^ 0.5",
                                         d_tests_complex(0, 1, 2, 1))),
                         "a rational power exact where the principal root is "
@@ -615,21 +615,21 @@ namespace
         const m::value cube = d_tests_value_of("(-27/8) ^ (2/3)");
         const m::value root = d_tests_value_of("sqrt(im)");
 
-        D_TESTS_EXPECT( (m::expr_is_complex(cube)) &&
-                        (!cube.is_exact()) &&
-                        (m::expr_is_complex(root)) &&
-                        (!root.is_exact()) &&
+        D_TESTS_EXPECT( (m::expr_is_complex(cube))  &&
+                        (!cube.is_exact())          &&
+                        (m::expr_is_complex(root))  &&
+                        (!root.is_exact())          &&
                         (m::internal::expr_complex_type_of(root.c_value()) ==
                              D_MATH_VALUE_LONG_DOUBLE),
                         "no Gaussian root: the long double's, (-27/8) ^ "
                         "(2/3) and sqrt(im) among them");
         D_TESTS_EXPECT( (d_tests_valued("sign(3 + 4im)",
-                                        d_tests_complex(3, 5, 4, 5))) &&
+                                        d_tests_complex(3, 5, 4, 5)))      &&
                         (d_tests_valued("sign(-5/2 + 6im)",
-                                        d_tests_complex(-5, 13, 12, 13))) &&
-                        (!d_tests_value_of("sign(1 + im)").is_exact()) &&
-                        (d_tests_valued("sign(-1/2)", m::value(-1))) &&
-                        (d_tests_valued("sign(0)", m::value(0))) &&
+                                        d_tests_complex(-5, 13, 12, 13)))  &&
+                        (!d_tests_value_of("sign(1 + im)").is_exact())     &&
+                        (d_tests_valued("sign(-1/2)", m::value(-1)))       &&
+                        (d_tests_valued("sign(0)", m::value(0)))           &&
                         (d_tests_valued("sign(7)", m::value(1))),
                         "sign: z / |z|, exact where the modulus is rational, "
                         "and of an exact real number -1, 0 or 1");
@@ -693,8 +693,8 @@ namespace
                                  z + m::value(1)) ) ? 1 : 0 );
         }
 
-        D_TESTS_EXPECT( (agree == count) &&
-                        (gaussian > count / 3) &&
+        D_TESTS_EXPECT( (agree == count)        &&
+                        (gaussian > count / 3)  &&
                         (gaussian < count),
                         "1,500 random Gaussian rationals w to a power q "
                         "from 2 to 5: (w^q)^(1/q) exact exactly where its "
@@ -712,9 +712,9 @@ namespace
         const m::value wide = d_tests_value_of(
             "sqrt(2im / 205891132094649)");
 
-        D_TESTS_EXPECT( (m::expr_is_complex(big)) &&
-                        (!big.is_exact()) &&
-                        (wide.is_exact()) &&
+        D_TESTS_EXPECT( (m::expr_is_complex(big))  &&
+                        (!big.is_exact())          &&
+                        (wide.is_exact())          &&
                         (wide == d_tests_complex(1, 14348907, 1, 14348907)),
                         "no square root of a number of the family's largest "
                         "parts that is one: dense; sqrt(2im / 3^30) exactly "
@@ -778,9 +778,9 @@ namespace
                                                 .at("y", m::expr_complex_of(w));
 
             powers += ( ( (d_tests_dense_is(d_tests_value_of("x ^ y", xy),
-                                            want_c)) &&
+                                            want_c))  &&
                           (d_tests_dense_is(d_tests_value_of("pow(x, y)", xy),
-                                            want_c)) &&
+                                            want_c))  &&
                           (d_tests_in_is("x ^ y", want, xy)) ) ? 1 : 0 );
         }
 
@@ -790,8 +790,8 @@ namespace
                                  "bodies' as a value and its plain names' in "
                                  "the complex type (S336)";
 
-        D_TESTS_EXPECT( (valued == 15 * count) &&
-                        (typed == 15 * count) &&
+        D_TESTS_EXPECT( (valued == 15 * count)  &&
+                        (typed == 15 * count)   &&
                         (powers == count),
                         what.c_str() );
 
@@ -820,10 +820,10 @@ namespace
 
         D_TESTS_EXPECT( (d_tests_dense_is(mixed,
                                           pow(m::complex<double>(0.5, -1.25),
-                                              m::complex<double>(y)))) &&
+                                              m::complex<double>(y))))  &&
                         (d_tests_dense_is(exact,
                                           sin(m::complex<long double>(
-                                              1.0L, 2.0L)))) &&
+                                              1.0L, 2.0L))))            &&
                         (d_tests_dense_is(half,
                                           exp(m::complex<long double>(
                                               0.5L, 1.0L)))),
@@ -864,12 +864,12 @@ namespace
             const dj_math_umax               bound =
                 static_cast<dj_math_umax>(ref.bound);
             const bool                       ok =
-                ( (m::expr_is_complex(got)) &&
+                ( (m::expr_is_complex(got))       &&
                   (m::internal::expr_complex_type_of(got.c_value()) ==
-                       D_MATH_VALUE_LONG_DOUBLE) &&
-                  (m::expr_complex_to(got, z)) &&
+                       D_MATH_VALUE_LONG_DOUBLE)  &&
+                  (m::expr_complex_to(got, z))    &&
                   (d_tests_steps(z.real(), d_tests_read(ref.re)) <=
-                       bound) &&
+                       bound)                     &&
                   (d_tests_steps(z.imag(), d_tests_read(ref.im)) <=
                        bound) );
 
@@ -914,9 +914,9 @@ namespace
         const m::expr_bindings  x    = m::at("x", m::value(_x));
         const m::expr_result<Type> real = d_tests_in<Type>(_text, x);
 
-        return ( (d_tests_dense_is(d_tests_value_of(_text, x), _want_c)) &&
-                 (d_tests_in_is(_text, _want, x)) &&
-                 (real.is_ok()) &&
+        return ( (d_tests_dense_is(d_tests_value_of(_text, x), _want_c))  &&
+                 (d_tests_in_is(_text, _want, x))                         &&
+                 (real.is_ok())                                           &&
                  (real.value() != real.value()) );
     }
 
@@ -937,17 +937,17 @@ namespace
             const double u  = 0.75 - std::fabs(rng.part<double>());
 
             good += ( ( (d_tests_beyond_in("sqrt(x)", x, sqrt_c(cd(x)),
-                                           sqrt(cd(x)))) &&
+                                           sqrt(cd(x))))   &&
                         (d_tests_beyond_in("log(x)", x, log_c(cd(x)),
-                                           log(cd(x)))) &&
+                                           log(cd(x))))    &&
                         (d_tests_beyond_in("asin(x)", y, asin_c(cd(y)),
-                                           asin(cd(y)))) &&
+                                           asin(cd(y))))   &&
                         (d_tests_beyond_in("acos(x)", -y, acos_c(cd(-y)),
-                                           acos(cd(-y)))) &&
+                                           acos(cd(-y))))  &&
                         (d_tests_beyond_in("atanh(x)", y, atanh_c(cd(y)),
-                                           atanh(cd(y)))) &&
+                                           atanh(cd(y))))  &&
                         (d_tests_beyond_in("acosh(x)", u, acosh_c(cd(u)),
-                                           acosh(cd(u)))) &&
+                                           acosh(cd(u))))  &&
                         (d_tests_beyond_in("x ^ 0.25", x,
                                            pow_c(cd(x), cd(0.25)),
                                            pow(cd(x), cd(0.25)))) )
@@ -961,18 +961,18 @@ namespace
                         "and its plain name in math::complex<double>; a NaN "
                         "in double (S272, S336)");
         D_TESTS_EXPECT( (d_tests_valued("sqrt(-9/4)",
-                                        d_tests_complex(0, 1, 3, 2))) &&
+                                        d_tests_complex(0, 1, 3, 2)))  &&
                         (d_tests_dense_is(d_tests_value_of("sqrt(-2)"),
                                           sqrt(m::complex<long double>(
-                                              -2.0L)))) &&
+                                              -2.0L))))                &&
                         (d_tests_dense_is(d_tests_value_of("log(-1)"),
                                           log(m::complex<long double>(
-                                              -1.0L)))) &&
+                                              -1.0L))))                &&
                         (d_tests_dense_is(d_tests_value_of("(-8) ^ (1/3)"),
                                           pow(m::complex<long double>(-8.0L),
                                               m::complex<long double>(
-                                                  1.0L / 3.0L)))) &&
-                        (d_tests_valued("cbrt(-8)", m::value(-2))) &&
+                                                  1.0L / 3.0L))))      &&
+                        (d_tests_valued("cbrt(-8)", m::value(-2)))     &&
                         (d_tests_valued("(-8) ^ 2", m::value(64))),
                         "of exact arguments: exact where the value is a "
                         "Gaussian rational, otherwise long double's; cbrt(-8) "
@@ -995,18 +995,18 @@ namespace
 
         static_cast<void>(root.to(zero));
 
-        D_TESTS_EXPECT( (root.kind() == D_MATH_VALUE_DOUBLE) &&
-                        (zero == 0.0) &&
-                        (std::signbit(zero)) &&
-                        (logz.kind() == D_MATH_VALUE_DOUBLE) &&
-                        (logz == m::value(-inf)) &&
+        D_TESTS_EXPECT( (root.kind() == D_MATH_VALUE_DOUBLE)         &&
+                        (zero == 0.0)                                &&
+                        (std::signbit(zero))                         &&
+                        (logz.kind() == D_MATH_VALUE_DOUBLE)         &&
+                        (logz == m::value(-inf))                     &&
                         (d_tests_is_error(d_tests_value_of("log(0)"),
-                                          D_MATH_VALUE_ERROR_POLE)) &&
+                                          D_MATH_VALUE_ERROR_POLE))  &&
                         (d_tests_is_error(d_tests_value_of("atanh(1)"),
-                                          D_MATH_VALUE_ERROR_POLE)) &&
+                                          D_MATH_VALUE_ERROR_POLE))  &&
                         (d_tests_is_error(d_tests_value_of("atanh(-1)"),
-                                          D_MATH_VALUE_ERROR_POLE)) &&
-                        (d_tests_valued("acosh(1)", m::value(0))) &&
+                                          D_MATH_VALUE_ERROR_POLE))  &&
+                        (d_tests_valued("acosh(1)", m::value(0)))    &&
                         (d_tests_value_of("asin(x)", m::at("x", 1.0)) ==
                              m::value(d_tests_stored(d_math_asin(1.0)))),
                         "the domain's edges real: sqrt(-0.0) -0.0, log(-0.0) "
@@ -1022,21 +1022,21 @@ namespace
         const m::value cube      = d_tests_value_of("(-2) ^ x",
                                                     m::at("x", 3.0));
 
-        D_TESTS_EXPECT( (nan_power.kind() == D_MATH_VALUE_DOUBLE) &&
-                        (inf_power.kind() == D_MATH_VALUE_DOUBLE) &&
-                        (inf_power == m::value(inf)) &&
-                        (whole == m::value(-8.0)) &&
-                        (whole.kind() == D_MATH_VALUE_DOUBLE) &&
-                        (cube == m::value(-8.0)) &&
+        D_TESTS_EXPECT( (nan_power.kind() == D_MATH_VALUE_DOUBLE)  &&
+                        (inf_power.kind() == D_MATH_VALUE_DOUBLE)  &&
+                        (inf_power == m::value(inf))               &&
+                        (whole == m::value(-8.0))                  &&
+                        (whole.kind() == D_MATH_VALUE_DOUBLE)      &&
+                        (cube == m::value(-8.0))                   &&
                         (cube.kind() == D_MATH_VALUE_DOUBLE),
                         "a negative base to a NaN, an infinite or a whole "
                         "power, exact or not: real");
         D_TESTS_EXPECT( (d_tests_dense_is(d_tests_value_of("sqrt(x)",
                                                            m::at("x", -inf)),
-                                          m::complex<double>(0.0, inf))) &&
+                                          m::complex<double>(0.0, inf)))   &&
                         (d_tests_dense_is(d_tests_value_of("log(x)",
                                                            m::at("x", -inf)),
-                                          log(m::complex<double>(-inf)))) &&
+                                          log(m::complex<double>(-inf))))  &&
                         (std::isinf(log(m::complex<double>(-inf)).real())),
                         "Annex G's values: sqrt(-inf) +0 + inf i, log(-inf) "
                         "inf + pi i");
@@ -1084,11 +1084,11 @@ namespace
                                       D_MATH_VALUE_ERROR_DOMAIN)) );
         }
 
-        D_TESTS_EXPECT( (all) &&
+        D_TESTS_EXPECT( (all)                                          &&
                         (d_tests_is_error(d_tests_value_of("sqrt(x)",
                                                            m::at("x", -4.0),
                                                            real),
-                                          D_MATH_VALUE_ERROR_DOMAIN)) &&
+                                          D_MATH_VALUE_ERROR_DOMAIN))  &&
                         (d_tests_is_error(d_tests_value_of("log2(x)",
                                                            m::at("x", -8.0),
                                                            real),
@@ -1097,13 +1097,13 @@ namespace
                         "operands a domain error, exact or not, log2, "
                         "log10 and log1p among them");
         D_TESTS_EXPECT( (m::expr_is_complex(d_tests_value_of(
-                             "complex(1, 2)", m::expr_bindings(), real))) &&
+                             "complex(1, 2)", m::expr_bindings(), real)))  &&
                         (m::expr_is_complex(d_tests_value_of(
-                             "sqrt(im)", m::expr_bindings(), real))) &&
+                             "sqrt(im)", m::expr_bindings(), real)))       &&
                         (m::expr_is_complex(d_tests_value_of(
-                             "3 + 4im", m::expr_bindings(), real))) &&
+                             "3 + 4im", m::expr_bindings(), real)))        &&
                         (d_tests_value_of("sqrt(4)", m::expr_bindings(),
-                                          real) == m::value(2)) &&
+                                          real) == m::value(2))            &&
                         (!m::expr_context().real_results),
                         "and nothing else: complex(x, y), a complex operand "
                         "and a real value as they were; off by default");
@@ -1111,8 +1111,8 @@ namespace
         const m::expr_result<double> in_double =
             d_tests_in<double>("sqrt(-4)");
 
-        D_TESTS_EXPECT( (in_double.is_ok()) &&
-                        (in_double.value() != in_double.value()) &&
+        D_TESTS_EXPECT( (in_double.is_ok())                       &&
+                        (in_double.value() != in_double.value())  &&
                         (d_tests_in_is("sqrt(-4)",
                                        m::complex<double>(0.0, 2.0))),
                         "the typed folds by default: a NaN in double, 2i in "
@@ -1149,14 +1149,14 @@ namespace
                                      m::expr_bindings(),
                                      real);
 
-        D_TESTS_EXPECT( (root.is_ok()) &&
-                        (d_tests_same_complex(root.value(), cd(nan, 0.0))) &&
-                        (power.is_ok()) &&
-                        (d_tests_same_complex(power.value(), cd(nan, 0.0))) &&
-                        (complex_root.is_ok()) &&
+        D_TESTS_EXPECT( (root.is_ok())                                       &&
+                        (d_tests_same_complex(root.value(), cd(nan, 0.0)))   &&
+                        (power.is_ok())                                      &&
+                        (d_tests_same_complex(power.value(), cd(nan, 0.0)))  &&
+                        (complex_root.is_ok())                               &&
                         (d_tests_same_complex(complex_root.value(),
-                                              cd(0.0, 2.0))) &&
-                        (real_root.is_ok()) &&
+                                              cd(0.0, 2.0)))                 &&
+                        (real_root.is_ok())                                  &&
                         (real_root.value() != real_root.value()),
                         "the typed folds given the context: in "
                         "math::complex<double> a real argument's NaN kept, "
@@ -1172,13 +1172,13 @@ namespace
         D_TESTS_EXPECT( (d_tests_is_error(
                              table.find("sqrt")->evaluate_value(minus, 1,
                                                                 real),
-                             D_MATH_VALUE_ERROR_DOMAIN)) &&
+                             D_MATH_VALUE_ERROR_DOMAIN))                    &&
                         (table.find("sqrt")->evaluate_value(
                              minus, 1, m::expr_context()) ==
-                             d_tests_complex(0, 1, 2, 1)) &&
+                             d_tests_complex(0, 1, 2, 1))                   &&
                         (m::expr_is_complex(
                              table.find("complex")->evaluate_value(parts, 2,
-                                                                   real))) &&
+                                                                   real)))  &&
                         (d_tests_same_complex(
                              table.find("sqrt")->evaluate_complex_double(
                                  &root.value(), 1, real),
@@ -1228,17 +1228,17 @@ namespace
             same += ( ( (d_tests_same_bits(d_tests_in_real("log1p(x)",
                                                            std::fabs(x)),
                                            d_tests_stored(d_math_log1p(
-                                               std::fabs(x))))) &&
+                                               std::fabs(x)))))               &&
                         (d_tests_same_bits(d_tests_in_real("expm1(x)", x),
-                                           d_tests_stored(d_math_expm1(x)))) &&
+                                           d_tests_stored(d_math_expm1(x))))  &&
                         (d_tests_same_bits(d_tests_in_real("asinh(x)", x),
-                                           d_tests_stored(d_math_asinh(x)))) &&
+                                           d_tests_stored(d_math_asinh(x))))  &&
                         (d_tests_same_bits(d_tests_in_real("acosh(x)", y),
-                                           d_tests_stored(d_math_acosh(y)))) &&
+                                           d_tests_stored(d_math_acosh(y))))  &&
                         (d_tests_same_bits(d_tests_in_real("atanh(x)", t),
-                                           d_tests_stored(d_math_atanh(t)))) &&
+                                           d_tests_stored(d_math_atanh(t))))  &&
                         (d_tests_value_of("expm1(x)", m::at("x", x)) ==
-                             m::value(d_tests_stored(d_math_expm1(x)))) &&
+                             m::value(d_tests_stored(d_math_expm1(x))))       &&
                         (d_tests_value_of("atanh(x)", m::at("x", t)) ==
                              m::value(d_tests_stored(d_math_atanh(t)))) )
                           ? 1 : 0 );
@@ -1248,14 +1248,14 @@ namespace
                         "log1p, expm1, asinh, acosh and atanh of 300 random "
                         "doubles: the C core's plain names, in double and "
                         "as values");
-        D_TESTS_EXPECT( (d_tests_valued("log1p(0)", m::value(0))) &&
-                        (d_tests_valued("expm1(0)", m::value(0))) &&
-                        (d_tests_valued("asinh(0)", m::value(0))) &&
-                        (d_tests_valued("acosh(1)", m::value(0))) &&
-                        (d_tests_valued("atanh(0)", m::value(0))) &&
+        D_TESTS_EXPECT( (d_tests_valued("log1p(0)", m::value(0)))    &&
+                        (d_tests_valued("expm1(0)", m::value(0)))    &&
+                        (d_tests_valued("asinh(0)", m::value(0)))    &&
+                        (d_tests_valued("acosh(1)", m::value(0)))    &&
+                        (d_tests_valued("atanh(0)", m::value(0)))    &&
                         (d_tests_is_error(d_tests_value_of("log1p(-1)"),
-                                          D_MATH_VALUE_ERROR_POLE)) &&
-                        (!d_tests_value_of("log1p(1)").is_exact()) &&
+                                          D_MATH_VALUE_ERROR_POLE))  &&
+                        (!d_tests_value_of("log1p(1)").is_exact())   &&
                         (m::expr_is_complex(d_tests_value_of("acosh(0)"))),
                         "exact at their one rational point each; log1p(-1) "
                         "a pole; elsewhere long double, acosh below 1 "
@@ -1274,26 +1274,26 @@ namespace
         const double nd  = std::numeric_limits<double>::quiet_NaN();
 
         D_TESTS_EXPECT( (d_tests_same_bits(d_tests_in_real("sign(x)", -0.0),
-                                           -0.0)) &&
+                                           -0.0))   &&
                         (d_tests_same_bits(d_tests_in_real("sign(x)", 0.0f),
-                                           0.0f)) &&
+                                           0.0f))   &&
                         (d_tests_same_bits(d_tests_in_real("sign(x)", -3.5L),
-                                           -1.0L)) &&
+                                           -1.0L))  &&
                         (d_tests_same_bits(d_tests_in_real("sign(x)", nf),
-                                           nf)) &&
+                                           nf))     &&
                         (d_tests_value_of("sign(x)", m::at("x", 2.5f)) ==
-                             m::value(1.0f)) &&
+                             m::value(1.0f))        &&
                         (d_tests_value_of("sign(x)", m::at("x", 2.5f))
                              .kind() == D_MATH_VALUE_FLOAT),
                         "sign: 1 or -1, a 0 or a NaN itself, in its type");
         D_TESTS_EXPECT( (d_tests_valued("min(3, 1/2, 2)",
-                                        m::value::ratio(1, 2))) &&
-                        (d_tests_valued("max(1, 0.5)", m::value(1))) &&
-                        (d_tests_valued("min(5)", m::value(5))) &&
+                                        m::value::ratio(1, 2)))       &&
+                        (d_tests_valued("max(1, 0.5)", m::value(1)))  &&
+                        (d_tests_valued("min(5)", m::value(5)))       &&
                         (d_tests_valued("min(x, 1/3)", m::value::ratio(1, 3),
-                                        m::at("x", 0.5))) &&
+                                        m::at("x", 0.5)))             &&
                         (d_tests_value_of("max(x, 1/3)", m::at("x", 0.5)) ==
-                             m::value(0.5)) &&
+                             m::value(0.5))                           &&
                         (d_tests_value_of("max(x, 1/3)", m::at("x", 0.5))
                              .kind() == D_MATH_VALUE_DOUBLE),
                         "min and max as values: the argument itself, exact "
@@ -1312,19 +1312,19 @@ namespace
 
         static_cast<void>(low.to(zero));
 
-        D_TESTS_EXPECT( (low.kind() == D_MATH_VALUE_DOUBLE) &&
-                        (std::signbit(zero)) &&
-                        (high.is_exact()) &&
-                        (high == m::value(0)) &&
-                        (not_a.kind() == D_MATH_VALUE_DOUBLE) &&
-                        (!(not_a == not_a)) &&
+        D_TESTS_EXPECT( (low.kind() == D_MATH_VALUE_DOUBLE)    &&
+                        (std::signbit(zero))                   &&
+                        (high.is_exact())                      &&
+                        (high == m::value(0))                  &&
+                        (not_a.kind() == D_MATH_VALUE_DOUBLE)  &&
+                        (!(not_a == not_a))                    &&
                         ((flags.flags() & D_MATH_VALUE_FLAG_INEXACT) != 0),
                         "-0 below 0, a NaN the first where any is one, "
                         "every argument's flags kept");
         D_TESTS_EXPECT( (d_tests_is_error(d_tests_value_of("min(im, 1)"),
-                                          D_MATH_VALUE_ERROR_DOMAIN)) &&
+                                          D_MATH_VALUE_ERROR_DOMAIN))  &&
                         (d_tests_is_error(d_tests_value_of("max(true, 1)"),
-                                          D_MATH_VALUE_ERROR_DOMAIN)) &&
+                                          D_MATH_VALUE_ERROR_DOMAIN))  &&
                         (d_tests_is_error(d_tests_value_of("max(1, 1/0, 2)"),
                                           D_MATH_VALUE_ERROR_POLE)),
                         "a complex number or a boolean a domain error; an "
@@ -1335,23 +1335,23 @@ namespace
 
         D_TESTS_EXPECT( (d_tests_same_bits(
                              m::internal::expr_min_in(six, 3, plain),
-                             -0.0)) &&
+                             -0.0))                &&
                         (d_tests_same_bits(
                              m::internal::expr_max_in(six + 1, 2, plain),
-                             0.0)) &&
+                             0.0))                 &&
                         (d_tests_same_bits(
                              m::internal::expr_min_in(six, 4, plain),
-                             -1.5)) &&
+                             -1.5))                &&
                         (d_tests_same_bits(d_tests_in_real("min(1, x)", nd),
-                                           nd)) &&
+                                           nd))    &&
                         (d_tests_same_bits(d_tests_in_real("max(x, 1, 7)",
                                                            3.0),
-                                           7.0)) &&
+                                           7.0))   &&
                         (d_tests_same_bits(d_tests_in_real("min(x, 1)", 3.0),
-                                           1.0)) &&
+                                           1.0))   &&
                         (d_tests_same_bits(d_tests_in_real("min(x, 1)",
                                                            3.0f),
-                                           1.0f)) &&
+                                           1.0f))  &&
                         (d_tests_same_bits(d_tests_in_real("max(x, 7)",
                                                            3.0L),
                                            7.0L)),
@@ -1389,8 +1389,8 @@ namespace
         {
             const m::expr_result<Type> real = d_tests_in<Type>(terms[k], x);
 
-            all = ( (all) &&
-                    (real.is_ok()) &&
+            all = ( (all)           &&
+                    (real.is_ok())  &&
                     (d_tests_in_is(terms[k],
                                    m::complex<Type>(real.value()),
                                    x)) );
@@ -1415,8 +1415,8 @@ namespace
         {
             const double x = rng.part<double>();
 
-            real += ( ( (d_tests_real_terms<double>(x)) &&
-                        (d_tests_real_terms<float>(static_cast<float>(x))) &&
+            real += ( ( (d_tests_real_terms<double>(x))                     &&
+                        (d_tests_real_terms<float>(static_cast<float>(x)))  &&
                         (d_tests_real_terms<long double>(
                              static_cast<long double>(x))) ) ? 1 : 0 );
         }
@@ -1428,50 +1428,50 @@ namespace
 
         const double nan = std::numeric_limits<double>::quiet_NaN();
 
-        D_TESTS_EXPECT( (d_tests_in_is("im", cd(0.0, 1.0))) &&
-                        (d_tests_in_is("3 + 4im", cd(3.0, 4.0))) &&
+        D_TESTS_EXPECT( (d_tests_in_is("im", cd(0.0, 1.0)))            &&
+                        (d_tests_in_is("3 + 4im", cd(3.0, 4.0)))       &&
                         (d_tests_in_is("(1 + 2im)(3 - im)",
-                                       cd(1.0, 2.0) * cd(3.0, -1.0))) &&
+                                       cd(1.0, 2.0) * cd(3.0, -1.0)))  &&
                         (d_tests_in_is("2 * (1 + 0 * im)",
-                                       2.0 * cd(1.0, 0.0))) &&
-                        (d_tests_in_is("-(4 + 0im)", -cd(4.0, 0.0))) &&
-                        (d_tests_in_is("sqrt(-4)", cd(0.0, 2.0))) &&
-                        (d_tests_in_is("log(-1)", log(cd(-1.0)))) &&
+                                       2.0 * cd(1.0, 0.0)))            &&
+                        (d_tests_in_is("-(4 + 0im)", -cd(4.0, 0.0)))   &&
+                        (d_tests_in_is("sqrt(-4)", cd(0.0, 2.0)))      &&
+                        (d_tests_in_is("log(-1)", log(cd(-1.0))))      &&
                         (d_tests_in_is("(-8) ^ (1/3)",
-                                       pow(cd(-8.0), cd(1.0 / 3.0)))) &&
+                                       pow(cd(-8.0), cd(1.0 / 3.0))))  &&
                         (d_tests_in_is("im ^ 2", pow(cd(0.0, 1.0),
                                                      cd(2.0)))),
                         "im 0 + 1i; complex operands the face's, a real one "
                         "taken as itself; a real number's value beyond its "
                         "domain the face's at x + 0i, sqrt(-4) 2i");
-        D_TESTS_EXPECT( (d_tests_in_is("im < 1", cd(nan))) &&
-                        (d_tests_in_is("3 < 4", cd(1.0))) &&
-                        (d_tests_in_is("im = im", cd(1.0))) &&
-                        (d_tests_in_is("im != 1", cd(1.0))) &&
-                        (d_tests_in_is("im and false", cd(0.0))) &&
-                        (d_tests_in_is("im or false", cd(1.0))) &&
-                        (d_tests_in_is("not (0im)", cd(1.0))) &&
-                        (d_tests_in_is("(1 + im)'", cd(1.0, -1.0))) &&
-                        (d_tests_in_is("+(1 + im)", cd(1.0, 1.0))) &&
-                        (d_tests_in_is("im mod 2", cd(nan, nan))) &&
-                        (d_tests_in_is("im!", cd(nan, nan))) &&
-                        (d_tests_in_is("floor(im)", cd(nan, nan))) &&
+        D_TESTS_EXPECT( (d_tests_in_is("im < 1", cd(nan)))           &&
+                        (d_tests_in_is("3 < 4", cd(1.0)))            &&
+                        (d_tests_in_is("im = im", cd(1.0)))          &&
+                        (d_tests_in_is("im != 1", cd(1.0)))          &&
+                        (d_tests_in_is("im and false", cd(0.0)))     &&
+                        (d_tests_in_is("im or false", cd(1.0)))      &&
+                        (d_tests_in_is("not (0im)", cd(1.0)))        &&
+                        (d_tests_in_is("(1 + im)'", cd(1.0, -1.0)))  &&
+                        (d_tests_in_is("+(1 + im)", cd(1.0, 1.0)))   &&
+                        (d_tests_in_is("im mod 2", cd(nan, nan)))    &&
+                        (d_tests_in_is("im!", cd(nan, nan)))         &&
+                        (d_tests_in_is("floor(im)", cd(nan, nan)))   &&
                         (d_tests_in_is("floor(2.5)", cd(2.0))),
                         "relations by the parts and no order of a complex "
                         "number; logic; the conjugate; mod, ! and the real "
                         "line's functions of one a NaN");
-        D_TESTS_EXPECT( (d_tests_in_is("abs(3 + 4im)", cd(5.0))) &&
-                        (d_tests_in_is("real(3 + 4im)", cd(3.0))) &&
-                        (d_tests_in_is("imag(3 + 4im)", cd(4.0))) &&
-                        (d_tests_in_is("conj(3 + 4im)", cd(3.0, -4.0))) &&
-                        (d_tests_in_is("arg(im)", cd(arg(cd(0.0, 1.0))))) &&
-                        (d_tests_in_is("complex(1, 2)", cd(1.0, 2.0))) &&
-                        (d_tests_in_is("complex(im, 2)", cd(nan, nan))) &&
+        D_TESTS_EXPECT( (d_tests_in_is("abs(3 + 4im)", cd(5.0)))           &&
+                        (d_tests_in_is("real(3 + 4im)", cd(3.0)))          &&
+                        (d_tests_in_is("imag(3 + 4im)", cd(4.0)))          &&
+                        (d_tests_in_is("conj(3 + 4im)", cd(3.0, -4.0)))    &&
+                        (d_tests_in_is("arg(im)", cd(arg(cd(0.0, 1.0)))))  &&
+                        (d_tests_in_is("complex(1, 2)", cd(1.0, 2.0)))     &&
+                        (d_tests_in_is("complex(im, 2)", cd(nan, nan)))    &&
                         (d_tests_in_is("sign(3 + 4im)",
-                                       cd(3.0, 4.0) / 5.0)) &&
-                        (d_tests_in_is("sign(0im)", cd(0.0, 0.0))) &&
-                        (d_tests_in_is("min(im, 1)", cd(nan, nan))) &&
-                        (d_tests_in_is("det(3)", cd(3.0))) &&
+                                       cd(3.0, 4.0) / 5.0))                &&
+                        (d_tests_in_is("sign(0im)", cd(0.0, 0.0)))         &&
+                        (d_tests_in_is("min(im, 1)", cd(nan, nan)))        &&
+                        (d_tests_in_is("det(3)", cd(3.0)))                 &&
                         (d_tests_in_is("dot(2, 3)", cd(6.0))),
                         "the parts, the modulus, complex(x, y), sign, and "
                         "linear algebra of real numbers");
@@ -1495,13 +1495,13 @@ namespace
                 .at("v", m::value())
                 .at("w", m::expr_complex_of(m::complex<float>(0.5f, 0.0f)));
 
-        D_TESTS_EXPECT( (d_tests_in_is("z * z", cd(-3.0, 4.0), bound)) &&
-                        (d_tests_in_is("t + 1", cd(2.0), bound)) &&
-                        (d_tests_in_is("v", cd(nan), bound)) &&
-                        (d_tests_in_is("w", cd(0.5, 0.0), bound)) &&
-                        (d_tests_in_is("z[1]", cd(nan), bound)) &&
-                        (d_tests_in<cd>("[1, 2]").is_err()) &&
-                        (d_tests_in_is("jm", cd(nan, nan))) &&
+        D_TESTS_EXPECT( (d_tests_in_is("z * z", cd(-3.0, 4.0), bound))  &&
+                        (d_tests_in_is("t + 1", cd(2.0), bound))        &&
+                        (d_tests_in_is("v", cd(nan), bound))            &&
+                        (d_tests_in_is("w", cd(0.5, 0.0), bound))       &&
+                        (d_tests_in_is("z[1]", cd(nan), bound))         &&
+                        (d_tests_in<cd>("[1, 2]").is_err())             &&
+                        (d_tests_in_is("jm", cd(nan, nan)))             &&
                         (d_tests_in_is("2 * km", cd(nan, nan))),
                         "a bound value its nearest, a boolean 1, none a NaN, "
                         "a complex number of imaginary part 0 complex; "
@@ -1520,26 +1520,26 @@ namespace
                 .at("u", m::expr_complex(m::value(nan), m::value(1.0)))
                 .at("v", m::expr_complex(m::value(1.0), m::value(nan)));
 
-        D_TESTS_EXPECT( (d_tests_in_is("im + 2", cd(0.0, 1.0) + 2.0)) &&
-                        (d_tests_in_is("im - 2", cd(0.0, 1.0) - 2.0)) &&
-                        (d_tests_in_is("im / 2", cd(0.0, 1.0) / 2.0)) &&
-                        (d_tests_in_is("2 / im", 2.0 / cd(0.0, 1.0))) &&
-                        (d_tests_in_is("2 - im", 2.0 - cd(0.0, 1.0))) &&
-                        (d_tests_in_is("norm(-3)", cd(3.0))) &&
-                        (d_tests_in_is("sqrt(n)", cd(nan), odd)) &&
-                        (d_tests_in_is("n ^ 0.5", cd(nan), odd)) &&
-                        (d_tests_in_is("u and true", cd(nan), odd)) &&
-                        (d_tests_in_is("v and true", cd(nan), odd)) &&
+        D_TESTS_EXPECT( (d_tests_in_is("im + 2", cd(0.0, 1.0) + 2.0))  &&
+                        (d_tests_in_is("im - 2", cd(0.0, 1.0) - 2.0))  &&
+                        (d_tests_in_is("im / 2", cd(0.0, 1.0) / 2.0))  &&
+                        (d_tests_in_is("2 / im", 2.0 / cd(0.0, 1.0)))  &&
+                        (d_tests_in_is("2 - im", 2.0 - cd(0.0, 1.0)))  &&
+                        (d_tests_in_is("norm(-3)", cd(3.0)))           &&
+                        (d_tests_in_is("sqrt(n)", cd(nan), odd))       &&
+                        (d_tests_in_is("n ^ 0.5", cd(nan), odd))       &&
+                        (d_tests_in_is("u and true", cd(nan), odd))    &&
+                        (d_tests_in_is("v and true", cd(nan), odd))    &&
                         (d_tests_in_is("(1 + 0im) * -1",
                                        cd(1.0, 0.0) * -1.0)),
                         "a real operand on either side taken as itself; "
                         "norm of a real number; a NaN given stays real, to "
                         "a function or a power; a NaN part's truth "
                         "unknown");
-        D_TESTS_EXPECT( (m::expr_evaluate<cd>(m::expr_term()).is_err()) &&
-                        (d_tests_in<cd>("y").is_err()) &&
-                        (d_tests_in<cd>("f(1)").is_err()) &&
-                        (d_tests_in<cd>("sqrt(1, 2)").is_err()) &&
+        D_TESTS_EXPECT( (m::expr_evaluate<cd>(m::expr_term()).is_err())  &&
+                        (d_tests_in<cd>("y").is_err())                   &&
+                        (d_tests_in<cd>("f(1)").is_err())                &&
+                        (d_tests_in<cd>("sqrt(1, 2)").is_err())          &&
                         (d_tests_in<cd>("1 + y").is_err()),
                         "the fold's errors in a complex type: no term, an "
                         "unbound variable, an unknown name, wrong_arity, an "
@@ -1565,9 +1565,9 @@ namespace
                                                       one,
                                                       m::expr_context());
 
-        D_TESTS_EXPECT( (of_real.real) &&
-                        (of_real.z.real() == 2.0) &&
-                        (!of_complex.real) &&
+        D_TESTS_EXPECT( (of_real.real)             &&
+                        (of_real.z.real() == 2.0)  &&
+                        (!of_complex.real)         &&
                         (d_tests_same_complex(of_complex.z, cd(nan, nan))),
                         "a function of no complex evaluator: its real one of "
                         "real arguments, a NaN of a complex one");
@@ -1597,23 +1597,23 @@ namespace
         D_TESTS_EXPECT( (d_tests_same_complex(
                              table.find("floor")->evaluate_complex_double(
                                  half, 1, plain),
-                             cd(2.0))) &&
+                             cd(2.0)))                                     &&
                         (d_tests_same_complex(
                              table.find("atan2")->evaluate_complex_double(
                                  pair, 2, plain),
-                             cd(d_tests_stored(d_math_atan2(1.0, 1.0))))) &&
+                             cd(d_tests_stored(d_math_atan2(1.0, 1.0)))))  &&
                         (d_tests_same_complex(
                              table.find("min")->evaluate_complex_double(
                                  half, 2, plain),
-                             cd(-1.5))) &&
+                             cd(-1.5)))                                    &&
                         (d_tests_same_complex(
                              table.find("max")->evaluate_complex_double(
                                  half, 2, plain),
-                             cd(2.5))) &&
+                             cd(2.5)))                                     &&
                         (d_tests_same_complex(
                              table.find("max")->evaluate_complex_double(
                                  mixed, 2, plain),
-                             cd(nan, nan))) &&
+                             cd(nan, nan)))                                &&
                         (d_tests_same_complex(
                              table.find("norm")->evaluate_complex_double(
                                  norm, 1, plain),
@@ -1657,23 +1657,23 @@ namespace
 
         // the five where their value is complex: no longer not_yet, but
         // their principal values from chunk 42, the face's (S342)
-        D_TESTS_EXPECT( (d_tests_in_is("exp2(im)", exp2(unit))) &&
-                        (d_tests_in_is("log2(im)", log2(unit))) &&
-                        (d_tests_in_is("log10(im)", log10(unit))) &&
-                        (d_tests_in_is("log1p(im)", log1p(unit))) &&
-                        (d_tests_in_is("expm1(im)", expm1(unit))) &&
-                        (d_tests_in_is("log2(-8)", log2(cd(-8.0)))) &&
-                        (d_tests_in_is("log2(8)", cd(3.0))) &&
+        D_TESTS_EXPECT( (d_tests_in_is("exp2(im)", exp2(unit)))      &&
+                        (d_tests_in_is("log2(im)", log2(unit)))      &&
+                        (d_tests_in_is("log10(im)", log10(unit)))    &&
+                        (d_tests_in_is("log1p(im)", log1p(unit)))    &&
+                        (d_tests_in_is("expm1(im)", expm1(unit)))    &&
+                        (d_tests_in_is("log2(-8)", log2(cd(-8.0))))  &&
+                        (d_tests_in_is("log2(8)", cd(3.0)))          &&
                         (d_tests_in_is("expm1(0)", cd(0.0))),
                         "exp2, log2, log10, log1p and expm1 where their "
                         "value is complex: the face's, from chunk 42 "
                         "(S342); their real values real");
-        D_TESTS_EXPECT( (d_tests_in_is("det(im)", unit)) &&
-                        (d_tests_in_is("norm(3 + 4im)", cd(5.0))) &&
-                        (d_tests_in_is("solve(2, im)", cd(0.0, 0.5))) &&
-                        (d_tests_in_is("inv(2im)", 1.0 / cd(0.0, 2.0))) &&
-                        (d_tests_in_is("dot(im, 2)", cd(0.0, -2.0))) &&
-                        (d_tests_in_is("transpose(1 + im)", cd(1.0, 1.0))) &&
+        D_TESTS_EXPECT( (d_tests_in_is("det(im)", unit))                    &&
+                        (d_tests_in_is("norm(3 + 4im)", cd(5.0)))           &&
+                        (d_tests_in_is("solve(2, im)", cd(0.0, 0.5)))       &&
+                        (d_tests_in_is("inv(2im)", 1.0 / cd(0.0, 2.0)))     &&
+                        (d_tests_in_is("dot(im, 2)", cd(0.0, -2.0)))        &&
+                        (d_tests_in_is("transpose(1 + im)", cd(1.0, 1.0)))  &&
                         (d_tests_in_is("eig(im)", unit)),
                         "linear algebra of a number not real, in a complex "
                         "type: a scalar's, det, eig and transpose itself, "

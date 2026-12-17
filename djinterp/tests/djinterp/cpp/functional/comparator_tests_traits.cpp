@@ -299,7 +299,7 @@ run_traits_tests
 */
 bool run_traits_tests()
 {
-    return ( test_traits_is_comparator()       &&
+    return ( test_traits_is_comparator()        &&
              test_traits_is_binary_predicate()  &&
              test_traits_is_unary_predicate()   &&
              test_traits_has_result_type()      &&

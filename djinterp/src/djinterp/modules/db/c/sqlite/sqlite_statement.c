@@ -254,8 +254,8 @@ int d_sqlite_parameter_index(
 )
 {
     // parameter validation
-    if ( (!_statement) ||
-         (!_name)      ||
+    if ( (!_statement)  ||
+         (!_name)       ||
          (!_index) )
     {
         return SQLITE_MISUSE;
@@ -583,8 +583,8 @@ int d_sqlite_fetch_rows(
     size_t                    fetched = 0u;
 
     // parameter validation
-    if ( (!_statement) ||
-         (!_rows)      ||
+    if ( (!_statement)  ||
+         (!_rows)       ||
          (_max == 0u) )
     {
         return SQLITE_MISUSE;

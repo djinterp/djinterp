@@ -138,8 +138,8 @@ struct dirent* readdir(
     struct dirent* const e = real(_dir);
 
     // only the entries the fixtures name wide*, and only where there is room
-    if ( (e != NULL) &&
-         (sizeof(e->d_ino) >= 8) &&
+    if ( (e != NULL)              &&
+         (sizeof(e->d_ino) >= 8)  &&
          (d_internal_tests_shim_wide(e->d_name)) )
     {
         e->d_ino += ((ino_t)1 << 16) << 16;

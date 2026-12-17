@@ -110,10 +110,10 @@ d_tests_dvalue_order_is(
             ++end;
         }
 
-        if ( ((size_t)(end - at) != length) ||
+        if ( ((size_t)(end - at) != length)  ||
              (memcmp(at,
                      key,
-                     length) != 0)          ||
+                     length) != 0)           ||
              (key[length] != '\0') )
         {
             return false;
@@ -150,8 +150,8 @@ d_tests_dvalue_list_push(void)
     for (int64_t i = 0; i < 1000; ++i)
     {
         pushed = d_value_list_push(&list);
-        order  = ( (order)          &&
-                   (pushed != NULL) &&
+        order  = ( (order)           &&
+                   (pushed != NULL)  &&
                    (d_value_tag(pushed) == D_VALUE_NONE) );
         d_value_set_integer(pushed,
                             i);
@@ -163,11 +163,11 @@ d_tests_dvalue_list_push(void)
 
     for (size_t i = 0u; i < 1000u; ++i)
     {
-        order = ( (order)                       &&
+        order = ( (order)                        &&
                   (d_value_get_integer(d_value_list_get(&list,
                                                         i),
-                                       &whole)) &&
-                  (whole == (int64_t)i)         &&
+                                       &whole))  &&
+                  (whole == (int64_t)i)          &&
                   (d_value_list_at(&list,
                                    i) == d_value_list_get(&list,
                                                           i)) );
@@ -376,11 +376,11 @@ d_tests_dvalue_table_keys(void)
                                                  sizeof(key),
                                                  i);
 
-        found = ( (found)                       &&
+        found = ( (found)                        &&
                   (d_value_get_integer(d_value_table_get(&table,
                                                          key,
                                                          length),
-                                       &whole)) &&
+                                       &whole))  &&
                   (whole == (int64_t)i) );
     }
 
@@ -461,8 +461,8 @@ d_tests_dvalue_table_order(void)
                                &length);
     D_TEST_EXPECT( (value == d_value_table_find(&table,
                                                 "alpha",
-                                                5u)) &&
-                   (length == 5u)                    &&
+                                                5u))  &&
+                   (length == 5u)                     &&
                    (key[5] == '\0') );
     D_TEST_REQUIRE(d_value_table_next(&table,
                                       &cursor,
@@ -645,12 +645,12 @@ d_tests_dvalue_table_walk_changing(void)
                                             sizeof(name),
                                             i);
 
-        right = ( (right)                               &&
+        right = ( (right)                                &&
                   (d_value_table_next(&table,
                                       &cursor,
                                       &key,
-                                      &length) != NULL) &&
-                  (length == n)                         &&
+                                      &length) != NULL)  &&
+                  (length == n)                          &&
                   (memcmp(key,
                           name,
                           n) == 0) );
@@ -734,14 +734,14 @@ d_tests_dvalue_table_churn(void)
                                &key,
                                &length);
 
-        right = ( (right)                       &&
-                  (value != NULL)               &&
-                  (length == n)                 &&
+        right = ( (right)                        &&
+                  (value != NULL)                &&
+                  (length == n)                  &&
                   (memcmp(key,
                           name,
-                          n) == 0)              &&
+                          n) == 0)               &&
                   (d_value_get_integer(value,
-                                       &whole)) &&
+                                       &whole))  &&
                   (whole == (int64_t)i) );
     }
 

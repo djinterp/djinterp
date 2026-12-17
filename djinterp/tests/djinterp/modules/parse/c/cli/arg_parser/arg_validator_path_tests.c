@@ -1148,9 +1148,9 @@ d_tests_arg_path_check_existence(void)
                                   d_arg_validator_nonexistent_path(),
                                   E_NONE);
 
-    return ( (file)   &&
-             (folder) &&
-             (path)   &&
+    return ( (file)    &&
+             (folder)  &&
+             (path)    &&
              (none) );
 }
 
@@ -1183,9 +1183,9 @@ d_tests_arg_path_check_search(void)
                                                                        true),
                                   S_DEF4);
 
-    return ( (plain) &&
-             (quiet) &&
-             (empty) &&
+    return ( (plain)  &&
+             (quiet)  &&
+             (empty)  &&
              (back) );
 }
 
@@ -1214,8 +1214,8 @@ d_tests_arg_path_check_permissions(void)
                                   d_arg_validator_exec_permissions(),
                                   exec);
 
-    return ( (read)  &&
-             (write) &&
+    return ( (read)   &&
+             (write)  &&
              (run) );
 }
 
@@ -1242,8 +1242,8 @@ d_tests_arg_path_check_size(void)
                                   d_arg_validator_non_empty_file(),
                                   Z_NONEMPTY);
 
-    return ( (least)   &&
-             (between) &&
+    return ( (least)    &&
+             (between)  &&
              (filled) );
 }
 
@@ -1327,11 +1327,11 @@ d_tests_arg_path_check_parses(void)
                               "tree/file10",
                               P_DIRECTORY_FILE);
 
-    return ( (dir)     &&
-             (file)    &&
-             (found)   &&
-             (missing) &&
-             (folder)  &&
+    return ( (dir)      &&
+             (file)     &&
+             (found)    &&
+             (missing)  &&
+             (folder)   &&
              (other) );
 }
 
@@ -1475,30 +1475,30 @@ d_tests_arg_path_construction(void)
     const bool         copied =
         d_tests_arg_path_in_tree(d_tests_arg_path_copied);
 
-    return ( (copied)                                                      &&
+    return ( (copied)                                                   &&
              (d_tests_arg_path_runs_as(
                   d_arg_validator_file_on_default_path(NULL,
                                                        true),
                   "x",
-                  D_ARG_ERROR_BAD_ARGUMENT))                               &&
+                  D_ARG_ERROR_BAD_ARGUMENT))                            &&
              (d_tests_arg_path_kind(d_arg_validator_existing_file(),
-                                    path))                                 &&
+                                    path))                              &&
              (d_tests_arg_path_kind(d_arg_validator_existing_directory(),
-                                    path | D_ARG_VALIDATOR_DIRECTORY))     &&
+                                    path | D_ARG_VALIDATOR_DIRECTORY))  &&
              (d_tests_arg_path_kind(d_arg_validator_existing_path(),
-                                    path))                                 &&
+                                    path))                              &&
              (d_tests_arg_path_kind(d_arg_validator_nonexistent_path(),
-                                    path))                                 &&
+                                    path))                              &&
              (d_tests_arg_path_kind(
                   d_arg_validator_file_on_default_path("tree",
                                                        true),
-                  path))                                                   &&
+                  path))                                                &&
              (d_tests_arg_path_kind(d_arg_validator_read_permissions(),
-                                    path))                                 &&
+                                    path))                              &&
              (d_tests_arg_path_kind(d_arg_validator_write_permissions(),
-                                    path))                                 &&
+                                    path))                              &&
              (d_tests_arg_path_kind(d_arg_validator_exec_permissions(),
-                                    path))                                 &&
+                                    path))                              &&
              (d_tests_arg_path_kind(d_arg_validator_non_empty_file(),
                                     path)) );
 }

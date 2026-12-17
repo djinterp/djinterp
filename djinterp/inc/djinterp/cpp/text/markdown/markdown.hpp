@@ -344,11 +344,11 @@ markdown_category_for_block_kind(
 
     return (_k == K::document)        ? (mbc_container | mbc_block_holder)
 
-         : ( (_k == K::heading_1) ||
-             (_k == K::heading_2) ||
-             (_k == K::heading_3) ||
-             (_k == K::heading_4) ||
-             (_k == K::heading_5) ||
+         : ( (_k == K::heading_1)  ||
+             (_k == K::heading_2)  ||
+             (_k == K::heading_3)  ||
+             (_k == K::heading_4)  ||
+             (_k == K::heading_5)  ||
              (_k == K::heading_6) )
                                       ? (mbc_leaf | mbc_heading
                                          | mbc_inline_holder)
@@ -804,12 +804,12 @@ markdown_flavor_has_pipe_tables(
     DMarkdownFlavor _flavor
 )
 {
-    return ( (_flavor == DMarkdownFlavor::github)         ||
-             (_flavor == DMarkdownFlavor::gitlab)         ||
-             (_flavor == DMarkdownFlavor::pandoc)         ||
-             (_flavor == DMarkdownFlavor::multimarkdown)  ||
-             (_flavor == DMarkdownFlavor::kramdown)       ||
-             (_flavor == DMarkdownFlavor::markdown_extra) ||
+    return ( (_flavor == DMarkdownFlavor::github)          ||
+             (_flavor == DMarkdownFlavor::gitlab)          ||
+             (_flavor == DMarkdownFlavor::pandoc)          ||
+             (_flavor == DMarkdownFlavor::multimarkdown)   ||
+             (_flavor == DMarkdownFlavor::kramdown)        ||
+             (_flavor == DMarkdownFlavor::markdown_extra)  ||
              (_flavor == DMarkdownFlavor::djot) );
 }
 

@@ -102,8 +102,8 @@ d_ssh_internal_name_list_valid(
     {
         const unsigned char c = (unsigned char)_list[i];
 
-        if ( (c < 0x21)          ||
-             (c > 0x7E)          ||
+        if ( (c < 0x21)  ||
+             (c > 0x7E)  ||
              ( (c == ',') &&
                (_list[i + 1] == ',') ) )
         {

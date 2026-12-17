@@ -450,9 +450,9 @@ TABLE OF CONTENTS
 // frame is undefined.
 #ifndef D_ENV_ARG_PARSER_CPP_EXCEPTIONS
     #if ( (D_ENV_LANG_USING_CPP)                &&                             \
-          ( (defined(__cpp_exceptions)) ||                                     \
-            (defined(__EXCEPTIONS))     ||                                     \
-            (defined(_CPPUNWIND)) ) )
+          ( defined(__cpp_exceptions)  ||                                      \
+            defined(__EXCEPTIONS)      ||                                      \
+            defined(_CPPUNWIND) ) )
         #define D_ENV_ARG_PARSER_CPP_EXCEPTIONS 1
     #else
         #define D_ENV_ARG_PARSER_CPP_EXCEPTIONS 0

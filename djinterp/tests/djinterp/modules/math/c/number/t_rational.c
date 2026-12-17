@@ -219,8 +219,8 @@ d_tests_answer_ok(
                                     _want) == 0) );
     }
 
-    return ( (_status == D_RATIONAL_OVERFLOW) &&
-             (!d_tests_exact_fits(_want)) &&
+    return ( (_status == D_RATIONAL_OVERFLOW)  &&
+             (!d_tests_exact_fits(_want))      &&
              (d_tests_untouched(_out)) );
 }
 
@@ -362,12 +362,12 @@ d_tests_check_unary(
                 (d_tests_untouched(inverse)) )
             : d_tests_answer_ok(inv_status, inverse, d_tests_exact_inv(x));
 
-    D_TESTS_EXPECT( (neg_ok) &&
-                    (abs_ok) &&
-                    (inv_ok) &&
-                    (d_rational_sign(_x) == sign) &&
-                    (d_rational_is_integer(_x) == (_x.den == 1)) &&
-                    (d_rational_is_valid(_x)) &&
+    D_TESTS_EXPECT( (neg_ok)                                      &&
+                    (abs_ok)                                      &&
+                    (inv_ok)                                      &&
+                    (d_rational_sign(_x) == sign)                 &&
+                    (d_rational_is_integer(_x) == (_x.den == 1))  &&
+                    (d_rational_is_valid(_x))                     &&
                     (d_tests_in_one_form(_x)),
                     "neg, abs, inv, sign, is_integer, is_valid", _x, _x);
 
@@ -668,11 +668,11 @@ d_tests_check_to_float(
     // 0: +0, whose reciprocal is +infinity
     if (_x.num == 0)
     {
-        D_TESTS_EXPECT( (f == 0.0f) &&
-                        ((1.0f / f) > 0.0f) &&
-                        (d == 0.0) &&
-                        ((1.0 / d) > 0.0) &&
-                        (ld == 0.0L) &&
+        D_TESTS_EXPECT( (f == 0.0f)          &&
+                        ((1.0f / f) > 0.0f)  &&
+                        (d == 0.0)           &&
+                        ((1.0 / d) > 0.0)    &&
+                        (ld == 0.0L)         &&
                         ((1.0L / ld) > 0.0L),
                         "to_f, to_d, to_ld of 0", _x, _x);
 
@@ -683,9 +683,9 @@ d_tests_check_to_float(
     const struct dj_tests_big den = d_tests_big_of(_x.den);
     const bool                neg = (_x.num < 0);
 
-    D_TESTS_EXPECT( (d_tests_nearest_f(neg, n, den, f)) &&
-                    (d_tests_nearest_dbl(neg, n, den, d)) &&
-                    (d_tests_nearest_ldbl(neg, n, den, ld)) &&
+    D_TESTS_EXPECT( (d_tests_nearest_f(neg, n, den, f))      &&
+                    (d_tests_nearest_dbl(neg, n, den, d))    &&
+                    (d_tests_nearest_ldbl(neg, n, den, ld))  &&
                     (d_tests_directions_ok(d_tests_magnitude(_x.num),
                                            (dj_math_umax)_x.den)),
                     "to_f, to_d, to_ld", _x, _x);
@@ -799,9 +799,9 @@ d_tests_check_known_ratio(
     d_tests_check_wide_to_ld(true, _n, _d);
 
     // both terms within a word, and below MAX
-    if ( (_n.hi == 0u) &&
-         (_d.hi == 0u) &&
-         (_n.lo <= most) &&
+    if ( (_n.hi == 0u)    &&
+         (_d.hi == 0u)    &&
+         (_n.lo <= most)  &&
          (_d.lo <= most) )
     {
         const dj_math_umax g = d_tests_gcd(_n.lo, _d.lo);
@@ -948,52 +948,52 @@ d_tests_known(void)
     struct dj_rational out = d_tests_marker();
 
     // from_int: n/1, at the ends too
-    D_TESTS_EXPECT( (most.num == D_TESTS_MOST) &&
-                    (most.den == 1) &&
-                    (least.num == D_TESTS_LEAST) &&
+    D_TESTS_EXPECT( (most.num == D_TESTS_MOST)    &&
+                    (most.den == 1)               &&
+                    (least.num == D_TESTS_LEAST)  &&
                     (least.den == 1),
                     "from_int", most, least);
 
     // 1/3 + 1/6 = 1/2
-    D_TESTS_EXPECT( (d_rational_add(&out, third, sixth) == D_RATIONAL_OK) &&
-                    (out.num == 1) &&
+    D_TESTS_EXPECT( (d_rational_add(&out, third, sixth) == D_RATIONAL_OK)  &&
+                    (out.num == 1)                                         &&
                     (out.den == 2),
                     "1/3 + 1/6 is 1/2", third, sixth);
 
     // MAX/6 + MAX/6 = MAX/3: the cross term, 2 MAX, passes dj_math_imax
-    D_TESTS_EXPECT( (d_rational_add(&out, most_6, most_6) == D_RATIONAL_OK) &&
-                    (out.num == D_TESTS_MOST) &&
+    D_TESTS_EXPECT( (d_rational_add(&out, most_6, most_6) == D_RATIONAL_OK)  &&
+                    (out.num == D_TESTS_MOST)                                &&
                     (out.den == 3),
                     "MAX/6 + MAX/6 is MAX/3", most_6, most_6);
 
     // MAX/3 + MAX/6 = MAX/2: the cross term, 3 MAX, passes a word
-    D_TESTS_EXPECT( (d_rational_add(&out, most_3, most_6) == D_RATIONAL_OK) &&
-                    (out.num == D_TESTS_MOST) &&
+    D_TESTS_EXPECT( (d_rational_add(&out, most_3, most_6) == D_RATIONAL_OK)  &&
+                    (out.num == D_TESTS_MOST)                                &&
                     (out.den == 2),
                     "MAX/3 + MAX/6 is MAX/2", most_3, most_6);
 
     // the destination one of the operands: 1/3 + 1/3 into the first
     out = third;
-    D_TESTS_EXPECT( (d_rational_add(&out, out, out) == D_RATIONAL_OK) &&
-                    (out.num == 2) &&
+    D_TESTS_EXPECT( (d_rational_add(&out, out, out) == D_RATIONAL_OK)  &&
+                    (out.num == 2)                                     &&
                     (out.den == 3),
                     "1/3 + 1/3 into an operand", third, third);
 
     // -MIN, |MIN| and 1/MIN do not fit, and store nothing
     out = d_tests_marker();
-    D_TESTS_EXPECT( (d_rational_neg(&out, least) == D_RATIONAL_OVERFLOW) &&
-                    (d_rational_abs(&out, least) == D_RATIONAL_OVERFLOW) &&
-                    (d_rational_inv(&out, least) == D_RATIONAL_OVERFLOW) &&
+    D_TESTS_EXPECT( (d_rational_neg(&out, least) == D_RATIONAL_OVERFLOW)  &&
+                    (d_rational_abs(&out, least) == D_RATIONAL_OVERFLOW)  &&
+                    (d_rational_inv(&out, least) == D_RATIONAL_OVERFLOW)  &&
                     (d_tests_untouched(out)),
                     "-MIN, |MIN| and 1/MIN overflow", least, least);
 
     // MIN / -1 does not fit; MIN / -2 is 2^(w - 2)
     D_TESTS_EXPECT( (d_rational_make(&out, D_TESTS_LEAST, -1) ==
-                     D_RATIONAL_OVERFLOW) &&
-                    (d_tests_untouched(out)) &&
+                     D_RATIONAL_OVERFLOW)                &&
+                    (d_tests_untouched(out))             &&
                     (d_rational_make(&out, D_TESTS_LEAST, -2) ==
-                     D_RATIONAL_OK) &&
-                    (out.num == (D_TESTS_MOST / 2) + 1) &&
+                     D_RATIONAL_OK)                      &&
+                    (out.num == (D_TESTS_MOST / 2) + 1)  &&
                     (out.den == 1),
                     "MIN / -1 overflows; MIN / -2 is 2^(w-2)", least, least);
 
@@ -1263,14 +1263,14 @@ d_tests_constant_evaluation(void)
     const struct dj_rational sum  = d_tests_constexpr_sum();
     const struct dj_rational wide = d_tests_constexpr_wide();
 
-    D_TESTS_EXPECT( (sum.num == 1) &&
-                    (sum.den == 2) &&
-                    (wide.num == D_TESTS_MOST) &&
-                    (wide.den == 2) &&
-                    (d_tests_constexpr_order() == -1) &&
-                    (d_tests_constexpr_overflow() == D_RATIONAL_OVERFLOW) &&
-                    (d_tests_constexpr_third_f() == 0.333333343f) &&
-                    (d_tests_constexpr_third_d() == 0.33333333333333331) &&
+    D_TESTS_EXPECT( (sum.num == 1)                                         &&
+                    (sum.den == 2)                                         &&
+                    (wide.num == D_TESTS_MOST)                             &&
+                    (wide.den == 2)                                        &&
+                    (d_tests_constexpr_order() == -1)                      &&
+                    (d_tests_constexpr_overflow() == D_RATIONAL_OVERFLOW)  &&
+                    (d_tests_constexpr_third_f() == 0.333333343f)          &&
+                    (d_tests_constexpr_third_d() == 0.33333333333333331)   &&
                     (d_tests_constexpr_wide_ld() == -0.75L),
                     "the constant expressions, at run time", sum, wide);
 

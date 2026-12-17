@@ -197,7 +197,7 @@ TABLE OF CONTENTS
         // __cplusplus at 199711L unless /Zc:__cplusplus is given, and reports
         // the real version in _MSVC_LANG (clang-cl sets both), so the larger
         // of the two is taken. Every other compiler has no _MSVC_LANG.
-        #if ( (defined(_MSVC_LANG)) &&                                         \
+        #if ( defined(_MSVC_LANG) &&                                           \
               (_MSVC_LANG > __cplusplus) )
             #define D_INTERNAL_ENV_LANG_CPLUSPLUS _MSVC_LANG
         #else
@@ -324,8 +324,8 @@ TABLE OF CONTENTS
             //   constant: the C standard in use, as a string ("C11").
             #define D_ENV_LANG_C_STANDARD_NAME "C90"
         #endif
-    #elif ( (defined(_MSC_VER))     &&                                         \
-            (!defined(__cplusplus)) &&                                         \
+    #elif ( defined(_MSC_VER)      &&                                          \
+            !defined(__cplusplus)  &&                                          \
             (_MSC_VER >= 1900) )
         // 2.1.4
         // D_ENV_LANG_C_INFERRED
@@ -632,9 +632,9 @@ TABLE OF CONTENTS
 // spelling - see D_ENV_COMPILER_HAS_RESTRICT_EXTENSION in env_compiler.h.
 // Pre-define it to override the detection.
 #ifndef D_ENV_LANG_HAS_RESTRICT
-    #if ( (D_ENV_LANG_USING_CPP == 0)        &&                                \
-          (D_ENV_LANG_IS_C99_OR_HIGHER)      &&                                \
-          (!defined(D_ENV_LANG_C_INFERRED)) )
+    #if ( (D_ENV_LANG_USING_CPP == 0)    &&                                    \
+          (D_ENV_LANG_IS_C99_OR_HIGHER)  &&                                    \
+          !defined(D_ENV_LANG_C_INFERRED) )
         #define D_ENV_LANG_HAS_RESTRICT 1
     #else
         #define D_ENV_LANG_HAS_RESTRICT 0

@@ -396,10 +396,10 @@ d_tests_crypto_context_backends(
     d_crypto_fini(&crypto);
 
     result = D_TEST_CHECK_MSG(_suite, "builtin_all", builtin_all,
-                              "BUILTIN is djinterp's own throughout") &&
+                              "BUILTIN is djinterp's own throughout")       &&
              result;
     result = D_TEST_CHECK_MSG(_suite, "system_only", only_system,
-                              "SYSTEM never falls back to djinterp's own") &&
+                              "SYSTEM never falls back to djinterp's own")  &&
              result;
     result = D_TEST_CHECK_MSG(_suite, "auto_all", auto_all,
                               "AUTO serves every algorithm") && result;
@@ -474,10 +474,10 @@ d_tests_crypto_context_agreement(
             if (d_crypto_supports(all[c], D_CRYPTO_ALG_SHA512))
             {
                 agree = (d_crypto_hash(all[c], D_CRYPTO_ALG_SHA512, message,
-                                       size, got, 64) == 0) &&
-                        (memcmp(got, want[1], 64) == 0) &&
+                                       size, got, 64) == 0)          &&
+                        (memcmp(got, want[1], 64) == 0)              &&
                         (d_crypto_mac(all[c], D_CRYPTO_ALG_SHA512, seed, 32,
-                                      message, size, got, 64) == 0) &&
+                                      message, size, got, 64) == 0)  &&
                         (memcmp(got, want[2], 64) == 0) && agree;
             }
 
@@ -487,8 +487,8 @@ d_tests_crypto_context_agreement(
             {
                 agree = (d_crypto_sign(all[c], D_CRYPTO_ALG_ED25519, seed, 32,
                                        message, size, signature[c], 64,
-                                       NULL) == 0) &&
-                        (memcmp(signature[c], signature[0], 64) == 0) &&
+                                       NULL) == 0)                     &&
+                        (memcmp(signature[c], signature[0], 64) == 0)  &&
                         agree;
             }
         }
@@ -557,12 +557,12 @@ d_tests_crypto_context_custom(
     d_tests_crypto_provider(&provider, "mine");
     result = D_TEST_CHECK_MSG(_suite, "custom_added",
                               (d_crypto_add_provider(&crypto, &provider,
-                                                     &passed) == 0) &&
+                                                     &passed) == 0)    &&
                               (passed ==
-                               D_CRYPTO_ALG_BIT(D_CRYPTO_ALG_SHA256)) &&
+                               D_CRYPTO_ALG_BIT(D_CRYPTO_ALG_SHA256))  &&
                               (d_tests_crypto_served_by(&crypto,
                                                         D_CRYPTO_ALG_SHA256,
-                                                        "mine")) &&
+                                                        "mine"))       &&
                               (d_tests_crypto_served_by(&crypto,
                                                         D_CRYPTO_ALG_SHA512,
                                                         "builtin")),
@@ -574,8 +574,8 @@ d_tests_crypto_context_custom(
     result = D_TEST_CHECK_MSG(_suite, "custom_broken",
                               (d_crypto_add_provider(&crypto, &provider,
                                                      &passed) ==
-                               D_CRYPTO_STATUS_SELFTEST) &&
-                              (passed == 0) &&
+                               D_CRYPTO_STATUS_SELFTEST)  &&
+                              (passed == 0)               &&
                               (d_tests_crypto_served_by(&crypto,
                                                         D_CRYPTO_ALG_SHA256,
                                                         "mine")),
@@ -704,18 +704,18 @@ d_tests_crypto_context_states(
     result = D_TEST_CHECK_MSG(_suite, "hash_small_room",
                               (d_crypto_hash_begin(NULL, &hash,
                                                    D_CRYPTO_ALG_SHA512) ==
-                               0) &&
+                               0)                     &&
                               (d_crypto_hash_finish(&hash, digest, 63) ==
-                               D_CRYPTO_STATUS_SIZE) &&
+                               D_CRYPTO_STATUS_SIZE)  &&
                               (d_crypto_hash_finish(&hash, digest, 64) ==
                                D_CRYPTO_STATUS_STATE),
                               "too little room ends the hash") && result;
     result = D_TEST_CHECK_MSG(_suite, "hash_twice",
                               (d_crypto_hash_begin(NULL, &hash,
                                                    D_CRYPTO_ALG_SHA256) ==
-                               0) &&
+                               0)  &&
                               (d_crypto_hash_finish(&hash, digest, 64) ==
-                               0) &&
+                               0)  &&
                               (d_crypto_hash_update(&hash, "x", 1) ==
                                D_CRYPTO_STATUS_STATE),
                               "a finished hash is refused") && result;
@@ -730,9 +730,9 @@ d_tests_crypto_context_states(
     result = D_TEST_CHECK_MSG(_suite, "mac_aborted",
                               (d_crypto_mac_begin(NULL, &mac,
                                                   D_CRYPTO_ALG_SHA256, "k",
-                                                  1) == 0) &&
-                              (d_crypto_mac_update(&mac, "x", 1) == 0) &&
-                              ((void)d_crypto_mac_abort(&mac), true) &&
+                                                  1) == 0)              &&
+                              (d_crypto_mac_update(&mac, "x", 1) == 0)  &&
+                              ((void)d_crypto_mac_abort(&mac), true)    &&
                               (d_crypto_mac_finish(&mac, digest, 64) ==
                                D_CRYPTO_STATUS_STATE),
                               "an aborted MAC is refused") && result;
@@ -746,11 +746,11 @@ d_tests_crypto_context_states(
                               (d_crypto_sign(NULL, D_CRYPTO_ALG_ED25519, seed,
                                              31, "x", 1, digest, 64,
                                              NULL) ==
-                               D_CRYPTO_STATUS_SIZE) &&
+                               D_CRYPTO_STATUS_SIZE)  &&
                               (d_crypto_sign(NULL, D_CRYPTO_ALG_ED25519, seed,
                                              32, "x", 1, digest, 63,
                                              NULL) ==
-                               D_CRYPTO_STATUS_SIZE) &&
+                               D_CRYPTO_STATUS_SIZE)  &&
                               (d_crypto_keypair(NULL, D_CRYPTO_ALG_ED25519,
                                                 small, 16, digest, 64) ==
                                D_CRYPTO_STATUS_SIZE),
@@ -798,11 +798,11 @@ d_tests_crypto_env_probe(
     d_test_suite_describe(_suite, "the machine's tools, found and tested");
 
     result = D_TEST_CHECK_MSG(_suite, "probe",
-                              (d_crypto_env_probe(&report) == 0) &&
-                              (report.count == 5) &&
+                              (d_crypto_env_probe(&report) == 0)  &&
+                              (report.count == 5)                 &&
                               (strcmp(report.tools[0].name, "builtin") ==
-                               0) &&
-                              (report.tools[0].present == 1) &&
+                               0)                                 &&
+                              (report.tools[0].present == 1)      &&
                               (report.tools[0].passed ==
                                report.tools[0].offered),
                               "djinterp's own, first and passing") && result;
@@ -822,15 +822,15 @@ d_tests_crypto_env_probe(
     result = D_TEST_CHECK_MSG(_suite, "format",
                               (d_crypto_env_format(&report, text,
                                                    sizeof(text), &needed) ==
-                               0) &&
-                              (needed == strlen(text)) &&
+                               0)                       &&
+                              (needed == strlen(text))  &&
                               (strstr(text, "builtin") != NULL),
                               "the report is written") && result;
     result = D_TEST_CHECK_MSG(_suite, "format_small",
                               (d_crypto_env_format(&report, tiny,
                                                    sizeof(tiny), &needed2) ==
-                               D_CRYPTO_STATUS_SIZE) &&
-                              (needed2 == needed) &&
+                               D_CRYPTO_STATUS_SIZE)  &&
+                              (needed2 == needed)     &&
                               (strlen(tiny) == sizeof(tiny) - 1u),
                               "a small room is cut and says so") && result;
 

@@ -141,8 +141,8 @@ d_lex_dialect_validate(
     }
 
     // every table must be present, since the scanner never tests for one
-    if ( (!_dialect->keywords)  ||
-         (!_dialect->operators) ||
+    if ( (!_dialect->keywords)   ||
+         (!_dialect->operators)  ||
          (!_dialect->prefixes) )
     {
         return d_internal_reject(_out_reason,
@@ -199,9 +199,9 @@ d_lex_dialect_keyword(
 )
 {
     // parameter validation first
-    if ( (!_dialect)           ||
-         (!_dialect->keywords) ||
-         (!_text)              ||
+    if ( (!_dialect)            ||
+         (!_dialect->keywords)  ||
+         (!_text)               ||
          (_length == 0u) )
     {
         return D_TOKEN_IDENTIFIER;
@@ -249,9 +249,9 @@ d_lex_dialect_operator(
 )
 {
     // parameter validation first
-    if ( (!_dialect)            ||
-         (!_dialect->operators) ||
-         (!_text)               ||
+    if ( (!_dialect)             ||
+         (!_dialect->operators)  ||
+         (!_text)                ||
          (_length == 0u) )
     {
         return NULL;

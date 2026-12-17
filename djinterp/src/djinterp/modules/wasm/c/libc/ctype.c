@@ -164,9 +164,9 @@ isxdigit(
     int _c
 )
 {
-    return ( (isdigit(_c))   ||
+    return ( (isdigit(_c))    ||
              ( (_c >= 'a') &&
-               (_c <= 'f') ) ||
+               (_c <= 'f') )  ||
              ( (_c >= 'A') &&
                (_c <= 'F') ) );
 }
@@ -180,11 +180,11 @@ isspace(
     int _c
 )
 {
-    return (_c == ' ')  ||
-           (_c == '\t') ||
-           (_c == '\n') ||
-           (_c == '\v') ||
-           (_c == '\f') ||
+    return (_c == ' ')   ||
+           (_c == '\t')  ||
+           (_c == '\n')  ||
+           (_c == '\v')  ||
+           (_c == '\f')  ||
            (_c == '\r');
 }
 
@@ -197,7 +197,7 @@ ispunct(
     int _c
 )
 {
-    return ( (isprint(_c))  &&
-             (!isalnum(_c)) &&
+    return ( (isprint(_c))   &&
+             (!isalnum(_c))  &&
              (_c != ' ') );
 }

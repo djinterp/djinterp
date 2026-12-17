@@ -228,47 +228,47 @@ d_tests_bitwisedom_header(void)
     }
 
     // the files' paths, the word's suffix after the stem
-    held = ( (held)                                                      &&
+    held = ( (held)                                                       &&
              (d_internal_bitwisedom_path(base,
                                          "%s/%s%s",
                                          work,
                                          stem,
-                                         (word[0] == '\0') ? "" : "_w")) &&
+                                         (word[0] == '\0') ? "" : "_w"))  &&
              (d_internal_bitwisedom_path(log,
                                          "%s%s_%s",
                                          base,
                                          word,
-                                         level))                         &&
+                                         level))                          &&
              (d_internal_bitwisedom_path(base,
                                          "%s_%s%s",
                                          log,
                                          form,
-                                         ""))                            &&
+                                         ""))                             &&
              (d_internal_bitwisedom_path(header,
                                          "%s%s%s",
                                          base,
                                          (c) ? ".h" : ".hpp",
-                                         ""))                            &&
+                                         ""))                             &&
              (d_internal_bitwisedom_path(test,
                                          "%s%s%s",
                                          base,
                                          (c) ? ".c" : ".cpp",
-                                         ""))                            &&
+                                         ""))                             &&
              (d_internal_bitwisedom_path(object,
                                          "%s%s%s",
                                          (msvc) ? "/Fo" : "",
                                          base,
-                                         (msvc) ? ".obj" : ".o"))        &&
+                                         (msvc) ? ".obj" : ".o"))         &&
              (d_internal_bitwisedom_path(exe,
                                          "%s%s%s",
                                          (msvc) ? "/Fe" : "",
                                          base,
-                                         ".exe"))                        &&
+                                         ".exe"))                         &&
              (d_internal_bitwisedom_path(log,
                                          "%s%s%s",
                                          base,
                                          ".log",
-                                         ""))                            &&
+                                         ""))                             &&
              (d_internal_bitwisedom_work(work)) );
 
     // a path too long, or no work directory: the check fails
@@ -395,17 +395,17 @@ d_tests_bitwisedom_bitfield(void)
     // its paths, and the work directory
     if ( (d_path_basename(file,
                           name,
-                          sizeof(name)) == NULL) ||
+                          sizeof(name)) == NULL)  ||
          (!d_internal_bitwisedom_path(written,
                                       "%s/%s%s",
                                       work,
                                       name,
-                                      ""))       ||
+                                      ""))        ||
          (!d_internal_bitwisedom_path(log,
                                       "%s%s%s",
                                       written,
                                       ".log",
-                                      ""))       ||
+                                      ""))        ||
          (!d_internal_bitwisedom_work(work)) )
     {
         return d_test_suite_require(false,
@@ -479,22 +479,22 @@ d_tests_bitwisedom_platform(void)
                                       "%s/%s%s",
                                       work,
                                       example,
-                                      ".h"))                   ||
+                                      ".h"))                    ||
          (!d_internal_bitwisedom_path(object,
                                       (msvc) ? "/Fo%s/%s%s" : "%s/%s%s",
                                       work,
                                       example,
-                                      (msvc) ? ".obj" : ".o")) ||
+                                      (msvc) ? ".obj" : ".o"))  ||
          (!d_internal_bitwisedom_path(include,
                                       "%s%s%s",
                                       (msvc) ? "/I" : "-I",
                                       work,
-                                      ""))                     ||
+                                      ""))                      ||
          (!d_internal_bitwisedom_path(log,
                                       "%s/%s%s",
                                       work,
                                       example,
-                                      ".log"))                 ||
+                                      ".log"))                  ||
          (!d_internal_bitwisedom_work(work)) )
     {
         return false;

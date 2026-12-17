@@ -95,11 +95,11 @@ d_color_hsv_is_valid(
     struct dj_color_hsv _hsv
 )
 {
-    return ( (_hsv.h >= 0.0f)  &&
-             (_hsv.h < 360.0f) &&
-             (_hsv.s >= 0.0f)  &&
-             (_hsv.s <= 1.0f)  &&
-             (_hsv.v >= 0.0f)  &&
+    return ( (_hsv.h >= 0.0f)   &&
+             (_hsv.h < 360.0f)  &&
+             (_hsv.s >= 0.0f)   &&
+             (_hsv.s <= 1.0f)   &&
+             (_hsv.v >= 0.0f)   &&
              (_hsv.v <= 1.0f) );
 }
 

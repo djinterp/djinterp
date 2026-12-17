@@ -280,8 +280,8 @@ NS_INTERNAL
         DGraphDirection::value _direction
     ) D_NOEXCEPT
     {
-        return ( (_direction == DGraphDirection::out) ||
-                 (_direction == DGraphDirection::in) ||
+        return ( (_direction == DGraphDirection::out)  ||
+                 (_direction == DGraphDirection::in)   ||
                  (_direction == DGraphDirection::both) );
     }
 

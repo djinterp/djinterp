@@ -385,8 +385,8 @@ d_tests_test_sync_race_log_lengths(void)
                          3u) == 0);
     D_TEST_EXPECT(events[1].args == NULL);
     D_TEST_EXPECT(events[1].args_length == 0u);
-    D_TEST_EXPECT( (events[1].result != NULL) &&
-                   (events[1].result[0] == '\0') &&
+    D_TEST_EXPECT( (events[1].result != NULL)     &&
+                   (events[1].result[0] == '\0')  &&
                    (events[1].result_length == 0u) );
     D_TEST_EXPECT(events[2].op_name_length == 4u);
     D_TEST_EXPECT(events[2].result_length == 2u);

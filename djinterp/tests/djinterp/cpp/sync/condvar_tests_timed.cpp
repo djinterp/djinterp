@@ -162,8 +162,8 @@ bool tests_wait_for_with_a_predicate_returns_false_on_timeout()
 
     const long long elapsed = elapsed_ms(start);
 
-    return ( (!satisfied) &&
-             (elapsed >= static_cast<long long>(k_expired_floor_ms)) &&
+    return ( (!satisfied)                                             &&
+             (elapsed >= static_cast<long long>(k_expired_floor_ms))  &&
              (ch.pred_calls.load() >= 1) );
 }
 
@@ -249,9 +249,9 @@ bool tests_wait_for_with_a_zero_duration_times_out()
 
     const long long elapsed = elapsed_ms(start);
 
-    return ( (status == std::cv_status::timeout)                     &&
-             (!satisfied)                                            &&
-             (ch.pred_calls.load() >= 1)                        &&
+    return ( (status == std::cv_status::timeout)  &&
+             (!satisfied)                         &&
+             (ch.pred_calls.load() >= 1)          &&
              (elapsed < static_cast<long long>(k_immediate_ceiling_ms)) );
 }
 

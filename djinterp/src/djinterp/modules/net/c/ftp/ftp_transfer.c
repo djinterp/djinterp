@@ -53,8 +53,8 @@ d_internal_type_append_control(
     }
 
     // RFC 959 defines exactly three
-    if ( (_type->format != D_FTP_FORMAT_NON_PRINT) &&
-         (_type->format != D_FTP_FORMAT_TELNET)    &&
+    if ( (_type->format != D_FTP_FORMAT_NON_PRINT)  &&
+         (_type->format != D_FTP_FORMAT_TELNET)     &&
          (_type->format != D_FTP_FORMAT_CARRIAGE_CONTROL) )
     {
         return D_FTP_ERROR_INVALID_ARGUMENT;
@@ -151,12 +151,12 @@ d_internal_type_local(
     uint64_t size = 0u;
 
     // one space, then a byte size of 1 to 255
-    if ( (_text.length < 3u)                           ||
-         (_text.data[1] != ' ')                        ||
+    if ( (_text.length < 3u)                  ||
+         (_text.data[1] != ' ')               ||
          (!d_ftp_internal_parse_uint(_text.data + 2u,
                                      _text.length - 2u,
                                      255u,
-                                     &size))           ||
+                                     &size))  ||
          (size == 0u) )
     {
         return D_FTP_ERROR_MALFORMED;
@@ -405,9 +405,9 @@ d_ftp_ascii_to_network(
 )
 {
     // parameter validation
-    if ( (!_state)                         ||
-         (!_out_used)                      ||
-         (!d_ftp_internal_buffer_ok(_out)) ||
+    if ( (!_state)                          ||
+         (!_out_used)                       ||
+         (!d_ftp_internal_buffer_ok(_out))  ||
          ( (!_data) &&
            (_length > 0u) ) )
     {
@@ -501,9 +501,9 @@ d_ftp_ascii_from_network(
 )
 {
     // parameter validation
-    if ( (!_state)                         ||
-         (!_out_used)                      ||
-         (!d_ftp_internal_buffer_ok(_out)) ||
+    if ( (!_state)                          ||
+         (!_out_used)                       ||
+         (!d_ftp_internal_buffer_ok(_out))  ||
          ( (!_data) &&
            (_length > 0u) ) )
     {

@@ -676,8 +676,8 @@ d_git_repo_index_entry(
     size_t              _index
 )
 {
-    return ( (_repo) &&
-             (d_internal_index_read(_repo)) &&
+    return ( (_repo)                         &&
+             (d_internal_index_read(_repo))  &&
              (_index < _repo->entry_count) )
            ? &_repo->entries[_index]
            : NULL;
@@ -1118,8 +1118,8 @@ d_internal_rules_keep(
     rules->macros  = _source->macros;
 
     // the names kept, and the text read
-    if ( (!rules->name) ||
-         (!rules->base) ||
+    if ( (!rules->name)  ||
+         (!rules->base)  ||
          (!d_git_text_read(&rules->records,
                            (rules->text) ? rules->text : "",
                            length,
@@ -1181,8 +1181,8 @@ d_internal_user_file(
     if ( (set) &&
          (value) )
     {
-        return ( (value[0] == '~') &&
-                 (value[1] == '/') &&
+        return ( (value[0] == '~')  &&
+                 (value[1] == '/')  &&
                  (home) )
                ? d_git_path_join(home,
                                  &value[2])
@@ -1224,10 +1224,10 @@ d_internal_under_work_tree(
     const size_t length = (_repo->work_tree) ? strlen(_repo->work_tree) : 0u;
 
     // within the work tree, from its top
-    if ( (length > 0u) &&
+    if ( (length > 0u)           &&
          (strncmp(_path,
                   _repo->work_tree,
-                  length) == 0) &&
+                  length) == 0)  &&
          (_path[length] == '/') )
     {
         return d_git_path_join("",
@@ -1449,10 +1449,10 @@ d_internal_scope_directories(
             { name, where, (base.text) ? base.text : "", _kind, (at == 0u),
               from };
 
-        added = ( (name)                             &&
+        added = ( (name)                              &&
                   ( (where)                        ||
-                    (from == D_INTERNAL_FROM_TREE) ) &&
-                  (!base.failed)                     &&
+                    (from == D_INTERNAL_FROM_TREE) )  &&
+                  (!base.failed)                      &&
                   (d_internal_scope_add(_repo,
                                         _scopes,
                                         &source)) );
@@ -1487,8 +1487,8 @@ d_git_repo_ignored(
            sizeof(scopes));
 
     // a work tree, and a path
-    if ( (!_repo) ||
-         (!_repo->work_tree) ||
+    if ( (!_repo)             ||
+         (!_repo->work_tree)  ||
          (!_path) )
     {
         return false;
@@ -1510,9 +1510,9 @@ d_git_repo_ignored(
     struct dj_git_file_info info  = {0};
 
     dir = ( (dir)                                   ||
-            ( (where)                             &&
+            ( (where)                   &&
               (d_git_file_info(where,
-                               &info))            &&
+                               &info))  &&
               (info.kind == D_GIT_FILE_DIRECTORY) ) );
     free(where);
 
@@ -1522,15 +1522,15 @@ d_git_repo_ignored(
     char* const info_dir = d_git_path_join(_repo->common_dir,
                                            "info/exclude");
     const bool  scoped   =
-        ( (info_dir) &&
+        ( (info_dir)                                  &&
           (d_internal_scope_file(_repo,
                                  &scopes,
                                  exclude,
-                                 D_GIT_TEXT_IGNORE)) &&
+                                 D_GIT_TEXT_IGNORE))  &&
           (d_internal_scope_file(_repo,
                                  &scopes,
                                  info_dir,
-                                 D_GIT_TEXT_IGNORE)) &&
+                                 D_GIT_TEXT_IGNORE))  &&
           (d_internal_scope_directories(_repo,
                                         &scopes,
                                         _path,
@@ -1681,24 +1681,24 @@ d_internal_attribute_scopes(
                                                         "info/attributes");
     const enum dj_git_text_kind kind  = D_GIT_TEXT_ATTRIBUTES;
     const bool                  added =
-        ( (info) &&
-          (d_internal_attribute_source(_repo)) &&
+        ( (info)                                    &&
+          (d_internal_attribute_source(_repo))      &&
           ( (skip) ||
             (d_internal_scope_file(_repo,
                                    _scopes,
                                    "/etc/gitattributes",
-                                   kind)) ) &&
+                                   kind)) )         &&
           (d_internal_scope_file(_repo,
                                  _scopes,
                                  user,
-                                 kind)) &&
+                                 kind))             &&
           ( ( (!_repo->work_tree) &&
               (!_repo->attr_from_tree) ) ||
             (d_internal_scope_directories(_repo,
                                           _scopes,
                                           _path,
                                           _length,
-                                          kind)) ) &&
+                                          kind)) )  &&
           (d_internal_scope_file(_repo,
                                  _scopes,
                                  info,
@@ -1846,10 +1846,10 @@ d_internal_gather(
             ++_out->lonelf;
         }
         else if ( (c == 127u)    ||
-                  ( (c < 32u)   &&
-                    (c != '\b') &&
-                    (c != '\t') &&
-                    (c != 27u)  &&
+                  ( (c < 32u)    &&
+                    (c != '\b')  &&
+                    (c != '\t')  &&
+                    (c != 27u)   &&
                     (c != 12u) ) )
         {
             _out->nul += (c == 0u) ? 1u : 0u;
@@ -1884,8 +1884,8 @@ d_internal_is_binary(
     const struct dj_internal_stats* _stats
 )
 {
-    return ( (_stats->lonecr > 0u) ||
-             (_stats->nul > 0u) ||
+    return ( (_stats->lonecr > 0u)  ||
+             (_stats->nul > 0u)     ||
              ((_stats->printable >> 7) < _stats->nonprintable) );
 }
 
@@ -1994,17 +1994,17 @@ d_internal_autocrlf(
                                                 &set);
 
     // input, or a boolean
-    if ( (set) &&
-         (value) &&
+    if ( (set)    &&
+         (value)  &&
          (strcmp(value,
                  "input") == 0) )
     {
         return -1;
     }
 
-    return ( (set)                    &&
+    return ( (set)                     &&
              (d_git_text_bool(value,
-                              &flag)) &&
+                              &flag))  &&
              (flag) ) ? 1 : 0;
 }
 
@@ -2077,9 +2077,9 @@ d_internal_crlf_action(
                                                         "core.eol",
                                                         &set);
         const bool        to_crlf   = ( (auto_crlf > 0)           ||
-                                        ( (auto_crlf == 0)      &&
-                                          (set)                 &&
-                                          (eol_value)           &&
+                                        ( (auto_crlf == 0)  &&
+                                          (set)             &&
+                                          (eol_value)       &&
                                           (strcmp(eol_value,
                                                   "crlf") == 0) ) );
 
@@ -2184,8 +2184,8 @@ d_internal_crlf_to_git(
                       *_size,
                       &stats);
 
-    const bool automatic = ( (_action == D_INTERNAL_CRLF_AUTO) ||
-                             (_action == D_INTERNAL_CRLF_AUTO_INPUT) ||
+    const bool automatic = ( (_action == D_INTERNAL_CRLF_AUTO)        ||
+                             (_action == D_INTERNAL_CRLF_AUTO_INPUT)  ||
                              (_action == D_INTERNAL_CRLF_AUTO_CRLF) );
 
     // nothing to change, or an automatic change git does not make
@@ -2247,8 +2247,8 @@ d_internal_ident_to_git(
         ++from;
 
         // a `$` that begins an $Id: ...$
-        if ( (c != '$') ||
-             ((from + 3u) >= *_size) ||
+        if ( (c != '$')               ||
+             ((from + 3u) >= *_size)  ||
              (memcmp(&_data[from],
                      "Id:",
                      3u) != 0) )
@@ -2893,9 +2893,9 @@ d_internal_leading_link(
         (void)d_git_buffer_add(&leading,
                                _path,
                                (size_t)(slash - _path));
-        link = ( (!leading.failed) &&
+        link = ( (!leading.failed)         &&
                  (d_git_file_info(leading.text,
-                                  &info)) &&
+                                  &info))  &&
                  (info.kind != D_GIT_FILE_DIRECTORY) );
     }
 
@@ -2943,8 +2943,8 @@ d_internal_stat_compare(
     const char* const check   = d_git_repo_config(_repo,
                                                   "core.checkstat",
                                                   &set);
-    const bool        minimal = ( (set)                    &&
-                                  (check)                  &&
+    const bool        minimal = ( (set)    &&
+                                  (check)  &&
                                   (strcmp(check,
                                           "minimal") == 0) );
     const bool        ctime   = d_git_repo_flag(_repo,
@@ -2964,13 +2964,13 @@ d_internal_stat_compare(
                            0u,
                            &empty);
 
-    const bool same    = ( (_entry->mtime == _info->mtime)     &&
+    const bool same    = ( (_entry->mtime == _info->mtime)      &&
+                           ( (minimal)  ||
+                             (!ctime)   ||
+                             (_entry->ctime == _info->ctime) )  &&
                            ( (minimal)                       ||
-                             (!ctime)                        ||
-                             (_entry->ctime == _info->ctime) ) &&
-                           ( (minimal)                       ||
-                             ( (_entry->ino == _info->ino) &&
-                               (_entry->uid == _info->uid) &&
+                             ( (_entry->ino == _info->ino)  &&
+                               (_entry->uid == _info->uid)  &&
                                (_entry->gid == _info->gid) ) ) );
     const bool racy    = ( (_repo->index_mtime != 0u)            &&
                            (_repo->index_mtime <= _entry->mtime) );
@@ -2979,8 +2979,8 @@ d_internal_stat_compare(
                                                  &_entry->oid,
                                                  &empty)) );
 
-    return ( (same)     &&
-             (!racy)    &&
+    return ( (same)   &&
+             (!racy)  &&
              (!smudged) ) ? D_INTERNAL_STAT_SAME
                                                : D_INTERNAL_STAT_CHECK;
 }
@@ -3121,13 +3121,13 @@ d_internal_module_ignore(
         const size_t                          size  = strlen(key);
 
         // submodule.<name>.path, of this path
-        if ( (size > 15u) &&
+        if ( (size > 15u)            &&
              (strncmp(key,
                       "submodule.",
-                      10u) == 0) &&
+                      10u) == 0)     &&
              (strcmp(&key[size - 5u],
-                     ".path") == 0) &&
-             (value) &&
+                     ".path") == 0)  &&
+             (value)                 &&
              (strcmp(value,
                      _path) == 0) )
         {
@@ -3220,8 +3220,8 @@ d_internal_gitmodules_ignore(
            sizeof(object));
 
     // none in the work tree: the index's
-    if ( (!text) &&
-         (at != D_GIT_REPO_NONE) &&
+    if ( (!text)                  &&
+         (at != D_GIT_REPO_NONE)  &&
          (d_git_repo_read(_repo,
                           &_repo->entries[at].oid,
                           &object)) )
@@ -3391,9 +3391,9 @@ d_internal_against_work(
     const uint32_t          type  = _entry->mode & D_INTERNAL_TYPE_MASK;
 
     // not there, or under a link
-    if ( (!where) ||
+    if ( (!where)                   ||
          (!d_git_file_info(where,
-                           &info)) ||
+                           &info))  ||
          (d_internal_leading_link(_repo,
                                   _entry->path)) )
     {
@@ -3421,18 +3421,18 @@ d_internal_against_work(
     }
     else if ( ( (type == D_INTERNAL_REGULAR) &&
                 (info.kind != D_GIT_FILE_REGULAR) ) ||
-              ( (type == D_INTERNAL_SYMLINK) &&
-                (info.kind != D_GIT_FILE_LINK) &&
+              ( (type == D_INTERNAL_SYMLINK)    &&
+                (info.kind != D_GIT_FILE_LINK)  &&
                 (d_git_repo_flag(_repo,
                                  "core.symlinks",
                                  true)) ) )
     {
         work = 'T';
     }
-    else if ( (type == D_INTERNAL_REGULAR) &&
+    else if ( (type == D_INTERNAL_REGULAR)  &&
               (d_git_repo_flag(_repo,
                                "core.filemode",
-                               true)) &&
+                               true))       &&
               (info.executable != ((_entry->mode & 0100u) != 0u)) )
     {
         work = 'M';
@@ -3499,8 +3499,8 @@ d_internal_tracked_under(
                                                     0u,
                                                     &found);
 
-        found = ( (at < _repo->entry_count) &&
-                  (_repo->entries[at].path_length >= prefix.length) &&
+        found = ( (at < _repo->entry_count)                          &&
+                  (_repo->entries[at].path_length >= prefix.length)  &&
                   (memcmp(_repo->entries[at].path,
                           prefix.text,
                           prefix.length) == 0) );
@@ -3535,8 +3535,8 @@ d_internal_tracked_at(
                                                    &found);
 
     return ( (found) ||
-             ( (at < _repo->entry_count) &&
-               (_repo->entries[at].path_length == _length) &&
+             ( (at < _repo->entry_count)                    &&
+               (_repo->entries[at].path_length == _length)  &&
                (memcmp(_repo->entries[at].path,
                        _path,
                        _length) == 0) ) );
@@ -3793,8 +3793,8 @@ d_internal_name_of(
                                     '/');
     }
 
-    _out->ignored = ( (!_out->tracked) &&
-                      (!_out->tracked_under) &&
+    _out->ignored = ( (!_out->tracked)        &&
+                      (!_out->tracked_under)  &&
                       (d_internal_is_ignored(_repo,
                                              _out->shown.text)) );
 
@@ -4102,8 +4102,8 @@ d_internal_scan_collapsed(
 
     // each name, until enough is known
     for (size_t at = 0u;
-         ( (went)             &&
-           (at < count)       &&
+         ( (went)        &&
+           (at < count)  &&
            ( (_walk->options->ignored) ||
              (!*_out_found) ) );
          ++at)
@@ -4215,8 +4215,8 @@ d_internal_untracked_dir(
                    (d_internal_status_append(_walk->ignored,
                                              &inner)) ) );
     }
-    else if ( (went) &&
-              (inner.count > 0u) &&
+    else if ( (went)              &&
+              (inner.count > 0u)  &&
               (_walk->options->ignored) )
     {
         went = d_internal_status_add(_walk->ignored,
@@ -4275,11 +4275,11 @@ d_internal_walk_tracked(
 
         // .git, or a name gone, or tracked
         if ( (strcmp(names[at],
-                     ".git") == 0) ||
+                     ".git") == 0)         ||
              (!d_internal_name_of(_walk->repo,
                                   _directory,
                                   names[at],
-                                  &name)) ||
+                                  &name))  ||
              (name.tracked) )
         {
             d_git_buffer_free(&name.shown);
@@ -4452,8 +4452,8 @@ d_git_repo_status(
            sizeof(ignored));
 
     // a work tree, its index, and HEAD's files
-    if ( (!_repo) ||
-         (!_options) ||
+    if ( (!_repo)     ||
+         (!_options)  ||
          (!_repo->work_tree) )
     {
         return (_repo) ? d_git_repo_fail(_repo,
@@ -4481,9 +4481,9 @@ d_git_repo_status(
                                              "")) ) );
 
     d_internal_tree_files_free(&head);
-    went = ( (went) &&
+    went = ( (went)                                  &&
              (d_internal_status_append(_out,
-                                       &untracked)) &&
+                                       &untracked))  &&
              (d_internal_status_append(_out,
                                        &ignored)) );
     d_git_status_release(&untracked);

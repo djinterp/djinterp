@@ -124,9 +124,9 @@ d_tests_buffer_common_reverse(
 
         {
             int* arr = (int*)elements;
-            bool correct = ( (arr[0] == 40) &&
-                             (arr[1] == 30) &&
-                             (arr[2] == 20) &&
+            bool correct = ( (arr[0] == 40)  &&
+                             (arr[1] == 30)  &&
+                             (arr[2] == 20)  &&
                              (arr[3] == 10) );
 
             result &= D_TEST_CHECK_MSG(_suite,
@@ -166,10 +166,10 @@ d_tests_buffer_common_reverse(
 
         {
             int* arr = (int*)elements;
-            bool correct = ( (arr[0] == 5) &&
-                             (arr[1] == 4) &&
-                             (arr[2] == 3) &&
-                             (arr[3] == 2) &&
+            bool correct = ( (arr[0] == 5)  &&
+                             (arr[1] == 4)  &&
+                             (arr[2] == 3)  &&
+                             (arr[3] == 2)  &&
                              (arr[4] == 1) );
 
             result &= D_TEST_CHECK_MSG(_suite,
@@ -275,10 +275,10 @@ d_internal_tests_buffer_common_sort_part1(
 
         {
             int* arr = (int*)elements;
-            bool correct = ( (arr[0] == 10) &&
-                             (arr[1] == 20) &&
-                             (arr[2] == 30) &&
-                             (arr[3] == 40) &&
+            bool correct = ( (arr[0] == 10)  &&
+                             (arr[1] == 20)  &&
+                             (arr[2] == 30)  &&
+                             (arr[3] == 40)  &&
                              (arr[4] == 50) );
 
             result &= D_TEST_CHECK_MSG(
@@ -344,9 +344,9 @@ d_internal_tests_buffer_common_sort_part2(
 
         {
             int* arr = (int*)elements;
-            bool correct = ( (arr[0] == 1) &&
-                             (arr[1] == 2) &&
-                             (arr[2] == 3) &&
+            bool correct = ( (arr[0] == 1)  &&
+                             (arr[1] == 2)  &&
+                             (arr[2] == 3)  &&
                              (arr[3] == 4) );
 
             result &= D_TEST_CHECK_MSG(

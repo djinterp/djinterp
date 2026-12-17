@@ -238,8 +238,8 @@ d_internal_class_add_named(
 )
 {
     // parameter validation first
-    if ( (!_bitmap) ||
-         (!_name)   ||
+    if ( (!_bitmap)  ||
+         (!_name)    ||
          (_length == 0) )
     {
         return false;
@@ -573,8 +573,8 @@ d_internal_parse_bracket_sub(
                    : -1;
 
     // only ':', '.' and '=' introduce a bracketed sub-expression
-    if ( (kind != ':') &&
-         (kind != '.') &&
+    if ( (kind != ':')  &&
+         (kind != '.')  &&
          (kind != '=') )
     {
         return 0;
@@ -656,8 +656,8 @@ d_internal_parse_bracket_member(
     const int follow = d_internal_peek(_parser);
 
     // a hyphen that is not last introduces a range
-    if ( (follow == '-')                                 &&
-         (_parser->position + 1 < _parser->length)        &&
+    if ( (follow == '-')                            &&
+         (_parser->position + 1 < _parser->length)  &&
          (_parser->pattern[_parser->position + 1] != ']') )
     {
         _parser->position++;  // consume '-'
@@ -1208,8 +1208,8 @@ d_internal_parse_concat(
         const int current = d_internal_peek(_parser);
 
         // stop at end of pattern or at either terminator
-        if ( (current < 0)    ||
-             (current == '|') ||
+        if ( (current < 0)     ||
+             (current == '|')  ||
              (current == ')') )
         {
             break;
@@ -1432,8 +1432,8 @@ d_internal_compile_star(
                                       D_INTERNAL_OP_MARK);
 
     // propagate a buffer-growth failure
-    if ( (reset < 0) ||
-         (split < 0) ||
+    if ( (reset < 0)  ||
+         (split < 0)  ||
          (mark < 0) )
     {
         return false;
@@ -2149,8 +2149,8 @@ d_internal_run_accept(
         const size_t start = _list->starts[index];
 
         // keep the leftmost start, and the longest extent within it
-        if ( (!*_found)                   ||
-             (start < *_best_start)       ||
+        if ( (!*_found)              ||
+             (start < *_best_start)  ||
              ( (start == *_best_start)  &&
                (_position > *_best_end) ) )
         {
@@ -2869,11 +2869,11 @@ d_internal_scratch_new(
                                    sizeof(*_regex->seen));
     _regex->stack         = malloc(stack_bytes);
 
-    return ( (_regex->list_a.pc)     &&
-             (_regex->list_a.starts) &&
-             (_regex->list_b.pc)     &&
-             (_regex->list_b.starts) &&
-             (_regex->seen)          &&
+    return ( (_regex->list_a.pc)      &&
+             (_regex->list_a.starts)  &&
+             (_regex->list_b.pc)      &&
+             (_regex->list_b.starts)  &&
+             (_regex->seen)           &&
              (_regex->stack) );
 }
 
@@ -3128,9 +3128,9 @@ d_regex_search(
 )
 {
     // parameter validation first
-    if ( (!_regex)         ||
+    if ( (!_regex)          ||
          ( (!_text)      &&
-           (_length > 0) ) ||
+           (_length > 0) )  ||
          (_from > _length) )
     {
         return false;
@@ -3172,9 +3172,9 @@ d_regex_match_at(
 )
 {
     // parameter validation first
-    if ( (!_regex)         ||
+    if ( (!_regex)          ||
          ( (!_text)      &&
-           (_length > 0) ) ||
+           (_length > 0) )  ||
          (_at > _length) )
     {
         return false;
@@ -3296,34 +3296,34 @@ d_internal_capture_state_new(
     // entries a stack, and the bytes of each: all checked before any is used
     if ( (d_ckd_add(&pairs,
                     _regex->group_count,
-                    1u))                              ||
+                    1u))                      ||
          (d_ckd_mul(&pairs,
                     pairs,
-                    2u))                              ||
+                    2u))                      ||
          (d_ckd_mul(&loop_marks,
                     _regex->loop_count,
-                    2u))                              ||
+                    2u))                      ||
          (d_ckd_add(&marks,
                     pairs,
-                    loop_marks))                      ||
+                    loop_marks))              ||
          (d_ckd_add(&steps,
                     _regex->program_count,
-                    _extent))                         ||
+                    _extent))                 ||
          (d_ckd_add(&steps,
                     steps,
-                    8u))                              ||
+                    8u))                      ||
          (d_ckd_mul(&capacity,
                     steps,
-                    8u))                              ||
+                    8u))                      ||
          (d_ckd_mul(&mark_bytes,
                     marks,
-                    sizeof(*_state->marks)))          ||
+                    sizeof(*_state->marks)))  ||
          (d_ckd_mul(&best_bytes,
                     pairs,
-                    sizeof(*_state->best)))           ||
+                    sizeof(*_state->best)))   ||
          (d_ckd_mul(&undo_bytes,
                     capacity,
-                    sizeof(*_state->undo)))           ||
+                    sizeof(*_state->undo)))   ||
          (d_ckd_mul(&choice_bytes,
                     capacity,
                     sizeof(*_state->choice))) )
@@ -3387,11 +3387,11 @@ d_regex_search_groups(
 )
 {
     // parameter validation first
-    if ( (!_regex)         ||
+    if ( (!_regex)          ||
          ( (!_text)      &&
-           (_length > 0) ) ||
-         (!_out_groups)    ||
-         (_count == 0)     ||
+           (_length > 0) )  ||
+         (!_out_groups)     ||
+         (_count == 0)      ||
          (_from > _length) )
     {
         return D_REGEX_ERR_SYNTAX;

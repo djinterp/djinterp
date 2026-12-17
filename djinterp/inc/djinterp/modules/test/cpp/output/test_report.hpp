@@ -1463,17 +1463,17 @@ NS_INTERNAL
         for (std::size_t i = 0; i < _raw.size(); ++i)
         {
             const char c       = _raw[i];
-            const bool hostile = ( (c == '/')  ||
-                                   (c == '\\') ||
-                                   (c == ':')  ||
-                                   (c == '*')  ||
-                                   (c == '?')  ||
-                                   (c == '"')  ||
-                                   (c == '<')  ||
-                                   (c == '>')  ||
-                                   (c == '|')  ||
-                                   (c == ' ')  ||
-                                   (c == '\t') ||
+            const bool hostile = ( (c == '/')   ||
+                                   (c == '\\')  ||
+                                   (c == ':')   ||
+                                   (c == '*')   ||
+                                   (c == '?')   ||
+                                   (c == '"')   ||
+                                   (c == '<')   ||
+                                   (c == '>')   ||
+                                   (c == '|')   ||
+                                   (c == ' ')   ||
+                                   (c == '\t')  ||
                                    (static_cast<unsigned char>(c) < 0x20) );
 
             out.push_back(hostile ? '_' : c);

@@ -503,8 +503,8 @@ public:
      */
     bool all_passed() const
     {
-        return ( (count_by_status(DTestStatus::failed)  == 0) &&
-                 (count_by_status(DTestStatus::pending) == 0) &&
+        return ( (count_by_status(DTestStatus::failed)  == 0)  &&
+                 (count_by_status(DTestStatus::pending) == 0)  &&
                  (count_by_status(DTestStatus::error)   == 0) );
     }
 

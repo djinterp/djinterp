@@ -370,25 +370,25 @@ d_internal_doc_bundle_container(
                                         sizeof(*bodies));
     entries = (struct dj_archive_entry*)calloc(n,
                                                sizeof(*entries));
-    ok      = ( (names != NULL) &&
-                (bodies != NULL) &&
-                (entries != NULL) &&
+    ok      = ( (names != NULL)                                    &&
+                (bodies != NULL)                                   &&
+                (entries != NULL)                                  &&
                 (d_internal_doc_bundle_entries(_bundle,
                                                _config,
                                                names,
                                                bodies,
-                                               entries)) &&
+                                               entries))           &&
                 (d_internal_doc_bundle_archive(_config,
                                                entries,
                                                n,
-                                               &blob)) &&
+                                               &blob))             &&
                 (d_internal_doc_bundle_put(
                     &name,
                     (_config->archive_name != NULL) ? _config->archive_name
-                                                    : "archive")) &&
+                                                    : "archive"))  &&
                 (d_internal_doc_bundle_put(
                     &name,
-                    d_format_suffix(_config->format))) &&
+                    d_format_suffix(_config->format)))             &&
                 (d_output_sink_write(_sink,
                                      (name.text != NULL) ? name.text : "",
                                      blob.text,

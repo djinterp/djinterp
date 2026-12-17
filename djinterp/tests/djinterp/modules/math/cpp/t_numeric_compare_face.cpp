@@ -218,8 +218,8 @@ namespace
                         (dm::equal(dm::numeric_text(c_text, 2u), "12")),
                         "a pointer and a length, short of the NUL", c_text,
                         "12" );
-        D_TESTS_EXPECT( (dm::numeric_text(text).data() == text.data()) &&
-                        (dm::numeric_text(text).size() == 6u) &&
+        D_TESTS_EXPECT( (dm::numeric_text(text).data() == text.data())  &&
+                        (dm::numeric_text(text).size() == 6u)           &&
                         (dm::equal(text, "-55")),
                         "a std::string", text.c_str(), "-55" );
         D_TESTS_EXPECT( (dm::numeric_text(none).size() == 0u) &&
@@ -271,16 +271,16 @@ namespace
         {
             const dm::integer_value x((dm::numeric_text(rows[i].text)));
 
-            D_TESTS_EXPECT( (x.to_string() == rows[i].digits) &&
-                            (x.digits() == std::strlen(rows[i].digits)) &&
+            D_TESTS_EXPECT( (x.to_string() == rows[i].digits)            &&
+                            (x.digits() == std::strlen(rows[i].digits))  &&
                             (x.is_zero() ==
                              (std::string(rows[i].digits) == "0")),
                             "integer_value from text", rows[i].text,
                             rows[i].digits );
         }
 
-        D_TESTS_EXPECT( (dm::integer_value().is_zero()) &&
-                        (dm::integer_value().to_string() == "0") &&
+        D_TESTS_EXPECT( (dm::integer_value().is_zero())           &&
+                        (dm::integer_value().to_string() == "0")  &&
                         (dm::integer_value().digits() == 1u),
                         "integer_value(): 0", "", "" );
         D_TESTS_EXPECT( (dm::integer_value(most).to_string() ==
@@ -331,12 +331,12 @@ namespace
                             tb.c_str() );
             D_TESTS_EXPECT( (x * y).to_string() == d_tests_text_of(a * b),
                             "a product", ta.c_str(), tb.c_str() );
-            D_TESTS_EXPECT( (x.compare(y) == want)      &&
-                            ((x < y) == (a < b))        &&
-                            ((x > y) == (a > b))        &&
-                            ((x == y) == (a == b))      &&
-                            ((x != y) == (a != b))      &&
-                            ((x <= y) == (a <= b))      &&
+            D_TESTS_EXPECT( (x.compare(y) == want)  &&
+                            ((x < y) == (a < b))    &&
+                            ((x > y) == (a > b))    &&
+                            ((x == y) == (a == b))  &&
+                            ((x != y) == (a != b))  &&
+                            ((x <= y) == (a <= b))  &&
                             ((x >= y) == (a >= b)),
                             "the comparisons", ta.c_str(), tb.c_str() );
         }
@@ -375,15 +375,15 @@ namespace
             D_TESTS_EXPECT( (a.to_string() == ta) &&
                             (a.digits() == ta.size()),
                             "digits read and written back", ta.c_str(), "" );
-            D_TESTS_EXPECT( (((a + b) - b) == a) &&
-                            ((a + b) == (b + a)) &&
-                            ((a - (a + b)).is_zero()) &&
+            D_TESTS_EXPECT( (((a + b) - b) == a)       &&
+                            ((a + b) == (b + a))       &&
+                            ((a - (a + b)).is_zero())  &&
                             ((a - a).is_zero()),
                             "sums and differences", ta.c_str(), tb.c_str() );
-            D_TESTS_EXPECT( ((a * b) == (b * a)) &&
-                            (((a * b) * c) == (a * (b * c))) &&
-                            (((a + b) * c) == ((a * c) + (b * c))) &&
-                            ((a * one) == a) &&
+            D_TESTS_EXPECT( ((a * b) == (b * a))                    &&
+                            (((a * b) * c) == (a * (b * c)))        &&
+                            (((a + b) * c) == ((a * c) + (b * c)))  &&
+                            ((a * one) == a)                        &&
                             ((a * dm::integer_value()).is_zero()),
                             "products", ta.c_str(), tb.c_str() );
             D_TESTS_EXPECT( ((a < (a + one)) && ((a + one) > a) &&
@@ -429,10 +429,10 @@ namespace
             want += std::string(static_cast<std::size_t>(i - 1), '0');
             want += "1";
 
-            D_TESTS_EXPECT( ((x * x).to_string() == want) &&
+            D_TESTS_EXPECT( ((x * x).to_string() == want)  &&
                             ((x + one).to_string() ==
                              "1" + std::string(static_cast<std::size_t>(i),
-                                               '0')) &&
+                                               '0'))       &&
                             (((x + one) - one) == x),
                             "the carries of 10^n - 1", nines.c_str(), "" );
         }
@@ -463,12 +463,12 @@ namespace
                                       true);
         long                     i = 0;
 
-        D_TESTS_EXPECT( (dm::rational_value().is_zero()) &&
-                        (dm::rational_value().is_number()) &&
+        D_TESTS_EXPECT( (dm::rational_value().is_zero())    &&
+                        (dm::rational_value().is_number())  &&
                         (!dm::rational_value().is_negative()),
                         "rational_value(): 0", "", "" );
-        D_TESTS_EXPECT( (!nan.is_number()) && (!nan.is_zero()) &&
-                        (!nan.is_negative()) && (nan.compare(nan) == 2) &&
+        D_TESTS_EXPECT( (!nan.is_number()) && (!nan.is_zero())           &&
+                        (!nan.is_negative()) && (nan.compare(nan) == 2)  &&
                         (nan.compare(zero) == 2) && (zero.compare(nan) == 2),
                         "over 0: not a number, unordered", "", "" );
         D_TESTS_EXPECT( (zero.is_zero()) && (!zero.is_negative()) &&
@@ -499,9 +499,9 @@ namespace
                                            : ((sign1 < 0) ? -m
                                               : ((sign1 == 0) ? 0 : m));
 
-            D_TESTS_EXPECT( (r1.compare(r2) == want) &&
-                            (r2.compare(r1) == -want) &&
-                            (r1.is_zero() == (n1 == 0u)) &&
+            D_TESTS_EXPECT( (r1.compare(r2) == want)      &&
+                            (r2.compare(r1) == -want)     &&
+                            (r1.is_zero() == (n1 == 0u))  &&
                             (r1.is_negative() == (sign1 < 0)),
                             "a rational's order and queries",
                             d_tests_text_of(n1).c_str(),
@@ -529,16 +529,16 @@ namespace
         const int  order   = dm::compare(_a, _b);
         const int  reverse = dm::compare(_b, _a);
         const bool ok      =
-            ( (order == _want) &&
-              (reverse == ((_want == 2) ? 2 : -_want)) &&
-              (dm::equal(_a, _b) == (_want == 0)) &&
-              (dm::not_equal(_a, _b) == (_want != 0)) &&
-              (dm::less_than(_a, _b) == (_want == -1)) &&
-              (dm::greater_than(_a, _b) == (_want == 1)) &&
+            ( (order == _want)                            &&
+              (reverse == ((_want == 2) ? 2 : -_want))    &&
+              (dm::equal(_a, _b) == (_want == 0))         &&
+              (dm::not_equal(_a, _b) == (_want != 0))     &&
+              (dm::less_than(_a, _b) == (_want == -1))    &&
+              (dm::greater_than(_a, _b) == (_want == 1))  &&
               (dm::less_than_or_equal(_a, _b) ==
-               ( (_want == -1) || (_want == 0) )) &&
+               ( (_want == -1) || (_want == 0) ))         &&
               (dm::greater_than_or_equal(_a, _b) ==
-               ( (_want == 1) || (_want == 0) )) &&
+               ( (_want == 1) || (_want == 0) ))          &&
               (dm::parse_number(_a).compare(dm::parse_number(_b)) ==
                order) );
 

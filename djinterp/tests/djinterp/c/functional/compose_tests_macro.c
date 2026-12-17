@@ -509,8 +509,8 @@ d_tests_compose_macro_map_then_filter(
                                "add 10 then keep evens succeeds");
     result &= D_TEST_CHECK_MSG(_suite,
                                "macro_map_then_filter_values",
-                               (out_count == 2u) &&
-                               (output[0] == 12) &&
+                               (out_count == 2u)  &&
+                               (output[0] == 12)  &&
                                (output[1] == 14),
                                "2 kept: [12, 14]");
     result &= D_TEST_CHECK_MSG(_suite,

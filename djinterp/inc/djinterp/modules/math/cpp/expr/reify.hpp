@@ -156,9 +156,9 @@ NS_INTERNAL
         const Float limit = static_cast<Float>(9007199254740992.0);
 
         // an integer below 2^53, -0 apart
-        if ( (_x > -limit) &&
-             (_x < limit)  &&
-             (_x == static_cast<Float>(static_cast<long long>(_x))) &&
+        if ( (_x > -limit)                                           &&
+             (_x < limit)                                            &&
+             (_x == static_cast<Float>(static_cast<long long>(_x)))  &&
              (!( (_x == static_cast<Float>(0)) && (std::signbit(_x)) )) )
         {
             return value(static_cast<long long>(_x));

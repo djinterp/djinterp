@@ -153,9 +153,9 @@ int main(void)
     { struct result r = decode("'ab'", 0, C23);
       check(r.lit.integer == 0x6162u && r.lit.characters == 2, "multichar value"); }
     { struct result r = decode("0x1'ffu", 1, P17);
-      check(r.lit.integer == 0x1FFu && r.lit.base == 16 &&
-            (r.lit.suffix & D_LEX_SUFFIX_UNSIGNED) &&
-            (r.lit.flags & D_LEX_LITERAL_FLAG_SEPARATOR) &&
+      check(r.lit.integer == 0x1FFu && r.lit.base == 16   &&
+            (r.lit.suffix & D_LEX_SUFFIX_UNSIGNED)        &&
+            (r.lit.flags & D_LEX_LITERAL_FLAG_SEPARATOR)  &&
             r.lit.suffix_offset == 6 && r.lit.suffix_length == 1,
             "hex value, suffix and separator"); }
     { struct result r = decode("017", 0, C23);
@@ -164,8 +164,8 @@ int main(void)
       check(r.lit.category == D_LEX_LITERAL_FLOATING && r.lit.floating == 15.0 &&
             (r.lit.suffix & D_LEX_SUFFIX_FLOAT), "float value"); }
     { struct result r = decode("u8R\"x(a\\b)x\"", 1, P20);
-      check(r.lit.category == D_LEX_LITERAL_STRING && r.lit.characters == 3 &&
-            r.lit.encoding == D_LEX_ENCODING_UTF8 &&
+      check(r.lit.category == D_LEX_LITERAL_STRING && r.lit.characters == 3  &&
+            r.lit.encoding == D_LEX_ENCODING_UTF8                            &&
             (r.lit.flags & D_LEX_LITERAL_FLAG_RAW) && r.ok, "raw string body"); }
     { struct result r = decode("U'\\U0001F600'", 1, P23);
       check(r.ok && r.lit.integer == 0x1F600u, "UTF-32 value"); }

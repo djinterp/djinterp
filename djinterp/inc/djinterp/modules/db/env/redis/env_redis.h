@@ -350,7 +350,7 @@ TABLE OF CONTENTS
     // D_CFG_ENV_USING_REDIS was not enabled the sentinel is 0 and we skip
     // cleanly (no reference to HIREDIS_MAJOR).
     #if ( (D_ENV_REDIS_HEADER_INCLUDED) &&                                     \
-          (defined(HIREDIS_MAJOR)) )
+          defined(HIREDIS_MAJOR) )
         #define D_ENV_REDIS_CLIENT_DETECTED    1
         #define D_ENV_REDIS_CLIENT_MAJOR       HIREDIS_MAJOR
         #define D_ENV_REDIS_CLIENT_MINOR       HIREDIS_MINOR
@@ -608,8 +608,8 @@ TABLE OF CONTENTS
     //   detection: 1 if plain open-source Redis (none of the commercial
     // or forked distributions, and not the Valkey fork).
     #define D_ENV_REDIS_IS_OSS                                                 \
-        ( (!D_ENV_REDIS_IS_VALKEY)     &&                                      \
-          (!D_ENV_REDIS_IS_ENTERPRISE) &&                                      \
+        ( (!D_ENV_REDIS_IS_VALKEY)      &&                                     \
+          (!D_ENV_REDIS_IS_ENTERPRISE)  &&                                     \
           (!D_ENV_REDIS_IS_CLOUD) )
 
     // 6.1.6
@@ -989,8 +989,8 @@ TABLE OF CONTENTS
     //   status: 1 if the target bundles the core modules out of the box
     // (Redis 8.0+ OSS, Redis Stack, or a commercial offering).
     #define D_ENV_REDIS_HAS_CORE_MODULES_BUNDLED                               \
-        ( (D_ENV_REDIS_SERVER_AT_LEAST(8, 0, 0)) ||                            \
-          (D_ENV_REDIS_IS_STACK)                 ||                            \
+        ( (D_ENV_REDIS_SERVER_AT_LEAST(8, 0, 0))  ||                           \
+          (D_ENV_REDIS_IS_STACK)                  ||                           \
           (D_ENV_REDIS_IS_MANAGED_COMMERCIAL) )
 
     // 15.1.2
@@ -1055,8 +1055,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if ACLs, ACL selectors, and TLS are all
     // available (Redis 7.0+).
     #define D_ENV_REDIS_HAS_MODERN_SECURITY                                    \
-        ( (D_ENV_REDIS_HAS_ACL)           &&                                   \
-          (D_ENV_REDIS_HAS_ACL_SELECTORS) &&                                   \
+        ( (D_ENV_REDIS_HAS_ACL)            &&                                  \
+          (D_ENV_REDIS_HAS_ACL_SELECTORS)  &&                                  \
           (D_ENV_REDIS_HAS_TLS) )
 
     // 16.1.3
@@ -1064,8 +1064,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if Cluster, sharded pub/sub, and WAITAOF
     // are all available (Redis 7.2+).
     #define D_ENV_REDIS_HAS_MODERN_HA                                          \
-        ( (D_ENV_REDIS_HAS_CLUSTER)        &&                                  \
-          (D_ENV_REDIS_HAS_SHARDED_PUBSUB) &&                                  \
+        ( (D_ENV_REDIS_HAS_CLUSTER)         &&                                 \
+          (D_ENV_REDIS_HAS_SHARDED_PUBSUB)  &&                                 \
           (D_ENV_REDIS_HAS_WAITAOF) )
 
     // 16.1.4
@@ -1073,9 +1073,9 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if the target is a full data platform with
     // search, JSON, time-series, and probabilistic structures bundled.
     #define D_ENV_REDIS_HAS_DATA_PLATFORM                                      \
-        ( (D_ENV_REDIS_HAS_SEARCH)      &&                                     \
-          (D_ENV_REDIS_HAS_JSON)        &&                                     \
-          (D_ENV_REDIS_HAS_TIME_SERIES) &&                                     \
+        ( (D_ENV_REDIS_HAS_SEARCH)       &&                                    \
+          (D_ENV_REDIS_HAS_JSON)         &&                                    \
+          (D_ENV_REDIS_HAS_TIME_SERIES)  &&                                    \
           (D_ENV_REDIS_HAS_PROBABILISTIC) )
 
     // 16.1.5
@@ -1085,10 +1085,10 @@ TABLE OF CONTENTS
     // security, modern HA, the bundled data platform, and native vector
     // sets).
     #define D_ENV_REDIS_IS_FULLY_MODERN                                        \
-        ( (D_ENV_REDIS_HAS_PROGRAMMABILITY) &&                                 \
-          (D_ENV_REDIS_HAS_MODERN_SECURITY) &&                                 \
-          (D_ENV_REDIS_HAS_MODERN_HA)       &&                                 \
-          (D_ENV_REDIS_HAS_DATA_PLATFORM)   &&                                 \
+        ( (D_ENV_REDIS_HAS_PROGRAMMABILITY)  &&                                \
+          (D_ENV_REDIS_HAS_MODERN_SECURITY)  &&                                \
+          (D_ENV_REDIS_HAS_MODERN_HA)        &&                                \
+          (D_ENV_REDIS_HAS_DATA_PLATFORM)    &&                                \
           (D_ENV_REDIS_HAS_VECTOR_SETS) )
 
 
@@ -1119,8 +1119,8 @@ TABLE OF CONTENTS
     // RSALv2/SSPLv1 source-available license; Redis 8.0 added AGPLv3 as
     // an OSI-approved option. Valkey remains BSD-licensed throughout.
     #define D_ENV_REDIS_LICENSE_IS_OSI                                         \
-        ( (D_ENV_REDIS_IS_VALKEY)             ||                               \
-          (D_ENV_REDIS_SERVER_BELOW(7, 4, 0)) ||                               \
+        ( (D_ENV_REDIS_IS_VALKEY)              ||                              \
+          (D_ENV_REDIS_SERVER_BELOW(7, 4, 0))  ||                              \
           (D_ENV_REDIS_SERVER_AT_LEAST(8, 0, 0)) )
 
 

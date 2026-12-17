@@ -130,8 +130,8 @@ d_internal_match(
         do
         {
             // a range, a to z, unless its dash is the set's last byte
-            if ( (at[1] == '-') &&
-                 (at[2] != ']') &&
+            if ( (at[1] == '-')  &&
+                 (at[2] != ']')  &&
                  (at[2] != '\0') )
             {
                 matched = ( (matched)             ||
@@ -875,9 +875,9 @@ d_host_msvs_install(
     }
 
     return ( (d_host_sln_install(_host->sln,
-                                 _interp)) &&
+                                 _interp))      &&
              (d_host_vcxproj_install(_host->vcxproj,
-                                     _interp)) &&
+                                     _interp))  &&
              (d_awk_interp_add_functions(_interp,
                                          d_internal_functions(),
                                          D_INTERNAL_MSVS_FUNCTIONS,

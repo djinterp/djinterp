@@ -131,9 +131,9 @@ namespace testing
         {                                                                  \
             const auto dj_failed_ = (_result);                             \
                                                                            \
-            if ( (dj_failed_.has_value())                         ||       \
+            if ( (dj_failed_.has_value())               ||                 \
                  (dj_failed_.error().m_kind !=                             \
-                  ::djinterp::db::failure_kind::_kind)            ||       \
+                  ::djinterp::db::failure_kind::_kind)  ||                 \
                  (dj_failed_.error().m_code != (_code)) )                  \
             {                                                              \
                 std::printf("      [check] expected a %s failure, %s, "    \

@@ -258,10 +258,10 @@ bool run_traits_tests();
 inline
 bool run_all_comparator_tests()
 {
-    return ( run_primitive_tests()   &&
-             run_combinators_tests() &&
-             run_pipeline_tests()    &&
-             run_predicates_tests()  &&
+    return ( run_primitive_tests()    &&
+             run_combinators_tests()  &&
+             run_pipeline_tests()     &&
+             run_predicates_tests()   &&
              run_traits_tests() );
 }
 

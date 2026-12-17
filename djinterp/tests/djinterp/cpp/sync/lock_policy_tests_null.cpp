@@ -207,8 +207,8 @@ bool tests_null_policy_descriptors_are_all_false()
     static_assert(!DNullLockPolicy::is_timed,
                   "null policy is not timed");
 
-    return ( (!DNullLockPolicy::is_threadsafe) &&
-             (!DNullLockPolicy::is_shared)     &&
+    return ( (!DNullLockPolicy::is_threadsafe)  &&
+             (!DNullLockPolicy::is_shared)      &&
              (!DNullLockPolicy::is_timed) );
 }
 

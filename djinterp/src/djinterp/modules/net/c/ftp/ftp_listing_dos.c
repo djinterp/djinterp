@@ -293,12 +293,12 @@ d_ftp_internal_parse_dos(
                d_ftp_internal_span_at(_line,
                                       clock_start,
                                       clock_end),
-               &time))                                      ||
+               &time))                 ||
          (!d_internal_dos_kind(d_ftp_internal_span_at(_line,
                                                       kind_start,
                                                       kind_end),
-                               _out))                                       ||
-         (name_start >= _line.length)                      ||
+                               _out))  ||
+         (name_start >= _line.length)  ||
          (!d_ftp_time_is_valid(&time)) )
     {
         return D_FTP_LINE_MALFORMED;

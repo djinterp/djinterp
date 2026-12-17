@@ -399,8 +399,8 @@ d_parsegen_ex_internal_leading(
                                                 t->symbol_count,
                                                 4u);
 
-    if ( (!_ex->lead_length)     ||
-         (!_ex->lead_production) ||
+    if ( (!_ex->lead_length)      ||
+         (!_ex->lead_production)  ||
          (!_ex->lead_position) )
     {
         return -1;
@@ -521,8 +521,8 @@ d_parsegen_ex_internal_first(
                                                 nonterminals + 1u,
                                                 4u);
 
-    if ( (!_ex->first)                            ||
-         (!_ex->first_production)                 ||
+    if ( (!_ex->first)             ||
+         (!_ex->first_production)  ||
          (d_parsegen_ex_internal_items(_ex) != 0) )
     {
         return -1;
@@ -988,9 +988,9 @@ d_parsegen_ex_internal_forward(
         const struct dj_parsegen_internal_ex_node node =
             ((const struct dj_parsegen_internal_ex_node*)_nodes->data)[at];
 
-        if ( (node.place == _state) &&
-             (node.item == _item)   &&
-             (node.flag == 1u)      )
+        if ( (node.place == _state)  &&
+             (node.item == _item)    &&
+             (node.flag == 1u)       )
         {
             // the goal goes last, so the caller finds it there
             struct dj_parsegen_internal_ex_node* const last =
@@ -1163,11 +1163,11 @@ d_parsegen_ex_internal_prefix(
                                                                  length,
                                                                  4u);
 
-    if ( (!path)               ||
-         (!_prefix->state)     ||
-         (!_prefix->symbol)    ||
-         (!_chain->production) ||
-         (!_chain->position)   ||
+    if ( (!path)                ||
+         (!_prefix->state)      ||
+         (!_prefix->symbol)     ||
+         (!_chain->production)  ||
+         (!_chain->position)    ||
          (!_chain->dot) )
     {
         return -1;
@@ -1260,8 +1260,8 @@ d_parsegen_ex_internal_unwind(
                                                                  length,
                                                                  4u);
 
-    if ( (!_chain->production) ||
-         (!_chain->position)   ||
+    if ( (!_chain->production)  ||
+         (!_chain->position)    ||
          (!_chain->dot) )
     {
         return -1;
@@ -1339,11 +1339,11 @@ d_parsegen_ex_internal_backward_step(
         const uint32_t k = node.place;
 
         // back one state, if the prefix has the symbol there and the item
-        if ( (k > 0u)                                  &&
+        if ( (k > 0u)                                &&
              (_prefix->symbol[k - 1u] ==
               d_parsegen_ex_internal_rhs(_ex->t,
                                          p,
-                                         dot - 1u))    &&
+                                         dot - 1u))  &&
              (d_parsegen_termset_test(&_sets[k - 1u],
                                       node.item - 1u)) )
         {
@@ -1549,10 +1549,10 @@ d_parsegen_ex_internal_backward(
         const uint32_t p = _ex->item_production[node.item];
 
         // a start's item at the bottom, with nothing left owing
-        if ( (node.place == 0u)                       &&
-             (p < t->start_count)                     &&
-             (node.item == _ex->item_base[p])         &&
-             (t->start_state[p] == _prefix->state[0]) &&
+        if ( (node.place == 0u)                        &&
+             (p < t->start_count)                      &&
+             (node.item == _ex->item_base[p])          &&
+             (t->start_state[p] == _prefix->state[0])  &&
              ( (node.flag == 0u) ||
                (_ex->token == D_PARSEGEN_LR_END) ) )
         {
@@ -1672,8 +1672,8 @@ d_parsegen_ex_internal_expand(
     // each child expanded in turn, the lead carried where it stands
     for (uint32_t at = 0u; at < node.child_count; at++)
     {
-        const int lead = ( (_lead)                                       &&
-                           (at == _ex->lead_position[symbol])            &&
+        const int lead = ( (_lead)                             &&
+                           (at == _ex->lead_position[symbol])  &&
                            (d_parsegen_ex_internal_rhs(_ex->t,
                                                        production,
                                                        at) != _ex->token) );
@@ -2132,9 +2132,9 @@ d_parsegen_ex_internal_seen_reduce(
     for (uint32_t at = _t->action_index[_state]; at < _action; at++)
     {
         // the same reduction met before
-        if ( (_t->actions[at].kind == (uint16_t)D_PARSEGEN_ACTION_REDUCE) &&
-             (_t->actions[at].value == action->value)                     &&
-             (_t->actions[at].length == action->length)                   )
+        if ( (_t->actions[at].kind == (uint16_t)D_PARSEGEN_ACTION_REDUCE)  &&
+             (_t->actions[at].value == action->value)                      &&
+             (_t->actions[at].length == action->length)                    )
         {
             return 1;
         }
@@ -2192,13 +2192,13 @@ d_parsegen_ex_internal_reach(
             const struct dj_parsegen_action* const action = &t->actions[a];
 
             // each complete production once: the first action that names it
-            if ( (action->kind != (uint16_t)D_PARSEGEN_ACTION_REDUCE) ||
+            if ( (action->kind != (uint16_t)D_PARSEGEN_ACTION_REDUCE)  ||
                  ((uint32_t)action->length !=
                   d_parsegen_tables_rhs_length(t,
-                                               action->value))        ||
+                                               action->value))         ||
                  (d_parsegen_ex_internal_seen_reduce(t,
                                                      state,
-                                                     a))              )
+                                                     a))               )
             {
                 continue;
             }
@@ -2262,8 +2262,8 @@ d_parsegen_ex_internal_same(
                                       _y);
 
         // cells that differ are different stacks
-        if ( (a.hash != b.hash)   ||
-             (a.depth != b.depth) ||
+        if ( (a.hash != b.hash)    ||
+             (a.depth != b.depth)  ||
              (a.state != b.state) )
         {
             return 0;
@@ -3184,9 +3184,9 @@ d_parsegen_lr_counterexample(
     struct dj_parsegen_counterexample* _out
 )
 {
-    if ( (!_tables) ||
-         (!_arena)  ||
-         (!_out)    ||
+    if ( (!_tables)  ||
+         (!_arena)   ||
+         (!_out)     ||
          (_conflict >= _tables->conflict_count) )
     {
         return -1;
@@ -3517,8 +3517,8 @@ d_parsegen_counterexample_render(
         _out[0] = '\0';
     }
 
-    if ( (!_tables)  ||
-         (!_example) ||
+    if ( (!_tables)   ||
+         (!_example)  ||
          (!_example->found) )
     {
         return 0u;

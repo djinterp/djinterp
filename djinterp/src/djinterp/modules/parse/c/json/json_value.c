@@ -85,10 +85,10 @@ d_internal_json_decode_one(
     }
 
     // a high surrogate followed by another `\u` escape may begin a pair
-    if ( (value >= 0xD800)  &&
-         (value <= 0xDBFF)  &&
-         (_size >= 12u)     &&
-         (_text[6] == '\\') &&
+    if ( (value >= 0xD800)   &&
+         (value <= 0xDBFF)   &&
+         (_size >= 12u)      &&
+         (_text[6] == '\\')  &&
          (_text[7] == 'u') )
     {
         const long low = d_internal_json_u4(_text + 6,

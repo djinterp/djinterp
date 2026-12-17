@@ -295,8 +295,8 @@ d_tests_test_suite_note_layout(void)
     const char* second = strstr(report,
                                 "20 == 20");
 
-    D_TEST_REQUIRE( (first != NULL) &&
-                    (note != NULL)  &&
+    D_TEST_REQUIRE( (first != NULL)  &&
+                    (note != NULL)   &&
                     (second != NULL) );
     D_TEST_REQUIRE( (first < note) &&
                     (note < second) );

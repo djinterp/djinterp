@@ -173,8 +173,8 @@ TABLE OF CONTENTS
 // <catch2/catch_all.hpp> includes) or the v2 line's single header was read
 // before this header.
 #ifndef D_ENV_CATCH2_INCLUDED
-    #if ( (defined(CATCH_TEST_MACROS_HPP_INCLUDED)) ||                         \
-          (defined(TWOBLUECUBES_SINGLE_INCLUDE_CATCH_HPP_INCLUDED)) )
+    #if ( defined(CATCH_TEST_MACROS_HPP_INCLUDED) ||                           \
+          defined(TWOBLUECUBES_SINGLE_INCLUDE_CATCH_HPP_INCLUDED) )
         #define D_ENV_CATCH2_INCLUDED 1
     #else
         #define D_ENV_CATCH2_INCLUDED 0
@@ -197,9 +197,9 @@ TABLE OF CONTENTS
 // switch, is 1, the header exists, and no Catch2 version is defined yet (a v2
 // single header read first defines one, which v3's would redefine). It
 // defines only the version macros, and brings in no declarations.
-#if ( (D_CFG_ENV_CATCH2_PROBE_VERSION)    &&                                   \
-      (D_ENV_CATCH2_HAS_VERSION_HEADER)   &&                                   \
-      (!defined(CATCH_VERSION_MAJOR)) )
+#if ( (D_CFG_ENV_CATCH2_PROBE_VERSION)   &&                                    \
+      (D_ENV_CATCH2_HAS_VERSION_HEADER)  &&                                    \
+      !defined(CATCH_VERSION_MAJOR) )
     // Catch2
     #include <catch2/catch_version_macros.hpp>  // CATCH_VERSION_*
 #endif

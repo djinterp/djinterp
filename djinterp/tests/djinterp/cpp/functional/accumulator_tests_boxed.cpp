@@ -111,9 +111,9 @@ run_boxed_tests
 */
 bool run_boxed_tests()
 {
-    return ( test_boxed_run_container()            &&
-             test_boxed_step_finalize()            &&
-             test_boxed_run_non_vector_container() &&
+    return ( test_boxed_run_container()             &&
+             test_boxed_step_finalize()             &&
+             test_boxed_run_non_vector_container()  &&
              test_boxed_factory_deduction() );
 }
 

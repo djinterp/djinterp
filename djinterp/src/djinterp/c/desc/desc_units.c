@@ -72,8 +72,8 @@ d_internal_desc_put(
     char first = 0;
 
     // a stopped run, or nothing to put, puts nothing
-    if ( (_run->stopped != 0u) ||
-         (_text == NULL) ||
+    if ( (_run->stopped != 0u)  ||
+         (_text == NULL)        ||
          (_size == 0u) )
     {
         return;
@@ -129,8 +129,8 @@ d_internal_desc_active(
 )
 {
     // no slot, a slot past the remark or a ring past the run's: not said
-    if ( (_unit->slot == D_DESC_SLOT_NONE)  ||
-         (_unit->slot > D_DESC_SLOT_REMARK) ||
+    if ( (_unit->slot == D_DESC_SLOT_NONE)   ||
+         (_unit->slot > D_DESC_SLOT_REMARK)  ||
          ((uint32_t)_unit->ring > _run->ring) )
     {
         return 0;
@@ -500,8 +500,8 @@ d_internal_desc_unit(
 
     // each op of the unit, while the run goes on
     for (const struct dj_desc_op* op = _unit->ops;
-         ( (op != NULL) &&
-           (op->kind != D_DESC_OP_END) &&
+         ( (op != NULL)                 &&
+           (op->kind != D_DESC_OP_END)  &&
            (_run->stopped == 0u) );
          ++op)
     {
@@ -719,8 +719,8 @@ d_desc_units_say(
 {
     struct dj_internal_desc_run run = { 0 };
 
-    if ( (_type == NULL) ||
-         (_object == NULL) ||
+    if ( (_type == NULL)    ||
+         (_object == NULL)  ||
          (_put == NULL) )
     {
         return -1;
@@ -803,8 +803,8 @@ d_desc_facts(
 {
     const struct dj_desc_field* field = NULL;
 
-    if ( (_type == NULL) ||
-         (_object == NULL) ||
+    if ( (_type == NULL)    ||
+         (_object == NULL)  ||
          (_sink == NULL) )
     {
         return -1;
@@ -902,8 +902,8 @@ d_desc_run_facts(
 {
     int result = 0;
 
-    if ( (_sink == NULL) ||
-         (_type == NULL) ||
+    if ( (_sink == NULL)  ||
+         (_type == NULL)  ||
          (_object == NULL) )
     {
         return -1;

@@ -809,12 +809,12 @@ private:
         // a font hint names a FAMILY; the exact face comes from the flags
         if (!_font.empty())
         {
-            _mono  = ( (_font == "mono")      ||
-                       (_font == "monospace") ||
-                       (_font == "Courier")   ||
+            _mono  = ( (_font == "mono")       ||
+                       (_font == "monospace")  ||
+                       (_font == "Courier")    ||
                        (_font == "courier") );
-            _serif = ( (_font == "serif") ||
-                       (_font == "Times") ||
+            _serif = ( (_font == "serif")  ||
+                       (_font == "Times")  ||
                        (_font == "times") );
         }
 
@@ -877,8 +877,8 @@ private:
         }
 
         // no hint at all keeps whatever the base style carried
-        if ( (_font.empty()) &&
-             (!_bold)        &&
+        if ( (_font.empty())  &&
+             (!_bold)         &&
              (!_ital) )
         {
             return _base;
@@ -898,9 +898,9 @@ private:
         DPdfBaseFont _f
     ) D_NOEXCEPT
     {
-        return ( (_f == DPdfBaseFont::courier)         ||
-                 (_f == DPdfBaseFont::courier_bold)    ||
-                 (_f == DPdfBaseFont::courier_oblique) ||
+        return ( (_f == DPdfBaseFont::courier)          ||
+                 (_f == DPdfBaseFont::courier_bold)     ||
+                 (_f == DPdfBaseFont::courier_oblique)  ||
                  (_f == DPdfBaseFont::courier_bold_oblique) );
     }
 
@@ -915,9 +915,9 @@ private:
         DPdfBaseFont _f
     ) D_NOEXCEPT
     {
-        return ( (_f == DPdfBaseFont::times_roman)  ||
-                 (_f == DPdfBaseFont::times_bold)   ||
-                 (_f == DPdfBaseFont::times_italic) ||
+        return ( (_f == DPdfBaseFont::times_roman)   ||
+                 (_f == DPdfBaseFont::times_bold)    ||
+                 (_f == DPdfBaseFont::times_italic)  ||
                  (_f == DPdfBaseFont::times_bold_italic) );
     }
 
@@ -949,8 +949,8 @@ private:
                                 _text[6]);
 
         // a malformed digit pair leaves the base colour alone
-        if ( (_r < 0) ||
-             (_g < 0) ||
+        if ( (_r < 0)  ||
+             (_g < 0)  ||
              (_b < 0) )
         {
             return;
@@ -1044,8 +1044,8 @@ private:
                                   (_r == std::size_t(0)) );
 
         // the stripe is the weakest layer: data rows only, alternating
-        if ( (m_zebra)     &&
-             (!_is_header) &&
+        if ( (m_zebra)      &&
+             (!_is_header)  &&
              ((_r % std::size_t(2)) == std::size_t(0)) )
         {
             _fmt.has_fill = true;

@@ -42,15 +42,15 @@ d_tests_ssh_lied_to(
     d_tests_ssh_fixture_toy(&fixture)->claims = _claims;
 
     const bool stalled =
-        ( (open)                                                   &&
+        ( (open)                                                    &&
           (d_ssh_channel_read(&fixture.channel,
                               D_SSH_STREAM_STDOUT,
                               read,
                               sizeof(read),
-                              &received) == D_SSH_ERROR_TRANSPORT) &&
-          (received == 0u)                                         &&
-          (fixture.channel.state == D_SSH_CHANNEL_FAILED)          &&
-          (fixture.channel.failure == D_SSH_ERROR_TRANSPORT)       &&
+                              &received) == D_SSH_ERROR_TRANSPORT)  &&
+          (received == 0u)                                          &&
+          (fixture.channel.state == D_SSH_CHANNEL_FAILED)           &&
+          (fixture.channel.failure == D_SSH_ERROR_TRANSPORT)        &&
           (d_ssh_get_state(&fixture.session) == D_SSH_STATE_FAILED) );
 
     d_tests_ssh_fixture_close(&fixture);
@@ -91,12 +91,12 @@ d_tests_ssh_read_promise(
     d_tests_ssh_fixture_toy(&fixture)->lies = true;
 
     const bool failed =
-        ( (open)                                &&
+        ( (open)                                 &&
           (d_tests_ssh_is(d_net_connection_read(&fixture.channel.base,
                                                 read,
                                                 sizeof(read)),
                           0u,
-                          D_NET_ERROR_UNKNOWN)) &&
+                          D_NET_ERROR_UNKNOWN))  &&
           (fixture.channel.failure == D_SSH_ERROR_TRANSPORT) );
 
     d_tests_ssh_fixture_close(&fixture);
@@ -132,14 +132,14 @@ d_tests_ssh_failure_kept(
     fixture.toy.channels[1].request_fails = D_SSH_ERROR_PROTOCOL;
 
     const bool fatal =
-        ( (open)                                                    &&
+        ( (open)                                                     &&
           (d_ssh_channel_open(&fixture.session,
-                              &second) == D_SSH_OK)                 &&
+                              &second) == D_SSH_OK)                  &&
           (d_ssh_channel_subsystem(&second,
-                                   "sftp") == D_SSH_ERROR_PROTOCOL) &&
-          (second.state == D_SSH_CHANNEL_FAILED)                    &&
-          (second.failure == D_SSH_ERROR_PROTOCOL)                  &&
-          (fixture.channel.state == D_SSH_CHANNEL_OPEN)             &&
+                                   "sftp") == D_SSH_ERROR_PROTOCOL)  &&
+          (second.state == D_SSH_CHANNEL_FAILED)                     &&
+          (second.failure == D_SSH_ERROR_PROTOCOL)                   &&
+          (fixture.channel.state == D_SSH_CHANNEL_OPEN)              &&
           (fixture.channel.failure == D_SSH_OK) );
 
     d_ssh_channel_free(&second);
@@ -154,10 +154,10 @@ d_tests_ssh_failure_kept(
     d_tests_ssh_fixture_toy(&fixture)->eof_fails = D_SSH_ERROR_TIMED_OUT;
 
     const bool eof =
-        ( (reopened)                                      &&
+        ( (reopened)                                       &&
           (d_ssh_channel_send_eof(&fixture.channel) ==
-           D_SSH_ERROR_TIMED_OUT)                         &&
-          (fixture.channel.state == D_SSH_CHANNEL_FAILED) &&
+           D_SSH_ERROR_TIMED_OUT)                          &&
+          (fixture.channel.state == D_SSH_CHANNEL_FAILED)  &&
           (fixture.channel.failure == D_SSH_ERROR_TIMED_OUT) );
 
     d_tests_ssh_fixture_close(&fixture);
@@ -200,20 +200,20 @@ d_tests_ssh_failure_mild(
     fixture.toy.channels[1].request_fails         = D_SSH_ERROR_CHANNEL;
 
     const bool mild =
-        ( (again)                                                  &&
+        ( (again)                                                   &&
           (d_ssh_channel_read(&fixture.channel,
                               D_SSH_STREAM_STDOUT,
                               read,
                               sizeof(read),
-                              &received) == D_SSH_ERROR_CHANNEL)   &&
-          (fixture.channel.state == D_SSH_CHANNEL_OPEN)            &&
-          (fixture.channel.failure == D_SSH_OK)                    &&
+                              &received) == D_SSH_ERROR_CHANNEL)    &&
+          (fixture.channel.state == D_SSH_CHANNEL_OPEN)             &&
+          (fixture.channel.failure == D_SSH_OK)                     &&
           (d_ssh_channel_open(&fixture.session,
-                              &second) == D_SSH_OK)                &&
+                              &second) == D_SSH_OK)                 &&
           (d_ssh_channel_subsystem(&second,
-                                   "sftp") == D_SSH_ERROR_CHANNEL) &&
-          (second.state == D_SSH_CHANNEL_OPEN)                     &&
-          (second.failure == D_SSH_OK)                             &&
+                                   "sftp") == D_SSH_ERROR_CHANNEL)  &&
+          (second.state == D_SSH_CHANNEL_OPEN)                      &&
+          (second.failure == D_SSH_OK)                              &&
           (d_ssh_get_state(&fixture.session) ==
            D_SSH_STATE_AUTHENTICATED) );
 
@@ -279,43 +279,43 @@ d_tests_ssh_read_arguments(
     struct dj_ssh_channel* const channel = &fixture.channel;
 
     const bool refused =
-        ( (open)                                                     &&
+        ( (open)                                                      &&
           (d_tests_ssh_refused_read(NULL,
                                     read,
                                     sizeof(read),
                                     D_SSH_STREAM_STDOUT,
-                                    D_SSH_ERROR_INVALID_ARGUMENT))   &&
+                                    D_SSH_ERROR_INVALID_ARGUMENT))    &&
           (d_tests_ssh_refused_read(channel,
                                     NULL,
                                     sizeof(read),
                                     D_SSH_STREAM_STDOUT,
-                                    D_SSH_ERROR_INVALID_ARGUMENT))   &&
+                                    D_SSH_ERROR_INVALID_ARGUMENT))    &&
           (d_tests_ssh_refused_read(channel,
                                     read,
                                     0u,
                                     D_SSH_STREAM_STDOUT,
-                                    D_SSH_ERROR_INVALID_ARGUMENT))   &&
+                                    D_SSH_ERROR_INVALID_ARGUMENT))    &&
           (d_tests_ssh_refused_read(channel,
                                     read,
                                     sizeof(read),
                                     (enum dj_ssh_stream)2,
-                                    D_SSH_ERROR_INVALID_ARGUMENT))   &&
+                                    D_SSH_ERROR_INVALID_ARGUMENT))    &&
           (d_ssh_channel_read(channel,
                               D_SSH_STREAM_STDOUT,
                               read,
                               sizeof(read),
-                              NULL) == D_SSH_ERROR_INVALID_ARGUMENT) &&
+                              NULL) == D_SSH_ERROR_INVALID_ARGUMENT)  &&
           (d_tests_ssh_fixture_toy(&fixture)->reads == 0) );
 
     (void)d_ssh_channel_close(channel);
 
     const bool closed =
-        ( (refused)                                     &&
+        ( (refused)                                      &&
           (d_tests_ssh_refused_read(channel,
                                     read,
                                     sizeof(read),
                                     D_SSH_STREAM_STDOUT,
-                                    D_SSH_ERROR_STATE)) &&
+                                    D_SSH_ERROR_STATE))  &&
           (d_tests_ssh_fixture_toy(&fixture)->reads == 0) );
 
     d_tests_ssh_fixture_close(&fixture);

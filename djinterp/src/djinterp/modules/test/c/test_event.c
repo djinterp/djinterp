@@ -266,8 +266,8 @@ d_test_dispatch_on(
     void*                    _context
 )
 {
-    if ( (_dispatch == NULL)    ||
-         (_notify == NULL)      ||
+    if ( (_dispatch == NULL)  ||
+         (_notify == NULL)    ||
          ((int32_t)_kind < 0) )
     {
         return D_TEST_DISPATCH_INVALID;

@@ -50,8 +50,8 @@ d_tests_commonmark_events_blocks(void)
     D_TEST_REQUIRE(d_tests_commonmark_read(&run,
                                            text,
                                            strlen(text)));
-    D_TEST_REQUIRE( (run.events[0].depth == 0u) &&
-                    (run.events[1].depth == 1u) &&
+    D_TEST_REQUIRE( (run.events[0].depth == 0u)  &&
+                    (run.events[1].depth == 1u)  &&
                     (run.events[2].depth == 2u) );
     D_TEST_REQUIRE( (run.events[11].node ==
                      (uint8_t)D_PARSE_COMMONMARK_NODE_PARAGRAPH) &&
@@ -110,15 +110,15 @@ d_tests_commonmark_events_inlines(void)
     const struct dj_parse_commonmark_event* e =
         d_tests_commonmark_find(&run,
                                 D_PARSE_COMMONMARK_NODE_LINK);
-    D_TEST_REQUIRE( (e != NULL)          &&
-                    (e->size == 2u)      &&
+    D_TEST_REQUIRE( (e != NULL)      &&
+                    (e->size == 2u)  &&
                     (memcmp(e->text,
                             "/u",
                             2u) == 0) );
     e = d_tests_commonmark_find(&run,
                                 D_PARSE_COMMONMARK_NODE_IMAGE);
-    D_TEST_REQUIRE( (e != NULL)          &&
-                    (e->size == 2u)      &&
+    D_TEST_REQUIRE( (e != NULL)      &&
+                    (e->size == 2u)  &&
                     (memcmp(e->text,
                             "/v",
                             2u) == 0) );
@@ -226,11 +226,11 @@ d_tests_commonmark_events_flags(void)
     const struct dj_parse_commonmark_event* e =
         d_tests_commonmark_find(&run,
                                 D_PARSE_COMMONMARK_NODE_LIST);
-    D_TEST_REQUIRE( (e != NULL)                                            &&
-                    (e->start == 3u)                                       &&
-                    (e->marker == ')')                                     &&
-                    ((e->flags & D_PARSE_COMMONMARK_FLAG_ORDERED) != 0u)   &&
-                    ((e->flags & D_PARSE_COMMONMARK_FLAG_TIGHT) != 0u)     &&
+    D_TEST_REQUIRE( (e != NULL)                                           &&
+                    (e->start == 3u)                                      &&
+                    (e->marker == ')')                                    &&
+                    ((e->flags & D_PARSE_COMMONMARK_FLAG_ORDERED) != 0u)  &&
+                    ((e->flags & D_PARSE_COMMONMARK_FLAG_TIGHT) != 0u)    &&
                     ((e->flags & D_PARSE_COMMONMARK_FLAG_NESTED) == 0u) );
     e = d_tests_commonmark_find(&run,
                                 D_PARSE_COMMONMARK_NODE_ITEM);
@@ -238,24 +238,24 @@ d_tests_commonmark_events_flags(void)
                     ((e->flags & D_PARSE_COMMONMARK_FLAG_TIGHT) != 0u) );
     e = d_tests_commonmark_find(&run,
                                 D_PARSE_COMMONMARK_NODE_HEADING);
-    D_TEST_REQUIRE( (e != NULL)                                            &&
-                    (e->level == 1u)                                       &&
+    D_TEST_REQUIRE( (e != NULL)       &&
+                    (e->level == 1u)  &&
                     ((e->flags & D_PARSE_COMMONMARK_FLAG_SETEXT) != 0u) );
     e = d_tests_commonmark_find(&run,
                                 D_PARSE_COMMONMARK_NODE_CODE_BLOCK);
-    D_TEST_REQUIRE( (e != NULL)                                         &&
-                    (e->marker == '~')                                  &&
-                    ((e->flags & D_PARSE_COMMONMARK_FLAG_FENCED) != 0u) &&
-                    (e->info_size == 2u)                                &&
+    D_TEST_REQUIRE( (e != NULL)                                          &&
+                    (e->marker == '~')                                   &&
+                    ((e->flags & D_PARSE_COMMONMARK_FLAG_FENCED) != 0u)  &&
+                    (e->info_size == 2u)                                 &&
                     (memcmp(e->info,
                             "sh",
                             2u) == 0) );
     e = d_tests_commonmark_find(&run,
                                 D_PARSE_COMMONMARK_NODE_LINK);
-    D_TEST_REQUIRE( (e != NULL)                                      &&
+    D_TEST_REQUIRE( (e != NULL)                                    &&
                     (e->flags == (D_PARSE_COMMONMARK_FLAG_AUTOLINK |
-                                  D_PARSE_COMMONMARK_FLAG_EMAIL))    &&
-                    (e->size == 12u)                                 &&
+                                  D_PARSE_COMMONMARK_FLAG_EMAIL))  &&
+                    (e->size == 12u)                               &&
                     (memcmp(e->text,
                             "mailto:a@b.c",
                             12u) == 0) );
@@ -264,13 +264,13 @@ d_tests_commonmark_events_flags(void)
                     (run.events[22].flags ==
                      D_PARSE_COMMONMARK_FLAG_AUTOLINK) );
     D_TEST_REQUIRE( (run.events[26].node ==
-                     (uint8_t)D_PARSE_COMMONMARK_NODE_LINK) &&
+                     (uint8_t)D_PARSE_COMMONMARK_NODE_LINK)  &&
                     (run.events[26].flags ==
-                     D_PARSE_COMMONMARK_FLAG_REFERENCE)     &&
+                     D_PARSE_COMMONMARK_FLAG_REFERENCE)      &&
                     (run.events[26].size == 2u) );
     D_TEST_REQUIRE( (run.events[30].node ==
-                     (uint8_t)D_PARSE_COMMONMARK_NODE_LINK)                  &&
-                    (run.events[30].flags == D_PARSE_COMMONMARK_FLAG_TITLED) &&
+                     (uint8_t)D_PARSE_COMMONMARK_NODE_LINK)                   &&
+                    (run.events[30].flags == D_PARSE_COMMONMARK_FLAG_TITLED)  &&
                     (run.events[30].info_size == 1u) );
     // the setext heading's span takes in its underline
     D_TEST_REQUIRE(d_tests_commonmark_event_is(&run,
@@ -331,8 +331,8 @@ d_tests_commonmark_events_after_end(void)
 
     D_TEST_REQUIRE( (d_parse_commonmark_next(&run.reader,
                                              NULL) ==
-                     (int)D_PARSE_COMMONMARK_EVENT_ERROR) &&
-                    (run.reader.errors == errors)         &&
+                     (int)D_PARSE_COMMONMARK_EVENT_ERROR)  &&
+                    (run.reader.errors == errors)          &&
                     (errors == 1u) );
     d_tests_commonmark_close(&run);
 

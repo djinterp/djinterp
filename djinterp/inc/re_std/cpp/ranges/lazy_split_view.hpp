@@ -295,8 +295,8 @@ public:
         {
             return ( ( (m_trailing) &&
                        (_rhs.m_trailing) ) ||
-                     ( (!m_trailing) &&
-                       (!_rhs.m_trailing) &&
+                     ( (!m_trailing)       &&
+                       (!_rhs.m_trailing)  &&
                        (m_current == _rhs.m_current) ) );
         }
 

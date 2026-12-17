@@ -99,8 +99,8 @@ d_internal_url_scan(
         if (c == '%')
         {
             // the digits are missing or wrong
-            if ( (i + 2u >= _part.length)                  ||
-                 (!d_net_hex_is_digit(_part.data[i + 1u])) ||
+            if ( (i + 2u >= _part.length)                   ||
+                 (!d_net_hex_is_digit(_part.data[i + 1u]))  ||
                  (!d_net_hex_is_digit(_part.data[i + 2u])) )
             {
                 *_error_at = _offset + i;
@@ -134,8 +134,8 @@ d_internal_url_take_octet(
     unsigned int value = 0u;
 
     // at most three digits
-    while ( (*_pos < _text.length)              &&
-            (*_pos - start < 3u)                &&
+    while ( (*_pos < _text.length)  &&
+            (*_pos - start < 3u)    &&
             (d_net_ascii_is_digit(_text.data[*_pos])) )
     {
         value = (value * 10u) + (unsigned int)(_text.data[*_pos] - '0');
@@ -144,8 +144,8 @@ d_internal_url_take_octet(
 
     const size_t digits = *_pos - start;
 
-    return ( (digits > 0u)     &&
-             (value <= 255u)   &&
+    return ( (digits > 0u)    &&
+             (value <= 255u)  &&
              ( (digits == 1u) ||
                (_text.data[start] != '0') ) );
 }
@@ -286,8 +286,8 @@ d_internal_url_is_ipv6(
         const size_t start = pos;
 
         // one to four hex digits
-        while ( (pos < _text.length)            &&
-                (pos - start < 4u)              &&
+        while ( (pos < _text.length)  &&
+                (pos - start < 4u)    &&
                 (d_net_hex_is_digit(_text.data[pos])) )
         {
             pos += 1u;
@@ -346,8 +346,8 @@ d_internal_url_is_future(
     }
 
     // a version, a '.', and at least one character after it
-    if ( (pos == 1u)                 ||
-         (pos + 1u >= _inner.length) ||
+    if ( (pos == 1u)                  ||
+         (pos + 1u >= _inner.length)  ||
          (_inner.data[pos] != '.') )
     {
         return false;
@@ -398,12 +398,12 @@ d_internal_url_literal_kind(
                                                 : D_NET_URL_HOST_NONE;
     }
 
-    const bool zoned = ( (zone + 3u < _inner.length) &&
-                         (_inner.data[zone + 1u] == '2') &&
-                         (_inner.data[zone + 2u] == '5') &&
+    const bool zoned = ( (zone + 3u < _inner.length)                          &&
+                         (_inner.data[zone + 1u] == '2')                      &&
+                         (_inner.data[zone + 2u] == '5')                      &&
                          (d_internal_url_is_ipv6(d_internal_url_view(_inner,
                                                                      0u,
-                                                                     zone))) &&
+                                                                     zone)))  &&
                          (d_internal_url_scan(d_internal_url_view(
                                                   _inner,
                                                   zone + 3u,
@@ -461,10 +461,10 @@ d_internal_url_take_scheme(
         // a letter first, then letters, digits, '+', '-', '.'
         if ( ( (i == 0u) &&
                (!d_net_ascii_is_alpha(c)) ) ||
-             ( (!d_net_ascii_is_alpha(c)) &&
-               (!d_net_ascii_is_digit(c)) &&
-               (c != '+')                 &&
-               (c != '-')                 &&
+             ( (!d_net_ascii_is_alpha(c))  &&
+               (!d_net_ascii_is_digit(c))  &&
+               (c != '+')                  &&
+               (c != '-')                  &&
                (c != '.') ) )
         {
             *_error_at = i;
@@ -764,8 +764,8 @@ d_internal_url_take_authority(
     const size_t start = *_pos;
 
     // no "//", no authority
-    if ( (_text.length - start < 2u)      ||
-         (_text.data[start] != '/')       ||
+    if ( (_text.length - start < 2u)  ||
+         (_text.data[start] != '/')   ||
          (_text.data[start + 1u] != '/') )
     {
         return D_NET_URL_OK;
@@ -825,8 +825,8 @@ d_internal_url_take_rest(
                                      path_end);
 
     // a query, up to any '#'
-    if ( (result == D_NET_URL_OK) &&
-         (next < _text.length)    &&
+    if ( (result == D_NET_URL_OK)  &&
+         (next < _text.length)     &&
          (_text.data[next] == '?') )
     {
         next            = d_internal_url_find(_text,
@@ -1007,8 +1007,8 @@ d_net_url_format(
 )
 {
     // parameter validation
-    if ( (!_url)    ||
-         (!_length) ||
+    if ( (!_url)     ||
+         (!_length)  ||
          ( (!_buffer) &&
            (_capacity != 0u) ) )
     {

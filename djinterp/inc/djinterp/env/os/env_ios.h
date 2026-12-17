@@ -717,9 +717,9 @@ TABLE OF CONTENTS
 // 3.3.3
 // D_ENV_IOS_HAS_CORELOCATION
 //   feature: detect if CoreLocation.framework is available.
-#if ( (D_ENV_APPLE_IS_IOS)     ||                                              \
-      (D_ENV_APPLE_IS_WATCHOS) ||                                              \
-      (D_ENV_APPLE_IS_MACOS)   ||                                              \
+#if ( (D_ENV_APPLE_IS_IOS)      ||                                             \
+      (D_ENV_APPLE_IS_WATCHOS)  ||                                             \
+      (D_ENV_APPLE_IS_MACOS)    ||                                             \
       (D_ENV_APPLE_IS_VISIONOS) )
     #define D_ENV_IOS_HAS_CORELOCATION  1
 #else
@@ -732,9 +732,9 @@ TABLE OF CONTENTS
 // D_ENV_IOS_HAS_USERNOTIFICATIONS
 //   feature: detect if UserNotifications.framework is available
 // (iOS 10+).
-#if ( (D_ENV_APPLE_IS_IOS)     ||                                              \
-      (D_ENV_APPLE_IS_WATCHOS) ||                                              \
-      (D_ENV_APPLE_IS_TVOS)    ||                                              \
+#if ( (D_ENV_APPLE_IS_IOS)      ||                                             \
+      (D_ENV_APPLE_IS_WATCHOS)  ||                                             \
+      (D_ENV_APPLE_IS_TVOS)     ||                                             \
       (D_ENV_APPLE_IS_MACOS) )
     #define D_ENV_IOS_HAS_USERNOTIFICATIONS 1
 #else
@@ -767,9 +767,9 @@ TABLE OF CONTENTS
 // 3.5.1
 // D_ENV_IOS_HAS_MAPKIT
 //   feature: detect if MapKit.framework is available.
-#if ( (D_ENV_APPLE_IS_IOS)   ||                                                \
-      (D_ENV_APPLE_IS_MACOS) ||                                                \
-      (D_ENV_APPLE_IS_TVOS)  ||                                                \
+#if ( (D_ENV_APPLE_IS_IOS)    ||                                               \
+      (D_ENV_APPLE_IS_MACOS)  ||                                               \
+      (D_ENV_APPLE_IS_TVOS)   ||                                               \
       (D_ENV_APPLE_IS_WATCHOS) )
     #define D_ENV_IOS_HAS_MAPKIT        1
 #else
@@ -859,10 +859,10 @@ TABLE OF CONTENTS
 // 4.2.1
 // D_ENV_IOS_HAS_STOREKIT
 //   feature: detect if StoreKit.framework (IAP) is available.
-#if ( (D_ENV_APPLE_IS_IOS)     ||                                              \
-      (D_ENV_APPLE_IS_MACOS)   ||                                              \
-      (D_ENV_APPLE_IS_TVOS)    ||                                              \
-      (D_ENV_APPLE_IS_WATCHOS) ||                                              \
+#if ( (D_ENV_APPLE_IS_IOS)      ||                                             \
+      (D_ENV_APPLE_IS_MACOS)    ||                                             \
+      (D_ENV_APPLE_IS_TVOS)     ||                                             \
+      (D_ENV_APPLE_IS_WATCHOS)  ||                                             \
       (D_ENV_APPLE_IS_VISIONOS) )
     #define D_ENV_IOS_HAS_STOREKIT      1
 #else
@@ -927,8 +927,8 @@ TABLE OF CONTENTS
 // D_ENV_IOS_HAS_NFC_API
 //   feature: detect if Core NFC framework is available (iOS 11+).
 // not available on iPad, simulator, or tvOS.
-#if ( (D_ENV_APPLE_IS_IOS)        &&                                           \
-      (!D_ENV_APPLE_IS_SIMULATOR) &&                                           \
+#if ( (D_ENV_APPLE_IS_IOS)         &&                                          \
+      (!D_ENV_APPLE_IS_SIMULATOR)  &&                                          \
       (D_ENV_IOS_SDK_AT_LEAST(D_ENV_IOS_VER_11)) )
     #define D_ENV_IOS_HAS_NFC_API       1
 #elif ( (D_ENV_APPLE_IS_IOS) &&                                                \
@@ -954,9 +954,9 @@ TABLE OF CONTENTS
 // 5.1.6
 // D_ENV_IOS_HAS_BLUETOOTH_API
 //   feature: detect if CoreBluetooth.framework is available.
-#if ( (D_ENV_APPLE_IS_IOS)     ||                                              \
-      (D_ENV_APPLE_IS_MACOS)   ||                                              \
-      (D_ENV_APPLE_IS_WATCHOS) ||                                              \
+#if ( (D_ENV_APPLE_IS_IOS)      ||                                             \
+      (D_ENV_APPLE_IS_MACOS)    ||                                             \
+      (D_ENV_APPLE_IS_WATCHOS)  ||                                             \
       (D_ENV_APPLE_IS_TVOS) )
     #define D_ENV_IOS_HAS_BLUETOOTH_API 1
 #else
@@ -1081,8 +1081,8 @@ TABLE OF CONTENTS
 // D_ENV_MOBILE_IS_APP_STORE_BUILD
 //   feature: detect if building for App Store distribution.
 // NDEBUG + no simulator + not ad-hoc is a heuristic.
-#if ( (defined(NDEBUG))           &&                                           \
-      (!D_ENV_APPLE_IS_SIMULATOR) &&                                           \
+#if ( defined(NDEBUG)              &&                                          \
+      (!D_ENV_APPLE_IS_SIMULATOR)  &&                                          \
       (D_ENV_APPLE_IS_DEVICE) )
     #define D_ENV_MOBILE_IS_APP_STORE_BUILD 1
 #else
@@ -1093,9 +1093,9 @@ TABLE OF CONTENTS
 // D_ENV_MOBILE_HAS_TESTFLIGHT
 //   feature: detect if TestFlight APIs (StoreKit receipt checking) are
 // available. TestFlight is available on iOS 8+.
-#if ( (D_ENV_APPLE_IS_IOS)     ||                                              \
-      (D_ENV_APPLE_IS_TVOS)    ||                                              \
-      (D_ENV_APPLE_IS_WATCHOS) ||                                              \
+#if ( (D_ENV_APPLE_IS_IOS)      ||                                             \
+      (D_ENV_APPLE_IS_TVOS)     ||                                             \
+      (D_ENV_APPLE_IS_WATCHOS)  ||                                             \
       (D_ENV_APPLE_IS_VISIONOS) )
     #define D_ENV_MOBILE_HAS_TESTFLIGHT 1
 #else
@@ -1125,9 +1125,9 @@ TABLE OF CONTENTS
 // com.apple.security.cs.allow-jit entitlement. So this reads 0 there
 // (decision 63 of the register, ruled 2026.11.04).
 #if ( ( (D_ENV_APPLE_IS_IOS) &&                                                \
-        (!D_ENV_APPLE_IS_MACCATALYST) ) ||                                     \
-      (D_ENV_APPLE_IS_TVOS)             ||                                     \
-      (D_ENV_APPLE_IS_WATCHOS)          ||                                     \
+        (!D_ENV_APPLE_IS_MACCATALYST) )  ||                                    \
+      (D_ENV_APPLE_IS_TVOS)              ||                                    \
+      (D_ENV_APPLE_IS_WATCHOS)           ||                                    \
       (D_ENV_APPLE_IS_VISIONOS) )
     #define D_ENV_MOBILE_NO_JIT         1
 #else
@@ -1142,9 +1142,9 @@ TABLE OF CONTENTS
 // build, a macOS app, which may load the frameworks it ships and signs
 // (decision 63 of the register, ruled 2026.11.04).
 #if ( ( (D_ENV_APPLE_IS_IOS) &&                                                \
-        (!D_ENV_APPLE_IS_MACCATALYST) ) ||                                     \
-      (D_ENV_APPLE_IS_TVOS)             ||                                     \
-      (D_ENV_APPLE_IS_WATCHOS)          ||                                     \
+        (!D_ENV_APPLE_IS_MACCATALYST) )  ||                                    \
+      (D_ENV_APPLE_IS_TVOS)              ||                                    \
+      (D_ENV_APPLE_IS_WATCHOS)           ||                                    \
       (D_ENV_APPLE_IS_VISIONOS) )
     #define D_ENV_MOBILE_NO_DLOPEN      1
 #else
@@ -1155,9 +1155,9 @@ TABLE OF CONTENTS
 // D_ENV_MOBILE_NO_FORK
 //   feature: detect if fork() is prohibited.
 // iOS does not allow fork/exec; this is enforced by the sandbox.
-#if ( (D_ENV_APPLE_IS_IOS)     ||                                              \
-      (D_ENV_APPLE_IS_TVOS)    ||                                              \
-      (D_ENV_APPLE_IS_WATCHOS) ||                                              \
+#if ( (D_ENV_APPLE_IS_IOS)      ||                                             \
+      (D_ENV_APPLE_IS_TVOS)     ||                                             \
+      (D_ENV_APPLE_IS_WATCHOS)  ||                                             \
       (D_ENV_APPLE_IS_VISIONOS) )
     #define D_ENV_MOBILE_NO_FORK        1
 #else
@@ -1247,8 +1247,8 @@ d_env_ios_print_info(void);
 //   macro: evaluates to 1 if Swift concurrency (async/await, actors)
 // is available in system frameworks (iOS 15+).
 #define D_ENV_IOS_HAS_MODERN_CONCURRENCY()                                     \
-    ( (D_ENV_IOS_AT_LEAST(D_ENV_IOS_VER_15))   ||                              \
-      (D_ENV_TVOS_AT_LEAST(D_ENV_TVOS_VER_15)) ||                              \
+    ( (D_ENV_IOS_AT_LEAST(D_ENV_IOS_VER_15))    ||                             \
+      (D_ENV_TVOS_AT_LEAST(D_ENV_TVOS_VER_15))  ||                             \
       (D_ENV_WATCHOS_AT_LEAST(D_ENV_WATCHOS_VER_8)) )
 
 // 7.2.4
@@ -1256,9 +1256,9 @@ d_env_ios_print_info(void);
 //   macro: evaluates to 1 if the platform enforces mandatory app
 // sandboxing (all mobile Apple platforms).
 #define D_ENV_MOBILE_IS_SANDBOXED()                                            \
-    ( (D_ENV_APPLE_IS_IOS)     ||                                              \
-      (D_ENV_APPLE_IS_TVOS)    ||                                              \
-      (D_ENV_APPLE_IS_WATCHOS) ||                                              \
+    ( (D_ENV_APPLE_IS_IOS)      ||                                             \
+      (D_ENV_APPLE_IS_TVOS)     ||                                             \
+      (D_ENV_APPLE_IS_WATCHOS)  ||                                             \
       (D_ENV_APPLE_IS_VISIONOS) )
 
 // 7.2.5
@@ -1266,8 +1266,8 @@ d_env_ios_print_info(void);
 //   macro: evaluates to 1 if the platform has significant runtime
 // constraints (no JIT, no fork, no dlopen).
 #define D_ENV_MOBILE_IS_CONSTRAINED()                                          \
-    ( (D_ENV_MOBILE_NO_JIT)  &&                                                \
-      (D_ENV_MOBILE_NO_FORK) &&                                                \
+    ( (D_ENV_MOBILE_NO_JIT)   &&                                               \
+      (D_ENV_MOBILE_NO_FORK)  &&                                               \
       (D_ENV_MOBILE_NO_DLOPEN) )
 
 // 7.2.6

@@ -322,9 +322,9 @@ bool parity_compare_unit(std::size_t _run, const dt::DReportUnit& _cpp,
                   d_test_report_check_checks_failed(c), r.checks_failed());
         D_RT_SAME(_run, "row said", c->said_count, r.said.size());
 
-        if ( (as_cpp(c->description) != r.description) ||
-             (as_cpp(c->expression) != r.expression) ||
-             (as_cpp(c->expected) != r.expected) ||
+        if ( (as_cpp(c->description) != r.description)  ||
+             (as_cpp(c->expression) != r.expression)    ||
+             (as_cpp(c->expected) != r.expected)        ||
              (as_cpp(c->actual) != r.actual) )
         {
             std::printf("        run %zu: row %zu's texts\n", _run, i);

@@ -53,9 +53,9 @@ bool helper_args_as_tuple()
 {
     constexpr bool ok =
         std::is_same<ih::option_args_as_tuple_t<DOption<ov_key::a>>,
-                     std::tuple<>>::value &&
+                     std::tuple<>>::value      &&
         std::is_same<ih::option_args_as_tuple_t<DOption<ov_key::a, DOvP>>,
-                     std::tuple<DOvP>>::value &&
+                     std::tuple<DOvP>>::value  &&
         std::is_same<ih::option_args_as_tuple_t<DOption<ov_key::a, DOvP, DOvQ>>,
                      std::tuple<DOvP, DOvQ>>::value;
 
@@ -73,10 +73,10 @@ bool helper_rebuild_option()
     constexpr bool ok =
         std::is_same<typename ih::rebuild_option_from_tuple<ov_key::a,
                                                             std::tuple<>>::type,
-                     DOption<ov_key::a>>::value &&
+                     DOption<ov_key::a>>::value        &&
         std::is_same<typename ih::rebuild_option_from_tuple<
                          ov_key::a, std::tuple<DOvP>>::type,
-                     DOption<ov_key::a, DOvP>>::value &&
+                     DOption<ov_key::a, DOvP>>::value  &&
         std::is_same<typename ih::rebuild_option_from_tuple<
                          ov_key::a, std::tuple<DOvP, DOvQ>>::type,
                      DOption<ov_key::a, DOvP, DOvQ>>::value;
@@ -168,12 +168,12 @@ bool helper_option_swap_arg()
             typename ih::option_swap_arg<
                 DOption<ov_key::a, DOvP, DOvSwapTarget, DOvQ>,
                 ov_is_swap_target, DOvSwapNew>::type,
-            DOption<ov_key::a, DOvP, DOvSwapNew, DOvQ>>::value &&
+            DOption<ov_key::a, DOvP, DOvSwapNew, DOvQ>>::value  &&
         std::is_same<
             typename ih::option_swap_arg<
                 DOption<ov_key::a, DOvP, DOvQ>,
                 ov_is_swap_target, DOvSwapNew>::type,
-            DOption<ov_key::a, DOvP, DOvQ, DOvSwapNew>>::value &&
+            DOption<ov_key::a, DOvP, DOvQ, DOvSwapNew>>::value  &&
         std::is_same<
             typename ih::option_swap_arg<
                 DOption<ov_key::a>,

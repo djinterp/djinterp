@@ -138,7 +138,7 @@ bool d_tests_dmemory_boundary_conditions_all(struct dj_test_suite* _suite)
     (void)d_memcpy(dst, src, 0);
     void* dup_zero = d_memdup_s(src, 0);
     (void)d_memset(dst, 0x42, 0);
-    test_zero_size = d_tests_dmemory_verify_pattern(dst, sizeof(dst), 0xFF) &&
+    test_zero_size = d_tests_dmemory_verify_pattern(dst, sizeof(dst), 0xFF)  &&
         (dup_zero == NULL);
 
     // test 2: single-byte operations
@@ -148,15 +148,15 @@ bool d_tests_dmemory_boundary_conditions_all(struct dj_test_suite* _suite)
     test_single_byte = (single_dst == 0x42);
 
     void* dup_single = d_memdup_s(&single_src, 1);
-    test_single_byte = test_single_byte &&
-        (dup_single != NULL) &&
+    test_single_byte = test_single_byte                                      &&
+        (dup_single != NULL)                                                 &&
         (*(unsigned char*)dup_single == 0x42);
 
     if (dup_single) free(dup_single);
 
     // test 3: exact buffer fit
     result_int = d_memcpy_s(dst, sizeof(dst), src, sizeof(dst));
-    test_exact_fit = (result_int == 0) &&
+    test_exact_fit = (result_int == 0)                                       &&
         d_tests_dmemory_compare_buffers(dst, src, sizeof(dst));
 
     // test 4: off-by-one scenarios
@@ -417,7 +417,7 @@ bool d_tests_dmemory_overlap_all(struct dj_test_suite* _suite)
     }
 
     test_backward_overlap = (d_memcpy_s(buffer, 90, buffer + 10, 50) ==
-                             EINVAL) &&
+                             EINVAL)                                   &&
                             (buffer[0] == 0);
 
     // test 3: complete overlap (same address)
@@ -427,7 +427,7 @@ bool d_tests_dmemory_overlap_all(struct dj_test_suite* _suite)
     }
 
     test_complete_overlap = (d_memcpy_s(buffer, 100, buffer, 100) ==
-                             EINVAL) &&
+                             EINVAL)                                   &&
                             (buffer[99] == 0);
 
     // test 4: partial overlap (overlapping by half)
@@ -445,7 +445,7 @@ bool d_tests_dmemory_overlap_all(struct dj_test_suite* _suite)
         buffer[i] = (unsigned char)i;
     }
 
-    test_adjacent = (d_memcpy_s(buffer + 100, 100, buffer, 100) == 0) &&
+    test_adjacent = (d_memcpy_s(buffer + 100, 100, buffer, 100) == 0)  &&
                     d_tests_dmemory_compare_buffers(buffer + 100, buffer,
                                                        100);
 

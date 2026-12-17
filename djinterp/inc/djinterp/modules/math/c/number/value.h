@@ -1170,8 +1170,8 @@ d_internal_math_value_is_other(
     struct dj_math_value _x
 )
 {
-    return ( (_x.kind == D_MATH_VALUE_NONE)  ||
-             (_x.kind == D_MATH_VALUE_ERROR) ||
+    return ( (_x.kind == D_MATH_VALUE_NONE)   ||
+             (_x.kind == D_MATH_VALUE_ERROR)  ||
              (_x.kind == D_MATH_VALUE_BOOLEAN) );
 }
 
@@ -1266,8 +1266,8 @@ d_internal_math_value_integer_op(
     {
         n = _a - _b;
     }
-    else if ( (_op == D_MATH_VALUE_OP_MUL) &&
-              (d_internal_rational_magnitude(_a) <= small) &&
+    else if ( (_op == D_MATH_VALUE_OP_MUL)                  &&
+              (d_internal_rational_magnitude(_a) <= small)  &&
               (d_internal_rational_magnitude(_b) <= small) )
     {
         n = _a * _b;
@@ -1341,8 +1341,8 @@ d_internal_math_value_binary(
     struct dj_math_value result = d_math_value_none();
 
     // two integers: a sum, a difference or a product that fits, at once
-    if ( (_a.kind == D_MATH_VALUE_INTEGER) &&
-         (_b.kind == D_MATH_VALUE_INTEGER) &&
+    if ( (_a.kind == D_MATH_VALUE_INTEGER)  &&
+         (_b.kind == D_MATH_VALUE_INTEGER)  &&
          (d_internal_math_value_integer_op(&result, _op, _a.exact.num,
                                            _b.exact.num, flags)) )
     {
@@ -1350,17 +1350,17 @@ d_internal_math_value_binary(
     }
 
     // two exact inline numbers: their exact arithmetic
-    if ( (_a.kind >= D_MATH_VALUE_INTEGER)  &&
-         (_a.kind <= D_MATH_VALUE_RATIONAL) &&
-         (_b.kind >= D_MATH_VALUE_INTEGER)  &&
+    if ( (_a.kind >= D_MATH_VALUE_INTEGER)   &&
+         (_a.kind <= D_MATH_VALUE_RATIONAL)  &&
+         (_b.kind >= D_MATH_VALUE_INTEGER)   &&
          (_b.kind <= D_MATH_VALUE_RATIONAL) )
     {
         return d_internal_math_value_exact_op(_op, _a.exact, _b.exact, flags);
     }
 
     // two inline numbers of one inexact kind: its arithmetic
-    if ( (_a.kind == _b.kind) &&
-         (_a.kind >= D_MATH_VALUE_FLOAT) &&
+    if ( (_a.kind == _b.kind)             &&
+         (_a.kind >= D_MATH_VALUE_FLOAT)  &&
          (_a.kind <= D_MATH_VALUE_LONG_DOUBLE) )
     {
         return d_internal_math_value_inexact_op(_op, _a.kind, _a, _b, flags);

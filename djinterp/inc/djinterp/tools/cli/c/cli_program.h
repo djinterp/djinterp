@@ -322,8 +322,8 @@ struct dj_cli_build
 // actually compiling rather than one a build simulates; any other compiler
 // the environment layer's (env.h); NULL for a compiler the layer does not
 // know.
-#if ( (defined(__clang__)) &&                                                  \
-      (defined(__apple_build_version__)) )
+#if ( defined(__clang__) &&                                                    \
+      defined(__apple_build_version__) )
     #define D_INTERNAL_CLI_BUILD_COMPILER "Apple Clang"
 #elif defined(__clang__)
     #define D_INTERNAL_CLI_BUILD_COMPILER "Clang"
@@ -331,8 +331,8 @@ struct dj_cli_build
     #define D_INTERNAL_CLI_BUILD_COMPILER "GCC"
 #elif defined(_MSC_FULL_VER)
     #define D_INTERNAL_CLI_BUILD_COMPILER "MSVC"
-#elif ( (defined(D_ENV_COMPILER_NAME)) &&                                      \
-        (!defined(D_ENV_COMPILER_UNKNOWN)) )
+#elif ( defined(D_ENV_COMPILER_NAME) &&                                        \
+        !defined(D_ENV_COMPILER_UNKNOWN) )
     #define D_INTERNAL_CLI_BUILD_COMPILER D_ENV_COMPILER_NAME
 #else
     #define D_INTERNAL_CLI_BUILD_COMPILER NULL
@@ -354,9 +354,9 @@ struct dj_cli_build
     #define D_INTERNAL_CLI_BUILD_VERSION                                       \
         (_MSC_FULL_VER / 10000000), ((_MSC_FULL_VER / 100000) % 100),          \
         (_MSC_FULL_VER % 100000)
-#elif ( (!defined(D_ENV_COMPILER_NAME))   ||                                   \
-        (defined(D_ENV_COMPILER_UNKNOWN)) ||                                   \
-        (!defined(D_ENV_COMPILER_MAJOR)) )
+#elif ( !defined(D_ENV_COMPILER_NAME)    ||                                    \
+        defined(D_ENV_COMPILER_UNKNOWN)  ||                                    \
+        !defined(D_ENV_COMPILER_MAJOR) )
     #define D_INTERNAL_CLI_BUILD_VERSION  -1, -1, -1
 #elif (D_ENV_COMPILER_MAJOR > 0)
     #define D_INTERNAL_CLI_BUILD_VERSION                                       \
@@ -368,10 +368,10 @@ struct dj_cli_build
 // D_INTERNAL_CLI_BUILD_LANGUAGE
 //   constant: the language and level the kit is built as, or NULL.
 #if ( (D_ENV_LANG_USING_CPP) &&                                                \
-      (defined(D_ENV_LANG_CPP_STANDARD_NAME)) )
+      defined(D_ENV_LANG_CPP_STANDARD_NAME) )
     #define D_INTERNAL_CLI_BUILD_LANGUAGE D_ENV_LANG_CPP_STANDARD_NAME
 #elif ( (!D_ENV_LANG_USING_CPP) &&                                             \
-        (defined(D_ENV_LANG_C_STANDARD_NAME)) )
+        defined(D_ENV_LANG_C_STANDARD_NAME) )
     #define D_INTERNAL_CLI_BUILD_LANGUAGE D_ENV_LANG_C_STANDARD_NAME
 #else
     #define D_INTERNAL_CLI_BUILD_LANGUAGE NULL

@@ -416,11 +416,11 @@ struct box
         const point_type p_cart = System::to_cartesian(_p);
         const point_type c_cart = System::to_cartesian(m_corner);
 
-        return ( (p_cart[0] >=  c_cart[0]) &&
-                 (p_cart[0] <= (c_cart[0] + m_width))  &&
-                 (p_cart[1] >=  c_cart[1]) &&
-                 (p_cart[1] <= (c_cart[1] + m_height)) &&
-                 (p_cart[2] >=  c_cart[2]) &&
+        return ( (p_cart[0] >=  c_cart[0])              &&
+                 (p_cart[0] <= (c_cart[0] + m_width))   &&
+                 (p_cart[1] >=  c_cart[1])              &&
+                 (p_cart[1] <= (c_cart[1] + m_height))  &&
+                 (p_cart[2] >=  c_cart[2])              &&
                  (p_cart[2] <= (c_cart[2] + m_depth)) );
     }
 
@@ -532,11 +532,11 @@ struct cube
         const point_type p_cart = System::to_cartesian(_p);
         const point_type c_cart = System::to_cartesian(m_corner);
 
-        return ( (p_cart[0] >=  c_cart[0]) &&
-                 (p_cart[0] <= (c_cart[0] + m_side)) &&
-                 (p_cart[1] >=  c_cart[1]) &&
-                 (p_cart[1] <= (c_cart[1] + m_side)) &&
-                 (p_cart[2] >=  c_cart[2]) &&
+        return ( (p_cart[0] >=  c_cart[0])            &&
+                 (p_cart[0] <= (c_cart[0] + m_side))  &&
+                 (p_cart[1] >=  c_cart[1])            &&
+                 (p_cart[1] <= (c_cart[1] + m_side))  &&
+                 (p_cart[2] >=  c_cart[2])            &&
                  (p_cart[2] <= (c_cart[2] + m_side)) );
     }
 

@@ -94,9 +94,9 @@ main(void)
            second,
            second == first);
 
-    return ( (first > 0u) &&
-             (first < D_PROBE_HEAP_MOST) &&
-             (error == ENOMEM) &&
-             (memory <= D_PROBE_HEAP_LIMIT) &&
+    return ( (first > 0u)                    &&
+             (first < D_PROBE_HEAP_MOST)     &&
+             (error == ENOMEM)               &&
+             (memory <= D_PROBE_HEAP_LIMIT)  &&
              (second == first) ) ? 0 : 1;
 }

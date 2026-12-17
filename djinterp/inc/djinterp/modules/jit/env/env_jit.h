@@ -170,8 +170,8 @@ TABLE OF CONTENTS
 // helper without the D_INTERNAL_ prefix).
 #ifndef D_ENV_JIT_IS_APPLE_FAMILY
     #define D_ENV_JIT_IS_APPLE_FAMILY                                          \
-        ( ((D_ENV_OS_ID) == D_ENV_OS_FLAG_MACOS) ||                            \
-          ((D_ENV_OS_ID) == D_ENV_OS_FLAG_APPLE) ||                            \
+        ( ((D_ENV_OS_ID) == D_ENV_OS_FLAG_MACOS)  ||                           \
+          ((D_ENV_OS_ID) == D_ENV_OS_FLAG_APPLE)  ||                           \
           ((D_ENV_OS_ID) == D_ENV_OS_FLAG_IOS) )
 #endif  // D_ENV_JIT_IS_APPLE_FAMILY
 
@@ -213,8 +213,8 @@ TABLE OF CONTENTS
 // D_ENV_JIT_HAS_EXEC_MEM
 //   feature: 1 if ANY executable-memory backend is available.
 #ifndef D_ENV_JIT_HAS_EXEC_MEM
-    #if ( (D_ENV_JIT_HAS_POSIX_MMAP)         ||                                \
-          (D_ENV_JIT_HAS_WIN32_VIRTUALALLOC) ||                                \
+    #if ( (D_ENV_JIT_HAS_POSIX_MMAP)          ||                               \
+          (D_ENV_JIT_HAS_WIN32_VIRTUALALLOC)  ||                               \
           (D_ENV_JIT_HAS_APPLE_MAP_JIT) )
         #define D_ENV_JIT_HAS_EXEC_MEM 1
     #else
@@ -344,8 +344,8 @@ TABLE OF CONTENTS
     #define D_INTERNAL_ENV_JIT_STORE_TARGET 0
 #endif  // D_ENV_OS_ID
 
-#if ( (D_CFG_IS_ON(D_CFG_ENV_JIT_WARN)) &&                                     \
-      (D_INTERNAL_ENV_JIT_STORE_TARGET) &&                                     \
+#if ( (D_CFG_IS_ON(D_CFG_ENV_JIT_WARN))  &&                                    \
+      (D_INTERNAL_ENV_JIT_STORE_TARGET)  &&                                    \
       (!D_ENV_JIT_PROHIBITED) )
     #pragma message("djinterp: the App Store refuses JIT; see env_jit.h 2.2")
 #endif
@@ -383,8 +383,8 @@ TABLE OF CONTENTS
 // Clang). MSVC has no equivalent builtin; callers there use
 // FlushInstructionCache from the Windows API instead.
 #ifndef D_ENV_JIT_HAS_BUILTIN_CLEAR_CACHE
-    #if ( (defined(D_ENV_COMPILER_GCC)) ||                                     \
-          (defined(D_ENV_COMPILER_CLANG)) )
+    #if ( defined(D_ENV_COMPILER_GCC) ||                                       \
+          defined(D_ENV_COMPILER_CLANG) )
         #define D_ENV_JIT_HAS_BUILTIN_CLEAR_CACHE 1
     #else
         #define D_ENV_JIT_HAS_BUILTIN_CLEAR_CACHE 0
@@ -563,18 +563,18 @@ TABLE OF CONTENTS
 //   feature: 1 when a djinterp instruction-encoding module is available for
 // the target (x86-64/x86, ARM64/ARM, RISC-V, MIPS, PowerPC, SPARC, s390x).
 #ifndef D_ENV_JIT_HAS_ENCODER
-    #if ( (D_ENV_JIT_TARGET_X64)       ||                                      \
-          (D_ENV_JIT_TARGET_X86)       ||                                      \
-          (D_ENV_JIT_TARGET_ARM64)     ||                                      \
-          (D_ENV_JIT_TARGET_ARM)       ||                                      \
-          (D_ENV_JIT_TARGET_RISCV32)   ||                                      \
-          (D_ENV_JIT_TARGET_RISCV64)   ||                                      \
-          (D_ENV_JIT_TARGET_MIPS32)    ||                                      \
-          (D_ENV_JIT_TARGET_MIPS64)    ||                                      \
-          (D_ENV_JIT_TARGET_POWERPC32) ||                                      \
-          (D_ENV_JIT_TARGET_POWERPC64) ||                                      \
-          (D_ENV_JIT_TARGET_SPARC32)   ||                                      \
-          (D_ENV_JIT_TARGET_SPARC64)   ||                                      \
+    #if ( (D_ENV_JIT_TARGET_X64)        ||                                     \
+          (D_ENV_JIT_TARGET_X86)        ||                                     \
+          (D_ENV_JIT_TARGET_ARM64)      ||                                     \
+          (D_ENV_JIT_TARGET_ARM)        ||                                     \
+          (D_ENV_JIT_TARGET_RISCV32)    ||                                     \
+          (D_ENV_JIT_TARGET_RISCV64)    ||                                     \
+          (D_ENV_JIT_TARGET_MIPS32)     ||                                     \
+          (D_ENV_JIT_TARGET_MIPS64)     ||                                     \
+          (D_ENV_JIT_TARGET_POWERPC32)  ||                                     \
+          (D_ENV_JIT_TARGET_POWERPC64)  ||                                     \
+          (D_ENV_JIT_TARGET_SPARC32)    ||                                     \
+          (D_ENV_JIT_TARGET_SPARC64)    ||                                     \
           (D_ENV_JIT_TARGET_S390X) )
         #define D_ENV_JIT_HAS_ENCODER 1
     #else

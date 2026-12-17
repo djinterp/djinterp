@@ -121,7 +121,7 @@ TABLE OF CONTENTS
            "was included before the layer's first header"
 #endif
 
-#if ( (!defined(MONGOC_MAJOR_VERSION)) ||                                      \
+#if ( !defined(MONGOC_MAJOR_VERSION) ||                                        \
       (D_ENV_MONGO_ENCODE_VERSION(MONGOC_MAJOR_VERSION,                        \
                                   MONGOC_MINOR_VERSION,                        \
                                   MONGOC_MICRO_VERSION) <                      \

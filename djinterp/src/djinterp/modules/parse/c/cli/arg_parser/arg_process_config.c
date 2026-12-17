@@ -67,10 +67,10 @@ d_arg_internal_process_flag_choice(
 
     // the name's own value, for an override refused but meaning yes
     if ( (d_arg_option_has_flag(_option,
-                                D_ARG_OPTION_DISABLE_FLAG_OVERRIDE)) &&
+                                D_ARG_OPTION_DISABLE_FLAG_OVERRIDE))  &&
          (d_arg_flag_value_intmax(_read,
                                   _option->integer_rule,
-                                  &flag) == D_ARG_OK)                &&
+                                  &flag) == D_ARG_OK)                 &&
          (flag == 1) )
     {
         return d_arg_option_flag_value(_option,
@@ -177,11 +177,11 @@ d_arg_internal_process_flag_listed(
     if (_option->flag_values.count == 0u)
     {
         return ( (d_arg_internal_equal_cstr(_input,
-                                            "true"))  ||
+                                            "true"))   ||
                  (d_arg_internal_equal_cstr(_input,
-                                            "false")) ||
+                                            "false"))  ||
                  (d_arg_internal_equal_cstr(_input,
-                                            "1"))     ||
+                                            "1"))      ||
                  (d_arg_internal_equal_cstr(_input,
                                             "0")) );
     }
@@ -294,8 +294,8 @@ d_arg_internal_process_flag_several(
 
     // within what the option takes
     if ( ( (int)_inputs->count <=
-           d_arg_option_items_expected_max(_option) ) ||
-         (policy == (int)D_ARG_MULTI_TAKE_ALL)        ||
+           d_arg_option_items_expected_max(_option) )  ||
+         (policy == (int)D_ARG_MULTI_TAKE_ALL)         ||
          (policy == (int)D_ARG_MULTI_JOIN) )
     {
         *_handled = false;
@@ -454,9 +454,9 @@ d_arg_internal_process_configurable(
         if ( (d_arg_option_has_flag(option,
                                     D_ARG_OPTION_CONFIGURABLE))   &&
              ( (d_arg_option_check_name(option,
-                                        _name))                  ||
+                                        _name))       ||
                (d_arg_option_check_long_name(option,
-                                             _name))             ||
+                                             _name))  ||
                (d_arg_option_check_short_name(option,
                                               _name)) ) )
         {
@@ -483,8 +483,8 @@ d_arg_internal_process_configurable(
     }
 
     return ( (d_arg_command_has_flag(_command,
-                                     D_ARG_COMMAND_FALLTHROUGH)) &&
-             (_command->parent != NULL)                          &&
+                                     D_ARG_COMMAND_FALLTHROUGH))  &&
+             (_command->parent != NULL)                           &&
              (d_arg_command_name(_command)[0] != '\0') )
            ? d_arg_internal_process_configurable(
                  d_arg_internal_fallthrough_parent(_command),
@@ -1082,8 +1082,8 @@ d_arg_internal_parse_config(
                                              0u,
                                              &handled);
 
-        if ( (status == D_ARG_OK)                                       &&
-             (!handled)                                                 &&
+        if ( (status == D_ARG_OK)  &&
+             (!handled)            &&
              (_command->allow_config_extras ==
               (int)D_ARG_CONFIG_EXTRAS_ERROR) )
         {
@@ -1351,9 +1351,9 @@ d_arg_internal_process_config_count(
         return 0u;
     }
 
-    return ( (count == 2u)                                     &&
+    return ( (count == 2u)                      &&
              (d_arg_internal_equal_cstr((*_files)[0],
-                                        "{}"))                 &&
+                                        "{}"))  &&
              (d_arg_internal_is_separator((*_files)[1])) )
            ? 1u
            : count;

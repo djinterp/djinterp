@@ -49,8 +49,8 @@ bool tests_record_default_is_inactive_and_null()
     static_assert(ctor_is_noexcept,
                   "DHazardRecord's default constructor must be noexcept");
 
-    return ( (record.protected_ptr.load() == nullptr) &&
-             (record.active.load() == false)          &&
+    return ( (record.protected_ptr.load() == nullptr)  &&
+             (record.active.load() == false)           &&
              ctor_is_noexcept );
 #else
     return true;

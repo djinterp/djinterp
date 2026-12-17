@@ -491,9 +491,9 @@ value buffered_result_set::get_value(
                 return (held.as.integer != 0);
             }
 
-            if ( (type == field_type::integer)                         &&
+            if ( (type == field_type::integer)                      &&
                  (held.as.integer >=
-                      std::numeric_limits<re_std::int32_t>::min())     &&
+                      std::numeric_limits<re_std::int32_t>::min())  &&
                  (held.as.integer <=
                       std::numeric_limits<re_std::int32_t>::max()) )
             {
@@ -566,8 +566,8 @@ buffered_result_set::get_int(
         return std::nullopt;
     }
 
-    if ( (d_db_value_int64(&held, &read) != 0)                ||
-         (read < std::numeric_limits<re_std::int32_t>::min()) ||
+    if ( (d_db_value_int64(&held, &read) != 0)                 ||
+         (read < std::numeric_limits<re_std::int32_t>::min())  ||
          (read > std::numeric_limits<re_std::int32_t>::max()) )
     {
         return refuse_conversion("get_int", _index, held, "a 32-bit integer");

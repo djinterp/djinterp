@@ -283,9 +283,9 @@ d_parse_pool_length(
 )
 {
     // reject a missing pool, an unset index, and one past the table
-    if ( (!_pool)                   ||
-         (!_pool->entries)          ||
-         (_index >= _pool->count)   )
+    if ( (!_pool)                  ||
+         (!_pool->entries)         ||
+         (_index >= _pool->count)  )
     {
         return 0u;
     }
@@ -308,10 +308,10 @@ d_parse_pool_data(
 )
 {
     // reject a missing pool, absent storage, and an index past the table
-    if ( (!_pool)                   ||
-         (!_pool->entries)          ||
-         (!_pool->bytes)            ||
-         (_index >= _pool->count)   )
+    if ( (!_pool)                  ||
+         (!_pool->entries)         ||
+         (!_pool->bytes)           ||
+         (_index >= _pool->count)  )
     {
         return NULL;
     }

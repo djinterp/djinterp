@@ -366,8 +366,8 @@ public:
         ) const
         {
             return ( (m_outer == _rhs.m_outer) &&
-                     ( (m_parent == RE_STD_NULLPTR) ||
-                       (m_outer == re_std::end(m_parent->m_base)) ||
+                     ( (m_parent == RE_STD_NULLPTR)                ||
+                       (m_outer == re_std::end(m_parent->m_base))  ||
                        (m_inner == _rhs.m_inner) ) );
         }
 

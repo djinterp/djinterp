@@ -92,9 +92,9 @@ d_tests_sass_vocabulary(void)
         const DSassAtRuleKind kind = static_cast<DSassAtRuleKind>(i);
 
         round_trip =
-            ( (round_trip) &&
+            ( (round_trip)  &&
               (sass_at_rule_kind_from_name(name_from_sass_at_rule_kind(kind)) ==
-               kind) &&
+               kind)        &&
               (sass_rule_kind_from_at_rule_kind(kind) !=
                DSassRuleKind::unknown) );
     }
@@ -107,8 +107,8 @@ d_tests_sass_vocabulary(void)
     D_TESTS_TEXT_CHECK(is_sass_diagnostic_kind(DSassRuleKind::warn_statement));
     D_TESTS_TEXT_CHECK(sass_at_rule_kind_from_name("nope") ==
                        DSassAtRuleKind::unknown);
-    D_TESTS_TEXT_CHECK( (is_sass_variable_name("$x")) &&
-                        (!is_sass_variable_name("$")) &&
+    D_TESTS_TEXT_CHECK( (is_sass_variable_name("$x"))  &&
+                        (!is_sass_variable_name("$"))  &&
                         (!is_sass_variable_name("x")) );
     D_TESTS_TEXT_CHECK( (is_sass_placeholder_name("%p")) &&
                         (!is_sass_placeholder_name("%")) );

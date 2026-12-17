@@ -293,8 +293,8 @@ d_dio_scan_takes_length(
         case D_DIO_SCAN_LEN_NONE:
             return 1;
         case D_DIO_SCAN_LEN_L:
-            return ( (integer)  ||
-                     (floating) ||
+            return ( (integer)   ||
+                     (floating)  ||
                      (strchr("cs[",
                              _conv) != NULL) );
         case D_DIO_SCAN_LEN_BIG_L:
@@ -341,9 +341,9 @@ d_dio_scan_parse_conversion(
     // %% is exactly two characters; %n takes neither '*' nor a width
     if ( ( (_spec->conv == '%') &&
            ( (decorated) ||
-             (_spec->mod_n) ) )                  ||
+             (_spec->mod_n) ) )  ||
          ( (_spec->conv == 'n') &&
-           (decorated) )                         ||
+           (decorated) )         ||
          (!d_dio_scan_takes_length(_spec->conv,
                                    _spec->length)) )
     {
@@ -1073,7 +1073,7 @@ d_dio_scan_char_bounded(
     // end of input and reports success; a narrow field's count is its
     // length, so the short one is the input failure it is
     return ( (step == D_DIO_SCAN_OK)              &&
-             (_spec->length != D_DIO_SCAN_LEN_L) &&
+             (_spec->length != D_DIO_SCAN_LEN_L)  &&
              (_src->consumed - before < width) )
          ? D_DIO_SCAN_INPUT
          : step;
@@ -1424,8 +1424,8 @@ d_dio_scan_directive(
     // ordinary characters, up to the next white space or specification
     if (*f != '%')
     {
-        while ( (*f != '\0') &&
-                (*f != '%')  &&
+        while ( (*f != '\0')  &&
+                (*f != '%')   &&
                 (!isspace((unsigned char)*f)) )
         {
             f++;

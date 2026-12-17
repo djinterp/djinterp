@@ -326,11 +326,11 @@ d_test_tally_init(
     }
 
     // parameter validation
-    if ( (!_tally)                                  ||
-         (options.limit == 0)                       ||
-         (options.limit > D_TEST_TALLY_CAPACITY)    ||
+    if ( (!_tally)                                              ||
+         (options.limit == 0)                                   ||
+         (options.limit > D_TEST_TALLY_CAPACITY)                ||
          ( (options.when_full != D_TEST_TALLY_FULL_REFUSE) &&
-           (options.when_full != D_TEST_TALLY_FULL_OVERFLOW) ) ||
+           (options.when_full != D_TEST_TALLY_FULL_OVERFLOW) )  ||
          (options.counter.step == 0) )
     {
         return false;

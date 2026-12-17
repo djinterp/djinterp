@@ -125,9 +125,9 @@ d_tests_lmtp_server_start(
     // a listener, its port, and the thread that serves it
     if ( (d_tcp_listen(&_server->listener,
                        _endpoint,
-                       &options) == D_NET_OK)    &&
+                       &options) == D_NET_OK)     &&
          (d_tcp_listener_local_endpoint(&_server->listener,
-                                        &bound)) &&
+                                        &bound))  &&
          (d_thread_create(_thread,
                           d_tests_lmtp_serve_thread,
                           _server) == 0) )
@@ -231,21 +231,21 @@ d_tests_lmtp_delivered(
     const struct dj_tests_lmtp_mailboxes* _boxes
 )
 {
-    return ( (_report->accepted == 3u)                          &&
-             (_report->delivered == 2u)                         &&
-             (_report->recipients[0].code == 250u)              &&
-             (_report->recipients[1].code == 550u)              &&
-             (_report->recipients[2].code == 250u)              &&
-             (_report->recipients[3].code == 250u)              &&
-             (_report->deliveries[0].code == 250u)              &&
-             (_report->deliveries[1].code == 0u)                &&
-             (_report->deliveries[2].code == 452u)              &&
-             (_report->deliveries[3].code == 250u)              &&
-             (_boxes->deliveries == 3u)                         &&
+    return ( (_report->accepted == 3u)              &&
+             (_report->delivered == 2u)             &&
+             (_report->recipients[0].code == 250u)  &&
+             (_report->recipients[1].code == 550u)  &&
+             (_report->recipients[2].code == 250u)  &&
+             (_report->recipients[3].code == 250u)  &&
+             (_report->deliveries[0].code == 250u)  &&
+             (_report->deliveries[1].code == 0u)    &&
+             (_report->deliveries[2].code == 452u)  &&
+             (_report->deliveries[3].code == 250u)  &&
+             (_boxes->deliveries == 3u)             &&
              (strcmp(_boxes->recipient[2],
-                     "carol@example.com") == 0)                 &&
+                     "carol@example.com") == 0)     &&
              (strcmp(_boxes->domain,
-                     "client.example") == 0)                    &&
+                     "client.example") == 0)        &&
              (strcmp(_boxes->data,
                      "Subject: loop\r\n\r\n.dot\r\nend\r\n") == 0) );
 }
@@ -332,8 +332,8 @@ d_tests_lmtp_loopback_tcp(
     d_tests_lmtp_server_stop(&server,
                              thread);
 
-    return D_TESTS_NET_ASSERT( ( (sent == D_SMTP_OK)          &&
-                                 (server.result == D_SMTP_OK) &&
+    return D_TESTS_NET_ASSERT( ( (sent == D_SMTP_OK)           &&
+                                 (server.result == D_SMTP_OK)  &&
                                  (d_tests_lmtp_delivered(&report,
                                                          &server.boxes)) ),
                                TEST,
@@ -368,11 +368,11 @@ d_tests_lmtp_socket_path(
 
     // the temporary directory, then the name in it
     return ( (d_dir_temp(base,
-                         sizeof(base)) != NULL)      &&
+                         sizeof(base)) != NULL)  &&
              (d_dir_entry_path(_out,
                                _capacity,
                                base,
-                               name) != NULL)        &&
+                               name) != NULL)    &&
              (strlen(_out) < 100u) );
 }
 
@@ -540,8 +540,8 @@ d_tests_lmtp_loopback_smtp_server(
     d_tests_lmtp_server_stop(&server,
                              thread);
 
-    return D_TESTS_NET_ASSERT( ( (opened == D_SMTP_ERROR_REJECTED)   &&
-                                 (client.smtp.reply.code == 500u)    &&
+    return D_TESTS_NET_ASSERT( ( (opened == D_SMTP_ERROR_REJECTED)  &&
+                                 (client.smtp.reply.code == 500u)   &&
                                  (server.boxes.domain[0] == '\0') ),
                                TEST,
                                "LHLO refused, and nothing after it",

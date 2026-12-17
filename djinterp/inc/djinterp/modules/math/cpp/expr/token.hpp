@@ -141,8 +141,8 @@ operator==(
     const expr_token& _b
 )
 {
-    return ( (_a.kind == _b.kind)     &&
-             (_a.text == _b.text)     &&
+    return ( (_a.kind == _b.kind)  &&
+             (_a.text == _b.text)  &&
              (_a.offset == _b.offset) );
 }
 
@@ -171,11 +171,11 @@ NS_INTERNAL
         char _c
     )
     {
-        return ( (_c == ' ')  ||
-                 (_c == '\t') ||
-                 (_c == '\n') ||
-                 (_c == '\v') ||
-                 (_c == '\f') ||
+        return ( (_c == ' ')   ||
+                 (_c == '\t')  ||
+                 (_c == '\n')  ||
+                 (_c == '\v')  ||
+                 (_c == '\f')  ||
                  (_c == '\r') );
     }
 
@@ -231,24 +231,24 @@ NS_INTERNAL
 
         // two characters, the longer first
         if ( (next == '=') &&
-             ( (first == '!') ||
-               (first == '<') ||
+             ( (first == '!')  ||
+               (first == '<')  ||
                (first == '>') ) )
         {
             return 2;
         }
 
         // one character
-        if ( (first == '+')  ||
-             (first == '-')  ||
-             (first == '*')  ||
-             (first == '/')  ||
-             (first == '^')  ||
-             (first == '!')  ||
-             (first == '\'') ||
-             (first == '=')  ||
-             (first == '<')  ||
-             (first == '>')  ||
+        if ( (first == '+')   ||
+             (first == '-')   ||
+             (first == '*')   ||
+             (first == '/')   ||
+             (first == '^')   ||
+             (first == '!')   ||
+             (first == '\'')  ||
+             (first == '=')   ||
+             (first == '<')   ||
+             (first == '>')   ||
              ( (first == '|') &&
                (_syntax.absolute_bars) ) )
         {
@@ -310,8 +310,8 @@ NS_INTERNAL
 
         // a number: a digit, or a point before one
         if ( (expr_is_digit(first)) ||
-             ( (first == '.') &&
-               (_at + 1 < _text.size()) &&
+             ( (first == '.')            &&
+               (_at + 1 < _text.size())  &&
                (expr_is_digit(_text[_at + 1])) ) )
         {
             _kind = expr_token_kind::number;
@@ -437,9 +437,9 @@ NS_INTERNAL
         const std::string& _text
     )
     {
-        return ( (!_text.empty()) &&
+        return ( (!_text.empty())       &&
                  ( (expr_is_digit(_text[0])) ||
-                   (_text[0] == '.') ) &&
+                   (_text[0] == '.') )  &&
                  (d_math_decimal_length(_text.data(), _text.size()) ==
                       _text.size()) );
     }

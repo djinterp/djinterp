@@ -172,8 +172,8 @@ d_tests_window_d(double _start, long _count)
         d_tests_one_d(x);
 
         // (a 32-bit dj_math_umax cannot count across a double binade)
-        if ( ((i % 97) == 0) &&
-             (x <= DBL_MAX) &&
+        if ( ((i % 97) == 0)  &&
+             (x <= DBL_MAX)   &&
              (sizeof(dj_math_umax) >= 8u) )
         {
             D_TESTS_EXPECT(d_math_steps_dbl(_start, x) == (dj_math_umax)i,
@@ -200,8 +200,8 @@ d_tests_window_ld(long double _start, long _count)
     {
         d_tests_one_ld(x);
 
-        if ( ((i % 97) == 0) &&
-             (x <= LDBL_MAX) &&
+        if ( ((i % 97) == 0)  &&
+             (x <= LDBL_MAX)  &&
              (sizeof(dj_math_umax) >= 8u) )
         {
             D_TESTS_EXPECT(d_math_steps_ldbl(_start, x) == (dj_math_umax)i,
@@ -241,8 +241,8 @@ d_tests_random_values(void)
         d_tests_one_d(d);
 
         // a pair of finite doubles of one sign, and a distance between them
-        if ( (!isnan(d)) &&
-             (d < DBL_MAX) &&
+        if ( (!isnan(d))    &&
+             (d < DBL_MAX)  &&
              (d > -DBL_MAX) )
         {
             const dj_math_umax n = d_tests_random() >> 20;
@@ -262,8 +262,8 @@ d_tests_random_values(void)
         }
 
         // a pair of finite floats, and every distance between them counts
-        if ( (!isnan(f)) &&
-             (f < FLT_MAX) &&
+        if ( (!isnan(f))    &&
+             (f < FLT_MAX)  &&
              (f > -FLT_MAX) )
         {
             const dj_math_umax n = d_tests_random() >> 34;

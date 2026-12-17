@@ -396,8 +396,8 @@ d_tests_buffer_common_resize_to_fit(
         if (elements)
         {
             int* arr = (int*)elements;
-            bool correct = ( (arr[0] == 1) &&
-                             (arr[1] == 2) &&
+            bool correct = ( (arr[0] == 1)  &&
+                             (arr[1] == 2)  &&
                              (arr[2] == 3) );
 
             result &= D_TEST_CHECK_MSG(_suite,

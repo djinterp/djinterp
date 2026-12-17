@@ -329,9 +329,9 @@ d_tests_graph_walk_undirected(void)
     D_TEST_REQUIRE(d_tests_graph_walk_out(graph,
                                           v[0],
                                           slots) == 4u);
-    D_TEST_REQUIRE( (slots[0] == e[1].index) &&
-                    (slots[1] == e[2].index) &&
-                    (slots[2] == e[0].index) &&
+    D_TEST_REQUIRE( (slots[0] == e[1].index)  &&
+                    (slots[1] == e[2].index)  &&
+                    (slots[2] == e[0].index)  &&
                     (slots[3] == e[3].index) );
 
     // the in-walk is the same walk

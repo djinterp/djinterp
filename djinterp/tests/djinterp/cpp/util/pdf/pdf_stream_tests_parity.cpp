@@ -599,9 +599,9 @@ d_tests_pdf_parity_c(
 
     if ( (!d_pdf_builtin_init(&backend,
                               &context,
-                              &options))  ||
+                              &options))   ||
          (!d_pdf_document_init(&doc,
-                               &backend)) ||
+                               &backend))  ||
          (!d_pdf_document_open(&doc)) )
     {
         return pdf;
@@ -809,8 +809,8 @@ d_tests_pdf_parity_random_group(void)
             {
                 std::size_t at = 0;
 
-                while ( (at < a.size()) &&
-                        (at < b.size()) &&
+                while ( (at < a.size())  &&
+                        (at < b.size())  &&
                         (a[at] == b[at]) )
                 {
                     ++at;

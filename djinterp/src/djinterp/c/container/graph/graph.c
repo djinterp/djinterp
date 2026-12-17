@@ -1393,11 +1393,11 @@ d_graph_new(
     const unsigned int flags = _options->flags;
 
     // a flag outside the mask, or a pair of flags that contradict each other
-    if ( ((flags & ~D_GRAPH_FLAG_MASK) != 0u)                  ||
+    if ( ((flags & ~D_GRAPH_FLAG_MASK) != 0u)      ||
          ( ((flags & D_GRAPH_FLAG_ACYCLIC) != 0u) &&
-           ((flags & D_GRAPH_FLAG_LOOPS) != 0u) )              ||
-         ( ((flags & D_GRAPH_FLAG_ACYCLIC) != 0u)    &&
-           ((flags & D_GRAPH_FLAG_UNDIRECTED) != 0u) &&
+           ((flags & D_GRAPH_FLAG_LOOPS) != 0u) )  ||
+         ( ((flags & D_GRAPH_FLAG_ACYCLIC) != 0u)     &&
+           ((flags & D_GRAPH_FLAG_UNDIRECTED) != 0u)  &&
            ((flags & D_GRAPH_FLAG_PARALLEL) != 0u) ) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
@@ -2960,10 +2960,10 @@ d_graph_reconnect_edge(
     // a live edge, and live vertices to move it to
     if ( (!d_graph_internal_live(&_graph->edges,
                                  _edge.index,
-                                 _edge.generation))   ||
+                                 _edge.generation))  ||
          (!d_graph_internal_live(&_graph->vertices,
                                  _from.index,
-                                 _from.generation))   ||
+                                 _from.generation))  ||
          (!d_graph_internal_live(&_graph->vertices,
                                  _to.index,
                                  _to.generation)) )

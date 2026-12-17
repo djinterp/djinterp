@@ -131,9 +131,9 @@ namespace
     void
     d_tests_relations()
     {
-        D_TESTS_EXPECT( (g_relations[0]) && (g_relations[1]) &&
-                        (g_relations[2]) && (g_relations[3]) &&
-                        (g_relations[4]) && (g_relations[5]) &&
+        D_TESTS_EXPECT( (g_relations[0]) && (g_relations[1])  &&
+                        (g_relations[2]) && (g_relations[3])  &&
+                        (g_relations[4]) && (g_relations[5])  &&
                         (!g_relations[6]) && (!g_relations[7]),
                         "< <= > >= == != over expressions, a scalar on "
                         "either side, each a constant expression from C++11");
@@ -150,13 +150,13 @@ namespace
         typedef decltype((dv::x > 0.0) && (dv::y > 0.0))      and_type;
         typedef decltype(dv::x + dv::y)                       sum_type;
 
-        D_TESTS_EXPECT( (rel_type::arity == 3) &&
-                        (and_type::arity == 2) &&
-                        (dm::is_inequality<rel_type>::value) &&
-                        (dm::is_inequality<and_type>::value) &&
-                        (!dm::is_inequality<sum_type>::value) &&
-                        (!dm::is_inequality<double>::value) &&
-                        (dm::is_expression<rel_type>::value) &&
+        D_TESTS_EXPECT( (rel_type::arity == 3)                 &&
+                        (and_type::arity == 2)                 &&
+                        (dm::is_inequality<rel_type>::value)   &&
+                        (dm::is_inequality<and_type>::value)   &&
+                        (!dm::is_inequality<sum_type>::value)  &&
+                        (!dm::is_inequality<double>::value)    &&
+                        (dm::is_expression<rel_type>::value)   &&
                         (sizeof(rel_type::value_type) == sizeof(bool)),
                         "a relation's arity its operands' most, its value a "
                         "bool; is_inequality of relations and logic alone");
@@ -186,20 +186,20 @@ namespace
     {
         typedef decltype(dm::implicit(dv::x - dv::y)) implicit_type;
 
-        D_TESTS_EXPECT( (g_residual == 0.0) &&
-                        (g_signs[0] == 1) &&
-                        (g_signs[1] == 0) &&
+        D_TESTS_EXPECT( (g_residual == 0.0)  &&
+                        (g_signs[0] == 1)    &&
+                        (g_signs[1] == 0)    &&
                         (g_signs[2] == -1),
                         "an implicit function's residual and the side of its "
                         "zero set a point is on, constant expressions from "
                         "C++11");
-        D_TESTS_EXPECT( (g_contains[0]) &&
-                        (!g_contains[1]) &&
+        D_TESTS_EXPECT( (g_contains[0])   &&
+                        (!g_contains[1])  &&
                         (g_contains[2]),
                         "level_set(F, c) holds F = c within epsilon, a "
                         "constant expression from C++11");
-        D_TESTS_EXPECT( (dm::is_implicit<implicit_type>::value) &&
-                        (implicit_type::arity == 2) &&
+        D_TESTS_EXPECT( (dm::is_implicit<implicit_type>::value)  &&
+                        (implicit_type::arity == 2)              &&
                         (!dm::is_implicit<decltype(dv::x - dv::y)>::value),
                         "is_implicit of implicit functions alone");
 
@@ -224,21 +224,21 @@ namespace
     void
     d_tests_axes()
     {
-        D_TESTS_EXPECT( (g_axes[0] == 4.0) &&
-                        (g_axes[1] == 2.0) &&
-                        (g_axes[2] == 2.0) &&
-                        (g_axes[3] == 3.0) &&
-                        (g_axes[4] == 3.0) &&
+        D_TESTS_EXPECT( (g_axes[0] == 4.0)  &&
+                        (g_axes[1] == 2.0)  &&
+                        (g_axes[2] == 2.0)  &&
+                        (g_axes[3] == 3.0)  &&
+                        (g_axes[4] == 3.0)  &&
                         (g_axes[5] == 1.0),
                         "w the fourth argument; phi the second in "
                         "cylindrical, the third in spherical; constant "
                         "expressions from C++11");
-        D_TESTS_EXPECT( (dm::mvar_x<>()(1.0, 2.0, 3.0, 4.0) == 1.0) &&
-                        (dm::mvar_y<>()(1.0, 2.0, 3.0, 4.0) == 2.0) &&
-                        (dm::mvar_z<>()(1.0, 2.0, 3.0, 4.0) == 3.0) &&
-                        (dm::mvar_w<>()(1.0, 2.0, 3.0, 4.0) == 4.0) &&
-                        (dm::mvar_u<>()(1.0, 2.0) == 1.0) &&
-                        (dm::mvar_v<>()(1.0, 2.0) == 2.0) &&
+        D_TESTS_EXPECT( (dm::mvar_x<>()(1.0, 2.0, 3.0, 4.0) == 1.0)  &&
+                        (dm::mvar_y<>()(1.0, 2.0, 3.0, 4.0) == 2.0)  &&
+                        (dm::mvar_z<>()(1.0, 2.0, 3.0, 4.0) == 3.0)  &&
+                        (dm::mvar_w<>()(1.0, 2.0, 3.0, 4.0) == 4.0)  &&
+                        (dm::mvar_u<>()(1.0, 2.0) == 1.0)            &&
+                        (dm::mvar_v<>()(1.0, 2.0) == 2.0)            &&
                         (std::is_same<dm::multivariable<double, 2>,
                                       dm::variable_node<2, double> >::value),
                         "the old names mvar_x to mvar_v and multivariable, "
@@ -275,34 +275,34 @@ namespace
         typedef decltype(c)  c_type;
         typedef decltype(s)  s_type;
 
-        D_TESTS_EXPECT( (pw(-3.0) == 3.0) &&
-                        (pw(0.5) == 0.25) &&
-                        (pw(4.0) == 1.0) &&
-                        (pw(0.0) == 0.0) &&
+        D_TESTS_EXPECT( (pw(-3.0) == 3.0)  &&
+                        (pw(0.5) == 0.25)  &&
+                        (pw(4.0) == 1.0)   &&
+                        (pw(0.0) == 0.0)   &&
                         (pw(1.0) == 1.0),
                         "a piecewise function takes its first branch that "
                         "holds, the last its fallback");
-        D_TESTS_EXPECT( (at_v[0] == 1.5) && (at_v[1] == 3.0) &&
-                        (at_v[2] == 3.0) &&
+        D_TESTS_EXPECT( (at_v[0] == 1.5) && (at_v[1] == 3.0)  &&
+                        (at_v[2] == 3.0)                      &&
                         (at_vf[0] == 4.0) && (at_vf[1] == 2.0),
                         "vec and vector_function give each component's "
                         "value, a scalar component lifted");
-        D_TESTS_EXPECT( (at_c[0] == 4.0) && (at_c[1] == 3.0) &&
-                        (at_s[0] == 2.0) && (at_s[1] == 3.0) &&
+        D_TESTS_EXPECT( (at_c[0] == 4.0) && (at_c[1] == 3.0)  &&
+                        (at_s[0] == 2.0) && (at_s[1] == 3.0)  &&
                         (at_s[2] == 6.0),
                         "a parametric curve at t and a surface at (u, v)");
-        D_TESTS_EXPECT( (dm::is_piecewise<pw_type>::value) &&
-                        (pw_type::num_pieces == 3) &&
-                        (pw_type::arity == 1) &&
-                        (dm::is_vector_valued<v_type>::value) &&
-                        (v_type::output_dimension == 3) &&
-                        (!dm::is_parametric<v_type>::value) &&
-                        (dm::is_parametric<c_type>::value) &&
-                        (dm::is_vector_valued<c_type>::value) &&
-                        (c_type::parameter_count == 1) &&
-                        (s_type::parameter_count == 2) &&
-                        (s_type::arity == 2) &&
-                        (s_type::output_dimension == 3) &&
+        D_TESTS_EXPECT( (dm::is_piecewise<pw_type>::value)     &&
+                        (pw_type::num_pieces == 3)             &&
+                        (pw_type::arity == 1)                  &&
+                        (dm::is_vector_valued<v_type>::value)  &&
+                        (v_type::output_dimension == 3)        &&
+                        (!dm::is_parametric<v_type>::value)    &&
+                        (dm::is_parametric<c_type>::value)     &&
+                        (dm::is_vector_valued<c_type>::value)  &&
+                        (c_type::parameter_count == 1)         &&
+                        (s_type::parameter_count == 2)         &&
+                        (s_type::arity == 2)                   &&
+                        (s_type::output_dimension == 3)        &&
                         (!dm::is_piecewise<v_type>::value),
                         "the forms' markers, piece counts, dimensions and "
                         "parameter counts");
@@ -338,49 +338,49 @@ namespace
         const dm::cartesian<3>::point_type point(2.0, 3.0, 4.0);
         const dm::polar<>::point_type      polar_point(2.0, 0.5);
 
-        D_TESTS_EXPECT( (plane(2.0, 1.0) == 7.0) &&
-                        (plane(pair) == 7.0) &&
-                        (plane(std::make_tuple(2.0, 1.0)) == 7.0) &&
-                        (volume(point) == 24.0) &&
+        D_TESTS_EXPECT( (plane(2.0, 1.0) == 7.0)                   &&
+                        (plane(pair) == 7.0)                       &&
+                        (plane(std::make_tuple(2.0, 1.0)) == 7.0)  &&
+                        (volume(point) == 24.0)                    &&
                         (volume(2.0, 3.0, 4.0) == 24.0),
                         "math_function from a scalar pack, a std::array, a "
                         "std::tuple and a system's point, a linalg::vector");
         D_TESTS_EXPECT( (d_tests_same_bits(radial(polar_point),
                                            2.0 *
-                                           d_internal_math_cos_pure(0.5))) &&
-                        (free_1(1.0) == 2.0) &&
+                                           d_internal_math_cos_pure(0.5)))  &&
+                        (free_1(1.0) == 2.0)                                &&
                         (free_0() == 5.0),
                         "over polar, its point's r and theta; over a system "
                         "with no dimension, any parameter count");
-        D_TESTS_EXPECT( (decltype(plane)::arity == 2) &&
-                        (decltype(volume)::arity == 3) &&
-                        (decltype(radial)::arity == 2) &&
-                        (decltype(free_1)::arity == 1) &&
-                        (decltype(free_0)::arity == 0) &&
-                        (dm::is_function<decltype(plane)>::value) &&
-                        (!dm::is_function<decltype(dv::x + 1.0)>::value) &&
+        D_TESTS_EXPECT( (decltype(plane)::arity == 2)                     &&
+                        (decltype(volume)::arity == 3)                    &&
+                        (decltype(radial)::arity == 2)                    &&
+                        (decltype(free_1)::arity == 1)                    &&
+                        (decltype(free_0)::arity == 0)                    &&
+                        (dm::is_function<decltype(plane)>::value)         &&
+                        (!dm::is_function<decltype(dv::x + 1.0)>::value)  &&
                         (std::is_same<decltype(volume)::system_type,
                                       dm::cartesian<3> >::value),
                         "the arity .of(...) declares, else the system's "
                         "dimension; is_function of math_functions alone");
-        D_TESTS_EXPECT( (dm::is_cartesian_system<dm::cartesian<3> >::value) &&
-                        (dm::is_polar_system<dm::polar<> >::value) &&
+        D_TESTS_EXPECT( (dm::is_cartesian_system<dm::cartesian<3> >::value)   &&
+                        (dm::is_polar_system<dm::polar<> >::value)            &&
                         (dm::is_cylindrical_system<
-                             dm::cylindrical<> >::value) &&
-                        (dm::is_spherical_system<dm::spherical<> >::value) &&
-                        (!dm::is_polar_system<dm::cartesian<2> >::value) &&
-                        (!dm::is_cartesian_system<d_tests_no_system>::value) &&
-                        (dm::is_coordinate_system<dm::spherical<> >::value) &&
+                             dm::cylindrical<> >::value)                      &&
+                        (dm::is_spherical_system<dm::spherical<> >::value)    &&
+                        (!dm::is_polar_system<dm::cartesian<2> >::value)      &&
+                        (!dm::is_cartesian_system<d_tests_no_system>::value)  &&
+                        (dm::is_coordinate_system<dm::spherical<> >::value)   &&
                         (!dm::is_coordinate_system<double>::value),
                         "each system's trait by its marker; "
                         "is_coordinate_system of systems alone");
         D_TESTS_EXPECT( (dm::function_arity<decltype(dv::x + dv::z)>::value ==
-                             3) &&
+                             3)                              &&
                         (std::is_same<
                              dm::function_value_type<decltype(dv::x + 1.0)>,
-                             double>::value) &&
+                             double>::value)                 &&
                         (dm::internal::system_dimension<
-                             dm::spherical<> >::value == 3) &&
+                             dm::spherical<> >::value == 3)  &&
                         (dm::internal::system_dimension<
                              d_tests_no_system>::value == 0),
                         "function_arity and function_value_type; a system's "
@@ -417,21 +417,21 @@ namespace
     void
     d_tests_cpp14()
     {
-        D_TESTS_EXPECT( (g_piecewise == 3.0) &&
-                        (g_vector[0] == 7.0) && (g_vector[1] == 10.0) &&
+        D_TESTS_EXPECT( (g_piecewise == 3.0)                           &&
+                        (g_vector[0] == 7.0) && (g_vector[1] == 10.0)  &&
                         (g_curve[0] == 3.0) && (g_curve[1] == 9.0),
                         "piecewise, vec and a parametric curve constant "
                         "expressions from C++14, where std::get is");
-        D_TESTS_EXPECT( (g_from_array == 3.0) &&
-                        (g_from_tuple == 3.0) &&
+        D_TESTS_EXPECT( (g_from_array == 3.0)  &&
+                        (g_from_tuple == 3.0)  &&
                         (g_from_point == 7.0),
                         "math_function from a std::array, a std::tuple and a "
                         "point constant expressions from C++14");
 
     #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-        D_TESTS_EXPECT( (dm::is_inequality_v<decltype(dv::x < 1.0)>) &&
-                        (!dm::is_piecewise_v<double>) &&
-                        (dm::is_cartesian_system_v<dm::cartesian<2> >) &&
+        D_TESTS_EXPECT( (dm::is_inequality_v<decltype(dv::x < 1.0)>)    &&
+                        (!dm::is_piecewise_v<double>)                   &&
+                        (dm::is_cartesian_system_v<dm::cartesian<2> >)  &&
                         (dm::is_coordinate_system_v<dm::polar<> >),
                         "the traits' _v variable templates, where variable "
                         "templates are");

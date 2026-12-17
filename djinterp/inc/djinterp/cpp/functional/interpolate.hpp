@@ -257,8 +257,8 @@ public:
             }
 
             // escaped "}}" -> literal '}'
-            if ( (c == Type('}'))      &&
-                 ((m_i + 1) < n)        &&
+            if ( (c == Type('}'))  &&
+                 ((m_i + 1) < n)   &&
                  (s[m_i + 1] == Type('}')) )
             {
                 return m_emit(m_literal(m_i, 1), 2, _out);
@@ -499,9 +499,9 @@ private:
         Type _c
     )
     {
-        return ( ((_c >= Type('a')) && (_c <= Type('z'))) ||
-                 ((_c >= Type('A')) && (_c <= Type('Z'))) ||
-                 ((_c >= Type('0')) && (_c <= Type('9'))) ||
+        return ( ((_c >= Type('a')) && (_c <= Type('z')))  ||
+                 ((_c >= Type('A')) && (_c <= Type('Z')))  ||
+                 ((_c >= Type('0')) && (_c <= Type('9')))  ||
                  (_c == Type('_')) );
     }
 

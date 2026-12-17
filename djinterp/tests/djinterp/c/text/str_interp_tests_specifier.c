@@ -91,8 +91,8 @@ d_tests_str_interp_add_specifier(
         err = d_str_interp_add_specifier(ctx,
                                          "greeting",
                                          "Hola");
-        test_duplicate_updates = ( (err == D_STR_INTERP_SUCCESS) &&
-                                   (ctx->specifier_count == 1)   &&
+        test_duplicate_updates = ( (err == D_STR_INTERP_SUCCESS)  &&
+                                   (ctx->specifier_count == 1)    &&
                                    (d_strequals(ctx->specifiers[0].value,
                                                 ctx->specifiers[0].value_length,
                                                 "Hola",
@@ -119,11 +119,11 @@ d_tests_str_interp_add_specifier(
         err = d_str_interp_add_specifier(ctx,
                                          "overflow",
                                          "boom");
-        test_grows = ( (err == D_STR_INTERP_SUCCESS)                    &&
-                       (ctx->specifier_count == 41u)                    &&
-                       (ctx->specifier_capacity >= 41u)                 &&
+        test_grows = ( (err == D_STR_INTERP_SUCCESS)        &&
+                       (ctx->specifier_count == 41u)        &&
+                       (ctx->specifier_capacity >= 41u)     &&
                        (d_str_interp_has_specifier(ctx,
-                                                   "s00"))              &&
+                                                   "s00"))  &&
                        (d_strequals(d_str_interp_get_specifier(ctx,
                                                                "overflow"),
                                     4,
@@ -263,8 +263,8 @@ d_tests_str_interp_add_specifier_n(
                                            8,
                                            "Bob",
                                            3);
-        test_substring = ( (err == D_STR_INTERP_SUCCESS)         &&
-                           (ctx->specifiers[1].name_length == 8) &&
+        test_substring = ( (err == D_STR_INTERP_SUCCESS)          &&
+                           (ctx->specifiers[1].name_length == 8)  &&
                            (d_strequals(ctx->specifiers[1].name,
                                         8,
                                         "username",

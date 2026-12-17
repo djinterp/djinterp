@@ -155,13 +155,13 @@ d_parse_expr_fold(
 
     // a node of a term, an algebra, somewhere for the answer, sizes that fit
     if ( (!d_parse_expr_term_node(_term,
-                                  _root)) ||
-         (!_algebra)                      ||
-         (!_out)                          ||
-         (_value_size == 0u)              ||
+                                  _root))  ||
+         (!_algebra)                       ||
+         (!_out)                           ||
+         (_value_size == 0u)               ||
          (d_ckd_add(&nodes,
                     (size_t)_root,
-                    1u))                  ||
+                    1u))                   ||
          (d_ckd_mul(&bytes,
                     nodes,
                     _value_size)) )
@@ -328,8 +328,8 @@ d_parse_expr_walk(
                                               parent)) );
 
             // a skip passes over the node's children
-            if ( (whole)    &&
-                 (!stopped) &&
+            if ( (whole)     &&
+                 (!stopped)  &&
                  (answer == D_PARSE_EXPR_WALK_SKIP) )
             {
                 stack[count - 1u].next = 0xFFFFFFFFu;

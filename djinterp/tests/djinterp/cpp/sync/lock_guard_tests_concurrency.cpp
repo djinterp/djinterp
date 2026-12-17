@@ -294,8 +294,8 @@ bool tests_timed_lock_times_out_under_contention()
 
     // it must have failed, and not returned instantly (a loose 20ms floor keeps
     // the bound honest without flaking under load)
-    return ( holder_in         &&
-             timed_out         &&
+    return ( holder_in  &&
+             timed_out  &&
              (waited >= 20) );
 }
 

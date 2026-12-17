@@ -921,9 +921,9 @@ d_internal_cli_sweep_fault(
         &dj_internal_tests_cli_sweep_now;
 
     // the ledger's own limits, then what every run must keep
-    if ( (dj_internal_tests_cli_sweep_book.full) ||
-         (now->out.over)                         ||
-         (now->err.over)                         ||
+    if ( (dj_internal_tests_cli_sweep_book.full)  ||
+         (now->out.over)                          ||
+         (now->err.over)                          ||
          (now->extra.over) )
     {
         return "more than the sweep holds";
@@ -993,8 +993,8 @@ d_internal_cli_sweep_name_live(void)
 
     // each slot, while there are blocks to name and room
     for (size_t slot = 0u;
-         ( (slot < D_TESTS_CLI_SWEEP_SLOTS)  &&
-           (named < D_TESTS_CLI_SWEEP_SHOWN) &&
+         ( (slot < D_TESTS_CLI_SWEEP_SLOTS)   &&
+           (named < D_TESTS_CLI_SWEEP_SHOWN)  &&
            (used < sizeof(line)) );
          ++slot)
     {
@@ -1104,12 +1104,12 @@ d_internal_cli_sweep_clean_run(
     *_total = dj_internal_tests_cli_sweep_book.asked;
 
     // what the case says, whole
-    if ( (clean->status == _case->status)              &&
-         (dj_internal_tests_cli_sweep_book.live == 0u) &&
-         (!dj_internal_tests_cli_sweep_book.full)      &&
-         (clean->broken == NULL)                       &&
-         (!clean->out.over)                            &&
-         (!clean->err.over)                            &&
+    if ( (clean->status == _case->status)               &&
+         (dj_internal_tests_cli_sweep_book.live == 0u)  &&
+         (!dj_internal_tests_cli_sweep_book.full)       &&
+         (clean->broken == NULL)                        &&
+         (!clean->out.over)                             &&
+         (!clean->err.over)                             &&
          (!clean->extra.over) )
     {
         return true;
@@ -1598,8 +1598,8 @@ d_internal_cli_sweep_root(
                                        "how the output looks");
 
     // made
-    if ( (!define) ||
-         (!level)  ||
+    if ( (!define)  ||
+         (!level)   ||
          (!output) )
     {
         return false;
@@ -1613,11 +1613,11 @@ d_internal_cli_sweep_root(
                                          (int)D_ARG_MULTI_TAKE_ALL);
 
     return ( (d_arg_option_set_type_name(define,
-                                         "NAME") == D_ARG_OK) &&
+                                         "NAME") == D_ARG_OK)  &&
              (d_arg_option_set_type_name(level,
-                                         "N") == D_ARG_OK)    &&
+                                         "N") == D_ARG_OK)     &&
              (d_arg_option_set_default_text(level,
-                                            "3") == D_ARG_OK) &&
+                                            "3") == D_ARG_OK)  &&
              (d_arg_command_add_option(output,
                                        "--width",
                                        "the columns to fill") != NULL) );
@@ -1651,13 +1651,13 @@ d_internal_cli_sweep_reading(
 
     return ( (d_internal_cli_sweep_operand(show,
                                            "SHEET",
-                                           "the sheet to list"))            &&
+                                           "the sheet to list"))             &&
              (d_arg_command_add_flag(show,
                                      "--all",
-                                     "every row, hidden ones too") != NULL) &&
-             (out != NULL)                                                  &&
+                                     "every row, hidden ones too") != NULL)  &&
+             (out != NULL)                                                   &&
              (d_arg_option_set_type_name(out,
-                                         "FILE") == D_ARG_OK)               &&
+                                         "FILE") == D_ARG_OK)                &&
              (d_internal_cli_sweep_operand(d_internal_cli_sweep_command(
                                             _program,
                                             NULL,
@@ -1728,8 +1728,8 @@ d_internal_cli_sweep_make_commands_with(
                              _parser,
                              "prog",
                              "1.2",
-                             _flags) != D_ARG_OK)        ||
-         (!d_internal_cli_sweep_root(&_parser->command)) ||
+                             _flags) != D_ARG_OK)         ||
+         (!d_internal_cli_sweep_root(&_parser->command))  ||
          (!d_internal_cli_sweep_reading(_program)) )
     {
         return false;
@@ -1742,25 +1742,25 @@ d_internal_cli_sweep_make_commands_with(
                                      "hold commands of its own",
                                      NULL);
 
-    return ( (group != NULL)                                    &&
+    return ( (group != NULL)                                     &&
              (d_internal_cli_sweep_command(
                   _program,
                   group,
                   "one",
                   "the group's first command",
-                  d_internal_cli_sweep_work_named) != NULL)     &&
+                  d_internal_cli_sweep_work_named) != NULL)      &&
              (d_internal_cli_sweep_command(
                   _program,
                   group,
                   "two",
                   "the group's second command",
-                  d_internal_cli_sweep_work_named) != NULL)     &&
+                  d_internal_cli_sweep_work_named) != NULL)      &&
              (d_internal_cli_sweep_command(
                   _program,
                   NULL,
                   "fail",
                   "end with a usage error of its own",
-                  d_internal_cli_sweep_work_fail) != NULL)      &&
+                  d_internal_cli_sweep_work_fail) != NULL)       &&
              (d_internal_cli_sweep_operand(d_internal_cli_sweep_command(
                                             _program,
                                             NULL,
@@ -1768,7 +1768,7 @@ d_internal_cli_sweep_make_commands_with(
                                             "read a file",
                                             d_internal_cli_sweep_work_open),
                                            "FILE",
-                                           "the file to read")) &&
+                                           "the file to read"))  &&
              (d_internal_cli_sweep_built(_program)) );
 }
 
@@ -2009,15 +2009,15 @@ d_internal_cli_sweep_make_edits_with(
                                      "add a line to a file",
                                      d_internal_cli_sweep_work_add);
 
-    return ( (add != NULL)                                     &&
+    return ( (add != NULL)                                      &&
              (d_cli_edit_add_operand(_program,
                                      add,
                                      &dj_internal_tests_cli_sweep_edit,
                                      "FILE",
-                                     "the file") != NULL)      &&
+                                     "the file") != NULL)       &&
              (d_internal_cli_sweep_operand(add,
                                            "LINE",
-                                           "the line to add")) &&
+                                           "the line to add"))  &&
              (d_cli_edit_add_options(_program,
                                      add,
                                      &dj_internal_tests_cli_sweep_edit,
@@ -2303,14 +2303,14 @@ d_internal_cli_sweep_make_module(
     return ( (d_cli_program_init_plugin(_program,
                                         _parser,
                                         &dj_internal_tests_cli_sweep_host,
-                                        0u) == D_ARG_OK)       &&
+                                        0u) == D_ARG_OK)        &&
              (d_arg_command_add_flag(&_parser->command,
                                      "--shout",
-                                     "say it louder") != NULL) &&
+                                     "say it louder") != NULL)  &&
              (d_cli_program_set_main(_program,
                                      d_internal_cli_sweep_work_window,
                                      d_internal_cli_sweep_context(),
-                                     free) == D_ARG_OK)        &&
+                                     free) == D_ARG_OK)         &&
              (d_internal_cli_sweep_built(_program)) );
 }
 
@@ -2334,21 +2334,21 @@ d_internal_cli_sweep_make_host(
                                  _parser,
                                  "prog",
                                  "1.2",
-                                 D_CLI_PROGRAM_COMMANDS) == D_ARG_OK)      &&
+                                 D_CLI_PROGRAM_COMMANDS) == D_ARG_OK)       &&
              // the modules' directory, where the build reads no variable
              // for it
              ( (D_INTERNAL_CLI_PLUGIN_VARIABLE != 0) ||
                (d_cli_program_set_plugin_path(
                     _program,
-                    dj_internal_tests_cli_sweep_modules_at) == D_ARG_OK) ) &&
+                    dj_internal_tests_cli_sweep_modules_at) == D_ARG_OK) )  &&
              (d_cli_program_add_plugin(_program,
                                        NULL,
                                        "probe",
-                                       "a probe") != NULL)                 &&
+                                       "a probe") != NULL)                  &&
              (d_cli_program_add_plugin(_program,
                                        NULL,
                                        "other",
-                                       "another program's") != NULL)       &&
+                                       "another program's") != NULL)        &&
              (d_cli_program_add_plugin(_program,
                                        NULL,
                                        "missing",
@@ -2542,8 +2542,8 @@ d_internal_cli_sweep_run_warned(
     }
 
     // a run not in trouble lost a warning
-    if ( (_result->status != D_CLI_EXIT_TROUBLE) &&
-         (said != D_TESTS_CLI_SWEEP_WARNINGS)    &&
+    if ( (_result->status != D_CLI_EXIT_TROUBLE)  &&
+         (said != D_TESTS_CLI_SWEEP_WARNINGS)     &&
          (_result->broken == NULL) )
     {
         _result->broken = "a warning of an option given twice lost";
@@ -3042,8 +3042,8 @@ d_internal_cli_sweep_leftover(void)
     const struct dirent* entry     = NULL;
 
     // each entry, until one a write left
-    while ( (directory != NULL) &&
-            (!found)            &&
+    while ( (directory != NULL)  &&
+            (!found)             &&
             ((entry = readdir(directory)) != NULL) )
     {
         found = (strstr(entry->d_name,
@@ -3231,8 +3231,8 @@ d_internal_cli_sweep_run_read(
 
     // a failure gives nothing, and is the file's absence or the memory's
     if ( (read != 0) &&
-         ( (data != NULL) ||
-           (length != 0u) ||
+         ( (data != NULL)  ||
+           (length != 0u)  ||
            ( (read != ENOMEM) &&
              (read != ENOENT) ) ) )
     {
@@ -3393,10 +3393,10 @@ d_internal_cli_sweep_run_named(
                                  _result);
 
     // a run not in trouble lost the warning
-    if ( (_result->status != D_CLI_EXIT_TROUBLE) &&
+    if ( (_result->status != D_CLI_EXIT_TROUBLE)  &&
          (strstr(_result->err.data,
                  "'example:x' is the built-in example; the file is "
-                 "'./example:x'") == NULL)       &&
+                 "'./example:x'") == NULL)        &&
          (_result->broken == NULL) )
     {
         _result->broken = "the warning of a file with the operand's name "
@@ -3460,10 +3460,10 @@ d_tests_cli_sweep_files(void)
                                       D_TESTS_CLI_SWEEP_OLD,
                                       strlen(D_TESTS_CLI_SWEEP_OLD))) );
 #if (D_TESTS_ARG_FILES_POSIX == 1)
-    held = ( (held)                                 &&
+    held = ( (held)                                  &&
              (d_tests_arg_files_link(&files,
                                      "link.txt",
-                                     "target.txt")) &&
+                                     "target.txt"))  &&
              (d_tests_arg_files_write(&files,
                                       "example:x",
                                       D_TESTS_CLI_SWEEP_OLD,
@@ -3683,8 +3683,8 @@ d_internal_cli_sweep_run_load(
 
     // a failed load leaves nothing loaded
     if ( (status != (int)D_ARG_OK) &&
-         ( (module.handle != NULL) ||
-           (module.plugin != NULL) ||
+         ( (module.handle != NULL)  ||
+           (module.plugin != NULL)  ||
            (module.path != NULL) ) )
     {
         _result->broken = "a failed load left a module";

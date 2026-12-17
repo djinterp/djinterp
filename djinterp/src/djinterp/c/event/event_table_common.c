@@ -377,8 +377,8 @@ d_internal_event_table_next_in_order(
         {
             const struct dj_event_entry* const entry = &_table->entries[i];
 
-            if ( (d_internal_event_entry_live(entry)) &&
-                 (entry->id > _last)                  &&
+            if ( (d_internal_event_entry_live(entry))  &&
+                 (entry->id > _last)                   &&
                  (entry->id <= _bound) )
             {
                 *_cursor = i + 1u;
@@ -397,9 +397,9 @@ d_internal_event_table_next_in_order(
     {
         const struct dj_event_entry* const entry = &_table->entries[i];
 
-        if ( (d_internal_event_entry_live(entry)) &&
-             (entry->id > _last)                  &&
-             (entry->id <= _bound)                &&
+        if ( (d_internal_event_entry_live(entry))  &&
+             (entry->id > _last)                   &&
+             (entry->id <= _bound)                 &&
              ( (best == D_EVENT_INDEX_NONE) ||
                (entry->id < best_id) ) )
         {
@@ -443,10 +443,10 @@ d_internal_event_table_next_of_key(
     {
         const struct dj_event_entry* const entry = &_table->entries[cur];
 
-        if ( (entry->key == _key)                 &&
-             (d_internal_event_entry_live(entry)) &&
-             (entry->id > _last)                  &&
-             (entry->id <= _bound)                &&
+        if ( (entry->key == _key)                  &&
+             (d_internal_event_entry_live(entry))  &&
+             (entry->id > _last)                   &&
+             (entry->id <= _bound)                 &&
              ( (best == D_EVENT_INDEX_NONE) ||
                (entry->id < _table->entries[best].id) ) )
         {
@@ -589,8 +589,8 @@ d_internal_event_table_bind_at(
         // the arena is full: a fixed or borrowed table cannot grow
         if ((size_t)_table->used >= _table->capacity)
         {
-            if ( ((_table->flags & D_EVENT_TABLE_FLAG_FIXED) != 0u)        ||
-                 ((_table->flags & D_EVENT_TABLE_FLAG_OWNS_STORAGE) == 0u) ||
+            if ( ((_table->flags & D_EVENT_TABLE_FLAG_FIXED) != 0u)         ||
+                 ((_table->flags & D_EVENT_TABLE_FLAG_OWNS_STORAGE) == 0u)  ||
                  (_table->capacity >= D_INTERNAL_EVENT_TABLE_MAX_ENTRIES) )
             {
                 return D_EVENT_ERR_CAPACITY;
@@ -741,10 +741,10 @@ d_event_table_init_fixed(
 )
 {
     // every piece of storage is required
-    if ( (!_table)       ||
-         (!_entries)     ||
-         (!_bucket_head) ||
-         (!_bucket_tail) ||
+    if ( (!_table)        ||
+         (!_entries)      ||
+         (!_bucket_head)  ||
+         (!_bucket_tail)  ||
          (_bucket_count == 0u) )
     {
         D_EVENT_STRICT_ARG();
@@ -814,8 +814,8 @@ d_event_table_init(
     }
 
     // no prime fits, or a block size would overflow
-    if ( (buckets == 0u)                                         ||
-         (capacity > (SIZE_MAX / sizeof(struct dj_event_entry))) ||
+    if ( (buckets == 0u)                                          ||
+         (capacity > (SIZE_MAX / sizeof(struct dj_event_entry)))  ||
          (buckets > (SIZE_MAX / sizeof(uint32_t))) )
     {
         return D_EVENT_ERR_ALLOC;
@@ -827,8 +827,8 @@ d_event_table_init(
     uint32_t*             tail    = malloc(buckets * sizeof(uint32_t));
 
     // all or nothing
-    if ( (!entries) ||
-         (!head)    ||
+    if ( (!entries)  ||
+         (!head)     ||
          (!tail) )
     {
         free(entries);
@@ -1222,8 +1222,8 @@ d_event_table_next(
 )
 {
     // out of range, or a slot on no chain
-    if ( (!d_internal_event_table_ready(_table)) ||
-         (_index >= _table->used)                ||
+    if ( (!d_internal_event_table_ready(_table))  ||
+         (_index >= _table->used)                 ||
          (_table->entries[_index].id == D_HANDLER_ID_NULL) )
     {
         return D_EVENT_INDEX_NONE;
@@ -1258,8 +1258,8 @@ d_event_table_at(
 )
 {
     // out of range, free, or a zombie
-    if ( (!d_internal_event_table_ready(_table)) ||
-         (_index >= _table->used)                ||
+    if ( (!d_internal_event_table_ready(_table))  ||
+         (_index >= _table->used)                 ||
          (!d_internal_event_entry_live(&_table->entries[_index])) )
     {
         return NULL;
@@ -1759,8 +1759,8 @@ d_event_table_rehash(
     }
 
     // a fixed or borrowed table has no arrays of its own to replace
-    if ( ((_table->flags & D_EVENT_TABLE_FLAG_FIXED) != 0u)        ||
-         ((_table->flags & D_EVENT_TABLE_FLAG_OWNS_STORAGE) == 0u) ||
+    if ( ((_table->flags & D_EVENT_TABLE_FLAG_FIXED) != 0u)         ||
+         ((_table->flags & D_EVENT_TABLE_FLAG_OWNS_STORAGE) == 0u)  ||
          (!d_internal_event_table_ready(_table)) )
     {
         return D_EVENT_ERR_STATE;

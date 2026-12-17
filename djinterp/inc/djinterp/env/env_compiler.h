@@ -247,9 +247,9 @@ TABLE OF CONTENTS
 
     // 1.1.1.4
     // Intel C++
-    #elif ( (defined(__INTEL_COMPILER)) ||                                     \
-            (defined(__ICL))            ||                                     \
-            (defined(__ICC)) )
+    #elif ( defined(__INTEL_COMPILER)  ||                                      \
+            defined(__ICL)             ||                                      \
+            defined(__ICC) )
         #define D_ENV_COMPILER_INTEL 1
         // D_ENV_COMPILER_NAME
         //   constant: the compiler's short name, as a string.
@@ -285,8 +285,8 @@ TABLE OF CONTENTS
 
     // 1.1.1.5
     // Borland / Turbo C++
-    #elif ( (defined(__BORLANDC__)) ||                                         \
-            (defined(__TURBOC__)) )
+    #elif ( defined(__BORLANDC__) ||                                           \
+            defined(__TURBOC__) )
         #define D_ENV_COMPILER_BORLAND          1
         // D_ENV_COMPILER_NAME
         //   constant: the compiler's short name, as a string.
@@ -451,8 +451,8 @@ TABLE OF CONTENTS
 // otherwise. Questions about the runtime rather than the compiler, such as
 // whether <sys/types.h> declares ssize_t, key on this macro rather than on
 // D_ENV_COMPILER_MSVC.
-#if ( (defined(_MSC_VER)) ||                                                   \
-      (defined(D_ENV_COMPILER_MSVC)) )
+#if ( defined(_MSC_VER) ||                                                     \
+      defined(D_ENV_COMPILER_MSVC) )
     #define D_ENV_COMPILER_MSVC_FAMILY 1
 #else
     #define D_ENV_COMPILER_MSVC_FAMILY 0
@@ -468,8 +468,8 @@ TABLE OF CONTENTS
     ( (D_ENV_COMPILER_MAJOR > (major))     ||                                  \
      ( (D_ENV_COMPILER_MAJOR == (major)) &&                                    \
        (D_ENV_COMPILER_MINOR > (minor)) )  ||                                  \
-     ( (D_ENV_COMPILER_MAJOR == (major)) &&                                    \
-       (D_ENV_COMPILER_MINOR == (minor)) &&                                    \
+     ( (D_ENV_COMPILER_MAJOR == (major))  &&                                   \
+       (D_ENV_COMPILER_MINOR == (minor))  &&                                   \
        (D_ENV_COMPILER_PATCHLEVEL >= (patch)) ) )
 
 // 1.4.2
@@ -480,8 +480,8 @@ TABLE OF CONTENTS
     ( (D_ENV_COMPILER_MAJOR < (major))     ||                                  \
      ( (D_ENV_COMPILER_MAJOR == (major)) &&                                    \
        (D_ENV_COMPILER_MINOR < (minor)) )  ||                                  \
-     ( (D_ENV_COMPILER_MAJOR == (major)) &&                                    \
-       (D_ENV_COMPILER_MINOR == (minor)) &&                                    \
+     ( (D_ENV_COMPILER_MAJOR == (major))  &&                                   \
+       (D_ENV_COMPILER_MINOR == (minor))  &&                                   \
        (D_ENV_COMPILER_PATCHLEVEL <= (patch)) ) )
 
 // 1.5    Builtin families
@@ -517,8 +517,8 @@ TABLE OF CONTENTS
 // them.
 #ifndef D_ENV_COMPILER_HAS_OVERFLOW_BUILTINS
     #if defined(__has_builtin)
-        #if ( (__has_builtin(__builtin_add_overflow)) &&                       \
-              (__has_builtin(__builtin_sub_overflow)) &&                       \
+        #if ( (__has_builtin(__builtin_add_overflow))  &&                      \
+              (__has_builtin(__builtin_sub_overflow))  &&                      \
               (__has_builtin(__builtin_mul_overflow)) )
             #define D_ENV_COMPILER_HAS_OVERFLOW_BUILTINS 1
         #else
@@ -584,9 +584,9 @@ TABLE OF CONTENTS
 // and the Intel front ends all do; 0 for any other compiler. Pre-define it to
 // 0 to simulate a compiler without it.
 #ifndef D_ENV_COMPILER_HAS_RESTRICT_EXTENSION
-    #if ( (defined(D_ENV_COMPILER_GCC))     ||                                 \
-          (defined(D_ENV_COMPILER_CLANG))   ||                                 \
-          (defined(D_ENV_COMPILER_INTEL))   ||                                 \
+    #if ( defined(D_ENV_COMPILER_GCC)    ||                                    \
+          defined(D_ENV_COMPILER_CLANG)  ||                                    \
+          defined(D_ENV_COMPILER_INTEL)  ||                                    \
           (D_ENV_COMPILER_MSVC_FAMILY == 1) )
         #define D_ENV_COMPILER_HAS_RESTRICT_EXTENSION 1
     #else
@@ -603,8 +603,8 @@ TABLE OF CONTENTS
 // D_ENV_COMPILER_RESTRICT
 //   keyword: `restrict` where the language has no keyword for it (C++):
 // `__restrict__` on GCC and Clang, `__restrict` on MSVC.
-#if ( (defined(D_ENV_COMPILER_GCC)) ||                                         \
-      (defined(D_ENV_COMPILER_CLANG)) )
+#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
+      defined(D_ENV_COMPILER_CLANG) )
     #define D_ENV_COMPILER_RESTRICT         __restrict__
 #elif defined(D_ENV_COMPILER_MSVC)
     #define D_ENV_COMPILER_RESTRICT         __restrict
@@ -617,8 +617,8 @@ TABLE OF CONTENTS
 //   keyword: an inline keyword every C mode accepts without a diagnostic, C89
 // and MSVC's default C included: `__inline__` on GCC and Clang, `__inline` on
 // MSVC, and the standard `inline` elsewhere.
-#if ( (defined(D_ENV_COMPILER_GCC)) ||                                         \
-      (defined(D_ENV_COMPILER_CLANG)) )
+#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
+      defined(D_ENV_COMPILER_CLANG) )
     #define D_ENV_COMPILER_INLINE           __inline__
 #elif defined(D_ENV_COMPILER_MSVC)
     #define D_ENV_COMPILER_INLINE           __inline
@@ -640,8 +640,8 @@ TABLE OF CONTENTS
 // D_ENV_COMPILER_ALWAYS_INLINE
 //   attribute: GCC's and Clang's `__attribute__((always_inline))`, written
 // after an inline keyword; empty elsewhere.
-#if ( (defined(D_ENV_COMPILER_GCC)) ||                                         \
-      (defined(D_ENV_COMPILER_CLANG)) )
+#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
+      defined(D_ENV_COMPILER_CLANG) )
     #define D_ENV_COMPILER_ALWAYS_INLINE    __attribute__((always_inline))
 #else
     #define D_ENV_COMPILER_ALWAYS_INLINE
@@ -653,8 +653,8 @@ TABLE OF CONTENTS
 // `__attribute__((noinline))` on GCC and Clang; empty elsewhere.
 #if defined(D_ENV_COMPILER_MSVC)
     #define D_ENV_COMPILER_NOINLINE         __declspec(noinline)
-#elif ( (defined(D_ENV_COMPILER_GCC)) ||                                       \
-        (defined(D_ENV_COMPILER_CLANG)) )
+#elif ( defined(D_ENV_COMPILER_GCC) ||                                         \
+        defined(D_ENV_COMPILER_CLANG) )
     #define D_ENV_COMPILER_NOINLINE         __attribute__((noinline))
 #else
     #define D_ENV_COMPILER_NOINLINE
@@ -683,12 +683,12 @@ TABLE OF CONTENTS
         #define D_ENV_PP_HAS_VARIADIC_MACROS 1
     #elif D_CFG_IS_ON(D_CFG_ENV_ISO_STRICT)
         #define D_ENV_PP_HAS_VARIADIC_MACROS 0
-    #elif ( (defined(__GNUC__))         ||                                     \
-            (defined(__clang__))        ||                                     \
-            (defined(_MSC_VER))         ||                                     \
-            (defined(__INTEL_COMPILER)) ||                                     \
-            (defined(__IBMCPP__))       ||                                     \
-            (defined(__SUNPRO_CC)) )
+    #elif ( defined(__GNUC__)          ||                                      \
+            defined(__clang__)         ||                                      \
+            defined(_MSC_VER)          ||                                      \
+            defined(__INTEL_COMPILER)  ||                                      \
+            defined(__IBMCPP__)        ||                                      \
+            defined(__SUNPRO_CC) )
         // before C99 and C++11: a common compiler extension
         #define D_ENV_PP_HAS_VARIADIC_MACROS 1
     #else
@@ -716,8 +716,8 @@ TABLE OF CONTENTS
     #define D_ENV_PP_VARIADIC_QUIET_BEGIN                                      \
         _Pragma("clang diagnostic push")                                       \
         _Pragma("clang diagnostic ignored \"-Wvariadic-macros\"")
-#elif ( (defined(__GNUC__))                                    &&              \
-        ( (!defined(__cplusplus)) || (__GNUC__ >= 13) )        &&              \
+#elif ( defined(__GNUC__)                              &&                      \
+        ( !defined(__cplusplus) || (__GNUC__ >= 13) )  &&                      \
         ( (__GNUC__ > 4) || ((__GNUC__ == 4) && (__GNUC_MINOR__ >= 6)) ) )
     // D_INTERNAL_ENV_PP_VARIADIC_QUIET_PUSHES
     //   constant: 1 when D_ENV_PP_VARIADIC_QUIET_BEGIN pushes a diagnostic
@@ -777,15 +777,15 @@ TABLE OF CONTENTS
 #ifndef D_ENV_PP_HAS_VA_OPT
     #if !D_ENV_PP_HAS_VARIADIC_MACROS
         #define D_ENV_PP_HAS_VA_OPT 0
-    #elif ( (defined(__cpp_va_opt)) &&                                         \
+    #elif ( defined(__cpp_va_opt) &&                                           \
           (__cpp_va_opt >= 201803L) )
         #define D_ENV_PP_HAS_VA_OPT 1
-    #elif ( (defined(__STRICT_ANSI__)) &&                                      \
-            (D_ENV_LANG_USING_CPP)     &&                                      \
+    #elif ( defined(__STRICT_ANSI__)  &&                                       \
+            (D_ENV_LANG_USING_CPP)    &&                                       \
             (D_ENV_LANG_CPP_STANDARD < D_ENV_LANG_CPP_STANDARD_CPP20) )
         #define D_ENV_PP_HAS_VA_OPT 0
-    #elif ( (defined(__STRICT_ANSI__)) &&                                      \
-            (!D_ENV_LANG_USING_CPP)    &&                                      \
+    #elif ( defined(__STRICT_ANSI__)  &&                                       \
+            (!D_ENV_LANG_USING_CPP)   &&                                       \
             (D_ENV_LANG_C_STANDARD <= D_ENV_LANG_C_STANDARD_C17) )
         #define D_ENV_PP_HAS_VA_OPT 0
     #else

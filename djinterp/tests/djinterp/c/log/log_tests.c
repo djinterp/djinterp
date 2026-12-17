@@ -423,20 +423,20 @@ d_internal_log_named_is(
 //   macro: whether the build is the default: every format and feature, names
 // and levels built in.
 #define D_TESTS_LOG_DEFAULTS                                                   \
-    ( (D_CFG_LOG_ENABLED) &&                                                   \
-      (D_CFG_LOG_LEVELS == 1) &&                                               \
-      (D_CFG_LOG_CODES) &&                                                     \
-      (D_CFG_LOG_FORMATS == 0x7) &&                                            \
-      (D_CFG_LOG_FORMAT == 0) &&                                               \
-      (D_CFG_LOG_LEVEL == 9) &&                                                \
-      (D_CFG_LOG_LEVEL_MIN == 0) &&                                            \
-      (D_CFG_LOG_TIME == 1) &&                                                 \
-      (D_CFG_LOG_CODE_STYLE == 0) &&                                           \
-      (D_CFG_LOG_SCOPE) &&                                                     \
-      (D_CFG_LOG_OPTIONS) &&                                                   \
-      (D_CFG_LOG_FACTS_MAX >= 8) &&                                            \
-      (D_CFG_LOG_DEPTH_MAX >= 2) &&                                            \
-      (D_CFG_LOG_OTLP_NAMES == 2) &&                                           \
+    ( (D_CFG_LOG_ENABLED)          &&                                          \
+      (D_CFG_LOG_LEVELS == 1)      &&                                          \
+      (D_CFG_LOG_CODES)            &&                                          \
+      (D_CFG_LOG_FORMATS == 0x7)   &&                                          \
+      (D_CFG_LOG_FORMAT == 0)      &&                                          \
+      (D_CFG_LOG_LEVEL == 9)       &&                                          \
+      (D_CFG_LOG_LEVEL_MIN == 0)   &&                                          \
+      (D_CFG_LOG_TIME == 1)        &&                                          \
+      (D_CFG_LOG_CODE_STYLE == 0)  &&                                          \
+      (D_CFG_LOG_SCOPE)            &&                                          \
+      (D_CFG_LOG_OPTIONS)          &&                                          \
+      (D_CFG_LOG_FACTS_MAX >= 8)   &&                                          \
+      (D_CFG_LOG_DEPTH_MAX >= 2)   &&                                          \
+      (D_CFG_LOG_OTLP_NAMES == 2)  &&                                          \
       (D_CFG_LOG_JSON_UTF8 == 0) )
 
 // D_TESTS_LOG_TEXT
@@ -517,22 +517,22 @@ d_tests_log_levels(
 
     D_TEST_CHECK(_suite,
                  ( (d_log_level_find("WARNING",
-                                     7u) == D_MSG_LEVEL_WARNING) &&
+                                     7u) == D_MSG_LEVEL_WARNING)  &&
                    (d_log_level_find("info",
-                                     4u) == D_MSG_LEVEL_INFO) &&
+                                     4u) == D_MSG_LEVEL_INFO)     &&
                    (d_log_level_find("14",
-                                     2u) == 14u) &&
+                                     2u) == 14u)                  &&
                    (d_log_level_find("25",
-                                     2u) == 0u) &&
+                                     2u) == 0u)                   &&
                    (d_log_level_find("nope",
-                                     4u) == 0u) &&
+                                     4u) == 0u)                   &&
                    (d_log_level_find(NULL,
                                      0u) == 0u) ));
     D_TEST_CHECK(_suite,
                  ( (strcmp(d_log_level_name(13u),
-                           "warning") == 0) &&
+                           "warning") == 0)  &&
                    (strcmp(d_log_level_name(24u),
-                           "fatal") == 0) &&
+                           "fatal") == 0)    &&
                    (strcmp(d_log_level_name(0u),
                            "unset") == 0) ));
     // 14 is written as warning, or as a level a build added at 14
@@ -546,15 +546,15 @@ d_tests_log_levels(
 #if D_CFG_LOG_LEVELS >= 3
     D_TEST_CHECK(_suite,
                  ( (d_log_level_add("audit",
-                                    14u) == 0) &&
+                                    14u) == 0)   &&
                    (d_log_level_add("audit",
-                                    14u) == 0) &&
+                                    14u) == 0)   &&
                    (d_log_level_add("audit",
-                                    15u) == -1) &&
+                                    15u) == -1)  &&
                    (d_log_level_add("9x",
-                                    3u) == -1) &&
+                                    3u) == -1)   &&
                    (d_log_level_add("x y",
-                                    3u) == -1) &&
+                                    3u) == -1)   &&
                    (d_log_level_add("big",
                                     25u) == -1) ));
     D_TEST_CHECK(_suite,
@@ -610,10 +610,10 @@ d_tests_log_codes(
                  ( (d_log_code_find("t.net",
                                     5u,
                                     207) ==
-                   &dj_log_code_tnet_connect_timeout) &&
+                   &dj_log_code_tnet_connect_timeout)  &&
                    (d_log_code_find("t.net",
                                     5u,
-                                    99) == NULL) &&
+                                    99) == NULL)       &&
                    (d_log_code_find("t.ne",
                                     4u,
                                     207) == NULL) ));
@@ -628,13 +628,13 @@ d_tests_log_codes(
 #endif
     D_TEST_CHECK(_suite,
                  ( (strcmp(d_msg_class_name(D_MSG_CLASS_POSITION_INDEX),
-                           "position.index") == 0) &&
+                           "position.index") == 0)  &&
                    (strcmp(d_msg_class_name(D_MSG_CLASS_SYNTAX_ARITY),
-                           "syntax.arity") == 0) &&
+                           "syntax.arity") == 0)    &&
                    (strcmp(d_msg_class_name(D_MSG_CLASS_COUNT),
-                           "?") == 0) &&
+                           "?") == 0)               &&
                    (strcmp(d_msg_grade_name(D_MSG_GRADE_REJECTED),
-                           "rejected") == 0) &&
+                           "rejected") == 0)        &&
                    (strcmp(d_msg_grade_name(D_MSG_GRADE_COUNT),
                            "?") == 0) ));
     D_TEST_CHECK(_suite,
@@ -671,12 +671,12 @@ d_tests_log_threshold(
 #else
     D_TEST_CHECK(_suite,
                  ( (d_log_wants(&dj_log_code_tnet_not_found,
-                                0u) == 0) &&
+                                0u) == 0)                 &&
                    (d_log_wants(&dj_log_code_tnet_connect_timeout,
                                 0u)
-                    == 1) &&
+                    == 1)                                 &&
                    (d_log_wants(&dj_log_code_tnet_not_found,
-                                D_MSG_LEVEL_ERROR) == 1) &&
+                                D_MSG_LEVEL_ERROR) == 1)  &&
                    (d_log_wants(NULL,
                                 0u) == 0) ));
     D_LOG(tnet,
@@ -702,8 +702,8 @@ d_tests_log_threshold(
                  d_internal_log_put("level=error"));
     D_TEST_CHECK(_suite,
                  ( (d_log_wants(&dj_log_code_tnet_bad_port,
-                                0u) == 0) &&
-                   (d_internal_log_put("grade_rejected=fatal")) &&
+                                0u) == 0)                        &&
+                   (d_internal_log_put("grade_rejected=fatal"))  &&
                    (d_log_wants(&dj_log_code_tnet_bad_port,
                                 0u) == 1) ));
     D_TEST_CHECK(_suite,
@@ -810,11 +810,11 @@ d_tests_log_classes(
 
     D_TEST_CHECK(_suite,
                  ( (strcmp(d_msg_class_name(D_MSG_CLASS_IO_INTERRUPTED),
-                           "io.interrupted") == 0) &&
+                           "io.interrupted") == 0)   &&
                    (strcmp(d_msg_class_name(D_MSG_CLASS_RESOURCE_IN_USE),
-                           "resource.in_use") == 0) &&
+                           "resource.in_use") == 0)  &&
                    (strcmp(d_msg_class_name(D_MSG_CLASS_ACCESS_DENIED),
-                           "access.denied") == 0) &&
+                           "access.denied") == 0)    &&
                    (strcmp(d_msg_class_name(D_MSG_CLASS_ACCESS_UNAUTHENTICATED),
                            "access.unauthenticated") == 0) ));
 
@@ -881,24 +881,24 @@ d_tests_log_signed(
                  ( (d_log_code_find("t.db",
                                     4u,
                                     -6) ==
-                   &dj_log_code_tdb_wait) &&
+                   &dj_log_code_tdb_wait)        &&
                    (d_log_code_find("t.db",
                                     4u,
                                     -1) ==
-                    &dj_log_code_tdb_closed) &&
+                    &dj_log_code_tdb_closed)     &&
                    (d_log_code_find("t.db",
                                     4u,
-                                    6) == NULL) &&
+                                    6) == NULL)  &&
                    (dj_log_code_tdb_wait.number == -6) ));
     D_TEST_CHECK(_suite,
                  ( (strcmp(d_msg_class_name(D_MSG_CLASS_LIFECYCLE_FROZEN),
-                           "lifecycle.frozen") == 0) &&
+                           "lifecycle.frozen") == 0)     &&
                    (strcmp(d_msg_class_name(D_MSG_CLASS_CONSTRAINT_VIOLATED),
-                           "constraint.violated") == 0) &&
+                           "constraint.violated") == 0)  &&
                    (strcmp(d_msg_class_name(D_MSG_CLASS_IO_TIMED_OUT),
-                           "io.timed_out") == 0) &&
+                           "io.timed_out") == 0)         &&
                    (strcmp(d_msg_class_name(D_MSG_CLASS_IO_WOULD_BLOCK),
-                           "io.would_block") == 0) &&
+                           "io.would_block") == 0)       &&
                    (strcmp(d_msg_class_name(D_MSG_CLASS_SYNC_WOULD_BLOCK),
                            "sync.would_block") == 0) ));
 
@@ -1070,8 +1070,8 @@ d_tests_log_json_utf8(
 #else
     // replace: U+FFFD, in the fact and the body
     D_TEST_CHECK(_suite,
-                 ( (d_internal_log_put("format=json")) &&
-                   (d_internal_log_put("json_utf8=replace")) &&
+                 ( (d_internal_log_put("format=json"))        &&
+                   (d_internal_log_put("json_utf8=replace"))  &&
                    (!d_internal_log_put("json_utf8=escape")) ));
     D_LOG(tnet,
           connect_timeout,
@@ -1104,8 +1104,8 @@ d_tests_log_json_utf8(
                           "x\xFF\xC3y"));
     (void)d_ostream_flush(&dj_internal_log_out.os);
     D_TEST_CHECK(_suite,
-                 ( (dj_internal_log_out.text[0] == '\0') &&
-                   (d_log_failures() == failures + 1u) &&
+                 ( (dj_internal_log_out.text[0] == '\0')  &&
+                   (d_log_failures() == failures + 1u)    &&
                    (d_ostream_is_ok(&dj_internal_log_out.os)) ));
     D_LOG(tnet,
           connect_timeout,
@@ -1126,8 +1126,8 @@ d_tests_log_json_utf8(
                           "x\xFF"));
     (void)d_ostream_flush(&dj_internal_log_out.os);
     D_TEST_CHECK(_suite,
-                 ( (dj_internal_log_out.text[0] == '\0') &&
-                   (d_log_failures() == failures + 1u) &&
+                 ( (dj_internal_log_out.text[0] == '\0')  &&
+                   (d_log_failures() == failures + 1u)    &&
                    (d_ostream_is_ok(&dj_internal_log_out.os)) ));
 
     // stream, the default: the stream's choice
@@ -1142,9 +1142,9 @@ d_tests_log_json_utf8(
                           "x\xFF"));
     (void)d_ostream_flush(&dj_internal_log_out.os);
     D_TEST_CHECK(_suite,
-                 ( (dj_internal_log_out.text[0] == '\0') &&
-                   (d_log_failures() == failures + 1u) &&
-                   (d_ostream_is_ok(&dj_internal_log_out.os)) &&
+                 ( (dj_internal_log_out.text[0] == '\0')       &&
+                   (d_log_failures() == failures + 1u)         &&
+                   (d_ostream_is_ok(&dj_internal_log_out.os))  &&
                    (d_ostream_utf8(&dj_internal_log_out.os) ==
                     D_OSTREAM_UTF8_REFUSE) ));
     (void)d_ostream_set_utf8(&dj_internal_log_out.os,
@@ -1282,22 +1282,22 @@ d_tests_log_otlp_names(
     D_TEST_CHECK(_suite,
                  ( (d_internal_log_named_is(&dj_log_module_tnamed,
                                             "host",
-                                            "server.address")) &&
+                                            "server.address"))  &&
                    (d_internal_log_named_is(&dj_log_module_tnamed,
                                             "peer",
-                                            "test.peer")) &&
+                                            "test.peer"))       &&
                    (d_internal_log_named_is(&dj_log_module_tnamed,
                                             "timeout_ms",
-                                            NULL)) &&
+                                            NULL))              &&
                    (d_internal_log_named_is(&dj_log_module_tnamed,
                                             "hos",
-                                            NULL)) &&
+                                            NULL))              &&
                    (d_internal_log_named_is(&dj_log_module_tnet,
                                             "host",
-                                            NULL)) &&
+                                            NULL))              &&
                    (d_internal_log_named_is(NULL,
                                             "host",
-                                            NULL)) &&
+                                            NULL))              &&
                    (d_internal_log_named_is(&dj_log_module_tnamed,
                                             NULL,
                                             NULL)) ));
@@ -1339,8 +1339,8 @@ d_tests_log_otlp_names(
         }
 
         D_TEST_CHECK(_suite,
-                     ( (declared) &&
-                       (djin->var_count == D_LOG_VARS) &&
+                     ( (declared)                       &&
+                       (djin->var_count == D_LOG_VARS)  &&
                        (strcmp(djin->vars[D_LOG_VAR_OTLP_NAMES]->name,
                                "otlp_names") == 0) ));
     }
@@ -1709,8 +1709,8 @@ d_tests_log_programs(
                             2u) == 0);
 #if D_CFG_LOG_ENABLED && (D_CFG_LOG_LEVEL_MIN <= 21)
     D_TEST_CHECK(_suite,
-                 ( (seen.records == 1u) &&
-                   (seen.severity == D_MSG_LEVEL_FATAL) &&
+                 ( (seen.records == 1u)                  &&
+                   (seen.severity == D_MSG_LEVEL_FATAL)  &&
                    (seen.facts == ( (D_CFG_LOG_FACTS_MAX >= 2) ? 2u
                                     : (size_t)D_CFG_LOG_FACTS_MAX )) ));
 #if D_CFG_LOG_CODES && (D_CFG_LOG_FACTS_MAX >= 2)
@@ -2095,8 +2095,8 @@ d_tests_log_below(
     D_TEST_CHECK(_suite,
                  bad == NULL);
     D_TEST_CHECK(_suite,
-                 ( (d_internal_log_below_compiles(&dj_log_module_ostream)) &&
-                   (d_internal_log_below_compiles(&dj_log_module_compress)) &&
+                 ( (d_internal_log_below_compiles(&dj_log_module_ostream))   &&
+                   (d_internal_log_below_compiles(&dj_log_module_compress))  &&
                    (d_internal_log_below_compiles(&dj_log_module_archive)) ));
     D_TEST_CHECK(_suite,
                  d_log_code_find("container",
@@ -2124,19 +2124,19 @@ d_tests_log_below(
                  ( (d_log_code_find("ostream",
                                     7u,
                                     (int32_t)D_OSTREAM_INVALID) ==
-                       &dj_log_code_ostream_invalid) &&
+                       &dj_log_code_ostream_invalid)       &&
                    (d_log_code_find("ostream",
                                     7u,
                                     (int32_t)D_OSTREAM_UNSUPPORTED) ==
-                        &dj_log_code_ostream_unsupported) &&
+                        &dj_log_code_ostream_unsupported)  &&
                    (d_log_code_find("ostream",
                                     7u,
                                     (int32_t)D_OSTREAM_FAILED) ==
-                        &dj_log_code_ostream_failed) &&
+                        &dj_log_code_ostream_failed)       &&
                    (d_log_code_find("ostream",
                                     7u,
                                     (int32_t)D_OSTREAM_CLOSED) ==
-                        &dj_log_code_ostream_closed) &&
+                        &dj_log_code_ostream_closed)       &&
                    (d_log_code_find("ostream",
                                     7u,
                                     (int32_t)D_OSTREAM_OK) == NULL) ));
@@ -2151,19 +2151,19 @@ d_tests_log_below(
                  ( (d_log_code_find("compress",
                                     8u,
                                     (int32_t)D_PACK_STATUS_UNAVAILABLE) ==
-                       &dj_log_code_compress_unavailable) &&
+                       &dj_log_code_compress_unavailable)        &&
                    (d_log_code_find("compress",
                                     8u,
                                     (int32_t)D_PACK_STATUS_WRONG_PASSWORD) ==
-                        &dj_log_code_compress_wrong_password) &&
+                        &dj_log_code_compress_wrong_password)    &&
                    (d_log_code_find("compress",
                                     8u,
                                     (int32_t)D_PACK_STATUS_BUFFER_TOO_SMALL) ==
-                        &dj_log_code_compress_buffer_too_small) &&
+                        &dj_log_code_compress_buffer_too_small)  &&
                    (d_log_code_find("compress",
                                     8u,
                                     (int32_t)D_PACK_STATUS_BACKEND_ERROR) ==
-                        &dj_log_code_compress_backend_error) &&
+                        &dj_log_code_compress_backend_error)     &&
                    (d_log_code_find("compress",
                                     8u,
                                     (int32_t)D_PACK_STATUS_OK) == NULL) ));
@@ -2171,11 +2171,11 @@ d_tests_log_below(
                  ( (d_log_code_find("archive",
                                     7u,
                                     (int32_t)D_PACK_STATUS_CORRUPT_INPUT) ==
-                       &dj_log_code_archive_corrupt_input) &&
+                       &dj_log_code_archive_corrupt_input)  &&
                    (d_log_code_find("archive",
                                     7u,
                                     (int32_t)D_PACK_STATUS_SINK_ERROR) ==
-                        &dj_log_code_archive_sink_error) &&
+                        &dj_log_code_archive_sink_error)    &&
                    (d_log_code_find("archive",
                                     7u,
                                     (int32_t)D_PACK_STATUS_OK) == NULL) ));
@@ -2185,8 +2185,8 @@ d_tests_log_below(
                         dj_log_code_compress_corrupt_input.text) != 0);
 #endif
     D_TEST_CHECK(_suite,
-                 ( (dj_log_module_compress.count == 10u) &&
-                   (dj_log_module_archive.count == 10u) &&
+                 ( (dj_log_module_compress.count == 10u)  &&
+                   (dj_log_module_archive.count == 10u)   &&
                    (dj_log_module_ostream.count ==
                     (size_t)D_OSTREAM_STATUS_COUNT - 1u) ));
 

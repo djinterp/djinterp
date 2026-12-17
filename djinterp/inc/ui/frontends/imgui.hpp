@@ -292,8 +292,8 @@ NS_INTERNAL
         const ImVec2 drag = ImGui::GetMouseDragDelta(ImGuiMouseButton_Left,
                                                      click_eps);
 
-        if (_hovered &&
-            ImGui::IsMouseReleased(ImGuiMouseButton_Left) &&
+        if (_hovered                                       &&
+            ImGui::IsMouseReleased(ImGuiMouseButton_Left)  &&
             (drag.x == 0.0f) && (drag.y == 0.0f))
         {
             _view.selected = _view.hovered;

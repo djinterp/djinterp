@@ -139,8 +139,8 @@
 // would mean comparing tokens, and that is the imprecision the paragraph above
 // exists to reject.
 #define D_INTERNAL_OPTION_LAYOUT_IS_DEFAULT                                    \
-    ( (sizeof(D_CFG_OPTION_KEY_TYPE)    == 8u) &&                              \
-      (sizeof(D_CFG_OPTION_OFFSET_TYPE) == 4u) &&                              \
+    ( (sizeof(D_CFG_OPTION_KEY_TYPE)    == 8u)  &&                             \
+      (sizeof(D_CFG_OPTION_OFFSET_TYPE) == 4u)  &&                             \
       (sizeof(D_CFG_OPTION_SIZE_TYPE)   == 4u) )
 
 #endif  // DJINTERP_CONFIG_CPP_OPTION_CFG_OPTION_H

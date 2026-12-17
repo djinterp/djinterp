@@ -290,8 +290,8 @@ d_tests_one(struct dj_interval_f _iv)
                            "clamp", _iv.lower, x);
 
             // (the reference's distances are no use at +inf: inf - inf)
-            if ( (_iv.step > 0.0f) &&
-                 (x <= FLT_MAX) &&
+            if ( (_iv.step > 0.0f)  &&
+                 (x <= FLT_MAX)     &&
                  (m.values[m.count - 1u] <= FLT_MAX) )
             {
                 D_TESTS_EXPECT(d_interval_clamp_nearest_f(_iv, x) == nearest,
@@ -315,17 +315,17 @@ d_tests_one(struct dj_interval_f _iv)
             float step = 0.0f;
 
             D_TESTS_EXPECT( (sscanf(text, "%c%g:%g:%g%c", &open, &lower,
-                                    &step, &upper, &close) == 5) &&
-                            (lower == _iv.lower) &&
-                            (upper == _iv.upper) &&
+                                    &step, &upper, &close) == 5)  &&
+                            (lower == _iv.lower)                  &&
+                            (upper == _iv.upper)                  &&
                             (step == _iv.step),
                             "format reads back", _iv.lower, _iv.upper);
         }
         else
         {
             D_TESTS_EXPECT( (sscanf(text, "%c%g, %g%c", &open, &lower,
-                                    &upper, &close) == 4) &&
-                            (lower == _iv.lower) &&
+                                    &upper, &close) == 4)  &&
+                            (lower == _iv.lower)           &&
                             (upper == _iv.upper),
                             "format reads back", _iv.lower, _iv.upper);
         }
@@ -399,8 +399,8 @@ d_tests_pair(
     // overlaps: the inclusive ranges, strides ignored
     {
         const bool ranges =
-            ( (!d_interval_is_empty_f(_a)) &&
-              (!d_interval_is_empty_f(_b)) &&
+            ( (!d_interval_is_empty_f(_a))  &&
+              (!d_interval_is_empty_f(_b))  &&
               !( (d_interval_inclusive_upper_f(_a) <
                   d_interval_inclusive_lower_f(_b)) ||
                  (d_interval_inclusive_lower_f(_a) >

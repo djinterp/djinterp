@@ -225,9 +225,9 @@ is_xhtml_version(
     DHtmlVersion _v
 )
 {
-    return ( (_v == DHtmlVersion::xhtml1_strict)       ||
-             (_v == DHtmlVersion::xhtml1_transitional) ||
-             (_v == DHtmlVersion::xhtml1_frameset)     ||
+    return ( (_v == DHtmlVersion::xhtml1_strict)        ||
+             (_v == DHtmlVersion::xhtml1_transitional)  ||
+             (_v == DHtmlVersion::xhtml1_frameset)      ||
              (_v == DHtmlVersion::xhtml5) );
 }
 
@@ -418,12 +418,12 @@ html_category_for_kind(
                                                   | hec_palpable)
 
          // headings (uniform)
-         : ( (_k == DHtmlElementKind::h1) ||
-             (_k == DHtmlElementKind::h2) ||
-             (_k == DHtmlElementKind::h3) ||
-             (_k == DHtmlElementKind::h4) ||
-             (_k == DHtmlElementKind::h5) ||
-             (_k == DHtmlElementKind::h6) ||
+         : ( (_k == DHtmlElementKind::h1)  ||
+             (_k == DHtmlElementKind::h2)  ||
+             (_k == DHtmlElementKind::h3)  ||
+             (_k == DHtmlElementKind::h4)  ||
+             (_k == DHtmlElementKind::h5)  ||
+             (_k == DHtmlElementKind::h6)  ||
              (_k == DHtmlElementKind::hgroup) )
                                               ? (hec_block | hec_flow | hec_heading
                                                  | hec_palpable)
@@ -435,13 +435,13 @@ html_category_for_kind(
                                                    | hec_palpable)
          : (_k == DHtmlElementKind::blockquote) ? (hec_block | hec_sectioning
                                                    | hec_flow | hec_palpable)
-         : ( (_k == DHtmlElementKind::ol) ||
-             (_k == DHtmlElementKind::ul) ||
+         : ( (_k == DHtmlElementKind::ol)  ||
+             (_k == DHtmlElementKind::ul)  ||
              (_k == DHtmlElementKind::dl) )
                                                  ? (hec_block | hec_flow
                                                     | hec_palpable)
-         : ( (_k == DHtmlElementKind::li) ||
-             (_k == DHtmlElementKind::dt) ||
+         : ( (_k == DHtmlElementKind::li)  ||
+             (_k == DHtmlElementKind::dt)  ||
              (_k == DHtmlElementKind::dd) )
                                                  ? (hec_block)
          : (_k == DHtmlElementKind::figure)     ? (hec_block | hec_sectioning
@@ -489,9 +489,9 @@ html_category_for_kind(
                                                   | hec_palpable)
          : (_k == DHtmlElementKind::caption)   ? (hec_block | hec_table)
          : (_k == DHtmlElementKind::colgroup)  ? (hec_table)
-         : ( (_k == DHtmlElementKind::tbody) ||
-             (_k == DHtmlElementKind::thead) ||
-             (_k == DHtmlElementKind::tfoot) ||
+         : ( (_k == DHtmlElementKind::tbody)  ||
+             (_k == DHtmlElementKind::thead)  ||
+             (_k == DHtmlElementKind::tfoot)  ||
              (_k == DHtmlElementKind::tr) )
                                               ? (hec_block | hec_table)
          : ( (_k == DHtmlElementKind::td) ||
@@ -1603,8 +1603,8 @@ template<typename Type>
 struct has_class_support
 {
     static D_CONSTEXPR_VAR bool value =
-        ( (has_has_class_method<Type>::value) &&
-          (has_add_class_method<Type>::value) &&
+        ( (has_has_class_method<Type>::value)  &&
+          (has_add_class_method<Type>::value)  &&
           (has_remove_class_method<Type>::value) );
 };
 
@@ -2046,8 +2046,8 @@ concept classed_html_element = ( ( html_element_type<Type> ) &&
 //   concept: HTML element that exposes both id read and id write
 // accessors.
 template<typename Type>
-concept identifiable_html_element = ( ( html_element_type<Type> )    &&
-                                      ( has_id_method<Type>::value ) &&
+concept identifiable_html_element = ( ( html_element_type<Type> )     &&
+                                      ( has_id_method<Type>::value )  &&
                                       ( has_set_id_method<Type>::value ) );
 
 // doctype_aware_document
@@ -2072,8 +2072,8 @@ concept dom_shortcut_document = ( ( html_document_type<Type> ) &&
 // titled_html_document
 //   concept: HTML document with title read+write accessors.
 template<typename Type>
-concept titled_html_document = ( ( html_document_type<Type> )      &&
-                                 ( has_title_method<Type>::value ) &&
+concept titled_html_document = ( ( html_document_type<Type> )       &&
+                                 ( has_title_method<Type>::value )  &&
                                  ( has_set_title_method<Type>::value ) );
 
 // 18.4   Composite concepts
@@ -2082,18 +2082,18 @@ concept titled_html_document = ( ( html_document_type<Type> )      &&
 //   concept: HTML element exposing every common HTML-side
 // accessor (kind + class-list + id read/write).
 template<typename Type>
-concept full_html_element = ( ( html_element_type<Type> )    &&
-                              ( classed_html_element<Type> ) &&
+concept full_html_element = ( ( html_element_type<Type> )     &&
+                              ( classed_html_element<Type> )  &&
                               ( identifiable_html_element<Type> ) );
 
 // full_html_document
 //   concept: HTML document exposing every common HTML-side
 // accessor (doctype + version + head/body shortcuts + title).
 template<typename Type>
-concept full_html_document = ( ( html_document_type<Type> )      &&
-                               ( doctype_aware_document<Type> )  &&
-                               ( versioned_html_document<Type> ) &&
-                               ( dom_shortcut_document<Type> )   &&
+concept full_html_document = ( ( html_document_type<Type> )       &&
+                               ( doctype_aware_document<Type> )   &&
+                               ( versioned_html_document<Type> )  &&
+                               ( dom_shortcut_document<Type> )    &&
                                ( titled_html_document<Type> ) );
 
 // 18.5   HTML backend concepts
@@ -2112,8 +2112,8 @@ concept html_backend_type =
 // scratch should constrain on this concept.
 template<typename Type>
 concept complete_html_backend =
-    ( ( html_backend_type<Type> )               &&
-      ( is_html_backend_complete<Type>::value ) &&
+    ( ( html_backend_type<Type> )                &&
+      ( is_html_backend_complete<Type>::value )  &&
       ( has_make_html_document_method<Type>::value ) );
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS

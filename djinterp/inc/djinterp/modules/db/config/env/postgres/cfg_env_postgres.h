@@ -119,20 +119,20 @@ TABLE OF CONTENTS
 // A pre-defined D_ENV_*_DETECTED_* result makes 1 the default, and an
 // explicit setting still wins (decision 118 of the register).
 #ifndef D_CFG_ENV_PG_CUSTOM
-    #if ( (defined(D_ENV_PG_DETECTED_VERSION)) ||                              \
-          (defined(D_ENV_PG_DETECTED_9_4))     ||                              \
-          (defined(D_ENV_PG_DETECTED_9_5))     ||                              \
-          (defined(D_ENV_PG_DETECTED_9_6))     ||                              \
-          (defined(D_ENV_PG_DETECTED_10))      ||                              \
-          (defined(D_ENV_PG_DETECTED_11))      ||                              \
-          (defined(D_ENV_PG_DETECTED_12))      ||                              \
-          (defined(D_ENV_PG_DETECTED_13))      ||                              \
-          (defined(D_ENV_PG_DETECTED_14))      ||                              \
-          (defined(D_ENV_PG_DETECTED_15))      ||                              \
-          (defined(D_ENV_PG_DETECTED_16))      ||                              \
-          (defined(D_ENV_PG_DETECTED_17))      ||                              \
-          (defined(D_ENV_PG_DETECTED_18))      ||                              \
-          (defined(D_ENV_PG_DETECTED_19)) )
+    #if ( defined(D_ENV_PG_DETECTED_VERSION)  ||                               \
+          defined(D_ENV_PG_DETECTED_9_4)      ||                               \
+          defined(D_ENV_PG_DETECTED_9_5)      ||                               \
+          defined(D_ENV_PG_DETECTED_9_6)      ||                               \
+          defined(D_ENV_PG_DETECTED_10)       ||                               \
+          defined(D_ENV_PG_DETECTED_11)       ||                               \
+          defined(D_ENV_PG_DETECTED_12)       ||                               \
+          defined(D_ENV_PG_DETECTED_13)       ||                               \
+          defined(D_ENV_PG_DETECTED_14)       ||                               \
+          defined(D_ENV_PG_DETECTED_15)       ||                               \
+          defined(D_ENV_PG_DETECTED_16)       ||                               \
+          defined(D_ENV_PG_DETECTED_17)       ||                               \
+          defined(D_ENV_PG_DETECTED_18)       ||                               \
+          defined(D_ENV_PG_DETECTED_19) )
         #define D_CFG_ENV_PG_CUSTOM 1
     #else
         #define D_CFG_ENV_PG_CUSTOM 0

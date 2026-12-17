@@ -353,9 +353,9 @@ struct DFontColor
         const DFontColor& _o
     ) const D_NOEXCEPT
     {
-        return ( (r == _o.r) &&
-                 (g == _o.g) &&
-                 (b == _o.b) &&
+        return ( (r == _o.r)  &&
+                 (g == _o.g)  &&
+                 (b == _o.b)  &&
                  (a == _o.a) );
     }
 };
@@ -2735,7 +2735,7 @@ using enable_if_is_font_rich =
 //==============================================================================
 // consolidated from font_concepts.hpp.
 
-#if ( (defined(__cpp_concepts)) &&                                            \
+#if ( defined(__cpp_concepts) &&                                              \
       (__cpp_concepts >= 201907L) )
 
 // 11.1   Core identity concepts

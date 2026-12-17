@@ -69,8 +69,8 @@ d_tests_css_sheet_build(void)
 
     css_sheet sheet;
 
-    D_TESTS_TEXT_CHECK( (sheet.rule_count() == 0u)          &&
-                        (sheet.level() == DCssLevel::css_3) &&
+    D_TESTS_TEXT_CHECK( (sheet.rule_count() == 0u)           &&
+                        (sheet.level() == DCssLevel::css_3)  &&
                         (sheet.syntax_mode() == DCssSyntaxMode::css) );
 
     css_rule_facade rule  = sheet.add_style_rule(".a");
@@ -91,8 +91,8 @@ d_tests_css_sheet_build(void)
                             "&:hover");
 
     D_TESTS_TEXT_CHECK(sheet.rule_count() == 2u);
-    D_TESTS_TEXT_CHECK( (media.rule_kind() == DCssRuleKind::media_rule) &&
-                        (media.at_rule_kind() == DCssAtRuleKind::media) &&
+    D_TESTS_TEXT_CHECK( (media.rule_kind() == DCssRuleKind::media_rule)  &&
+                        (media.at_rule_kind() == DCssAtRuleKind::media)  &&
                         (media.prelude() == "print") );
     D_TESTS_TEXT_CHECK( (rule.declaration_count() == 3u) &&
                         (rule.rule_count() == 1u) );

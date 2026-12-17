@@ -81,9 +81,9 @@ d_internal_same_runs(
         }
 
         // both runs, compared character by character to their ends
-        while ( (_a[i] != '\0')            &&
-                (!d_internal_blank(_a[i])) &&
-                (_b[j] != '\0')            &&
+        while ( (_a[i] != '\0')             &&
+                (!d_internal_blank(_a[i]))  &&
+                (_b[j] != '\0')             &&
                 (!d_internal_blank(_b[j])) )
         {
             // a character that differs
@@ -240,8 +240,8 @@ d_internal_at(
         return true;
     }
 
-    return ( ((_head + _run) <= strlen(_line)) &&
-             (strlen(_text) == _run) &&
+    return ( ((_head + _run) <= strlen(_line))  &&
+             (strlen(_text) == _run)            &&
              (strncmp(_line + _head,
                       _text,
                       _run) == 0) );
@@ -329,11 +329,11 @@ d_internal_single_word_comment(
     const char* const word = _text;
 
     while ( ( (*_text >= 'A') &&
-              (*_text <= 'Z') ) ||
+              (*_text <= 'Z') )  ||
             ( (*_text >= 'a') &&
-              (*_text <= 'z') ) ||
+              (*_text <= 'z') )  ||
             ( (*_text >= '0') &&
-              (*_text <= '9') ) ||
+              (*_text <= '9') )  ||
             (*_text == '_') )
     {
         ++_text;
@@ -387,8 +387,8 @@ d_audit_verify(
 {
     const char* reason = NULL;
 
-    if ( (!_before) ||
-         (!_after)  ||
+    if ( (!_before)  ||
+         (!_after)   ||
          (!_claim) )
     {
         reason = "no claim";
@@ -511,8 +511,8 @@ d_audit_verify(
                                      _claim->value ? strlen(_claim->value) : 0,
                                      0, 0, 0 };
 
-                if ( (!rest_ok)               ||
-                     (!_claim->value)         ||
+                if ( (!rest_ok)        ||
+                     (!_claim->value)  ||
                      (!d_internal_matches(_after,
                                           p,
                                           n)) )

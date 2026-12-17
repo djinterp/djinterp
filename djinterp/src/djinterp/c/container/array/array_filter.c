@@ -1026,8 +1026,8 @@ d_contiguous_filter_in_place(
     void*        _context
 )
 {
-    if ( (!_elements) ||
-         (!_test)     ||
+    if ( (!_elements)  ||
+         (!_test)      ||
          (_count == 0) )
     {
         return 0;
@@ -1073,8 +1073,8 @@ d_contiguous_filter_in_place_not(
     void*        _context
 )
 {
-    if ( (!_elements) ||
-         (!_test)     ||
+    if ( (!_elements)  ||
+         (!_test)      ||
          (_count == 0) )
     {
         return 0;

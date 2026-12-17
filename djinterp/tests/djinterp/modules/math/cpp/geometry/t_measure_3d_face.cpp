@@ -139,10 +139,10 @@ namespace
         const dm::aabb<3, T> cb = dm::bounding_box_of_cylinder(
                                       dm::cylinder<car>(p3(1, 1, 1), 2, 3));
 
-        D_TESTS_EXPECT( (cb.m_min == p3(-1, -1, 1)) &&
-                        (cb.m_max == p3(3, 3, 4)) &&
+        D_TESTS_EXPECT( (cb.m_min == p3(-1, -1, 1))  &&
+                        (cb.m_max == p3(3, 3, 4))    &&
                         (dm::bounding_box_of_sphere(ball).m_max ==
-                         p3(2, 2, 2)) &&
+                         p3(2, 2, 2))                &&
                         (dm::bounding_box_of_box(dm::box<car>(o, 1, 2, 3))
                              .m_max == p3(1, 2, 3)),
                         "bounding boxes");

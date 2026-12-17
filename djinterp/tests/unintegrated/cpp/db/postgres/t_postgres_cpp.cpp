@@ -236,8 +236,8 @@ void d_tests_postgres_cpp_rows(
         d_postgres_query_rowsf(_db, &rows,
                                "SELECT i, r, t, b, f, n FROM %T",
                                _schema, "v") == D_DB_OK);
-    D_TESTS_POSTGRES_CPP_CHECK( (rows.column_count == 6u) &&
-                                (rows.row_count == 1u)    &&
+    D_TESTS_POSTGRES_CPP_CHECK( (rows.column_count == 6u)  &&
+                                (rows.row_count == 1u)     &&
                                 (rows.columns[4].type ==
                                  D_DB_TYPE_BOOLEAN) );
     D_TESTS_POSTGRES_CPP_CHECK(
@@ -318,8 +318,8 @@ void d_tests_postgres_cpp_session(
     d_db_name_list_free(&names);
     D_TESTS_POSTGRES_CPP_CHECK(
         d_postgres_list_columns(_db, schema, "people", &info) == D_DB_OK);
-    D_TESTS_POSTGRES_CPP_CHECK( (info.count == 2u)                 &&
-                                (info.columns[0].primary_key == 1) &&
+    D_TESTS_POSTGRES_CPP_CHECK( (info.count == 2u)                  &&
+                                (info.columns[0].primary_key == 1)  &&
                                 (info.columns[1].not_null) );
     d_db_column_list_free(&info);
 

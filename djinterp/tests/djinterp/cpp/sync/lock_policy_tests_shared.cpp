@@ -51,9 +51,9 @@ bool tests_shared_aliases()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     D_CONSTEXPR bool aliases_ok =
         ( std::is_same<DSharedLockPolicy::mutex_type,
-                       std::shared_mutex>::value                       &&
+                       std::shared_mutex>::value                     &&
           std::is_same<DSharedLockPolicy::read_lock_type,
-                       std::shared_lock<std::shared_mutex> >::value    &&
+                       std::shared_lock<std::shared_mutex> >::value  &&
           std::is_same<DSharedLockPolicy::write_lock_type,
                        std::unique_lock<std::shared_mutex> >::value );
 
@@ -110,8 +110,8 @@ bool tests_shared_descriptors()
     static_assert(!DSharedLockPolicy::is_timed,
                   "shared policy is not timed");
 
-    return ( DSharedLockPolicy::is_threadsafe &&
-             DSharedLockPolicy::is_shared     &&
+    return ( DSharedLockPolicy::is_threadsafe  &&
+             DSharedLockPolicy::is_shared      &&
              (!DSharedLockPolicy::is_timed) );
 #else
     return true;

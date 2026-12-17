@@ -34,8 +34,8 @@
 // _WIN32_WINNT
 //   knob (Windows'): Vista's API at least, for WSAPoll, where nothing asked
 // for more; it precedes every include.
-#if ( (defined(_WIN32)) &&                                                    \
-      (!defined(_WIN32_WINNT)) )
+#if ( defined(_WIN32) &&                                                      \
+      !defined(_WIN32_WINNT) )
     #define _WIN32_WINNT 0x0600
 #endif  // _WIN32
 // WIN32_LEAN_AND_MEAN, NOMINMAX
@@ -455,8 +455,8 @@ bool d_tests_mariadb_core_under_tls(
     const db::DResult<std::optional<std::string>> cipher =
         status->get_string(1u);
 
-    return ( (cipher)              &&
-             (cipher->has_value()) &&
+    return ( (cipher)               &&
+             (cipher->has_value())  &&
              (!(*cipher)->empty()) );
 }
 
@@ -821,11 +821,11 @@ void d_tests_mariadb_core_lost(
 
         // 2026 where the connection was closed under TLS, as Connector/C
         // before 3.4 reports it
-        D_TESTS_DB_CORE_CHECK( (!large) &&
+        D_TESTS_DB_CORE_CHECK( (!large)                        &&
                                (large.error().m_kind ==
-                                db::failure_kind::connection) &&
-                               ( (large.error().m_code == 2020) ||
-                                 (large.error().m_code == 2013) ||
+                                db::failure_kind::connection)  &&
+                               ( (large.error().m_code == 2020)  ||
+                                 (large.error().m_code == 2013)  ||
                                  (large.error().m_code == 2026) ) );
         D_TESTS_DB_CORE_CHECK( (cramped.get_state() ==
                                 db::DConnectionState::error) &&
@@ -856,11 +856,11 @@ void d_tests_mariadb_core_lost(
 
     // 2026 where the server closed it under TLS, as Connector/C before 3.4
     // reports it
-    D_TESTS_DB_CORE_CHECK( (!lost) &&
+    D_TESTS_DB_CORE_CHECK( (!lost)                         &&
                            (lost.error().m_kind ==
-                            db::failure_kind::connection) &&
-                           ( (lost.error().m_code == 2013) ||
-                             (lost.error().m_code == 2006) ||
+                            db::failure_kind::connection)  &&
+                           ( (lost.error().m_code == 2013)  ||
+                             (lost.error().m_code == 2006)  ||
                              (lost.error().m_code == 2026) ) );
     D_TESTS_DB_CORE_CHECK( (db.get_state() == db::DConnectionState::error) &&
                            (!db.is_connected()) );
@@ -1278,9 +1278,9 @@ void d_tests_mariadb_core_support(
     mariadb::mariadb_connection maria(family_config(_database));
     mysql::mysql_connection   oracle(family_config(_database));
 
-    D_TESTS_DB_CORE_CHECK( (!maria.supports_json()) &&
-                           (!maria.supports_modern_sql()) &&
-                           (!oracle.supports_cte()) &&
+    D_TESTS_DB_CORE_CHECK( (!maria.supports_json())        &&
+                           (!maria.supports_modern_sql())  &&
+                           (!oracle.supports_cte())        &&
                            (!oracle.is_lts_release()) );
     D_TESTS_DB_CORE_OK(maria.connect());
     D_TESTS_DB_CORE_OK(oracle.connect());
@@ -1292,66 +1292,66 @@ void d_tests_mariadb_core_support(
     if (_mariadb)
     {
         D_TESTS_DB_CORE_CHECK( (maria.supports_json() ==
-                                (version >= 100207ul)) &&
-                               (!maria.json_is_native()) &&
+                                (version >= 100207ul))    &&
+                               (!maria.json_is_native())  &&
                                (maria.supports_inet6_type() ==
-                                (version >= 100500ul)) &&
+                                (version >= 100500ul))    &&
                                (maria.supports_uuid_type() ==
-                                (version >= 100700ul)) &&
+                                (version >= 100700ul))    &&
                                (maria.supports_sequences() ==
-                                (version >= 100300ul)) &&
+                                (version >= 100300ul))    &&
                                (maria.supports_system_versioning() ==
-                                (version >= 100304ul)) &&
+                                (version >= 100304ul))    &&
                                (maria.supports_returning() ==
-                                (version >= 100500ul)) &&
+                                (version >= 100500ul))    &&
                                (maria.supports_galera() ==
-                                (version >= 100100ul)) &&
+                                (version >= 100100ul))    &&
                                (maria.supports_modern_sql() ==
                                 (version >= 100304ul)) );
-        D_TESTS_DB_CORE_CHECK( (!oracle.supports_x_protocol()) &&
-                               (!oracle.supports_group_replication()) &&
-                               (!oracle.supports_innodb_cluster()) &&
+        D_TESTS_DB_CORE_CHECK( (!oracle.supports_x_protocol())         &&
+                               (!oracle.supports_group_replication())  &&
+                               (!oracle.supports_innodb_cluster())     &&
                                (oracle.supports_roles() ==
-                                (version >= 100005ul)) &&
+                                (version >= 100005ul))                 &&
                                (oracle.supports_atomic_ddl() ==
-                                (version >= 100601ul)) &&
+                                (version >= 100601ul))                 &&
                                (oracle.supports_modern_sql() ==
-                                (version >= 100304ul)) &&
+                                (version >= 100304ul))                 &&
                                (oracle.is_lts_release() ==
-                                ( (series == 1006ul) || (series == 1011ul) ||
-                                  (series == 1104ul) || (series == 1108ul) ||
+                                ( (series == 1006ul) || (series == 1011ul)  ||
+                                  (series == 1104ul) || (series == 1108ul)  ||
                                   (series == 1203ul) )) );
     }
     else
     {
         D_TESTS_DB_CORE_CHECK( (oracle.supports_json() ==
-                                (version >= 50708ul)) &&
+                                (version >= 50708ul))  &&
                                (oracle.supports_x_protocol() ==
-                                (version >= 50712ul)) &&
+                                (version >= 50712ul))  &&
                                (oracle.supports_group_replication() ==
-                                (version >= 50717ul)) &&
+                                (version >= 50717ul))  &&
                                (oracle.supports_innodb_cluster() ==
-                                (version >= 50717ul)) &&
+                                (version >= 50717ul))  &&
                                (oracle.supports_window_functions() ==
-                                (version >= 80002ul)) &&
+                                (version >= 80002ul))  &&
                                (oracle.supports_cte() ==
-                                (version >= 80001ul)) &&
+                                (version >= 80001ul))  &&
                                (oracle.supports_roles() ==
-                                (version >= 80000ul)) &&
+                                (version >= 80000ul))  &&
                                (oracle.supports_atomic_ddl() ==
-                                (version >= 80000ul)) &&
+                                (version >= 80000ul))  &&
                                (oracle.supports_modern_sql() ==
-                                (version >= 80014ul)) &&
+                                (version >= 80014ul))  &&
                                (oracle.is_lts_release() ==
                                 ( (series == 804ul) ||
                                   (series == 907ul) )) );
         D_TESTS_DB_CORE_CHECK( (maria.json_is_native() ==
-                                (version >= 50708ul)) &&
-                               (!maria.supports_inet6_type()) &&
-                               (!maria.supports_uuid_type()) &&
-                               (!maria.supports_sequences()) &&
-                               (!maria.supports_system_versioning()) &&
-                               (!maria.supports_returning()) &&
+                                (version >= 50708ul))                 &&
+                               (!maria.supports_inet6_type())         &&
+                               (!maria.supports_uuid_type())          &&
+                               (!maria.supports_sequences())          &&
+                               (!maria.supports_system_versioning())  &&
+                               (!maria.supports_returning())          &&
                                (!maria.supports_galera()) );
     }
 
@@ -1371,11 +1371,11 @@ void d_tests_mariadb_core_support(
     #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #endif
     static_assert( (std::is_same_v<mysql::mysql_type_support,
-                                   mysql::mysql_client_capabilities>) &&
+                                   mysql::mysql_client_capabilities>)      &&
                    (std::is_same_v<mysql::mysql_feature_support,
-                                   mysql::mysql_client_capabilities>) &&
+                                   mysql::mysql_client_capabilities>)      &&
                    (std::is_same_v<mariadb::mariadb_type_support,
-                                   mariadb::mariadb_client_capabilities>) &&
+                                   mariadb::mariadb_client_capabilities>)  &&
                    (std::is_same_v<mariadb::mariadb_feature_support,
                                    mariadb::mariadb_client_capabilities>),
                   "the former names are the struct's");
@@ -1458,9 +1458,9 @@ void d_tests_mariadb_core_common_table(
     D_TESTS_DB_CORE_OK(changed.alter_modify_column(wide));
     D_TESTS_DB_CORE_CHECK( (D_TESTS_DB_CORE_MUST(
                                 changed.show_create_table()).find("bigint") !=
-                            std::string::npos) &&
+                            std::string::npos)            &&
                            (changed.column_type(1u) ==
-                            db::field_type::big_integer) &&
+                            db::field_type::big_integer)  &&
                            (changed.rows() == 1u) );
     D_TESTS_DB_CORE_THROWS_ANY(
         (void)changed.alter_modify_column(db::column_info("none")),
@@ -1498,10 +1498,10 @@ void d_tests_mariadb_core_mysql_table(
     mysql::mysql_table<> documents(db, std::string("core_json"));
 
     D_TESTS_DB_CORE_OK(documents.fetch_schema());
-    D_TESTS_DB_CORE_CHECK( (documents.is_json_column(1u) == !_mariadb) &&
-                           (documents.is_json_column("doc") == !_mariadb) &&
-                           (!documents.is_json_column(0u)) &&
-                           (!documents.is_json_column(9u)) &&
+    D_TESTS_DB_CORE_CHECK( (documents.is_json_column(1u) == !_mariadb)     &&
+                           (documents.is_json_column("doc") == !_mariadb)  &&
+                           (!documents.is_json_column(0u))                 &&
+                           (!documents.is_json_column(9u))                 &&
                            (mysql::mysql_table<>::json_is_native()) );
     D_TESTS_DB_CORE_OK(
         documents.set_optimizer_hint("MAX_EXECUTION_TIME(10000)"));
@@ -1563,13 +1563,13 @@ void d_tests_mariadb_core_mariadb_table(
     mariadb::mariadb_table<> plain(db, std::string("core_plainv"));
 
     D_TESTS_DB_CORE_OK(plain.fetch_schema());
-    D_TESTS_DB_CORE_CHECK( (plain.has_returning_support() == returning) &&
+    D_TESTS_DB_CORE_CHECK( (plain.has_returning_support() == returning)  &&
                            (plain.has_system_versioning_support() ==
-                            versioned) &&
-                           (plain.has_sequences_support() == _mariadb) &&
+                            versioned)                                   &&
+                           (plain.has_sequences_support() == _mariadb)   &&
                            (plain.has_uuid_type_support() ==
                             db.get_face().server_at_least(
-                                D_MARIADB_FLAVOR_MARIADB, 10u, 7u, 0u)) &&
+                                D_MARIADB_FLAVOR_MARIADB, 10u, 7u, 0u))  &&
                            (!plain.is_system_versioned()) );
     D_TESTS_DB_CORE_FAILS(plain.refresh_all_versions(),
                           query,
@@ -1629,18 +1629,18 @@ void d_tests_mariadb_core_mariadb_table(
             D_TESTS_DB_CORE_MUST(plain.insert_row_returning(
                 { core::int_value(2), core::int_value(6) }));
 
-        D_TESTS_DB_CORE_CHECK( (made.size() == 2u) &&
-                               (core::number(made[0]) == 2) &&
-                               (plain.rows() == 2u) &&
+        D_TESTS_DB_CORE_CHECK( (made.size() == 2u)           &&
+                               (core::number(made[0]) == 2)  &&
+                               (plain.rows() == 2u)          &&
                                (!plain.is_dirty()) );
 
         const std::vector<db::database_table<mariadb::mariadb_connection>::
                               row_type> gone =
             D_TESTS_DB_CORE_MUST(plain.delete_returning("v = 5"));
 
-        D_TESTS_DB_CORE_CHECK( (gone.size() == 1u) &&
-                               (core::number(gone[0][0]) == 1) &&
-                               (plain.rows() == 1u) &&
+        D_TESTS_DB_CORE_CHECK( (gone.size() == 1u)              &&
+                               (core::number(gone[0][0]) == 1)  &&
+                               (plain.rows() == 1u)             &&
                                (core::scalar(db, "SELECT COUNT(*) FROM "
                                                  "core_plainv") == 1) );
         D_TESTS_DB_CORE_OK(plain.update_cell(0u, 1u, core::int_value(7)));

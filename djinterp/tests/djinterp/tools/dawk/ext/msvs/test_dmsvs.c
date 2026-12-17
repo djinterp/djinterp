@@ -147,12 +147,12 @@ d_tests_attribute_is(
     char   value[512] = {0};
 
     // an attribute that is not there is no value
-    if ( (_element >= _msvs->element_count) ||
+    if ( (_element >= _msvs->element_count)  ||
          (!d_msvs_attribute(_msvs,
                             &_msvs->elements[_element],
                             _name,
                             &start,
-                            &length)) ||
+                            &length))        ||
          (length >= sizeof(value)) )
     {
         return false;
@@ -212,18 +212,18 @@ d_tests_kinds(void)
 {
     printf("kinds\n");
 
-    d_tests_check( (d_msvs_kind_of("a/djinterp.slnx") == D_MSVS_SOLUTION) &&
-                   (d_msvs_kind_of("old.SLN") == D_MSVS_SOLUTION) &&
-                   (d_msvs_kind_of("x.vcxproj") == D_MSVS_PROJECT) &&
-                   (d_msvs_kind_of("x.vcxproj.filters") == D_MSVS_FILTERS) &&
-                   (d_msvs_kind_of("x.vcxproj.user") == D_MSVS_USER) &&
-                   (d_msvs_kind_of("x.csproj") == D_MSVS_PROJECT) &&
+    d_tests_check( (d_msvs_kind_of("a/djinterp.slnx") == D_MSVS_SOLUTION)   &&
+                   (d_msvs_kind_of("old.SLN") == D_MSVS_SOLUTION)           &&
+                   (d_msvs_kind_of("x.vcxproj") == D_MSVS_PROJECT)          &&
+                   (d_msvs_kind_of("x.vcxproj.filters") == D_MSVS_FILTERS)  &&
+                   (d_msvs_kind_of("x.vcxproj.user") == D_MSVS_USER)        &&
+                   (d_msvs_kind_of("x.csproj") == D_MSVS_PROJECT)           &&
                    (d_msvs_kind_of("Directory.Build.props")
-                    == D_MSVS_PROPS) &&
+                    == D_MSVS_PROPS)                                        &&
                    (d_msvs_kind_of("x.targets") == D_MSVS_PROPS),
                    "each kind by its ending");
-    d_tests_check( (d_msvs_kind_of("x.xml") == D_MSVS_OTHER) &&
-                   (d_msvs_kind_of(".sln") == D_MSVS_OTHER) &&
+    d_tests_check( (d_msvs_kind_of("x.xml") == D_MSVS_OTHER)  &&
+                   (d_msvs_kind_of(".sln") == D_MSVS_OTHER)   &&
                    (d_msvs_kind_of(NULL) == D_MSVS_OTHER),
                    "...and nothing else");
 
@@ -264,35 +264,35 @@ d_tests_tree(void)
     {
         const struct dj_msvs_element* const e = msvs.elements;
 
-        d_tests_check( ( (msvs.element_count == 5u)    &&
-                         (msvs.bom)                    &&
-                         (msvs.crlf)                   &&
-                         (msvs.xml)                    &&
+        d_tests_check( ( (msvs.element_count == 5u)  &&
+                         (msvs.bom)                  &&
+                         (msvs.crlf)                 &&
+                         (msvs.xml)                  &&
                          (msvs.kind == D_MSVS_PROJECT) ),
                        "five elements, a mark, CR LF");
         d_tests_check(( (d_msvs_is(&msvs,
                                    &e[0],
-                                   "Project"))             &&
-                        (e[0].parent == D_MSVS_NONE)       &&
-                        (e[0].first_child == 1u)           &&
-                        (e[0].child_count == 1u)           &&
-                        (e[1].parent == 0u)                &&
-                        (e[1].child_count == 3u)           &&
-                        (e[1].first_child == 2u)           &&
-                        (e[2].next_sibling == 3u)          &&
-                        (e[3].next_sibling == 4u)          &&
-                        (e[4].next_sibling == D_MSVS_NONE) &&
+                                   "Project"))              &&
+                        (e[0].parent == D_MSVS_NONE)        &&
+                        (e[0].first_child == 1u)            &&
+                        (e[0].child_count == 1u)            &&
+                        (e[1].parent == 0u)                 &&
+                        (e[1].child_count == 3u)            &&
+                        (e[1].first_child == 2u)            &&
+                        (e[2].next_sibling == 3u)           &&
+                        (e[3].next_sibling == 4u)           &&
+                        (e[4].next_sibling == D_MSVS_NONE)  &&
                         (e[4].depth == 2u) ),
                       "elements linked in document order");
-        d_tests_check( ( (e[0].line == 2u)                 &&
-                         (e[0].column == 1u)               &&
-                         (e[1].line == 4u)                 &&
-                         (e[1].column == 3u)               &&
-                         (e[3].empty)                      &&
-                         (e[3].content_start == e[3].end)  &&
-                         (e[4].end_line == 10u)            &&
-                         (e[0].end_line == 12u)            &&
-                         (msvs.text[e[0].end - 1u] == '>') &&
+        d_tests_check( ( (e[0].line == 2u)                  &&
+                         (e[0].column == 1u)                &&
+                         (e[1].line == 4u)                  &&
+                         (e[1].column == 3u)                &&
+                         (e[3].empty)                       &&
+                         (e[3].content_start == e[3].end)   &&
+                         (e[4].end_line == 10u)             &&
+                         (e[0].end_line == 12u)             &&
+                         (msvs.text[e[0].end - 1u] == '>')  &&
                          (memcmp(&msvs.text[e[1].content_end],
                                  "</Property",
                                  10u) == 0) ),
@@ -307,11 +307,11 @@ d_tests_tree(void)
         d_tests_check(d_tests_attribute_is(&msvs,
                                            1u,
                                            "Label",
-                                           "Globals") &&
+                                           "Globals")  &&
                       d_tests_attribute_is(&msvs,
                                            0u,
                                            "xmlns",
-                                           "urn:x") &&
+                                           "urn:x")    &&
                       !d_tests_attribute_is(&msvs,
                                             0u,
                                             "Label",
@@ -372,10 +372,10 @@ d_tests_platforms_alone(void)
                                            D_MSVS_SOLUTION,
                                            NULL,
                                            0u);
-    const bool        four   = ( (read)                           &&
-                                 (msvs.configuration_count == 4u) &&
+    const bool        four   = ( (read)                            &&
+                                 (msvs.configuration_count == 4u)  &&
                                  (strcmp(msvs.configurations[0],
-                                         "Debug|x64") == 0)       &&
+                                         "Debug|x64") == 0)        &&
                                  (strcmp(msvs.configurations[3],
                                          "Release|x86") == 0) );
 
@@ -425,59 +425,59 @@ d_tests_slnx(void)
     {
         const struct dj_msvs_project* const p = msvs.projects;
 
-        d_tests_check( ( (msvs.project_count == 2u) &&
+        d_tests_check( ( (msvs.project_count == 2u)                          &&
                          (strcmp(p[0].name,
-                                 "app") == 0) &&
+                                 "app") == 0)                                &&
                          (strcmp(p[0].path,
-                                 "app/app.vcxproj") == 0) &&
+                                 "app/app.vcxproj") == 0)                    &&
                          (strcmp(
                               p[0].type,
-                              "8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942") == 0) &&
+                              "8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942") == 0)  &&
                          (strcmp(p[0].id,
-                                 "ab-cd") == 0) &&
+                                 "ab-cd") == 0)                              &&
                          (strcmp(p[0].folder,
-                                 "") == 0) &&
+                                 "") == 0)                                   &&
                          (p[0].line == 8u) ),
                        "a project at the top");
         d_tests_check( (strcmp(p[1].name,
-                               "The & Lib") == 0) &&
+                               "The & Lib") == 0)  &&
                        (strcmp(p[1].folder,
-                               "/scripts/") == 0) &&
+                               "/scripts/") == 0)  &&
                        (strcmp(p[1].type,
-                               "") == 0) &&
+                               "") == 0)           &&
                        (strcmp(p[1].id,
                                "") == 0),
                        "a project in a folder, by its display name");
-        d_tests_check( (p[0].dependency_count == 1u) &&
+        d_tests_check( (p[0].dependency_count == 1u)     &&
                        (strcmp(msvs.dependencies[p[0].first_dependency],
-                               "lib/lib.vcxproj") == 0) &&
+                               "lib/lib.vcxproj") == 0)  &&
                        (p[1].dependency_count == 0u),
                        "a project's dependencies");
-        d_tests_check( (msvs.configuration_count == 4u) &&
+        d_tests_check( (msvs.configuration_count == 4u)  &&
                        (strcmp(msvs.configurations[0],
-                               "Debug|x64") == 0) &&
+                               "Debug|x64") == 0)        &&
                        (strcmp(msvs.configurations[3],
                                "Release|ARM64") == 0),
                        "each build type on each platform");
         d_tests_check(d_tests_platforms_alone(),
                       "platforms alone are built as Debug and Release");
-        d_tests_check( (msvs.folder_count == 1u) &&
+        d_tests_check( (msvs.folder_count == 1u)                          &&
                        (strcmp(msvs.folders[0].path,
-                               "/scripts/") == 0) &&
+                               "/scripts/") == 0)                         &&
                        (d_msvs_is(&msvs,
                                   &msvs.elements[msvs.folders[0].element],
-                                  "Folder")) &&
+                                  "Folder"))                              &&
                        (d_tests_starts(&text[msvs.folders[0].start],
-                                       "<Folder")) &&
+                                       "<Folder"))                        &&
                        (d_tests_starts(&text[msvs.folders[0].end],
                                        "\n"
-                                       "</Solution>")) &&
+                                       "</Solution>"))                    &&
                        (d_tests_starts(&text[p[0].start],
-                                       "<Project ")) &&
+                                       "<Project "))                      &&
                        (d_tests_starts(&text[p[0].end],
-                                       "\n  <Folder")) &&
-                       (msvs.elements[p[0].element].start == p[0].start) &&
-                       (msvs.section_count == 0u) &&
+                                       "\n  <Folder"))                    &&
+                       (msvs.elements[p[0].element].start == p[0].start)  &&
+                       (msvs.section_count == 0u)                         &&
                        (msvs.global_start == D_MSVS_NONE),
                        "the folder, and each record's element");
     }
@@ -548,16 +548,16 @@ d_tests_sln(void)
     {
         const struct dj_msvs_project* const p = msvs.projects;
 
-        d_tests_check( ( (!msvs.xml) &&
-                         (msvs.crlf) &&
-                         (msvs.project_count == 2u) &&
+        d_tests_check( ( (!msvs.xml)                                         &&
+                         (msvs.crlf)                                         &&
+                         (msvs.project_count == 2u)                          &&
                          (strcmp(p[0].name,
-                                 "app") == 0) &&
+                                 "app") == 0)                                &&
                          (strcmp(p[0].path,
-                                 "app\\app.vcxproj") == 0) &&
+                                 "app\\app.vcxproj") == 0)                   &&
                          (strcmp(
                               p[0].id,
-                              "11111111-0000-0000-0000-000000000001") == 0) &&
+                              "11111111-0000-0000-0000-000000000001") == 0)  &&
                          (p[0].line == 5u) ),
                        "the projects, the folders not among them");
         d_tests_check( (strcmp(p[1].folder,
@@ -565,9 +565,9 @@ d_tests_sln(void)
                        (strcmp(p[0].folder,
                                "") == 0),
                        "a project in nested folders");
-        d_tests_check( (p[0].dependency_count == 2u) &&
+        d_tests_check( (p[0].dependency_count == 2u)      &&
                        (strcmp(msvs.dependencies[p[0].first_dependency],
-                               "lib\\lib.vcxproj") == 0) &&
+                               "lib\\lib.vcxproj") == 0)  &&
                        (strcmp(msvs.dependencies[p[0].first_dependency + 1u],
                                "99999999-0000-0000-0000-000000000009") == 0),
                        "a dependency by its path, or its id when unknown");
@@ -575,45 +575,45 @@ d_tests_sln(void)
                        (strcmp(msvs.configurations[1],
                                "Release|x64") == 0),
                        "the configurations");
-        d_tests_check( (msvs.folder_count == 2u) &&
+        d_tests_check( (msvs.folder_count == 2u)      &&
                        (strcmp(msvs.folders[0].path,
-                               "/tools/") == 0) &&
+                               "/tools/") == 0)       &&
                        (strcmp(msvs.folders[1].path,
-                               "/tools/dawk/") == 0) &&
+                               "/tools/dawk/") == 0)  &&
                        (strcmp(msvs.folders[1].id,
                                "44444444-0000-0000-0000-000000000004") == 0),
                        "the folders, each by its whole path");
         d_tests_check( (d_tests_starts(&text[p[0].start],
-                                       "Project(")) &&
+                                       "Project("))                  &&
                        (d_tests_starts(&text[p[0].end],
-                                       "Project(")) &&
+                                       "Project("))                  &&
                        (d_tests_starts(&text[p[0].end - 12u],
-                                       "EndProject\r\n")) &&
+                                       "EndProject\r\n"))            &&
                        (d_tests_starts(&text[p[0].depends],
-                                       "\tProjectSection(Project")) &&
+                                       "\tProjectSection(Project"))  &&
                        (d_tests_starts(&text[p[0].depends_close],
-                                       "\tEndProjectSection")) &&
-                       (p[1].depends == D_MSVS_NONE) &&
+                                       "\tEndProjectSection"))       &&
+                       (p[1].depends == D_MSVS_NONE)                 &&
                        (d_tests_starts(&text[msvs.folders[0].start],
-                                       "Project(\"{2150")) &&
+                                       "Project(\"{2150"))           &&
                        (d_tests_starts(&text[msvs.folders[0].end],
                                        "Project(\"{2150")),
                        "each record's lines");
-        d_tests_check( (msvs.section_count == 3u) &&
+        d_tests_check( (msvs.section_count == 3u)                         &&
                        (strcmp(msvs.sections[2].name,
-                               "NestedProjects") == 0) &&
+                               "NestedProjects") == 0)                    &&
                        (d_tests_starts(&text[msvs.sections[0].start],
-                                       "\tGlobalSection(Solution")) &&
+                                       "\tGlobalSection(Solution"))       &&
                        (d_tests_starts(&text[msvs.sections[0].content],
-                                       "\t\tDebug|x64")) &&
+                                       "\t\tDebug|x64"))                  &&
                        (d_tests_starts(&text[msvs.sections[0].close],
-                                       "\tEndGlobalSection")) &&
+                                       "\tEndGlobalSection"))             &&
                        (d_tests_starts(&text[msvs.sections[0].end],
-                                       "\tGlobalSection(ProjectConfig")) &&
+                                       "\tGlobalSection(ProjectConfig"))  &&
                        (d_tests_starts(&text[msvs.global_start],
-                                       "Global\r\n")) &&
+                                       "Global\r\n"))                     &&
                        (d_tests_starts(&text[msvs.global_close],
-                                       "EndGlobal")) &&
+                                       "EndGlobal"))                      &&
                        (msvs.global_end == (sizeof(text) - 1u)),
                        "the global sections, and Global's own lines");
     }
@@ -772,26 +772,26 @@ d_tests_conditions(void)
     d_tests_check( (d_msvs_condition_of("'Debug'=='$(Configuration)'",
                                         tested,
                                         sizeof(tested))
-                    == D_MSVS_CONFIGURATION) &&
+                    == D_MSVS_CONFIGURATION)  &&
                    (strcmp(tested,
-                           "Debug|*") == 0) &&
+                           "Debug|*") == 0)   &&
                    (d_msvs_condition_of("'$(platform)'=='x64'",
                                         tested,
                                         sizeof(tested))
-                    == D_MSVS_CONFIGURATION) &&
+                    == D_MSVS_CONFIGURATION)  &&
                    (strcmp(tested,
                            "*|x64") == 0),
                    "one tested alone, either way round, in any case");
     d_tests_check( (d_msvs_condition_of("exists('a.props')",
                                         NULL,
                                         0u)
-                    == D_MSVS_UNKNOWN) &&
+                    == D_MSVS_UNKNOWN)                          &&
                    (d_msvs_condition_of("'$(Configuration)'!='Debug'",
                                         NULL,
-                                        0u) == D_MSVS_UNKNOWN) &&
+                                        0u) == D_MSVS_UNKNOWN)  &&
                    (d_msvs_condition_of("'$(Configuration)'=='$(X)'",
                                         NULL,
-                                        0u) == D_MSVS_UNKNOWN) &&
+                                        0u) == D_MSVS_UNKNOWN)  &&
                    (d_msvs_condition_of("'$(A)'=='b'",
                                         NULL,
                                         0u)
@@ -805,15 +805,15 @@ d_tests_conditions(void)
                                         0u) == D_MSVS_ALWAYS),
                    "no condition, or one of space");
     d_tests_check(d_msvs_config_matches("Debug|x64",
-                                        "debug|X64") &&
+                                        "debug|X64")     &&
                   d_msvs_config_matches("Debug|*",
-                                        "Debug|ARM64") &&
+                                        "Debug|ARM64")   &&
                   d_msvs_config_matches("*|x64",
-                                        "Release|x64") &&
+                                        "Release|x64")   &&
                   d_msvs_config_matches("Debug|x64",
-                                        "Debug") &&
+                                        "Debug")         &&
                   !d_msvs_config_matches("Debug|x64",
-                                         "Release|x64") &&
+                                         "Release|x64")  &&
                   !d_msvs_config_matches("Debug|x64",
                                          "Debug|Win32"),
                   "a tested configuration against one named");
@@ -923,17 +923,17 @@ d_tests_refusals(void)
                        (unsigned long)refusals[at].line,
                        (unsigned long)refusals[at].column,
                        refusals[at].words);
-        d_tests_check( (!read) &&
-                       (msvs.error_line == refusals[at].line) &&
-                       (msvs.error_column == refusals[at].column) &&
+        d_tests_check( (!read)                                     &&
+                       (msvs.error_line == refusals[at].line)      &&
+                       (msvs.error_column == refusals[at].column)  &&
                        (strstr(why,
                                refusals[at].words) != NULL),
                        what);
 
         // what came instead is shown, for a reader of the failure
-        if ( (read) ||
-             (msvs.error_line != refusals[at].line) ||
-             (msvs.error_column != refusals[at].column) ||
+        if ( (read)                                      ||
+             (msvs.error_line != refusals[at].line)      ||
+             (msvs.error_column != refusals[at].column)  ||
              (!strstr(why,
                       refusals[at].words)) )
         {
@@ -996,8 +996,8 @@ d_tests_sound_solution(
 
         // an element's record is the element
         if ( (_msvs->xml) &&
-             ( (element >= _msvs->element_count) ||
-               (_msvs->elements[element].start != start) ||
+             ( (element >= _msvs->element_count)          ||
+               (_msvs->elements[element].start != start)  ||
                (_msvs->elements[element].end != end) ) )
         {
             return "a record is not its element";
@@ -1007,10 +1007,10 @@ d_tests_sound_solution(
         if ( (!_msvs->xml) &&
              ( (strncmp(&text[start],
                         "Project(",
-                        8u) != 0) ||
-               (end > _msvs->length) ||
-               (text[end - 1u] != '\n') ||
-               (end < 12u) ||
+                        8u) != 0)        ||
+               (end > _msvs->length)     ||
+               (text[end - 1u] != '\n')  ||
+               (end < 12u)               ||
                ( (strncmp(&text[end - 11u],
                           "EndProject\n",
                           11u) != 0) &&
@@ -1031,16 +1031,16 @@ d_tests_sound_solution(
         *_where = section->start;
 
         // a section is its lines, and within Global
-        if ( (section->start < _msvs->global_start) ||
-             (section->end > _msvs->global_close) ||
+        if ( (section->start < _msvs->global_start)  ||
+             (section->end > _msvs->global_close)    ||
              (strncmp(&text[section->start + strspn(&text[section->start],
                                                     " \t")],
                       "GlobalSection(",
-                      14u) != 0) ||
+                      14u) != 0)                     ||
              (strncmp(&text[section->close + strspn(&text[section->close],
                                                     " \t")],
                       "EndGlobalSection",
-                      16u) != 0) ||
+                      16u) != 0)                     ||
              (section->content > section->close) )
         {
             return "a section is not its lines";
@@ -1078,11 +1078,11 @@ d_tests_sound(
         *_where = e->start;
 
         // the start tag is `<` and the name, at its place
-        if ( (text[e->start] != '<') ||
-             (e->name != (e->start + 1u)) ||
-             (e->content_start > e->content_end) ||
-             (e->content_end > e->end) ||
-             (e->end > _msvs->length) ||
+        if ( (text[e->start] != '<')              ||
+             (e->name != (e->start + 1u))         ||
+             (e->content_start > e->content_end)  ||
+             (e->content_end > e->end)            ||
+             (e->end > _msvs->length)             ||
              (text[e->end - 1u] != '>') )
         {
             return "an element's tags are not where its places say";
@@ -1090,8 +1090,8 @@ d_tests_sound(
 
         // an end tag repeats the name; an empty element has none
         if ( (!e->empty) &&
-             ( (text[e->content_end] != '<') ||
-               (text[e->content_end + 1u] != '/') ||
+             ( (text[e->content_end] != '<')       ||
+               (text[e->content_end + 1u] != '/')  ||
                (memcmp(&text[e->content_end + 2u],
                        &text[e->name],
                        e->name_length) != 0) ) )
@@ -1101,8 +1101,8 @@ d_tests_sound(
 
         // within the parent's content, after the sibling before it
         if ( (e->parent != D_MSVS_NONE) &&
-             ( (e->start < _msvs->elements[e->parent].content_start) ||
-               (e->end > _msvs->elements[e->parent].content_end) ||
+             ( (e->start < _msvs->elements[e->parent].content_start)  ||
+               (e->end > _msvs->elements[e->parent].content_end)      ||
                (e->depth != (_msvs->elements[e->parent].depth + 1u)) ) )
         {
             return "an element is outside its parent";
@@ -1392,9 +1392,9 @@ d_tests_dump(
                 (count < 64u) )
         {
             while ( (walk < e->attributes_length) &&
-                    ( (raw[walk] == ' ')  ||
-                      (raw[walk] == '\t') ||
-                      (raw[walk] == '\r') ||
+                    ( (raw[walk] == ' ')   ||
+                      (raw[walk] == '\t')  ||
+                      (raw[walk] == '\r')  ||
                       (raw[walk] == '\n') ) )
             {
                 walk++;
@@ -1402,11 +1402,11 @@ d_tests_dump(
 
             const size_t from = walk;
 
-            while ( (walk < e->attributes_length) &&
-                    (raw[walk] != '=')            &&
-                    (raw[walk] != ' ')            &&
-                    (raw[walk] != '\t')           &&
-                    (raw[walk] != '\r')           &&
+            while ( (walk < e->attributes_length)  &&
+                    (raw[walk] != '=')             &&
+                    (raw[walk] != ' ')             &&
+                    (raw[walk] != '\t')            &&
+                    (raw[walk] != '\r')            &&
                     (raw[walk] != '\n') )
             {
                 walk++;

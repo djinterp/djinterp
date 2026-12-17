@@ -63,8 +63,8 @@ tests_header_is_idempotent
 bool tests_header_is_idempotent()
 {
     const bool intact =
-        ( (sizeof(DCExclusive) > 0) &&
-          (sizeof(DCShared) > 0)    &&
+        ( (sizeof(DCExclusive) > 0)  &&
+          (sizeof(DCShared) > 0)     &&
           (sizeof(DCRecursive) > 0) );
 
     return intact;
@@ -142,8 +142,8 @@ bool tests_header_provides_the_platform_threading_facilities()
 #endif
 
     const bool mutex_types_complete =
-        ( (sizeof(DCExclusive::mutex_type) > 0) &&
-          (sizeof(DCShared::mutex_type) > 0)    &&
+        ( (sizeof(DCExclusive::mutex_type) > 0)  &&
+          (sizeof(DCShared::mutex_type) > 0)     &&
           (sizeof(DCRecursive::mutex_type) > 0) );
 
     return (platform_selected && mutex_types_complete);
@@ -160,9 +160,9 @@ tests_entities_live_in_the_djinterp_namespace
 bool tests_entities_live_in_the_djinterp_namespace()
 {
     D_CONSTEXPR bool public_surface =
-        ( std::is_same<DCExclusive, ::djinterp::DCExclusive>::value &&
-          std::is_same<DCShared, ::djinterp::DCShared>::value       &&
-          std::is_same<DCRecursive, ::djinterp::DCRecursive>::value &&
+        ( std::is_same<DCExclusive, ::djinterp::DCExclusive>::value  &&
+          std::is_same<DCShared, ::djinterp::DCShared>::value        &&
+          std::is_same<DCRecursive, ::djinterp::DCRecursive>::value  &&
           std::is_same<DCLockGuard<DCExclusive::mutex_type>,
                        ::djinterp::DCLockGuard<
                           DCExclusive::mutex_type> >::value );
@@ -185,10 +185,10 @@ tests_header_defines_no_stray_macros
 */
 bool tests_header_defines_no_stray_macros()
 {
-#if ( defined(DCExclusive)  || \
-      defined(DCShared)     || \
-      defined(DCRecursive)  || \
-      defined(c_lock_guard) || \
+#if ( defined(DCExclusive)   || \
+      defined(DCShared)      || \
+      defined(DCRecursive)   || \
+      defined(c_lock_guard)  || \
       defined(DCSpinlock) )
     const bool names_are_types = false;
 #else

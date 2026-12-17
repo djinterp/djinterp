@@ -25,10 +25,10 @@ bool tests_tree_count_by_status_empty_all_zero()
 {
     DTestTree<DBasicTest> t;
 
-    return ( (t.count_passed()  == 0) &&
-             (t.count_failed()  == 0) &&
-             (t.count_skipped() == 0) &&
-             (t.count_pending() == 0) &&
+    return ( (t.count_passed()  == 0)  &&
+             (t.count_failed()  == 0)  &&
+             (t.count_skipped() == 0)  &&
+             (t.count_pending() == 0)  &&
              (t.count_by_status(DTestStatus::error) == 0) );
 }
 
@@ -47,8 +47,8 @@ bool tests_tree_count_by_status_int_and_enum_agree()
 
     // passed: one root child; the conjunctive root is pending, not passed
     const bool passed_ok =
-        ( (t.count_by_status(DTestStatus::passed)         == 1) &&
-          (t.count_by_status(0)                           == 1) &&
+        ( (t.count_by_status(DTestStatus::passed)         == 1)  &&
+          (t.count_by_status(0)                           == 1)  &&
           (t.count_by_status(DBasicTest::status_passed)   == 1) );
 
     // pending: only the conjunctive root
@@ -79,11 +79,11 @@ bool tests_tree_count_passed_failed_skipped_pending()
     t.add_root(make_status_test(4, DTestStatus::pending));
     t.add_root(make_status_test(5, DTestStatus::error));
 
-    return ( (t.size()          == 6) &&
-             (t.count_passed()  == 1) &&
-             (t.count_failed()  == 1) &&
-             (t.count_skipped() == 1) &&
-             (t.count_pending() == 2) &&
+    return ( (t.size()          == 6)  &&
+             (t.count_passed()  == 1)  &&
+             (t.count_failed()  == 1)  &&
+             (t.count_skipped() == 1)  &&
+             (t.count_pending() == 2)  &&
              (t.count_by_status(DTestStatus::error) == 1) );
 }
 
@@ -104,9 +104,9 @@ bool tests_tree_count_includes_conjunctive_root()
     t.add_root(make_status_test(1, DTestStatus::passed));
 
     const bool after_ok =
-        ( (t.count_pending() == 1) &&
-          (t.count_passed()  == 1) &&
-          (t.root() != nullptr)    &&
+        ( (t.count_pending() == 1)  &&
+          (t.count_passed()  == 1)  &&
+          (t.root() != nullptr)     &&
           status_is(t.root()->data(), DTestStatus::pending) );
 
     return ( empty_ok &&
@@ -125,8 +125,8 @@ bool tests_tree_all_passed_empty_true()
 {
     DTestTree<DBasicTest> t;
 
-    return ( (t.all_passed() == true)  &&
-             (t.any_failed() == false) &&
+    return ( (t.all_passed() == true)   &&
+             (t.any_failed() == false)  &&
              (t.empty()      == true) );
 }
 
@@ -169,8 +169,8 @@ bool tests_tree_all_passed_true_skipped_allowed()
 
     DTestTree<DBasicTest> t(std::vector<DTestKind>(), std::move(f));
 
-    return ( (t.all_passed()    == true)  &&
-             (t.any_failed()    == false) &&
+    return ( (t.all_passed()    == true)   &&
+             (t.any_failed()    == false)  &&
              (t.count_skipped() == 1) );
 }
 
@@ -210,8 +210,8 @@ bool tests_tree_error_tree_all_passed_false_any_failed_true()
 
     DTestTree<DBasicTest> t(std::vector<DTestKind>(), std::move(f));
 
-    return ( (t.all_passed() == false) &&
-             (t.any_failed() == true)  &&
+    return ( (t.all_passed() == false)  &&
+             (t.any_failed() == true)   &&
              (t.count_by_status(DTestStatus::error) == 1) );
 }
 

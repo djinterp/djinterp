@@ -238,31 +238,31 @@ d_tests_test_suite_text_makers(void)
     struct dj_test_text text = d_test_text_buffer(bytes,
                                                   4);
 
-    D_TEST_REQUIRE( (text.text == bytes) &&
-                    (text.length == 4)   &&
+    D_TEST_REQUIRE( (text.text == bytes)  &&
+                    (text.length == 4)    &&
                     (text.path == NULL) );
     text = d_test_text_buffer(NULL,
                               0);
-    D_TEST_REQUIRE( (text.text != NULL) &&
-                    (text.length == 0)  &&
+    D_TEST_REQUIRE( (text.text != NULL)  &&
+                    (text.length == 0)   &&
                     (text.path == NULL) );
     text = d_test_text_buffer(NULL,
                               3);
-    D_TEST_REQUIRE( (text.text == NULL) &&
-                    (text.length == 0)  &&
+    D_TEST_REQUIRE( (text.text == NULL)  &&
+                    (text.length == 0)   &&
                     (text.path == NULL) );
     text = d_test_text_cstr("abc");
-    D_TEST_REQUIRE( (text.text != NULL) &&
-                    (text.length == 3)  &&
+    D_TEST_REQUIRE( (text.text != NULL)  &&
+                    (text.length == 3)   &&
                     (text.path == NULL) );
     text = d_test_text_cstr(NULL);
-    D_TEST_REQUIRE( (text.text == NULL) &&
-                    (text.length == 0)  &&
+    D_TEST_REQUIRE( (text.text == NULL)  &&
+                    (text.length == 0)   &&
                     (text.path == NULL) );
     text = d_test_text_file("x.txt");
-    D_TEST_REQUIRE( (text.text == NULL) &&
-                    (text.length == 0)  &&
-                    (text.path != NULL) &&
+    D_TEST_REQUIRE( (text.text == NULL)  &&
+                    (text.length == 0)   &&
+                    (text.path != NULL)  &&
                     (strcmp(text.path,
                             "x.txt") == 0) );
 
@@ -506,8 +506,8 @@ d_internal_tests_test_suite_text_windowed(
     bool        noted        = false;
 
     // the lines, and the note they should give
-    if ( (got) &&
-         (want) &&
+    if ( (got)   &&
+         (want)  &&
          (note) )
     {
         const size_t width = 120;
@@ -751,37 +751,37 @@ d_tests_test_suite_text_files(void)
                                                   sizeof(path[0]),
                                                   "test_suite_text_crlf.txt",
                                                   crlf,
-                                                  sizeof(crlf) - 1)) &&
+                                                  sizeof(crlf) - 1))  &&
           (d_internal_tests_test_suite_text_write(path[1],
                                                   sizeof(path[1]),
                                                   "test_suite_text_lf.txt",
                                                   lf,
-                                                  sizeof(lf) - 1))   &&
+                                                  sizeof(lf) - 1))    &&
           (d_internal_tests_test_suite_text_write(path[2],
                                                   sizeof(path[2]),
                                                   "test_suite_text_odd.bin",
                                                   odd,
-                                                  sizeof(odd)))      &&
+                                                  sizeof(odd)))       &&
           (d_internal_tests_test_suite_text_write(path[3],
                                                   sizeof(path[3]),
                                                   "test_suite_text_big.txt",
                                                   big,
                                                   10000)) );
     const bool same =
-        ( (written) &&
+        ( (written)                                         &&
           (d_internal_tests_test_suite_text_holds(
                d_test_text_file(path[0]),
-               d_test_text_cstr(lf)))       &&
+               d_test_text_cstr(lf)))                       &&
           (d_internal_tests_test_suite_text_holds(
                d_test_text_cstr(lf),
-               d_test_text_file(path[0])))  &&
+               d_test_text_file(path[0])))                  &&
           (d_internal_tests_test_suite_text_holds(
                d_test_text_file(path[0]),
-               d_test_text_file(path[1])))  &&
+               d_test_text_file(path[1])))                  &&
           (d_internal_tests_test_suite_text_holds(d_test_text_file(path[2]),
                                                   d_test_text_buffer(
                                                       odd,
-                                                      6)))      &&
+                                                      6)))  &&
           (d_internal_tests_test_suite_text_holds(d_test_text_file(path[3]),
                                                   d_test_text_buffer(big,
                                                                      10000))) );

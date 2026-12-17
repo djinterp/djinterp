@@ -519,9 +519,9 @@ private:
         // inside iff all five signs agree
         bool ref_pos = (d_ref >= static_cast<value_type>(0));
 
-        return ( ((d0 >= static_cast<value_type>(0)) == ref_pos) &&
-                 ((d1 >= static_cast<value_type>(0)) == ref_pos) &&
-                 ((d2 >= static_cast<value_type>(0)) == ref_pos) &&
+        return ( ((d0 >= static_cast<value_type>(0)) == ref_pos)  &&
+                 ((d1 >= static_cast<value_type>(0)) == ref_pos)  &&
+                 ((d2 >= static_cast<value_type>(0)) == ref_pos)  &&
                  ((d3 >= static_cast<value_type>(0)) == ref_pos) );
     }
 

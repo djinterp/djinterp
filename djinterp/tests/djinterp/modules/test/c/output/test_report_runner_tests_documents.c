@@ -116,10 +116,10 @@ d_internal_tests_report_runner_doc_between(
     const char* tally      = strstr(_console,
                                     "passed: ");
 
-    return ( (line != NULL) &&
-             (assessment != NULL) &&
-             (tally != NULL) &&
-             (assessment < line) &&
+    return ( (line != NULL)        &&
+             (assessment != NULL)  &&
+             (tally != NULL)       &&
+             (assessment < line)   &&
              (line < tally) );
 }
 

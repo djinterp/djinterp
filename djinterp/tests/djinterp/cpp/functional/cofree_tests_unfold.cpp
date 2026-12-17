@@ -75,8 +75,8 @@ bool tests_unfold_longer()
 
     const std::vector<int> v = chain_to_vector(chain);
 
-    return ( (v.size() == 5) &&
-             (v[0] == 5) && (v[1] == 4) && (v[2] == 3) &&
+    return ( (v.size() == 5)                            &&
+             (v[0] == 5) && (v[1] == 4) && (v[2] == 3)  &&
              (v[3] == 2) && (v[4] == 1) );
 }
 

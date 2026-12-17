@@ -129,12 +129,12 @@ reader_line()
 
     D_SP_CHECK(kinds_of(a) == "WSLPWS",
                "options, a pipe and words, by shape");
-    D_SP_CHECK(( (a[2].name == "color") &&
-                 (a[2].has_value)       &&
+    D_SP_CHECK(( (a[2].name == "color")  &&
+                 (a[2].has_value)        &&
                  (a[2].value == "auto") ),
                "--name=value, its name and value apart");
-    D_SP_CHECK(( (b.size() == 3)      &&
-                 (b[1].name == "a b") &&
+    D_SP_CHECK(( (b.size() == 3)       &&
+                 (b[1].name == "a b")  &&
                  (b[2].name == "c|d") ),
                "quoted spans kept whole, a quoted `|` a character");
     D_SP_CHECK(kinds_of(c) == "WTWW",
@@ -196,8 +196,8 @@ grammar_pipeline()
 
         D_SP_CHECK(first.verb == "tar",
                    "the verb");
-        D_SP_CHECK(( (first.options.has_flag("x")) &&
-                     (first.options.has_flag("v")) &&
+        D_SP_CHECK(( (first.options.has_flag("x"))  &&
+                     (first.options.has_flag("v"))  &&
                      (first.options.has_flag("f")) ),
                    "-xvf, as the spine splits it today: three flags");
         D_SP_CHECK(( (first.options.value_of("out").has_value()) &&
@@ -295,8 +295,8 @@ fold_threads()
     D_SP_CHECK(( (e.is_ok()) &&
                  (e.value() == 12) ),
                "an argv pipeline, 3 * 2 * 2");
-    D_SP_CHECK(( (r.contains("twice"))   &&
-                 (!r.contains("thrice")) &&
+    D_SP_CHECK(( (r.contains("twice"))    &&
+                 (!r.contains("thrice"))  &&
                  (r.size() == 3) ),
                "the registry, by name");
 

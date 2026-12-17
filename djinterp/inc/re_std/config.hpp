@@ -166,9 +166,9 @@ TABLE OF CONTENTS
 //   macro: 1 when exceptions are enabled (so throw, try and <stdexcept>'s
 // types may be used), 0 under -fno-exceptions and its kin.
 #ifndef RE_STD_HAS_EXCEPTIONS
-    #if ( (defined(__cpp_exceptions)) ||                                       \
-          (defined(__EXCEPTIONS))     ||                                       \
-          (defined(_CPPUNWIND)) )
+    #if ( defined(__cpp_exceptions)  ||                                        \
+          defined(__EXCEPTIONS)      ||                                        \
+          defined(_CPPUNWIND) )
         #define RE_STD_HAS_EXCEPTIONS 1
     #else
         #define RE_STD_HAS_EXCEPTIONS 0
@@ -180,9 +180,9 @@ TABLE OF CONTENTS
 //   macro: 1 when run-time type information is enabled (typeid, <typeinfo>,
 // dynamic_cast to a non-base), 0 under -fno-rtti and its kin.
 #ifndef RE_STD_HAS_RTTI
-    #if ( (defined(__GXX_RTTI))       ||                                       \
-          (defined(_CPPRTTI))         ||                                       \
-          (defined(__INTEL_RTTI__)) )
+    #if ( defined(__GXX_RTTI)  ||                                              \
+          defined(_CPPRTTI)    ||                                              \
+          defined(__INTEL_RTTI__) )
         #define RE_STD_HAS_RTTI 1
     #else
         #define RE_STD_HAS_RTTI 0
@@ -278,8 +278,8 @@ TABLE OF CONTENTS
         #define RE_STD_INLINE               inline
     #elif defined(RE_STD_COMPILER_MSVC)
         #define RE_STD_INLINE               __forceinline
-    #elif ( (defined(RE_STD_COMPILER_GCC)) ||                                  \
-            (defined(RE_STD_COMPILER_CLANG)) )
+    #elif ( defined(RE_STD_COMPILER_GCC) ||                                    \
+            defined(RE_STD_COMPILER_CLANG) )
         #define RE_STD_INLINE                                                  \
             inline __attribute__((always_inline))
     #else
@@ -388,9 +388,9 @@ TABLE OF CONTENTS
         #define RE_STD_NODISCARD [[nodiscard]]
     #elif defined(RE_STD_COMPILER_CLANG)
         #define RE_STD_NODISCARD __attribute__((warn_unused_result))
-    #elif ( (RE_STD_LANG_IS_CPP11_OR_HIGHER) &&                                \
-            (defined(RE_STD_COMPILER_GCC))   &&                                \
-            (defined(__has_cpp_attribute)) )
+    #elif ( (RE_STD_LANG_IS_CPP11_OR_HIGHER)  &&                               \
+            defined(RE_STD_COMPILER_GCC)      &&                               \
+            defined(__has_cpp_attribute) )
         #if __has_cpp_attribute(nodiscard)
             #define RE_STD_NODISCARD [[nodiscard]]
         #endif
@@ -420,8 +420,8 @@ TABLE OF CONTENTS
 //   macro (internal): GCC's and Clang's unused attribute, so that the C++98
 // fallback below draws no unused-local-typedef warning in a function body;
 // nothing elsewhere, as no other compiler warns of an unused typedef.
-#if ( (defined(__GNUC__)) ||                                                   \
-      (defined(__clang__)) )
+#if ( defined(__GNUC__) ||                                                     \
+      defined(__clang__) )
     #define RE_STD_INTERNAL_UNUSED __attribute__((unused))
 #else
     #define RE_STD_INTERNAL_UNUSED

@@ -251,12 +251,12 @@ TABLE OF CONTENTS
 // C++ has no standard restrict, hence the vendor spellings.
 #if D_CFG_IS_OFF(D_CFG_FILE_USE_RESTRICT)
     #define D_FILE_RESTRICT
-#elif ( (!defined(__cplusplus)) &&                                             \
+#elif ( !defined(__cplusplus) &&                                               \
         (D_ENV_LANG_IS_C99_OR_HIGHER) )
     #define D_FILE_RESTRICT restrict
-#elif ( (defined(__GNUC__))  ||                                                \
-        (defined(__clang__)) ||                                                \
-        (defined(_MSC_VER)) )
+#elif ( defined(__GNUC__)   ||                                                 \
+        defined(__clang__)  ||                                                 \
+        defined(_MSC_VER) )
     #define D_FILE_RESTRICT __restrict
 #else
     #define D_FILE_RESTRICT

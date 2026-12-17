@@ -64,28 +64,28 @@ bool d_tests_dtime_strptime(struct dj_test_suite* _suite)
     // test 1: parse date in Y-m-d format
     memset(&result, 0, sizeof(result));
     ret_ptr = d_strptime(date_str, "%Y-%m-%d", &result);
-    test_parse_date = (ret_ptr != NULL) &&
-                      (result.tm_year == 123) &&   // 2023 - 1900
-                      (result.tm_mon == 5) &&      // June (0-indexed)
+    test_parse_date = (ret_ptr != NULL)            &&
+                      (result.tm_year == 123)      &&   // 2023 - 1900
+                      (result.tm_mon == 5)         &&      // June (0-indexed)
                       (result.tm_mday == 15);
 
     // test 2: parse time in H:M:S format
     memset(&result, 0, sizeof(result));
     ret_ptr = d_strptime(time_str, "%H:%M:%S", &result);
-    test_parse_time = (ret_ptr != NULL) &&
-                      (result.tm_hour == 14) &&
-                      (result.tm_min == 30) &&
+    test_parse_time = (ret_ptr != NULL)            &&
+                      (result.tm_hour == 14)       &&
+                      (result.tm_min == 30)        &&
                       (result.tm_sec == 45);
 
     // test 3: parse combined datetime format
     memset(&result, 0, sizeof(result));
     ret_ptr = d_strptime(datetime_str, "%Y-%m-%d %H:%M:%S", &result);
-    test_parse_datetime = (ret_ptr != NULL) &&
-                          (result.tm_year == 123) &&
-                          (result.tm_mon == 5) &&
-                          (result.tm_mday == 15) &&
-                          (result.tm_hour == 14) &&
-                          (result.tm_min == 30) &&
+    test_parse_datetime = (ret_ptr != NULL)        &&
+                          (result.tm_year == 123)  &&
+                          (result.tm_mon == 5)     &&
+                          (result.tm_mday == 15)   &&
+                          (result.tm_hour == 14)   &&
+                          (result.tm_min == 30)    &&
                           (result.tm_sec == 45);
 
     // test 4: returns pointer past parsed portion
@@ -99,7 +99,7 @@ bool d_tests_dtime_strptime(struct dj_test_suite* _suite)
     ret_ptr = d_strptime("not-a-date", "%Y-%m-%d", &result);
     // strptime behavior varies: may return NULL or return early
     // we accept NULL or a pointer that indicates parse failure
-    test_mismatch = (ret_ptr == NULL) ||
+    test_mismatch = (ret_ptr == NULL)              ||
                     (result.tm_year == 0 && result.tm_mon == 0 && result.tm_mday == 0);
 
     // test 6: NULL string parameter
@@ -113,27 +113,27 @@ bool d_tests_dtime_strptime(struct dj_test_suite* _suite)
     // test 8: partial parsing - should return pointer to unparsed portion
     memset(&result, 0, sizeof(result));
     ret_ptr = d_strptime(partial_str, "%Y-%m-%d", &result);
-    test_partial = (ret_ptr != NULL) &&
-                   (result.tm_year == 123) &&
-                   (result.tm_mon == 5) &&
-                   (result.tm_mday == 15) &&
+    test_partial = (ret_ptr != NULL)               &&
+                   (result.tm_year == 123)         &&
+                   (result.tm_mon == 5)            &&
+                   (result.tm_mday == 15)          &&
                    (*ret_ptr == ' ');  // points to space before "extra text"
 
     // test 9: parse month name (%b or %B)
     memset(&result, 0, sizeof(result));
     ret_ptr = d_strptime(month_str, "%b %d %Y", &result);
-    test_month_name = (ret_ptr != NULL) &&
-                      (result.tm_mon == 5) &&      // June
-                      (result.tm_mday == 15) &&
+    test_month_name = (ret_ptr != NULL)            &&
+                      (result.tm_mon == 5)         &&      // June
+                      (result.tm_mday == 15)       &&
                       (result.tm_year == 123);
 
     // test 10: parse weekday name (%a or %A)
     memset(&result, 0, sizeof(result));
     ret_ptr = d_strptime(weekday_str, "%a %b %d %Y", &result);
     // weekday parsing may not set tm_wday on all platforms
-    test_weekday_name = (ret_ptr != NULL) &&
-                        (result.tm_mon == 5) &&
-                        (result.tm_mday == 15) &&
+    test_weekday_name = (ret_ptr != NULL)          &&
+                        (result.tm_mon == 5)       &&
+                        (result.tm_mday == 15)     &&
                         (result.tm_year == 123);
 
     // build result tree

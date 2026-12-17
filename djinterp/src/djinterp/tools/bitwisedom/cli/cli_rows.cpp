@@ -743,8 +743,8 @@ keys_taken(
 
     // the setting says, where --keys does not
     if ( (!given(_command,
-                 "--keys"))                       &&
-         (setting >= D_CFG_BITWISEDOM_KEYS_NAMES) &&
+                 "--keys"))                        &&
+         (setting >= D_CFG_BITWISEDOM_KEYS_NAMES)  &&
          (setting <= D_CFG_BITWISEDOM_KEYS_BOTH) )
     {
         return setting;
@@ -964,8 +964,8 @@ set_one(
     std::string          error;
 
     // a path of the file, where the registry has no such name
-    if ( (found == nullptr)                           &&
-         ((_keys & D_CFG_BITWISEDOM_KEYS_PATHS) != 0) &&
+    if ( (found == nullptr)                            &&
+         ((_keys & D_CFG_BITWISEDOM_KEYS_PATHS) != 0)  &&
          (sheet_file_value(_sheet,
                            path,
                            held)) )
@@ -1144,8 +1144,8 @@ settings_asked(
 
     // no KEY: every setting, where names are taken
     for (std::size_t i = 0;
-         ( (_keys.empty())                               &&
-           ((_taken & D_CFG_BITWISEDOM_KEYS_NAMES) != 0) &&
+         ( (_keys.empty())                                &&
+           ((_taken & D_CFG_BITWISEDOM_KEYS_NAMES) != 0)  &&
            (i < sheet_settings().size()) );
          ++i)
     {
@@ -1181,8 +1181,8 @@ paths_listed(
         // a value, not an array or an object
         if ( (sheet_file_value(_sheet,
                                each,
-                               value))        &&
-             (value.type != DJsonType::array) &&
+                               value))         &&
+             (value.type != DJsonType::array)  &&
              (value.type != DJsonType::object) )
         {
             listed.push_back(DAskedKey{ each, nullptr });
@@ -1227,13 +1227,13 @@ run_get(
     DSource                read;
 
     // --keys refused, a KEY that names nothing, or the sheet could not be read
-    if ( (taken == 0)              ||
+    if ( (taken == 0)               ||
          (!settings_asked(_program,
                           _command,
                           _request.keys,
                           taken,
                           asked,
-                          status)) ||
+                          status))  ||
          (!read_source(_program,
                        _request.sheet,
                        read)) )

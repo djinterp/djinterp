@@ -232,8 +232,8 @@ d_tests_crypto_unhex(
 {
     const size_t length = strlen(_hex);
 
-    if ( (length == 0) ||
-         ((length / 2u) > _room) ||
+    if ( (length == 0)            ||
+         ((length / 2u) > _room)  ||
          (d_crypto_hex_decode(_hex, length, _out, length / 2u) !=
           D_CRYPTO_STATUS_OK) )
     {
@@ -355,7 +355,7 @@ d_tests_crypto_sha2_vectors(
                                                      data, size, got,
                                                      sizeof(got)) == 0) &&
                                       (memcmp(got, want256, 32) == 0),
-                                      "SHA-256 gives FIPS 180-4's digest") &&
+                                      "SHA-256 gives FIPS 180-4's digest")  &&
                      result;
             result = D_TEST_CHECK_MSG(_suite, "sha512_vector",
                                       (d_crypto_hash(all[c],
@@ -363,7 +363,7 @@ d_tests_crypto_sha2_vectors(
                                                      data, size, got,
                                                      sizeof(got)) == 0) &&
                                       (memcmp(got, want512, 64) == 0),
-                                      "SHA-512 gives FIPS 180-4's digest") &&
+                                      "SHA-512 gives FIPS 180-4's digest")  &&
                      result;
         }
 
@@ -437,13 +437,13 @@ d_tests_crypto_sha2_streaming(
                 struct dj_crypto_hash hash;
                 unsigned char         got[64];
 
-                split_ok = ( (d_crypto_hash_begin(all[c], &hash, alg) == 0) &&
-                             (d_crypto_hash_update(&hash, message, i) == 0) &&
+                split_ok = ( (d_crypto_hash_begin(all[c], &hash, alg) == 0)  &&
+                             (d_crypto_hash_update(&hash, message, i) == 0)  &&
                              (d_crypto_hash_update(&hash, message + i,
                                                    sizeof(message) - i) ==
-                              0) &&
+                              0)                                             &&
                              (d_crypto_hash_finish(&hash, got,
-                                                   sizeof(got)) == 0) &&
+                                                   sizeof(got)) == 0)        &&
                              (memcmp(got, whole, size) == 0) ) && split_ok;
             }
 
@@ -466,10 +466,10 @@ d_tests_crypto_sha2_streaming(
             }
 
             result = D_TEST_CHECK_MSG(_suite, "sha2_every_split", split_ok,
-                                      "every split gives the digest") &&
+                                      "every split gives the digest")       &&
                      result;
             result = D_TEST_CHECK_MSG(_suite, "sha2_bytewise", bytes_ok,
-                                      "a byte at a time gives the digest") &&
+                                      "a byte at a time gives the digest")  &&
                      result;
 
             if ( (!split_ok) ||
@@ -572,20 +572,20 @@ d_tests_crypto_hmac_vectors(
                                           (d_crypto_mac_begin(all[c], &mac,
                                                               alg, key,
                                                               key_size) ==
-                                           0) &&
+                                           0)                               &&
                                           (d_crypto_mac_update(&mac, data,
                                                                data_size /
-                                                               2u) == 0) &&
+                                                               2u) == 0)    &&
                                           (d_crypto_mac_update(&mac,
                                                                data +
                                                                (data_size /
                                                                 2u),
                                                                data_size -
                                                                (data_size /
-                                                                2u)) == 0) &&
+                                                                2u)) == 0)  &&
                                           (d_crypto_mac_finish(&mac, tag,
                                                                sizeof(tag)) ==
-                                           0) &&
+                                           0)                               &&
                                           (memcmp(tag, expected, checked) ==
                                            0),
                                           "two pieces give the tag") &&
@@ -664,7 +664,7 @@ d_tests_crypto_hkdf_vectors(
                                                          v->length) == 0) &&
                                           (memcmp(okm, want[alg - 1u],
                                                   v->length) == 0),
-                                          "the material is RFC 5869's") &&
+                                          "the material is RFC 5869's")  &&
                          result;
                 result = D_TEST_CHECK_MSG(_suite, "hkdf_two_steps",
                                           (d_crypto_hkdf_extract(all[c], alg,
@@ -674,7 +674,7 @@ d_tests_crypto_hkdf_vectors(
                                                                  ikm_size,
                                                                  prk,
                                                                  sizeof(prk))
-                                           == 0) &&
+                                           == 0)  &&
                                           (d_crypto_hkdf_expand(all[c], alg,
                                                                 prk,
                                                                 prk_size,
@@ -682,10 +682,10 @@ d_tests_crypto_hkdf_vectors(
                                                                 info_size,
                                                                 again,
                                                                 v->length)
-                                           == 0) &&
+                                           == 0)  &&
                                           (memcmp(again, okm, v->length) ==
                                            0),
-                                          "extract and expand agree") &&
+                                          "extract and expand agree")    &&
                          result;
             }
         }
@@ -698,13 +698,13 @@ d_tests_crypto_hkdf_vectors(
 
         memset(prk, 1, sizeof(prk));
         result = D_TEST_CHECK_MSG(_suite, "hkdf_too_long",
-                                  (out) &&
+                                  (out)                   &&
                                   (d_crypto_hkdf_expand(NULL,
                                                         D_CRYPTO_ALG_SHA256,
                                                         prk, sizeof(prk),
                                                         NULL, 0, out,
                                                         (255u * 32u) + 1u) ==
-                                   D_CRYPTO_STATUS_SIZE) &&
+                                   D_CRYPTO_STATUS_SIZE)  &&
                                   (d_crypto_hkdf_expand(NULL,
                                                         D_CRYPTO_ALG_SHA256,
                                                         prk, sizeof(prk),
@@ -777,18 +777,18 @@ d_tests_crypto_ed25519_vectors(
                                            all[c], D_CRYPTO_ALG_ED25519,
                                            seed, 32, got_key, 32) == 0) &&
                                       (memcmp(got_key, public_key, 32) == 0),
-                                      "the public key is RFC 8032's") &&
+                                      "the public key is RFC 8032's")  &&
                      result;
             result = D_TEST_CHECK_MSG(_suite, "ed25519_sign",
                                       (d_crypto_sign(all[c],
                                                      D_CRYPTO_ALG_ED25519,
                                                      seed, 32, message, size,
                                                      got_signature, 64,
-                                                     &written) == 0) &&
-                                      (written == 64) &&
+                                                     &written) == 0)  &&
+                                      (written == 64)                 &&
                                       (memcmp(got_signature, signature, 64) ==
                                        0),
-                                      "the signature is RFC 8032's") &&
+                                      "the signature is RFC 8032's")   &&
                      result;
             result = D_TEST_CHECK_MSG(_suite, "ed25519_verify",
                                       d_crypto_verify(all[c],

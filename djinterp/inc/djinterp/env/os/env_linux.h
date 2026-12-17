@@ -244,8 +244,8 @@ TABLE OF CONTENTS
 #include "../env.h"  // D_ENV_OS_ID, D_ENV_LANG_USING_CPP
 #include "../../config/env/os/cfg_env_linux.h"  // D_CFG_ENV_LINUX_MUSL
 // linux
-#if ( (defined(__linux__)) &&                                                  \
-      (defined(__has_include)) )
+#if ( defined(__linux__) &&                                                    \
+      defined(__has_include) )
     #if __has_include(<linux/version.h>)
         #include <linux/version.h>  // LINUX_VERSION_CODE, KERNEL_VERSION
     #endif
@@ -516,8 +516,8 @@ TABLE OF CONTENTS
 // 2.1.1
 // D_ENV_LINUX_LIBC_GLIBC
 //   feature: detect if the GNU C Library (glibc) is in use.
-#if ( (defined(__GLIBC__)) ||                                                  \
-      (defined(__GNU_LIBRARY__)) )
+#if ( defined(__GLIBC__) ||                                                    \
+      defined(__GNU_LIBRARY__) )
     #define D_ENV_LINUX_LIBC_GLIBC      1
 
     // D_ENV_LINUX_GLIBC_MAJOR
@@ -760,7 +760,7 @@ TABLE OF CONTENTS
 // D_ENV_LINUX_HAS_FILE_OFFSET_BITS_64
 //   feature: detect if _FILE_OFFSET_BITS is set to 64 (transparent
 // large file support: off_t becomes 64-bit on 32-bit platforms).
-#if ( (defined(_FILE_OFFSET_BITS)) &&                                          \
+#if ( defined(_FILE_OFFSET_BITS) &&                                            \
       (_FILE_OFFSET_BITS == 64) )
     #define D_ENV_LINUX_HAS_FILE_OFFSET_BITS_64 1
 #else
@@ -931,8 +931,8 @@ TABLE OF CONTENTS
 //   feature: detect if epoll is available.
 // epoll has been available since kernel 2.5.44; any glibc-based system
 // on a 2.6+ kernel supports it.
-#if ( (D_ENV_LINUX_LIBC_GLIBC) ||                                              \
-      (D_ENV_LINUX_LIBC_MUSL)  ||                                              \
+#if ( (D_ENV_LINUX_LIBC_GLIBC)  ||                                             \
+      (D_ENV_LINUX_LIBC_MUSL)   ||                                             \
       (D_ENV_LINUX_LIBC_BIONIC) )
     #define D_ENV_LINUX_HAS_EPOLL       1
 #else
@@ -943,8 +943,8 @@ TABLE OF CONTENTS
 // D_ENV_LINUX_HAS_EVENTFD
 //   feature: detect if eventfd/eventfd2 is available (kernel 2.6.22+,
 // glibc 2.8+).
-#if ( (D_ENV_LINUX_GLIBC_AT_LEAST(2, 8)) ||                                    \
-      (D_ENV_LINUX_LIBC_MUSL)            ||                                    \
+#if ( (D_ENV_LINUX_GLIBC_AT_LEAST(2, 8))  ||                                   \
+      (D_ENV_LINUX_LIBC_MUSL)             ||                                   \
       (D_ENV_LINUX_LIBC_BIONIC) )
     #define D_ENV_LINUX_HAS_EVENTFD     1
 #else
@@ -955,8 +955,8 @@ TABLE OF CONTENTS
 // D_ENV_LINUX_HAS_SIGNALFD
 //   feature: detect if signalfd is available (kernel 2.6.22+,
 // glibc 2.8+).
-#if ( (D_ENV_LINUX_GLIBC_AT_LEAST(2, 8)) ||                                    \
-      (D_ENV_LINUX_LIBC_MUSL)            ||                                    \
+#if ( (D_ENV_LINUX_GLIBC_AT_LEAST(2, 8))  ||                                   \
+      (D_ENV_LINUX_LIBC_MUSL)             ||                                   \
       (D_ENV_LINUX_LIBC_BIONIC) )
     #define D_ENV_LINUX_HAS_SIGNALFD    1
 #else
@@ -967,8 +967,8 @@ TABLE OF CONTENTS
 // D_ENV_LINUX_HAS_TIMERFD
 //   feature: detect if timerfd_create/timerfd_settime is available
 // (kernel 2.6.25+, glibc 2.8+).
-#if ( (D_ENV_LINUX_GLIBC_AT_LEAST(2, 8)) ||                                    \
-      (D_ENV_LINUX_LIBC_MUSL)            ||                                    \
+#if ( (D_ENV_LINUX_GLIBC_AT_LEAST(2, 8))  ||                                   \
+      (D_ENV_LINUX_LIBC_MUSL)             ||                                   \
       (D_ENV_LINUX_LIBC_BIONIC) )
     #define D_ENV_LINUX_HAS_TIMERFD     1
 #else
@@ -979,8 +979,8 @@ TABLE OF CONTENTS
 // D_ENV_LINUX_HAS_INOTIFY
 //   feature: detect if inotify (filesystem event monitoring) is available
 // (kernel 2.6.13+).
-#if ( (D_ENV_LINUX_LIBC_GLIBC) ||                                              \
-      (D_ENV_LINUX_LIBC_MUSL)  ||                                              \
+#if ( (D_ENV_LINUX_LIBC_GLIBC)  ||                                             \
+      (D_ENV_LINUX_LIBC_MUSL)   ||                                             \
       (D_ENV_LINUX_LIBC_BIONIC) )
     #define D_ENV_LINUX_HAS_INOTIFY     1
 #else
@@ -1098,8 +1098,8 @@ TABLE OF CONTENTS
 // D_ENV_LINUX_HAS_PRCTL
 //   feature: detect if prctl() is available.
 // prctl has been available since Linux 2.1.57.
-#if ( (D_ENV_LINUX_LIBC_GLIBC) ||                                              \
-      (D_ENV_LINUX_LIBC_MUSL)  ||                                              \
+#if ( (D_ENV_LINUX_LIBC_GLIBC)  ||                                             \
+      (D_ENV_LINUX_LIBC_MUSL)   ||                                             \
       (D_ENV_LINUX_LIBC_BIONIC) )
     #define D_ENV_LINUX_HAS_PRCTL       1
 #else
@@ -1324,8 +1324,8 @@ TABLE OF CONTENTS
 // D_ENV_LINUX_HAS_NETLINK
 //   feature: detect if Netlink sockets are available (kernel 2.2+).
 // used for kernel-userspace IPC: routing, firewall, audit, etc.
-#if ( (D_ENV_LINUX_LIBC_GLIBC) ||                                              \
-      (D_ENV_LINUX_LIBC_MUSL)  ||                                              \
+#if ( (D_ENV_LINUX_LIBC_GLIBC)  ||                                             \
+      (D_ENV_LINUX_LIBC_MUSL)   ||                                             \
       (D_ENV_LINUX_LIBC_BIONIC) )
     #define D_ENV_LINUX_HAS_NETLINK     1
 #else
@@ -1382,9 +1382,9 @@ TABLE OF CONTENTS
 // 7.1.1
 // D_ENV_LINUX_HAS_X11
 //   feature: detect if X11/Xlib development headers are available.
-#if ( (defined(_X11_XLIB_H_)) ||                                               \
-      (defined(_X11_X_H_))    ||                                               \
-      (defined(_XLIB_H_)) )
+#if ( defined(_X11_XLIB_H_)  ||                                                \
+      defined(_X11_X_H_)     ||                                                \
+      defined(_XLIB_H_) )
     #define D_ENV_LINUX_HAS_X11         1
 #else
     #define D_ENV_LINUX_HAS_X11         0
@@ -1403,9 +1403,9 @@ TABLE OF CONTENTS
 // 7.1.3
 // D_ENV_LINUX_HAS_WAYLAND
 //   feature: detect if Wayland client development headers are available.
-#if ( (defined(__wayland_client_h)) ||                                         \
-      (defined(WAYLAND_CLIENT_H))   ||                                         \
-      (defined(__wayland_client_core_h)) )
+#if ( defined(__wayland_client_h)  ||                                          \
+      defined(WAYLAND_CLIENT_H)    ||                                          \
+      defined(__wayland_client_core_h) )
     #define D_ENV_LINUX_HAS_WAYLAND     1
 #else
     #define D_ENV_LINUX_HAS_WAYLAND     0
@@ -1424,8 +1424,8 @@ TABLE OF CONTENTS
 // 7.1.5
 // D_ENV_LINUX_HAS_KMS
 //   feature: detect if KMS (Kernel Mode Setting) headers are available.
-#if ( (defined(__DRM_MODE_H__)) ||                                             \
-      (defined(_DRM_MODE_H)) )
+#if ( defined(__DRM_MODE_H__) ||                                               \
+      defined(_DRM_MODE_H) )
     #define D_ENV_LINUX_HAS_KMS         1
 #else
     #define D_ENV_LINUX_HAS_KMS         0
@@ -1443,8 +1443,8 @@ TABLE OF CONTENTS
 // 7.1.7
 // D_ENV_LINUX_HAS_EGL
 //   feature: detect if EGL headers are available.
-#if ( (defined(__egl_h_)) ||                                                   \
-      (defined(EGL_EGL_H)) )
+#if ( defined(__egl_h_) ||                                                     \
+      defined(EGL_EGL_H) )
     #define D_ENV_LINUX_HAS_EGL         1
 #else
     #define D_ENV_LINUX_HAS_EGL         0
@@ -1456,9 +1456,9 @@ TABLE OF CONTENTS
 // D_ENV_LINUX_HAS_SYSTEMD
 //   feature: detect if systemd development headers (sd-daemon, sd-bus,
 // sd-journal) are available.
-#if ( (defined(SD_LISTEN_FDS_START)) ||                                        \
-      (defined(_SD_COMMON_H))        ||                                        \
-      (defined(SD_ID128_NULL)) )
+#if ( defined(SD_LISTEN_FDS_START)  ||                                         \
+      defined(_SD_COMMON_H)         ||                                         \
+      defined(SD_ID128_NULL) )
     #define D_ENV_LINUX_HAS_SYSTEMD     1
 #else
     #define D_ENV_LINUX_HAS_SYSTEMD     0
@@ -1546,8 +1546,8 @@ TABLE OF CONTENTS
 // 8.1.9
 // D_ENV_LINUX_HAS_SYS_SYSINFO_H
 //   feature: detect if sys/sysinfo.h (sysinfo struct) is available.
-#if ( (D_ENV_LINUX_LIBC_GLIBC) ||                                              \
-      (D_ENV_LINUX_LIBC_MUSL)  ||                                              \
+#if ( (D_ENV_LINUX_LIBC_GLIBC)  ||                                             \
+      (D_ENV_LINUX_LIBC_MUSL)   ||                                             \
       (D_ENV_LINUX_LIBC_BIONIC) )
     #define D_ENV_LINUX_HAS_SYS_SYSINFO_H 1
 #else
@@ -1582,8 +1582,8 @@ TABLE OF CONTENTS
 // 8.1.14
 // D_ENV_LINUX_HAS_DLFCN_H
 //   feature: detect if dlfcn.h (dynamic loading) is available.
-#if ( (D_ENV_LINUX_LIBC_GLIBC) ||                                              \
-      (D_ENV_LINUX_LIBC_MUSL)  ||                                              \
+#if ( (D_ENV_LINUX_LIBC_GLIBC)  ||                                             \
+      (D_ENV_LINUX_LIBC_MUSL)   ||                                             \
       (D_ENV_LINUX_LIBC_BIONIC) )
     #define D_ENV_LINUX_HAS_DLFCN_H     1
 #else
@@ -1625,8 +1625,8 @@ TABLE OF CONTENTS
 // 8.2.1
 // D_ENV_LINUX_IS_GCC
 //   feature: detect if building with GCC on Linux.
-#if ( (defined(__GNUC__)) &&                                                   \
-      (!defined(__clang__)) )
+#if ( defined(__GNUC__) &&                                                     \
+      !defined(__clang__) )
     #define D_ENV_LINUX_IS_GCC          1
 #else
     #define D_ENV_LINUX_IS_GCC          0
@@ -1644,12 +1644,12 @@ TABLE OF CONTENTS
 // 8.2.3
 // D_ENV_LINUX_HAS_SANITIZERS
 //   feature: detect if address/thread/undefined sanitizers are active.
-#if ( (defined(__SANITIZE_ADDRESS__)) ||                                       \
-      (defined(__SANITIZE_THREAD__)) )
+#if ( defined(__SANITIZE_ADDRESS__) ||                                         \
+      defined(__SANITIZE_THREAD__) )
     #define D_ENV_LINUX_HAS_SANITIZERS  1
-#elif ( defined(__has_feature) )
-    #if ( (__has_feature(address_sanitizer)) ||                                \
-          (__has_feature(thread_sanitizer))  ||                                \
+#elif defined(__has_feature)
+    #if ( (__has_feature(address_sanitizer))  ||                               \
+          (__has_feature(thread_sanitizer))   ||                               \
           (__has_feature(undefined_behavior_sanitizer)) )
         #define D_ENV_LINUX_HAS_SANITIZERS 1
     #else
@@ -1666,8 +1666,8 @@ TABLE OF CONTENTS
 //   feature: detect if stack protector (stack canary / SSP) is enabled.
 #if defined(__SSP__)
     #define D_ENV_LINUX_HAS_STACK_PROTECTOR 1
-#elif ( (defined(__SSP_STRONG__)) ||                                           \
-        (defined(__SSP_ALL__)) )
+#elif ( defined(__SSP_STRONG__) ||                                             \
+        defined(__SSP_ALL__) )
     #define D_ENV_LINUX_HAS_STACK_PROTECTOR 1
 #else
     #define D_ENV_LINUX_HAS_STACK_PROTECTOR 0
@@ -1804,8 +1804,8 @@ d_env_linux_print_info(void);
 //   macro: evaluates to 1 if common hardening features are detected
 // (PIE, stack protector, FORTIFY_SOURCE).
 #define D_ENV_LINUX_IS_HARDENED()                                              \
-    ( (D_ENV_LINUX_HAS_PIE)             &&                                     \
-      (D_ENV_LINUX_HAS_STACK_PROTECTOR) &&                                     \
+    ( (D_ENV_LINUX_HAS_PIE)              &&                                    \
+      (D_ENV_LINUX_HAS_STACK_PROTECTOR)  &&                                    \
       (D_ENV_LINUX_HAS_FORTIFY_SOURCE >= 1) )
 
 // 9.2.4
@@ -1813,9 +1813,9 @@ d_env_linux_print_info(void);
 //   macro: evaluates to 1 if modern async I/O primitives are available
 // (epoll + eventfd + timerfd + signalfd).
 #define D_ENV_LINUX_HAS_MODERN_IO()                                            \
-    ( (D_ENV_LINUX_HAS_EPOLL)   &&                                             \
-      (D_ENV_LINUX_HAS_EVENTFD) &&                                             \
-      (D_ENV_LINUX_HAS_TIMERFD) &&                                             \
+    ( (D_ENV_LINUX_HAS_EPOLL)    &&                                            \
+      (D_ENV_LINUX_HAS_EVENTFD)  &&                                            \
+      (D_ENV_LINUX_HAS_TIMERFD)  &&                                            \
       (D_ENV_LINUX_HAS_SIGNALFD) )
 
 // 9.2.5
@@ -1823,8 +1823,8 @@ d_env_linux_print_info(void);
 //   macro: evaluates to 1 if comprehensive sandboxing primitives are
 // available (seccomp + namespaces + capabilities).
 #define D_ENV_LINUX_HAS_SANDBOXING()                                           \
-    ( (D_ENV_LINUX_HAS_SECCOMP)    &&                                          \
-      (D_ENV_LINUX_HAS_NAMESPACES) &&                                          \
+    ( (D_ENV_LINUX_HAS_SECCOMP)     &&                                         \
+      (D_ENV_LINUX_HAS_NAMESPACES)  &&                                         \
       (D_ENV_LINUX_HAS_CAPABILITIES) )
 
 #endif  // DJINTERP_ENV_OS_ENV_LINUX_H

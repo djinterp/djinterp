@@ -938,14 +938,14 @@ int d_internal_mongodb_index_exists(
     *_exists = false;
 
     // each index, by its name
-    while ( (result == 0)                      &&
-            (!*_exists)                        &&
+    while ( (result == 0)  &&
+            (!*_exists)    &&
             (mongoc_cursor_next(cursor, &entry)) )
     {
         bson_iter_t name;
 
-        *_exists = ( (bson_iter_init_find(&name, entry, "name")) &&
-                     (BSON_ITER_HOLDS_UTF8(&name))              &&
+        *_exists = ( (bson_iter_init_find(&name, entry, "name"))  &&
+                     (BSON_ITER_HOLDS_UTF8(&name))                &&
                      (strcmp(bson_iter_utf8(&name, NULL), _name) == 0) );
     }
 
@@ -1059,8 +1059,8 @@ int d_internal_mongodb_index_command(
     bson_init(_command);
 
     // the arguments say the keys and the name, and the flag uniqueness
-    if ( (bson_has_field(_options, "key"))  ||
-         (bson_has_field(_options, "name")) ||
+    if ( (bson_has_field(_options, "key"))   ||
+         (bson_has_field(_options, "name"))  ||
          ( (unique) &&
            (bson_has_field(_options, "unique")) ) )
     {
@@ -1338,14 +1338,14 @@ int d_mongodb_list_indexes(
     const bson_t*              reply   = NULL;
 
     // each name
-    while ( (result == 0) &&
-            (ok)          &&
+    while ( (result == 0)  &&
+            (ok)           &&
             (mongoc_cursor_next(cursor, &entry)) )
     {
         bson_iter_t name;
 
-        ok = ( (!bson_iter_init_find(&name, entry, "name")) ||
-               (!BSON_ITER_HOLDS_UTF8(&name))              ||
+        ok = ( (!bson_iter_init_find(&name, entry, "name"))  ||
+               (!BSON_ITER_HOLDS_UTF8(&name))                ||
                (d_internal_db_names_add(&builder,
                                         bson_iter_utf8(&name, NULL))) );
     }

@@ -553,7 +553,7 @@ TABLE OF CONTENTS
 // D_INTERNAL_FILE_OS_LINUX
 //   constant: 1 on Linux, glibc's or musl's. Android is not Linux here: it is
 // a family of its own.
-#if ( (defined(D_ENV_OS_ID)) &&                                                \
+#if ( defined(D_ENV_OS_ID) &&                                                  \
       (D_ENV_OS_ID == D_ENV_OS_FLAG_LINUX) )
     #define D_INTERNAL_FILE_OS_LINUX 1
 #else
@@ -563,7 +563,7 @@ TABLE OF CONTENTS
 // D_INTERNAL_FILE_OS_ANDROID
 //   constant: 1 on Android, whose bionic libc has the POSIX file API but not
 // every Linux extension at every API level, so it is given none of them.
-#if ( (defined(D_ENV_OS_ID)) &&                                                \
+#if ( defined(D_ENV_OS_ID) &&                                                  \
       (D_ENV_OS_ID == D_ENV_OS_FLAG_ANDROID) )
     #define D_INTERNAL_FILE_OS_ANDROID 1
 #else
@@ -575,9 +575,9 @@ TABLE OF CONTENTS
 // reports as iOS; a build told only that it is on an Apple system - which
 // share Darwin's libc. The first test keeps out a build with no OS identity,
 // whose D_ENV_OS_ID would read as 0, the generic Apple flag.
-#if ( (defined(D_ENV_OS_ID)) &&                                                \
-      ( (D_ENV_OS_ID == D_ENV_OS_FLAG_APPLE) ||                                \
-        (D_ENV_OS_ID == D_ENV_OS_FLAG_MACOS) ||                                \
+#if ( defined(D_ENV_OS_ID) &&                                                  \
+      ( (D_ENV_OS_ID == D_ENV_OS_FLAG_APPLE)  ||                               \
+        (D_ENV_OS_ID == D_ENV_OS_FLAG_MACOS)  ||                               \
         (D_ENV_OS_ID == D_ENV_OS_FLAG_IOS) ) )
     #define D_INTERNAL_FILE_OS_DARWIN 1
 #else
@@ -587,7 +587,7 @@ TABLE OF CONTENTS
 // D_INTERNAL_FILE_OS_BSD
 //   constant: 1 on the BSDs: FreeBSD, NetBSD, OpenBSD, DragonFly BSD and
 // BSD/OS.
-#if ( (defined(D_ENV_OS_ID)) &&                                                \
+#if ( defined(D_ENV_OS_ID) &&                                                  \
       (D_ENV_IS_OS_BSD(D_ENV_OS_ID)) )
     #define D_INTERNAL_FILE_OS_BSD 1
 #else
@@ -611,10 +611,10 @@ TABLE OF CONTENTS
 // that asks for a POSIX level, as the C guide's -D_XOPEN_SOURCE=700 does;
 // on Darwin _DARWIN_C_SOURCE brings them back, as Darwin's <sys/cdefs.h>
 // decides it.
-#if ( ( (!defined(_POSIX_C_SOURCE)) &&                                         \
-        (!defined(_XOPEN_SOURCE)) ) ||                                         \
+#if ( ( !defined(_POSIX_C_SOURCE) &&                                           \
+        !defined(_XOPEN_SOURCE) ) ||                                           \
       ( (D_INTERNAL_FILE_OS_DARWIN == 1) &&                                    \
-        (defined(_DARWIN_C_SOURCE)) ) )
+        defined(_DARWIN_C_SOURCE) ) )
     #define D_INTERNAL_FILE_OS_EXTENDED 1
 #else
     #define D_INTERNAL_FILE_OS_EXTENDED 0
@@ -626,7 +626,7 @@ TABLE OF CONTENTS
 // POSIX-compliant - Linux and the other Unix systems, the BSDs, Solaris,
 // macOS, Android - and on the rest of Apple's.
 #ifndef D_CFG_FILE_HAS_POSIX
-    #if ( ( (defined(D_ENV_OS_ID)) &&                                          \
+    #if ( ( defined(D_ENV_OS_ID) &&                                            \
             (D_ENV_IS_OS_POSIX_COMPLIANT(D_ENV_OS_ID)) ) ||                    \
           (D_INTERNAL_FILE_OS_DARWIN == 1) )
         #define D_CFG_FILE_HAS_POSIX 1
@@ -650,10 +650,10 @@ TABLE OF CONTENTS
 // D_CFG_FILE_HAS_FOPEN_S
 //   knob: C11 Annex K / MSVC secure fopen_s is available.
 #ifndef D_CFG_FILE_HAS_FOPEN_S
-    #if ( (defined(__STDC_LIB_EXT1__)) ||                                      \
-          (defined(__STDC_SECURE_LIB__)) )
+    #if ( defined(__STDC_LIB_EXT1__) ||                                        \
+          defined(__STDC_SECURE_LIB__) )
         #define D_CFG_FILE_HAS_FOPEN_S 1
-    #elif ( (defined(D_ENV_MSC_VER)) &&                                        \
+    #elif ( defined(D_ENV_MSC_VER) &&                                          \
             (D_ENV_MSC_VER >= 1400) )
         #define D_CFG_FILE_HAS_FOPEN_S 1
     #else
@@ -665,7 +665,7 @@ TABLE OF CONTENTS
 // D_CFG_FILE_HAS_FSEEKO
 //   knob: 64-bit fseeko/ftello are available.
 #ifndef D_CFG_FILE_HAS_FSEEKO
-    #if ( (defined(_POSIX_C_SOURCE)) &&                                        \
+    #if ( defined(_POSIX_C_SOURCE) &&                                          \
           (_POSIX_C_SOURCE >= D_ENV_POSIX_C_SOURCE_200112L) )
         #define D_CFG_FILE_HAS_FSEEKO 1
     #elif D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
@@ -724,8 +724,8 @@ TABLE OF CONTENTS
 // Android always declare it.
 #ifndef D_CFG_FILE_HAS_FLOCK
     #if ( (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)) &&                               \
-          ( (D_INTERNAL_FILE_OS_LINUX == 1)   ||                               \
-            (D_INTERNAL_FILE_OS_ANDROID == 1) ||                               \
+          ( (D_INTERNAL_FILE_OS_LINUX == 1)    ||                              \
+            (D_INTERNAL_FILE_OS_ANDROID == 1)  ||                              \
             ( (D_INTERNAL_FILE_OS_EXTENDED == 1) &&                            \
               ( (D_INTERNAL_FILE_OS_DARWIN == 1) ||                            \
                 (D_INTERNAL_FILE_OS_BSD == 1) ) ) ) )
@@ -751,11 +751,11 @@ TABLE OF CONTENTS
 // gives file_ops.c (its banner; the C guide's rule). Without either the call
 // is not there to make, and a copy takes the portable loop.
 #ifndef D_CFG_FILE_HAS_COPY_FILE_RANGE
-    #if ( (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)) &&                               \
-          (D_INTERNAL_FILE_OS_LINUX == 1) &&                                   \
-          (defined(_GNU_SOURCE)) &&                                            \
-          (defined(__GLIBC__)) &&                                              \
-          (defined(__GLIBC_MINOR__)) &&                                        \
+    #if ( (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX))  &&                              \
+          (D_INTERNAL_FILE_OS_LINUX == 1)      &&                              \
+          defined(_GNU_SOURCE)                 &&                              \
+          defined(__GLIBC__)                   &&                              \
+          defined(__GLIBC_MINOR__)             &&                              \
           ( (__GLIBC__ > 2) ||                                                 \
             ( (__GLIBC__ == 2) &&                                              \
               (__GLIBC_MINOR__ >= 27) ) ) )
@@ -770,7 +770,7 @@ TABLE OF CONTENTS
 //   knob: macOS fcopyfile(3) - the Apple equivalent, and the only portable
 // way to bring resource forks and metadata along.
 #ifndef D_CFG_FILE_HAS_FCOPYFILE
-    #if ( (defined(D_ENV_OS_ID)) &&                                          \
+    #if ( defined(D_ENV_OS_ID) &&                                            \
           (D_ENV_OS_ID == D_ENV_OS_FLAG_MACOS) )
         #define D_CFG_FILE_HAS_FCOPYFILE 1
     #else
@@ -785,9 +785,9 @@ TABLE OF CONTENTS
 // _GNU_SOURCE, which a Linux build gives file_stat.c (its banner);
 // cfg_file_stat.h asks for the declaration itself before using it.
 #ifndef D_CFG_FILE_HAS_STATX
-    #if ( (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)) &&                               \
-          (D_INTERNAL_FILE_OS_LINUX == 1) &&                                   \
-          (defined(__GLIBC__)) )
+    #if ( (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX))  &&                              \
+          (D_INTERNAL_FILE_OS_LINUX == 1)      &&                              \
+          defined(__GLIBC__) )
         #define D_CFG_FILE_HAS_STATX 1
     #else
         #define D_CFG_FILE_HAS_STATX 0
@@ -832,21 +832,21 @@ TABLE OF CONTENTS
 // but it can tell file_stat.c which member to READ when filling
 // dj_stat_t.st_modified. Detection here, spelling in the module.
 #ifndef D_CFG_FILE_HAS_STAT_NSEC
-    #if ( (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)) &&                               \
-          (D_INTERNAL_FILE_OS_DARWIN == 1) &&                                  \
+    #if ( (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX))  &&                              \
+          (D_INTERNAL_FILE_OS_DARWIN == 1)     &&                              \
           (D_INTERNAL_FILE_OS_EXTENDED == 1) )
         #define D_CFG_FILE_HAS_STAT_NSEC 2   // st_mtimespec.tv_nsec
     #elif ( (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)) &&                             \
             (D_INTERNAL_FILE_OS_DARWIN == 1) )
         #define D_CFG_FILE_HAS_STAT_NSEC 4   // st_mtimensec
-    #elif ( (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)) &&                             \
-            ( (D_INTERNAL_FILE_OS_LINUX == 1)   ||                             \
-              (D_INTERNAL_FILE_OS_ANDROID == 1) ||                             \
-              (D_INTERNAL_FILE_OS_BSD == 1) ) &&                               \
-            ( ( (defined(_POSIX_C_SOURCE)) &&                                  \
-                (_POSIX_C_SOURCE >= 200809L) ) ||                              \
-              ( (defined(_XOPEN_SOURCE)) &&                                    \
-                (_XOPEN_SOURCE >= 700) ) ||                                    \
+    #elif ( (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX))  &&                            \
+            ( (D_INTERNAL_FILE_OS_LINUX == 1)    ||                            \
+              (D_INTERNAL_FILE_OS_ANDROID == 1)  ||                            \
+              (D_INTERNAL_FILE_OS_BSD == 1) )    &&                            \
+            ( ( defined(_POSIX_C_SOURCE) &&                                    \
+                (_POSIX_C_SOURCE >= 200809L) )  ||                             \
+              ( defined(_XOPEN_SOURCE) &&                                      \
+                (_XOPEN_SOURCE >= 700) )        ||                             \
               ( (D_INTERNAL_FILE_OS_BSD == 1) &&                               \
                 (D_INTERNAL_FILE_OS_EXTENDED == 1) ) ) )
         #define D_CFG_FILE_HAS_STAT_NSEC 1   // st_mtim.tv_nsec
@@ -904,7 +904,7 @@ TABLE OF CONTENTS
 // it. Only the seed of the temporary names reads it, and does without.
 #ifndef D_CFG_FILE_HAS_CLOCK
     #if ( (D_INTERNAL_FILE_OS_WASI == 1) &&                                    \
-          (!defined(_WASI_EMULATED_PROCESS_CLOCKS)) )
+          !defined(_WASI_EMULATED_PROCESS_CLOCKS) )
         #define D_CFG_FILE_HAS_CLOCK 0
     #else
         #define D_CFG_FILE_HAS_CLOCK 1
@@ -1059,8 +1059,8 @@ TABLE OF CONTENTS
 #endif
 
 // selection knob: AUTO or one of the two widths.
-#if ( (D_CFG_NORM(D_CFG_FILE_WIDTH) != D_CFG_FILE_WIDTH_AUTO) &&               \
-      (D_CFG_NORM(D_CFG_FILE_WIDTH) != 32)                    &&               \
+#if ( (D_CFG_NORM(D_CFG_FILE_WIDTH) != D_CFG_FILE_WIDTH_AUTO)  &&              \
+      (D_CFG_NORM(D_CFG_FILE_WIDTH) != 32)                     &&              \
       (D_CFG_NORM(D_CFG_FILE_WIDTH) != 64) )
     #error "D_CFG_FILE_WIDTH must be D_CFG_FILE_WIDTH_AUTO, 32 or 64"
 #endif
@@ -1083,15 +1083,15 @@ TABLE OF CONTENTS
       (D_CFG_IS_OFF(D_CFG_FILE_HAS_POSIX)) )
     #error "D_CFG_FILE_BACKEND == POSIX but D_CFG_FILE_HAS_POSIX is 0"
 #endif
-#if ( (D_CFG_NORM(D_CFG_FILE_BACKEND) == D_CFG_FILE_BACKEND_NATIVE) &&         \
-      (D_CFG_IS_OFF(D_CFG_FILE_HAS_POSIX)) &&                                  \
+#if ( (D_CFG_NORM(D_CFG_FILE_BACKEND) == D_CFG_FILE_BACKEND_NATIVE)  &&        \
+      (D_CFG_IS_OFF(D_CFG_FILE_HAS_POSIX))                           &&        \
       (D_CFG_IS_OFF(D_CFG_FILE_HAS_WIN32)) )
     #error "D_CFG_FILE_BACKEND == NATIVE but no native API was detected"
 #endif
 // the same rule for a pinned width: 64 needs a 64-bit integer type, which ISO
 // strict C++98 cannot spell on a 32-bit target, on Windows or on macOS.
 #if ( (D_CFG_NORM(D_CFG_FILE_WIDTH) == 64) &&                                  \
-      (!defined(INT64_MAX)) )
+      !defined(INT64_MAX) )
     #error "D_CFG_FILE_WIDTH == 64 but this build has no 64-bit integer type"
 #endif
 
@@ -1349,7 +1349,7 @@ TABLE OF CONTENTS
     #define D_INTERNAL_FILE_NATURAL_WIDTH 64
 #elif (D_ENV_ARCH_IS_64BIT == 1)
     #define D_INTERNAL_FILE_NATURAL_WIDTH 64
-#elif ( (defined(_FILE_OFFSET_BITS)) &&                                        \
+#elif ( defined(_FILE_OFFSET_BITS) &&                                          \
         (_FILE_OFFSET_BITS == 64) )
     #define D_INTERNAL_FILE_NATURAL_WIDTH 64
 #else
@@ -1375,8 +1375,8 @@ TABLE OF CONTENTS
 // sources assert the request where it can be made, so that a 64-bit twin
 // reports a time past 2038 from a 32-bit process; where it cannot, such a
 // time fails with EOVERFLOW, as the platform's own stat does.
-#if ( (defined(__GLIBC__))         &&                                          \
-      (defined(__GLIBC_MINOR__))   &&                                          \
+#if ( defined(__GLIBC__)        &&                                             \
+      defined(__GLIBC_MINOR__)  &&                                             \
       ( (__GLIBC__ > 2) ||                                                     \
         ( (__GLIBC__ == 2) &&                                                  \
           (__GLIBC_MINOR__ >= 34) ) ) )

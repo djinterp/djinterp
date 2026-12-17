@@ -354,11 +354,11 @@ private:
         Type _c
     )
     {
-        return ( (_c == static_cast<Type>(' '))  ||
-                 (_c == static_cast<Type>('\t')) ||
-                 (_c == static_cast<Type>('\n')) ||
-                 (_c == static_cast<Type>('\r')) ||
-                 (_c == static_cast<Type>('\f')) ||
+        return ( (_c == static_cast<Type>(' '))   ||
+                 (_c == static_cast<Type>('\t'))  ||
+                 (_c == static_cast<Type>('\n'))  ||
+                 (_c == static_cast<Type>('\r'))  ||
+                 (_c == static_cast<Type>('\f'))  ||
                  (_c == static_cast<Type>('\v')) );
     }
 

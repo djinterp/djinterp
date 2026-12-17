@@ -742,8 +742,8 @@ d_internal_trim_final_vowel_bytes(
     size_t      _n
 )
 {
-    if ( (_n >= 2u)                            &&
-         ((unsigned char)_s[_n - 2u] == 0xC3u) &&
+    if ( (_n >= 2u)                             &&
+         ((unsigned char)_s[_n - 2u] == 0xC3u)  &&
          ((unsigned char)_s[_n - 1u] == 0xA9u) )
     {
         return _n - 2u;
@@ -752,10 +752,10 @@ d_internal_trim_final_vowel_bytes(
     if (_n != 0u)
     {
         char c = _s[_n - 1u];
-        if ( (c == 'a') ||
-             (c == 'e') ||
-             (c == 'i') ||
-             (c == 'o') ||
+        if ( (c == 'a')  ||
+             (c == 'e')  ||
+             (c == 'i')  ||
+             (c == 'o')  ||
              (c == 'u') )
         {
             return _n - 1u;
@@ -798,8 +798,8 @@ d_internal_make_simple_ordinal_from_cardinal(
     }
 
     size_t base_len = 0u;
-    if ( (_cardinal_len >= 2u)                                   &&
-         ((unsigned char)_cardinal[_cardinal_len - 2u] == 0xC3u) &&
+    if ( (_cardinal_len >= 2u)                                    &&
+         ((unsigned char)_cardinal[_cardinal_len - 2u] == 0xC3u)  &&
          ((unsigned char)_cardinal[_cardinal_len - 1u] == 0xA9u) )
     {
         base_len = _cardinal_len - 2u;
@@ -1098,8 +1098,8 @@ d_internal_write_positive_cardinal(
     if ( (groups[0] != 0u) ||
          (first) )
     {
-        if ( (!first)          &&
-             (groups[0] != 0u) &&
+        if ( (!first)           &&
+             (groups[0] != 0u)  &&
              (groups[1] == 0u) )
         {
             d_internal_put_space(_dst,
@@ -1430,8 +1430,8 @@ d_internal_ordinal_abbrev_i64_raw(
                             digits[idx]);
         n = idx;
 
-        if ( (_flags & D_NTS_IT_FLAG_GROUP_DOTS) &&
-             (n != 0u)                         &&
+        if ( (_flags & D_NTS_IT_FLAG_GROUP_DOTS)  &&
+             (n != 0u)                            &&
              ((n % 3u) == 0u) )
         {
             d_internal_put_char(_dst,

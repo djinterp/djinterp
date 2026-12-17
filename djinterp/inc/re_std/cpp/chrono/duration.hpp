@@ -154,7 +154,7 @@ namespace chrono
         // duration<int>(2.5) would silently become 2, so it is refused.
         template<typename Rep2,
                  typename = typename enable_if<
-                     is_convertible<const Rep2&, rep>::value &&
+                     is_convertible<const Rep2&, rep>::value  &&
                      ( treat_as_floating_point<rep>::value ||
                        !treat_as_floating_point<Rep2>::value ) >::type>
         RE_STD_CONSTEXPR explicit duration(const Rep2& _r)
@@ -169,7 +169,7 @@ namespace chrono
         template<typename Rep2,
                  typename Period2,
                  typename = typename enable_if<
-                     treat_as_floating_point<rep>::value ||
+                     treat_as_floating_point<rep>::value      ||
                      ( ratio_divide<Period2, period>::den == 1 &&
                        !treat_as_floating_point<Rep2>::value ) >::type>
         RE_STD_CONSTEXPR duration(const duration<Rep2, Period2>& _d)

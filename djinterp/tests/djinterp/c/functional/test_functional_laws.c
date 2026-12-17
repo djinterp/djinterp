@@ -492,8 +492,8 @@ d_tests_semigroup_laws(
               &sample_two);
 
     D_TEST_CHECK(_tally,
-                 ( (result_one == candidate) &&
-                   (result_two == candidate) &&
+                 ( (result_one == candidate)  &&
+                   (result_two == candidate)  &&
                    (sample_one != sample_two) ),
                  "first admits no left identity (witness)");
 
@@ -828,8 +828,8 @@ d_tests_producer_protocol(
                  (written == 3),
                  "iterate is bounded by take_n");
     D_TEST_CHECK(_tally,
-                 ( (collected[0] == 1) &&
-                   (collected[1] == 2) &&
+                 ( (collected[0] == 1)  &&
+                   (collected[1] == 2)  &&
                    (collected[2] == 3) ),
                  "iterate emits the seed before stepping");
 
@@ -863,9 +863,9 @@ d_tests_producer_protocol(
                  (written == 4),
                  "concat sequences both producers");
     D_TEST_CHECK(_tally,
-                 ( (collected[0] == 1) &&
-                   (collected[1] == 2) &&
-                   (collected[2] == 9) &&
+                 ( (collected[0] == 1)  &&
+                   (collected[1] == 2)  &&
+                   (collected[2] == 9)  &&
                    (collected[3] == 9) ),
                  "concat drains the first producer before the second");
 
@@ -936,8 +936,8 @@ d_tests_producer_protocol(
                                  collected,
                                  16);
     D_TEST_CHECK(_tally,
-                 ( (written == 2) &&
-                   (collected[0] == 1) &&
+                 ( (written == 2)       &&
+                   (collected[0] == 1)  &&
                    (collected[1] == 2) ),
                  "aempty is a left identity of alt");
 
@@ -953,8 +953,8 @@ d_tests_producer_protocol(
                                  collected,
                                  16);
     D_TEST_CHECK(_tally,
-                 ( (written == 2) &&
-                   (collected[0] == 1) &&
+                 ( (written == 2)       &&
+                   (collected[0] == 1)  &&
                    (collected[1] == 2) ),
                  "aempty is a right identity of alt");
 
@@ -1128,8 +1128,8 @@ d_tests_transducer_composition(
                  (written == 3),
                  "drop_while drops only the prefix");
     D_TEST_CHECK(_tally,
-                 ( (output[0] == 3) &&
-                   (output[1] == 1) &&
+                 ( (output[0] == 3)  &&
+                   (output[1] == 1)  &&
                    (output[2] == 2) ),
                  "drop_while passes later matches once latched");
     D_TEST_CHECK(_tally,

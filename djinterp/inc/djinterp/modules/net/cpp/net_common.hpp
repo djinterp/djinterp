@@ -575,8 +575,8 @@ struct DEndpoint
         const DEndpoint& _other
     ) const
     {
-        return ( (host == _other.host) &&
-                 (port == _other.port) &&
+        return ( (host == _other.host)  &&
+                 (port == _other.port)  &&
                  (proto == _other.proto) );
     }
 
@@ -1449,14 +1449,14 @@ NS_INTERNAL
             ( std::is_same<decltype(std::declval<Candidate&>().read(
                 std::declval<void*>(),
                 std::declval<std::size_t>())),
-                           DIoResult>::value &&
+                           DIoResult>::value    &&
               std::is_same<decltype(std::declval<Candidate&>().write(
                   std::declval<const void*>(),
                   std::declval<std::size_t>())),
-                           DIoResult>::value &&
+                           DIoResult>::value    &&
               std::is_convertible<decltype(
                                       std::declval<Candidate&>().is_open()),
-                                  bool>::value &&
+                                  bool>::value  &&
               std::is_void<decltype(static_cast<void>(
                                std::declval<Candidate&>().close()))>::value )> m_check(
                                    int _overload

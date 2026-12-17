@@ -102,12 +102,12 @@ d_internal_honours(
 
     const struct dj_tls_plan* const plan = &client->tls->plan;
 
-    return ( (plan->role == D_TLS_ROLE_CLIENT) &&
-             ( (!_options->verify_peer) ||
-               (plan->verify_chain)     ||
-               (plan->check_pins) )      &&
-             ( (!_options->verify_peer) ||
-               (!_options->verify_host) ||
+    return ( (plan->role == D_TLS_ROLE_CLIENT)  &&
+             ( (!_options->verify_peer)  ||
+               (plan->verify_chain)      ||
+               (plan->check_pins) )             &&
+             ( (!_options->verify_peer)  ||
+               (!_options->verify_host)  ||
                (plan->verify_hostname) ) );
 }
 

@@ -477,9 +477,9 @@ d_tests_shelf_say(
 //   constant: 1 when the build's text is the default build's, which the suite
 // expects, with or without articles.
 #define D_TESTS_DESC_FULL_BUILD                                                \
-    ( (D_CFG_DESC_ENABLED) &&                                                  \
-      (D_CFG_DESC_UNITS) &&                                                    \
-      (D_CFG_DESC_RING_MAX == 3) &&                                            \
+    ( (D_CFG_DESC_ENABLED)        &&                                           \
+      (D_CFG_DESC_UNITS)          &&                                           \
+      (D_CFG_DESC_RING_MAX == 3)  &&                                           \
       (D_CFG_DESC_LAYERS_BUILT == 0x1FF) )
 
 // D_TESTS_A
@@ -770,8 +770,8 @@ d_tests_desc_units_layers(
                             text,
                             sizeof(text));
     D_TEST_CHECK(_suite,
-                 ( (d_tests_shelf_reads[D_TESTS_SHELF_CAPACITY] == 1u) &&
-                   (d_tests_shelf_reads[D_TESTS_SHELF_WEIGHT] == 1u) &&
+                 ( (d_tests_shelf_reads[D_TESTS_SHELF_CAPACITY] == 1u)  &&
+                   (d_tests_shelf_reads[D_TESTS_SHELF_WEIGHT] == 1u)    &&
                    (d_tests_shelf_reads[D_TESTS_SHELF_BOOKS] == 1u) ));
 #else
     (void)_suite;
@@ -1029,22 +1029,22 @@ d_tests_desc_units_facts(
                                   D_DESC_OF(dj_tests_shelf),
                                   &shelf) == 0);
     D_TEST_CHECK(_suite,
-                 ( (keep.count == 7u) &&
-                   (keep.begins == 1u) &&
+                 ( (keep.count == 7u)   &&
+                   (keep.begins == 1u)  &&
                    (keep.ends == 1u) ));
     D_TEST_CHECK(_suite,
                  ( (strcmp(keep.facts[0].key,
-                           "type") == 0) &&
+                           "type") == 0)            &&
                    (strcmp(keep.facts[1].key,
-                           "book_count") == 0) &&
-                   (keep.facts[1].value.low == 2u) &&
+                           "book_count") == 0)      &&
+                   (keep.facts[1].value.low == 2u)  &&
                    (strcmp(keep.facts[4].key,
-                           "weight") == 0) &&
+                           "weight") == 0)          &&
                    (keep.facts[4].value.real == 2.5) ));
     D_TEST_CHECK(_suite,
                  ( (strcmp(keep.facts[6].key,
-                           "title") == 0) &&
-                   (keep.facts[6].depth == 1u) &&
+                           "title") == 0)       &&
+                   (keep.facts[6].depth == 1u)  &&
                    (strcmp(keep.facts[6].value.text,
                            "Persuasion") == 0) ));
 
@@ -1063,8 +1063,8 @@ d_tests_desc_units_facts(
                               &shelf,
                               &sink) == 0);
     D_TEST_CHECK(_suite,
-                 ( (keep.count == 1u) &&
-                   (d_tests_shelf_reads[D_TESTS_SHELF_WEIGHT] == 0u) &&
+                 ( (keep.count == 1u)                                 &&
+                   (d_tests_shelf_reads[D_TESTS_SHELF_WEIGHT] == 0u)  &&
                    (d_tests_shelf_reads[D_TESTS_SHELF_FIRST] == 0u) ));
 
     memset(&keep,
@@ -1247,8 +1247,8 @@ d_tests_desc_units_macro(
 #endif
 #if !D_DESC_MACRO_KIT
     D_TEST_CHECK(_suite,
-                 !( (D_CFG_DESC_ENABLED) &&
-                    (D_CFG_DESC_MACRO) &&
+                 !( (D_CFG_DESC_ENABLED)  &&
+                    (D_CFG_DESC_MACRO)    &&
                     (D_ENV_PP_HAS_VARIADIC_MACROS) ));
 #else
     D_TEST_CHECK(_suite,
@@ -1283,8 +1283,8 @@ d_tests_desc_units_macro(
                    (strcmp("key" D_DESC_MACRO_PLURAL(64),
                            "keys") == 0) ));
     D_TEST_CHECK(_suite,
-                 ( (D_DESC_MACRO_IS_ZERO(0) == 1) &&
-                   (D_DESC_MACRO_IS_ZERO(5) == 0) &&
+                 ( (D_DESC_MACRO_IS_ZERO(0) == 1)  &&
+                   (D_DESC_MACRO_IS_ZERO(5) == 0)  &&
                    (D_DESC_MACRO_IS_ONE(1) == 1) ));
     D_TEST_CHECK(_suite,
                  strcmp("a" D_DESC_MACRO_WHEN(1,

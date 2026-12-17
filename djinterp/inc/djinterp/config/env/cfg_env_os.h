@@ -34,17 +34,17 @@
         // the section's bit is set
         #define D_CFG_ENV_OS_ENABLED 0
     #elif ( (D_CFG_ENV_CUSTOM > 0) &&                                          \
-            ( (defined(D_ENV_DETECTED_OS_APPLE))   ||                          \
-              (defined(D_ENV_DETECTED_OS_MACOS))   ||                          \
-              (defined(D_ENV_DETECTED_OS_IOS))     ||                          \
-              (defined(D_ENV_DETECTED_OS_LINUX))   ||                          \
-              (defined(D_ENV_DETECTED_OS_ANDROID)) ||                          \
-              (defined(D_ENV_DETECTED_OS_WINDOWS)) ||                          \
-              (defined(D_ENV_DETECTED_OS_BSD))     ||                          \
-              (defined(D_ENV_DETECTED_OS_SOLARIS)) ||                          \
-              (defined(D_ENV_DETECTED_OS_UNIX))    ||                          \
-              (defined(D_ENV_DETECTED_OS_MSDOS))   ||                          \
-              (defined(D_ENV_DETECTED_OS_UNKNOWN)) ) )
+            ( defined(D_ENV_DETECTED_OS_APPLE)    ||                           \
+              defined(D_ENV_DETECTED_OS_MACOS)    ||                           \
+              defined(D_ENV_DETECTED_OS_IOS)      ||                           \
+              defined(D_ENV_DETECTED_OS_LINUX)    ||                           \
+              defined(D_ENV_DETECTED_OS_ANDROID)  ||                           \
+              defined(D_ENV_DETECTED_OS_WINDOWS)  ||                           \
+              defined(D_ENV_DETECTED_OS_BSD)      ||                           \
+              defined(D_ENV_DETECTED_OS_SOLARIS)  ||                           \
+              defined(D_ENV_DETECTED_OS_UNIX)     ||                           \
+              defined(D_ENV_DETECTED_OS_MSDOS)    ||                           \
+              defined(D_ENV_DETECTED_OS_UNKNOWN) ) )
         // a pre-defined result switches the section off
         #define D_CFG_ENV_OS_ENABLED 0
     #else

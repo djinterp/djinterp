@@ -234,7 +234,7 @@ TABLE OF CONTENTS
 // unexpectedly. D_ENV_DB_HAS_MARIADB_CONNECTOR_CPP follows it unless
 // pre-defined.
 #if ( (D_CFG_IS_ON(D_CFG_ENV_USING_MARIADB)) &&                                \
-      (defined(__cplusplus)) )
+      defined(__cplusplus) )
 
     #if defined(__has_include)
         #if __has_include(D_CFG_ENV_MARIADB_CPP_PATH)
@@ -315,7 +315,7 @@ TABLE OF CONTENTS
 // is found and included; C++ only, and only where __has_include can find it.
 // D_ENV_DB_HAS_MYSQL_CONNECTOR_CPP follows it unless pre-defined.
 #if ( (D_CFG_IS_ON(D_CFG_ENV_USING_MYSQL)) &&                                  \
-      (defined(__cplusplus)) )
+      defined(__cplusplus) )
 
     #if defined(__has_include)
         #if __has_include(D_CFG_ENV_MYSQL_CPP_PATH)
@@ -359,10 +359,10 @@ TABLE OF CONTENTS
 //   detection: 1 if the build environment is MariaDB, 0 if Oracle MySQL
 // or undetected.
 #ifndef D_ENV_MYSQL_COMMON_IS_MARIADB
-    #if ( (defined(MARIADB_VERSION_ID))         ||                             \
-          (defined(MARIADB_BASE_VERSION))       ||                             \
-          (defined(MARIADB_CLIENT_VERSION_STR)) ||                             \
-          (defined(MARIADB_PACKAGE_VERSION)) )
+    #if ( defined(MARIADB_VERSION_ID)          ||                              \
+          defined(MARIADB_BASE_VERSION)        ||                              \
+          defined(MARIADB_CLIENT_VERSION_STR)  ||                              \
+          defined(MARIADB_PACKAGE_VERSION) )
         #define D_ENV_MYSQL_COMMON_IS_MARIADB 1
     #else
         #define D_ENV_MYSQL_COMMON_IS_MARIADB 0
@@ -374,7 +374,7 @@ TABLE OF CONTENTS
 //   detection: 1 if the build environment is Oracle MySQL (MYSQL_VERSION_ID
 // defined AND not MariaDB).
 #ifndef D_ENV_MYSQL_COMMON_IS_ORACLE_MYSQL
-    #if ( (defined(MYSQL_VERSION_ID)) &&                                       \
+    #if ( defined(MYSQL_VERSION_ID) &&                                         \
           (!D_ENV_MYSQL_COMMON_IS_MARIADB) )
         #define D_ENV_MYSQL_COMMON_IS_ORACLE_MYSQL 1
     #else
@@ -443,9 +443,9 @@ TABLE OF CONTENTS
 // D_ENV_MYSQL_COMMON_HAS_CLIENT_LIB
 //   feature: detect if any MySQL-compatible client library is available.
 #ifndef D_ENV_MYSQL_COMMON_HAS_CLIENT_LIB
-    #if ( (defined(MYSQL_VERSION_ID))    ||                                    \
-          (defined(LIBMYSQL_VERSION_ID)) ||                                    \
-          (defined(MARIADB_VERSION_ID)) )
+    #if ( defined(MYSQL_VERSION_ID)     ||                                     \
+          defined(LIBMYSQL_VERSION_ID)  ||                                     \
+          defined(MARIADB_VERSION_ID) )
         #define D_ENV_MYSQL_COMMON_HAS_CLIENT_LIB 1
     #else
         #define D_ENV_MYSQL_COMMON_HAS_CLIENT_LIB 0
@@ -755,8 +755,8 @@ TABLE OF CONTENTS
     //   feature: NDB Cluster (MySQL Cluster) engine is available.
     // Detected via compile-time defines set by the NDB build system.
     #ifndef D_ENV_MYSQL_COMMON_HAS_NDB_CLUSTER
-        #if ( (defined(HAVE_NDBCLUSTER)) ||                                    \
-              (defined(NDB_VERSION_MAJOR)) )
+        #if ( defined(HAVE_NDBCLUSTER) ||                                      \
+              defined(NDB_VERSION_MAJOR) )
             #define D_ENV_MYSQL_COMMON_HAS_NDB_CLUSTER 1
         #else
             #define D_ENV_MYSQL_COMMON_HAS_NDB_CLUSTER 0
@@ -823,8 +823,8 @@ TABLE OF CONTENTS
     // D_ENV_MYSQL_COMMON_HAS_ANY_SSL
     //   feature: the client library has some SSL/TLS support.
     #define D_ENV_MYSQL_COMMON_HAS_ANY_SSL                                     \
-        ( (D_ENV_MYSQL_COMMON_HAS_OPENSSL) ||                                  \
-          (D_ENV_MYSQL_COMMON_HAS_WOLFSSL) ||                                  \
+        ( (D_ENV_MYSQL_COMMON_HAS_OPENSSL)  ||                                 \
+          (D_ENV_MYSQL_COMMON_HAS_WOLFSSL)  ||                                 \
           (D_ENV_MYSQL_COMMON_HAS_YASSL) )
 
 

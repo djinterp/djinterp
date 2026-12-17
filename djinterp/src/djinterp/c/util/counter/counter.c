@@ -382,8 +382,8 @@ d_counter_ref_is_valid(
     struct dj_counter_ref _ref
 )
 {
-    return ( (_ref.ops != NULL)     &&
-             (_ref.counter != NULL) &&
+    return ( (_ref.ops != NULL)      &&
+             (_ref.counter != NULL)  &&
              (_ref.type <= (unsigned char)D_COUNTER_I64) );
 }
 

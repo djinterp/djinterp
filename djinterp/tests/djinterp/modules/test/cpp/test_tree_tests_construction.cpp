@@ -28,9 +28,9 @@ bool tests_tree_default_construct_is_empty()
 {
     DTestTree<DBasicTest> t;
 
-    return ( (t.size()         == 0)       &&
-             (t.empty()        == true)    &&
-             (t.root()         == nullptr) &&
+    return ( (t.size()         == 0)        &&
+             (t.empty()        == true)     &&
+             (t.root()         == nullptr)  &&
              (t.kinds().size() == 0) );
 }
 
@@ -93,9 +93,9 @@ bool tests_tree_construct_from_kinds_and_forest()
 
     DTestTree<DBasicTest> t(std::move(ks), std::move(f));
 
-    return ( (t.kinds().size() == 1)       &&
-             (t.size()         == 2)       &&
-             (t.root()         != nullptr) &&
+    return ( (t.kinds().size() == 1)        &&
+             (t.size()         == 2)        &&
+             (t.root()         != nullptr)  &&
              (t.count_passed() == 2) );
 }
 

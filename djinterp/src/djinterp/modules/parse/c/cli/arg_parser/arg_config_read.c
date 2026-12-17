@@ -105,8 +105,8 @@ d_arg_internal_config_find_any(
     // each byte from `_from` on
     for (size_t at = _from; at < _text.length; ++at)
     {
-        if ( (_text.data[at] == _set[0]) ||
-             (_text.data[at] == _set[1]) ||
+        if ( (_text.data[at] == _set[0])  ||
+             (_text.data[at] == _set[1])  ||
              (_text.data[at] == _set[2]) )
         {
             return at;
@@ -193,8 +193,8 @@ d_arg_internal_config_quote(
     char _c
 )
 {
-    return ( (_c == '"')  ||
-             (_c == '\'') ||
+    return ( (_c == '"')   ||
+             (_c == '\'')  ||
              (_c == '`') );
 }
 
@@ -445,8 +445,8 @@ d_arg_internal_config_ml_close(
 
         // past the blanks after them
         while ( (rest < _text.length)          &&
-                ( (_text.data[rest] == ' ')  ||
-                  (_text.data[rest] == '\t') ||
+                ( (_text.data[rest] == ' ')   ||
+                  (_text.data[rest] == '\t')  ||
                   (_text.data[rest] == '\r') ) )
         {
             rest++;
@@ -871,9 +871,9 @@ d_arg_internal_config_separated(
     const struct dj_arg_text_list* const after  = &_entry->inputs;
 
     // a side with no values, or an empty one at the join
-    if ( (before->count == 0u)                            ||
-         (after->count == 0u)                             ||
-         (before->items[before->count - 1u].length == 0u) ||
+    if ( (before->count == 0u)                             ||
+         (after->count == 0u)                              ||
+         (before->items[before->count - 1u].length == 0u)  ||
          (after->items[0].length == 0u) )
     {
         return false;
@@ -980,8 +980,8 @@ d_arg_internal_config_secondary(
 )
 {
     // only a text in brackets
-    if ( (_text->length < 2u)                      ||
-         (_text->data[0] != '[')                   ||
+    if ( (_text->length < 2u)     ||
+         (_text->data[0] != '[')  ||
          (_text->data[_text->length - 1u] != ']') )
     {
         return D_ARG_OK;
@@ -1292,8 +1292,8 @@ d_arg_internal_config_parts(
     }
 
     // the last part, the name's
-    if ( (status == D_ARG_OK) &&
-         (held)               &&
+    if ( (status == D_ARG_OK)  &&
+         (held)                &&
          (_last != NULL) )
     {
         *_last = pending;
@@ -1353,8 +1353,8 @@ d_arg_internal_config_parents(
     }
 
     // the name's parts before its last
-    if ( (status == D_ARG_OK)                       &&
-         (_name != NULL)                            &&
+    if ( (status == D_ARG_OK)  &&
+         (_name != NULL)       &&
          (d_arg_internal_config_find(*_name,
                                      separator,
                                      0u) != NPOS) )
@@ -1605,8 +1605,8 @@ d_arg_internal_config_header(
         : D_ARG_OK;
 
     // a second pair of brackets, TOML's
-    if ( (section.length > 1u)                      &&
-         (section.data[0] == '[')                   &&
+    if ( (section.length > 1u)     &&
+         (section.data[0] == '[')  &&
          (section.data[section.length - 1u] == ']') )
     {
         section = d_arg_internal_span(section.data + 1u,
@@ -1829,8 +1829,8 @@ d_arg_internal_config_search_start(
         {
             return at - 1u;
         }
-        else if ( (c == ' ')                       ||
-                  (c == '\t')                      ||
+        else if ( (c == ' ')   ||
+                  (c == '\t')  ||
                   (c == _format->parent_separator) )
         {
             at++;
@@ -2347,8 +2347,8 @@ d_arg_internal_config_ml_value(
                                        first);
 
     // the lines up to the closing one
-    while ( (status == D_ARG_OK)                        &&
-            (ml.open)                                   &&
+    while ( (status == D_ARG_OK)  &&
+            (ml.open)             &&
             (d_arg_internal_config_getline(&_reader->lines,
                                            &line)) )
     {
@@ -2617,9 +2617,9 @@ d_arg_internal_config_enter(
     }
 
     // another section, or another occurrence of it
-    if ( (_item->parents.count == 0u)                        ||
+    if ( (_item->parents.count == 0u)                   ||
          (!d_arg_internal_equal_cstr(_item->parents.items[0],
-                                     format->section))       ||
+                                     format->section))  ||
          ( (format->index >= 0) &&
            (_reader->section_index != format->index) ) )
     {
@@ -2793,8 +2793,8 @@ d_arg_internal_config_line(
     }
 
     // a comment line
-    if ( (line.data[0] == ';')     ||
-         (line.data[0] == '#')     ||
+    if ( (line.data[0] == ';')  ||
+         (line.data[0] == '#')  ||
          (line.data[0] == comment) )
     {
         return D_ARG_OK;
@@ -2878,8 +2878,8 @@ d_arg_internal_config_start(
           (_format->array_separator == ' ') )
         ? ','
         : _format->array_separator,                      // array_separator
-        ( (_format->array_start == '[')     &&
-          (_format->array_end == ']')       &&
+        ( (_format->array_start == '[')  &&
+          (_format->array_end == ']')    &&
           (_format->array_separator == ',') ),           // default_array
         ini,                                             // ini_array
         { _input, 0u },                                  // lines
@@ -2911,9 +2911,9 @@ d_arg_config_from_text_default(
 )
 {
     // validate the parameters
-    if ( (!_format)                  ||
-         (!_out)                     ||
-         (!_error)                   ||
+    if ( (!_format)  ||
+         (!_out)     ||
+         (!_error)   ||
          ( (!_input.data) &&
            (_input.length > 0u) ) )
     {

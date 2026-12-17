@@ -130,8 +130,8 @@ d_ftp_pathname_unquote(
     while (position < _length)
     {
         const char c        = _text[position];
-        const bool doubled  = ( (c == '"')                       &&
-                                ((position + 1u) < _length)      &&
+        const bool doubled  = ( (c == '"')                   &&
+                                ((position + 1u) < _length)  &&
                                 (_text[position + 1u] == '"') );
 
         // a lone quote closes the name

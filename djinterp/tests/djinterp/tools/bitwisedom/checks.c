@@ -536,9 +536,9 @@ d_internal_bitwisedom_named(
         size_t            used = 0u;
 
         // the two names, a letter at a time
-        while ( (name[used] != '\0')    &&
-                (name[used] != '=')     &&
-                (_entry[used] != L'\0') &&
+        while ( (name[used] != '\0')     &&
+                (name[used] != '=')      &&
+                (_entry[used] != L'\0')  &&
                 (_entry[used] != L'=') )
         {
             wchar_t ours   = (wchar_t)(unsigned char)name[used];
@@ -748,13 +748,13 @@ d_internal_bitwisedom_start(
     }
 
     // the line and the directory as UTF-16, and the environment
-    held = ( (held)                                     &&
+    held = ( (held)                                      &&
              (d_internal_bitwisedom_widen(&wide,
                                           line.data,
-                                          line.length)) &&
+                                          line.length))  &&
              (d_tests_bitwisedom_text_add(&wide,
                                           (const char*)&nul,
-                                          sizeof(nul))) &&
+                                          sizeof(nul)))  &&
              (d_internal_bitwisedom_block(_run,
                                           &block)) );
 
@@ -777,9 +777,9 @@ d_internal_bitwisedom_start(
     startup.hStdError  = error;
 
     // started only with all three files open
-    if ( (held)                           &&
-         (input != INVALID_HANDLE_VALUE)  &&
-         (output != INVALID_HANDLE_VALUE) &&
+    if ( (held)                            &&
+         (input != INVALID_HANDLE_VALUE)   &&
+         (output != INVALID_HANDLE_VALUE)  &&
          (error != INVALID_HANDLE_VALUE) )
     {
         fflush(NULL);
@@ -872,15 +872,15 @@ d_internal_bitwisedom_become(
                                    0644);
 
     // the three streams, then the directory
-    if ( (input < 0)                         ||
-         (output < 0)                        ||
-         (error < 0)                         ||
+    if ( (input < 0)                          ||
+         (output < 0)                         ||
+         (error < 0)                          ||
          (d_file_dup2_fd(input,
-                         STDIN_FILENO) < 0)  ||
+                         STDIN_FILENO) < 0)   ||
          (d_file_dup2_fd(output,
-                         STDOUT_FILENO) < 0) ||
+                         STDOUT_FILENO) < 0)  ||
          (d_file_dup2_fd(error,
-                         STDERR_FILENO) < 0) ||
+                         STDERR_FILENO) < 0)  ||
          ( (_run->work != NULL) &&
            (d_dir_set_current(_run->work) != 0) ) )
     {

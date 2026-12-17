@@ -578,21 +578,21 @@ d_tests_fn_builder_chaining(
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
                       "chain: steps recorded in call order",
-                      ( (builder->count == 4) &&
+                      ( (builder->count == 4)          &&
                         (builder->steps[0].kind ==
-                         D_FN_BUILDER_STEP_TRANSFORM) &&
+                         D_FN_BUILDER_STEP_TRANSFORM)  &&
                         (builder->steps[0].fn.transform ==
-                         test_helper_double_int) &&
+                         test_helper_double_int)       &&
                         (builder->steps[1].kind ==
-                         D_FN_BUILDER_STEP_TRANSFORM) &&
+                         D_FN_BUILDER_STEP_TRANSFORM)  &&
                         (builder->steps[1].fn.transform ==
-                         test_helper_add_ten) &&
+                         test_helper_add_ten)          &&
                         (builder->steps[2].kind ==
-                         D_FN_BUILDER_STEP_PREDICATE) &&
+                         D_FN_BUILDER_STEP_PREDICATE)  &&
                         (builder->steps[2].fn.predicate ==
-                         test_helper_is_even) &&
+                         test_helper_is_even)          &&
                         (builder->steps[3].kind ==
-                         D_FN_BUILDER_STEP_PREDICATE) &&
+                         D_FN_BUILDER_STEP_PREDICATE)  &&
                         (builder->steps[3].fn.predicate ==
                          test_helper_is_positive) ),
                       "map, and_then, filter, where in that order");
@@ -871,11 +871,11 @@ d_tests_fn_builder_deprecated_names(
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "deprecated: the four names are aliases",
                                    (d_funtional_builder_map ==
-                                        d_fn_builder_map) &&
+                                        d_fn_builder_map)       &&
                                    (d_funtional_builder_filter ==
-                                        d_fn_builder_filter) &&
+                                        d_fn_builder_filter)    &&
                                    (d_funtional_builder_and_then ==
-                                        d_fn_builder_and_then) &&
+                                        d_fn_builder_and_then)  &&
                                    (d_funtional_builder_where ==
                                         d_fn_builder_where),
                                    "each should name its replacement");
@@ -890,10 +890,10 @@ d_tests_fn_builder_deprecated_names(
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "deprecated: old names build the same chain",
-                                   (result == builder) &&
-                                   (builder->count == 2) &&
+                                   (result == builder)                &&
+                                   (builder->count == 2)              &&
                                    (builder->steps[0].kind ==
-                                        D_FN_BUILDER_STEP_TRANSFORM) &&
+                                        D_FN_BUILDER_STEP_TRANSFORM)  &&
                                    (builder->steps[1].kind ==
                                         D_FN_BUILDER_STEP_PREDICATE),
                                    "map then where, in call order");

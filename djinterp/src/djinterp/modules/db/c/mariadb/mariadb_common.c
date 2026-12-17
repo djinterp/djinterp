@@ -288,8 +288,8 @@ d_mariadb_server_at_least(
 )
 {
     // a server of that flavor, known
-    if ( (!_db)                                   ||
-         (_flavor == D_MARIADB_FLAVOR_UNKNOWN)    ||
+    if ( (!_db)                                 ||
+         (_flavor == D_MARIADB_FLAVOR_UNKNOWN)  ||
          (_db->flavor != _flavor) )
     {
         return false;
@@ -666,8 +666,8 @@ d_mariadb_kind(
     {
         sqlstate = d_mariadb_sqlstate(_db);
 
-        if ( (!sqlstate) ||
-             (sqlstate[0] == '\0') ||
+        if ( (!sqlstate)            ||
+             (sqlstate[0] == '\0')  ||
              (strcmp(sqlstate, "00000") == 0) )
         {
             sqlstate = NULL;

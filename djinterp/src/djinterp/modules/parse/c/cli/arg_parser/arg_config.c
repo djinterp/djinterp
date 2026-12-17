@@ -649,8 +649,8 @@ d_arg_config_to_flag(
 )
 {
     // validate the parameters
-    if ( (!_format) ||
-         (!_item)   ||
+    if ( (!_format)  ||
+         (!_item)    ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -686,9 +686,9 @@ d_arg_config_from_text(
 )
 {
     // validate the parameters
-    if ( (!_format)                  ||
-         (!_out)                     ||
-         (!_error)                   ||
+    if ( (!_format)  ||
+         (!_out)     ||
+         (!_error)   ||
          ( (!_input.data) &&
            (_input.length > 0u) ) )
     {
@@ -722,9 +722,9 @@ d_arg_config_from_file(
 )
 {
     // validate the parameters
-    if ( (!_format) ||
-         (!_path)   ||
-         (!_out)    ||
+    if ( (!_format)  ||
+         (!_path)    ||
+         (!_out)     ||
          (!_error) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -769,9 +769,9 @@ d_arg_config_to_text(
 )
 {
     // validate the parameters
-    if ( (!_format)                   ||
-         (!_command)                  ||
-         (!_out)                      ||
+    if ( (!_format)   ||
+         (!_command)  ||
+         (!_out)      ||
          ( (!_prefix.data) &&
            (_prefix.length > 0u) ) )
     {

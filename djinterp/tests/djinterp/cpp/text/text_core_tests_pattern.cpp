@@ -78,9 +78,9 @@ d_tests_text_core_pattern_compile(void)
     D_TESTS_TEXT_CHECK(date.compile_status() ==
                        djinterp::DPatternStatusOk);
     D_TESTS_TEXT_CHECK(date.segment_count() == 6);
-    D_TESTS_TEXT_CHECK( (keys.size() == 3)   &&
-                        (keys[0] == "year")  &&
-                        (keys[1] == "month") &&
+    D_TESTS_TEXT_CHECK( (keys.size() == 3)    &&
+                        (keys[0] == "year")   &&
+                        (keys[1] == "month")  &&
                         (keys[2] == "day") );
     D_TESTS_TEXT_CHECK(date.literal() == "revised: %year%.%month%.%day%");
     D_TESTS_TEXT_CHECK( (date.prefix() == "%") &&
@@ -173,8 +173,8 @@ d_tests_text_core_pattern_escape(void)
         d_tests_text_core_capture(off.extract("\\x"),
                                   "v") == "x");
 
-    D_TESTS_TEXT_CHECK( (four.escape() == '#')      &&
-                        (four.segment_count() == 1) &&
+    D_TESTS_TEXT_CHECK( (four.escape() == '#')       &&
+                        (four.segment_count() == 1)  &&
                         (four("%v%")) );
 
     return;
@@ -214,9 +214,9 @@ d_tests_text_core_pattern_match(void)
     D_TESTS_TEXT_CHECK(read.m_status == djinterp::DPatternStatusOk);
     D_TESTS_TEXT_CHECK(read.m_captures.size() == 3);
     D_TESTS_TEXT_CHECK( (d_tests_text_core_capture(read,
-                                                   "year") == "2026") &&
+                                                   "year") == "2026")  &&
                         (d_tests_text_core_capture(read,
-                                                   "month") == "10")  &&
+                                                   "month") == "10")   &&
                         (d_tests_text_core_capture(read,
                                                    "day") == "02") );
 
@@ -273,15 +273,15 @@ d_tests_text_core_pattern_find(void)
                                                    "v") == "1") );
     D_TESTS_TEXT_CHECK( (pair_of.find("[a=1][b=2]",
                                       position,
-                                      found)) &&
-                        (position == 0)       &&
+                                      found))  &&
+                        (position == 0)        &&
                         (d_tests_text_core_capture(found,
                                                    "k") == "a") );
 
     D_TESTS_TEXT_CHECK( (leading.find("a=1;b=2;",
                                       position,
-                                      found)) &&
-                        (position == 0)       &&
+                                      found))  &&
+                        (position == 0)        &&
                         (d_tests_text_core_capture(found,
                                                    "v") == "1") );
 
@@ -410,14 +410,14 @@ d_tests_text_core_pattern_compose(void)
 
     D_TESTS_TEXT_CHECK( (plain.prefix() == "%") &&
                         (plain.suffix() == "%") );
-    D_TESTS_TEXT_CHECK( (curly.prefix() == "{") &&
-                        (curly.suffix() == "}") &&
+    D_TESTS_TEXT_CHECK( (curly.prefix() == "{")  &&
+                        (curly.suffix() == "}")  &&
                         (curly("1-2")) );
     D_TESTS_TEXT_CHECK( (dollar.prefix() == "${") &&
                         (d_tests_text_core_capture(dollar.extract("x!"),
                                                    "a") == "x") );
-    D_TESTS_TEXT_CHECK( (mustache.prefix() == "{{") &&
-                        (mustache.suffix() == "}}") &&
+    D_TESTS_TEXT_CHECK( (mustache.prefix() == "{{")  &&
+                        (mustache.suffix() == "}}")  &&
                         (d_tests_text_core_capture(mustache.extract("y."),
                                                    "a") == "y") );
 

@@ -121,22 +121,22 @@ TABLE OF CONTENTS
 // A pre-defined D_ENV_*_DETECTED_* result makes 1 the default, and an
 // explicit setting still wins (decision 118 of the register).
 #ifndef D_CFG_ENV_MYSQL_CUSTOM
-    #if ( (defined(D_ENV_MYSQL_DETECTED_VERSION))        ||                    \
-          (defined(D_ENV_MYSQL_DETECTED_CONNECTOR_C))    ||                    \
-          (defined(D_ENV_MYSQL_DETECTED_LIBMYSQLCLIENT)) ||                    \
-          (defined(D_ENV_MYSQL_DETECTED_5_5))            ||                    \
-          (defined(D_ENV_MYSQL_DETECTED_5_6))            ||                    \
-          (defined(D_ENV_MYSQL_DETECTED_5_7))            ||                    \
-          (defined(D_ENV_MYSQL_DETECTED_8_0))            ||                    \
-          (defined(D_ENV_MYSQL_DETECTED_8_4))            ||                    \
-          (defined(D_ENV_MYSQL_DETECTED_9_0))            ||                    \
-          (defined(D_ENV_MYSQL_DETECTED_9_1))            ||                    \
-          (defined(D_ENV_MYSQL_DETECTED_9_2))            ||                    \
-          (defined(D_ENV_MYSQL_DETECTED_9_3))            ||                    \
-          (defined(D_ENV_MYSQL_DETECTED_9_4))            ||                    \
-          (defined(D_ENV_MYSQL_DETECTED_9_5))            ||                    \
-          (defined(D_ENV_MYSQL_DETECTED_9_6))            ||                    \
-          (defined(D_ENV_MYSQL_DETECTED_9_7)) )
+    #if ( defined(D_ENV_MYSQL_DETECTED_VERSION)         ||                     \
+          defined(D_ENV_MYSQL_DETECTED_CONNECTOR_C)     ||                     \
+          defined(D_ENV_MYSQL_DETECTED_LIBMYSQLCLIENT)  ||                     \
+          defined(D_ENV_MYSQL_DETECTED_5_5)             ||                     \
+          defined(D_ENV_MYSQL_DETECTED_5_6)             ||                     \
+          defined(D_ENV_MYSQL_DETECTED_5_7)             ||                     \
+          defined(D_ENV_MYSQL_DETECTED_8_0)             ||                     \
+          defined(D_ENV_MYSQL_DETECTED_8_4)             ||                     \
+          defined(D_ENV_MYSQL_DETECTED_9_0)             ||                     \
+          defined(D_ENV_MYSQL_DETECTED_9_1)             ||                     \
+          defined(D_ENV_MYSQL_DETECTED_9_2)             ||                     \
+          defined(D_ENV_MYSQL_DETECTED_9_3)             ||                     \
+          defined(D_ENV_MYSQL_DETECTED_9_4)             ||                     \
+          defined(D_ENV_MYSQL_DETECTED_9_5)             ||                     \
+          defined(D_ENV_MYSQL_DETECTED_9_6)             ||                     \
+          defined(D_ENV_MYSQL_DETECTED_9_7) )
         #define D_CFG_ENV_MYSQL_CUSTOM 1
     #else
         #define D_CFG_ENV_MYSQL_CUSTOM 0

@@ -350,10 +350,10 @@ d_internal_threads_read(
         seen->reads += 4u;
 
         // each value as a whole write gave it
-        if ( (!d_internal_threads_count_is_whole(count)) ||
-             (!d_internal_threads_tag_is_whole(tag)) ||
+        if ( (!d_internal_threads_count_is_whole(count))  ||
+             (!d_internal_threads_tag_is_whole(tag))      ||
              ( (ratio != 0.5) &&
-               (ratio - floor(ratio) != 0.25) ) ||
+               (ratio - floor(ratio) != 0.25) )           ||
              (!d_internal_threads_count_is_whole(strtoll(text,
                                                        NULL,
                                                        10))) )
@@ -370,8 +370,8 @@ d_internal_threads_read(
         last = generation;
 
         // the first tag past the default is kept, and copied
-        if ( (kept == NULL) &&
-             (tag != NULL) &&
+        if ( (kept == NULL)  &&
+             (tag != NULL)   &&
              (strcmp(tag,
                      "none") != 0) )
         {

@@ -1121,8 +1121,8 @@ d_internal_matrix_refine_dbl(
                                          _tail, _a, _b, _sb, _lu, _pivots, _n);
 
         // no progress: neither the correction nor its relative size halved
-        if ( (step > 0u) &&
-             (largest > (last_largest / (double)2)) &&
+        if ( (step > 0u)                             &&
+             (largest > (last_largest / (double)2))  &&
              (relative > (last_relative / (double)2)) )
         {
             break;
@@ -1205,8 +1205,8 @@ d_matrix_solve_dbl(
         d_internal_matrix_lu_solve_dbl(_x + col, _m, _scratch, _pivots, _n);
 
         // finite throughout: refined
-        if ( (a_ok) &&
-             (d_internal_vector_reach_dbl(_b + col, _m, _n) != 2) &&
+        if ( (a_ok)                                                &&
+             (d_internal_vector_reach_dbl(_b + col, _m, _n) != 2)  &&
              (d_internal_vector_reach_dbl(_x + col, _m, _n) != 2) )
         {
             d_internal_matrix_refine_dbl(_x + col, _m, tail, fix, _a, _b + col,
@@ -1389,8 +1389,8 @@ d_matrix_rotation_axis_dbl(
                 const double    turn = _k[l] * _s;
                 // the cross term's sign: +s where (i, j, l) is an even
                 // permutation's (i, j) = (1, 0), (0, 2), (2, 1)
-                const bool   plus = ( ((i == 1u) && (j == 0u)) ||
-                                      ((i == 0u) && (j == 2u)) ||
+                const bool   plus = ( ((i == 1u) && (j == 0u))  ||
+                                      ((i == 0u) && (j == 2u))  ||
                                       ((i == 2u) && (j == 1u)) );
 
                 _out[(i * 3u) + j] = plus ? (along + turn) : (along - turn);

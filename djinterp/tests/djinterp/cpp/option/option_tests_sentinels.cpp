@@ -38,10 +38,10 @@ NS_TESTING
 bool sentinel_arg_not_found_shape()
 {
     constexpr bool ok =
-        std::is_class<DArgNotFound>::value                              &&
-        std::is_empty<DArgNotFound>::value                              &&
-        std::is_trivially_default_constructible<DArgNotFound>::value    &&
-        std::is_nothrow_default_constructible<DArgNotFound>::value      &&
+        std::is_class<DArgNotFound>::value                            &&
+        std::is_empty<DArgNotFound>::value                            &&
+        std::is_trivially_default_constructible<DArgNotFound>::value  &&
+        std::is_nothrow_default_constructible<DArgNotFound>::value    &&
         std::is_standard_layout<DArgNotFound>::value;
 
     static_assert(ok,
@@ -56,9 +56,9 @@ bool sentinel_arg_not_found_shape()
 bool sentinel_arg_not_found_distinct()
 {
     constexpr bool ok =
-        !std::is_same<DArgNotFound, void>::value                        &&
-        !std::is_same<DArgNotFound, std::size_t>::value                 &&
-        !std::is_same<DArgNotFound, DOption<opt_key::alpha>>::value      &&
+        !std::is_same<DArgNotFound, void>::value                     &&
+        !std::is_same<DArgNotFound, std::size_t>::value              &&
+        !std::is_same<DArgNotFound, DOption<opt_key::alpha>>::value  &&
         !is_option_v<DArgNotFound>;
 
     static_assert(ok,
@@ -73,8 +73,8 @@ bool sentinel_arg_not_found_distinct()
 bool sentinel_arg_npos_value()
 {
     constexpr bool ok =
-        (arg_npos == static_cast<std::size_t>(-1))                       &&
-        (arg_npos == SIZE_MAX)                                           &&
+        (arg_npos == static_cast<std::size_t>(-1))  &&
+        (arg_npos == SIZE_MAX)                      &&
         (arg_npos == (std::numeric_limits<std::size_t>::max)());
 
     static_assert(ok, "arg_npos must be the maximal std::size_t value");
@@ -88,8 +88,8 @@ bool sentinel_arg_npos_type()
 {
     constexpr bool ok =
         std::is_same<std::remove_const_t<decltype(arg_npos)>,
-                     std::size_t>::value &&
-        std::is_integral<decltype(arg_npos)>::value                     &&
+                     std::size_t>::value             &&
+        std::is_integral<decltype(arg_npos)>::value  &&
         std::is_unsigned<decltype(arg_npos)>::value;
 
     static_assert(ok, "arg_npos must be of type std::size_t");

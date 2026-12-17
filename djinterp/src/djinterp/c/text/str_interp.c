@@ -211,8 +211,8 @@ d_str_interp_add_specifier(
 )
 {
     // validate parameters
-    if ( (!_context) ||
-         (!_name)    ||
+    if ( (!_context)  ||
+         (!_name)     ||
          (!_value) )
     {
         return D_STR_INTERP_ERROR_NULL_PARAM;
@@ -304,8 +304,8 @@ d_str_interp_add_specifier_n(
 )
 {
     // validate parameters
-    if ( (!_context) ||
-         (!_name)    ||
+    if ( (!_context)  ||
+         (!_name)     ||
          (!_value) )
     {
         return D_STR_INTERP_ERROR_NULL_PARAM;
@@ -438,8 +438,8 @@ d_str_interp_update_specifier(
 )
 {
     // validate parameters
-    if ( (!_context) ||
-         (!_name)    ||
+    if ( (!_context)  ||
+         (!_name)     ||
          (!_value) )
     {
         return D_STR_INTERP_ERROR_NULL_PARAM;
@@ -596,8 +596,8 @@ d_str_interp_length(
 )
 {
     // validate parameters
-    if ( (!_context) ||
-         (!_input)   ||
+    if ( (!_context)  ||
+         (!_input)    ||
          (!_length) )
     {
         return D_STR_INTERP_ERROR_NULL_PARAM;
@@ -649,8 +649,8 @@ d_str_interp(
 )
 {
     // validate parameters
-    if ( (!_context) ||
-         (!_buffer)  ||
+    if ( (!_context)  ||
+         (!_buffer)   ||
          (!_input) )
     {
         return D_STR_INTERP_ERROR_NULL_PARAM;
@@ -726,8 +726,8 @@ d_str_interp_alloc(
 )
 {
     // validate parameters
-    if ( (!_context) ||
-         (!_input)   ||
+    if ( (!_context)  ||
+         (!_input)    ||
          (!_result) )
     {
         return D_STR_INTERP_ERROR_NULL_PARAM;
@@ -786,9 +786,9 @@ d_str_interp_quick(
 )
 {
     // validate parameters
-    if ( (!_buffer) ||
-         (!_input)  ||
-         (!_names)  ||
+    if ( (!_buffer)  ||
+         (!_input)   ||
+         (!_names)   ||
          (!_values) )
     {
         return D_STR_INTERP_ERROR_NULL_PARAM;

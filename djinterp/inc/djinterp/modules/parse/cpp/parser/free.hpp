@@ -854,8 +854,8 @@ DFreeSelParser<Out, E> sel_branch(
     PRight  _p_right
 )
 {
-    static_assert(is_parser<PEither>::value &&
-                  is_parser<PLeft>::value   &&
+    static_assert(is_parser<PEither>::value  &&
+                  is_parser<PLeft>::value    &&
                   is_parser<PRight>::value,
                   "sel_branch: all three arguments must be parsers");
 

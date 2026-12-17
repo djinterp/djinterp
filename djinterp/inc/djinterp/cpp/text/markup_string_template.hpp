@@ -441,18 +441,18 @@ NS_INTERNAL
         const std::size_t   n = _in.size();
         std::size_t         a = 0;
         while ( (a < n) &&
-                ( (_in[a] == ' ')  ||
-                  (_in[a] == '\t') ||
-                  (_in[a] == '\n') ||
+                ( (_in[a] == ' ')   ||
+                  (_in[a] == '\t')  ||
+                  (_in[a] == '\n')  ||
                   (_in[a] == '\r') ) )
         {
             ++a;
         }
         std::size_t         b = n;
         while ( (b > a) &&
-                ( (_in[b - 1] == ' ')  ||
-                  (_in[b - 1] == '\t') ||
-                  (_in[b - 1] == '\n') ||
+                ( (_in[b - 1] == ' ')   ||
+                  (_in[b - 1] == '\t')  ||
+                  (_in[b - 1] == '\n')  ||
                   (_in[b - 1] == '\r') ) )
         {
             --b;
@@ -635,8 +635,8 @@ public:
 
         const std::string&  v = this->get(_key);
 
-        return ( (!v.empty())   &&
-                 (v != "false") &&
+        return ( (!v.empty())    &&
+                 (v != "false")  &&
                  (v != "0") );
     }
 

@@ -903,13 +903,13 @@ templates look_items(
     const DColourSettings& own   = _view.front.doc.colours;
     const DGridSettings&   lines = _view.front.doc.grid;
     const bool             owned =
-        ( (own.palette >= 0) || (own.saturation >= 0.0f) ||
-          (own.value >= 0.0f) || (own.accent != 0) ||
-          (own.empty_cell != 0) || (own.collision != 0) ||
-          (own.probe != 0) || (own.selection != 0) || (own.hover != 0) ||
-          (own.ghost != 0) || (lines.minor.colour != 0) ||
-          (lines.major.colour != 0) || (lines.rows.colour != 0) ||
-          (lines.groups.colour != 0) || (lines.segments.colour != 0) ||
+        ( (own.palette >= 0) || (own.saturation >= 0.0f)                ||
+          (own.value >= 0.0f) || (own.accent != 0)                      ||
+          (own.empty_cell != 0) || (own.collision != 0)                 ||
+          (own.probe != 0) || (own.selection != 0) || (own.hover != 0)  ||
+          (own.ghost != 0) || (lines.minor.colour != 0)                 ||
+          (lines.major.colour != 0) || (lines.rows.colour != 0)         ||
+          (lines.groups.colour != 0) || (lines.segments.colour != 0)    ||
           (lines.border.colour != 0) );
 
     looks.push_back(separator());
@@ -1330,8 +1330,8 @@ option_set child_attrs(
                               { "field", _model.ui.child_offer != 2 },
                               { "fill", _model.ui.child_fill } });
 
-    if ( (_model.ui.adding_focus)            &&
-         (_model.ui.adding_to == _parent)     &&
+    if ( (_model.ui.adding_focus)          &&
+         (_model.ui.adding_to == _parent)  &&
          (_model.ui.adding_where == "tree") )
     {
         made.set("focus", true);
@@ -1395,8 +1395,8 @@ element_template tree_row(
 
     // under the last of an open group's or range's rows, a field to name
     // one more: an empty one has none, or every range would have one
-    if ( (group)                  &&
-         (!_row.collapsed)        &&
+    if ( (group)            &&
+         (!_row.collapsed)  &&
          (!_row.children.empty()) )
     {
         children.push_back(add_child_field(_row.id, child_attrs(_model,
@@ -4123,9 +4123,9 @@ std::string status_text(
     // the cursor's bit, as the sheet numbers its bits
     const ui_state& ui = _model.ui;
 
-    if ( (ui.cursor_row != 0)              &&
-         (active_row(_model) == ui.cursor_row) &&
-         (ui.cursor_column >= 0)           &&
+    if ( (ui.cursor_row != 0)                   &&
+         (active_row(_model) == ui.cursor_row)  &&
+         (ui.cursor_column >= 0)                &&
          (ui.cursor_column < _model.doc.width) )
     {
         const int shown = (_model.doc.bits == DNumbering::lsb0)

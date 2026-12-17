@@ -2011,9 +2011,9 @@ d_internal_stat_narrow(
     if ( (_wide->st_size > (uint64_t)UINT32_MAX)            ||
          (_wide->st_dev  > (uint64_t)UINT32_MAX)            ||
          (_wide->st_ino  > (uint64_t)UINT32_MAX)            ||
-         (!d_internal_stat_fits_int32(_wide->st_modified)) ||
-         (!d_internal_stat_fits_int32(_wide->st_accessed)) ||
-         (!d_internal_stat_fits_int32(_wide->st_changed))  ||
+         (!d_internal_stat_fits_int32(_wide->st_modified))  ||
+         (!d_internal_stat_fits_int32(_wide->st_accessed))  ||
+         (!d_internal_stat_fits_int32(_wide->st_changed))   ||
          (!d_internal_stat_fits_int32(_wide->st_created)) )
     {
         D_INTERNAL_FILE_FAIL(EOVERFLOW,

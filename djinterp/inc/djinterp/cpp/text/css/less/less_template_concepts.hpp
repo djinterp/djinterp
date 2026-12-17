@@ -251,8 +251,8 @@ concept compilable_less_stylesheet =
 // full_less_stylesheet
 //   concept: a stylesheet exposing both Less render targets.
 template<typename Type>
-concept full_less_stylesheet = ( ( less_stylesheet_type<Type> )              &&
-                                 ( less_source_renderable_stylesheet<Type> ) &&
+concept full_less_stylesheet = ( ( less_stylesheet_type<Type> )               &&
+                                 ( less_source_renderable_stylesheet<Type> )  &&
                                  ( compilable_less_stylesheet<Type> ) );
 
 

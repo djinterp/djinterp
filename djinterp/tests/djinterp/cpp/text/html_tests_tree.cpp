@@ -71,10 +71,10 @@ d_tests_html_tree_elements(void)
                         (div.get_html_kind() == DHtmlElementKind::div_) );
     D_TESTS_TEXT_CHECK( (custom.html_kind() == DHtmlElementKind::unknown) &&
                         (invalid.html_kind() == DHtmlElementKind::unknown) );
-    D_TESTS_TEXT_CHECK( (br.is_void())     &&
-                        (!div.is_void())   &&
-                        (div.is_block())   &&
-                        (!div.is_inline()) &&
+    D_TESTS_TEXT_CHECK( (br.is_void())      &&
+                        (!div.is_void())    &&
+                        (div.is_block())    &&
+                        (!div.is_inline())  &&
                         (script.is_raw_text()) );
 
     D_TESTS_TEXT_CHECK(div.get_id().empty());
@@ -84,9 +84,9 @@ d_tests_html_tree_elements(void)
     div.set_attribute("class",
                       "  a\tb  c ");
     classes = div.class_list();
-    D_TESTS_TEXT_CHECK( (classes.size() == 3) &&
-                        (classes[0] == "a")   &&
-                        (classes[1] == "b")   &&
+    D_TESTS_TEXT_CHECK( (classes.size() == 3)  &&
+                        (classes[0] == "a")    &&
+                        (classes[1] == "b")    &&
                         (classes[2] == "c") );
     D_TESTS_TEXT_CHECK( (div.has_class("b")) &&
                         (!div.has_class("d")) );
@@ -98,9 +98,9 @@ d_tests_html_tree_elements(void)
                         (classes[3] == "d") );
 
     div.remove_class("b");
-    D_TESTS_TEXT_CHECK( (!div.has_class("b")) &&
-                        (div.has_class("a"))  &&
-                        (div.has_class("d"))  &&
+    D_TESTS_TEXT_CHECK( (!div.has_class("b"))  &&
+                        (div.has_class("a"))   &&
+                        (div.has_class("d"))   &&
                         (div.class_list().size() == 3) );
 
     return;
@@ -134,8 +134,8 @@ d_tests_html_tree_documents(void)
                             "X");
     html_document       headless(DHtmlVersion::html5);
 
-    D_TESTS_TEXT_CHECK( (plain.html_version() == DHtmlVersion::html5) &&
-                        (plain.doctype() == "<!DOCTYPE html>")        &&
+    D_TESTS_TEXT_CHECK( (plain.html_version() == DHtmlVersion::html5)  &&
+                        (plain.doctype() == "<!DOCTYPE html>")         &&
                         (!plain.root_element().valid()) );
 
     D_TESTS_TEXT_CHECK(strict.get_doctype() ==
@@ -147,8 +147,8 @@ d_tests_html_tree_documents(void)
     D_TESTS_TEXT_CHECK( (strict.html_version() == DHtmlVersion::custom) &&
                         (strict.doctype() == "<!DOCTYPE mine>") );
 
-    D_TESTS_TEXT_CHECK( (titled.root_element().name() == "html") &&
-                        (titled.head_element().name() == "head") &&
+    D_TESTS_TEXT_CHECK( (titled.root_element().name() == "html")  &&
+                        (titled.head_element().name() == "head")  &&
                         (titled.body_element().name() == "body") );
     D_TESTS_TEXT_CHECK(titled.title() == "T");
     titled.set_title("U");
@@ -240,9 +240,9 @@ d_tests_html_tree_traits(void)
     D_TESTS_TEXT_CHECK( (is_html_element<html_element>::value) &&
                         (is_html_document<html_document>::value) );
     D_TESTS_TEXT_CHECK(
-        ( (is_html_backend<DHtmlDefaultBackend>::value) &&
-          (is_html_backend_complete<DHtmlDefaultBackend>::value) &&
-          (djinterp::is_xml_backend<DHtmlDefaultBackend>::value) &&
+        ( (is_html_backend<DHtmlDefaultBackend>::value)           &&
+          (is_html_backend_complete<DHtmlDefaultBackend>::value)  &&
+          (djinterp::is_xml_backend<DHtmlDefaultBackend>::value)  &&
           (djinterp::xml::is_xml_backend_complete<
                DHtmlDefaultBackend>::value) ));
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS

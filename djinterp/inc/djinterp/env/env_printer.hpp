@@ -635,9 +635,9 @@ public:
     {
         DBufferedOutputStream<> stream;
 
-        return ( (stream.attach_file(_file)) &&
+        return ( (stream.attach_file(_file))  &&
                  (print(stream,
-                        _report)) &&
+                        _report))             &&
                  (stream.close()) );
     }
 
@@ -656,9 +656,9 @@ public:
         DBufferedOutputStream<> stream;
 
         return ( (attach_std_ostream(stream,
-                                     _out)) &&
+                                     _out))  &&
                  (print(stream,
-                        _report)) &&
+                        _report))            &&
                  (stream.close()) );
     }
 
@@ -677,9 +677,9 @@ public:
         DBufferedOutputStream<> stream;
 
         return ( (attach_std_string(stream,
-                                    _out)) &&
+                                    _out))  &&
                  (print(stream,
-                        _report)) &&
+                        _report))           &&
                  (stream.close()) );
     }
 
@@ -714,8 +714,8 @@ public:
             *_needed = stream.written();
         }
 
-        return ( (printed) &&
-                 (closed) &&
+        return ( (printed)  &&
+                 (closed)   &&
                  (!stream.fixed_truncated()) );
     }
 
@@ -735,10 +735,10 @@ public:
         DBufferedOutputStream<> stream;
 
         if ( (!attach_std_string(stream,
-                                 script)) ||
+                                 script))                  ||
              (d_env_printer_dump(&m_printer,
                                  stream.get(),
-                                 _defaults ? 1 : 0) == 0) ||
+                                 _defaults ? 1 : 0) == 0)  ||
              (!stream.close()) )
         {
             script.clear();

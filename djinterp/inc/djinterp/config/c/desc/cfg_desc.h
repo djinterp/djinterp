@@ -339,9 +339,9 @@ TABLE OF CONTENTS
     #error "D_CFG_DESC_MACHINES is a mask of 3 bits: text, JSON, collecting"
 #endif
 
-#if ( (D_CFG_DESC_STYLE < 0) || (D_CFG_DESC_STYLE > 1)             ||        \
-      (D_CFG_DESC_FORM < 0)  || (D_CFG_DESC_FORM > 1)              ||        \
-      (D_CFG_DESC_FORMAT < 0) || (D_CFG_DESC_FORMAT > 1)           ||        \
+#if ( (D_CFG_DESC_STYLE < 0) || (D_CFG_DESC_STYLE > 1)    ||                 \
+      (D_CFG_DESC_FORM < 0)  || (D_CFG_DESC_FORM > 1)     ||                 \
+      (D_CFG_DESC_FORMAT < 0) || (D_CFG_DESC_FORMAT > 1)  ||                 \
       (D_CFG_DESC_TEXT_PRESET < 0) || (D_CFG_DESC_TEXT_PRESET > 1) )
     #error "D_CFG_DESC_STYLE, _FORM, _FORMAT and _TEXT_PRESET are 0 or 1"
 #endif

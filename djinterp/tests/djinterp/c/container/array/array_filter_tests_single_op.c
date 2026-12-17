@@ -61,8 +61,8 @@ d_tests_array_filter_take_first(
     {
         result &= D_TEST_CHECK_MSG(_suite,
                                    "take_first_values",
-                                   ( (out[0] == 0) &&
-                                     (out[1] == 1) &&
+                                   ( (out[0] == 0)  &&
+                                     (out[1] == 1)  &&
                                      (out[2] == 2) ),
                                    "take_first(3) should yield {0, 1, 2}");
     }
@@ -171,8 +171,8 @@ d_tests_array_filter_take_last(
     {
         result &= D_TEST_CHECK_MSG(_suite,
                                    "take_last_values",
-                                   ( (out[0] == 7) &&
-                                     (out[1] == 8) &&
+                                   ( (out[0] == 7)  &&
+                                     (out[1] == 8)  &&
                                      (out[2] == 9) ),
                                    "take_last(3) should yield {7, 8, 9}");
     }
@@ -220,8 +220,8 @@ d_tests_array_filter_take_last(
             D_TEST_CHECK_MSG(
                 _suite,
                 "take_last_single",
-                ( (res.count == 1) &&
-                  (out) &&
+                ( (res.count == 1)  &&
+                  (out)             &&
                   (out[0] == 42) ),
                 "take_last(1) on single element should yield that element");
 
@@ -274,10 +274,10 @@ d_tests_array_filter_take_nth(
     {
         result &= D_TEST_CHECK_MSG(_suite,
                                    "take_nth_2_values",
-                                   ( (out[0] == 0) &&
-                                     (out[1] == 2) &&
-                                     (out[2] == 4) &&
-                                     (out[3] == 6) &&
+                                   ( (out[0] == 0)  &&
+                                     (out[1] == 2)  &&
+                                     (out[2] == 4)  &&
+                                     (out[3] == 6)  &&
                                      (out[4] == 8) ),
                                    "take_nth(2) should yield {0, 2, 4, 6, 8}");
     }
@@ -820,8 +820,8 @@ d_tests_array_filter_range(
     {
         result &= D_TEST_CHECK_MSG(_suite,
                                    "range_values",
-                                   ( (out[0] == 2) &&
-                                     (out[1] == 3) &&
+                                   ( (out[0] == 2)  &&
+                                     (out[1] == 3)  &&
                                      (out[2] == 4) ),
                                    "range [2,5) should yield {2, 3, 4}");
     }
@@ -934,8 +934,8 @@ d_tests_array_filter_slice(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "slice_step2_values",
-                      ( (out[0] == 0) &&
-                        (out[2] == 4) &&
+                      ( (out[0] == 0)  &&
+                        (out[2] == 4)  &&
                         (out[4] == 8) ),
                       "slice [0:10:2] should yield {0, 2, 4, 6, 8}");
     }
@@ -962,8 +962,8 @@ d_tests_array_filter_slice(
     {
         result &= D_TEST_CHECK_MSG(_suite,
                                    "slice_step3_values",
-                                   ( (out[0] == 1) &&
-                                     (out[1] == 4) &&
+                                   ( (out[0] == 1)  &&
+                                     (out[1] == 4)  &&
                                      (out[2] == 7) ),
                                    "slice [1:8:3] should yield {1, 4, 7}");
     }
@@ -1050,8 +1050,8 @@ d_tests_array_filter_where(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "where_even_values",
-                      ( (out[0] == 0) &&
-                        (out[1] == 2) &&
+                      ( (out[0] == 0)  &&
+                        (out[1] == 2)  &&
                         (out[4] == 8) ),
                       "where(is_even) should yield {0, 2, 4, 6, 8}");
     }
@@ -1240,8 +1240,8 @@ d_tests_array_filter_at_indices(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "at_indices_values",
-                      ( (out[0] == 0) &&
-                        (out[1] == 4) &&
+                      ( (out[0] == 0)  &&
+                        (out[1] == 4)  &&
                         (out[2] == 9) ),
                       "at_indices({0,4,9}) should yield {0, 4, 9}");
     }
@@ -1438,8 +1438,8 @@ d_tests_array_filter_reverse(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "reverse_values",
-                      ( (out[0] == 9) &&
-                        (out[9] == 0) &&
+                      ( (out[0] == 9)  &&
+                        (out[9] == 0)  &&
                         (out[4] == 5) ),
                       "reverse of {0..9} should yield {9,8,...,0}");
     }

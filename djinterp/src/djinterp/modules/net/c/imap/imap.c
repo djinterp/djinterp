@@ -596,9 +596,9 @@ d_internal_utf8_next(
         }
     }
 
-    if ( (!row) ||
-         (_length < row->count) ||
-         (_data[1] < row->low) ||
+    if ( (!row)                  ||
+         (_length < row->count)  ||
+         (_data[1] < row->low)   ||
          (_data[1] > row->high) )
     {
         return 0;
@@ -932,8 +932,8 @@ d_imap_error_is_server(
     enum dj_imap_error _error
 )
 {
-    return ( (_error == D_IMAP_ERROR_NO) ||
-             (_error == D_IMAP_ERROR_BAD) ||
+    return ( (_error == D_IMAP_ERROR_NO)   ||
+             (_error == D_IMAP_ERROR_BAD)  ||
              (_error == D_IMAP_ERROR_BYE) );
 }
 
@@ -1106,8 +1106,8 @@ d_imap_command_is_valid_in(
 )
 {
     // outside the three command states nothing may be sent
-    if ( (_state != D_IMAP_STATE_NOT_AUTHENTICATED) &&
-         (_state != D_IMAP_STATE_AUTHENTICATED) &&
+    if ( (_state != D_IMAP_STATE_NOT_AUTHENTICATED)  &&
+         (_state != D_IMAP_STATE_AUTHENTICATED)      &&
          (_state != D_IMAP_STATE_SELECTED) )
     {
         return false;
@@ -1156,8 +1156,8 @@ d_imap_tagger_init(
     struct dj_pack_text    _prefix
 )
 {
-    if ( (!_tagger) ||
-         (!d_internal_text_is_valid(_prefix)) ||
+    if ( (!_tagger)                            ||
+         (!d_internal_text_is_valid(_prefix))  ||
          (_prefix.length > D_IMAP_TAG_PREFIX_MAX) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
@@ -1208,8 +1208,8 @@ d_imap_tagger_next(
     size_t   used    = 0;
 
     // a tagger, somewhere for the tag, and a prefix that fits
-    if ( (!_tagger) ||
-         (!_tag) ||
+    if ( (!_tagger)  ||
+         (!_tag)     ||
          (_tagger->prefix_length > D_IMAP_TAG_PREFIX_MAX) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
@@ -1272,8 +1272,8 @@ d_imap_tag_matches(
     struct dj_pack_text tag = d_imap_tag_text(_tag);
 
     // no issued tag is empty, so an empty one matches nothing
-    if ( (tag.length == 0) ||
-         (_candidate.length != tag.length) ||
+    if ( (tag.length == 0)                  ||
+         (_candidate.length != tag.length)  ||
          (!_candidate.data) )
     {
         return false;
@@ -1341,8 +1341,8 @@ d_imap_security_default_port(
     }
 
     // STARTTLS, or none at all: imap's port
-    if ( (_security == D_IMAP_SECURITY_STARTTLS) ||
-         (_security == D_IMAP_SECURITY_OPPORTUNISTIC) ||
+    if ( (_security == D_IMAP_SECURITY_STARTTLS)       ||
+         (_security == D_IMAP_SECURITY_OPPORTUNISTIC)  ||
          (_security == D_IMAP_SECURITY_NONE) )
     {
         return D_IMAP_PORT;
@@ -1691,8 +1691,8 @@ d_internal_auth_has_credentials(
     const bool token = (_options->token.length != 0);
 
     // these need no secret from the options
-    if ( (_mechanism == D_IMAP_AUTH_GSSAPI) ||
-         (_mechanism == D_IMAP_AUTH_EXTERNAL) ||
+    if ( (_mechanism == D_IMAP_AUTH_GSSAPI)    ||
+         (_mechanism == D_IMAP_AUTH_EXTERNAL)  ||
          (_mechanism == D_IMAP_AUTH_ANONYMOUS) )
     {
         return true;
@@ -1783,9 +1783,9 @@ d_imap_auth_select(
             dj_internal_auth_preference[i];
 
         // one asked for, offered, and with its credentials at hand
-        if ( ((candidates & D_IMAP_AUTH_BIT(mechanism)) == 0u) ||
+        if ( ((candidates & D_IMAP_AUTH_BIT(mechanism)) == 0u)  ||
              (!d_internal_auth_is_offered(_caps,
-                                          mechanism)) ||
+                                          mechanism))           ||
              (!d_internal_auth_has_credentials(_options,
                                                mechanism)) )
         {
@@ -1915,15 +1915,15 @@ d_imap_options_validate(
         return D_IMAP_ERROR_RANGE;
     }
 
-    if ( (_options->security < 0) ||
-         (_options->security >= D_IMAP_SECURITY_COUNT) ||
-         (!d_internal_host_is_valid(_options->host)) ||
-         ((_options->auth_mechanisms & ~known_mechanisms) != 0u) ||
-         ((_options->flags & ~known_flags) != 0u) ||
-         (!d_internal_credential_is_valid(_options->username)) ||
-         (!d_internal_credential_is_valid(_options->password)) ||
-         (!d_internal_credential_is_valid(_options->token)) ||
-         (!d_internal_credential_is_valid(_options->authzid)) ||
+    if ( (_options->security < 0)                                 ||
+         (_options->security >= D_IMAP_SECURITY_COUNT)            ||
+         (!d_internal_host_is_valid(_options->host))              ||
+         ((_options->auth_mechanisms & ~known_mechanisms) != 0u)  ||
+         ((_options->flags & ~known_flags) != 0u)                 ||
+         (!d_internal_credential_is_valid(_options->username))    ||
+         (!d_internal_credential_is_valid(_options->password))    ||
+         (!d_internal_credential_is_valid(_options->token))       ||
+         (!d_internal_credential_is_valid(_options->authzid))     ||
          ( (_options->password.length != 0) &&
            (_options->username.length == 0) ) )
     {
@@ -1931,8 +1931,8 @@ d_imap_options_validate(
     }
 
     // no secret goes over a connection never secured, unless allowed
-    if ( (_options->security == D_IMAP_SECURITY_NONE) &&
-         ((_options->flags & D_IMAP_OPTION_ALLOW_CLEARTEXT_AUTH) == 0u) &&
+    if ( (_options->security == D_IMAP_SECURITY_NONE)                    &&
+         ((_options->flags & D_IMAP_OPTION_ALLOW_CLEARTEXT_AUTH) == 0u)  &&
          ( (_options->password.length != 0) ||
            (_options->token.length != 0) ) )
     {
@@ -1953,9 +1953,9 @@ d_imap_options_port(
     const struct dj_imap_options* _options
 )
 {
-    if ( (!_options) ||
-         (_options->port > 65535u) ||
-         (_options->security < 0) ||
+    if ( (!_options)                ||
+         (_options->port > 65535u)  ||
+         (_options->security < 0)   ||
          (_options->security >= D_IMAP_SECURITY_COUNT) )
     {
         return 0;
@@ -2067,8 +2067,8 @@ d_imap_flag_from_name(
 {
     size_t index = 0;
 
-    if ( (!_flag) ||
-         (!d_internal_text_is_valid(_name)) ||
+    if ( (!_flag)                            ||
+         (!d_internal_text_is_valid(_name))  ||
          (!d_internal_table_find(dj_internal_flag_names,
                                  D_IMAP_FLAG_COUNT,
                                  _name,
@@ -2094,8 +2094,8 @@ d_imap_mailbox_attribute_from_name(
 {
     size_t index = 0;
 
-    if ( (!_attribute) ||
-         (!d_internal_text_is_valid(_name)) ||
+    if ( (!_attribute)                       ||
+         (!d_internal_text_is_valid(_name))  ||
          (!d_internal_table_find(dj_internal_mailbox_attribute_names,
                                  D_IMAP_MAILBOX_ATTRIBUTE_COUNT,
                                  _name,
@@ -2121,8 +2121,8 @@ d_imap_status_item_from_name(
 {
     size_t index = 0;
 
-    if ( (!_item) ||
-         (!d_internal_text_is_valid(_name)) ||
+    if ( (!_item)                            ||
+         (!d_internal_text_is_valid(_name))  ||
          (!d_internal_table_find(dj_internal_status_item_names,
                                  D_IMAP_STATUS_ITEM_COUNT,
                                  _name,
@@ -2190,9 +2190,9 @@ d_internal_lex_name_list(
         }
 
         // an entry must be a flag, an atom or a number
-        if ( (token.kind != D_IMAP_TOKEN_FLAG) &&
-             (token.kind != D_IMAP_TOKEN_ATOM) &&
-             (token.kind != D_IMAP_TOKEN_NUMBER) &&
+        if ( (token.kind != D_IMAP_TOKEN_FLAG)    &&
+             (token.kind != D_IMAP_TOKEN_ATOM)    &&
+             (token.kind != D_IMAP_TOKEN_NUMBER)  &&
              (token.kind != D_IMAP_TOKEN_NIL) )
         {
             return D_IMAP_ERROR_MALFORMED;
@@ -2441,8 +2441,8 @@ d_imap_status_items_write(
         (uint32_t)((UINT64_C(1) << D_IMAP_STATUS_ITEM_COUNT) - 1u);
 
     // a sink, and at least one item, all known
-    if ( (!_sink.write) ||
-         (_items == 0u) ||
+    if ( (!_sink.write)  ||
+         (_items == 0u)  ||
          ((_items & ~known) != 0u) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
@@ -3032,8 +3032,8 @@ d_imap_astring_write(
     }
 
     // a caller that cannot see the form cannot follow a literal's prefix
-    if ( (!_form) &&
-         (form != D_IMAP_STRING_ATOM) &&
+    if ( (!_form)                      &&
+         (form != D_IMAP_STRING_ATOM)  &&
          (form != D_IMAP_STRING_QUOTED) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
@@ -3493,8 +3493,8 @@ d_internal_mutf7_accept(
     }
 
     // an unpaired half, a NUL, or ASCII that should have gone as itself
-    if ( (*_high != 0u) ||
-         (_unit == 0u) ||
+    if ( (*_high != 0u)  ||
+         (_unit == 0u)   ||
          ( (_unit >= 0x20u) &&
            (_unit <= 0x7Eu) ) )
     {
@@ -3572,10 +3572,10 @@ d_internal_mutf7_run(
     }
 
     // a run that never closes, is empty, leaves a half pair, or has bits over
-    if ( (i >= _text.length) ||
-         (!any) ||
-         (high != 0u) ||
-         (count >= 6) ||
+    if ( (i >= _text.length)  ||
+         (!any)               ||
+         (high != 0u)         ||
+         (count >= 6)         ||
          (bits != 0u) )
     {
         return D_IMAP_ERROR_ENCODING;
@@ -3622,8 +3622,8 @@ d_internal_mutf7_decode(
     {
         unsigned char c    = (unsigned char)_text.data[i];
         const bool    amp  = (c == '&');
-        const bool    lone = ( (amp) &&
-                               (i + 1 < _text.length) &&
+        const bool    lone = ( (amp)                   &&
+                               (i + 1 < _text.length)  &&
                                (_text.data[i + 1] == '-') );
 
         // '&' not followed by '-' opens a run; two runs may not touch
@@ -3719,9 +3719,9 @@ d_internal_name_needs_quotes(
         const unsigned char c = (unsigned char)_name.data[i];
 
         // a character an atom cannot hold; list wildcards may pass
-        if ( (c >= 0x20) &&
-             (c <= 0x7E) &&
-             (!d_internal_is_astring_char(c)) &&
+        if ( (c >= 0x20)                       &&
+             (c <= 0x7E)                       &&
+             (!d_internal_is_astring_char(c))  &&
              ( (!wildcards) ||
                ( (c != '%') &&
                  (c != '*') ) ) )
@@ -3864,8 +3864,8 @@ d_imap_seqset_write(
 {
     struct dj_imap_internal_writer writer = { 0 };
 
-    if ( (!_sink.write) ||
-         (!_ranges) ||
+    if ( (!_sink.write)  ||
+         (!_ranges)      ||
          (_count == 0) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
@@ -4021,8 +4021,8 @@ d_imap_seqset_parse(
     size_t position = 0;
     size_t count    = 0;
 
-    if ( (!_count) ||
-         (!d_internal_text_is_valid(_text)) ||
+    if ( (!_count)                           ||
+         (!d_internal_text_is_valid(_text))  ||
          ( (!_ranges) &&
            (_capacity != 0) ) )
     {
@@ -4183,11 +4183,11 @@ d_internal_date_is_valid(
     struct dj_imap_datetime _datetime
 )
 {
-    return ( (_datetime.year >= 0) &&
-             (_datetime.year <= 9999) &&
-             (_datetime.month >= 1) &&
-             (_datetime.month <= 12) &&
-             (_datetime.day >= 1) &&
+    return ( (_datetime.year >= 0)     &&
+             (_datetime.year <= 9999)  &&
+             (_datetime.month >= 1)    &&
+             (_datetime.month <= 12)   &&
+             (_datetime.day >= 1)      &&
              (_datetime.day <= d_internal_month_length(_datetime.year,
                                                        _datetime.month)) );
 }
@@ -4203,14 +4203,14 @@ d_internal_datetime_is_valid(
     struct dj_imap_datetime _datetime
 )
 {
-    return ( (d_internal_date_is_valid(_datetime)) &&
-             (_datetime.hour >= 0) &&
-             (_datetime.hour <= 23) &&
-             (_datetime.minute >= 0) &&
-             (_datetime.minute <= 59) &&
-             (_datetime.second >= 0) &&
-             (_datetime.second <= 60) &&
-             (_datetime.zone >= -1439) &&
+    return ( (d_internal_date_is_valid(_datetime))  &&
+             (_datetime.hour >= 0)                  &&
+             (_datetime.hour <= 23)                 &&
+             (_datetime.minute >= 0)                &&
+             (_datetime.minute <= 59)               &&
+             (_datetime.second >= 0)                &&
+             (_datetime.second <= 60)               &&
+             (_datetime.zone >= -1439)              &&
              (_datetime.zone <= 1439) );
 }
 
@@ -4291,9 +4291,9 @@ d_imap_datetime_from_unix(
     }
 
     // a zone within a day, and a time IMAP's years can name
-    if ( (_zone < -1439) ||
-         (_zone > 1439) ||
-         (_seconds < dj_internal_unix_min - 86400) ||
+    if ( (_zone < -1439)                            ||
+         (_zone > 1439)                             ||
+         (_seconds < dj_internal_unix_min - 86400)  ||
          (_seconds > dj_internal_unix_max + 86400) )
     {
         return D_IMAP_ERROR_RANGE;
@@ -4662,13 +4662,13 @@ d_internal_cursor_date(
     return ( (d_internal_cursor_number(_cursor,
                                        1,
                                        2,
-                                       &_datetime->day)) &&
+                                       &_datetime->day))   &&
              (d_internal_cursor_take(_cursor,
-                                     '-')) &&
+                                     '-'))                 &&
              (d_internal_cursor_month(_cursor,
-                                      &_datetime->month)) &&
+                                      &_datetime->month))  &&
              (d_internal_cursor_take(_cursor,
-                                     '-')) &&
+                                     '-'))                 &&
              (d_internal_cursor_number(_cursor,
                                        4,
                                        4,
@@ -4689,15 +4689,15 @@ d_internal_cursor_time(
     return ( (d_internal_cursor_number(_cursor,
                                        2,
                                        2,
-                                       &_datetime->hour)) &&
+                                       &_datetime->hour))    &&
              (d_internal_cursor_take(_cursor,
-                                     ':')) &&
+                                     ':'))                   &&
              (d_internal_cursor_number(_cursor,
                                        2,
                                        2,
-                                       &_datetime->minute)) &&
+                                       &_datetime->minute))  &&
              (d_internal_cursor_take(_cursor,
-                                     ':')) &&
+                                     ':'))                   &&
              (d_internal_cursor_number(_cursor,
                                        2,
                                        2,
@@ -4783,10 +4783,10 @@ d_imap_date_parse(
 
     if ( (!d_internal_cursor_date(&cursor,
                                   &result,
-                                  false)) ||
+                                  false))    ||
          ( (quoted) &&
            (!d_internal_cursor_take(&cursor,
-                                    '"')) ) ||
+                                    '"')) )  ||
          (cursor.position != _text.length) )
     {
         return D_IMAP_ERROR_MALFORMED;
@@ -4831,11 +4831,11 @@ d_imap_datetime_parse(
 
     if ( (d_internal_cursor_date(&cursor,
                                  &result,
-                                 true)) &&
+                                 true))     &&
          (d_internal_cursor_take(&cursor,
-                                 ' ')) &&
+                                 ' '))      &&
          (d_internal_cursor_time(&cursor,
-                                 &result)) &&
+                                 &result))  &&
          (d_internal_cursor_take(&cursor,
                                  ' ')) )
     {
@@ -5419,8 +5419,8 @@ d_internal_parse_tagged(
     _response->kind = D_IMAP_RESPONSE_TAGGED;
 
     // a tag, a space, and something after
-    if ( (tag_end == 0) ||
-         (tag_end >= _end) ||
+    if ( (tag_end == 0)     ||
+         (tag_end >= _end)  ||
          (_line.data[tag_end] != ' ') )
     {
         return D_IMAP_ERROR_MALFORMED;
@@ -5439,8 +5439,8 @@ d_internal_parse_tagged(
     condition          = d_imap_condition_from_name(_response->keyword);
 
     // a tagged response ends a command: OK, NO or BAD
-    if ( (condition != D_IMAP_CONDITION_OK) &&
-         (condition != D_IMAP_CONDITION_NO) &&
+    if ( (condition != D_IMAP_CONDITION_OK)  &&
+         (condition != D_IMAP_CONDITION_NO)  &&
          (condition != D_IMAP_CONDITION_BAD) )
     {
         return D_IMAP_ERROR_MALFORMED;
@@ -5785,8 +5785,8 @@ d_internal_lex_literal_head(
     }
 
     // the line break's CR is optional; its LF is not
-    if ( (error == D_IMAP_OK) &&
-         (i < _lexer->length) &&
+    if ( (error == D_IMAP_OK)  &&
+         (i < _lexer->length)  &&
          (_lexer->data[i] == '\r') )
     {
         ++i;
@@ -6093,8 +6093,8 @@ d_internal_lex_dispatch(
 
     // "{", or "~{", opens a literal
     if ( (c == '{') ||
-         ( (c == '~') &&
-           (_start + 1 < _lexer->length) &&
+         ( (c == '~')                     &&
+           (_start + 1 < _lexer->length)  &&
            (_lexer->data[_start + 1] == '{') ) )
     {
         return d_internal_lex_literal(_lexer,
@@ -6125,10 +6125,10 @@ d_imap_lexer_next(
     size_t                  start = 0;
     enum dj_imap_token_kind kind  = D_IMAP_TOKEN_END;
 
-    if ( (!_lexer) ||
-         (!_token) ||
+    if ( (!_lexer)                  ||
+         (!_token)                  ||
          ( (!_lexer->data) &&
-           (_lexer->length != 0) ) ||
+           (_lexer->length != 0) )  ||
          (_lexer->position > _lexer->length) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
@@ -6180,8 +6180,8 @@ d_imap_lexer_rest(
 {
     struct dj_pack_text rest = { NULL, 0 };
 
-    if ( (_lexer) &&
-         (_lexer->data) &&
+    if ( (_lexer)        &&
+         (_lexer->data)  &&
          (_lexer->position <= _lexer->length) )
     {
         rest = d_internal_span(_lexer->data,
@@ -6223,9 +6223,9 @@ d_imap_string_decode(
                                       _token->text);
     }
 
-    if ( (_token->kind != D_IMAP_TOKEN_ATOM) &&
-         (_token->kind != D_IMAP_TOKEN_NUMBER) &&
-         (_token->kind != D_IMAP_TOKEN_QUOTED) &&
+    if ( (_token->kind != D_IMAP_TOKEN_ATOM)    &&
+         (_token->kind != D_IMAP_TOKEN_NUMBER)  &&
+         (_token->kind != D_IMAP_TOKEN_QUOTED)  &&
          (_token->kind != D_IMAP_TOKEN_LITERAL) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
@@ -6252,11 +6252,11 @@ d_imap_mailbox_decode(
 {
     bool escaped = false;
 
-    if ( (!_sink.write) ||
-         (!_token) ||
-         ( (_token->kind != D_IMAP_TOKEN_ATOM) &&
-           (_token->kind != D_IMAP_TOKEN_NUMBER) &&
-           (_token->kind != D_IMAP_TOKEN_QUOTED) &&
+    if ( (!_sink.write)  ||
+         (!_token)       ||
+         ( (_token->kind != D_IMAP_TOKEN_ATOM)    &&
+           (_token->kind != D_IMAP_TOKEN_NUMBER)  &&
+           (_token->kind != D_IMAP_TOKEN_QUOTED)  &&
            (_token->kind != D_IMAP_TOKEN_LITERAL) ) )
     {
         return D_IMAP_ERROR_INVALID_ARGUMENT;
@@ -6319,8 +6319,8 @@ d_internal_list_delimiter(
 
     text = token.text.data;
 
-    if ( (token.kind == D_IMAP_TOKEN_QUOTED) &&
-         (token.text.length == 1) &&
+    if ( (token.kind == D_IMAP_TOKEN_QUOTED)  &&
+         (token.text.length == 1)             &&
          (text[0] != '\\') )
     {
         *_delimiter = (unsigned char)text[0];
@@ -6329,9 +6329,9 @@ d_internal_list_delimiter(
     }
 
     // a quote or backslash as the delimiter comes escaped
-    if ( (token.kind == D_IMAP_TOKEN_QUOTED) &&
-         (token.text.length == 2) &&
-         (text[0] == '\\') &&
+    if ( (token.kind == D_IMAP_TOKEN_QUOTED)  &&
+         (token.text.length == 2)             &&
+         (text[0] == '\\')                    &&
          ( (text[1] == '"') ||
            (text[1] == '\\') ) )
     {
@@ -6372,9 +6372,9 @@ d_internal_list_name(
     }
 
     if ( (error != D_IMAP_OK) ||
-         ( (_name->kind != D_IMAP_TOKEN_ATOM) &&
-           (_name->kind != D_IMAP_TOKEN_NUMBER) &&
-           (_name->kind != D_IMAP_TOKEN_QUOTED) &&
+         ( (_name->kind != D_IMAP_TOKEN_ATOM)    &&
+           (_name->kind != D_IMAP_TOKEN_NUMBER)  &&
+           (_name->kind != D_IMAP_TOKEN_QUOTED)  &&
            (_name->kind != D_IMAP_TOKEN_LITERAL) ) )
     {
         return D_IMAP_ERROR_MALFORMED;
@@ -6466,17 +6466,17 @@ d_internal_search_modseq(
 
     if ( (d_imap_lexer_next(_lexer,
                             0,
-                            &keyword) != D_IMAP_OK) ||
-         (keyword.kind != D_IMAP_TOKEN_ATOM) ||
+                            &keyword) != D_IMAP_OK)  ||
+         (keyword.kind != D_IMAP_TOKEN_ATOM)         ||
          (!d_net_ascii_ieq_cstr(keyword.text,
-                                "MODSEQ")) ||
+                                "MODSEQ"))           ||
          (d_imap_lexer_next(_lexer,
                             0,
-                            &value) != D_IMAP_OK) ||
-         (value.kind != D_IMAP_TOKEN_NUMBER) ||
+                            &value) != D_IMAP_OK)    ||
+         (value.kind != D_IMAP_TOKEN_NUMBER)         ||
          (d_imap_lexer_next(_lexer,
                             0,
-                            &close) != D_IMAP_OK) ||
+                            &close) != D_IMAP_OK)    ||
          (close.kind != D_IMAP_TOKEN_RPAREN) )
     {
         return D_IMAP_ERROR_MALFORMED;
@@ -6583,8 +6583,8 @@ d_imap_search_parse(
     uint64_t             modseq = 0;
     enum dj_imap_error   error  = D_IMAP_OK;
 
-    if ( (!_count) ||
-         (!d_internal_text_is_valid(_data)) ||
+    if ( (!_count)                           ||
+         (!d_internal_text_is_valid(_data))  ||
          ( (!_ids) &&
            (_capacity != 0) ) )
     {

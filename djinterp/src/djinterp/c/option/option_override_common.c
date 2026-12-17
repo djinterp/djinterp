@@ -235,8 +235,8 @@ d_option_policy_is_valid(
     //   an all-NULL policy drops everything, which is almost certainly a
     // mistake rather than an intention, so it is rejected here rather than
     // silently returning the empty set.
-    return ( (_policy->on_both       != NULL) ||
-             (_policy->on_base_only  != NULL) ||
+    return ( (_policy->on_both       != NULL)  ||
+             (_policy->on_base_only  != NULL)  ||
              (_policy->on_delta_only != NULL) );
 }
 
@@ -510,8 +510,8 @@ d_option_set_override(
     struct dj_option scratch = { 0 };
 
     // the output and both sets are needed
-    if ( (_out == NULL) ||
-         (_base == NULL) ||
+    if ( (_out == NULL)   ||
+         (_base == NULL)  ||
          (_delta == NULL) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -611,8 +611,8 @@ d_option_set_merge(
     uint32_t j = 0u;
 
     // a target and a delta, not the same set, are needed
-    if ( (_target == NULL) ||
-         (_delta == NULL) ||
+    if ( (_target == NULL)  ||
+         (_delta == NULL)   ||
          (_target == _delta) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -696,8 +696,8 @@ d_option_set_compose(
 )
 {
     // the output, scratch and base are all needed
-    if ( (_out == NULL) ||
-         (_scratch == NULL) ||
+    if ( (_out == NULL)      ||
+         (_scratch == NULL)  ||
          (_base == NULL) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);

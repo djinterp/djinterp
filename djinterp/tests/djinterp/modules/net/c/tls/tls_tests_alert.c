@@ -43,9 +43,9 @@ d_internal_tests_tls_alert_is(
                  (d_tls_alert_error(_alert) == _error) );
     }
 
-    return ( (name != NULL)                        &&
+    return ( (name != NULL)        &&
              (strcmp(name,
-                     _name) == 0)                  &&
+                     _name) == 0)  &&
              (d_tls_alert_error(_alert) == _error) );
 }
 
@@ -75,13 +75,13 @@ d_tests_tls_alerts(
     const bool neighbours =
         ( (d_internal_tests_tls_alert_is(116,
                                          "certificate_required",
-                                         D_TLS_ERROR_VERIFY))       &&
+                                         D_TLS_ERROR_VERIFY))     &&
           (d_internal_tests_tls_alert_is(120,
                                          "no_application_protocol",
-                                         D_TLS_ERROR_HANDSHAKE))    &&
+                                         D_TLS_ERROR_HANDSHAKE))  &&
           (d_internal_tests_tls_alert_is(D_TLS_ALERT_CLOSE_NOTIFY,
                                          "close_notify",
-                                         D_TLS_ERROR_CLOSED))       &&
+                                         D_TLS_ERROR_CLOSED))     &&
           (d_internal_tests_tls_alert_is(D_TLS_ALERT_INTERNAL_ERROR,
                                          "internal_error",
                                          D_TLS_ERROR_BACKEND)) );
@@ -110,7 +110,7 @@ d_tests_tls_alerts(
                                            "have no name",
                                            _suite);
 
-    return ( (first)  &&
-             (second) &&
+    return ( (first)   &&
+             (second)  &&
              (third) );
 }

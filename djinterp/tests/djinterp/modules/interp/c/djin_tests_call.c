@@ -49,10 +49,10 @@ d_internal_djin_call_twice(
 )
 {
     // the call as it should come
-    if ( (_call == NULL)                                       ||
-         (_call->size < (uint32_t)sizeof(struct dj_djin_call)) ||
+    if ( (_call == NULL)                                        ||
+         (_call->size < (uint32_t)sizeof(struct dj_djin_call))  ||
          (strcmp(_call->djin->name,
-                 "calc") != 0)                                 ||
+                 "calc") != 0)                                  ||
          (strcmp(_call->command->name,
                  "twice") != 0) )
     {
@@ -225,9 +225,9 @@ d_internal_djin_call_run_block(
     int64_t integer = 0;
 
     // the block as the test gave it
-    if ( (_call == NULL)                         ||
-         (_block->kind != D_DJIN_BLOCK_LANGUAGE) ||
-         (_block->length != 6u)                  ||
+    if ( (_call == NULL)                          ||
+         (_block->kind != D_DJIN_BLOCK_LANGUAGE)  ||
+         (_block->length != 6u)                   ||
          (memcmp(_block->text,
                  " * 10 ",
                  6) != 0) )
@@ -302,43 +302,43 @@ d_tests_djin_call_record(
     result = ( (D_TEST_CHECK_MSG(_suite,
                                  "call_order",
                                  ( (offsetof(struct dj_djin_call,
-                                             size) == 0u)      &&
+                                             size) == 0u)       &&
                                    (offsetof(struct dj_djin_call,
                                              program) <
                                         offsetof(struct dj_djin_call,
-                                                 djin))        &&
+                                                 djin))         &&
                                    (offsetof(struct dj_djin_call,
                                              djin) <
                                         offsetof(struct dj_djin_call,
-                                                 command))     &&
+                                                 command))      &&
                                    (offsetof(struct dj_djin_call,
                                              command) <
                                         offsetof(struct dj_djin_call,
-                                                 parsed))      &&
+                                                 parsed))       &&
                                    (offsetof(struct dj_djin_call,
                                              parsed) <
                                         offsetof(struct dj_djin_call,
-                                                 out))         &&
+                                                 out))          &&
                                    (offsetof(struct dj_djin_call,
                                              out) <
                                         offsetof(struct dj_djin_call,
-                                                 err))         &&
+                                                 err))          &&
                                    (offsetof(struct dj_djin_call,
                                              err) <
                                         offsetof(struct dj_djin_call,
-                                                 input))       &&
+                                                 input))        &&
                                    (offsetof(struct dj_djin_call,
                                              input) <
                                         offsetof(struct dj_djin_call,
-                                                 output))      &&
+                                                 output))       &&
                                    (offsetof(struct dj_djin_call,
                                              output) <
                                         offsetof(struct dj_djin_call,
-                                                 blocks))      &&
+                                                 blocks))       &&
                                    (offsetof(struct dj_djin_call,
                                              blocks) <
                                         offsetof(struct dj_djin_call,
-                                                 block_count)) &&
+                                                 block_count))  &&
                                    (offsetof(struct dj_djin_call,
                                              block_count) <
                                         offsetof(struct dj_djin_call,
@@ -433,18 +433,18 @@ d_tests_djin_call_run(
     bool    result  = true;
     result = ( (D_TEST_CHECK_MSG(_suite,
                                  "call_value",
-                                 ( (status == 0)                   &&
+                                 ( (status == 0)                    &&
                                    (d_value_get_integer(&output,
-                                                        &integer)) &&
+                                                        &integer))  &&
                                    (integer == 42) ),
                                  "21 given comes to 42, and done and yes")) &&
                (result) );
     result = ( (D_TEST_CHECK_MSG(_suite,
                                  "call_text",
-                                 ( (out.written == 6u) &&
+                                 ( (out.written == 6u)  &&
                                    (memcmp(out_text,
                                            "twice\n",
-                                           6) == 0)    &&
+                                           6) == 0)     &&
                                    (err.written == 0u) ),
                                  "the output said it; the error nothing")) &&
                (result) );
@@ -456,9 +456,9 @@ d_tests_djin_call_run(
 
     result = ( (D_TEST_CHECK_MSG(_suite,
                                  "call_no_input",
-                                 ( (status == 2)                          &&
-                                   (d_value_tag(&output) == D_VALUE_NONE) &&
-                                   (err.written == 9u)                    &&
+                                 ( (status == 2)                           &&
+                                   (d_value_tag(&output) == D_VALUE_NONE)  &&
+                                   (err.written == 9u)                     &&
                                    (memcmp(err_text,
                                            "no value\n",
                                            9) == 0) ),
@@ -538,15 +538,15 @@ d_tests_djin_call_blocks(
                                  ( (d_djin_register(
                                         &set,
                                         &dj_internal_tests_djin_call_rows) ==
-                                        D_DJIN_STATUS_OK)              &&
-                                   (count != NULL)                     &&
-                                   (count->block == D_DJIN_BLOCK_NONE) &&
-                                   (count->block_end == NULL)          &&
-                                   (where != NULL)                     &&
+                                        D_DJIN_STATUS_OK)               &&
+                                   (count != NULL)                      &&
+                                   (count->block == D_DJIN_BLOCK_NONE)  &&
+                                   (count->block_end == NULL)           &&
+                                   (where != NULL)                      &&
                                    (where->block ==
-                                        D_DJIN_BLOCK_LANGUAGE)         &&
-                                   (script != NULL)                    &&
-                                   (script->block == D_DJIN_BLOCK_RAW) &&
+                                        D_DJIN_BLOCK_LANGUAGE)          &&
+                                   (script != NULL)                     &&
+                                   (script->block == D_DJIN_BLOCK_RAW)  &&
                                    (script->block_end != NULL) ),
                                  "each kind of block registers, as its "
                                  "record says")) &&
@@ -559,13 +559,13 @@ d_tests_djin_call_blocks(
 
     result = ( (D_TEST_CHECK_MSG(_suite,
                                  "blocks_raw_end",
-                                 ( (script != NULL)          &&
+                                 ( (script != NULL)           &&
                                    (script->block_end(closed,
                                                       sizeof(closed) - 1,
                                                       NULL,
                                                       NULL,
-                                                      &end)) &&
-                                   (end == 17u)              &&
+                                                      &end))  &&
+                                   (end == 17u)               &&
                                    (!script->block_end(unclosed,
                                                        sizeof(unclosed) - 1,
                                                        NULL,
@@ -629,9 +629,9 @@ d_tests_djin_call_blocks(
 
     result = ( (D_TEST_CHECK_MSG(_suite,
                                  "blocks_run",
-                                 ( (status == 0)                   &&
+                                 ( (status == 0)                    &&
                                    (d_value_get_integer(&output,
-                                                        &integer)) &&
+                                                        &integer))  &&
                                    (integer == 210) ),
                                  "21 given to ` * 10 ` comes to 210")) &&
                (result) );
@@ -643,9 +643,9 @@ d_tests_djin_call_blocks(
 
     result = ( (D_TEST_CHECK_MSG(_suite,
                                  "blocks_no_interpreter",
-                                 ( (status == 2)                          &&
-                                   (d_value_tag(&output) == D_VALUE_NONE) &&
-                                   (err.written == 9u)                    &&
+                                 ( (status == 2)                           &&
+                                   (d_value_tag(&output) == D_VALUE_NONE)  &&
+                                   (err.written == 9u)                     &&
                                    (memcmp(err_text,
                                            "no block\n",
                                            9) == 0) ),
@@ -670,12 +670,12 @@ d_tests_djin_call_blocks(
 
     result = ( (D_TEST_CHECK_MSG(_suite,
                                  "blocks_described",
-                                 ( (written == 0)                   &&
+                                 ( (written == 0)                    &&
                                    (strstr((const char*)text_bytes,
-                                           "  count   the rows\n")) &&
+                                           "  count   the rows\n"))  &&
                                    (strstr((const char*)text_bytes,
                                            "  where   the rows a block "
-                                           "keeps [block]\n"))      &&
+                                           "keeps [block]\n"))       &&
                                    (strstr((const char*)text_bytes,
                                            "  script  the rows a program "
                                            "in the dialect writes "

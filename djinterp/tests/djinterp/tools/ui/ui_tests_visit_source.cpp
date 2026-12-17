@@ -42,13 +42,13 @@ tests_visit_source_counts()
     bool                           held   = true;
 
     held = ( (D_UI_CHECK(( (src.visit(origin,
-                                      1)) &&
+                                      1))  &&
                            (src.visit(origin,
-                                      3)) &&
+                                      3))  &&
                            (src.visit({ 2, 1 },
-                                      2)) &&
+                                      2))  &&
                            (src.visit(origin,
-                                      2)) &&
+                                      2))  &&
                            (src.visit({ 1, 1 },
                                       9)) ),
                          "visits inside the space are recorded, one out of "
@@ -63,13 +63,13 @@ tests_visit_source_counts()
                          "a cell of the wrong arity is refused")) &&
              (held) );
     held = ( (D_UI_CHECK(( (src.count(origin,
-                                      0) == 0) &&
+                                      0) == 0)  &&
                            (src.count(origin,
-                                      1) == 1) &&
+                                      1) == 1)  &&
                            (src.count(origin,
-                                      2) == 2) &&
+                                      2) == 2)  &&
                            (src.count(origin,
-                                      3) == 3) &&
+                                      3) == 3)  &&
                            (src.count(origin,
                                       9) == 3) ),
                          "a cell's count grows with the frame")) &&
@@ -96,8 +96,8 @@ tests_visit_source_counts()
     coarse.level   = 1;
     coarse.indices = origin;
 
-    held = ( (D_UI_CHECK(( (src.cell_count() == 6) &&
-                           (src.axis_count() == 2) &&
+    held = ( (D_UI_CHECK(( (src.cell_count() == 6)  &&
+                           (src.axis_count() == 2)  &&
                            (src.frame_count() == 10) ),
                          "cell_count, axis_count and frame_count")) &&
              (held) );

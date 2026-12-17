@@ -143,17 +143,17 @@ d_tests_number_to_string_measure(void)
             ok = ( (d_test_suite_require(( (w->fn(NULL,
                                                   0u,
                                                   values[j],
-                                                  0u) == full)   &&
+                                                  0u) == full)    &&
                                            (w->fn(NULL,
                                                   sizeof(text),
                                                   values[j],
-                                                  0u) == full)   &&
+                                                  0u) == full)    &&
                                            (w->fn(untouched,
                                                   0u,
                                                   values[j],
-                                                  0u) == full)   &&
-                                           (untouched[0] == 'x') &&
-                                           (full > 0u)           &&
+                                                  0u) == full)    &&
+                                           (untouched[0] == 'x')  &&
+                                           (full > 0u)            &&
                                            (full < sizeof(text)) ),
                                          w->name,
                                          __FILE__,

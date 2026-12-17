@@ -134,9 +134,9 @@ d_tests_interp_engine_substitution(
                         sizeof(out),
                         &report);
     bool ok = (strcmp(out,
-                      "hello Ada!") == 0) &&
-              (report.resolved == 1) &&
-              (report.missed == 0) &&
+                      "hello Ada!") == 0)                &&
+              (report.resolved == 1)                     &&
+              (report.missed == 0)                       &&
               (report.pieces == 3);
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_hit",
@@ -149,8 +149,8 @@ d_tests_interp_engine_substitution(
                         sizeof(out),
                         &report);
     ok      = (strcmp(out,
-                      "Ada has 42 and {gone}") == 0) &&
-              (report.resolved == 2) &&
+                      "Ada has 42 and {gone}") == 0)     &&
+              (report.resolved == 2)                     &&
               (report.missed == 1);
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_miss",
@@ -179,7 +179,7 @@ d_tests_interp_engine_substitution(
                         sizeof(out),
                         &report);
     ok      = (strcmp(out,
-                      "{ gone } {  } {\tgone\n}") == 0) &&
+                      "{ gone } {  } {\tgone\n}") == 0)  &&
               (report.missed == 3);
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_miss_as_written",
@@ -191,7 +191,7 @@ d_tests_interp_engine_substitution(
                         out,
                         sizeof(out),
                         &report);
-    ok      = (report.written == 0) &&
+    ok      = (report.written == 0)                      &&
               (report.pieces == 0);
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_empty_text",
@@ -238,8 +238,8 @@ d_tests_interp_engine_escapes(
                         sizeof(out),
                         &report);
     bool ok = (strcmp(out,
-                      "{name} is Ada") == 0) &&
-              (report.resolved == 1) &&
+                      "{name} is Ada") == 0)         &&
+              (report.resolved == 1)                 &&
               (report.missed == 0);
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_brace_escape",
@@ -265,7 +265,7 @@ d_tests_interp_engine_escapes(
                         sizeof(out),
                         &report);
     ok      = (strcmp(out,
-                      "Ada and Ada") == 0) &&
+                      "Ada and Ada") == 0)           &&
               (report.resolved == 2);
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_padded_key",
@@ -279,7 +279,7 @@ d_tests_interp_engine_escapes(
                               sizeof(out),
                               &report);
     ok      = (strcmp(out,
-                      "$name costs $5, Ada$") == 0) &&
+                      "$name costs $5, Ada$") == 0)  &&
               (report.resolved == 1);
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_sigil_escape",
@@ -293,7 +293,7 @@ d_tests_interp_engine_escapes(
                               sizeof(out),
                               &report);
     ok      = (strcmp(out,
-                      "hi $gone.") == 0) &&
+                      "hi $gone.") == 0)             &&
               (report.missed == 1);
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_sigil_miss",
@@ -401,7 +401,7 @@ d_tests_interp_engine_chain(
                         sizeof(out),
                         &report);
     ok      = (strcmp(out,
-                      "{x}") == 0) &&
+                      "{x}") == 0)                &&
               (report.missed == 1);
     result &= D_TEST_CHECK_MSG(_suite,
                                "chain_none",
@@ -410,10 +410,10 @@ d_tests_interp_engine_chain(
 
     ok      = (!d_interp_chain_init(NULL,
                                     frames,
-                                    2)) &&
+                                    2))           &&
               (!d_interp_chain_init(&chain,
                                     NULL,
-                                    1)) &&
+                                    1))           &&
               d_interp_chain_init(&chain,
                                   NULL,
                                   0);
@@ -429,7 +429,7 @@ d_tests_interp_engine_chain(
                                        NULL,
                                        1,
                                        &value,
-                                       &length)) &&
+                                       &length))  &&
               (!d_interp_chain_resolve(&chain,
                                        "x",
                                        1,
@@ -478,9 +478,9 @@ d_tests_interp_engine_sink(
                                      &chain,
                                      out,
                                      4,
-                                     &report)) &&
-                (report.written == 4) &&
-                (report.overflow == 7) &&
+                                     &report))  &&
+                (report.written == 4)           &&
+                (report.overflow == 7)          &&
                 (memcmp(out,
                         "Ada ",
                         4) == 0) );
@@ -494,10 +494,10 @@ d_tests_interp_engine_sink(
 
     ok      = d_interp_sink_init(&sink,
                                  NULL,
-                                 0) &&
+                                 0)       &&
               (!d_interp_sink_init(&sink,
                                    NULL,
-                                   4)) &&
+                                   4))    &&
               (!d_interp_sink_init(NULL,
                                    out,
                                    4));
@@ -511,17 +511,17 @@ d_tests_interp_engine_sink(
                              2);
     ok      = d_interp_sink_append(&sink,
                                    "ab",
-                                   0) &&
+                                   0)     &&
               d_interp_sink_append(&sink,
                                    "ab",
-                                   2) &&
+                                   2)     &&
               (!d_interp_sink_append(&sink,
                                      "c",
-                                     1)) &&
+                                     1))  &&
               (!d_interp_sink_append(&sink,
                                      NULL,
-                                     1)) &&
-              (sink.written == 2) &&
+                                     1))  &&
+              (sink.written == 2)         &&
               (sink.overflow == 1);
     result &= D_TEST_CHECK_MSG(_suite,
                                "sink_append_edges",
@@ -604,7 +604,7 @@ d_tests_interp_engine_own_scanners(
                         &report);
     out[sink.written] = '\0';
     ok      = (strcmp(out,
-                      "[[gone]]") == 0) &&
+                      "[[gone]]") == 0)  &&
               (report.missed == 1);
     result &= D_TEST_CHECK_MSG(_suite,
                                "own_scanner_raw",
@@ -625,7 +625,7 @@ d_tests_interp_engine_own_scanners(
                         &report);
     out[sink.written] = '\0';
     ok      = (strcmp(out,
-                      "gone") == 0) &&
+                      "gone") == 0)      &&
               (report.missed == 1);
     result &= D_TEST_CHECK_MSG(_suite,
                                "own_scanner_no_raw",
@@ -666,8 +666,8 @@ d_tests_interp_engine_unusable(
     bool ok = (!d_interpolate(NULL,
                               NULL,
                               &sink,
-                              &report)) &&
-              (report.pieces == 0) &&
+                              &report))  &&
+              (report.pieces == 0)       &&
               (report.written == 0);
     result &= D_TEST_CHECK_MSG(_suite,
                                "unusable_no_scanner",

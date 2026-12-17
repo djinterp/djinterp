@@ -293,8 +293,8 @@ NS_INTERNAL
         std::size_t _v = 0;
         std::size_t _i = 0;
 
-        while ( (_i < _s.size()) &&
-                (_s[_i] >= '0')  &&
+        while ( (_i < _s.size())  &&
+                (_s[_i] >= '0')   &&
                 (_s[_i] <= '9') )
         {
             _v = (_v * std::size_t(10)) +

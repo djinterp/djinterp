@@ -129,8 +129,8 @@ struct DRgb : dj_color_rgb
         const DRgb& _rhs
     )
     {
-        return ( (_lhs.r == _rhs.r) &&
-                 (_lhs.g == _rhs.g) &&
+        return ( (_lhs.r == _rhs.r)  &&
+                 (_lhs.g == _rhs.g)  &&
                  (_lhs.b == _rhs.b) );
     }
 
@@ -261,9 +261,9 @@ struct DRgba : dj_color_rgba
         const DRgba& _rhs
     )
     {
-        return ( (_lhs.r == _rhs.r) &&
-                 (_lhs.g == _rhs.g) &&
-                 (_lhs.b == _rhs.b) &&
+        return ( (_lhs.r == _rhs.r)  &&
+                 (_lhs.g == _rhs.g)  &&
+                 (_lhs.b == _rhs.b)  &&
                  (_lhs.a == _rhs.a) );
     }
 

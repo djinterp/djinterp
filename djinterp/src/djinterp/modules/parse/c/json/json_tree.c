@@ -294,8 +294,8 @@ d_internal_json_tree_names_equal(
     uint32_t                         _size
 )
 {
-    return ( (_member->name != D_PARSE_JSON_NO_TEXT) &&
-             (_member->name_size == _size)           &&
+    return ( (_member->name != D_PARSE_JSON_NO_TEXT)  &&
+             (_member->name_size == _size)            &&
              (memcmp(_tree->text + _member->name,
                      _name,
                      _size) == 0) );
@@ -747,9 +747,9 @@ d_parse_json_tree_add(
 )
 {
     // refuse missing arguments, and a tree that has already failed
-    if ( (_tree == NULL)   ||
-         (_reader == NULL) ||
-         (_event == NULL)  ||
+    if ( (_tree == NULL)    ||
+         (_reader == NULL)  ||
+         (_event == NULL)   ||
          ((_tree->flags & D_PARSE_JSON_TREE_FAILED) != 0u) )
     {
         return false;
@@ -881,8 +881,8 @@ d_parse_json_tree_member(
                                _object);
 
     // only an object has members, and only a name with its bytes is looked for
-    if ( (object == NULL)                               ||
-         (object->kind != (uint8_t)D_PARSE_JSON_OBJECT) ||
+    if ( (object == NULL)                                ||
+         (object->kind != (uint8_t)D_PARSE_JSON_OBJECT)  ||
          ( (_name == NULL) &&
            (_size > 0u) ) )
     {
@@ -924,8 +924,8 @@ d_parse_json_tree_element(
                                _array);
 
     // only an array has elements, and only up to its count
-    if ( (array == NULL)                              ||
-         (array->kind != (uint8_t)D_PARSE_JSON_ARRAY) ||
+    if ( (array == NULL)                               ||
+         (array->kind != (uint8_t)D_PARSE_JSON_ARRAY)  ||
          (_place >= array->count) )
     {
         return D_PARSE_JSON_NO_NODE;

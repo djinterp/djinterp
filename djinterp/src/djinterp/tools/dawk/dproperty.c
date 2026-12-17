@@ -279,9 +279,9 @@ d_internal_guard_name(
 
         // letters and digits in capitals; any run of others one underscore
         if ( ( (c >= 'A') &&
-               (c <= 'Z') ) ||
+               (c <= 'Z') )  ||
              ( (c >= 'a') &&
-               (c <= 'z') ) ||
+               (c <= 'z') )  ||
              ( (c >= '0') &&
                (c <= '9') ) )
         {
@@ -404,8 +404,8 @@ d_internal_format_matches_at(
         const char want = _pattern[which];
 
         // Y, M and D stand for digits; the rest for themselves
-        if ( (want == 'Y') ||
-             (want == 'M') ||
+        if ( (want == 'Y')  ||
+             (want == 'M')  ||
              (want == 'D') )
         {
             if ( (c < '0') ||
@@ -539,8 +539,8 @@ d_property_derive(
                                                               _node_index,
                                                               "top");
 
-        if ( (!top)                     ||
-             (top[0] == '\0')           ||
+        if ( (!top)            ||
+             (top[0] == '\0')  ||
              (strlen(top) >= _out_size) )
         {
             return false;
@@ -686,8 +686,8 @@ d_property_derive(
                                           history[at].attribute);
 
         // a tree with no history has none
-        if ( (!date)                     ||
-             (date[0] == '\0')           ||
+        if ( (!date)            ||
+             (date[0] == '\0')  ||
              (strlen(date) >= _out_size) )
         {
             return false;
@@ -856,8 +856,8 @@ d_property_evaluate(
                            _declaration->first_value);
 
         // display: table is laid out, not compared
-        if ( (value)                         &&
-             (value->text != D_DSS_NO_INDEX) &&
+        if ( (value)                          &&
+             (value->text != D_DSS_NO_INDEX)  &&
              (strcmp(d_dss_text(_sheet,
                                 value->text),
                      "table") == 0) )
@@ -869,8 +869,8 @@ d_property_evaluate(
         }
 
         // `display: none` holds exactly when the node is not there
-        if ( (value)                         &&
-             (value->text != D_DSS_NO_INDEX) &&
+        if ( (value)                          &&
+             (value->text != D_DSS_NO_INDEX)  &&
              (strcmp(d_dss_text(_sheet,
                                 value->text),
                      "none") == 0) )
@@ -1071,8 +1071,8 @@ d_property_repair(
                           ? (node->start_column - 1u)
                           : 0u;
 
-        if ( (run == 0)   ||
-             (run > want) ||
+        if ( (run == 0)    ||
+             (run > want)  ||
              (head == 0) )
         {
             return false;
@@ -1130,8 +1130,8 @@ d_property_repair(
                                  ? (node->start_column - 1u)
                                  : 0u;
 
-        if ( (run == 0)                   ||
-             ((head + run) > line_length) ||
+        if ( (run == 0)                    ||
+             ((head + run) > line_length)  ||
              (want == 0) )
         {
             return false;

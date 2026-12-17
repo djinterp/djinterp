@@ -653,11 +653,11 @@ struct DCharPredicateIsWhitespace
         char _c
     ) D_NOEXCEPT
     {
-        return ( (_c == ' ')  ||
-                 (_c == '\t') ||
-                 (_c == '\n') ||
-                 (_c == '\r') ||
-                 (_c == '\v') ||
+        return ( (_c == ' ')   ||
+                 (_c == '\t')  ||
+                 (_c == '\n')  ||
+                 (_c == '\r')  ||
+                 (_c == '\v')  ||
                  (_c == '\f') );
     }
 };

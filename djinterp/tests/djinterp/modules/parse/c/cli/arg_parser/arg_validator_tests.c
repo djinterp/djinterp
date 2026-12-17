@@ -830,8 +830,8 @@ d_tests_arg_validator_list(
 
     // each letter of the description
     for (const char* letter = _validator->description;
-         ( (status == D_ARG_OK) &&
-           (letter != NULL)     &&
+         ( (status == D_ARG_OK)  &&
+           (letter != NULL)      &&
            (*letter != '\0') );
          ++letter)
     {
@@ -1002,16 +1002,16 @@ d_tests_arg_validator_validation(void)
     d_arg_validation_init(&validation,
                           d_pack_text_from_cstr(text));
 
-    const bool fresh    = ( (d_arg_validation_passed(&validation))        &&
-                            (validation.value.data == text)               &&
-                            (validation.option == NULL)                   &&
+    const bool fresh    = ( (d_arg_validation_passed(&validation))  &&
+                            (validation.value.data == text)         &&
+                            (validation.option == NULL)             &&
                             (validation.integer_rule ==
                              (int)D_INTERNAL_ARG_PARSER_INTEGER_RULE) );
     const bool replaced = ( (d_arg_validation_replace(
                                  &validation,
                                  d_pack_text_from_cstr("changed"))
-                             == D_ARG_OK)                                 &&
-                            (validation.value.data != text)               &&
+                             == D_ARG_OK)                    &&
+                            (validation.value.data != text)  &&
                             (strcmp(validation.value.data,
                                     "changed") == 0) );
     const bool kept     = ( (d_arg_validation_reject(&validation,
@@ -1019,21 +1019,21 @@ d_tests_arg_validator_validation(void)
                             (d_arg_validation_passed(&validation)) );
     const bool rejected = ( (d_arg_validation_rejectf(&validation,
                                                       "bad %d",
-                                                      7) == D_ARG_OK)     &&
-                            (!d_arg_validation_passed(&validation))       &&
+                                                      7) == D_ARG_OK)  &&
+                            (!d_arg_validation_passed(&validation))    &&
                             (strcmp(validation.message.data,
                                     "bad 7") == 0) );
 
     d_arg_validation_release(&validation);
     d_arg_validation_release(NULL);
 
-    return ( (fresh)                                                       &&
-             (replaced)                                                    &&
-             (kept)                                                        &&
-             (rejected)                                                    &&
-             (!d_arg_validation_passed(NULL))                              &&
+    return ( (fresh)                                                     &&
+             (replaced)                                                  &&
+             (kept)                                                      &&
+             (rejected)                                                  &&
+             (!d_arg_validation_passed(NULL))                            &&
              (d_arg_validation_reject(NULL,
-                                      "x") == D_ARG_ERROR_BAD_ARGUMENT)    &&
+                                      "x") == D_ARG_ERROR_BAD_ARGUMENT)  &&
              (d_arg_validation_replace(NULL,
                                        d_pack_text_from_cstr("x"))
               == D_ARG_ERROR_BAD_ARGUMENT) );
@@ -1080,8 +1080,8 @@ d_tests_arg_validator_defaults(void)
     d_arg_validator_init(NULL);
     d_arg_validator_release(NULL);
 
-    return ( (made)                                       &&
-             (used)                                       &&
+    return ( (made)  &&
+             (used)  &&
              (validator.flags == (D_ARG_VALIDATOR_ACTIVE |
                                   D_ARG_VALIDATOR_MODIFYING)) );
 }
@@ -1105,9 +1105,9 @@ d_tests_arg_validator_copy(void)
                                    "bounded");
 
     struct dj_arg_validator copy  = d_arg_validator_copy(&source);
-    const bool              named = ( (copy.status == D_ARG_OK)  &&
-                                      (copy.name != NULL)        &&
-                                      (copy.name != source.name) &&
+    const bool              named = ( (copy.status == D_ARG_OK)   &&
+                                      (copy.name != NULL)         &&
+                                      (copy.name != source.name)  &&
                                       (strcmp(copy.name,
                                               "bounded") == 0) );
 
@@ -1142,8 +1142,8 @@ d_tests_arg_validator_copy(void)
     d_arg_validator_release(&unsupported);
     d_arg_validator_release(&owner);
 
-    return ( (named)    &&
-             (outlives) &&
+    return ( (named)     &&
+             (outlives)  &&
              (refused) );
 }
 
@@ -1165,8 +1165,8 @@ d_tests_arg_validator_settings(void)
     char                    name[8]   = "first";
 
     const bool set = ( (d_arg_validator_set_name(&validator,
-                                                 name) == D_ARG_OK)     &&
-                       (validator.name != name)                         &&
+                                                 name) == D_ARG_OK)  &&
+                       (validator.name != name)                      &&
                        (d_arg_validator_set_description(&validator,
                                                         "FIVE")
                         == D_ARG_OK) );
@@ -1178,9 +1178,9 @@ d_tests_arg_validator_settings(void)
     d_arg_validator_set_active(&validator,
                                false);
 
-    const bool flags   = ( (validator.application_index == 2)  &&
+    const bool flags   = ( (validator.application_index == 2)   &&
                            ((validator.flags &
-                             D_ARG_VALIDATOR_MODIFYING) == 0u) &&
+                             D_ARG_VALIDATOR_MODIFYING) == 0u)  &&
                            ((validator.flags &
                              D_ARG_VALIDATOR_ACTIVE) == 0u) );
     const bool passive = d_tests_arg_holds("inactive",
@@ -1197,9 +1197,9 @@ d_tests_arg_validator_settings(void)
     d_arg_validator_set_application_index(NULL,
                                           0);
 
-    return ( (set)                                                    &&
-             (flags)                                                  &&
-             (passive)                                                &&
+    return ( (set)      &&
+             (flags)    &&
+             (passive)  &&
              (d_arg_validator_set_name(NULL,
                                        "x") == D_ARG_ERROR_BAD_ARGUMENT) );
 }
@@ -1231,25 +1231,25 @@ d_tests_arg_validator_choices(void)
 
     return ( (d_tests_arg_validator_listed(
                   d_tests_arg_validator_lister("ab"),
-                  "a|b|"))                                              &&
+                  "a|b|"))                       &&
              (d_tests_arg_validator_listed(
                   d_arg_validator_or(d_tests_arg_validator_lister("ab"),
                                      d_tests_arg_validator_lister("c")),
-                  "a|b|c|"))                                            &&
+                  "a|b|c|"))                     &&
              (d_tests_arg_validator_listed(
                   d_arg_validator_and(d_tests_arg_validator_int_range(0,
                                                                       9),
                                       d_tests_arg_validator_lister("d")),
-                  "d|"))                                                &&
+                  "d|"))                         &&
              (d_tests_arg_validator_listed(
                   d_arg_validator_not(d_tests_arg_validator_lister("e")),
-                  ""))                                                  &&
+                  ""))                           &&
              (d_tests_arg_validator_listed(inactive,
-                                           ""))                         &&
+                                           ""))  &&
              (d_tests_arg_validator_listed(
                   d_tests_arg_validator_int_range(0,
                                                   9),
-                  ""))                                                  &&
+                  ""))                           &&
              (stopped == D_ARG_ERROR_HORRIBLE) );
 }
 
@@ -1273,22 +1273,22 @@ d_tests_arg_validator_value_kinds(void)
 
     return ( (d_tests_arg_kind_of(
                   d_tests_arg_validator_int_range(0,
-                                                  9)) == number)        &&
+                                                  9)) == number)         &&
              (d_tests_arg_kind_of(
                   d_tests_arg_validator_kinded(
-                      D_ARG_VALIDATOR_DIRECTORY)) == directory)         &&
+                      D_ARG_VALIDATOR_DIRECTORY)) == directory)          &&
              (d_tests_arg_kind_of(
                   d_arg_validator_and(
                       d_tests_arg_validator_kinded(path),
-                      d_tests_arg_validator_kinded(number))) == number) &&
+                      d_tests_arg_validator_kinded(number))) == number)  &&
              (d_tests_arg_kind_of(
                   d_arg_validator_or(
                       d_tests_arg_validator_kinded(path),
-                      d_tests_arg_validator_kinded(number))) == path)   &&
+                      d_tests_arg_validator_kinded(number))) == path)    &&
              (d_tests_arg_kind_of(
                   d_arg_validator_or(d_tests_arg_validator_kinded(directory),
                                      d_tests_arg_validator_kinded(directory)))
-              == directory)                                             &&
+              == directory)                                              &&
              (d_tests_arg_kind_of(
                   d_arg_validator_or(
                       d_tests_arg_validator_kinded(directory),
@@ -1575,7 +1575,7 @@ d_tests_arg_validator_custom(void)
                   2u,
                   "desc <UPPER>\n"
                   "[abc] -> pass <ABC>\n"
-                  "[] -> fail <nothing to raise>\n"))              &&
+                  "[] -> fail <nothing to raise>\n"))  &&
              (d_tests_arg_holds(
                   "checked",
                   checked,
@@ -1583,7 +1583,7 @@ d_tests_arg_validator_custom(void)
                   2u,
                   "desc <UPPER>\n"
                   "[abc] -> pass <abc>\n"
-                  "[] -> fail <nothing to raise>\n"))              &&
+                  "[] -> fail <nothing to raise>\n"))  &&
              (d_tests_arg_holds("pass-through",
                                 d_arg_validator_custom(NULL,
                                                        NULL,
@@ -1627,8 +1627,8 @@ d_tests_arg_validator_owned_context(void)
                                 d_tests_arg_validator_release_context);
 
     struct dj_arg_validator copy   = d_arg_validator_copy(&original);
-    const bool              copied = ( (copy.status == D_ARG_OK)    &&
-                                       (copy.data != original.data) &&
+    const bool              copied = ( (copy.status == D_ARG_OK)     &&
+                                       (copy.data != original.data)  &&
                                        (counts.copies == 1) );
 
     d_arg_validator_release(&original);

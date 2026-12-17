@@ -287,11 +287,11 @@ d_tests_registry_at(
                             (void**)&found);
         result &= D_TEST_CHECK_MSG(_suite,
                                    "at_valid",
-                                   ( (found != NULL) &&
+                                   ( (found != NULL)       &&
                                      (d_strcmp_n(found->key,
                                                  strlen(found->key),
                                                  "alpha",
-                                                 5) == 0) &&
+                                                 5) == 0)  &&
                                      (found->value == 10) ),
                                    "Index 0 should be 'alpha' with value 10");
 
@@ -300,11 +300,11 @@ d_tests_registry_at(
                             (void**)&found);
         result &= D_TEST_CHECK_MSG(_suite,
                                    "at_valid_1",
-                                   ( (found != NULL) &&
+                                   ( (found != NULL)       &&
                                      (d_strcmp_n(found->key,
                                                  strlen(found->key),
                                                  "beta",
-                                                 4) == 0) &&
+                                                 4) == 0)  &&
                                      (found->value == 20) ),
                                    "Index 1 should be 'beta' with value 20");
 

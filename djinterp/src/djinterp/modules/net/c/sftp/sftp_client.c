@@ -440,9 +440,9 @@ d_internal_client_path_attributes(
     const bool built = ( (d_internal_client_begin(_client,
                                                   _type,
                                                   _out_id,
-                                                  &mark))       &&
+                                                  &mark))  &&
                          (d_ssh_write_cstring(&_client->writer,
-                                              _path))                &&
+                                              _path))      &&
                          (d_sftp_write_attributes(&_client->writer,
                                                   _attributes)) );
 
@@ -481,10 +481,10 @@ d_internal_client_handle_request(
     const bool built = ( (d_internal_client_begin(_client,
                                                   _type,
                                                   _out_id,
-                                                  &mark))         &&
+                                                  &mark))       &&
                          ( (!_extension) ||
                            (d_ssh_write_cstring(&_client->writer,
-                                                _extension)) )         &&
+                                                _extension)) )  &&
                          (d_ssh_write_string(&_client->writer,
                                              _handle->bytes,
                                              _handle->length)) );
@@ -511,12 +511,12 @@ d_sftp_internal_client_read_request(
     const bool built = ( (d_internal_client_begin(_client,
                                                   D_SFTP_FXP_READ,
                                                   _out_id,
-                                                  &mark))      &&
+                                                  &mark))       &&
                          (d_ssh_write_string(&_client->writer,
                                              _handle->bytes,
-                                             _handle->length))      &&
+                                             _handle->length))  &&
                          (d_ssh_write_uint64(&_client->writer,
-                                             _offset))              &&
+                                             _offset))          &&
                          (d_ssh_write_uint32(&_client->writer,
                                              _length)) );
 
@@ -542,12 +542,12 @@ d_sftp_internal_client_write_request(
     const bool built = ( (d_internal_client_begin(_client,
                                                   D_SFTP_FXP_WRITE,
                                                   _out_id,
-                                                  &mark))      &&
+                                                  &mark))       &&
                          (d_ssh_write_string(&_client->writer,
                                              _handle->bytes,
-                                             _handle->length))      &&
+                                             _handle->length))  &&
                          (d_ssh_write_uint64(&_client->writer,
-                                             _offset))              &&
+                                             _offset))          &&
                          (d_ssh_write_string(&_client->writer,
                                              _data.data,
                                              _data.size)) );
@@ -664,10 +664,10 @@ d_internal_client_single_name(
     // exactly one entry, and nothing after it
     if ( (error == D_SFTP_OK) &&
          ( (!d_ssh_read_uint32(&packet.body,
-                               &count))                      ||
-           (count != 1u)                                     ||
+                               &count))            ||
+           (count != 1u)                           ||
            (d_sftp_read_name(&packet.body,
-                             &name) != D_SFTP_OK)            ||
+                             &name) != D_SFTP_OK)  ||
            (!d_ssh_reader_done(&packet.body)) ) )
     {
         error = D_SFTP_ERROR_PROTOCOL;
@@ -711,8 +711,8 @@ d_sftp_internal_client_ready(
 )
 {
     // parameter validation
-    if ( (!_client) ||
-         (!_first)  ||
+    if ( (!_client)  ||
+         (!_first)   ||
          (!_second) )
     {
         return D_SFTP_ERROR_INVALID_ARGUMENT;
@@ -1309,8 +1309,8 @@ d_sftp_client_rename(
                                                             _to);
 
     // replacing needs the extension; version 3's RENAME refuses to
-    if ( (error == D_SFTP_OK) &&
-         (_replace)           &&
+    if ( (error == D_SFTP_OK)  &&
+         (_replace)            &&
          ((_client->extensions & D_SFTP_EXT_POSIX_RENAME) == 0u) )
     {
         error = D_SFTP_ERROR_UNSUPPORTED;
@@ -1327,9 +1327,9 @@ d_sftp_client_rename(
                                        &mark))                       &&
               ( (!_replace) ||
                 (d_ssh_write_cstring(&_client->writer,
-                                     "posix-rename@openssh.com")) )       &&
+                                     "posix-rename@openssh.com")) )  &&
               (d_ssh_write_cstring(&_client->writer,
-                                   _from))                                &&
+                                   _from))                           &&
               (d_ssh_write_cstring(&_client->writer,
                                    _to)) );
 
@@ -1405,9 +1405,9 @@ d_sftp_client_symlink(
         const bool built = ( (d_internal_client_begin(_client,
                                                       D_SFTP_FXP_SYMLINK,
                                                       &id,
-                                                      &mark))   &&
+                                                      &mark))  &&
                              (d_ssh_write_cstring(&_client->writer,
-                                                  _target))          &&
+                                                  _target))    &&
                              (d_ssh_write_cstring(&_client->writer,
                                                   _link)) );
 
@@ -1674,11 +1674,11 @@ d_sftp_client_open_file(
         const bool built = ( (d_internal_client_begin(_client,
                                                       D_SFTP_FXP_OPEN,
                                                       &id,
-                                                      &mark))       &&
+                                                      &mark))  &&
                              (d_ssh_write_cstring(&_client->writer,
-                                                  _path))                &&
+                                                  _path))      &&
                              (d_ssh_write_uint32(&_client->writer,
-                                                 _flags))                &&
+                                                 _flags))      &&
                              (d_sftp_write_attributes(&_client->writer,
                                                       _attributes)) );
 

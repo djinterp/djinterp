@@ -78,8 +78,8 @@ namespace re_std
     template<typename Type>
     struct is_fundamental
         : integral_constant<bool,
-            ( is_arithmetic<Type>::value ||
-              is_void<Type>::value       ||
+            ( is_arithmetic<Type>::value  ||
+              is_void<Type>::value        ||
               is_same<typename remove_cv<Type>::type,
                       std::nullptr_t>::value )>
     {};

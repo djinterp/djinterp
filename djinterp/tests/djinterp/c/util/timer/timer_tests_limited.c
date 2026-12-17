@@ -157,8 +157,8 @@ d_tests_timer_limited_base_##SFX(void)                                        \
     D_TEST_REQUIRE(d_timer_##SFX##_limited_limit(&timer) == 10u);             \
                                                                               \
     ref = d_timer_##SFX##_limited_ref(&timer);                                \
-    D_TEST_REQUIRE( (ref.ops == &dj_timer_plain_ops) &&                        \
-                    (ref.timer == &timer.base)      &&                        \
+    D_TEST_REQUIRE( (ref.ops == &dj_timer_plain_ops)  &&                       \
+                    (ref.timer == &timer.base)        &&                      \
                     (ref.type == (unsigned char)TYPE) );                      \
                                                                               \
     return true;                                                              \

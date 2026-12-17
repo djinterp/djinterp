@@ -129,9 +129,9 @@ d_internal_is_space(
     char _byte
 )
 {
-    return ( (_byte == ' ')  ||
-             (_byte == '\t') ||
-             (_byte == '\r') ||
+    return ( (_byte == ' ')   ||
+             (_byte == '\t')  ||
+             (_byte == '\r')  ||
              (_byte == '\n') );
 }
 
@@ -255,8 +255,8 @@ d_internal_new(
     }
 
     // a list that is not there is memory run out
-    if ( (!doc->handles) ||
-         (!doc->places) ||
+    if ( (!doc->handles)  ||
+         (!doc->places)   ||
          (!d_internal_give_handles(doc,
                                    doc->handles,
                                    0u,
@@ -475,8 +475,8 @@ d_msvs_doc_element(
 )
 {
     // a handle never given names nothing
-    if ( (!_doc) ||
-         (_handle == 0u) ||
+    if ( (!_doc)          ||
+         (_handle == 0u)  ||
          (_handle >= _doc->place_count) )
     {
         return D_MSVS_NONE;
@@ -664,8 +664,8 @@ d_msvs_doc_splice(
     }
 
     // the change must lie within the file
-    if ( (_start > _end)       ||
-         (_end > _doc->length) ||
+    if ( (_start > _end)        ||
+         (_end > _doc->length)  ||
          ( (!_text)       &&
            (_length > 0u) ) )
     {
@@ -818,8 +818,8 @@ d_internal_find_attribute(
         const size_t name_start = at;
 
         // its name, up to `=` or space
-        while ( (at < end) &&
-                (text[at] != '=') &&
+        while ( (at < end)         &&
+                (text[at] != '=')  &&
                 (!d_internal_is_space(text[at])) )
         {
             at++;
@@ -828,8 +828,8 @@ d_internal_find_attribute(
         const size_t name_length = at - name_start;
 
         // past `=` and any space, to the quote
-        while ( (at < end) &&
-                (text[at] != '"') &&
+        while ( (at < end)         &&
+                (text[at] != '"')  &&
                 (text[at] != '\'') )
         {
             at++;
@@ -945,9 +945,9 @@ d_internal_local_name(
     const char* _name
 )
 {
-    return ( (_name) &&
+    return ( (_name)                          &&
              (d_msvs_is_name(_name,
-                             strlen(_name))) &&
+                             strlen(_name)))  &&
              (strchr(_name,
                      ':') == NULL) );
 }
@@ -965,8 +965,8 @@ d_msvs_doc_set_attribute(
 )
 {
     // parameter validation first
-    if ( (!_doc) ||
-         (!_name) ||
+    if ( (!_doc)   ||
+         (!_name)  ||
          (!_value) )
     {
         return false;
@@ -1899,8 +1899,8 @@ d_msvs_doc_remove(
     }
 
     // alone on its line, the line goes with it
-    if ( (indent) &&
-         (after < _doc->length) &&
+    if ( (indent)                &&
+         (after < _doc->length)  &&
          (_doc->text[after] == '\n') )
     {
         start = element->start - length;
@@ -1993,8 +1993,8 @@ d_msvs_doc_save(
     size_t      held  = 0;
     char* const there = d_text_read(target,
                                     &held);
-    const bool  same  = ( (there)                &&
-                          (held == _doc->length) &&
+    const bool  same  = ( (there)                 &&
+                          (held == _doc->length)  &&
                           (memcmp(there,
                                   _doc->text,
                                   held) == 0) );

@@ -907,8 +907,8 @@ public:
     {
         const node_type* n;
 
-        if ( (_ancestor == nullptr) ||
-             (_descendant == nullptr) ||
+        if ( (_ancestor == nullptr)    ||
+             (_descendant == nullptr)  ||
              (_ancestor == _descendant) )
         {
             return false;
@@ -1364,8 +1364,8 @@ public:
     {
         const node_type* p;
 
-        if ( (_node       == nullptr) ||
-                (_new_parent == nullptr) ||
+        if ( (_node       == nullptr)     ||
+                (_new_parent == nullptr)  ||
                 (_node       == _new_parent) )
         {
             return false;

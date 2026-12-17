@@ -163,14 +163,14 @@ namespace
         const m::expr_shape by_default;
         const m::expr_shape two_by_three(2, 3);
 
-        D_TESTS_EXPECT( (by_default.rows == 0) &&
-                        (by_default.columns == 0) &&
-                        (two_by_three.rows == 2) &&
+        D_TESTS_EXPECT( (by_default.rows == 0)     &&
+                        (by_default.columns == 0)  &&
+                        (two_by_three.rows == 2)   &&
                         (two_by_three.columns == 3),
                         "a shape: 0 by 0 by default, or its two numbers");
-        D_TESTS_EXPECT( (two_by_three == m::expr_shape(2, 3)) &&
-                        (two_by_three != m::expr_shape(3, 2)) &&
-                        (two_by_three != m::expr_shape(2, 2)) &&
+        D_TESTS_EXPECT( (two_by_three == m::expr_shape(2, 3))  &&
+                        (two_by_three != m::expr_shape(3, 2))  &&
+                        (two_by_three != m::expr_shape(2, 2))  &&
                         (!(two_by_three != m::expr_shape(2, 3))),
                         "shapes equal when both numbers are");
 
@@ -187,36 +187,36 @@ namespace
                                                        1,
                                                        { 1, 2, 3 }));
 
-        D_TESTS_EXPECT( (m::expr_is_matrix(a)) &&
-                        (a.kind() == D_MATH_VALUE_BOXED) &&
-                        (a.c_value().type == kind) &&
-                        (std::strcmp(kind->name, "matrix") == 0) &&
-                        (std::strcmp(a.kind_name(), "matrix") == 0) &&
-                        (kind->rank == 1000) &&
-                        (m::expr_matrix_rank == 1000) &&
-                        (a.rank() == 1000) &&
-                        (kind->traits == 0u) &&
-                        (!a.is_number()) &&
+        D_TESTS_EXPECT( (m::expr_is_matrix(a))                       &&
+                        (a.kind() == D_MATH_VALUE_BOXED)             &&
+                        (a.c_value().type == kind)                   &&
+                        (std::strcmp(kind->name, "matrix") == 0)     &&
+                        (std::strcmp(a.kind_name(), "matrix") == 0)  &&
+                        (kind->rank == 1000)                         &&
+                        (m::expr_matrix_rank == 1000)                &&
+                        (a.rank() == 1000)                           &&
+                        (kind->traits == 0u)                         &&
+                        (!a.is_number())                             &&
                         (!a.is_exact()),
                         "a matrix: a boxed value of the kind matrix, of rank "
                         "1000, no number");
-        D_TESTS_EXPECT( (d_tests_shape(a) == m::expr_shape(2, 2)) &&
-                        (d_tests_shape(row) == m::expr_shape(1, 3)) &&
+        D_TESTS_EXPECT( (d_tests_shape(a) == m::expr_shape(2, 2))    &&
+                        (d_tests_shape(row) == m::expr_shape(1, 3))  &&
                         (d_tests_shape(col) == m::expr_shape(3, 1)),
                         "its shape: a vector one row");
-        D_TESTS_EXPECT( (d_tests_holds_value(m::expr_element(a, 0, 0), 1)) &&
-                        (d_tests_holds_value(m::expr_element(a, 0, 1), 2)) &&
-                        (d_tests_holds_value(m::expr_element(a, 1, 0), 3)) &&
-                        (d_tests_holds_value(m::expr_element(a, 1, 1), 4)) &&
-                        (d_tests_holds_value(m::expr_element(col, 2, 0), 3)) &&
+        D_TESTS_EXPECT( (d_tests_holds_value(m::expr_element(a, 0, 0), 1))    &&
+                        (d_tests_holds_value(m::expr_element(a, 0, 1), 2))    &&
+                        (d_tests_holds_value(m::expr_element(a, 1, 0), 3))    &&
+                        (d_tests_holds_value(m::expr_element(a, 1, 1), 4))    &&
+                        (d_tests_holds_value(m::expr_element(col, 2, 0), 3))  &&
                         (d_tests_stored_as(
                              a,
                              m::internal::expr_matrix_storage::values)),
                         "its elements, row by row, exact: held as values");
-        D_TESTS_EXPECT( (!m::expr_is_matrix(one)) &&
-                        (!m::expr_is_matrix(m::value(2.5))) &&
-                        (!m::expr_is_matrix(m::value())) &&
-                        (!m::expr_is_matrix(m::value(true))) &&
+        D_TESTS_EXPECT( (!m::expr_is_matrix(one))             &&
+                        (!m::expr_is_matrix(m::value(2.5)))   &&
+                        (!m::expr_is_matrix(m::value()))      &&
+                        (!m::expr_is_matrix(m::value(true)))  &&
                         (!m::expr_is_matrix(d_tests_wide_of("12345"))),
                         "no number, boolean or none is a matrix");
 
@@ -256,20 +256,20 @@ namespace
 
         D_TESTS_EXPECT( (d_tests_stored_as(
                              pure,
-                             m::internal::expr_matrix_storage::floats)) &&
+                             m::internal::expr_matrix_storage::floats))   &&
                         (d_tests_holds_value(m::expr_element(pure, 0, 1),
-                                             m::value(0.25f))) &&
+                                             m::value(0.25f)))            &&
                         (d_tests_stored_as(
                              doubles,
-                             m::internal::expr_matrix_storage::doubles)) &&
+                             m::internal::expr_matrix_storage::doubles))  &&
                         (d_tests_holds_value(m::expr_element(doubles, 0, 1),
-                                             m::value(0.5))) &&
+                                             m::value(0.5)))              &&
                         (d_tests_stored_as(
                              widest,
                              m::internal::expr_matrix_storage::
-                                 long_doubles)) &&
+                                 long_doubles))                           &&
                         (d_tests_holds_value(m::expr_element(widest, 0, 0),
-                                             m::value(0.5L))) &&
+                                             m::value(0.5L)))             &&
                         (d_tests_holds_value(m::expr_element(widest, 0, 2),
                                              m::value(third))),
                         "every element a float, a double or a long double: "
@@ -277,25 +277,25 @@ namespace
                         "exactly");
         D_TESTS_EXPECT( (d_tests_stored_as(
                              with_half,
-                             m::internal::expr_matrix_storage::values)) &&
+                             m::internal::expr_matrix_storage::values))  &&
                         (d_tests_holds_value(m::expr_element(with_half, 0, 0),
-                                             1)) &&
+                                             1))                         &&
                         (d_tests_holds_value(m::expr_element(with_half, 0, 1),
-                                             m::value(0.5))) &&
+                                             m::value(0.5)))             &&
                         (d_tests_holds_value(m::expr_element(with_half, 0, 2),
-                                             m::value::ratio(1, 3))) &&
+                                             m::value::ratio(1, 3)))     &&
                         (d_tests_stored_as(
                              floats,
-                             m::internal::expr_matrix_storage::values)) &&
+                             m::internal::expr_matrix_storage::values))  &&
                         (d_tests_holds_value(m::expr_element(floats, 0, 0),
-                                             m::value(0.5f))) &&
+                                             m::value(0.5f)))            &&
                         (d_tests_holds_value(m::expr_element(floats, 0, 1),
-                                             2)) &&
+                                             2))                         &&
                         (d_tests_stored_as(
                              real,
-                             m::internal::expr_matrix_storage::values)) &&
+                             m::internal::expr_matrix_storage::values))  &&
                         (d_tests_holds_value(m::expr_element(real, 0, 1),
-                                             d_tests_real_of(&third))) &&
+                                             d_tests_real_of(&third)))   &&
                         (d_tests_stored_as(
                              wide,
                              m::internal::expr_matrix_storage::values)),
@@ -317,16 +317,16 @@ namespace
         D_TESTS_EXPECT( (d_tests_holds_value(m::expr_vector({ 1,
                                                               pole,
                                                               domain }),
-                                             pole)) &&
+                                             pole))    &&
                         (d_tests_holds_value(m::expr_vector({ true,
                                                               pole }),
-                                             pole)) &&
+                                             pole))    &&
                         (d_tests_holds_value(m::expr_vector({ 1,
                                                               true }),
-                                             domain)) &&
+                                             domain))  &&
                         (d_tests_holds_value(m::expr_vector({ m::value(),
                                                               1 }),
-                                             domain)) &&
+                                             domain))  &&
                         (d_tests_holds_value(m::expr_vector({ a,
                                                               1 }),
                                              domain)),
@@ -337,28 +337,28 @@ namespace
                                          m::expr_no_offset,
                                          "expr_matrix: a matrix has a row "
                                          "and a column at least, or "
-                                         "neither, not 0 by 2") &&
+                                         "neither, not 0 by 2")          &&
                         d_tests_is_error(m::expr_matrix(1, 0, {}),
                                          m::expr_status::bad_shape,
                                          m::expr_no_offset,
                                          "expr_matrix: a matrix has a row "
                                          "and a column at least, or "
-                                         "neither, not 1 by 0") &&
+                                         "neither, not 1 by 0")          &&
                         d_tests_is_error(m::expr_matrix(0, 0, { 1 }),
                                          m::expr_status::bad_shape,
                                          m::expr_no_offset,
                                          "expr_matrix: 1 elements, not "
-                                         "those of a matrix of 0 by 0") &&
+                                         "those of a matrix of 0 by 0")  &&
                         d_tests_is_error(m::expr_matrix(2, 2, { 1, 2, 3 }),
                                          m::expr_status::bad_shape,
                                          m::expr_no_offset,
                                          "expr_matrix: 3 elements, not "
-                                         "those of a matrix of 2 by 2") &&
+                                         "those of a matrix of 2 by 2")  &&
                         d_tests_is_error(m::expr_matrix(2, 1, { 1, 2, 3 }),
                                          m::expr_status::bad_shape,
                                          m::expr_no_offset,
                                          "expr_matrix: 3 elements, not "
-                                         "those of a matrix of 2 by 1") &&
+                                         "those of a matrix of 2 by 1")  &&
                         d_tests_is_error(m::expr_matrix(1, 2, { 1, 2, 3 }),
                                          m::expr_status::bad_shape,
                                          m::expr_no_offset,
@@ -370,18 +370,18 @@ namespace
                                          m::expr_status::bad_shape,
                                          m::expr_no_offset,
                                          "expr_shape_of: the value is no "
-                                         "matrix") &&
+                                         "matrix")  &&
                         d_tests_is_error(m::expr_element(one, 0, 0),
                                          m::expr_status::bad_shape,
                                          m::expr_no_offset,
                                          "expr_element: the value is no "
-                                         "matrix") &&
+                                         "matrix")  &&
                         d_tests_is_error(m::expr_element(a, 2, 0),
                                          m::expr_status::bad_shape,
                                          m::expr_no_offset,
                                          "expr_element: no element at row "
                                          "2, column 0 of a matrix of 2 by "
-                                         "2") &&
+                                         "2")       &&
                         d_tests_is_error(m::expr_element(a, 0, 2),
                                          m::expr_status::bad_shape,
                                          m::expr_no_offset,
@@ -403,8 +403,8 @@ namespace
 
             m::value moved(std::move(copy));
 
-            held = ( (held) &&
-                     (d_tests_holders(a) == 3) &&
+            held = ( (held)                     &&
+                     (d_tests_holders(a) == 3)  &&
                      (copy.kind() == D_MATH_VALUE_NONE) );
         }
 
@@ -422,18 +422,18 @@ namespace
                                                   2,
                                                   { 1, 2, 3, 5 }));
 
-        D_TESTS_EXPECT( (a == d_tests_two_by_two()) &&
-                        (a == same) &&
-                        (!(a == other)) &&
-                        (!(a == row)) &&
-                        (!(a == one)) &&
-                        (!(one == a)) &&
+        D_TESTS_EXPECT( (a == d_tests_two_by_two())   &&
+                        (a == same)                   &&
+                        (!(a == other))               &&
+                        (!(a == row))                 &&
+                        (!(a == one))                 &&
+                        (!(one == a))                 &&
                         (kind->cmp(a.c_value(), one.c_value()) ==
-                             D_MATH_VALUE_UNORDERED) &&
+                             D_MATH_VALUE_UNORDERED)  &&
                         (kind->cmp(one.c_value(), a.c_value()) ==
-                             D_MATH_VALUE_UNORDERED) &&
+                             D_MATH_VALUE_UNORDERED)  &&
                         (kind->cmp(a.c_value(), other.c_value()) ==
-                             D_MATH_VALUE_UNORDERED) &&
+                             D_MATH_VALUE_UNORDERED)  &&
                         (kind->cmp(a.c_value(), same.c_value()) ==
                              D_MATH_VALUE_EQUAL),
                         "two matrices equal where of one shape and their "
@@ -444,41 +444,41 @@ namespace
         dj_math_value converted = d_math_value_none();
         int           direction = 5;
 
-        D_TESTS_EXPECT( (d_tests_same_values(abs(a), domain)) &&
-                        (d_tests_same_values(a + one, domain)) &&
-                        (d_tests_same_values(one - a, domain)) &&
-                        (d_tests_same_values(one / a, domain)) &&
-                        (d_tests_same_values(a / a, domain)) &&
-                        (d_tests_same_values(a - row, domain)) &&
-                        (d_tests_same_values(row * row, domain)) &&
-                        (!a.to(number)) &&
-                        (number == 7.0) &&
+        D_TESTS_EXPECT( (d_tests_same_values(abs(a), domain))     &&
+                        (d_tests_same_values(a + one, domain))    &&
+                        (d_tests_same_values(one - a, domain))    &&
+                        (d_tests_same_values(one / a, domain))    &&
+                        (d_tests_same_values(a / a, domain))      &&
+                        (d_tests_same_values(a - row, domain))    &&
+                        (d_tests_same_values(row * row, domain))  &&
+                        (!a.to(number))                           &&
+                        (number == 7.0)                           &&
                         (!kind->convert(&converted,
                                         &direction,
                                         a.c_value(),
-                                        D_MATH_VALUE_DOUBLE)) &&
-                        (converted.kind == D_MATH_VALUE_NONE) &&
+                                        D_MATH_VALUE_DOUBLE))     &&
+                        (converted.kind == D_MATH_VALUE_NONE)     &&
                         (direction == 5),
                         "what the kind's arithmetic does not take a "
                         "domain error (S246): |A|, a matrix and a number "
                         "added or subtracted, a matrix under a number or "
                         "under a matrix, shapes that do not fit; no matrix "
                         "converts to a number");
-        D_TESTS_EXPECT( (d_tests_kind_text(a, 64) == "[1, 2; 3, 4]") &&
-                        (d_tests_kind_text(row, 64) == "[1, 2, 3]") &&
-                        (d_tests_kind_text(col, 64) == "[1; 2; 3]") &&
+        D_TESTS_EXPECT( (d_tests_kind_text(a, 64) == "[1, 2; 3, 4]")   &&
+                        (d_tests_kind_text(row, 64) == "[1, 2, 3]")    &&
+                        (d_tests_kind_text(col, 64) == "[1; 2; 3]")    &&
                         (d_tests_kind_text(with_half, 64) ==
-                             "[1, 0.5, 1/3]") &&
-                        (d_tests_kind_text(floats, 64) == "[0.5, 2]") &&
+                             "[1, 0.5, 1/3]")                          &&
+                        (d_tests_kind_text(floats, 64) == "[0.5, 2]")  &&
                         (d_tests_kind_text(widest, 64).substr(0, 18) ==
-                             "[0.5, 0.25, 0.3333") &&
+                             "[0.5, 0.25, 0.3333")                     &&
                         (d_tests_kind_text(wide, 64) ==
                              "[123456789012345678901234567890, -1/2]"),
                         "its text: its rows, each element exact, by its "
                         "kind, or in max_digits10 digits, as it is held");
-        D_TESTS_EXPECT( (d_tests_kind_text(a, 4) == "[1,") &&
-                        (d_tests_kind_text(a, 1).empty()) &&
-                        (m::expr_is_matrix(a)) &&
+        D_TESTS_EXPECT( (d_tests_kind_text(a, 4) == "[1,")  &&
+                        (d_tests_kind_text(a, 1).empty())   &&
+                        (m::expr_is_matrix(a))              &&
                         (kind->text(D_NULLPTR, 0, a.c_value()) == 12),
                         "its text cut to the buffer, its length whole");
 
@@ -486,11 +486,11 @@ namespace
                                          m::expr_status::bad_shape,
                                          m::expr_no_offset,
                                          "expr_transpose: the value is no "
-                                         "matrix") &&
+                                         "matrix")                          &&
                         (d_tests_made(m::expr_transpose(a)) ==
                              d_tests_made(m::expr_matrix(2,
                                                          2,
-                                                         { 1, 3, 2, 4 }))) &&
+                                                         { 1, 3, 2, 4 })))  &&
                         (d_tests_made(m::expr_transpose(row)) == col),
                         "expr_transpose: a matrix's, its columns its rows; "
                         "of no matrix bad_shape");
@@ -503,9 +503,9 @@ namespace
                                                            { 1, 2, 2, 4 }));
 
         D_TESTS_EXPECT( d_tests_holds_value(m::expr_det(a),
-                                            m::value(-2)) &&
+                                            m::value(-2))  &&
                         d_tests_holds_value(m::expr_det(one),
-                                            one) &&
+                                            one)           &&
                         d_tests_is_error(m::expr_det(wide3),
                                          m::expr_status::bad_shape,
                                          m::expr_no_offset,
@@ -521,12 +521,12 @@ namespace
                                 { -2,
                                   1,
                                   m::value::ratio(3, 2),
-                                  m::value::ratio(-1, 2) }))) &&
+                                  m::value::ratio(-1, 2) })))              &&
                         d_tests_holds_value(m::expr_inv(m::value(4)),
-                                            m::value::ratio(1, 4)) &&
+                                            m::value::ratio(1, 4))         &&
                         d_tests_holds_value(m::expr_inv(flat),
                                             m::value(
-                                                D_MATH_VALUE_ERROR_POLE)) &&
+                                                D_MATH_VALUE_ERROR_POLE))  &&
                         d_tests_is_error(m::expr_inv(wide3),
                                          m::expr_status::bad_shape,
                                          m::expr_no_offset,
@@ -535,9 +535,9 @@ namespace
                         "expr_inv: exact; a number's reciprocal; of a "
                         "singular matrix a pole; of no square, bad_shape");
         D_TESTS_EXPECT( d_tests_holds_value(m::expr_trace(a),
-                                            m::value(5)) &&
+                                            m::value(5))  &&
                         d_tests_holds_value(m::expr_trace(one),
-                                            one) &&
+                                            one)          &&
                         d_tests_is_error(m::expr_trace(row),
                                          m::expr_status::bad_shape,
                                          m::expr_no_offset,
@@ -548,11 +548,11 @@ namespace
         D_TESTS_EXPECT( d_tests_holds_value(
                             m::expr_norm(d_tests_made(m::expr_vector(
                                 { 3, 4 }))),
-                            m::value(5)) &&
+                            m::value(5))                  &&
                         d_tests_holds_value(m::expr_norm(flat),
-                                            m::value(5)) &&
+                                            m::value(5))  &&
                         d_tests_holds_value(m::expr_norm(m::value(-2)),
-                                            m::value(2)) &&
+                                            m::value(2))  &&
                         d_tests_holds_value(m::expr_norm(wide3),
                                             m::internal::value_root_of(
                                                 m::value(91))),
@@ -564,9 +564,9 @@ namespace
                                 2,
                                 2,
                                 { 2, 1, 1, 2 }))),
-                            d_tests_made(m::expr_vector({ 1, 3 }))) &&
+                            d_tests_made(m::expr_vector({ 1, 3 })))  &&
                         d_tests_holds_value(m::expr_eig(one),
-                                            one) &&
+                                            one)                     &&
                         d_tests_is_error(m::expr_eig(col),
                                          m::expr_status::bad_shape,
                                          m::expr_no_offset,
@@ -576,16 +576,16 @@ namespace
                         "number's itself; of no square, bad_shape");
         D_TESTS_EXPECT( d_tests_holds_value(m::expr_dot(row,
                                                         col),
-                                            m::value(14)) &&
+                                            m::value(14))                  &&
                         d_tests_holds_value(m::expr_dot(m::value(2),
                                                         m::value(3)),
-                                            m::value(6)) &&
+                                            m::value(6))                   &&
                         d_tests_is_error(m::expr_dot(row,
                                                      one),
                                          m::expr_status::bad_shape,
                                          m::expr_no_offset,
                                          "expr_dot: two vectors of one "
-                                         "length, not 1 by 3 and 1 by 1") &&
+                                         "length, not 1 by 3 and 1 by 1")  &&
                         d_tests_is_error(m::expr_dot(row,
                                                      a),
                                          m::expr_status::bad_shape,
@@ -600,13 +600,13 @@ namespace
                                               { 1, 0, 0 })),
                                           d_tests_made(m::expr_vector(
                                               { 0, 1, 0 }))),
-                            d_tests_made(m::expr_vector({ 0, 0, 1 }))) &&
+                            d_tests_made(m::expr_vector({ 0, 0, 1 })))  &&
                         d_tests_holds_value(
                             m::expr_cross(col,
                                           row),
                             d_tests_made(m::expr_matrix(3,
                                                         1,
-                                                        { 0, 0, 0 }))) &&
+                                                        { 0, 0, 0 })))  &&
                         d_tests_is_error(m::expr_cross(one,
                                                        one),
                                          m::expr_status::bad_shape,
@@ -620,26 +620,26 @@ namespace
                                           d_tests_made(m::expr_vector(
                                               { 5, 6 }))),
                             d_tests_made(m::expr_vector(
-                                { -4, m::value::ratio(9, 2) }))) &&
+                                { -4, m::value::ratio(9, 2) })))  &&
                         d_tests_holds_value(
                             m::expr_solve(m::value(2),
                                           row),
                             d_tests_made(m::expr_vector(
                                 { m::value::ratio(1, 2),
                                   1,
-                                  m::value::ratio(3, 2) }))) &&
+                                  m::value::ratio(3, 2) })))      &&
                         d_tests_holds_value(
                             m::expr_solve(flat,
                                           d_tests_made(m::expr_vector(
                                               { 1, 1 }))),
-                            m::value(D_MATH_VALUE_ERROR_POLE)) &&
+                            m::value(D_MATH_VALUE_ERROR_POLE))    &&
                         d_tests_is_error(m::expr_solve(a,
                                                        row),
                                          m::expr_status::bad_shape,
                                          m::expr_no_offset,
                                          "expr_solve: a square matrix and "
                                          "one of its rows, not 2 by 2 and "
-                                         "1 by 3") &&
+                                         "1 by 3")                &&
                         d_tests_is_error(m::expr_solve(
                                              d_tests_made(m::expr_matrix(
                                                  2,
@@ -755,18 +755,18 @@ namespace
                                            d_tests_apply(
                                                m::expr_op_kind::factorial,
                                                d_tests_vector_of(
-                                                   { one })))) &&
+                                                   { one }))))  &&
                         d_tests_parses("[1] x",
                                        d_tests_apply(m::expr_op_kind::mul,
                                                      d_tests_vector_of(
                                                          { one }),
                                                      x),
-                                       implied) &&
+                                       implied)                 &&
                         d_tests_parses("[|x|]",
                                        d_tests_vector_of(
                                            { m::expr_call("abs",
                                                           { x }) }),
-                                       bars) &&
+                                       bars)                    &&
                         d_tests_parses("|[1]| - |x|",
                                        d_tests_apply(
                                            m::expr_op_kind::sub,
@@ -782,17 +782,17 @@ namespace
         D_TESTS_EXPECT( d_tests_parses("x[1]",
                                        d_tests_apply(m::expr_op_kind::index,
                                                      x,
-                                                     one)) &&
+                                                     one))  &&
                         d_tests_parses("[1][2]",
                                        d_tests_apply(m::expr_op_kind::index,
                                                      d_tests_vector_of(
                                                          { one }),
-                                                     two)) &&
+                                                     two))  &&
                         d_tests_parses("2[1]",
                                        d_tests_apply(m::expr_op_kind::index,
                                                      two,
                                                      one),
-                                       implied) &&
+                                       implied)             &&
                         d_tests_is_error(m::expr_parse("x[1"),
                                          m::expr_status::unbalanced,
                                          1,
@@ -803,22 +803,22 @@ namespace
                                          m::expr_status::missing_operand,
                                          1,
                                          "an operand is missing before "
-                                         "','") &&
+                                         "','")  &&
                         d_tests_is_error(m::expr_parse("[1, ]"),
                                          m::expr_status::missing_operand,
                                          4,
                                          "an operand is missing before "
-                                         "']'") &&
+                                         "']'")  &&
                         d_tests_is_error(m::expr_parse("[1;]"),
                                          m::expr_status::missing_operand,
                                          3,
                                          "an operand is missing before "
-                                         "']'") &&
+                                         "']'")  &&
                         d_tests_is_error(m::expr_parse("[;1]"),
                                          m::expr_status::missing_operand,
                                          1,
                                          "an operand is missing before "
-                                         "';'") &&
+                                         "';'")  &&
                         d_tests_is_error(m::expr_parse("[1,,2]"),
                                          m::expr_status::missing_operand,
                                          3,
@@ -830,22 +830,22 @@ namespace
                                          m::expr_status::bad_shape,
                                          8,
                                          "a row of 1 element, where the "
-                                         "first row has 2 elements") &&
+                                         "first row has 2 elements")  &&
                         d_tests_is_error(m::expr_parse("[1; 2, 3; 4]"),
                                          m::expr_status::bad_shape,
                                          8,
                                          "a row of 2 elements, where the "
-                                         "first row has 1 element") &&
+                                         "first row has 1 element")   &&
                         d_tests_is_error(m::expr_parse("[1, 2; 3, 4; 5]"),
                                          m::expr_status::bad_shape,
                                          14,
                                          "a row of 1 element, where the "
-                                         "first row has 2 elements") &&
+                                         "first row has 2 elements")  &&
                         d_tests_is_error(m::expr_parse("[1; 2, ]"),
                                          m::expr_status::missing_operand,
                                          7,
                                          "an operand is missing before "
-                                         "']'") &&
+                                         "']'")                       &&
                         d_tests_is_error(m::expr_parse("[1; 2, 3] y"),
                                          m::expr_status::bad_shape,
                                          8,
@@ -856,24 +856,24 @@ namespace
         D_TESTS_EXPECT( d_tests_is_error(m::expr_parse("[1, 2"),
                                          m::expr_status::unbalanced,
                                          0,
-                                         "'[' is never closed") &&
+                                         "'[' is never closed")    &&
                         d_tests_is_error(m::expr_parse("1]"),
                                          m::expr_status::unbalanced,
                                          1,
-                                         "']' closes no bracket") &&
+                                         "']' closes no bracket")  &&
                         d_tests_is_error(m::expr_parse("[1)"),
                                          m::expr_status::unbalanced,
                                          0,
-                                         "'[' is never closed") &&
+                                         "'[' is never closed")    &&
                         d_tests_is_error(m::expr_parse("(1]"),
                                          m::expr_status::unbalanced,
                                          0,
-                                         "'(' is never closed") &&
+                                         "'(' is never closed")    &&
                         d_tests_is_error(m::expr_parse("|1]",
                                                        bars),
                                          m::expr_status::unbalanced,
                                          0,
-                                         "'|' is never closed") &&
+                                         "'|' is never closed")    &&
                         d_tests_is_error(m::expr_parse("[(1]"),
                                          m::expr_status::unbalanced,
                                          1,
@@ -883,15 +883,15 @@ namespace
         D_TESTS_EXPECT( d_tests_is_error(m::expr_parse("1; 2"),
                                          m::expr_status::unexpected_token,
                                          1,
-                                         "unexpected ';'") &&
+                                         "unexpected ';'")  &&
                         d_tests_is_error(m::expr_parse("f(1; 2)"),
                                          m::expr_status::unexpected_token,
                                          3,
-                                         "unexpected ';'") &&
+                                         "unexpected ';'")  &&
                         d_tests_is_error(m::expr_parse("[(1; 2)]"),
                                          m::expr_status::unexpected_token,
                                          3,
-                                         "unexpected ';'") &&
+                                         "unexpected ';'")  &&
                         d_tests_is_error(m::expr_parse("[1, 2 3]"),
                                          m::expr_status::unexpected_token,
                                          6,
@@ -909,13 +909,13 @@ namespace
     void
     d_tests_render_literals()
     {
-        D_TESTS_EXPECT( d_tests_renders("[1,2;3,4]", "[1, 2; 3, 4]") &&
-                        d_tests_renders("[ x ,2*y ]", "[x, 2 * y]") &&
-                        d_tests_renders("[1;2;3]", "[1; 2; 3]") &&
-                        d_tests_renders("-[1]^2", "-[1] ^ 2") &&
-                        d_tests_renders("([1, 2])!", "[1, 2]!") &&
+        D_TESTS_EXPECT( d_tests_renders("[1,2;3,4]", "[1, 2; 3, 4]")  &&
+                        d_tests_renders("[ x ,2*y ]", "[x, 2 * y]")   &&
+                        d_tests_renders("[1;2;3]", "[1; 2; 3]")       &&
+                        d_tests_renders("-[1]^2", "-[1] ^ 2")         &&
+                        d_tests_renders("([1, 2])!", "[1, 2]!")       &&
                         d_tests_renders("[[1, 2], [3]; f([4]), 5]",
-                                        "[[1, 2], [3]; f([4]), 5]") &&
+                                        "[[1, 2], [3]; f([4]), 5]")   &&
                         d_tests_renders("[piecewise(when(x < 0, -x), "
                                         "otherwise(x)), a < b <= c]",
                                         "[piecewise(when(x < 0, -x), "
@@ -941,14 +941,14 @@ namespace
         const std::string dense_text = m::expr_render(
                                            m::expr_number(dense));
 
-        D_TESTS_EXPECT( (exact_text == "[1, (1/2); (-3), (-1/4)]") &&
-                        (dense_text == "[0.1, (-2.5), 3]") &&
+        D_TESTS_EXPECT( (exact_text == "[1, (1/2); (-3), (-1/4)]")  &&
+                        (dense_text == "[0.1, (-2.5), 3]")          &&
                         (d_tests_holds_value(
                             m::expr_evaluate(d_tests_parsed(
                                                  exact_text.c_str()),
                                              m::expr_bindings(),
                                              m::expr_context()),
-                            exact)) &&
+                            exact))                                 &&
                         (d_tests_holds_value(
                             m::expr_evaluate(d_tests_parsed("[0.1, -2.5, "
                                                             "3]"),
@@ -1000,7 +1000,7 @@ namespace
                                                                 "4]"),
                                                  m::expr_bindings(),
                                                  context),
-                                             a)) &&
+                                             a))                           &&
                         (d_tests_holds_value(m::expr_evaluate(
                                                  d_tests_parsed("[x, 2 * x, "
                                                                 "x ^ 2]"),
@@ -1009,7 +1009,7 @@ namespace
                                              d_tests_made(
                                                  m::expr_vector({ 2,
                                                                   4,
-                                                                  4 })))) &&
+                                                                  4 }))))  &&
                         (d_tests_holds_value(m::expr_evaluate(
                                                  d_tests_parsed("[1; 2]"),
                                                  m::expr_bindings(),
@@ -1030,13 +1030,13 @@ namespace
         D_TESTS_EXPECT( (d_tests_stored_as(
                              d_tests_made(root),
                              m::internal::expr_matrix_storage::
-                                 long_doubles)) &&
+                                 long_doubles))                          &&
                         (d_tests_stored_as(
                              d_tests_made(m::expr_evaluate(
                                  d_tests_parsed("[sqrt(2), 0.5]"),
                                  m::expr_bindings(),
                                  context)),
-                             m::internal::expr_matrix_storage::values)) &&
+                             m::internal::expr_matrix_storage::values))  &&
                         (d_tests_stored_as(
                              d_tests_made(m::expr_evaluate(
                                  d_tests_parsed("[0.5, 1]"),
@@ -1084,21 +1084,21 @@ namespace
                                          m::expr_status::bad_shape,
                                          m::expr_no_offset,
                                          "expr_evaluate<Type>: a vector or a "
-                                         "matrix has no value in a type") &&
+                                         "matrix has no value in a type")  &&
                         d_tests_is_error(m::expr_evaluate<float>(
                                              d_tests_parsed("[y, 1]"),
                                              at_two),
                                          m::expr_status::unbound_variable,
                                          m::expr_no_offset,
                                          "the variable y is bound to no "
-                                         "value") &&
+                                         "value")                          &&
                         d_tests_is_error(m::expr_evaluate<float>(
                                              d_tests_parsed("[y; 1]"),
                                              at_two),
                                          m::expr_status::unbound_variable,
                                          m::expr_no_offset,
                                          "the variable y is bound to no "
-                                         "value") &&
+                                         "value")                          &&
                         d_tests_is_error(m::expr_evaluate<float>(
                                              d_tests_parsed("[1; y]"),
                                              at_two),
@@ -1118,8 +1118,8 @@ namespace
             m::expr_evaluate<double>(m::expr_variable("x"),
                                      to_matrix);
 
-        D_TESTS_EXPECT( (bound.is_ok()) &&
-                        (bound.value() != bound.value()) &&
+        D_TESTS_EXPECT( (bound.is_ok())                   &&
+                        (bound.value() != bound.value())  &&
                         (d_tests_holds_value(m::expr_evaluate(
                                                  m::expr_variable("x"),
                                                  to_matrix,
@@ -1161,12 +1161,12 @@ namespace
                                                         m::expr_term>()),
                                                 m::expr_bindings(),
                                                 context),
-                                            empty) &&
+                                            empty)                           &&
                         d_tests_holds_value(m::expr_evaluate(
                                                 d_tests_vector_of({}),
                                                 m::expr_bindings(),
                                                 context),
-                                            empty) &&
+                                            empty)                           &&
                         d_tests_holds_value(m::expr_evaluate(
                                                 m::expr_application(
                                                     m::expr_op_kind::matrix,
@@ -1176,7 +1176,7 @@ namespace
                                             d_tests_made(
                                                 m::expr_matrix(1,
                                                                1,
-                                                               { 1 }))) &&
+                                                               { 1 })))      &&
                         d_tests_holds_value(m::expr_evaluate(
                                                 m::expr_application(
                                                     m::expr_op_kind::matrix,
@@ -1190,7 +1190,7 @@ namespace
                                             d_tests_made(
                                                 m::expr_matrix(2,
                                                                1,
-                                                               { 1, 2 }))) &&
+                                                               { 1, 2 })))   &&
                         d_tests_holds_value(m::expr_evaluate(
                                                 d_tests_matrix_of(
                                                     { { d_tests_literal("1"),
@@ -1201,7 +1201,7 @@ namespace
                                                 m::expr_bindings(),
                                                 context),
                                             m::value(
-                                                D_MATH_VALUE_ERROR_DOMAIN)) &&
+                                                D_MATH_VALUE_ERROR_DOMAIN))  &&
                         d_tests_holds_value(m::expr_evaluate(
                                                 d_tests_matrix_of(
                                                     { { d_tests_literal(
@@ -1225,10 +1225,10 @@ namespace
         D_TESTS_EXPECT( (m::expr_render(m::expr_simplify(
                              d_tests_parsed("[x + x, 1 + 1; 2 * x * 3, "
                                             "x ^ 1]"))) ==
-                             "[2 * x, 2; 6 * x, x]") &&
+                             "[2 * x, 2; 6 * x, x]")  &&
                         (m::expr_render(m::expr_simplify(
                              d_tests_parsed("[1, 2] + 0 * [3]"))) ==
-                             "[1, 2] + 0 * [3]") &&
+                             "[1, 2] + 0 * [3]")      &&
                         (m::expr_render(m::expr_substitute(
                              d_tests_parsed("[x, 2 * x]"),
                              "x",
@@ -1236,9 +1236,9 @@ namespace
                              "[y + 1, 2 * (y + 1)]"),
                         "simplification inside a literal, never of it, and "
                         "no part dropped beside one; substitution in it");
-        D_TESTS_EXPECT( (m::parse("[1,2;3,4]").str() == "[1, 2; 3, 4]") &&
+        D_TESTS_EXPECT( (m::parse("[1,2;3,4]").str() == "[1, 2; 3, 4]")  &&
                         (d_tests_holds_value(m::parse("[1, 2; 3, 4]").eval(),
-                                             a)) &&
+                                             a))                         &&
                         (d_tests_is_error(m::parse("[1]").eval<double>(),
                                           m::expr_status::bad_shape,
                                           m::expr_no_offset,
@@ -1347,8 +1347,8 @@ namespace
                         row_first  = folded.error();
                     }
 
-                    if ( (in_double.is_err()) &&
-                         (!failed_typed) &&
+                    if ( (in_double.is_err())  &&
+                         (!failed_typed)       &&
                          (r == 0) )
                     {
                         failed_typed = true;

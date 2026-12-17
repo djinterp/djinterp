@@ -1247,13 +1247,13 @@ NS_INTERNAL
         {
             const unsigned char c = static_cast<unsigned char>(_url[i]);
             const bool escape =
-                ( (c == '%') &&
-                  (i + 2 < _url.size()) &&
-                  (std::isxdigit(static_cast<unsigned char>(_url[i + 1]))) &&
+                ( (c == '%')                                                &&
+                  (i + 2 < _url.size())                                     &&
+                  (std::isxdigit(static_cast<unsigned char>(_url[i + 1])))  &&
                   (std::isxdigit(static_cast<unsigned char>(_url[i + 2]))) );
 
-            if ( (escape)          ||
-                 (std::isalnum(c)) ||
+            if ( (escape)           ||
+                 (std::isalnum(c))  ||
                  ( (c != 0) &&
                    (std::strchr(keep,
                                 c) != D_NULLPTR) ) )
@@ -1337,11 +1337,11 @@ NS_INTERNAL
     {
         using K = ::djinterp::markdown::DMarkdownBlockKind;
 
-        return ( (_node.block_kind == K::unordered_list)    ||
+        return ( (_node.block_kind == K::unordered_list)     ||
                  ( (_node.block_kind == K::ordered_list) &&
-                   (_node.list_start == 1) )                ||
-                 (_node.block_kind == K::fenced_code_block) ||
-                 (_node.block_kind == K::block_quote)       ||
+                   (_node.list_start == 1) )                 ||
+                 (_node.block_kind == K::fenced_code_block)  ||
+                 (_node.block_kind == K::block_quote)        ||
                  (is_heading_block_kind(_node.block_kind)) );
     }
 
@@ -2028,10 +2028,10 @@ NS_INTERNAL
         const bool        blank = (_code.find_first_not_of(' ') ==
                                    std::string::npos);
         const bool        pad   = ( (!_code.empty()) &&
-                                    ( (_code[0] == '`')                ||
-                                      (_code[_code.size() - 1] == '`') ||
-                                      ( (_code[0] == ' ')                &&
-                                        (_code[_code.size() - 1] == ' ') &&
+                                    ( (_code[0] == '`')                 ||
+                                      (_code[_code.size() - 1] == '`')  ||
+                                      ( (_code[0] == ' ')                 &&
+                                        (_code[_code.size() - 1] == ' ')  &&
                                         (!blank) ) ) );
 
         _out << fence << (pad ? " " : "") << _code << (pad ? " " : "")
@@ -2067,8 +2067,8 @@ NS_INTERNAL
         for (std::size_t i = 0; i < _url.size(); ++i)
         {
             const char c = _url[i];
-            if ( (c == '<') ||
-                 (c == '>') ||
+            if ( (c == '<')  ||
+                 (c == '>')  ||
                  (c == '\\') )
             {
                 _out << '\\';
@@ -2449,8 +2449,8 @@ NS_INTERNAL
             }
             else
             {
-                if ( (child->block_kind == K::indented_code_block) &&
-                     (previous != D_NULLPTR)                         &&
+                if ( (child->block_kind == K::indented_code_block)  &&
+                     (previous != D_NULLPTR)                        &&
                      (is_list_block_kind(previous->block_kind)) )
                 {
                     out.push_back("<!-- end list -->\n\n");
@@ -2775,8 +2775,8 @@ NS_INTERNAL
                                                        cells[r].back());
                 }
             }
-            ok = ( (ok)                &&
-                   (!cells[0].empty()) &&
+            ok = ( (ok)                 &&
+                   (!cells[0].empty())  &&
                    (cells[r].size() <= cells[0].size()) );
         }
         if (!ok)
@@ -2998,10 +2998,10 @@ NS_INTERNAL
         const K    k     = _node.block_kind;
         const bool ended = ( (!_node.text.empty()) &&
                              (_node.text[_node.text.size() - 1] == '\n') );
-        if ( (k == K::paragraph)        ||
-             (is_heading_block_kind(k)) ||
-             (k == K::thematic_break)   ||
-             (k == K::table_row)        ||
+        if ( (k == K::paragraph)         ||
+             (is_heading_block_kind(k))  ||
+             (k == K::thematic_break)    ||
+             (k == K::table_row)         ||
              ( (is_code_block_kind(k)) &&
                (!ended) ) )
         {
@@ -3162,8 +3162,8 @@ NS_INTERNAL
                  << (markdown_is_tight_helper(_node) ? "true" : "false")
                  << '"';
         }
-        else if ( (is_code_block_kind(k)) &&
-                  (k != B::math_block)    &&
+        else if ( (is_code_block_kind(k))  &&
+                  (k != B::math_block)     &&
                   ( (!_node.info_string.empty()) ||
                     (!_node.language.empty()) ) )
         {
@@ -3216,8 +3216,8 @@ NS_INTERNAL
             return &_node.url;
         }
 
-        return ( (k == I::image)               ||
-                 (is_container_inline_kind(k)) ||
+        return ( (k == I::image)                ||
+                 (is_container_inline_kind(k))  ||
                  (is_break_inline_kind(k)) ) ? D_NULLPTR : &_node.text;
     }
 
@@ -3268,8 +3268,8 @@ NS_INTERNAL
             return;
         }
 
-        if ( (!auto_) &&
-             (!image) &&
+        if ( (!auto_)  &&
+             (!image)  &&
              (_node.children.empty()) )
         {
             _out << " />\n";

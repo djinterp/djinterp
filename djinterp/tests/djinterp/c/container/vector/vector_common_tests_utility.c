@@ -220,10 +220,10 @@ d_tests_vector_common_swap(
                                    "Swap with struct type should succeed");
 
         {
-            bool correct = (struct_elements[0].a == 200) &&
+            bool correct = (struct_elements[0].a == 200)  &&
                            (strcmp(struct_elements[0].b,
-                                   "second") == 0) &&
-                           (struct_elements[1].a == 100) &&
+                                   "second") == 0)        &&
+                           (struct_elements[1].a == 100)  &&
                            (strcmp(struct_elements[1].b,
                                    "first") == 0);
 

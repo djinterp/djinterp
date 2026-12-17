@@ -212,9 +212,9 @@ d_tests_byte_array_bytes_of_4(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "bytes_of_4_DEADBEEF",
-                  ( (byte0 == 0xEF) &&
-                    (byte1 == 0xBE) &&
-                    (byte2 == 0xAD) &&
+                  ( (byte0 == 0xEF)  &&
+                    (byte1 == 0xBE)  &&
+                    (byte2 == 0xAD)  &&
                     (byte3 == 0xDE) ),
                   "D_INTERNAL_BYTE_n_OF_4(0xDEADBEEF) extracts correctly");
 
@@ -227,9 +227,9 @@ d_tests_byte_array_bytes_of_4(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "bytes_of_4_zero",
-                  ( (byte0 == 0x00) &&
-                    (byte1 == 0x00) &&
-                    (byte2 == 0x00) &&
+                  ( (byte0 == 0x00)  &&
+                    (byte1 == 0x00)  &&
+                    (byte2 == 0x00)  &&
                     (byte3 == 0x00) ),
                   "D_INTERNAL_BYTE_n_OF_4(0) should all return 0x00");
 
@@ -242,9 +242,9 @@ d_tests_byte_array_bytes_of_4(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "bytes_of_4_max",
-                  ( (byte0 == 0xFF) &&
-                    (byte1 == 0xFF) &&
-                    (byte2 == 0xFF) &&
+                  ( (byte0 == 0xFF)  &&
+                    (byte1 == 0xFF)  &&
+                    (byte2 == 0xFF)  &&
                     (byte3 == 0xFF) ),
                   "D_INTERNAL_BYTE_n_OF_4(0xFFFFFFFF) should all return 0xFF");
 

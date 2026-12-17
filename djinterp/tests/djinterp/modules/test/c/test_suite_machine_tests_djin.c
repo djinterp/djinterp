@@ -103,26 +103,26 @@
         const struct dj_test_suite_options* _b
     )
     {
-        return ( (_a->show == _b->show)                       &&
-                 (_a->table == _b->table)                     &&
-                 (_a->color == _b->color)                     &&
-                 (_a->stream == _b->stream)                   &&
-                 (_a->filter == _b->filter)                   &&
-                 (_a->ostream == _b->ostream)                 &&
-                 (_a->output == _b->output)                   &&
-                 (_a->timing == _b->timing)                   &&
-                 (_a->time_unit == _b->time_unit)             &&
-                 (_a->stop_on_failure == _b->stop_on_failure) &&
-                 (_a->max_failures == _b->max_failures)       &&
-                 (_a->repeat == _b->repeat)                   &&
-                 (_a->repeat_until == _b->repeat_until)       &&
-                 (_a->update == _b->update)                   &&
-                 (_a->timeout_ms == _b->timeout_ms)           &&
-                 (_a->timeout_mode == _b->timeout_mode)       &&
-                 (_a->listeners == _b->listeners)             &&
-                 (_a->hook_failure == _b->hook_failure)       &&
-                 (_a->paused_tests == _b->paused_tests)       &&
-                 (_a->array_diffs == _b->array_diffs)         &&
+        return ( (_a->show == _b->show)                        &&
+                 (_a->table == _b->table)                      &&
+                 (_a->color == _b->color)                      &&
+                 (_a->stream == _b->stream)                    &&
+                 (_a->filter == _b->filter)                    &&
+                 (_a->ostream == _b->ostream)                  &&
+                 (_a->output == _b->output)                    &&
+                 (_a->timing == _b->timing)                    &&
+                 (_a->time_unit == _b->time_unit)              &&
+                 (_a->stop_on_failure == _b->stop_on_failure)  &&
+                 (_a->max_failures == _b->max_failures)        &&
+                 (_a->repeat == _b->repeat)                    &&
+                 (_a->repeat_until == _b->repeat_until)        &&
+                 (_a->update == _b->update)                    &&
+                 (_a->timeout_ms == _b->timeout_ms)            &&
+                 (_a->timeout_mode == _b->timeout_mode)        &&
+                 (_a->listeners == _b->listeners)              &&
+                 (_a->hook_failure == _b->hook_failure)        &&
+                 (_a->paused_tests == _b->paused_tests)        &&
+                 (_a->array_diffs == _b->array_diffs)          &&
                  (_a->report_junit == _b->report_junit) );
     }
 
@@ -151,8 +151,8 @@
         // each row's name, in order, and whether it names a knob
         for (uint32_t i = 0; i < D_TEST_SUITE_ENV_VAR_COUNT; ++i)
         {
-            const bool unknobbed = ( (i == 2u) ||
-                                     (i == 3u) ||
+            const bool unknobbed = ( (i == 2u)  ||
+                                     (i == 3u)  ||
                                      (i == 14u) );
 
             D_TEST_REQUIRE(

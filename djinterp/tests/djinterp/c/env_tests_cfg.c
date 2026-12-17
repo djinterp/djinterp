@@ -324,17 +324,17 @@ bool d_tests_env_cfg_enabled_macros(
 
     // calculate expected values based on D_CFG_ENV_CUSTOM
     // enabled = (custom == 0) || !(custom & bit)
-    lang_enabled_expected     = (cfg_value == 0) ||
+    lang_enabled_expected     = (cfg_value == 0)  ||
                                 !(cfg_value & D_CFG_ENV_BIT_LANG);
-    posix_enabled_expected    = (cfg_value == 0) ||
+    posix_enabled_expected    = (cfg_value == 0)  ||
                                 !(cfg_value & D_CFG_ENV_BIT_POSIX);
-    compiler_enabled_expected = (cfg_value == 0) ||
+    compiler_enabled_expected = (cfg_value == 0)  ||
                                 !(cfg_value & D_CFG_ENV_BIT_COMPILER);
-    os_enabled_expected       = (cfg_value == 0) ||
+    os_enabled_expected       = (cfg_value == 0)  ||
                                 !(cfg_value & D_CFG_ENV_BIT_OS);
-    arch_enabled_expected     = (cfg_value == 0) ||
+    arch_enabled_expected     = (cfg_value == 0)  ||
                                 !(cfg_value & D_CFG_ENV_BIT_ARCH);
-    build_enabled_expected    = (cfg_value == 0) ||
+    build_enabled_expected    = (cfg_value == 0)  ||
                                 !(cfg_value & D_CFG_ENV_BIT_BUILD);
 
     // test D_CFG_ENV_LANG_ENABLED
@@ -514,21 +514,21 @@ bool d_tests_env_cfg_detected_vars_lang(
 
     // check for C++ detected variables
     has_cpp_detected = false;
-    #if ( defined(D_ENV_DETECTED_CPP98) ||  \
-          defined(D_ENV_DETECTED_CPP11) ||  \
-          defined(D_ENV_DETECTED_CPP14) ||  \
-          defined(D_ENV_DETECTED_CPP17) ||  \
-          defined(D_ENV_DETECTED_CPP20) ||  \
+    #if ( defined(D_ENV_DETECTED_CPP98)  || \
+          defined(D_ENV_DETECTED_CPP11)  || \
+          defined(D_ENV_DETECTED_CPP14)  || \
+          defined(D_ENV_DETECTED_CPP17)  || \
+          defined(D_ENV_DETECTED_CPP20)  || \
           defined(D_ENV_DETECTED_CPP23) )
         has_cpp_detected = true;
     #endif
 
     // check for C detected variables
     has_c_detected = false;
-    #if ( defined(D_ENV_DETECTED_C95) ||  \
-          defined(D_ENV_DETECTED_C99) ||  \
-          defined(D_ENV_DETECTED_C11) ||  \
-          defined(D_ENV_DETECTED_C17) ||  \
+    #if ( defined(D_ENV_DETECTED_C95)  || \
+          defined(D_ENV_DETECTED_C99)  || \
+          defined(D_ENV_DETECTED_C11)  || \
+          defined(D_ENV_DETECTED_C17)  || \
           defined(D_ENV_DETECTED_C23) )
         has_c_detected = true;
     #endif
@@ -618,12 +618,12 @@ bool d_tests_env_cfg_detected_vars_compiler(
     has_compiler_detected  = false;
 
     // check for compiler detected variables
-    #if ( defined(D_ENV_DETECTED_COMPILER_CLANG)       ||  \
-          defined(D_ENV_DETECTED_COMPILER_APPLE_CLANG) ||  \
-          defined(D_ENV_DETECTED_COMPILER_GCC)         ||  \
-          defined(D_ENV_DETECTED_COMPILER_MSVC)        ||  \
-          defined(D_ENV_DETECTED_COMPILER_INTEL)       ||  \
-          defined(D_ENV_DETECTED_COMPILER_BORLAND)     ||  \
+    #if ( defined(D_ENV_DETECTED_COMPILER_CLANG)        || \
+          defined(D_ENV_DETECTED_COMPILER_APPLE_CLANG)  || \
+          defined(D_ENV_DETECTED_COMPILER_GCC)          || \
+          defined(D_ENV_DETECTED_COMPILER_MSVC)         || \
+          defined(D_ENV_DETECTED_COMPILER_INTEL)        || \
+          defined(D_ENV_DETECTED_COMPILER_BORLAND)      || \
           defined(D_ENV_DETECTED_COMPILER_UNKNOWN) )
         has_compiler_detected = true;
     #endif

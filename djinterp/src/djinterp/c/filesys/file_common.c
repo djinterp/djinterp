@@ -635,8 +635,8 @@ d_internal_file_is_link_win32(
     const int link = d_internal_file_handle_is_link_win32(handle);
 
     // the link's own times and counts, for a caller describing it
-    if ( (link) &&
-         (_info != NULL) &&
+    if ( (link)           &&
+         (_info != NULL)  &&
          (!GetFileInformationByHandle(handle,
                                       _info)) )
     {
@@ -717,12 +717,12 @@ d_internal_file_long_form(
 )
 {
     // a device path, or one in the long form already, goes as it is
-    if ( (_buf[0] == L'\\')                         &&
+    if ( (_buf[0] == L'\\')         &&
          ( ( (_buf[1] == L'\\') &&
              ( (_buf[2] == L'?') ||
                (_buf[2] == L'.') ) )                ||
            ( (_buf[1] == L'?') &&
-             (_buf[2] == L'?') ) )                  &&
+             (_buf[2] == L'?') ) )  &&
          (_buf[3] == L'\\') )
     {
         return _buf;
@@ -766,12 +766,12 @@ d_internal_file_long_form(
                                          full,
                                          NULL);
     const DWORD error = (got == 0) ? GetLastError() : 0;
-    const int   unc   = ( (got >= 2)        &&
-                          (full[0] == L'\\') &&
+    const int   unc   = ( (got >= 2)          &&
+                          (full[0] == L'\\')  &&
                           (full[1] == L'\\') );
-    const int   dev   = ( (unc)             &&
-                          (got >= 4)        &&
-                          (full[2] == L'.') &&
+    const int   dev   = ( (unc)              &&
+                          (got >= 4)         &&
+                          (full[2] == L'.')  &&
                           (full[3] == L'\\') );
     // a share keeps one of its two backslashes, after \\?\UNC
     const dj_internal_file_nchar_t* const prefix = (unc) ? L"\\\\?\\UNC"
@@ -1286,8 +1286,8 @@ d_internal_file_wtf8_to_utf16(
         }
 
         // a pair written as two three-byte forms has another spelling
-        if ( (lone_high)             &&
-             (point >= 0xDC00UL)     &&
+        if ( (lone_high)          &&
+             (point >= 0xDC00UL)  &&
              (point <= 0xDFFFUL) )
         {
             return -1;
@@ -1369,10 +1369,10 @@ d_internal_file_utf16_to_wtf8(
         size_t        used  = 1;
 
         // a high surrogate and the low one after it are one code point
-        if ( (point >= 0xD800UL)                          &&
-             (point <= 0xDBFFUL)                          &&
-             ((at + 1) < _in_count)                       &&
-             ((unsigned long)_in[at + 1] >= 0xDC00UL)     &&
+        if ( (point >= 0xD800UL)                       &&
+             (point <= 0xDBFFUL)                       &&
+             ((at + 1) < _in_count)                    &&
+             ((unsigned long)_in[at + 1] >= 0xDC00UL)  &&
              ((unsigned long)_in[at + 1] <= 0xDFFFUL) )
         {
             point = 0x10000UL                                     +

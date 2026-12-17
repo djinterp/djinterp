@@ -215,8 +215,8 @@ concept root_query_nary_tree =
 //   concept: constrains n-ary trees with basic mutation support.
 template<typename Type>
 concept mutable_nary_tree_type =
-    ( nary_tree_container_type<Type> &&
-      has_append_child_method<Type>::value &&
+    ( nary_tree_container_type<Type>        &&
+      has_append_child_method<Type>::value  &&
       has_detach_method<Type>::value );
 
 // appendable_nary_tree

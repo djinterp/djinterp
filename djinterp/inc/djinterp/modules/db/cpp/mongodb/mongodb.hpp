@@ -2659,10 +2659,10 @@ constexpr bool mongo_does_transactions<T,
 // CRUD, aggregates and makes collections
 template<typename T>
 constexpr bool mongo_is_full_connection =
-    ( (can_connect<clean_t<T>>)                &&
-      (can_disconnect<clean_t<T>>)             &&
-      (mongo_does_document_crud<clean_t<T>>)   &&
-      (mongo_can_aggregate<clean_t<T>>)        &&
+    ( (can_connect<clean_t<T>>)               &&
+      (can_disconnect<clean_t<T>>)            &&
+      (mongo_does_document_crud<clean_t<T>>)  &&
+      (mongo_can_aggregate<clean_t<T>>)       &&
       (mongo_can_create_collection<clean_t<T>>) );
 
 

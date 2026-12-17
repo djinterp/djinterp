@@ -969,8 +969,8 @@ d_internal_file_read_shrink(
     const size_t keep = _used + (size_t)D_INTERNAL_FILE_READ_NUL_EXTRA;
 
     // nothing to hand back, or nothing a shrink may safely ask for
-    if ( (D_INTERNAL_FILE_READ_SHRINK == 0) ||
-         (_used == _capacity)               ||
+    if ( (D_INTERNAL_FILE_READ_SHRINK == 0)  ||
+         (_used == _capacity)                ||
          (keep == 0) )
     {
         return _buffer;

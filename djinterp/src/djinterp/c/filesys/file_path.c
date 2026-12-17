@@ -208,11 +208,11 @@ d_internal_path_long_root_len(
 
     // "UNC\\server\\share" - the server, then the share
     if ( ( (_rest[0] == 'U') ||
-           (_rest[0] == 'u') ) &&
+           (_rest[0] == 'u') )  &&
          ( (_rest[1] == 'N') ||
-           (_rest[1] == 'n') ) &&
+           (_rest[1] == 'n') )  &&
          ( (_rest[2] == 'C') ||
-           (_rest[2] == 'c') ) &&
+           (_rest[2] == 'c') )  &&
          (d_internal_path_is_sep(_rest[3])) )
     {
         idx = 4;
@@ -277,8 +277,8 @@ d_internal_path_root_len(
 )
 {
     // "C:" - a drive letter and a colon, where drives are parsed
-    if ( (D_INTERNAL_FILE_PATH_HAS_DRIVE == 1) &&
-         (d_internal_path_is_letter(_path[0])) &&
+    if ( (D_INTERNAL_FILE_PATH_HAS_DRIVE == 1)  &&
+         (d_internal_path_is_letter(_path[0]))  &&
          (_path[1] == ':') )
     {
         // "C:\\" is anchored; bare "C:" means "wherever that drive is",
@@ -295,7 +295,7 @@ d_internal_path_root_len(
     // it opens is a drive, a share or a volume, and the prefix belongs to it
     // (d_internal_path_long_root_len). Windows reads the prefix only as it is
     // written, in backslashes.
-    if ( (D_INTERNAL_FILE_PATH_HAS_UNC == 1) &&
+    if ( (D_INTERNAL_FILE_PATH_HAS_UNC == 1)  &&
          (_path[0] == '\\')                   &&
          (_path[1] == '\\')                   &&
          (_path[2] == '?')                    &&
@@ -306,10 +306,10 @@ d_internal_path_root_len(
 
     // "\\\\server\\share" - two separators, then a name, where shares are
     // parsed
-    if ( (D_INTERNAL_FILE_PATH_HAS_UNC == 1) &&
-         (d_internal_path_is_sep(_path[0]))  &&
-         (d_internal_path_is_sep(_path[1]))  &&
-         (_path[2] != '\0')                  &&
+    if ( (D_INTERNAL_FILE_PATH_HAS_UNC == 1)  &&
+         (d_internal_path_is_sep(_path[0]))   &&
+         (d_internal_path_is_sep(_path[1]))   &&
+         (_path[2] != '\0')                   &&
          (!d_internal_path_is_sep(_path[2])) )
     {
         return d_internal_path_share_len(_path);
@@ -351,8 +351,8 @@ d_internal_path_is_bare_drive(
     size_t      _root_len
 )
 {
-    return ( (D_INTERNAL_FILE_PATH_HAS_DRIVE == 1) &&
-             (_root_len == 2)                      &&
+    return ( (D_INTERNAL_FILE_PATH_HAS_DRIVE == 1)  &&
+             (_root_len == 2)                       &&
              (_path[1] == ':') );
 }
 
@@ -375,8 +375,8 @@ d_internal_path_root_needs_sep(
     size_t      _root_len
 )
 {
-    return ( (_root_len > 0) &&
-             (!d_internal_path_is_sep(_path[_root_len - 1])) &&
+    return ( (_root_len > 0)                                  &&
+             (!d_internal_path_is_sep(_path[_root_len - 1]))  &&
              (!d_internal_path_is_bare_drive(_path,
                                              _root_len)) );
 }
@@ -402,18 +402,18 @@ d_internal_path_root_name_len(
 )
 {
     // a drive letter and its colon
-    if ( (D_INTERNAL_FILE_PATH_HAS_DRIVE == 1) &&
-         (_root_len >= 2)                      &&
+    if ( (D_INTERNAL_FILE_PATH_HAS_DRIVE == 1)  &&
+         (_root_len >= 2)                       &&
          (_path[1] == ':') )
     {
         return 2;
     }
 
     // a share: two separators, then a name
-    if ( (D_INTERNAL_FILE_PATH_HAS_UNC == 1)    &&
-         (_root_len > 2)                       &&
-         (d_internal_path_is_sep(_path[0]))    &&
-         (d_internal_path_is_sep(_path[1]))    &&
+    if ( (D_INTERNAL_FILE_PATH_HAS_UNC == 1)  &&
+         (_root_len > 2)                      &&
+         (d_internal_path_is_sep(_path[0]))   &&
+         (d_internal_path_is_sep(_path[1]))   &&
          (!d_internal_path_is_sep(_path[2])) )
     {
         return _root_len;
@@ -747,9 +747,9 @@ d_internal_path_ends_in_dotdot(
     size_t      _root_len
 )
 {
-    return ( ((_out - _root_len) >= 2) &&
-             (_buf[_out - 1] == '.')   &&
-             (_buf[_out - 2] == '.')   &&
+    return ( ((_out - _root_len) >= 2)  &&
+             (_buf[_out - 1] == '.')    &&
+             (_buf[_out - 2] == '.')    &&
              ( ((_out - 2) == _root_len) ||
                (_buf[_out - 3] == D_INTERNAL_FILE_PATH_OUT_SEP) ) );
 }
@@ -794,8 +794,8 @@ d_internal_path_climb(
     }
 
     // ...and the "./" that guarded it, if that is all that is left
-    if ( (_root_len == 0) &&
-         (back == 1)      &&
+    if ( (_root_len == 0)  &&
+         (back == 1)       &&
          (_buf[0] == '.') )
     {
         back = 0;
@@ -945,9 +945,9 @@ d_internal_path_looks_like_drive(
     size_t      _len
 )
 {
-    return ( (D_INTERNAL_FILE_PATH_HAS_DRIVE == 1) &&
-             (_len >= 2)                           &&
-             (d_internal_path_is_letter(_seg[0]))  &&
+    return ( (D_INTERNAL_FILE_PATH_HAS_DRIVE == 1)  &&
+             (_len >= 2)                            &&
+             (d_internal_path_is_letter(_seg[0]))   &&
              (_seg[1] == ':') );
 }
 
@@ -967,8 +967,8 @@ d_internal_path_is_dot(
     size_t      _dots
 )
 {
-    return ( (_len == _dots) &&
-             (_seg[0] == '.') &&
+    return ( (_len == _dots)   &&
+             (_seg[0] == '.')  &&
              ( (_dots == 1) ||
                (_seg[1] == '.') ) );
 }

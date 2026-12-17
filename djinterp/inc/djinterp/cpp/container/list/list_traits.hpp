@@ -679,12 +679,12 @@ struct is_reversible_list
 template<typename Type>
 struct is_full_list
     : djinterp::bool_constant<
-          ( is_list_container<Type>::value         &&
-            has_merge_method<Type>::value          &&
-            has_list_sort_method<Type>::value      &&
-            has_unique_method<Type>::value         &&
-            has_list_remove_method<Type>::value    &&
-            has_list_remove_if_method<Type>::value &&
+          ( is_list_container<Type>::value          &&
+            has_merge_method<Type>::value           &&
+            has_list_sort_method<Type>::value       &&
+            has_unique_method<Type>::value          &&
+            has_list_remove_method<Type>::value     &&
+            has_list_remove_if_method<Type>::value  &&
             has_list_reverse_method<Type>::value )>
 {};
 

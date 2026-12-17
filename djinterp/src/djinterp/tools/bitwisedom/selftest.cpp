@@ -82,9 +82,9 @@ has_template(
     for (const DMacroTemplate& each : _sheet.gen.templates)
     {
         // on, for the width, of the name, and for the kind
-        if ( (each.enabled)                       &&
-             (each.wide == is_wide(_sheet.width)) &&
-             (each.name == _name)                 &&
+        if ( (each.enabled)                        &&
+             (each.wide == is_wide(_sheet.width))  &&
+             (each.name == _name)                  &&
              ((each.applies & applies_bit(_kind)) != 0) )
         {
             return true;
@@ -144,10 +144,10 @@ narrow_self_test(
                                       each.id);
 
         // only a narrow symbol that resolved, with a value to check
-        if ( (each.kind != DRowKind::symbol) ||
-             (each.def == DDefKind::macro)   ||
-             (!each.error.empty())           ||
-             (source == nullptr)             ||
+        if ( (each.kind != DRowKind::symbol)  ||
+             (each.def == DDefKind::macro)    ||
+             (!each.error.empty())            ||
+             (source == nullptr)              ||
              (!source->emit) )
         {
             continue;
@@ -376,10 +376,10 @@ wide_self_test(
                                       each.id);
 
         // only a symbol that resolved, with a value to check
-        if ( (each.kind != DRowKind::symbol) ||
-             (each.def == DDefKind::macro)   ||
-             (!each.error.empty())           ||
-             (source == nullptr)             ||
+        if ( (each.kind != DRowKind::symbol)  ||
+             (each.def == DDefKind::macro)    ||
+             (!each.error.empty())            ||
+             (source == nullptr)              ||
              (!source->emit) )
         {
             continue;
@@ -491,10 +491,10 @@ wide_self_test(
                 }
 
                 // a field no integer carries has no _GET or _SET
-                if ( (width > INTEGER_WIDTH)          ||
+                if ( (width > INTEGER_WIDTH)           ||
                      (!has_template(_sheet,
                                     "{NAME}_GET",
-                                    DDefKind::range)) ||
+                                    DDefKind::range))  ||
                      (!has_template(_sheet,
                                     "{NAME}_SET",
                                     DDefKind::range)) )
@@ -553,11 +553,11 @@ wide_self_test(
 
                 // no field, too wide a field, or no getter and setter: nothing
                 // to check
-                if ( (field == nullptr)                  ||
-                     (field->span_width > INTEGER_WIDTH) ||
+                if ( (field == nullptr)                   ||
+                     (field->span_width > INTEGER_WIDTH)  ||
                      (!has_template(_sheet,
                                     "{NAME}_GET",
-                                    DDefKind::range))    ||
+                                    DDefKind::range))     ||
                      (!has_template(_sheet,
                                     "{NAME}_SET",
                                     DDefKind::range)) )

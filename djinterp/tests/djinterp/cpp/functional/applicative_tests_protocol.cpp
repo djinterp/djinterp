@@ -93,9 +93,9 @@ bool tests_is_applicative_cvref_decays()
     const bool ident_volatile= ::djinterp::is_applicative< volatile ident<int> >::value;
     const bool ident_cref    = ::djinterp::is_applicative< const ident<double>& >::value;
 
-    return ( box_const_ref  &&
-             box_rvalue     &&
-             ident_volatile &&
+    return ( box_const_ref   &&
+             box_rvalue      &&
+             ident_volatile  &&
              ident_cref );
 }
 
@@ -121,8 +121,8 @@ bool tests_protocol_orthogonality()
     const bool int_func  = ::djinterp::is_functor< int >::value;           // false
     const bool int_appl  = ::djinterp::is_applicative< int >::value;       // false
 
-    return ( box_monad && box_func && box_appl &&
-             (!id_monad) && id_func && id_appl &&
+    return ( box_monad && box_func && box_appl  &&
+             (!id_monad) && id_func && id_appl  &&
              (!int_monad) && (!int_func) && (!int_appl) );
 }
 
@@ -191,9 +191,9 @@ bool tests_app_value_type_present_absent()
     const bool absent_int    = has_app_value_type< int >::value;
     const bool absent_string = has_app_value_type< std::string >::value;
 
-    return ( present_box      &&
-             present_ident    &&
-             (!absent_int)    &&
+    return ( present_box    &&
+             present_ident  &&
+             (!absent_int)  &&
              (!absent_string) );
 }
 
@@ -257,8 +257,8 @@ tests_is_applicative_v
 static
 bool tests_is_applicative_v()
 {
-    return ( ::djinterp::is_applicative_v< box<int> >   &&
-             ::djinterp::is_applicative_v< ident<int> > &&
+    return ( ::djinterp::is_applicative_v< box<int> >    &&
+             ::djinterp::is_applicative_v< ident<int> >  &&
              (!::djinterp::is_applicative_v<int>) );
 }
 

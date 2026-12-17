@@ -110,8 +110,8 @@ int d_internal_postgres_ask(
 {
 #if defined(LIBPQ_HAS_PIPELINING)
     // a result the server holds until asked, asked for
-    if ( (_pipelined)    &&
-         (PQisBusy(_db)) &&
+    if ( (_pipelined)     &&
+         (PQisBusy(_db))  &&
          (PQsendFlushRequest(_db) != 1) )
     {
         return d_internal_postgres_trouble(_db);
@@ -631,8 +631,8 @@ int d_postgres_next_result(
     int        asked     = d_internal_postgres_await(_db, pipelined, &next);
 
     // in a pipeline, the end of a failed statement's results, and the next
-    if ( (asked == 0) &&
-         (!next)      &&
+    if ( (asked == 0)  &&
+         (!next)       &&
          (pipelined) )
     {
         asked = d_internal_postgres_await(_db, pipelined, &next);
@@ -805,8 +805,8 @@ int d_postgres_send_query_start(
     }
 
     // parameter validation
-    if ( (!_db)  ||
-         (!_sql) ||
+    if ( (!_db)   ||
+         (!_sql)  ||
          (!_pending) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -880,8 +880,8 @@ int d_postgres_next_result_start(
     }
 
     // parameter validation
-    if ( (!_db)      ||
-         (!_pending) ||
+    if ( (!_db)       ||
+         (!_pending)  ||
          (!_rows) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -914,8 +914,8 @@ int d_postgres_next_result_continue(
     (void)_events;
 
     // parameter validation
-    if ( (!_db)      ||
-         (!_pending) ||
+    if ( (!_db)       ||
+         (!_pending)  ||
          (!_rows) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -998,8 +998,8 @@ int d_postgres_enter_pipeline(
 
 #if defined(LIBPQ_HAS_PIPELINING)
     // rows a few at a time asked for outside the mode, reset
-    if ( (!d_internal_postgres_pipelined(_db))         &&
-         (PQstatus(_db) == CONNECTION_OK)              &&
+    if ( (!d_internal_postgres_pipelined(_db))  &&
+         (PQstatus(_db) == CONNECTION_OK)       &&
          (PQtransactionStatus(_db) != PQTRANS_ACTIVE) )
     {
         (void)PQsendQueryParams(_db, NULL, 0, NULL, NULL, NULL, NULL, 0);
@@ -1363,8 +1363,8 @@ int d_postgres_lo_import(
 )
 {
     // parameter validation
-    if ( (!_db)   ||
-         (!_path) ||
+    if ( (!_db)    ||
+         (!_path)  ||
          (!_oid) )
     {
         return D_DB_INVALID_ARGUMENT;

@@ -886,8 +886,8 @@ using common_number_t = typename common_number<A, B>::type;
 // value, not a number, as value.h has it.
 template<typename Type>
 concept number =
-    ( std::copyable<Type> &&
-      (!std::same_as<std::remove_cv_t<Type>, bool>) &&
+    ( std::copyable<Type>                            &&
+      (!std::same_as<std::remove_cv_t<Type>, bool>)  &&
       requires(const Type& _a,
                const Type& _b)
       {

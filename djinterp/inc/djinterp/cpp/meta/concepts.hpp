@@ -618,10 +618,10 @@ concept single_element_tuple =
 // special members are trivially implemented).
 template<typename Type>
 concept follows_rule_of_zero_c =
-    ( std::is_trivially_copy_constructible_v<Type> &&
-      std::is_trivially_move_constructible_v<Type> &&
-      std::is_trivially_copy_assignable_v<Type>    &&
-      std::is_trivially_move_assignable_v<Type>    &&
+    ( std::is_trivially_copy_constructible_v<Type>  &&
+      std::is_trivially_move_constructible_v<Type>  &&
+      std::is_trivially_copy_assignable_v<Type>     &&
+      std::is_trivially_move_assignable_v<Type>     &&
       std::is_trivially_destructible_v<Type> );
 
 // follows_rule_of_three_c
@@ -629,8 +629,8 @@ concept follows_rule_of_zero_c =
 // constructor, copy assignment, destructor all defined).
 template<typename Type>
 concept follows_rule_of_three_c =
-    ( std::is_copy_constructible_v<Type> &&
-      std::is_copy_assignable_v<Type>    &&
+    ( std::is_copy_constructible_v<Type>  &&
+      std::is_copy_assignable_v<Type>     &&
       std::is_destructible_v<Type> );
 
 // follows_rule_of_five_c
@@ -638,10 +638,10 @@ concept follows_rule_of_three_c =
 // constructors, copy/move assignment, destructor all defined).
 template<typename Type>
 concept follows_rule_of_five_c =
-    ( std::is_copy_constructible_v<Type> &&
-      std::is_move_constructible_v<Type> &&
-      std::is_copy_assignable_v<Type>    &&
-      std::is_move_assignable_v<Type>    &&
+    ( std::is_copy_constructible_v<Type>  &&
+      std::is_move_constructible_v<Type>  &&
+      std::is_copy_assignable_v<Type>     &&
+      std::is_move_assignable_v<Type>     &&
       std::is_destructible_v<Type> );
 
 // 3.6    Container and allocator concepts

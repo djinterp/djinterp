@@ -194,8 +194,8 @@ NS_INTERNAL
     struct first_is_container<First, Rest...>
         : std::integral_constant<bool,
               (sizeof...(Rest) == 0) &&
-              ( is_std_array<typename std::decay<First>::type>::value ||
-                is_std_tuple<typename std::decay<First>::type>::value ||
+              ( is_std_array<typename std::decay<First>::type>::value  ||
+                is_std_tuple<typename std::decay<First>::type>::value  ||
                 is_linalg_vector<typename std::decay<First>::type>::value )>
     {
     };

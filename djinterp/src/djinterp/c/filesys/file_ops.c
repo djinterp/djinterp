@@ -185,10 +185,10 @@ d_internal_ops_copy_native(
 
         // the kernel or the filesystem cannot do this pairing - not an
         // error, just a decline. Anything else is real.
-        if ( (errno == EXDEV)      ||
-             (errno == EINVAL)     ||
-             (errno == ENOSYS)     ||
-             (errno == EOPNOTSUPP) ||
+        if ( (errno == EXDEV)       ||
+             (errno == EINVAL)      ||
+             (errno == ENOSYS)      ||
+             (errno == EOPNOTSUPP)  ||
              (errno == EPERM) )
         {
             D_INTERNAL_FILE_NOTIFY(D_FILE_NOTIFY_INFO,
@@ -313,8 +313,8 @@ d_internal_ops_same_file(
         return 0;
     }
 
-    return ( (a.dwVolumeSerialNumber == b.dwVolumeSerialNumber) &&
-             (a.nFileIndexHigh == b.nFileIndexHigh)             &&
+    return ( (a.dwVolumeSerialNumber == b.dwVolumeSerialNumber)  &&
+             (a.nFileIndexHigh == b.nFileIndexHigh)              &&
              (a.nFileIndexLow == b.nFileIndexLow) );
 }
 
@@ -1205,8 +1205,8 @@ d_internal_ops_is_plain(
 
     d_internal_file_native_release(&held);
 
-    return ( (attrs != INVALID_FILE_ATTRIBUTES)                 &&
-             ((attrs & FILE_ATTRIBUTE_DIRECTORY) == 0)         &&
+    return ( (attrs != INVALID_FILE_ATTRIBUTES)         &&
+             ((attrs & FILE_ATTRIBUTE_DIRECTORY) == 0)  &&
              ((attrs & FILE_ATTRIBUTE_REPARSE_POINT) == 0) );
 }
 

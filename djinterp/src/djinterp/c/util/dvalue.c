@@ -503,8 +503,8 @@ d_internal_slot(
             const struct dj_value_internal_entry* entry =
                 &_table->entries[slot - 1u];
 
-            if ( (entry->hash == _hash)     &&
-                 (entry->length == _length) &&
+            if ( (entry->hash == _hash)      &&
+                 (entry->length == _length)  &&
                  ( (_length == 0u) ||
                    (memcmp(entry->key,
                            _key,
@@ -704,8 +704,8 @@ d_internal_walk(
     struct dj_value_table* table = NULL;
     size_t                 at    = 0u;
 
-    if ( (!_table)                      ||
-         (_table->tag != D_VALUE_TABLE) ||
+    if ( (!_table)                       ||
+         (_table->tag != D_VALUE_TABLE)  ||
          (!_cursor) )
     {
         return NULL;
@@ -1048,8 +1048,8 @@ d_value_move(
     struct dj_value* _value
 )
 {
-    if ( (!_out)   ||
-         (!_value) ||
+    if ( (!_out)    ||
+         (!_value)  ||
          (_out == _value) )
     {
         return;
@@ -1477,8 +1477,8 @@ d_value_list_at(
     size_t           _index
 )
 {
-    if ( (!_list)                     ||
-         (_list->tag != D_VALUE_LIST) ||
+    if ( (!_list)                      ||
+         (_list->tag != D_VALUE_LIST)  ||
          (_index >= _list->as.list->count) )
     {
         return NULL;
@@ -1497,8 +1497,8 @@ d_value_list_get(
     size_t                 _index
 )
 {
-    if ( (!_list)                     ||
-         (_list->tag != D_VALUE_LIST) ||
+    if ( (!_list)                      ||
+         (_list->tag != D_VALUE_LIST)  ||
          (_index >= _list->as.list->count) )
     {
         return NULL;
@@ -1571,8 +1571,8 @@ d_value_list_remove(
 {
     struct dj_value_list* list = NULL;
 
-    if ( (!_list)                     ||
-         (_list->tag != D_VALUE_LIST) ||
+    if ( (!_list)                      ||
+         (_list->tag != D_VALUE_LIST)  ||
          (_index >= _list->as.list->count) )
     {
         return false;
@@ -1626,8 +1626,8 @@ d_value_table_find(
     struct dj_value_table* table = NULL;
     size_t                 at    = 0u;
 
-    if ( (!_table)                      ||
-         (_table->tag != D_VALUE_TABLE) ||
+    if ( (!_table)                       ||
+         (_table->tag != D_VALUE_TABLE)  ||
          ( (!_key) &&
            (_length > 0u) ) )
     {
@@ -1659,8 +1659,8 @@ d_value_table_get(
     const struct dj_value_table* table = NULL;
     size_t                       at    = 0u;
 
-    if ( (!_table)                      ||
-         (_table->tag != D_VALUE_TABLE) ||
+    if ( (!_table)                       ||
+         (_table->tag != D_VALUE_TABLE)  ||
          ( (!_key) &&
            (_length > 0u) ) )
     {
@@ -1802,8 +1802,8 @@ d_value_table_insert(
     size_t                          at    = 0u;
     char*                           key   = NULL;
 
-    if ( (!_table)                      ||
-         (_table->tag != D_VALUE_TABLE) ||
+    if ( (!_table)                       ||
+         (_table->tag != D_VALUE_TABLE)  ||
          ( (!_key) &&
            (_length > 0u) ) )
     {
@@ -1901,8 +1901,8 @@ d_value_table_delete(
     struct dj_value_internal_entry* entry = NULL;
     size_t                          at    = 0u;
 
-    if ( (!_table)                      ||
-         (_table->tag != D_VALUE_TABLE) ||
+    if ( (!_table)                       ||
+         (_table->tag != D_VALUE_TABLE)  ||
          ( (!_key) &&
            (_length > 0u) ) )
     {
@@ -2439,11 +2439,11 @@ d_internal_equal_deep(
                 ++ib;
             }
 
-            if ( (ta->entries[ia].length != tb->entries[ib].length) ||
+            if ( (ta->entries[ia].length != tb->entries[ib].length)  ||
                  ( (ta->entries[ia].length > 0u) &&
                    (memcmp(ta->entries[ia].key,
                            tb->entries[ib].key,
-                           ta->entries[ia].length) != 0) )          ||
+                           ta->entries[ia].length) != 0) )           ||
                  (!d_internal_equal_deep(&ta->entries[ia].value,
                                          &tb->entries[ib].value)) )
             {

@@ -92,9 +92,9 @@ bool tests_is_foldable_cvref_decays()
     const bool as_volatile   = ::djinterp::is_foldable< volatile std::vector<int> >::value;
     const bool seq_const_ref = ::djinterp::is_foldable< const seq<char>& >::value;
 
-    return ( as_const_ref  &&
-             as_rvalue_ref &&
-             as_volatile   &&
+    return ( as_const_ref   &&
+             as_rvalue_ref  &&
+             as_volatile    &&
              seq_const_ref );
 }
 
@@ -165,9 +165,9 @@ bool tests_value_type_present_absent()
     const bool absent_int     = has_traits_value_type< int >::value;
     const bool absent_string  = has_traits_value_type< std::string >::value;
 
-    return ( present_vector &&
-             present_seq    &&
-             (!absent_int)  &&
+    return ( present_vector  &&
+             present_seq     &&
+             (!absent_int)   &&
              (!absent_string) );
 }
 
@@ -234,8 +234,8 @@ tests_is_foldable_v
 static
 bool tests_is_foldable_v()
 {
-    return ( ::djinterp::is_foldable_v< std::vector<int> > &&
-             ::djinterp::is_foldable_v< seq<int> >         &&
+    return ( ::djinterp::is_foldable_v< std::vector<int> >  &&
+             ::djinterp::is_foldable_v< seq<int> >          &&
              (!::djinterp::is_foldable_v<int>) );
 }
 
@@ -256,8 +256,8 @@ bool tests_concept_foldable()
     const bool seq_ok    = ::djinterp::Foldable< seq<int> >;
     const bool int_no    = ::djinterp::Foldable< int >;
 
-    return ( vector_ok &&
-             seq_ok    &&
+    return ( vector_ok  &&
+             seq_ok     &&
              (!int_no) );
 }
 

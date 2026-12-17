@@ -289,7 +289,7 @@ public:
     D_CONSTEXPR_CPP14
     DResult& operator=(
         DResult&& _other
-    ) noexcept(std::is_nothrow_move_assignable<Type>::value &&
+    ) noexcept(std::is_nothrow_move_assignable<Type>::value     &&
                std::is_nothrow_move_assignable<Error>::value    &&
                std::is_nothrow_move_constructible<Type>::value  &&
                std::is_nothrow_move_constructible<Error>::value)

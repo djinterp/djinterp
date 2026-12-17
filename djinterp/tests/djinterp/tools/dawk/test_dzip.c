@@ -218,8 +218,8 @@ d_tests_entry_is(
                                        &length,
                                        NULL,
                                        0);
-    const bool     same   = ( (read)                     &&
-                              (length == _length)        &&
+    const bool     same   = ( (read)               &&
+                              (length == _length)  &&
                               ( (_length == 0)         ||
                                 (memcmp(got,
                                         _bytes,
@@ -359,14 +359,14 @@ d_tests_reading(
     unsigned char*       got    = NULL;
     size_t               length = 0;
 
-    d_tests_check((bad) &&
+    d_tests_check((bad)                       &&
                   (!d_zip_read(bad,
                                d_zip_find(bad,
                                           "dynamic.xml"),
                                &got,
                                &length,
                                why,
-                               sizeof(why))) &&
+                               sizeof(why)))  &&
                   (strstr(why,
                           "damaged") != NULL),
                   "a damaged stream is refused");
@@ -385,10 +385,10 @@ d_tests_reading(
                    _work);
     d_tests_check(d_tests_write(path,
                                 (const unsigned char*)"not a zip",
-                                9u) &&
+                                9u)           &&
                   (!d_zip_open(path,
                                why,
-                               sizeof(why))) &&
+                               sizeof(why)))  &&
                   (strstr(why,
                           "not a ZIP archive") != NULL),
                   "a file that is no archive is refused");

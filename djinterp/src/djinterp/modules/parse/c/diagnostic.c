@@ -197,8 +197,8 @@ d_internal_parse_diag_listed(
                                    "(), \t");
 
         // a name of the same length and bytes is listed
-        if ( (run == _length) &&
-             (run > 0u)       &&
+        if ( (run == _length)  &&
+             (run > 0u)        &&
              (strncmp(at,
                       _name,
                       _length) == 0) )
@@ -286,9 +286,9 @@ d_internal_parse_diag_tag_at(
         tag.end = _at + (size_t)(close - p) + 1u;
 
         // a block's open, else, or close, or a field
-        if ( (*name == '?') ||
-             (*name == '^') ||
-             (*name == ':') ||
+        if ( (*name == '?')  ||
+             (*name == '^')  ||
+             (*name == ':')  ||
              (*name == '/') )
         {
             tag.kind = *name;
@@ -340,8 +340,8 @@ d_parse_diag_internal_store_message(
 )
 {
     // nothing to store, and nowhere to store it, are the same answer
-    if ( (!_message)      ||
-         (!_sink->text)   ||
+    if ( (!_message)     ||
+         (!_sink->text)  ||
          (_sink->text_capacity == 0u) )
     {
         return D_PARSE_DIAG_NO_MESSAGE;
@@ -387,8 +387,8 @@ d_parse_diag_internal_store_text(
 )
 {
     // nothing is stored when text is not carried or there is nowhere to keep it
-    if ( ((_sink->carry & D_PARSE_DIAG_CARRY_TEXT) == 0u) ||
-         (!_sink->text)                                   ||
+    if ( ((_sink->carry & D_PARSE_DIAG_CARRY_TEXT) == 0u)  ||
+         (!_sink->text)                                    ||
          (_sink->text_capacity == 0u) )
     {
         return D_PARSE_DIAG_NO_MESSAGE;
@@ -582,10 +582,10 @@ d_parse_diag_internal_store_facts(
     *_stored = 0u;
 
     // nothing to store, or nowhere to store it
-    if ( ((_sink->carry & D_PARSE_DIAG_CARRY_FACTS) == 0u) ||
-         (!_sink->facts)                                   ||
-         (_sink->facts_capacity == 0u)                     ||
-         (!_report->facts)                                 ||
+    if ( ((_sink->carry & D_PARSE_DIAG_CARRY_FACTS) == 0u)  ||
+         (!_sink->facts)                                    ||
+         (_sink->facts_capacity == 0u)                      ||
+         (!_report->facts)                                  ||
          (_report->fact_count == 0u) )
     {
         return D_PARSE_DIAG_NO_FACTS;
@@ -1174,8 +1174,8 @@ d_parse_diag_internal_event(
     }
 
     // the facts, where the hook asked for them and there are some
-    if ( ((wanted & D_PARSE_DIAG_STREAM_FACTS) != 0u) &&
-         (_report->facts)                             &&
+    if ( ((wanted & D_PARSE_DIAG_STREAM_FACTS) != 0u)  &&
+         (_report->facts)                              &&
          (_report->fact_count > 0u) )
     {
         _event->facts      = _report->facts;
@@ -1203,9 +1203,9 @@ d_parse_diag_report(
 )
 {
     // reject a missing sink, no reports, or a severity outside the enum
-    if ( (!_sink)                                                  ||
-         (!_reports)                                               ||
-         (_count == 0u)                                            ||
+    if ( (!_sink)        ||
+         (!_reports)     ||
+         (_count == 0u)  ||
          (_reports[0].severity >= (uint8_t)D_PARSE_SEVERITY_COUNT) )
     {
         return -1;
@@ -1446,14 +1446,14 @@ d_parse_diag_fact_at(
     size_t       end    = 0u;
 
     // reject what the record does not hold, or an offset past the arena's use
-    if ( (!_sink)                                                       ||
-         (!_diag)                                                       ||
-         (!_sink->facts)                                                ||
-         (_diag->facts == D_PARSE_DIAG_NO_FACTS)                        ||
-         (_index >= (uint32_t)_diag->fact_count)                        ||
+    if ( (!_sink)                                     ||
+         (!_diag)                                     ||
+         (!_sink->facts)                              ||
+         (_diag->facts == D_PARSE_DIAG_NO_FACTS)      ||
+         (_index >= (uint32_t)_diag->fact_count)      ||
          (d_ckd_add(&end,
                     (size_t)_diag->facts,
-                    ((size_t)_index + 1u) * stride))                    ||
+                    ((size_t)_index + 1u) * stride))  ||
          (end > (size_t)_sink->facts_used) )
     {
         return 0;
@@ -1974,17 +1974,17 @@ d_internal_parse_diag_check_tag(
             ok = (_next == '}');
             break;
         case '=':
-            ok = ( (ok)                &&
-                   (_tag->length > 0u) &&
+            ok = ( (ok)                 &&
+                   (_tag->length > 0u)  &&
                    (d_internal_parse_diag_listed(_facts,
                                                  _tag->name,
                                                  _tag->length)) );
             break;
         case '?':
         case '^':
-            ok = ( (ok)                                  &&
-                   (depth < D_INTERNAL_PARSE_DIAG_DEPTH) &&
-                   (_tag->length > 0u)                   &&
+            ok = ( (ok)                                   &&
+                   (depth < D_INTERNAL_PARSE_DIAG_DEPTH)  &&
+                   (_tag->length > 0u)                    &&
                    (d_internal_parse_diag_listed(_facts,
                                                  _tag->name,
                                                  _tag->length)) );
@@ -2000,9 +2000,9 @@ d_internal_parse_diag_check_tag(
 
             break;
         case ':':
-            ok = ( (ok)                 &&
-                   (_tag->length == 0u) &&
-                   (depth > 0u)         &&
+            ok = ( (ok)                  &&
+                   (_tag->length == 0u)  &&
+                   (depth > 0u)          &&
                    (!_check->other[depth]) );
 
             // one {:} a block
@@ -2013,8 +2013,8 @@ d_internal_parse_diag_check_tag(
 
             break;
         case '/':
-            ok = ( (ok)         &&
-                   (depth > 0u) &&
+            ok = ( (ok)          &&
+                   (depth > 0u)  &&
                    ( (_tag->length == 0u) ||
                      ( (_tag->length == _check->lengths[depth]) &&
                        (strncmp(_tag->name,

@@ -202,34 +202,34 @@ d_tests_text_core_detached_own(void)
     {
         counted none;
 
-        D_TESTS_TEXT_CHECK( (!none.valid())       &&
-                            (!none)               &&
-                            (!none.get().valid()) &&
+        D_TESTS_TEXT_CHECK( (!none.valid())        &&
+                            (!none)                &&
+                            (!none.get().valid())  &&
                             (none.backend_handle() == nullptr) );
 
         counted made = counted::make(7);
 
-        D_TESTS_TEXT_CHECK( (made.valid())            &&
-                            (static_cast<bool>(made)) &&
+        D_TESTS_TEXT_CHECK( (made.valid())             &&
+                            (static_cast<bool>(made))  &&
                             (DTestsCountedNode::s_live == before + 1) );
-        D_TESTS_TEXT_CHECK( (made.get().value() == 7)           &&
-                            (made->value() == 7)                &&
-                            (made.backend_handle()->value == 7) &&
+        D_TESTS_TEXT_CHECK( (made.get().value() == 7)            &&
+                            (made->value() == 7)                 &&
+                            (made.backend_handle()->value == 7)  &&
                             (made.backend_handle()->parent == nullptr) );
 
         counted taken(std::move(made));
 
-        D_TESTS_TEXT_CHECK( (!made.valid())       &&
-                            (taken.valid())       &&
-                            (taken->value() == 7) &&
+        D_TESTS_TEXT_CHECK( (!made.valid())        &&
+                            (taken.valid())        &&
+                            (taken->value() == 7)  &&
                             (DTestsCountedNode::s_live == before + 1) );
 
         counted other = counted::make(8);
 
         D_TESTS_TEXT_CHECK(DTestsCountedNode::s_live == before + 2);
         taken = std::move(other);
-        D_TESTS_TEXT_CHECK( (!other.valid())      &&
-                            (taken->value() == 8) &&
+        D_TESTS_TEXT_CHECK( (!other.valid())       &&
+                            (taken->value() == 8)  &&
                             (DTestsCountedNode::s_live == before + 1) );
         taken.reset();
         D_TESTS_TEXT_CHECK( (!taken.valid()) &&
@@ -242,9 +242,9 @@ d_tests_text_core_detached_own(void)
     }
 
     const bool moves_only =
-        ( (!std::is_copy_constructible<counted>::value) &&
-          (!std::is_copy_assignable<counted>::value) &&
-          (std::is_nothrow_move_constructible<counted>::value) &&
+        ( (!std::is_copy_constructible<counted>::value)         &&
+          (!std::is_copy_assignable<counted>::value)            &&
+          (std::is_nothrow_move_constructible<counted>::value)  &&
           (std::is_nothrow_move_assignable<counted>::value) );
 
     D_TESTS_TEXT_CHECK(DTestsCountedNode::s_live == before);
@@ -279,8 +279,8 @@ d_tests_text_core_detached_convert(void)
 
         counted up(std::move(leaf));
 
-        D_TESTS_TEXT_CHECK( (!leaf.valid())    &&
-                            (up->value() == 4) &&
+        D_TESTS_TEXT_CHECK( (!leaf.valid())     &&
+                            (up->value() == 4)  &&
                             (DTestsCountedNode::s_live == before + 1) );
 
         counted made = counted_leaf::make(5);
@@ -291,14 +291,14 @@ d_tests_text_core_detached_convert(void)
 
     D_TESTS_TEXT_CHECK(DTestsCountedNode::s_live == before);
     const bool up_only =
-        ( (std::is_constructible<counted, counted_leaf&&>::value) &&
-          (!std::is_constructible<counted_leaf, counted&&>::value) &&
-          (!std::is_constructible<counted, counted_leaf&>::value) &&
+        ( (std::is_constructible<counted, counted_leaf&&>::value)   &&
+          (!std::is_constructible<counted_leaf, counted&&>::value)  &&
+          (!std::is_constructible<counted, counted_leaf&>::value)   &&
           (!std::is_constructible<djinterp::DDetached<DTestsOther>,
                                   counted&&>::value) );
-    const bool handles = ( (is_detached_handle<counted>::value)        &&
-                           (is_detached_handle<counted_leaf>::value)   &&
-                           (!is_detached_handle<DTestsCounted>::value) &&
+    const bool handles = ( (is_detached_handle<counted>::value)         &&
+                           (is_detached_handle<counted_leaf>::value)    &&
+                           (!is_detached_handle<DTestsCounted>::value)  &&
                            (!is_detached_handle<int>::value) );
     const bool convertible =
         ( (is_detached_convertible<DTestsCountedLeaf, DTestsCounted>::value) &&
@@ -339,8 +339,8 @@ d_tests_text_core_detached_adopt(void)
         DTestsCounted placed;
 
         D_TESTS_TEXT_CHECK(
-            ( (first.valid())      &&
-              (first.value() == 2) &&
+            ( (first.valid())       &&
+              (first.value() == 2)  &&
               (first.backend_handle()->parent == top.backend_handle()) ));
         D_TESTS_TEXT_CHECK( (!DTestsCounted().adopt(std::move(sub)).valid()) &&
                             (sub.valid()) );
@@ -351,11 +351,11 @@ d_tests_text_core_detached_adopt(void)
                             (sub.valid()) );
         D_TESTS_TEXT_CHECK(DTestsCountedNode::s_live == before + 4);
         placed = top.adopt(std::move(sub));
-        D_TESTS_TEXT_CHECK( (!sub.valid()) &&
-                            (placed.value() == 3) &&
-                            (top.backend_handle()->children.size() == 2u) &&
+        D_TESTS_TEXT_CHECK( (!sub.valid())                                 &&
+                            (placed.value() == 3)                          &&
+                            (top.backend_handle()->children.size() == 2u)  &&
                             (top.backend_handle()->children[1].get() ==
-                             placed.backend_handle()) &&
+                             placed.backend_handle())                      &&
                             (leaf.backend_handle()->parent ==
                              placed.backend_handle()) );
         D_TESTS_TEXT_CHECK( (!leaf.adopt(std::move(root)).valid()) &&

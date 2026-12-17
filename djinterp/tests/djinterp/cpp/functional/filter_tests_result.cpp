@@ -150,10 +150,10 @@ run_result_tests
 */
 bool run_result_tests()
 {
-    return ( test_result_success()       &&
-             test_result_empty_status()  &&
-             test_result_error_ctor()    &&
-             test_result_take_elements() &&
+    return ( test_result_success()        &&
+             test_result_empty_status()   &&
+             test_result_error_ctor()     &&
+             test_result_take_elements()  &&
              test_result_iteration() );
 }
 

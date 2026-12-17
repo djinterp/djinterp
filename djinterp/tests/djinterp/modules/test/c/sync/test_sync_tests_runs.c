@@ -267,9 +267,9 @@ d_internal_tests_sync_owned_init(
     d_atomic_init_int(&_owned->releases,
                       0);
 
-    return ( (d_gate_init(&_owned->hold.gate))          &&
+    return ( (d_gate_init(&_owned->hold.gate))  &&
              (d_latch_init(&_owned->hold.done,
-                           1u))                         &&
+                           1u))                 &&
              (d_latch_init(&_owned->released,
                            1u)) );
 }
