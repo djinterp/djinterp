@@ -585,8 +585,9 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
         # from text parts: one with no Verbs tab, which the run makes and sets
         # up, every verb waiting at its first question; one with a Verbs tab, a
         # verb settled and its review row written back to the Words tab, one
-        # waiting at an answer not taken; that Sheet run again, and its strings
-        # read; and what --sheet refuses
+        # waiting at an answer not taken; the settled verb refuses one phrase,
+        # written unquoted, which the run counts (DS72 A); that Sheet run
+        # again, and its strings read; and what --sheet refuses
         set(_sheets "${CMAKE_CURRENT_BINARY_DIR}/sheets")
         set(_make_sheet "${_answers}/sheet/make_sheet.cmake")
 
@@ -606,7 +607,7 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
         djinterp_program_test(djinterp_desc_sheet_run plain
             COMMAND desc form "--sheet=${_sheets}/verbs.xlsx" STATUS 1
             NEEDS djinterp_desc_sheets SETUP djinterp_desc_sheet_ran
-            MATCHES "^verbs: 2, 1 settled, 1 waiting for answers [(]their Next[)]\n$")
+            MATCHES "^verbs: 2, 1 settled, 1 waiting for answers [(]their Next[)]\nrefused, by the settled verbs: since 1\n$")
         djinterp_program_test(djinterp_desc_sheet_again plain
             COMMAND desc form "--sheet=${_sheets}/verbs.xlsx" STATUS 1
             NEEDS djinterp_desc_sheet_ran SETUP djinterp_desc_sheet_again
@@ -622,7 +623,7 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
                          "${_sheets}/xl/sharedStrings.xml")
         set_tests_properties(djinterp_desc_sheet_strings PROPERTIES
             FIXTURES_REQUIRED djinterp_desc_sheet_opened
-            PASS_REGULAR_EXPRESSION "<si><t xml:space=\"preserve\">Form line</t></si>.*<si><t xml:space=\"preserve\">verb carry frame=obj[?] gloss=&quot;hold while moving&quot;</t></si>")
+            PASS_REGULAR_EXPRESSION "<si><t xml:space=\"preserve\">Form line</t></si>.*<si><t xml:space=\"preserve\">verb carry frame=obj[?] refuses=since gloss=&quot;hold while moving&quot;</t></si>")
         djinterp_program_test(djinterp_desc_sheet_word plain
             COMMAND desc form carry --sheet=any.xlsx STATUS 2
             MATCHES "^djinterp: error: desc form: --sheet asks about the Sheet's verbs: no word with it, and no category but verb\n$")

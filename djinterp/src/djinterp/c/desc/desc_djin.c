@@ -21,7 +21,7 @@
 * path:      /src/djinterp/c/desc/desc_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_djin.h"  // corresponding header
 // std
@@ -1287,7 +1287,8 @@ d_internal_desc_djin_next_text(
 
 /**
  * @brief Tallies the phrases a settled line refuses: each word of its
- *        refuses="..." counted.
+ *        refuses= field counted, a field of several words quoted and one of
+ *        a single word not (DS72 A).
  *
  * @param[in,out] _batch  the run.
  * @param[in]     _line   the lexicon line.
@@ -1299,12 +1300,19 @@ d_internal_desc_djin_tally(
     const char*                         _line
 )
 {
-    const char* at = strstr(_line,
-                            "refuses=\"");
+    const char* at     = strstr(_line,
+                                " refuses=");
+    int         quoted = 0;
 
-    at = (at != NULL) ? at + 9 : NULL;
+    // past the field's name, and past its opening quote where it has one
+    if (at != NULL)
+    {
+        at     += 9;
+        quoted  = (*at == '"');
+        at     += (quoted != 0) ? 1 : 0;
+    }
 
-    // each phrase, to the closing quote
+    // each phrase, to the closing quote; an unquoted field's one phrase
     while ( (at != NULL) &&
             (*at != '"') &&
             (*at != '\0') )
@@ -1341,7 +1349,9 @@ d_internal_desc_djin_tally(
         }
 
         _batch->tally_counts[t] += (t < _batch->tally_count) ? 1u : 0u;
-        at                      += length + ((at[length] == ' ') ? 1u : 0u);
+        at                       = (quoted != 0)
+            ? at + length + ((at[length] == ' ') ? 1u : 0u)
+            : NULL;
     }
 
     return;
