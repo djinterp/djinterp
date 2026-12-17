@@ -2,13 +2,15 @@
 * djinterp [tools]                                                      dframe.c
 *
 *   The awk frame, declared by its initialiser so that it is ready before the
-* program runs, and d_awk_frame_apply, which gives a run its values.
+* program runs. d_awk_frame_apply, which gives a run its values, is in
+* dframe_apply.c: it calls the interpreter, and a program that registers the
+* frame without running awk links this unit alone.
 *
 *
 * path:      /src/djinterp/tools/dawk/dframe.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dframe.h"  // corresponding header
 
@@ -16,9 +18,8 @@
 
 // std
 #include <stddef.h>  // NULL
-#include <string.h>  // strlen
-// djinterp
-#include "../../../../inc/djinterp/tools/dawk/dinterp.h"  // set_variable
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
 
 //==============================================================================
@@ -54,16 +55,6 @@ static const struct dj_option_env_var dj_internal_awk_frame_rows[] =
     D_OPTION_ENV_TEXT("ors",
                       "\n",
                       "ORS, the output record separator")
-};
-
-// dj_internal_awk_frame_names
-//   table: the variable each row gives a run, in the same order.
-static const char* const dj_internal_awk_frame_names[] =
-{
-    "FS",
-    "OFS",
-    "RS",
-    "ORS"
 };
 
 
@@ -134,61 +125,6 @@ struct dj_option_env*
 d_awk_frame(void)
 {
     return &dj_internal_awk_frame.frame;
-}
-
-/*
-d_awk_frame_apply
-  A row is found by its id in the awk frame, and the frame given must see that
-very row there: a frame that is not the awk frame or under it, or that
-declares a row of its own at that id, is refused, so a value never comes from
-another frame's row of the same name.
-*/
-bool
-d_awk_frame_apply(
-    const struct dj_option_env* _env,
-    uint32_t                    _scope,
-    struct dj_awk_interp*       _interp
-)
-{
-    const struct dj_option_env* const awk = &dj_internal_awk_frame.frame;
-    const struct dj_option_env* const env = (_env != NULL) ? _env : awk;
-    uint32_t                          row = 0;
-
-    // parameter validation first
-    if (_interp == NULL)
-    {
-        return false;
-    }
-
-    for (row = 0u; row < (uint32_t)D_AWK_FRAME_ROWS; ++row)
-    {
-        const uint32_t    id   = D_OPTION_ENV_ID(awk->depth,
-                                                 row);
-        const char*       text = NULL;
-
-        // the frame must see the awk frame's own row at its id
-        if (d_option_env_var_at(env,
-                                id) != &dj_internal_awk_frame_rows[row])
-        {
-            return false;
-        }
-
-        text = d_option_env_text(env,
-                                 _scope,
-                                 id);
-
-        // a row always has a value; none means the scope is not the frame's
-        if ( (text == NULL) ||
-             (!d_awk_interp_set_variable(_interp,
-                                         dj_internal_awk_frame_names[row],
-                                         text,
-                                         strlen(text))) )
-        {
-            return false;
-        }
-    }
-
-    return true;
 }
 
 #endif  // RE_STD_HAS_INT64

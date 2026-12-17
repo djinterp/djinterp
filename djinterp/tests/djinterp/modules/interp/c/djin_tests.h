@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/interp/c/djin_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -31,6 +31,8 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_TESTS_INTERP_DJIN_TESTS_H
 #define DJINTERP_TESTS_INTERP_DJIN_TESTS_H 1
 
+// std
+#include <stdbool.h>  // bool
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/modules/interp/c/djin.h"  // under test
@@ -172,6 +174,21 @@ d_tests_djin_write_description(
  */
 bool
 d_tests_djin_write_long(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Tests text defaults that hold what a settings file escapes.
+ *
+ * @note A line feed, a return and a tab show as \n, \r and \t, a quote and a
+ *       backslash after a backslash, and any other control character as \xHH,
+ *       so that the row stays on its line.
+ *
+ * @param[in,out] _suite  the suite the checks are counted in.
+ * @return whether every check held.
+ */
+bool
+d_tests_djin_write_escaped(
     struct dj_test_suite* _suite
 );
 

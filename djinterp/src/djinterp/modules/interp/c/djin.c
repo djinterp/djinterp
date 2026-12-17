@@ -5,7 +5,9 @@
 * settings' frames registered in the program's registry, and the set and a
 * djin written out as text for the program's `list` and `describe`.
 *   A command's blocks are checked as its record is: a raw block needs the
-* function that finds its end, and no other kind has one.
+* function that finds its end, and no other kind has one. A text default is
+* written in double quotes with a settings file's escapes, as `get` writes
+* the value in force, so that a line break in one keeps its row on its line.
 *   Nothing here allocates. The set lives in the caller's room, and the text
 * goes straight to the caller's sink, a column at a time, so a writer needs
 * only the widths it measures first.
@@ -14,7 +16,7 @@
 * path:      /src/djinterp/modules/interp/c/djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/c/djin.h"  // corresponding header
 // std
@@ -676,6 +678,147 @@ d_internal_djin_mark_cut(
 }
 
 /**
+ * @brief Puts one character in a bounded text, counting it whether or not it
+ *        fits.
+ *
+ * @param[out]    _buffer    the text, kept NUL-terminated.
+ * @param[in]     _capacity  its size, at least 1.
+ * @param[in,out] _length    the text's whole length so far, in and past the
+ *                           room.
+ * @param[in]     _c         the character.
+ */
+static
+void
+d_internal_djin_put_char(
+    char*   _buffer,
+    size_t  _capacity,
+    size_t* _length,
+    char    _c
+)
+{
+    // room for it and the NUL
+    if (*_length + 1u < _capacity)
+    {
+        _buffer[*_length]      = _c;
+        _buffer[*_length + 1u] = '\0';
+    }
+
+    ++*_length;
+
+    return;
+}
+
+/**
+ * @brief Names the escape a quoted value of a settings file writes a
+ *        character with (option_env.h, d_option_env_format_quoted).
+ *
+ * @param[in] _c  the character.
+ * @return the letter after the backslash: the character itself for a quote
+ *         or a backslash, 'n', 'r' or 't' for a line feed, a return or a
+ *         tab, 'x' for any other control character; '\0' for one written as
+ *         it is.
+ */
+static
+char
+d_internal_djin_escape(
+    unsigned char _c
+)
+{
+    switch (_c)
+    {
+        case '"':
+        case '\\':
+            return (char)_c;
+        case '\n':
+            return 'n';
+        case '\r':
+            return 'r';
+        case '\t':
+            return 't';
+        default:
+            return ( (_c < 0x20u) ||
+                     (_c == 0x7Fu) ) ? 'x' : '\0';
+    }
+}
+
+/**
+ * @brief Writes a text in double quotes, with a settings file's escapes, so
+ *        that a default holding a line break keeps its row on one line.
+ *
+ * @param[in]  _text      the text, NUL-terminated.
+ * @param[out] _buffer    receives as much of it as fits, NUL-terminated.
+ * @param[in]  _capacity  the buffer's size, at least 1.
+ * @return the quoted text's whole length, as snprintf answers.
+ *
+ * The escapes are the ones a quoted value reads: \" \\ \n \r \t, and \xHH
+ * for any other control character, as `get` writes the value in force.
+ */
+static
+int
+d_internal_djin_quoted(
+    const char* _text,
+    char*       _buffer,
+    size_t      _capacity
+)
+{
+    const char* const hex    = "0123456789ABCDEF";
+    size_t            length = 0u;
+
+    _buffer[0] = '\0';
+    d_internal_djin_put_char(_buffer,
+                             _capacity,
+                             &length,
+                             '"');
+
+    // each character, escaped where a quoted value must have it so
+    for (const char* at = _text; *at != '\0'; ++at)
+    {
+        const unsigned char c      = (unsigned char)*at;
+        const char          escape = d_internal_djin_escape(c);
+
+        // a character written as it is
+        if (escape == '\0')
+        {
+            d_internal_djin_put_char(_buffer,
+                                     _capacity,
+                                     &length,
+                                     (char)c);
+
+            continue;
+        }
+
+        d_internal_djin_put_char(_buffer,
+                                 _capacity,
+                                 &length,
+                                 '\\');
+        d_internal_djin_put_char(_buffer,
+                                 _capacity,
+                                 &length,
+                                 escape);
+
+        // a control character's two hexadecimal digits
+        if (escape == 'x')
+        {
+            d_internal_djin_put_char(_buffer,
+                                     _capacity,
+                                     &length,
+                                     hex[c >> 4]);
+            d_internal_djin_put_char(_buffer,
+                                     _capacity,
+                                     &length,
+                                     hex[c & 0x0Fu]);
+        }
+    }
+
+    d_internal_djin_put_char(_buffer,
+                             _capacity,
+                             &length,
+                             '"');
+
+    return (int)length;
+}
+
+/**
  * @brief Writes a row's default as text.
  *
  * @param[in]  _row       the row.
@@ -683,8 +826,8 @@ d_internal_djin_mark_cut(
  * @param[in]  _capacity  the buffer's size.
  *
  * A choice, a flag set or a named INT by its name, a bool as true or false, a
- * text in double quotes, and "unset" for none. A text longer than the room ends
- * in "...".
+ * text in double quotes with a settings file's escapes, and "unset" for none.
+ * A text longer than the room ends in "...".
  */
 static
 void
@@ -713,10 +856,9 @@ d_internal_djin_default(
                             _row->real);
             break;
         case D_OPTION_ENV_KIND_TEXT:
-            full = (_row->text) ? snprintf(_buffer,
-                                           _capacity,
-                                           "\"%s\"",
-                                           _row->text)
+            full = (_row->text) ? d_internal_djin_quoted(_row->text,
+                                                         _buffer,
+                                                         _capacity)
                                 : snprintf(_buffer,
                                            _capacity,
                                            "unset");

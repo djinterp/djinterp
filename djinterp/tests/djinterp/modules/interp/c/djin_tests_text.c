@@ -3,17 +3,18 @@
 *
 *   The text's tests: the list, a djin's description and a frame's, each to
 * the byte by DTest's text check, with no CR; a full name and a default too
-* long to show, cut short; and every writer's refusal of a sink that takes
-* less than it is given.
+* long to show, cut short; a text default with a settings file's escapes;
+* and every writer's refusal of a sink that takes less than it is given.
 *
 *
 * path:      /tests/djinterp/modules/interp/c/djin_tests_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
-#include <string.h>  // memchr, memcpy, memset, strlen
+#include <stdbool.h>  // bool
+#include <string.h>   // memchr, memcpy, memset, strlen
 // djinterp
 #include "./djin_tests.h"           // the suite's tests
 #include "./djin_tests_fixtures.h"  // the fixtures
@@ -545,6 +546,63 @@ d_tests_djin_write_long(
 }
 
 /*
+d_tests_djin_write_escaped
+  A text default holding what a settings file escapes, written as the file's
+  quoted value writes it.
+  Tests the following:
+  - a text default's line feed, return and tab show as \n, \r and \t
+  - its quote and backslash show after a backslash
+  - any other control character shows as \xHH, upper case
+  - so the row stays on one line
+*/
+bool
+d_tests_djin_write_escaped(
+    struct dj_test_suite* _suite
+)
+{
+    d_test_suite_test(_suite,
+                      "write_escaped");
+    d_test_suite_describe(_suite,
+                          "a text default with a settings file's escapes");
+
+    static const struct dj_option_env_var rows[1] =
+    {
+        D_OPTION_ENV_TEXT("sep",
+                          "a\n\r\t\"\\\x01\x7F",
+                          "h")
+    };
+    const char* const expected =
+        "printer\n"
+        "  settings only\n"
+        "\n"
+        "settings\n"
+        "  printer.sep  text  \"a\\n\\r\\t\\\"\\\\\\x01\\x7F\"  -  h\n";
+
+    struct dj_option_env       frame = {0};
+    struct d_tests_djin_room   room = {0};
+    const bool                 made = d_tests_djin_frame_make(&frame,
+                                                              &room,
+                                                              "printer",
+                                                              rows,
+                                                              1);
+    struct dj_pack_buffer_sink buffer = {0};
+    unsigned char              text[D_TESTS_DJIN_TEXT_ROOM] = {0};
+
+    d_pack_buffer_sink_init(&buffer,
+                            text,
+                            sizeof(text));
+
+    return d_tests_djin_text(_suite,
+                             "write_escaped",
+                             ( (made) &&
+                               (d_djin_write_frame(
+                                    &frame,
+                                    d_pack_sink_from_buffer(&buffer)) == 0) ),
+                             &buffer,
+                             expected);
+}
+
+/*
 d_tests_djin_write_refused
   Tests the following:
   - each writer answers -1 to a sink that takes less than it is given, at
@@ -658,6 +716,7 @@ d_tests_djin_text_all
   - d_tests_djin_write_list
   - d_tests_djin_write_description
   - d_tests_djin_write_long
+  - d_tests_djin_write_escaped
   - d_tests_djin_write_refused
 */
 bool
@@ -675,6 +734,8 @@ d_tests_djin_text_all(
     result = ( (d_tests_djin_write_description(_suite)) &&
                (result) );
     result = ( (d_tests_djin_write_long(_suite)) &&
+               (result) );
+    result = ( (d_tests_djin_write_escaped(_suite)) &&
                (result) );
     result = ( (d_tests_djin_write_refused(_suite)) &&
                (result) );

@@ -998,9 +998,9 @@ sections 5 and 7 (<code>settings</code>, <code>cli</code>,
 <p>With no djin of the program's own yet, <code>list</code> names the
 registry's frames as "settings only": every core djin's, parse's,
 desc's, the environment printer's and the log's, which
-<code>djinterp</code> registers before it runs, and the kit's
-<code>cli</code>. bitwisedom's djin is bitwisedom's to register, and
-djinterp does not.</p>
+<code>djinterp</code> registers before it runs with awk's frame,
+<code>awk</code>, and the kit's <code>cli</code>. bitwisedom's djin is
+bitwisedom's to register, and djinterp does not.</p>
 <ul>
 <li><strong><code>describe DJIN</code></strong> writes a djin's
 description, and <strong><code>describe DJIN COMMAND</code></strong> one
@@ -1401,6 +1401,17 @@ refined.</td>
 <code>run_block</code>; <code>D_DJIN_ABI</code> is 3.</td>
 </tr>
 <tr class="odd">
+<td>Wed 12-16</td>
+<td><code>djinterp</code> registers awk's frame
+(<code>tools/dawk/dframe.h</code>), linking the frame alone:
+<code>d_awk_frame_apply</code>, which calls the interpreter, is a unit
+of its own (<code>dframe_apply.c</code>). A text default in a djin's
+description, and a text under the value in force at
+<code>get --show-origin</code>, are written in double quotes with a
+settings file's escapes, so that a line break keeps its row on its
+line.</td>
+</tr>
+<tr class="even">
 <td>December</td>
 <td>Predicates, blocks and values; djins through the interpreter; awk
 run by dawk; the language frozen 12-11; suites, docs and the man page by

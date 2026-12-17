@@ -43,6 +43,7 @@ djinterp_add_test_executable(djinterp_dawk_host_tests
         "${CMAKE_CURRENT_SOURCE_DIR}/dawk_host_tests_runner.c"
         ${_sections}
         "${_dawk}/dframe.c"
+        "${_dawk}/dframe_apply.c"
         "${_dawk}/dscan.c"
         "${_dawk}/dinterp.c"
         "${_dawk}/dparse.c"

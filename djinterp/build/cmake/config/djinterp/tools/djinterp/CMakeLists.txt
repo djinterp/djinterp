@@ -18,7 +18,7 @@
 # path:      /build/cmake/config/djinterp/tools/djinterp/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-#                                                            revised: 2026.12.04
+#                                                            revised: 2026.12.15
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -56,9 +56,11 @@ add_executable(djinterp
     "${_djinterp_sources}/modules/interp/c/djin.c"
     "${_djinterp_sources}/modules/interp/c/djin_desc.c"
     # every core djin, by path, until each is a library of its own: parse's,
-    # desc's, the environment printer's and the log's, and what they write
-    # through - the option core's describer, desc's machines, the streams
+    # desc's, the environment printer's and the log's, and awk's frame, the
+    # frame alone, not the interpreter; and what they write through - the
+    # option core's describer, desc's machines, the streams
     "${_djinterp_sources}/modules/parse/c/settings.c"
+    "${_djinterp_sources}/tools/dawk/dframe.c"
     "${_djinterp_sources}/c/desc/desc_machines.c"
     "${_djinterp_sources}/c/desc/desc_options.c"
     "${_djinterp_sources}/c/desc/desc_units.c"
@@ -202,13 +204,30 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     djinterp_program_test(djinterp_describe_none plain
         COMMAND describe nosuch STATUS 2
         MATCHES "describe: no djin is named 'nosuch'")
-    # every core djin is registered, its settings read as the kit's are;
-    # parse's six rows, in their order: the expression core's three and its
-    # diagnostics' three; the first three each read from every source, and
-    # a value each refuses said as the kit says one
+    # every core djin is registered, its settings read as the kit's are,
+    # and awk's frame after them; parse's six rows, in their order: the
+    # expression core's three and its diagnostics' three; the first three
+    # each read from every source, and a value each refuses said as the kit
+    # says one
     djinterp_program_test(djinterp_list_core plain
         COMMAND list STATUS 0
-        MATCHES "parse +- +settings only\ndesc +- +settings only\nenv_printer +- +settings only\nlog +- +settings only\n")
+        MATCHES "parse +- +settings only\ndesc +- +settings only\nenv_printer +- +settings only\nlog +- +settings only\nawk +- +settings only\n")
+    # awk's frame: its four rows and their defaults, a line break written as
+    # a settings file's escape; a row set from the command line, and read
+    # with where it came from and the default under it
+    djinterp_program_test(djinterp_describe_awk plain
+        COMMAND describe awk STATUS 0
+        MATCHES "\nsettings\n  awk[.]fs +text +\" \" +- +FS, the field separator: a space splits at runs of blanks\n  awk[.]ofs +text +\" \" +- +OFS, the output field separator\n  awk[.]rs +text +\"\\\\n\" +- +RS, the record separator: empty for paragraphs, longer for a regular expression\n  awk[.]ors +text +\"\\\\n\" +- +ORS, the output record separator\n$")
+    djinterp_program_test(djinterp_get_awk plain
+        COMMAND --awk.fs=: get awk.fs --show-origin
+        STATUS 0
+        MATCHES "^awk[.]fs = :  [(]command line[)]\n    default    \" \"   [(]default[)]\n$")
+    # a default under the value in force, its line break written as the
+    # file's escape, so that it keeps its line
+    djinterp_program_test(djinterp_get_awk_under plain
+        COMMAND --awk.rs=x get awk.rs --show-origin
+        STATUS 0
+        MATCHES "^awk[.]rs = x  [(]command line[)]\n    default    \"\\\\n\"   [(]default[)]\n$")
     djinterp_program_test(djinterp_describe_parse plain
         COMMAND describe parse STATUS 0
         MATCHES "\nsettings\n  parse[.]expr_max_depth +int +1000 +D_CFG_PARSE_EXPR_MAX_DEPTH +the depth guard: 1 to 65535, or unbounded\n  parse[.]expr_max_errors +int +16 +D_CFG_PARSE_EXPR_MAX_ERRORS +errors before a parse stops: 1 to 65535\n  parse[.]expr_error_order +choice +leftmost +D_CFG_PARSE_EXPR_ERROR_ORDER +which error is the error: leftmost or structure_first\n  parse[.]diag_text +bool +true +D_CFG_PARSE_DIAG_TEXT +whether diagnostics carry their text; on only where the build has it [(]D_CFG_PARSE_DIAG_TEXT[)]\n  parse[.]diag_facts +bool +true +D_CFG_PARSE_DIAG_FACTS +whether diagnostics carry their facts; on only where the build has them [(]D_CFG_PARSE_DIAG_FACTS[)]\n  parse[.]log +bool +true +D_CFG_PARSE_LOG +whether parse's diagnostics are written to the log; on only where the build has parse's log unit [(]D_CFG_PARSE_LOG[)]\n$")
