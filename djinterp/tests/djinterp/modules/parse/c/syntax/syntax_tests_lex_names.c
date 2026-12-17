@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_lex_names.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 // windows.h's own, as it defines them (wingdi.h, winnt.h, minwindef.h)
@@ -66,17 +66,42 @@ d_tests_syntax_lex_names
 bool
 d_tests_syntax_lex_names(void)
 {
-    D_TEST_REQUIRE( ((int)D_TOKEN_C_ERROR      == (int)D_TOKEN_ERROR)    &&
-                    ((int)D_TOKEN_CPP_ERROR    == (int)D_TOKEN_ERROR)    &&
-                    ((int)D_TOKEN_C_DOT        == (int)D_TOKEN_DOT)      &&
-                    ((int)D_TOKEN_CPP_DOT      == (int)D_TOKEN_DOT)      &&
-                    ((int)D_TOKEN_C_KW_CONST   == (int)D_TOKEN_KW_CONST) &&
-                    ((int)D_TOKEN_CPP_KW_CONST == (int)D_TOKEN_KW_CONST) );
+    // pairs
+    //   constant: each tagged kind, by its name after D_TOKEN_, beside the
+    //   neutral kind of that name, both held as int before they meet, since
+    //   MSVC 19.44 warns (C5287) on an operator between two enumerations'
+    //   constants even where each operand is cast to int.
+    static const struct
+    {
+        const char* name;
+        int         tagged;
+        int         neutral;
+    } pairs[] =
+    {
+        { "C_ERROR",        D_TOKEN_C_ERROR,        D_TOKEN_ERROR       },
+        { "CPP_ERROR",      D_TOKEN_CPP_ERROR,      D_TOKEN_ERROR       },
+        { "C_DOT",          D_TOKEN_C_DOT,          D_TOKEN_DOT         },
+        { "CPP_DOT",        D_TOKEN_CPP_DOT,        D_TOKEN_DOT         },
+        { "C_KW_CONST",     D_TOKEN_C_KW_CONST,     D_TOKEN_KW_CONST    },
+        { "CPP_KW_CONST",   D_TOKEN_CPP_KW_CONST,   D_TOKEN_KW_CONST    },
+        { "C_KW_RESTRICT",  D_TOKEN_C_KW_RESTRICT,  D_TOKEN_KW_RESTRICT },
+        { "CPP_RAW_STRING", D_TOKEN_CPP_RAW_STRING, D_TOKEN_RAW_STRING  },
+        { "CPP_SCOPE",      D_TOKEN_CPP_SCOPE,      D_TOKEN_SCOPE       },
+        { "CPP_KW_DELETE",  D_TOKEN_CPP_KW_DELETE,  D_TOKEN_KW_DELETE   }
+    };
 
-    D_TEST_REQUIRE( ((int)D_TOKEN_C_KW_RESTRICT == (int)D_TOKEN_KW_RESTRICT) &&
-                    ((int)D_TOKEN_CPP_RAW_STRING == (int)D_TOKEN_RAW_STRING) &&
-                    ((int)D_TOKEN_CPP_SCOPE == (int)D_TOKEN_SCOPE)           &&
-                    ((int)D_TOKEN_CPP_KW_DELETE == (int)D_TOKEN_KW_DELETE) );
+    // each tagged kind is the neutral kind of its name
+    for (size_t i = 0u; i < (sizeof(pairs) / sizeof(pairs[0])); ++i)
+    {
+        // a pair that differs is named before its check fails
+        if (pairs[i].tagged != pairs[i].neutral)
+        {
+            D_TEST_NOTE("D_TOKEN_%s is not the neutral kind of its name",
+                        pairs[i].name);
+        }
+
+        D_TEST_REQUIRE(pairs[i].tagged == pairs[i].neutral);
+    }
 
     return true;
 }
