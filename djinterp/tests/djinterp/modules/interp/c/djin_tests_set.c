@@ -98,7 +98,7 @@ d_tests_djin_set_init(
  */
 static
 int
-d_tests_djin_describe(
+d_internal_djin_describe(
     const struct dj_djin* _djin,
     struct dj_desc_sink*  _sink
 )
@@ -125,7 +125,7 @@ d_tests_djin_register(
     struct dj_djin awk = D_DJIN("awk",
                                 "0.9.0",
                                 "the awk machine",
-                                d_tests_djin_awk_commands,
+                                dj_tests_djin_awk_commands,
                                 2,
                                 NULL);
 
@@ -137,21 +137,21 @@ d_tests_djin_register(
     struct dj_option_env frame = {0};
 
     awk.settings = &frame;
-    awk.describe = d_tests_djin_describe;
+    awk.describe = d_internal_djin_describe;
 
     struct dj_option_env_registry registry = {0};
 
     (void)d_option_env_registry_init(&registry,
                                      "djinterp");
 
-    struct d_tests_djin_room room   = {0};
-    bool                     result = true;
+    struct dj_tests_djin_room room   = {0};
+    bool                      result = true;
     result = ( (D_TEST_CHECK_MSG(_suite,
                                  "register_fixture",
                                  d_tests_djin_frame_make(&frame,
                                                          &room,
                                                          "awk",
-                                                         d_tests_djin_awk_rows,
+                                                         dj_tests_djin_awk_rows,
                                                          4),
                                  "the awk frame is made")) &&
                (result) );
@@ -163,7 +163,7 @@ d_tests_djin_register(
                           slots,
                           4,
                           &registry,
-                          d_tests_djin_reserved);
+                          dj_tests_djin_reserved);
 
     result = ( (D_TEST_CHECK_MSG(_suite,
                                  "register_ok",
@@ -225,7 +225,7 @@ d_tests_djin_register(
  */
 static
 bool
-d_tests_djin_refused(
+d_internal_djin_refused(
     struct dj_test_suite* _suite,
     const char*           _name,
     const struct dj_djin* _djin,
@@ -244,7 +244,7 @@ d_tests_djin_refused(
                           slots,
                           2,
                           &registry,
-                          d_tests_djin_reserved);
+                          dj_tests_djin_reserved);
 
     const int32_t got = d_djin_register(&set,
                                         _djin);
@@ -279,7 +279,7 @@ d_tests_djin_refused(
  */
 static
 bool
-d_tests_djin_no_end(
+d_internal_djin_no_end(
     const char*                 _text,
     size_t                      _length,
     const struct dj_parse_span* _at,
@@ -347,7 +347,7 @@ d_tests_djin_register_refused(
                              NULL,
                              NULL,
                              D_DJIN_BLOCK_LANGUAGE,
-                             d_tests_djin_no_end)
+                             d_internal_djin_no_end)
     };
     static const struct dj_djin_command no_kind[1] =
     {
@@ -356,7 +356,7 @@ d_tests_djin_register_refused(
                              NULL,
                              NULL,
                              3u,
-                             d_tests_djin_no_end)
+                             d_internal_djin_no_end)
     };
 
     d_test_suite_test(_suite,
@@ -365,10 +365,10 @@ d_tests_djin_register_refused(
                           "each refusal, with nothing changed");
 
     bool result = true;
-    result = ( (d_tests_djin_refused(_suite,
-                                     "refused_null",
-                                     NULL,
-                                     D_DJIN_STATUS_INVALID)) &&
+    result = ( (d_internal_djin_refused(_suite,
+                                        "refused_null",
+                                        NULL,
+                                        D_DJIN_STATUS_INVALID)) &&
                (result) );
 
     struct dj_djin djin = D_DJIN("awk",
@@ -379,123 +379,123 @@ d_tests_djin_register_refused(
                                  NULL);
 
     djin.abi  = D_DJIN_ABI + 1u;
-    result    = ( (d_tests_djin_refused(_suite,
-                                        "refused_abi",
-                                        &djin,
-                                        D_DJIN_STATUS_INVALID)) &&
+    result    = ( (d_internal_djin_refused(_suite,
+                                           "refused_abi",
+                                           &djin,
+                                           D_DJIN_STATUS_INVALID)) &&
                   (result) );
     djin.abi  = 1u;
-    result    = ( (d_tests_djin_refused(_suite,
-                                        "refused_abi_1",
-                                        &djin,
-                                        D_DJIN_STATUS_INVALID)) &&
+    result    = ( (d_internal_djin_refused(_suite,
+                                           "refused_abi_1",
+                                           &djin,
+                                           D_DJIN_STATUS_INVALID)) &&
                   (result) );
     djin.abi  = 2u;
-    result    = ( (d_tests_djin_refused(_suite,
-                                        "refused_abi_2",
-                                        &djin,
-                                        D_DJIN_STATUS_INVALID)) &&
+    result    = ( (d_internal_djin_refused(_suite,
+                                           "refused_abi_2",
+                                           &djin,
+                                           D_DJIN_STATUS_INVALID)) &&
                   (result) );
     djin.abi  = D_DJIN_ABI;
     djin.size = 4u;
-    result    = ( (d_tests_djin_refused(_suite,
-                                        "refused_size",
-                                        &djin,
-                                        D_DJIN_STATUS_INVALID)) &&
+    result    = ( (d_internal_djin_refused(_suite,
+                                           "refused_size",
+                                           &djin,
+                                           D_DJIN_STATUS_INVALID)) &&
                   (result) );
     djin.size = (uint32_t)sizeof(struct dj_djin);
 
     djin.name = "Awk";
-    result    = ( (d_tests_djin_refused(_suite,
-                                        "refused_upper",
-                                        &djin,
-                                        D_DJIN_STATUS_INVALID)) &&
+    result    = ( (d_internal_djin_refused(_suite,
+                                           "refused_upper",
+                                           &djin,
+                                           D_DJIN_STATUS_INVALID)) &&
                   (result) );
     djin.name = "dump-ast";
-    result    = ( (d_tests_djin_refused(_suite,
-                                        "refused_dash",
-                                        &djin,
-                                        D_DJIN_STATUS_INVALID)) &&
+    result    = ( (d_internal_djin_refused(_suite,
+                                           "refused_dash",
+                                           &djin,
+                                           D_DJIN_STATUS_INVALID)) &&
                   (result) );
     djin.name = "awk";
 
     djin.version = NULL;
-    result       = ( (d_tests_djin_refused(_suite,
-                                           "refused_version",
-                                           &djin,
-                                           D_DJIN_STATUS_INVALID)) &&
+    result       = ( (d_internal_djin_refused(_suite,
+                                              "refused_version",
+                                              &djin,
+                                              D_DJIN_STATUS_INVALID)) &&
                      (result) );
     djin.version = "1";
     djin.summary = "two\nlines";
-    result       = ( (d_tests_djin_refused(_suite,
-                                           "refused_summary",
-                                           &djin,
-                                           D_DJIN_STATUS_INVALID)) &&
+    result       = ( (d_internal_djin_refused(_suite,
+                                              "refused_summary",
+                                              &djin,
+                                              D_DJIN_STATUS_INVALID)) &&
                      (result) );
     djin.summary = "s";
 
     djin.command_count = 1;
-    result             = ( (d_tests_djin_refused(_suite,
-                                                 "refused_no_commands",
-                                                 &djin,
-                                                 D_DJIN_STATUS_INVALID)) &&
+    result             = ( (d_internal_djin_refused(_suite,
+                                                    "refused_no_commands",
+                                                    &djin,
+                                                    D_DJIN_STATUS_INVALID)) &&
                            (result) );
     djin.commands      = badly;
-    result             = ( (d_tests_djin_refused(_suite,
-                                                 "refused_command_name",
-                                                 &djin,
-                                                 D_DJIN_STATUS_INVALID)) &&
+    result             = ( (d_internal_djin_refused(_suite,
+                                                    "refused_command_name",
+                                                    &djin,
+                                                    D_DJIN_STATUS_INVALID)) &&
                            (result) );
     djin.commands      = twice;
     djin.command_count = 2;
-    result             = ( (d_tests_djin_refused(_suite,
-                                                 "refused_command_twice",
-                                                 &djin,
-                                                 D_DJIN_STATUS_INVALID)) &&
+    result             = ( (d_internal_djin_refused(_suite,
+                                                    "refused_command_twice",
+                                                    &djin,
+                                                    D_DJIN_STATUS_INVALID)) &&
                            (result) );
     djin.commands      = raw_no_end;
     djin.command_count = 1;
-    result             = ( (d_tests_djin_refused(_suite,
-                                                 "refused_raw_no_end",
-                                                 &djin,
-                                                 D_DJIN_STATUS_INVALID)) &&
+    result             = ( (d_internal_djin_refused(_suite,
+                                                    "refused_raw_no_end",
+                                                    &djin,
+                                                    D_DJIN_STATUS_INVALID)) &&
                            (result) );
     djin.commands      = language_end;
-    result             = ( (d_tests_djin_refused(_suite,
-                                                 "refused_language_end",
-                                                 &djin,
-                                                 D_DJIN_STATUS_INVALID)) &&
+    result             = ( (d_internal_djin_refused(_suite,
+                                                    "refused_language_end",
+                                                    &djin,
+                                                    D_DJIN_STATUS_INVALID)) &&
                            (result) );
     djin.commands      = no_kind;
-    result             = ( (d_tests_djin_refused(_suite,
-                                                 "refused_block_kind",
-                                                 &djin,
-                                                 D_DJIN_STATUS_INVALID)) &&
+    result             = ( (d_internal_djin_refused(_suite,
+                                                    "refused_block_kind",
+                                                    &djin,
+                                                    D_DJIN_STATUS_INVALID)) &&
                            (result) );
     djin.commands      = NULL;
     djin.command_count = 0;
 
-    struct d_tests_djin_room room  = {0};
-    struct dj_option_env     frame = {0};
+    struct dj_tests_djin_room room  = {0};
+    struct dj_option_env      frame = {0};
 
     (void)d_tests_djin_frame_make(&frame,
                                   &room,
                                   "printer",
-                                  d_tests_djin_printer_rows,
+                                  dj_tests_djin_printer_rows,
                                   1);
     djin.settings = &frame;
-    result        = ( (d_tests_djin_refused(_suite,
-                                            "refused_frame_name",
-                                            &djin,
-                                            D_DJIN_STATUS_INVALID)) &&
+    result        = ( (d_internal_djin_refused(_suite,
+                                               "refused_frame_name",
+                                               &djin,
+                                               D_DJIN_STATUS_INVALID)) &&
                       (result) );
     djin.settings = NULL;
 
     djin.name = "list";
-    result    = ( (d_tests_djin_refused(_suite,
-                                        "refused_reserved",
-                                        &djin,
-                                        D_DJIN_STATUS_RESERVED)) &&
+    result    = ( (d_internal_djin_refused(_suite,
+                                           "refused_reserved",
+                                           &djin,
+                                           D_DJIN_STATUS_RESERVED)) &&
                   (result) );
 
     return result;
@@ -521,23 +521,23 @@ d_tests_djin_register_settings(
     d_test_suite_describe(_suite,
                           "a frame there already, another of its name");
 
-    struct d_tests_djin_room rooms[3]  = {0};
-    struct dj_option_env     frames[3] = {0};
+    struct dj_tests_djin_room rooms[3]  = {0};
+    struct dj_option_env      frames[3] = {0};
 
     (void)d_tests_djin_frame_make(&frames[0],
                                   &rooms[0],
                                   "awk",
-                                  d_tests_djin_awk_rows,
+                                  dj_tests_djin_awk_rows,
                                   4);
     (void)d_tests_djin_frame_make(&frames[1],
                                   &rooms[1],
                                   "awk",
-                                  d_tests_djin_awk_rows,
+                                  dj_tests_djin_awk_rows,
                                   4);
     (void)d_tests_djin_frame_make(&frames[2],
                                   &rooms[2],
                                   "printer",
-                                  d_tests_djin_printer_rows,
+                                  dj_tests_djin_printer_rows,
                                   1);
 
     struct dj_option_env_registry registry = {0};
@@ -651,7 +651,7 @@ d_tests_djin_find(
     const struct dj_djin awk = D_DJIN("awk",
                                       "1",
                                       "s",
-                                      d_tests_djin_awk_commands,
+                                      dj_tests_djin_awk_commands,
                                       2,
                                       NULL);
 
@@ -690,7 +690,7 @@ d_tests_djin_find(
                                  ( (d_djin_command_find(&awk,
                                                         "dump-ast",
                                                         8) ==
-                                       &d_tests_djin_awk_commands[1]) &&
+                                       &dj_tests_djin_awk_commands[1]) &&
                                    (d_djin_command_find(&awk,
                                                         "walk",
                                                         4) == NULL) ),

@@ -305,7 +305,7 @@ d_tests_interp_read_terms
 bool
 d_tests_interp_read_terms()
 {
-    static const DReadCase CASES[] =
+    static const DReadCase cases[] =
     {
         { "ls -l | grep x ; echo done",
           "seq(pipe(cmd(ls, -l), cmd(grep, x)), cmd(echo, done))" },
@@ -323,8 +323,8 @@ d_tests_interp_read_terms()
         { "(\n a\n)",           "cmd(a)" }
     };
 
-    return reads_as(CASES,
-                    sizeof(CASES) / sizeof(CASES[0]));
+    return reads_as(cases,
+                    sizeof(cases) / sizeof(cases[0]));
 }
 
 /*
@@ -339,7 +339,7 @@ d_tests_interp_read_words
 bool
 d_tests_interp_read_words()
 {
-    static const DReadCase CASES[] =
+    static const DReadCase cases[] =
     {
         { "echo 'a b' \"c \\\"d\\\" \\\\\" e'f'g",
           "cmd(echo, a b, c \"d\" \\, efg)" },
@@ -353,8 +353,8 @@ d_tests_interp_read_words()
         { "echo a\r\nb",                "seq(cmd(echo, a), cmd(b))" }
     };
 
-    return reads_as(CASES,
-                    sizeof(CASES) / sizeof(CASES[0]));
+    return reads_as(cases,
+                    sizeof(cases) / sizeof(cases[0]));
 }
 
 /*
@@ -376,7 +376,7 @@ d_tests_interp_read_refused()
     {
         const char*      text;
         re_std::uint32_t offset;
-    } CASES[] =
+    } cases[] =
     {
         { "a |",       3u },
         { "| a",       0u },
@@ -399,7 +399,7 @@ d_tests_interp_read_refused()
     bool held = true;
 
     // each line the reader refuses
-    for (const auto& each : CASES)
+    for (const auto& each : cases)
     {
         const DScript read    = parse_line(each.text);
         const bool    refused = ( (!read.ok())             &&
@@ -441,7 +441,7 @@ d_tests_interp_read_logic
 bool
 d_tests_interp_read_logic()
 {
-    static const DReadCase CASES[] =
+    static const DReadCase cases[] =
     {
         { "a and b",                "and(cmd(a), cmd(b))" },
         { "a and b and c",          "and(cmd(a), cmd(b), cmd(c))" },
@@ -471,8 +471,8 @@ d_tests_interp_read_logic()
         { "size", ">", "100", "and", "not", "x", "==", "-2" });
     const DScript          line    = parse_line(
         "size > 100 and not x == -2");
-    bool                   held    = reads_as(CASES,
-                                              sizeof(CASES) / sizeof(CASES[0]));
+    bool                   held    = reads_as(cases,
+                                              sizeof(cases) / sizeof(cases[0]));
 
     held = ( (D_TEST_EXPECT( (words.ok())                                    &&
                              (words.sexpr() == line.sexpr())                 &&

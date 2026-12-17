@@ -15,7 +15,7 @@
 *
 * HOW TO USE
 * ----------
-*   The kit's C suite runs each section through d_tests_cli_format_block;
+*   The kit's C suite runs each section through dj_tests_cli_format_block;
 * each section can be run alone, as a dj_test_case_spec's function.
 *
 * OPTIONS
@@ -107,7 +107,7 @@ bool
 d_tests_cli_format_json(void);
 
 // the suite's sections, in the order they run, and the block they make
-extern const struct dj_test_case_spec  d_tests_cli_format[];
-extern const struct dj_test_block_spec d_tests_cli_format_block;
+extern const struct dj_test_case_spec  dj_tests_cli_format[];
+extern const struct dj_test_block_spec dj_tests_cli_format_block;
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_FORMAT_TESTS_H

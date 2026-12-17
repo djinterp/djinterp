@@ -33,9 +33,9 @@
 namespace
 {
 
-// g_held
+// dj_internal_held
 //   variable: whether every check of the running section has held.
-bool g_held = true;
+bool dj_internal_held = true;
 
 /**
  * @brief Counts a check in the running section's verdict.
@@ -48,8 +48,8 @@ checked(
     bool _held
 )
 {
-    g_held = ( (g_held) &&
-               (_held) );
+    dj_internal_held = ( (dj_internal_held) &&
+                         (_held) );
 
     return _held;
 }
@@ -66,10 +66,10 @@ template<void (*Section)()>
 bool
 section()
 {
-    g_held = true;
+    dj_internal_held = true;
     Section();
 
-    return g_held;
+    return dj_internal_held;
 }
 
 }  // namespace
@@ -101,13 +101,13 @@ kinds_of(
     const std::vector<DArgToken>& _tokens
 )
 {
-    static const char LETTERS[] = { 'W', 'L', 'S', 'T', 'P' };
+    static const char letters[] = { 'W', 'L', 'S', 'T', 'P' };
     std::string       out;
 
     // each token's kind, as a letter
     for (std::size_t i = 0; i < _tokens.size(); ++i)
     {
-        out.push_back(LETTERS[_tokens[i].kind]);
+        out.push_back(letters[_tokens[i].kind]);
     }
 
     return out;
@@ -409,7 +409,7 @@ main(
     char** _argv
 )
 {
-    static const struct dj_test_module_spec* const MODULES[] =
+    static const struct dj_test_module_spec* const modules[] =
     {
         &d_tests_interp_spine_module
     };
@@ -417,6 +417,6 @@ main(
     return d_test_run_modules(_argc,
                               _argv,
                               "djinterp interpreter spine",
-                              MODULES,
+                              modules,
                               1u);
 }

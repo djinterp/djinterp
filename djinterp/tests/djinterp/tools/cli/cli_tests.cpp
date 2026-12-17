@@ -48,9 +48,9 @@ namespace kit = djinterp::cli;
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// MODULES
+// dj_internal_modules
 //   variable: the directory the probe modules are in, as the runner said.
-std::string MODULES;
+std::string dj_internal_modules;
 
 // DState
 //   struct: what a command's work saw, for the case to read: the sheet it
@@ -266,7 +266,7 @@ d_tests_cli_cpp_modules(
                                            D_NULLPTR,
                                            0u);
 
-        MODULES = (whole != D_NULLPTR) ? whole : _directory;
+        dj_internal_modules = (whole != D_NULLPTR) ? whole : _directory;
         d_cli_free(whole);
 
         return;
@@ -276,8 +276,8 @@ d_tests_cli_cpp_modules(
     if (kit::executable_path(D_NULLPTR,
                              executable) == 0)
     {
-        MODULES = executable.substr(0u,
-                                    executable.find_last_of("/\\"));
+        dj_internal_modules = executable.substr(0u,
+                                                executable.find_last_of("/\\"));
     }
 
     return;
@@ -1239,36 +1239,37 @@ d_tests_cli_cpp_plugins()
 
 #if (D_INTERNAL_CLI_PLUGIN_VARIABLE == 1)
     (void)d_tests_cli_setenv("PROG_PLUGIN_PATH",
-                             MODULES.c_str());
+                             dj_internal_modules.c_str());
     held = D_TESTS_CLI_CHECK( (kit::find_plugin("prog",
                                                 "probe",
                                                 "",
                                                 found,
                                                 searched).ok()) &&
-                              (found == MODULES +
+                              (found == dj_internal_modules +
                                         D_ENV_CLI_PATH_SEPARATOR +
                                         "prog-probe" + suffix)  &&
-                              (searched == MODULES + "\n"),
+                              (searched == dj_internal_modules + "\n"),
                              "G02",
                              "a module found along the list") && held;
     (void)d_tests_cli_setenv("PROG_PLUGIN_PATH",
                              D_NULLPTR);
 #else
-    found = MODULES + D_ENV_CLI_PATH_SEPARATOR + "prog-probe" + suffix;
+    found = dj_internal_modules + D_ENV_CLI_PATH_SEPARATOR + "prog-probe" +
+            suffix;
 #endif
 
     kit::DProgram told("prog",
                        "1.2");
 
-    held = D_TESTS_CLI_CHECK( (told.plugin_path(MODULES).ok())           &&
-                              (told.kit().plugin_path != D_NULLPTR)      &&
-                              (MODULES == told.kit().plugin_path)        &&
+    held = D_TESTS_CLI_CHECK( (told.plugin_path(dj_internal_modules).ok())    &&
+                              (told.kit().plugin_path != D_NULLPTR)           &&
+                              (dj_internal_modules == told.kit().plugin_path) &&
                               (&told.plugin_versions(
-                                   kit::DPluginVersions::warn) == &told) &&
+                                   kit::DPluginVersions::warn) == &told)      &&
                               (told.kit().plugin_versions ==
                                static_cast<int>(
-                                   D_CLI_PLUGIN_VERSIONS_WARN))          &&
-                              (told.plugin_path("").ok())                &&
+                                   D_CLI_PLUGIN_VERSIONS_WARN))               &&
+                              (told.plugin_path("").ok())                     &&
                               (told.kit().plugin_path == D_NULLPTR),
                              "G05",
                              "a run's settings, as the C record keeps "
@@ -1305,7 +1306,8 @@ d_tests_cli_cpp_plugins()
                               (why.empty()),
                              "G03",
                              "PROBE loaded and held") && held;
-    held = D_TESTS_CLI_CHECK( (!module.load(MODULES + "/prog-other" + suffix,
+    held = D_TESTS_CLI_CHECK( (!module.load(dj_internal_modules +
+                                            "/prog-other" + suffix,
                                             "prog",
                                             "1.2",
                                             why).ok())             &&

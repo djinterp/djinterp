@@ -34,13 +34,13 @@
 //   constant: the room a description is written into.
 #define D_TESTS_DJIN_DESC_ROOM 2048u
 
-// d_tests_djin_desc_room
+// dj_internal_tests_djin_desc_room
 //   variable: where a description is written.
-static char d_tests_djin_desc_room[D_TESTS_DJIN_DESC_ROOM];
+static char dj_internal_tests_djin_desc_room[D_TESTS_DJIN_DESC_ROOM];
 
-// d_tests_djin_desc_commands
+// dj_internal_tests_djin_desc_commands
 //   constant: two commands, the second with no summary.
-static const struct dj_djin_command d_tests_djin_desc_commands[] =
+static const struct dj_djin_command dj_internal_tests_djin_desc_commands[] =
 {
     D_DJIN_COMMAND("run",
                    "run a program",
@@ -62,7 +62,7 @@ static const struct dj_djin_command d_tests_djin_desc_commands[] =
  */
 static
 int
-d_tests_djin_desc_own(
+d_internal_djin_desc_own(
     const struct dj_djin* _djin,
     struct dj_desc_sink*  _sink
 )
@@ -80,7 +80,7 @@ d_tests_djin_desc_own(
 
 /**
  * @brief Writes an object as compact JSON of the describe shape, into
- *        d_tests_djin_desc_room.
+ *        dj_internal_tests_djin_desc_room.
  *
  * @param[in] _describer  the describer.
  * @param[in] _object     the object it describes.
@@ -88,19 +88,19 @@ d_tests_djin_desc_own(
  */
 static
 int
-d_tests_djin_desc_json(
+d_internal_djin_desc_json(
     fn_desc_describer _describer,
     const void*       _object
 )
 {
-    d_tests_djin_desc_room[0] = '\0';
+    dj_internal_tests_djin_desc_room[0] = '\0';
     struct dj_ostream       os    = {0};
     struct dj_ostream_fixed fixed = {0};
 
     (void)d_ostream_init_fixed(&os,
                                &fixed,
-                               d_tests_djin_desc_room,
-                               sizeof(d_tests_djin_desc_room),
+                               dj_internal_tests_djin_desc_room,
+                               sizeof(dj_internal_tests_djin_desc_room),
                                1);
 
     struct dj_desc_json_state state = {0};
@@ -130,27 +130,27 @@ d_tests_djin_desc_json(
 //==============================================================================
 
 /*
-d_tests_djin_desc_record
+d_internal_djin_desc_record
   Identity, intent, both commands, and the slot's own fact last.
 */
 static
 bool
-d_tests_djin_desc_record(void)
+d_internal_djin_desc_record(void)
 {
     struct dj_djin djin = D_DJIN("awk",
                                  "0.9.0",
                                  "the awk machine",
-                                 d_tests_djin_desc_commands,
+                                 dj_internal_tests_djin_desc_commands,
                                  2u,
                                  NULL);
 
-    djin.describe = d_tests_djin_desc_own;
+    djin.describe = d_internal_djin_desc_own;
 
-    D_TEST_EXPECT(d_tests_djin_desc_json(d_djin_describer,
-                                         &djin) == 0);
+    D_TEST_EXPECT(d_internal_djin_desc_json(d_djin_describer,
+                                            &djin) == 0);
 
     return D_TEST_EXPECT_TEXT(
-        d_test_text_cstr(d_tests_djin_desc_room),
+        d_test_text_cstr(dj_internal_tests_djin_desc_room),
         d_test_text_cstr("{\"format\":\"djinterp.describe/1.0\","
                          "\"name\":\"awk\",\"version\":\"0.9.0\","
                          "\"summary\":\"the awk machine\","
@@ -160,12 +160,12 @@ d_tests_djin_desc_record(void)
 }
 
 /*
-d_tests_djin_desc_bare
+d_internal_djin_desc_bare
   A record of a name alone: no version, summary, commands or settings.
 */
 static
 bool
-d_tests_djin_desc_bare(void)
+d_internal_djin_desc_bare(void)
 {
     const struct dj_djin djin = D_DJIN("bare",
                                        NULL,
@@ -174,62 +174,63 @@ d_tests_djin_desc_bare(void)
                                        0u,
                                        NULL);
 
-    D_TEST_EXPECT(d_tests_djin_desc_json(d_djin_describer,
-                                         &djin) == 0);
+    D_TEST_EXPECT(d_internal_djin_desc_json(d_djin_describer,
+                                            &djin) == 0);
 
     return D_TEST_EXPECT_TEXT(
-        d_test_text_cstr(d_tests_djin_desc_room),
+        d_test_text_cstr(dj_internal_tests_djin_desc_room),
         d_test_text_cstr("{\"format\":\"djinterp.describe/1.0\","
                          "\"name\":\"bare\"}"));
 }
 
 /*
-d_tests_djin_desc_command
+d_internal_djin_desc_command
   One command: its djin, its name, its summary.
 */
 static
 bool
-d_tests_djin_desc_command(void)
+d_internal_djin_desc_command(void)
 {
-    const struct dj_djin      djin = D_DJIN("awk",
-                                            "0.9.0",
-                                            NULL,
-                                            d_tests_djin_desc_commands,
-                                            2u,
-                                            NULL);
+    const struct dj_djin      djin =
+        D_DJIN("awk",
+               "0.9.0",
+               NULL,
+               dj_internal_tests_djin_desc_commands,
+               2u,
+               NULL);
     struct dj_djin_command_of of   = {0};
 
     of.djin    = &djin;
-    of.command = &d_tests_djin_desc_commands[0];
+    of.command = &dj_internal_tests_djin_desc_commands[0];
 
-    D_TEST_EXPECT(d_tests_djin_desc_json(d_djin_command_describer,
-                                         &of) == 0);
+    D_TEST_EXPECT(d_internal_djin_desc_json(d_djin_command_describer,
+                                            &of) == 0);
 
     return D_TEST_EXPECT_TEXT(
-        d_test_text_cstr(d_tests_djin_desc_room),
+        d_test_text_cstr(dj_internal_tests_djin_desc_room),
         d_test_text_cstr("{\"format\":\"djinterp.describe/1.0\","
                          "\"djin\":\"awk\",\"name\":\"run\","
                          "\"summary\":\"run a program\"}"));
 }
 
 /*
-d_tests_djin_desc_frame
+d_internal_djin_desc_frame
   A frame's name, then its settings, each a level of the option core's: the
 command-line kit's frame, `cli`, at its defaults.
 */
 static
 bool
-d_tests_djin_desc_frame(void)
+d_internal_djin_desc_frame(void)
 {
     static const char HEAD[] = "{\"format\":\"djinterp.describe/1.0\","
                                "\"name\":\"cli\",\"settings\":{";
     const struct dj_option_env* const frame = d_cli_settings_djin();
-    const char* const json = d_tests_djin_desc_room;
+    const char* const json = dj_internal_tests_djin_desc_room;
     const size_t size = sizeof(HEAD) - 1u;
 
     D_TEST_EXPECT(frame != NULL);
-    D_TEST_EXPECT(d_tests_djin_desc_json(d_djin_frame_describer,
-                                         frame) == 0);
+    D_TEST_EXPECT(d_internal_djin_desc_json(d_djin_frame_describer,
+                                            frame) == 0);
     D_TEST_EXPECT(strncmp(json,
                           HEAD,
                           size) == 0);
@@ -242,12 +243,12 @@ d_tests_djin_desc_frame(void)
 }
 
 /*
-d_tests_djin_desc_nulls
+d_internal_djin_desc_nulls
   Each describer given nothing, or a sink of nothing: -1, nothing written.
 */
 static
 bool
-d_tests_djin_desc_nulls(void)
+d_internal_djin_desc_nulls(void)
 {
     struct dj_desc_sink sink = {0};
 
@@ -280,25 +281,25 @@ d_tests_djin_desc_nulls(void)
 // 3.  THE RUNNER
 //==============================================================================
 
-// d_tests_djin_desc_cases
+// dj_internal_tests_djin_desc_cases
 //   constant: the tests, in the order they run.
-static const struct dj_test_case_spec d_tests_djin_desc_cases[] =
+static const struct dj_test_case_spec dj_internal_tests_djin_desc_cases[] =
 {
     { "djin_desc_record",
       "a record's identity, commands and own facts",
-      d_tests_djin_desc_record, 0 },
+      d_internal_djin_desc_record, 0 },
     { "djin_desc_bare",
       "a record of a name alone",
-      d_tests_djin_desc_bare, 0 },
+      d_internal_djin_desc_bare, 0 },
     { "djin_desc_command",
       "one of a djin's commands",
-      d_tests_djin_desc_command, 0 },
+      d_internal_djin_desc_command, 0 },
     { "djin_desc_frame",
       "a frame's name and settings",
-      d_tests_djin_desc_frame, 0 },
+      d_internal_djin_desc_frame, 0 },
     { "djin_desc_nulls",
       "every describer given nothing",
-      d_tests_djin_desc_nulls, 0 }
+      d_internal_djin_desc_nulls, 0 }
 };
 
 /*
@@ -315,8 +316,9 @@ main(
     {
         { "describers",
           "a djin, a command and a frame as desc's facts (djin_desc.c)",
-          d_tests_djin_desc_cases,
-          sizeof(d_tests_djin_desc_cases) / sizeof(d_tests_djin_desc_cases[0]),
+          dj_internal_tests_djin_desc_cases,
+          sizeof(dj_internal_tests_djin_desc_cases) /
+              sizeof(dj_internal_tests_djin_desc_cases[0]),
           NULL,
           NULL,
           NULL,

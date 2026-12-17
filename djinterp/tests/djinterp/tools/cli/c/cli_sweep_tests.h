@@ -108,7 +108,7 @@ bool
 d_tests_cli_sweep_plugins(void);
 
 // the suite's sections, in the order they run, and the block they make
-extern const struct dj_test_case_spec  d_tests_cli_sweep[];
-extern const struct dj_test_block_spec d_tests_cli_sweep_block;
+extern const struct dj_test_case_spec  dj_tests_cli_sweep[];
+extern const struct dj_test_block_spec dj_tests_cli_sweep_block;
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_SWEEP_TESTS_H

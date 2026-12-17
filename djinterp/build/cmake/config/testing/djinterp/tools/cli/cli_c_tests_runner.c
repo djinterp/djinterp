@@ -50,13 +50,13 @@ main(
 {
     const struct dj_test_block_spec  blocks[]                          =
     {
-        d_tests_cli_io_block,
-        d_tests_cli_format_block,
-        d_tests_cli_program_block,
-        d_tests_cli_edit_block,
-        d_tests_cli_operand_block,
-        d_tests_cli_plugin_block,
-        d_tests_cli_settings_block
+        dj_tests_cli_io_block,
+        dj_tests_cli_format_block,
+        dj_tests_cli_program_block,
+        dj_tests_cli_edit_block,
+        dj_tests_cli_operand_block,
+        dj_tests_cli_plugin_block,
+        dj_tests_cli_settings_block
     };
     const struct dj_test_module_spec module                            =
     {

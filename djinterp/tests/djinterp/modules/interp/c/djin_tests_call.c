@@ -41,7 +41,7 @@
  */
 static
 int
-d_tests_djin_call_twice(
+d_internal_djin_call_twice(
     struct dj_djin_call* _call
 )
 {
@@ -84,19 +84,19 @@ d_tests_djin_call_twice(
 }
 
 // the fixture djin "calc", with its one command
-static const struct dj_djin_command d_tests_djin_call_commands[1] =
+static const struct dj_djin_command dj_internal_tests_djin_call_commands[1] =
 {
     D_DJIN_COMMAND("twice",
                    "an integer, twice",
                    NULL,
-                   d_tests_djin_call_twice)
+                   d_internal_djin_call_twice)
 };
 
-static const struct dj_djin d_tests_djin_call_calc =
+static const struct dj_djin dj_internal_tests_djin_call_calc =
     D_DJIN("calc",
            "1",
            "arithmetic",
-           d_tests_djin_call_commands,
+           dj_internal_tests_djin_call_commands,
            1,
            NULL);
 
@@ -115,7 +115,7 @@ static const struct dj_djin d_tests_djin_call_calc =
  */
 static
 bool
-d_tests_djin_call_rows_end(
+d_internal_djin_call_rows_end(
     const char*                 _text,
     size_t                      _length,
     const struct dj_parse_span* _at,
@@ -177,7 +177,7 @@ d_tests_djin_call_rows_end(
  */
 static
 int
-d_tests_djin_call_where(
+d_internal_djin_call_where(
     struct dj_djin_call* _call
 )
 {
@@ -212,7 +212,7 @@ d_tests_djin_call_where(
  */
 static
 int
-d_tests_djin_call_run_block(
+d_internal_djin_call_run_block(
     struct dj_djin_call*        _call,
     const struct dj_djin_block* _block,
     const struct dj_value*      _item,
@@ -247,7 +247,8 @@ d_tests_djin_call_run_block(
 }
 
 // the fixture djin "rows", with a command for each kind of block
-static const struct dj_djin_command d_tests_djin_call_rows_commands[3] =
+static const struct dj_djin_command
+dj_internal_tests_djin_call_rows_commands[3] =
 {
     D_DJIN_COMMAND("count",
                    "the rows",
@@ -256,7 +257,7 @@ static const struct dj_djin_command d_tests_djin_call_rows_commands[3] =
     D_DJIN_COMMAND_BLOCK("where",
                          "the rows a block keeps",
                          NULL,
-                         d_tests_djin_call_where,
+                         d_internal_djin_call_where,
                          D_DJIN_BLOCK_LANGUAGE,
                          NULL),
     D_DJIN_COMMAND_BLOCK("script",
@@ -264,14 +265,14 @@ static const struct dj_djin_command d_tests_djin_call_rows_commands[3] =
                          NULL,
                          NULL,
                          D_DJIN_BLOCK_RAW,
-                         d_tests_djin_call_rows_end)
+                         d_internal_djin_call_rows_end)
 };
 
-static const struct dj_djin d_tests_djin_call_rows =
+static const struct dj_djin dj_internal_tests_djin_call_rows =
     D_DJIN("rows",
            "1",
            "rows of text",
-           d_tests_djin_call_rows_commands,
+           dj_internal_tests_djin_call_rows_commands,
            3,
            NULL);
 
@@ -297,39 +298,39 @@ d_tests_djin_call_record(
     result = ( (D_TEST_CHECK_MSG(_suite,
                                  "call_order",
                                  ( (offsetof(struct dj_djin_call,
-                                             size) == 0u)  &&
+                                             size) == 0u)      &&
                                    (offsetof(struct dj_djin_call,
                                              program) <
                                         offsetof(struct dj_djin_call,
-                                                 djin))    &&
+                                                 djin))        &&
                                    (offsetof(struct dj_djin_call,
                                              djin) <
                                         offsetof(struct dj_djin_call,
-                                                 command)) &&
+                                                 command))     &&
                                    (offsetof(struct dj_djin_call,
                                              command) <
                                         offsetof(struct dj_djin_call,
-                                                 parsed))  &&
+                                                 parsed))      &&
                                    (offsetof(struct dj_djin_call,
                                              parsed) <
                                         offsetof(struct dj_djin_call,
-                                                 out))     &&
+                                                 out))         &&
                                    (offsetof(struct dj_djin_call,
                                              out) <
                                         offsetof(struct dj_djin_call,
-                                                 err))     &&
+                                                 err))         &&
                                    (offsetof(struct dj_djin_call,
                                              err) <
                                         offsetof(struct dj_djin_call,
-                                                 input))   &&
+                                                 input))       &&
                                    (offsetof(struct dj_djin_call,
                                              input) <
                                         offsetof(struct dj_djin_call,
-                                                 output))  &&
+                                                 output))      &&
                                    (offsetof(struct dj_djin_call,
                                              output) <
                                         offsetof(struct dj_djin_call,
-                                                 blocks))  &&
+                                                 blocks))      &&
                                    (offsetof(struct dj_djin_call,
                                              blocks) <
                                         offsetof(struct dj_djin_call,
@@ -369,7 +370,7 @@ d_tests_djin_call_run(
 )
 {
     const struct dj_djin_command* const twice =
-        d_djin_command_find(&d_tests_djin_call_calc,
+        d_djin_command_find(&dj_internal_tests_djin_call_calc,
                             "twice",
                             5);
 
@@ -410,7 +411,7 @@ d_tests_djin_call_run(
            sizeof(call));
     call.size    = (uint32_t)sizeof(call);
     call.program = NULL;
-    call.djin    = &d_tests_djin_call_calc;
+    call.djin    = &dj_internal_tests_djin_call_calc;
     call.command = twice;
     call.parsed  = NULL;
     call.out     = d_pack_sink_from_buffer(&out);
@@ -513,32 +514,33 @@ d_tests_djin_call_blocks(
                           NULL);
 
     const struct dj_djin_command* const count  =
-        d_djin_command_find(&d_tests_djin_call_rows,
+        d_djin_command_find(&dj_internal_tests_djin_call_rows,
                             "count",
                             5);
     const struct dj_djin_command* const where  =
-        d_djin_command_find(&d_tests_djin_call_rows,
+        d_djin_command_find(&dj_internal_tests_djin_call_rows,
                             "where",
                             5);
     const struct dj_djin_command* const script =
-        d_djin_command_find(&d_tests_djin_call_rows,
+        d_djin_command_find(&dj_internal_tests_djin_call_rows,
                             "script",
                             6);
 
     bool result = true;
     result = ( (D_TEST_CHECK_MSG(_suite,
                                  "blocks_registered",
-                                 ( (d_djin_register(&set,
-                                                    &d_tests_djin_call_rows) ==
-                                        D_DJIN_STATUS_OK)                 &&
-                                   (count != NULL)                        &&
-                                   (count->block == D_DJIN_BLOCK_NONE)    &&
-                                   (count->block_end == NULL)             &&
-                                   (where != NULL)                        &&
+                                 ( (d_djin_register(
+                                        &set,
+                                        &dj_internal_tests_djin_call_rows) ==
+                                        D_DJIN_STATUS_OK)              &&
+                                   (count != NULL)                     &&
+                                   (count->block == D_DJIN_BLOCK_NONE) &&
+                                   (count->block_end == NULL)          &&
+                                   (where != NULL)                     &&
                                    (where->block ==
-                                        D_DJIN_BLOCK_LANGUAGE)            &&
-                                   (script != NULL)                       &&
-                                   (script->block == D_DJIN_BLOCK_RAW)    &&
+                                        D_DJIN_BLOCK_LANGUAGE)         &&
+                                   (script != NULL)                    &&
+                                   (script->block == D_DJIN_BLOCK_RAW) &&
                                    (script->block_end != NULL) ),
                                  "each kind of block registers, as its "
                                  "record says")) &&
@@ -551,13 +553,13 @@ d_tests_djin_call_blocks(
 
     result = ( (D_TEST_CHECK_MSG(_suite,
                                  "blocks_raw_end",
-                                 ( (script != NULL)                         &&
+                                 ( (script != NULL)          &&
                                    (script->block_end(closed,
                                                       sizeof(closed) - 1,
                                                       NULL,
                                                       NULL,
-                                                      &end))                &&
-                                   (end == 17u)                             &&
+                                                      &end)) &&
+                                   (end == 17u)              &&
                                    (!script->block_end(unclosed,
                                                        sizeof(unclosed) - 1,
                                                        NULL,
@@ -602,7 +604,7 @@ d_tests_djin_call_blocks(
            0,
            sizeof(call));
     call.size        = (uint32_t)sizeof(call);
-    call.djin        = &d_tests_djin_call_rows;
+    call.djin        = &dj_internal_tests_djin_call_rows;
     call.command     = where;
     call.out         = d_pack_sink_from_buffer(&err);
     call.err         = d_pack_sink_from_buffer(&err);
@@ -610,7 +612,7 @@ d_tests_djin_call_blocks(
     call.output      = &output;
     call.blocks      = &block;
     call.block_count = 1u;
-    call.run_block   = d_tests_djin_call_run_block;
+    call.run_block   = d_internal_djin_call_run_block;
 
     int status = ( (where != NULL) &&
                    (where->run != NULL) )
@@ -657,17 +659,17 @@ d_tests_djin_call_blocks(
                             sizeof(text_bytes) - 1);
 
     const int written =
-        d_djin_write_description(&d_tests_djin_call_rows,
+        d_djin_write_description(&dj_internal_tests_djin_call_rows,
                                  d_pack_sink_from_buffer(&text));
 
     result = ( (D_TEST_CHECK_MSG(_suite,
                                  "blocks_described",
-                                 ( (written == 0)                           &&
+                                 ( (written == 0)                   &&
                                    (strstr((const char*)text_bytes,
-                                           "  count   the rows\n"))        &&
+                                           "  count   the rows\n")) &&
                                    (strstr((const char*)text_bytes,
                                            "  where   the rows a block "
-                                           "keeps [block]\n"))            &&
+                                           "keeps [block]\n"))      &&
                                    (strstr((const char*)text_bytes,
                                            "  script  the rows a program "
                                            "in the dialect writes "

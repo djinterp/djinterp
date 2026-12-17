@@ -70,7 +70,7 @@
  */
 static
 const char*
-d_tests_cli_edit_place(
+d_internal_cli_edit_place(
     int _place
 )
 {
@@ -89,7 +89,7 @@ d_tests_cli_edit_place(
  */
 static
 int
-d_tests_cli_edit_work_where(
+d_internal_cli_edit_work_where(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
@@ -107,7 +107,7 @@ d_tests_cli_edit_work_where(
                              sizeof(name));
     d_tests_cli_print(_program,
                       "%s %s%s\n",
-                      d_tests_cli_edit_place(place),
+                      d_internal_cli_edit_place(place),
                       name,
                       (d_cli_edit_dry_run(edit)) ? " (dry run)" : "");
 
@@ -125,7 +125,7 @@ d_tests_cli_edit_work_where(
  */
 static
 char*
-d_tests_cli_edit_added(
+d_internal_cli_edit_added(
     const char* _data,
     size_t      _length,
     const char* _line,
@@ -169,7 +169,7 @@ d_tests_cli_edit_added(
  */
 static
 void
-d_tests_cli_edit_said(
+d_internal_cli_edit_said(
     const struct dj_cli_program* _program,
     const struct dj_cli_edit*    _edit,
     const char*                  _line,
@@ -207,7 +207,7 @@ d_tests_cli_edit_said(
  */
 static
 int
-d_tests_cli_edit_work_add(
+d_internal_cli_edit_work_add(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
@@ -240,10 +240,10 @@ d_tests_cli_edit_work_add(
     }
 
     size_t                          size = 0u;
-    char* const                     added = d_tests_cli_edit_added(data,
-                                                                   length,
-                                                                   line,
-                                                                   &size);
+    char* const                     added = d_internal_cli_edit_added(data,
+                                                                      length,
+                                                                      line,
+                                                                      &size);
     const struct dj_cli_edit* const edit = (const struct dj_cli_edit*)_context;
     const int                       status = (added != NULL)
                                              ? d_cli_edit_write(_program,
@@ -261,10 +261,10 @@ d_tests_cli_edit_work_add(
     // the line added: said
     if (added != NULL)
     {
-        d_tests_cli_edit_said(_program,
-                              edit,
-                              line,
-                              status);
+        d_internal_cli_edit_said(_program,
+                                 edit,
+                                 line,
+                                 status);
     }
 
     return status;
@@ -284,7 +284,7 @@ d_tests_cli_edit_work_add(
  */
 static
 bool
-d_tests_cli_edit_command(
+d_internal_cli_edit_command(
     struct dj_cli_program* _program,
     const char*            _name,
     const char*            _description,
@@ -360,7 +360,7 @@ d_tests_cli_edit_command(
  */
 static
 bool
-d_tests_cli_edit_make_with(
+d_internal_cli_edit_make_with(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser,
     uint32_t               _flags
@@ -371,17 +371,17 @@ d_tests_cli_edit_make_with(
                                  "prog",
                                  "1.2",
                                  _flags | D_CLI_PROGRAM_COMMANDS) ==
-             D_ARG_OK)                        &&
-             (d_tests_cli_edit_command(_program,
-                                       "add",
-                                       "add a line to a file",
-                                       d_tests_cli_edit_work_add,
-                                       true)) &&
-             (d_tests_cli_edit_command(_program,
-                                       "where",
-                                       "say where the file would be written",
-                                       d_tests_cli_edit_work_where,
-                                       false)) );
+             D_ARG_OK)                           &&
+             (d_internal_cli_edit_command(_program,
+                                          "add",
+                                          "add a line to a file",
+                                          d_internal_cli_edit_work_add,
+                                          true)) &&
+             (d_internal_cli_edit_command(_program,
+                                          "where",
+                                          "say where the file would be written",
+                                          d_internal_cli_edit_work_where,
+                                          false)) );
 }
 
 /**
@@ -394,14 +394,14 @@ d_tests_cli_edit_make_with(
  */
 static
 bool
-d_tests_cli_edit_make_back(
+d_internal_cli_edit_make_back(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
 {
-    return d_tests_cli_edit_make_with(_program,
-                                      _parser,
-                                      0u);
+    return d_internal_cli_edit_make_with(_program,
+                                         _parser,
+                                         0u);
 }
 
 /**
@@ -414,14 +414,14 @@ d_tests_cli_edit_make_back(
  */
 static
 bool
-d_tests_cli_edit_make_output(
+d_internal_cli_edit_make_output(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
 {
-    return d_tests_cli_edit_make_with(_program,
-                                      _parser,
-                                      D_CLI_PROGRAM_EDITS_TO_OUTPUT);
+    return d_internal_cli_edit_make_with(_program,
+                                         _parser,
+                                         D_CLI_PROGRAM_EDITS_TO_OUTPUT);
 }
 
 
@@ -429,10 +429,10 @@ d_tests_cli_edit_make_output(
 // 1.  HELP
 //==============================================================================
 
-// HELP_BACK / HELP_OUTPUT
+// dj_internal_help_back / dj_internal_help_output
 //   constants: `add`'s help, by each rule; the operand left out, and an
 // option the rule does not have, or two it has that exclude each other.
-static const struct dj_tests_cli_case HELP_BACK[] =
+static const struct dj_tests_cli_case dj_internal_help_back[] =
 {
     { "H01", "prog add --help", 0,
       D_TESTS_CLI_LAID(
@@ -494,7 +494,7 @@ static const struct dj_tests_cli_case HELP_BACK[] =
       "prog: error: add: the following argument was not expected: -i\n"
       "Try 'prog add --help' for more information.\n" }
 };
-static const struct dj_tests_cli_case HELP_OUTPUT[] =
+static const struct dj_tests_cli_case dj_internal_help_output[] =
 {
     { "H04", "prog add --help", 0,
       D_TESTS_CLI_LAID(
@@ -563,22 +563,24 @@ static const struct dj_tests_cli_case HELP_OUTPUT[] =
 
 /*
 d_tests_cli_edit_help
-  HELP_BACK on BACK; HELP_OUTPUT on OUTPUT.
+  dj_internal_help_back on BACK; dj_internal_help_output on OUTPUT.
   Tests the following:
-  - HELP_BACK: `add`'s help, by each rule; the operand left out, and an option
-    the rule does not have, or two it has that exclude each other
-  - HELP_OUTPUT: the same help on OUTPUT, by its rule
+  - dj_internal_help_back: `add`'s help, by each rule; the operand left out, and
+    an option the rule does not have, or two it has that exclude each other
+  - dj_internal_help_output: the same help on OUTPUT, by its rule
 */
 bool
 d_tests_cli_edit_help(void)
 {
-    const bool held = d_tests_cli_cases_run(HELP_BACK,
-                                            D_TESTS_CLI_EDIT_COUNT(HELP_BACK),
-                                            d_tests_cli_edit_make_back);
+    const bool held =
+        d_tests_cli_cases_run(dj_internal_help_back,
+                              D_TESTS_CLI_EDIT_COUNT(dj_internal_help_back),
+                              d_internal_cli_edit_make_back);
 
-    return ( (d_tests_cli_cases_run(HELP_OUTPUT,
-                                    D_TESTS_CLI_EDIT_COUNT(HELP_OUTPUT),
-                                    d_tests_cli_edit_make_output)) &&
+    return ( (d_tests_cli_cases_run(
+                  dj_internal_help_output,
+                  D_TESTS_CLI_EDIT_COUNT(dj_internal_help_output),
+                  d_internal_cli_edit_make_output)) &&
              (held) );
 }
 
@@ -587,12 +589,12 @@ d_tests_cli_edit_help(void)
 // 2.  WHERE IT GOES
 //==============================================================================
 
-// WHERE_BACK
+// dj_internal_where_back
 //   constant: A's places: the file read; standard output for standard
 // input; `-o`'s file, or standard output for `-o -`, whatever was read, the
 // last `-o` taken; a dry run, which changes nothing of where, and one
 // turned off.
-static const struct dj_tests_cli_case WHERE_BACK[] =
+static const struct dj_tests_cli_case dj_internal_where_back[] =
 {
     { "P01", "prog where notes.txt", 0, "back notes.txt\n", "" },
     { "P02", "prog where -", 0, "output -\n", "" },
@@ -609,10 +611,10 @@ static const struct dj_tests_cli_case WHERE_BACK[] =
     { "P10", "prog where -- -", 0, "output -\n", "" }
 };
 
-// WHERE_OUTPUT
+// dj_internal_where_output
 //   constant: B's: standard output; the file read with `-i`, or standard
 // output for standard input; `-o`'s file; `-i` turned off; a dry run.
-static const struct dj_tests_cli_case WHERE_OUTPUT[] =
+static const struct dj_tests_cli_case dj_internal_where_output[] =
 {
     { "P11", "prog where notes.txt", 0, "output notes.txt\n", "" },
     { "P12", "prog where notes.txt -i", 0, "back notes.txt\n", "" },
@@ -626,24 +628,27 @@ static const struct dj_tests_cli_case WHERE_OUTPUT[] =
 
 /*
 d_tests_cli_edit_where
-  WHERE_BACK on BACK; WHERE_OUTPUT on OUTPUT.
+  dj_internal_where_back on BACK; dj_internal_where_output on OUTPUT.
   Tests the following:
-  - WHERE_BACK: A's places: the file read; standard output for standard input;
-    `-o`'s file, or standard output for `-o -`, whatever was read, the last `-o`
-    taken; a dry run, which changes nothing of where, and one turned off
-  - WHERE_OUTPUT: B's: standard output; the file read with `-i`, or standard
-    output for standard input; `-o`'s file; `-i` turned off; a dry run
+  - dj_internal_where_back: A's places: the file read; standard output for
+    standard input; `-o`'s file, or standard output for `-o -`, whatever was
+    read, the last `-o` taken; a dry run, which changes nothing of where, and
+    one turned off
+  - dj_internal_where_output: B's: standard output; the file read with `-i`, or
+    standard output for standard input; `-o`'s file; `-i` turned off; a dry run
 */
 bool
 d_tests_cli_edit_where(void)
 {
-    const bool held = d_tests_cli_cases_run(WHERE_BACK,
-                                            D_TESTS_CLI_EDIT_COUNT(WHERE_BACK),
-                                            d_tests_cli_edit_make_back);
+    const bool held =
+        d_tests_cli_cases_run(dj_internal_where_back,
+                              D_TESTS_CLI_EDIT_COUNT(dj_internal_where_back),
+                              d_internal_cli_edit_make_back);
 
-    return ( (d_tests_cli_cases_run(WHERE_OUTPUT,
-                                    D_TESTS_CLI_EDIT_COUNT(WHERE_OUTPUT),
-                                    d_tests_cli_edit_make_output)) &&
+    return ( (d_tests_cli_cases_run(
+                  dj_internal_where_output,
+                  D_TESTS_CLI_EDIT_COUNT(dj_internal_where_output),
+                  d_internal_cli_edit_make_output)) &&
              (held) );
 }
 
@@ -665,45 +670,45 @@ struct dj_tests_cli_edit_write
     const char*             copy;
 };
 
-// WRITES
+// dj_internal_writes
 //   constant: A's writes - back; to `-o`'s file; to standard output; a dry
 // run; standard input to standard output; at `-v`; a file that cannot be
 // written, for a directory not there and for a directory - then B's -
 // standard output; back with `-i`; to `-o`'s file; a dry run.
-static const struct dj_tests_cli_edit_write WRITES[] =
+static const struct dj_tests_cli_edit_write dj_internal_writes[] =
 {
     { { "W01", "prog add notes.txt three", 0, "", "" },
-      d_tests_cli_edit_make_back, false, D_TESTS_CLI_EDIT_ADDED, NULL },
+      d_internal_cli_edit_make_back, false, D_TESTS_CLI_EDIT_ADDED, NULL },
     { { "W02", "prog add notes.txt three -o copy.txt", 0, "", "" },
-      d_tests_cli_edit_make_back, false, D_TESTS_CLI_EDIT_NOTES,
+      d_internal_cli_edit_make_back, false, D_TESTS_CLI_EDIT_NOTES,
       D_TESTS_CLI_EDIT_ADDED },
     { { "W03", "prog add notes.txt three -o -", 0, "one\ntwo\nthree\n", "" },
-      d_tests_cli_edit_make_back, false, D_TESTS_CLI_EDIT_NOTES, NULL },
+      d_internal_cli_edit_make_back, false, D_TESTS_CLI_EDIT_NOTES, NULL },
     { { "W04", "prog add notes.txt three -n", 0, "",
         "prog: note: would add 'three' (a dry run: nothing was written)\n" },
-      d_tests_cli_edit_make_back, false, D_TESTS_CLI_EDIT_NOTES, NULL },
+      d_internal_cli_edit_make_back, false, D_TESTS_CLI_EDIT_NOTES, NULL },
     { { "W05", "prog add - three", 0, "one\ntwo\nthree\n", "" },
-      d_tests_cli_edit_make_back, true, D_TESTS_CLI_EDIT_NOTES, NULL },
+      d_internal_cli_edit_make_back, true, D_TESTS_CLI_EDIT_NOTES, NULL },
     { { "W06", "prog -v add notes.txt three", 0, "",
         "prog: note: added 'three'\n" },
-      d_tests_cli_edit_make_back, false, D_TESTS_CLI_EDIT_ADDED, NULL },
+      d_internal_cli_edit_make_back, false, D_TESTS_CLI_EDIT_ADDED, NULL },
     { { "W07", "prog add notes.txt three -o none/copy.txt", 2, "",
         "prog: error: cannot write 'none/copy.txt': No such file or "
         "directory\n" },
-      d_tests_cli_edit_make_back, false, D_TESTS_CLI_EDIT_NOTES, NULL },
+      d_internal_cli_edit_make_back, false, D_TESTS_CLI_EDIT_NOTES, NULL },
     { { "W08", "prog add notes.txt three -o folder", 2, "",
         "prog: error: cannot write 'folder': Is a directory\n" },
-      d_tests_cli_edit_make_back, false, D_TESTS_CLI_EDIT_NOTES, NULL },
+      d_internal_cli_edit_make_back, false, D_TESTS_CLI_EDIT_NOTES, NULL },
     { { "W09", "prog add notes.txt three", 0, "one\ntwo\nthree\n", "" },
-      d_tests_cli_edit_make_output, false, D_TESTS_CLI_EDIT_NOTES, NULL },
+      d_internal_cli_edit_make_output, false, D_TESTS_CLI_EDIT_NOTES, NULL },
     { { "W10", "prog add notes.txt three -i", 0, "", "" },
-      d_tests_cli_edit_make_output, false, D_TESTS_CLI_EDIT_ADDED, NULL },
+      d_internal_cli_edit_make_output, false, D_TESTS_CLI_EDIT_ADDED, NULL },
     { { "W11", "prog add notes.txt three -o copy.txt", 0, "", "" },
-      d_tests_cli_edit_make_output, false, D_TESTS_CLI_EDIT_NOTES,
+      d_internal_cli_edit_make_output, false, D_TESTS_CLI_EDIT_NOTES,
       D_TESTS_CLI_EDIT_ADDED },
     { { "W12", "prog add notes.txt three -i -n", 0, "",
         "prog: note: would add 'three' (a dry run: nothing was written)\n" },
-      d_tests_cli_edit_make_output, false, D_TESTS_CLI_EDIT_NOTES, NULL }
+      d_internal_cli_edit_make_output, false, D_TESTS_CLI_EDIT_NOTES, NULL }
 };
 
 /**
@@ -717,7 +722,7 @@ static const struct dj_tests_cli_edit_write WRITES[] =
  */
 static
 bool
-d_tests_cli_edit_left(
+d_internal_cli_edit_left(
     const char* _tag,
     const char* _name,
     const char* _want
@@ -752,7 +757,7 @@ d_tests_cli_edit_left(
  */
 static
 bool
-d_tests_cli_edit_write_run(
+d_internal_cli_edit_write_run(
     const struct dj_tests_cli_edit_write* _write
 )
 {
@@ -775,20 +780,20 @@ d_tests_cli_edit_write_run(
     d_tests_cli_restore(0,
                         saved);
 
-    held = ( (d_tests_cli_edit_left(_write->test.tag,
-                                    "notes.txt",
-                                    _write->notes)) &&
+    held = ( (d_internal_cli_edit_left(_write->test.tag,
+                                       "notes.txt",
+                                       _write->notes)) &&
              (held) );
 
-    return ( (d_tests_cli_edit_left(_write->test.tag,
-                                    "copy.txt",
-                                    _write->copy)) &&
+    return ( (d_internal_cli_edit_left(_write->test.tag,
+                                       "copy.txt",
+                                       _write->copy)) &&
              (held) );
 }
 
 /*
 d_tests_cli_edit_writing
-  WRITES in a scratch directory holding `folder`, a directory.
+  dj_internal_writes in a scratch directory holding `folder`, a directory.
   Tests the following:
   - W01: the scratch directory could not be made
   - runs a write's case: the files as they are before every case, standard input
@@ -815,9 +820,11 @@ d_tests_cli_edit_writing(void)
     }
 
     // each write
-    for (size_t index = 0u; index < D_TESTS_CLI_EDIT_COUNT(WRITES); ++index)
+    for (size_t index = 0u;
+         index < D_TESTS_CLI_EDIT_COUNT(dj_internal_writes);
+         ++index)
     {
-        held = ( (d_tests_cli_edit_write_run(&WRITES[index])) &&
+        held = ( (d_internal_cli_edit_write_run(&dj_internal_writes[index])) &&
                  (held) );
     }
 
@@ -842,7 +849,7 @@ d_tests_cli_edit_writing(void)
  */
 static
 bool
-d_tests_cli_edit_nulls_defined(
+d_internal_cli_edit_nulls_defined(
     struct dj_cli_program* _program,
     struct dj_arg_command* _root
 )
@@ -918,11 +925,12 @@ d_tests_cli_edit_nulls(void)
     struct dj_arg_parser  parser = {0};
     struct dj_arg_buffer  out = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer  err = D_ARG_BUFFER_INIT;
-    bool                  held = d_tests_cli_start(&program,
-                                                   &parser,
-                                                   d_tests_cli_edit_make_back,
-                                                   &out,
-                                                   &err);
+    bool                  held =
+        d_tests_cli_start(&program,
+                          &parser,
+                          d_internal_cli_edit_make_back,
+                          &out,
+                          &err);
 
     // no program
     if (!D_TESTS_CLI_CHECK(held,
@@ -932,8 +940,8 @@ d_tests_cli_edit_nulls(void)
         return false;
     }
 
-    held = d_tests_cli_edit_nulls_defined(&program,
-                                          &parser.command);
+    held = d_internal_cli_edit_nulls_defined(&program,
+                                             &parser.command);
 
     const struct dj_cli_edit edit = D_CLI_EDIT_INIT;
     held = ( (D_TESTS_CLI_CHECK(
@@ -980,9 +988,9 @@ d_tests_cli_edit_nulls(void)
 // THE SUITE
 //==============================================================================
 
-// d_tests_cli_edit
+// dj_tests_cli_edit
 //   constant: the suite's sections, in the order they run.
-const struct dj_test_case_spec d_tests_cli_edit[] =
+const struct dj_test_case_spec dj_tests_cli_edit[] =
 {
     { "cli_edit_help",
       "each rule's operand, options and help",
@@ -998,14 +1006,14 @@ const struct dj_test_case_spec d_tests_cli_edit[] =
       d_tests_cli_edit_nulls, 0 }
 };
 
-// d_tests_cli_edit_block
-//   constant: d_tests_cli_edit as a block of the C face's spec form.
-const struct dj_test_block_spec d_tests_cli_edit_block =
+// dj_tests_cli_edit_block
+//   constant: dj_tests_cli_edit as a block of the C face's spec form.
+const struct dj_test_block_spec dj_tests_cli_edit_block =
 {
     "edit",
     "commands that change a file (cli_edit.c)",
-    d_tests_cli_edit,
-    sizeof(d_tests_cli_edit) / sizeof(d_tests_cli_edit[0]),
+    dj_tests_cli_edit,
+    sizeof(dj_tests_cli_edit) / sizeof(dj_tests_cli_edit[0]),
     NULL,
     NULL,
     NULL,

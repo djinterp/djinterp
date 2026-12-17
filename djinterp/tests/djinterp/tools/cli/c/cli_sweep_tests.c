@@ -95,11 +95,11 @@
 //   constant: the longest path a case builds.
 #define D_TESTS_CLI_SWEEP_PATH_MAX  1024u
 
-// d_tests_cli_sweep_modules_at / d_tests_cli_sweep_beside
+// dj_internal_tests_cli_sweep_modules_at / dj_internal_tests_cli_sweep_beside
 //   variables: the directory the probe modules are in; and a program's file
 // in it, `prog`, which finding looks beside.
-static char d_tests_cli_sweep_modules_at[D_TESTS_CLI_SWEEP_PATH_MAX];
-static char d_tests_cli_sweep_beside[D_TESTS_CLI_SWEEP_PATH_MAX + 8u];
+static char dj_internal_tests_cli_sweep_modules_at[D_TESTS_CLI_SWEEP_PATH_MAX];
+static char dj_internal_tests_cli_sweep_beside[D_TESTS_CLI_SWEEP_PATH_MAX + 8u];
 
 // D_TESTS_CLI_SWEEP_SHOWN
 //   constant: how many runs of a case that fell short are described; the
@@ -116,10 +116,10 @@ static char d_tests_cli_sweep_beside[D_TESTS_CLI_SWEEP_PATH_MAX + 8u];
 // that differ, each a warning at -v.
 #define D_TESTS_CLI_SWEEP_WARNINGS  3u
 
-// dj_tests_cli_sweep_block
+// dj_tests_cli_sweep_block_state
 //   struct: a block the ledger holds: where it is, and the allocation,
 // counted from 1, that made it.
-struct dj_tests_cli_sweep_block
+struct dj_tests_cli_sweep_block_state
 {
     void*  memory;
     size_t made;
@@ -140,12 +140,12 @@ struct dj_tests_cli_sweep_ledger
     bool   full;
 };
 
-// d_tests_cli_sweep_book / d_tests_cli_sweep_blocks
+// dj_internal_tests_cli_sweep_book / dj_internal_tests_cli_sweep_blocks
 //   variables: the ledger, and the blocks it holds, an open-addressed table
 // probed in order.
-static struct dj_tests_cli_sweep_ledger d_tests_cli_sweep_book;
-static struct dj_tests_cli_sweep_block
-              d_tests_cli_sweep_blocks[D_TESTS_CLI_SWEEP_SLOTS];
+static struct dj_tests_cli_sweep_ledger dj_internal_tests_cli_sweep_book;
+static struct dj_tests_cli_sweep_block_state
+              dj_internal_tests_cli_sweep_blocks[D_TESTS_CLI_SWEEP_SLOTS];
 
 // --wrap names a symbol's wrapper __wrap_<symbol> and the symbol itself
 // __real_<symbol>, names C reserves to the implementation - the linker, here
@@ -213,7 +213,7 @@ __wrap_free(
  */
 static
 size_t
-d_tests_cli_sweep_home(
+d_internal_cli_sweep_home(
     const void* _memory
 )
 {
@@ -233,30 +233,30 @@ d_tests_cli_sweep_home(
  */
 static
 void
-d_tests_cli_sweep_hold(
+d_internal_cli_sweep_hold(
     void*  _memory,
     size_t _made
 )
 {
     // no slot left: the run is judged short of slots, not of memory
-    if (d_tests_cli_sweep_book.live >= (D_TESTS_CLI_SWEEP_SLOTS - 1u))
+    if (dj_internal_tests_cli_sweep_book.live >= (D_TESTS_CLI_SWEEP_SLOTS - 1u))
     {
-        d_tests_cli_sweep_book.full = true;
+        dj_internal_tests_cli_sweep_book.full = true;
 
         return;
     }
 
-    size_t slot = d_tests_cli_sweep_home(_memory);
+    size_t slot = d_internal_cli_sweep_home(_memory);
 
     // the first empty slot from the block's home
-    while (d_tests_cli_sweep_blocks[slot].memory != NULL)
+    while (dj_internal_tests_cli_sweep_blocks[slot].memory != NULL)
     {
         slot = (slot + 1u) & (D_TESTS_CLI_SWEEP_SLOTS - 1u);
     }
 
-    d_tests_cli_sweep_blocks[slot].memory = _memory;
-    d_tests_cli_sweep_blocks[slot].made   = _made;
-    ++d_tests_cli_sweep_book.live;
+    dj_internal_tests_cli_sweep_blocks[slot].memory = _memory;
+    dj_internal_tests_cli_sweep_blocks[slot].made   = _made;
+    ++dj_internal_tests_cli_sweep_book.live;
 
     return;
 }
@@ -269,17 +269,17 @@ d_tests_cli_sweep_hold(
  */
 static
 size_t
-d_tests_cli_sweep_find(
+d_internal_cli_sweep_find(
     const void* _memory
 )
 {
-    size_t slot = d_tests_cli_sweep_home(_memory);
+    size_t slot = d_internal_cli_sweep_home(_memory);
 
     // the run of full slots from its home
-    while (d_tests_cli_sweep_blocks[slot].memory != NULL)
+    while (dj_internal_tests_cli_sweep_blocks[slot].memory != NULL)
     {
         // the block's slot
-        if (d_tests_cli_sweep_blocks[slot].memory == _memory)
+        if (dj_internal_tests_cli_sweep_blocks[slot].memory == _memory)
         {
             return slot;
         }
@@ -303,12 +303,12 @@ d_tests_cli_sweep_find(
  */
 static
 bool
-d_tests_cli_sweep_let_go(
+d_internal_cli_sweep_let_go(
     const void* _memory,
     size_t*     _made
 )
 {
-    size_t hole = d_tests_cli_sweep_find(_memory);
+    size_t hole = d_internal_cli_sweep_find(_memory);
 
     // not the ledger's
     if (hole == D_TESTS_CLI_SWEEP_SLOTS)
@@ -319,18 +319,19 @@ d_tests_cli_sweep_let_go(
     // the allocation that made it, where it is asked for
     if (_made != NULL)
     {
-        *_made = d_tests_cli_sweep_blocks[hole].made;
+        *_made = dj_internal_tests_cli_sweep_blocks[hole].made;
     }
 
     const size_t mask = (size_t)(D_TESTS_CLI_SWEEP_SLOTS - 1u);
 
     // each block after the hole, up to the next empty slot
     for (size_t next = (hole + 1u) & mask;
-         d_tests_cli_sweep_blocks[next].memory != NULL;
+         dj_internal_tests_cli_sweep_blocks[next].memory != NULL;
          next = (next + 1u) & mask)
     {
-        const size_t home  = d_tests_cli_sweep_home(
-                                 d_tests_cli_sweep_blocks[next].memory);
+        const size_t home  =
+            d_internal_cli_sweep_home(
+                dj_internal_tests_cli_sweep_blocks[next].memory);
         const bool   stays = (hole <= next)
                              ? ( (hole < home) &&
                                  (home <= next) )
@@ -340,14 +341,15 @@ d_tests_cli_sweep_let_go(
         // a home outside the hole and itself: back into the hole
         if (!stays)
         {
-            d_tests_cli_sweep_blocks[hole] = d_tests_cli_sweep_blocks[next];
+            dj_internal_tests_cli_sweep_blocks[hole] =
+                dj_internal_tests_cli_sweep_blocks[next];
             hole                           = next;
         }
     }
 
-    d_tests_cli_sweep_blocks[hole].memory = NULL;
-    d_tests_cli_sweep_blocks[hole].made   = 0u;
-    --d_tests_cli_sweep_book.live;
+    dj_internal_tests_cli_sweep_blocks[hole].memory = NULL;
+    dj_internal_tests_cli_sweep_blocks[hole].made   = 0u;
+    --dj_internal_tests_cli_sweep_book.live;
 
     return true;
 }
@@ -360,19 +362,19 @@ d_tests_cli_sweep_let_go(
  */
 static
 bool
-d_tests_cli_sweep_refused(void)
+d_internal_cli_sweep_refused(void)
 {
     // nothing counted outside a run's measured part
-    if (!d_tests_cli_sweep_book.armed)
+    if (!dj_internal_tests_cli_sweep_book.armed)
     {
         return false;
     }
 
-    ++d_tests_cli_sweep_book.asked;
+    ++dj_internal_tests_cli_sweep_book.asked;
 
-    return ( (d_tests_cli_sweep_book.refuse_at != 0u) &&
-             (d_tests_cli_sweep_book.asked ==
-              d_tests_cli_sweep_book.refuse_at) );
+    return ( (dj_internal_tests_cli_sweep_book.refuse_at != 0u) &&
+             (dj_internal_tests_cli_sweep_book.asked ==
+              dj_internal_tests_cli_sweep_book.refuse_at) );
 }
 
 /**
@@ -388,7 +390,7 @@ __wrap_malloc(
 )
 {
     // the refused allocation
-    if (d_tests_cli_sweep_refused())
+    if (d_internal_cli_sweep_refused())
     {
         return NULL;
     }
@@ -397,10 +399,10 @@ __wrap_malloc(
 
     // made, while the ledger is armed: held
     if ( (memory != NULL) &&
-         (d_tests_cli_sweep_book.armed) )
+         (dj_internal_tests_cli_sweep_book.armed) )
     {
-        d_tests_cli_sweep_hold(memory,
-                               d_tests_cli_sweep_book.asked);
+        d_internal_cli_sweep_hold(memory,
+                                  dj_internal_tests_cli_sweep_book.asked);
     }
 
     return memory;
@@ -421,7 +423,7 @@ __wrap_calloc(
 )
 {
     // the refused allocation
-    if (d_tests_cli_sweep_refused())
+    if (d_internal_cli_sweep_refused())
     {
         return NULL;
     }
@@ -431,10 +433,10 @@ __wrap_calloc(
 
     // made, while the ledger is armed: held
     if ( (memory != NULL) &&
-         (d_tests_cli_sweep_book.armed) )
+         (dj_internal_tests_cli_sweep_book.armed) )
     {
-        d_tests_cli_sweep_hold(memory,
-                               d_tests_cli_sweep_book.asked);
+        d_internal_cli_sweep_hold(memory,
+                                  dj_internal_tests_cli_sweep_book.asked);
     }
 
     return memory;
@@ -459,7 +461,7 @@ __wrap_realloc(
 )
 {
     // the refused allocation, the block as it was
-    if (d_tests_cli_sweep_refused())
+    if (d_internal_cli_sweep_refused())
     {
         return NULL;
     }
@@ -477,17 +479,17 @@ __wrap_realloc(
 
     // moved: the new block held as the old one's allocation
     if ( (_memory != NULL) &&
-         (d_tests_cli_sweep_let_go(_memory,
-                                   &made)) )
+         (d_internal_cli_sweep_let_go(_memory,
+                                      &made)) )
     {
-        d_tests_cli_sweep_hold(memory,
-                               made);
+        d_internal_cli_sweep_hold(memory,
+                                  made);
     }
     else if ( (_memory == NULL) &&
-              (d_tests_cli_sweep_book.armed) )
+              (dj_internal_tests_cli_sweep_book.armed) )
     {
-        d_tests_cli_sweep_hold(memory,
-                               d_tests_cli_sweep_book.asked);
+        d_internal_cli_sweep_hold(memory,
+                                  dj_internal_tests_cli_sweep_book.asked);
     }
 
     return memory;
@@ -506,8 +508,8 @@ __wrap_free(
     // a block the ledger may hold: let go
     if (_memory != NULL)
     {
-        (void)d_tests_cli_sweep_let_go(_memory,
-                                       NULL);
+        (void)d_internal_cli_sweep_let_go(_memory,
+                                          NULL);
     }
 
     __real_free(_memory);
@@ -525,23 +527,23 @@ __wrap_free(
  */
 static
 void
-d_tests_cli_sweep_reset(
+d_internal_cli_sweep_reset(
     size_t _refuse_at
 )
 {
     // blocks left live: the table emptied
-    if (d_tests_cli_sweep_book.live != 0u)
+    if (dj_internal_tests_cli_sweep_book.live != 0u)
     {
-        memset(d_tests_cli_sweep_blocks,
+        memset(dj_internal_tests_cli_sweep_blocks,
                0,
-               sizeof(d_tests_cli_sweep_blocks));
+               sizeof(dj_internal_tests_cli_sweep_blocks));
     }
 
-    d_tests_cli_sweep_book.armed     = false;
-    d_tests_cli_sweep_book.refuse_at = _refuse_at;
-    d_tests_cli_sweep_book.asked     = 0u;
-    d_tests_cli_sweep_book.live      = 0u;
-    d_tests_cli_sweep_book.full      = false;
+    dj_internal_tests_cli_sweep_book.armed     = false;
+    dj_internal_tests_cli_sweep_book.refuse_at = _refuse_at;
+    dj_internal_tests_cli_sweep_book.asked     = 0u;
+    dj_internal_tests_cli_sweep_book.live      = 0u;
+    dj_internal_tests_cli_sweep_book.full      = false;
 
     return;
 }
@@ -554,11 +556,11 @@ d_tests_cli_sweep_reset(
  */
 static
 void
-d_tests_cli_sweep_arm(
+d_internal_cli_sweep_arm(
     bool _armed
 )
 {
-    d_tests_cli_sweep_book.armed = _armed;
+    dj_internal_tests_cli_sweep_book.armed = _armed;
 
     return;
 }
@@ -584,7 +586,7 @@ struct dj_tests_cli_sweep_text
  */
 static
 size_t
-d_tests_cli_sweep_write(
+d_internal_cli_sweep_write(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -614,7 +616,7 @@ d_tests_cli_sweep_write(
  */
 static
 void
-d_tests_cli_sweep_empty(
+d_internal_cli_sweep_empty(
     struct dj_tests_cli_sweep_text* _text
 )
 {
@@ -633,11 +635,11 @@ d_tests_cli_sweep_empty(
  */
 static
 struct dj_pack_sink
-d_tests_cli_sweep_sink(
+d_internal_cli_sweep_sink(
     struct dj_tests_cli_sweep_text* _text
 )
 {
-    const struct dj_pack_sink sink = { d_tests_cli_sweep_write,
+    const struct dj_pack_sink sink = { d_internal_cli_sweep_write,
                                       _text };
 
     return sink;
@@ -652,7 +654,7 @@ d_tests_cli_sweep_sink(
  */
 static
 bool
-d_tests_cli_sweep_same(
+d_internal_cli_sweep_same(
     const struct dj_tests_cli_sweep_text* _one,
     const struct dj_tests_cli_sweep_text* _other
 )
@@ -672,7 +674,7 @@ d_tests_cli_sweep_same(
  */
 static
 bool
-d_tests_cli_sweep_begins(
+d_internal_cli_sweep_begins(
     const struct dj_tests_cli_sweep_text* _start,
     const struct dj_tests_cli_sweep_text* _whole
 )
@@ -692,7 +694,7 @@ d_tests_cli_sweep_begins(
  */
 static
 size_t
-d_tests_cli_sweep_line(
+d_internal_cli_sweep_line(
     const char* _at
 )
 {
@@ -712,7 +714,7 @@ d_tests_cli_sweep_line(
  */
 static
 bool
-d_tests_cli_sweep_lines_kept(
+d_internal_cli_sweep_lines_kept(
     const struct dj_tests_cli_sweep_text* _some,
     const struct dj_tests_cli_sweep_text* _all
 )
@@ -723,14 +725,14 @@ d_tests_cli_sweep_lines_kept(
     // each line looked for after the last one found
     while (*line != '\0')
     {
-        const size_t length = d_tests_cli_sweep_line(line);
+        const size_t length = d_internal_cli_sweep_line(line);
         bool         found  = false;
 
         // on through the other text to a line the same
         while ( (!found) &&
                 (*at != '\0') )
         {
-            const size_t span = d_tests_cli_sweep_line(at);
+            const size_t span = d_internal_cli_sweep_line(at);
 
             found = ( (span == length) &&
                       (memcmp(at,
@@ -765,11 +767,11 @@ struct dj_tests_cli_sweep_result
     const char*                   broken;
 };
 
-// d_tests_cli_sweep_clean / d_tests_cli_sweep_now
+// dj_internal_tests_cli_sweep_clean / dj_internal_tests_cli_sweep_now
 //   variables: what a case's clean run came to, and what its run under a
 // refusal came to.
-static struct dj_tests_cli_sweep_result d_tests_cli_sweep_clean;
-static struct dj_tests_cli_sweep_result d_tests_cli_sweep_now;
+static struct dj_tests_cli_sweep_result dj_internal_tests_cli_sweep_clean;
+static struct dj_tests_cli_sweep_result dj_internal_tests_cli_sweep_now;
 
 /**
  * @brief Empties a result, before its run.
@@ -778,14 +780,14 @@ static struct dj_tests_cli_sweep_result d_tests_cli_sweep_now;
  */
 static
 void
-d_tests_cli_sweep_start(
+d_internal_cli_sweep_start(
     struct dj_tests_cli_sweep_result* _result
 )
 {
     _result->status = -1;
-    d_tests_cli_sweep_empty(&_result->out);
-    d_tests_cli_sweep_empty(&_result->err);
-    d_tests_cli_sweep_empty(&_result->extra);
+    d_internal_cli_sweep_empty(&_result->out);
+    d_internal_cli_sweep_empty(&_result->err);
+    d_internal_cli_sweep_empty(&_result->extra);
     _result->broken = NULL;
 
     return;
@@ -801,7 +803,7 @@ d_tests_cli_sweep_start(
  */
 static
 int
-d_tests_cli_sweep_status(
+d_internal_cli_sweep_status(
     int  _status,
     bool _out_of_room
 )
@@ -825,20 +827,20 @@ d_tests_cli_sweep_status(
  */
 static
 void
-d_tests_cli_sweep_keep(
+d_internal_cli_sweep_keep(
     struct dj_tests_cli_sweep_text* _text,
     const char*                     _data,
     size_t                          _length
 )
 {
-    d_tests_cli_sweep_empty(_text);
+    d_internal_cli_sweep_empty(_text);
 
     // a text there is, copied
     if (_data != NULL)
     {
-        (void)d_tests_cli_sweep_write(_text,
-                                      _data,
-                                      _length);
+        (void)d_internal_cli_sweep_write(_text,
+                                         _data,
+                                         _length);
     }
 
     return;
@@ -889,7 +891,7 @@ struct dj_tests_cli_sweep_case
  */
 static
 bool
-d_tests_cli_sweep_said(
+d_internal_cli_sweep_said(
     const struct dj_tests_cli_sweep_result* _clean,
     const struct dj_tests_cli_sweep_result* _now
 )
@@ -911,24 +913,24 @@ d_tests_cli_sweep_said(
  */
 static
 const char*
-d_tests_cli_sweep_fault(
+d_internal_cli_sweep_fault(
     const struct dj_tests_cli_sweep_case* _case
 )
 {
     const struct dj_tests_cli_sweep_result* const now =
-        &d_tests_cli_sweep_now;
+        &dj_internal_tests_cli_sweep_now;
 
     // the ledger's own limits, then what every run must keep
-    if ( (d_tests_cli_sweep_book.full) ||
-         (now->out.over)               ||
-         (now->err.over)               ||
+    if ( (dj_internal_tests_cli_sweep_book.full) ||
+         (now->out.over)                         ||
+         (now->err.over)                         ||
          (now->extra.over) )
     {
         return "more than the sweep holds";
     }
 
     // a block the run did not free
-    if (d_tests_cli_sweep_book.live != 0u)
+    if (dj_internal_tests_cli_sweep_book.live != 0u)
     {
         return "memory left live";
     }
@@ -940,20 +942,20 @@ d_tests_cli_sweep_fault(
     }
 
     const struct dj_tests_cli_sweep_result* const clean =
-        &d_tests_cli_sweep_clean;
+        &dj_internal_tests_cli_sweep_clean;
 
     // all the clean run did, or trouble
     if ( (now->status == clean->status) &&
          (now->status != D_CLI_EXIT_TROUBLE) )
     {
-        return (!d_tests_cli_sweep_same(&now->out,
-                                        &clean->out))
+        return (!d_internal_cli_sweep_same(&now->out,
+                                           &clean->out))
                ? "the clean run's status, another output"
-               : (!d_tests_cli_sweep_same(&now->extra,
-                                          &clean->extra))
+               : (!d_internal_cli_sweep_same(&now->extra,
+                                             &clean->extra))
                ? "the clean run's status, another result"
-               : (!d_tests_cli_sweep_lines_kept(&now->err,
-                                                &clean->err))
+               : (!d_internal_cli_sweep_lines_kept(&now->err,
+                                                   &clean->err))
                ? "the clean run's status, other diagnostics"
                : NULL;
     }
@@ -964,12 +966,12 @@ d_tests_cli_sweep_fault(
         return "a status neither the clean run's nor trouble";
     }
 
-    return (!d_tests_cli_sweep_begins(&now->out,
-                                      &clean->out))
+    return (!d_internal_cli_sweep_begins(&now->out,
+                                         &clean->out))
            ? "trouble, with output the clean run would not have begun"
            : ( (_case->make != NULL) &&
-               (!d_tests_cli_sweep_said(clean,
-                                        now)) )
+               (!d_internal_cli_sweep_said(clean,
+                                           now)) )
            ? "trouble, said as neither the want of memory nor the clean "
              "run's failure"
            : NULL;
@@ -981,7 +983,7 @@ d_tests_cli_sweep_fault(
  */
 static
 void
-d_tests_cli_sweep_name_live(void)
+d_internal_cli_sweep_name_live(void)
 {
     char line[160] = {0};
 
@@ -997,22 +999,24 @@ d_tests_cli_sweep_name_live(void)
          ++slot)
     {
         // a block still live: the allocation that made it
-        if (d_tests_cli_sweep_blocks[slot].memory != NULL)
+        if (dj_internal_tests_cli_sweep_blocks[slot].memory != NULL)
         {
-            const int wrote = snprintf(line + used,
-                                       sizeof(line) - used,
-                                       " %lu",
-                                       (unsigned long)
-                                           d_tests_cli_sweep_blocks[slot].made);
+            const int wrote =
+                snprintf(line + used,
+                         sizeof(line) - used,
+                         " %lu",
+                         (unsigned long)
+                             dj_internal_tests_cli_sweep_blocks[slot].made);
 
             used += (wrote > 0) ? (size_t)wrote : 0u;
             ++named;
         }
     }
 
-    (void)D_TEST_NOTE("    left live, made by allocation%s%s",
-                      line,
-                      (d_tests_cli_sweep_book.live > named) ? " ..." : "");
+    (void)D_TEST_NOTE(
+              "    left live, made by allocation%s%s",
+              line,
+              (dj_internal_tests_cli_sweep_book.live > named) ? " ..." : "");
 
     return;
 }
@@ -1029,14 +1033,15 @@ d_tests_cli_sweep_name_live(void)
  */
 static
 void
-d_tests_cli_sweep_describe(
+d_internal_cli_sweep_describe(
     const struct dj_tests_cli_sweep_case* _case,
     size_t                                _at,
     size_t                                _total,
     const char*                           _fault
 )
 {
-    const struct dj_tests_cli_sweep_result* const now = &d_tests_cli_sweep_now;
+    const struct dj_tests_cli_sweep_result* const now =
+        &dj_internal_tests_cli_sweep_now;
 
     (void)D_TEST_NOTE("[%s] refusing allocation %lu of %lu: %s\n"
                       "    status %d (clean %d); err: %.*s",
@@ -1045,14 +1050,14 @@ d_tests_cli_sweep_describe(
                       (unsigned long)_total,
                       _fault,
                       now->status,
-                      d_tests_cli_sweep_clean.status,
-                      (int)d_tests_cli_sweep_line(now->err.data),
+                      dj_internal_tests_cli_sweep_clean.status,
+                      (int)d_internal_cli_sweep_line(now->err.data),
                       now->err.data);
 
     // blocks left live: which allocations made them
-    if (d_tests_cli_sweep_book.live != 0u)
+    if (dj_internal_tests_cli_sweep_book.live != 0u)
     {
-        d_tests_cli_sweep_name_live();
+        d_internal_cli_sweep_name_live();
     }
 
     // everything both runs wrote, asked for
@@ -1064,9 +1069,9 @@ d_tests_cli_sweep_describe(
         printf("        clean out:\n%s\n        clean err:\n%s\n"
                "        clean result:\n%s\n"
                "        out:\n%s\n        err:\n%s\n        result:\n%s\n",
-               d_tests_cli_sweep_clean.out.data,
-               d_tests_cli_sweep_clean.err.data,
-               d_tests_cli_sweep_clean.extra.data,
+               dj_internal_tests_cli_sweep_clean.out.data,
+               dj_internal_tests_cli_sweep_clean.err.data,
+               dj_internal_tests_cli_sweep_clean.extra.data,
                now->out.data,
                now->err.data,
                now->extra.data);
@@ -1085,26 +1090,26 @@ d_tests_cli_sweep_describe(
  */
 static
 bool
-d_tests_cli_sweep_clean_run(
+d_internal_cli_sweep_clean_run(
     const struct dj_tests_cli_sweep_case* _case,
     size_t*                               _total
 )
 {
     const struct dj_tests_cli_sweep_result* const clean =
-        &d_tests_cli_sweep_clean;
+        &dj_internal_tests_cli_sweep_clean;
 
-    d_tests_cli_sweep_reset(0u);
+    d_internal_cli_sweep_reset(0u);
     _case->run(_case,
-               &d_tests_cli_sweep_clean);
-    *_total = d_tests_cli_sweep_book.asked;
+               &dj_internal_tests_cli_sweep_clean);
+    *_total = dj_internal_tests_cli_sweep_book.asked;
 
     // what the case says, whole
-    if ( (clean->status == _case->status)    &&
-         (d_tests_cli_sweep_book.live == 0u) &&
-         (!d_tests_cli_sweep_book.full)      &&
-         (clean->broken == NULL)             &&
-         (!clean->out.over)                  &&
-         (!clean->err.over)                  &&
+    if ( (clean->status == _case->status)              &&
+         (dj_internal_tests_cli_sweep_book.live == 0u) &&
+         (!dj_internal_tests_cli_sweep_book.full)      &&
+         (clean->broken == NULL)                       &&
+         (!clean->out.over)                            &&
+         (!clean->err.over)                            &&
          (!clean->extra.over) )
     {
         return true;
@@ -1115,10 +1120,10 @@ d_tests_cli_sweep_clean_run(
                       _case->tag,
                       clean->status,
                       _case->status,
-                      (unsigned long)d_tests_cli_sweep_book.live,
+                      (unsigned long)dj_internal_tests_cli_sweep_book.live,
                       (clean->broken != NULL) ? clean->broken
                                               : "nothing broken",
-                      (int)d_tests_cli_sweep_line(clean->err.data),
+                      (int)d_internal_cli_sweep_line(clean->err.data),
                       clean->err.data);
 
     return false;
@@ -1134,13 +1139,13 @@ d_tests_cli_sweep_clean_run(
  */
 static
 bool
-d_tests_cli_sweep_case(
+d_internal_cli_sweep_case(
     const struct dj_tests_cli_sweep_case* _case
 )
 {
     size_t     total = 0u;
-    const bool clean = d_tests_cli_sweep_clean_run(_case,
-                                                   &total);
+    const bool clean = d_internal_cli_sweep_clean_run(_case,
+                                                      &total);
 
     // the clean run, which every other is held to
     if (!D_TESTS_CLI_CHECK(clean,
@@ -1155,11 +1160,11 @@ d_tests_cli_sweep_case(
     // each allocation refused in turn
     for (size_t at = 1u; at <= total; ++at)
     {
-        d_tests_cli_sweep_reset(at);
+        d_internal_cli_sweep_reset(at);
         _case->run(_case,
-                   &d_tests_cli_sweep_now);
+                   &dj_internal_tests_cli_sweep_now);
 
-        const char* const fault = d_tests_cli_sweep_fault(_case);
+        const char* const fault = d_internal_cli_sweep_fault(_case);
 
         // a run that broke a rule: counted
         if (fault != NULL)
@@ -1167,17 +1172,17 @@ d_tests_cli_sweep_case(
             // the first few described
             if (short_runs < D_TESTS_CLI_SWEEP_SHOWN)
             {
-                d_tests_cli_sweep_describe(_case,
-                                           at,
-                                           total,
-                                           fault);
+                d_internal_cli_sweep_describe(_case,
+                                              at,
+                                              total,
+                                              fault);
             }
 
             ++short_runs;
         }
     }
 
-    d_tests_cli_sweep_reset(0u);
+    d_internal_cli_sweep_reset(0u);
 
     char said[96] = {0};
 
@@ -1204,7 +1209,7 @@ d_tests_cli_sweep_case(
  */
 static
 bool
-d_tests_cli_sweep_cases(
+d_internal_cli_sweep_cases(
     const struct dj_tests_cli_sweep_case* _cases,
     size_t                                _count
 )
@@ -1214,7 +1219,7 @@ d_tests_cli_sweep_cases(
     // each case, all run whatever fails
     for (size_t index = 0u; index < _count; ++index)
     {
-        held = ( (d_tests_cli_sweep_case(&_cases[index])) &&
+        held = ( (d_internal_cli_sweep_case(&_cases[index])) &&
                  (held) );
     }
 
@@ -1226,10 +1231,10 @@ d_tests_cli_sweep_cases(
 // 1.  MAKING
 //==============================================================================
 
-// d_tests_cli_sweep_left_behind
+// dj_internal_tests_cli_sweep_left_behind
 //   variable: how many commands a run's fixture asked for that came back
 // NULL yet were left among their parent's, or came back made yet were not.
-static size_t d_tests_cli_sweep_left_behind;
+static size_t dj_internal_tests_cli_sweep_left_behind;
 
 /**
  * @brief A context to give a command: a block, made with the wrapped
@@ -1240,7 +1245,7 @@ static size_t d_tests_cli_sweep_left_behind;
  */
 static
 void*
-d_tests_cli_sweep_context(void)
+d_internal_cli_sweep_context(void)
 {
     int* const context = malloc(sizeof(*context));
 
@@ -1262,7 +1267,7 @@ d_tests_cli_sweep_context(void)
  */
 static
 bool
-d_tests_cli_sweep_given(
+d_internal_cli_sweep_given(
     const void* _context
 )
 {
@@ -1286,7 +1291,7 @@ d_tests_cli_sweep_given(
  */
 static
 struct dj_arg_command*
-d_tests_cli_sweep_command(
+d_internal_cli_sweep_command(
     struct dj_cli_program* _program,
     struct dj_arg_command* _parent,
     const char*            _name,
@@ -1305,14 +1310,14 @@ d_tests_cli_sweep_command(
             _name,
             _description,
             _run,
-            (_run != NULL) ? d_tests_cli_sweep_context() : NULL,
+            (_run != NULL) ? d_internal_cli_sweep_context() : NULL,
             (_run != NULL) ? free : NULL);
 
     // a refused command kept, or a made one missing
     if (parent->subcommands.count !=
         ((command != NULL) ? (before + 1u) : before))
     {
-        ++d_tests_cli_sweep_left_behind;
+        ++dj_internal_tests_cli_sweep_left_behind;
     }
 
     return command;
@@ -1328,7 +1333,7 @@ d_tests_cli_sweep_command(
  */
 static
 bool
-d_tests_cli_sweep_operand(
+d_internal_cli_sweep_operand(
     struct dj_arg_command* _command,
     const char*            _name,
     const char*            _description
@@ -1362,14 +1367,14 @@ d_tests_cli_sweep_operand(
  */
 static
 int
-d_tests_cli_sweep_work_show(
+d_internal_cli_sweep_work_show(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
     // a context that is not the one given
-    if (!d_tests_cli_sweep_given(_context))
+    if (!d_internal_cli_sweep_given(_context))
     {
         return D_TESTS_CLI_SWEEP_LOST;
     }
@@ -1421,14 +1426,14 @@ d_tests_cli_sweep_work_show(
  */
 static
 int
-d_tests_cli_sweep_work_check(
+d_internal_cli_sweep_work_check(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
     // a context that is not the one given
-    if (!d_tests_cli_sweep_given(_context))
+    if (!d_internal_cli_sweep_given(_context))
     {
         return D_TESTS_CLI_SWEEP_LOST;
     }
@@ -1468,14 +1473,14 @@ d_tests_cli_sweep_work_check(
  */
 static
 int
-d_tests_cli_sweep_work_named(
+d_internal_cli_sweep_work_named(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
     // a context that is not the one given
-    if (!d_tests_cli_sweep_given(_context))
+    if (!d_internal_cli_sweep_given(_context))
     {
         return D_TESTS_CLI_SWEEP_LOST;
     }
@@ -1515,14 +1520,14 @@ d_tests_cli_sweep_work_named(
  */
 static
 int
-d_tests_cli_sweep_work_fail(
+d_internal_cli_sweep_work_fail(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
     // a context that is not the one given
-    if (!d_tests_cli_sweep_given(_context))
+    if (!d_internal_cli_sweep_given(_context))
     {
         return D_TESTS_CLI_SWEEP_LOST;
     }
@@ -1543,14 +1548,14 @@ d_tests_cli_sweep_work_fail(
  */
 static
 int
-d_tests_cli_sweep_work_open(
+d_internal_cli_sweep_work_open(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
     // a context that is not the one given
-    if (!d_tests_cli_sweep_given(_context))
+    if (!d_internal_cli_sweep_given(_context))
     {
         return D_TESTS_CLI_SWEEP_LOST;
     }
@@ -1575,7 +1580,7 @@ d_tests_cli_sweep_work_open(
  */
 static
 bool
-d_tests_cli_sweep_root(
+d_internal_cli_sweep_root(
     struct dj_arg_command* _root
 )
 {
@@ -1627,16 +1632,16 @@ d_tests_cli_sweep_root(
  */
 static
 bool
-d_tests_cli_sweep_reading(
+d_internal_cli_sweep_reading(
     struct dj_cli_program* _program
 )
 {
     struct dj_arg_command* const show =
-        d_tests_cli_sweep_command(_program,
-                                  NULL,
-                                  "show",
-                                  "list what a sheet holds",
-                                  d_tests_cli_sweep_work_show);
+        d_internal_cli_sweep_command(_program,
+                                     NULL,
+                                     "show",
+                                     "list what a sheet holds",
+                                     d_internal_cli_sweep_work_show);
     struct dj_arg_option* const  out  = (show != NULL)
                                        ? d_arg_command_add_option(
                                              show,
@@ -1644,28 +1649,28 @@ d_tests_cli_sweep_reading(
                                              "write the list to FILE")
                                        : NULL;
 
-    return ( (d_tests_cli_sweep_operand(show,
-                                        "SHEET",
-                                        "the sheet to list"))               &&
+    return ( (d_internal_cli_sweep_operand(show,
+                                           "SHEET",
+                                           "the sheet to list"))            &&
              (d_arg_command_add_flag(show,
                                      "--all",
                                      "every row, hidden ones too") != NULL) &&
              (out != NULL)                                                  &&
              (d_arg_option_set_type_name(out,
                                          "FILE") == D_ARG_OK)               &&
-             (d_tests_cli_sweep_operand(d_tests_cli_sweep_command(
+             (d_internal_cli_sweep_operand(d_internal_cli_sweep_command(
                                             _program,
                                             NULL,
                                             "check",
                                             "report a sheet's issues",
-                                            d_tests_cli_sweep_work_check),
-                                        "SHEET",
-                                        "the sheet to check")) );
+                                            d_internal_cli_sweep_work_check),
+                                           "SHEET",
+                                           "the sheet to check")) );
 }
 
-// D_TESTS_CLI_SWEEP_BUILD
+// dj_internal_tests_cli_sweep_build
 //   constant: how COMMANDS and MODULE say they were built.
-static const struct dj_cli_build D_TESTS_CLI_SWEEP_BUILD =
+static const struct dj_cli_build dj_internal_tests_cli_sweep_build =
 {
     "Probe CC",
     4,
@@ -1686,12 +1691,12 @@ static const struct dj_cli_build D_TESTS_CLI_SWEEP_BUILD =
  */
 static
 bool
-d_tests_cli_sweep_built(
+d_internal_cli_sweep_built(
     struct dj_cli_program* _program
 )
 {
     d_cli_program_set_build(_program,
-                            &D_TESTS_CLI_SWEEP_BUILD);
+                            &dj_internal_tests_cli_sweep_build);
 
     return (d_cli_program_add_build(_program,
                                     "engine",
@@ -1712,7 +1717,7 @@ d_tests_cli_sweep_built(
  */
 static
 bool
-d_tests_cli_sweep_make_commands_with(
+d_internal_cli_sweep_make_commands_with(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser,
     uint32_t               _flags
@@ -1723,48 +1728,48 @@ d_tests_cli_sweep_make_commands_with(
                              _parser,
                              "prog",
                              "1.2",
-                             _flags) != D_ARG_OK)     ||
-         (!d_tests_cli_sweep_root(&_parser->command)) ||
-         (!d_tests_cli_sweep_reading(_program)) )
+                             _flags) != D_ARG_OK)        ||
+         (!d_internal_cli_sweep_root(&_parser->command)) ||
+         (!d_internal_cli_sweep_reading(_program)) )
     {
         return false;
     }
 
     struct dj_arg_command* const group =
-        d_tests_cli_sweep_command(_program,
-                                  NULL,
-                                  "group",
-                                  "hold commands of its own",
-                                  NULL);
+        d_internal_cli_sweep_command(_program,
+                                     NULL,
+                                     "group",
+                                     "hold commands of its own",
+                                     NULL);
 
-    return ( (group != NULL)                                 &&
-             (d_tests_cli_sweep_command(
+    return ( (group != NULL)                                    &&
+             (d_internal_cli_sweep_command(
                   _program,
                   group,
                   "one",
                   "the group's first command",
-                  d_tests_cli_sweep_work_named) != NULL)     &&
-             (d_tests_cli_sweep_command(
+                  d_internal_cli_sweep_work_named) != NULL)     &&
+             (d_internal_cli_sweep_command(
                   _program,
                   group,
                   "two",
                   "the group's second command",
-                  d_tests_cli_sweep_work_named) != NULL)     &&
-             (d_tests_cli_sweep_command(
+                  d_internal_cli_sweep_work_named) != NULL)     &&
+             (d_internal_cli_sweep_command(
                   _program,
                   NULL,
                   "fail",
                   "end with a usage error of its own",
-                  d_tests_cli_sweep_work_fail) != NULL)      &&
-             (d_tests_cli_sweep_operand(d_tests_cli_sweep_command(
+                  d_internal_cli_sweep_work_fail) != NULL)      &&
+             (d_internal_cli_sweep_operand(d_internal_cli_sweep_command(
                                             _program,
                                             NULL,
                                             "open",
                                             "read a file",
-                                            d_tests_cli_sweep_work_open),
-                                        "FILE",
-                                        "the file to read")) &&
-             (d_tests_cli_sweep_built(_program)) );
+                                            d_internal_cli_sweep_work_open),
+                                           "FILE",
+                                           "the file to read")) &&
+             (d_internal_cli_sweep_built(_program)) );
 }
 
 /**
@@ -1776,14 +1781,14 @@ d_tests_cli_sweep_make_commands_with(
  */
 static
 bool
-d_tests_cli_sweep_make_commands(
+d_internal_cli_sweep_make_commands(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
 {
-    return d_tests_cli_sweep_make_commands_with(_program,
-                                                _parser,
-                                                D_CLI_PROGRAM_COMMANDS);
+    return d_internal_cli_sweep_make_commands_with(_program,
+                                                   _parser,
+                                                   D_CLI_PROGRAM_COMMANDS);
 }
 
 /**
@@ -1795,15 +1800,15 @@ d_tests_cli_sweep_make_commands(
  */
 static
 bool
-d_tests_cli_sweep_make_plain(
+d_internal_cli_sweep_make_plain(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
 {
-    return d_tests_cli_sweep_make_commands_with(_program,
-                                                _parser,
-                                                D_CLI_PROGRAM_COMMANDS |
-                                                D_CLI_PROGRAM_PLAIN_ERRORS);
+    return d_internal_cli_sweep_make_commands_with(_program,
+                                                   _parser,
+                                                   D_CLI_PROGRAM_COMMANDS |
+                                                   D_CLI_PROGRAM_PLAIN_ERRORS);
 }
 
 /**
@@ -1816,15 +1821,15 @@ d_tests_cli_sweep_make_plain(
  */
 static
 bool
-d_tests_cli_sweep_make_abbreviated(
+d_internal_cli_sweep_make_abbreviated(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
 {
-    return d_tests_cli_sweep_make_commands_with(_program,
-                                                _parser,
-                                                D_CLI_PROGRAM_COMMANDS |
-                                                D_CLI_PROGRAM_ABBREVIATIONS);
+    return d_internal_cli_sweep_make_commands_with(_program,
+                                                   _parser,
+                                                   D_CLI_PROGRAM_COMMANDS |
+                                                   D_CLI_PROGRAM_ABBREVIATIONS);
 }
 
 /**
@@ -1836,23 +1841,23 @@ d_tests_cli_sweep_make_abbreviated(
  */
 static
 bool
-d_tests_cli_sweep_make_layout(
+d_internal_cli_sweep_make_layout(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
 {
-    return d_tests_cli_sweep_make_commands_with(_program,
-                                                _parser,
-                                                D_CLI_PROGRAM_COMMANDS |
-                                                D_CLI_PROGRAM_PARSER_HELP);
+    return d_internal_cli_sweep_make_commands_with(_program,
+                                                   _parser,
+                                                   D_CLI_PROGRAM_COMMANDS |
+                                                   D_CLI_PROGRAM_PARSER_HELP);
 }
 
-// d_tests_cli_sweep_edit
+// dj_internal_tests_cli_sweep_edit
 //   variable: the edit record of EDITS' and FILTERS' `add`, made afresh with
 // each program; the command's context is the sweep's own, so that one lost
 // is a block left live, and the record, which needs no memory, is kept
 // here.
-static struct dj_cli_edit d_tests_cli_sweep_edit;
+static struct dj_cli_edit dj_internal_tests_cli_sweep_edit;
 
 /**
  * @brief Writes a file's bytes with a line after its last where the edit
@@ -1867,7 +1872,7 @@ static struct dj_cli_edit d_tests_cli_sweep_edit;
  */
 static
 int
-d_tests_cli_sweep_added(
+d_internal_cli_sweep_added(
     struct dj_cli_program* _program,
     const char*            _data,
     size_t                 _length,
@@ -1895,7 +1900,7 @@ d_tests_cli_sweep_added(
     text[_length + line] = '\n';
 
     const int status = d_cli_edit_write(_program,
-                                        &d_tests_cli_sweep_edit,
+                                        &dj_internal_tests_cli_sweep_edit,
                                         text,
                                         _length + line + 1u);
 
@@ -1917,14 +1922,14 @@ d_tests_cli_sweep_added(
  */
 static
 int
-d_tests_cli_sweep_work_add(
+d_internal_cli_sweep_work_add(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
     // a context that is not the one given
-    if (!d_tests_cli_sweep_given(_context))
+    if (!d_internal_cli_sweep_given(_context))
     {
         return D_TESTS_CLI_SWEEP_LOST;
     }
@@ -1955,10 +1960,10 @@ d_tests_cli_sweep_work_add(
                                 failed);
     }
 
-    const int status = d_tests_cli_sweep_added(_program,
-                                               data,
-                                               length,
-                                               line);
+    const int status = d_internal_cli_sweep_added(_program,
+                                                  data,
+                                                  length,
+                                                  line);
 
     d_cli_free(data);
 
@@ -1977,7 +1982,7 @@ d_tests_cli_sweep_work_add(
  */
 static
 bool
-d_tests_cli_sweep_make_edits_with(
+d_internal_cli_sweep_make_edits_with(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser,
     uint32_t               _flags
@@ -1985,7 +1990,7 @@ d_tests_cli_sweep_make_edits_with(
 {
     static const struct dj_cli_edit none = D_CLI_EDIT_INIT;
 
-    d_tests_cli_sweep_edit = none;
+    dj_internal_tests_cli_sweep_edit = none;
 
     // the program, with its commands and the flags asked for
     if (d_cli_program_init(_program,
@@ -1998,24 +2003,24 @@ d_tests_cli_sweep_make_edits_with(
     }
 
     struct dj_arg_command* const add =
-        d_tests_cli_sweep_command(_program,
-                                  NULL,
-                                  "add",
-                                  "add a line to a file",
-                                  d_tests_cli_sweep_work_add);
+        d_internal_cli_sweep_command(_program,
+                                     NULL,
+                                     "add",
+                                     "add a line to a file",
+                                     d_internal_cli_sweep_work_add);
 
-    return ( (add != NULL)                                  &&
+    return ( (add != NULL)                                     &&
              (d_cli_edit_add_operand(_program,
                                      add,
-                                     &d_tests_cli_sweep_edit,
+                                     &dj_internal_tests_cli_sweep_edit,
                                      "FILE",
-                                     "the file") != NULL)   &&
-             (d_tests_cli_sweep_operand(add,
-                                        "LINE",
-                                        "the line to add")) &&
+                                     "the file") != NULL)      &&
+             (d_internal_cli_sweep_operand(add,
+                                           "LINE",
+                                           "the line to add")) &&
              (d_cli_edit_add_options(_program,
                                      add,
-                                     &d_tests_cli_sweep_edit,
+                                     &dj_internal_tests_cli_sweep_edit,
                                      "the file") == D_ARG_OK) );
 }
 
@@ -2028,14 +2033,14 @@ d_tests_cli_sweep_make_edits_with(
  */
 static
 bool
-d_tests_cli_sweep_make_edits(
+d_internal_cli_sweep_make_edits(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
 {
-    return d_tests_cli_sweep_make_edits_with(_program,
-                                             _parser,
-                                             0u);
+    return d_internal_cli_sweep_make_edits_with(_program,
+                                                _parser,
+                                                0u);
 }
 
 /**
@@ -2047,14 +2052,14 @@ d_tests_cli_sweep_make_edits(
  */
 static
 bool
-d_tests_cli_sweep_make_filters(
+d_internal_cli_sweep_make_filters(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
 {
-    return d_tests_cli_sweep_make_edits_with(_program,
-                                             _parser,
-                                             D_CLI_PROGRAM_EDITS_TO_OUTPUT);
+    return d_internal_cli_sweep_make_edits_with(_program,
+                                                _parser,
+                                                D_CLI_PROGRAM_EDITS_TO_OUTPUT);
 }
 
 #if (D_TESTS_ARG_FILES_POSIX == 1)
@@ -2071,14 +2076,14 @@ d_tests_cli_sweep_make_filters(
  */
 static
 int
-d_tests_cli_sweep_work_word(
+d_internal_cli_sweep_work_word(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
     // a context that is not the one given
-    if (!d_tests_cli_sweep_given(_context))
+    if (!d_internal_cli_sweep_given(_context))
     {
         return D_TESTS_CLI_SWEEP_LOST;
     }
@@ -2118,7 +2123,7 @@ d_tests_cli_sweep_work_word(
  */
 static
 bool
-d_tests_cli_sweep_make_named(
+d_internal_cli_sweep_make_named(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -2128,14 +2133,14 @@ d_tests_cli_sweep_make_named(
                                  "prog",
                                  "1.2",
                                  D_CLI_PROGRAM_COMMANDS) == D_ARG_OK) &&
-             (d_tests_cli_sweep_operand(d_tests_cli_sweep_command(
+             (d_internal_cli_sweep_operand(d_internal_cli_sweep_command(
                                             _program,
                                             NULL,
                                             "show",
                                             "say what a word names",
-                                            d_tests_cli_sweep_work_word),
-                                        "WORD",
-                                        "a file, or example:NAME")) );
+                                            d_internal_cli_sweep_work_word),
+                                           "WORD",
+                                           "a file, or example:NAME")) );
 }
 
 #endif  // D_TESTS_ARG_FILES_POSIX
@@ -2151,14 +2156,14 @@ d_tests_cli_sweep_make_named(
  */
 static
 int
-d_tests_cli_sweep_work_main(
+d_internal_cli_sweep_work_main(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
     // a context that is not the one given
-    if (!d_tests_cli_sweep_given(_context))
+    if (!d_internal_cli_sweep_given(_context))
     {
         return D_TESTS_CLI_SWEEP_LOST;
     }
@@ -2188,7 +2193,7 @@ d_tests_cli_sweep_work_main(
  */
 static
 bool
-d_tests_cli_sweep_make_single(
+d_internal_cli_sweep_make_single(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -2222,16 +2227,16 @@ d_tests_cli_sweep_make_single(
                                      "-n,--dry-run",
                                      "say what would be done") != NULL) &&
              (d_cli_program_set_main(_program,
-                                     d_tests_cli_sweep_work_main,
-                                     d_tests_cli_sweep_context(),
+                                     d_internal_cli_sweep_work_main,
+                                     d_internal_cli_sweep_context(),
                                      free) == D_ARG_OK) );
 }
 
-// D_TESTS_CLI_SWEEP_HOST
+// dj_internal_tests_cli_sweep_host
 //   constant: the host a module's program is made from: `prog 1.2`, its
 // command `prog gui`, started at verbosity 1, colouring as `auto` does,
 // writing as the kit writes by default.
-static const struct dj_cli_plugin_host D_TESTS_CLI_SWEEP_HOST =
+static const struct dj_cli_plugin_host dj_internal_tests_cli_sweep_host =
 {
     D_CLI_PLUGIN_ABI,
     (uint32_t)sizeof(struct dj_cli_plugin_host),
@@ -2257,14 +2262,14 @@ static const struct dj_cli_plugin_host D_TESTS_CLI_SWEEP_HOST =
  */
 static
 int
-d_tests_cli_sweep_work_window(
+d_internal_cli_sweep_work_window(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
     // a context that is not the one given
-    if (!d_tests_cli_sweep_given(_context))
+    if (!d_internal_cli_sweep_given(_context))
     {
         return D_TESTS_CLI_SWEEP_LOST;
     }
@@ -2280,9 +2285,9 @@ d_tests_cli_sweep_work_window(
 }
 
 /**
- * @brief MODULE: a module's program, made from D_TESTS_CLI_SWEEP_HOST, as
- *        a window makes its own: its root's work, `--shout`, and how it was
- *        built.
+ * @brief MODULE: a module's program, made from
+ *        dj_internal_tests_cli_sweep_host, as a window makes its own: its
+ *        root's work, `--shout`, and how it was built.
  *
  * @param[out]    _program  the program.
  * @param[in,out] _parser   its parser, named as the host's command.
@@ -2290,23 +2295,23 @@ d_tests_cli_sweep_work_window(
  */
 static
 bool
-d_tests_cli_sweep_make_module(
+d_internal_cli_sweep_make_module(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
 {
     return ( (d_cli_program_init_plugin(_program,
                                         _parser,
-                                        &D_TESTS_CLI_SWEEP_HOST,
+                                        &dj_internal_tests_cli_sweep_host,
                                         0u) == D_ARG_OK)       &&
              (d_arg_command_add_flag(&_parser->command,
                                      "--shout",
                                      "say it louder") != NULL) &&
              (d_cli_program_set_main(_program,
-                                     d_tests_cli_sweep_work_window,
-                                     d_tests_cli_sweep_context(),
+                                     d_internal_cli_sweep_work_window,
+                                     d_internal_cli_sweep_context(),
                                      free) == D_ARG_OK)        &&
-             (d_tests_cli_sweep_built(_program)) );
+             (d_internal_cli_sweep_built(_program)) );
 }
 
 /**
@@ -2320,7 +2325,7 @@ d_tests_cli_sweep_make_module(
  */
 static
 bool
-d_tests_cli_sweep_make_host(
+d_internal_cli_sweep_make_host(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -2329,21 +2334,21 @@ d_tests_cli_sweep_make_host(
                                  _parser,
                                  "prog",
                                  "1.2",
-                                 D_CLI_PROGRAM_COMMANDS) == D_ARG_OK) &&
+                                 D_CLI_PROGRAM_COMMANDS) == D_ARG_OK)      &&
              // the modules' directory, where the build reads no variable
              // for it
              ( (D_INTERNAL_CLI_PLUGIN_VARIABLE != 0) ||
                (d_cli_program_set_plugin_path(
                     _program,
-                    d_tests_cli_sweep_modules_at) == D_ARG_OK) )      &&
+                    dj_internal_tests_cli_sweep_modules_at) == D_ARG_OK) ) &&
              (d_cli_program_add_plugin(_program,
                                        NULL,
                                        "probe",
-                                       "a probe") != NULL)            &&
+                                       "a probe") != NULL)                 &&
              (d_cli_program_add_plugin(_program,
                                        NULL,
                                        "other",
-                                       "another program's") != NULL)  &&
+                                       "another program's") != NULL)       &&
              (d_cli_program_add_plugin(_program,
                                        NULL,
                                        "missing",
@@ -2367,7 +2372,7 @@ d_tests_cli_sweep_make_host(
  */
 static
 int
-d_tests_cli_sweep_main(
+d_internal_cli_sweep_main(
     dj_tests_cli_sweep_make_fn        _make,
     const struct dj_tests_cli_words*  _words,
     bool                              _run,
@@ -2392,8 +2397,8 @@ d_tests_cli_sweep_main(
                             &parser);
 
     d_cli_program_set_output(&program,
-                             d_tests_cli_sweep_sink(&_result->out),
-                             d_tests_cli_sweep_sink(&_result->err));
+                             d_internal_cli_sweep_sink(&_result->out),
+                             d_internal_cli_sweep_sink(&_result->err));
     d_arg_formatter_set_line_width(&parser.formatter,
                                    (size_t)D_TESTS_CLI_WIDTH);
 
@@ -2425,13 +2430,13 @@ d_tests_cli_sweep_main(
  */
 static
 void
-d_tests_cli_sweep_program(
+d_internal_cli_sweep_program(
     const struct dj_tests_cli_sweep_case* _case,
     bool                                  _run,
     struct dj_tests_cli_sweep_result*     _result
 )
 {
-    d_tests_cli_sweep_start(_result);
+    d_internal_cli_sweep_start(_result);
 
     struct dj_tests_cli_words words = {0};
 
@@ -2444,16 +2449,16 @@ d_tests_cli_sweep_program(
         return;
     }
 
-    d_tests_cli_sweep_left_behind = 0u;
-    d_tests_cli_sweep_arm(true);
-    _result->status = d_tests_cli_sweep_main(_case->make,
-                                             &words,
-                                             _run,
-                                             _result);
-    d_tests_cli_sweep_arm(false);
+    dj_internal_tests_cli_sweep_left_behind = 0u;
+    d_internal_cli_sweep_arm(true);
+    _result->status = d_internal_cli_sweep_main(_case->make,
+                                                &words,
+                                                _run,
+                                                _result);
+    d_internal_cli_sweep_arm(false);
 
     // a refused command's record not freed
-    if (d_tests_cli_sweep_left_behind != 0u)
+    if (dj_internal_tests_cli_sweep_left_behind != 0u)
     {
         _result->broken = "a refused command left behind";
     }
@@ -2469,14 +2474,14 @@ d_tests_cli_sweep_program(
  */
 static
 void
-d_tests_cli_sweep_run_made(
+d_internal_cli_sweep_run_made(
     const struct dj_tests_cli_sweep_case* _case,
     struct dj_tests_cli_sweep_result*     _result
 )
 {
-    d_tests_cli_sweep_program(_case,
-                              false,
-                              _result);
+    d_internal_cli_sweep_program(_case,
+                                 false,
+                                 _result);
 
     return;
 }
@@ -2489,14 +2494,14 @@ d_tests_cli_sweep_run_made(
  */
 static
 void
-d_tests_cli_sweep_run_line(
+d_internal_cli_sweep_run_line(
     const struct dj_tests_cli_sweep_case* _case,
     struct dj_tests_cli_sweep_result*     _result
 )
 {
-    d_tests_cli_sweep_program(_case,
-                              true,
-                              _result);
+    d_internal_cli_sweep_program(_case,
+                                 true,
+                                 _result);
 
     return;
 }
@@ -2515,14 +2520,14 @@ d_tests_cli_sweep_run_line(
  */
 static
 void
-d_tests_cli_sweep_run_warned(
+d_internal_cli_sweep_run_warned(
     const struct dj_tests_cli_sweep_case* _case,
     struct dj_tests_cli_sweep_result*     _result
 )
 {
-    d_tests_cli_sweep_program(_case,
-                              true,
-                              _result);
+    d_internal_cli_sweep_program(_case,
+                                 true,
+                                 _result);
 
     size_t said = 0u;
 
@@ -2547,31 +2552,33 @@ d_tests_cli_sweep_run_warned(
     return;
 }
 
-// MAKING
+// dj_internal_making
 //   constant: each fixture made and released, never run.
-static const struct dj_tests_cli_sweep_case MAKING[] =
+static const struct dj_tests_cli_sweep_case dj_internal_making[] =
 {
-    { "M01", "prog",       d_tests_cli_sweep_make_commands,
-      d_tests_cli_sweep_run_made, D_CLI_EXIT_OK },
-    { "M02", "prog",       d_tests_cli_sweep_make_single,
-      d_tests_cli_sweep_run_made, D_CLI_EXIT_OK },
-    { "M03", "'prog gui'", d_tests_cli_sweep_make_module,
-      d_tests_cli_sweep_run_made, D_CLI_EXIT_OK },
-    { "M04", "prog",       d_tests_cli_sweep_make_host,
-      d_tests_cli_sweep_run_made, D_CLI_EXIT_OK }
+    { "M01", "prog",       d_internal_cli_sweep_make_commands,
+      d_internal_cli_sweep_run_made, D_CLI_EXIT_OK },
+    { "M02", "prog",       d_internal_cli_sweep_make_single,
+      d_internal_cli_sweep_run_made, D_CLI_EXIT_OK },
+    { "M03", "'prog gui'", d_internal_cli_sweep_make_module,
+      d_internal_cli_sweep_run_made, D_CLI_EXIT_OK },
+    { "M04", "prog",       d_internal_cli_sweep_make_host,
+      d_internal_cli_sweep_run_made, D_CLI_EXIT_OK }
 };
 
 /*
 d_tests_cli_sweep_making
-  MAKING: every fixture made and released, every allocation refused in turn.
+  dj_internal_making: every fixture made and released, every allocation refused
+in turn.
   Tests the following:
   - sweeps each case of a table, every one whatever came before
 */
 bool
 d_tests_cli_sweep_making(void)
 {
-    return d_tests_cli_sweep_cases(MAKING,
-                                   D_TESTS_CLI_SWEEP_COUNT(MAKING));
+    return d_internal_cli_sweep_cases(
+               dj_internal_making,
+               D_TESTS_CLI_SWEEP_COUNT(dj_internal_making));
 }
 
 
@@ -2583,10 +2590,10 @@ d_tests_cli_sweep_making(void)
 //   macro: a case that runs a fixture on a line, and the status its clean
 // run gives.
 #define D_TESTS_CLI_SWEEP_LINE(_tag, _line, _make, _status)                    \
-    { (_tag), (_line), d_tests_cli_sweep_make_##_make,                         \
-      d_tests_cli_sweep_run_line, (_status) }
+    { (_tag), (_line), d_internal_cli_sweep_make_##_make,                      \
+      d_internal_cli_sweep_run_line, (_status) }
 
-// ENDINGS
+// dj_internal_endings
 //   constant: the lines a parse ends: help, a version - with the build, a
 // program's and a module's - a completion script, and the failures the kit
 // words; the failures of a program that says them without their word, and
@@ -2595,7 +2602,7 @@ d_tests_cli_sweep_making(void)
 // asks for help, where a prefix stands for a long name; and the help of a
 // command that changes a file, by each rule, and B's two places given at
 // once.
-static const struct dj_tests_cli_sweep_case ENDINGS[] =
+static const struct dj_tests_cli_sweep_case dj_internal_endings[] =
 {
     D_TESTS_CLI_SWEEP_LINE("E01",
                            "prog --help",
@@ -2765,15 +2772,16 @@ static const struct dj_tests_cli_sweep_case ENDINGS[] =
 
 /*
 d_tests_cli_sweep_endings
-  ENDINGS: each line, every allocation refused in turn.
+  dj_internal_endings: each line, every allocation refused in turn.
   Tests the following:
   - sweeps each case of a table, every one whatever came before
 */
 bool
 d_tests_cli_sweep_endings(void)
 {
-    return d_tests_cli_sweep_cases(ENDINGS,
-                                   D_TESTS_CLI_SWEEP_COUNT(ENDINGS));
+    return d_internal_cli_sweep_cases(
+               dj_internal_endings,
+               D_TESTS_CLI_SWEEP_COUNT(dj_internal_endings));
 }
 
 
@@ -2781,7 +2789,7 @@ d_tests_cli_sweep_endings(void)
 // 3.  WORK
 //==============================================================================
 
-// WORK
+// dj_internal_work
 //   constant: the lines that reach a command's work: its output, its
 // reports at each verbosity and in colour, its path, its own usage error and
 // file error; a program of one command; a module's program; at -v, options
@@ -2789,7 +2797,7 @@ d_tests_cli_sweep_endings(void)
 // and in an option group (R8); a program that says its errors without
 // their word; and one that takes a prefix for a long name, the root's, a
 // command's and an option group's, a value after `=` and after it.
-static const struct dj_tests_cli_sweep_case WORK[] =
+static const struct dj_tests_cli_sweep_case dj_internal_work[] =
 {
     D_TESTS_CLI_SWEEP_LINE("W01",
                            "prog show s.json -D a -D b --level 4 "
@@ -2846,7 +2854,7 @@ static const struct dj_tests_cli_sweep_case WORK[] =
                            0),
     { "W14", "prog -v show s.json --level 4 --level 5 -o a.txt -o b.txt "
              "--width 8 --width 9 --width 7",
-      d_tests_cli_sweep_make_commands, d_tests_cli_sweep_run_warned, 0 },
+      d_internal_cli_sweep_make_commands, d_internal_cli_sweep_run_warned, 0 },
     D_TESTS_CLI_SWEEP_LINE("W15",
                            "prog -v check s.json",
                            plain,
@@ -2868,15 +2876,16 @@ static const struct dj_tests_cli_sweep_case WORK[] =
 
 /*
 d_tests_cli_sweep_work
-  WORK: each line, every allocation refused in turn.
+  dj_internal_work: each line, every allocation refused in turn.
   Tests the following:
   - sweeps each case of a table, every one whatever came before
 */
 bool
 d_tests_cli_sweep_work(void)
 {
-    return d_tests_cli_sweep_cases(WORK,
-                                   D_TESTS_CLI_SWEEP_COUNT(WORK));
+    return d_internal_cli_sweep_cases(
+               dj_internal_work,
+               D_TESTS_CLI_SWEEP_COUNT(dj_internal_work));
 }
 
 
@@ -2892,10 +2901,10 @@ d_tests_cli_sweep_work(void)
 //   constant: what the write gives it.
 #define D_TESTS_CLI_SWEEP_NEW  "the new file, longer than the old\n"
 
-// D_TESTS_CLI_SWEEP_BYTES
+// SWEEP_BYTES
 //   constant: what a file read whole holds: a NUL, a CRLF and a byte that is
 // no UTF-8 among its bytes.
-static const char D_TESTS_CLI_SWEEP_BYTES[] = "one\r\ntwo\n\0three\xff\n";
+static const char SWEEP_BYTES[] = "one\r\ntwo\n\0three\xff\n";
 
 /**
  * @brief Writes a file with the C library, outside any run's measured part.
@@ -2907,7 +2916,7 @@ static const char D_TESTS_CLI_SWEEP_BYTES[] = "one\r\ntwo\n\0three\xff\n";
  */
 static
 bool
-d_tests_cli_sweep_put(
+d_internal_cli_sweep_put(
     const char* _name,
     const char* _data,
     size_t      _length
@@ -2941,7 +2950,7 @@ d_tests_cli_sweep_put(
  */
 static
 bool
-d_tests_cli_sweep_get(
+d_internal_cli_sweep_get(
     const char*                     _name,
     struct dj_tests_cli_sweep_text* _text
 )
@@ -2949,7 +2958,7 @@ d_tests_cli_sweep_get(
     FILE* const file = d_file_open_stream(_name,
                                           "rb");
 
-    d_tests_cli_sweep_empty(_text);
+    d_internal_cli_sweep_empty(_text);
 
     // a file that cannot be opened
     if (!file)
@@ -2967,9 +2976,9 @@ d_tests_cli_sweep_get(
                      1u,
                      sizeof(block),
                      file);
-        (void)d_tests_cli_sweep_write(_text,
-                                      block,
-                                      read);
+        (void)d_internal_cli_sweep_write(_text,
+                                         block,
+                                         read);
     } while (read == sizeof(block));
 
     (void)d_file_close_stream(file);
@@ -2986,7 +2995,7 @@ d_tests_cli_sweep_get(
  */
 static
 bool
-d_tests_cli_sweep_leftover(void)
+d_internal_cli_sweep_leftover(void)
 {
     bool found = false;
 
@@ -3044,14 +3053,14 @@ d_tests_cli_sweep_leftover(void)
  */
 static
 void
-d_tests_cli_sweep_holds(
+d_internal_cli_sweep_holds(
     const char*                       _name,
     const char*                       _want,
     struct dj_tests_cli_sweep_result* _result
 )
 {
-    const bool there = d_tests_cli_sweep_get(_name,
-                                             &_result->extra);
+    const bool there = d_internal_cli_sweep_get(_name,
+                                                &_result->extra);
 
     // the new file or the old, whole; or no file, as there was none
     if ( (there != (_want != NULL)) ||
@@ -3063,7 +3072,7 @@ d_tests_cli_sweep_holds(
     {
         _result->broken = "the file is neither the new one nor the old";
     }
-    else if (d_tests_cli_sweep_leftover())
+    else if (d_internal_cli_sweep_leftover())
     {
         _result->broken = "a file left beside the one written";
     }
@@ -3083,16 +3092,16 @@ d_tests_cli_sweep_holds(
  */
 static
 void
-d_tests_cli_sweep_written(
+d_internal_cli_sweep_written(
     const char*                       _name,
     bool                              _written,
     const char*                       _old,
     struct dj_tests_cli_sweep_result* _result
 )
 {
-    d_tests_cli_sweep_holds(_name,
-                            (_written) ? D_TESTS_CLI_SWEEP_NEW : _old,
-                            _result);
+    d_internal_cli_sweep_holds(_name,
+                               (_written) ? D_TESTS_CLI_SWEEP_NEW : _old,
+                               _result);
 
     return;
 }
@@ -3106,27 +3115,27 @@ d_tests_cli_sweep_written(
  */
 static
 void
-d_tests_cli_sweep_run_over(
+d_internal_cli_sweep_run_over(
     const struct dj_tests_cli_sweep_case* _case,
     struct dj_tests_cli_sweep_result*     _result
 )
 {
-    d_tests_cli_sweep_start(_result);
-    (void)d_tests_cli_sweep_put(_case->line,
-                                D_TESTS_CLI_SWEEP_OLD,
-                                strlen(D_TESTS_CLI_SWEEP_OLD));
+    d_internal_cli_sweep_start(_result);
+    (void)d_internal_cli_sweep_put(_case->line,
+                                   D_TESTS_CLI_SWEEP_OLD,
+                                   strlen(D_TESTS_CLI_SWEEP_OLD));
 
-    d_tests_cli_sweep_arm(true);
+    d_internal_cli_sweep_arm(true);
     const int written = d_cli_write_file(_case->line,
                                          D_TESTS_CLI_SWEEP_NEW,
                                          strlen(D_TESTS_CLI_SWEEP_NEW));
-    d_tests_cli_sweep_arm(false);
+    d_internal_cli_sweep_arm(false);
 
     _result->status = (written == 0) ? D_CLI_EXIT_OK : D_CLI_EXIT_TROUBLE;
-    d_tests_cli_sweep_written(_case->line,
-                              (written == 0),
-                              D_TESTS_CLI_SWEEP_OLD,
-                              _result);
+    d_internal_cli_sweep_written(_case->line,
+                                 (written == 0),
+                                 D_TESTS_CLI_SWEEP_OLD,
+                                 _result);
 
     return;
 }
@@ -3140,25 +3149,25 @@ d_tests_cli_sweep_run_over(
  */
 static
 void
-d_tests_cli_sweep_run_fresh(
+d_internal_cli_sweep_run_fresh(
     const struct dj_tests_cli_sweep_case* _case,
     struct dj_tests_cli_sweep_result*     _result
 )
 {
-    d_tests_cli_sweep_start(_result);
+    d_internal_cli_sweep_start(_result);
     (void)remove(_case->line);
 
-    d_tests_cli_sweep_arm(true);
+    d_internal_cli_sweep_arm(true);
     const int written = d_cli_write_file(_case->line,
                                          D_TESTS_CLI_SWEEP_NEW,
                                          strlen(D_TESTS_CLI_SWEEP_NEW));
-    d_tests_cli_sweep_arm(false);
+    d_internal_cli_sweep_arm(false);
 
     _result->status = (written == 0) ? D_CLI_EXIT_OK : D_CLI_EXIT_TROUBLE;
-    d_tests_cli_sweep_written(_case->line,
-                              (written == 0),
-                              NULL,
-                              _result);
+    d_internal_cli_sweep_written(_case->line,
+                                 (written == 0),
+                                 NULL,
+                                 _result);
     (void)remove(_case->line);
 
     return;
@@ -3166,7 +3175,7 @@ d_tests_cli_sweep_run_fresh(
 
 /**
  * @brief F03 and F04: a file read whole: d_cli_read_file on the case's
- *        name, `target.txt` holding D_TESTS_CLI_SWEEP_BYTES or a name that
+ *        name, `target.txt` holding SWEEP_BYTES or a name that
  *        is not there; its bytes kept, then freed with d_cli_free.
  *
  * @param[in]  _case    the case.
@@ -3176,17 +3185,17 @@ d_tests_cli_sweep_run_fresh(
  */
 static
 void
-d_tests_cli_sweep_run_read(
+d_internal_cli_sweep_run_read(
     const struct dj_tests_cli_sweep_case* _case,
     struct dj_tests_cli_sweep_result*     _result
 )
 {
-    d_tests_cli_sweep_start(_result);
-    (void)d_tests_cli_sweep_put("target.txt",
-                                D_TESTS_CLI_SWEEP_BYTES,
-                                sizeof(D_TESTS_CLI_SWEEP_BYTES) - 1u);
+    d_internal_cli_sweep_start(_result);
+    (void)d_internal_cli_sweep_put("target.txt",
+                                   SWEEP_BYTES,
+                                   sizeof(SWEEP_BYTES) - 1u);
 
-    d_tests_cli_sweep_arm(true);
+    d_internal_cli_sweep_arm(true);
 
     char*     data   = NULL;
     size_t    length = 0u;
@@ -3194,11 +3203,11 @@ d_tests_cli_sweep_run_read(
                                        &data,
                                        &length);
 
-    d_tests_cli_sweep_keep(&_result->extra,
-                           data,
-                           length);
+    d_internal_cli_sweep_keep(&_result->extra,
+                              data,
+                              length);
     d_cli_free(data);
-    d_tests_cli_sweep_arm(false);
+    d_internal_cli_sweep_arm(false);
 
     _result->status = (read == 0) ? D_CLI_EXIT_OK : D_CLI_EXIT_TROUBLE;
 
@@ -3227,27 +3236,27 @@ d_tests_cli_sweep_run_read(
  */
 static
 void
-d_tests_cli_sweep_run_link(
+d_internal_cli_sweep_run_link(
     const struct dj_tests_cli_sweep_case* _case,
     struct dj_tests_cli_sweep_result*     _result
 )
 {
-    d_tests_cli_sweep_start(_result);
-    (void)d_tests_cli_sweep_put("target.txt",
-                                D_TESTS_CLI_SWEEP_OLD,
-                                strlen(D_TESTS_CLI_SWEEP_OLD));
+    d_internal_cli_sweep_start(_result);
+    (void)d_internal_cli_sweep_put("target.txt",
+                                   D_TESTS_CLI_SWEEP_OLD,
+                                   strlen(D_TESTS_CLI_SWEEP_OLD));
 
-    d_tests_cli_sweep_arm(true);
+    d_internal_cli_sweep_arm(true);
     const int written = d_cli_write_file(_case->line,
                                          D_TESTS_CLI_SWEEP_NEW,
                                          strlen(D_TESTS_CLI_SWEEP_NEW));
-    d_tests_cli_sweep_arm(false);
+    d_internal_cli_sweep_arm(false);
 
     _result->status = (written == 0) ? D_CLI_EXIT_OK : D_CLI_EXIT_TROUBLE;
-    d_tests_cli_sweep_written("target.txt",
-                              (written == 0),
-                              D_TESTS_CLI_SWEEP_OLD,
-                              _result);
+    d_internal_cli_sweep_written("target.txt",
+                                 (written == 0),
+                                 D_TESTS_CLI_SWEEP_OLD,
+                                 _result);
 
     struct stat status = {0};
 
@@ -3276,28 +3285,28 @@ d_tests_cli_sweep_run_link(
  */
 static
 void
-d_tests_cli_sweep_edited(
+d_internal_cli_sweep_edited(
     const struct dj_tests_cli_sweep_case* _case,
     bool                                  _back,
     struct dj_tests_cli_sweep_result*     _result
 )
 {
-    (void)d_tests_cli_sweep_put("target.txt",
-                                D_TESTS_CLI_SWEEP_OLD,
-                                strlen(D_TESTS_CLI_SWEEP_OLD));
-    d_tests_cli_sweep_program(_case,
-                              true,
-                              _result);
+    (void)d_internal_cli_sweep_put("target.txt",
+                                   D_TESTS_CLI_SWEEP_OLD,
+                                   strlen(D_TESTS_CLI_SWEEP_OLD));
+    d_internal_cli_sweep_program(_case,
+                                 true,
+                                 _result);
 
     // a failure the program made sees no file
     if (_result->broken == NULL)
     {
-        d_tests_cli_sweep_holds("target.txt",
-                                ( (_back) &&
+        d_internal_cli_sweep_holds("target.txt",
+                                   ( (_back) &&
                                   (_result->status != D_CLI_EXIT_TROUBLE) )
-                                ? D_TESTS_CLI_SWEEP_OLD "three\n"
-                                : D_TESTS_CLI_SWEEP_OLD,
-                                _result);
+                                   ? D_TESTS_CLI_SWEEP_OLD "three\n"
+                                   : D_TESTS_CLI_SWEEP_OLD,
+                                   _result);
     }
 
     return;
@@ -3311,14 +3320,14 @@ d_tests_cli_sweep_edited(
  */
 static
 void
-d_tests_cli_sweep_run_back(
+d_internal_cli_sweep_run_back(
     const struct dj_tests_cli_sweep_case* _case,
     struct dj_tests_cli_sweep_result*     _result
 )
 {
-    d_tests_cli_sweep_edited(_case,
-                             true,
-                             _result);
+    d_internal_cli_sweep_edited(_case,
+                                true,
+                                _result);
 
     return;
 }
@@ -3331,14 +3340,14 @@ d_tests_cli_sweep_run_back(
  */
 static
 void
-d_tests_cli_sweep_run_kept(
+d_internal_cli_sweep_run_kept(
     const struct dj_tests_cli_sweep_case* _case,
     struct dj_tests_cli_sweep_result*     _result
 )
 {
-    d_tests_cli_sweep_edited(_case,
-                             false,
-                             _result);
+    d_internal_cli_sweep_edited(_case,
+                                false,
+                                _result);
 
     return;
 }
@@ -3356,14 +3365,14 @@ d_tests_cli_sweep_run_kept(
  */
 static
 void
-d_tests_cli_sweep_run_named(
+d_internal_cli_sweep_run_named(
     const struct dj_tests_cli_sweep_case* _case,
     struct dj_tests_cli_sweep_result*     _result
 )
 {
-    d_tests_cli_sweep_program(_case,
-                              true,
-                              _result);
+    d_internal_cli_sweep_program(_case,
+                                 true,
+                                 _result);
 
     // a run not in trouble lost the warning
     if ( (_result->status != D_CLI_EXIT_TROUBLE) &&
@@ -3381,42 +3390,42 @@ d_tests_cli_sweep_run_named(
 
 #endif  // D_TESTS_ARG_FILES_POSIX
 
-// FILES
+// dj_internal_files
 //   constant: a file written over, written new, read whole, not there to
 // read, and written through a link; then a command that changes a file:
 // A writing it back, to standard output, and nowhere; B writing it back
 // with `-i`, and to standard output; and a named operand that is a file's
 // name too.
-static const struct dj_tests_cli_sweep_case FILES[] =
+static const struct dj_tests_cli_sweep_case dj_internal_files[] =
 {
-    { "F01", "target.txt", NULL, d_tests_cli_sweep_run_over,  0 },
-    { "F02", "fresh.txt",  NULL, d_tests_cli_sweep_run_fresh, 0 },
-    { "F03", "target.txt", NULL, d_tests_cli_sweep_run_read,  0 },
-    { "F04", "absent.txt", NULL, d_tests_cli_sweep_run_read,  2 },
+    { "F01", "target.txt", NULL, d_internal_cli_sweep_run_over,  0 },
+    { "F02", "fresh.txt",  NULL, d_internal_cli_sweep_run_fresh, 0 },
+    { "F03", "target.txt", NULL, d_internal_cli_sweep_run_read,  0 },
+    { "F04", "absent.txt", NULL, d_internal_cli_sweep_run_read,  2 },
 #if (D_TESTS_ARG_FILES_POSIX == 1)
-    { "F05", "link.txt",   NULL, d_tests_cli_sweep_run_link,  0 },
+    { "F05", "link.txt",   NULL, d_internal_cli_sweep_run_link,  0 },
 #endif
     { "F06", "prog add target.txt three",
-      d_tests_cli_sweep_make_edits,   d_tests_cli_sweep_run_back, 0 },
+      d_internal_cli_sweep_make_edits,   d_internal_cli_sweep_run_back, 0 },
     { "F07", "prog add target.txt three -o -",
-      d_tests_cli_sweep_make_edits,   d_tests_cli_sweep_run_kept, 0 },
+      d_internal_cli_sweep_make_edits,   d_internal_cli_sweep_run_kept, 0 },
     { "F08", "prog add target.txt three -n",
-      d_tests_cli_sweep_make_edits,   d_tests_cli_sweep_run_kept, 0 },
+      d_internal_cli_sweep_make_edits,   d_internal_cli_sweep_run_kept, 0 },
     { "F09", "prog add target.txt three -i",
-      d_tests_cli_sweep_make_filters, d_tests_cli_sweep_run_back, 0 },
+      d_internal_cli_sweep_make_filters, d_internal_cli_sweep_run_back, 0 },
     { "F10", "prog add target.txt three",
-      d_tests_cli_sweep_make_filters, d_tests_cli_sweep_run_kept, 0 }
+      d_internal_cli_sweep_make_filters, d_internal_cli_sweep_run_kept, 0 }
 #if (D_TESTS_ARG_FILES_POSIX == 1)
     ,
     { "F11", "prog show example:x",
-      d_tests_cli_sweep_make_named,   d_tests_cli_sweep_run_named, 0 }
+      d_internal_cli_sweep_make_named,   d_internal_cli_sweep_run_named, 0 }
 #endif
 };
 
 /*
 d_tests_cli_sweep_files
-  FILES in a scratch directory holding `target.txt` and, where there are links,
-`link.txt` pointing at it and `example:x`.
+  dj_internal_files in a scratch directory holding `target.txt` and, where there
+are links, `link.txt` pointing at it and `example:x`.
   Tests the following:
   - files: the scratch directory could not be made
   - sweeps each case of a table, every one whatever came before
@@ -3453,8 +3462,9 @@ d_tests_cli_sweep_files(void)
         return false;
     }
 
-    held = d_tests_cli_sweep_cases(FILES,
-                                   D_TESTS_CLI_SWEEP_COUNT(FILES));
+    held =
+        d_internal_cli_sweep_cases(dj_internal_files,
+                                   D_TESTS_CLI_SWEEP_COUNT(dj_internal_files));
     d_tests_arg_files_leave(&files);
 
     return held;
@@ -3465,7 +3475,7 @@ d_tests_cli_sweep_files(void)
 // 5.  PLUGINS
 //==============================================================================
 
-// d_tests_cli_sweep_modules_at / d_tests_cli_sweep_beside
+// dj_internal_tests_cli_sweep_modules_at / dj_internal_tests_cli_sweep_beside
 //   variables: defined with the suite's constants, above, for the host's
 // fixture reads the first where the build reads no PROGRAM_PLUGIN_PATH.
 
@@ -3506,15 +3516,15 @@ d_tests_cli_sweep_modules(
         }
     }
 
-    (void)snprintf(d_tests_cli_sweep_modules_at,
-                   sizeof(d_tests_cli_sweep_modules_at),
+    (void)snprintf(dj_internal_tests_cli_sweep_modules_at,
+                   sizeof(dj_internal_tests_cli_sweep_modules_at),
                    "%s",
                    (found != NULL) ? found
                                    : (_directory != NULL) ? _directory : ".");
-    (void)snprintf(d_tests_cli_sweep_beside,
-                   sizeof(d_tests_cli_sweep_beside),
+    (void)snprintf(dj_internal_tests_cli_sweep_beside,
+                   sizeof(dj_internal_tests_cli_sweep_beside),
                    "%s/prog",
-                   d_tests_cli_sweep_modules_at);
+                   dj_internal_tests_cli_sweep_modules_at);
     d_cli_free(found);
 
     return;
@@ -3529,17 +3539,17 @@ d_tests_cli_sweep_modules(
  */
 static
 void
-d_tests_cli_sweep_run_host(
+d_internal_cli_sweep_run_host(
     const struct dj_tests_cli_sweep_case* _case,
     struct dj_tests_cli_sweep_result*     _result
 )
 {
     (void)remove("report.txt");
-    d_tests_cli_sweep_program(_case,
-                              true,
-                              _result);
-    (void)d_tests_cli_sweep_get("report.txt",
-                                &_result->extra);
+    d_internal_cli_sweep_program(_case,
+                                 true,
+                                 _result);
+    (void)d_internal_cli_sweep_get("report.txt",
+                                   &_result->extra);
 
     return;
 }
@@ -3553,31 +3563,32 @@ d_tests_cli_sweep_run_host(
  */
 static
 void
-d_tests_cli_sweep_run_find(
+d_internal_cli_sweep_run_find(
     const struct dj_tests_cli_sweep_case* _case,
     struct dj_tests_cli_sweep_result*     _result
 )
 {
-    d_tests_cli_sweep_start(_result);
-    d_tests_cli_sweep_arm(true);
+    d_internal_cli_sweep_start(_result);
+    d_internal_cli_sweep_arm(true);
 
     struct dj_arg_buffer found    = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer searched = D_ARG_BUFFER_INIT;
-    const int            status   = d_cli_plugin_find("prog",
-                                                      _case->line,
-                                                      d_tests_cli_sweep_beside,
-                                                      &found,
-                                                      &searched);
+    const int            status   =
+        d_cli_plugin_find("prog",
+                          _case->line,
+                          dj_internal_tests_cli_sweep_beside,
+                          &found,
+                          &searched);
 
-    d_tests_cli_sweep_keep(&_result->extra,
-                           found.data,
-                           found.length);
-    _result->status = d_tests_cli_sweep_status(status,
-                                               ( (found.failed) ||
+    d_internal_cli_sweep_keep(&_result->extra,
+                              found.data,
+                              found.length);
+    _result->status = d_internal_cli_sweep_status(status,
+                                                  ( (found.failed) ||
                                                  (searched.failed) ));
     d_arg_buffer_release(&found);
     d_arg_buffer_release(&searched);
-    d_tests_cli_sweep_arm(false);
+    d_internal_cli_sweep_arm(false);
 
     return;
 }
@@ -3590,24 +3601,24 @@ d_tests_cli_sweep_run_find(
  */
 static
 void
-d_tests_cli_sweep_run_executable(
+d_internal_cli_sweep_run_executable(
     const struct dj_tests_cli_sweep_case* _case,
     struct dj_tests_cli_sweep_result*     _result
 )
 {
     (void)_case;
-    d_tests_cli_sweep_start(_result);
-    d_tests_cli_sweep_arm(true);
+    d_internal_cli_sweep_start(_result);
+    d_internal_cli_sweep_arm(true);
 
     char*     path   = NULL;
     const int status = d_cli_executable_path(NULL,
                                              &path);
 
-    d_tests_cli_sweep_keep(&_result->extra,
-                           path,
-                           (path != NULL) ? strlen(path) : 0u);
+    d_internal_cli_sweep_keep(&_result->extra,
+                              path,
+                              (path != NULL) ? strlen(path) : 0u);
     d_cli_free(path);
-    d_tests_cli_sweep_arm(false);
+    d_internal_cli_sweep_arm(false);
 
     // found, or not for want of memory
     _result->status = (status == 0)      ? D_CLI_EXIT_OK
@@ -3628,21 +3639,21 @@ d_tests_cli_sweep_run_executable(
  */
 static
 void
-d_tests_cli_sweep_run_load(
+d_internal_cli_sweep_run_load(
     const struct dj_tests_cli_sweep_case* _case,
     struct dj_tests_cli_sweep_result*     _result
 )
 {
-    d_tests_cli_sweep_start(_result);
+    d_internal_cli_sweep_start(_result);
 
     char path[D_TESTS_CLI_SWEEP_PATH_MAX + 64u] = {0};
 
     (void)snprintf(path,
                    sizeof(path),
                    "%s/prog-%s" D_ENV_CLI_MODULE_SUFFIX,
-                   d_tests_cli_sweep_modules_at,
+                   dj_internal_tests_cli_sweep_modules_at,
                    _case->line);
-    d_tests_cli_sweep_arm(true);
+    d_internal_cli_sweep_arm(true);
 
     struct dj_cli_module module = D_CLI_MODULE_INIT;
     struct dj_arg_buffer why    = D_ARG_BUFFER_INIT;
@@ -3664,49 +3675,49 @@ d_tests_cli_sweep_run_load(
     const char* const said = (module.plugin != NULL) ? module.plugin->name
                                                      : why.data;
 
-    d_tests_cli_sweep_keep(&_result->extra,
-                           said,
-                           (said != NULL) ? strlen(said) : 0u);
-    _result->status = d_tests_cli_sweep_status(status,
-                                               why.failed);
+    d_internal_cli_sweep_keep(&_result->extra,
+                              said,
+                              (said != NULL) ? strlen(said) : 0u);
+    _result->status = d_internal_cli_sweep_status(status,
+                                                  why.failed);
     d_cli_module_unload(&module);
     d_arg_buffer_release(&why);
-    d_tests_cli_sweep_arm(false);
+    d_internal_cli_sweep_arm(false);
 
     return;
 }
 
-// PLUGINS
+// dj_internal_plugins
 //   constant: PROBE run through HOST two ways; a module refused and a module
 // never built; where HOST's version says each would be loaded from; and the
 // calls underneath: finding, the program's own file, loading a module that
 // belongs and one that does not.
-static const struct dj_tests_cli_sweep_case PLUGINS[] =
+static const struct dj_tests_cli_sweep_case dj_internal_plugins[] =
 {
     { "U01", "prog probe report.txt 3 a --b",
-      d_tests_cli_sweep_make_host, d_tests_cli_sweep_run_host,       3 },
+      d_internal_cli_sweep_make_host, d_internal_cli_sweep_run_host,       3 },
     { "U02", "prog -vv --color=always probe report.txt",
-      d_tests_cli_sweep_make_host, d_tests_cli_sweep_run_host,       0 },
+      d_internal_cli_sweep_make_host, d_internal_cli_sweep_run_host,       0 },
     { "U03", "prog other",
-      d_tests_cli_sweep_make_host, d_tests_cli_sweep_run_host,       2 },
+      d_internal_cli_sweep_make_host, d_internal_cli_sweep_run_host,       2 },
     { "U04", "prog missing",
-      d_tests_cli_sweep_make_host, d_tests_cli_sweep_run_host,       2 },
+      d_internal_cli_sweep_make_host, d_internal_cli_sweep_run_host,       2 },
     { "U05", "prog --version -v",
-      d_tests_cli_sweep_make_host, d_tests_cli_sweep_run_host,       0 },
+      d_internal_cli_sweep_make_host, d_internal_cli_sweep_run_host,       0 },
     { "D01", "probe",
-      NULL,                        d_tests_cli_sweep_run_find,       0 },
+      NULL,                           d_internal_cli_sweep_run_find,       0 },
     { "D02", "",
-      NULL,                        d_tests_cli_sweep_run_executable, 0 },
+      NULL,                           d_internal_cli_sweep_run_executable, 0 },
     { "D03", "probe",
-      NULL,                        d_tests_cli_sweep_run_load,       0 },
+      NULL,                           d_internal_cli_sweep_run_load,       0 },
     { "D04", "other",
-      NULL,                        d_tests_cli_sweep_run_load,       1 }
+      NULL,                           d_internal_cli_sweep_run_load,       1 }
 };
 
 /*
 d_tests_cli_sweep_plugins
-  PLUGINS in a scratch directory, where PROBE writes its report, with
-PROG_PLUGIN_PATH the modules' directory.
+  dj_internal_plugins in a scratch directory, where PROBE writes its report,
+with PROG_PLUGIN_PATH the modules' directory.
   Tests the following:
   - plugins: the scratch directory could not be made
   - sweeps each case of a table, every one whatever came before
@@ -3736,16 +3747,17 @@ d_tests_cli_sweep_plugins(void)
     }
 
     (void)d_tests_cli_setenv("PROG_PLUGIN_PATH",
-                             d_tests_cli_sweep_modules_at);
-    held = d_tests_cli_sweep_cases(PLUGINS,
-                                   D_TESTS_CLI_SWEEP_COUNT(PLUGINS));
+                             dj_internal_tests_cli_sweep_modules_at);
+    held = d_internal_cli_sweep_cases(
+               dj_internal_plugins,
+               D_TESTS_CLI_SWEEP_COUNT(dj_internal_plugins));
     (void)d_tests_cli_setenv("PROG_PLUGIN_PATH",
                              NULL);
 
     // the report put back, for the directory's removal to find
-    (void)d_tests_cli_sweep_put("report.txt",
-                                "",
-                                0u);
+    (void)d_internal_cli_sweep_put("report.txt",
+                                   "",
+                                   0u);
     d_tests_arg_files_leave(&files);
 
     return held;
@@ -3756,10 +3768,10 @@ d_tests_cli_sweep_plugins(void)
 // THE SUITE
 //==============================================================================
 
-// d_tests_cli_sweep
+// dj_tests_cli_sweep
 //   constant: the suite's sections, in the order they run; modules swept
 // where the kit has a loader, as the plugin suite runs them.
-const struct dj_test_case_spec d_tests_cli_sweep[] =
+const struct dj_test_case_spec dj_tests_cli_sweep[] =
 {
     { "cli_sweep_making",
       "every fixture made and released",
@@ -3780,14 +3792,14 @@ const struct dj_test_case_spec d_tests_cli_sweep[] =
 #endif
 };
 
-// d_tests_cli_sweep_block
-//   constant: d_tests_cli_sweep as a block of the C face's spec form.
-const struct dj_test_block_spec d_tests_cli_sweep_block =
+// dj_tests_cli_sweep_block
+//   constant: dj_tests_cli_sweep as a block of the C face's spec form.
+const struct dj_test_block_spec dj_tests_cli_sweep_block =
 {
     "sweep",
     "every allocation of the kit's cases refused in turn",
-    d_tests_cli_sweep,
-    sizeof(d_tests_cli_sweep) / sizeof(d_tests_cli_sweep[0]),
+    dj_tests_cli_sweep,
+    sizeof(dj_tests_cli_sweep) / sizeof(dj_tests_cli_sweep[0]),
     NULL,
     NULL,
     NULL,
