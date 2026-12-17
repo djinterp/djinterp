@@ -271,8 +271,7 @@ struct DMemberField
 
     // get
     //   function: the field of a record, by reference and by its own type.
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     const Member& get(
         const Record& _record
     ) D_NOEXCEPT

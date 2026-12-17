@@ -181,8 +181,7 @@ NS_INTERNAL
      * @param[in] _b  the other.
      * @return the colour.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DRgba
     average_color(
         const DRgba& _a,
@@ -499,8 +498,7 @@ NS_INTERNAL
      * @return the colour: a selection, which lasts, outranks hover and a lens's
      *         highlight, which do not, and both outrank the cell's own colour.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DRgba
     cell_color(
         const DRenderCell&      _cell,
@@ -704,8 +702,7 @@ NS_END  // internal
  * @return the draw list: the cells as wireframe cubes, back to front, then the
  *         path, so it draws over them.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DDrawList
 project_scene(
     const DScene&             _scene,
@@ -798,8 +795,7 @@ project_scene(
  *         point enters, or no_cell when the ray misses every cell. A cell's box
  *         is its rendered cube's, so the pick matches what the viewer sees.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::size_t
 pick_cell(
     const DScene&             _scene,
@@ -873,8 +869,7 @@ struct DFieldScale
  * @param[in] _colors  the colormap.
  * @return the scale.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DFieldScale
 scale_of(
     const DScalarField& _field,
@@ -912,8 +907,7 @@ struct DFieldCell
  * @return the rectangles; an absent sample (NaN) is left out, so the backdrop
  *         shows through.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DDrawList
 project_field(
     const DScalarField&     _field,
@@ -979,8 +973,7 @@ project_field(
  * @param[in] _size   the panel's size.
  * @return the rectangles.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DDrawList
 project_field(
     const DScalarField&     _field,
@@ -1000,8 +993,7 @@ project_field(
  * @param[in] _point  the point, in the panel's coordinates.
  * @return the cell, or nothing when the point is outside the panel.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 maybe<DFieldCell>
 pick_field(
     const DScalarField&     _field,
@@ -1046,8 +1038,7 @@ pick_field(
  * @param[in] _cell   the cell.
  * @return the rectangle, its colour left transparent for the caller to set.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DDrawRect
 field_cell_rect(
     const DScalarField&     _field,
@@ -1178,8 +1169,7 @@ NS_INTERNAL
      * @param[in] _by  the offset.
      * @return the rectangle moved.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DDrawRect
     offset_rect(
         DDrawRect               _r,
@@ -1294,8 +1284,7 @@ NS_INTERNAL
      * @return the height they take, with the padding below them; 0 when there
      *         are none.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DScalar
     append_captions(
         DDrawList&             _out,
@@ -1345,8 +1334,7 @@ NS_INTERNAL
      * @param[in] _text  the metrics.
      * @return the width; 0 for no axis.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DScalar
     widest_tick(
         const DAxisDecoration* _axis,
@@ -1642,8 +1630,7 @@ NS_END  // internal
  * @param[in] _overlay  the overlay.
  * @return the layout; a scene without a field lays out a one-line notice.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DFieldLayout
 layout_field(
     const DScene&           _scene,

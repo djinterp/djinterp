@@ -344,8 +344,7 @@ cover_lower(
  * @param[in] _children  its children.
  * @return the node.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutDoc<DReportOp>
 body(
     std::vector<DLayoutDoc<DReportOp> > _children
@@ -363,8 +362,7 @@ body(
  * @param[in] _fields  the fields: subtitle, author, date, title.
  * @return the node.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutDoc<DReportOp>
 cover(
     std::initializer_list<std::pair<std::string, std::string> > _fields
@@ -389,8 +387,7 @@ cover(
  *
  * @return the node.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutDoc<DReportOp>
 clearpage()
 {
@@ -406,8 +403,7 @@ clearpage()
  *
  * @return the node.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutDoc<DReportOp>
 toc()
 {
@@ -424,8 +420,7 @@ toc()
  * @param[in] _children  its children.
  * @return the node.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutDoc<DReportOp>
 section(
     std::string                         _title,
@@ -449,8 +444,7 @@ section(
  * @param[in] _name  its name.
  * @return the node.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutDoc<DReportOp>
 content(
     std::string _name
@@ -468,8 +462,7 @@ content(
  * @param[in] _name  its name.
  * @return the node.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutDoc<DReportOp>
 table(
     std::string _name
@@ -495,8 +488,7 @@ table(
  *
  * @return the signature.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutSignature<DReportOp>
 make_report_signature()
 {

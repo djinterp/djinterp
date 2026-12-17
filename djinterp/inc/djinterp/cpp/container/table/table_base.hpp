@@ -171,8 +171,7 @@ NS_INTERNAL
         }
 
         // unchecked cell access by column index within the row.
-        D_NODISCARD
-        D_CONSTEXPR
+        D_NODISCARD D_CONSTEXPR
         reference operator[](
             size_type _c
         ) const
@@ -254,22 +253,19 @@ NS_INTERNAL
               m_stride(_stride)
         {}
 
-        D_NODISCARD
-        D_CONSTEXPR
+        D_NODISCARD D_CONSTEXPR
         reference operator*() const D_NOEXCEPT
         {
             return *m_ptr;
         }
 
-        D_NODISCARD
-        D_CONSTEXPR
+        D_NODISCARD D_CONSTEXPR
         pointer operator->() const D_NOEXCEPT
         {
             return m_ptr;
         }
 
-        D_NODISCARD
-        D_CONSTEXPR
+        D_NODISCARD D_CONSTEXPR
         reference operator[](
             difference_type _n
         ) const D_NOEXCEPT
@@ -335,9 +331,7 @@ NS_INTERNAL
             return *this;
         }
 
-        D_NODISCARD
-        friend
-        D_CONSTEXPR
+        D_NODISCARD friend D_CONSTEXPR
         column_cursor operator+(
             column_cursor   _it,
             difference_type _n
@@ -348,9 +342,7 @@ NS_INTERNAL
             return _it;
         }
 
-        D_NODISCARD
-        friend
-        D_CONSTEXPR
+        D_NODISCARD friend D_CONSTEXPR
         column_cursor operator-(
             column_cursor   _it,
             difference_type _n
@@ -361,9 +353,7 @@ NS_INTERNAL
             return _it;
         }
 
-        D_NODISCARD
-        friend
-        D_CONSTEXPR
+        D_NODISCARD friend D_CONSTEXPR
         difference_type operator-(
             const column_cursor& _a,
             const column_cursor& _b
@@ -372,9 +362,7 @@ NS_INTERNAL
             return (_a.m_ptr - _b.m_ptr) / _a.m_stride;
         }
 
-        D_NODISCARD
-        friend
-        D_CONSTEXPR
+        D_NODISCARD friend D_CONSTEXPR
         bool operator==(
             const column_cursor& _a,
             const column_cursor& _b
@@ -383,9 +371,7 @@ NS_INTERNAL
             return (_a.m_ptr == _b.m_ptr);
         }
 
-        D_NODISCARD
-        friend
-        D_CONSTEXPR
+        D_NODISCARD friend D_CONSTEXPR
         bool operator!=(
             const column_cursor& _a,
             const column_cursor& _b
@@ -402,9 +388,7 @@ NS_INTERNAL
             return (_a.m_ptr < _b.m_ptr);
         }
 
-        D_NODISCARD
-        friend
-        D_CONSTEXPR
+        D_NODISCARD friend D_CONSTEXPR
         bool operator>(
             const column_cursor& _a,
             const column_cursor& _b
@@ -421,9 +405,7 @@ NS_INTERNAL
             return (_a.m_ptr <= _b.m_ptr);
         }
 
-        D_NODISCARD
-        friend
-        D_CONSTEXPR
+        D_NODISCARD friend D_CONSTEXPR
         bool operator>=(
             const column_cursor& _a,
             const column_cursor& _b
@@ -483,8 +465,7 @@ NS_INTERNAL
         }
 
         // unchecked cell access by row index within the column.
-        D_NODISCARD
-        D_CONSTEXPR
+        D_NODISCARD D_CONSTEXPR
         reference operator[](
             size_type _r
         ) const
@@ -575,8 +556,7 @@ NS_INTERNAL
               m_cols(_cols)
         {}
 
-        D_NODISCARD
-        D_CONSTEXPR
+        D_NODISCARD D_CONSTEXPR
         reference operator*() const D_NOEXCEPT
         {
             return reference(
@@ -584,15 +564,13 @@ NS_INTERNAL
                 m_cols);
         }
 
-        D_NODISCARD
-        D_CONSTEXPR
+        D_NODISCARD D_CONSTEXPR
         pointer operator->() const D_NOEXCEPT
         {
             return pointer{ **this };
         }
 
-        D_NODISCARD
-        D_CONSTEXPR
+        D_NODISCARD D_CONSTEXPR
         reference operator[](
             difference_type _n
         ) const D_NOEXCEPT
@@ -661,9 +639,7 @@ NS_INTERNAL
             return *this;
         }
 
-        D_NODISCARD
-        friend
-        D_CONSTEXPR
+        D_NODISCARD friend D_CONSTEXPR
         row_cursor operator+(
             row_cursor      _it,
             difference_type _n
@@ -674,9 +650,7 @@ NS_INTERNAL
             return _it;
         }
 
-        D_NODISCARD
-        friend
-        D_CONSTEXPR
+        D_NODISCARD friend D_CONSTEXPR
         row_cursor operator-(
             row_cursor      _it,
             difference_type _n
@@ -687,9 +661,7 @@ NS_INTERNAL
             return _it;
         }
 
-        D_NODISCARD
-        friend
-        D_CONSTEXPR
+        D_NODISCARD friend D_CONSTEXPR
         difference_type operator-(
             const row_cursor& _a,
             const row_cursor& _b
@@ -698,9 +670,7 @@ NS_INTERNAL
             return (_a.m_row - _b.m_row);
         }
 
-        D_NODISCARD
-        friend
-        D_CONSTEXPR
+        D_NODISCARD friend D_CONSTEXPR
         bool operator==(
             const row_cursor& _a,
             const row_cursor& _b
@@ -710,9 +680,7 @@ NS_INTERNAL
                      (_a.m_row  == _b.m_row) );
         }
 
-        D_NODISCARD
-        friend
-        D_CONSTEXPR
+        D_NODISCARD friend D_CONSTEXPR
         bool operator!=(
             const row_cursor& _a,
             const row_cursor& _b
@@ -729,9 +697,7 @@ NS_INTERNAL
             return (_a.m_row < _b.m_row);
         }
 
-        D_NODISCARD
-        friend
-        D_CONSTEXPR
+        D_NODISCARD friend D_CONSTEXPR
         bool operator>(
             const row_cursor& _a,
             const row_cursor& _b
@@ -748,9 +714,7 @@ NS_INTERNAL
             return (_a.m_row <= _b.m_row);
         }
 
-        D_NODISCARD
-        friend
-        D_CONSTEXPR
+        D_NODISCARD friend D_CONSTEXPR
         bool operator>=(
             const row_cursor& _a,
             const row_cursor& _b
@@ -959,8 +923,7 @@ public:
                               m_self().cols());
     }
 
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     const_row_type operator[](
         size_type _r
     ) const

@@ -106,8 +106,7 @@ struct DCmyk : dj_color_cmyk
      * @param[in] _rhs  the right colour.
      * @return true if every channel is equal.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator==(
         const DCmyk& _lhs,
@@ -130,8 +129,7 @@ struct DCmyk : dj_color_cmyk
      * @param[in] _rhs  the right colour.
      * @return true if any channel differs.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator!=(
         const DCmyk& _lhs,

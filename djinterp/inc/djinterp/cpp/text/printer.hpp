@@ -669,8 +669,7 @@ private:
  * @return the boxed policy.
  */
 template<typename Policy>
-D_NODISCARD
-inline
+D_NODISCARD inline
 DBoxedPrintPolicy
 box_policy(
     Policy _policy
@@ -684,8 +683,7 @@ box_policy(
  *
  * @return the boxed policy.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DBoxedPrintPolicy
 xml_policy()
 {
@@ -1218,8 +1216,7 @@ print_node(
  * @return the text.
  */
 template<typename Node>
-D_NODISCARD
-inline
+D_NODISCARD inline
 DXmlString
 node_to_string(
     const Node&   _node,
@@ -1251,8 +1248,7 @@ node_to_string(
  */
 template<typename Node,
          typename Policy>
-D_NODISCARD
-inline
+D_NODISCARD inline
 DXmlString
 render(
     const Node&   _node,

@@ -776,8 +776,7 @@ using linked_list_option = DLinkedListOption;
 
 // operator|
 //   operator: bitwise OR of linked_list_option flags.
-inline
-constexpr
+inline constexpr
 DLinkedListOption
 operator|(
     DLinkedListOption _lhs,
@@ -791,8 +790,7 @@ operator|(
 
 // operator&
 //   operator: bitwise AND of linked_list_option flags.
-inline
-constexpr
+inline constexpr
 DLinkedListOption
 operator&(
     DLinkedListOption _lhs,
@@ -805,8 +803,7 @@ operator&(
 
 // operator~
 //   operator: bitwise NOT of a linked_list_option flag.
-inline
-constexpr
+inline constexpr
 DLinkedListOption
 operator~(
     DLinkedListOption _v

@@ -147,8 +147,7 @@ struct DColormap
      *
      * @return the colormap.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DColormap cool_warm()
     {
         return DColormap{ { { 0.0, DRgb(0.20f,
@@ -166,8 +165,7 @@ struct DColormap
      *
      * @return the colormap.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DColormap yellow_orange_red()
     {
         return DColormap{ { { 0.00, DRgb(1.000f,
@@ -192,8 +190,7 @@ struct DColormap
      *
      * @return the colormap.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DColormap grayscale()
     {
         return DColormap{ { { 0.0, DRgb(0.0f,
@@ -215,8 +212,7 @@ NS_INTERNAL
      * @param[in] _alpha  the opacity.
      * @return the colour.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DRgba
     heat_color(
         DScalar _t,

@@ -387,8 +387,7 @@ private:
      * @param[in] _style  the style's name; empty for none.
      * @return the hints.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DDocAttributes centred(
         const std::string& _style
     )

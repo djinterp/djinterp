@@ -353,8 +353,7 @@ struct DXmlDialect
      *
      * @return "1.1" or "1.0".
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     const char* xml_version_string()
     {
         return internal::xml_dialect_default_xml_version_helper(Flag);
@@ -365,8 +364,7 @@ struct DXmlDialect
      *
      * @return the encoding.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DXmlEncoding default_encoding()
     {
         return internal::xml_dialect_default_encoding_helper(Flag);
@@ -378,8 +376,7 @@ struct DXmlDialect
      *
      * @return the URI, or "" otherwise.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     const char* default_namespace_uri()
     {
         return internal::xml_dialect_default_namespace_uri_helper(Flag);
@@ -491,8 +488,7 @@ struct DXmlDialect
      * @param[in] _name  the name.
      * @return true if it is well formed.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     bool is_valid_element_name(
         const char* _name
     )
@@ -507,8 +503,7 @@ struct DXmlDialect
      * @param[in] _name  the name.
      * @return true if it is well formed.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     bool is_valid_attribute_name(
         const char* _name
     )

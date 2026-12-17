@@ -82,8 +82,7 @@ NS_INTERNAL
      * @param[in] _v  the coordinate.
      * @return the text.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::string
     svg_number(
         DScalar _v
@@ -121,8 +120,7 @@ NS_INTERNAL
      * @param[in] _c  the channel.
      * @return the channel, as 0 to 255.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     int
     svg_channel(
         channel_t _c
@@ -141,8 +139,7 @@ NS_INTERNAL
      * @param[in] _c          the colour.
      * @return the text.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::string
     svg_paint(
         const char*  _attribute,
@@ -176,8 +173,7 @@ NS_INTERNAL
      * @param[in] _text  the text.
      * @return the text, escaped.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::string
     svg_escape(
         const std::string& _text
@@ -214,8 +210,7 @@ NS_END  // internal
  * @param[in] _options  the background, the font and the title.
  * @return the document.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 to_svg(
     const DDrawList&        _list,
@@ -323,8 +318,7 @@ to_svg(
  * @param[in] _options  the options, which give the font size.
  * @return the metrics.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTextMetrics
 svg_text_metrics(
     const DSvgOptions& _options
@@ -354,8 +348,7 @@ svg_text_metrics(
  * @param[in] _options  the background, the font and the title.
  * @return the document.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 field_svg(
     const DScene&           _scene,

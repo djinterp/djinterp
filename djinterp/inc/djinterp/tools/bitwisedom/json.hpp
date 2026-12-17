@@ -112,8 +112,7 @@ struct DJsonValue
      * @param[in] _flag  the flag.
      * @return the value.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DJsonValue boolean(
         bool _flag
     );
@@ -124,8 +123,7 @@ struct DJsonValue
      * @param[in] _number  the number.
      * @return the value.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DJsonValue number(
         DI64 _number
     );
@@ -136,8 +134,7 @@ struct DJsonValue
      * @param[in] _number  the number.
      * @return the value.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DJsonValue real(
         double _number
     );
@@ -148,8 +145,7 @@ struct DJsonValue
      * @param[in] _text  the text.
      * @return the value.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DJsonValue string(
         const std::string& _text
     );
@@ -159,8 +155,7 @@ struct DJsonValue
      *
      * @return the value.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DJsonValue array();
 
     /**
@@ -168,8 +163,7 @@ struct DJsonValue
      *
      * @return the value.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DJsonValue object();
 
     /**

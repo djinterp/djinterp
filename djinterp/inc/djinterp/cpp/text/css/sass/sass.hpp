@@ -618,8 +618,7 @@ namespace at_keywords
  * @param[in] _b  the second.
  * @return true if they are equal.
  */
-D_CONSTEXPR
-inline
+D_CONSTEXPR inline
 bool
 sass_internal_streq(
     const char* _a,

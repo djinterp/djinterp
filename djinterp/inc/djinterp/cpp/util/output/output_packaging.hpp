@@ -133,8 +133,7 @@ enum class pack_mode
  * @param[in] _c  the codec.
  * @return the conventional extension, such as ".gz"; empty for store.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 codec_suffix(
     DCodecId _c
@@ -242,8 +241,7 @@ format_extension(
  * @return <name><ext> for a lone document; <name>_<index><ext> where there are
  *         several, so the writes do not collide.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 default_base_name(
     const std::string& _name,
@@ -352,8 +350,7 @@ public:
      * @param[in] _bytes  its bytes.
      * @return true if it was written.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     bool write_item(
         const std::string& _name,
         const byte_blob&   _bytes

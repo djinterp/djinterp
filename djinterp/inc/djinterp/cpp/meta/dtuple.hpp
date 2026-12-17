@@ -417,8 +417,7 @@ NS_INTERNAL
     {
         using type = Head;
 
-        static
-        constexpr
+        static constexpr
         auto value(
             const std::tuple<Head, Tail...>& _t
         )
@@ -447,8 +446,7 @@ NS_INTERNAL
         // level (the recursion is purely over `Index`, not over a
         // tail view of the tuple), `std::get<Index>(_t)` is the
         // direct and correct retrieval.
-        static
-        constexpr
+        static constexpr
         auto value(
             const std::tuple<Head, Tail...>& _t
         )
@@ -499,8 +497,7 @@ tuple_type_at_value(
 // tuple_concat
 //   function: concatenates multiple tuples at compile-time.
 template<typename... Tuples>
-static
-constexpr
+static constexpr
 auto
 tuple_concat(
     Tuples&&... _tuples
@@ -989,9 +986,7 @@ constexpr bool is_tuple_homogeneous_v = is_tuple_homogeneous<Tuple>::value;
 // is_homogeneous
 //   function: runtime helper to check tuple homogeneity.
 template<typename... Types>
-static
-inline
-constexpr
+static inline constexpr
 bool
 is_homogeneous(
     std::tuple<Types...> const&

@@ -72,8 +72,7 @@ NS_DJINTERP
  * @return the document.
  */
 template<typename Model>
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 render_table_model_to_string(
     const Model&          _model,

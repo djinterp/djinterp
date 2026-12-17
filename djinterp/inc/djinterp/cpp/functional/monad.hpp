@@ -443,8 +443,7 @@ struct is_monad_combinator
 //   Example: monad_unit<maybe<int>>(5) -> just(5)
 template<typename Monad,
          typename Value>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 monad_unit(
     Value&& _value
@@ -461,8 +460,7 @@ monad_unit(
 //   The specific behavior is delegated to monad_traits<M>::bind.
 template<typename Monad,
          typename Function>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 monad_bind(
     Monad&&    _monad,
@@ -485,8 +483,7 @@ monad_bind(
 // and unit so concrete monads need only provide those two.
 template<typename Monad,
          typename Function>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 monad_map(
     Monad&&    _monad,
@@ -525,8 +522,7 @@ monad_map(
 // trailing return type, which is ill-formed for any monad whose bind
 // requires a callable; the body's identity lambda was always correct.)
 template<typename OuterMonad>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 monad_join(
     OuterMonad&& _monad
@@ -552,8 +548,7 @@ monad_join(
 // bind requires a callable; the body's capture lambda was correct.)
 template<typename Monad1,
          typename Monad2>
-D_NODISCARD
-D_CONSTEXPR_CPP14
+D_NODISCARD D_CONSTEXPR_CPP14
 auto
 monad_then(
     Monad1&& _first,
@@ -657,8 +652,7 @@ kleisli_compose
 template<typename MonadA,
          typename MonadB,
          typename Function>
-D_NODISCARD
-D_CONSTEXPR_CPP14
+D_NODISCARD D_CONSTEXPR_CPP14
 auto
 lift_m2(
     MonadA&&   _ma,

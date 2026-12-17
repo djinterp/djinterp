@@ -215,15 +215,13 @@ public:
         : m_acc(std::forward<AccFwd>(_acc))
     {}
 
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     const Acc& value() const&
     {
         return m_acc;
     }
 
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     Acc&& value() &&
     {
         return std::move(m_acc);
@@ -259,16 +257,14 @@ public:
 
     // accumulator (mutable)
     //   the live accumulator value; step functions mutate this.
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     Acc& accumulator() noexcept
     {
         return m_acc;
     }
 
     // accumulator (const)
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     const Acc& accumulator() const noexcept
     {
         return m_acc;
@@ -950,8 +946,7 @@ template<typename    T1,
          typename    T2,
          typename    T3,
          typename... Rest>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 compose(
     T1&&      _t1,

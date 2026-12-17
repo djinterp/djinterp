@@ -134,8 +134,7 @@ struct DTestContext
  * @param[in] _run  the run; may be null.
  * @return the focus.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTestContext
 at_run(
     const DTestReport* _run
@@ -161,8 +160,7 @@ at_run(
  * @param[in] _index   the module's 1-based index, or 0 when not known.
  * @return the focus.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTestContext
 at_module(
     const DTestReport*   _run,
@@ -193,8 +191,7 @@ at_module(
  * @param[in] _unit_index    the unit's 1-based index, or 0 when not known.
  * @return the focus.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTestContext
 at_unit(
     const DTestReport*   _run,
@@ -230,8 +227,7 @@ at_unit(
  * @param[in] _check_index   the check's 1-based index, or 0 when not known.
  * @return the focus.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTestContext
 at_check(
     const DTestReport*   _run,

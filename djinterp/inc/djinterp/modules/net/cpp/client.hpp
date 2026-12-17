@@ -196,8 +196,7 @@ connect(
  *         unreachable host, a network down, or an interrupted call; false
  *         otherwise.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 is_retryable(
     DIoError::value _error

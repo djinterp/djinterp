@@ -52,8 +52,7 @@ struct DReadOnly
 
     // name
     //   function: the capability's stable spelling.
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     const char* name() D_NOEXCEPT
     {
         return "read_only";

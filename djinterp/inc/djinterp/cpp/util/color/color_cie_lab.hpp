@@ -118,8 +118,7 @@ struct DCieXyz : dj_color_xyz
      * @param[in] _rhs  the right colour.
      * @return true if every channel is equal.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator==(
         const DCieXyz& _lhs,
@@ -141,8 +140,7 @@ struct DCieXyz : dj_color_xyz
      * @param[in] _rhs  the right colour.
      * @return true if any channel differs.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator!=(
         const DCieXyz& _lhs,
@@ -235,8 +233,7 @@ struct DCieLab : dj_color_lab
      * @param[in] _rhs  the right colour.
      * @return true if every channel is equal.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator==(
         const DCieLab& _lhs,
@@ -258,8 +255,7 @@ struct DCieLab : dj_color_lab
      * @param[in] _rhs  the right colour.
      * @return true if any channel differs.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator!=(
         const DCieLab& _lhs,

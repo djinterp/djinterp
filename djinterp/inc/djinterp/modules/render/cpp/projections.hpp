@@ -184,8 +184,7 @@ perspective(
  * @return the matrix that maps view space to clip space.
  */
 template<typename T>
-D_NODISCARD
-D_CONSTEXPR_CPP14
+D_NODISCARD D_CONSTEXPR_CPP14
 math::linalg::matrix<T, 4, 4>
 orthographic(
     T _left,

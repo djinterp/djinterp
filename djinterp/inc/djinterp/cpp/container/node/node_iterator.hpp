@@ -412,8 +412,7 @@ NS_DJINTERP
 
         // 3.4    comparison
         //----------------------------------------------------------------------
-        D_CONSTEXPR
-        friend
+        friend D_CONSTEXPR
         bool operator==(
             const DArenaIterator& _a,
             const DArenaIterator& _b
@@ -422,8 +421,7 @@ NS_DJINTERP
             return (_a.m_current_id == _b.m_current_id);
         }
 
-        D_CONSTEXPR
-        friend
+        friend D_CONSTEXPR
         bool operator!=(
             const DArenaIterator& _a,
             const DArenaIterator& _b

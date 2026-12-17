@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/container/table/table_domain.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/table/table_domain.h"  // corresponding header
 
@@ -19,8 +19,7 @@
 d_table_domain_make
   the k-box domain over _rank extents read from _extents.
 */
-D_NODISCARD
-D_INLINE_DEF
+D_NODISCARD D_INLINE_DEF
 struct dj_table_domain
 d_table_domain_make(
     const size_t* _extents,
@@ -52,8 +51,7 @@ d_table_domain_make(
 d_table_domain_make2
   the rank-2 box of _rows rows and _cols columns.
 */
-D_NODISCARD
-D_INLINE_DEF
+D_NODISCARD D_INLINE_DEF
 struct dj_table_domain
 d_table_domain_make2(
     size_t _rows,
@@ -88,8 +86,7 @@ d_table_domain_projection_extent
   the length of the projection along coordinate _r - over a box domain every
 position reaches it, so it is that coordinate's extent.
 */
-D_NODISCARD
-D_INLINE_DEF
+D_NODISCARD D_INLINE_DEF
 size_t
 d_table_domain_projection_extent(
     struct dj_table_domain _domain,
@@ -106,8 +103,7 @@ _factors - the index-space refinement an ATOMIC SPLIT needs. Every position of
 I_T becomes a box of prod_r factor_r positions in I_T'. The projection back is
 d_table_domain_project.
 */
-D_NODISCARD
-D_INLINE_DEF
+D_NODISCARD D_INLINE_DEF
 struct dj_table_domain
 d_table_domain_refine(
     struct dj_table_domain _domain,
@@ -178,8 +174,7 @@ d_table_index_storable
   whether every coordinate fits a stored extent, and the rank fits this build.
 The guard before narrowing an index that has not been checked against a domain.
 */
-D_NODISCARD
-D_INLINE_DEF
+D_NODISCARD D_INLINE_DEF
 int
 d_table_index_storable(
     const size_t* _coords,

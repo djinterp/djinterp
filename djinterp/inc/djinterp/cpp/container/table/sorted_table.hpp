@@ -259,8 +259,7 @@ public:
     // D_TABLE_STATUS_SHAPE when a row does not reach the key column or its
     // width differs from the first's. It is the one way to build a sorted
     // table from rows.
-    D_NODISCARD
-    static
+    D_NODISCARD static
     sorted_result from_rows(
         std::initializer_list<std::initializer_list<Type>> _rows
     )

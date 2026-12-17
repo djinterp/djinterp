@@ -170,8 +170,7 @@ struct DHtmlPrintPolicy
  *
  * @return the boxed policy.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DBoxedPrintPolicy
 html_policy()
 {

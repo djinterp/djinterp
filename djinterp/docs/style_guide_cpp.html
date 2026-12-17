@@ -1730,6 +1730,34 @@ keeps the declarations of a group together:</p>
 <p>A function carries its own block when it <strong>allocates,
 invalidates, transfers ownership, or can fail</strong>. Those four are
 the cases a caller cannot infer from the signature.</p>
+<h4 id="modifiers">Modifiers</h4>
+<p>A function's modifiers stand together on one line, never one to a
+line (ruled 2026.12.15), in this order:</p>
+<ol type="1">
+<li>attributes: <code>D_NODISCARD</code>, <code>D_MAYBE_UNUSED</code>,
+<code>D_NORETURN</code>, a standard attribute in
+<code>[[ ]]</code>;</li>
+<li>linkage and storage: <code>D_EXTERN_C</code>, <code>D_EXPORT</code>,
+<code>static</code>, <code>D_STATIC</code>, <code>extern</code>, and in
+C++ <code>friend</code>, <code>virtual</code> and
+<code>explicit</code>;</li>
+<li>inline and constexpr: <code>D_INLINE</code>, the
+<code>D_CONSTEXPR</code> levels and compounds, a module's own function
+qualifier such as <code>D_MEM_FN</code>, <code>inline</code> and
+<code>constexpr</code>.</li>
+</ol>
+<p>An attribute comes first because a standard attribute written after a
+declaration specifier is ill-formed. The line stands above the return
+type, or begins the return type's own line, as a file-local definition's
+<code>static</code> does under <strong>File-local functions</strong>. A
+declaration's modifiers take the same line.</p>
+<div class="sourceCode" id="cbmod"><pre class="sourceCode c"><code class="sourceCode c"><span id="cbmod-1"><a href="#cbmod-1" aria-hidden="true" tabindex="-1"></a>D_NODISCARD D_INLINE</span>
+<span id="cbmod-2"><a href="#cbmod-2" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span></span>
+<span id="cbmod-3"><a href="#cbmod-3" aria-hidden="true" tabindex="-1"></a>d_ckd_add<span class="op">(</span></span>
+<span id="cbmod-4"><a href="#cbmod-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span><span class="op">*</span> _result<span class="op">,</span></span>
+<span id="cbmod-5"><a href="#cbmod-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span>  _a<span class="op">,</span></span>
+<span id="cbmod-6"><a href="#cbmod-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span>  _b</span>
+<span id="cbmod-7"><a href="#cbmod-7" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span></code></pre></div>
 <h4 id="void-function-requirements">Void Function Requirements</h4>
 <p>Functions with a <code>void</code> return type must:</p>
 <ol type="1">

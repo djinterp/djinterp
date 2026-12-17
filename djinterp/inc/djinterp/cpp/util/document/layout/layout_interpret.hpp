@@ -284,8 +284,7 @@ NS_INTERNAL
      * @param[in] _s  the string.
      * @return the number, or 1 where none leads.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::size_t
     parse_level(
         const std::string& _s
@@ -542,8 +541,7 @@ NS_INTERNAL
      * @param[in] _n  the value.
      * @return the digits.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::string
     to_dec(
         std::size_t _n

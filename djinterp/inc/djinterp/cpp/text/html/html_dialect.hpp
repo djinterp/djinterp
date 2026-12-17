@@ -488,8 +488,7 @@ struct DHtmlDialect
      *
      * @return the declaration.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     const char* doctype_string()
     {
         return html_doctype_string(Flag);
@@ -504,8 +503,7 @@ struct DHtmlDialect
      * @param[in] _kind  the kind.
      * @return true if it does.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     bool is_valid_element_kind(
         DHtmlElementKind _kind
     )
@@ -521,8 +519,7 @@ struct DHtmlDialect
      * @param[in] _kind  the kind.
      * @return true if it is both.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     bool is_void_element(
         DHtmlElementKind _kind
     )

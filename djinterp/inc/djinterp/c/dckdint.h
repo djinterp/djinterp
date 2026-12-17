@@ -137,8 +137,7 @@ D_EXTERN_C_BEGIN
  * @param[in]  _b       the second addend.
  * @return true when _a + _b exceeds SIZE_MAX, false when it fits.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 d_ckd_add(
     size_t* _result,
@@ -174,8 +173,7 @@ d_ckd_add(
  * @param[in]  _b       the subtrahend.
  * @return true when _b exceeds _a, false when the difference fits.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 d_ckd_sub(
     size_t* _result,
@@ -211,8 +209,7 @@ d_ckd_sub(
  * @param[in]  _b       the second factor: an element's size, typically.
  * @return true when _a * _b exceeds SIZE_MAX, false when it fits.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 d_ckd_mul(
     size_t* _result,

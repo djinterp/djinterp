@@ -78,8 +78,7 @@ public:
      * @param[in] _coords  the point, in the system's coordinates.
      * @return the position.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     DVec<3, DScalar> to_cartesian(
         const DVec<3, DScalar>& _coords
     ) const = 0;
@@ -89,8 +88,7 @@ public:
      *
      * @return the system.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     DCoordinateSystem system() const noexcept = 0;
 };
 
@@ -198,8 +196,7 @@ public:
  * @return the mapper, owned by the caller: Cartesian for any system with no
  *         mapper of its own.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::unique_ptr<DCoordinateMapper>
 make_coordinate_mapper(
     DCoordinateSystem _system

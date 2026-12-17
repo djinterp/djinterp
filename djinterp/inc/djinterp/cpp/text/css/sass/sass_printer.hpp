@@ -258,8 +258,7 @@ make_sass_printer(
  * @return the source.
  */
 template<typename Sheet>
-D_NODISCARD
-inline
+D_NODISCARD inline
 DSassString
 sass_to_string(
     const Sheet&    _sheet,

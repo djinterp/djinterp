@@ -352,8 +352,7 @@ private:
      * @return the focus, normalised to [0, 1] on each displayed axis; the
      *         centre when there is no vertex.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     std::vector<DScalar> m_compute_focus(
         const DPath&                    _path,
         const std::vector<std::size_t>& _display,

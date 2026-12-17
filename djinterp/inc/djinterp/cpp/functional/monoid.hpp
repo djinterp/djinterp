@@ -646,8 +646,7 @@ mconcat(
 //            -> sum<int> with value 5
 template<typename Foldable,
          typename Function>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 typename std::decay<decltype(std::declval<Function&>()(
     std::declval<const foldable_value_type_t<Foldable>&>()))>::type
 fold_monoid

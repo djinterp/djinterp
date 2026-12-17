@@ -222,8 +222,7 @@ NS_END  // internal
  * context remains. Cells of different levels overlap, since they nest, as
  * wireframe rendering wants.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::vector<DLodCell>
 generate_lod_cells(
     std::size_t                 _dim,

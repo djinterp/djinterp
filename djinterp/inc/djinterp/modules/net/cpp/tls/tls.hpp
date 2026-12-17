@@ -156,8 +156,7 @@ NS_INTERNAL
      * @param[out] _out_status  the kernel's reason, when it cannot be made.
      * @return the share, which tls_share_release lets go; or null.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DTlsShare*
     tls_share_make(
         const ::dj_tls_engine* _engine,
@@ -402,8 +401,7 @@ public:
      *
      * @return the context, by value, which C++11 can move.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DTlsContext client()
     {
         return DTlsContext(DRole::client);
@@ -414,8 +412,7 @@ public:
      *
      * @return the context, by value, which C++11 can move.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DTlsContext server()
     {
         return DTlsContext(DRole::server);
@@ -904,8 +901,7 @@ NS_INTERNAL
      * @return the transport's own error behind a transport failure, else
      *         d_tls_error_to_net's, as the session's view reports them.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DIoError::value
     tls_error(
         const ::dj_tls_session* _session,
@@ -930,8 +926,7 @@ NS_INTERNAL
      *         session that checks no names, with none and no SNI; false when a
      *         session that checks names has no name to check.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     bool
     tls_host(
         const ::dj_tls_config& _config,

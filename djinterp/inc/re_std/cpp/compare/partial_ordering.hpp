@@ -132,8 +132,7 @@ private:
 
     // private ctor — instances are produced only via the four
     // static const members.
-    RE_STD_CONSTEXPR
-    explicit
+    explicit RE_STD_CONSTEXPR
     partial_ordering(
         _value_type _v
     ) RE_STD_NOEXCEPT

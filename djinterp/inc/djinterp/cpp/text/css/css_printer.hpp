@@ -246,8 +246,7 @@ make_css_printer(
  * @return the CSS.
  */
 template<typename Sheet>
-D_NODISCARD
-inline
+D_NODISCARD inline
 DCssString
 css_to_string(
     const Sheet&   _sheet,

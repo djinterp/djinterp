@@ -76,8 +76,7 @@ NS_INTERNAL
      * @return an explicit request's axes that are in range, each once, at most
      *         `_max_axes` of them; with no request, the space's first axes.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::vector<std::size_t>
     resolve_display_axes(
         const std::vector<std::size_t>& _requested,
@@ -150,8 +149,7 @@ NS_INTERNAL
      *         axes are asked for than the lens shows, or none asked for is in
      *         range.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     result<std::vector<std::size_t>, DLensError>
     checked_display_axes(
         const DStateSource& _state,
@@ -202,8 +200,7 @@ NS_INTERNAL
      * @return a discrete axis's states, or a continuous one's fixed sampling
      *         resolution.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::size_t
     axis_divisions(
         const DAxis& _axis,
@@ -230,8 +227,7 @@ NS_INTERNAL
      * @return a discrete axis's index, or a continuous axis's [min, max]
      *         sampled evenly.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DScalar
     grid_value(
         const DAxis& _axis,
@@ -269,8 +265,7 @@ NS_INTERNAL
      * @return a discrete axis's spread by (1 + spacing), a continuous one's as
      *         it is.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DScalar
     place(
         const DAxis& _axis,
@@ -296,8 +291,7 @@ NS_INTERNAL
      * @param[in] _spacing  the spacing between a discrete axis's cells.
      * @return the render-space coordinate.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DScalar
     denormalize(
         const DAxis& _axis,
@@ -331,8 +325,7 @@ NS_INTERNAL
      * @param[in] _coord  the coordinate.
      * @return the position, in [0, 1].
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DScalar
     normalize_coord(
         const DAxis& _axis,
@@ -526,8 +519,7 @@ NS_INTERNAL
      * @param[in] _config      the configuration.
      * @return the decoration.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DAxisDecoration
     make_decoration(
         const DAxis&   _axis,
@@ -586,8 +578,7 @@ NS_INTERNAL
      * @param[in] _spacing  the spacing between a discrete axis's cells.
      * @return the extent; 1 when there is no axis, or it has no extent.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DScalar
     first_axis_extent(
         const std::vector<std::size_t>& _display,

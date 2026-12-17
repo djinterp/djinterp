@@ -932,8 +932,7 @@ namespace pseudo_elements
  * @param[in] _b  the second.
  * @return true if they are equal.
  */
-D_CONSTEXPR
-inline
+D_CONSTEXPR inline
 bool
 css_internal_streq(
     const char* _a,
@@ -971,8 +970,7 @@ css_internal_lower(
  * @param[in] _b  the second.
  * @return true if they are equal.
  */
-D_CONSTEXPR
-inline
+D_CONSTEXPR inline
 bool
 css_internal_streq_ci(
     const char* _a,

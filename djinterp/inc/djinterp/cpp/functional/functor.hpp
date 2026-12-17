@@ -274,8 +274,7 @@ using functor_value_type_t = typename functor_value_type<Functor>::type;
 // producer otherwise - so it is deduced rather than named.
 template<typename Functor,
          typename Function>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 functor_map(
     Functor&&  _fa,

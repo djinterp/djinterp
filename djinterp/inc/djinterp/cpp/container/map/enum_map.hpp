@@ -322,8 +322,7 @@ public:
 
     // --- comparison ---
 
-    friend
-    constexpr
+    friend constexpr
     bool operator==(
         const DEnumMap& _a,
         const DEnumMap& _b
@@ -348,8 +347,7 @@ public:
         return true;
     }
 
-    friend
-    constexpr
+    friend constexpr
     bool operator!=(
         const DEnumMap& _a,
         const DEnumMap& _b

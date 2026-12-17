@@ -170,8 +170,7 @@ NS_INTERNAL
      * @return true when it does; true for an empty `_needle`, false for one
      *         longer than `_haystack`.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     bool
     icontains(
         const std::string& _haystack,
@@ -224,8 +223,7 @@ NS_INTERNAL
      * @return true when it read one; false for no digits, a character not of
      *         the base, or a value past size_t.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     bool
     parse_size(
         const std::string& _text,
@@ -270,8 +268,7 @@ NS_INTERNAL
      * @param[in] _number  the number.
      * @return the text.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::string
     decimal(
         unsigned long _number
@@ -507,8 +504,7 @@ NS_INTERNAL
      * @param[in,out] _reader  the request reader.
      * @return DIoError::none, or the read's error.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     net::DIoError::value
     skip_trailers(
         DReader& _reader
@@ -544,8 +540,7 @@ NS_INTERNAL
      * @return DIoError::none; message_too_large past `_max`; unknown when the
      *         line after is not empty; or the read's error.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     net::DIoError::value
     read_chunk_data(
         DReader&     _reader,
@@ -595,8 +590,7 @@ NS_INTERNAL
      * @return DIoError::none; message_too_large past `_max`; unknown for a
      *         malformed chunk header; or the read's error.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     net::DIoError::value
     read_chunked(
         DReader&     _reader,
@@ -657,8 +651,7 @@ NS_INTERNAL
      * @param[out] _http_1_1  receives whether the version is HTTP/1.1.
      * @return true when it parsed; false when the two spaces are not there.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     bool
     parse_request_line(
         const std::string& _line,
@@ -702,8 +695,7 @@ NS_INTERNAL
      * @return ok at the blank line; too_large for a header past the cap;
      *         bad_request when the stream ends first.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DRequestRead::value
     read_headers(
         DReader&              _reader,
@@ -770,8 +762,7 @@ NS_INTERNAL
      *         starts; too_large for a line or header past its cap; bad_request
      *         otherwise.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DRequestRead::value
     parse_head(
         DReader&              _reader,
@@ -843,8 +834,7 @@ NS_INTERNAL
      * @return ok; too_large for a body past the cap; bad_request for a length
      *         that is no number, or a stream that ends first.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DRequestRead::value
     parse_body(
         DReader&              _reader,
@@ -914,8 +904,7 @@ NS_INTERNAL
      * @return parse_head's outcome when the head does not parse; parse_body's
      *         otherwise.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DRequestRead::value
     read_request(
         DReader&              _reader,
@@ -952,8 +941,7 @@ NS_INTERNAL
      *                         omits the body.
      * @return the response as it goes on the wire.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::string
     build_response_wire(
         const DResponse&      _response,
@@ -1058,8 +1046,7 @@ NS_INTERNAL
      * @param[in] _incoming  the request.
      * @return the handler's response; 404 when there is no handler.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DResponse
     handle(
         const DRequestHandler& _handler,
@@ -1091,8 +1078,7 @@ NS_INTERNAL
      * @param[in] _served      how many requests the connection has served.
      * @return true when all three hold.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     bool
     keeps_alive(
         const DServerOptions& _options,

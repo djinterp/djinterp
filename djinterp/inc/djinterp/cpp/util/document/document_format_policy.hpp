@@ -106,8 +106,7 @@ NS_DJINTERP
  *         dialect with no policy yet, and pdf, which renders through
  *         DPdfDocument; the header's note says more.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::optional<DBoxedPrintPolicy>
 make_print_policy(
     DDocumentFormat _format
@@ -151,8 +150,7 @@ make_print_policy(
  * @return the document; nullopt for a format with no print policy, pdf among
  *         them, which uses DPdfDocument.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::optional<DDocument<DBoxedPrintPolicy>>
 make_boxed_document(
     DDocumentFormat _format

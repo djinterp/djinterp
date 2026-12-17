@@ -389,8 +389,7 @@ struct DDocumentSpec
  * @param[in] _document  the spec.
  * @return the term.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutDoc<DReportOp>
 to_layout(
     const DDocumentSpec& _document
@@ -412,8 +411,7 @@ to_layout(
  *
  * @return the grammar.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutGrammar<DReportOp>
 report_grammar()
 {

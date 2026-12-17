@@ -317,8 +317,7 @@ public:
      * @param[in] _index  the bit.
      * @return the value; zero for a bit past the widest sheet.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DWide bit(
         int _index
     );
@@ -330,8 +329,7 @@ public:
      * @param[in] _width  its width.
      * @return the value, the run held to the widest sheet.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DWide run(
         int _lsb,
         int _width

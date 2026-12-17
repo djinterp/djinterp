@@ -121,8 +121,7 @@ D_CONSTEXPR_INLINE_VAR std::array<std::array<int, 4>, 6> box_faces =
  * @return the corner's position.
  */
 template<typename T>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 math::linalg::vector<T, 3>
 box_corner(
     const math::linalg::vector<T, 3>& _center,
@@ -244,8 +243,7 @@ project_box(
  * @return the mean of its four corners' depths.
  */
 template<typename T>
-D_NODISCARD
-D_CONSTEXPR_CPP14
+D_NODISCARD D_CONSTEXPR_CPP14
 T
 face_depth(
     const projected_box<T>& _box,

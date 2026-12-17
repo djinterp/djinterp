@@ -56,8 +56,7 @@ struct DReadWrite
     // name
     //   function: the capability's stable spelling (a function, not a data
     // member, so taking the name never requires an out-of-line definition).
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     const char* name() D_NOEXCEPT
     {
         return "read_write";

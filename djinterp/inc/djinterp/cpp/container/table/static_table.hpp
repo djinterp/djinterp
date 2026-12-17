@@ -364,8 +364,7 @@ public:
     // being compile-time iterable, a constexpr _fn makes this a functional
     // transformation at stage c (a new constant).
     template<typename Fn>
-    D_NODISCARD
-    constexpr
+    D_NODISCARD constexpr
     DStaticTable<
         clean_t<decltype(std::declval<Fn&>()(std::declval<const Type&>()))>,
         Rows,
@@ -607,8 +606,7 @@ template<typename    Type,
          typename    I,
          typename    CI,
          typename... O>
-D_NODISCARD
-constexpr
+D_NODISCARD constexpr
 bool
 operator==(
     const DStaticTable<Type, Rows, Cols, D, S, I, CI, O...>& _a,
@@ -626,8 +624,7 @@ template<typename    Type,
          typename    I,
          typename    CI,
          typename... O>
-D_NODISCARD
-constexpr
+D_NODISCARD constexpr
 bool
 operator!=(
     const DStaticTable<Type, Rows, Cols, D, S, I, CI, O...>& _a,

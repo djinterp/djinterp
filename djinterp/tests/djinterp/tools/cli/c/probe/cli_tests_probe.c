@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/tools/cli/c/probe/cli_tests_probe.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
 #include <stdio.h>    // fopen, fopen_s, fprintf, fclose
@@ -262,8 +262,7 @@ D_CLI_PLUGIN("prog",
  *
  * @return 0.
  */
-D_EXTERN_C
-D_EXPORT
+D_EXTERN_C D_EXPORT
 int
 d_tests_cli_probe_nothing(void);
 
@@ -271,8 +270,7 @@ d_tests_cli_probe_nothing(void);
 d_tests_cli_probe_nothing
   A function by another name, so that a host finds no entry point.
 */
-D_EXTERN_C
-D_EXPORT
+D_EXTERN_C D_EXPORT
 int
 d_tests_cli_probe_nothing(void)
 {
@@ -496,8 +494,7 @@ D_CLI_PLUGIN("prog",
     #define D_TESTS_CLI_PROBE_RUN     d_internal_cli_probe_run
 #endif
 
-D_EXTERN_C
-D_EXPORT
+D_EXTERN_C D_EXPORT
 const struct dj_cli_plugin*
 d_cli_plugin_entry(void);
 
@@ -506,8 +503,7 @@ d_cli_plugin_entry
   The record as D_CLI_PLUGIN makes it, but for the field the kind gets
 wrong; NULL's returns none.
 */
-D_EXTERN_C
-D_EXPORT
+D_EXTERN_C D_EXPORT
 const struct dj_cli_plugin*
 d_cli_plugin_entry(void)
 {

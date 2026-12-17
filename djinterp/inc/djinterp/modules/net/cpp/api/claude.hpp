@@ -846,8 +846,7 @@ struct DRoleType
  * @param[in] _role  the role.
  * @return "user" or "assistant".
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 const char*
 to_string(
     DRoleType::value _role
@@ -899,8 +898,7 @@ struct DMessage
  * @param[in] _content  its text.
  * @return the message.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DMessage
 user_message(
     const std::string& _content
@@ -916,8 +914,7 @@ user_message(
  * @param[in] _content  its text.
  * @return the message.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DMessage
 assistant_message(
     const std::string& _content
@@ -1746,8 +1743,7 @@ private:
  *
  * `_model` defaults to default_model.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DMessageResponse
 quick_message(
     const std::string& _api_key,

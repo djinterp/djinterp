@@ -1992,8 +1992,7 @@ NS_INTERNAL
                           std::integral_constant<std::size_t, 0>());
         }
 
-        D_NODISCARD
-        D_CONSTEXPR_CPP14
+        D_NODISCARD D_CONSTEXPR_CPP14
         output_tuple finalize() const
         {
             return m_finalize_helper(
@@ -2002,8 +2001,7 @@ NS_INTERNAL
         }
 
         template<typename Container>
-        D_NODISCARD
-        D_CONSTEXPR_CPP14
+        D_NODISCARD D_CONSTEXPR_CPP14
         output_tuple run(
             const Container& _container
         )
@@ -2017,8 +2015,7 @@ NS_INTERNAL
         }
 
         template<typename InputIt>
-        D_NODISCARD
-        D_CONSTEXPR_CPP14
+        D_NODISCARD D_CONSTEXPR_CPP14
         output_tuple run(
             InputIt _first,
             InputIt _last

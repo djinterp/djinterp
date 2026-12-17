@@ -256,8 +256,7 @@ public:
      * @param[in] _options  where and how to connect.
      * @return the open session, or the failure with the server's reply.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DResult<DClient> connect(
         const DClientOptions& _options
     );
@@ -269,8 +268,7 @@ public:
      * @param[in] _options     as open() takes them.
      * @return the open session, or the failure.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DResult<DClient> attach(
         std::unique_ptr<net::DConnection> _connection,
         const DAttachOptions&             _options

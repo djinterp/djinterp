@@ -194,8 +194,7 @@ struct DTableRenderOptions
  * @param[in] _format  the format.
  * @return the options.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTableRenderOptions
 table_render_defaults(
     DDocumentFormat _format
@@ -228,8 +227,7 @@ NS_INTERNAL
      * @return the label; empty where the level is too short.
      */
     template<typename Level>
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::string
     header_label_at_helper(
         const Level& _level,
@@ -269,8 +267,7 @@ NS_INTERNAL
      * @return the joined label.
      */
     template<typename Stack>
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::string
     joined_header_helper(
         const Stack&       _stack,
@@ -311,8 +308,7 @@ NS_INTERNAL
      * @param[in] _index   the column.
      * @return the hints; empty where the caller gave none for the column.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DDocAttributes
     align_attrs_helper(
         const std::vector<DTextAlignment>& _aligns,

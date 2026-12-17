@@ -342,24 +342,21 @@ public:
     //   method: returns a const reference to the contained value.
     // Behavior is undefined when has_value() is false; use
     // value_or, expect, or match for safe access.
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     const Type& value() const&
     {
         return *m_pointer();
     }
 
     // value (mutable)
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     Type& value() &
     {
         return *m_pointer();
     }
 
     // value (rvalue)
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     Type&& value() &&
     {
         return std::move(*m_pointer());
@@ -370,8 +367,7 @@ public:
     // _default. _default is evaluated unconditionally; for
     // expensive defaults, use or_else with a lambda.
     template<typename U>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     Type value_or(
         U&& _default
     ) const&
@@ -441,8 +437,7 @@ public:
     // it and wraps the result in a new maybe. If empty, returns an
     // empty maybe of the mapped type.
     template<typename Function>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     auto map(
         Function _function
     ) const
@@ -466,8 +461,7 @@ public:
     // this maybe is empty, _function is not invoked and an empty
     // maybe of the result type is returned.
     template<typename Function>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     auto and_then(
         Function _function
     ) const
@@ -491,8 +485,7 @@ public:
     // value type) and returns its result. Useful for "try this,
     // fall back to that" chains.
     template<typename Function>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     DMaybe or_else(
         Function _function
     ) const
@@ -510,8 +503,7 @@ public:
     // returns *this; otherwise returns nothing. Combines with map
     // and and_then for conditional pipelines.
     template<typename Predicate>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     DMaybe filter(
         Predicate _predicate
     ) const
@@ -530,8 +522,7 @@ public:
     // callables must return the same type.
     template<typename OnJust,
              typename OnNothing>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     auto match(
         OnJust    _on_just,
         OnNothing _on_nothing
@@ -721,8 +712,7 @@ operator!=(
 }
 
 template<typename Type>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 bool
 operator==(
     const DMaybe<Type>&,
@@ -733,8 +723,7 @@ operator==(
 }
 
 template<typename Type>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 bool
 operator==(
     nothing_t,

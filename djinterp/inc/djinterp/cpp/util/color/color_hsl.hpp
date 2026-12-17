@@ -103,8 +103,7 @@ struct DHsl : dj_color_hsl
      * @param[in] _rhs  the right colour.
      * @return true if every channel is equal.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator==(
         const DHsl& _lhs,
@@ -126,8 +125,7 @@ struct DHsl : dj_color_hsl
      * @param[in] _rhs  the right colour.
      * @return true if any channel differs.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator!=(
         const DHsl& _lhs,

@@ -122,8 +122,7 @@ struct DRgb : dj_color_rgb
      * @param[in] _rhs  the right colour.
      * @return true if every channel is equal.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator==(
         const DRgb& _lhs,
@@ -145,8 +144,7 @@ struct DRgb : dj_color_rgb
      * @param[in] _rhs  the right colour.
      * @return true if any channel differs.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator!=(
         const DRgb& _lhs,
@@ -256,8 +254,7 @@ struct DRgba : dj_color_rgba
      * @param[in] _rhs  the right colour.
      * @return true if every channel is equal.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator==(
         const DRgba& _lhs,
@@ -280,8 +277,7 @@ struct DRgba : dj_color_rgba
      * @param[in] _rhs  the right colour.
      * @return true if any channel differs.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator!=(
         const DRgba& _lhs,
@@ -341,8 +337,7 @@ struct DRgba : dj_color_rgba
  * @param[in] _t  where between them, 0 to 1.
  * @return the colour at `_t`.
  */
-D_NODISCARD
-D_CONSTEXPR_INLINE
+D_NODISCARD D_CONSTEXPR_INLINE
 DRgb
 lerp(
     const DRgb& _a,
@@ -364,8 +359,7 @@ lerp(
  * @param[in] _t  where between them, 0 to 1.
  * @return the colour at `_t`.
  */
-D_NODISCARD
-D_CONSTEXPR_INLINE
+D_NODISCARD D_CONSTEXPR_INLINE
 DRgba
 lerp(
     const DRgba& _a,

@@ -125,8 +125,7 @@ struct DValueList
 {
     // size
     //   function: the number of elements in the list.
-    static
-    constexpr
+    static constexpr
     std::size_t size() noexcept
     {
         return sizeof...(Values);

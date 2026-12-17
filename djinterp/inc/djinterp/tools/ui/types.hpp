@@ -118,8 +118,7 @@ using DRay = ::djinterp::math::ray<T>;
  * @param[in] _v  the vector.
  * @return the point.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::array<DScalar, 3>
 to_point(
     const DVec<3, DScalar>& _v

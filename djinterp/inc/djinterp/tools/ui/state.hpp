@@ -142,8 +142,7 @@ public:
      *
      * @return how many.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     std::size_t axis_count() const = 0;
 
     /**
@@ -151,8 +150,7 @@ public:
      *
      * @return how many.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     std::size_t frame_count() const = 0;
 
     /**
@@ -161,8 +159,7 @@ public:
      * @param[in] _index  the index, from 0.
      * @return the axis.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     const DAxis& axis_at(
         std::size_t _index
     ) const = 0;
@@ -174,8 +171,7 @@ public:
      * @param[in] _frame  the frame, from 0 to `frame_count() - 1`.
      * @return the metric, or nothing where the source has none for the cell.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     maybe<DScalar> value_at(
         const DCellAddress& _cell,
         std::size_t         _frame
@@ -187,8 +183,7 @@ public:
      * @param[in] _frame  the frame, from 0.
      * @return the path.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     const DPath& current_path(
         std::size_t _frame
     ) const = 0;

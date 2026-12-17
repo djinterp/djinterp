@@ -187,8 +187,7 @@ struct DUrlPart
  * @return the C value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 dj_net_url_error
 to_c(
     DUrlError::value _error
@@ -204,8 +203,7 @@ to_c(
  * @return the C++ value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DUrlError::value
 from_c(
     dj_net_url_error _error
@@ -221,8 +219,7 @@ from_c(
  * @return the C value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 dj_net_url_host
 to_c(
     DUrlHost::value _host
@@ -238,8 +235,7 @@ to_c(
  * @return the C++ value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DUrlHost::value
 from_c(
     dj_net_url_host _host
@@ -255,8 +251,7 @@ from_c(
  * @return the C value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 dj_net_url_part
 to_c(
     DUrlPart::value _part
@@ -272,8 +267,7 @@ to_c(
  * @return the C++ value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DUrlPart::value
 from_c(
     dj_net_url_part _part
@@ -288,8 +282,7 @@ from_c(
  * @param[in] _error  the error.
  * @return the phrase; never NULL.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 const char*
 url_error_name(
     DUrlError::value _error
@@ -305,8 +298,7 @@ url_error_name(
  * @param[in] _error  the error.
  * @return the DIoError.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DIoError::value
 url_error_to_net(
     DUrlError::value _error
@@ -323,8 +315,7 @@ NS_INTERNAL
      * @param[in] _text  the string.
      * @return the view, valid while `_text` is unchanged.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     ::dj_pack_text
     url_pack(
         const std::string& _text
@@ -342,8 +333,7 @@ NS_INTERNAL
      * @param[in] _text  the C view.
      * @return the view; an empty one for an absent part.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     ::re_std::string_view
     url_view(
         ::dj_pack_text _text
@@ -364,8 +354,7 @@ NS_INTERNAL
      * @return the view into the copy at `_to`; an absent part points nowhere in
      *         either.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     ::dj_pack_text
     url_rebased(
         ::dj_pack_text _view,
@@ -987,8 +976,7 @@ public:
      * @return the url; or the error and the offset of the first character
      *         refused, with the empty reference as the url.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DUrlResult parse(
         std::string _text
     );
@@ -1246,8 +1234,7 @@ DUrlResult DUrl::normalized() const
  * @return the encoded text. Only the buffer's size can intervene, and never
  *         fatally.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 url_encode(
     const std::string& _raw,
@@ -1272,8 +1259,7 @@ url_encode(
  * @return the decoded bytes, which may hold NULs; or DUrlError::percent
  *         for a malformed escape, with no text.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DUrlTextResult
 url_decode(
     const std::string& _text
@@ -1296,8 +1282,7 @@ url_decode(
  * @param[in] _scheme  the scheme, compared without case.
  * @return the port; 0 for a scheme it does not know.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DPortType
 url_default_port(
     const std::string& _scheme
@@ -1312,8 +1297,7 @@ url_default_port(
  * @param[in] _scheme  the scheme, compared without case.
  * @return true when it does.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 url_scheme_is_tls(
     const std::string& _scheme
@@ -1332,8 +1316,7 @@ url_scheme_is_tls(
  *         no reachable host: no authority or host, an IPvFuture address, a
  *         non-ASCII name, or no port.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DIoError::value
 url_endpoint(
     const DUrl& _url,
@@ -1390,9 +1373,7 @@ struct DUrlScheme
  * @param[in] _scheme  the scheme.
  * @return the token, such as "https"; "" when it is unknown.
  */
-D_NODISCARD
-inline
-D_CONSTEXPR_CPP14
+D_NODISCARD inline D_CONSTEXPR_CPP14
 const char*
 to_string(
     DUrlScheme::value _scheme
@@ -1421,8 +1402,7 @@ to_string(
  * @param[in] _scheme  the token.
  * @return the scheme; DUrlScheme::unknown when it names none.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DUrlScheme::value
 scheme_from_string(
     const std::string& _scheme
@@ -1466,9 +1446,7 @@ scheme_from_string(
  * @param[in] _scheme  the scheme.
  * @return true for https, wss and ftps.
  */
-D_NODISCARD
-inline
-D_CONSTEXPR_CPP14
+D_NODISCARD inline D_CONSTEXPR_CPP14
 bool
 is_secure(
     DUrlScheme::value _scheme
@@ -1487,9 +1465,7 @@ is_secure(
  * @return the port; 0 for a scheme with no network port, such as file and data,
  *         and for unknown.
  */
-D_NODISCARD
-inline
-D_CONSTEXPR_CPP14
+D_NODISCARD inline D_CONSTEXPR_CPP14
 DPortType
 default_port(
     DUrlScheme::value _scheme
@@ -1521,9 +1497,7 @@ default_port(
  * @param[in] _c  the byte.
  * @return true when it is.
  */
-D_NODISCARD
-inline
-D_CONSTEXPR
+D_NODISCARD inline D_CONSTEXPR
 bool
 is_unreserved(
     char _c
@@ -1550,8 +1524,7 @@ is_unreserved(
  * @param[in] _input  the bytes.
  * @return the encoded text.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 percent_encode(
     const std::string& _input
@@ -1571,8 +1544,7 @@ percent_encode(
  *                            application/x-www-form-urlencoded has it.
  * @return the decoded bytes.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 percent_decode(
     const std::string& _input,
@@ -1640,8 +1612,7 @@ typedef std::vector<DQueryParam> DQueryList;
  * @param[in] _params  the parameters, in order.
  * @return the query string.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 encode_query(
     const DQueryList& _params
@@ -1674,8 +1645,7 @@ encode_query(
  * @param[in] _query  the query.
  * @return the pairs, in order.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DQueryList
 parse_query(
     const std::string& _query
@@ -1776,8 +1746,7 @@ NS_INTERNAL
      * @param[in] _view  the view.
      * @return the string; empty for an absent part.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::string
     url_text(
         ::dj_pack_text _view
@@ -1802,8 +1771,7 @@ NS_END  // internal
  * @return true when it split; false for a text that is not an absolute URL with
  *         "//".
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 split_url(
     const std::string& _url,

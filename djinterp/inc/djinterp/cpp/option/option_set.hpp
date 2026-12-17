@@ -531,8 +531,7 @@ public:
      *
      * @param[in] _values  the values of the set's valued options, in order.
      */
-    D_CONSTEXPR
-    explicit
+    explicit D_CONSTEXPR
     DOptionSet(
         option_field_t<Entries>... _values
     )
@@ -560,8 +559,7 @@ public:
      * @return the slot's value.
      */
     template<auto Key>
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     auto& get()
     {
         D_STATIC_ASSERT(contains<Key>(),
@@ -583,8 +581,7 @@ public:
      * @return the slot's value.
      */
     template<auto Key>
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     const auto& get() const
     {
         D_STATIC_ASSERT(contains<Key>(),

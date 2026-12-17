@@ -136,8 +136,7 @@ NS_INTERNAL
          *
          * @return Value.
          */
-        static
-        D_CONSTEXPR
+        static D_CONSTEXPR
         auto initial()
         {
             return Value;
@@ -158,8 +157,7 @@ NS_INTERNAL
          *
          * @return DUnit{}.
          */
-        static
-        D_CONSTEXPR
+        static D_CONSTEXPR
         DUnit initial()
         {
             return DUnit{};
@@ -280,8 +278,7 @@ NS_INTERNAL
          *
          * @return the set.
          */
-        static
-        D_CONSTEXPR
+        static D_CONSTEXPR
         type make()
         {
             return type(Specs::initial()...);
@@ -325,8 +322,7 @@ struct DOptionGenerator
      *
      * @return the set.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     type make()
     {
         return internal::emit_set<specs>::make();
@@ -346,8 +342,7 @@ using option_set_t = typename DOptionGenerator<Args...>::type;
  * @return the DOptionSet, its slots seeded with the stream's values.
  */
 template<auto... Args>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 make_option_set()
 {

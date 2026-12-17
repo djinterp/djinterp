@@ -533,8 +533,7 @@ public:
 
     // DNodeContainer
     //   constructor: allocator-extended default.
-    D_CONSTEXPR
-    explicit
+    explicit D_CONSTEXPR
     DNodeContainer(
         const allocator_type& _alloc
     ) noexcept(noexcept(entry_storage{}))
@@ -823,8 +822,7 @@ public:
 
     // 2.9    Comparison
     //--------------------------------------------------------------------------
-    D_CONSTEXPR
-    friend
+    friend D_CONSTEXPR
     bool operator==(
         const DNodeContainer& _a,
         const DNodeContainer& _b
@@ -834,8 +832,7 @@ public:
                  _a.m_size        == _b.m_size );
     }
 
-    D_CONSTEXPR
-    friend
+    friend D_CONSTEXPR
     bool operator!=(
         const DNodeContainer& _a,
         const DNodeContainer& _b

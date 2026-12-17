@@ -902,8 +902,7 @@ private:
      * @param[in] _s  the string.
      * @return the width.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     size_type display_width(
         const std::string& _s
     )
@@ -921,8 +920,7 @@ private:
      * @return the padded text; text already too wide comes back as it is, never
      *         cut.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     std::string pad_cell(
         const std::string& _text,
         size_type          _width,
@@ -968,8 +966,7 @@ private:
      *         non-numeric hint does; a number too large for size_type gives
      *         its maximum, as C's d_doc_parse_size does.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     size_type parse_size(
         const std::string& _s
     )

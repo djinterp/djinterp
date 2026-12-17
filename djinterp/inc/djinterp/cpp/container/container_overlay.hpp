@@ -438,8 +438,7 @@ public:
     //   forwarder: random-access element read (preserves random_access).
     template<typename Index,
              typename C = underlying_container_type>
-    D_NODISCARD
-    D_CONSTEXPR_INLINE
+    D_NODISCARD D_CONSTEXPR_INLINE
     auto operator[](
         Index _index
     ) const

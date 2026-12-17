@@ -150,8 +150,7 @@ struct dj_table_alloc
  * @param[in] _table  the table.
  * @return the table's domain.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 struct dj_table_domain
 d_table_domain_of(
     const struct dj_table* _table
@@ -177,8 +176,7 @@ d_table_domain_of(
  * @param[in] _table  the table.
  * @return the table's rank, k.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 uint32_t
 d_table_rank(
     const struct dj_table* _table
@@ -260,8 +258,7 @@ d_table_empty_of(
  * @param[in] _table  the table.
  * @return the number of atomic cells, |T|.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 size_t
 d_table_size(
     const struct dj_table* _table
@@ -282,8 +279,7 @@ d_table_size(
  * @return the number of cell bytes in use - the runtime sizeof of the table's
  *         contents, |T| * cell_size.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 size_t
 d_table_bytes(
     const struct dj_table* _table
@@ -299,8 +295,7 @@ d_table_bytes(
  * @param[in] _table  the table.
  * @return the number of cell bytes the buffer holds, in use or not.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 size_t
 d_table_capacity_bytes(
     const struct dj_table* _table
@@ -320,8 +315,7 @@ d_table_capacity_bytes(
  * @return the byte length of one leading slice - the product of every extent
  *         but the first, times the cell size.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 size_t
 d_table_row_bytes(
     const struct dj_table* _table
@@ -353,8 +347,7 @@ d_table_row_capacity(
  * @param[in] _table  the table.
  * @return nonzero if the table holds no atomic cell.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 int
 d_table_is_empty(
     const struct dj_table* _table
@@ -371,8 +364,7 @@ d_table_is_empty(
  * @param[in] _index  the multi-index.
  * @return nonzero if _index is a valid index of this table.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 int
 d_table_contains(
     const struct dj_table* _table,
@@ -392,8 +384,7 @@ d_table_contains(
  * @param[in] _column  the column.
  * @return as d_table_contains.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 int
 d_table_contains2(
     const struct dj_table* _table,
@@ -435,8 +426,7 @@ d_table_holds_invariant(
  * @return a pointer to the cell at _index - val_T applied to a valid index, in
  *         its lowered (byte) form.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 void*
 d_table_cell_at(
     struct dj_table*      _table,
@@ -460,8 +450,7 @@ d_table_cell_at(
  * @param[in]     _column  the column.
  * @return as d_table_cell_at.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 void*
 d_table_cell(
     struct dj_table* _table,
@@ -483,8 +472,7 @@ d_table_cell(
  * @param[in] _column  the column.
  * @return as d_table_cell.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 const void*
 d_table_cell_const(
     const struct dj_table* _table,
@@ -505,8 +493,7 @@ d_table_cell_const(
  * @param[in] _index  the multi-index.
  * @return as d_table_cell_at.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 const void*
 d_table_cell_at_const(
     const struct dj_table* _table,
@@ -531,8 +518,7 @@ d_table_cell_at_const(
  * @return the checked, rank-k cell pointer - NULL when the index is outside
  *         I_T.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 void*
 d_table_at_index(
     struct dj_table*      _table,
@@ -559,8 +545,7 @@ d_table_at_index(
  * @param[in]     _column  the column.
  * @return the checked rank-2 cell pointer, or NULL off the domain.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 void*
 d_table_at(
     struct dj_table* _table,
@@ -589,8 +574,7 @@ d_table_at(
  * @param[in] _column  the column.
  * @return as d_table_at.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 const void*
 d_table_at_const(
     const struct dj_table* _table,
@@ -621,8 +605,7 @@ d_table_at_const(
  * @param[in]     _leading  the leading coordinate's value: which slice.
  * @return a pointer to the first cell of the leading slice T[_leading].
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 void*
 d_table_row(
     struct dj_table* _table,
@@ -640,8 +623,7 @@ d_table_row(
  * @param[in] _leading  the leading coordinate's value: which slice.
  * @return as d_table_row.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 const void*
 d_table_row_const(
     const struct dj_table* _table,
@@ -704,8 +686,7 @@ d_table_set(
  *
  * @return the strategy.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 struct dj_table_alloc
 d_table_alloc_none(void)
 {

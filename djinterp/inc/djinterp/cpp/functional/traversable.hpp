@@ -261,8 +261,7 @@ struct traversable_traits<std::vector<Type>, void>
     // traverse
     //   F<std::vector<B>> from a std::vector<A> and f : A -> F<B>.
     template<typename Function>
-    static
-    D_CONSTEXPR_CPP14
+    static D_CONSTEXPR_CPP14
     typename monad_rebind<
         decltype(std::declval<Function&>()(std::declval<const Type&>())),
         std::vector<applicative_value_type_t<decltype(
@@ -321,8 +320,7 @@ struct traversable_traits<std::vector<Type>, void>
 // lazy sequences the elements are materialised (F<std::vector<B>>).
 template<typename Traversable,
          typename Function>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 traverse(
     Traversable&& _ta,
@@ -343,8 +341,7 @@ traverse(
 // - by traversing with the identity function. maybe<F<A>> becomes F<maybe<A>>;
 // a vector<F<A>> becomes F<vector<A>>, succeeding only if every effect does.
 template<typename Traversable>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 traverse_sequence(
     Traversable&& _ta

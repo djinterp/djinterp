@@ -261,8 +261,7 @@ D_EXTERN_C_BEGIN
  * @param[in] _capacity  the bound, in bytes.
  * @return `true` if [_offset, _offset + _size) lies inside _capacity.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 d_kv_fits(
     uint32_t _offset,
@@ -291,8 +290,7 @@ d_kv_fits(
  * @param[in] _rhs_size    the second span's size.
  * @return `true` if two spans share no byte.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 d_kv_disjoint(
     uint32_t _lhs_offset,
@@ -330,8 +328,7 @@ d_kv_disjoint(
  * @return _offset rounded up to a multiple of _align, or _offset unchanged when
  *         _align is not a power of two.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 uint32_t
 d_kv_align_up(
     uint32_t _offset,
@@ -361,8 +358,7 @@ d_kv_align_up(
  * @param[in]     _offset  the field's offset, in bytes.
  * @return the field's address, or NULL for a null base.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 void*
 d_kv_at(
     void*    _base,
@@ -386,8 +382,7 @@ d_kv_at(
  * @param[in] _offset  the field's offset, in bytes.
  * @return the field's address, or NULL for a null base.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 const void*
 d_kv_at_const(
     const void* _base,
@@ -423,8 +418,7 @@ d_kv_at_const(
  * @return the value, or 0 for a null base, a width outside 1..8, or a read past
  *         the record.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 uint64_t
 d_kv_load_unsigned(
     const void* _base,
@@ -483,8 +477,7 @@ d_kv_load_unsigned(
  * @param[in] _capacity  the record's size, in bytes.
  * @return the value, sign-extended, or 0 where d_kv_load_unsigned gives 0.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 int64_t
 d_kv_load_signed(
     const void* _base,
@@ -524,8 +517,7 @@ d_kv_load_signed(
  * @param[in] _capacity  the record's size, in bytes.
  * @return the pointer, or NULL when the record cannot hold one at _offset.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 const void*
 d_kv_load_pointer(
     const void* _base,
@@ -568,8 +560,7 @@ d_kv_load_pointer(
  * @return `true` if the value was stored; `false` when it does not fit the slot
  *         or the slot lies outside the record.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 d_kv_store_unsigned(
     void*    _base,
@@ -634,8 +625,7 @@ d_kv_store_unsigned(
  * @return `true` if the value was stored; `false` when it does not fit the slot
  *         or the slot lies outside the record.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 d_kv_store_signed(
     void*    _base,
@@ -693,8 +683,7 @@ d_kv_store_signed(
  * @return `true` if the bytes were copied; `false` when _out_size differs from
  *         the slot's width or the slot lies outside the record.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 d_kv_read(
     const void* _base,
@@ -737,8 +726,7 @@ d_kv_read(
  * @return `true` if the bytes were copied; `false` when _in_size differs from
  *         the slot's width or the slot lies outside the record.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 d_kv_write(
     void*       _base,
@@ -1073,8 +1061,7 @@ struct dj_kv_field
  * @param[in] _flags   the flags.
  * @return the descriptor.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 struct dj_kv_field
 d_kv_field_make(
     uint32_t       _offset,
@@ -1103,8 +1090,7 @@ d_kv_field_make(
  * @param[in] _field  the field's descriptor.
  * @return `true` if the descriptor has zero width.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 d_kv_field_is_empty(
     const struct dj_kv_field* _field
@@ -1125,8 +1111,7 @@ d_kv_field_is_empty(
  * @param[in]  _out_size  the bytes _out holds.
  * @return as d_kv_read.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 d_kv_field_read(
     const struct dj_kv_field* _field,

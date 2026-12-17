@@ -979,8 +979,7 @@ partition_tuples(
         static constexpr std::size_t size = sizeof...(Vs);
 
         template<std::size_t I>
-        static
-        constexpr
+        static constexpr
         auto get() noexcept
         {
             return std::get<I>(std::tuple{Vs...});

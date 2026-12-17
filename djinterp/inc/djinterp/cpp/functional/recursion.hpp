@@ -138,8 +138,7 @@ public:
 
     // In
     //   factory: the initial algebra F(μF) → μF.  Boxes one layer.
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DMu In(
         const layer_type& _layer
     )

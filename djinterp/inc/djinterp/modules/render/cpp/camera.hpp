@@ -119,8 +119,7 @@ struct viewport
      *
      * @return m_width / m_height.
      */
-    D_NODISCARD
-    constexpr
+    D_NODISCARD constexpr
     T aspect() const noexcept
     {
         return m_width / m_height;
@@ -177,8 +176,7 @@ struct camera
      *
      * @return +y.
      */
-    D_NODISCARD
-    constexpr
+    D_NODISCARD constexpr
     vec3_type world_up() const noexcept
     {
         return vec3_type(static_cast<T>(0),

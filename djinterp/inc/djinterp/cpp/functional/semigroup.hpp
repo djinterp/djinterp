@@ -168,8 +168,7 @@ static constexpr bool is_semigroup_v = is_semigroup<Type>::value;
 //
 //   Example: mappend(std::string("a"), std::string("b")) -> "ab"
 template<typename Semigroup>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 mappend(
     const Semigroup& _a,

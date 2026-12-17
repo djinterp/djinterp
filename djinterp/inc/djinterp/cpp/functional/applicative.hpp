@@ -431,8 +431,7 @@ NS_END  // internal
 //   Example: pure<maybe<int>>(5) -> just(5)
 template<typename Applicative,
          typename Value>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 pure(
     Value&& _value
@@ -451,8 +450,7 @@ pure(
 // circuits: a nothing / err on either side propagates.
 template<typename WrappedFn,
          typename FunctorA>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 ap(
     WrappedFn&& _ff,
@@ -515,8 +513,7 @@ struct is_applicable
 template<typename FunctorA,
          typename FunctorB,
          typename Function>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 lift_a2(
     FunctorA&& _fa,

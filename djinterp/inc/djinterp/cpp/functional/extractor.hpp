@@ -997,8 +997,7 @@ try_extract(
 // equivalent to then_extract(inner, outer).
 template<typename Inner,
          typename Outer>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 operator|(
     Inner&&                              _inner,
@@ -1012,8 +1011,7 @@ operator|(
 //   function: pipeline composition. Yields a DMappedHelper.
 template<typename Extractor,
          typename MapFn>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 operator|(
     Extractor&&                     _e,
@@ -1028,8 +1026,7 @@ operator|(
 // which returns maybe<T>.
 template<typename Extractor,
          typename Predicate>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 operator|(
     Extractor&&                           _e,

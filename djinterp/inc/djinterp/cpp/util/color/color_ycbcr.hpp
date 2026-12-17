@@ -103,8 +103,7 @@ struct DYcbcr : dj_color_ycbcr
      * @param[in] _rhs  the right colour.
      * @return true if every channel is equal.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator==(
         const DYcbcr& _lhs,
@@ -126,8 +125,7 @@ struct DYcbcr : dj_color_ycbcr
      * @param[in] _rhs  the right colour.
      * @return true if any channel differs.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator!=(
         const DYcbcr& _lhs,

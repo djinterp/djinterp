@@ -161,8 +161,7 @@ struct DLayoutAtom
      * @param[in] _key  the key.
      * @return the atom.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DLayoutAtom body_ref(
         std::string _key
     )
@@ -181,8 +180,7 @@ struct DLayoutAtom
      * @param[in] _key  the key.
      * @return the atom.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DLayoutAtom meta_ref(
         std::string _key
     )
@@ -200,8 +198,7 @@ struct DLayoutAtom
      * @param[in] _value  the text.
      * @return the atom.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DLayoutAtom literal(
         std::string _value
     )

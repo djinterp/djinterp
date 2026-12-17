@@ -177,8 +177,7 @@ NS_INTERNAL
      * @param[in] _banded  whether the heading is banded.
      * @return the hints; none for a heading not banded, or with no ground.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DDocAttributes
     band_attrs_helper(
         const std::string& _fill,

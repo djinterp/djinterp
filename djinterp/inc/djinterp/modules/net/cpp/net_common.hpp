@@ -234,8 +234,7 @@ struct DIoError
  * @param[in] _error  the error.
  * @return the phrase d_net_error_string gives; never NULL.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 const char*
 to_string(
     DIoError::value _error
@@ -341,8 +340,7 @@ struct DProtocol
  * @return the C value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 dj_net_error
 to_c(
     DIoError::value _error
@@ -358,8 +356,7 @@ to_c(
  * @return the C++ value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DIoError::value
 from_c(
     dj_net_error _error
@@ -375,8 +372,7 @@ from_c(
  * @return the C value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 dj_net_shutdown
 to_c(
     DShutdownMode::value _mode
@@ -392,8 +388,7 @@ to_c(
  * @return the C++ value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DShutdownMode::value
 from_c(
     dj_net_shutdown _mode
@@ -409,8 +404,7 @@ from_c(
  * @return the C value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 dj_net_protocol
 to_c(
     DProtocol::value _protocol
@@ -426,8 +420,7 @@ to_c(
  * @return the C++ value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DProtocol::value
 from_c(
     dj_net_protocol _protocol
@@ -442,8 +435,7 @@ from_c(
  * @param[in] _result  the result.
  * @return the record, field for field.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 dj_net_io_result
 to_c(
     const DIoResult& _result
@@ -459,8 +451,7 @@ to_c(
  * @param[in] _result  the record.
  * @return the result, field for field.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DIoResult
 from_c(
     const dj_net_io_result& _result
@@ -521,8 +512,7 @@ struct DEndpoint
      * @param[in] _path  the socket's path.
      * @return the endpoint, its port 0.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DEndpoint local(
         const std::string& _path
     )
@@ -617,8 +607,7 @@ struct DEndpoint
      *                     no text form - use local().
      * @return true if the text parsed.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     bool parse(
         const std::string& _text,
         DEndpoint&         _out,
@@ -664,8 +653,7 @@ struct DEndpoint
  * @param[in] _endpoint  the C endpoint.
  * @return the endpoint.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DEndpoint
 from_c(
     const dj_net_endpoint& _endpoint
@@ -687,8 +675,7 @@ from_c(
  * @return DIoError::none; DIoError::address_invalid for a host longer than
  *         D_NET_HOST_MAX or holding a NUL.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DIoError::value
 to_c(
     const DEndpoint& _endpoint,
@@ -739,8 +726,7 @@ public:
      * @return the bytes read and any error; a count of 0 with DIoError::none
      *         is the end of the stream.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     DIoResult read(
         void*       _buffer,
         std::size_t _size
@@ -755,8 +741,7 @@ public:
      * @param[in] _size  how many.
      * @return the bytes written and any error.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     DIoResult write(
         const void* _data,
         std::size_t _size
@@ -767,8 +752,7 @@ public:
      *
      * @return true while it is.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     bool is_open() const = 0;
 
     /**
@@ -787,8 +771,7 @@ public:
      * @param[in] _mode  the direction or directions.
      * @return DIoError::none, or the backend's error.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     DIoError::value shutdown(
         DShutdownMode::value _mode
     )
@@ -804,8 +787,7 @@ public:
      * @return the address; the default, for a backend that cannot tell, is an
      *         empty endpoint.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     DEndpoint remote_endpoint() const
     {
         return DEndpoint();
@@ -817,8 +799,7 @@ public:
      * @return the address; the default, for a backend that cannot tell, is an
      *         empty endpoint.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     DEndpoint local_endpoint() const
     {
         return DEndpoint();

@@ -231,8 +231,7 @@ NS_INTERNAL
      * @param[in] _c  the byte.
      * @return true if it is.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     bool
     is_blank_byte(
         unsigned char _c
@@ -253,8 +252,7 @@ NS_INTERNAL
      * @param[in] _c  the byte.
      * @return true if it may.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     bool
     is_name_start(
         unsigned char _c
@@ -275,8 +273,7 @@ NS_INTERNAL
      * @param[in] _c  the byte.
      * @return true if it may.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     bool
     is_name_byte(
         unsigned char _c
@@ -294,8 +291,7 @@ NS_INTERNAL
      * @param[in] _offset  the offset, within the text.
      * @return the byte.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     unsigned char
     byte_at(
         const parse::DParseState<char>& _state,
@@ -423,8 +419,7 @@ NS_INTERNAL
      * @param[in] _k      how many places ahead: 0 for the next token.
      * @return the token.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DLayoutToken
     peek_token(
         const parse::DParseState<char>& _state,
@@ -450,8 +445,7 @@ NS_INTERNAL
      * @param[in] _token  the token.
      * @return the bytes, quotes and all.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::string
     token_text(
         const parse::DParseState<char>& _state,
@@ -470,8 +464,7 @@ NS_INTERNAL
      * @param[in] _token  the token, a closed string.
      * @return the text.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::string
     string_text(
         const parse::DParseState<char>& _state,
@@ -504,8 +497,7 @@ NS_INTERNAL
      * @param[in] _arg   the argument.
      * @return the atom.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DLayoutAtom
     make_leaf_atom(
         DLayoutAtom::kind_t _kind,

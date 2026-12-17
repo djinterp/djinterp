@@ -65,8 +65,7 @@ struct DFlat
     // name
     //   function: the kind's stable spelling (a function, not a data member, so
     // taking the name never requires an out-of-line definition).
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     const char* name() D_NOEXCEPT
     {
         return "flat";

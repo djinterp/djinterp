@@ -496,8 +496,7 @@ NS_END  // internal
  */
 template<typename... Args,
          typename    Probe>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 bool
 is_valid(
     Probe&& _probe
@@ -984,8 +983,7 @@ struct DCvrefReport
  */
 template<template<typename...> typename Trait,
          typename                       Type>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 DCvrefReport
 trait_across_cvref()
 {

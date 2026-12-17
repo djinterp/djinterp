@@ -49,7 +49,7 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -413,8 +413,7 @@ struct traversable_traits<testing::DTmaybe<_Type>, void>
     using value_type     = _Type;
 
     template<typename _Function>
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     typename monad_rebind<
         decltype(std::declval<_Function&>()(std::declval<const _Type&>())),
         testing::DTmaybe<applicative_value_type_t<decltype(

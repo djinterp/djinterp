@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/cpp/text/text_pattern.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -868,8 +868,7 @@ private:
  * @param[in] _right  the second.
  * @return the pattern.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTextPattern
 concat(
     const DTextPattern& _left,
@@ -893,8 +892,7 @@ concat(
  * @param[in] _literal  the pattern's text.
  * @return the pattern.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTextPattern
 make_pattern(
     const std::string& _literal
@@ -909,8 +907,7 @@ make_pattern(
  * @param[in] _literal  the pattern's text.
  * @return the pattern.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTextPattern
 make_curly_pattern(
     const std::string& _literal
@@ -927,8 +924,7 @@ make_curly_pattern(
  * @param[in] _literal  the pattern's text.
  * @return the pattern.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTextPattern
 make_dollar_pattern(
     const std::string& _literal
@@ -946,8 +942,7 @@ make_dollar_pattern(
  * @param[in] _literal  the pattern's text.
  * @return the pattern.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTextPattern
 make_mustache_pattern(
     const std::string& _literal

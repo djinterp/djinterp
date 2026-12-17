@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -537,8 +537,7 @@ struct DPdfOptions
  * @param[in] _opts  the options.
  * @return the template.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 DPdfTemplate
 make_template(
     const DPdfOptions& _opts

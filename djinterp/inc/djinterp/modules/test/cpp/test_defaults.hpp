@@ -1964,8 +1964,7 @@ NS_INTERNAL
      *
      * It never returns: it leaves by _exit, without the parent's destructors.
      */
-    [[noreturn]]
-    inline
+    [[noreturn]] inline
     void
     test_child_run(
         DTestFnPtr _fn,

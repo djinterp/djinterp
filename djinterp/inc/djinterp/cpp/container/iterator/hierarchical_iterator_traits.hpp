@@ -475,8 +475,7 @@ enum class DTraversalCapability : re_std::uint8_t
     leaf_only   = 0x10
 };
 
-inline
-constexpr
+inline constexpr
 DTraversalCapability
 operator|(
     DTraversalCapability _a,

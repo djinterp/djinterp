@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_static.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -108,8 +108,7 @@ class DStaticExpr
 public:
     // self
     //   the most-derived node, for generic code operating through the base.
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     const Derived& self() const
     {
         return static_cast<const Derived&>(*this);
@@ -185,8 +184,7 @@ public:
     static D_CONSTEXPR std::size_t node_size  = 1;
     static D_CONSTEXPR std::size_t node_depth = 1;
 
-    D_CONSTEXPR
-    explicit
+    explicit D_CONSTEXPR
     DStaticLeaf(
         const Atom& _atom
     )
@@ -195,8 +193,7 @@ public:
 
     // atom
     //   the value carried at this leaf.
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     const Atom& atom() const { return m_atom; }
 
 private:
@@ -225,8 +222,7 @@ public:
     static D_CONSTEXPR std::size_t node_depth =
         1 + internal::static_max_depths<Operands...>::value;
 
-    D_CONSTEXPR_CPP14
-    explicit
+    explicit D_CONSTEXPR_CPP14
     DStaticApply(
         const Operands&... _operands
     )
@@ -236,14 +232,12 @@ public:
     // op_id
     //   the operator's runtime id (the tag's value) - the bridge to the
     // dynamic term.
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     op_id_type op_id() const { return OpTag::value; }
 
     // operands
     //   the tuple of operand nodes.
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     const operands_type& operands() const { return m_operands; }
 
 private:
@@ -294,22 +288,19 @@ make_static_apply
 // static_arity
 //   function: the number of immediate operands of a node (0 for a leaf).
 template<typename Node>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 std::size_t static_arity(const Node&) { return Node::arity; }
 
 // static_size
 //   function: the total node count of a term.
 template<typename Node>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 std::size_t static_size(const Node&) { return Node::node_size; }
 
 // static_depth
 //   function: the height of a term.
 template<typename Node>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 std::size_t static_depth(const Node&) { return Node::node_depth; }
 
 ///////////////////////////////////////////////////////////////////////////////

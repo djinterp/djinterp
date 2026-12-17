@@ -232,8 +232,7 @@ using comonad_value_type_t = typename comonad_value_type<Comonad>::type;
 //   function: reads the focus value out of a comonad, W<A> -> A. The dual of
 // the monad's unit.
 template<typename Comonad>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 extract(
     Comonad&& _w
@@ -251,8 +250,7 @@ extract(
 // every sub-context, producing W<B>. The dual of the monad's bind.
 template<typename Comonad,
          typename Function>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 extend(
     Comonad&& _w,
@@ -272,8 +270,7 @@ extend(
 //   function: nests a comonad one level, W<A> -> W<W<A>> - extend with the
 // identity. The dual of the monad's join.
 template<typename Comonad>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 duplicate(
     Comonad&& _w
@@ -313,8 +310,7 @@ struct comonad_traits<std::pair<Env, Focus>, void>
     }
 
     template<typename Function>
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     std::pair<Env,
               typename std::decay<decltype(std::declval<Function&>()(
                   std::declval<const std::pair<Env, Focus>&>()))>::type> extend(
@@ -344,8 +340,7 @@ struct comonad_traits<DKvPair<Key, Value>, void>
     }
 
     template<typename Function>
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DKvPair<Key,
             typename std::decay<decltype(std::declval<Function&>()(
                 std::declval<const DKvPair<Key, Value>&>()))>::type> extend(

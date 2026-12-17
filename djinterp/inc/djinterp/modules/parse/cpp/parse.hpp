@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parse.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.11
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -402,8 +402,7 @@ public:
 
     // make_ok
     //   factory: creates a successful parse_result.
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DParseResult make_ok(
         const ValueType& _value
     )
@@ -413,8 +412,7 @@ public:
 
     // make_error
     //   factory: creates a failed parse_result from raw fields.
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DParseResult make_error(
         DParseStatus       _status,
         std::size_t        _offset,
@@ -424,8 +422,7 @@ public:
         return DParseResult(DParseError(_status, _offset, _message));
     }
 
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DParseResult make_error(
         DParseStatus _status,
         std::size_t  _offset,

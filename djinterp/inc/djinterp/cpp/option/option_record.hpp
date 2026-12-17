@@ -386,8 +386,7 @@ private:
  * @param[in] _over  the record laid over it; its entries win.
  * @return the cascaded record.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DOptionRecord
 overlay(
     const DOptionRecord& _base,

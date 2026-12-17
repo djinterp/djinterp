@@ -523,8 +523,7 @@ private:
      * @param[in] _text  the text.
      * @return the escaped text.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     std::string escape_inline(
         const std::string& _text
     )
@@ -564,8 +563,7 @@ private:
      * @param[in] _text  the text.
      * @return the escaped text.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     std::string escape_cell(
         const std::string& _text
     )
@@ -611,8 +609,7 @@ private:
      * @param[in] _attrs  the hints.
      * @return the Markdown.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     std::string emphasised(
         const std::string&    _text,
         const DDocAttributes& _attrs
@@ -630,8 +627,7 @@ private:
      * @param[in] _attrs  the hints.
      * @return the Markdown.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     std::string emphasised_cell(
         const std::string&    _text,
         const DDocAttributes& _attrs
@@ -649,8 +645,7 @@ private:
      * @param[in] _attrs    the hints.
      * @return the wrapped text.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     std::string wrap_emphasis(
         const std::string&    _escaped,
         const DDocAttributes& _attrs
@@ -693,8 +688,7 @@ private:
      * @param[in] _align  the alignment.
      * @return ":---" for left, ":---:" for centre, "---:" for right.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     const char* delimiter_for(
         DTextAlignment _align
     ) D_NOEXCEPT

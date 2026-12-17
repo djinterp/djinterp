@@ -309,8 +309,7 @@ struct dj_lookup_result
  * @param[in] _flags       the D_LOOKUP_FLAG_ flags.
  * @return the view; empty when the stride is wider than UINT32_MAX.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 struct dj_lookup_view
 d_lookup_view_make(
     const void* _records,
@@ -355,8 +354,7 @@ d_lookup_view_make(
  * @param[in] _view  the lookup view.
  * @return `true` if a view can be searched at all.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 d_lookup_view_is_empty(
     const struct dj_lookup_view* _view
@@ -378,8 +376,7 @@ d_lookup_view_is_empty(
  * @param[in] _view  the lookup view.
  * @return `true` if the view claims ascending key order.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 d_lookup_view_is_sorted(
     const struct dj_lookup_view* _view
@@ -397,8 +394,7 @@ d_lookup_view_is_sorted(
  * @param[in] _index  the record's index.
  * @return the record, or NULL past the end.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 const void*
 d_lookup_at(
     const struct dj_lookup_view* _view,
@@ -436,8 +432,7 @@ d_lookup_at(
  * @param[in] _rhs  the second key.
  * @return -1, 0 or 1 as _lhs is less than, equal to or greater than _rhs.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 int
 d_lookup_compare_unsigned(
     uint64_t _lhs,
@@ -467,8 +462,7 @@ d_lookup_compare_unsigned(
  * @param[in] _rhs  the second key.
  * @return -1, 0 or 1 as _lhs is less than, equal to or greater than _rhs.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 int
 d_lookup_compare_signed(
     int64_t _lhs,
@@ -505,8 +499,7 @@ d_lookup_compare_signed(
  * @param[in] _character  the character.
  * @return the lower-case letter, or the byte unchanged.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 unsigned char
 d_lookup_fold_ascii(
     unsigned char _character
@@ -535,8 +528,7 @@ d_lookup_fold_ascii(
  * @param[in] _fold_case  whether to compare without regard to case.
  * @return -1, 0 or 1 as _lhs sorts before, with or after _rhs.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 int
 d_lookup_compare_string(
     const char* _lhs,
@@ -596,8 +588,7 @@ d_lookup_compare_string(
  * @param[in] _size  the keys' width, in bytes.
  * @return -1, 0 or 1: memcmp's sign, normalised.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 int
 d_lookup_compare_bytes(
     const void* _lhs,
@@ -653,8 +644,7 @@ d_lookup_compare_bytes(
  * @param[in] _index  the record's index.
  * @return the key, or 0 for an absent record.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 uint64_t
 d_lookup_key_unsigned(
     const struct dj_lookup_view* _view,
@@ -684,8 +674,7 @@ d_lookup_key_unsigned(
  * @param[in] _index  the record's index.
  * @return the key, or 0 for an absent record.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 int64_t
 d_lookup_key_signed(
     const struct dj_lookup_view* _view,
@@ -719,8 +708,7 @@ d_lookup_key_signed(
  * @param[in] _index  the record's index.
  * @return the key, or NULL for an absent record.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 const char*
 d_lookup_key_string(
     const struct dj_lookup_view* _view,
@@ -757,8 +745,7 @@ d_lookup_key_string(
  * @param[in] _index  the record's index.
  * @return the key's address, or NULL for an absent record.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 const void*
 d_lookup_key_bytes(
     const struct dj_lookup_view* _view,
@@ -965,8 +952,7 @@ D_INTERNAL_LOOKUP_DEFINE_FIND(
  * @param[in] _key   the key, widened to 64 bits.
  * @return the result: found or not, and the index.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 struct dj_lookup_result
 d_lookup_find_field(
     const struct dj_lookup_view* _view,
@@ -1002,8 +988,7 @@ d_lookup_find_field(
  * @return `true` if the key is present, for a caller that wants the verdict and
  *         not the record.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 d_lookup_contains(
     const struct dj_lookup_view* _view,

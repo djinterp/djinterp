@@ -259,8 +259,7 @@ static constexpr bool is_profunctor_v = is_profunctor<Type>::value;
 template<typename Profunctor,
          typename Pre,
          typename Post>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 dimap(
     Profunctor&& _p,
@@ -284,8 +283,7 @@ dimap(
 // dimap with identity on the right (the contravariant map).
 template<typename Profunctor,
          typename Pre>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 lmap(
     Profunctor&& _p,
@@ -307,8 +305,7 @@ lmap(
 // dimap with identity on the left (the covariant map; the profunctor's fmap).
 template<typename Profunctor,
          typename Post>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 rmap(
     Profunctor&& _p,

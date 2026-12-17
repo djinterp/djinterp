@@ -86,8 +86,7 @@ public:
      *
      * @return the mode.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     DLensMode mode() const = 0;
 
     /**
@@ -98,8 +97,7 @@ public:
      * @param[in] _frame   the frame, from 0.
      * @return the scene, or the reason it could not be built.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     result<DScene, DLensError> build(
         const DStateSource& _state,
         const DConfig&      _config,

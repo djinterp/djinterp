@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/container/table/table_carrier.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.02
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/table/table_carrier.h"  // corresponding header
 // std
@@ -1041,8 +1041,7 @@ _capacity_bytes bytes; the table starts with the domain _extents. No allocation,
 no ownership: the constructor a static buffer, a stack array, or a C++
 container's own storage uses.
 */
-D_NODISCARD
-D_INLINE_DEF
+D_NODISCARD D_INLINE_DEF
 struct dj_table
 d_table_over(
     void*         _cells,
@@ -1081,8 +1080,7 @@ d_table_over2
   the rank-2 d_table_over, taking a row capacity as the trio (rows, cols,
 row_capacity) the row-and-column table is usually built with.
 */
-D_NODISCARD
-D_INLINE_DEF
+D_NODISCARD D_INLINE_DEF
 struct dj_table
 d_table_over2(
     void*  _cells,
@@ -1110,8 +1108,7 @@ d_table_empty_of
 be appended to it once an allocator is supplied, because the width is remembered
 rather than inferred from the (absent) cells.
 */
-D_NODISCARD
-D_INLINE_DEF
+D_NODISCARD D_INLINE_DEF
 struct dj_table
 d_table_empty_of(
     size_t _cols,
@@ -1261,8 +1258,7 @@ d_table_set(
 d_table_alloc_can_grow
   whether a strategy can supply more memory.
 */
-D_NODISCARD
-D_INLINE_DEF
+D_NODISCARD D_INLINE_DEF
 int
 d_table_alloc_can_grow(
     const struct dj_table_alloc* _alloc

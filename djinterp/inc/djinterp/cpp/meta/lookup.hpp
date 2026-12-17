@@ -236,8 +236,7 @@ struct DLookupResult
 
     // operator bool
     //   function: the verdict, so a result may be tested directly.
-    D_CONSTEXPR
-    explicit
+    explicit D_CONSTEXPR
     operator bool() const D_NOEXCEPT
     {
         return m_found;

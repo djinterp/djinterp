@@ -428,8 +428,7 @@ public:
     // the result; if err, propagates the error unchanged into the
     // new result type.
     template<typename Function>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     auto map(
         Function _function
     ) const
@@ -459,8 +458,7 @@ public:
     // case is propagated unchanged. Useful for converting between
     // error type hierarchies.
     template<typename Function>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     auto map_err(
         Function _function
     ) const
@@ -490,8 +488,7 @@ public:
     // return a result whose error type matches this one; on err,
     // _function is not invoked and the error propagates.
     template<typename Function>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     auto and_then(
         Function _function
     ) const
@@ -517,8 +514,7 @@ public:
     // recovery function may return a result of the same shape
     // (offering an alternative ok value, or a different err).
     template<typename Function>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     auto or_else(
         Function _function
     ) const
@@ -544,8 +540,7 @@ public:
     // callables must return the same type.
     template<typename OnOk,
              typename OnErr>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     auto match(
         OnOk  _on_ok,
         OnErr _on_err

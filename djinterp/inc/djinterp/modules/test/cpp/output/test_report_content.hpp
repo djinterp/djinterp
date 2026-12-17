@@ -111,8 +111,7 @@ NS_TEST
  *
  * @return "run.summary".
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 content_key_run_summary()
 {
@@ -127,8 +126,7 @@ content_key_run_summary()
  * @param[in] _m  the module's place.
  * @return "module.<m>.summary".
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 content_key_module_summary(
     std::size_t _m
@@ -147,8 +145,7 @@ content_key_module_summary(
  * @param[in] _u  the unit's place in it.
  * @return "unit.<m>.<u>".
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 content_key_unit(
     std::size_t _m,
@@ -171,8 +168,7 @@ content_key_unit(
  * @return "PASS", "FAIL", "SKIP", "....." for pending, or "ERROR"; "?" for
  *         none of them.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 const char*
 status_text(
     DTestStatus _status
@@ -217,8 +213,7 @@ status_text(
  * @param[in] _status  the status.
  * @return "verdict.pass" and the rest; "" for none of them.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 const char*
 status_style(
     DTestStatus _status
@@ -264,8 +259,7 @@ status_style(
  * @param[in] _total   how many in all.
  * @return the figure.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 tally_text(
     std::size_t _passed,
@@ -480,8 +474,7 @@ emit_run_summary(
  * @param[in] _key     the key.
  * @return `true` when it binds it.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 report_binds_content(
     const DTestReport& _report,
@@ -532,8 +525,7 @@ report_binds_content(
  * interpreter, kept a plain function, not a closure, so it can be called, and
  * tested, without the interpreter.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 resolve_report_content(
     const DTestReport& _report,

@@ -100,8 +100,7 @@ struct DSpecNode
      * @param[in] _children  its children.
      * @return the spec.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DSpecNode branch(
         const OpId&            _op,
         DDocAttributes         _bag,
@@ -124,8 +123,7 @@ struct DSpecNode
      * @param[in] _bag   its hints.
      * @return the spec.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DSpecNode leaf(
         const Atom&    _atom,
         DDocAttributes _bag = DDocAttributes()

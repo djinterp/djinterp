@@ -301,8 +301,7 @@ public:
     // `DTable<int>::from_rows({ {1, 2, 3}, {4, 5, 6} })`: the table, or
     // D_TABLE_STATUS_SHAPE when a row's width differs from the first's. No
     // rows make a 0 x 0 table. It is the one way to build a table from rows.
-    D_NODISCARD
-    static
+    D_NODISCARD static
     table_result from_rows(
         std::initializer_list<std::initializer_list<Type>> _rows
     )
@@ -335,8 +334,7 @@ public:
     // table, or D_TABLE_STATUS_OVERFLOW when _rows * _cols does not fit
     // std::size_t, or D_TABLE_STATUS_SHAPE when the buffer does not hold
     // exactly that many cells.
-    D_NODISCARD
-    static
+    D_NODISCARD static
     table_result from_flat(
         storage_type _flat,
         size_type    _rows,

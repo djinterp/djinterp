@@ -263,8 +263,7 @@ NS_INTERNAL
  * @return the dialect.
  */
 template<typename Renderer>
-D_NODISCARD
-inline
+D_NODISCARD inline
 DDocumentDialect
 bind_dialect_helper(
     DDocumentFormat _format
@@ -296,8 +295,7 @@ NS_END  // internal
  * @param[in] _format  the format.
  * @return the dialect; check valid() before using it.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DDocumentDialect
 make_document_dialect(
     DDocumentFormat _format
@@ -368,8 +366,7 @@ make_document_dialect(
  *         not branch gets nothing rather than undefined behaviour.
  */
 template<typename Template>
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 render_to_string(
     DDocumentFormat       _format,

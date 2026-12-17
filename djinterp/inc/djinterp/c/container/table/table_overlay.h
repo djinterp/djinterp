@@ -165,8 +165,7 @@ struct dj_table_overlay
  *
  * @return the overlay.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 struct dj_table_overlay
 d_table_overlay_none(void)
 {

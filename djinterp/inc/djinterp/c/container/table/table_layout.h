@@ -177,8 +177,7 @@ d_table_region_singleton(
  * @param[in] _r       the coordinate.
  * @return the region's origin along coordinate _r.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 size_t
 d_table_region_origin(
     struct dj_table_region _region,
@@ -196,8 +195,7 @@ d_table_region_origin(
  * @param[in] _r       the coordinate.
  * @return the region's span along _r.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 size_t
 d_table_region_span(
     struct dj_table_region _region,
@@ -215,8 +213,7 @@ d_table_region_span(
  * @param[in] _region  the region.
  * @return the number of atomic positions the region holds.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 size_t
 d_table_region_extent(
     struct dj_table_region _region
@@ -267,8 +264,7 @@ d_table_region_is_merged_along(
  * @param[in] _index   the multi-index.
  * @return nonzero if the region covers the atomic position _index.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 int
 d_table_region_contains(
     struct dj_table_region _region,
@@ -304,8 +300,7 @@ d_table_region_contains(
  * @param[in] _region  the region.
  * @return the region's anchor, its origin.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 struct dj_table_index
 d_table_region_anchor(
     struct dj_table_region _region
@@ -365,8 +360,7 @@ d_table_regions_overlap(
  *
  * @return the cover.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 struct dj_table_layout
 d_table_layout_none(void)
 {
@@ -417,8 +411,7 @@ d_table_layout_wears_no_merges(
  * @return the layout cell owning the position: a declared merge that covers it,
  *         or the singleton there.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 struct dj_table_region
 d_table_layout_owner(
     const struct dj_table_layout* _layout,
@@ -447,8 +440,7 @@ d_table_layout_owner(
  * @param[in] _index   the multi-index.
  * @return the region of the position's owner.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 struct dj_table_region
 d_table_layout_span(
     const struct dj_table_layout* _layout,
@@ -471,8 +463,7 @@ d_table_layout_span(
  * @return the position the index reads as: its owner's anchor, or the index
  *         itself off the merges.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 struct dj_table_index
 d_table_layout_anchor_of(
     const struct dj_table_layout* _layout,
@@ -514,8 +505,7 @@ d_table_layout_is_anchor(
  * @param[in] _index   the multi-index.
  * @return the value's address, or NULL when the index is outside I_T.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 const void*
 d_table_resolve_index(
     const struct dj_table*        _table,
@@ -557,8 +547,7 @@ d_table_resolve_index(
  * @param[in] _col     the column.
  * @return as d_table_resolve_index.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 const void*
 d_table_resolve(
     const struct dj_table*        _table,
@@ -592,8 +581,7 @@ d_table_resolve(
  * @param[in] _col     the column.
  * @return as d_table_region_contains.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 int
 d_table_region_contains2(
     struct dj_table_region _region,
@@ -615,8 +603,7 @@ d_table_region_contains2(
  * @param[in] _col     the column.
  * @return as d_table_layout_owner.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 struct dj_table_region
 d_table_layout_owner2(
     const struct dj_table_layout* _layout,
@@ -638,8 +625,7 @@ d_table_layout_owner2(
  * @param[in] _col     the column.
  * @return as d_table_layout_anchor_of.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 struct dj_table_index
 d_table_layout_anchor_of2(
     const struct dj_table_layout* _layout,
@@ -661,8 +647,7 @@ d_table_layout_anchor_of2(
  * @param[in] _col     the column.
  * @return as d_table_layout_is_anchor.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 int
 d_table_layout_is_anchor2(
     const struct dj_table_layout* _layout,

@@ -174,8 +174,7 @@ apply_report_pdf_palette(
  * Its signature is that of the header it replaced, so the runner's calls are
  * unchanged.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 render_report_pdf_bytes_table(
     const DTestReport&            _report,
@@ -207,8 +206,7 @@ render_report_pdf_bytes_table(
  * @param[in] _report  the report.
  * @return the PDF's bytes.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 render_report_pdf_bytes(
     const DTestReport& _report

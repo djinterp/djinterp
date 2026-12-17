@@ -3555,8 +3555,7 @@ struct functor_traits<
     // view is iterated or forced by a terminal.
     template<typename ViewArg,
              typename Function>
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DTransformView<typename std::decay<ViewArg>::type,
                    typename std::decay<Function>::type> map(
         ViewArg&&  _view,

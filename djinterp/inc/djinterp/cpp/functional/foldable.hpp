@@ -263,8 +263,7 @@ struct foldable_traits<std::vector<Type>, void>
 template<typename Foldable,
          typename Acc,
          typename Function>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 fold_left(
     Foldable&& _fa,

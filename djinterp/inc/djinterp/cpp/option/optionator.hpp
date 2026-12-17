@@ -241,8 +241,7 @@ NS_INTERNAL
          *
          * @param[in] _args  the stage's arguments, moved in.
          */
-        explicit
-        D_CONSTEXPR
+        explicit D_CONSTEXPR
         DPendingStage(
             Args... _args
         )
@@ -297,8 +296,7 @@ NS_END  // internal
  */
 template<typename    Tag,
          typename... Args>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 internal::DPendingStage<Tag, typename std::decay<Args>::type...>
 stage(
     Args&&... _args
@@ -396,8 +394,7 @@ NS_INTERNAL
          *
          * @param[in] _args  the terminal's arguments, moved in.
          */
-        explicit
-        D_CONSTEXPR
+        explicit D_CONSTEXPR
         DPendingTerminal(
             Args... _args
         )
@@ -467,8 +464,7 @@ into(
  * @return the terminal descriptor.
  */
 template<typename Out>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 internal::collect_terminal<Out>
 collect()
 {
@@ -490,8 +486,7 @@ collect()
  */
 template<typename    Tag,
          typename... Args>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 internal::DPendingTerminal<Tag, typename std::decay<Args>::type...>
 terminal(
     Args&&... _args
@@ -698,8 +693,7 @@ NS_INTERNAL
          * @return the extended chain, a new DOptionChain type.
          */
         template<typename Stage>
-        D_NODISCARD
-        D_CONSTEXPR
+        D_NODISCARD D_CONSTEXPR
         auto through(
             Stage _stage
         ) const

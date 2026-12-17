@@ -256,8 +256,7 @@ D_CONSTEXPR_INLINE_VAR const char* markup_attr_height = "markup_height";
  *
  * @return the profile, as the default constructor makes it.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DMarkupProfile
 xml_markup_profile()
 {
@@ -272,8 +271,7 @@ xml_markup_profile()
  *
  * @return the profile.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DMarkupProfile
 html_markup_profile()
 {
@@ -326,8 +324,7 @@ struct DMarkupProfileFor
      *
      * @return the XML profile.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DMarkupProfile get()
     {
         return xml_markup_profile();
@@ -344,8 +341,7 @@ struct DMarkupProfileFor<DHtmlEscapePolicy>
      *
      * @return the HTML profile.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DMarkupProfile get()
     {
         return html_markup_profile();
@@ -1494,8 +1490,7 @@ private:
      *
      * @return 14.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     size_type vocabulary_size() D_NOEXCEPT
     {
         return size_type(14);
@@ -1508,8 +1503,7 @@ private:
      * @param[in] _index  the key's index, below vocabulary_size().
      * @return the key, or "" past the last.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     const char* vocabulary_key(
         size_type _index
     ) D_NOEXCEPT
@@ -1786,8 +1780,7 @@ private:
      * @param[in] _value  the number.
      * @return the token.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     std::string trimmed_number(
         double _value
     )

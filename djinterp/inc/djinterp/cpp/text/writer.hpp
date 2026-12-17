@@ -497,8 +497,7 @@ make_printer(
  *
  * @return the printer.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DPrinter<internal::DIdentityFn>
 id_printer()
 {

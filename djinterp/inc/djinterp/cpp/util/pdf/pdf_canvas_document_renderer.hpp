@@ -71,7 +71,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_canvas_document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -787,8 +787,7 @@ private:
      * @param[in] _base   the face to start from.
      * @return the face.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DPdfBaseFont resolve_family(
         const DDocAttributes& _attrs,
         DPdfBaseFont          _base
@@ -894,8 +893,7 @@ private:
      * @param[in] _f  the face.
      * @return true if it is.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     bool is_courier(
         DPdfBaseFont _f
     ) D_NOEXCEPT
@@ -912,8 +910,7 @@ private:
      * @param[in] _f  the face.
      * @return true if it is.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     bool is_times(
         DPdfBaseFont _f
     ) D_NOEXCEPT
@@ -973,8 +970,7 @@ private:
      * @param[in] _lo  the low digit.
      * @return the byte, 0 to 255, or -1 if either is not a hexadecimal digit.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     int hex_byte(
         char _hi,
         char _lo
@@ -998,8 +994,7 @@ private:
      * @param[in] _c  the digit.
      * @return its value, 0 to 15, or -1 if it is not one.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     int hex_digit(
         char _c
     ) D_NOEXCEPT

@@ -131,8 +131,7 @@ private:
     //   +1: greater
     _value_type m_value;
 
-    RE_STD_CONSTEXPR
-    explicit
+    explicit RE_STD_CONSTEXPR
     strong_ordering(
         _value_type _v
     ) RE_STD_NOEXCEPT

@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/container/table/table_overlay.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/table/table_overlay.h"  // corresponding header
 
@@ -443,8 +443,7 @@ d_table_overlay_stronger_than(
 d_table_overlay_wears
   whether the bundle declares a given restriction.
 */
-D_NODISCARD
-D_INLINE_DEF
+D_NODISCARD D_INLINE_DEF
 int
 d_table_overlay_wears(
     const struct dj_table_overlay* _overlay,
@@ -459,8 +458,7 @@ d_table_overlay_capacity_of
   kappa, or the largest representable extent when the bundle declares no
 capacity - an undeclared ceiling does not bind.
 */
-D_NODISCARD
-D_INLINE_DEF
+D_NODISCARD D_INLINE_DEF
 size_t
 d_table_overlay_capacity_of(
     const struct dj_table_overlay* _overlay
@@ -481,8 +479,7 @@ d_table_overlay_in_domain
 the restriction is absent, and also when the bundle carries no comparator, since
 an unreadable restriction is not a failed one.
 */
-D_NODISCARD
-D_INLINE_DEF
+D_NODISCARD D_INLINE_DEF
 int
 d_table_overlay_in_domain(
     const struct dj_table_overlay* _overlay,
@@ -511,8 +508,7 @@ d_table_overlay_key
   eta's projection of a cell, or the cell itself when the bundle is not keyed -
 an unkeyed duplicate-equivalence is over whole values.
 */
-D_NODISCARD
-D_INLINE_DEF
+D_NODISCARD D_INLINE_DEF
 const void*
 d_table_overlay_key(
     const struct dj_table_overlay* _overlay,

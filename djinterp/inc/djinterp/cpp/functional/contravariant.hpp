@@ -219,8 +219,7 @@ using contravariant_value_type_t =
 // the adapting function first, the context second.
 template<typename Function,
          typename Contravariant>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 contramap(
     Function&&      _g,
