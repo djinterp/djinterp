@@ -77,7 +77,6 @@
 //   constant: the most entries of a noun's spelling the form tells apart.
 #define D_INTERNAL_DESC_ELICIT_SENSES   8u
 
-
 // 1.2    The questions as read
 //------------------------------------------------------------------------------
 // dj_internal_desc_slice

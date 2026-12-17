@@ -803,7 +803,6 @@ d_tests_desc_elicit_roles(
     return;
 }
 
-
 /**
  * @brief Drives a form by a script until it asks the question named, and
  *        gives that question.

@@ -1274,8 +1274,7 @@ d_tests_desc_units_tree_option(
 
 /*
 d_tests_desc_units_frame_option
-  desc.frame_phrases, the most phrases a frame may list in the lexicons a
-program reads from files (DS67 A).
+  desc.frame_phrases, how many phrases a frame read from a file lists.
   Tests the following:
   - the knob's by default
   - set within 1 and the knob; 0 and past the knob refused, the value before
