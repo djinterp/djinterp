@@ -17,8 +17,9 @@
 *   The fixer's two safety checks run here too, over a file before and after
 * a repair: --same-tokens and --moved-lines, with --tokens and
 * --clang-tokens=DUMP for the test that holds parse's lexer to Clang's
-* (dtokens.h; dawk's decision 45); and --renumber --base DIR makes a
-* tree's headings decimal (drenumber.h).
+* (dtokens.h; dawk's decision 45); --renumber --base DIR makes a tree's
+* headings decimal (drenumber.h); and --toc [--fix] PATH... holds each
+* header's table of contents to its headings (dtoc.h).
 *
 *
 * path:      /src/djinterp/tools/dawk/dcheck.c
@@ -56,6 +57,7 @@
 #include "../../../../inc/djinterp/tools/dawk/dtree.h"  // d_awk_source_tree_init
 #include "../../../../inc/djinterp/tools/dawk/dtokens.h"    // d_tokens_same
 #include "../../../../inc/djinterp/tools/dawk/drenumber.h"  // d_renumber_tree
+#include "../../../../inc/djinterp/tools/dawk/dtoc.h"       // d_toc_paths
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX, UINT32_MAX
 
@@ -1822,6 +1824,39 @@ d_internal_assign_layers(
 }
 
 /**
+ * @brief `--toc [--fix] PATH...`: holds each header's table of contents to
+ *        its headings, mending what it can under --fix.
+ *
+ * @param[in] _argc  how many arguments there are; the command is the first.
+ * @param[in] _argv  the arguments.
+ * @return the result to exit with; -1 when no path follows.
+ */
+static
+int
+d_internal_toc_command(
+    int    _argc,
+    char** _argv
+)
+{
+    const bool fix   = ( (_argc >= 3)               &&
+                         (strcmp(_argv[2],
+                                 "--fix") == 0) );
+    const int  first = (fix) ? 3 : 2;
+
+    // no path to read
+    if (_argc <= first)
+    {
+        return -1;
+    }
+
+    return d_toc_paths(_argv + first,
+                       (size_t)(_argc - first),
+                       fix,
+                       stdout,
+                       stderr);
+}
+
+/**
  * @brief The commands over tokens and headings, which take paths and no sheet:
  *        the result to exit with, or -1 when the command line is the checker's.
  *
@@ -1891,6 +1926,19 @@ d_internal_tokens_command(
                                stderr);
     }
 
+    // --toc holds tables of contents to their headings, --fix mending them
+    if (strcmp(command,
+               "--toc") == 0)
+    {
+        const int result = d_internal_toc_command(_argc,
+                                                  _argv);
+
+        if (result >= 0)
+        {
+            return result;
+        }
+    }
+
     // one of them with the wrong arguments
     if ( (strcmp(command,
                  "--tokens") == 0)       ||
@@ -1900,6 +1948,8 @@ d_internal_tokens_command(
                  "--moved-lines") == 0)  ||
          (strcmp(command,
                  "--renumber") == 0)     ||
+         (strcmp(command,
+                 "--toc") == 0)          ||
          (strncmp(command,
                   "--clang-tokens=",
                   15u) == 0) )
@@ -1909,7 +1959,8 @@ d_internal_tokens_command(
                       "       dcheck --same-tokens <before> <after>\n"
                       "       dcheck --moved-lines <before> <after>\n"
                       "       dcheck --clang-tokens=<dump> <file>\n"
-                      "       dcheck --renumber --base <tree>\n");
+                      "       dcheck --renumber --base <tree>\n"
+                      "       dcheck --toc [--fix] <path>...\n");
 
         return 2;
     }

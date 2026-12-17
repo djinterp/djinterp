@@ -1033,6 +1033,12 @@ sections. Any header that uses section/subsection/item delineations must
 also contain a table of contents, even if it currently contains only one
 top-level section. The table of contents must agree with the numbering
 and names used in the body.</p>
+<p><code>dcheck --toc PATH...</code> holds each header's table to its
+headings and says where the two differ. With <code>--fix</code> it adds
+the entries a table leaves out, lays a table out again in the format
+below, and writes a missing table after the banner; a line no heading
+claims, a name that differs from its heading's, and a number used twice
+it leaves for a hand.</p>
 <h4 id="table-of-contents-format">Table of Contents Format</h4>
 <p>Tables of contents use local numbering at each indentation level.
 Parent numbers are communicated by indentation and are not repeated on

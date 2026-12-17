@@ -4,10 +4,14 @@
 # reports a CRLF line end, so a fixture checked out in CRLF fails for that
 # alone.  text_bad.c holds CRLF on purpose, since it is the case text.dss
 # reports, and git keeps its bytes as they are.  dcheck.sh compares the
-# driver's findings with its goldens byte for byte, so dcheck/ is LF too.
+# driver's findings with its goldens byte for byte, so dcheck/ is LF too,
+# and so is toc/, which run_toc.cmake compares the same way; its crlf.h
+# holds CRLF on purpose, before and after, since that is the case it tests.
 # The scripts are LF as well, since sh refuses a carriage return at a
 # line's end.
 fixtures/** text eol=lf
 fixtures/text/text_bad.c -text
 dcheck/** text eol=lf
+toc/** text eol=lf
+toc/data/*/crlf.h -text
 *.sh text eol=lf
