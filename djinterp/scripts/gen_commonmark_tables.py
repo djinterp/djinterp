@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+#*******************************************************************************
+# djinterp [parse.commonmark]                           gen_commonmark_tables.py
+#
+# Writes commonmark_tables.h, the tables the CommonMark reader looks
+# characters up in:
+#   - Unicode's space separators (General_Category Zs), which with the tab,
+#     line feed, form feed and carriage return are CommonMark's Unicode
+#     whitespace;
+#   - Unicode's punctuation and symbols (General_Category P* and S*), which
+#     are CommonMark's Unicode punctuation (0.31.2), for emphasis's flanking;
+#   - Unicode's full case folding (CaseFolding.txt, statuses C and F), which
+#     a link label is folded with before it is matched;
+#   - HTML's named character references, the names that end in a semicolon,
+#     which CommonMark decodes (the WHATWG list, as Python's html.entities
+#     carries it).
+# The first three come from the Unicode Character Database's files, named by
+# the directory given; the banner records the version and each file's
+# SHA-256, so the tables can be made again and checked.
+#   usage:   python3 -I scripts/gen_commonmark_tables.py UCD_DIR > \
+#                src/djinterp/modules/parse/c/commonmark/commonmark_tables.h
+#   exit:    0 written; 1 an input missing or unreadable
+#
+#
+# path:      /scripts/gen_commonmark_tables.py
+# link(s):   TBA
+# author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
+#                                                            revised: 2026.12.14
+#*******************************************************************************
+import hashlib
+import html.entities
+import os
+import re
+import sys
+
+
+def read(path):
+    """The file's text and its SHA-256."""
+    data = open(path, 'rb').read()
+    return data.decode('utf-8'), hashlib.sha256(data).hexdigest()
+
+
+def categories(text):
+    """Each code point's General_Category, ranges given as First/Last."""
+    out = {}
+    first = None
+    for line in text.splitlines():
+        f = line.split(';')
+        cp, name, gc = int(f[0], 16), f[1], f[2]
+        if name.endswith(', First>'):
+            first = cp
+            continue
+        if name.endswith(', Last>'):
+            for c in range(first, cp + 1):
+                out[c] = gc
+            continue
+        out[cp] = gc
+    return out
+
+
+def runs(cps):
+    """Sorted code points as closed ranges."""
+    out = []
+    for c in sorted(cps):
+        if out and out[-1][1] == c - 1:
+            out[-1][1] = c
+        else:
+            out.append([c, c])
+    return out
+
+
+def folding(text):
+    """CaseFolding.txt's C and F mappings: code point to its folding."""
+    out = {}
+    for line in text.splitlines():
+        line = line.split('#')[0].strip()
+        if not line:
+            continue
+        f = [x.strip() for x in line.split(';')]
+        if f[1] in ('C', 'F'):
+            out[int(f[0], 16)] = [int(x, 16) for x in f[2].split()]
+    return out
+
+
+def c_string(s):
+    """A C string literal of s's UTF-8 bytes, each byte above 0x7E escaped."""
+    out = []
+    for b in s.encode('utf-8'):
+        if 0x20 <= b < 0x7F and chr(b) not in '"\\?':
+            out.append(chr(b))
+        else:
+            out.append('\\x%02X' % b)
+    # a hex escape runs on through hex digits: split the literal after one
+    text = ''.join(out)
+    return '"' + re.sub(r'(\\x[0-9A-F]{2})(?=[0-9A-Fa-f])', r'\1" "', text) + '"'
+
+
+def emit_ranges(name, brief, rows, out):
+    out.append('// %s' % name)
+    out.append('//   constant: %s; %d ranges.' % (brief, len(rows)))
+    out.append('static const struct dj_internal_cm_range %s[] =' % name)
+    out.append('{')
+    cells = ['{0x%05X,0x%05X}' % (a, b) for a, b in rows]
+    for i in range(0, len(cells), 4):
+        out.append('    ' + ', '.join(cells[i:i + 4]) + ',')
+    out[-1] = out[-1].rstrip(',')
+    out.append('};')
+    out.append('')
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.stderr.write('usage: gen_commonmark_tables.py UCD_DIR\n')
+        sys.exit(1)
+    ucd = sys.argv[1]
+    try:
+        data, data_sha = read(os.path.join(ucd, 'UnicodeData.txt'))
+        fold, fold_sha = read(os.path.join(ucd, 'CaseFolding.txt'))
+    except OSError as e:
+        sys.stderr.write('gen_commonmark_tables: %s\n' % e)
+        sys.exit(1)
+    version = re.search(r'CaseFolding-(\d+\.\d+\.\d+)\.txt', fold).group(1)
+    gc = categories(data)
+    space = runs(c for c, g in gc.items() if g == 'Zs' and c > 0x7F)
+    punct = runs(c for c, g in gc.items()
+                 if g[0] in 'PS' and c > 0x7F)
+    folds = folding(fold)
+    names = sorted((n[:-1], v) for n, v in html.entities.html5.items()
+                   if n.endswith(';'))
+    out = []
+    out.append('/' + '*' * 79)
+    out.append('* djinterp [parse.commonmark]%s' % 'commonmark_tables.h'.rjust(51))
+    out.append('*')
+    out.append('* The CommonMark reader\'s character tables.')
+    out.append('*   Generated by scripts/gen_commonmark_tables.py from the Unicode')
+    out.append('* %s Character Database, and from the WHATWG list of HTML\'s named' % version)
+    out.append('* character references as Python %d.%d\'s html.entities carries it: its'
+               % sys.version_info[:2])
+    out.append('* %d names that end in a semicolon. Do not edit by hand. Inputs, by' % len(names))
+    out.append('* SHA-256:')
+    out.append('*   UnicodeData.txt')
+    out.append('*     %s' % data_sha)
+    out.append('*   CaseFolding.txt')
+    out.append('*     %s' % fold_sha)
+    out.append('*')
+    out.append('*')
+    out.append('* path:      /src/djinterp/modules/parse/c/commonmark/commonmark_tables.h')
+    out.append('* link(s):   TBA')
+    out.append("* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14")
+    out.append('*' + ' ' * 60 + 'revised: 2026.12.14')
+    out.append('*' * 79 + '/')
+    out.append('')
+    out.append('#ifndef DJINTERP_C_PARSE_COMMONMARK_TABLES_H')
+    out.append('#define DJINTERP_C_PARSE_COMMONMARK_TABLES_H 1')
+    out.append('')
+    out.append('// re_std')
+    out.append('#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t')
+    out.append('')
+    out.append('')
+    out.append('// dj_internal_cm_range')
+    out.append('//   struct: one closed range of code points.')
+    out.append('struct dj_internal_cm_range')
+    out.append('{')
+    out.append('    uint32_t first;')
+    out.append('    uint32_t last;')
+    out.append('};')
+    out.append('')
+    out.append('// dj_internal_cm_fold')
+    out.append('//   struct: a code point and the one to three it folds to, the rest 0.')
+    out.append('struct dj_internal_cm_fold')
+    out.append('{')
+    out.append('    uint32_t code;')
+    out.append('    uint32_t to[3];')
+    out.append('};')
+    out.append('')
+    out.append('// dj_internal_cm_entity')
+    out.append('//   struct: a named character reference, without its & and ;, and the')
+    out.append('// UTF-8 it stands for.')
+    out.append('struct dj_internal_cm_entity')
+    out.append('{')
+    out.append('    const char* name;')
+    out.append('    const char* utf8;')
+    out.append('};')
+    out.append('')
+    out.append('// D_INTERNAL_CM_UNICODE_VERSION')
+    out.append('//   constant: the UCD release the tables were built from.')
+    out.append('#define D_INTERNAL_CM_UNICODE_VERSION "%s"' % version)
+    out.append('')
+    emit_ranges('dj_internal_cm_space',
+                'General_Category Zs above U+007F', space, out)
+    emit_ranges('dj_internal_cm_punct',
+                'General_Category P* and S* above U+007F', punct, out)
+    out.append('// dj_internal_cm_folds')
+    out.append('//   constant: full case folding, statuses C and F; %d rows.'
+               % len(folds))
+    out.append('static const struct dj_internal_cm_fold dj_internal_cm_folds[] =')
+    out.append('{')
+    rows = []
+    for c in sorted(folds):
+        t = folds[c] + [0] * (3 - len(folds[c]))
+        rows.append('    {0x%05X, {0x%05X, 0x%05X, 0x%05X}},' % (c, t[0], t[1], t[2]))
+    rows[-1] = rows[-1].rstrip(',')
+    out.extend(rows)
+    out.append('};')
+    out.append('')
+    out.append('// dj_internal_cm_entities')
+    out.append('//   constant: the named character references, by name; %d rows.'
+               % len(names))
+    out.append('static const struct dj_internal_cm_entity dj_internal_cm_entities[] =')
+    out.append('{')
+    rows = ['    {%s, %s},' % (c_string(n), c_string(v)) for n, v in names]
+    rows[-1] = rows[-1].rstrip(',')
+    out.extend(rows)
+    out.append('};')
+    out.append('')
+    out.append('#endif  // DJINTERP_C_PARSE_COMMONMARK_TABLES_H')
+    # LF here; a checkout's line endings are git's to set
+    sys.stdout.write('\n'.join(out) + '\n')
+
+
+if __name__ == '__main__':
+    main()

@@ -1,14 +1,14 @@
 /*******************************************************************************
 * djinterp [parse]                                                   parse_log.c
 *
-* Parse's three tables of codes, defined, their registration, and the
+* Parse's four tables of codes, defined, their registration, and the
 * subscriber that writes parse's diagnostics as the log's records.
 *
 *
 * path:      /src/djinterp/modules/parse/c/parse_log.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/parse_log.h"  // corresponding header
 
@@ -44,6 +44,9 @@ D_LOG_CODES_DEFINE(parse_core,
 D_LOG_CODES_DEFINE(parse_json,
                    "parse.json",
                    D_PARSE_JSON_CODES)
+D_LOG_CODES_DEFINE(parse_commonmark,
+                   "parse.commonmark",
+                   D_PARSE_COMMONMARK_CODES)
 
 // 1.2    Registering
 //------------------------------------------------------------------------------
@@ -57,10 +60,12 @@ d_parse_log_add(void)
     const int expr = d_log_module_add(&dj_log_module_parse_expr);
     const int core = d_log_module_add(&dj_log_module_parse_core);
     const int json = d_log_module_add(&dj_log_module_parse_json);
+    const int mark = d_log_module_add(&dj_log_module_parse_commonmark);
 
     return ( (expr == 0) &&
              (core == 0) &&
-             (json == 0) ) ? 0 : -1;
+             (json == 0) &&
+             (mark == 0) ) ? 0 : -1;
 }
 
 // 1.3    Finding a diagnostic's code
@@ -92,6 +97,9 @@ d_parse_log_code(
             break;
         case D_PARSE_DIAG_DOMAIN_JSON:
             module = &dj_log_module_parse_json;
+            break;
+        case D_PARSE_DIAG_DOMAIN_COMMONMARK:
+            module = &dj_log_module_parse_commonmark;
             break;
         default:
             return NULL;

@@ -1,0 +1,5 @@
+# SEE ALSO
+
+## [The manual](https://example.org/djinterp)
+
+It says more.

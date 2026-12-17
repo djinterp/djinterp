@@ -1,0 +1,14 @@
+The CommonMark Spec, version 0.31.2 (2024-01-28), by John MacFarlane
+
+spec.txt in this folder is the specification's source text, unmodified,
+from the tag 0.31.2 of https://github.com/commonmark/commonmark-spec.
+SHA-256, as it is in that repository (LF):
+257c41ad946f7a1414a499aca402a1aa8fdac3678532266611348c1cf54f4b80
+
+It is licensed under the Creative Commons Attribution-ShareAlike 4.0
+International License (CC BY-SA 4.0):
+https://creativecommons.org/licenses/by-sa/4.0/
+
+It is test data only. The CommonMark suite reads its 652 examples as
+input; it is not part of djinterp's library, is not compiled into it,
+and is not installed.
